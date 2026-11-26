@@ -3,7 +3,7 @@
 - **ADR:** 0008
 - **Status:** Accepted
 - **Date:** 2026-11-03
-- **Revised:** 2026-11-17, to publish or discard chosen changes, and to mark a change set published once none of its changes is held; 2026-11-20, to publish only the changes the role in use may make; 2026-11-25, to keep them as private changes, by record and user in each user's set, each standing over the published draft with its maker's own fields; 2026-12-02, so the server refuses nothing for others' changes, and they count in no other user's checks, but for the few rules that still wait for them
+- **Revised:** 2026-11-17, to publish or discard chosen changes, and to mark a change set published once none of its changes is held; 2026-11-20, to publish only the changes the role in use may make; 2026-11-25, to keep them as private changes, by record and user in each user's set, each standing over the published draft with its maker's own fields; 2026-12-02, so the server refuses nothing for others' changes, and they count in no other user's checks, but for the few rules that still wait for them; 2026-12-02, to discard everyone's changes to a record that goes away
 
 ## Context
 
@@ -21,6 +21,7 @@ A user's changes are seen only by that user until they publish them:
 - **A table of private changes:** A user's unpublished changes are kept in a second table, shaped as the table of drafts, keyed by the record and the user whose changes they are, in that user's set. Several users may each have one for the same record.
   - **Whole drafts:** Each row holds the whole draft the user intends, as a draft row does, not the difference from the published draft.
   - **Own fields:** Each row records, for each field its maker changed, the value it started from. Read and published, it puts those fields over whatever the published draft holds then, so a change made by another meanwhile to other fields stays; a row naming no field of its own, such as a record its maker adds, or changing the action, such as a removal, keeps the whole draft.
+  - **A record that goes away:** when an approval removes a record, with a list's choices and order, or publishing a discard or an undo removes the published draft that added it, everyone's rows changing it are discarded. Each is recorded in its maker's history as a withdrawal of the fields they changed, with its access history, which only they see.
 - **Marked, not refused:** The server refuses nothing because of another user's unpublished draft. Anyone may change, approve, reject, discard or resubmit the record meanwhile, and the user's own changes update their unpublished draft, starting from the published draft when there is one.
   - **Still waiting:** A few rules still wait for others' unpublished drafts: moving a list's or column's class, discarding a list made with a column, clearing Has reports, and moving a list a column on the plan's tables draws on above General.
 - **Read per user:** Reading a table puts each user's own unpublished drafts over the published drafts, and marks the records others hold with who holds them, so the pages turn their controls off for them. A record that exists only as someone else's unpublished draft is not shown at all.
@@ -52,5 +53,6 @@ A user's changes are seen only by that user until they publish them:
 - **A held record waits on the pages:** The pages keep a held record from being changed until its holder publishes or discards, so the holder's unpublished changes can block others; the top bar's count keeps them in view. The server no longer refuses those changes.
 - **Holds are seen by everyone:** A held record is marked as being changed, with who, even for a viewer who may not see the values being changed, since the mark stops them changing it and must be explained. The values stay hidden.
 - **The later publish wins:** Two users who change the same field through the server, rather than the pages, each keep their own value until publishing, and whoever publishes later replaces the other's.
+- **Reading others' changes:** A request that removes a record reads the private changes of everyone who has changed it, before and after, inside the drafts lock; one that removes nothing reads none.
 - **Reverted edits are published later:** Edits a user takes back by hand before publishing leave nothing to publish, so their change sets stay unpublished until the user next publishes, when they appear in the history with the rest.
 - **One exception to an append-only history:** Marking change sets published is the only update the change history allows, limited by the database to that mark, from unpublished to published.
