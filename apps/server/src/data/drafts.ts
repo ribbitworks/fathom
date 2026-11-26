@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Draft rows: reading, holding and writing the changes waiting for approval, and each user's
-// unpublished changes to them. Part of the data access layer.
+// private changes to them. Part of the data access layer.
 
 import {
   type Database,
@@ -13,7 +13,7 @@ import {
   users,
 } from "@fathom/db";
 import { type DraftKind, draftSight } from "@fathom/shared";
-import { and, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, type SQL, sql } from "drizzle-orm";
 import { ConflictError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import {
@@ -196,12 +196,14 @@ export async function overPublished<
   });
 }
 
-// The records of one kind given that a draft removes, published or not, in one chunk of ids. A
-// published removal that was rejected keeps its record, which others may still link to.
+// The records of one kind given that a draft removes, as the editor, when given, sees the drafts, in
+// one chunk of ids. A published removal that was rejected keeps its record, which others may still
+// link to.
 export async function removedByDrafts(
   reader: Reader,
   recordType: string,
   ids: readonly string[],
+  editor: DraftsSeenBy,
 ): Promise<Set<string>> {
   const removing = new Set<string>();
   const removals = [
@@ -218,6 +220,7 @@ export async function removedByDrafts(
           eq(table.action, "deleted"),
           inArray(table.recordId, [...ids]),
           kept,
+          asSeenBy(table, editor),
         ),
       )) {
       removing.add(recordId);
@@ -225,6 +228,68 @@ export async function removedByDrafts(
   }
   return removing;
 }
+
+// Every draft, published or not, by anyone, but for published drafts the editor, when given, has a
+// private change to. Only the few rules still waiting on others' private changes read drafts so.
+export interface AnyonesDrafts {
+  anyoneOver: string | undefined;
+}
+
+export const anyonesDrafts = (editor: string | undefined): AnyonesDrafts => ({
+  anyoneOver: editor,
+});
+
+// Who the drafts are read for: an editor, nobody for the published drafts alone, or anyone.
+export type DraftsSeenBy = string | undefined | AnyonesDrafts;
+
+// Rows of either table as an editor sees them in the field given, or in the whole record without
+// one, as reads put a private change over the published draft: a published draft unless the
+// editor's own change holds that field or the whole draft, and the editor's own changes where they
+// do. Nobody else's private changes count for anyone; with no editor, the published drafts alone.
+export function asSeenBy(
+  table: typeof drafts | typeof privateChanges,
+  editor: DraftsSeenBy,
+  field?: string,
+): SQL | undefined {
+  if (typeof editor === "object") return anyonesRows(table, editor.anyoneOver);
+  const whole = (own: typeof privateChanges, action: SQL) =>
+    field === undefined
+      ? sql`true`
+      : sql`(${own.startedFrom} = '{}'::jsonb OR ${own.startedFrom} ? ${field} OR ${own.action} IS DISTINCT FROM ${action})`;
+  if (table === privateChanges) {
+    if (editor === undefined) return sql`false`;
+    return and(
+      eq(privateChanges.userId, editor),
+      whole(
+        privateChanges,
+        sql`(SELECT ${drafts.action} FROM ${drafts} WHERE ${drafts.recordType} = ${privateChanges.recordType} AND ${drafts.recordId} = ${privateChanges.recordId})`,
+      ),
+    );
+  }
+  if (editor === undefined) return undefined;
+  return sql`NOT EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId} AND ${whole(privateChanges, sql`${drafts.action}`)})`;
+}
+
+// Rows of either table as AnyonesDrafts reads them.
+const anyonesRows = (
+  table: typeof drafts | typeof privateChanges,
+  editor: string | undefined,
+): SQL | undefined =>
+  table === privateChanges || editor === undefined
+    ? undefined
+    : sql`NOT EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId})`;
+
+// The fields a private change holds as its maker sees them: all of them where it holds the whole
+// draft, with no own fields or another action than the published draft's, otherwise its own alone,
+// since the rest are copies of the published draft taken when it was made.
+export const ownFieldsSeen: SQL = sql`CASE WHEN ${privateChanges.startedFrom} = '{}'::jsonb OR ${privateChanges.action} IS DISTINCT FROM (SELECT ${drafts.action} FROM ${drafts} WHERE ${drafts.recordType} = ${privateChanges.recordType} AND ${drafts.recordId} = ${privateChanges.recordId}) THEN ${privateChanges.fields} ELSE (SELECT coalesce(jsonb_object_agg(own.key, own.value), '{}'::jsonb) FROM jsonb_each(${privateChanges.fields}) AS own WHERE ${privateChanges.startedFrom} ? own.key) END`;
+
+// The fields of a published draft an editor still sees: none where their own private change holds
+// the whole draft, otherwise those their change doesn't hold; every field with no editor.
+export const publishedFieldsSeen = (editor: string | undefined): SQL =>
+  editor === undefined
+    ? sql`${drafts.fields}`
+    : sql`CASE WHEN EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId} AND (${privateChanges.startedFrom} = '{}'::jsonb OR ${privateChanges.action} IS DISTINCT FROM ${drafts.action})) THEN '{}'::jsonb ELSE ${drafts.fields} - coalesce((SELECT array_agg(own.field) FROM ${privateChanges}, jsonb_object_keys(${privateChanges.startedFrom}) AS own(field) WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId}), '{}'::text[]) END`;
 
 // The drafts of the people given, or of everyone, by person.
 export const readPersonDrafts = (
@@ -337,6 +402,11 @@ export async function readKindsHeld(
 export const heldMessage = (holder: string) =>
   `${holder} is changing this; it can be changed once they publish or discard their changes`;
 
+// Refuses moving the class of a list or column someone else is changing.
+export function refuseClassMoveWhileHeld(held: Held | undefined): void {
+  if (held !== undefined) throw new ConflictError(heldMessage(held.holder));
+}
+
 // Rejects drafts for a reason.
 export const rejectedIn = (
   transaction: Transaction,
@@ -356,11 +426,6 @@ export const reopened = (
     reason: null,
   });
 
-// Refuses a change to a record someone holds.
-export function refuseHolder(holder: string | undefined): void {
-  if (holder !== undefined) throw new ConflictError(heldMessage(holder));
-}
-
 // A change of drafts in a transaction of its own, the drafts locked, given the state of the records
 // of its kind as the editor sees them.
 export async function draftingWith<State, Result>(
@@ -373,32 +438,6 @@ export async function draftingWith<State, Result>(
     await lockDrafts(transaction);
     return change(transaction, await readState(transaction, editor));
   });
-}
-
-// Refuses a change to records someone other than the editor holds.
-export async function refuseHeld(
-  reader: Reader,
-  editor: string,
-  recordType: DraftKind,
-  ids: readonly string[],
-): Promise<void> {
-  const [held] = (await readHeld(reader, recordType, editor, ids)).values();
-  refuseHolder(held?.holder);
-}
-
-// Refuses approving or rejecting drafts of records anyone holds, the Approver included, since
-// Approvers decide only published drafts that nobody is changing.
-export async function refuseHeldDecision(
-  reader: Reader,
-  recordType: DraftKind,
-  ids: readonly string[],
-): Promise<void> {
-  const [held] = (await readHeld(reader, recordType, undefined, ids)).values();
-  if (held !== undefined) {
-    throw new ConflictError(
-      `${held.holder} is changing one of these drafts; it can be decided once they publish or discard their changes`,
-    );
-  }
 }
 
 // Whether two drafts make the same change, field for field.
@@ -434,9 +473,8 @@ function editorSet(transaction: Transaction, editor: string): Promise<string> {
 }
 
 // Keeps the draft the editor intends for a record as their unpublished draft: none at all when it
-// is the published draft, so the record is no longer held, and one that wants no draft when the
-// editor wants none but there is a published one. It keeps, for each field the editor changes,
-// the value it started from.
+// is the published draft, and one that wants no draft when the editor wants none but there is a
+// published one. It keeps, for each field the editor changes, the value it started from.
 async function keepUnpublished(
   transaction: Transaction,
   editor: string,
@@ -445,7 +483,6 @@ async function keepUnpublished(
   draft: Pick<Draft, "action" | "fields"> | undefined,
   live?: Recorded,
 ): Promise<void> {
-  await refuseHeld(transaction, editor, recordType, [id]);
   const published = (await readDrafts(transaction, recordType, [id])).get(id);
   const editors = and(
     eq(privateChanges.recordType, recordType),
@@ -491,8 +528,7 @@ async function keepUnpublished(
 
 export type Rejection = Pick<Draft, "state" | "reason">;
 
-// Keeps the editor's draft of a record as wanted, as their unpublished draft, refusing a record
-// someone else holds.
+// Keeps the editor's draft of a record as wanted, as their unpublished draft.
 export async function writeDraft(
   transaction: Transaction,
   editor: string,

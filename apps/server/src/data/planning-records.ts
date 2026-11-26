@@ -147,6 +147,7 @@ export async function planningReads(
   await checkTeamsForFeatures(
     transaction,
     requests.map(({ featureTeamId }) => featureTeamId),
+    editor.user.id,
   );
   return columnReads(transaction, editor, table, requests);
 }
