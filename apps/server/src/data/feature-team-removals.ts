@@ -10,7 +10,6 @@ import type { Actor } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
 import type { Change, Transaction } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
-import { readHeld } from "./drafts.ts";
 import {
   readLeadsOfTeamsLedBy,
   readLiveTeams,
@@ -18,16 +17,16 @@ import {
   teamDraftsOf,
   teamsOfHires,
 } from "./feature-team-reads.ts";
-import { recordType } from "./feature-team-records.ts";
 import { membersOf } from "./feature-team-rules.ts";
 import { readToday } from "./settings.ts";
 import { teamChanges } from "./feature-teams.ts";
 
-// Refuses the feature teams named for features unless each is live and no draft, published or not,
-// removes it.
+// Refuses the feature teams named for features unless each is live and no draft the editor, when
+// given, sees removes it.
 export async function checkTeamsForFeatures(
   reader: Reader,
   named: readonly (string | null)[],
+  editor: string | undefined,
 ): Promise<void> {
   const ids = [...new Set(named.filter((id): id is string => id !== null))];
   if (ids.length === 0) return;
@@ -43,13 +42,8 @@ export async function checkTeamsForFeatures(
   if (ids.some((id) => !live.has(id))) {
     throw new BadRequestError("Choose a feature team that has been approved");
   }
-  const drafts = await readTeamDrafts(reader, ids);
-  const held = await readHeld(reader, recordType, undefined, ids);
-  const removing = (id: string) =>
-    [drafts.get(id), held.get(id)?.draft].some((draft) =>
-      removedWhenApplied({ draft }),
-    );
-  if (ids.some(removing)) {
+  const drafts = await readTeamDrafts(reader, ids, editor);
+  if (ids.some((id) => removedWhenApplied({ draft: drafts.get(id) }))) {
     throw new ConflictError(
       "This feature team is drafted to be removed; choose another",
     );
@@ -73,9 +67,9 @@ async function leadTodayOrLater(
   );
 }
 
-// The fields of every team's draft, published or not.
-async function draftedTeams(reader: Reader) {
-  return (await teamDraftsOf(reader)).map(({ fields }) => fields);
+// The fields of every team's draft, as the editor, when given, sees the drafts.
+async function draftedTeams(reader: Reader, editor: string | undefined) {
+  return (await teamDraftsOf(reader, editor)).map(({ fields }) => fields);
 }
 
 // Why removing someone on a team is refused: a person, or a planned hire.
@@ -93,14 +87,15 @@ export const onTeamsRefusals = {
 };
 
 // Refuses removing people, or planned hires, who lead a feature team, today, later, or in a draft,
-// or whom a team's draft names as a member, published or not.
+// or whom a team's draft, as the editor, when given, sees the drafts, names as a member.
 export async function refuseRemovingOnTeams(
   reader: Reader,
   ids: readonly string[],
   refusals: (typeof onTeamsRefusals)[keyof typeof onTeamsRefusals],
+  editor: string | undefined,
 ): Promise<void> {
   const today = await readToday(reader);
-  const inDrafts = await draftedTeams(reader);
+  const inDrafts = await draftedTeams(reader, editor);
   for (const chunk of inChunks([...ids])) {
     if (
       (await leadTodayOrLater(reader, chunk, today)) ||

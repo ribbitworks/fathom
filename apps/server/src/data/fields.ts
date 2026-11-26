@@ -157,13 +157,14 @@ export async function checkValuesFit(
   request: Pick<FieldRequest, "multiple" | "required"> & {
     listId?: string | null | undefined;
   },
+  editor: string | undefined,
 ): Promise<void> {
   const severalValues =
     field.type === "record" ? "several records" : "several choices";
   // A private page's column is never drafted, nor are its rows.
   const inDrafts =
     field.pageId === null
-      ? await draftedValues(transaction, field.id, field.tableName)
+      ? await draftedValues(transaction, field.id, field.tableName, editor)
       : [];
   const listChanges = (request.listId ?? null) !== field.listId;
   if (

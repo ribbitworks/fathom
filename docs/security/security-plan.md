@@ -134,6 +134,8 @@ flowchart LR
   - **Who sees which changes:** changes to configuration are seen by those who may open its pages, changes to people by those who see people, a shared view's by those who open its table's page, and a personal saved view's by its maker alone. Something saved with no change a reader may see is left out for them.
   - **Unpublished changes:** seen only by their maker, who alone publishes or discards them.
     - **Others' changes:** asking to publish or discard someone else's is answered as if the change doesn't exist, and a change is linked only to its maker's other changes.
+    - **No trace in checks:** another user's unpublished change counts in no check, such as whether a value is taken or a choice in use, but for the few rules [ADR 0008](../adr/0008-unpublished-drafts.md#decision) lists as still waiting, which say no more than the record's mark that someone is changing it.
+      - **Tests:** values taken and choices, columns and lists in use for one user but not another, in `apps/server/src/unpublished-people.test.ts` and `apps/server/src/unpublished-lists.test.ts`; two people changing one record, in `apps/server/src/private-own-fields.test.ts`.
     - **Publishing:** publishing applies the role in use alone, as [Roles](../product/roles.md#accounts-and-the-acting-role) sets out, so a change made under another role waits until a role that may make its kind of change publishes it.
 - **Shared views of Drafts:** Drafts shows each role the drafts of the areas it sees, but its shared views open to every role that opens Drafts.
   - **Sharing:** only roles with Edit Configuration can share a Drafts view.

@@ -321,6 +321,35 @@ describe("keeping columns on Features General", () => {
     expect(errorOf(response)).toBe(planListGeneral);
   });
 
+  it("refuses raising a list while only someone else's unpublished column on Features draws on it", async () => {
+    // Given a column on Features drawing on a list, in another user's unpublished changes
+    const { listId } = await addList();
+    const drafted = await test.request(
+      planner.cookie,
+      "POST",
+      "/api/features/columns",
+      { name: unique("Fictional Column"), listId },
+      { publish: false },
+    );
+    expect(drafted.statusCode, drafted.body).toBe(201);
+
+    // When the list is given a class above General
+    const response = await test.request(
+      editor.cookie,
+      "PUT",
+      `/api/lists/${listId}`,
+      {
+        name: unique("Fictional Raised"),
+        visibility: "personal",
+      },
+    );
+    await test.request(planner.cookie, "POST", "/api/unpublished/discard");
+
+    // Then it is refused
+    expect(response.statusCode).toBe(409);
+    expect(errorOf(response)).toBe(planListGeneral);
+  });
+
   it("tells readers of the lists which ones a column on Features draws on, live or drafted", async () => {
     const { field } = await liveColumn();
     const { listId } = await addList();
@@ -419,10 +448,16 @@ describe("keeping each table's columns apart", () => {
         listId,
       })
     ).json<{ field: Field }>();
-    const inDrafts = await draftedValues(test.connection, field.id, "people");
+    const inDrafts = await draftedValues(
+      test.connection,
+      field.id,
+      "people",
+      undefined,
+    );
     expect(inDrafts.every(({ adds, hire }) => hire || !adds)).toBe(true);
     expect(
-      (await draftedValues(test.connection, field.id, "features")).length,
+      (await draftedValues(test.connection, field.id, "features", undefined))
+        .length,
     ).toBeGreaterThan(0);
   });
 });

@@ -137,7 +137,7 @@ export const ownFields = (kind: RecordKind, from: Recorded): Recorded =>
     kind.fields.map((name) => [name, from[name]]),
   );
 
-// The first record, live, in a draft, or in anyone's unpublished changes, as the editor sees them,
+// The first record, live or in a draft, as the editor sees the drafts,
 // that names any of the people, choices, or feature teams given, with the records it was found in.
 async function namingRecord(
   reader: Reader,
@@ -174,8 +174,8 @@ const removedWords: Record<Exclude<Referred, "choice">, string> = {
   "feature-team": "This feature team",
 };
 
-// Refuses removing people or feature teams a record names, live or in a draft, published or not,
-// anyone's unpublished changes included, naming that record only to a role that reads its kind.
+// Refuses removing people or feature teams a record names, live or in a draft as the editor sees
+// the drafts, naming that record only to a role that reads its kind.
 export async function refuseRemovingNamed(
   reader: Reader,
   named: Exclude<Referred, "choice">,

@@ -98,6 +98,7 @@ export interface ListsState {
   listDrafts: Map<string, Draft>;
   choiceDrafts: Map<string, Draft>;
   orderDrafts: Map<string, Draft>;
+  // What others hold, for the marks reads give and for discarding a list made with a column.
   held: {
     lists: Map<string, Held>;
     choices: Map<string, Held>;

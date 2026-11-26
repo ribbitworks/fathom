@@ -33,7 +33,7 @@ import { type Actor, seesSensitivity } from "../access.ts";
 import { BadRequestError } from "../errors.ts";
 import { type Change, changesBetween, type Transaction } from "./changes.ts";
 import { fitsColumns, type Recorded, tidy } from "./draft-records.ts";
-import { choicesWithAdded, refuseHeldColumns } from "./added-columns.ts";
+import { choicesWithAdded } from "./added-columns.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import {
   isDate,
@@ -379,11 +379,6 @@ export async function choicesAskedFor(
     values?: Readonly<Record<string, readonly string[]>> | undefined;
   })[],
 ): Promise<ChoiceRow[]> {
-  await refuseHeldColumns(
-    transaction,
-    editor,
-    requests.flatMap(askedColumnIds),
-  );
   return choicesWithAdded(
     transaction,
     editor,
