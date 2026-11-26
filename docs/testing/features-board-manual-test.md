@@ -188,7 +188,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Under the heading "Months", the menu lists, from the top, **All schedules**, **Platform**, **Patches** and **Field Apps**.
     - Under the heading "A schedule's cycles", it lists **Platform**, **Patches** and **Field Apps**.
     - **Platform** under "A schedule's cycles" is ticked.
-    - Each **Platform** has a grey lock before it.
     - Each **Patches** has a yellow dot before it and a yellow **Retired** box after it.
     - Every name starts in line with the others.
   - **Notes:**

@@ -24,7 +24,7 @@ import {
   rejectionChange,
   unseenDraft,
 } from "./draft-records.ts";
-import { refuseHeldDecision, rejectedIn } from "./drafts.ts";
+import { rejectedIn } from "./drafts.ts";
 import {
   type DraftedMembership,
   membershipChanges,
@@ -156,6 +156,7 @@ async function seenTeams(
       ...peopleNamed(drafted(live.get(id), draft)),
     ]),
     today,
+    undefined,
   );
   const seesPeople = seesEmployment(actor);
   for (const [id, draft] of found) {
@@ -168,7 +169,6 @@ async function seenTeams(
       throw new ForbiddenError(unseenDraft);
     }
   }
-  await refuseHeldDecision(transaction, recordType, ids);
   return { found, live, everyone };
 }
 

@@ -112,6 +112,7 @@ export async function planningReads(
   await checkTeamsForFeatures(
     transaction,
     requests.map(({ featureTeamId }) => featureTeamId),
+    editor,
   );
   const reader: Reader = transaction;
   return {

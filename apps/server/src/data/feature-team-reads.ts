@@ -28,7 +28,7 @@ import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { type Actor, requirePermission, requireView } from "../access.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
 import { draftMakers } from "./draft-makers.ts";
-import { type Held, heldByOf, readDrafts, readHeld } from "./drafts.ts";
+import { readDrafts } from "./drafts.ts";
 import {
   datesOf,
   type Everyone,
@@ -177,6 +177,7 @@ export async function readLiveTeams(
       ...leadRecords.flatMap(({ leadId }) => leadId ?? []),
     ],
     employmentDay,
+    undefined,
   );
   const teams = new Map<string, Recorded>();
   const since = new Map<string, TeamDays>();
@@ -284,14 +285,11 @@ export async function readLeadsOfTeamsLedBy(
   return records;
 }
 
-// Every team's draft, published or not, with its team.
-export async function teamDraftsOf(reader: Reader) {
-  return [
-    ...(await readTeamDrafts(reader)),
-    ...[...(await readHeld(reader, recordType, undefined))].map(
-      ([teamId, { draft }]): [string, Draft] => [teamId, draft],
-    ),
-  ].map(([teamId, { fields }]) => ({ teamId, fields }));
+// Every team's draft, as the editor, when given, sees the drafts, with its team.
+export async function teamDraftsOf(reader: Reader, editor: string | undefined) {
+  return [...(await readTeamDrafts(reader, undefined, editor))].map(
+    ([teamId, { fields }]) => ({ teamId, fields }),
+  );
 }
 
 // The teams the planned hires given are on today or will be, each with those of them on it.
@@ -361,6 +359,7 @@ export async function readDraftedMemberships(
     reader,
     versions.flatMap(({ after }) => peopleNamed(after)),
     today,
+    viewer,
   );
   const teams: DraftedTeam[] = [];
   const records: DraftedMembership[] = [];
@@ -421,11 +420,13 @@ export function membershipChanges(
 
 // The people given who are live, with whether each has started and left as of a day, and the planned
 // hires given: each one's first day on teams, the first of the month it's expected then, as
-// allocations count it, whether it's filled, and whether a draft, published or not, removes it.
+// allocations count it, whether it's filled, and whether a draft, as the viewer, when given, sees
+// the drafts, removes it.
 export async function readMembers(
   reader: Reader,
   ids: readonly string[],
   day: string,
+  viewer: string | undefined,
 ): Promise<Map<string, Member>> {
   const found = new Map<string, Member>();
   for (const chunk of inChunks([...new Set(ids)])) {
@@ -454,7 +455,7 @@ export async function readMembers(
     day,
   );
   if (hires.size === 0) return found;
-  const removing = await removalsDrafted(reader, [...hires.keys()]);
+  const removing = await removalsDrafted(reader, [...hires.keys()], viewer);
   for (const [id, hire] of hires) {
     found.set(id, {
       kind: "planned-hire",
@@ -471,17 +472,13 @@ export async function readMembers(
   return found;
 }
 
-// The planned hires given that a draft removes, published or not.
+// The planned hires given that a draft removes, as the viewer, when given, sees the drafts.
 async function removalsDrafted(
   reader: Reader,
   ids: readonly string[],
+  viewer: string | undefined,
 ): Promise<Set<string>> {
-  const drafts = [
-    ...(await readDrafts(reader, hireRecordType, ids)),
-    ...[...(await readHeld(reader, hireRecordType, undefined, ids))].map(
-      ([id, { draft }]): [string, Draft] => [id, draft],
-    ),
-  ];
+  const drafts = [...(await readDrafts(reader, hireRecordType, ids, viewer))];
   return new Set(
     drafts.flatMap(([id, draft]) => (draft.action === "deleted" ? [id] : [])),
   );
@@ -611,9 +608,6 @@ export async function readFeatureTeams(
           : await readLiveTeams(transaction, today, {
               ids: [...draftsNow.keys()],
             });
-      const held = seesDrafts
-        ? await readHeld(transaction, recordType, actor.user.id)
-        : new Map<string, Held>();
       const makers = await draftMakers(
         transaction,
         recordType,
@@ -640,6 +634,7 @@ export async function readFeatureTeams(
           ...peopleNamed(teamToday),
         ]),
         employmentDay,
+        actor.user.id,
       );
       const hireIds = [...everyone].flatMap(([id, { kind }]) =>
         kind === "planned-hire" ? [id] : [],
@@ -659,6 +654,7 @@ export async function readFeatureTeams(
               : [],
           ),
           employmentDay,
+          actor.user.id,
         ),
         { day, today },
       );
@@ -699,7 +695,6 @@ export async function readFeatureTeams(
                 ? { disbandedFrom: disbanded.get(id) }
                 : {}),
               ...withDraft,
-              ...heldByOf(held, id),
             },
           ];
         },

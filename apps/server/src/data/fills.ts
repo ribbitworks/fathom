@@ -42,12 +42,7 @@ import {
   type Recorded,
   type Viewer,
 } from "./draft-records.ts";
-import {
-  lockDrafts,
-  readDrafts,
-  readHeld,
-  readPersonDrafts,
-} from "./drafts.ts";
+import { lockDrafts, readDrafts, readPersonDrafts } from "./drafts.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import { recordHiringChanges } from "./hire-fields.ts";
 import { readHireDrafts, readLiveHires } from "./hire-reads.ts";
@@ -295,20 +290,25 @@ export async function teamsBeforeFills(
   const waitedOn = new Set<string>();
   for (const { hireId } of await readFills(reader)) {
     if (!asked.plannedHires.includes(hireId)) continue;
-    for (const id of await teamDraftsBeforeFill(reader, hireId, today)) {
+    for (const id of await teamDraftsBeforeFill(
+      reader,
+      hireId,
+      today,
+      undefined,
+    )) {
       waitedOn.add(id);
     }
   }
   return asked.featureTeams.filter((id) => waitedOn.has(id));
 }
 
-// Whether any hire's draft, published or not, by anyone, fills it with the person given.
-const inAnyFill = (reader: Reader, personId: string) =>
-  hireDraftsNaming(reader, "filledBy", [personId]);
+// Whether any hire's draft, as the editor sees the drafts, fills it with the person given.
+const inAnyFill = (reader: Reader, personId: string, editor: string) =>
+  hireDraftsNaming(reader, "filledBy", [personId], editor);
 
 // The person asked to fill a hire, as the actor's drafts make them, refusing someone with a draft of
 // their own, so the fill's draft of them holds only the fill, someone who has left, and someone who
-// fills another hire, in anyone's draft, or live without having started. With no draft, they are as
+// fills another hire, in a published draft, or live without having started. With no draft, they are as
 // they are live. An actor who does not see Personal details has someone not started answered as
 // no one, as People hides them.
 async function fillingPerson(
@@ -331,10 +331,7 @@ async function fillingPerson(
     throw new NotFoundError(noPerson);
   }
   const name = String(live.preferredName);
-  const [held] = (
-    await readHeld(transaction, "person", actor.user.id, [personId])
-  ).values();
-  if (draft !== undefined || held !== undefined) {
+  if (draft !== undefined) {
     throw new ConflictError(
       `${name} has a draft; approve or discard it before they fill a planned hire`,
     );
@@ -342,7 +339,7 @@ async function fillingPerson(
   if (typeof live.endDate === "string" && live.endDate < today) {
     throw new ConflictError(`${name} has left, so can't fill a planned hire`);
   }
-  if (await inAnyFill(transaction, personId)) {
+  if (await inAnyFill(transaction, personId, actor.user.id)) {
     throw new ConflictError(
       `${name} is already filling a planned hire in a draft`,
     );
@@ -377,7 +374,7 @@ export async function fillHire(
     await lockDrafts(transaction);
     const { before, hire } = await fillableHire(transaction, actor, hireId);
     await refuseFillingAllocated(transaction, hireId);
-    await refuseFillingInTeamDrafts(transaction, hireId, today);
+    await refuseFillingInTeamDrafts(transaction, hireId, today, actor.user.id);
     // Someone already in Fathom given no manager keeps the one they have; a new person needs one.
     const keepsOwn = fill.managerId === null && fill.by === "existing person";
     if (
@@ -385,7 +382,7 @@ export async function fillHire(
       typeof fill.managerId !== "string" &&
       !keepsOwn
     ) {
-      await requirePersonManager(transaction, hire.managerId);
+      await requirePersonManager(transaction, hire.managerId, actor.user.id);
     }
     if (typeof fill.managerId === "string") {
       await checkFillManager(transaction, fill.managerId, actor.user.id);
@@ -514,32 +511,6 @@ function requireFillRights(actor: Actor): void {
   }
 }
 
-// Refuses changing a fill any of whose records someone other than the actor holds.
-async function refuseHeldFill(
-  transaction: Transaction,
-  actor: Actor,
-  fill: Fill,
-): Promise<void> {
-  const [held] = [
-    ...(
-      await readHeld(transaction, "person", actor.user.id, fill.people)
-    ).values(),
-    ...(
-      await readHeld(
-        transaction,
-        "planned-hire",
-        actor.user.id,
-        fill.plannedHires,
-      )
-    ).values(),
-  ];
-  if (held !== undefined) {
-    throw new ConflictError(
-      `${held.holder} is changing part of this fill of a planned hire; it can be changed once they publish or discard their changes`,
-    );
-  }
-}
-
 const discardIn = (transaction: Transaction, actor: Actor, asked: Asked) =>
   asked.kind === "person"
     ? discardPersonDraftIn(transaction, actor, asked.id)
@@ -576,10 +547,7 @@ async function discardWithFill(
   asked: Asked,
 ): Promise<Change[]> {
   const fill = await fillOf(transaction, actor, asked);
-  if (fill !== undefined) {
-    requireFillRights(actor);
-    await refuseHeldFill(transaction, actor, fill);
-  }
+  if (fill !== undefined) requireFillRights(actor);
   await refuseDiscardingAsked(transaction, actor, asked);
   if (fill === undefined) return discardIn(transaction, actor, asked);
   const others = (kind: Asked["kind"], ids: readonly string[]) =>
@@ -632,7 +600,6 @@ async function resubmitWithFill(
   };
   if (fill !== undefined) {
     requireFillRights(actor);
-    await refuseHeldFill(transaction, actor, fill);
   }
   const hireDrafts = await readHireDrafts(
     transaction,

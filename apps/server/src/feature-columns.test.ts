@@ -419,10 +419,16 @@ describe("keeping each table's columns apart", () => {
         listId,
       })
     ).json<{ field: Field }>();
-    const inDrafts = await draftedValues(test.connection, field.id, "people");
+    const inDrafts = await draftedValues(
+      test.connection,
+      field.id,
+      "people",
+      undefined,
+    );
     expect(inDrafts.every(({ adds, hire }) => hire || !adds)).toBe(true);
     expect(
-      (await draftedValues(test.connection, field.id, "features")).length,
+      (await draftedValues(test.connection, field.id, "features", undefined))
+        .length,
     ).toBeGreaterThan(0);
   });
 });

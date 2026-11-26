@@ -39,7 +39,7 @@ import {
   rejectionChange,
   unseenDraft,
 } from "./draft-records.ts";
-import { refuseHeldDecision, rejectedIn, writeDraft } from "./drafts.ts";
+import { rejectedIn, writeDraft } from "./drafts.ts";
 import { takenEmployeeIds } from "./drafted-values.ts";
 import { reassignReports, text } from "./reporting.ts";
 import {
@@ -85,7 +85,6 @@ async function seenHires(
       throw new ForbiddenError(unseenDraft);
     }
   }
-  await refuseHeldDecision(transaction, recordType, ids);
   return { found, live, tierOf };
 }
 
@@ -159,7 +158,7 @@ export async function approveHiresIn(
     // and the hire allocations since, which filling can't move yet. Its teams and leads go to them.
     if (unfilled(before ?? {}) && typeof hire.filledBy === "string") {
       await refuseFillingAllocated(transaction, id);
-      await refuseFillingInTeamDrafts(transaction, id, today);
+      await refuseFillingInTeamDrafts(transaction, id, today, undefined);
       const [filler] = await transaction
         .select({
           id: people.id,
@@ -226,7 +225,12 @@ export async function approveHiresIn(
       ? [id]
       : [],
   );
-  if (await hiresReportTo(transaction, unmarked, { drafted: false })) {
+  if (
+    await hiresReportTo(transaction, unmarked, {
+      drafted: false,
+      editor: undefined,
+    })
+  ) {
     throw new ConflictError(reassignReports);
   }
   made.push(
@@ -236,6 +240,7 @@ export async function approveHiresIn(
     transaction,
     removed,
     onTeamsRefusals.plannedHire,
+    undefined,
   );
   made.push(...(await teamChangesRemoving(transaction, actor, removed, today)));
   for (const chunk of inChunks(removed)) {
@@ -336,8 +341,14 @@ export async function undoHireDrafts(
         !(await fitOffered(transaction, columns, [hire]))) ||
       !(await managerAllowed(transaction, hire?.managerId, editor)) ||
       (typeof hire?.requisition === "string" &&
-        (await takenEmployeeIds(transaction, [hire.requisition], [record.id]))
-          .length > 0)
+        (
+          await takenEmployeeIds(
+            transaction,
+            [hire.requisition],
+            [record.id],
+            undefined,
+          )
+        ).length > 0)
     ) {
       throw new ConflictError(changedSince);
     }
@@ -346,7 +357,10 @@ export async function undoHireDrafts(
     if (
       now?.isManager === true &&
       hire?.isManager !== true &&
-      (await hiresReportTo(transaction, [record.id], { drafted: true }))
+      (await hiresReportTo(transaction, [record.id], {
+        drafted: true,
+        editor: undefined,
+      }))
     ) {
       throw new ConflictError(changedSince);
     }

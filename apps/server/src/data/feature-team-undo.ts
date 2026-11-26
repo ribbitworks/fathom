@@ -110,11 +110,12 @@ export async function undoTeamDrafts(
       .map(({ id }) => id),
     actor,
   );
-  const names = await readTeamNames(transaction);
+  const names = await readTeamNames(transaction, actor.user.id);
   const everyone = await readMembers(
     transaction,
     undone.flatMap(({ team }) => peopleNamed(team)),
     today,
+    actor.user.id,
   );
   for (const { id, team, now } of undone) {
     refuseDaysPutBack(actor, team, now, today);

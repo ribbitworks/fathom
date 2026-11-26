@@ -182,7 +182,6 @@ Covered by [REL-39](releases-manual-test.md#rel-39-a-release-is-added-to-a-sched
   - **Expected:**
     - After the page reloads, the **Schedules** tab is chosen.
     - The table shows `Testing Schedule`, 'Platform', 'Patches' and 'Field Apps', in that order, under no heading.
-    - 'Platform' has a grey lock in its slot.
     - 'Patches' has a yellow dot in its slot, and the yellow **Retired** box follows its name.
     - There is no **New schedule** button.
   - **Notes:**
@@ -360,9 +359,9 @@ Proved by automated tests in `apps/web/src/releases-page-schedules.test.tsx`.
     - The control reads "Hide earlier cycles", and has the focus.
   - **Notes:**
 
-#### REL-33: A Schedule Is Changed Only While Nobody Holds It and It Isn't Retiring
+#### REL-33: A Schedule Others Are Changing Can Be Changed, and a Retiring One Restored
 
-Covered by [DRAFT-16](unpublished-changes-manual-test.md#draft-16-a-record-someone-else-is-changing-is-held) in Unpublished Changes, which reads the lock and who holds the record. That a retired schedule offers **Restore** is proved by automated tests in `apps/web/src/releases-page-schedule-details.test.tsx`.
+Covered by [DRAFT-16](unpublished-changes-manual-test.md#draft-16-several-people-can-change-the-same-record) in Unpublished Changes, which changes a record someone else is changing. That a retired schedule offers **Restore** is proved by automated tests in `apps/web/src/releases-page-schedule-details.test.tsx`.
 
 #### REL-34: A Schedule Is Changed From Its Details
 
@@ -375,7 +374,7 @@ Covered by [REL-08](#rel-08-cycles-change-only-from-the-start-of-a-cycle), which
 **Preconditions:** Signed in with this account. **Releases** page open on the **Schedules** tab.
 
 - [ ] `0012` Select 'Field Apps' in the table.
-  - **Expected:** The side panel opens on 'Field Apps', with no lock and no **Retired** box.
+  - **Expected:** The side panel opens on 'Field Apps', with no **Retired** box.
   - **Notes:**
 
 - [ ] `482D` Point at the **Schedule ends** row.

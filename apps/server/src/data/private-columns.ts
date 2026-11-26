@@ -212,7 +212,7 @@ export async function changeColumn(
     if (after.listId !== null && after.listId !== before.listId) {
       await checkLiveLists(transaction, [after.listId]);
     }
-    await checkValuesFit(transaction, before, after);
+    await checkValuesFit(transaction, before, after, actor.user.id);
     await transaction
       .update(fields)
       .set({
