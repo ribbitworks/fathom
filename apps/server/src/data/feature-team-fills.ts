@@ -177,24 +177,31 @@ export async function readTeamsCarried(
   );
 }
 
-// The team drafts, published or not, a fill of the hire waits on, as teamDraftsBlockingFill sets
-// out. A team the hire leads is one it is on.
+// The team drafts, as the editor, when given, sees them, a fill of the hire waits on, as
+// teamDraftsBlockingFill sets out. A team the hire leads is one it is on.
 export async function teamDraftsBeforeFill(
   reader: Reader,
   hireId: string,
   today: string,
+  editor: string | undefined,
 ): Promise<string[]> {
   const hireTeams = [...(await teamsOfHires(reader, [hireId], today)).keys()];
-  return teamDraftsBlockingFill(await teamDraftsOf(reader), hireTeams, hireId);
+  return teamDraftsBlockingFill(
+    await teamDraftsOf(reader, editor),
+    hireTeams,
+    hireId,
+  );
 }
 
-// Refuses filling a planned hire while a team draft it waits on remains.
+// Refuses filling a planned hire while a team draft it waits on, as the editor, when given, sees
+// them, remains.
 export async function refuseFillingInTeamDrafts(
   reader: Reader,
   hireId: string,
   today: string,
+  editor: string | undefined,
 ): Promise<void> {
-  if ((await teamDraftsBeforeFill(reader, hireId, today)).length > 0) {
+  if ((await teamDraftsBeforeFill(reader, hireId, today, editor)).length > 0) {
     throw new ConflictError(inTeamDraftRefusal);
   }
 }

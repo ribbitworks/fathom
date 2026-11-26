@@ -333,32 +333,34 @@ describe("what people's drafts use stays while they use it", () => {
     }
   });
 
-  it("refuses using a new list, column, or choice another editor is changing, unpublished", async () => {
+  it("uses a new list, column, or choice another editor is changing, unpublished", async () => {
     const { list, choices, field } = await addedColumn();
     const [alpha] = choiceIds(choices);
     const other = await test.signedIn("workforce-administrator");
     const hold = (url: string, body: object) =>
       test.request(other.cookie, "PUT", url, body, { publish: false });
     await hold(`/api/lists/${list.id}/choices/${String(alpha)}`, {
-      label: "Alpha Held",
+      label: "Alpha Private",
     });
     await hold(`/api/people/columns/${field.id}`, {
-      name: unique("Fictional Held Column"),
+      name: unique("Fictional Private Column"),
       listId: list.id,
     });
-    const person = {
-      preferredName: unique("Fictional Person"),
-      employeeId: unique("U"),
-      positionId: testPosition,
-    };
     for (const values of [
       { [field.id]: [] },
       { [field.id]: [String(alpha)] },
     ]) {
-      const refused = await send("POST", "/api/people", {
-        people: [{ ...person, values }],
+      const added = await send("POST", "/api/people", {
+        people: [
+          {
+            preferredName: unique("Fictional Person"),
+            employeeId: unique("U"),
+            positionId: testPosition,
+            values,
+          },
+        ],
       });
-      expect(refused.statusCode, JSON.stringify(values)).toBe(409);
+      expect(added.statusCode, added.body).toBe(201);
     }
     const second = (
       await send("POST", "/api/lists", {
@@ -369,7 +371,7 @@ describe("what people's drafts use stays while they use it", () => {
     expect(
       (
         await hold(`/api/lists/${second.id}`, {
-          name: unique("Fictional Held List"),
+          name: unique("Fictional Private List"),
           visibility: "general",
         })
       ).statusCode,
@@ -378,7 +380,8 @@ describe("what people's drafts use stays while they use it", () => {
       name: unique("Fictional Column"),
       listId: second.id,
     });
-    expect(column.statusCode).toBe(409);
+    expect(column.statusCode, column.body).toBeLessThan(300);
+    await test.request(other.cookie, "POST", "/api/unpublished/discard");
   });
 
   it("refuses undoing the drafts adding a choice or a column people's drafts use", async () => {
@@ -438,32 +441,50 @@ describe("approving a draft with the drafts it uses", () => {
     expect(await isLive(listItems, beta as string)).toBe(true);
   });
 
-  it("approves nothing when someone is changing a draft it uses", async () => {
-    const { list, choices, field } = await addedColumn();
-    const [alpha] = choiceIds(choices);
-    const id = await personWith({ [field.id]: [String(alpha)] });
+  it("approves it while someone else is changing a draft it uses, unpublished", async () => {
     const other = await test.signedIn("workforce-administrator");
-    const change = (method: Method, url: string, body: object) =>
-      test.request(other.cookie, method, url, body, { publish: false });
-    for (const [url, body] of [
-      [`/api/lists/${list.id}`, { name: list.name, description: "Held" }],
-      [
-        `/api/lists/${list.id}/choices/${String(alpha)}`,
-        { label: "Alpha held", description: "" },
-      ],
-      [`/api/people/columns/${field.id}`, { name: unique("Held Column") }],
-    ] as const) {
-      const held = await change("PUT", url, {
-        visibility: "general",
-        listId: list.id,
-        multiple: false,
-        required: false,
-        ...body,
-      });
-      expect(held.statusCode, held.body).toBe(200);
-      const refused = await decide("approval", { people: [id] });
-      expect(refused.statusCode, url).toBe(409);
-      expect(await isLive(people, id)).toBe(false);
+    for (const changing of ["list", "choice", "column"] as const) {
+      // Given a person's draft using a new list, choice and column, one of which someone else is
+      // changing
+      const { list, choices, field } = await addedColumn();
+      const [alpha] = choiceIds(choices);
+      const id = await personWith({ [field.id]: [String(alpha)] });
+      const [url, body]: [string, object] =
+        changing === "list"
+          ? [
+              `/api/lists/${list.id}`,
+              { name: list.name, description: "Fictional" },
+            ]
+          : changing === "choice"
+            ? [
+                `/api/lists/${list.id}/choices/${String(alpha)}`,
+                { label: "Alpha private", description: "" },
+              ]
+            : [
+                `/api/people/columns/${field.id}`,
+                { name: unique("Fictional Private Column") },
+              ];
+      const changed = await test.request(
+        other.cookie,
+        "PUT",
+        url,
+        {
+          visibility: "general",
+          listId: list.id,
+          multiple: false,
+          required: false,
+          ...body,
+        },
+        { publish: false },
+      );
+      expect(changed.statusCode, changed.body).toBe(200);
+
+      // When the person's draft is approved
+      const approved = await decide("approval", { people: [id] });
+
+      // Then it is approved with the drafts it uses
+      expect(approved.statusCode, approved.body).toBe(200);
+      expect(await isLive(people, id)).toBe(true);
       await test.request(other.cookie, "POST", "/api/unpublished/discard");
     }
   });

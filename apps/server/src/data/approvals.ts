@@ -41,12 +41,7 @@ import {
   rejectionChange,
   unseenDraft,
 } from "./draft-records.ts";
-import {
-  lockDrafts,
-  readPersonDrafts,
-  refuseHeldDecision,
-  rejectedIn,
-} from "./drafts.ts";
+import { lockDrafts, readPersonDrafts, rejectedIn } from "./drafts.ts";
 import {
   draftKeys,
   readDraftAuthors,
@@ -148,7 +143,6 @@ async function seenAsked(
     }
     if (sight === "part") throw new ForbiddenError(unseenDraft);
   }
-  await refuseHeldDecision(transaction, "person", ids);
   return { columns, found, live };
 }
 
@@ -330,10 +324,15 @@ async function approvePeopleIn(
   const removed = ids.filter(
     (id) => live.has(id) && wanted.get(id)?.person === undefined,
   );
-  await refuseRemovingManagers(transaction, removed);
-  await refuseRemovingHiresPeople(transaction, removed);
+  await refuseRemovingManagers(transaction, removed, undefined);
+  await refuseRemovingHiresPeople(transaction, removed, undefined);
   await refuseRemovingNamed(transaction, "person", removed, actor);
-  await refuseRemovingOnTeams(transaction, removed, onTeamsRefusals.person);
+  await refuseRemovingOnTeams(
+    transaction,
+    removed,
+    onTeamsRefusals.person,
+    undefined,
+  );
   made.push(...(await removeAllocationsOf(transaction, "personId", removed)));
   await apply(transaction, actor, wanted);
   await applyReporting(transaction, wanted, today);
@@ -346,7 +345,10 @@ async function approvePeopleIn(
   await refuseUnmarkingManagers(transaction, unmarked, today, {
     drafted: false,
   });
-  await refuseUnmarkingHireManagers(transaction, unmarked, { drafted: false });
+  await refuseUnmarkingHireManagers(transaction, unmarked, {
+    drafted: false,
+    editor: undefined,
+  });
   for (const chunk of inChunks([...ids])) {
     await transaction
       .delete(drafts)

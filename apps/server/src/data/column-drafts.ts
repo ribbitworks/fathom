@@ -53,6 +53,7 @@ import {
   discardDrafts,
   draftingWith,
   lockDrafts,
+  refuseClassMoveWhileHeld,
   reopened,
   writeDraft,
 } from "./drafts.ts";
@@ -85,7 +86,6 @@ import {
   columnEditor,
   policyOf,
   readColumnsState,
-  refuseHeldIn,
   refuseSensitivePlanColumn,
   refuseUnseenLinkedTable,
   seesLinksOf,
@@ -248,6 +248,7 @@ export async function createField(
       transaction,
       { ...columnRow(id, field), required: false },
       request,
+      actor.user.id,
     );
     const changeSetId = await saveFieldDraft(
       transaction,
@@ -283,7 +284,6 @@ function changeableField(
   ) {
     throw new NotFoundError(noField);
   }
-  refuseHeldIn(state.held.fields.get(id));
   const field = draftedField(state, id);
   if (field === undefined) throw new ConflictError(toBeRemoved);
   return field;
@@ -328,7 +328,7 @@ async function changeField(
   // The live values are checked against the live column, so a change already drafted is checked
   // again here.
   const current = columnRow(id, live ?? { ...field, required: false });
-  await checkValuesFit(transaction, current, request);
+  await checkValuesFit(transaction, current, request, actor.user.id);
   if (request.listId !== undefined && request.listId !== current.listId) {
     await checkList(transaction, state, request.listId, badRequest);
   }
@@ -380,8 +380,11 @@ async function classifyAddedField(
 ): Promise<string | null> {
   // A column that isn't live is only ever a draft adding it.
   const field = draftedField(state, id);
-  if (field === undefined) throw new NotFoundError(noField);
+  if (field === undefined || !seesLinksOf(state, actor, id)) {
+    throw new NotFoundError(noField);
+  }
   columnEditor(actor, columnTableOf(field.tableName));
+  refuseClassMoveWhileHeld(state.held.fields.get(id));
   const row = columnRow(id, field);
   if (row.visibility === null) throw new BadRequestError(takesListsClass);
   const { unit, calculation } = typeOf(field).settings(field);
@@ -435,7 +438,7 @@ export async function moveColumnClass(
     if (row === undefined) {
       return classifyAddedField(transaction, actor, state, id, to);
     }
-    refuseHeldIn(state.held.fields.get(id));
+    refuseClassMoveWhileHeld(state.held.fields.get(id));
     if (draftedField(state, id) === undefined) {
       throw new ConflictError(toBeRemoved);
     }
@@ -495,8 +498,8 @@ function discardingField(state: ColumnsState, id: string): Change[] {
   ];
 }
 
-// Refuses discarding a column drafted to be added while people's drafts, published or not, give
-// anyone a value in it, as the editor sees the drafts.
+// Refuses discarding a column drafted to be added while people's drafts, as the editor sees them,
+// give anyone a value in it.
 async function refuseIfDraftsFill(
   transaction: Transaction,
   editor: string,
@@ -561,7 +564,6 @@ function draftOf(
   ) {
     throw new NotFoundError("There is no such draft");
   }
-  refuseHeldIn(state.held.fields.get(target.id));
   const draft = state.fieldDrafts.get(target.id);
   if (draft === undefined) throw new NotFoundError("There is no such draft");
   return draft;

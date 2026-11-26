@@ -38,9 +38,9 @@ export async function changeMemberTeams(
 ): Promise<string | null> {
   return changingTeams(database, actor, asOf, async (transaction, today) => {
     requireView(actor, "featureAssignments");
-    const person = (await readMembers(transaction, [personId], today)).get(
-      personId,
-    );
+    const person = (
+      await readMembers(transaction, [personId], today, actor.user.id)
+    ).get(personId);
     if (person === undefined) {
       throw new NotFoundError(noPerson);
     }
@@ -59,7 +59,13 @@ export async function changeMemberTeams(
         const teamChange = member
           ? { add: [personId] }
           : { remove: [personId] };
-        const everyone = await readNamedIn(transaction, now, teamChange, today);
+        const everyone = await readNamedIn(
+          transaction,
+          now,
+          teamChange,
+          today,
+          actor.user.id,
+        );
         // Whether the day needs Personal details is judged team by team, since one may hold its
         // lead's day with the change, as drafting does.
         const from = fromDay(

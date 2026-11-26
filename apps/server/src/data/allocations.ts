@@ -10,7 +10,6 @@ import {
   featureTeams,
   listItems,
   people,
-  privateChanges,
   type Reader,
 } from "@fathom/db";
 import {
@@ -437,7 +436,7 @@ export async function readAllocations(
 }
 
 // The allocation a change is to: the one its person or planned hire already has to its work, as
-// anyone's drafts, published or not, make it, or a new one.
+// the drafts make it, or a new one.
 function allocationFor(
   state: RecordsState,
   change: AllocationChange,
@@ -521,7 +520,6 @@ export async function changeAllocation(
     const work = workOf(change);
     checkWork(state, work);
     const { bounds, called } = await boundsFor(transaction, change, today);
-    // Someone else's unpublished changes to it, if any, refuse the change as they hold it.
     const made = allocationFor(state, change);
     const id = made ?? randomUUID();
     const before = monthsOf(versionOf(state, type, id));
@@ -620,7 +618,7 @@ export async function checkAllocationsAsked(
 }
 
 // The allocations of the people or planned hires given, live, and whether any of them, or any only
-// drafted to be added, has a draft, published or not.
+// drafted to be added, has a published draft.
 async function allocationsOf(
   reader: Reader,
   column: "personId" | "plannedHireId",
@@ -636,32 +634,24 @@ async function allocationsOf(
       ]),
     );
   const liveIds = rows.map(({ id }) => id);
-  const naming = (table: typeof drafts | typeof privateChanges) =>
-    and(
-      eq(table.recordType, type),
-      or(
-        liveIds.length === 0 ? undefined : inArray(table.recordId, liveIds),
-        inArray(sql`${table.fields}->>${column}`, [...ids]),
-      ),
-    );
   const [published] = await reader
     .select({ id: drafts.recordId })
     .from(drafts)
-    .where(naming(drafts))
+    .where(
+      and(
+        eq(drafts.recordType, type),
+        or(
+          liveIds.length === 0 ? undefined : inArray(drafts.recordId, liveIds),
+          inArray(sql`${drafts.fields}->>${column}`, [...ids]),
+        ),
+      ),
+    )
     .limit(1);
-  const [unpublished] = await reader
-    .select({ id: privateChanges.recordId })
-    .from(privateChanges)
-    .where(naming(privateChanges))
-    .limit(1);
-  return {
-    rows,
-    drafted: published !== undefined || unpublished !== undefined,
-  };
+  return { rows, drafted: published !== undefined };
 }
 
 // Removes the allocations of the people or planned hires being removed, and returns the changes,
-// refusing while any of them has a draft, published or not, since it would be left with nobody.
+// refusing while any of them has a published draft, since it would be left with nobody.
 export async function removeAllocationsOf(
   transaction: Transaction,
   column: "personId" | "plannedHireId",
