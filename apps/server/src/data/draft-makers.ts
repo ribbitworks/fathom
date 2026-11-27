@@ -17,6 +17,7 @@ import {
 } from "@fathom/db";
 import {
   draftsChangedBy,
+  inCountedOrder,
   type DraftKind,
   endsDraft,
   draftKey,
@@ -30,7 +31,7 @@ import { ForbiddenError } from "../errors.ts";
 import { kindsWhere, listedKinds, makerKinds } from "./change-set-kinds.ts";
 import type { Draft } from "./draft-records.ts";
 import { closedByGone } from "./gone-sets.ts";
-import { madeInOrder } from "./history-order.ts";
+import { madeInOrder, timesOf, whenPublished } from "./history-order.ts";
 
 const discardRefusal = "Only someone who changed this draft can discard it.";
 
@@ -173,7 +174,10 @@ async function draftHistory(
       madeBy: users.name,
       madeAs: roles.name,
       makerId: changeSets.madeBy,
-      madeAt: changeSets.madeAt,
+      // When others could first see it, as the order counts it.
+      madeAt: whenPublished,
+      id: changes.id,
+      ...timesOf,
     })
     .from(changes)
     .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
@@ -188,7 +192,9 @@ async function draftHistory(
       ),
     )
     .orderBy(...madeInOrder);
-  return rows.filter((row) => !row.unpublished || own.has(row.recordId));
+  return inCountedOrder(rows, makerKinds).filter(
+    (row) => !row.unpublished || own.has(row.recordId),
+  );
 }
 
 // Who changed each record's draft, and when, from the changes to it the reader may see, so a hidden
@@ -306,6 +312,8 @@ export async function refuseOwnDrafts(
           kind: changeSets.kind,
           makerId: changeSets.madeBy,
           keepsDraft: changes.keepsDraft,
+          id: changes.id,
+          ...timesOf,
         })
         .from(changes)
         .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
@@ -324,7 +332,13 @@ export async function refuseOwnDrafts(
           ),
         )
         .orderBy(...madeInOrder);
-      if (draftsChangedBy(rows, actor.user.id, makerKinds).size > 0) {
+      if (
+        draftsChangedBy(
+          inCountedOrder(rows, makerKinds),
+          actor.user.id,
+          makerKinds,
+        ).size > 0
+      ) {
         throw new ForbiddenError(
           "Drafts changed by the approver need another approver",
         );
