@@ -5,6 +5,7 @@
 
 import {
   changes,
+  changeSets,
   type Database,
   drafts,
   fieldOfValue,
@@ -63,6 +64,7 @@ import {
   viewsNow,
 } from "./views.ts";
 import { type Facts, namesMembers, strings } from "./history-names.ts";
+import { madeInOrder } from "./history-order.ts";
 import { ownPrivateChanges } from "./private-history.ts";
 
 // Configuration is seen by those who may open the configuration pages, and people by those who may
@@ -385,6 +387,7 @@ export async function notCurrentAmong(
         newValue: changes.newValue,
       })
       .from(changes)
+      .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
       .where(
         and(
           eq(changes.recordType, "person"),
@@ -392,7 +395,7 @@ export async function notCurrentAmong(
           inArray(changes.recordId, chunk),
         ),
       )
-      .orderBy(asc(changes.id))) {
+      .orderBy(...madeInOrder)) {
       // Removing someone records the dates they had; any other change records the dates it set.
       dates.set(recordId, {
         ...dates.get(recordId),
