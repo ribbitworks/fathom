@@ -106,6 +106,7 @@ import { createListAccess, type ListAccess } from "./configuration-access.ts";
 
 export type { PlanAdding, PlanKind, PlanRecordRequest } from "./projects.ts";
 export { firstOffered } from "./built-in-lists.ts";
+export { makerKinds } from "./change-set-kinds.ts";
 
 export interface DataAccess {
   // Fails, with a message naming the settings to check, unless the database can be queried.
