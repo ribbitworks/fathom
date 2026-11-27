@@ -30,7 +30,7 @@ import {
   lastDayOfMonth,
 } from "@fathom/shared";
 import type { Actor } from "@fathom/server/access";
-import { createDataAccess } from "@fathom/server/data";
+import { createDataAccess, makerKinds } from "@fathom/server/data";
 import { and, eq, gt, inArray, isNull, max, ne, or, sql } from "drizzle-orm";
 import { accountDomain, personaAccounts, personaActor } from "./accounts.ts";
 
@@ -94,7 +94,7 @@ export async function discardAsMaker(
   // Fathom's own changes name no account, so count for no one.
   const last = history
     .filter(({ makerId }) =>
-      draftsChangedBy(history, String(makerId)).has(recordId),
+      draftsChangedBy(history, String(makerId), makerKinds).has(recordId),
     )
     .slice(-1)
     .map(({ makerId, name, email }) => ({
