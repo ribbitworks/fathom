@@ -249,6 +249,7 @@ async function readBatch(
     : {
         people: await notCurrentAmong(
           database,
+          actor,
           [
             ...new Set([
               ...rows.flatMap(peopleNamedBy),
