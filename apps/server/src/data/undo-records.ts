@@ -340,8 +340,14 @@ export async function remove(
   await transaction.delete(table).where(eq(table.id, record.id));
 }
 
+// A change as stored or as made, enough to reverse it.
+type Reversible = Pick<
+  StoredChange,
+  "recordId" | "action" | "field" | "oldValue" | "newValue"
+> & { recordType: string; tier: string; draft?: boolean | undefined };
+
 // The changes undoing makes: each change reversed, in the opposite order.
-export function reversed(rows: readonly StoredChange[]): Change[] {
+export function reversed(rows: readonly Reversible[]): Change[] {
   const opposite = new Map<string, Change["action"]>([
     ["created", "deleted"],
     ["deleted", "created"],
@@ -354,6 +360,6 @@ export function reversed(rows: readonly StoredChange[]): Change[] {
     tier: storedTier(row.tier),
     oldValue: row.newValue,
     newValue: row.oldValue,
-    draft: row.draft,
+    ...(row.draft === undefined ? {} : { draft: row.draft }),
   }));
 }
