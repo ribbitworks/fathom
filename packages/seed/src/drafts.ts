@@ -68,7 +68,11 @@ export async function discardAsMaker(
 ): Promise<void> {
   const history = await database
     .select({
+      id: changes.id,
+      takesBack: changes.takesBack,
+      recordType: changes.recordType,
       recordId: changes.recordId,
+      field: changes.field,
       draft: changes.draft,
       kind: changeSets.kind,
       keepsDraft: changes.keepsDraft,
@@ -94,7 +98,11 @@ export async function discardAsMaker(
   // Fathom's own changes name no account, so count for no one.
   const last = history
     .filter(({ makerId }) =>
-      draftsChangedBy(history, String(makerId), makerKinds).has(recordId),
+      draftsChangedBy(
+        history.map((change) => ({ ...change, counts: true })),
+        String(makerId),
+        makerKinds,
+      ).has(recordId),
     )
     .slice(-1)
     .map(({ makerId, name, email }) => ({
