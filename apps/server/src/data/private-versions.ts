@@ -49,7 +49,8 @@ import { readLiveTeams, readTeamDrafts } from "./feature-team-reads.ts";
 import { seesLinksTo } from "./column-types.ts";
 import { readToday } from "./settings.ts";
 import { type Transaction } from "./changes.ts";
-import { chunksByKind, madeInOrder, openChangeSets } from "./draft-makers.ts";
+import { chunksByKind, openChangeSets } from "./draft-makers.ts";
+import { madeInOrder } from "./history-order.ts";
 import { readFills } from "./fills.ts";
 import {
   changeKey,
