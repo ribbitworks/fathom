@@ -42,6 +42,7 @@ describe("values in added columns", () => {
       texts: {},
       days: {},
       linked: {},
+      durations: {},
     });
   });
 
