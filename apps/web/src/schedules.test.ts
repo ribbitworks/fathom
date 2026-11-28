@@ -12,6 +12,7 @@ import {
   cycleChanges,
   cycleTwins,
   durationWords,
+  keptPatterns,
   laterCyclesFrom,
   lengthNow,
   nextRelease,
@@ -121,6 +122,27 @@ describe("the cycles in force", () => {
       patternOn(stream, "2027-08-01")?.id,
       patternOn(stream, "2026-01-01")?.id,
     ]).toEqual(["p2", fictionalPattern().id]);
+  });
+
+  it("leave out a pattern drafted to be removed, but keep one whose removal was rejected", () => {
+    const removed = fictionalPattern({
+      id: "p2",
+      startsOn: "2027-07-01",
+      draft: recordDraft({ action: "deleted" }),
+    });
+    const kept = fictionalPattern({
+      id: "p3",
+      startsOn: "2028-01-01",
+      draft: recordDraft({ action: "deleted", state: "rejected" }),
+    });
+    const stream = fictionalStream({
+      patterns: [fictionalPattern(), removed, kept],
+    });
+    expect(keptPatterns(stream).map(({ id }) => id)).toEqual([
+      fictionalPattern().id,
+      "p3",
+    ]);
+    expect(patternOn(stream, "2028-02-01")?.id).toBe("p3");
   });
 });
 
