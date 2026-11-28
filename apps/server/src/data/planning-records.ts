@@ -14,19 +14,20 @@ import { columnsWithAdded } from "./added-columns.ts";
 import { checkBuiltInChoice, firstOfferedOrRefused } from "./built-in-lists.ts";
 import type { Reader } from "@fathom/db";
 import type { Transaction } from "./changes.ts";
-import { type Recorded, same } from "./draft-records.ts";
+import type { Recorded } from "./draft-records.ts";
 import { checkTeamsForFeatures } from "./feature-team-removals.ts";
 import {
   askedColumnValues,
   checkedValues,
   type ChoiceRow,
+  changedChoices,
   choicesAskedFor,
   refuseUnfilled,
   valuesOf,
 } from "./person-fields.ts";
 import { keptNote } from "./records.ts";
 import { text } from "./reporting.ts";
-import { type ColumnInfo, valueField } from "./values.ts";
+import type { ColumnInfo } from "./values.ts";
 
 export type PlanningTable = Exclude<ColumnTable, "people">;
 
@@ -209,17 +210,8 @@ export async function checkPlanningDraft(
       await checkBuiltInChoice(transaction, list, chosen, before?.[field]);
     }
   }
-  const values = valuesOf(after);
-  const asked = Object.fromEntries(
-    columns
-      .filter(
-        ({ id, type }) =>
-          type === "choice" &&
-          !same(after[valueField(id)], before?.[valueField(id)]),
-      )
-      .map(({ id }) => [id, values.get(id) ?? []]),
-  );
   /* eslint-enable security/detect-object-injection */
+  const asked = changedChoices(columns, after, before);
   checkedValues(
     columns,
     known ?? (await choicesAskedFor(transaction, editor, [{ values: asked }])),

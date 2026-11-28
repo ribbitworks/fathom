@@ -113,8 +113,12 @@ export async function checkTeamDraft(
     dayRefusals,
   );
   /* eslint-enable security/detect-object-injection */
-  // A lead changes only where the change gives another than the draft had, and the team had live.
-  if (leadId === text(team?.leadId) || leadId === text(live?.leadId)) return;
+  // A lead the team has live is no change; one the draft already had is checked again only where
+  // the change gives it another day.
+  const leadKept =
+    leadId === text(team?.leadId) &&
+    same(leadDatesOf(after), leadDatesOf(team));
+  if (leadKept || leadId === text(live?.leadId)) return;
   const [leadDay] = Object.values(leadDatesOf(after));
   if (leadDay !== undefined) {
     await refuseLeadDayOutOfOrder(transaction, id, leadDay);
