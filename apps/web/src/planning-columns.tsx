@@ -29,7 +29,6 @@ import { choice } from "./lists.ts";
 import { decimalUpTo } from "./numbers.ts";
 import {
   addedColumn,
-  drawnFields,
   type AddedColumns,
   cellRequest,
 } from "./added-columns.ts";
@@ -261,13 +260,13 @@ export function planningColumns<Rec extends Planned>(
 export function inGroupsThenAdded<Rec extends Planned>(
   builtIn: readonly Column<Rec, PlanChange>[],
   groups: readonly ColumnGroup[],
-  { fields, lists, order }: AddedColumns,
+  { fields, lists, order, linkable }: AddedColumns,
 ): Column<Rec, PlanChange>[] {
   return [
     ...inGroupOrder(builtIn, groups),
     ...inOrder(
-      drawnFields(fields).map((added) =>
-        addedColumn<Rec, CellChange>(added, lists),
+      fields.map((added) =>
+        addedColumn<Rec, CellChange>(added, lists, linkable),
       ),
       order,
     ),

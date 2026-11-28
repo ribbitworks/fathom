@@ -23,7 +23,8 @@ export const emptyGroup = "";
 // The group of rows with any value, in columns without choices.
 const filledGroup = "filled";
 
-// The groups a value falls in: each choice it holds, its month, or whether it is filled in.
+// The groups a value falls in: each choice or linked record it holds, its month, or whether it is
+// filled in.
 function groupsOf(column: TableColumn<never>, value: CellValue): string[] {
   if (column.kind === "flag") {
     return (value as string[]).length > 0
@@ -31,7 +32,9 @@ function groupsOf(column: TableColumn<never>, value: CellValue): string[] {
       : [emptyGroup];
   }
   if (isEmptyIn(column, value)) return [emptyGroup];
-  if (column.kind === "choice") return [...new Set(value as string[])];
+  if (column.kind === "choice" || column.kind === "record") {
+    return [...new Set(value as string[])];
+  }
   const months = monthsOf(column);
   return months === undefined ? [filledGroup] : [months.of(value)];
 }
@@ -109,13 +112,18 @@ export function countRows<Row>(
   };
 }
 
-// The groups a column's rows fill in, before the empty one: its choices, its months, or Populated.
+// The groups a column's rows fill in, before the empty one: its choices or records, its months, or
+// Populated.
 function filledGroups(
   column: TableColumn<never>,
   held: (group: string) => boolean,
   seen: ReadonlySet<string>,
 ): Group[] {
-  if (column.kind === "choice" || column.kind === "flag") {
+  if (
+    column.kind === "choice" ||
+    column.kind === "record" ||
+    column.kind === "flag"
+  ) {
     return column.choices
       .filter((choice) => choice.retired !== true || held(choice.id))
       .map((choice) => ({

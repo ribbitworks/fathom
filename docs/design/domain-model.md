@@ -277,7 +277,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 ### Tables and Columns
 
 - **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Link field also names the table it links to.
-  - **Built:** columns are built on People, planned hires, Features, Activities and Proposals, with the field types below. Unique columns and Person fields are not built yet, and no screen offers Link fields yet.
+  - **Built:** columns are built on People, planned hires, Features, Activities and Proposals, with the field types below. Unique columns and Person fields are not built yet.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.
   - **Other types:** a Text, Number, Date, Duration, Checkbox, Web link, Note or Link field has a class of its own.
   - **Link to another table:** names the table it links to, which never changes, and whether it takes one record or several. People's columns link to People, and Features' and Activities' to Features. Proposals' columns link to no table yet, since each table they could link to is read with another permission than the plan's.
@@ -311,7 +311,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 | Checkbox | Yes or No | Yes is kept; No is no value |
 | Link to another table | One record of People or Features, or several | Records that exist; its table never changes |
 
-- **Not built yet:** no screen offers Link to another table, though the server keeps and checks its values, and private pages don't offer it yet. The database holds links to more tables, as [ADR 0005](../adr/0005-flexible-data-model.md#what-is-built) records.
+- **Not built yet:** Link to another table on private pages, and links to tables other than People and Features, which the database already holds, as [ADR 0005](../adr/0005-flexible-data-model.md#what-is-built) records.
 - **Web link:** only http and https addresses, on the internet or a local network, by name or IP address. An address typed without a scheme is taken as https only when its host has a dot. What else is refused, and why, is in the [Security Plan](../security/security-plan.md#tampering).
 - **Note:** what a note may hold, including the one HTML tag it may hold for text colour, is in [Visual Design](visual-design.md#components) under Notes.
 - **Plain text:** built-in text, such as names and a feature's description, and a Text field's value hold no control characters or marks that change which way text runs.

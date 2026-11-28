@@ -146,6 +146,18 @@ export const identified = (
     record,
   }));
 
+// The records a Link to another table column may link to, by ID and name: those Fathom holds, so
+// none still being added, and, no longer offered but still shown where linked, those drafted to be
+// removed.
+export const linkableRecords = (
+  records: readonly (Identified & GridRecord)[],
+): IdentifiedChoice[] =>
+  identified(
+    records.filter(
+      (record) => record.draft?.action !== "created" && !isPending(record),
+    ),
+  ).sort((one, other) => one.label.localeCompare(other.label));
+
 export function RecordName({ record }: { record: Identified }) {
   return (
     <>

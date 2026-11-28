@@ -25,6 +25,11 @@ export const mostColumnsAtOnce = 50;
 
 export const makesPrivatePages: Permission = "private-pages:make";
 
+// The types a page's columns may be: every type but Link to another table, which pages don't offer
+// yet.
+export const pageColumnTypes: readonly FieldType[] =
+  fieldTypeSchema.options.filter((type) => type !== "record");
+
 // The types a page's first column may be, since its value names each row.
 export const rowNamingTypes: readonly FieldType[] = ["number", "text", "date"];
 
@@ -94,11 +99,13 @@ export const savedPrivatePageSchema = z.object({
 });
 
 // A column on a page, as a column on any table is asked for. A choice column draws on a list made
-// on Lists, never on a new one, and a page's columns are never offered on planned hires. A page's
-// columns don't link to other tables yet.
+// on Lists, never on a new one, and a page's columns are never offered on planned hires.
 export const privateColumnRequestSchema = fieldRequestSchema
   .refine(({ newList }) => newList === undefined, "Choose a list from Lists")
-  .refine(({ type }) => type !== "record", "A page can't link to a table");
+  .refine(
+    ({ type }) => pageColumnTypes.includes(type),
+    "A page can't link to a table",
+  );
 
 export type PrivateColumnRequest = z.infer<typeof privateColumnRequestSchema>;
 

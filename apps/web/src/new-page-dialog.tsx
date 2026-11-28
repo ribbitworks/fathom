@@ -8,6 +8,7 @@ import {
   fieldTypeSchema,
   personLengths,
   privatePageLengths,
+  pageColumnTypes,
   rowNamingTypes,
   sameName,
 } from "@fathom/shared";
@@ -68,6 +69,10 @@ const pageTypes = typesOffered.filter(({ value }) => value !== "duration");
 
 const namingTypes = typesOffered.filter(({ value }) =>
   rowNamingTypes.includes(value),
+);
+
+const pageTypes = typesOffered.filter(({ value }) =>
+  pageColumnTypes.includes(value),
 );
 
 const isTyped = (column: TypedColumn) => column.name.trim() !== "";

@@ -24,6 +24,7 @@ import {
   customersColumn,
   field,
   namersColumn,
+  linkableRecords,
   newKind,
   type PlanChange,
   planTable,
@@ -177,6 +178,7 @@ export function featureColumns(
     fields,
     lists,
     order,
+    linkable: { features: linkableRecords(choices.features) },
   });
 }
 

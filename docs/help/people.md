@@ -131,11 +131,12 @@ You're done once the fill is approved. The person then takes the hire's place.
 
 1. Select **New column**.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Web link** or **Note**.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Link to another table**, **Web link** or **Note**.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose the list. The column takes the list's class.
 1. To let each person hold more than one of the list's choices, tick **Several choices**.
 1. For any other type, choose the column's **Class**, if your role can set classes.
+1. If you chose **Link to another table**, its **Table** is **People**. To let each person link to more than one person, tick **Several records**.
 1. Tick **Required** if every person must have a value in it.
 1. Select **Add column**.
 
@@ -154,6 +155,20 @@ A **Checkbox** column holds a tick box for each person, as **Has reports** does.
 From the keyboard, move to the cell and press Space or Enter instead. You can also paste **Yes** or **No** into the column, one per row.
 
 You're done when the box shows your change, with a hollow dot until you publish it.
+
+### Link a Person
+
+A **Link to another table** column links each person to people, such as their mentor. A People column links only to People.
+
+1. Select the person's cell in the column, and press Enter.
+1. Type part of a name, and choose the person.
+1. Press Enter to save.
+
+In a column taking several records, choose each one, then press Enter. A person who has left stays where they're linked, but isn't offered again.
+
+Open the person's details to follow a link: each linked name opens that person's details. While someone links to a person, removing that person is refused until the link is taken off.
+
+You're done when the cell shows the name, with a hollow dot until you publish it.
 
 ### Type Text
 

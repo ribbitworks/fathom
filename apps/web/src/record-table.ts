@@ -17,6 +17,7 @@ import type {
   Show,
   Tier,
 } from "@fathom/shared";
+import type { LinkedTable } from "@fathom/shared";
 import type { ReactNode } from "react";
 import { type CellSource, chosenColour } from "./cell-kinds.tsx";
 import type { Credited, DraftField } from "./draft-details.tsx";
@@ -174,6 +175,8 @@ export interface Column<
   // What a record's cell shows in place of its value in words, such as labels in a team's colours,
   // after its colour's square where it has one, in its Live row too, given the record as it is live.
   content?: (record: Rec) => ReactNode;
+  // For a Link to another table column: the table its records are in, so a link opens them there.
+  linksTo?: LinkedTable;
   // The records a choice column offers, so a link to one names it in full, such as a project by its
   // Project ID and name.
   named?: readonly NamingPart["record"][];

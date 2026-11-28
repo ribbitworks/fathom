@@ -34,6 +34,7 @@ export const notEmptyLabels: Record<Kind, string> = {
   note: "Not empty",
   choice: "Not empty",
   flag: "Not empty",
+  record: "Not empty",
   date: "Any date",
   number: "Any number",
   duration: "Any duration",
@@ -49,6 +50,7 @@ export function describeFilter(column: AnyColumn, filter: Filter): string {
   switch (column.kind) {
     case "choice":
     case "flag":
+    case "record":
       parts.push(
         ...column.choices
           .filter((choice) => (filter.any ?? []).includes(choice.id))

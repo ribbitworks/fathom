@@ -97,6 +97,33 @@ const mayManage = (person: Person, today: string) =>
   markedLive(person) &&
   (person.endDate == null || person.endDate >= today);
 
+// The people a Link to another table column may link a row to, by name: those Fathom holds, so
+// neither planned hires nor people still being added, and, no longer offered but still shown where
+// linked, those gone by today or drafted to be removed.
+function linkablePeople(
+  people: readonly Person[],
+  lists: readonly List[],
+  today: string,
+): Choice[] {
+  return byLabel(
+    people
+      .filter(
+        (person) =>
+          !isHire(person) &&
+          person.draft?.action !== "created" &&
+          !isPending(person),
+      )
+      .map((person) =>
+        choice(
+          person.id,
+          rowName(person, lists),
+          person.draft?.action === "deleted" ||
+            (person.endDate != null && person.endDate < today),
+        ),
+      ),
+  );
+}
+
 export const byLabel = (choices: Choice[]) =>
   choices.sort((a, b) => collator.compare(a.label, b.label));
 
@@ -295,6 +322,7 @@ export function columnsFor(
     offeredOn: peopleOnly,
   });
   const [manager, team] = reportingColumns(people, lists, today());
+  const linkable = { people: linkablePeople(people, lists, today()) };
   const featureTeams = featureTeamsColumn(people);
   const position: Column = {
     key: "positionId",
@@ -391,7 +419,7 @@ export function columnsFor(
       ...(featureTeams === undefined ? [] : [featureTeams]),
       // A column's type is the kind of its cells. Nothing is required of a planned hire.
       ...drawnFields(fields).map((field): Column => ({
-        ...addedColumn<Person, RowChange>(field, lists),
+        ...addedColumn<Person, RowChange>(field, lists, linkable),
         requiredOn: (kind: string) => field.required && peopleOnly(kind),
       })),
     ],

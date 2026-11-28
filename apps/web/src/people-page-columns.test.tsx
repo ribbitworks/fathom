@@ -181,6 +181,7 @@ describe("columns", () => {
       "Duration",
       "Checkbox",
       "Choice from a list",
+      "Link to another table",
       "Web link",
       "Note",
     ]);
