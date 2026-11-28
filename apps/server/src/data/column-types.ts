@@ -5,6 +5,10 @@
 
 import {
   type ColumnValue,
+  type Duration,
+  durationSchema,
+  type DurationUnit,
+  durationUnitSchema,
   type ColumnValueMap,
   type ColumnValues,
   type FieldType,
@@ -29,6 +33,8 @@ export interface TypeSettings {
   multiple: boolean;
   // The table a link column links to; null for every other type.
   linkedTable: LinkedTable | null;
+  // The unit a Duration column's bare number takes; null for every other type.
+  unit: DurationUnit | null;
 }
 
 const noLinkedTable = { linkedTable: null } as const;
@@ -79,6 +85,7 @@ const choice: ColumnType = {
     visibility: null,
     multiple: field.multiple === true,
     ...noLinkedTable,
+    unit: null,
   }),
   tier: ({ listId }, listTier) => listTier(String(listId)),
   count: (value) => choices(value).length,
@@ -106,6 +113,10 @@ const withOwnVisibility = (
     listId: null,
     visibility: storedTier(field.visibility),
     multiple: false,
+    unit:
+      type === "duration"
+        ? (durationUnitSchema.safeParse(field.unit).data ?? null)
+        : null,
     ...noLinkedTable,
   }),
   tier: ({ visibility }) => storedTier(visibility),
@@ -268,6 +279,7 @@ const record: ColumnType = {
     listId: null,
     visibility: storedTier(field.visibility),
     multiple: field.multiple === true,
+    unit: null,
     linkedTable: linkedTableSchema.parse(field.linkedTable),
   }),
   tier: ({ visibility }) => storedTier(visibility),
@@ -294,6 +306,17 @@ const record: ColumnType = {
       : linked.ids.map((id) => ({ [linkedValueColumns[linked.table]]: id }));
   },
 };
+// A length is recorded as its amount and unit, which no other type's value holds.
+export const isDuration = (value: unknown): value is Duration =>
+  durationSchema.strict().safeParse(value).success;
+
+const duration = holdingOne({
+  type: "duration",
+  holds: isDuration,
+  map: "durations",
+  shown: ({ amount, unit }) => ({ amount, unit }),
+  row: ({ amount, unit }) => ({ durationAmount: amount, durationUnit: unit }),
+});
 
 export const columnTypes: Readonly<Record<FieldType, ColumnType>> = {
   choice,
@@ -304,6 +327,7 @@ export const columnTypes: Readonly<Record<FieldType, ColumnType>> = {
   text,
   date,
   record,
+  duration,
 };
 
 // The type of column that holds a recorded value, which the value says, or undefined for none.

@@ -102,6 +102,7 @@ const requested = (request: FieldRequest, tableName: unknown): Recorded => ({
   linkedTable: request.linkedTable ?? null,
   multiple: request.multiple,
   required: request.required,
+  unit: request.unit ?? null,
 });
 
 const sameType = "A column's type cannot change";

@@ -10,6 +10,8 @@ import {
   type ColumnValues,
   columnValueMaps,
   type Days,
+  type Duration,
+  type Durations,
   eachColumnValueMap,
   isLink,
   type FieldType,
@@ -34,6 +36,7 @@ import { choicesWithAdded, refuseHeldColumns } from "./added-columns.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import {
   isDate,
+  isDuration,
   isFlag,
   isLinkedRecords,
   isNote,
@@ -232,6 +235,11 @@ const linkedOf = (person: Recorded, shows: Shows): Linked =>
   valuesHolding(person, isLinkedRecords, shows, (held) =>
     Object.values(held).flat(),
   );
+const durationsOf = (person: Recorded, shows: Shows): Durations =>
+  valuesHolding(person, isDuration, shows, ({ amount, unit }) => ({
+    amount,
+    unit,
+  }));
 
 const columnValueReaders: {
   [Kind in ColumnValueMap]: (
@@ -246,6 +254,7 @@ const columnValueReaders: {
   texts: textsOf,
   days: daysOf,
   linked: linkedOf,
+  durations: durationsOf,
 };
 
 // A person's or planned hire's values in each map, by column, as recorded, in only the columns
@@ -509,6 +518,15 @@ const checkedLinked = (
     // Kept in the order they are read back in, so saving them again changes nothing.
     return { [linkedTableSchema.parse(column.linkedTable)]: [...ids].sort() };
   });
+// The lengths asked for each column, as recorded, or none, for a length removed. The shared schema
+// has already checked each is a whole amount in a unit.
+const checkedDurations = (
+  columns: readonly ColumnInfo[],
+  requested: Readonly<Record<string, Duration | null>> | undefined,
+): Recorded =>
+  checkedOfType(columns, requested, "duration", (length) =>
+    length === null ? [] : { amount: length.amount, unit: length.unit },
+  );
 
 const columnValueCheckers: {
   [Kind in ColumnValueMap]: (
@@ -523,6 +541,7 @@ const columnValueCheckers: {
   texts: checkedTexts,
   days: checkedDays,
   linked: checkedLinked,
+  durations: checkedDurations,
 };
 
 // The values asked for in each map, as recorded, checked in turn.
