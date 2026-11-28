@@ -302,10 +302,24 @@ export async function updateField(
   );
 }
 
+// Refuses changing a column, as it was before and as it is live, whose details the actor doesn't
+// see.
+export function refuseUnseenColumn(
+  actor: Actor,
+  state: ColumnsState,
+  id: string,
+  before: Recorded,
+): void {
+  const unseen = unseenDetails(String(before.name));
+  for (const seen of new Set([before, state.fields.get(id)])) {
+    if (seen !== undefined) refuseUnseenTier(actor, state, seen, unseen);
+  }
+}
+
 // Refuses a column's settings as a change makes them, from the column before it, if it was there:
-// a column whose details the actor doesn't see, a name another column on its table has, values in
-// drafts its settings no longer fit, a list it newly draws on that can't be drawn on, a class the
-// actor doesn't see, or that the plan's tables can't hold, or a calculation it can't make.
+// a name another column on its table has, values in drafts its settings no longer fit, a list it
+// newly draws on that can't be drawn on, a class the actor doesn't see, or that the plan's tables
+// can't hold, or a calculation it can't make.
 export async function checkColumnSettings(
   transaction: Transaction,
   actor: Actor,
@@ -316,10 +330,6 @@ export async function checkColumnSettings(
   refusal: (message: string) => Error,
 ): Promise<void> {
   const previous = state.fields.get(id) ?? before;
-  const unseen = unseenDetails(String((before ?? after).name));
-  for (const seen of new Set([before, state.fields.get(id)])) {
-    if (seen !== undefined) refuseUnseenTier(actor, state, seen, unseen);
-  }
   const listBefore =
     previous === undefined ? null : columnRow(id, previous).listId;
   if (nameTaken(state, String(after.name), id, after.tableName)) {
@@ -350,6 +360,7 @@ async function changeField(
 ): Promise<Saved<Field>> {
   const field = changeableField(actor, state, id, tableName);
   const live = state.fields.get(id);
+  refuseUnseenColumn(actor, state, id, field);
   const kept = columnRow(id, field);
   if (kept.type !== request.type) {
     throw new BadRequestError(sameType);
