@@ -30,7 +30,12 @@ import {
   NotFoundError,
 } from "../errors.ts";
 import type { Added, Saved, Transaction } from "./changes.ts";
-import { draftFields, type Recorded, unseenDraft } from "./draft-records.ts";
+import {
+  draftFields,
+  type Recorded,
+  same,
+  unseenDraft,
+} from "./draft-records.ts";
 import { readColumnsState, unseenColumns } from "./column-state.ts";
 import { refuseFeatureFieldChanges } from "./feature-field-editors.ts";
 import { milestonesOf } from "./project-kinds.ts";
@@ -220,6 +225,19 @@ const refuseNewOwnersUnseen = (
     maker,
     requests.flatMap(({ ownerId }) => (ownerId === null ? [] : [ownerId])),
   );
+
+// Refuses a project or proposal as a draft makes it, against the record before it, as a fresh
+// change to it is refused: a new owner who isn't one of People as the actor sees them.
+export async function checkOwnerDraft(
+  transaction: Transaction,
+  actor: Actor,
+  after: Recorded,
+  before: Recorded | undefined,
+): Promise<void> {
+  if (!same(after.ownerId, before?.ownerId)) {
+    await ownerFor(transaction, actor, text(after.ownerId), before?.ownerId);
+  }
+}
 
 // A customer, project, proposal, or feature, as a request adds or changes it.
 export type PlanRecordRequest =
