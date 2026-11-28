@@ -17,17 +17,16 @@ import { checkBuiltInChoice, firstOfferedOrRefused } from "./built-in-lists.ts";
 import type { Reader } from "@fathom/db";
 import type { Actor } from "../access.ts";
 import type { Transaction } from "./changes.ts";
-import { type Recorded, same } from "./draft-records.ts";
+import type { Recorded } from "./draft-records.ts";
 import { checkTeamsForFeatures } from "./feature-team-removals.ts";
 import {
   askedColumnValues,
+  askedOfDraft,
   choicesAskedFor,
-  columnValuesOf,
-  valuesOf,
 } from "./person-fields.ts";
 import { keptNote } from "./records.ts";
 import { text } from "./reporting.ts";
-import { type ColumnInfo, valueField } from "./values.ts";
+import type { ColumnInfo } from "./values.ts";
 
 type PlanningRequest = FeatureRequest | ActivityRequest;
 
@@ -227,31 +226,6 @@ async function planningChoices(
     ),
     sizeId: await choices.optional("feature-sizes", asked.sizeId, had?.sizeId),
     riskId: await choices.optional("feature-risks", asked.riskId, had?.riskId),
-  };
-}
-
-// The values a change to a record asks for, as a request would name them: the choices and linked
-// records of each column it changes, those whose checks read the data. The rest it keeps.
-export function askedOfDraft(
-  columns: readonly ColumnInfo[],
-  after: Recorded,
-  before: Recorded | undefined,
-): ValuesRequest {
-  const changed = (type: string) =>
-    columns.filter(
-      (column) =>
-        column.type === type &&
-        !same(after[valueField(column.id)], before?.[valueField(column.id)]),
-    );
-  const values = valuesOf(after);
-  const linked = new Map(Object.entries(columnValuesOf(after).linked));
-  return {
-    values: Object.fromEntries(
-      changed("choice").map(({ id }) => [id, values.get(id) ?? []]),
-    ),
-    linked: Object.fromEntries(
-      changed("record").map(({ id }) => [id, linked.get(id) ?? []]),
-    ),
   };
 }
 
