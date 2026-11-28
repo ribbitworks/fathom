@@ -17,10 +17,18 @@ import { checkBuiltInChoice, firstOfferedOrRefused } from "./built-in-lists.ts";
 import type { Reader } from "@fathom/db";
 import type { Actor } from "../access.ts";
 import type { Transaction } from "./changes.ts";
-import type { Recorded } from "./draft-records.ts";
+import { type Recorded, same } from "./draft-records.ts";
 import { checkTeamsForFeatures } from "./feature-team-removals.ts";
-import { askedColumnValues, choicesAskedFor } from "./person-fields.ts";
+import {
+  askedColumnValues,
+  checkedValues,
+  choicesAskedFor,
+  refuseUnfilled,
+  valuesOf,
+} from "./person-fields.ts";
 import { keptNote } from "./records.ts";
+import { text } from "./reporting.ts";
+import { valueField } from "./values.ts";
 
 type PlanningRequest = FeatureRequest | ActivityRequest;
 
@@ -189,4 +197,60 @@ export async function planningRecord(
     description: request.description,
     note: keptNote(request.note),
   };
+}
+
+// The built-in list each planning field chooses from.
+const planningChoices = {
+  statusId: "feature-statuses",
+  priorityId: "feature-priorities",
+  sizeId: "feature-sizes",
+  riskId: "feature-risks",
+} as const satisfies Readonly<Record<string, BuiltInList>>;
+
+// Refuses a record of a table of the plan as a draft makes it, against the record before it, as a
+// fresh change to it is refused: a feature team that can't be chosen, a choice not offered unless
+// the record had it, or a column it must fill left empty.
+export async function checkPlanningDraft(
+  transaction: Transaction,
+  editor: Actor,
+  table: PlanTable,
+  after: Recorded,
+  before: Recorded | undefined,
+): Promise<void> {
+  // The fields are the record's own, named here or by its columns.
+  /* eslint-disable security/detect-object-injection */
+  const changed = (field: string) => !same(after[field], before?.[field]);
+  if (changed("featureTeamId")) {
+    await checkTeamsForFeatures(
+      transaction,
+      [text(after.featureTeamId)],
+      editor.user.id,
+    );
+  }
+  for (const [field, list] of Object.entries(planningChoices)) {
+    const chosen = after[field];
+    if (typeof chosen === "string" && changed(field)) {
+      await checkBuiltInChoice(transaction, list, chosen, before?.[field]);
+    }
+  }
+  const columns = await columnsWithAdded(
+    transaction,
+    editor.user.id,
+    true,
+    table,
+  );
+  const values = valuesOf(after);
+  const asked = Object.fromEntries(
+    columns
+      .filter(({ id, type }) => type === "choice" && changed(valueField(id)))
+      .map(({ id }) => [id, values.get(id) ?? []]),
+  );
+  /* eslint-enable security/detect-object-injection */
+  checkedValues(
+    columns,
+    await choicesAskedFor(transaction, editor.user.id, [{ values: asked }]),
+    asked,
+    before === undefined ? undefined : valuesOf(before),
+  );
+  refuseUnfilled(editor, columns, after);
 }
