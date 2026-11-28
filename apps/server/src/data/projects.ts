@@ -4,7 +4,7 @@
 // the data access layer; the caller checks the actor may change the kind, and a feature's customers
 // and feature team are checked here, since they take more than changing features.
 
-import type { Database } from "@fathom/db";
+import type { Database, Reader } from "@fathom/db";
 import {
   type CustomerRequest,
   featureNamerKeys,
@@ -40,6 +40,7 @@ import {
   type PlanningReads,
   planningRecord,
 } from "./planning-records.ts";
+import { checkBuiltInChoice } from "./built-in-lists.ts";
 import {
   addedOnly,
   linkedIds,
@@ -197,6 +198,31 @@ const refuseNewOwnersUnseen = (
     maker,
     requests.flatMap(({ ownerId }) => (ownerId === null ? [] : [ownerId])),
   );
+// Refuses a proposal's status that is not offered, unless the proposal already had it.
+async function checkProposalStatus(
+  reader: Reader,
+  after: Recorded,
+  before: Recorded | undefined,
+): Promise<void> {
+  await checkBuiltInChoice(
+    reader,
+    "proposal-statuses",
+    String(after.statusId),
+    before?.statusId,
+  );
+}
+
+// Refuses a proposal as a draft makes it, against the proposal before it, as a fresh change to it
+// is refused: a status not offered, or a new owner who isn't one of People as the actor sees them.
+export async function checkProposalDraft(
+  transaction: Transaction,
+  actor: Actor,
+  after: Recorded,
+  before: Recorded | undefined,
+): Promise<void> {
+  await checkProposalStatus(transaction, after, before);
+  await checkOwnerDraft(transaction, actor, after, before);
+}
 
 // Refuses a project or proposal as a draft makes it, against the record before it, as a fresh
 // change to it is refused: a new owner who isn't one of People as the actor sees them.

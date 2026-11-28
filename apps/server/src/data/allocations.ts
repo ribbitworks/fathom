@@ -509,6 +509,7 @@ export async function checkAllocationDraft(
   state: RecordsState,
   after: Recorded,
   before: Recorded | undefined,
+  today: string,
 ): Promise<void> {
   checkWork(state, workOf(after));
   const person =
@@ -518,7 +519,7 @@ export async function checkAllocationDraft(
     person === undefined
       ? { plannedHireId: String(after.plannedHireId) }
       : { personId: person },
-    await readToday(reader),
+    today,
   );
   const outside = outsideOf(
     changedSpans(monthsOf(before), monthsOf(after)),
@@ -540,21 +541,25 @@ export async function changeAllocation(
   requireView(editor, "allocations");
   const today = await readToday(database);
   return drafting(database, editor.user.id, async (transaction, state) => {
-    const work = workOf(change);
-    checkWork(state, work);
-    const bounds = await boundsFor(transaction, change, today);
     const made = allocationFor(state, change);
     const id = made ?? randomUUID();
-    const before = monthsOf(versionOf(state, type, id));
-    const months = withChange(before, change);
+    const before = versionOf(state, type, id);
+    const months = withChange(monthsOf(before), change);
+    await checkAllocationDraft(
+      transaction,
+      state,
+      {
+        personId: change.personId ?? null,
+        plannedHireId: change.plannedHireId ?? null,
+        featureId: change.featureId ?? null,
+        activityId: change.activityId ?? null,
+        months,
+      },
+      before,
+      today,
+    );
     if (made === undefined && Object.keys(months).length === 0) {
-      throw new BadRequestError(nothingToStop(work.kind.type));
-    }
-    const outside = outsideOf(changedSpans(before, months), bounds);
-    if (outside !== undefined) {
-      throw new BadRequestError(
-        draftingRefusal(outside, change.personId !== undefined),
-      );
+      throw new BadRequestError(nothingToStop(workOf(change).kind.type));
     }
     return saveRecordDraft(
       transaction,

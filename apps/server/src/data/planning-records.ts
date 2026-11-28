@@ -25,9 +25,9 @@ import {
 } from "./person-fields.ts";
 import { keptNote } from "./records.ts";
 import { text } from "./reporting.ts";
-import { valueField } from "./values.ts";
+import { type ColumnInfo, valueField } from "./values.ts";
 
-type PlanningTable = Exclude<ColumnTable, "people">;
+export type PlanningTable = Exclude<ColumnTable, "people">;
 
 type PlanningRequest = FeatureRequest | ActivityRequest;
 
@@ -125,7 +125,7 @@ export async function planningReads(
   const reader: Reader = transaction;
   return {
     reader,
-    columns: await columnsWithAdded(transaction, editor, true, table),
+    columns: await planningColumns(transaction, editor, table),
     known: await choicesAskedFor(transaction, editor, requests),
     choices: choiceReads(transaction),
   };
@@ -180,37 +180,40 @@ const planningChoices = {
   riskId: "feature-risks",
 } as const satisfies Readonly<Record<string, BuiltInList>>;
 
-// Refuses a feature or an activity as a draft makes it, against the record before it, as a fresh
-// change to it is refused: a feature team that can't be chosen, a choice not offered unless the
-// record had it, or a column it must fill left empty.
-export async function checkPlanningDraft(
+// The columns added to a feature's or an activity's table, as the editor sees them.
+export const planningColumns = (
   transaction: Transaction,
   editor: string,
   table: PlanningTable,
+) => columnsWithAdded(transaction, editor, true, table);
+
+// Refuses a feature or an activity as a change makes it, against the record before it: a feature
+// team that can't be chosen, a choice not offered unless the record had it, a value not of its
+// column's list, or a column it must fill left empty.
+export async function checkPlanningDraft(
+  transaction: Transaction,
+  editor: string,
+  columns: readonly ColumnInfo[],
   after: Recorded,
   before: Recorded | undefined,
 ): Promise<void> {
+  await checkTeamsForFeatures(transaction, [text(after.featureTeamId)], editor);
   // The fields are the record's own, named here or by its columns.
   /* eslint-disable security/detect-object-injection */
-  const changed = (field: string) => !same(after[field], before?.[field]);
-  if (changed("featureTeamId")) {
-    await checkTeamsForFeatures(
-      transaction,
-      [text(after.featureTeamId)],
-      editor,
-    );
-  }
   for (const [field, list] of Object.entries(planningChoices)) {
     const chosen = after[field];
-    if (typeof chosen === "string" && changed(field)) {
+    if (typeof chosen === "string") {
       await checkBuiltInChoice(transaction, list, chosen, before?.[field]);
     }
   }
-  const columns = await columnsWithAdded(transaction, editor, true, table);
   const values = valuesOf(after);
   const asked = Object.fromEntries(
     columns
-      .filter(({ id, type }) => type === "choice" && changed(valueField(id)))
+      .filter(
+        ({ id, type }) =>
+          type === "choice" &&
+          !same(after[valueField(id)], before?.[valueField(id)]),
+      )
       .map(({ id }) => [id, values.get(id) ?? []]),
   );
   /* eslint-enable security/detect-object-injection */
