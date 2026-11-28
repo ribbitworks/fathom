@@ -276,8 +276,9 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 - **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Link field also names the table it links to.
   - **Built:** columns are built on People, planned hires, Features and Activities, with the field types below. Unique columns and Person fields are not built yet, and no screen offers Link fields yet.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.
-  - **Other types:** a Text, Number, Date, Checkbox, Web link, Note or Link field has a class of its own.
+  - **Other types:** a Text, Number, Date, Duration, Checkbox, Web link, Note or Link field has a class of its own.
   - **Link to another table:** names the table it links to, which never changes, and whether it takes one record or several. People's columns link to People, and Features' and Activities' to Features.
+  - **Duration:** names the unit a bare number takes: calendar days, working days, weeks or months.
   - **Checkbox:** is never required, since an unticked box is a value, No.
   - **On People:** planned hires have every field too, as [Planned Hires](#planned-hires) sets out.
   - **Changing:** its type is fixed once it is added. It can be made required only once every record has a value, and single-choice only once none has several. Its list cannot change while it has values.
@@ -303,6 +304,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 | Note | Rich text, as GitHub-flavoured Markdown | Up to 10,000 characters |
 | Number | A whole or decimal number, positive or negative | Up to 15 digits, at most 6 after the point; 0 is a value |
 | Date | A day, with no time | A day that exists, such as 2026-03-14 |
+| Duration | A whole amount in one unit, kept as typed, such as 2 wk or −1 mo | Calendar days (d), working days (wd), weeks (wk) or months (mo); up to 9,999 either way |
 | Checkbox | Yes or No | Yes is kept; No is no value |
 | Link to another table | One record of People or Features, or several | Records that exist; its table never changes |
 
