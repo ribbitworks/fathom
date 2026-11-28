@@ -19,6 +19,7 @@ import { checkTeamsForFeatures } from "./feature-team-removals.ts";
 import {
   askedColumnValues,
   checkedValues,
+  type ChoiceRow,
   choicesAskedFor,
   refuseUnfilled,
   valuesOf,
@@ -196,6 +197,8 @@ export async function checkPlanningDraft(
   columns: readonly ColumnInfo[],
   after: Recorded,
   before: Recorded | undefined,
+  // The choices the change asks for, where the caller has read them already.
+  known?: readonly ChoiceRow[],
 ): Promise<void> {
   await checkTeamsForFeatures(transaction, [text(after.featureTeamId)], editor);
   // The fields are the record's own, named here or by its columns.
@@ -219,7 +222,7 @@ export async function checkPlanningDraft(
   /* eslint-enable security/detect-object-injection */
   checkedValues(
     columns,
-    await choicesAskedFor(transaction, editor, [{ values: asked }]),
+    known ?? (await choicesAskedFor(transaction, editor, [{ values: asked }])),
     asked,
     before === undefined ? undefined : valuesOf(before),
   );
