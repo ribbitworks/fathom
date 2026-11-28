@@ -51,8 +51,8 @@ import {
   refuseLeadOffTeam,
   refuseOutsideEmployment,
   refusePlannedHireDays,
-  refuseWith,
 } from "./feature-team-days.ts";
+import { checkMembers, refuseTakenName } from "./feature-team-checks.ts";
 import {
   datesOnlyHires,
   dayFields,
@@ -63,8 +63,6 @@ import {
   isPlannedHire,
   type MemberDay,
   membersOf,
-  membersRefusal,
-  nameIsTaken,
   nextTeamDraft,
 } from "./feature-team-rules.ts";
 import { heldChange } from "./feature-team-held-changes.ts";
@@ -79,7 +77,6 @@ import { refuseRemovingNamed } from "./records.ts";
 import { readToday } from "./settings.ts";
 
 const noTeam = "There is no such feature team";
-const nameTaken = "Another feature team has that name";
 
 // A team's fields as drafts and the change history hold them: its name, lead, members, by person or
 // planned hire, sorted, the days the members a draft adds or removes join or leave, by member, when
@@ -121,43 +118,6 @@ export const changesTeams = (actor: Actor): boolean =>
 
 export function requireChanging(actor: Actor): void {
   if (!changesTeams(actor)) throw new ForbiddenError();
-}
-
-// Every team's name, live or in a draft as the editor, when given, sees the drafts, with its team.
-export async function readTeamNames(
-  transaction: Transaction,
-  editor: string | undefined,
-): Promise<[string, string][]> {
-  const live = await transaction
-    .select({ id: featureTeams.id, name: featureTeams.name })
-    .from(featureTeams);
-  return [
-    ...live.map(({ id, name }): [string, string] => [id, name]),
-    ...[...(await readTeamDrafts(transaction, undefined, editor))].map(
-      ([id, draft]): [string, unknown] => [id, draft.fields.name],
-    ),
-  ].filter((named): named is [string, string] => typeof named[1] === "string");
-}
-
-async function refuseTakenName(
-  transaction: Transaction,
-  name: string,
-  except: string,
-  editor: string,
-): Promise<void> {
-  if (nameIsTaken(await readTeamNames(transaction, editor), name, except)) {
-    throw new ConflictError(nameTaken);
-  }
-}
-
-function checkMembers(
-  actor: Actor,
-  added: readonly string[],
-  members: readonly string[],
-  leadId: unknown,
-  everyone: Everyone,
-): void {
-  refuseWith(membersRefusal(actor, added, members, leadId, everyone));
 }
 
 export async function saved(
