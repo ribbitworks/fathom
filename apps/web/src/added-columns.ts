@@ -10,8 +10,9 @@ import {
   columnClass,
   columnValueMaps,
   columnValueMapsOf,
+  type Choice,
   type Field,
-  type FieldType,
+  type LinkedTable,
   type List,
   type DurationUnit,
   durationUnitSchema,
@@ -36,11 +37,18 @@ import { asText } from "./table-rows.ts";
 import type { CellValue, ColumnUnit } from "./table-view.ts";
 import { decimalTo } from "./numbers.ts";
 
+// The records a table's Link to another table columns offer, by the table they're in, each named as
+// its cell shows it.
+export type LinkableRecords = Readonly<
+  Partial<Record<LinkedTable, readonly Choice[]>>
+>;
+
 // The added columns a table shows, in the order and as the Draft menu's choice makes them.
 export interface AddedColumns {
   fields: readonly Field[];
   lists: readonly List[];
   order: readonly string[];
+  linkable?: LinkableRecords;
 }
 
 // Values asked for, by column, without those removed.
@@ -53,27 +61,29 @@ export const kept = <Value>(
     ),
   );
 
-// A column the tables draw, of a type that has a kind of cell. Link to another table columns aren't
-// drawn yet, so no table shows them.
-export type DrawnField = Field & { type: Exclude<FieldType, "record"> };
-
-export const drawnFields = (fields: readonly Field[]): DrawnField[] =>
-  fields.filter((field): field is DrawnField => field.type !== "record");
-
 // A column's type is the kind of its cells, and its choices and class are those of the list it
-// draws on, unless it has a class of its own.
+// draws on, unless it has a class of its own; a Link to another table column's choices are the
+// records of the table it links to.
 export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
-  field: DrawnField,
+  field: Field,
   lists: readonly List[],
+  linkable: LinkableRecords = {},
 ): Column<Rec, Change> => {
   const list = lists.find(({ id }) => id === field.listId);
+  const linksTo = field.linkedTable ?? undefined;
   const column: Column<Rec, Change> = {
     ...cellColumn<Rec, Change>(field.id, field.type, {
       label: field.name,
       required: field.required,
       field,
-      choices: list?.choices ?? [],
+      choices:
+        linksTo === undefined
+          ? (list?.choices ?? [])
+          : // The table is one of the fixed linked tables.
+            // eslint-disable-next-line security/detect-object-injection
+            [...(linkable[linksTo] ?? [])],
       multiple: field.multiple,
+      ...(linksTo === undefined ? {} : { linksTo }),
     }),
     dataClass: columnClass(field, list),
     ...ownSettings<Rec>(field),
@@ -159,7 +169,7 @@ export const byMonthOfDate = {
 // The settings a column takes from its field's type beyond its cells' kind's, which the built-in
 // columns sharing the kind don't take.
 function ownSettings<Rec extends CellRecord>(
-  field: DrawnField,
+  field: Field,
 ): Partial<Column<Rec, never>> {
   switch (field.type) {
     case "number":
@@ -175,6 +185,7 @@ function ownSettings<Rec extends CellRecord>(
     case "note":
     case "flag":
     case "duration":
+    case "record":
       return {};
   }
 }

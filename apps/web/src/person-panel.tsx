@@ -46,6 +46,7 @@ import classes from "./record-details.module.css";
 import {
   ChoiceRenamings,
   RecordLink,
+  RecordLinkList,
   RecordSection,
   Row,
   RecordPanel,
@@ -348,9 +349,30 @@ export function PersonPanel({
   // view decides how they show.
   // The person shown is found by the drafted person's id, so is always one.
   const ownDraft = (drafted as Person).draft;
+  // The people a Link to another table column links the person to, by name, each a link that opens
+  // their details.
+  const linkedPeople = (column: Column) => {
+    const ids = column.value(person) as string[];
+    const linked = asShown
+      .filter(({ id }) => ids.includes(id))
+      .sort((a, b) => byName.compare(nameOf(a), nameOf(b)));
+    return linked.length === 0 ? undefined : (
+      <RecordLinkList
+        links={linked.map((one) => ({
+          id: one.id,
+          name: nameOf(one),
+          onShow: () => {
+            onPerson(one.employeeId);
+          },
+        }))}
+      />
+    );
+  };
   const rowOf = (column: Column) => {
     const special =
-      column.key === "managerId" && manager !== undefined ? (
+      column.linksTo === "people" ? (
+        linkedPeople(column)
+      ) : column.key === "managerId" && manager !== undefined ? (
         <>
           <MarkedItem
             tone={person.managerLeft === true ? "warning" : undefined}

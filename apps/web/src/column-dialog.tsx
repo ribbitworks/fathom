@@ -14,6 +14,9 @@ import {
   type FieldType,
   fieldTypeSchema,
   duplicateList,
+  type LinkedTable,
+  linkedTableSchema,
+  linksFrom,
   type List,
   listLengths,
   personLengths,
@@ -24,7 +27,6 @@ import {
 import { Button, Checkbox, Group, Select, Stack, Text } from "@mantine/core";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import type { DrawnField } from "./added-columns.ts";
 import { ApiError, describeProblem } from "./api.ts";
 import { focusRefusedSoon } from "./focus.ts";
 import { addingLabel } from "./choice-picker.tsx";
@@ -42,15 +44,16 @@ const conflict = 409;
 // The List picker's choice that drafts a new list with the column, which no list's ID can be.
 const newListChoice = "new";
 
-// Every type the tables draw must be named, which the compiler checks, and is offered in this order;
-// a new column starts on the first.
-const typeNames: Record<DrawnField["type"], string> = {
+// Every type must be named, which the compiler checks, and is offered in this order; a new column
+// starts on the first.
+const typeNames: Record<FieldType, string> = {
   text: "Text",
   number: "Number",
   date: "Date",
   duration: "Duration",
   flag: "Checkbox",
   choice: "Choice from a list",
+  record: "Link to another table",
   link: "Web link",
   note: "Note",
 };
@@ -105,6 +108,13 @@ export function ColumnDialog({
   // The list name last sent, so a refusal of it as taken no longer applies once the name changes.
   const [sentListName, setSentListName] = useState("");
   const [multiple, setMultiple] = useState(field?.multiple ?? false);
+  // The tables this table's columns may link to, as Fathom allows.
+  const linkable = linkedTableSchema.options.filter((linked) =>
+    linksFrom(table, linked),
+  );
+  const [linkedTable, setLinkedTable] = useState<LinkedTable | undefined>(
+    field?.linkedTable ?? linkable[0],
+  );
   const [required, setRequired] = useState(field?.required ?? false);
   // The unit a Duration column's bare number takes; weeks to start, as plans are mostly in weeks.
   const [unit, setUnit] = useState<DurationUnit>(field?.unit ?? "wk");
@@ -122,6 +132,7 @@ export function ColumnDialog({
     type,
     visibility,
     listId,
+    linkedTable,
     multiple,
     required,
     unit,
@@ -226,7 +237,9 @@ export function ColumnDialog({
                 name: name.trim(),
                 type,
                 visibility,
-                multiple: false,
+                ...(type === "record"
+                  ? { linkedTable, multiple }
+                  : { multiple: false }),
                 required: canBeRequired(type) && required,
                 ...(type === "duration" ? { unit } : {}),
               }
@@ -284,14 +297,47 @@ export function ColumnDialog({
           />
         )}
         {type !== "choice" ? (
-          classifies && (
-            <ClassChoice
-              from={field?.visibility ?? "general"}
-              value={visibility}
-              permissions={permissions}
-              onChange={setVisibility}
-            />
-          )
+          <>
+            {classifies && (
+              <ClassChoice
+                from={field?.visibility ?? "general"}
+                value={visibility}
+                permissions={permissions}
+                onChange={setVisibility}
+              />
+            )}
+            {type === "record" && (
+              <>
+                <Select
+                  {...wholeList}
+                  label="Table"
+                  description={
+                    field === undefined
+                      ? undefined
+                      : "A column's table cannot change"
+                  }
+                  disabled={field !== undefined}
+                  data={linkable.map((linked) => ({
+                    value: linked,
+                    // The table is one of the fixed linked tables.
+                    // eslint-disable-next-line security/detect-object-injection
+                    label: columnTablePolicies[linked].name,
+                  }))}
+                  value={linkedTable ?? null}
+                  onChange={(value) => {
+                    setLinkedTable(linkedTableSchema.parse(value));
+                  }}
+                />
+                <Checkbox
+                  label="Several records"
+                  checked={multiple}
+                  onChange={(event) => {
+                    setMultiple(event.currentTarget.checked);
+                  }}
+                />
+              </>
+            )}
+          </>
         ) : (
           <>
             <Select

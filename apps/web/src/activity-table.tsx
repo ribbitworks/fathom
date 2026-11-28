@@ -15,6 +15,7 @@ import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import {
   field,
   projectColumn,
+  linkableRecords,
   newKind,
   type PlanChange,
   planTable,
@@ -85,6 +86,7 @@ export function activityColumns(
     fields,
     lists,
     order,
+    linkable: { features: linkableRecords(choices.features) },
   });
 }
 

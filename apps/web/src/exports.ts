@@ -83,8 +83,8 @@ function exportedLink(value: CellValue): string {
 }
 
 // Each kind's value as a file holds it: days and months as typed, numbers without their unit, lengths
-// as typed or as the amount of the unit shown, choices by name, notes as plain text, and checkboxes as
-// Yes or No.
+// as typed or as the amount of the unit shown, choices and linked records by name, notes as plain
+// text, and checkboxes as Yes or No.
 const exportedByKind: Readonly<
   Record<Kind, (column: ExportColumn<never>, value: CellValue) => string>
 > = {
@@ -102,6 +102,7 @@ const exportedByKind: Readonly<
     column.lengths?.shown === undefined || asText(value) === ""
       ? asText(value)
       : String(Number(lengthIn(column, value).toFixed(column.places ?? 0))),
+  record: (column, value) => labels(column, value).join(joiner),
 };
 
 // A column's heading, naming the unit its amounts are in, such as Effort (PD).

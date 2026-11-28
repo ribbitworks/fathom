@@ -269,7 +269,9 @@ function DetailRow({
     column.marksParts !== true
       ? ownDraft
       : undefined;
-  const linkedPage = linkedPages.get(column.key);
+  const linkedPage =
+    linkedPages.get(column.key) ??
+    (column.linksTo === "features" ? onTabOf("features") : undefined);
   const also = inUnitsWords(column, units, record);
   const show = useDraftView();
   // A list of records, those naming this one or those its own field names, shows as the Draft

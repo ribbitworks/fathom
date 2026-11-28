@@ -3,7 +3,7 @@
 - **ADR:** 0005
 - **Status:** Accepted
 - **Date:** 2026-10-30
-- **Revised:** 2026-10-31, to link to [ADR 0006](0006-table-views-in-the-browser.md) for how tables are filtered and sorted; 2026-11-06, to add Note fields; 2026-11-08, to add Number fields; 2026-11-19, to say data classes, as Fathom does, rather than tiers; 2026-11-25, to add the value columns for Checkbox, Text, Date and Link to another table, and Checkbox fields; 2026-11-26, to add Text fields; 2026-11-27, to add Date fields, to name the required setting Required, and to keep Text fields to one line; 2026-11-28, to add Link to another table fields' values and settings on the server; 2026-12-01, to add proposals' owner column
+- **Revised:** 2026-10-31, to link to [ADR 0006](0006-table-views-in-the-browser.md) for how tables are filtered and sorted; 2026-11-06, to add Note fields; 2026-11-08, to add Number fields; 2026-11-19, to say data classes, as Fathom does, rather than tiers; 2026-11-25, to add the value columns for Checkbox, Text, Date and Link to another table, and Checkbox fields; 2026-11-26, to add Text fields; 2026-11-27, to add Date fields, to name the required setting Required, and to keep Text fields to one line; 2026-11-28, to add Link to another table fields; 2026-12-01, to add proposals' owner column
 
 ## Context
 
@@ -41,7 +41,7 @@ Custom fields and tables use a values table.
 
 ## What Is Built
 
-Columns on People, planned hires, features, activities and proposals can be of eight types, "Text", "Number", "Date", "Checkbox", "Choice from a list", "Link to another table", "Web link", and "Note", as the [Domain Model](../design/domain-model.md#configuration-entities) records; no screen offers Link to another table yet:
+Columns on People, planned hires, features, activities and proposals can be of eight types, "Text", "Number", "Date", "Checkbox", "Choice from a list", "Link to another table", "Web link", and "Note", as the [Domain Model](../design/domain-model.md#configuration-entities) records:
 
 - **Storage:** field definitions, and a values table with an owner column each for people, planned hires, features, activities, proposals and private pages' rows, and these value columns:
   - **Built types:** a link column for choices, a typed address column and text column for web links, a text column for a note's Markdown, which is never empty, a numeric column for numbers, a boolean column for a checkbox, which holds only a ticked box, since an unticked one has no row, a text column, never empty, for Text, and a date column for Date.

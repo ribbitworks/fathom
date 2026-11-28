@@ -212,6 +212,7 @@ const rules: Record<Kind, Rules> = {
   link: linkRules,
   note: noteRules,
   flag: flagRules,
+  record: choiceRules,
 };
 
 const rulesFor = (column: TableColumn<never>) => rules[column.kind];

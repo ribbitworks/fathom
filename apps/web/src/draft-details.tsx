@@ -14,7 +14,6 @@ import {
 } from "@fathom/shared";
 import { Menu, type MenuItemProps, Text } from "@mantine/core";
 import type { ReactNode } from "react";
-import { drawnFields } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { describeField } from "./changes.ts";
 import { nameAs } from "./names.ts";
@@ -23,7 +22,8 @@ import { type Phrase, PhraseText, phraseText } from "./phrase.tsx";
 import { DraftDot } from "./status-mark.tsx";
 import { useTurnedOff } from "./turned-off.tsx";
 import { type DraftLike, draftWords } from "./draft-marks.ts";
-import { type DetailKey } from "./people-rows.ts";
+import { type DetailKey, rowName } from "./people-rows.ts";
+import { choice } from "./lists.ts";
 import { newPersonId, teamsTakenOn } from "./hire-fill.ts";
 import { today } from "./today.ts";
 
@@ -193,9 +193,17 @@ export function personDraftFields(
         },
       ];
     }
-    const field = drawnFields(fields).find(({ id }) => id === key);
-    // A choice may come from any list, as the column's may have changed.
-    const column = { choices: lists.flatMap(({ choices }) => choices) };
+    const field = fields.find(({ id }) => id === key);
+    // A choice may come from any list, as the column's may have changed; the people a link column
+    // links to are named as their rows are.
+    const column = {
+      choices:
+        field?.type === "record"
+          ? (people ?? []).map((one) =>
+              choice(one.id, rowName(one, lists), false),
+            )
+          : lists.flatMap(({ choices }) => choices),
+    };
     const kind = cellKinds[field?.type ?? "choice"];
     const words = (from: PersonDraft["live"]) =>
       kind.inDetail(column, kind.read(from, key));

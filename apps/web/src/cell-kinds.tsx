@@ -724,6 +724,16 @@ const flag: CellKind = {
   Cell: ({ value }) => <FlagCell checked={chosen(value).length > 0} />,
 };
 
+// Records of another table a cell links to, offered as its column's choices, which name them, and
+// kept in the record's linked map rather than its choices.
+const record: CellKind = {
+  ...choice,
+  // The key is a column's own.
+  // eslint-disable-next-line security/detect-object-injection
+  read: (source, key) => source.linked?.[key] ?? [],
+  change: (key, value) => ({ linked: { [key]: chosen(value) } }),
+};
+
 export const cellKinds: Readonly<Record<Kind, CellKind>> = {
   text,
   date,
@@ -734,4 +744,5 @@ export const cellKinds: Readonly<Record<Kind, CellKind>> = {
   link,
   note,
   flag,
+  record,
 };
