@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the rules for ending a schedule, and for what one cycle's new length makes of a
-// schedule and the releases and features on its cycles.
+// Tests for the rules for ending a schedule, for what one cycle's new length makes of a schedule
+// and the releases and features on its cycles, and for a change of cycles over a record drafted to
+// be removed.
 
 import { describe, expect, it } from "vitest";
 import { cyclesOf, endsBeforeFirstCycle, patternsForLength } from "./cycles.ts";
-import { cycleLengthMoves, scheduleEndProblem } from "./schedule-changes.ts";
+import {
+  cycleLengthMoves,
+  removingProblem,
+  scheduleEndProblem,
+} from "./schedule-changes.ts";
 
 const quarters = {
   startsOn: "2027-01-01",
@@ -192,5 +197,96 @@ describe("one cycle's new length", () => {
       "Fictional Later would move past 2027-12-31, the day Fictional Majors ends.",
       ["2027-01-01", "2027-04-01", "2027-10-01"],
     ]);
+  });
+});
+
+describe("a change of cycles over a record drafted to be removed", () => {
+  const kept = { ...quarters, removing: false };
+  const removing = { ...quarters, removing: true };
+  const later = { ...quarters, startsOn: "2028-01-01" };
+  const release = (removed: boolean) => ({
+    type: "release" as const,
+    name: "Fictional Rejected",
+    lastCycle: "2027-07-01",
+    removing: removed,
+  });
+
+  it("refuses rewriting a pattern drafted to be removed", () => {
+    expect(
+      removingProblem(
+        [removing],
+        [{ ...quarters, length: 2 }],
+        [],
+        seesFeatures,
+      ),
+    ).toBe(
+      "These cycles are drafted to be removed; discard that draft to change them.",
+    );
+  });
+
+  it("lets a change leave a pattern drafted to be removed as it is", () => {
+    expect(
+      removingProblem([removing], [quarters, later], [], seesFeatures),
+    ).toBeUndefined();
+  });
+
+  it.each([
+    [
+      "names the work to one who sees features",
+      seesFeatures,
+      "The release Fictional Rejected is drafted to be removed; discard that draft to move it.",
+    ],
+    [
+      "names no work to one who sees configuration alone",
+      seesConfiguration,
+      "Work planned on these cycles is drafted to be removed; discard that draft first.",
+    ],
+  ])(
+    "refuses moving work drafted to be removed, and %s",
+    (_case, permissions, problem) => {
+      expect(
+        removingProblem([kept], [kept], [release(true)], permissions),
+      ).toBe(problem);
+    },
+  );
+
+  it("names the same work whatever order it is listed in", () => {
+    // Given a feature and a release on moving cycles, both drafted to be removed
+    const feature = {
+      type: "feature" as const,
+      name: "Fictional Feature",
+      lastCycle: "2027-10-01",
+      removing: true,
+    };
+    const both = [feature, release(true)];
+
+    // When the change is judged with them listed either way round
+    const named = [both, [...both].reverse()].map((moved) =>
+      removingProblem([kept], [kept], moved, seesFeatures),
+    );
+
+    // Then the release is named each time, as releases come before features
+    expect(named).toEqual([
+      "The release Fictional Rejected is drafted to be removed; discard that draft to move it.",
+      "The release Fictional Rejected is drafted to be removed; discard that draft to move it.",
+    ]);
+  });
+
+  it("names a feature drafted to be removed as a feature", () => {
+    const feature = {
+      type: "feature" as const,
+      name: "Fictional Feature",
+      lastCycle: "2027-10-01",
+      removing: true,
+    };
+    expect(removingProblem([kept], [kept], [feature], seesFeatures)).toBe(
+      "The feature Fictional Feature is drafted to be removed; discard that draft to move it.",
+    );
+  });
+
+  it("lets work move when none of it is drafted to be removed", () => {
+    expect(
+      removingProblem([kept], [kept], [release(false)], seesFeatures),
+    ).toBeUndefined();
   });
 });

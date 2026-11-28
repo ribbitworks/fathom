@@ -212,14 +212,21 @@ describe("a schedule's row", () => {
   });
 
   it("is rejected only once every part's draft that changes it was", () => {
-    const rejected = recordDraft({ action: "deleted", state: "rejected" });
+    // A removal that was rejected changes nothing, so each release's draft moves its ship day.
+    const shipping = (state: "waiting" | "rejected") =>
+      recordDraft({ changed: ["shipsOn"], live: { shipsOn: null }, state });
     const stream = (second: "waiting" | "rejected") =>
       fictionalStream({
         releases: [
-          fictionalRelease({ draft: rejected }),
+          fictionalRelease({
+            shipsOn: "2027-03-20",
+            draft: shipping("rejected"),
+          }),
           fictionalRelease({
             id: releaseId(2),
-            draft: recordDraft({ action: "deleted", state: second }),
+            name: "Fictional Two",
+            shipsOn: "2027-03-10",
+            draft: shipping(second),
           }),
         ],
       });
@@ -227,6 +234,27 @@ describe("a schedule's row", () => {
       rowOf(stream("waiting")).draft?.state,
       rowOf(stream("rejected")).draft?.state,
     ]).toEqual(["waiting", "rejected"]);
+  });
+
+  it("is not marked for a release whose removal was rejected, which stays its next release", () => {
+    // Given a schedule whose one release had its removal rejected
+    const stream = fictionalStream({
+      releases: [
+        fictionalRelease({
+          draft: recordDraft({ action: "deleted", state: "rejected" }),
+        }),
+      ],
+    });
+
+    // When its row is made beside live
+    const row = rowOf(stream);
+
+    // Then the release still ships next, and the row has no draft
+    expect([row.nextRelease, row.draft, row.cellDrafts]).toEqual([
+      "Fictional One",
+      undefined,
+      undefined,
+    ]);
   });
 
   it("adds the columns its parts' drafts change to the schedule's own draft, saying it retires the schedule", () => {

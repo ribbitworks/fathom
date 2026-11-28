@@ -11,6 +11,7 @@ import {
   optionalColumnValueMaps,
   type SomeColumnValues,
   type Show,
+  withoutRemovals,
 } from "@fathom/shared";
 import { withoutColumnValues } from "./added-columns.ts";
 import { draftedLists, liveLists } from "./lists.ts";
@@ -267,20 +268,6 @@ export function recordsAsShown<Rec extends GridRecord>(
     ),
   );
 }
-
-// A record whose draft can remove it, and can be rejected.
-interface Removable {
-  draft?: { action: string; state?: string } | undefined;
-}
-
-// Whether a record's draft removes it once approved: a removal not rejected.
-export const removedWhenApplied = ({ draft }: Removable): boolean =>
-  draft?.action === "deleted" && draft.state !== "rejected";
-
-// The records that stay once their drafts are approved.
-export const withoutRemovals = <Rec extends Removable>(
-  records: readonly Rec[],
-): Rec[] => records.filter((record) => !removedWhenApplied(record));
 
 // The records with the drafts chosen taken back, each as it is live, and those the drafts add left
 // out. Made from every record, since a record's live form can depend on others, such as its live

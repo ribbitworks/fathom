@@ -3,7 +3,6 @@
 // What the Schedules and Cycles tabs say about a schedule: its pattern, its cycles' lengths, where
 // today falls among them, and the drafts that change them.
 
-import { withoutRemovals } from "./live-records.ts";
 import {
   addDays,
   addMonths,
@@ -24,16 +23,13 @@ import {
 import { isCurrent } from "./feature-board.ts";
 import {
   hasShipped,
+  keptPatterns,
   keptReleases,
   nameCounts,
   releaseDate,
 } from "./releases.ts";
 
 // The pattern in force on a day, or the first, when none has started yet.
-// A schedule's patterns that stay once their drafts are approved, a rejected removal's included.
-export const keptPatterns = (stream: ReleaseStream): CyclePattern[] =>
-  withoutRemovals(stream.patterns);
-
 export function patternOn(
   stream: ReleaseStream,
   day: string,

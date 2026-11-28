@@ -20,6 +20,7 @@ import {
 } from "./record-state.ts";
 import { releaseProblem, retiredTargetProblem } from "./release-problems.ts";
 import {
+  draft,
   feature,
   kindState,
   otherPatternId,
@@ -27,6 +28,7 @@ import {
   pattern,
   patternId,
   recordsState,
+  rejected,
   release,
   schedule,
   stream,
@@ -311,6 +313,29 @@ describe("a schedule's last day", () => {
       "2027-09-30",
       [removing("feature", "late")],
       undefined,
+    ],
+    [
+      "is refused before a release whose removal was rejected, naming the release",
+      () =>
+        recordsState({
+          ...twoStreams(),
+          release: kindState([alpha], [["alpha", rejected(draft("deleted"))]]),
+        }),
+      "2027-03-31",
+      [],
+      alphaAfterPlan,
+    ],
+    [
+      "is refused before the first cycle of a pattern whose removal was rejected",
+      () =>
+        recordsState(
+          twoStreams({
+            patternDrafts: [[patternId, rejected(draft("deleted"))]],
+          }),
+        ),
+      "2026-12-31",
+      [],
+      endsBeforeFirstCycle,
     ],
   ])("%s", (_, state, endsOn, others, refusal) => {
     expect(problemOf(state(), [...others, endingOn(endsOn)])).toBe(refusal);

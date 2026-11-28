@@ -9,6 +9,7 @@ import {
   type RecordRef,
   type ReleaseStream,
   type Show,
+  withoutRemovals,
 } from "@fathom/shared";
 import type { ReactNode } from "react";
 import { byChoice } from "./choice-grouping.ts";
@@ -59,7 +60,7 @@ export interface PlannedFeatures {
 }
 
 export function plannedFeatures(features: readonly Feature[]): PlannedFeatures {
-  const drafted = features.filter(({ draft }) => draft?.action !== "deleted");
+  const drafted = withoutRemovals(features);
   const live = livePlanRecords(features);
   return {
     all: features,

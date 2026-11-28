@@ -13,6 +13,7 @@ import {
 } from "@fathom/shared";
 import type { Recorded } from "./draft-records.ts";
 import {
+  keptVersion,
   type RecordsState,
   shownIds,
   shownVersion,
@@ -56,13 +57,14 @@ export const patternDrafts = (
     .filter((id) => stateOf(state, "cycle-pattern").drafts.has(id))
     .map((id) => ({ type: "cycle-pattern", id }));
 
-// A stream's patterns as their drafts make them, those drafted to be removed left out.
+// A stream's patterns as their drafts make them, those drafted to be removed left out unless the
+// removal was rejected.
 export function streamPatterns(
   state: RecordsState,
   streamId: string,
 ): { id: string; pattern: CyclePatternLike }[] {
   return patternIds(state, streamId).flatMap((id) => {
-    const version = versionOf(state, "cycle-pattern", id);
+    const version = keptVersion(state, "cycle-pattern", id);
     return version === undefined ? [] : [{ id, pattern: asPattern(version) }];
   });
 }
@@ -77,7 +79,7 @@ export function livePatterns(
 }
 
 // The records of a kind on a stream's cycles as their drafts make them, those drafted to be removed
-// left out.
+// left out unless the removal was rejected.
 export const onStream = (
   state: RecordsState,
   type: OnCyclesType,
@@ -85,7 +87,7 @@ export const onStream = (
   cycles: (record: Recorded) => Recorded,
 ): { id: string; record: Recorded }[] =>
   shownIds(state, type).flatMap((id) => {
-    const record = versionOf(state, type, id);
+    const record = keptVersion(state, type, id);
     return record !== undefined && cycles(record).streamId === streamId
       ? [{ id, record }]
       : [];
@@ -96,7 +98,7 @@ export const streamFeatures = (state: RecordsState, streamId: string) =>
   onStream(state, "feature", streamId, targetAsCycles);
 
 // A stream's releases as their drafts make them, in the order of their cycles, those drafted to be
-// removed left out.
+// removed left out unless the removal was rejected.
 export function streamReleases(
   state: RecordsState,
   streamId: string,

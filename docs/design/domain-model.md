@@ -143,6 +143,7 @@ Percentages are whole.
   - **One cycle's length:** changing it, the person chooses whether the cycles after it move by the same amount or the next cycle keeps its end date. Fathom writes the patterns that give that result.
   - **What moves:** releases on cycles that move, and features targeting them, move with them. A release's Ships on date stays as set, and a change that would put the release's first cycle after it is refused.
   - **Its drafts:** the new patterns and the moved releases and features are drafts approved, rejected and discarded only together. Only someone who may change cycles can discard them.
+  - **A rejected removal:** a pattern whose removal was rejected still makes cycles until its draft is discarded or sent again, as any record whose removal was rejected stays. Only a removal not rejected leaves it out of the cycles drafts make. A change of cycles that would rewrite it is refused until its draft is discarded or sent again.
 - **Cycle:** A planning period in one schedule, with a name, a start date, and an end date, made ahead from the pattern in force.
   - **Releases:** it is in at most one release. One in no release is not released yet, with no separate candidate state.
   - **Not stored:** cycles are worked out from the patterns rather than stored, so a cycle is known by its schedule and start date, as [ADR 0010](../adr/0010-cycles-from-patterns.md) sets out.
@@ -151,6 +152,7 @@ Percentages are whole.
   - **Date and contents:** its date is its Ships on date, the end of its last cycle unless set earlier or later. Its contents are the features that target those cycles.
   - **Colour:** it can have a colour from the palette, chosen by whoever makes or changes it, never given automatically, and drafted and approved with the release. One with none has the default colour.
   - **Note:** it can have a note, as a Note column holds.
+  - **A rejected removal:** a release, or a feature on a schedule's cycles, whose removal was rejected still counts as on those cycles until its draft is discarded or sent again, so a schedule's end and a change of its cycles are judged with it. A change of cycles that would move it is refused, naming it to a role that sees features, until its draft is discarded or sent again.
 
 ## Workforce Entities
 

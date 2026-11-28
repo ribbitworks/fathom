@@ -97,6 +97,23 @@ describe("the plan's features as the tabs show them", () => {
   });
 });
 
+describe("the plan's features with a removal rejected", () => {
+  it("keeps a feature whose removal was rejected among those drafts make", () => {
+    // Given a feature on a cycle whose removal was rejected
+    const rejected = fictionalFeature({
+      name: "Fictional Rejected",
+      ...target(streamId, "2027-01-01"),
+      draft: featureDraft({ action: "deleted", state: "rejected" }),
+    });
+
+    // When the features on that cycle are found as drafts make them
+    const found = plannedFeatures([rejected]).in([first], false);
+
+    // Then the feature is still there
+    expect(named(found)).toEqual(["Fictional Rejected"]);
+  });
+});
+
 describe("a row's Features column", () => {
   interface Values {
     cycles: string[];

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for the drafts an Approver approves or rejects at once, the area each kind belongs to,
-// which drafts a user changed, and which of a user's unpublished changes go with those chosen.
+// which drafts a user changed, which of a user's unpublished changes go with those chosen, and the
+// records a removal leaves out once drafts are applied.
 
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
@@ -19,7 +20,10 @@ import {
   draftKeyParts,
   draftKeysOf,
   draftsAskedOf,
+  draftRemoves,
+  removedWhenApplied,
   withNeeded,
+  withoutRemovals,
   withUsers,
 } from "./drafts.ts";
 
@@ -366,5 +370,45 @@ describe("the changes that go with those chosen", () => {
   it("takes nothing more with a change nothing uses and that uses nothing", () => {
     expect([...withNeeded(uses, ["person blake"])]).toEqual(["person blake"]);
     expect([...withUsers(uses, ["person blake"])]).toEqual(["person blake"]);
+  });
+});
+
+describe("whether a record's draft removes it", () => {
+  it.each([
+    ["no draft", false, undefined],
+    ["a change", false, { action: "changed", state: "waiting" }],
+    ["a removal waiting", true, { action: "deleted", state: "waiting" }],
+    ["a rejected removal", true, { action: "deleted", state: "rejected" }],
+  ])("for %s: %s", (_case, removes, draft) => {
+    expect(draftRemoves({ draft })).toBe(removes);
+  });
+});
+
+describe("the records a removal leaves out once drafts are applied", () => {
+  it.each([
+    ["no draft", false, undefined],
+    ["an addition", false, { action: "created", state: "waiting" }],
+    ["a change", false, { action: "changed", state: "waiting" }],
+    ["a rejected change", false, { action: "changed", state: "rejected" }],
+    ["a removal waiting", true, { action: "deleted", state: "waiting" }],
+    ["a removal with no state", true, { action: "deleted" }],
+    ["a rejected removal", false, { action: "deleted", state: "rejected" }],
+  ])("leave out a record with %s: %s", (_case, removed, draft) => {
+    expect(removedWhenApplied({ draft })).toBe(removed);
+  });
+
+  it("are only those whose removal was not rejected, the rest kept in order", () => {
+    // Given records with no draft, a removal waiting, and a removal rejected
+    const records = [
+      { id: "kept" },
+      { id: "removed", draft: { action: "deleted", state: "waiting" } },
+      { id: "rejected", draft: { action: "deleted", state: "rejected" } },
+    ];
+
+    // When their removals are applied
+    const kept = withoutRemovals(records);
+
+    // Then the rejected removal's record stays
+    expect(kept.map(({ id }) => id)).toEqual(["kept", "rejected"]);
   });
 });

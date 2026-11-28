@@ -261,6 +261,26 @@ describe("cycle patterns", () => {
     expect((await readStream(stream.id))?.patterns).toEqual([]);
   });
 
+  it("keeps laying out a live pattern's cycles once its removal is rejected", async () => {
+    // Given a live pattern drafted to be removed
+    const stream = await liveStream();
+    const patternId = String(stream.patterns[0]?.id);
+    await test.request(
+      configurer.cookie,
+      "DELETE",
+      `/api/release-streams/${stream.id}/patterns/${patternId}`,
+    );
+
+    // When an Approver rejects the removal
+    await decide("rejection", {
+      records: [{ type: "cycle-pattern", id: patternId }],
+      reason: "Fictional",
+    });
+
+    // Then the stream's cycles are laid out from it still
+    expect((await readStream(stream.id))?.cycles).toEqual(stream.cycles);
+  });
+
   it("removing a pattern only drafted to be added discards it", async () => {
     const stream = await liveStream();
     const added = await draftPattern(stream.id, {

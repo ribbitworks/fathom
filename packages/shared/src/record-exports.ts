@@ -47,6 +47,8 @@ export {
   cycleLengthMoves,
   type LengthChanging,
   type PlannedWork,
+  removingProblem,
+  samePattern,
   scheduleEndProblem,
 } from "./schedule-changes.ts";
 export {

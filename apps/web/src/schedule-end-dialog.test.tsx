@@ -88,6 +88,24 @@ describe("the dialog ending a schedule", () => {
     expect(screen.queryByText(/in all/)).toBeNull();
   });
 
+  it("counts the cycles of a change of cycles whose removal was rejected", async () => {
+    // Given a schedule whose one change of cycles had its removal rejected
+    const rejecting = fictionalStream({
+      patterns: [
+        fictionalPattern({
+          draft: recordDraft({ action: "deleted", state: "rejected" }),
+        }),
+      ],
+    });
+    show((handlers) => <EndsDialog stream={rejecting} {...handlers} />);
+
+    // When a day is typed
+    await userEvent.type(box("Schedule ends"), "20270515");
+
+    // Then the cycles that change makes are counted
+    expect(screen.getByText("2 cycles in all")).toBeDefined();
+  });
+
   it("keeps a schedule going once its day is emptied", async () => {
     const fetch = serverAnswers({ [`PUT ${streamPath}/ends-on`]: savedStream });
     const ending = fictionalStream({ endsOn: "2027-05-15" });
@@ -136,6 +154,32 @@ describe("the dialog ending a schedule", () => {
     show((handlers) => <EndsDialog stream={releasing} {...handlers} />);
     await userEvent.type(box("Schedule ends"), "20270501");
     await userEvent.click(screen.getByRole("button", { name: "Save" }));
+    expect([
+      screen.getByText(
+        "The release Fictional One includes cycles after that day; change it first",
+      ),
+      bodiesOf(fetch),
+    ]).toEqual([expect.anything(), []]);
+  });
+
+  it("refuses a day before the last cycle of a release whose removal was rejected", async () => {
+    // Given a release on a later cycle whose removal was rejected
+    const fetch = serverAnswers({});
+    const releasing = fictionalStream({
+      releases: [
+        fictionalRelease({
+          lastCycle: "2027-07-01",
+          draft: recordDraft({ action: "deleted", state: "rejected" }),
+        }),
+      ],
+    });
+    show((handlers) => <EndsDialog stream={releasing} {...handlers} />);
+
+    // When the schedule is ended before that cycle
+    await userEvent.type(box("Schedule ends"), "20270501");
+    await userEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    // Then the day is refused, naming the release, and nothing is sent
     expect([
       screen.getByText(
         "The release Fictional One includes cycles after that day; change it first",

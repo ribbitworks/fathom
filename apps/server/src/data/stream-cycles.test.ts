@@ -27,6 +27,7 @@ import {
   pattern,
   quarters,
   recordsState,
+  rejected,
   release,
   schedule,
   stream,
@@ -63,6 +64,22 @@ describe("a stream's patterns", () => {
     ]);
   });
 
+  it("keep a pattern whose removal was rejected, as it is live", () => {
+    // Given a live pattern whose removal an Approver rejected
+    const kept = recordsState({
+      "cycle-pattern": kindState(
+        [["rejected", pattern()]],
+        [["rejected", rejected(draft("deleted"))]],
+      ),
+    });
+
+    // When the stream's patterns are read as drafts make them
+    const patterns = streamPatterns(kept, stream);
+
+    // Then the pattern still makes cycles
+    expect(patterns).toEqual([{ id: "rejected", pattern: quarters }]);
+  });
+
   it("are as they are live when asked for live", () => {
     expect(livePatterns(state, stream).map(({ startsOn }) => startsOn)).toEqual(
       ["2027-01-01", "2028-01-01", "2029-01-01"],
@@ -87,6 +104,18 @@ describe("a stream's patterns", () => {
 });
 
 describe("what is on a stream's cycles", () => {
+  // A live release and feature on the stream, each with a removal an Approver rejected.
+  const rejectedRemovals = recordsState({
+    release: kindState(
+      [["rejected", release("Fictional Rejected", "2027-01-01")]],
+      [["rejected", rejected(draft("deleted"))]],
+    ),
+    feature: kindState(
+      [["rejected", feature("2027-01-01")]],
+      [["rejected", rejected(draft("deleted"))]],
+    ),
+  });
+
   it("is its releases as their drafts make them, in the order of their first cycles, those drafted to be removed left out", () => {
     const state = recordsState({
       release: kindState(
@@ -125,6 +154,13 @@ describe("what is on a stream's cycles", () => {
       ["later", "2027-07-01"],
       ["moved", "2028-01-01"],
     ]);
+  });
+
+  it.each([
+    ["release", () => streamReleases(rejectedRemovals, stream)],
+    ["feature", () => streamFeatures(rejectedRemovals, stream)],
+  ])("keeps a %s whose removal was rejected", (_, onCycles) => {
+    expect(onCycles().map(({ id }) => id)).toEqual(["rejected"]);
   });
 
   it("is the features that target its cycles as their drafts make them", () => {

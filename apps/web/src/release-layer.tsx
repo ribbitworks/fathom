@@ -9,7 +9,11 @@
 // asks, each release, cycle, diamond and schedule's name is a button, in the tab order, named as its
 // tip reads, that opens its record.
 
-import type { RecordDraft, ReleaseStream } from "@fathom/shared";
+import {
+  type RecordDraft,
+  type ReleaseStream,
+  removedWhenApplied,
+} from "@fathom/shared";
 import { UnstyledButton, VisuallyHidden } from "@mantine/core";
 import { type ReactNode, useCallback, useMemo } from "react";
 import { ColouredName, colouredNameChars } from "./colour-swatch.tsx";
@@ -103,8 +107,7 @@ function ReleaseBar({
   const from = (day: number) => px(day - left);
   const draft = mark.live ? undefined : markedDraft(mark.draft);
   const viewed = viewedDraft(draft, show);
-  const removed =
-    viewed.draft?.action === "deleted" && viewed.draft.state !== "rejected";
+  const removed = removedWhenApplied(viewed);
   const markRoom = mark.live
     ? draftMarkChars
     : draftedItemChars(draft, show, mark.heldBy);
