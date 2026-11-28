@@ -17,6 +17,7 @@ import { focusRefusedSoon } from "./focus.ts";
 import { projectPlanQuery } from "./projects.ts";
 import { CyclesPreview, type Saving, useSave } from "./release-dialogs.tsx";
 import { plannedOnStream, setStreamEnd } from "./releases.ts";
+import { keptPatterns } from "./schedules.ts";
 import { sessionQuery } from "./session.ts";
 
 const cycleCount = (count: number): string =>
@@ -36,9 +37,7 @@ export function EndsDialog({
     (endsOn: string | null) => setStreamEnd(stream.id, endsOn),
     saving,
   );
-  const patterns = stream.patterns.filter(
-    ({ draft }) => draft?.action !== "deleted",
-  );
+  const patterns = keptPatterns(stream);
   // Undefined while a day is half typed.
   const endsOn = day ?? (typed ? undefined : null);
   const made =
