@@ -129,7 +129,8 @@ export async function checkPersonChange(
   // Not whether the editor sees the table linked to, since filling a planned hire carries its links.
   await refuseUnknownRecords(transaction, columns, asked.linked);
   checkComplete(actor, columns, after);
-  if (changed("stateId")) {
+  // A request can't take a person's state away, so only a state held is checked.
+  if (typeof after.stateId === "string" && changed("stateId")) {
     // Those who see no dates are offered states from the live end date, so their choice is
     // checked against it, and a draft's end date is never revealed by a refusal; a state that
     // stops fitting once the draft is approved shows the first of the meaning instead.
@@ -137,6 +138,7 @@ export async function checkPersonChange(
     await checkState(
       transaction,
       { ...after, endDate: dates.endDate },
+      after.stateId,
       today,
       person?.stateId,
     );
