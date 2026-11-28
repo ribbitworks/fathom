@@ -66,6 +66,7 @@ const heldColumns = {
   date: fieldValues.date,
   linkedPersonId: fieldValues.linkedPersonId,
   linkedFeatureId: fieldValues.linkedFeatureId,
+  durationAmount: fieldValues.durationAmount,
 };
 
 type HeldColumn = keyof typeof heldColumns;
@@ -339,7 +340,14 @@ export function describeRowNamingColumn(test: () => TestApp, kind: ColumnKind) {
     const { page } = await ok<{ page: PrivatePage }>(
       await send(maker.cookie, "POST", "/api/private-pages", {
         name: unique("Fictional Page"),
-        columns: [{ name: "Title", type: kind.type, visibility: "general" }],
+        columns: [
+          {
+            name: "Title",
+            type: kind.type,
+            visibility: "general",
+            ...kind.settings,
+          },
+        ],
       }),
       201,
     );

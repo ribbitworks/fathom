@@ -3,6 +3,7 @@
 // People, their drafts, and the columns added to the People table, as requests send them and
 // readers receive them.
 
+import { durationUnitSchema } from "./durations.ts";
 import { z } from "zod";
 import { type Permission, tierSchema } from "./access.ts";
 import { daySchema, monthSchema } from "./days.ts";
@@ -45,7 +46,8 @@ export const personLengths = {
 const day = daySchema;
 
 // A column chooses from a list, or holds a web link, a note, a number, a checkbox ("flag"), text, a
-// day ("date"), or links to another table's records ("record"). A column's type never changes.
+// day ("date"), links to another table's records ("record"), or a length ("duration"). A column's
+// type never changes.
 export const fieldTypeSchema = z.enum([
   "choice",
   "link",
@@ -55,6 +57,7 @@ export const fieldTypeSchema = z.enum([
   "text",
   "date",
   "record",
+  "duration",
 ]);
 
 export type FieldType = z.infer<typeof fieldTypeSchema>;
@@ -77,6 +80,7 @@ export const fieldDraftSchema = z.object({
       linkedTable: linkedTableSchema.nullable(),
       multiple: z.boolean(),
       required: z.boolean(),
+      unit: durationUnitSchema.nullable(),
     })
     .partial(),
   ...draftShape,
@@ -102,6 +106,8 @@ export const fieldSchema = z.object({
   linkedTable: linkedTableSchema.nullable().optional(),
   multiple: z.boolean(),
   required: z.boolean(),
+  // The unit a Duration column's bare number takes; null for every other type.
+  unit: durationUnitSchema.nullable().default(null),
   // The table it is on, whose Approvers decide its drafts; one read without it is on People.
   table: columnTableSchema.optional(),
   draft: fieldDraftSchema.optional(),
@@ -329,6 +335,7 @@ const heldAlone = {
   text: { kind: "text", value: "text", requirable: true },
   date: { kind: "date", value: "date", requirable: true },
   record: { kind: "link", value: "record", requirable: true },
+  duration: { kind: "Duration", value: "length", requirable: true },
 };
 
 // Whether a column of the type can be one that must be filled in.
@@ -436,6 +443,7 @@ export const fieldRequestSchema = z
     linkedTable: linkedTableSchema.optional(),
     multiple: z.boolean().default(false),
     required: z.boolean().default(false),
+    unit: durationUnitSchema.optional(),
   })
   .superRefine((request, context) => {
     const issue = (message: string) => {
@@ -466,6 +474,12 @@ export const fieldRequestSchema = z
       if (request.required && !canBeRequired(request.type)) {
         issue(`A ${kind} column can't be required`);
       }
+    }
+    if (request.type === "duration" && request.unit === undefined) {
+      issue("Choose a unit");
+    }
+    if (request.type !== "duration" && request.unit !== undefined) {
+      issue("Only a Duration column has a unit");
     }
   })
   .transform((request) =>

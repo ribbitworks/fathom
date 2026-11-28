@@ -267,7 +267,7 @@ export const toFieldOut = (
   keyNumber: number,
   field: Recorded,
 ): Field => {
-  const { type, listId, visibility, linkedTable, multiple } =
+  const { type, listId, visibility, linkedTable, multiple, unit } =
     typeOf(field).settings(field);
   return {
     id,
@@ -279,6 +279,7 @@ export const toFieldOut = (
     linkedTable,
     multiple,
     required: field.required === true,
+    unit,
     table: columnTableOf(field.tableName),
   };
 };
