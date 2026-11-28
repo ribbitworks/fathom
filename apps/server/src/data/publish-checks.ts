@@ -99,10 +99,17 @@ const recordChecks: Record<RecordType, RecordCheck> = {
       await checking.readsOf("proposals"),
       after,
       before,
+      await checking.today(),
     ),
   ),
-  project: whenKept(({ checking: { transaction, actor }, after, before }) =>
-    checkOwnerDraft(transaction, actor, after, before),
+  project: whenKept(async ({ checking, after, before }) =>
+    checkOwnerDraft(
+      checking.transaction,
+      checking.actor,
+      after,
+      before,
+      await checking.today(),
+    ),
   ),
   milestone: noCheck,
   activity: planningCheck("activities"),
