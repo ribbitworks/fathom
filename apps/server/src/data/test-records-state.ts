@@ -17,6 +17,13 @@ export const draft = (
   sequence: 1,
 });
 
+// A draft an Approver sent back to its makers.
+export const rejected = (sent: Draft): Draft => ({
+  ...sent,
+  state: "rejected",
+  reason: "Fictional reason",
+});
+
 export const kindState = (
   live: [string, Recorded][] = [],
   drafts: [string, Draft][] = [],

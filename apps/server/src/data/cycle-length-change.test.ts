@@ -17,6 +17,7 @@ import {
   pattern,
   patternId,
   recordsState,
+  rejected,
   release,
   stream,
   twoStreams,
@@ -167,6 +168,25 @@ describe("a cycle's new length", () => {
   ])("%s", (_, patterns, startsOn, length, drafts) => {
     expect(lengthChanged(plan({ patterns }), startsOn, length)).toEqual({
       drafts,
+    });
+  });
+
+  it("counts in a pattern whose removal was rejected, which still makes cycles", () => {
+    // Given a later pattern in weeks whose removal an Approver rejected
+    const patterns = kindState(
+      [...monthsThenWeeks.live],
+      [["weeks", rejected(draft("deleted"))]],
+    );
+
+    // When one of its cycles is given 30 weeks
+    const change = lengthChanged(plan({ patterns }), "2028-01-15", 30);
+
+    // Then the cycle is found, and counted in weeks
+    expect(change).toEqual({
+      drafts: [
+        added(1, { startsOn: "2028-01-15", length: 30, unit: "weeks" }),
+        added(2, { startsOn: "2028-08-12", length: 2, unit: "weeks" }),
+      ],
     });
   });
 
@@ -437,5 +457,39 @@ describe("the work on the cycles", () => {
     expect(changing).toThrow(
       "Fictional Holder is changing this; it can be changed once they publish or discard their changes",
     );
+  });
+
+  it("refuses moving a release whose removal was rejected, naming it", () => {
+    // Given a release on cycles that move, whose removal an Approver rejected
+    const releases = kindState(
+      [["later", later]],
+      [["later", rejected(draft("deleted"))]],
+    );
+
+    // When the cycles before it change
+    const change = lengthChanged(plan({ releases }), "2027-04-01", 2);
+
+    // Then the change is refused, naming the release
+    expect(change).toEqual({
+      refusal:
+        "The release Fictional Later is drafted to be removed; discard that draft to move it.",
+    });
+  });
+
+  it("refuses rewriting a pattern whose removal was rejected", () => {
+    // Given the one pattern, whose removal an Approver rejected
+    const patterns = kindState(
+      [[patternId, pattern()]],
+      [[patternId, rejected(draft("deleted"))]],
+    );
+
+    // When its first cycle is given two months, keeping the next cycle's end
+    const change = lengthChanged(plan({ patterns }), "2027-01-01", 2, "keep");
+
+    // Then the change is refused
+    expect(change).toEqual({
+      refusal:
+        "These cycles are drafted to be removed; discard that draft to change them.",
+    });
   });
 });

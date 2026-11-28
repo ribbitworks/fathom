@@ -52,6 +52,7 @@ import {
   keptReleases,
   lastCycleEnd,
   lengthChangeOf,
+  otherPatterns,
   renameStream,
   type SavedStream,
   shipsOffCycle,
@@ -197,9 +198,7 @@ function startChoices(
   stream: ReleaseStream,
   pattern: CyclePattern | undefined,
 ): { value: string; label: string }[] | undefined {
-  const others = stream.patterns.filter(
-    (other) => other.id !== pattern?.id && other.draft?.action !== "deleted",
-  );
+  const others = otherPatterns(stream, pattern);
   // The earliest pattern may start on any day before the others.
   if (
     others.length === 0 ||
@@ -265,10 +264,7 @@ export function PatternDialog({
     startOk && lengthOk
       ? cyclesOf(
           [
-            ...stream.patterns.filter(
-              (other) =>
-                other.id !== pattern?.id && other.draft?.action !== "deleted",
-            ),
+            ...otherPatterns(stream, pattern),
             { startsOn, length: Number(length), unit, naming: naming.trim() },
           ],
           unit === "weeks"
@@ -417,12 +413,7 @@ export function CycleLengthDialog({
   cycle: Cycle;
 } & Saving) {
   // Every cycle is made by the last pattern to start on or before it.
-  const maker = stream.patterns
-    .filter(
-      ({ draft, startsOn }) =>
-        draft?.action !== "deleted" && startsOn <= cycle.startsOn,
-    )
-    .at(-1) as CyclePattern;
+  const maker = patternOn(stream, cycle.startsOn) as CyclePattern;
   const { unit } = maker;
   const longest = longestCycleIn(unit);
   const [length, setLength] = useState<number | string>(maker.length);

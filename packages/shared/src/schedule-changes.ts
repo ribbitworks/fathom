@@ -116,3 +116,57 @@ export function cycleLengthMoves<Moved extends ReleaseCycles>(
   if ("problem" in moving) return { problem: moving.problem, cycles };
   return { patterns: made.patterns, cycles, moved, moves: moving.moves };
 }
+
+// Whether two patterns make the same cycles.
+export const samePattern = (
+  first: CyclePatternLike,
+  second: CyclePatternLike,
+) =>
+  first.startsOn === second.startsOn &&
+  first.length === second.length &&
+  first.unit === second.unit &&
+  first.naming === second.naming;
+
+// Whether a record's draft removes it, which a change of its cycles mustn't undo by rewriting or
+// moving it until that draft is discarded.
+interface Removing {
+  removing: boolean;
+}
+
+const rewritesRemoving =
+  "These cycles are drafted to be removed; discard that draft to change them.";
+const movesUnnamedRemoving =
+  "Work planned on these cycles is drafted to be removed; discard that draft first.";
+
+const movesRemoving: Readonly<
+  Record<PlannedWork["type"], (name: string) => string>
+> = {
+  release: (name) =>
+    `The release ${name} is drafted to be removed; discard that draft to move it.`,
+  feature: (name) =>
+    `The feature ${name} is drafted to be removed; discard that draft to move it.`,
+};
+
+// Why a change of a schedule's cycles can't be made over a record drafted to be removed, or
+// undefined when it can: it would rewrite such a pattern, or move such a release or feature, named
+// only to a role that sees them, the same one whatever order they're listed in.
+export function removingProblem(
+  before: readonly (CyclePatternLike & Removing)[],
+  after: readonly CyclePatternLike[],
+  moved: readonly (PlannedWork & Removing)[],
+  permissions: readonly Permission[],
+): string | undefined {
+  const rewritten = before.some(
+    (pattern) =>
+      pattern.removing && !after.some((kept) => samePattern(kept, pattern)),
+  );
+  if (rewritten) return rewritesRemoving;
+  const removed = moved
+    .filter(({ removing }) => removing)
+    .sort(firstNamed)
+    .at(0);
+  if (removed === undefined) return undefined;
+  return namesPlannedWork(permissions)
+    ? movesRemoving[removed.type](removed.name)
+    : movesUnnamedRemoving;
+}

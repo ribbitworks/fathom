@@ -9,10 +9,14 @@ import {
   longestCycleIn,
   type CycleLengthRequest,
   type CyclePatternLike,
+  draftRemoves,
   type Permission,
+  type RecordType,
   type ReleaseMove,
+  removingProblem,
+  samePattern,
 } from "@fathom/shared";
-import { type RecordsState, shownVersion } from "./record-state.ts";
+import { type RecordsState, shownVersion, stateOf } from "./record-state.ts";
 import { changeableRecord, type Wanted } from "./record-drafting.ts";
 import {
   endsOnOf,
@@ -23,12 +27,6 @@ import {
 } from "./stream-cycles.ts";
 
 type Kept = ReturnType<typeof streamPatterns>;
-
-const samePattern = (first: CyclePatternLike, second: CyclePatternLike) =>
-  first.startsOn === second.startsOn &&
-  first.length === second.length &&
-  first.unit === second.unit &&
-  first.naming === second.naming;
 
 // The drafts that take a stream's patterns to those wanted: each record keeps its start day, so no
 // record takes a day another still holds; the rest are removed, and new days added.
@@ -81,8 +79,7 @@ const movingDrafts = (
 const nameOf = (state: RecordsState, streamId: string): string =>
   String(shownVersion(state, "release-stream", streamId)?.name);
 
-// A pattern, release or feature someone else holds, or one its draft removes, throws, as
-// changeableRecord does.
+// A pattern, release or feature someone else holds throws, as changeableRecord does.
 export function cycleLengthChange(
   state: RecordsState,
   streamId: string,
@@ -121,6 +118,23 @@ export function cycleLengthChange(
     permissions,
   );
   if ("problem" in change) return { refusal: change.problem };
+  const removing = (type: RecordType, id: string) =>
+    draftRemoves({ draft: stateOf(state, type).drafts.get(id) });
+  const problem = removingProblem(
+    kept.map(({ id, pattern }) => ({
+      ...pattern,
+      removing: removing("cycle-pattern", id),
+    })),
+    change.patterns,
+    change.moves.map(({ release: { type, id, name, lastCycle } }) => ({
+      type,
+      name,
+      lastCycle,
+      removing: removing(type, id),
+    })),
+    permissions,
+  );
+  if (problem !== undefined) return { refusal: problem };
   return {
     drafts: [
       ...patternDrafts(state, streamId, kept, change.patterns, newId),

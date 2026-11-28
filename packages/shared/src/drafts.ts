@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Drafts: changes waiting for approval, at most one for each record, the kinds of record that
-// have them, and which drafts a user changed, so another approver must approve them, and only those
-// who changed one may discard it.
+// have them, which drafts a user changed, so another approver must approve them, and only those
+// who changed one may discard it, and the records a removal leaves out once drafts are applied.
 
 import { z } from "zod";
 import { linkShape } from "./links.ts";
@@ -447,3 +447,21 @@ export function draftsChangedBy(
   }
   return changed;
 }
+
+// A record whose draft can remove it, and can be rejected.
+interface Removable {
+  draft?: { action: string; state?: string } | undefined;
+}
+
+// Whether a record's draft removes it, waiting or rejected.
+export const draftRemoves = ({ draft }: Removable): boolean =>
+  draft?.action === "deleted";
+
+// Whether a record's draft leaves it out once drafts are applied: a removal not rejected, since a
+// rejected draft goes back to its makers and its record stays until it is discarded or sent again.
+export const removedWhenApplied = (record: Removable): boolean =>
+  draftRemoves(record) && record.draft?.state !== "rejected";
+
+export const withoutRemovals = <Rec extends Removable>(
+  records: readonly Rec[],
+): Rec[] => records.filter((record) => !removedWhenApplied(record));

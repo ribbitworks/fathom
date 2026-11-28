@@ -3,29 +3,34 @@
 // Release streams, their cycle patterns and their releases through the server's API, with their
 // cycles and drafts.
 
-import { withSchedule } from "@fathom/shared";
 import {
-  type Feature,
   changeSetIdSchema,
   type Cycle,
-  type CycleLengthRequest,
-  type CyclePatternRequest,
   cycleLengthMoves,
+  type CycleLengthRequest,
+  type CyclePattern,
+  type CyclePatternRequest,
+  daysBetween,
+  draftRemoves,
+  type Feature,
+  knownColour,
+  type PaletteColour,
+  type Permission,
   type PlannedWork,
   planSubjects,
   type RecordDraft,
   type RecordRef,
   type Release,
-  knownColour,
-  type PaletteColour,
-  type Permission,
   type ReleaseRequest,
   type ReleaseStream,
   releaseStreamSchema,
   releaseStreamsSchema,
+  removedWhenApplied,
+  removingProblem,
   savedSchema,
   type Show,
-  daysBetween,
+  withoutRemovals,
+  withSchedule,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
 import type { CSSProperties } from "react";
@@ -34,7 +39,7 @@ import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
 import { colourVariable, colourWords } from "./colours.ts";
 import { type RecordNode, recordNode } from "./record-drafts.ts";
 import { withRetiring } from "./lists.ts";
-import { undoDrafts, withoutRemovals } from "./live-records.ts";
+import { undoDrafts } from "./live-records.ts";
 import { recordMark } from "./draft-marks.ts";
 
 export const releaseStreamsQuery = queryOptions({
@@ -147,11 +152,17 @@ const nothingMoved: MovedNames = { releases: [], features: [] };
 
 // The features that target a stream's cycles, as their drafts make them.
 const featuresOn = (stream: ReleaseStream, features: readonly Feature[]) =>
-  features.flatMap(({ name, targetStreamId, targetCycle, draft }) =>
-    targetStreamId === stream.id &&
-    targetCycle !== null &&
-    draft?.action !== "deleted"
-      ? [{ name, lastCycle: targetCycle }]
+  features.flatMap((feature) =>
+    feature.targetStreamId === stream.id &&
+    feature.targetCycle !== null &&
+    !removedWhenApplied(feature)
+      ? [
+          {
+            name: feature.name,
+            lastCycle: feature.targetCycle,
+            removing: draftRemoves(feature),
+          },
+        ]
       : [],
   );
 
@@ -166,9 +177,10 @@ export const plannedOnStream = (
     name,
     lastCycle,
   })),
-  ...featuresOn(stream, features).map((feature) => ({
+  ...featuresOn(stream, features).map(({ name, lastCycle }) => ({
     type: "feature" as const,
-    ...feature,
+    name,
+    lastCycle,
   })),
 ];
 
@@ -194,21 +206,25 @@ export function lengthChangeOf(
   const change = cycleLengthMoves(
     {
       name: stream.name,
-      patterns: stream.patterns.filter(
-        ({ draft }) => draft?.action !== "deleted",
-      ),
+      patterns: keptPatterns(stream),
       cycles: stream.cycles,
       until: stream.cyclesUntil,
       endsOn: stream.endsOn,
     },
     { startsOn, ...request },
     [
-      ...kept,
-      ...featuresOn(stream, features).map(({ name, lastCycle }) => ({
+      ...kept.map((release) => ({
+        ...release,
+        type: "release" as const,
+        removing: draftRemoves(release),
+      })),
+      ...featuresOn(stream, features).map(({ name, lastCycle, removing }) => ({
+        type: "feature" as const,
         name,
         firstCycle: lastCycle,
         lastCycle,
         shipsOn: null,
+        removing,
       })),
     ],
     permissions,
@@ -222,6 +238,23 @@ export function lengthChangeOf(
     };
   }
   const { cycles, moved, moves } = change;
+  const removing = removingProblem(
+    keptPatterns(stream).map((pattern) => ({
+      ...pattern,
+      removing: draftRemoves(pattern),
+    })),
+    change.patterns,
+    moves.map(({ release }) => release),
+    permissions,
+  );
+  if (removing !== undefined) {
+    return {
+      cycles: from(cycles),
+      moved: nothingMoved,
+      ships: [],
+      problem: removing,
+    };
+  }
   // Every release's last cycle is still made, or moving it would have been refused above.
   const ships = kept.flatMap(({ name, lastCycle, shipsOn }) => {
     const last = moved.get(lastCycle);
@@ -236,8 +269,8 @@ export function lengthChangeOf(
   return {
     cycles: from(cycles),
     moved: {
-      releases: names(({ release }) => kept.some((one) => one === release)),
-      features: names(({ release }) => !kept.some((one) => one === release)),
+      releases: names(({ release }) => release.type === "release"),
+      features: names(({ release }) => release.type === "feature"),
     },
     ships,
   };
@@ -372,9 +405,21 @@ export function cycleNamed(stream: ReleaseStream, startsOn: string): string {
   );
 }
 
-// A stream's releases, leaving out those a draft removes.
+// A stream's releases, leaving out those a draft removes, unless the removal was rejected.
 export const keptReleases = (stream: Pick<ReleaseStream, "releases">) =>
-  stream.releases.filter(({ draft }) => draft?.action !== "deleted");
+  withoutRemovals(stream.releases);
+
+// A stream's patterns, leaving out those a draft removes, unless the removal was rejected.
+export const keptPatterns = (
+  stream: Pick<ReleaseStream, "patterns">,
+): CyclePattern[] => withoutRemovals(stream.patterns);
+
+// The patterns a change of cycles starts among: the stream's kept patterns but the one changed.
+export const otherPatterns = (
+  stream: Pick<ReleaseStream, "patterns">,
+  pattern: Pick<CyclePattern, "id"> | undefined,
+): CyclePattern[] =>
+  keptPatterns(stream).filter((other) => other.id !== pattern?.id);
 
 // Whether a release includes the cycle that starts on a day.
 export const includesCycle = (

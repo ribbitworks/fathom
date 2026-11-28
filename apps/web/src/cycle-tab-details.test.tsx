@@ -153,6 +153,43 @@ describe("changing a cycle's Duration from its details", () => {
     expect(changesSent(fetch, "PUT")).toHaveLength(1);
   });
 
+  it("refuses a length that would move a release whose removal was rejected, naming it, and sends nothing", async () => {
+    // Given a release on a later cycle, whose removal an Approver rejected
+    const rejected = fictionalRelease({
+      name: "Fictional Rejected",
+      firstCycle: "2027-07-01",
+      lastCycle: "2027-07-01",
+      draft: recordDraft({ action: "deleted", state: "rejected" }),
+    });
+    const { fetch } = await openCycle(
+      [fictionalStream({ releases: [rejected] })],
+      { can: editsStreams },
+    );
+    await userEvent.click(durationPencil() as HTMLElement);
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "This cycle only…" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Change the length of 27.2",
+    });
+
+    // When the cycle is given two months, which would move the release
+    const length = within(dialog).getByRole("textbox", { name: "Length" });
+    await userEvent.clear(length);
+    await userEvent.type(length, "2");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Change length" }),
+    );
+
+    // Then the dialog says why, naming the release, and nothing is sent
+    expect(
+      await within(dialog).findByText(
+        "The release Fictional Rejected is drafted to be removed; discard that draft to move it.",
+      ),
+    ).toBeDefined();
+    expect(changesSent(fetch, "PUT")).toHaveLength(0);
+  });
+
   it("or for it and later cycles, from it on", async () => {
     const { fetch } = await openCycle([fictionalStream()], {
       can: editsStreams,

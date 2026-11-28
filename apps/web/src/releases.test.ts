@@ -10,9 +10,13 @@ import {
   discardRecordDraft,
   draftedStreams,
   hasShipped,
+  keptPatterns,
+  keptReleases,
   lastCycleEnd,
+  lengthChangeOf,
   liveStreams,
   markedDraft,
+  otherPatterns,
   plannedOnStream,
   releaseRowFields,
   slotDraft,
@@ -338,7 +342,7 @@ describe("cycles and releases by name and day", () => {
 });
 
 describe("what is planned on a stream's cycles", () => {
-  it("holds its releases and features, leaving out those removed and other streams' features", () => {
+  it("holds its releases and features, leaving out other streams' features and those drafted to be removed, unless the removal was rejected", () => {
     const releasing = fictionalStream({
       releases: [
         fictionalRelease({ name: "Fictional Kept", lastCycle: "2027-04-01" }),
@@ -362,6 +366,9 @@ describe("what is planned on a stream's cycles", () => {
         targeting("Fictional Removed", {
           draft: featureDraft({ action: "deleted" }),
         }),
+        targeting("Fictional Rejected", {
+          draft: featureDraft({ action: "deleted", state: "rejected" }),
+        }),
         fictionalFeature({ name: "Fictional Later" }),
       ]),
     ).toEqual([
@@ -371,7 +378,172 @@ describe("what is planned on a stream's cycles", () => {
         name: "Fictional Targeting",
         lastCycle: "2027-07-01",
       },
+      {
+        type: "feature",
+        name: "Fictional Rejected",
+        lastCycle: "2027-07-01",
+      },
     ]);
+  });
+});
+
+describe("what stays once drafts are applied", () => {
+  const removal = recordDraft({ action: "deleted" });
+  const rejectedRemoval = recordDraft({ action: "deleted", state: "rejected" });
+  const later = fictionalPattern({ id: "p2", startsOn: "2027-07-01" });
+  const ids = (records: readonly { id: string }[]) =>
+    records.map(({ id }) => id);
+
+  it("leaves out a pattern drafted to be removed, but keeps one whose removal was rejected", () => {
+    // Given a pattern drafted to be removed and one whose removal was rejected
+    const changing = fictionalStream({
+      patterns: [
+        fictionalPattern(),
+        { ...later, draft: removal },
+        fictionalPattern({
+          id: "p3",
+          startsOn: "2028-01-01",
+          draft: rejectedRemoval,
+        }),
+      ],
+    });
+
+    // When the patterns that stay are taken
+    const kept = keptPatterns(changing);
+
+    // Then only the removal waiting for approval leaves its pattern out
+    expect(ids(kept)).toEqual([patternId, "p3"]);
+  });
+
+  it("leaves out a release drafted to be removed, but keeps one whose removal was rejected", () => {
+    // Given a release drafted to be removed and one whose removal was rejected
+    const releasing = fictionalStream({
+      releases: [
+        fictionalRelease({ id: "r1", draft: removal }),
+        fictionalRelease({ id: "r2", draft: rejectedRemoval }),
+      ],
+    });
+
+    // When the releases that stay are taken
+    const kept = keptReleases(releasing);
+
+    // Then only the removal waiting for approval leaves its release out
+    expect(ids(kept)).toEqual(["r2"]);
+  });
+
+  it("gives a pattern's others, those drafted to be removed left out and those whose removal was rejected kept", () => {
+    // Given a stream whose other patterns are one drafted to be removed and one whose removal was rejected
+    const changing = fictionalStream({
+      patterns: [
+        fictionalPattern({ draft: rejectedRemoval }),
+        { ...later, draft: removal },
+        fictionalPattern({ id: "p3", startsOn: "2028-01-01" }),
+      ],
+    });
+
+    // When the patterns other than the last are taken, and those of a pattern not yet made
+    const others = [
+      otherPatterns(changing, fictionalPattern({ id: "p3" })),
+      otherPatterns(changing, undefined),
+    ];
+
+    // Then the rejected removal's pattern is among them
+    expect(others.map(ids)).toEqual([[patternId], [patternId, "p3"]]);
+  });
+});
+
+describe("a new length for one cycle", () => {
+  const twoMonths = { length: 2, later: "move" } as const;
+  const rejectedRemoval = recordDraft({ action: "deleted", state: "rejected" });
+
+  it("counts a pattern whose removal was rejected, which still makes the cycles", () => {
+    // Given a stream whose one pattern's removal was rejected
+    const rejecting = fictionalStream({
+      patterns: [fictionalPattern({ draft: rejectedRemoval })],
+    });
+
+    // When its second cycle is given two months
+    const { cycles, problem } = lengthChangeOf(
+      rejecting,
+      "2027-04-01",
+      twoMonths,
+      [],
+    );
+
+    // Then the cycles are made from that pattern
+    expect([problem, cycles[0]?.endsOn]).toEqual([undefined, "2027-05-31"]);
+  });
+
+  it("refuses rewriting a pattern whose removal was rejected, as the server does", () => {
+    // Given a stream whose one pattern's removal was rejected
+    const rejecting = fictionalStream({
+      patterns: [fictionalPattern({ draft: rejectedRemoval })],
+    });
+
+    // When its first cycle is given two months, keeping the next cycle's end
+    const { problem } = lengthChangeOf(
+      rejecting,
+      "2027-01-01",
+      { length: 2, later: "keep" },
+      [],
+    );
+
+    // Then the change is refused
+    expect(problem).toBe(
+      "These cycles are drafted to be removed; discard that draft to change them.",
+    );
+  });
+
+  it("refuses moving a release whose removal was rejected, naming it, as the server does", () => {
+    // Given a release on a later cycle whose removal was rejected
+    const releasing = fictionalStream({
+      releases: [
+        fictionalRelease({
+          name: "Fictional Rejected",
+          firstCycle: "2027-07-01",
+          lastCycle: "2027-07-01",
+          draft: rejectedRemoval,
+        }),
+      ],
+    });
+
+    // When the cycle before it is given two months
+    const { moved, problem } = lengthChangeOf(
+      releasing,
+      "2027-04-01",
+      twoMonths,
+      ["features:view"],
+    );
+
+    // Then the change is refused, naming the release, and nothing moves
+    expect([problem, moved.releases]).toEqual([
+      "The release Fictional Rejected is drafted to be removed; discard that draft to move it.",
+      [],
+    ]);
+  });
+
+  it("refuses moving a feature whose removal was rejected, naming it", () => {
+    // Given a feature on a later cycle whose removal was rejected
+    const rejected = fictionalFeature({
+      name: "Fictional Rejected Feature",
+      targetStreamId: streamId,
+      targetCycle: "2027-07-01",
+      draft: featureDraft({ action: "deleted", state: "rejected" }),
+    });
+
+    // When the cycle before it is given two months
+    const { problem } = lengthChangeOf(
+      fictionalStream(),
+      "2027-04-01",
+      twoMonths,
+      ["features:view"],
+      [rejected],
+    );
+
+    // Then the change is refused, naming the feature
+    expect(problem).toBe(
+      "The feature Fictional Rejected Feature is drafted to be removed; discard that draft to move it.",
+    );
   });
 });
 

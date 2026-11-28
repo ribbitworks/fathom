@@ -11,6 +11,7 @@ import {
   type Permission,
   type RecordRef,
   type RecordType,
+  removedWhenApplied,
   seesView,
 } from "@fathom/shared";
 import type { PgTable } from "drizzle-orm/pg-core";
@@ -136,6 +137,17 @@ export const shownVersion = (
 ): Recorded | undefined =>
   // eslint-disable-next-line security/detect-object-injection
   versionOf(state, type, id) ?? state[type].live.get(id);
+
+// A record as it stays once drafts are applied: as its draft makes it, or as it is live while its
+// removal is rejected, since a rejected draft goes back to its makers.
+export const keptVersion = (
+  state: RecordsState,
+  type: RecordType,
+  id: string,
+): Recorded | undefined =>
+  removedWhenApplied({ draft: stateOf(state, type).drafts.get(id) })
+    ? undefined
+    : shownVersion(state, type, id);
 
 // Whether a role holds a permission records of the kind are read with, which an editor's refusal
 // tells apart from missing the classes of data the kind's view needs.
