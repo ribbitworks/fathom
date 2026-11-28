@@ -456,15 +456,23 @@ export async function askedColumnValues(
     ),
     ...(await checkedColumnValues(reader, columns, request)),
   };
+  refuseUnfilled(columns, values);
+  return tidy(values);
+}
+
+// Refuses a record with no value in a column that must be filled in.
+export function refuseUnfilled(
+  columns: readonly ColumnInfo[],
+  record: Recorded,
+): void {
   for (const column of columns) {
     if (
       column.required &&
-      typeOf(column).count(values[valueField(column.id)]) === 0
+      typeOf(column).count(record[valueField(column.id)]) === 0
     ) {
       throw new BadRequestError(`${column.name} must be filled in`);
     }
   }
-  return tidy(values);
 }
 
 // The boxes asked for each column, as recorded: a ticked box, or no choices for one unticked.
