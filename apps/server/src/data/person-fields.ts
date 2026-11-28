@@ -32,7 +32,7 @@ import { inArray } from "drizzle-orm";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { BadRequestError } from "../errors.ts";
 import { type Change, changesBetween, type Transaction } from "./changes.ts";
-import { fitsColumns, type Recorded, tidy } from "./draft-records.ts";
+import { fitsColumns, type Recorded, same, tidy } from "./draft-records.ts";
 import { choicesWithAdded } from "./added-columns.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import {
@@ -312,6 +312,34 @@ export const columnValuesOf = (
     columnValueReaders[map](record, shows),
   );
 
+// The values a change to a record asks for, as a request would name them: the choices and linked
+// records of each column it changes, those whose checks read the data. The rest it keeps.
+export function askedOfDraft(
+  columns: readonly ColumnInfo[],
+  after: Recorded,
+  before: Recorded | undefined,
+): {
+  values: Record<string, string[]>;
+  linked: Record<string, string[]>;
+} {
+  const changed = (type: string) =>
+    columns.filter(
+      (column) =>
+        column.type === type &&
+        !same(after[valueField(column.id)], before?.[valueField(column.id)]),
+    );
+  const values = valuesOf(after);
+  const linked = new Map(Object.entries(columnValuesOf(after).linked));
+  return {
+    values: Object.fromEntries(
+      changed("choice").map(({ id }) => [id, values.get(id) ?? []]),
+    ),
+    linked: Object.fromEntries(
+      changed("record").map(({ id }) => [id, linked.get(id) ?? []]),
+    ),
+  };
+}
+
 // A person's or planned hire's values, by column, in only the columns the reader is shown.
 export const shownValuesOf = (record: Recorded, shows: Shows) => ({
   values: Object.fromEntries(
@@ -367,7 +395,7 @@ export async function recordSensitiveChanges(
   );
 }
 
-type ChoiceRow = Awaited<ReturnType<typeof inListOrder>>[number];
+export type ChoiceRow = Awaited<ReturnType<typeof inListOrder>>[number];
 
 // Every choice asked for in the requests, live or drafted to be added as the editor sees it, in
 // list order, read at once. The drafts lock keeps them from being deleted, or their drafts

@@ -5,11 +5,11 @@
 
 import { describe, expect, it, vi } from "vitest";
 import {
-  askedOfDraft,
   checkPlanColumns,
   type ColumnReads,
   readOnce,
 } from "./planning-records.ts";
+import { askedOfDraft } from "./person-fields.ts";
 import { type ColumnInfo, valueField } from "./values.ts";
 
 describe("reading once", () => {
