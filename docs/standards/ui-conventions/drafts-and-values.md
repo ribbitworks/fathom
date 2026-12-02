@@ -105,7 +105,8 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Drawn by:** `LiveLine` and `LiveValue` in `apps/web/src/status-mark.tsx`.
   - **Example:** The light green Live row under a seeded person's drafted change on People.
 - **Read-only values:** A value that follows from another is read only, shows no pencil, and ignores what is pasted into it. Those who may not change a record see its values with no pencils and no empty row.
-  - **Drawn by:** A column's `readOnly` in `apps/web/src/record-table.ts`, and `Row` without `editing` in `apps/web/src/record-details.tsx`.
+  - **Tick boxes:** A tick box read only, such as a role's grants in its details, keeps the arrow over it and its label, never a hand or a no-entry sign.
+  - **Drawn by:** A column's `readOnly` in `apps/web/src/record-table.ts`, and `Row` without `editing` in `apps/web/src/record-details.tsx`; a read-only tick box's arrow by the theme, through `Checkbox.extend` in `apps/web/src/theme.ts`, with `apps/web/src/checkbox.module.css`.
   - **Example:** Release on Features, which follows from Target cycle.
 - **Empty values:** An empty cell is blank, unless a warning stands in its place, as [Warnings on a value](#values) sets out. A side a draft empties or fills shows as [A changed value](#drafts) sets out.
   - **In a details panel:** An empty value or list, such as a project with no milestones, reads None, dimmed, or the column's own word for empty.
