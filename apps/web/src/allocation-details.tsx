@@ -22,6 +22,7 @@ import { RecordPanel, RecordSection, Row, textRow } from "./record-details.tsx";
 import { DraftedItem, MarkedItem } from "./status-mark.tsx";
 import pages from "./pages.module.css";
 import type { DraftLike } from "./draft-marks.ts";
+import type { Phrase } from "./phrase.tsx";
 
 export type AllocationRun = MonthSpan & { percentage: number };
 
@@ -63,6 +64,14 @@ export const runWords = ({ from, to, percentage }: AllocationRun): string =>
         ? formatMonth(from)
         : `${formatMonth(from)} to ${formatMonth(to)}`
   }, ${String(percentage)}%`;
+
+// A run as a phrase, its percentage and months set apart, such as "50% from Dec 2026".
+export const runPhrase = ({ from, to, percentage }: AllocationRun): Phrase => [
+  { value: `${String(percentage)}%` },
+  " from ",
+  { value: formatMonth(from) },
+  ...(to === undefined ? [] : [" to ", { value: formatMonth(to) }]),
+];
 
 // The ids of the buttons opening Change and End, which focus goes back to once they close.
 export const changeButtonId = (id: string) => `${id}-change`;

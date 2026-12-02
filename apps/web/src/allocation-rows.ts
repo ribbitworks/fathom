@@ -86,8 +86,19 @@ export interface AllocationLine {
   inLiveRow?: true;
 }
 
+// An allocation a row's draft changes, by its work's name as the Draft view shows it and its colour,
+// with its draft, as the row's menu says it.
+export interface DraftedWork {
+  workId: string;
+  name: string;
+  colour: PaletteColour | null;
+  draft: AllocationDraft;
+}
+
 export interface AllocationRow extends HeldRow {
   allocated: ReadonlyMap<string, AllocationLine[]>;
+  // The allocations the row's draft changes in the months it holds.
+  draftedWork?: readonly DraftedWork[];
   live?: AllocationRow | undefined;
   // Set on a drafted row's Live row; a row with no draft is alike either side.
   side?: Side;
@@ -353,6 +364,22 @@ function withAllocations(
     ),
   );
   if (changed.length === 0) return live;
+  const changing = withDraftShown.filter((allocation) =>
+    changed.some(
+      (month) =>
+        draftedPercentage(allocation, month) !==
+        percentageIn(allocation.months, month),
+    ),
+  );
+  const draftedWork = changing.map((allocation): DraftedWork => {
+    const workId = String(allocation.featureId ?? allocation.activityId);
+    // Every allocation names work the allocations list.
+    const { name, colour } = works.get(workId) as AllocatedWork;
+    return { workId, name, colour, draft: allocation.draft };
+  });
+  const rejected = draftedWork.filter(
+    ({ draft }) => draft.state === "rejected" && draft.reason !== undefined,
+  );
   const drafts = withDraftShown.map(({ draft }) => draft);
   const draftedIn = linesByMonth(months, (month) => [
     ...draftedLines(withDraftShown, works, month, show),
@@ -370,7 +397,25 @@ function withAllocations(
       live: { values: live.values, links: {} },
       ...personDraft(drafts),
       ...lastMaker(drafts),
+      // Who made each allocation's draft, by its work, as the row's menu names them.
+      changedBy: Object.fromEntries(
+        draftedWork.map(({ workId, draft }) => [workId, draft.madeBy]),
+      ),
+      // Why each rejected draft was, naming its work where several are.
+      ...(rejected.length === 0
+        ? {}
+        : {
+            reason:
+              rejected.length === 1
+                ? rejected[0]?.draft.reason
+                : rejected
+                    .map(
+                      ({ name, draft }) => `${name}: ${String(draft.reason)}`,
+                    )
+                    .join("; "),
+          }),
     },
+    draftedWork,
     live: withLiveMarks(live, draftedIn),
   };
 }

@@ -44,6 +44,7 @@ import type { CellChange } from "./cell-kinds.tsx";
 import pages from "./pages.module.css";
 import type { RecordTable, RowGrouping, RowTotals } from "./record-table.ts";
 import { rankOfNone } from "./row-groups.ts";
+import { allocationRuns, runPhrase } from "./allocation-details.tsx";
 import { allocatedHours, countedTo, WorkFacts } from "./allocated-work.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import { formatMonth } from "./day-formats.ts";
@@ -425,6 +426,25 @@ export function allocationMonthsTable({
           : []),
       ],
     }),
+    // Each allocation the row's draft changes: its work, after its colour, and its months as drafted.
+    draftFields: (row) =>
+      (row.draftedWork ?? []).map(({ workId, name, colour, draft }) => {
+        const runs =
+          draft.action === "deleted" ? [] : allocationRuns(draft.months);
+        return {
+          key: workId,
+          field: { field: workId, oldValue: null, newValue: null },
+          phrase: [
+            { strong: name, colour },
+            ...(runs.length === 0
+              ? [" taken off"]
+              : runs.flatMap((run, index) => [
+                  index === 0 ? " " : "; ",
+                  ...runPhrase(run),
+                ])),
+          ],
+        };
+      }),
     totals: byWork ? workTotals(show) : capacityTotals(show),
   };
 }

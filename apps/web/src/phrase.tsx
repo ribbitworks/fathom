@@ -4,14 +4,18 @@
 // Level to Grade", so they stand out wherever a change is described: a record's menu, the Drafts
 // page, and the change history. Their plain text is what search matches.
 
+import { Swatch, teamSwatchSize } from "./colour-swatch.tsx";
 import { RecordLink } from "./record-details.tsx";
 import { Fragment, type ReactNode } from "react";
 import classes from "./pages.module.css";
 
-// A part is plain words, a name to stand out, such as a field's, or a value, set apart as a value is
-// in code, which links to its record where it names one, as a timeline's do.
+// A part is plain words, a name to stand out, such as a field's, after its colour's square where it
+// has one, as a feature's, or a value, set apart as a value is in code, which links to its record
+// where it names one, as a timeline's do.
 export type Phrase = readonly (
-  string | { strong: string } | { value: string; onShow?: () => void }
+  | string
+  | { strong: string; colour?: string | null }
+  | { value: string; onShow?: () => void }
 )[];
 
 const partText = (part: Phrase[number]): string => {
@@ -56,9 +60,14 @@ export function PhraseText({ phrase }: { phrase: Phrase }): ReactNode {
       );
     }
     return "strong" in part ? (
-      <strong key={index} className={kept(part.strong, classes.phraseStrong)}>
-        {part.strong}
-      </strong>
+      <Fragment key={index}>
+        {part.colour != null && (
+          <Swatch colour={part.colour} size={teamSwatchSize} />
+        )}
+        <strong className={kept(part.strong, classes.phraseStrong)}>
+          {part.strong}
+        </strong>
+      </Fragment>
     ) : (
       <span key={index} className={kept(part.value, classes.phraseValue)}>
         {part.onShow === undefined ? (
