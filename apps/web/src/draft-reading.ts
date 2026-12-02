@@ -33,6 +33,7 @@ import {
   waitsForRejected,
   without,
 } from "./drafts.ts";
+import { allocationsQuery } from "./allocation-months.tsx";
 import { effortConversionsQuery } from "./effort.ts";
 import { featureTeamsQuery } from "./feature-teams.ts";
 import { listsQuery, unchangeableLists, unseenInDrafts } from "./lists.ts";
@@ -54,6 +55,7 @@ export const draftedReads: readonly QueryKey[] = [
   ["changes"],
   planningSettingsQuery.queryKey,
   effortConversionsQuery.queryKey,
+  allocationsQuery.queryKey,
 ];
 
 // What drafts a role sees, by the data it sees, and which kinds it approves.

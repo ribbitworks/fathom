@@ -138,6 +138,19 @@ If your role allocates people:
 
 You're done when the row's months show the change, with a dot for your draft.
 
+### Approve or Reject Allocations
+
+If your role approves allocations, such as the Engineering Director:
+
+1. In **Allocations**, select a row's **⋯**, then **Approve draft…** or **Reject draft…**. With one allocation drafted, the item names its work, such as **Approve Checkout's draft…**; with several, it decides them all.
+1. If your role allocates people too, you can decide one allocation alone: open its details from its line, select the **⋯** at their top, then **Approve draft…** or **Reject draft…**.
+1. To approve every allocation draft shown, open the **Draft** menu, then **Approve** and the number of drafts.
+1. In the dialog, select **Approve**, or give your reason and select **Reject**.
+
+You're done when an approved draft's dot goes, and a rejected one's turns to a red dot in a ring.
+
+Allocation drafts aren't listed on the Drafts page yet; decide them here.
+
 ### Change Several Members or a Team's Lead
 
 Use the team's panel on the **Org chart**, under **Feature teams**. See [Org chart](org-chart.md#change-a-feature-team).

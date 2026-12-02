@@ -277,6 +277,7 @@ export const capacityRoute = createRoute({
           permissions.includes("allocations:edit") &&
           permissions.includes("personal:view")
         }
+        approves={approvableKinds(permissions)}
         open={open}
         onOpen={(id, replace = false) => {
           void navigate({

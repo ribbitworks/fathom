@@ -3,7 +3,7 @@
 // The Capacity page: its tabs, Feature teams and Allocations, the tab shown, and a link to the
 // planning settings.
 
-import type { CapacityMode } from "@fathom/shared";
+import type { CapacityMode, DecidedKind } from "@fathom/shared";
 import { Anchor, Stack } from "@mantine/core";
 import { Link } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
@@ -32,8 +32,11 @@ export function CapacityPage({
   allocates = false,
   open,
   onOpen,
+  approves,
   ...grid
 }: Omit<MonthGridProps, "now"> & {
+  // The kinds of draft the reader's role approves and rejects, such as allocations.
+  approves?: readonly DecidedKind[] | undefined;
   // The allocation whose details are shown, as the address keeps it, and showing or closing them,
   // pushing the address, or replacing it for one gone.
   open?: string | undefined;
@@ -68,6 +71,7 @@ export function CapacityPage({
         allocates={allocates}
         open={open}
         onOpen={onOpen}
+        approves={approves}
         {...grid}
       />
     ),
