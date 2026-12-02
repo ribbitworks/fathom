@@ -108,6 +108,18 @@ export interface ListsState {
   keys: KeyNumbers;
 }
 
+// No lists or choices, where none are read.
+export const emptyLists = (): ListsState => ({
+  lists: new Map(),
+  builtIn: new Map(),
+  choices: new Map(),
+  listDrafts: new Map(),
+  choiceDrafts: new Map(),
+  orderDrafts: new Map(),
+  held: { lists: new Map(), choices: new Map(), orders: new Map() },
+  keys: new Map(),
+});
+
 export async function readState(
   reader: Reader,
   viewer?: Viewer,

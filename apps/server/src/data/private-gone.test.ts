@@ -5,9 +5,9 @@
 
 import { defaultClasses } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import type { ColumnsState } from "./column-state.ts";
+import { type ColumnsState, emptyColumns } from "./column-state.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
-import type { ListsState } from "./list-state.ts";
+import { emptyLists, type ListsState } from "./list-state.ts";
 import {
   existsFor,
   lastRoleFor,
@@ -34,23 +34,12 @@ const row = (recordType: string, action: Draft["action"] = "changed"): Row => ({
 });
 
 const lists = (parts: Partial<ListsState> = {}): ListsState => ({
-  lists: new Map(),
-  builtIn: new Map(),
-  choices: new Map(),
-  listDrafts: new Map(),
-  choiceDrafts: new Map(),
-  orderDrafts: new Map(),
-  held: { lists: new Map(), choices: new Map(), orders: new Map() },
-  keys: new Map(),
+  ...emptyLists(),
   ...parts,
 });
 
 const columns = (parts: Partial<ColumnsState> = {}): ColumnsState => ({
-  fields: new Map(),
-  fieldDrafts: new Map(),
-  liveOrder: [],
-  lists: lists(),
-  held: { fields: new Map() },
+  ...emptyColumns(lists()),
   ...parts,
 });
 

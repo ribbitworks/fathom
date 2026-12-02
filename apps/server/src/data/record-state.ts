@@ -11,6 +11,7 @@ import {
   type Permission,
   type RecordRef,
   type RecordType,
+  recordTypeSchema,
   removedWhenApplied,
   seesView,
 } from "@fathom/shared";
@@ -112,6 +113,21 @@ export interface KindState {
 }
 
 export type RecordsState = Record<RecordType, KindState>;
+
+// No records of any kind, where none are read.
+export const emptyRecords = (): RecordsState =>
+  Object.fromEntries(
+    recordTypeSchema.options.map((type): [RecordType, KindState] => [
+      type,
+      {
+        live: new Map(),
+        rows: new Map(),
+        drafts: new Map(),
+        held: new Map(),
+        keys: new Map(),
+      },
+    ]),
+  ) as RecordsState;
 
 // The records of one kind.
 export const stateOf = (state: RecordsState, type: RecordType): KindState =>

@@ -10,7 +10,7 @@ import { type Transaction } from "./changes.ts";
 import { checkColumnDraft } from "./column-checks.ts";
 import { type ColumnsState } from "./column-state.ts";
 import { checkChoiceDraft } from "./list-checks.ts";
-import { type ListsState } from "./list-state.ts";
+import { emptyLists, type ListsState } from "./list-state.ts";
 import { type Versions } from "./private-versions.ts";
 import { refuseMisfits } from "./publish-checks.ts";
 import { privateChange, published } from "./test-private-changes.ts";
@@ -54,14 +54,8 @@ describe("checking private changes on publishing", () => {
   // A Confidential list, which the role can't see, renamed privately.
   const salaries = { name: "Fictional Salaries", visibility: "confidential" };
   const lists: ListsState = {
+    ...emptyLists(),
     lists: new Map([["list", salaries]]),
-    builtIn: new Map(),
-    choices: new Map(),
-    listDrafts: new Map(),
-    choiceDrafts: new Map(),
-    orderDrafts: new Map(),
-    held: { lists: new Map(), choices: new Map(), orders: new Map() },
-    keys: new Map(),
   };
   const renamed = {
     ...privateChange({ name: "Fictional Pay" }, { name: salaries.name }),
