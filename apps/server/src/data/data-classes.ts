@@ -79,6 +79,8 @@ export async function moveFieldClass(
     transaction: Transaction,
     field: ClassifiedField,
     to: Tier,
+    // The mover, whose own unpublished drafts count too.
+    viewer: string,
   ) => Promise<void>,
 ): Promise<DataClasses> {
   requireClassify(actor);
@@ -93,7 +95,7 @@ export async function moveFieldClass(
     const from = classes[field];
     requireMove(actor, from, to);
     if (from === to) return classes;
-    await refuseUsed(transaction, field, to);
+    await refuseUsed(transaction, field, to, actor.user.id);
     await transaction
       .insert(classesTable)
       .values({ field, dataClass: to })

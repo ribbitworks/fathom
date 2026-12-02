@@ -44,6 +44,35 @@ const startPlusThreeMonths = {
 };
 
 describe("People's own dates in a calculation", () => {
+  it("keep their class from moving past a column that works out from them", async () => {
+    // Given a Personal column working out from the Start date, only drafted and unpublished, the
+    // first that uses it
+    const { cookie } = await editor();
+    const { field } = await ok<{ field: Field }>(
+      await calculated(cookie, startPlusThreeMonths),
+      201,
+    );
+
+    // When the Start date is moved to Confidential
+    const moved = await test.request(
+      cookie,
+      "PUT",
+      "/api/data-classes/startDate",
+      { dataClass: "confidential" },
+    );
+
+    // Then it's refused, naming the column; moving it to General isn't
+    expect(moved.statusCode).toBe(409);
+    expect(errorOf(moved)).toBe(
+      `${field.name} works out from Start date, so give ${field.name} that class first`,
+    );
+    await ok(
+      await test.request(cookie, "PUT", "/api/data-classes/startDate", {
+        dataClass: "general",
+      }),
+    );
+  });
+
   it("are kept as its start and end once approved", async () => {
     const { cookie } = await editor();
     const tenure = {
@@ -93,30 +122,5 @@ describe("People's own dates in a calculation", () => {
     );
     expect(refused.statusCode).toBe(400);
     expect(errorOf(refused)).toBe("Add needs to be a Duration column");
-  });
-
-  it("keep their class from moving past a column that works out from them", async () => {
-    // Given a Personal column working out from the Start date
-    const { cookie } = await editor();
-    await ok(await calculated(cookie, startPlusThreeMonths), 201);
-
-    // When the Start date is moved to Confidential
-    const moved = await test.request(
-      cookie,
-      "PUT",
-      "/api/data-classes/startDate",
-      { dataClass: "confidential" },
-    );
-
-    // Then it's refused, naming a column that works out from it; moving it to General isn't
-    expect(moved.statusCode).toBe(409);
-    expect(errorOf(moved)).toMatch(
-      /^(.+) works out from Start date, so give \1 that class first$/u,
-    );
-    await ok(
-      await test.request(cookie, "PUT", "/api/data-classes/startDate", {
-        dataClass: "general",
-      }),
-    );
   });
 });
