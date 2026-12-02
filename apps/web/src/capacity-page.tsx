@@ -29,6 +29,7 @@ export function CapacityPage({
   editsTeams,
   changesDates,
   opensSettings,
+  allocates = false,
   ...grid
 }: Omit<MonthGridProps, "now"> & {
   // The tabs the role sees, in order.
@@ -41,6 +42,8 @@ export function CapacityPage({
   // Whether the reader may change Personal details, and so months before the current one.
   changesDates: boolean;
   opensSettings: boolean;
+  // Whether the reader allocates people to features and activities.
+  allocates?: boolean;
 }) {
   const [now] = useState(today);
   const tabs: Record<CapacityMode, () => ReactNode> = {
@@ -53,7 +56,9 @@ export function CapacityPage({
         {...grid}
       />
     ),
-    allocations: () => <CapacityAllocations now={now} {...grid} />,
+    allocations: () => (
+      <CapacityAllocations now={now} allocates={allocates} {...grid} />
+    ),
   };
   // The tab is always one of the fixed tabs.
   // eslint-disable-next-line security/detect-object-injection

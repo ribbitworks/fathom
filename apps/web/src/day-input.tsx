@@ -1,13 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The one box Fathom has for typing a day, such as 2026-10-31: it takes only digits and dashes,
-// laid out as a day as they fill it, so 20261031 becomes 2026-10-31, while a digit corrected in the
-// middle leaves the rest in place. The box says what to type once a whole day is typed that is not
-// one. It gives the day once it is whole, and undefined until then, and says whether anything is
-// typed, so a box that may be left empty can tell empty from unfinished. Assistive technology hears
-// whether a day is needed.
+// The one box Fathom has for typing a day, such as 2026-10-31, and its twin for a month, such as
+// 2027-03: it takes only digits and dashes, laid out as they fill it, so 20261031 becomes
+// 2026-10-31, while a digit corrected in the middle leaves the rest in place. The box says what to
+// type once a whole one is typed that is not one. It gives the day or month once it is whole, and
+// undefined until then, and says whether anything is typed, so a box that may be left empty can
+// tell empty from unfinished. Assistive technology hears whether one is needed.
 
-import { daySample, isDay, typedDay, typedInPlace } from "@fathom/shared";
+import {
+  daySample,
+  isDay,
+  isMonth,
+  monthSample,
+  typedDay,
+  typedInPlace,
+  typedMonth,
+} from "@fathom/shared";
 import { TextInput } from "@mantine/core";
 import { useState } from "react";
 import { typeIn } from "./type-in.ts";
@@ -15,9 +23,47 @@ import { typeIn } from "./type-in.ts";
 export const dayProblem = `Date needed, such as ${daySample}`;
 export const dayNeeded = "Date needed";
 
-const dayTyped = typedInPlace(typedDay);
+export const monthProblem = `Month needed, such as ${monthSample}`;
+export const monthNeeded = "Month needed";
 
-export function DayInput({
+// What sets a day's box apart from a month's: how what is typed is laid out, when it is whole, how
+// long a whole one is, and what a missing or wrong one is refused with.
+interface Calendar {
+  typed: ReturnType<typeof typedInPlace>;
+  isWhole: (text: string) => boolean;
+  wholeLength: number;
+  wrong: string;
+  needed: string;
+}
+
+const days: Calendar = {
+  typed: typedInPlace(typedDay),
+  isWhole: isDay,
+  wholeLength: "2026-10-31".length,
+  wrong: dayProblem,
+  needed: dayNeeded,
+};
+
+const months: Calendar = {
+  typed: typedInPlace(typedMonth),
+  isWhole: isMonth,
+  wholeLength: "2027-03".length,
+  wrong: monthProblem,
+  needed: monthNeeded,
+};
+
+type CalendarProps = Parameters<typeof CalendarInput>[0];
+
+export const DayInput = (props: Omit<CalendarProps, "calendar">) => (
+  <CalendarInput calendar={days} {...props} />
+);
+
+export const MonthInput = (props: Omit<CalendarProps, "calendar">) => (
+  <CalendarInput calendar={months} {...props} />
+);
+
+function CalendarInput({
+  calendar,
   id,
   label,
   value,
@@ -27,12 +73,13 @@ export function DayInput({
   size,
   placeholder,
   problem,
-  notADay = dayProblem,
+  notADay = calendar.wrong,
   shown = false,
   onChange,
   onBlur,
   onKeyDown,
 }: {
+  calendar: Calendar;
   id?: string;
   label: string;
   value: string | undefined;
@@ -61,9 +108,9 @@ export function DayInput({
     setLastValue(value);
     if (!typing && value !== undefined && value !== text) setText(value);
   }
-  const whole = isDay(text);
+  const whole = calendar.isWhole(text);
   const unfinished = text !== "" && !whole;
-  const wrong = unfinished && (shown || text.length >= "2026-10-31".length);
+  const wrong = unfinished && (shown || text.length >= calendar.wholeLength);
   return (
     <TextInput
       {...(id === undefined ? {} : { id })}
@@ -85,12 +132,16 @@ export function DayInput({
       {...(autoFocus ? { "data-autofocus": true } : {})}
       value={text}
       error={
-        wrong ? notADay : shown && required && text === "" ? dayNeeded : problem
+        wrong
+          ? notADay
+          : shown && required && text === ""
+            ? calendar.needed
+            : problem
       }
       onChange={(event) => {
-        const next = typeIn(event.currentTarget, dayTyped);
+        const next = typeIn(event.currentTarget, calendar.typed);
         setText(next);
-        onChange(isDay(next) ? next : undefined, next !== "");
+        onChange(calendar.isWhole(next) ? next : undefined, next !== "");
       }}
     />
   );

@@ -1,0 +1,200 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Tests for New allocation: the work it offers, what it asks for, and the form itself, refusing
+// what's missing and saving a whole change.
+
+import { MantineProvider } from "@mantine/core";
+import { render, screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import {
+  allocationRequest,
+  NewAllocationPanel,
+  workNeeded,
+  type WorkOption,
+  workOptions,
+} from "./allocate-panel.tsx";
+import { testTheme } from "./test-support.tsx";
+
+const person = "10000000-0000-4000-8000-000000000001";
+const feature = "20000000-0000-4000-8000-000000000001";
+const activity = "30000000-0000-4000-8000-000000000001";
+
+const works: WorkOption[] = [
+  {
+    value: feature,
+    label: "Offline Sync",
+    description: "Payments",
+    group: "Features",
+    kind: "featureId",
+  },
+  {
+    value: activity,
+    label: "Hardening",
+    description: "Release 4, Payments",
+    group: "Activities",
+    kind: "activityId",
+  },
+];
+
+describe("workOptions", () => {
+  it("offers features then activities, each by its feature team, an activity by its release or project first, leaving out those only drafted to be added", () => {
+    expect(
+      workOptions({
+        features: [
+          { id: feature, name: "Offline Sync", featureTeamId: "t1" },
+          {
+            id: "f2",
+            name: "Drafted",
+            featureTeamId: null,
+            draft: { action: "created" },
+          },
+          { id: "f3", name: "Teamless", featureTeamId: null },
+        ],
+        activities: [
+          {
+            id: activity,
+            name: "Hardening",
+            featureTeamId: "t1",
+            releaseId: "r1",
+            projectId: null,
+          },
+          {
+            id: "a2",
+            name: "Discovery",
+            featureTeamId: null,
+            releaseId: null,
+            projectId: "p1",
+          },
+        ],
+        featureTeams: [{ id: "t1", name: "Payments" }],
+        owners: [
+          { id: "r1", name: "Release 4" },
+          { id: "p1", name: "P-2001 Crane Control" },
+        ],
+      }),
+    ).toEqual([
+      { ...works[0] },
+      {
+        value: "f3",
+        label: "Teamless",
+        description: "",
+        group: "Features",
+        kind: "featureId",
+      },
+      { ...works[1] },
+      {
+        value: "a2",
+        label: "Discovery",
+        description: "P-2001 Crane Control",
+        group: "Activities",
+        kind: "activityId",
+      },
+    ]);
+  });
+});
+
+describe("allocationRequest", () => {
+  const entered = {
+    work: feature,
+    percentage: 50,
+    from: "2027-03",
+    to: undefined,
+    typedFrom: true,
+    typedTo: false,
+  };
+
+  it("asks for the change the form holds, by person or planned hire and work", () => {
+    expect(
+      allocationRequest({ name: "Avery", personId: person }, works, entered),
+    ).toEqual({
+      change: {
+        personId: person,
+        featureId: feature,
+        percentage: 50,
+        from: "2027-03",
+      },
+    });
+    expect(
+      allocationRequest({ name: "Hire", plannedHireId: person }, works, {
+        ...entered,
+        work: activity,
+        to: "2027-05",
+      }),
+    ).toEqual({
+      change: {
+        plannedHireId: person,
+        activityId: activity,
+        percentage: 50,
+        from: "2027-03",
+        to: "2027-05",
+      },
+    });
+  });
+
+  it("names the work needed, and a last month before the first", () => {
+    const allocated = { name: "Avery", personId: person };
+    expect(
+      allocationRequest(allocated, works, { ...entered, work: null }),
+    ).toEqual({ problems: { work: workNeeded } });
+    expect(
+      allocationRequest(allocated, works, {
+        ...entered,
+        from: undefined,
+      }),
+    ).toEqual({ problems: {} });
+    expect(
+      allocationRequest(allocated, works, { ...entered, to: "2027-01" }),
+    ).toEqual({
+      problems: { to: "Choose a last month from the first month on" },
+    });
+  });
+});
+
+describe("NewAllocationPanel", () => {
+  const open = () => {
+    const onAllocate = vi.fn();
+    render(
+      <MantineProvider theme={testTheme}>
+        <NewAllocationPanel
+          panelId="new-allocation"
+          allocated={{ name: "Avery Fictional", personId: person }}
+          from="2027-03"
+          works={works}
+          narrow={false}
+          onAllocate={onAllocate}
+          onCancel={vi.fn()}
+        />
+      </MantineProvider>,
+    );
+    return onAllocate;
+  };
+
+  it("names the person and starts from the month given, at 100%", () => {
+    open();
+    expect(screen.getByLabelText<HTMLInputElement>("Person").value).toBe(
+      "Avery Fictional",
+    );
+    expect(screen.getByLabelText<HTMLInputElement>("From").value).toBe(
+      "2027-03",
+    );
+    expect(
+      screen.getByRole<HTMLInputElement>("radio", { name: "100%" }).checked,
+    ).toBe(true);
+  });
+
+  it("takes a From month typed in place of the one it opened with", async () => {
+    open();
+    const from = screen.getByLabelText<HTMLInputElement>("From");
+    await userEvent.clear(from);
+    await userEvent.type(from, "202706");
+    expect(from.value).toBe("2027-06");
+  });
+
+  it("refuses Add with no work, sending nothing", async () => {
+    const onAllocate = open();
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+    expect(await screen.findByText(workNeeded)).toBeDefined();
+    expect(onAllocate).not.toHaveBeenCalled();
+  });
+});

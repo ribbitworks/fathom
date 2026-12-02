@@ -1,12 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Capacity's Allocations: people and planned hires as rows and months as columns, each cell holding,
-// read only, the features someone is allocated to that month, as approved, and as drafted for those
-// who see drafts, with each group's capacity and the whole organization's.
+// Capacity's Allocations: people and planned hires as rows and months as columns, each cell holding
+// the features someone is allocated to that month, as approved, and as drafted for those who see
+// drafts, with each group's capacity and the whole organization's. Those who allocate add an
+// allocation from a row's menu, in the panel beside the grid.
 
-import { type LoadMark, monthOf } from "@fathom/shared";
+import { type LoadMark, monthOf, monthsBetween } from "@fathom/shared";
+import { Menu } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import {
+  type Allocated,
+  NewAllocationPanel,
+  workOptions,
+} from "./allocate-panel.tsx";
+import { useAllocating } from "./allocation-saving.ts";
+import { planChoicesQuery, projectPlanQuery } from "./projects.ts";
+import { releaseStreamsQuery } from "./releases.ts";
+import { useNarrow } from "./side-panel.tsx";
 import {
   allocationMonthsTable,
   allocationsQuery,
@@ -16,6 +27,7 @@ import {
   allocatedWork,
   allocationMonthRecords,
   type AllocationRow,
+  firstAllocatable,
   namedIn,
 } from "./allocation-rows.ts";
 import { allocatedToGrouping } from "./allocation-groups.ts";
@@ -49,7 +61,18 @@ const loadChoices = (
     matches: (row: AllocationRow) => marks.get(row)?.has(mark) === true,
   }));
 
+const newAllocationId = "new-allocation";
+
+// Who a row allocates: its person, or its planned hire, by the name the row shows.
+const allocatedOf = (row: AllocationRow): Allocated => ({
+  name: row.madeName ?? row.name,
+  ...(row.plannedHire === true
+    ? { plannedHireId: row.personId }
+    : { personId: row.personId }),
+});
+
 export function CapacityAllocations({
+  allocates = false,
   byManager,
   groupsByWork = false,
   now,
@@ -58,7 +81,10 @@ export function CapacityAllocations({
   applied,
   onApply,
   canShareViews,
-}: MonthGridProps) {
+}: MonthGridProps & {
+  // Whether the reader allocates people, which their row's menu offers.
+  allocates?: boolean;
+}) {
   const [range] = useState(() => gridMonthsAround(now));
   const monthsRead = useQuery(teamMonthsQuery(range));
   const allocationsRead = useQuery(allocationsQuery);
@@ -146,6 +172,88 @@ export function CapacityAllocations({
   }, [sources, records, currentMonth, view.show, byWork]);
   const overOn = overChoice.on(view);
   const underOn = underChoice.on(view);
+  const narrow = useNarrow();
+  const allocate = useAllocating(false);
+  // The row being allocated from its menu, and the month the form starts from.
+  const [adding, setAdding] = useState<{ row: AllocationRow; from: string }>();
+  const planRead = useQuery({ ...projectPlanQuery, enabled: allocates });
+  const choicesRead = useQuery({ ...planChoicesQuery, enabled: allocates });
+  const streamsRead = useQuery({ ...releaseStreamsQuery, enabled: allocates });
+  const works = useMemo(() => {
+    const plan = planRead.data;
+    const choices = choicesRead.data;
+    const streams = streamsRead.data;
+    return plan === undefined || choices === undefined || streams === undefined
+      ? undefined
+      : workOptions({
+          features: plan.features,
+          activities: plan.activities,
+          featureTeams: choices.featureTeams,
+          owners: [
+            ...streams.streams.flatMap((stream) => stream.releases),
+            ...plan.projects,
+          ],
+        });
+  }, [planRead.data, choicesRead.data, streamsRead.data]);
+  const months = useMemo(
+    () => monthsBetween(range.from, range.to),
+    [range.from, range.to],
+  );
+  // The table, with New allocation in each row's menu for those who allocate, once the work to
+  // allocate to is read.
+  const shownTable = useMemo(
+    () =>
+      table === undefined || !allocates || works === undefined
+        ? table
+        : {
+            ...table,
+            menuItems: (row: AllocationRow) => (
+              <Menu.Item
+                onClick={() => {
+                  setAdding({
+                    row,
+                    from: firstAllocatable(row, months, currentMonth),
+                  });
+                }}
+              >
+                New allocation
+              </Menu.Item>
+            ),
+          },
+    [table, allocates, works, months, currentMonth],
+  );
+  const panels =
+    adding === undefined || works === undefined
+      ? undefined
+      : [
+          {
+            key: newAllocationId,
+            id: newAllocationId,
+            name: "New allocation",
+            node: (
+              <NewAllocationPanel
+                key={`${adding.row.personId}-${adding.from}`}
+                panelId={newAllocationId}
+                allocated={allocatedOf(adding.row)}
+                from={adding.from}
+                works={works}
+                narrow={narrow}
+                onAllocate={(change, refused) => {
+                  allocate(change, {
+                    name: allocatedOf(adding.row).name,
+                    onRefused: refused,
+                    onSaved: () => {
+                      setAdding(undefined);
+                    },
+                  });
+                }}
+                onCancel={() => {
+                  setAdding(undefined);
+                }}
+              />
+            ),
+          },
+        ];
   const kept = useMemo(
     () =>
       keptByChoices({
@@ -160,8 +268,10 @@ export function CapacityAllocations({
     <MonthGrid
       what="the allocations"
       reads={[monthsRead, allocationsRead, chartRead]}
-      table={table}
+      table={shownTable}
       records={kept.rows}
+      rowActions={shownTable !== table}
+      panels={panels}
       viewChoices={kept.choices}
       actions={readOnlyMonthActions}
       canEdit={false}
