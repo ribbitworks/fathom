@@ -13,7 +13,7 @@ import {
 } from "./features.ts";
 import { plannedColumnValues } from "./column-values.ts";
 import { listSchema, meaningSchema } from "./lists.ts";
-import { draftsAtOnce } from "./drafts.ts";
+import { draftsAtOnce, type Removable, withoutRemovals } from "./drafts.ts";
 import { addressProblem, linkLengths, webAddress } from "./links.ts";
 import { paletteColourSchema } from "./palette.ts";
 import type { PlanTable } from "./column-tables.ts";
@@ -498,14 +498,6 @@ export function customerFeatures<Feature extends CustomerFeature>(
   return links.features.filter(({ id }) => ids.has(id));
 }
 
-// A record as its draft may remove it.
-interface MaybeRemoved {
-  draft?: { action: string } | undefined;
-}
-
-const notRemoved = <Rec extends MaybeRemoved>(records: readonly Rec[]) =>
-  records.filter(({ draft }) => draft?.action !== "deleted");
-
 // One kind of record that names others, and the ids each record of it names.
 interface Naming<Namer> {
   records: readonly Namer[];
@@ -513,22 +505,22 @@ interface Naming<Namer> {
 }
 
 // The records naming a record, kind by kind in the order given, as the server refuses its removal
-// while any does. Records drafted to be removed name it no more.
-function keptBy<Namer extends MaybeRemoved>(
+// while any does. Records drafted to be removed name it no more, unless the removal was rejected.
+function keptBy<Namer extends Removable>(
   id: string,
   namings: readonly Naming<Namer>[],
 ): Namer[] {
   return namings.flatMap(({ records, names }) =>
-    notRemoved(records).filter((record) => names(record).includes(id)),
+    withoutRemovals(records).filter((record) => names(record).includes(id)),
   );
 }
 
 // What keeps a customer from being removed: its projects, then its proposals, then the features
 // naming it directly.
 export function customerKeptBy<
-  Project extends CustomerNamer & MaybeRemoved,
-  Proposal extends CustomerNamer & MaybeRemoved,
-  Feature extends CustomerFeature & MaybeRemoved,
+  Project extends CustomerNamer & Removable,
+  Proposal extends CustomerNamer & Removable,
+  Feature extends CustomerFeature & Removable,
 >(
   { projects, proposals, features }: CustomerLinks<Project, Proposal, Feature>,
   customerId: string,
@@ -542,7 +534,7 @@ export function customerKeptBy<
 
 // What keeps a proposal from being removed: the projects it became, or that name it.
 export const proposalKeptBy = <
-  Project extends { proposalIds: readonly string[] } & MaybeRemoved,
+  Project extends { proposalIds: readonly string[] } & Removable,
 >(
   { projects }: { projects: readonly Project[] },
   proposalId: string,
@@ -554,8 +546,8 @@ export const proposalKeptBy = <
 // What keeps a feature from being removed: the projects needing it, then the proposals proposing
 // it.
 export const featureKeptBy = <
-  Project extends { featureIds: readonly string[] } & MaybeRemoved,
-  Proposal extends { featureIds: readonly string[] } & MaybeRemoved,
+  Project extends { featureIds: readonly string[] } & Removable,
+  Proposal extends { featureIds: readonly string[] } & Removable,
 >(
   {
     projects,
@@ -571,7 +563,7 @@ export const featureKeptBy = <
 // What keeps a project from being removed: the activities naming it. Its milestones are its own,
 // and go with it.
 export const projectKeptBy = <
-  Activity extends { projectId: string | null } & MaybeRemoved,
+  Activity extends { projectId: string | null } & Removable,
 >(
   { activities }: { activities: readonly Activity[] },
   projectId: string,
@@ -582,7 +574,7 @@ export const projectKeptBy = <
 
 // What keeps a release from being removed: the activities naming it.
 export const releaseKeptBy = <
-  Activity extends { releaseId: string | null } & MaybeRemoved,
+  Activity extends { releaseId: string | null } & Removable,
 >(
   { activities }: { activities: readonly Activity[] },
   releaseId: string,

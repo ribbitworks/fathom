@@ -205,7 +205,7 @@ See [People](people.md#export-people) for what the file holds.
 1. Open the feature's **⋯** menu.
 1. Select **Remove feature**.
 
-While a project or proposal names a feature, **Remove feature** is greyed out, with a line under it naming the first of them and counting the rest, such as "P-2017 Depot Operations names this feature." Take the feature off that record first.
+While a project or proposal names a feature, **Remove feature** is greyed out, with a line under it naming the first of them and counting the rest, such as "P-2017 Depot Operations names this feature." Take the feature off that record first. A record whose removal was rejected still names it: send its draft again or discard it first.
 
 Once people are allocated to a feature, **Remove feature** is greyed out too, since that time was spent. Choose a status that means Cancelled instead.
 

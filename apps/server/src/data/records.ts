@@ -33,6 +33,7 @@ import { releaseKinds } from "./release-kinds.ts";
 import { releaseProblem, retiredTargetProblem } from "./release-problems.ts";
 import {
   everyVersion,
+  keptVersion,
   type KindState,
   linkedIds,
   type RecordKind,
@@ -59,6 +60,7 @@ export const recordKinds: readonly RecordKind[] = [
 ];
 
 // A record removed while another, as shown, still links to it, such as a customer a project names.
+// A record whose own removal was rejected still links, as it stays until its draft is discarded.
 function linkedProblem(
   state: RecordsState,
   touched: readonly Touched[],
@@ -73,11 +75,16 @@ function linkedProblem(
       if (linking.length === 0) continue;
       const user = shownIds(state, kind.type).find((id) =>
         linking.some(([name]) =>
-          linkedIds(versionOf(state, kind.type, id), name).includes(removed.id),
+          linkedIds(keptVersion(state, kind.type, id), name).includes(
+            removed.id,
+          ),
         ),
       );
       if (user !== undefined) {
-        return `This is used by ${subjectFor(kind, state, user, access)}; change that first`;
+        const subject = subjectFor(kind, state, user, access);
+        return versionOf(state, kind.type, user) === undefined
+          ? `This is used by ${subject}, whose removal was rejected; send that draft again or discard it first`
+          : `This is used by ${subject}; change that first`;
       }
     }
   }

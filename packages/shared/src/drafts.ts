@@ -449,7 +449,7 @@ export function draftsChangedBy(
 }
 
 // A record whose draft can remove it, and can be rejected.
-interface Removable {
+export interface Removable {
   draft?: { action: string; state?: string } | undefined;
 }
 

@@ -28,7 +28,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
   - **A customer:** while a project, proposal or feature names it.
   - **A proposal:** while a project names it.
   - **A project:** while an activity names it. Its milestones are its own, and go with it.
-  - **Drafts:** one drafted to be removed no longer counts. The server still refuses a removal another draft makes untrue meanwhile, or one a record the role can't see makes, naming only what the role sees.
+  - **Drafts:** one drafted to be removed no longer counts, unless the removal was rejected, since it stays until its draft is discarded or sent again. The server still refuses a removal another draft makes untrue meanwhile, or one a record the role can't see makes, naming only what the role sees.
 - **Show on Milestones:** a project's row menu opens the Milestones tab filtered to it.
 - **Activities column:** for those who see features, names each project's activities on one line, cut short, every name in its tip; read only, since an activity moves on [Activities](activities.md).
 - **New:** a form in the side panel; Project starts as the one the table is filtered to.

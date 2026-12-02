@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Shared setup for the integration tests of customers, projects and proposals: a test app with the
-// users they act as, and helpers that add, approve and read the plan's records through the routes.
+// users they act as, and helpers that add, approve or reject, and read the plan's records through
+// the routes.
 
 import { listItems, lists, people } from "@fathom/db";
 import type { Project, ProjectPlan } from "@fathom/shared";
@@ -89,6 +90,15 @@ export async function addMilestone(projectId: string, body: object) {
 
 export const approve = async (records: { type: string; id: string }[]) => {
   await ok(await sendAs(approver, "POST", "/api/drafts/approval", { records }));
+};
+
+export const reject = async (records: { type: string; id: string }[]) => {
+  await ok(
+    await sendAs(approver, "POST", "/api/drafts/rejection", {
+      records,
+      reason: "Fictional reason: not yet.",
+    }),
+  );
 };
 
 export const projectNamed = async (id: string): Promise<Project> =>

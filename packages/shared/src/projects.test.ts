@@ -448,6 +448,20 @@ describe("what keeps a customer from being removed", () => {
     ).toEqual([]);
   });
 
+  it("keeps records whose removal was rejected", () => {
+    const rejected = { draft: { action: "deleted", state: "rejected" } };
+    expect(
+      customerKeptBy(
+        {
+          projects: [{ ...named("project"), ...rejected }],
+          proposals: [{ ...named("proposal"), ...rejected }],
+          features: [{ ...named("feature"), ...rejected }],
+        },
+        customer,
+      ).map(({ id }) => id),
+    ).toEqual(["project", "proposal", "feature"]);
+  });
+
   it("keeps records a draft changes in other ways", () => {
     expect(
       customerKeptBy(
