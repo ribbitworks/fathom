@@ -9,6 +9,7 @@ import {
   type Capacity,
   allocationsSchema,
   byName,
+  changedSpans,
   loadMark,
   type LoadMark,
   monthCapacity,
@@ -45,7 +46,7 @@ import type { CellChange } from "./cell-kinds.tsx";
 import pages from "./pages.module.css";
 import type { RecordTable, RowGrouping, RowTotals } from "./record-table.ts";
 import { rankOfNone } from "./row-groups.ts";
-import { allocationRuns, runPhrase } from "./allocation-details.tsx";
+import { runPhrase } from "./allocation-details.tsx";
 import { allocatedHours, countedTo, WorkFacts } from "./allocated-work.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import { formatMonth } from "./day-formats.ts";
@@ -427,13 +428,14 @@ export function allocationMonthsTable({
           : []),
       ],
     }),
-    // Each allocation the row's draft changes: its work, after its colour, and its months as drafted.
+    // Each allocation the row's draft changes: its work, after its colour, and the months it changes.
     draftFields: (row) =>
       // Only a drafted row has a draft to say.
       (row.draftedWork as readonly DraftedWork[]).map(
-        ({ workId, name, colour, draft }) => {
+        ({ workId, name, colour, live, draft }) => {
+          // Only the months the draft changes, as approved months it keeps go unsaid.
           const runs =
-            draft.action === "deleted" ? [] : allocationRuns(draft.months);
+            draft.action === "deleted" ? [] : changedSpans(live, draft.months);
           return {
             key: workId,
             field: { field: workId, oldValue: null, newValue: null },

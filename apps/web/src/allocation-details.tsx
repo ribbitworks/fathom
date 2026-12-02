@@ -66,9 +66,13 @@ export const runWords = ({ from, to, percentage }: AllocationRun): string =>
   }, ${String(percentage)}%`;
 
 // A run as a phrase, its percentage and months set apart, such as "50% from Dec 2026" or "25% in
-// Mar 2027".
-export const runPhrase = ({ from, to, percentage }: AllocationRun): Phrase => [
-  { value: `${String(percentage)}%` },
+// Mar 2027"; a run a draft stops reads as 0%.
+export const runPhrase = ({
+  from,
+  to,
+  percentage,
+}: MonthSpan & { percentage: number | null }): Phrase => [
+  { value: `${String(percentage ?? 0)}%` },
   ...(from === to
     ? [" in ", { value: formatMonth(from) }]
     : [

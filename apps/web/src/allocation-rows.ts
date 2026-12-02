@@ -7,6 +7,7 @@ import {
   type AllocatedFeature,
   type Allocation,
   type AllocationDraft,
+  type AllocationMonths,
   type Allocations,
   byName,
   type Meaning,
@@ -92,6 +93,8 @@ export interface DraftedWork {
   workId: string;
   name: string;
   colour: PaletteColour | null;
+  // Its months as approved, against which the draft is said.
+  live: AllocationMonths;
   draft: AllocationDraft;
 }
 
@@ -375,7 +378,13 @@ function withAllocations(
     const workId = String(allocation.featureId ?? allocation.activityId);
     // Every allocation names work the allocations list.
     const { name, colour } = works.get(workId) as AllocatedWork;
-    return { workId, name, colour, draft: allocation.draft };
+    return {
+      workId,
+      name,
+      colour,
+      live: allocation.months,
+      draft: allocation.draft,
+    };
   });
   const rejected = draftedWork.filter(
     ({ draft }) => draft.state === "rejected" && draft.reason !== undefined,
