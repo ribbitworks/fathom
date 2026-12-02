@@ -7,13 +7,20 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { send } from "./test-requests.ts";
+import { send, settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("featureLead") });
 
-// Whatever a test drafted is discarded, however it ended.
+// Whatever a test drafted is discarded, however it ended, and nothing else, so the account's
+// seeded changes stay for the tests after it.
+let noted = new Set<string>();
+
+test.beforeEach(async ({ page }) => {
+  noted = await unpublishedKeys(page);
+});
+
 test.afterEach(async ({ page }) => {
-  await send(page, "POST", "/api/unpublished/discard", {});
+  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
 
 const openTeam = async (page: Page, name: string) => {

@@ -256,21 +256,67 @@ export type Asking = "approve" | "reject";
 // A draft's key, its kind and its record's identifier, naming it alike on the server and the page.
 export const draftKey = (kind: string, id: string): string => `${kind} ${id}`;
 
+// A draft's kind and its record's identifier, from its key.
+export function draftKeyParts(key: string): { kind: string; id: string } {
+  const space = key.indexOf(" ");
+  return space === -1
+    ? { kind: key, id: "" }
+    : { kind: key.slice(0, space), id: key.slice(space + 1) };
+}
+
+// Where a drafts request asks for each kind of draft but a plan's record, which it asks for by its
+// type.
+const askedFieldOf = {
+  person: "people",
+  "planned-hire": "plannedHires",
+  "feature-team": "featureTeams",
+  list: "lists",
+  "list-item": "choices",
+  "choice-order": "orders",
+  field: "columns",
+} as const satisfies Record<
+  Exclude<DraftKind, RecordRef["type"]>,
+  Exclude<keyof DraftsAsked, "records">
+>;
+
 // The key of each draft asked for.
-export const draftKeysOf = (asked: DraftsAsked): string[] => {
-  const of = (kind: DraftKind, ids: readonly string[] = []) =>
-    ids.map((id) => draftKey(kind, id));
-  return [
-    ...of("person", asked.people),
-    ...of("planned-hire", asked.plannedHires),
-    ...of("feature-team", asked.featureTeams),
-    ...of("list", asked.lists),
-    ...of("list-item", asked.choices),
-    ...of("choice-order", asked.orders),
-    ...of("field", asked.columns),
-    ...(asked.records ?? []).map(({ type, id }) => draftKey(type, id)),
-  ];
-};
+export const draftKeysOf = (asked: DraftsAsked): string[] => [
+  ...Object.entries(askedFieldOf).flatMap(([kind, field]) =>
+    // The field is one of the request's own.
+    // eslint-disable-next-line security/detect-object-injection
+    (asked[field] ?? []).map((id) => draftKey(kind, id)),
+  ),
+  ...(asked.records ?? []).map(({ type, id }) => draftKey(type, id)),
+];
+
+type AskedField = Exclude<keyof DraftsAsked, "records">;
+
+const askedFields: ReadonlyMap<string, AskedField> = new Map(
+  Object.entries(askedFieldOf),
+);
+
+// The drafts request asking for each draft whose key is given, the reverse of draftKeysOf. A key of
+// no kind with drafts, or a plan record's key with an identifier no record has, is refused.
+export function draftsAskedOf(keys: readonly string[]): DraftsAsked {
+  const asked: { [Field in AskedField]?: string[] } & {
+    records?: RecordRef[];
+  } = {};
+  for (const key of keys) {
+    const { kind, id } = draftKeyParts(key);
+    const field = askedFields.get(kind);
+    if (field === undefined) {
+      asked.records = [
+        ...(asked.records ?? []),
+        recordRefSchema.parse({ type: kind, id }),
+      ];
+    } else {
+      // The field is one of the request's own.
+      // eslint-disable-next-line security/detect-object-injection
+      asked[field] = [...(asked[field] ?? []), id];
+    }
+  }
+  return asked;
+}
 
 // A user's unpublished changes given, by key, with every change they use, those use, and so on,
 // from what each change uses, by key: those publishing them takes along.
