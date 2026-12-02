@@ -3,6 +3,8 @@
 // Integration tests for who reads a rejected person draft's reason in the change history: those who
 // see the changes its draft held, as sensitive as they are now, however the draft came to hold them.
 
+import { changes, changeSets } from "@fathom/db";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { generalReader } from "./test-app.ts";
 import {
@@ -139,4 +141,42 @@ it("hides a reason restored by undoing its draft's discard", async () => {
 
   // Then the undoing, which restores the reason, is hidden from those who don't see Confidential data
   expect(await seenByGeneralReader(String(undone.changeSetId))).toBe(false);
+});
+
+it("judges a reason by a change made before its rejection though saved after it", async () => {
+  // Given a rejected draft, and a second column whose list is Confidential
+  const made = await drafted("Chi");
+  const other = await makePersonWithColumn("Psi");
+  await madeConfidential(other);
+  const changeSetId = await rejected(made);
+  expect(await seenByGeneralReader(changeSetId)).toBe(true);
+  const [rejection] = await test.connection
+    .select({ madeAt: changeSets.madeAt })
+    .from(changeSets)
+    .where(eq(changeSets.id, changeSetId));
+  const minute = 60_000;
+  const [copy] = await test.connection
+    .insert(changeSets)
+    .values({
+      madeBy: admin.id,
+      madeAt: new Date(Number(rejection?.madeAt.getTime()) - minute),
+    })
+    .returning({ id: changeSets.id });
+
+  // When the draft's change in the second column is saved after the rejection but made before it,
+  // as the copy of a private change set a record gone parts keeps its original's time
+  await test.connection.insert(changes).values({
+    changeSetId: String(copy?.id),
+    recordType: "person",
+    recordId: made.personId,
+    action: "changed",
+    field: `value:${other.field.id}`,
+    tier: "general",
+    oldValue: [],
+    newValue: [other.north.id],
+    draft: true,
+  });
+
+  // Then the rejection is judged by it, and hidden from those who don't see Confidential data
+  expect(await seenByGeneralReader(changeSetId)).toBe(false);
 });
