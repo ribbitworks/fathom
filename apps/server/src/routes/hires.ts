@@ -6,11 +6,11 @@
 // permissions.
 
 import {
-  changeSetIdSchema,
   hireChangeSchema,
   hireFillSchema,
   hiresRequestSchema,
   hiresSchema,
+  savedPeopleSchema,
   savedSchema,
 } from "@fathom/shared";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
@@ -20,6 +20,8 @@ import type { HireAccess } from "../data/people-access.ts";
 const created = 201;
 const hireParams = z.object({ hireId: z.uuid() });
 const saved = { 200: savedSchema };
+// People's rows a save touched, since planned hires are shown there.
+const savedPeople = { 200: savedPeopleSchema };
 
 export function hireRoutes(hires: HireAccess): FastifyPluginCallbackZod {
   return (app, _options, done) => {
@@ -35,9 +37,8 @@ export function hireRoutes(hires: HireAccess): FastifyPluginCallbackZod {
         schema: {
           body: hiresRequestSchema,
           response: {
-            [created]: z.object({
+            [created]: savedPeopleSchema.extend({
               ids: z.array(z.string()),
-              changeSetId: changeSetIdSchema,
             }),
           },
         },
@@ -47,22 +48,32 @@ export function hireRoutes(hires: HireAccess): FastifyPluginCallbackZod {
           request.actor,
           request.body.hires,
         );
-        return reply.status(created).send({ ids: result, changeSetId });
+        return reply.status(created).send({
+          ids: result,
+          ...(await hires.answer(request.actor, changeSetId, result)),
+        });
       },
     );
 
     app.patch(
       "/api/planned-hires/:hireId",
       {
-        schema: { params: hireParams, body: hireChangeSchema, response: saved },
+        schema: {
+          params: hireParams,
+          body: hireChangeSchema,
+          response: savedPeople,
+        },
       },
-      async (request) => ({
-        changeSetId: await hires.update(
+      async (request) =>
+        hires.answer(
           request.actor,
-          request.params.hireId,
-          request.body,
+          await hires.update(
+            request.actor,
+            request.params.hireId,
+            request.body,
+          ),
+          [request.params.hireId],
         ),
-      }),
     );
 
     app.delete(
@@ -75,39 +86,42 @@ export function hireRoutes(hires: HireAccess): FastifyPluginCallbackZod {
 
     app.delete(
       "/api/planned-hires/:hireId/draft",
-      { schema: { params: hireParams, response: saved } },
-      async (request) => ({
-        changeSetId: await hires.discardDraft(
+      { schema: { params: hireParams, response: savedPeople } },
+      async (request) =>
+        hires.answer(
           request.actor,
-          request.params.hireId,
+          await hires.discardDraft(request.actor, request.params.hireId),
+          [request.params.hireId],
         ),
-      }),
     );
 
     app.post(
       "/api/planned-hires/:hireId/fill",
       {
-        schema: { params: hireParams, body: hireFillSchema, response: saved },
+        schema: {
+          params: hireParams,
+          body: hireFillSchema,
+          response: savedPeople,
+        },
       },
-      async (request) => ({
-        changeSetId: await hires.fill(
+      async (request) =>
+        hires.answer(
           request.actor,
-          request.params.hireId,
-          request.body,
+          await hires.fill(request.actor, request.params.hireId, request.body),
+          [request.params.hireId],
         ),
-      }),
     );
 
     // Sends a rejected draft for approval again, unchanged.
     app.delete(
       "/api/planned-hires/:hireId/draft/rejection",
-      { schema: { params: hireParams, response: saved } },
-      async (request) => ({
-        changeSetId: await hires.resubmitDraft(
+      { schema: { params: hireParams, response: savedPeople } },
+      async (request) =>
+        hires.answer(
           request.actor,
-          request.params.hireId,
+          await hires.resubmitDraft(request.actor, request.params.hireId),
+          [request.params.hireId],
         ),
-      }),
     );
 
     done();

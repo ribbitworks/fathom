@@ -21,9 +21,15 @@ import type {
   Person,
   PersonChange,
   PersonRequest,
+  SavedPeople,
   TeamMonths,
 } from "@fathom/shared";
-import { seesEmployment, seesField, type Timeline } from "@fathom/shared";
+import {
+  rowsTouched,
+  seesEmployment,
+  seesField,
+  type Timeline,
+} from "@fathom/shared";
 import { type Actor, requirePermission } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
 import { readPersonTimeline } from "./person-timeline.ts";
@@ -39,7 +45,7 @@ import { namesFillerAbovePersonal } from "./feature-team-sight.ts";
 import { changeMemberTeams } from "./feature-team-month-cells.ts";
 import { readTeamMonths } from "./team-months.ts";
 import { recordPersonalView } from "./history.ts";
-import type { Saved, ChangeSetId } from "./changes.ts";
+import { type ChangeSetId, recordsChangedIn, type Saved } from "./changes.ts";
 import { readTimeZone } from "./settings.ts";
 import {
   readPeopleColumns,
@@ -87,6 +93,8 @@ export interface PeopleAccess {
   discardDraft(actor: Actor, id: string): Promise<ChangeSetId>;
   // Sends a rejected draft for approval again, unchanged.
   resubmitDraft(actor: Actor, id: string): Promise<ChangeSetId>;
+  // A save's answer: its change set, with the table's rows it touched as the actor now sees them.
+  answer: Answer;
   createField(actor: Actor, request: FieldRequest): Promise<Saved<Field>>;
   updateField(
     actor: Actor,
@@ -113,7 +121,15 @@ export interface HireAccess {
   discardDraft(actor: Actor, id: string): Promise<ChangeSetId>;
   resubmitDraft(actor: Actor, id: string): Promise<ChangeSetId>;
   fill(actor: Actor, id: string, fill: HireFill): Promise<ChangeSetId>;
+  // With People's rows a save touched, since planned hires are shown there.
+  answer: Answer;
 }
+
+type Answer = (
+  actor: Actor,
+  changeSetId: string | null,
+  saved: readonly string[],
+) => Promise<SavedPeople>;
 
 export interface FeatureTeamAccess {
   read(actor: Actor, on?: string): Promise<FeatureTeams>;
@@ -240,29 +256,56 @@ export function createHireAccess(database: Database): HireAccess {
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "planned-hire", id }),
     fill: async (actor, id, fill) => fills.fillHire(database, actor, id, fill),
+    answer: answer(database),
   };
 }
+
+// People's rows as the actor sees them, today or on another day, recording any view of Personal
+// details or of the whole hiring plan.
+async function peopleViewed(database: Database, actor: Actor, on?: string) {
+  const read = await seenPeople(database, actor, on);
+  if (read.includedPersonal) {
+    await recordPersonalView(
+      database,
+      actor.user.id,
+      await readTimeZone(database),
+    );
+  }
+  if (read.hiringPlanViewed) {
+    await recordPersonalView(
+      database,
+      actor.user.id,
+      await readTimeZone(database),
+      "hiring-plan-viewed",
+    );
+  }
+  return read;
+}
+
+// A save's change set, with the rows of the records saved and of the people and planned hires the
+// change set changed, such as a fill's, and those naming one of them as their manager, read as the
+// table is.
+const answer =
+  (database: Database): Answer =>
+  async (actor, changeSetId, saved) => {
+    const changed = await recordsChangedIn(database, changeSetId, [
+      "person",
+      "planned-hire",
+    ]);
+    const { people } = await peopleViewed(database, actor);
+    return {
+      changeSetId,
+      rows: rowsTouched(people, [...new Set([...saved, ...changed])], (row) =>
+        row.manager ? [row.manager.id] : [],
+      ),
+    };
+  };
 
 export function createPeopleAccess(database: Database): PeopleAccess {
   return {
     readColumns: async (actor) => seenPeopleColumns(database, actor),
     read: async (actor, on) => {
-      const read = await seenPeople(database, actor, on);
-      if (read.includedPersonal) {
-        await recordPersonalView(
-          database,
-          actor.user.id,
-          await readTimeZone(database),
-        );
-      }
-      if (read.hiringPlanViewed) {
-        await recordPersonalView(
-          database,
-          actor.user.id,
-          await readTimeZone(database),
-          "hiring-plan-viewed",
-        );
-      }
+      const read = await peopleViewed(database, actor, on);
       const columns = await readPeopleColumns(database, actor);
       return {
         people: read.people,
@@ -328,6 +371,7 @@ export function createPeopleAccess(database: Database): PeopleAccess {
       fills.discardDraft(database, actor, { kind: "person", id }),
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "person", id }),
+    answer: answer(database),
     createField: async (actor, request) => {
       columnEditor(actor, "people");
       return columnDrafts.createField(database, actor, request);

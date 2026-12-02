@@ -78,7 +78,7 @@ describe("people's boxes", () => {
     const saved = await send(cookie, "PATCH", `/api/people/${id}`, {
       flags: { [fieldId]: null },
     });
-    expect(saved.json()).toEqual({ changeSetId: null });
+    expect(saved.json<{ changeSetId: null }>().changeSetId).toBeNull();
   });
 
   it("are recorded in the change history as ticked", async () => {

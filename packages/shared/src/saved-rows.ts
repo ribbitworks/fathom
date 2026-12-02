@@ -1,0 +1,35 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Saves that answer with the rows of a table they touched, as the reader now sees them, so a page
+// can show them without reading the whole table again.
+
+import { z } from "zod";
+import { personSchema, savedSchema } from "./people.ts";
+
+// A save's answer with the rows it touched: those it changed or added, and the identifiers of those
+// it saved that the table no longer shows.
+export const savedRowsSchema = <Row extends z.ZodType>(row: Row) =>
+  savedSchema.extend({
+    rows: z.object({ changed: z.array(row), gone: z.array(z.string()) }),
+  });
+
+export const savedPeopleSchema = savedRowsSchema(personSchema);
+
+export type SavedPeople = z.infer<typeof savedPeopleSchema>;
+
+// The rows a save touched, in the table's order: those saved, and those showing one of them, such
+// as a person naming their manager; with the identifiers of those saved the table no longer shows.
+export function rowsTouched<Row extends { id: string }>(
+  rows: readonly Row[],
+  saved: readonly string[],
+  shows: (row: Row) => readonly string[],
+): { changed: Row[]; gone: string[] } {
+  const ids = new Set(saved);
+  const shown = new Set(rows.map(({ id }) => id));
+  return {
+    changed: rows.filter(
+      (row) => ids.has(row.id) || shows(row).some((id) => ids.has(id)),
+    ),
+    gone: saved.filter((id) => !shown.has(id)),
+  };
+}

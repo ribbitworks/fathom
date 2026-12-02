@@ -71,7 +71,7 @@ describe("people's texts", () => {
     const saved = await send(cookie, "PATCH", `/api/people/${id}`, {
       texts: { [fieldId]: " North 4-12 " },
     });
-    expect(saved.json()).toEqual({ changeSetId: null });
+    expect(saved.json<{ changeSetId: null }>().changeSetId).toBeNull();
   });
 
   it("refuse a text past 200 characters, or of several lines", async () => {
