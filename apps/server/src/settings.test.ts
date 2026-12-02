@@ -6,8 +6,8 @@
 // recorded once a day start again at midnight there.
 
 import { accessHistory, appInfo } from "@fathom/db";
-import { dayIn, roleSchema } from "@fathom/shared";
-import { and, count, eq } from "drizzle-orm";
+import { roleSchema } from "@fathom/shared";
+import { and, count, eq, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import {
   afterAll,
@@ -157,37 +157,44 @@ describe.each([
   ["Asia/Kolkata", "+05:30"],
   ["America/Phoenix", "-07:00"],
 ])("views recorded once a day in %s", (timeZone, offset) => {
-  const startOfToday = () => new Date(`${dayIn(timeZone)}T00:00:00${offset}`);
-
-  async function viewsAfterOneAt(occurredAt: Date): Promise<number> {
+  // The view before is placed, and the view recorded, in one transaction, whose clock holds still, so
+  // a run crossing midnight there reads one day throughout.
+  async function viewsAfterOne(minutesBeforeMidnight: number): Promise<number> {
     const actorId = randomUUID();
-    await test.connection.insert(accessHistory).values({
-      actorId,
-      action: "personal-viewed",
-      subjectId: null,
-      occurredAt,
-    });
-    await recordPersonalView(test.connection, actorId, timeZone);
-    const [row] = await test.connection
-      .select({ views: count() })
-      .from(accessHistory)
-      .where(
-        and(
-          eq(accessHistory.actorId, actorId),
-          eq(accessHistory.action, "personal-viewed"),
-        ),
+    return test.connection.transaction(async (transaction) => {
+      const { rows } = await transaction.execute<{ day: string }>(
+        sql`select (now() at time zone ${timeZone})::date::text as day`,
       );
-    return Number(row?.views);
+      const day = String(rows[0]?.day);
+      await transaction.insert(accessHistory).values({
+        actorId,
+        action: "personal-viewed",
+        subjectId: null,
+        occurredAt: new Date(
+          new Date(`${day}T00:00:00${offset}`).getTime() -
+            minutesBeforeMidnight * 60_000,
+        ),
+      });
+      await recordPersonalView(transaction, actorId, timeZone);
+      const [row] = await transaction
+        .select({ views: count() })
+        .from(accessHistory)
+        .where(
+          and(
+            eq(accessHistory.actorId, actorId),
+            eq(accessHistory.action, "personal-viewed"),
+          ),
+        );
+      return Number(row?.views);
+    });
   }
 
   it("records another view when the last was before midnight there", async () => {
-    expect(
-      await viewsAfterOneAt(new Date(startOfToday().getTime() - 60_000)),
-    ).toBe(2);
+    expect(await viewsAfterOne(1)).toBe(2);
   });
 
   it("records nothing more when the last was at or after midnight there", async () => {
-    expect(await viewsAfterOneAt(startOfToday())).toBe(1);
+    expect(await viewsAfterOne(0)).toBe(1);
   });
 });
 
