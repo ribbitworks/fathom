@@ -9,7 +9,7 @@ import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { type Column, columnsFor, PeopleGrid } from "./people-grid.tsx";
 import { emptyView } from "./table-view.ts";
-import { noop, positions, testTheme } from "./test-support.tsx";
+import { noop, positions, testTheme, waiting } from "./test-support.tsx";
 import { peopleActions, site } from "./test-people-grid.tsx";
 
 describe("planned hires beside people", () => {
@@ -71,7 +71,6 @@ describe("planned hires beside people", () => {
   ];
 
   const dated = { ...(rows[1] as Person), startDate: "2027-03-03" };
-  const undated = { ...(rows[1] as Person), id: "h2", undated: true as const };
   const startOf = (showDates: boolean, showHireDates: boolean) =>
     columnsFor(
       [],
@@ -82,11 +81,17 @@ describe("planned hires beside people", () => {
       true,
       showHireDates,
     ).find(({ label }) => label === "Start") as Column;
-  const grid = (seesHiringPlan: boolean) =>
+  const grid = (
+    seesHiringPlan: boolean,
+    people: Person[] = [
+      { ...(rows[0] as Person), startDate: "2026-04-06" },
+      dated,
+    ],
+  ) =>
     render(
       <MantineProvider theme={testTheme}>
         <PeopleGrid
-          people={[{ ...(rows[0] as Person), startDate: "2026-04-06" }, dated]}
+          people={people}
           fields={[]}
           order={[]}
           lists={[positions, states]}
@@ -125,34 +130,42 @@ describe("planned hires beside people", () => {
     expect(column.readOnlyOn?.("person")).toBe(false);
   });
 
-  it("gives readers sent no dates the General month in Start, under a key of its own, which nobody changes", () => {
-    const start = startOf(false, false);
-    expect([start.key, start.kind, start.readOnly]).toEqual([
-      "expected",
-      "month",
+  it("has no Start column for readers sent neither people's start dates nor hires' target dates", () => {
+    const keys = columnsFor(
+      [],
+      [positions, states],
+      [],
+      false,
+      rows,
       true,
-    ]);
-    expect(start.change("2027-03")).toEqual({});
+      false,
+    ).map(({ key }) => key);
+    expect(keys).not.toContain("startDate");
+    expect(keys).not.toContain("expected");
   });
 
-  it("shows readers sent no dates a hire's month in Start, leaving people's rows and undated hires empty", () => {
-    const start = startOf(false, false);
-    expect(start.offeredOn?.("person")).toBe(false);
-    expect(start.value(rows[1] as Person)).toBe("2027-03");
-    expect(start.value(undated)).toBe("");
-    expect(
-      start.value({ ...(rows[0] as Person), startDate: "2026-04-06" }),
-    ).toBe("");
-    expect(
-      start.live({
-        action: "changed",
-        changed: [],
-        live: { values: {}, links: {} },
-        state: "waiting",
-        madeBy: null,
-        madeAt: null,
-      }),
-    ).toBe("");
+  it("marks a drafted hire's live Start Expected in its Live row, as its draft row's", () => {
+    // Given a hire whose draft moves its target date
+    grid(true, [
+      {
+        ...dated,
+        draft: {
+          ...waiting,
+          madeAt: null,
+          action: "changed",
+          changed: ["startDate"],
+          live: { startDate: "2027-02-01", values: {}, links: {} },
+        },
+      },
+    ]);
+
+    // Then its Live row's Start is the live date, with the Expected box after it
+    const draftRow = document
+      .getElementById("cell-h1-startDate")
+      ?.closest("tr") as HTMLElement;
+    const liveRow = draftRow.nextElementSibling as HTMLElement;
+    expect(liveRow.getAttribute("aria-hidden")).toBe("true");
+    expect(liveRow.textContent).toContain("Feb 1, 2027Expected");
   });
 
   it("shows readers sent hires' target dates but not people's Start for hires alone", () => {

@@ -374,7 +374,6 @@ describe("the Metrics panel", () => {
       "Choose a column",
       "Position",
       "Has reports",
-      "Start",
       "Reports to",
       "Reporting team",
       "Level",

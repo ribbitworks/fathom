@@ -5,12 +5,14 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { formatDay } from "./day-formats.ts";
+import { formatDay, formatMonth } from "./day-formats.ts";
 import {
   detailRow,
   positions,
+  queryDetailRow,
   renderApp,
   serverAnswers,
+  waiting,
 } from "./test-support.tsx";
 import {
   setUpEachTest,
@@ -124,6 +126,62 @@ describe("changing a planned hire's details", () => {
     });
     const person = await panel("Robin Fictional");
     expect(detailRow("Start", person).textContent).not.toContain("Expected");
+  });
+
+  it("marks a drafted hire's live Start Expected on its Live line, as its drafted Start", async () => {
+    serverAnswers({
+      "GET /api/session": hiringEditor,
+      "GET /api/people": peopleAnswer([
+        robin,
+        {
+          ...opening,
+          startDate: "2027-01-11",
+          draft: {
+            ...waiting,
+            madeAt: null,
+            action: "changed",
+            changed: ["startDate"],
+            live: { startDate: "2026-12-07", values: {}, links: {} },
+          },
+        },
+      ]),
+      "GET /api/lists": () => Response.json({ lists: [positions, states] }),
+      "GET /api/unpublished": () => Response.json({ changes: [] }),
+      "GET /api/org-chart": () =>
+        Response.json({ people: chart, drafted: chart }),
+    });
+    renderApp("/people?open=REQ-7");
+    const details = await panel("Fictional Opening");
+    expect(detailRow("Start", details).textContent).toContain(
+      `${formatDay("2026-12-07")}Expected`,
+    );
+  });
+
+  it("shows a reader sent no dates no Start in a hire's or a person's details, only the hire's month under its name", async () => {
+    serverAnswers({
+      "GET /api/session": session([
+        "people:view",
+        "feature-teams:view",
+        "plan:view",
+        "features:view",
+      ]),
+      "GET /api/people": peopleAnswer([robin, opening]),
+      "GET /api/lists": () => Response.json({ lists: [positions, states] }),
+      "GET /api/unpublished": () => Response.json({ changes: [] }),
+      "GET /api/org-chart": () =>
+        Response.json({ people: chart, drafted: chart }),
+    });
+    const history = renderApp("/people?open=REQ-7");
+    const details = await panel("Fictional Opening");
+    expect(
+      within(details).getByText(`Planned, expected ${formatMonth("2027-01")}`),
+    ).toBeDefined();
+    expect(queryDetailRow("Start", details)).toBeNull();
+    act(() => {
+      history.push("/people?open=E1");
+    });
+    const person = await panel("Robin Fictional");
+    expect(queryDetailRow("Start", person)).toBeNull();
   });
 
   it("offers a planned hire only the hiring states", async () => {

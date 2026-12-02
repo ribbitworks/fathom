@@ -303,7 +303,6 @@ describe("managers and teams", () => {
         "employeeId",
         "positionId",
         "isManager",
-        "expected",
         "managerId",
         "team",
       ],

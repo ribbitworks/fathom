@@ -35,7 +35,7 @@ describe("built-in columns in saved views", () => {
     ).toEqual(definition);
   });
 
-  it("on State and the Start General readers see are saved and read back by them", async () => {
+  it("on State are saved and read back by readers who see only General details", async () => {
     const administrator = await test.signedIn("workforce-administrator");
     const states = (
       await test.request(administrator.cookie, "GET", "/api/lists")
@@ -47,7 +47,6 @@ describe("built-in columns in saved views", () => {
       );
     const hiringPlan = {
       filters: { stateId: { any: (states ?? []).map(({ id }) => id) } },
-      sort: ["expected"],
     };
     expect(hiringPlan.filters.stateId.any).not.toHaveLength(0);
     const viewer = await test.signedIn(generalReader);
@@ -70,12 +69,15 @@ describe("built-in columns in saved views", () => {
     expect(response.statusCode).toBe(201);
   });
 
-  it("on Team name, no longer one of People's columns, are refused", async () => {
-    const { cookie } = await test.signedIn("workforce-administrator");
-    expect(
-      (await save(cookie, "By team name", { sort: ["teamName"] })).json(),
-    ).toEqual({ error: "Choose only columns this role can see" });
-  });
+  it.each(["teamName", "expected"])(
+    "on %s, no longer one of People's columns, are refused",
+    async (key) => {
+      const { cookie } = await test.signedIn("workforce-administrator");
+      expect(
+        (await save(cookie, "By a former column", { sort: [key] })).json(),
+      ).toEqual({ error: "Choose only columns this role can see" });
+    },
+  );
 
   it("on Reporting since are kept from readers who do not see Personal details", async () => {
     const administrator = await test.signedIn("workforce-administrator");

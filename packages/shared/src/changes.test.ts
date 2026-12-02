@@ -6,7 +6,6 @@
 import { describe, expect, it } from "vitest";
 import {
   builtInColumnNames,
-  builtInColumnOrder,
   builtInFieldNames,
   type ChangedRecord,
   recordSearchText,
@@ -23,7 +22,7 @@ const record = (changed: Partial<ChangedRecord>): ChangedRecord => ({
 });
 
 describe("People's built-in columns", () => {
-  it("start in the order People shows them, with Start's stand-in kept after Start", () => {
+  it("start in the order People shows them", () => {
     expect([...builtInColumnNames.values()]).toEqual([
       "Name",
       "ID",
@@ -37,18 +36,11 @@ describe("People's built-in columns", () => {
       "Reporting team",
       "Feature teams",
     ]);
-    expect(builtInColumnOrder.slice(4, 8)).toEqual([
-      "stateId",
-      "startDate",
-      "expected",
-      "endDate",
-    ]);
   });
 
   it("are named as the history names them, beside the details People's table doesn't show", () => {
     expect(builtInFieldNames.get("isManager")).toBe("Has reports");
     expect(builtInFieldNames.get("teamName")).toBe("Team name");
-    expect(builtInFieldNames.get("expected")).toBe("Expected");
     expect(builtInColumnNames.has("teamName")).toBe(false);
   });
 });
