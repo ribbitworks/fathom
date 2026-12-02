@@ -22,10 +22,10 @@ import { AlsoUnder } from "./grid-groups.tsx";
 import {
   besideLive,
   DraftedItem,
-  DraftedValue,
   MarkedItem,
   useDraftView,
 } from "./status-mark.tsx";
+import { DraftedValue } from "./drafted-value.tsx";
 import { type DraftLike, recordMark } from "./draft-marks.ts";
 import type { OtherPlace } from "./row-groups.ts";
 import { formatMonth } from "./day-formats.ts";

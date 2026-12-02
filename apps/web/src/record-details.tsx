@@ -48,7 +48,6 @@ import {
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import {
   DraftedItem,
-  DraftedValue,
   EmptyLive,
   EmptySide,
   MarkedItem,
@@ -57,6 +56,7 @@ import {
   marksIn,
   useDraftView,
 } from "./status-mark.tsx";
+import { DraftedValue } from "./drafted-value.tsx";
 import { type DraftLike, type Was, wasWords } from "./draft-marks.ts";
 import {
   type CellValue,

@@ -14,16 +14,15 @@ import {
   classWords,
   DraftedItem,
   DraftedPartItem,
-  DraftedValue,
   DraftView,
   FromDay,
   LiveRowMarks,
-  LiveValue,
   MarkedItem,
   marksIn,
   RowMarks,
   viewedDraft,
 } from "./status-mark.tsx";
+import { DraftedValue, LiveValue } from "./drafted-value.tsx";
 import {
   rejectedDraft as rejected,
   testTheme,

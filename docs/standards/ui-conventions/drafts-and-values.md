@@ -42,7 +42,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **None:** A panel's None, dimmed, is only for an empty value no draft marks. Words for none stay where they are sentences or headings, not a draft's mark: a Group by heading, a dot's tip, a person's timeline and the Drafts page's What changes.
   - **Another record's draft:** A value another record's draft changes, such as a cycle's Release that its release's draft renames, has that draft's dot, in that draft's state, whatever its row's draft is.
   - **A renamed choice:** In a table or a record's details, a value holding a choice a draft renames has the rename's dot, its tip naming the choice's live name, and is semibold beside live, though its record has no draft. A rename alone gives the row no tint or Live row; in a row tinted for a draft of its own, the value is tinted as a value another draft changes. Where its record's draft changes the value and the Draft view shows that draft, that draft's dot marks it instead.
-  - **Drawn by:** `DraftedValue`, `LiveValue` and `EmptyLive` in `apps/web/src/status-mark.tsx`, with `changedValue` and `draftTip`'s `emptied` in `apps/web/src/draft-marks.ts`; the table's rows in `apps/web/src/grid-row.tsx` in a table, with a row's `cellDrafts` in `apps/web/src/record-table.ts` for values another record's draft changes, `choiceRenamings`, `renamedValue` and `renamedWas` in `apps/web/src/grid-drafts.ts` for a renamed choice, and `Row` in `apps/web/src/record-details.tsx` in a panel, given the renamings by `ChoiceRenamings` there, which `useGridPanels` in `apps/web/src/grid-panels.tsx` and the Person panel provide.
+  - **Drawn by:** `DraftedValue` and `LiveValue` in `apps/web/src/drafted-value.tsx`, `EmptyLive` in `apps/web/src/status-mark.tsx`, with `changedValue` and `draftTip`'s `emptied` in `apps/web/src/draft-marks.ts`; the table's rows in `apps/web/src/grid-row.tsx` in a table, with a row's `cellDrafts` in `apps/web/src/record-table.ts` for values another record's draft changes, `choiceRenamings`, `renamedValue` and `renamedWas` in `apps/web/src/grid-drafts.ts` for a renamed choice, and `Row` in `apps/web/src/record-details.tsx` in a panel, given the renamings by `ChoiceRenamings` there, which `useGridPanels` in `apps/web/src/grid-panels.tsx` and the Person panel provide.
   - **Example:** 西尾 亮's End and Grade on People; Northmere Labs in People's Site column and in a person's details.
 - **A removal:** A record a draft removes is struck through after its dot. It can't be changed until the draft is discarded or decided.
   - **Drawn by:** `draftRowClass` in `apps/web/src/list-drafts.tsx`, with the row of the table or panel that holds it.
@@ -62,7 +62,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Example:** Patches on the Releases page.
 - **Live:** Beside live, a record or value as it is now is drawn under its draft, after a green dot whose tip is Live. It is a light green Live row under a table's row, a Live line under a panel's value or a column's name, and a Live card on the org chart.
   - **A Live row:** A Live row is read only and skipped when moving between cells. It marks each live value under a changed one, rejected drafts' included.
-  - **Drawn by:** `LiveRowMarks`, `LiveValue` and `LiveLine` in `apps/web/src/status-mark.tsx`, and the table's rows in `apps/web/src/grid-row.tsx`.
+  - **Drawn by:** `LiveRowMarks` and `LiveLine` in `apps/web/src/status-mark.tsx`, `LiveValue` in `apps/web/src/drafted-value.tsx`, and the table's rows in `apps/web/src/grid-row.tsx`.
   - **Example:** The Live row under 西尾 亮 on People.
 - **A column's draft:** A column a draft adds, removes or changes has its dot before its name. A draft that changes only its heading, such as its name, keeps one column, with the live name on a Live line under the drafted one. A draft that changes what its cells show puts the live column beside it.
   - **Drawn by:** `columnHeaders` in `apps/web/src/column-header.tsx`, with the live column beside it from `useGridModel` in `apps/web/src/grid-model.tsx`.
@@ -102,7 +102,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 ## Values
 
 - **Live values:** Live means approved. Beside its draft, a live value is dimmed, after a green dot, and opens nothing, as [Drafts](#drafts) sets out.
-  - **Drawn by:** `LiveLine` and `LiveValue` in `apps/web/src/status-mark.tsx`.
+  - **Drawn by:** `LiveLine` in `apps/web/src/status-mark.tsx` and `LiveValue` in `apps/web/src/drafted-value.tsx`.
   - **Example:** The light green Live row under a seeded person's drafted change on People.
 - **Read-only values:** A value that follows from another is read only, shows no pencil, and ignores what is pasted into it. Those who may not change a record see its values with no pencils and no empty row.
   - **Tick boxes:** A read-only tick box, such as a role's grants in its details or the password settings to a role that can't change them, keeps the arrow over it and its label, never a hand or a no-entry sign. A box in a read-only group of tick boxes is read only itself too, since the group doesn't make it so.

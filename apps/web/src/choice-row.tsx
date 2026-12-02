@@ -21,7 +21,8 @@ import { withRetiring } from "./lists.ts";
 import { decimal } from "./numbers.ts";
 import classes from "./pages.module.css";
 import { recordMark } from "./draft-marks.ts";
-import { DraftedItem, DraftedValue } from "./status-mark.tsx";
+import { DraftedItem } from "./status-mark.tsx";
+import { DraftedValue } from "./drafted-value.tsx";
 
 // A choice's meaning in words, or nothing for one the server no longer knows, which it sends
 // without one.
