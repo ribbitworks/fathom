@@ -6,17 +6,14 @@ import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import {
+  breakdown,
   featurePlan,
   first,
   later,
+  metrics,
   open,
   second,
 } from "./test-projects-page.tsx";
-
-const breakdown = (keys: string[]) =>
-  `breakdown=${encodeURIComponent(JSON.stringify(keys))}`;
-
-const metrics = () => screen.findByRole("region", { name: "Metrics" });
 
 describe("Metrics on Features", () => {
   it("counts the features needed by each month, in date order, then those needed by none", async () => {
