@@ -6,6 +6,7 @@ import {
   type FieldType,
   type ListedPrivatePage,
   fieldTypeSchema,
+  isCalculatedType,
   personLengths,
   privatePageLengths,
   pageColumnTypes,
@@ -70,7 +71,10 @@ const namingTypes = typesOffered.filter(({ value }) =>
 
 // A Duration column needs a unit, which a page's columns don't offer yet.
 const pageTypes = typesOffered.filter(
-  ({ value }) => value !== "duration" && pageColumnTypes.includes(value),
+  ({ value }) =>
+    value !== "duration" &&
+    pageColumnTypes.includes(value) &&
+    !isCalculatedType(value),
 );
 
 const isTyped = (column: TypedColumn) => column.name.trim() !== "";

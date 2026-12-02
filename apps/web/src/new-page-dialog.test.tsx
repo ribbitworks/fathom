@@ -225,6 +225,28 @@ describe("New page's columns", () => {
     );
   });
 
+  it("offer every type a page's column takes, without Duration or the calculated types", async () => {
+    serverAnswers(pageAnswers(followUps([])));
+    renderApp("/help");
+    const box = await openNewPage();
+    await userEvent.type(await toColumns(box, "Reading list"), "Author{Enter}");
+    const [, type] = within(box).getAllByRole("combobox", { name: "Type" });
+    await userEvent.click(type as HTMLElement);
+    expect(
+      (await screen.findAllByRole("option")).map(
+        (option) => option.textContent,
+      ),
+    ).toEqual([
+      "Text",
+      "Number",
+      "Date",
+      "Checkbox",
+      "Choice from a list",
+      "Web link",
+      "Note",
+    ]);
+  });
+
   it("leave out a column removed, and ask for a choice column's list", async () => {
     const fetch = serverAnswers({
       ...pageAnswers(followUps([])),

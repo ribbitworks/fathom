@@ -131,8 +131,9 @@ You're done once the fill is approved. The person then takes the hire's place.
 
 1. Select **New column**.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Record**, **Web link** or **Note**.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Calculated date** or **Calculated duration**.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
+1. If you chose a calculated type, choose what it works out from, as [Work Out a Date or Length](#work-out-a-date-or-length) sets out.
 1. If you chose **Choice from a list**, choose the list. The column takes the list's class.
 1. To let each person hold more than one of the list's choices, tick **Several choices**.
 1. If you chose **Record**, choose its **Table**: **People** or **Features**, whichever your role sees. To let each person link to more than one record, tick **Several records**.
@@ -140,7 +141,7 @@ You're done once the fill is approved. The person then takes the hire's place.
 1. Tick **Required** if every person must have a value in it.
 1. Select **Add column**.
 
-An empty box means No, so a **Checkbox** column never asks for **Required**.
+An empty box means No, so a **Checkbox** column never asks for **Required**, and nor does a calculated column, which is worked out.
 
 A required column is required only of those whose role sees it, such as one linking to **Features**, since nobody else can fill it in.
 
@@ -212,6 +213,30 @@ To filter by a length, type it in **At least** or **At most** as you would in a 
 To see every length in one unit, open the column's menu and choose a unit under **Show in**. **As typed** shows each as it was typed. Sorting, filters and **Metrics** compare lengths by size, with a week of 7 days, a month of 30.4 days and a working day of 7/5 of a day.
 
 You're done when the cell shows the length, with a hollow dot until you publish it.
+
+### Work Out a Date or Length
+
+A calculated column works out each person's value from their other columns, so you can't type in it.
+
+- **Calculated date:** a **Start** plus an **Add**, such as a contract award plus the time until kick-off.
+- **Calculated duration:** the time from a **Start** to an **End**, such as from a contract award to delivery.
+
+1. Choose **Start**: one of the table's **Date** columns, **A fixed date**, which you then type, or **Today**.
+1. For a **Calculated date**, choose **Add**: one of the table's **Duration** columns, or **A fixed duration**, typed as a length is, such as `10 wd`.
+1. For a **Calculated duration**, choose **End**, from the same choices as **Start**.
+
+At least one of the two must be a column, since the same value on every row would never change. **Today** with a fixed date or a fixed duration is allowed, as it changes each day.
+
+The start day counts as the first day:
+
+- Monday + 5 wd is Friday, and a start on a day off begins on the next working day.
+- Jan 11 + 2 wk is Jan 24.
+- Mar 1 + 2 mo is Apr 30, and Jan 31 + 1 mo is Feb 28, the month's last day.
+- A **Calculated duration** counts its start and end days, so Monday to Friday is 5 d, or 5 wd.
+
+Until a person's start has a day, a **Calculated date** shows the start's name and the length added in grey, such as *Contract award + 2 wk*. A **Calculated duration** whose end is before its start says so in red, such as **Delivery is before Contract award**. A **Calculated duration** starts in calendar days; choose another unit under **Show in** in the column's menu.
+
+You can't remove a column while a calculated column works out from it; change or remove the calculated column first.
 
 ### Change or Remove a Column
 
