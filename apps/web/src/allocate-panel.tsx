@@ -14,6 +14,7 @@ import {
 import {
   type ComboboxParsedItemGroup,
   type ComboboxParsedItem,
+  Loader,
   SegmentedControl,
   Select,
 } from "@mantine/core";
@@ -211,6 +212,14 @@ function filteredWork(
   });
 }
 
+// The work to allocate to as read: the list once read, or still loading, or not read for a failure.
+export type WorkRead = readonly WorkOption[] | "loading" | "failed";
+
+export const workLoadProblem =
+  "Fathom could not load the features and activities.";
+
+const noWork: readonly WorkOption[] = [];
+
 export function NewAllocationPanel({
   panelId,
   allocated,
@@ -226,7 +235,7 @@ export function NewAllocationPanel({
   allocated: Allocated;
   // The month it starts from, as the form opens.
   from: string;
-  works: readonly WorkOption[];
+  works: WorkRead;
   narrow: boolean;
   // While the change is being saved, so Add can't send it again.
   saving: boolean;
@@ -253,16 +262,18 @@ export function NewAllocationPanel({
   useEffect(() => {
     onEntered(hasEntered);
   }, [hasEntered, onEntered]);
+  const listed = typeof works === "string" ? noWork : works;
+  const loading = works === "loading";
   // The cursor starts in Work, the first field to fill, the person being filled in, once the panel
-  // has opened, at any width.
+  // has opened, at any width, and the work is read.
   useEffect(() => {
-    focusSoon(`${panelId}-work`);
-  }, [panelId]);
+    if (!loading) focusSoon(`${panelId}-work`);
+  }, [panelId, loading]);
   const [tried, setTried] = useState(false);
   const enter = (changed: Partial<Entered>) => {
     setEntered((before) => ({ ...before, ...changed }));
   };
-  const asked = allocationRequest(allocated, works, entered);
+  const asked = allocationRequest(allocated, listed, entered);
   return (
     <NewRecordPanel
       panelId={panelId}
@@ -316,36 +327,43 @@ export function NewAllocationPanel({
           column={workRow}
           value=""
           editing={field(
-            <Select
-              id={`${panelId}-work`}
-              aria-labelledby={labelId(workRow, "new-record")}
-              searchable
-              // The list opens once Work is clicked or typed in, not as the form opens with the
-              // cursor there, where it would cover Cancel and Add.
-              openOnFocus={false}
-              // Once something is typed, the first match is chosen by Enter, as in every list.
-              selectFirstOptionOnChange
-              data={(["Features", "Activities"] as const).flatMap((group) => {
-                // Only each one's value and name, since an item's own group would read as a heading.
-                const items = works
-                  .filter((work) => work.group === group)
-                  .map(({ value, label }) => ({ value, label }));
-                return items.length === 0 ? [] : [{ group, items }];
-              })}
-              value={entered.work}
-              error={problems.work}
-              // Found by its name or what's under it, such as its feature team, as every list is.
-              filter={({ options, search }) =>
-                filteredWork(options, search, works)
-              }
-              renderOption={({ option }) => (
-                <OptionWords option={describedOf(option.value, works)} />
-              )}
-              onChange={(work) => {
-                enter({ work });
-                setProblems((before) => ({ ...before, work: undefined }));
-              }}
-            />,
+            loading ? (
+              <Loader size="sm" role="status" aria-label="Loading" />
+            ) : (
+              <Select
+                id={`${panelId}-work`}
+                aria-labelledby={labelId(workRow, "new-record")}
+                searchable
+                // The list opens once Work is clicked or typed in, not as the form opens with the
+                // cursor there, where it would cover Cancel and Add.
+                openOnFocus={false}
+                // Once something is typed, the first match is chosen by Enter, as in every list.
+                selectFirstOptionOnChange
+                data={(["Features", "Activities"] as const).flatMap((group) => {
+                  // Only each one's value and name, since an item's own group would read as a heading.
+                  const items = listed
+                    .filter((work) => work.group === group)
+                    .map(({ value, label }) => ({ value, label }));
+                  return items.length === 0 ? [] : [{ group, items }];
+                })}
+                value={entered.work}
+                error={
+                  problems.work ??
+                  (works === "failed" ? workLoadProblem : undefined)
+                }
+                // Found by its name or what's under it, such as its feature team, as every list is.
+                filter={({ options, search }) =>
+                  filteredWork(options, search, listed)
+                }
+                renderOption={({ option }) => (
+                  <OptionWords option={describedOf(option.value, listed)} />
+                )}
+                onChange={(work) => {
+                  enter({ work });
+                  setProblems((before) => ({ ...before, work: undefined }));
+                }}
+              />
+            ),
           )}
         />
         <Row

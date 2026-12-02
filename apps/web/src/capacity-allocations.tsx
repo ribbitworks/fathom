@@ -8,10 +8,11 @@
 import { type LoadMark, monthOf, monthsBetween } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { type ComponentProps, useMemo, useState } from "react";
 import {
   type Allocated,
   NewAllocationPanel,
+  type WorkRead,
   workOptions,
 } from "./allocate-panel.tsx";
 import { useAllocating } from "./allocation-saving.ts";
@@ -65,6 +66,47 @@ const loadChoices = (
   }));
 
 const newAllocationId = "new-allocation";
+const newAllocation = "New allocation";
+
+// The features and activities those who allocate may allocate to, as read; read for no one else.
+function useAllocatableWork(allocates: boolean): WorkRead {
+  const planRead = useQuery({ ...projectPlanQuery, enabled: allocates });
+  const choicesRead = useQuery({ ...planChoicesQuery, enabled: allocates });
+  const streamsRead = useQuery({ ...releaseStreamsQuery, enabled: allocates });
+  const failed = planRead.isError || choicesRead.isError || streamsRead.isError;
+  return useMemo(() => {
+    const plan = planRead.data;
+    const choices = choicesRead.data;
+    const streams = streamsRead.data;
+    if (failed) return "failed";
+    return plan === undefined || choices === undefined || streams === undefined
+      ? "loading"
+      : workOptions({
+          features: plan.features,
+          activities: plan.activities,
+          featureTeams: choices.featureTeams,
+          owners: [
+            ...streams.streams.flatMap((stream) => stream.releases),
+            ...plan.projects,
+          ],
+        });
+  }, [planRead.data, choicesRead.data, streamsRead.data, failed]);
+}
+
+// Reads the work to allocate to beside the grid, so the grid is drawn without waiting for it and
+// isn't drawn again when it arrives.
+function ReadsAllocatableWork({ allocates }: { allocates: boolean }) {
+  useAllocatableWork(allocates);
+  return null;
+}
+
+// New allocation with the work as it's read now, so a refetch reaches the open form without
+// drawing the grid again.
+function AllocationPanel(
+  props: Omit<ComponentProps<typeof NewAllocationPanel>, "works">,
+) {
+  return <NewAllocationPanel {...props} works={useAllocatableWork(true)} />;
+}
 
 // Who a row allocates: its person, or its planned hire, by the name the row shows.
 const allocatedOf = (row: AllocationRow): Allocated => ({
@@ -226,34 +268,15 @@ export function CapacityAllocations({
     setEntered(false);
     back?.();
   };
-  const planRead = useQuery({ ...projectPlanQuery, enabled: allocates });
-  const choicesRead = useQuery({ ...planChoicesQuery, enabled: allocates });
-  const streamsRead = useQuery({ ...releaseStreamsQuery, enabled: allocates });
-  const works = useMemo(() => {
-    const plan = planRead.data;
-    const choices = choicesRead.data;
-    const streams = streamsRead.data;
-    return plan === undefined || choices === undefined || streams === undefined
-      ? undefined
-      : workOptions({
-          features: plan.features,
-          activities: plan.activities,
-          featureTeams: choices.featureTeams,
-          owners: [
-            ...streams.streams.flatMap((stream) => stream.releases),
-            ...plan.projects,
-          ],
-        });
-  }, [planRead.data, choicesRead.data, streamsRead.data]);
   const months = useMemo(
     () => monthsBetween(range.from, range.to),
     [range.from, range.to],
   );
-  // The table, with New allocation in each row's menu for those who allocate, once the work to
-  // allocate to is read.
+  // The table, with New allocation in each row's menu for those who allocate, from the first time
+  // it's drawn, so the rows' ⋯ don't appear later.
   const shownTable = useMemo(
     () =>
-      table === undefined || !allocates || works === undefined
+      table === undefined || !allocates
         ? table
         : {
             ...table,
@@ -283,29 +306,28 @@ export function CapacityAllocations({
                   );
                 }}
               >
-                New allocation
+                {newAllocation}
               </Menu.Item>
             ),
           },
     // The question's state changes as the form is filled in, which the items read when chosen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [table, allocates, works, months, currentMonth, entered, saving],
+    [table, allocates, months, currentMonth, entered, saving],
   );
   const panels =
-    adding === undefined || works === undefined
+    adding === undefined
       ? undefined
       : [
           {
             key: newAllocationId,
             id: newAllocationId,
-            name: "New allocation",
+            name: newAllocation,
             node: (
-              <NewAllocationPanel
+              <AllocationPanel
                 key={adding.opening}
                 panelId={newAllocationId}
                 allocated={allocatedOf(adding.row)}
                 from={adding.from}
-                works={works}
                 narrow={narrow}
                 saving={saving}
                 onEntered={setEntered}
@@ -351,21 +373,24 @@ export function CapacityAllocations({
     [records, marks, overOn, underOn],
   );
   return (
-    <MonthGrid
-      what="the allocations"
-      reads={[monthsRead, allocationsRead, chartRead]}
-      table={shownTable}
-      records={kept.rows}
-      rowActions={allocates && works !== undefined}
-      panels={withQuestion}
-      viewChoices={kept.choices}
-      actions={readOnlyMonthActions}
-      canEdit={false}
-      now={now}
-      range={range}
-      view={view}
-      onView={onView}
-      views={views}
-    />
+    <>
+      <ReadsAllocatableWork allocates={allocates} />
+      <MonthGrid
+        what="the allocations"
+        reads={[monthsRead, allocationsRead, chartRead]}
+        table={shownTable}
+        records={kept.rows}
+        rowActions={allocates}
+        panels={withQuestion}
+        viewChoices={kept.choices}
+        actions={readOnlyMonthActions}
+        canEdit={false}
+        now={now}
+        range={range}
+        view={view}
+        onView={onView}
+        views={views}
+      />
+    </>
   );
 }
