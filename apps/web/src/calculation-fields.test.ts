@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { Field } from "@fathom/shared";
 import {
   calculationFrom,
+  classWithPicks,
   columnsPicked,
   forOtherType,
   lengthProblem,
@@ -101,5 +102,17 @@ describe("a fixed duration", () => {
     ["10", undefined],
   ])("typed as %j: %s", (typed, problem) => {
     expect(lengthProblem(typed)).toBe(problem);
+  });
+});
+
+describe("the class a calculated column takes", () => {
+  it("is its own, or the strictest column picked where that's stricter", () => {
+    const classed = [
+      { id: award, visibility: "confidential" },
+      { id: after, visibility: null },
+    ] as Field[];
+    const picks = { ...noPicks, start: award, second: after };
+    expect(classWithPicks("general", picks, classed)).toBe("confidential");
+    expect(classWithPicks("personal", noPicks, classed)).toBe("personal");
   });
 });

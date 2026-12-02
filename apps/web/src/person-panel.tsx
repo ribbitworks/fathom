@@ -415,7 +415,7 @@ export function PersonPanel({
           draft === undefined
             ? undefined
             : {
-                live: column.live(draft),
+                live: column.live(draft, person),
                 // Only a record drafted to be added has no live copy, and its draft changes no value.
                 liveColour: colourOf(column, { ...person, ...live }),
                 liveFacts: column.facts?.({ ...person, ...live }),

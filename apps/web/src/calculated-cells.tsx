@@ -33,6 +33,28 @@ const inputsOf = (source: CellSource): RowInputs => {
   };
 };
 
+// A record's values as they are live: those its draft changes from the draft, and the rest as the
+// record holds them, or the draft's alone without the record.
+function liveSource(
+  draft: { changed: readonly string[]; live: CellSource },
+  record: CellSource | undefined,
+): CellSource {
+  if (record === undefined) return draft.live;
+  const unchanged = <Value,>(held: Readonly<Record<string, Value>> = {}) =>
+    Object.entries(held).filter(([column]) => !draft.changed.includes(column));
+  return {
+    ...record,
+    days: Object.fromEntries([
+      ...unchanged(record.days),
+      ...Object.entries(draft.live.days ?? {}),
+    ]),
+    durations: Object.fromEntries([
+      ...unchanged(record.durations),
+      ...Object.entries(draft.live.durations ?? {}),
+    ]),
+  };
+}
+
 // What a start or end is called: its column's name, its day, or Today.
 const sourceName = (source: DaySource, fields: readonly Field[]): string => {
   if ("column" in source) {
@@ -86,7 +108,7 @@ export function calculatedColumn<
     return {
       ...calculated,
       value: dayOf,
-      live: (draft) => dayOf(draft.live),
+      live: (draft, record) => dayOf(liveSource(draft, record)),
       content: shown,
       liveContent: shown,
     };
@@ -103,7 +125,7 @@ export function calculatedColumn<
   return {
     ...calculated,
     value: daysOf,
-    live: (draft) => daysOf(draft.live),
+    live: (draft, record) => daysOf(liveSource(draft, record)),
     status: (record) =>
       span(record) === "reversed"
         ? {

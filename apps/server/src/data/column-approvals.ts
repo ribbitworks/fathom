@@ -34,8 +34,10 @@ import {
 } from "./draft-records.ts";
 import { draftsUse } from "./drafted-values.ts";
 import {
+  refuseClassGap,
   refuseRemovingUsed,
   refuseUnapprovedInputs,
+  refuseUnusableColumns,
 } from "./calculated-columns.ts";
 import { checkValuesFit, deleteLiveField, fieldChanges } from "./fields.ts";
 
@@ -107,6 +109,10 @@ export async function approveColumnDrafts(
       continue;
     }
     refuseSensitivePlanColumn(state, field);
+    // Another editor's unpublished drafts weren't seen when this one was made, so its columns are
+    // checked again as they are now.
+    refuseUnusableColumns(state, field);
+    refuseClassGap(state, id, field);
     refuseUnapprovedInputs(state, field, approved);
     const after = columnRow(id, field);
     if (after.listId !== null) {

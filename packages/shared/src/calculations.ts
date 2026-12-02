@@ -117,11 +117,14 @@ export function calculatedDay(
   const { start, add } = calculation;
   const length = "column" in add ? row.length(add.column) : add.length;
   if (length === undefined) return undefined;
-  const day = dayOf(start, row, today);
-  // Only a column's start can be without a day.
-  return day === undefined
-    ? { offset: length, from: (start as { column: string }).column }
-    : { day: plusDuration(day, length, workingDays) };
+  if ("column" in start) {
+    const day = row.day(start.column);
+    return day === undefined
+      ? { offset: length, from: start.column }
+      : { day: plusDuration(day, length, workingDays) };
+  }
+  const day = "day" in start ? start.day : today;
+  return { day: plusDuration(day, length, workingDays) };
 }
 
 // A Calculated duration's start and end days on a row, reversed where the end is before the start,

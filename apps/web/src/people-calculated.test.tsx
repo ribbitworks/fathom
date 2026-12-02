@@ -14,7 +14,7 @@ import {
   openPeopleWith,
   peopleHolding,
 } from "./test-people-columns.tsx";
-import { cell, choose } from "./test-people-page.tsx";
+import { cell, choose, session } from "./test-people-page.tsx";
 
 const column = (id: string, name: string, type: string, more = {}) => ({
   id,
@@ -31,6 +31,8 @@ const column = (id: string, name: string, type: string, more = {}) => ({
 const award = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f60";
 const delivery = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f61";
 const after = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f62";
+// A column the reader isn't sent, whose values they may still hold, such as one removed since.
+const unseen = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f63";
 const fields = [
   column(award, "Contract award", "date"),
   column(delivery, "Delivery", "date"),
@@ -43,6 +45,18 @@ const fields = [
   }),
   column("f6", "Award to year end", "calculated_duration", {
     calculation: { start: { column: award }, end: { day: "2027-01-01" } },
+  }),
+  column("f7", "Today to award", "calculated_duration", {
+    calculation: { start: { today: true }, end: { column: award } },
+  }),
+  column("f8", "From unseen", "calculated_date", {
+    calculation: {
+      start: { column: unseen },
+      add: { length: { amount: 1, unit: "wk" } },
+    },
+  }),
+  column("f9", "Unseen to today", "calculated_duration", {
+    calculation: { start: { column: unseen }, end: { today: true } },
   }),
 ];
 
@@ -66,7 +80,14 @@ const people = [
     durations: { [after]: { amount: -2, unit: "wk" } },
   }),
   person("p3", "Casey Fictional", {
-    days: { [award]: "2027-03-01", [delivery]: "2027-01-11" },
+    days: {
+      [award]: "2027-03-01",
+      [delivery]: "2027-01-11",
+      [unseen]: "2099-01-01",
+    },
+  }),
+  person("p4", "Devon Fictional", {
+    durations: { [after]: { amount: 1, unit: "wk" } },
   }),
 ];
 
@@ -91,6 +112,12 @@ describe("a Calculated date", () => {
       within(cell("p2", "f4")).getByText("Contract award − 2 wk").className,
     ).toContain("Text");
     expect(cell("p3", "f4").textContent).toBe("");
+    expect(cell("p4", "f4").textContent).toBe("Contract award + 1 wk");
+  });
+
+  it("shows nothing for an offset from a column the reader isn't sent", async () => {
+    await open();
+    expect(cell("p1", "f8").textContent).toBe("");
   });
 
   it("is worked out as it is live from the live record, when a draft changes one of its columns", async () => {
@@ -138,6 +165,10 @@ describe("a Calculated duration", () => {
     expect(cell("p1", "f6").textContent).toContain(
       "Jan 1, 2027 is before Contract award",
     );
+    expect(cell("p3", "f7").textContent).toContain(
+      "Contract award is before Today",
+    );
+    expect(cell("p3", "f9").textContent).toContain("Today is before");
   });
 
   it("counts working days on the calendar, and shows weeks by their size", async () => {
@@ -227,11 +258,21 @@ describe("the New column dialog", () => {
     expect(bodyOf(fetch, "POST", "/api/people/columns")).toEqual([]);
   });
 
-  it("starts at the strictest class of the columns it works out from", async () => {
+  it("starts at the strictest class of the columns it works out from, for a role that classifies", async () => {
     const confidential = fields.map((field) =>
       field.id === award ? { ...field, visibility: "confidential" } : field,
     );
     const { fetch, dialog } = await openNewColumn({
+      "GET /api/session": session([
+        "configuration:edit",
+        "configuration:view",
+        "people:edit",
+        "people:view",
+        "plan:view",
+        "personal:view",
+        "confidential:view",
+        "data:classify",
+      ]),
       "GET /api/people": peopleHolding(people, confidential),
       "POST /api/people/columns": added,
     });
@@ -267,6 +308,23 @@ describe("the New column dialog", () => {
     );
     expect(await within(dialog).findByText("End needed")).toBeDefined();
     expect(within(dialog).queryByText("Start needed")).toBeNull();
+  });
+
+  it("offers only A fixed duration in Add with no Duration column", async () => {
+    const { dialog } = await openNewColumn({
+      "GET /api/people": peopleHolding(
+        people,
+        fields.filter(({ type }) => type !== "duration"),
+      ),
+    });
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Launch");
+    await chooseIn(dialog, "Type", "Calculated date");
+    await userEvent.click(within(dialog).getByLabelText("Add"));
+    expect(
+      (await screen.findAllByRole("option")).map(
+        (option) => option.textContent,
+      ),
+    ).toEqual(["A fixed duration"]);
   });
 
   it("names each field still needed", async () => {

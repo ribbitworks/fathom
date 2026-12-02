@@ -284,6 +284,10 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
       record && draft?.action === "changed"
         ? liveById.get(record.id)
         : undefined;
+    // A column's live value under a draft, with the row's record beside its own draft, whose
+    // values the record holds, for a value worked out from others.
+    const liveOf = (shownDraft: DraftOf<Rec>, column: Column<Rec, Change>) =>
+      column.live(shownDraft, shownDraft === draft ? record : undefined);
     // A warning about a live value, such as a manager who has left, shown in the Live
     // row as in any other.
     // Asked only in the Live row, which a record has only when the table gives a live
@@ -429,18 +433,9 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
           const namedMark = column.key === table.nameColumn ? mark : undefined;
           const frozenAt = frozenCell(columnIndex);
           const value = shownAt(row, column);
-          // A value worked out from others is as the record is live, since the draft holds only
-          // the values it changes.
           const live =
             changes && cellDraft?.action === "changed"
-              ? shown(
-                  liveColumn(column),
-                  column.readOnly === true &&
-                    cellDraft === draft &&
-                    liveRecord !== undefined
-                    ? liveColumn(column).value(liveRecord)
-                    : column.live(cellDraft),
-                ) || "empty"
+              ? shown(liveColumn(column), liveOf(cellDraft, column)) || "empty"
               : undefined;
           return [
             <SelectableCell
@@ -603,7 +598,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                             ? wasWords(
                                 shown(
                                   liveColumn(column),
-                                  column.live(cellDraft),
+                                  liveOf(cellDraft, column),
                                 ),
                               )
                             : undefined
@@ -716,7 +711,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 liveWarning(column),
               );
               const liveShown = changedIn(draft, column)
-                ? column.live(draft)
+                ? column.live(draft, record)
                 : column.value(record);
               const frozenAt = frozenCell(columnIndex);
               return [
