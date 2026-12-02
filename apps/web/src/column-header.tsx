@@ -525,6 +525,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
       <Table.Th
         key={column.key}
         scope="col"
+        aria-colindex={index + 1}
         aria-sort={ariaSort(view, column.key)}
         className={[columnTint(column), frozenAt.className].join(" ")}
         style={frozenAt.style}

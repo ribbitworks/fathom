@@ -419,6 +419,9 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   totals?: RowTotals<Rec>;
   // Filters across the whole table, each offered from a button of its own in the bar above it.
   barFilters?: readonly BarFilter<Rec>[];
+  // For a table of many rows: only the rows in view are drawn, with a few to spare, so it opens
+  // quickly.
+  drawsInView?: true;
 }
 
 // A headed group of a record's columns, by key, as its details show them.

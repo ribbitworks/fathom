@@ -18,7 +18,7 @@ import { columnWidth, useGridLayout, widthStyle } from "./grid-layout.ts";
 import { gridProps, useGridModel } from "./grid-model.tsx";
 import { useGridPanels } from "./grid-panels.tsx";
 import { useTableNoteAddress } from "./grid-note-address.ts";
-import { gridRows } from "./grid-row.tsx";
+import { firstBodyRow, gridRows } from "./grid-row.tsx";
 import { PanelMenusContext } from "./panel-menu.tsx";
 import { usePublishDraft } from "./publish-draft.tsx";
 import { gridSaving } from "./grid-saving.ts";
@@ -27,6 +27,7 @@ import { gridSelection, useGridState } from "./grid-selection.ts";
 import classes from "./pages.module.css";
 import type { GridRecord, RecordGridProps } from "./record-table.ts";
 import { rowMenus } from "./row-menus.tsx";
+import { RowsInView } from "./rows-in-view.tsx";
 import { WithSidePanel } from "./side-panel.tsx";
 import { DraftView, MarkedItem } from "./status-mark.tsx";
 import type { ValueStore } from "./value-store.ts";
@@ -81,6 +82,8 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
     longestText,
     edges,
     scrollRef,
+    box,
+    boxRef,
     measured,
     frozen,
     frozenCell,
@@ -93,6 +96,12 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
     exportQuestion,
     bar,
     startEdit,
+    rows,
+    rowKey,
+    activeAt,
+    activeOf,
+    editing,
+    menuFor,
   } = grid;
   if (body !== undefined) {
     return (
@@ -117,8 +126,11 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
       </DraftView>
     );
   }
-  const { bodyRows, totalRow } = gridRows(grid);
   const leavesOut = leavesOutRecords(view, pageFilter, viewChoices);
+  const noneShown =
+    shownRecords.length === 0 && !(table.emptyRowAlone === true && !leavesOut);
+  const { drawRows, totalRow, ariaRowCount } = gridRows(grid, noneShown);
+  const span = columns.length + besides.length + Number(withActions);
   // Menus and choices stay shown beside their cell however the table scrolls, so they are not hidden
   // when the cell is partly out of view.
   return (
@@ -136,7 +148,7 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
             style={frozenVariables(frozen)}
           >
             <div
-              ref={scrollRef}
+              ref={boxRef}
               className={[classes.tableScroll, classes.scrollBars].join(" ")}
               // Cells reached from the keyboard scroll clear of the header, with its second line when a
               // column's draft renames it, and of the frozen columns.
@@ -146,6 +158,10 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
                     ? 2
                     : 1,
                 )} * ${headerLineHeight} + ${headerPadding})`,
+                // Rows drawn as they come into view keep the one at the top in place themselves.
+                ...(table.drawsInView === true
+                  ? { overflowAnchor: "none" as const }
+                  : {}),
               }}
               onScroll={(event) => {
                 edges.set(scrollEdges(event.currentTarget));
@@ -155,6 +171,8 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
                 role="grid"
                 {...(opensCells ? opening.handlers : {})}
                 aria-label={table.label}
+                aria-rowcount={ariaRowCount}
+                aria-colcount={columns.length + Number(withActions)}
                 className={[
                   classes.recordTable,
                   ticks === undefined ? "" : classes.tickingTable,
@@ -196,7 +214,7 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
                   {withActions && <col className={classes.recordColActions} />}
                 </colgroup>
                 <Table.Thead>
-                  <Table.Tr>
+                  <Table.Tr aria-rowindex={1}>
                     {columns.flatMap((column, columnIndex) => {
                       const live = liveBeside(column);
                       const liveAt = frozenCell(columnIndex, 1);
@@ -227,25 +245,44 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
                       ];
                     })}
                     {withActions && (
-                      <Table.Th scope="col">
+                      <Table.Th scope="col" aria-colindex={columns.length + 1}>
                         <VisuallyHidden>Actions</VisuallyHidden>
                       </Table.Th>
                     )}
                   </Table.Tr>
                 </Table.Thead>
                 <Table.Tbody>
-                  {shownRecords.length === 0 &&
-                    !(table.emptyRowAlone === true && !leavesOut) && (
-                      <EmptyTableRow
-                        span={
-                          columns.length + besides.length + Number(withActions)
-                        }
-                        table={table}
-                        leavesOut={leavesOut}
-                        below={noneBelow}
-                      />
-                    )}
-                  {bodyRows}
+                  {noneShown && (
+                    <EmptyTableRow
+                      span={span}
+                      table={table}
+                      leavesOut={leavesOut}
+                      below={noneBelow}
+                      rowIndex={firstBodyRow}
+                      ariaSpan={columns.length + Number(withActions)}
+                    />
+                  )}
+                  {table.drawsInView === true ? (
+                    <RowsInView
+                      scrollRef={scrollRef}
+                      box={box}
+                      keys={rows.map(rowKey)}
+                      columns={span}
+                      activeAt={activeAt}
+                      activeRow={(place) => activeOf(place).row}
+                      held={[
+                        editing?.row,
+                        menuFor === undefined
+                          ? undefined
+                          : rows.findIndex(
+                              (row) => rowKey(row) === menuFor.key,
+                            ),
+                      ]}
+                      draw={drawRows}
+                    />
+                  ) : (
+                    drawRows()
+                  )}
                 </Table.Tbody>
                 {opensCells && (
                   <CellOpener
@@ -262,6 +299,7 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
                       table.totals,
                       table.totals.overall,
                       shownRecords,
+                      ariaRowCount,
                     )}
                   </Table.Tfoot>
                 )}

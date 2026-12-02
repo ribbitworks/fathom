@@ -429,6 +429,13 @@ select.cellInput {
   border-bottom: var(--record-row-line-width) solid var(--table-border-color);
 }
 
+/* The room of rows not drawn, while out of view, which shows nothing of its own. */
+.recordTable > tbody > tr.drawnGap > td {
+  padding: 0;
+  border: none;
+  background: none;
+}
+
 /* Lines between columns: one per column, at each cell's right, since the table keeps its cells'
    borders apart and a line at both sides would be twice as thick between cells as at the ends. The
    frozen columns' edge is drawn by its own line. */

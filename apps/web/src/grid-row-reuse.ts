@@ -24,6 +24,8 @@ const openMenuKey = (state: object): string | undefined =>
 
 interface DrawnRow {
   rowIndex: number;
+  // The row index assistive technology hears for the row's first line.
+  ariaStart: number | undefined;
   drawn: ReactNode[];
 }
 
@@ -82,6 +84,12 @@ export function useRowReuse(state: object) {
         reusable: (row: Row) => boolean,
         editingRow: number | undefined,
         drawRow: (row: Row, rowIndex: number) => ReactNode[],
+        // Each row's first row index, as assistive technology hears it, and the rows drawn, by
+        // index, where the table draws only those in view; all of them otherwise.
+        drawing: {
+          ariaStarts?: readonly number[];
+          items?: readonly number[];
+        } = {},
       ): ReactNode[][] => {
         const { others, edit } = inputsOf(sources, state);
         const menuRow = openMenuKey(state);
@@ -92,19 +100,34 @@ export function useRowReuse(state: object) {
           (!sameInputs(last.edit, edit) || last.menuRow !== menuRow);
         // The rows a menu opened or closed on, drawn again as it shows or goes.
         const menuRows = new Set([last?.menuRow, menuRow]);
-        const rowsNow = new Map<string, DrawnRow>();
-        const drawnRows = rows.map((row, rowIndex) => {
+        // Rows not drawn this time are kept, as they were drawn, for scrolling back to them, but
+        // for those a menu or an edit leaves out of date.
+        const rowsNow = new Map<string, DrawnRow>(
+          reusing
+            ? [...last.rows].filter(
+                ([key, { rowIndex }]) =>
+                  !menuRows.has(key) &&
+                  rowIndex !== editingRow &&
+                  rowIndex !== last.editingRow,
+              )
+            : [],
+        );
+        const { ariaStarts, items = rows.map((_, index) => index) } = drawing;
+        const drawnRows = items.map((rowIndex) => {
+          const row = rows.at(rowIndex) as Row;
           const key = keyOf(row);
           const before = reusing ? last.rows.get(key) : undefined;
+          const ariaStart = ariaStarts?.at(rowIndex);
           const reused =
             before !== undefined &&
             reusable(row) &&
             before.rowIndex === rowIndex &&
+            before.ariaStart === ariaStart &&
             rowIndex !== editingRow &&
             rowIndex !== last?.editingRow &&
             !menuRows.has(key);
           const shown = reused ? before.drawn : drawRow(row, rowIndex);
-          rowsNow.set(key, { rowIndex, drawn: shown });
+          rowsNow.set(key, { rowIndex, ariaStart, drawn: shown });
           return shown;
         });
         made.current = { others, edit, menuRow, editingRow, rows: rowsNow };

@@ -14,7 +14,6 @@ import {
   columnsOn,
   isEmpty,
   kindOf,
-  liveContent,
   neverEmpty,
   offered,
   onRow,
@@ -24,7 +23,6 @@ import {
 import {
   cellDraftOf,
   changedBy,
-  changedIn,
   draftChanges,
   isPending,
   renamedValue,
@@ -41,9 +39,11 @@ import {
   colourOf,
   type DraftOf,
   type GridRecord,
-  type RowTotals,
 } from "./record-table.ts";
 import { opensAttributes } from "./cell-opener.tsx";
+import { gridLiveRows } from "./grid-live-rows.tsx";
+import { offsetsOf } from "./drawn-range.ts";
+import { blockAttribute } from "./rows-in-view.tsx";
 import { RowTick } from "./row-ticks.tsx";
 import {
   besideLive,
@@ -87,6 +87,18 @@ export function focusRecordCell(id: string, columnKey: string): void {
     );
   });
 }
+
+// The first row index assistive technology hears below the header row.
+export const firstBodyRow = 2;
+
+// The first row index of each block of rows, given how many rows each block holds.
+const ariaRowStarts = (
+  blocks: readonly number[],
+  firstBody: number,
+): number[] =>
+  offsetsOf(blocks)
+    .slice(0, -1)
+    .map((offset) => offset + firstBody);
 
 export function gridRows<Rec extends GridRecord, Change, Request>(
   grid: Pick<
@@ -150,6 +162,8 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "added"
     | "shownAs"
   >,
+  // Whether the line of an empty table shows above the rows.
+  noneShown: boolean,
 ) {
   const {
     table,
@@ -166,9 +180,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     draftById,
     cellDraftsById,
     renamings,
-    liveBeside,
     besides,
-    liveCell,
     columnTint,
     withActions,
     rowKind,
@@ -190,7 +202,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     valueAt,
     shownAt,
     standInAt,
-    liveStandIn,
     emptyNewRow,
     submitNewRows,
     latestNewRows,
@@ -211,65 +222,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     added,
     shownAs,
   } = grid;
-  const liveCellBeside = (
-    record: Rec | undefined,
-    column: Column<Rec, Change>,
-    index: number,
-  ) => {
-    const at = frozenCell(index, 1);
-    return (
-      liveBeside(column) && (
-        <Table.Td
-          key={`${column.key}-live`}
-          aria-hidden="true"
-          className={[
-            classes.recordCell,
-            classes.liveColumn,
-            at.className,
-          ].join(" ")}
-          style={at.style}
-        >
-          {liveCell(record, column)}
-        </Table.Td>
-      )
-    );
-  };
-  // Total rows are not among the rows, so keyboard moves pass over them.
-  const totalRow = (
-    key: string,
-    totals: RowTotals<Rec>,
-    label: string,
-    summed: readonly Rec[],
-  ) => (
-    <Table.Tr key={key} className={classes.recordTotalRow}>
-      {columns.flatMap((column, columnIndex) => {
-        const frozenAt = frozenCell(columnIndex);
-        const className = [classes.recordCell, frozenAt.className].join(" ");
-        return [
-          columnIndex === 0 ? (
-            <Table.Th
-              key={column.key}
-              scope="row"
-              className={className}
-              style={frozenAt.style}
-            >
-              {label}
-            </Table.Th>
-          ) : (
-            <Table.Td
-              key={column.key}
-              className={className}
-              style={frozenAt.style}
-            >
-              {totals.cell(summed, column.key)}
-            </Table.Td>
-          ),
-          liveCellBeside(undefined, column, columnIndex),
-        ];
-      })}
-      {withActions && <Table.Td className={classes.recordCell} />}
-    </Table.Tr>
-  );
+  const { liveCellBeside, totalRow, liveRow } = gridLiveRows(grid);
   const drawRow = (row: Row<Rec>, rowIndex: number) => {
     const key = rowKey(row);
     const rowProblem =
@@ -289,12 +242,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     // values the record holds, for a value worked out from others.
     const liveOf = (shownDraft: DraftOf<Rec>, column: Column<Rec, Change>) =>
       column.live(shownDraft, shownDraft === draft ? record : undefined);
-    // A warning about a live value, such as a manager who has left, shown in the Live
-    // row as in any other.
-    // Asked only in the Live row, which a record has only when the table gives a live
-    // record for it.
-    const liveWarning = (column: Column<Rec, Change>) =>
-      column.status?.(liveRecord as Rec);
     // A row with a draft is tinted, and one a draft removes is struck through too. A new row being
     // filled in is tinted as the draft it will be, on a table whose records have drafts.
     let rowClass: string | undefined;
@@ -330,12 +277,25 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             view.show,
           );
     const runEnded = runEnds.get(key);
+    const rowHeadings = headings.get(key) ?? [];
+    const ariaStart = ariaStarts.at(rowIndex) as number;
+    // The block's first line, which the rows in view are measured from.
+    const block = (line: number) =>
+      line === 0 && table.drawsInView === true
+        ? { [blockAttribute]: rowIndex }
+        : {};
     return [
-      ...(headings.get(key) ?? []).map((heading) => (
-        <Table.Tr key={`group-${heading.nested ? "nested-" : ""}${key}`}>
+      ...rowHeadings.map((heading, line) => (
+        <Table.Tr
+          key={`group-${heading.nested ? "nested-" : ""}${key}`}
+          aria-rowindex={ariaStart + line}
+          {...block(line)}
+        >
           <Table.Th
             scope="row"
+            aria-colindex={1}
             colSpan={columns.length + besides.length + Number(withActions)}
+            aria-colspan={columns.length + Number(withActions)}
             className={
               heading.nested ? classes.recordSubgroup : classes.recordGroup
             }
@@ -363,6 +323,8 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
       )),
       <Table.Tr
         key={key}
+        aria-rowindex={ariaStart + rowHeadings.length}
+        {...block(rowHeadings.length)}
         className={
           isSelected ? [rowClass, classes.selectedRow].join(" ") : rowClass
         }
@@ -448,6 +410,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                     [recordCellAttribute]: recordCellOf(record.id, column.key),
                   })}
               role="gridcell"
+              aria-colindex={columnIndex + 1}
               // A cell that opens a form names itself to the grid's one pencil, drawn in it while
               // it's pointed at or has focus.
               {...(row.record !== undefined &&
@@ -688,6 +651,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
         })}
         {withActions && (
           <Table.Td
+            aria-colindex={columns.length + 1}
             className={[classes.recordCell, classes.recordActionsCell].join(
               " ",
             )}
@@ -702,107 +666,53 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
           </Table.Td>
         )}
       </Table.Tr>,
-      // Under a record whose draft changes it, the record as it is live, to compare.
-      // Assistive technology hears each changed cell's live value instead.
       record !== undefined &&
         draft?.action === "changed" &&
         liveRecord !== undefined &&
-        besideLive(view.show) && (
-          <Table.Tr
-            key={`${key}-live`}
-            className={classes.recordLiveRow}
-            aria-hidden="true"
-          >
-            {columns.flatMap((column, columnIndex) => {
-              const standIn = unlessWarned(
-                liveStandIn(record, column),
-                liveWarning(column),
-              );
-              const liveShown = changedIn(draft, column)
-                ? column.live(draft, record)
-                : column.value(record);
-              const frozenAt = frozenCell(columnIndex);
-              return [
-                <Table.Td
-                  key={column.key}
-                  className={[classes.recordCell, frozenAt.className].join(" ")}
-                  style={frozenAt.style}
-                  data-centred={centred(column) ? "" : undefined}
-                >
-                  <MarkedItem
-                    slot={columnIndex === 0}
-                    tone={
-                      columnIndex === 0 && recordDraft(draft) !== undefined
-                        ? "live"
-                        : undefined
-                    }
-                  >
-                    <MarkedItem
-                      tone={
-                        wholeCellDraft(draft, column) === undefined &&
-                        renamedIn(column) === undefined
-                          ? undefined
-                          : "live"
-                      }
-                    >
-                      <MarkedItem
-                        tone={
-                          liveWarning(column) === undefined
-                            ? undefined
-                            : "warning"
-                        }
-                        words={liveWarning(column)?.words}
-                        spoken={liveWarning(column)?.spoken}
-                        empty={
-                          standIn === undefined &&
-                          isEmpty(column.value(liveRecord))
-                        }
-                      >
-                        {standIn === undefined ? (
-                          // Drawn only under a record whose draft changes it, which the
-                          // table gives a live record for.
-                          <ColouredName
-                            colour={
-                              isEmpty(liveShown)
-                                ? null
-                                : colourOf(liveColumn(column), liveRecord)
-                            }
-                          >
-                            {(
-                              liveColumn(column).liveContent ??
-                              liveColumn(column).content
-                            )?.(liveRecord) ??
-                              liveContent(liveColumn(column), liveShown)}
-                          </ColouredName>
-                        ) : (
-                          <FilledIn>{standIn}</FilledIn>
-                        )}
-                      </MarkedItem>
-                      {column.facts?.(liveRecord)}
-                    </MarkedItem>
-                  </MarkedItem>
-                </Table.Td>,
-                liveCellBeside(row.record, column, columnIndex),
-              ];
-            })}
-            {withActions && <Table.Td className={classes.recordCell} />}
-          </Table.Tr>
-        ),
+        besideLive(view.show) &&
+        liveRow(key, record, draft, liveRecord, renamedIn),
       table.totals !== undefined &&
         runEnded !== undefined &&
-        totalRow(`total-${key}`, table.totals, table.totals.label, runEnded),
+        totalRow(
+          `total-${key}`,
+          table.totals,
+          table.totals.label,
+          runEnded,
+          ariaStart + rowHeadings.length + 1,
+        ),
     ];
   };
-  const bodyRows = rowReuse.draw(
-    { ...givenProps, measured, added, shownAs },
-    rows,
-    rowKey,
-    (row) => row.newRow === undefined,
-    editing?.row,
-    drawRow,
-  );
+  // How many rows assistive technology counts in each row's block: its headings, its own and its
+  // run's total, but not its Live row, which it doesn't hear.
+  const blockRows = rows.map((row) => {
+    const key = rowKey(row);
+    return (
+      (headings.get(key)?.length ?? 0) +
+      1 +
+      Number(table.totals !== undefined && runEnds.has(key))
+    );
+  });
+  // After the header row, and the line of an empty table, where it shows.
+  const ariaStarts = ariaRowStarts(blockRows, firstBodyRow + Number(noneShown));
+  const ariaRowCount =
+    firstBodyRow +
+    Number(noneShown) +
+    blockRows.reduce((sum, count) => sum + count, 0) +
+    Number(table.totals !== undefined) -
+    1;
+  const drawRows = (items?: readonly number[]) =>
+    rowReuse.draw(
+      { ...givenProps, measured, added, shownAs },
+      rows,
+      rowKey,
+      (row) => row.newRow === undefined,
+      editing?.row,
+      drawRow,
+      { ariaStarts, ...(items === undefined ? {} : { items }) },
+    );
   return {
     totalRow,
-    bodyRows,
+    drawRows,
+    ariaRowCount,
   };
 }
