@@ -28,6 +28,11 @@ import {
   type AllocationLine,
   type AllocationRow,
   holdsMonth,
+  percentageOn,
+  recordSide,
+  type Side,
+  sideOf,
+  totalsSide,
 } from "./allocation-rows.ts";
 import { getJson } from "./api.ts";
 import { unitWords } from "./effort.ts";
@@ -62,16 +67,14 @@ const offWholeMonth = (total: number) =>
     ? `+${String(total - wholeMonth)}%`
     : `\u2212${String(wholeMonth - total)}%`;
 
-// A month's total as the Draft menu shows it: as drafts make it only with drafts applied, and
-// otherwise as approved.
 export function monthTotal(
   lines: readonly AllocationLine[],
-  show: Show,
+  side: Side,
 ): number {
   return allocatedTotal(
-    lines.map(({ meaning, percentage, live }) => ({
-      meaning,
-      percentage: show === "drafts" ? percentage : (live ?? 0),
+    lines.map((line) => ({
+      meaning: line.meaning,
+      percentage: percentageOn(line, side),
     })),
   );
 }
@@ -82,25 +85,26 @@ function monthMark({
   month,
   currentMonth,
   allocatable,
-  show,
+  side,
 }: {
   lines: readonly AllocationLine[];
   month: string;
   currentMonth: string;
   allocatable: boolean;
-  show: Show;
+  side: Side;
 }): { total: number; mark: LoadMark | undefined } {
-  const total = monthTotal(lines, show);
+  const total = monthTotal(lines, side);
   return { total, mark: loadMark({ total, month, currentMonth, allocatable }) };
 }
 
-// The marks a row's cells show in the months given, from the current month on.
+// The marks a record's own row shows in the months given, from the current month on.
 export function marksFrom(
   row: AllocationRow,
   months: readonly string[],
   currentMonth: string,
   show: Show,
 ): ReadonlySet<LoadMark> {
+  const side = recordSide(show);
   return new Set(
     months.flatMap((month) => {
       if (!holdsMonth(row, month)) return [];
@@ -109,7 +113,7 @@ export function marksFrom(
         month,
         currentMonth,
         allocatable: allocatableIn(row, month),
-        show,
+        side,
       });
       return mark === undefined ? [] : [mark];
     }),
@@ -122,19 +126,21 @@ export function AllocationLines({
   currentMonth,
   allocatable,
   show,
+  side,
 }: {
   lines: readonly AllocationLine[];
   month: string;
   currentMonth: string;
   allocatable: boolean;
   show: Show;
+  side: Side;
 }) {
   const { total, mark } = monthMark({
     lines,
     month,
     currentMonth,
     allocatable,
-    show,
+    side,
   });
   // The key is one of the union's own.
   // eslint-disable-next-line security/detect-object-injection
@@ -210,16 +216,14 @@ export function AllocationLines({
   );
 }
 
-// The hours some lines deliver in their month, at the percentages the Draft menu shows.
+// The hours some lines deliver in their month, at their percentages on the side given.
 export const monthHoursOf = (
   lines: readonly AllocationLine[],
-  show: Show,
+  side: Side,
 ): number =>
   lines.reduce(
-    (total, { percentage, live, monthHours }) =>
-      total +
-      ((show === "drafts" ? percentage : (live ?? 0)) * monthHours) /
-        wholeMonth,
+    (total, line) =>
+      total + (percentageOn(line, side) * line.monthHours) / wholeMonth,
     0,
   );
 
@@ -312,6 +316,7 @@ export function allocationMonthsTable({
             // A row for one feature holds part of someone's month, so their load isn't marked on it.
             allocatable={!byWork && allocatableIn(row, month)}
             show={show}
+            side={sideOf(row)}
           />
         ),
       readOnly: () => true,
@@ -346,7 +351,7 @@ export function allocationMonthsTable({
 
 const rowCapacity = (row: AllocationRow, month: string, show: Show) =>
   monthCapacity({
-    total: monthTotal(row.allocated.get(month) ?? [], show),
+    total: monthTotal(row.allocated.get(month) ?? [], totalsSide(show)),
     allocatable: allocatableIn(row, month),
   });
 
@@ -400,7 +405,8 @@ function workTotals(show: Show): RowTotals<AllocationRow> {
         rows.reduce(
           // Rows under what someone is allocated to hold every month.
           (total, row) =>
-            total + monthHoursOf(row.allocated.get(month) ?? [], show),
+            total +
+            monthHoursOf(row.allocated.get(month) ?? [], totalsSide(show)),
           0,
         ),
       )} h`,

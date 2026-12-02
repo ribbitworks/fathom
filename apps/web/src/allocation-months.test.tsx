@@ -265,6 +265,35 @@ describe("a person's allocations as drafts change them", () => {
 
     expect(row.draft?.unpublished).toBe(true);
   });
+
+  it("is credited to whoever last changed its allocations' drafts", () => {
+    // Given two drafts, the later by the Engineering Director
+    const row = casey(
+      rowsOf([
+        allocation({
+          draft: draft({
+            madeBy: "Fictional Manager",
+            madeAs: "Engineering Manager",
+            madeAt: "2027-03-02T09:00:00.000Z",
+          }),
+        }),
+        allocation({
+          id: "a-2",
+          featureId: "f-billing",
+          draft: draft({
+            madeBy: "Fictional Director",
+            madeAs: "Engineering Director",
+            madeAt: "2027-03-03T09:00:00.000Z",
+          }),
+        }),
+      ]),
+    );
+
+    expect(row.draft).toMatchObject({
+      madeBy: "Fictional Director",
+      madeAs: "Engineering Director",
+    });
+  });
 });
 
 describe("planned hires' allocations", () => {
@@ -500,21 +529,23 @@ describe("monthTotal", () => {
   });
 
   it("leaves out Possible features", () => {
-    expect(monthTotal([line({}), line({ meaning: "possible" })], "both")).toBe(
-      50,
-    );
+    expect(
+      monthTotal([line({}), line({ meaning: "possible" })], "drafted"),
+    ).toBe(50);
   });
 
-  it("counts drafts only with drafts applied", () => {
-    // Given a changed feature, an added one, and, beside live, one taken off
-    const changed = line({ percentage: 75, live: 50, drafted: "changed" });
-    const added = line({ percentage: 25, live: null, drafted: "added" });
-    const removed = line({ percentage: 40, live: 40, drafted: "removed" });
+  it("totals the side drawn: as drafted, or as live", () => {
+    // Given a changed feature, an added one, and one taken off, struck through
+    const lines = [
+      line({ percentage: 75, live: 50, drafted: "changed" }),
+      line({ percentage: 25, live: null, drafted: "added" }),
+      line({ percentage: 40, live: 40, drafted: "removed" }),
+    ];
 
-    // Then beside live the total is as approved, and with drafts applied as drafted, where the
-    // feature taken off is gone
-    expect(monthTotal([changed, added, removed], "both")).toBe(90);
-    expect(monthTotal([changed, added], "drafts")).toBe(100);
+    // Then as drafted the feature taken off counts nothing, and as live the one added
+    expect([monthTotal(lines, "drafted"), monthTotal(lines, "live")]).toEqual([
+      100, 90,
+    ]);
   });
 });
 
@@ -566,7 +597,7 @@ describe("marksFrom", () => {
     expect(marks({ "2027-03": 100, "2027-04": 100 }, "2027-02")).toEqual([]);
   });
 
-  it("reads drafts only with drafts applied, as the cells do", () => {
+  it("reads the record's own row as the view draws it, as its cells do", () => {
     // Given Casey a whole month from March, which a draft makes 75% from April
     const allocated = [
       allocation({
@@ -574,12 +605,17 @@ describe("marksFrom", () => {
         draft: draft({ months: { "2027-04": 75 } }),
       }),
     ];
-    const marksIn = (show: "drafts" | "live") => [
+    const marksIn = (show: "both" | "drafts" | "live") => [
       ...marksFrom(casey(rowsOf(allocated, { show })), months, "2027-03", show),
     ];
 
-    // Then April is under with drafts applied, and whole as approved
-    expect([marksIn("drafts"), marksIn("live")]).toEqual([["under"], []]);
+    // Then April is under on the drafted row, beside live or with drafts applied, and whole live
+    // only
+    expect([marksIn("both"), marksIn("drafts"), marksIn("live")]).toEqual([
+      ["under"],
+      ["under"],
+      [],
+    ]);
   });
 
   it("leaves out the months a row does not hold, as its cells are blank", () => {

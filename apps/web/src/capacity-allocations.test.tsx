@@ -3,7 +3,11 @@
 // Tests for the Capacity page's Allocations tab, Feature assignments' old addresses and Capacity's
 // saved views.
 
-import { type Allocations, monthsBetween } from "@fathom/shared";
+import {
+  type Allocation,
+  type Allocations,
+  monthsBetween,
+} from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -144,6 +148,97 @@ describe("Capacity's Allocations", () => {
           '[data-tip="Live. Its removal is waiting for approval."]',
         ),
       ).toHaveLength(2);
+    });
+  });
+
+  describe("with drafts taking Casey over a whole month", () => {
+    // Casey is on Checkout at half in March and April, which drafts make 150% in March and 200% in
+    // April: Checkout whole, and Billing added at half, then whole.
+    const waiting = (months: Allocation["months"]) => ({
+      state: "waiting" as const,
+      months,
+      madeBy: "Engineering Manager",
+      madeAt: null,
+    });
+    const drafted: Allocations = {
+      ...allocations,
+      allocations: [
+        ...allocations.allocations.map((allocation) =>
+          allocation.id === "a-1"
+            ? {
+                ...allocation,
+                draft: {
+                  action: "changed" as const,
+                  ...waiting({ "2027-03": 100, "2027-05": null }),
+                },
+              }
+            : allocation,
+        ),
+        {
+          id: "a-3",
+          personId: "p-casey",
+          plannedHireId: null,
+          featureId: "f-billing",
+          activityId: null,
+          months: {},
+          draft: {
+            action: "created" as const,
+            ...waiting({ "2027-03": 50, "2027-04": 100, "2027-05": null }),
+          },
+        },
+      ],
+      features: [
+        ...allocations.features,
+        {
+          id: "f-billing",
+          name: "Billing",
+          meaning: "in-progress",
+          colour: null,
+        },
+      ],
+    };
+
+    // Casey's drafted row, not the Live row under it, which screen readers skip.
+    const caseyDrafted = () =>
+      screen
+        .getAllByText("Casey Fictional")
+        .map((name) => name.closest("tr") as HTMLElement)
+        .find((row) => row.getAttribute("aria-hidden") === null) as HTMLElement;
+
+    it("marks the drafted row over by its drafted months, and the Live row under by its live ones, under Drafts & Live", async () => {
+      openAllocations("", {
+        allocationsAnswer: () => Response.json(drafted),
+      });
+      await grid();
+
+      const draftRow = caseyDrafted();
+      const draftedRow = within(draftRow);
+      const liveRow = within(draftRow.nextElementSibling as HTMLElement);
+      expect(draftedRow.getAllByText("Over")).toHaveLength(2);
+      expect(draftedRow.getByText("+50%")).toBeDefined();
+      expect(draftedRow.getByText("+100%")).toBeDefined();
+      expect(draftedRow.queryByText("Under")).toBeNull();
+      expect(liveRow.getAllByText("−50%")).toHaveLength(2);
+    });
+
+    it("keeps the drafted row alone once Over is chosen, under Drafts & Live", async () => {
+      // Given Allocations under Drafts & Live, with Casey drafted over
+      openAllocations("", {
+        allocationsAnswer: () => Response.json(drafted),
+      });
+      await grid();
+
+      // When Over is chosen in the Views menu
+      await userEvent.click(screen.getByRole("button", { name: "Views" }));
+      await userEvent.click(
+        await screen.findByRole("menuitem", { name: "Over (1)" }),
+      );
+
+      // Then Casey's drafted row stays, without the planned hire, whose month is whole
+      await waitFor(() => {
+        expect(screen.queryByText("Payments tester")).toBeNull();
+      });
+      expect(within(caseyDrafted()).getAllByText("Over")).toHaveLength(2);
     });
   });
 

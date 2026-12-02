@@ -23,6 +23,7 @@ import {
   rowsByWork,
 } from "./allocation-groups.ts";
 import type { DraftLike } from "./draft-marks.ts";
+import { lastMaker } from "./drafts.ts";
 import { hireRows } from "./planned-hire-months.ts";
 import { type DraftedPart, viewedDraft } from "./status-mark.tsx";
 import {
@@ -88,7 +89,39 @@ export interface AllocationLine {
 export interface AllocationRow extends HeldRow {
   allocated: ReadonlyMap<string, AllocationLine[]>;
   live?: AllocationRow | undefined;
+  // Set on a drafted row's Live row; a row with no draft is alike either side.
+  side?: Side;
 }
+
+// Which of a record's rows: as drafts make it, or as it is live.
+export type Side = "drafted" | "live";
+
+export const sideOf = (row: Pick<AllocationRow, "side">): Side =>
+  row.side ?? "drafted";
+
+// A line's percentage on the side drawn. Work a draft takes off shows struck through on the drafted
+// side, so counts nothing there.
+export const percentageOn = (
+  {
+    percentage,
+    live,
+    drafted,
+  }: Pick<AllocationLine, "percentage" | "live" | "drafted">,
+  side: Side,
+): number => {
+  if (side === "live") return live ?? 0;
+  return drafted === "removed" ? 0 : percentage;
+};
+
+// The side a record's own row draws: as it is live under Live only, otherwise as drafted, with its
+// Live row beside it under Drafts & Live.
+export const recordSide = (show: Show): Side =>
+  show === "live" ? "live" : "drafted";
+
+// The side the total rows count: drafts only with drafts applied, since a total row has no Live row
+// to show the other beside it.
+export const totalsSide = (show: Show): Side =>
+  show === "drafts" ? "drafted" : "live";
 
 export const holdsMonth = (row: Pick<AllocationRow, "holds">, month: string) =>
   row.holds === undefined || row.holds.has(month);
@@ -248,6 +281,7 @@ function withAllocations(
     ),
   );
   if (changed.length === 0) return live;
+  const drafts = withDraftShown.map(({ draft }) => draft);
   const draftedIn = linesByMonth(months, (month) => [
     ...draftedLines(withDraftShown, works, month, show),
     ...liveLines(withoutDraftShown, works, month),
@@ -262,8 +296,8 @@ function withAllocations(
       action: "changed",
       changed,
       live: { values: live.values, links: {} },
-      ...personDraft(withDraftShown.map(({ draft }) => draft)),
-      madeBy: null,
+      ...personDraft(drafts),
+      ...lastMaker(drafts),
     },
     live: withLiveMarks(live, draftedIn),
   };
@@ -277,6 +311,7 @@ function withLiveMarks(
 ): AllocationRow {
   return {
     ...live,
+    side: "live",
     allocated: new Map(
       [...live.allocated].map(([month, lines]): [string, AllocationLine[]] => {
         const changed = new Map(
