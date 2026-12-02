@@ -43,11 +43,16 @@ export const PanelMenusContext = createContext<PanelMenus | undefined>(
   undefined,
 );
 
+// A record's ⋯ in its details panel, which focus goes back to once a dialog its item opened closes.
+export const panelMenuId = (recordId: string) => `panel-menu-${recordId}`;
+
 // The ⋯ at the top of a record's panel, holding its menu from the table beside the panel, or none
 // where it offers nothing, given the record's name as the panel's title shows it.
 export function usePanelMenu(recordId: string, name: string): ReactNode {
   const items = useContext(PanelMenusContext)?.(recordId);
   return items === undefined ? undefined : (
-    <PanelMoreMenu label={actionsFor(name)}>{items}</PanelMoreMenu>
+    <PanelMoreMenu label={actionsFor(name)} id={panelMenuId(recordId)}>
+      {items}
+    </PanelMoreMenu>
   );
 }

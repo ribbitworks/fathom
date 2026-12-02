@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-01"
 ---
 
 # Manual Test: Drafts Page
@@ -166,7 +166,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
     - **Drafted** reads today's date.
     - **Reason** reads "None".
     - Under **Approved with it**, **Drafts** lists "the column Skills", "the list Skills" and "the choice Rust in Skills", one to a line, in any order, each after a small grey key starting `#`.
-    - Under them come the buttons **Approve…** and **Reject…**, then the link **Show on People**.
+    - Under them come the buttons **Approve draft…** and **Reject draft…**, then the link **Show on People**.
   - **Notes:**
 
 - [ ] `9BE7` Select **Show on People**.
@@ -200,7 +200,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
     - **State** reads "Rejected".
     - **Reason** reads "Fictional reason: leave Positions and Sites as they are until both are reviewed."
     - Under **Waiting on it**, **Draft** reads "the new order for Sites", after a small grey key starting `#LIST-`.
-    - There are no **Approve…** or **Reject…** buttons.
+    - There are no **Approve draft…** or **Reject draft…** buttons.
     - A dimmed line reads "Back with Engineering Operations Manager to change and resubmit."
     - Under it comes the link **Show on Lists**.
   - **Notes:**

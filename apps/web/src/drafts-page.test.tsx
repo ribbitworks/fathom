@@ -318,7 +318,7 @@ describe("the Drafts page", () => {
     // And approving from there approves both
     const panel = document.getElementById(draftPanelId) as HTMLElement;
     await userEvent.click(
-      within(panel).getByRole("button", { name: "Approve…" }),
+      within(panel).getByRole("button", { name: "Approve draft…" }),
     );
     await userEvent.click(
       within(await screen.findByRole("dialog")).getByRole("button", {
@@ -341,7 +341,7 @@ describe("the Drafts page", () => {
     );
     const panel = document.getElementById(draftPanelId) as HTMLElement;
     await userEvent.click(
-      within(panel).getByRole("button", { name: "Reject…" }),
+      within(panel).getByRole("button", { name: "Reject draft…" }),
     );
     expect(
       await screen.findByRole("dialog", { name: "Reject 1 draft?" }),

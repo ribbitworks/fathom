@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-01"
 ---
 
 # Fathom: Administration Pages
@@ -20,7 +20,8 @@ The Administration pages hold accounts, roles, settings, lists, the planning set
 - **New account:** Shown only to those who may edit administration.
 - **Export:** As [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out. Name and Email address are Personal, since they say who holds an account, so exporting asks first and is recorded in the access history. It is never refused for their class: everyone who sees accounts sees them.
 - **The user's own row:** A grey "This account" box after the name.
-- **Details:** A [side panel](../../standards/ui-conventions/pages-and-panels.md#details-panels) ending in **Edit…**, **Reset password…** (not on the user's own account) and **Deactivate…** or **Reactivate…**, only for those who may edit administration.
+- **An account's menu:** Its row's ⋯ and right-click menu offer Show details and Copy link to everyone who sees accounts, then, only for those who may edit administration, **Edit…**, **Reset password…** (not on the user's own account) and **Deactivate…** or **Reactivate…**. Deactivate… is turned off with why under it where the server would refuse it.
+- **Details:** A [side panel](../../standards/ui-conventions/pages-and-panels.md#details-panels), read only, drawn as Roles' and Data classes' are: the account's key under its name, with "This account" after the user's own, and Details, the table's columns. Its ⋯ holds the row's menu less Show details, and the same actions show as buttons at its foot, as [Buttons at its foot](../../standards/ui-conventions/pages-and-panels.md#details-panels) sets out. Once a dialog closes, focus goes back to where it opened: the row's Name cell, the panel's ⋯ or the button.
 - **Edit dialog:** Every role is a tick box with its description. Once several are ticked, radio buttons choose the default.
 - **Refused changes:** Turned off, with a dimmed line saying why, such as removing the last role able to manage accounts, or deactivating the last account able to: "No other account can manage accounts." Under a role's tick box, the line takes the place of the role's description, so it reads as why the box is greyed.
 - **New accounts:** They start on Team Member, and no password is asked.

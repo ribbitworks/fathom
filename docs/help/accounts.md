@@ -13,7 +13,7 @@ See [Access history](access-history.md) for more.
 
 The table shows each account's **Name**, **Email address**, **Roles**, **Status** and the day it was **Created**. It's read only.
 
-To see an account's details, point at its row and select the details button at the right of its **Name**. They open in a panel beside the table, with the buttons for changing the account under them.
+To see an account's details, point at its row and select the details button at the right of its **Name**. They open in a panel beside the table, with the buttons for changing the account under them. The same actions are in the account's **⋯** menu, at the end of its row, and in the **⋯** at the top of its details.
 
 ## Make an Account
 

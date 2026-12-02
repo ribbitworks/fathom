@@ -73,7 +73,7 @@ describe("drafts of a list of a class the role can't see", () => {
     expect(
       within(document.getElementById(draftPanelId) as HTMLElement).queryByRole(
         "button",
-        { name: "Approve…" },
+        { name: "Approve draft…" },
       ),
     ).toBeNull();
   });

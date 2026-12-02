@@ -673,6 +673,7 @@ export function LiveRecordPanel<Rec extends GridRecord & { name: string }>({
   record,
   columns,
   recordKey,
+  facts,
   narrow,
   onClose,
   children,
@@ -681,6 +682,8 @@ export function LiveRecordPanel<Rec extends GridRecord & { name: string }>({
   record: Rec;
   columns: readonly Column<Rec, never>[];
   recordKey: RecordKeyOf | undefined;
+  // Facts after its name, such as This account.
+  facts?: ReactNode;
   narrow: boolean;
   onClose: () => void;
   children?: ReactNode;
@@ -693,6 +696,7 @@ export function LiveRecordPanel<Rec extends GridRecord & { name: string }>({
       title={record.name}
       subtitle={recordKey && <RecordKey record={recordKey} />}
       heldBy={record.heldBy}
+      facts={facts}
       narrow={narrow}
       onClose={onClose}
     >

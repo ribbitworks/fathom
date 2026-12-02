@@ -31,6 +31,7 @@ import {
   type MoveSubject,
   useClassMove,
 } from "./move-class-dialog.tsx";
+import type { MenuPlace } from "./menu-offer.ts";
 import { PageHeader } from "./page-header.tsx";
 import { LiveRecordPanel, PanelButtons } from "./record-details.tsx";
 import classes from "./pages.module.css";
@@ -44,7 +45,6 @@ import { ReasonedButton } from "./turned-off.tsx";
 
 const viewsWithin = ["data-classes"];
 const classPanelId = "data-class-panel";
-const classPanelTitleId = `${classPanelId}-title`;
 const classButtonId = `${classPanelId}-change-class`;
 
 export function DataClassesPage({
@@ -177,26 +177,19 @@ export function DataClassesPage({
     }
   };
 
-  const menuItems = (row: ClassRow, afterItem: (() => void) | undefined) => {
-    const offer = changeClassOffer(
-      row,
-      access.permissions,
-      afterItem !== undefined,
-    );
+  const menuItems = (
+    row: ClassRow,
+    focusBack: (() => void) | undefined,
+    place: MenuPlace,
+  ) => {
+    const offer = changeClassOffer(row, access.permissions, place === "row");
     if (offer === undefined) return undefined;
     return (
       <ReasonedItem
         reason={offer.reason}
         describedBy={offer.describedBy}
         onClick={() => {
-          // From a panel's menu, focus stays in the panel, on its title, since the item is gone.
-          classMove.open(
-            subjectOf(row),
-            afterItem ??
-              (() => {
-                focusSoon(classPanelTitleId);
-              }),
-          );
+          classMove.open(subjectOf(row), focusBack);
         }}
       >
         Change class…

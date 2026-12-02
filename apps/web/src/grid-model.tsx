@@ -442,8 +442,12 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     record.heldBy === undefined &&
     ownDraftOf(record) !== undefined;
   // What else the table offers in a record's menu, keyed as one item among the menu's own.
-  const tableItems = (record: Rec, focusBack: (() => void) | undefined) => {
-    const items = table.menuItems?.(record, focusBack);
+  const tableItems = (
+    record: Rec,
+    focusBack: (() => void) | undefined,
+    place: MenuPlace,
+  ) => {
+    const items = table.menuItems?.(record, focusBack, place);
     return items ? <Fragment key="table-items">{items}</Fragment> : undefined;
   };
   // What a record's menu offers of the table's own: its details, from its row, then whatever else
@@ -469,7 +473,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
       table.keyOf !== undefined && (
         <CopyLinkItem key="copy-link" record={table.keyOf(record)} />
       ),
-      tableItems(record, focusBack),
+      tableItems(record, focusBack, place),
     ].filter(Boolean);
   // Whether a record's cells cannot be changed: by those who may only view it, while it is drafted
   // to be removed, until the draft is discarded, or while it is being added.

@@ -64,7 +64,7 @@ You're done when the details show the draft's record at their top.
 
 If someone else must approve some of the drafts you ticked, the dialog names those too. They stay waiting, and the rest are approved.
 
-You can also approve one draft from its row's **⋯** menu, or with **Approve…** in its details.
+You can also approve one draft from its row's **⋯** menu, or with **Approve draft…** in its details.
 
 You're done when the drafts leave **To decide**. They're live straight away.
 

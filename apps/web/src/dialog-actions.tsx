@@ -87,6 +87,11 @@ export function useDialogState<Subject>() {
       setFocusBack(() => whereBack);
       setOpened(true);
     },
+    // Moves the open dialog on to what follows, such as a new password after resetting it, keeping
+    // where focus goes back to once it closes.
+    next: (following: Subject) => {
+      setDialog(following);
+    },
     // Closes the dialog, putting focus back where focusBack says, from a dialog still open.
     close: () => {
       setOpened(false);

@@ -17,6 +17,7 @@ import type { DraftRow } from "./drafts-table.tsx";
 import { focusSoon } from "./focus.ts";
 import { usePanelMenu } from "./panel-menu.tsx";
 import { PhraseList } from "./phrase.tsx";
+import { draftItemLabel } from "./row-menus.tsx";
 import type { Column } from "./record-table.ts";
 import {
   type RecordLinkItem,
@@ -216,10 +217,10 @@ export function DraftPanel({
                   disabled={entry.needsOtherApprover}
                   onClick={actions.approve}
                 >
-                  Approve…
+                  {draftItemLabel("Approve", undefined)}
                 </Button>
                 <Button variant="default" onClick={actions.reject}>
-                  Reject…
+                  {draftItemLabel("Reject", undefined)}
                 </Button>
               </PanelButtons>
             )}
