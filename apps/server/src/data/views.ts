@@ -290,7 +290,7 @@ export async function readViews(
   name: ViewTable,
 ): Promise<ListedView[]> {
   requireOpens(actor, name);
-  const table = await readTable(reader, name);
+  const table = await readTable(reader, name, actor.user.id);
   const rows = await reader
     .select()
     .from(savedViews)
@@ -387,7 +387,7 @@ export async function createView(
   };
   return refusingDuplicates(duplicateView, () =>
     database.transaction(async (transaction) => {
-      const table = await readTable(transaction, name);
+      const table = await readTable(transaction, name, actor.user.id);
       const tier = requireSeen(actor, table, request.definition);
       await transaction.insert(savedViews).values(row);
       const changeSetId = await recordChanges(
@@ -414,7 +414,7 @@ async function lockView(
     .from(savedViews)
     .where(and(eq(savedViews.id, id), eq(savedViews.tableName, name)))
     .for("update");
-  const table = await readTable(transaction, name);
+  const table = await readTable(transaction, name, actor.user.id);
   if (row === undefined || isOthersPersonal(actor, row)) {
     throw new NotFoundError(noView);
   }
@@ -619,7 +619,8 @@ export async function viewsNow(
       continue;
     }
     const name = known.data;
-    const table = tables.get(name) ?? (await readTable(reader, name));
+    const table =
+      tables.get(name) ?? (await readTable(reader, name, actor.user.id));
     tables.set(name, table);
     result.set(id, {
       table: name,
