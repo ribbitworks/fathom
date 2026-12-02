@@ -244,9 +244,11 @@ export interface Column<
   // before it's expected, shown as the cell's tip; undefined when it can.
   readOnlyIn?: (record: Rec) => string | undefined;
   // For a cell that opens a form beside the table in place of an editor, such as New allocation
-  // from a month, from Enter: whether a record's cell offers it, and opening it, given what puts
-  // focus back on the cell once the form closes. Its pencil is the column's mark.
+  // from a month, from Enter, F2 or the pencil the grid draws over it: what the pencil is called,
+  // whether a record's cell offers it, and opening it, given what puts focus back on the cell once
+  // the form closes.
   opens?: {
+    label: (record: Rec) => string;
     offered: (record: Rec) => boolean;
     open: (record: Rec, focusBack: () => void) => void;
   };

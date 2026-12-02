@@ -69,6 +69,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **Saved together:** Pasted records of one kind are saved together, all or none, as one change.
   - **Moving:** Arrow keys, Home, End and Tab move between cells, and Ctrl+Home and Ctrl+End go to the first and last.
   - **Editing:** Enter, F2 or typing edits a cell. Enter saves and moves down, Tab saves and moves across, Esc cancels, and Delete clears.
+  - **A cell that opens a form:** where a cell's value is added in a form beside the table rather than typed, such as New allocation from a month on Capacity's Allocations, a pencil shows at the cell's right while it is pointed at or has focus, named for what it opens, and Enter or F2 opens the form; typing does nothing. Focus goes back to the cell once the form closes. Drawn by `CellOpenButton` in `apps/web/src/row-controls.tsx`, from a column's `opens`.
   - **Drawn by:** `gridEditing` in `apps/web/src/grid-editing.tsx`, with pasting in `apps/web/src/grid-saving.ts`.
   - **Example:** People, Features, and each table on Projects.
 - **The empty row:** Empty rows at the end take new records, their cells blank until something is typed in one, so they aren't taken for records.

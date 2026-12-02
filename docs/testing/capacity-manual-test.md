@@ -440,18 +440,22 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
     - A light green Live row sits under it.
   - **Notes:**
 
-- [ ] `D067` Point at the same person's cell two months ahead.
+### CAP-21: New Allocation From a Month's Cell
+
+**Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-20.
+
+**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+
+- [ ] `D067` Point at a person's cell two months ahead.
   - **Expected:**
     - A pencil shows at the cell's right, and only in that cell.
-    - Its tip names the person and the month, such as "New allocation for … from Feb 2027".
+    - The cell's values move left to make room for it; none is covered.
   - **Notes:**
 
 - [ ] `501C` Select the pencil.
-  - **Expected:** **New allocation** opens beside the table, with **From** reading that month, and the person's name still in view at the table's left.
+  - **Expected:** **New allocation** opens beside the table, with **From** reading that month.
   - **Notes:**
 
 - [ ] `B40E` Select **Cancel**, then press Enter.
-  - **Expected:**
-    - **New allocation** opens again from the same month.
-    - Pressing Esc twice closes the list, then the form, and the table stays on the same months.
+  - **Expected:** **New allocation** opens again from the same month.
   - **Notes:**

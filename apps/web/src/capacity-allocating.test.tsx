@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for allocating from Capacity's Allocations, with the server's responses simulated: New
-// allocation from a row's menu, for a role that allocates, saved as a draft at once, and the
-// server's refusal of a month shown under From.
+// allocation from a row's menu or a month's cell, for a role that allocates, saved as a draft at
+// once, and the server's refusals shown under their months.
 
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -278,10 +278,10 @@ describe("New allocation from a row's menu", () => {
 });
 
 describe("New allocation from a month's cell", () => {
-  it("opens from the cell's pencil, from that month", async () => {
+  it("opens from the cell's pencil, from that month, once for a double click", async () => {
     open();
     await grid();
-    await userEvent.click(
+    await userEvent.dblClick(
       within(rowOf("Casey Fictional")).getByRole("button", {
         name: "New allocation for Casey Fictional from Jun 2027",
       }),
@@ -310,6 +310,28 @@ describe("New allocation from a month's cell", () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(recordCell("p-casey", "2027-05"));
     });
+  });
+
+  it("opens from F2, but not from Space, on a cell of a row that can't be changed", async () => {
+    // Given Casey's May 2027 cell, with focus
+    open();
+    await grid();
+    act(() => {
+      (recordCell("p-casey", "2027-05") as HTMLElement).focus();
+    });
+
+    // When Space, then F2, is pressed
+    await userEvent.keyboard(" ");
+    const opened = screen.queryByRole("region", { name: "New allocation" });
+    await userEvent.keyboard("{F2}");
+
+    // Then only F2 opens New allocation from that month
+    expect(opened).toBeNull();
+    expect(
+      within(
+        await screen.findByRole("region", { name: "New allocation" }),
+      ).getByLabelText<HTMLInputElement>("From").value,
+    ).toBe("2027-05");
   });
 
   it("offers no pencil in a planned hire's months before it's expected", async () => {

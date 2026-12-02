@@ -119,13 +119,10 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     // A cell already being edited keeps what is typed, such as when its editor is double-clicked.
     if (editing?.row === cell.row && editing.column === cell.column) return;
     const { row, column } = at(cell);
-    // A cell that opens a form beside the table opens it, and only from Enter, F2 or a click.
+    // A cell that opens a form beside the table opens it, from Enter, F2, its pencil or a
+    // double click, never from typing, which the keys' handling keeps from here.
     if (column.opens !== undefined) {
-      if (
-        typedFirst === undefined &&
-        row.record !== undefined &&
-        column.opens.offered(row.record)
-      ) {
+      if (row.record !== undefined && column.opens.offered(row.record)) {
         column.opens.open(row.record, () => {
           moveTo(cell.row, cell.column);
         });
@@ -325,11 +322,17 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       }
       return;
     }
+    // A cell that opens a form beside the table, even on a row that can't change, opens it from
+    // Enter or F2 alone.
+    if (column.opens !== undefined) {
+      if (event.key === "Enter" || event.key === "F2") {
+        event.preventDefault();
+        startEdit(cell);
+      }
+      return;
+    }
     if (row.record && locked(row.record)) {
-      if (
-        (inPanel === true || column.opens !== undefined) &&
-        (event.key === "Enter" || event.key === "F2")
-      ) {
+      if (inPanel === true && (event.key === "Enter" || event.key === "F2")) {
         event.preventDefault();
         startEdit(cell);
       }

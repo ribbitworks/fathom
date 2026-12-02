@@ -109,13 +109,13 @@ export function MoreButton({
 }
 
 // The pencil over a cell that opens a form beside the table, such as New allocation from a month,
-// shown while the cell is pointed at or has focus. Focus goes back to its cell once the form closes.
+// shown while the cell is pointed at, or has focus while no other is pointed at.
 export function CellOpenButton({
   label,
   onOpen,
 }: {
   label: string;
-  onOpen: (focusBack: () => void) => void;
+  onOpen: () => void;
 }) {
   return (
     <ActionIcon
@@ -125,13 +125,10 @@ export function CellOpenButton({
       tabIndex={-1}
       aria-label={label}
       className={classes.cellOpen}
-      // Only the click is kept from the cell, which would otherwise take it as choosing the cell.
-      onClick={(event) => {
+      {...overCell(onOpen)}
+      // Nor does a double click reach the cell, which would open it a second time.
+      onDoubleClick={(event) => {
         event.stopPropagation();
-        const cell = event.currentTarget.closest("td");
-        onOpen(() => {
-          cell?.focus();
-        });
       }}
     >
       <Icon name="edit" />
