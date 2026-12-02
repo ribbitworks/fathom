@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for phrases: their plain text, their parts marked when shown, one by one or in a run, and a
-// linked value taking its value's weight.
+// linked value taking its value's weight, and a name's colour as its square.
 
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
@@ -166,5 +166,22 @@ describe("a linked value in a phrase", () => {
       screen.getByRole("button", { name: "Fictional Manager" }).style
         .fontWeight,
     ).toBe("inherit");
+  });
+
+  it("draws a name's colour as its square before it, leaving the text alike", () => {
+    const phrase: Phrase = [
+      { strong: "Offline Sync", colour: "teal" },
+      " ",
+      { value: "50%" },
+    ];
+    const { container } = render(
+      <MantineProvider theme={testTheme}>
+        <PhraseText phrase={phrase} />
+      </MantineProvider>,
+    );
+    expect(phraseText(phrase)).toBe("Offline Sync 50%");
+    // After the styles the theme adds
+    expect(container.textContent.endsWith("Offline Sync 50%")).toBe(true);
+    expect(container.querySelector(".mantine-ColorSwatch-root")).not.toBeNull();
   });
 });

@@ -164,6 +164,45 @@ describe("an allocation draft", () => {
     ).toBeTruthy();
   });
 
+  it("is said in its row's menu: its work, its months as drafted and who drafted it", async () => {
+    open();
+    await grid();
+    const [more] = within(rowOf("Casey Fictional")).getAllByRole("button", {
+      name: "Actions for Casey Fictional",
+    });
+    await userEvent.click(more as HTMLElement);
+    const menu = await screen.findByRole("menu");
+    expect(menu.textContent).toContain(
+      "Checkout 25% from Mar 2027 to Apr 2027, by Fictional Manager",
+    );
+  });
+
+  it("gives its reason in its row's menu once rejected", async () => {
+    open(approves, {
+      ...drafted,
+      allocations: drafted.allocations.map((allocation) =>
+        allocation.draft === undefined
+          ? allocation
+          : {
+              ...allocation,
+              draft: {
+                ...allocation.draft,
+                state: "rejected" as const,
+                reason: "Checkout needs Casey",
+              },
+            },
+      ),
+    });
+    await grid();
+    const [more] = within(rowOf("Casey Fictional")).getAllByRole("button", {
+      name: "Actions for Casey Fictional",
+    });
+    await userEvent.click(more as HTMLElement);
+    const menu = await screen.findByRole("menu");
+    expect(menu.textContent).toContain("Reason: Checkout needs Casey");
+    expect(menu.textContent).toContain("Checkout 25% from Mar 2027");
+  });
+
   it("is read again once decided, so the grid shows the decision", async () => {
     open();
     const reads = () =>
