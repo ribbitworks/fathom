@@ -31,6 +31,8 @@ import {
   durationUnitSchema,
   type Link,
   type LinkedTable,
+  type PlanTable,
+  planTableRecordKinds,
   type Tier,
 } from "@fathom/shared";
 import {
@@ -74,17 +76,17 @@ export const valueOwnersOf: Readonly<
   Record<ColumnTable, readonly [ValueOwner, ...ValueOwner[]]>
 > = {
   people: ["person", "planned-hire"],
-  features: ["feature"],
-  activities: ["activity"],
-  proposals: ["proposal"],
+  features: [planTableRecordKinds.features],
+  activities: [planTableRecordKinds.activities],
+  proposals: [planTableRecordKinds.proposals],
 };
 
 // The tables other than People, by the one kind of record that alone holds their values.
-export const soleOwnerTableOf = {
-  feature: "features",
-  activity: "activities",
-  proposal: "proposals",
-} as const satisfies Partial<Record<ValueOwner, ColumnTable>>;
+export const soleOwnerTableOf = Object.fromEntries(
+  Object.entries(planTableRecordKinds).map(([table, kind]) => [kind, table]),
+) as {
+  [Table in PlanTable as (typeof planTableRecordKinds)[Table]]: Table;
+} satisfies Partial<Record<ValueOwner, ColumnTable>>;
 
 export type SoleOwner = keyof typeof soleOwnerTableOf;
 

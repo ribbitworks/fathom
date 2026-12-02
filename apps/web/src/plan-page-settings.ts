@@ -9,6 +9,7 @@ import {
   planColumnsIn,
   type PlanMode,
   type PlanTable,
+  planTableRecordKinds,
   planTables,
   type Project,
   type ProjectPlan,
@@ -16,7 +17,7 @@ import {
 import type { ActivitiesOf } from "./activity-list.tsx";
 import type { BoardPlace } from "./feature-board-view.tsx";
 import { withPlanColumns } from "./plan-record-changes.ts";
-import { type FeatureNamer, type PlanTab, valuedKinds } from "./projects.ts";
+import type { FeatureNamer, PlanTab } from "./projects.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import type { ChangeView } from "./table-controls.tsx";
 import type { View } from "./table-view.ts";
@@ -52,7 +53,7 @@ export const planColumnTable = <Table extends PlanTable>(table: Table) => ({
   table,
   // The table is typed as one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
-  kind: valuedKinds[table],
+  kind: planTableRecordKinds[table],
   columns: (plan: ProjectPlan) => planColumnsIn(plan, table),
   withColumns: withPlanColumns(table),
 });

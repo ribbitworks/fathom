@@ -26,7 +26,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
   - **Narrow tabs:** On a screen 768 pixels wide or narrower, a page's tabs take a line of their own under the title and the actions, on every page with tabs.
   - **A long title:** It is cut short with an ellipsis, with its whole text in a tip on pointing, or when focus lands on it from the keyboard. The heading's title can take focus but has no stop for Tab, so a page landed on, such as after removing the open one, can put focus there.
   - **No added rows:** Nothing adds a row between the heading and the search row, so the search row never shifts between pages.
-  - **Height and gap:** On every page the heading is a button's height, each line of it with narrow tabs, and the gap under it is the theme's medium spacing.
+  - **Height and gap:** On every page the heading is a button's height; with narrow tabs, each of its lines is. The gap under it is the theme's medium spacing.
   - **Drawn by:** `PageHeader` in `apps/web/src/page-header.tsx`. Its `beside` holds the switch, `ModeSwitch`, and its `tabs` the tabs, `HeadingTabs` with each tab's content in `HeadingTabPanel`, all in that file. The narrow tabs' line is in `apps/web/src/page-header.module.css`.
     - **The theme's height:** The heading's height is the theme's `--fathom-heading-height` in `apps/web/src/theme.ts`. Each page puts the gap after it.
   - **Example:** Table and Board beside the Features heading.

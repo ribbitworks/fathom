@@ -87,6 +87,7 @@ describe("the Overview's jobs", () => {
       "Say When a Feature Is Needed",
       "Choose the Target Cycle and Team",
       "Add a Column to Features",
+      "Add a Column to Activities",
     ]);
     await userEvent.click(plan);
     expect(

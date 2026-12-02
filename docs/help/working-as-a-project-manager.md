@@ -1,6 +1,6 @@
 # Working as a Project Manager
 
-As a Project Manager, you see projects through to delivery: their milestones, the features they need, the releases that ship them, and the people and teams working on them. Your pages are **Projects**, **Features**, **Activities** and **Releases**, under **Plan** in the left-hand menu, **Capacity**, under **People**, and **Drafts**, under **History**.
+As a Project Manager, you see projects through to delivery: their milestones, the features they need, the releases that ship them, and the people and teams working on them. You also add columns to Features, Activities and Proposals. Your pages are **Projects**, **Features**, **Activities** and **Releases**, under **Plan** in the left-hand menu, **Capacity**, under **People**, and **Drafts**, under **History**.
 
 ## What to Know First
 
@@ -37,6 +37,16 @@ As a proposal is won, lost or withdrawn, choose its new **Status** on the **Prop
 
 **Next delivery** follows from the milestones. See [Projects](projects.md#add-a-milestone-to-a-project).
 
+### Add a Column to Proposals
+
+1. On **Projects**, select the **Proposals** tab.
+1. Select **New column**, at the right of the page's heading.
+1. Type the column's **Name**.
+1. Choose its **Type**.
+1. Select **Add column**.
+
+You can fill its cells straight away. See [Projects](projects.md#add-a-column-to-proposals).
+
 ## Tie Features to Projects and Proposals
 
 Once you've made your changes, select **Publish** in the top bar.
@@ -56,6 +66,28 @@ Open the project's details. **Scope history**, at the end, lists each feature ad
 ### See Where Each Feature Stands
 
 Select **Show on Features** in the project's **⋯** menu. **Features** opens, showing only the features it needs, with their status and target cycle. See [Projects](projects.md#go-from-a-project-to-its-milestones-features-or-activities).
+
+## Plan the Features
+
+Once you've made your changes, select **Publish** in the top bar.
+
+### Add a Column to Features
+
+1. On **Features**, select **New column**, at the right of the page's heading.
+1. Type the column's **Name**.
+1. Choose its **Type**.
+1. Select **Add column**.
+
+You can fill its cells straight away. See [Features](features.md#add-a-column).
+
+### Add a Column to Activities
+
+1. On **Activities**, select **New column**, at the right of the page's heading.
+1. Type the column's **Name**.
+1. Choose its **Type**.
+1. Select **Add column**.
+
+You can fill its cells straight away. See [Activities](activities.md#add-a-column).
 
 ## Move Work When Dates Change
 

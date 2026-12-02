@@ -452,13 +452,6 @@ export interface ValuedRecords {
 // A record of a table taking added columns.
 export type Valued = ValuedRecords[PlanTable];
 
-// The kind of record each table taking added columns holds.
-export const valuedKinds = {
-  features: "feature",
-  activities: "activity",
-  proposals: "proposal",
-} as const satisfies Record<PlanTable, PlanRecordKind>;
-
 export const holdsValues = (record: PlanRecord): record is Valued =>
   "values" in record;
 
