@@ -410,7 +410,7 @@ export function columnsFor(
       ...(featureTeams === undefined ? [] : [featureTeams]),
       // A column's type is the kind of its cells. Nothing is required of a planned hire.
       ...fields.map((field): Column => ({
-        ...addedColumn<Person, RowChange>(field, lists, linkable, fields),
+        ...addedColumn<Person, RowChange>(field, lists, fields, linkable),
         requiredOn: (kind: string) => field.required && peopleOnly(kind),
       })),
     ],

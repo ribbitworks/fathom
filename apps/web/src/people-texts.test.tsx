@@ -168,7 +168,7 @@ describe("a text column", () => {
   });
 
   it("refuses text of several lines", () => {
-    const column = addedColumn<Person, never>(desk as Field, [], {}, []);
+    const column = addedColumn<Person, never>(desk as Field, [], []);
     expect(cellKinds.text.problem(column, "North\nwing")).toBe(
       "Desk: use one line",
     );
@@ -190,7 +190,7 @@ describe("a text column", () => {
   });
 
   it("is exported as written", () => {
-    const column = addedColumn<Person, never>(desk as Field, [], {}, []);
+    const column = addedColumn<Person, never>(desk as Field, [], []);
     expect(exportValue(column, avery as Person)).toBe("North 4-12");
   });
 

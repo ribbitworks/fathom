@@ -80,6 +80,7 @@ export const kindOf = (type: Field["type"]): Kind => {
     case "choice":
     case "link":
     case "note":
+    case "record":
       return type;
   }
 };
@@ -90,8 +91,8 @@ export const kindOf = (type: Field["type"]): Kind => {
 export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
   field: Field,
   lists: readonly List[],
-  linkable: LinkableRecords,
   fields: readonly Field[],
+  linkable: LinkableRecords = {},
 ): Column<Rec, Change> => {
   const list = lists.find(({ id }) => id === field.listId);
   const linksTo = field.linkedTable ?? undefined;

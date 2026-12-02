@@ -190,7 +190,7 @@ describe("a checkbox column", () => {
   });
 
   it("is exported as Yes or No", () => {
-    const column = addedColumn<Person, never>(firstAider as Field, [], {}, []);
+    const column = addedColumn<Person, never>(firstAider as Field, [], []);
     expect(
       [avery, blake].map((person) => exportValue(column, person as Person)),
     ).toEqual(["Yes", "No"]);

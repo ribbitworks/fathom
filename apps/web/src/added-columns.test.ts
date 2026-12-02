@@ -27,7 +27,7 @@ const casey = {
   description: "",
 };
 const linkColumn = () =>
-  addedColumn<Person, never>(mentor, [], { people: [casey] });
+  addedColumn<Person, never>(mentor, [], [], { people: [casey] });
 const personLinking = (linked: string[]) =>
   ({
     id: "p1",
@@ -42,7 +42,7 @@ const personLinking = (linked: string[]) =>
 
 describe("a Record column", () => {
   it("offers no records when its table's records aren't given", () => {
-    expect(addedColumn<Person, never>(mentor, []).choices).toEqual([]);
+    expect(addedColumn<Person, never>(mentor, [], []).choices).toEqual([]);
   });
 
   it("takes a pasted name, refusing one it doesn't offer", () => {
