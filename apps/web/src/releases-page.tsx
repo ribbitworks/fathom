@@ -331,7 +331,7 @@ export function ReleasesPage({
   const drafts = draftsById(all);
   const nodes = [
     ...recordNodes(all),
-    ...(plan.data === undefined ? [] : planNodes(plan.data)),
+    ...(plan.data === undefined ? [] : planNodes(plan.data, all)),
   ];
   const decide = (asking: Asking, selection: DraftSelection, all?: boolean) => {
     showDecision(

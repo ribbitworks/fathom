@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for the Drafts page's drafts of the plan: customers, proposals, projects, milestones,
-// features, release streams, cycles and releases, each put in words, linked and approved.
+// features, activities, release streams, cycles and releases, each put in words, linked and
+// approved.
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -28,10 +29,12 @@ import {
   peopleWith,
   noPlan,
   noPlanChoices,
+  noPlanRecords,
   openDrafts,
   showOn,
   entries,
 } from "./test-drafts-page.tsx";
+import { activity } from "./test-projects-page.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -325,6 +328,34 @@ describe("the Drafts page", () => {
       `${streamOfCycles.name}: ${String(second?.name)}`,
     );
     expect(await showOn("Fictional Moving", "Features")).toBe("/go/feature/1");
+  });
+
+  it("lists an activity's draft, naming the field it changes", async () => {
+    serverAnswers({
+      "GET /api/session": session([
+        "features:approve",
+        "plan:view",
+        "features:view",
+      ]),
+      "GET /api/release-streams": noStreams,
+      "GET /api/projects/choices": noPlanChoices,
+      "GET /api/projects": () =>
+        Response.json({
+          ...noPlanRecords,
+          activities: [
+            activity({
+              draft: featureDraft({
+                changed: ["name"],
+                live: { name: "Fictional Move" },
+              }),
+            }),
+          ],
+        }),
+    });
+    renderApp("/drafts");
+    expect(await entries()).toEqual([
+      "Fictional Migration, Draft | Changed | Waiting | Name from Fictional Move to Fictional Migration | Activity | Features and releases | Fictional Editor | Oct 30, 2026 | ",
+    ]);
   });
 
   it("tries the plan's records again when they could not be loaded", async () => {

@@ -113,19 +113,19 @@ export const live = person("p5", "Emery Fictional");
 export const peopleWith = (people: object[]) => () =>
   Response.json({ people, fields: [site], order: [] });
 
-export const noPlan = () =>
-  Response.json({
-    customers: [],
-    projects: [],
-    proposals: [],
-    features: [],
-    canEdit: false,
-    canEditFeatures: false,
-    featureColumns: noPlanColumns,
-    activities: [],
-    proposalColumns: noPlanColumns,
-    activityColumns: noPlanColumns,
-  });
+export const noPlanRecords = {
+  customers: [],
+  projects: [],
+  proposals: [],
+  features: [],
+  canEdit: false,
+  canEditFeatures: false,
+  featureColumns: noPlanColumns,
+  activities: [],
+  proposalColumns: noPlanColumns,
+  activityColumns: noPlanColumns,
+};
+export const noPlan = () => Response.json(noPlanRecords);
 export const noPlanChoices = () =>
   Response.json({
     owners: [],

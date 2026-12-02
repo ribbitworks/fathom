@@ -25,6 +25,9 @@ import {
   type PlanChoice,
   type PlanChoices,
   planChoicesSchema,
+  planColumnsOf,
+  type PlanTable,
+  planTables,
   type Project,
   type ProjectPlan,
   projectPlanSchema,
@@ -36,6 +39,8 @@ import {
   type RemovalReasonRequest,
   savedSchema,
   scopeHistorySchema,
+  unseenProject,
+  unseenRelease,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
@@ -269,7 +274,7 @@ export const allMilestones = (plan: Pick<ProjectPlan, "projects">) =>
 
 type PlanLists = Pick<
   ProjectPlan,
-  "customers" | "projects" | "proposals" | "features"
+  "customers" | "projects" | "proposals" | "features" | "activities"
 >;
 
 // A record named with its ID first, where it has one, such as P-2001 Crane Control.
@@ -281,9 +286,33 @@ export const identifiedLabel = ({
   externalId?: string | null;
 }) => (externalId == null ? name : `${externalId} ${name}`);
 
-// Every customer, proposal, project, milestone, and feature, named as decisions name them, and as
-// the Drafts table names them.
-export function listedPlanRecords(plan: PlanLists): {
+// Every release, named with its schedule, as beside records of other kinds.
+const scheduledReleases = (streams: readonly ReleaseStream[]) =>
+  streams.flatMap((stream) =>
+    stream.releases.map((release) => ({
+      stream,
+      release,
+      name: withSchedule(stream, release.name),
+    })),
+  );
+
+// What an activity is of, as the server names it in a decision, the same for every reader.
+const activityOwner = (
+  { projectId, releaseId }: Activity,
+  streams: readonly ReleaseStream[],
+) =>
+  projectId === null
+    ? (scheduledReleases(streams).find(
+        ({ release }) => release.id === releaseId,
+      )?.name ?? unseenRelease)
+    : unseenProject;
+
+// Every customer, proposal, project, milestone, feature, and activity, named as decisions name
+// them, and as the Drafts table names them.
+export function listedPlanRecords(
+  plan: PlanLists,
+  streams: readonly ReleaseStream[],
+): {
   kind: PlanRecordKind;
   record: PlanRecord;
   subject: string;
@@ -323,13 +352,45 @@ export function listedPlanRecords(plan: PlanLists): {
         name: `${record.name} of ${identifiedLabel(project)}`,
       })),
     ]),
+    ...plan.activities.map((record) => ({
+      kind: "activity" as const,
+      record,
+      subject: projectSubjects.activity(
+        record.name,
+        activityOwner(record, streams),
+      ),
+      name: record.name,
+    })),
   ];
 }
 
-export const planNodes = (plan: PlanLists): RecordNode[] =>
-  listedPlanRecords(plan).map(({ kind, record, subject }) =>
+export const planNodes = (
+  plan: PlanLists,
+  streams: readonly ReleaseStream[],
+): RecordNode[] =>
+  listedPlanRecords(plan, streams).map(({ kind, record, subject }) =>
     recordNode(kind, record, subject),
   );
+
+// The columns added to every table of the plan, and the lists they draw on.
+export function allPlanColumns(
+  plan: Pick<ProjectPlan, (typeof planColumnsOf)[PlanTable]>,
+): Pick<PlanColumns, "fields" | "lists"> {
+  const columns = planTables.map(
+    (table) =>
+      // The table is always one of the fixed tables.
+      // eslint-disable-next-line security/detect-object-injection
+      plan[planColumnsOf[table]],
+  );
+  return {
+    fields: columns.flatMap(({ fields }) => fields),
+    lists: [
+      ...new Map(
+        columns.flatMap(({ lists }) => lists).map((list) => [list.id, list]),
+      ).values(),
+    ],
+  };
+}
 
 export const projectTabs = [
   "projects",
@@ -569,10 +630,8 @@ export const tableChoices = (
   ),
   cycles: cycleChoices(streams),
   releaseOfCycle: releaseOfCycle(streams),
-  releases: streams.flatMap((stream) =>
-    stream.releases.map(({ id, name }) =>
-      choice(id, withSchedule(stream, name), stream.retired),
-    ),
+  releases: scheduledReleases(streams).map(({ stream, release, name }) =>
+    choice(release.id, name, stream.retired),
   ),
   customers: plan.customers,
   proposals: plan.proposals,

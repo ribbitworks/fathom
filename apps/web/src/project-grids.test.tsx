@@ -204,23 +204,27 @@ describe("the columns' values", () => {
 describe("the records a draft uses", () => {
   it("finds a drafted customer a feature's draft uses", () => {
     const drafted = { type: "customer", id: "c" } as const;
-    const nodes = planNodes({
-      customers: [
-        {
-          id: "c",
-          keyNumber: 1,
-          name: "Fictional Customer",
-          description: null,
-          note: null,
-          draft: recordDraft({ action: "created" }),
-        },
-      ],
-      projects: [],
-      proposals: [],
-      features: [
-        feature({ id: "f", draft: featureDraft({ uses: [drafted] }) }),
-      ],
-    });
+    const nodes = planNodes(
+      {
+        customers: [
+          {
+            id: "c",
+            keyNumber: 1,
+            name: "Fictional Customer",
+            description: null,
+            note: null,
+            draft: recordDraft({ action: "created" }),
+          },
+        ],
+        projects: [],
+        proposals: [],
+        features: [
+          feature({ id: "f", draft: featureDraft({ uses: [drafted] }) }),
+        ],
+        activities: [],
+      },
+      [],
+    );
     expect(usedRecords([{ type: "feature", id: "f" }], nodes)).toEqual([
       drafted,
     ]);

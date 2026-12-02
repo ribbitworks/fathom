@@ -52,7 +52,12 @@ import {
   settingsDraftWords,
 } from "./planning-settings.ts";
 import { planDraftFields } from "./project-grids.tsx";
-import { listedPlanRecords, planNodes, tableChoices } from "./projects.ts";
+import {
+  allPlanColumns,
+  listedPlanRecords,
+  planNodes,
+  tableChoices,
+} from "./projects.ts";
 import { recordKey } from "./record-drafts.ts";
 import { recordNodes, shownColour } from "./releases.ts";
 import { formatDay } from "./day-formats.ts";
@@ -569,7 +574,7 @@ function planEntries(
   streams: readonly ReleaseStream[],
 ): Entry[] {
   const offered = tableChoices(plan, picks, streams);
-  return listedPlanRecords(plan).flatMap(({ kind, record, name }) => {
+  return listedPlanRecords(plan, streams).flatMap(({ kind, record, name }) => {
     const { draft, heldBy } = record;
     if (draft === undefined) return [];
     const ref = { type: kind, id: record.id };
@@ -662,18 +667,12 @@ export function draftedOf(read: DraftReads): DraftedData {
     columns: {
       fields: [
         ...peopleData.fields,
-        ...(planData === undefined
-          ? []
-          : planTables.flatMap(
-              // The table is always one of the fixed tables.
-              // eslint-disable-next-line security/detect-object-injection
-              (table) => planData[planColumnsOf[table]].fields,
-            )),
+        ...(planData === undefined ? [] : allPlanColumns(planData).fields),
       ],
       people: peopleData.people,
       records: [
         ...recordNodes(streams),
-        ...(planData === undefined ? [] : planNodes(planData)),
+        ...(planData === undefined ? [] : planNodes(planData, streams)),
         ...settingsNodes(read.settings),
       ],
       featureTeams: read.teams,

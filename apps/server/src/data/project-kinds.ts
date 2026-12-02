@@ -9,13 +9,13 @@ import {
   projectSubjects,
   type RecordRef,
   removalReasonsIn,
+  unseenProject,
 } from "@fathom/shared";
 import type { Recorded } from "./draft-records.ts";
 import {
   featureKind,
   projectReaders,
   projectSubject,
-  unseenProject,
 } from "./release-kinds.ts";
 import {
   keptVersion,

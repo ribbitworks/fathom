@@ -206,7 +206,7 @@ export function ProjectsPage({
     if (
       justAdded === undefined ||
       query.data === undefined ||
-      !listedPlanRecords(query.data).some(
+      !listedPlanRecords(query.data, []).some(
         ({ record }) => record.id === justAdded,
       )
     ) {
@@ -248,6 +248,7 @@ export function ProjectsPage({
   const { changeReason, actionsFor, milestoneMenu } = planRecordActions({
     changes,
     plan: query.data,
+    streams,
     approves,
     onDecision: (decision) => {
       setDecision(decision);
@@ -343,7 +344,7 @@ export function ProjectsPage({
       features: asShown(plan.features),
       drafted: choices.drafted,
     };
-    const nodes = planNodes(plan);
+    const nodes = planNodes(plan, streams);
     const showStream = (streamId: string) => {
       onReleaseStream?.(streamId);
     };
