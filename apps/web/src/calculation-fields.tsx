@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A calculated column's Start, and the Add or End after it, in the column's dialog. Each is one of
-// the table's columns, under their type's heading, or a value of its own: a fixed date or Today, or
-// a fixed duration typed as a Duration cell's is. Today comes last, after the date columns.
+// the table's columns, under their type's heading, People's own Start and End first among the date
+// columns, or a value of its own: a fixed date or Today, or a fixed duration typed as a Duration
+// cell's is. Today comes last, after the date columns.
 
 import {
+  builtInColumnNames,
+  builtInDays,
   type Calculation,
+  type DataClasses,
   type DaySource,
   durationRefusalWords,
   durationText,
@@ -28,6 +32,22 @@ export interface CalculationPicks {
   secondDay: string | undefined;
   length: string;
 }
+
+// One of a table's own dates a calculation may use, such as People's Start, with its class.
+export interface OwnDay {
+  value: string;
+  label: string;
+  tier: Tier;
+}
+
+// People's own Start and End, named as their columns are, each in its detail's class.
+export const peopleOwnDays = (dataClasses: DataClasses): OwnDay[] =>
+  builtInDays.map((key) => ({
+    value: key,
+    label: String(builtInColumnNames.get(key)),
+    // eslint-disable-next-line security/detect-object-injection -- one of the fixed details
+    tier: dataClasses[key],
+  }));
 
 export const noPicks: CalculationPicks = {
   start: "",
@@ -53,11 +73,15 @@ const dayPick = (source: DaySource): [string, string | undefined] =>
 export function picksOf(
   calculation: Calculation | null | undefined,
   fields: readonly Field[],
+  ownDays: readonly OwnDay[],
 ): CalculationPicks {
   if (calculation === null || calculation === undefined) return noPicks;
   const offered = (pick: string) =>
     [fixedDay, today, fixedLength].includes(pick) ||
-    fields.some(({ id }) => id === pick)
+    [
+      ...fields.map(({ id }) => id),
+      ...ownDays.map(({ value }) => value),
+    ].includes(pick)
       ? pick
       : "";
   const [start, startDay] = dayPick(calculation.start);
@@ -112,19 +136,23 @@ export const columnsPicked = (picks: CalculationPicks): string[] =>
     (pick) => ![fixedDay, today, fixedLength, ""].includes(pick),
   );
 
-// The class a calculated column takes as columns are picked: its own, or the strictest of theirs
-// where that is stricter, since it shows their values.
+// The class a calculated column takes as columns are picked: its own, or the strictest of theirs,
+// People's own dates among them, where that is stricter, since it shows their values.
 export const classWithPicks = (
   own: Tier,
   picks: CalculationPicks,
   fields: readonly Field[],
+  ownDays: readonly OwnDay[],
 ): Tier =>
   mostSensitive([
     own,
-    ...fields.flatMap(({ id, visibility }) =>
-      columnsPicked(picks).includes(id) && visibility !== null
-        ? [visibility]
-        : [],
+    ...[
+      ...fields.flatMap(({ id, visibility }) =>
+        visibility === null ? [] : [{ id, tier: visibility }],
+      ),
+      ...ownDays.map(({ value, tier }) => ({ id: value, tier })),
+    ].flatMap(({ id, tier }) =>
+      columnsPicked(picks).includes(id) ? [tier] : [],
     ),
   ]);
 
@@ -149,30 +177,38 @@ const columnsOf = (
   fields: readonly Field[],
   type: "date" | "duration",
   heading: string,
+  own: readonly OwnDay[] = [],
 ) => {
-  const items = fields
-    .filter((field) => field.type === type && field.draft?.action !== "deleted")
-    .map(({ id, name }) => ({ value: id, label: name }));
+  const items = [
+    ...own.map(({ value, label }) => ({ value, label })),
+    ...fields
+      .filter(
+        (field) => field.type === type && field.draft?.action !== "deleted",
+      )
+      .map(({ id, name }) => ({ value: id, label: name })),
+  ];
   return items.length === 0 ? [] : [{ group: heading, items }];
 };
 
 export function CalculationFields({
   type,
   fields,
+  ownDays,
   picks,
   tried,
   onPicks,
 }: {
   type: "calculated_date" | "calculated_duration";
-  // The table's other columns, whose Date and Duration columns are offered.
+  // The table's other columns, whose Date and Duration columns are offered, and its own dates.
   fields: readonly Field[];
+  ownDays: readonly OwnDay[];
   picks: CalculationPicks;
   // Whether the dialog was submitted, so a missing field is named.
   tried: boolean;
   onPicks: (picks: CalculationPicks) => void;
 }) {
   const days = [
-    ...columnsOf(fields, "date", "Date columns"),
+    ...columnsOf(fields, "date", "Date columns", ownDays),
     { value: fixedDay, label: "A fixed date" },
     { value: today, label: "Today" },
   ];

@@ -14,6 +14,7 @@ import {
   classifiedFieldSchema,
   type DataClasses,
   defaultClasses,
+  isBuiltInDay,
   type Tier,
   needsClassify,
   whyNoMove,
@@ -23,6 +24,8 @@ import { type Actor, storedTier } from "../access.ts";
 import { BadRequestError, ForbiddenError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import { recordEvent } from "./history.ts";
+import { refuseBuiltInDayClass } from "./calculated-columns.ts";
+import { readColumnsState } from "./column-state.ts";
 
 // The class of each built-in detail: as stored once moved, or else its default. A class the server
 // no longer knows is treated as the most sensitive, rather than trusted.
@@ -86,6 +89,9 @@ export async function moveFieldClass(
     const from = classes[field];
     requireMove(actor, from, to);
     if (from === to) return classes;
+    if (isBuiltInDay(field)) {
+      refuseBuiltInDayClass(await readColumnsState(transaction), field, to);
+    }
     await transaction
       .insert(classesTable)
       .values({ field, dataClass: to })

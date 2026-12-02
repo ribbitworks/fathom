@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The columns a calculated column works out from: each a Date or Duration column on its own table,
-// live once the calculated column is, none removed while a calculated column uses it, and none of a
-// stricter class than the calculated column, whose values would show theirs. Part of the data
-// access layer.
+// or on People its own Start or End date, live once the calculated column is, none removed while a
+// calculated column uses it, and none of a stricter class than the calculated column, whose values
+// would show theirs. Part of the data access layer.
 
 import {
+  builtInColumnNames,
+  type ClassifiedField,
   type ColumnTable,
   classNames,
   columnsUsed,
+  type DataClasses,
   type DaySource,
+  isBuiltInDay,
   type LengthSource,
   type Tier,
 } from "@fathom/shared";
@@ -56,6 +60,13 @@ export function refuseUnusableColumns(
     problem: string,
   ) => {
     if (!("column" in source)) return;
+    // People's own dates are offered on People alone, and only as a day.
+    if (isBuiltInDay(source.column)) {
+      if (type !== "date" || field.tableName !== "people") {
+        throw new BadRequestError(problem);
+      }
+      return;
+    }
     const used = draftedField(state, source.column);
     const onTable = isOnTable(
       state,
@@ -96,6 +107,8 @@ export function refuseUnapprovedInputs(
 ): void {
   const calculation = calculationOf(field);
   for (const id of calculation === null ? [] : columnsUsed(calculation)) {
+    // People's own dates are always there.
+    if (isBuiltInDay(id)) continue;
     if (!state.fields.has(id) && !approvedWith.includes(id)) {
       // The column exists as a draft, as refuseUnusableColumns has checked.
       const name = String(draftedField(state, id)?.name);
@@ -108,16 +121,34 @@ export function refuseUnapprovedInputs(
 
 const looser = (one: Tier, other: Tier) => mostSensitive([one, other]) !== one;
 
+// The name and class of one of People's own dates, by its key, which is its detail's.
+const builtInInput = (key: string, dataClasses: DataClasses) => ({
+  name: builtInColumnNames.get(key),
+  // A built-in day's key is its classified detail's.
+  tier: dataClasses[key as ClassifiedField],
+});
+
 // Refuses a column's class where a calculated column would show values of a stricter class than
-// its own: one of the column's own inputs, or the column itself, used by a calculated column.
+// its own: one of the column's own inputs, People's own dates among them, or the column itself,
+// used by a calculated column.
 export function refuseClassGap(
   state: ColumnsState,
   id: string,
   field: Recorded,
+  dataClasses: DataClasses,
 ): void {
   const tier = columnTier(state, field);
   const calculation = calculationOf(field);
   for (const used of calculation === null ? [] : columnsUsed(calculation)) {
+    if (isBuiltInDay(used)) {
+      const input = builtInInput(used, dataClasses);
+      if (looser(tier, input.tier)) {
+        throw new BadRequestError(
+          `${String(input.name)} is ${classNames[input.tier]}, so ${String(field.name)} needs that class or a stricter one`,
+        );
+      }
+      continue;
+    }
     const input = draftedField(state, used);
     if (input !== undefined && looser(tier, columnTier(state, input))) {
       throw new BadRequestError(
@@ -131,6 +162,23 @@ export function refuseClassGap(
   if (user !== undefined) {
     throw new ConflictError(
       `${String(user.name)} works out from ${String(field.name)}, so give ${String(user.name)} that class first`,
+    );
+  }
+}
+
+// Refuses moving one of People's own dates to a class stricter than a calculated column that works
+// out from it, which would then show its values to readers who can't see them.
+export function refuseBuiltInDayClass(
+  state: ColumnsState,
+  key: string,
+  to: Tier,
+): void {
+  const user = usersOf(state, key).find((version) =>
+    looser(columnTier(state, version), to),
+  );
+  if (user !== undefined) {
+    throw new ConflictError(
+      `${String(user.name)} works out from ${String(builtInColumnNames.get(key))}, so give ${String(user.name)} that class first`,
     );
   }
 }

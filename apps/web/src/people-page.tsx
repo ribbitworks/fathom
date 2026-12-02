@@ -90,6 +90,7 @@ import type { View } from "./table-view.ts";
 import { usePersonTimeline } from "./person-timeline.tsx";
 import { today } from "./today.ts";
 import { changesFromDay } from "./people-live.ts";
+import { peopleOwnDays } from "./calculation-fields.tsx";
 
 const newColumnId = "column-new";
 
@@ -632,6 +633,7 @@ export function PeoplePage({
           lists={lists.data}
           saving={changes}
           permissions={access.permissions}
+          ownDays={peopleOwnDays(access.dataClasses)}
           withColumns={withPeopleColumns}
           newColumnButton={newColumnId}
         />

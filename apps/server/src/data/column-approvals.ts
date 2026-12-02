@@ -24,7 +24,7 @@ import {
 } from "./column-state.ts";
 import { columnMoved } from "./column-drafts.ts";
 import { appendColumn } from "./column-order.ts";
-import { recordAddedClass } from "./data-classes.ts";
+import { readDataClasses, recordAddedClass } from "./data-classes.ts";
 import { deleteDrafts, refuseHeldDecision, rejectedIn } from "./drafts.ts";
 import {
   type Draft,
@@ -112,7 +112,7 @@ export async function approveColumnDrafts(
     // Another editor's unpublished drafts weren't seen when this one was made, so its columns are
     // checked again as they are now.
     refuseUnusableColumns(state, field);
-    refuseClassGap(state, id, field);
+    refuseClassGap(state, id, field, await readDataClasses(transaction));
     refuseUnapprovedInputs(state, field, approved);
     const after = columnRow(id, field);
     if (after.listId !== null) {

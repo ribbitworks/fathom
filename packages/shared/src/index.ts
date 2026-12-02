@@ -625,6 +625,7 @@ export {
   timelineSchema,
 } from "./timeline.ts";
 export {
+  builtInDays,
   type Calculation,
   calculatedDay,
   calculatedSpan,
@@ -634,6 +635,7 @@ export {
   calculationSchema,
   columnsUsed,
   type DaySource,
+  isBuiltInDay,
   isCalculatedType,
   type LengthSource,
   type RowInputs,

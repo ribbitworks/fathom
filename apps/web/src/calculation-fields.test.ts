@@ -4,7 +4,7 @@
 // give, and a fixed duration refused.
 
 import { describe, expect, it } from "vitest";
-import type { Field } from "@fathom/shared";
+import { defaultClasses, type Field } from "@fathom/shared";
 import {
   calculationFrom,
   classWithPicks,
@@ -12,6 +12,7 @@ import {
   forOtherType,
   lengthProblem,
   noPicks,
+  peopleOwnDays,
   picksOf,
 } from "./calculation-fields.tsx";
 
@@ -44,19 +45,20 @@ describe("a calculation in the fields", () => {
   ] as const)(
     "is shown and given back whole: %s",
     (_name, type, calculation) => {
-      expect(calculationFrom(type, picksOf(calculation, fields))).toEqual(
+      expect(calculationFrom(type, picksOf(calculation, fields, []))).toEqual(
         calculation,
       );
     },
   );
 
   it("is empty for a column without one", () => {
-    expect(picksOf(undefined, fields)).toEqual(noPicks);
+    expect(picksOf(undefined, fields, [])).toEqual(noPicks);
   });
 
   it("leaves a column not offered to be chosen again", () => {
     const picks = picksOf(
       { start: { column: award }, add: { column: after } },
+      [],
       [],
     );
     expect([picks.start, picks.second]).toEqual(["", ""]);
@@ -66,6 +68,7 @@ describe("a calculation in the fields", () => {
     const picks = picksOf(
       { start: { column: award }, add: { column: after } },
       fields,
+      [],
     );
     expect(columnsPicked(picks)).toEqual([award, after]);
     expect(
@@ -112,7 +115,34 @@ describe("the class a calculated column takes", () => {
       { id: after, visibility: null },
     ] as Field[];
     const picks = { ...noPicks, start: award, second: after };
-    expect(classWithPicks("general", picks, classed)).toBe("confidential");
-    expect(classWithPicks("personal", noPicks, classed)).toBe("personal");
+    expect(classWithPicks("general", picks, classed, [])).toBe("confidential");
+    expect(classWithPicks("personal", noPicks, classed, [])).toBe("personal");
+  });
+
+  it("takes the class of People's own date picked, such as a Personal Start", () => {
+    const days = peopleOwnDays({ ...defaultClasses, startDate: "personal" });
+    const picks = { ...noPicks, start: "startDate", second: "length" };
+    expect(classWithPicks("general", picks, [], days)).toBe("personal");
+  });
+});
+
+describe("People's own dates", () => {
+  it("are named as their columns are, in their details' classes", () => {
+    expect(
+      peopleOwnDays({ ...defaultClasses, endDate: "confidential" }),
+    ).toEqual([
+      { value: "startDate", label: "Start", tier: "personal" },
+      { value: "endDate", label: "End", tier: "confidential" },
+    ]);
+  });
+
+  it("are shown and given back as a calculation's start and end", () => {
+    const calculation = {
+      start: { column: "startDate" },
+      end: { column: "endDate" },
+    } as const;
+    const picks = picksOf(calculation, [], peopleOwnDays(defaultClasses));
+    expect(calculationFrom("calculated_duration", picks)).toEqual(calculation);
+    expect(columnsPicked(picks)).toEqual(["startDate", "endDate"]);
   });
 });

@@ -42,6 +42,7 @@ import { ClassChoice } from "./move-class-dialog.tsx";
 import { createField, updateField } from "./column-requests.ts";
 import {
   CalculationFields,
+  type OwnDay,
   calculationFrom,
   classWithPicks,
   forOtherType,
@@ -89,8 +90,11 @@ export function ColumnDialog({
   onBusy,
   onChanged,
   permissions,
+  ownDays = [],
 }: {
   table: ColumnTable;
+  // The table's own dates a calculated column may use, such as People's Start and End.
+  ownDays?: readonly OwnDay[];
   // The role's permissions, which decide whether and to which classes the column may be given.
   permissions: readonly Permission[];
   // The column being changed; absent when adding one.
@@ -136,7 +140,9 @@ export function ColumnDialog({
   const [required, setRequired] = useState(field?.required ?? false);
   // The unit a Duration column's bare number takes; weeks to start, as plans are mostly in weeks.
   const [unit, setUnit] = useState<DurationUnit>(field?.unit ?? "wk");
-  const [picks, setPicks] = useState(picksOf(field?.calculation, fields));
+  const [picks, setPicks] = useState(
+    picksOf(field?.calculation, fields, ownDays),
+  );
   const calculatedType =
     type === "calculated_date" || type === "calculated_duration"
       ? type
@@ -338,13 +344,16 @@ export function ColumnDialog({
           <CalculationFields
             type={calculatedType}
             fields={fields.filter((other) => other.id !== field?.id)}
+            ownDays={ownDays}
             picks={picks}
             tried={tried}
             onPicks={(next) => {
               setPicks(next);
               // Only while Class is offered; otherwise the server says why a column is refused.
               if (classifies) {
-                setVisibility(classWithPicks(visibility, next, fields));
+                setVisibility(
+                  classWithPicks(visibility, next, fields, ownDays),
+                );
               }
             }}
           />

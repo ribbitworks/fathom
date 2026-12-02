@@ -36,6 +36,7 @@ import {
 } from "./changes.ts";
 import {
   classifyDraft,
+  readDataClasses,
   recordMove,
   requireClassify,
   requireMove,
@@ -235,7 +236,7 @@ export async function createField(
     if (newList === undefined) refuseSensitivePlanColumn(state, field);
     refuseUnseenLinkedTable(actor, field);
     refuseUnusableColumns(state, field);
-    refuseClassGap(state, id, field);
+    refuseClassGap(state, id, field, await readDataClasses(transaction));
     classifyDraft(actor, {
       live: false,
       name: request.name,
@@ -335,7 +336,7 @@ async function changeField(
   refuseUnseenTier(actor, state, after);
   refuseSensitivePlanColumn(state, after);
   refuseUnusableColumns(state, after);
-  refuseClassGap(state, id, after);
+  refuseClassGap(state, id, after, await readDataClasses(transaction));
   classifyDraft(actor, {
     live: live !== undefined,
     name: String(field.name),
@@ -449,7 +450,12 @@ export async function moveColumnClass(
         `Everyone who sees the plan sees columns on ${policyOf(row.tableName).name}, so they stay General`,
       );
     }
-    refuseClassGap(state, id, { ...fieldRecord(row), visibility: to });
+    refuseClassGap(
+      state,
+      id,
+      { ...fieldRecord(row), visibility: to },
+      await readDataClasses(transaction),
+    );
     await transaction
       .update(fields)
       .set({ visibility: to })
