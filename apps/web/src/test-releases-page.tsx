@@ -130,3 +130,25 @@ export async function chooseInColumn(label: string, item: string) {
 export function calls(fetch: ReturnType<typeof serverAnswers>, method: string) {
   return changesSent(fetch, method).map(([url]) => url);
 }
+
+// Gives a cycle a new length for it alone, from its Duration's pencil given, and returns the dialog.
+export async function giveCycleLength(
+  pencil: HTMLElement,
+  cycle: string,
+  length: string,
+): Promise<HTMLElement> {
+  await userEvent.click(pencil);
+  await userEvent.click(
+    await screen.findByRole("menuitem", { name: "This cycle only…" }),
+  );
+  const dialog = await screen.findByRole("dialog", {
+    name: `Change the length of ${cycle}`,
+  });
+  const field = within(dialog).getByRole("textbox", { name: "Length" });
+  await userEvent.clear(field);
+  await userEvent.type(field, length);
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "Change length" }),
+  );
+  return dialog;
+}
