@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Administrator Workflows
@@ -147,7 +147,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `FB50` Select **Create role**.
   - **Expected:**
     - A green banner says "The role has been created."
-    - `Fictional Reader` is in the list with 0 accounts.
+    - `Fictional Reader` is in the table, reading 0 in **Accounts**.
   - **Notes:**
 
 - [ ] `066A` Select **Accounts** in the left-hand menu.

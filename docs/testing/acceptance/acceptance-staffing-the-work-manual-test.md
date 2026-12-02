@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reviewing-the-plan-manual-test.md", "docs/help/working-as-a-feature-lead.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Acceptance, Staffing the Work
@@ -14,11 +14,11 @@ last_updated: "2026-11-27"
 Verifies that the people who build the plan pick it up once it's approved:
 
 - The Feature Lead keeps her team's feature and team current, as [Working as a Feature Lead](../../help/working-as-a-feature-lead.md) describes: the feature's team, a status, an estimate and a new member.
-- The Engineering Manager staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: someone put on a feature team from next month, a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, and counts the people by site.
+- The Engineering Manager staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: someone put on a feature team from next month, a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, allocates someone who isn't to a feature from next month, and counts the people by site.
 
-Both roles' changes wait for the approvers in [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md).
+Both roles' changes, but for the allocation, wait for the approvers in [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md). The allocation's draft stays waiting to the end of the run.
 
-Nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated** on Capacity's **Allocations** tab.
+Nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated** on Capacity's **Allocations** tab until the Engineering Manager allocates someone.
 
 ## Test Environment
 
@@ -46,7 +46,7 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 35 minutes, straight after [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) follows on from the last test case.
 
 ### STAFF-01: The Feature Lead Signs In for the First Time
 
@@ -234,7 +234,7 @@ Run the test cases in order, in about 30 minutes, straight after [Reviewing the 
   - **Expected:** The Publish button, which read **Publish 3 changes**, is gone.
   - **Notes:**
 
-### STAFF-08: Who Is Over or Under Allocated
+### STAFF-08: Someone Not Allocated Is Allocated From a Month
 
 **Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-07.
 
@@ -258,6 +258,30 @@ Run the test cases in order, in about 30 minutes, straight after [Reviewing the 
 
 - [ ] `8B4A` Type `Cleo` in the search box, and read the current month's cell of her row under `Tide team`.
   - **Expected:** The cell's only line reads "Not allocated", in bold red.
+  - **Notes:**
+
+- [ ] `FF8A` Select her cell for next month, and press Enter.
+  - **Expected:**
+    - **New allocation** opens beside the table, with **Cancel** and **Add** at its foot.
+    - **Person** reads `Cleo Marsh`.
+    - **Percentage** has **100%** chosen.
+    - **From** reads next month, as digits, such as "2026-12" for a run in November 2026, and **To (optional)** is empty.
+  - **Notes:**
+
+- [ ] `241A` Type `Tide Tables` in **Work**, and press Enter.
+  - **Expected:** **Work** reads `Fictional Tide Tables`.
+  - **Notes:**
+
+- [ ] `27E1` Select **Add**.
+  - **Expected:**
+    - The form closes.
+    - From next month on, each of her cells reads `Fictional Tide Tables` after a hollow yellow dot, with "100%" at its right.
+    - The current month's cell still reads "Not allocated".
+    - A light green Live row is under her row.
+  - **Notes:**
+
+- [ ] `7E21` Run Publish.
+  - **Expected:** The Publish button, which read **Publish 1 change**, is gone.
   - **Notes:**
 
 ### STAFF-09: The People Are Counted by Site

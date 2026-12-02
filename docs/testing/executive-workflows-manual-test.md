@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-executive.md", "docs/product/roles.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Executive Workflows
@@ -173,7 +173,7 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
 - [ ] `78A5` Search for `Data engineer`.
   - **Expected:**
     - The row of the planned hire 'Data engineer' is shown, reading "Approved to hire" in **State**.
-    - Its **Start** is a date before today, such as "15 Oct 2026".
+    - Its **Start** is a date before today, such as "15 Oct 2026", followed by a small grey **Expected** box.
     - The table has **Start** and **End** columns.
     - The table has **Compensation band** and **Performance rating** columns.
     - There is no **New person** and no **New column** button.

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-deciding-the-changes-manual-test.md", "docs/help/working-as-a-team-member.md", "docs/help/working-as-an-executive.md", "docs/product/roles.md"]
-last_updated: "2026-11-25"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Acceptance, Reading the Plan
@@ -13,7 +13,7 @@ last_updated: "2026-11-25"
 
 Verifies that those who read the plan find what the team built, without changing it:
 
-- The Team Member finds someone on the org chart, sees what each cycle and release holds, looks at a project's milestones, and applies the view of People the Engineering Director shared, as [Working as a Team Member](../../help/working-as-a-team-member.md) describes, without seeing the Personal sites.
+- The Team Member finds someone on the org chart, sees what each cycle and release holds and what a feature depends on, looks at a project's milestones, and applies the view of People the Engineering Director shared, as [Working as a Team Member](../../help/working-as-a-team-member.md) describes, without seeing the Personal sites.
 - The Executive reads the plan by release, the feature teams in a later month, and the access history of the whole run, and sees the accounts without changing them, as [Working as an Executive](../../help/working-as-an-executive.md) describes.
 
 It is the last acceptance test.
@@ -111,6 +111,16 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
     - Under a heading for its second cycle, such as **Fictional Mainline: 27.2**: `Fictional Lamp Schedule`.
   - **Notes:**
 
+- [ ] `0A8F` Select the details button at the right of the **Name** cell of `Fictional Gauge Alerts`.
+  - **Expected:**
+    - The side panel is headed `Fictional Gauge Alerts`, with no change buttons.
+    - **Depends on** reads `Fictional Tide Tables`, as a link.
+  - **Notes:**
+
+- [ ] `FA94` Select `Fictional Tide Tables` there.
+  - **Expected:** The side panel is headed `Fictional Tide Tables`.
+  - **Notes:**
+
 - [ ] `1A49` Select the **Releases** page in the left-hand menu.
   - **Expected:**
     - The **Releases** tab lists `Fictional Spring`, with no dot.
@@ -146,7 +156,8 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
 - [ ] `CE0B` Select the **People** page in the left-hand menu.
   - **Expected:**
     - The table lists the people, from `Ada Quill` to `Odile Brandt`.
-    - There is no **Site** column.
+    - There is no **Site**, **Start** or **Probation ends** column.
+    - There is a **Probation** column.
   - **Notes:**
 
 - [ ] `0B85` Open the Views menu.
@@ -222,7 +233,9 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
   - **Notes:**
 
 - [ ] `E5B0` Select **Today**.
-  - **Expected:** The text below the date row is gone, and `Freya Holt` is not under `Tide team`.
+  - **Expected:**
+    - The **Date** box shows today.
+    - `Freya Holt` is not under `Tide team`.
   - **Notes:**
 
 ### READ-09: The Executive Follows the Whole Run and Sees the Accounts
