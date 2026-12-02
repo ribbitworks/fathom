@@ -18,8 +18,11 @@ import { asText, type CellValue, type TableColumn } from "./table-view.ts";
 type LengthColumn = Pick<TableColumn<never>, "lengths">;
 
 // An amount of a unit, with a true minus sign for one counting back, such as −1.4 wk.
-const amountText = (amount: number, unit: DurationUnit, places: number) =>
-  `${amount < 0 ? "−" : ""}${decimalTo(Math.abs(amount), places)} ${unit}`;
+export const amountText = (
+  amount: number,
+  unit: DurationUnit,
+  places: number,
+) => `${amount < 0 ? "−" : ""}${decimalTo(Math.abs(amount), places)} ${unit}`;
 
 // A unit's words: its name, as a Duration column's Unit and Show in offer it, and its words for an
 // amount of many and of one, such as 3 weeks or 1 week.

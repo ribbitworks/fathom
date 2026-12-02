@@ -118,6 +118,7 @@ export const fictionalUser = {
     timeZone: "America/Vancouver",
     passwords: defaultPasswordSettings,
     dataClasses: defaultClasses,
+    workingDays: [0, 1, 2, 3, 4],
   },
 };
 export const signedIn = () => Response.json(fictionalUser);

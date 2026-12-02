@@ -255,7 +255,7 @@ export function releaseColumns(
       choicesInWords: choicesNamed(names),
       breaksDown: false,
       // The name's square shows the release's colour.
-      changesWith: "colour",
+      changesWith: ["colour"],
       colour: releaseColour,
     },
     scheduleColumn<ReleaseRow>(streams),

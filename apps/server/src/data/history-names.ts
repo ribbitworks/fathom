@@ -14,7 +14,10 @@ import {
 } from "@fathom/db";
 import {
   builtInFieldNames,
+  calculationInWords,
+  calculationSchema,
   capitalized,
+  columnsUsed,
   type ChangeValue,
   durationText,
   hireCalled,
@@ -96,9 +99,20 @@ export const strings = (value: unknown): string[] =>
 const namedInColumn = (value: unknown): string[] =>
   linkedRecordsOf(value)?.ids ?? strings(value);
 
+// A calculated column's calculation as recorded, or none for another field's value.
+const calculationIn = (row: StoredChange, value: unknown) =>
+  row.recordType === "field" && row.field === "calculation"
+    ? calculationSchema.safeParse(value).data
+    : undefined;
+
 // The identifiers a change's values refer to, which are named in its place.
 export function referencedIds(row: StoredChange): string[] {
   const values = [row.oldValue, row.newValue];
+  const calculations = values.flatMap((value) => {
+    const calculation = calculationIn(row, value);
+    return calculation === undefined ? [] : [calculation];
+  });
+  if (calculations.length > 0) return calculations.flatMap(columnsUsed);
   const named = new Map(
     Object.entries(planKindOf.get(row.recordType)?.idsInValue ?? {}),
   ).get(row.field);
@@ -375,6 +389,8 @@ export function shown(
     return value === null ? null : named(namedInColumn(value));
   }
   if (row.field === "definition") return null;
+  const calculation = calculationIn(row, value);
+  if (calculation !== undefined) return calculationInWords(calculation, name);
   const words = planKindOf
     .get(row.recordType)
     ?.valueInWords?.(row.field, value, name);

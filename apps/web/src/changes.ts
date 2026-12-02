@@ -92,6 +92,7 @@ const fieldNames = new Map([
   ["startsOn", "From"],
   ["length", "Length"],
   ["unit", "Unit"],
+  ["calculation", "Calculation"],
   ["naming", "Names"],
   ["firstCycle", "First cycle"],
   ["lastCycle", "Last cycle"],

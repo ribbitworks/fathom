@@ -43,7 +43,7 @@ import { PageNotFound } from "./problems.tsx";
 import type { LinkedColumn } from "./record-table.ts";
 import { sessionQuery } from "./session.ts";
 import { viewOfAddress, type ViewSearch } from "./table-view.ts";
-import { setTimeZone } from "./today.ts";
+import { setTimeZone, setWorkingDays } from "./today.ts";
 
 export const rootRoute = createRootRouteWithContext<{
   queryClient: QueryClient;
@@ -150,6 +150,7 @@ export const signedInRoute = createRoute({
     }
     // Every page works out today in Fathom's time zone, as the session has it now.
     setTimeZone(session.settings.timeZone);
+    setWorkingDays(session.settings.workingDays);
     // Read before the first page shows, so it opens on its last view at once; without them, every
     // page opens on its default.
     await context.queryClient.query(lastViewsQuery).catch(() => undefined);

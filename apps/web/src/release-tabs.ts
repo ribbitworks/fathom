@@ -149,7 +149,7 @@ export const featuresColumn = <
       readOnly: true,
     }),
     live: (draft) => named(draft.live, true),
-    ...(changesWith === undefined ? {} : { changesWith }),
+    ...(changesWith === undefined ? {} : { changesWith: [changesWith] }),
   };
 };
 

@@ -255,11 +255,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   // A record's own mark, in its row's slot, unless its draft only changes values the row shows,
   // each marked by its own dot, so the slot would only repeat them.
   const shownKeys = new Set(
-    columns.flatMap((column) =>
-      column.changesWith === undefined
-        ? [column.key]
-        : [column.key, column.changesWith],
-    ),
+    columns.flatMap((column) => [column.key, ...(column.changesWith ?? [])]),
   );
   const recordDraft = (draft: GridDraft | undefined) =>
     recordMark(draft, shownKeys);

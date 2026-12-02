@@ -124,10 +124,10 @@ describe("the draft that marks a cell", () => {
 
   it("is the one by the column's key, else by the column its values follow from", () => {
     expect([
-      cellDraftOf(drafts, { key: "release", changesWith: "releaseColour" }),
+      cellDraftOf(drafts, { key: "release", changesWith: ["releaseColour"] }),
       cellDraftOf(new Map([["releaseColour", "the colour's draft"]]), {
         key: "release",
-        changesWith: "releaseColour",
+        changesWith: ["releaseColour"],
       }),
     ]).toEqual(["the release's draft", "the colour's draft"]);
   });

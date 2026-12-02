@@ -266,7 +266,7 @@ export function inGroupsThenAdded<Rec extends Planned>(
     ...inGroupOrder(builtIn, groups),
     ...inOrder(
       fields.map((added) =>
-        addedColumn<Rec, CellChange>(added, lists, linkable),
+        addedColumn<Rec, CellChange>(added, lists, linkable, fields),
       ),
       order,
     ),

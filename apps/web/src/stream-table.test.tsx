@@ -670,7 +670,7 @@ describe("the table of schedules", () => {
     expect([
       column?.value(row),
       liveRow === undefined ? undefined : column?.value(liveRow),
-      row.draft?.changed.includes(column?.changesWith ?? ""),
+      row.draft?.changed.includes(column?.changesWith?.[0] ?? ""),
     ]).toEqual([
       ["60000000-0000-4000-8000-000000000002"],
       ["60000000-0000-4000-8000-000000000001"],
