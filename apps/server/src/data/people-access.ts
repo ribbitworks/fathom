@@ -9,8 +9,10 @@ import type {
   FieldRequest,
   FeatureTeamChange,
   MemberTeamsChange,
+  FeatureTeam,
   FeatureTeamRequest,
   FeatureTeams,
+  DraftKind,
   HireChange,
   HireFill,
   HireRequest,
@@ -21,7 +23,7 @@ import type {
   Person,
   PersonChange,
   PersonRequest,
-  SavedPeople,
+  RowsTouched,
   TeamMonths,
 } from "@fathom/shared";
 import {
@@ -94,7 +96,7 @@ export interface PeopleAccess {
   // Sends a rejected draft for approval again, unchanged.
   resubmitDraft(actor: Actor, id: string): Promise<ChangeSetId>;
   // A save's answer: its change set, with the table's rows it touched as the actor now sees them.
-  savedRows: SavedRows;
+  savedRows: SavedRows<Person>;
   createField(actor: Actor, request: FieldRequest): Promise<Saved<Field>>;
   updateField(
     actor: Actor,
@@ -122,14 +124,15 @@ export interface HireAccess {
   resubmitDraft(actor: Actor, id: string): Promise<ChangeSetId>;
   fill(actor: Actor, id: string, fill: HireFill): Promise<ChangeSetId>;
   // With People's rows a save touched, since planned hires are shown there.
-  savedRows: SavedRows;
+  savedRows: SavedRows<Person>;
 }
 
-type SavedRows = (
+// A save's answer: its change set, with the table's rows it touched as the actor now sees them.
+type SavedRows<Row> = (
   actor: Actor,
   changeSetId: string | null,
   saved: readonly string[],
-) => Promise<SavedPeople>;
+) => Promise<{ changeSetId: string | null; rows: RowsTouched<Row> }>;
 
 export interface FeatureTeamAccess {
   read(actor: Actor, on?: string): Promise<FeatureTeams>;
@@ -149,6 +152,8 @@ export interface FeatureTeamAccess {
   delete(actor: Actor, id: string): Promise<ChangeSetId>;
   discardDraft(actor: Actor, id: string): Promise<ChangeSetId>;
   resubmitDraft(actor: Actor, id: string): Promise<ChangeSetId>;
+  // With the teams' rows a save touched.
+  savedRows: SavedRows<FeatureTeam>;
   setColour(
     actor: Actor,
     id: string,
@@ -156,40 +161,35 @@ export interface FeatureTeamAccess {
   ): Promise<void>;
 }
 
+// The feature teams as the actor sees them, today or on another day. Seeing the days members join or
+// leave is recorded while their class is above General: those a draft gives, and those a reader who
+// sees them can tell from teams on a chosen day, or from the month a team disbands.
+async function teamsViewed(database: Database, actor: Actor, on?: string) {
+  const read = await readFeatureTeams(database, actor, on);
+  const sawDays =
+    actor.dataClasses.featureTeamDates !== "general" &&
+    (on === undefined
+      ? read.teams.some(
+          ({ draft, disbandedFrom }) =>
+            draft?.days !== undefined ||
+            draft?.leadDay !== undefined ||
+            disbandedFrom !== undefined,
+        )
+      : seesField(actor, "featureTeamDates"));
+  await recordViews(database, actor, {
+    personal: sawDays || namesFillerAbovePersonal(actor, read.teams),
+    hiringPlan: false,
+  });
+  return read;
+}
+
 export function createFeatureTeamAccess(database: Database): FeatureTeamAccess {
   return {
-    read: async (actor, on) => {
-      const read = await readFeatureTeams(database, actor, on);
-      // Seeing the days members join or leave is recorded while their class is above General: those
-      // a draft gives, and those a reader who sees them can tell from teams on a chosen day, or from
-      // the month a team disbands.
-      const sawDays =
-        actor.dataClasses.featureTeamDates !== "general" &&
-        (on === undefined
-          ? read.teams.some(
-              ({ draft, disbandedFrom }) =>
-                draft?.days !== undefined ||
-                draft?.leadDay !== undefined ||
-                disbandedFrom !== undefined,
-            )
-          : seesField(actor, "featureTeamDates"));
-      if (sawDays || namesFillerAbovePersonal(actor, read.teams)) {
-        await recordPersonalView(
-          database,
-          actor.user.id,
-          await readTimeZone(database),
-        );
-      }
-      return read;
-    },
+    read: async (actor, on) => teamsViewed(database, actor, on),
     readMonths: async (actor, range) => {
       const read = await readTeamMonths(database, actor, range);
       // Rows and shaded months follow employment dates, in their classes.
-      await recordPersonalView(
-        database,
-        actor.user.id,
-        await readTimeZone(database),
-      );
+      await recordViews(database, actor, { personal: true, hiringPlan: false });
       return read;
     },
     create: async (actor, request) => {
@@ -210,6 +210,11 @@ export function createFeatureTeamAccess(database: Database): FeatureTeamAccess {
       featureTeamData.discardFeatureTeamDraft(database, actor, id),
     resubmitDraft: async (actor, id) =>
       featureTeamData.resubmitFeatureTeamDraft(database, actor, id),
+    savedRows: savedRowsOf(
+      database,
+      ["feature-team"],
+      async (actor) => (await teamsViewed(database, actor)).teams,
+    ),
     setColour: async (actor, id, colour) => {
       featureTeamData.requireChanging(actor);
       await featureTeamData.setFeatureTeamColour(database, id, colour);
@@ -248,7 +253,7 @@ export function createHireAccess(database: Database): HireAccess {
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "planned-hire", id }),
     fill: async (actor, id, fill) => fills.fillHire(database, actor, id, fill),
-    savedRows: savedRows(database),
+    savedRows: savedPeople(database),
   };
 }
 
@@ -284,24 +289,32 @@ async function recordViews(
   }
 }
 
-// A save's change set, with the rows of the records saved and of the people and planned hires the
-// change set changed, such as a fill's, and those naming one of them as their manager, read as the
-// table is.
-const savedRows =
-  (database: Database): SavedRows =>
+// A save's change set, with the rows of the records saved and of those of the kinds given the change
+// set changed, such as a fill's, and the rows showing one of them, read as the table is.
+const savedRowsOf =
+  <Row extends { id: string }>(
+    database: Database,
+    kinds: readonly DraftKind[],
+    read: (actor: Actor) => Promise<readonly Row[]>,
+    shows: (row: Row) => readonly string[] = () => [],
+  ): SavedRows<Row> =>
   async (actor, changeSetId, saved) => {
-    const changed = await recordsChangedIn(database, changeSetId, [
-      "person",
-      "planned-hire",
-    ]);
-    const { people } = await peopleViewed(database, actor);
+    const changed = await recordsChangedIn(database, changeSetId, kinds);
     return {
       changeSetId,
-      rows: rowsTouched(people, [...saved, ...changed], (row) =>
-        row.manager ? [row.manager.id] : [],
-      ),
+      rows: rowsTouched(await read(actor), [...saved, ...changed], shows),
     };
   };
+
+// People's rows, with those naming a person or planned hire saved as their manager, whose name and
+// team they show.
+const savedPeople = (database: Database) =>
+  savedRowsOf(
+    database,
+    ["person", "planned-hire"],
+    async (actor) => (await peopleViewed(database, actor)).people,
+    (row) => (row.manager ? [row.manager.id] : []),
+  );
 
 export function createPeopleAccess(database: Database): PeopleAccess {
   return {
@@ -362,7 +375,7 @@ export function createPeopleAccess(database: Database): PeopleAccess {
       fills.discardDraft(database, actor, { kind: "person", id }),
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "person", id }),
-    savedRows: savedRows(database),
+    savedRows: savedPeople(database),
     createField: async (actor, request) => {
       columnEditor(actor, "people");
       return columnDrafts.createField(database, actor, request);

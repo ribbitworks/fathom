@@ -338,7 +338,10 @@ export {
 } from "./record-keys.ts";
 export * from "./record-exports.ts";
 export {
+  type RowsTouched,
   rowsTouched,
+  type SavedFeatureTeams,
+  savedFeatureTeamsSchema,
   type SavedPeople,
   savedPeopleSchema,
   savedRowsSchema,

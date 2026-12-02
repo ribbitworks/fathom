@@ -6,7 +6,6 @@
 // drafts.ts. The data access layer checks the actor's permissions.
 
 import {
-  changeSetIdSchema,
   dayQuerySchema,
   featureTeamChangeSchema,
   featureTeamColourSchema,
@@ -14,6 +13,7 @@ import {
   featureTeamsSchema,
   memberTeamsChangeSchema,
   monthRangeQuerySchema,
+  savedFeatureTeamsSchema,
   savedSchema,
   teamMonthsSchema,
 } from "@fathom/shared";
@@ -26,6 +26,7 @@ const noContent = 204;
 const teamParams = z.object({ teamId: z.uuid() });
 const memberParams = z.object({ personId: z.uuid() });
 const saved = { 200: savedSchema };
+const savedTeams = { 200: savedFeatureTeamsSchema };
 
 export function featureTeamRoutes(
   teams: FeatureTeamAccess,
@@ -59,10 +60,7 @@ export function featureTeamRoutes(
         schema: {
           body: featureTeamRequestSchema,
           response: {
-            [created]: z.object({
-              id: z.string(),
-              changeSetId: changeSetIdSchema,
-            }),
+            [created]: savedFeatureTeamsSchema.extend({ id: z.string() }),
           },
         },
       },
@@ -71,7 +69,10 @@ export function featureTeamRoutes(
           request.actor,
           request.body,
         );
-        return reply.status(created).send({ id: result, changeSetId });
+        return reply.status(created).send({
+          id: result,
+          ...(await teams.savedRows(request.actor, changeSetId, [result])),
+        });
       },
     );
 
@@ -81,16 +82,19 @@ export function featureTeamRoutes(
         schema: {
           params: teamParams,
           body: featureTeamChangeSchema,
-          response: saved,
+          response: savedTeams,
         },
       },
-      async (request) => ({
-        changeSetId: await teams.update(
+      async (request) =>
+        teams.savedRows(
           request.actor,
-          request.params.teamId,
-          request.body,
+          await teams.update(
+            request.actor,
+            request.params.teamId,
+            request.body,
+          ),
+          [request.params.teamId],
         ),
-      }),
     );
 
     // Changes the teams someone is on from a day, as a month of the monthly grid does.
@@ -100,16 +104,19 @@ export function featureTeamRoutes(
         schema: {
           params: memberParams,
           body: memberTeamsChangeSchema,
-          response: saved,
+          response: savedTeams,
         },
       },
-      async (request) => ({
-        changeSetId: await teams.changeMemberTeams(
+      async (request) =>
+        teams.savedRows(
           request.actor,
-          request.params.personId,
-          request.body,
+          await teams.changeMemberTeams(
+            request.actor,
+            request.params.personId,
+            request.body,
+          ),
+          [],
         ),
-      }),
     );
 
     app.delete(
@@ -122,25 +129,25 @@ export function featureTeamRoutes(
 
     app.delete(
       "/api/feature-teams/:teamId/draft",
-      { schema: { params: teamParams, response: saved } },
-      async (request) => ({
-        changeSetId: await teams.discardDraft(
+      { schema: { params: teamParams, response: savedTeams } },
+      async (request) =>
+        teams.savedRows(
           request.actor,
-          request.params.teamId,
+          await teams.discardDraft(request.actor, request.params.teamId),
+          [request.params.teamId],
         ),
-      }),
     );
 
     // Sends a rejected draft for approval again, unchanged.
     app.delete(
       "/api/feature-teams/:teamId/draft/rejection",
-      { schema: { params: teamParams, response: saved } },
-      async (request) => ({
-        changeSetId: await teams.resubmitDraft(
+      { schema: { params: teamParams, response: savedTeams } },
+      async (request) =>
+        teams.savedRows(
           request.actor,
-          request.params.teamId,
+          await teams.resubmitDraft(request.actor, request.params.teamId),
+          [request.params.teamId],
         ),
-      }),
     );
 
     app.put(
