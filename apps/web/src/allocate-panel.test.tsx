@@ -10,8 +10,10 @@ import { describe, expect, it, vi } from "vitest";
 import {
   allocationRequest,
   NewAllocationPanel,
+  workLoadProblem,
   workNeeded,
   type WorkOption,
+  type WorkRead,
   workOptions,
 } from "./allocate-panel.tsx";
 import { monthNeeded, monthProblem } from "./day-input.tsx";
@@ -164,25 +166,48 @@ describe("allocationRequest", () => {
 });
 
 describe("NewAllocationPanel", () => {
-  const open = (offered: readonly WorkOption[] = works) => {
+  const panel = (offered: WorkRead, onAllocate = vi.fn()) => (
+    <MantineProvider theme={testTheme}>
+      <NewAllocationPanel
+        panelId="new-allocation"
+        allocated={{ name: "Avery Fictional", personId: person }}
+        from="2027-03"
+        works={offered}
+        narrow={false}
+        saving={false}
+        onAllocate={onAllocate}
+        onEntered={vi.fn()}
+        onCancel={vi.fn()}
+      />
+    </MantineProvider>
+  );
+  const open = (offered: WorkRead = works) => {
     const onAllocate = vi.fn();
-    render(
-      <MantineProvider theme={testTheme}>
-        <NewAllocationPanel
-          panelId="new-allocation"
-          allocated={{ name: "Avery Fictional", personId: person }}
-          from="2027-03"
-          works={offered}
-          narrow={false}
-          saving={false}
-          onAllocate={onAllocate}
-          onEntered={vi.fn()}
-          onCancel={vi.fn()}
-        />
-      </MantineProvider>,
-    );
+    render(panel(offered, onAllocate));
     return onAllocate;
   };
+
+  it("shows Work loading until the work is read, then the field, with the cursor in it", async () => {
+    // Given the panel opened before the work is read
+    const { rerender } = render(panel("loading"));
+    expect(screen.getByRole("status", { name: "Loading" })).toBeDefined();
+    expect(screen.queryByRole("combobox", { name: "Work" })).toBeNull();
+
+    // When the work is read
+    rerender(panel(works));
+
+    // Then Work offers it, with the cursor there
+    const work = await screen.findByRole("combobox", { name: "Work" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(work);
+    });
+    expect(screen.queryByRole("status", { name: "Loading" })).toBeNull();
+  });
+
+  it("says under Work when the work couldn't be read", () => {
+    open("failed");
+    expect(screen.getByText(workLoadProblem)).toBeDefined();
+  });
 
   it("names the person and starts from the month given, at 100%", async () => {
     open();

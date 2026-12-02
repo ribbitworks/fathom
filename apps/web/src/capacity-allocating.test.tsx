@@ -96,6 +96,33 @@ describe("New allocation from a row's menu", () => {
     ).toBeNull();
   });
 
+  it("reads none of the work to allocate to for a role that doesn't allocate", async () => {
+    openAllocations("", { more: workAnswers });
+    await grid();
+    const asked = vi
+      .mocked(fetch)
+      .mock.calls.flatMap(([url]) => (typeof url === "string" ? [url] : []))
+      .filter((url) => Object.keys(workAnswers).includes(`GET ${url}`));
+    expect(asked).toEqual([]);
+  });
+
+  it("says under Work when the work to allocate to couldn't be read", async () => {
+    openAllocations("", {
+      permissions: allocates,
+      more: {
+        ...workAnswers,
+        "GET /api/projects": () =>
+          Response.json({ error: "Fictional failure" }, { status: 500 }),
+      },
+    });
+    const form = within(await openNew("Casey Fictional"));
+    expect(
+      await form.findByText(
+        "Fathom could not load the features and activities.",
+      ),
+    ).toBeDefined();
+  });
+
   it("opens for the row's person from the current month, and saves the work chosen as a draft", async () => {
     // Given a role that allocates, in New allocation for Casey
     open();
@@ -392,5 +419,40 @@ describe("New allocation from a month's cell", () => {
         name: "New allocation for Payments tester from Apr 2027",
       }),
     ).toBeDefined();
+  });
+});
+
+describe("Allocations drawn before the work to allocate to is read", () => {
+  it("draws the grid, each row's ⋯ included, before the work and the unpublished changes are read, and fills in Work once the work is", async () => {
+    // Given the work to allocate to and the unpublished changes not yet answered
+    let answerWork: () => void = () => undefined;
+    const workRead = new Promise<void>((resolve) => {
+      answerWork = resolve;
+    });
+    const later = (answer: () => Response) => async () => {
+      await workRead;
+      return answer();
+    };
+    openAllocations("", {
+      permissions: allocates,
+      more: {
+        "GET /api/projects": later(workAnswers["GET /api/projects"]),
+        "GET /api/projects/choices": later(choices),
+        "GET /api/release-streams": later(noStreams),
+        "GET /api/unpublished": () => new Promise<Response>(() => undefined),
+      },
+    });
+
+    // When New allocation is opened from a row's ⋯ on the grid
+    const form = within(await openNew("Casey Fictional"));
+
+    // Then Work shows loading, and offers the work once it's read
+    expect(form.getByRole("status", { name: "Loading" })).toBeDefined();
+    answerWork();
+    await userEvent.click(await form.findByRole("combobox", { name: "Work" }));
+    expect(
+      await screen.findByRole("option", { name: "Offline Sync" }),
+    ).toBeDefined();
+    expect(form.queryByRole("status", { name: "Loading" })).toBeNull();
   });
 });
