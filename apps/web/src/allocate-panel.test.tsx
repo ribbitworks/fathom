@@ -181,6 +181,8 @@ describe("NewAllocationPanel", () => {
     expect(
       screen.getByRole<HTMLInputElement>("radio", { name: "100%" }).checked,
     ).toBe(true);
+    const [work] = screen.getAllByLabelText("Work");
+    expect(document.activeElement).toBe(work);
   });
 
   it("takes a From month typed in place of the one it opened with", async () => {

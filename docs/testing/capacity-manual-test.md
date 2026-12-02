@@ -401,3 +401,49 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
     - The table is one list again, each row showing all of a person's features.
     - The total rows read "Total, person-months" and "Organization, person-months" again.
   - **Notes:**
+
+### CAP-20: New Allocation From a Row's Menu
+
+**Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-19.
+
+**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+
+- [ ] `C715` Point at a person's row, and select its **⋯**.
+  - **Expected:** The menu, headed with the person's name, offers **New allocation**.
+  - **Notes:**
+
+- [ ] `D6A5` Select **New allocation**.
+  - **Expected:**
+    - **New allocation** opens beside the table, with **Cancel** and **Add** at its foot.
+    - **Person** reads the person's name.
+    - The cursor is in **Work**.
+    - **Percentage** has **100%** chosen of 10%, 25%, 50%, 75%, 90% and 100%.
+    - **From** reads the current month, such as "2026-12", and **To (optional)** is empty.
+  - **Notes:**
+
+- [ ] `DF63` Open **Work**.
+  - **Expected:**
+    - **Features** heads the features, then **Activities** the activities.
+    - Each feature has its feature team in grey under its name; each activity its release or project, then its feature team.
+  - **Notes:**
+
+- [ ] `2BE5` Close the list, then select **Add**.
+  - **Expected:**
+    - "Work needed" shows in red under **Work**.
+    - The form stays open.
+  - **Notes:**
+
+- [ ] `BAEC` Choose a feature in **Work**, choose **50%**, and type a month before **From** in **To (optional)**, such as `202601`. Select **Add**.
+  - **Expected:** "Choose a last month from the first month on" shows in red under **To (optional)**.
+  - **Notes:**
+
+- [ ] `7FF4` Empty **To (optional)**, and select **Add**.
+  - **Expected:**
+    - The form closes.
+    - The person's row shows the feature at 50% from the current month on, each with a hollow yellow dot before it.
+    - A light green Live row sits under it.
+  - **Notes:**
+
+- [ ] `BFFD` Press Cmd+Z on a Mac, or Ctrl+Z elsewhere.
+  - **Expected:** The feature is gone from the row, and the Live row with it.
+  - **Notes:**
