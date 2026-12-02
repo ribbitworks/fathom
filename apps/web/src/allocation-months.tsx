@@ -27,6 +27,7 @@ import {
   type AllocatedWork,
   type AllocationLine,
   type AllocationRow,
+  type DraftedWork,
   holdsMonth,
   type OutsideWords,
   outsideWords,
@@ -428,23 +429,26 @@ export function allocationMonthsTable({
     }),
     // Each allocation the row's draft changes: its work, after its colour, and its months as drafted.
     draftFields: (row) =>
-      (row.draftedWork ?? []).map(({ workId, name, colour, draft }) => {
-        const runs =
-          draft.action === "deleted" ? [] : allocationRuns(draft.months);
-        return {
-          key: workId,
-          field: { field: workId, oldValue: null, newValue: null },
-          phrase: [
-            { strong: name, colour },
-            ...(runs.length === 0
-              ? [" taken off"]
-              : runs.flatMap((run, index) => [
-                  index === 0 ? " " : "; ",
-                  ...runPhrase(run),
-                ])),
-          ],
-        };
-      }),
+      // Only a drafted row has a draft to say.
+      (row.draftedWork as readonly DraftedWork[]).map(
+        ({ workId, name, colour, draft }) => {
+          const runs =
+            draft.action === "deleted" ? [] : allocationRuns(draft.months);
+          return {
+            key: workId,
+            field: { field: workId, oldValue: null, newValue: null },
+            phrase: [
+              { strong: name, colour },
+              ...(runs.length === 0
+                ? [" taken off"]
+                : runs.flatMap((run, index) => [
+                    index === 0 ? " " : "; ",
+                    ...runPhrase(run),
+                  ])),
+            ],
+          };
+        },
+      ),
     totals: byWork ? workTotals(show) : capacityTotals(show),
   };
 }
