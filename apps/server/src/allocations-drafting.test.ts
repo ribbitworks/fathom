@@ -500,6 +500,7 @@ describe("employment dates", () => {
     expect(errorOf(response)).toBe(
       `This person starts in ${month(2)}. Choose a first month from then on.`,
     );
+    expect(response.json<{ field?: string }>().field).toBe("from");
   });
 
   it("refuses, to an editor who sees Personal details, months after someone's end, and no end", async () => {
@@ -513,6 +514,7 @@ describe("employment dates", () => {
     expect(errorOf(ongoing)).toBe(
       `This person's last month is ${month(3)}. Choose a last month by then.`,
     );
+    expect(ongoing.json<{ field?: string }>().field).toBe("to");
     await changed(
       { personId, featureId, percentage: 50, from: month(0), to: month(3) },
       manager,

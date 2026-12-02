@@ -18,7 +18,7 @@ Verifies that the people who build the plan pick it up once it's approved:
 
 Both roles' changes wait for the approvers in [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md).
 
-Capacity's **Allocations** tab is read only, and nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated**.
+Nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated** on Capacity's **Allocations** tab.
 
 ## Test Environment
 

@@ -433,11 +433,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
     - The form stays open.
   - **Notes:**
 
-- [ ] `BAEC` Choose a feature in **Work**, choose **50%**, and type a month before **From** in **To (optional)**, such as `202601`. Select **Add**.
-  - **Expected:** "Choose a last month from the first month on" shows in red under **To (optional)**.
-  - **Notes:**
-
-- [ ] `7FF4` Empty **To (optional)**, and select **Add**.
+- [ ] `7FF4` Choose a feature in **Work**, choose **50%**, and select **Add**.
   - **Expected:**
     - The form closes.
     - The person's row shows the feature at 50% from the current month on, each with a hollow yellow dot before it.

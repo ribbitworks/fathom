@@ -14,6 +14,7 @@ import {
   type WorkOption,
   workOptions,
 } from "./allocate-panel.tsx";
+import { monthNeeded, monthProblem } from "./day-input.tsx";
 import { testTheme } from "./test-support.tsx";
 
 const person = "10000000-0000-4000-8000-000000000001";
@@ -132,7 +133,7 @@ describe("allocationRequest", () => {
     });
   });
 
-  it("names the work needed, and a last month before the first", () => {
+  it("names the work needed, a month missing or half typed, and a last month before the first", () => {
     const allocated = { name: "Avery", personId: person };
     expect(
       allocationRequest(allocated, works, { ...entered, work: null }),
@@ -141,8 +142,19 @@ describe("allocationRequest", () => {
       allocationRequest(allocated, works, {
         ...entered,
         from: undefined,
+        typedFrom: false,
       }),
-    ).toEqual({ problems: {} });
+    ).toEqual({ problems: { from: monthNeeded } });
+    expect(
+      allocationRequest(allocated, works, { ...entered, from: undefined }),
+    ).toEqual({ problems: { from: monthProblem } });
+    expect(
+      allocationRequest(allocated, works, {
+        ...entered,
+        typedTo: true,
+        to: undefined,
+      }),
+    ).toEqual({ problems: { to: monthProblem } });
     expect(
       allocationRequest(allocated, works, { ...entered, to: "2027-01" }),
     ).toEqual({
@@ -152,7 +164,7 @@ describe("allocationRequest", () => {
 });
 
 describe("NewAllocationPanel", () => {
-  const open = () => {
+  const open = (offered: readonly WorkOption[] = works) => {
     const onAllocate = vi.fn();
     render(
       <MantineProvider theme={testTheme}>
@@ -160,9 +172,11 @@ describe("NewAllocationPanel", () => {
           panelId="new-allocation"
           allocated={{ name: "Avery Fictional", personId: person }}
           from="2027-03"
-          works={works}
+          works={offered}
           narrow={false}
+          saving={false}
           onAllocate={onAllocate}
+          onEntered={vi.fn()}
           onCancel={vi.fn()}
         />
       </MantineProvider>,
@@ -198,5 +212,13 @@ describe("NewAllocationPanel", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
     expect(await screen.findByText(workNeeded)).toBeDefined();
     expect(onAllocate).not.toHaveBeenCalled();
+  });
+
+  it("leaves out a heading with no work under it", async () => {
+    open(works.filter(({ group }) => group === "Features"));
+    const [work] = screen.getAllByLabelText("Work");
+    await userEvent.click(work as HTMLElement);
+    expect(await screen.findByText("Features")).toBeDefined();
+    expect(screen.queryByText("Activities")).toBeNull();
   });
 });

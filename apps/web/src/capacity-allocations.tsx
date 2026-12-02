@@ -17,6 +17,7 @@ import {
 import { useAllocating } from "./allocation-saving.ts";
 import { planChoicesQuery, projectPlanQuery } from "./projects.ts";
 import { releaseStreamsQuery } from "./releases.ts";
+import { newRecordQuestion, useDiscardQuestion } from "./discard-question.tsx";
 import { useNarrow } from "./side-panel.tsx";
 import {
   allocationMonthsTable,
@@ -174,8 +175,27 @@ export function CapacityAllocations({
   const underOn = underChoice.on(view);
   const narrow = useNarrow();
   const allocate = useAllocating(false);
-  // The row being allocated from its menu, and the month the form starts from.
-  const [adding, setAdding] = useState<{ row: AllocationRow; from: string }>();
+  // The row being allocated from its menu, the month the form starts from, and where focus goes
+  // once it closes.
+  const [adding, setAdding] = useState<{
+    row: AllocationRow;
+    from: string;
+    focusBack: (() => void) | undefined;
+  }>();
+  const [saving, setSaving] = useState(false);
+  // Whether anything is entered in the form, so leaving it asks first.
+  const [entered, setEntered] = useState(false);
+  const discard = useDiscardQuestion();
+  // Leaves the form, asking first when anything is entered, then does what was asked.
+  const leaving = (then: () => void) => {
+    discard.ask(entered ? newRecordQuestion("allocation") : undefined, then);
+  };
+  const close = () => {
+    const back = adding?.focusBack;
+    setAdding(undefined);
+    setEntered(false);
+    back?.();
+  };
   const planRead = useQuery({ ...projectPlanQuery, enabled: allocates });
   const choicesRead = useQuery({ ...planChoicesQuery, enabled: allocates });
   const streamsRead = useQuery({ ...releaseStreamsQuery, enabled: allocates });
@@ -207,12 +227,19 @@ export function CapacityAllocations({
         ? table
         : {
             ...table,
-            menuItems: (row: AllocationRow) => (
+            menuItems: (
+              row: AllocationRow,
+              focusBack: (() => void) | undefined,
+            ) => (
               <Menu.Item
                 onClick={() => {
-                  setAdding({
-                    row,
-                    from: firstAllocatable(row, months, currentMonth),
+                  leaving(() => {
+                    setEntered(false);
+                    setAdding({
+                      row,
+                      from: firstAllocatable(row, months, currentMonth),
+                      focusBack,
+                    });
                   });
                 }}
               >
@@ -220,7 +247,9 @@ export function CapacityAllocations({
               </Menu.Item>
             ),
           },
-    [table, allocates, works, months, currentMonth],
+    // The question's state changes as the form is filled in, which the items read when chosen.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [table, allocates, works, months, currentMonth, entered],
   );
   const panels =
     adding === undefined || works === undefined
@@ -238,22 +267,39 @@ export function CapacityAllocations({
                 from={adding.from}
                 works={works}
                 narrow={narrow}
+                saving={saving}
+                onEntered={setEntered}
                 onAllocate={(change, refused) => {
+                  setSaving(true);
                   allocate(change, {
                     name: allocatedOf(adding.row).name,
                     onRefused: refused,
                     onSaved: () => {
-                      setAdding(undefined);
+                      setSaving(false);
+                      close();
+                    },
+                    onFailed: () => {
+                      setSaving(false);
                     },
                   });
                 }}
                 onCancel={() => {
-                  setAdding(undefined);
+                  leaving(close);
                 }}
               />
             ),
           },
         ];
+  // The question asked before leaving the form, beside it while it's open.
+  const withQuestion = panels?.map((panel) => ({
+    ...panel,
+    node: (
+      <>
+        {panel.node}
+        {discard.dialog}
+      </>
+    ),
+  }));
   const kept = useMemo(
     () =>
       keptByChoices({
@@ -270,8 +316,8 @@ export function CapacityAllocations({
       reads={[monthsRead, allocationsRead, chartRead]}
       table={shownTable}
       records={kept.rows}
-      rowActions={shownTable !== table}
-      panels={panels}
+      rowActions={allocates && works !== undefined}
+      panels={withQuestion}
       viewChoices={kept.choices}
       actions={readOnlyMonthActions}
       canEdit={false}
