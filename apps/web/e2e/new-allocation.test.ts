@@ -6,6 +6,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { changedShare } from "./test-allocations.ts";
 import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
@@ -152,23 +153,7 @@ test("changes an allocation's share from its details by keyboard, the details st
     .first();
 
   // When Change opens, and another share is chosen from the keyboard
-  await details.getByRole("button", { name: "Change", exact: true }).click();
-  const form = page.getByRole("region", { name: "Change allocation" });
-  await expect(form.getByLabel("From", { exact: true })).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  const chosen = String(
-    await form.getByRole("radio", { checked: true }).getAttribute("value"),
-  );
-  // Twice, since a choice once put the cursor back in From, where the second key did nothing
-  const percentages = ["10", "25", "50", "75", "90", "100"];
-  const step = chosen === "10" ? 1 : -1;
-  const key = step === 1 ? "ArrowRight" : "ArrowLeft";
-  await page.keyboard.press(key);
-  await page.keyboard.press(key);
-  await expect(form.getByRole("radio", { checked: true })).toHaveAttribute(
-    "value",
-    String(percentages[percentages.indexOf(chosen) + 2 * step]),
-  );
+  const form = await changedShare(page, details);
 
   // Then Save sends the change, and the form closes, leaving the details open
   const saved = page.waitForResponse(

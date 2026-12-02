@@ -5,6 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { changedShare } from "./test-allocations.ts";
 import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringDirector") });
@@ -34,22 +35,7 @@ test("approves a published allocation draft from its row's menu", async ({
   );
   const person = title.slice(0, title.lastIndexOf(": "));
   const row = grid.getByRole("row").filter({ hasText: person }).first();
-  await details.getByRole("button", { name: "Change", exact: true }).click();
-  const form = page.getByRole("region", { name: "Change allocation" });
-  // Another share, from the keyboard, as the segmented choice's inputs are hidden
-  await expect(form.getByLabel("From", { exact: true })).toBeFocused();
-  await page.keyboard.press("Shift+Tab");
-  const chosen = String(
-    await form.getByRole("radio", { checked: true }).getAttribute("value"),
-  );
-  // Twice, since a choice once put the cursor back in From, where the second key did nothing
-  const key = chosen === "10" ? "ArrowRight" : "ArrowLeft";
-  await page.keyboard.press(key);
-  await page.keyboard.press(key);
-  await expect(form.getByRole("radio", { checked: true })).not.toHaveAttribute(
-    "value",
-    chosen,
-  );
+  const form = await changedShare(page, details);
   const saved = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
