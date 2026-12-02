@@ -116,9 +116,9 @@
   outline-offset: 1px;
 }
 
-/* The top bar stays one line at any width: the place and the buttons keep their size, while the
-   development label, then a private page's name, then the account's name, are cut short, each with
-   its whole text in a tip.
+/* The top bar stays one line at any width: the buttons keep their size, while the development label,
+   then a private page's name, then the account's name, are cut short, each with its whole text in a
+   tip. On a phone, the place is cut short too.
    The label sits in the room left over, which only grows, so it gives up that room down to its
    least before the name gives up any. */
 .bar > * {
@@ -128,6 +128,32 @@
 .place {
   flex-wrap: nowrap;
   white-space: nowrap;
+}
+
+/* On a phone, where the account's name and the development label are hidden, nothing else is left
+   to give, so the place gives up room, keeping the account's menu in reach: its section first, so
+   the page keeps its name as long as it can, each cut short with an ellipsis. */
+@media (max-width: 35.99em) {
+  .bar > .place {
+    flex: 0 1 auto;
+    min-width: 0;
+  }
+
+  .place > :first-child,
+  .place > :last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* Each keeps about two letters, room for its ellipsis, so a cut place still reads as cut. */
+  .place > :first-child,
+  .place > :last-child {
+    min-width: 1.5em;
+  }
+
+  .place > :first-child {
+    flex-shrink: 1000;
+  }
 }
 
 /* A page under Mine is named as its maker typed it, at any length, so, once the label is down to

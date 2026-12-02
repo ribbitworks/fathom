@@ -75,6 +75,7 @@ import { UnpublishedControl } from "./unpublished.tsx";
 const headerHeight = 56;
 const sidebarWidth = 228;
 const railWidth = 56;
+const avatarSize = 30;
 
 // How Fathom looks for the person using this browser: following the computer's setting, or always
 // light or dark. Mantine keeps the choice in the browser, so it applies on every page, signing in
@@ -438,6 +439,8 @@ export function Layout({
                 <UnstyledButton
                   aria-label={`Account, ${user.name}`}
                   className={classes.account}
+                  // Never narrower than its avatar, so its menu stays in reach however full the bar.
+                  miw={avatarSize}
                   {...nameTipTarget}
                 >
                   <Group gap="xs" wrap="nowrap">
@@ -451,7 +454,7 @@ export function Layout({
                         {user.name}
                       </span>
                     </Text>
-                    <Avatar size={30} color="sea" radius="xl">
+                    <Avatar size={avatarSize} color="sea" radius="xl">
                       {initials(user.name)}
                     </Avatar>
                   </Group>
