@@ -46,6 +46,10 @@ describe("calculationSchema", () => {
       "a fixed day to a column",
       { start: { day: "2027-01-01" }, end: { column: delivery } },
     ],
+    [
+      "People's own Start to their End",
+      { start: { column: "startDate" }, end: { column: "endDate" } },
+    ],
   ])("takes %s", (_name, calculation) => {
     expect(calculationSchema.safeParse(calculation).success).toBe(true);
   });
@@ -74,6 +78,10 @@ describe("calculationSchema", () => {
     [
       "two kinds of start",
       { start: { today: true, column: award }, end: { column: delivery } },
+    ],
+    [
+      "a built-in detail that isn't a day People offers",
+      { start: { column: "managerFrom" }, end: { column: delivery } },
     ],
   ])("refuses %s", (_name, calculation) => {
     expect(calculationSchema.safeParse(calculation).success).toBe(false);
@@ -333,6 +341,14 @@ describe("calculationInWords", () => {
       "today to a column",
       { start: { today: true }, end: { column: award } },
       "Today to Contract award",
+    ],
+    [
+      "People's own Start, as its column is named",
+      {
+        start: { column: "startDate" },
+        add: { length: { amount: 3, unit: "mo" } },
+      },
+      "Start + 3 mo",
     ],
   ])("names %s", (_name, calculation, words) => {
     expect(calculationInWords(calculation, name)).toBe(words);
