@@ -47,6 +47,12 @@ describe("the rows a save touched", () => {
     ]);
   });
 
+  it("names each row saved once, however often it is given", () => {
+    expect(
+      rowsTouched(table, ["dee", "gone", "dee", "gone"], managerOf),
+    ).toEqual({ changed: [table[4]], gone: ["gone"] });
+  });
+
   it("answers with nothing for nothing saved", () => {
     expect(rowsTouched(table, [], managerOf)).toEqual({
       changed: [],

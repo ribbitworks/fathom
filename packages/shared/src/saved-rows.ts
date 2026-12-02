@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Saves that answer with the rows of a table they touched, as the reader now sees them, so a page
-// can show them without reading the whole table again.
+// Saves that answer with the rows of a table they touched, as the reader now sees them today, so a
+// page showing today can show them without reading the whole table again; a page showing another
+// day, or a save answered without them, reads it again.
 
 import { z } from "zod";
 import { personSchema, savedSchema } from "./people.ts";
@@ -30,6 +31,6 @@ export function rowsTouched<Row extends { id: string }>(
     changed: rows.filter(
       (row) => ids.has(row.id) || shows(row).some((id) => ids.has(id)),
     ),
-    gone: saved.filter((id) => !shown.has(id)),
+    gone: [...ids].filter((id) => !shown.has(id)),
   };
 }
