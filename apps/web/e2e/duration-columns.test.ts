@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of a Duration column on People: added through New column with the unit a bare number
-// takes; then part of a unit refused under the row with the editor kept open, a bare number saved in
-// the column's unit, and every length shown in weeks once Show in chooses them.
+// UI tests of a Duration column on People: added with its unit, part of a unit refused with the editor
+// kept open, a bare number kept in the column's unit, and every length shown in weeks.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";

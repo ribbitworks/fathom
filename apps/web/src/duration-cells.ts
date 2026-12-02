@@ -6,7 +6,9 @@
 import {
   type Duration,
   durationIn,
+  durationDays,
   type DurationUnit,
+  durationUnits,
   parseDuration,
   unitDays,
 } from "@fathom/shared";
@@ -19,43 +21,40 @@ type LengthColumn = Pick<TableColumn<never>, "lengths">;
 const amountText = (amount: number, unit: DurationUnit, places: number) =>
   `${amount < 0 ? "−" : ""}${decimalTo(Math.abs(amount), places)} ${unit}`;
 
-// Each unit's name, as a Duration column's Unit and Show in offer them, in their order, and its
-// words for an amount of many and of one, such as 3 weeks or 1 week.
-export const durationUnitsShown: readonly {
-  unit: DurationUnit;
+// A unit's words: its name, as a Duration column's Unit and Show in offer it, and its words for an
+// amount of many and of one, such as 3 weeks or 1 week.
+export function unitWords(unit: DurationUnit): {
   label: string;
   name: string;
   one: string;
-}[] = [
-  {
-    unit: "d",
-    label: "Calendar days",
-    name: "calendar days",
-    one: "calendar day",
-  },
-  {
-    unit: "wd",
-    label: "Working days",
-    name: "working days",
-    one: "working day",
-  },
-  { unit: "wk", label: "Weeks", name: "weeks", one: "week" },
-  { unit: "mo", label: "Months", name: "months", one: "month" },
-];
-
-// A unit's name in words, for amounts of it, such as weeks.
-export function unitName(unit: DurationUnit): string {
+} {
   switch (unit) {
     case "d":
-      return "calendar days";
+      return {
+        label: "Calendar days",
+        name: "calendar days",
+        one: "calendar day",
+      };
     case "wd":
-      return "working days";
+      return {
+        label: "Working days",
+        name: "working days",
+        one: "working day",
+      };
     case "wk":
-      return "weeks";
+      return { label: "Weeks", name: "weeks", one: "week" };
     case "mo":
-      return "months";
+      return { label: "Months", name: "months", one: "month" };
   }
 }
+
+// Each unit with its words, in the order the Unit and Show in offer them.
+export const durationUnitsShown = durationUnits.map((unit) => ({
+  unit,
+  ...unitWords(unit),
+}));
+
+export const unitName = (unit: DurationUnit): string => unitWords(unit).name;
 
 export const unitsOffered = durationUnitsShown.map(({ unit, label }) => ({
   value: unit,
@@ -71,7 +70,7 @@ export const lengthOf = (value: CellValue): Duration | undefined => {
 // A length's size in calendar days, by which lengths in different units sort.
 export const lengthDays = (value: CellValue): number => {
   const length = lengthOf(value);
-  return length === undefined ? 0 : length.amount * unitDays(length.unit);
+  return length === undefined ? 0 : durationDays(length);
 };
 
 // The unit a column's lengths are compared and added up in: the one shown, or else its own.

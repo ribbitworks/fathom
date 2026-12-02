@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for Duration columns on the People page, with the server's responses simulated: a length
-// shown as typed or in the unit Show in chooses, typed with a unit or as a bare number, refused in
-// the column's words, sorted by its size, filtered by its amount in the unit shown, exported and
-// added up as shown, and adding the column with its unit through New column.
+// Tests for Duration columns on People, with the server's responses simulated: lengths shown, typed,
+// refused, sorted, filtered, exported and added up, and the column added with its unit.
 
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -298,6 +296,26 @@ describe("a Duration column", () => {
     );
     await waitFor(() => {
       expect(shownNames()).toEqual(["Casey Fictional"]);
+    });
+  });
+
+  it("keeps a bound in working days, which a day can't hold exactly, applying it", async () => {
+    await open();
+    await choose("Filter…");
+    const filter = await screen.findByRole("dialog", {
+      name: "Filter Notice given",
+    });
+    await userEvent.type(
+      within(filter).getByRole("textbox", {
+        name: "At least in calendar days",
+      }),
+      "3 wd",
+    );
+    expect(
+      await screen.findByText("Notice given: at least 3 wd"),
+    ).toBeDefined();
+    await waitFor(() => {
+      expect(shownNames()).toEqual(["Avery Fictional", "Casey Fictional"]);
     });
   });
 
