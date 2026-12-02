@@ -91,6 +91,20 @@ function layOut(
       scrolled.set(this, top);
     },
   );
+  vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockImplementation(
+    function (this: HTMLElement) {
+      const rows = this.querySelector(":scope > table > tbody");
+      return rows === null
+        ? 0
+        : headerHeight +
+            Math.round(
+              [...rows.children].reduce(
+                (sum, line) => sum + lineHeight(line),
+                0,
+              ),
+            );
+    },
+  );
   vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockImplementation(
     function (this: HTMLElement) {
       if (this.tagName === "TBODY") return headerHeight;
@@ -101,20 +115,20 @@ function layOut(
         0,
         [...this.parentElement.children].indexOf(this),
       );
-      return (
-        headerHeight + before.reduce((sum, line) => sum + lineHeight(line), 0)
+      // Rounded to whole pixels, as a browser gives it.
+      return Math.round(
+        headerHeight + before.reduce((sum, line) => sum + lineHeight(line), 0),
       );
     },
   );
   vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(
     function (this: HTMLElement) {
       if (this.tagName === "TBODY") {
-        return [...this.children].reduce(
-          (sum, line) => sum + lineHeight(line),
-          0,
+        return Math.round(
+          [...this.children].reduce((sum, line) => sum + lineHeight(line), 0),
         );
       }
-      return this.tagName === "TR" ? lineHeight(this) : 0;
+      return this.tagName === "TR" ? Math.round(lineHeight(this)) : 0;
     },
   );
   return {
@@ -227,6 +241,39 @@ describe("a table drawing the rows in view", () => {
       expect(rowAtTop()).toMatch(/^Gadget g20/);
     });
     expect(box().scrollTop).toBeGreaterThan(headerHeight + 20 * rowHeight);
+  });
+
+  it("settles on rows whose heights hold fractions of a pixel, far past those measured", async () => {
+    // Given rows of three heights, none a whole number of pixels, the first twenty or so measured
+    layOut(boxHeight, (line) => {
+      if (/Gadget g\d[13579]/.test(line.textContent)) return 30.5;
+      return /Gadget g\d[048]/.test(line.textContent) ? 45.5 : 38.17;
+    });
+    renderGadgets({ gadgets: gadgets(150), table: drawingInView() });
+    await scrollTo(600);
+    // When the table jumps far down, then scrolls on, past rows never measured
+    for (let top = 4000; top <= 4600; top += 23) {
+      await scrollTo(top);
+    }
+    // Then it settles on the rows there
+    await waitFor(() => {
+      expect(gadgetRows().at(-1)).toMatch(/^Gadget g1[0-4]\d$/);
+    });
+  });
+
+  it("stays at its end as the rows there are measured", async () => {
+    // Given rows from the twentieth on twice as tall as the first
+    layOut(boxHeight, (line) =>
+      /Gadget g([2-9]\d)/.test(line.textContent) ? 2 * rowHeight : rowHeight,
+    );
+    renderGadgets({ gadgets: gadgets(80), table: drawingInView() });
+    // When the table is scrolled to its end, as the first rows' heights put it
+    await scrollTo(box().scrollHeight - boxHeight);
+    // Then once the rows there are drawn and measured, it is still at its end
+    await waitFor(() => {
+      expect(gadgetRows().at(-1)).toBe("Gadget g79");
+    });
+    expect(box().scrollTop).toBe(box().scrollHeight - boxHeight);
   });
 
   it("draws the table itself only once while it scrolls", async () => {
