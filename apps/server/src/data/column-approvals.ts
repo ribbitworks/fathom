@@ -33,6 +33,10 @@ import {
   rejectionChange,
 } from "./draft-records.ts";
 import { draftsUse } from "./drafted-values.ts";
+import {
+  refuseRemovingUsed,
+  refuseUnapprovedInputs,
+} from "./calculated-columns.ts";
 import { checkValuesFit, deleteLiveField, fieldChanges } from "./fields.ts";
 
 export type ColumnSelection = Pick<DraftsRequest, "columns">;
@@ -92,6 +96,7 @@ export async function approveColumnDrafts(
     const live = state.fields.get(id);
     const field = draftedField(state, id);
     if (field === undefined) {
+      refuseRemovingUsed(state, id, live?.name);
       if (await draftsUse(transaction, { column: id })) {
         throw new ConflictError(
           "Drafts change a column drafted to be removed; approve or discard them first",
@@ -102,6 +107,7 @@ export async function approveColumnDrafts(
       continue;
     }
     refuseSensitivePlanColumn(state, field);
+    refuseUnapprovedInputs(state, field, approved);
     const after = columnRow(id, field);
     if (after.listId !== null) {
       // The list is locked, so it cannot be retired while the column comes to draw on it.
@@ -136,10 +142,26 @@ export async function approveColumnDrafts(
       }
       made.push(...fieldChanges(id, "created", undefined, after));
     } else {
-      const { name, listId, visibility, multiple, required } = after;
+      const {
+        name,
+        listId,
+        visibility,
+        multiple,
+        required,
+        unit,
+        calculation,
+      } = after;
       await transaction
         .update(fields)
-        .set({ name, listId, visibility, multiple, required })
+        .set({
+          name,
+          listId,
+          visibility,
+          multiple,
+          required,
+          unit,
+          calculation,
+        })
         .where(eq(fields.id, id));
       made.push(...fieldChanges(id, "changed", before, after));
     }

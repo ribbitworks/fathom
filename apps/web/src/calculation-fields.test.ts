@@ -4,8 +4,11 @@
 // give, and a fixed duration refused.
 
 import { describe, expect, it } from "vitest";
+import type { Field } from "@fathom/shared";
 import {
   calculationFrom,
+  columnsPicked,
+  forOtherType,
   lengthProblem,
   noPicks,
   picksOf,
@@ -13,6 +16,7 @@ import {
 
 const award = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f60";
 const after = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f62";
+const fields = [award, after].map((id) => ({ id }) as Field);
 
 describe("a calculation in the fields", () => {
   it.each([
@@ -39,12 +43,34 @@ describe("a calculation in the fields", () => {
   ] as const)(
     "is shown and given back whole: %s",
     (_name, type, calculation) => {
-      expect(calculationFrom(type, picksOf(calculation))).toEqual(calculation);
+      expect(calculationFrom(type, picksOf(calculation, fields))).toEqual(
+        calculation,
+      );
     },
   );
 
   it("is empty for a column without one", () => {
-    expect(picksOf(undefined)).toEqual(noPicks);
+    expect(picksOf(undefined, fields)).toEqual(noPicks);
+  });
+
+  it("leaves a column not offered to be chosen again", () => {
+    const picks = picksOf(
+      { start: { column: award }, add: { column: after } },
+      [],
+    );
+    expect([picks.start, picks.second]).toEqual(["", ""]);
+  });
+
+  it("names the columns picked, and keeps only the Start for the other type", () => {
+    const picks = picksOf(
+      { start: { column: award }, add: { column: after } },
+      fields,
+    );
+    expect(columnsPicked(picks)).toEqual([award, after]);
+    expect(
+      columnsPicked({ ...noPicks, start: "today", second: "length" }),
+    ).toEqual([]);
+    expect(forOtherType(picks)).toEqual({ ...noPicks, start: award });
   });
 
   it("gives none while a field is empty, a fixed day missing, or a fixed length refused", () => {

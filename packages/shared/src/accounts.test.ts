@@ -168,6 +168,7 @@ describe("responses", () => {
           timeZone: "America/Vancouver",
           passwords: defaultPasswordSettings,
           dataClasses: defaultClasses,
+          workingDays: [0, 1, 2, 3, 4],
         },
       }).success,
     ).toBe(true);

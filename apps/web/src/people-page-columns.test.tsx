@@ -184,6 +184,8 @@ describe("columns", () => {
       "Record",
       "Web link",
       "Note",
+      "Calculated date",
+      "Calculated duration",
     ]);
   });
 

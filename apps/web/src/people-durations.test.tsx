@@ -380,7 +380,7 @@ describe("a Duration column", () => {
   });
 
   it("is exported as typed, or as an amount of the unit shown", () => {
-    const column = addedColumn<Person, never>(noticeGiven as Field, []);
+    const column = addedColumn<Person, never>(noticeGiven as Field, [], {}, []);
     expect(exportValue(column, avery as Person)).toBe("3 wk");
     expect(exportValue(column, blake as Person)).toBe("");
     const { column: inWeeks } = shownInView(
@@ -393,7 +393,7 @@ describe("a Duration column", () => {
   });
 
   it("adds lengths up in the unit shown, or its own while shown as typed", () => {
-    const column = addedColumn<Person, never>(noticeGiven as Field, []);
+    const column = addedColumn<Person, never>(noticeGiven as Field, [], {}, []);
     expect(column.sum?.amount(avery as Person)).toBe(21);
     expect(column.sum?.amount(blake as Person)).toBeNull();
     expect(column.sum?.shown?.(21)).toBe("21 d");

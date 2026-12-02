@@ -124,8 +124,6 @@ const accessOf = (sensitivity: Sensitivity) =>
   // eslint-disable-next-line security/detect-object-injection
   sensitivityAccess[sensitivity];
 
-const tierRank: readonly Tier[] = ["general", "personal", "confidential"];
-
 // A tier as stored, or, for one the server no longer knows, the most sensitive, rather than trusted.
 export const storedTier = (value: unknown): Tier =>
   tierSchema.catch("confidential").parse(value);
@@ -136,14 +134,7 @@ export const tierOfSensitivity =
   (sensitivity: Sensitivity): Tier =>
     sensitivity === "hiring-plan" ? dataClasses.hiringPlan : sensitivity;
 
-// The most sensitive of some tiers, or General when there are none.
-export function mostSensitive(tiers: readonly Tier[]): Tier {
-  return tiers.reduce<Tier>(
-    (most, tier) =>
-      tierRank.indexOf(tier) > tierRank.indexOf(most) ? tier : most,
-    "general",
-  );
-}
+export { mostSensitive } from "@fathom/shared";
 
 export const seesSensitivity = (
   actor: Actor,

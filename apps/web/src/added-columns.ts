@@ -72,7 +72,14 @@ export const kindOf = (type: Field["type"]): Kind => {
       return "date";
     case "calculated_duration":
       return "duration";
-    default:
+    case "text":
+    case "number":
+    case "date":
+    case "duration":
+    case "flag":
+    case "choice":
+    case "link":
+    case "note":
       return type;
   }
 };
@@ -83,8 +90,8 @@ export const kindOf = (type: Field["type"]): Kind => {
 export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
   field: Field,
   lists: readonly List[],
-  linkable: LinkableRecords = {},
-  fields: readonly Field[] = [],
+  linkable: LinkableRecords,
+  fields: readonly Field[],
 ): Column<Rec, Change> => {
   const list = lists.find(({ id }) => id === field.listId);
   const linksTo = field.linkedTable ?? undefined;

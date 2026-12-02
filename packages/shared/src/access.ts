@@ -282,6 +282,16 @@ export const tierSchema = z.enum(["general", "personal", "confidential"]);
 
 export type Tier = z.infer<typeof tierSchema>;
 
+// The most sensitive of some tiers, by their order, General first, or General when there are none.
+export const mostSensitive = (tiers: readonly Tier[]): Tier =>
+  tiers.reduce<Tier>(
+    (most, tier) =>
+      tierSchema.options.indexOf(tier) > tierSchema.options.indexOf(most)
+        ? tier
+        : most,
+    "general",
+  );
+
 // Editing data lets a user view it too, as Roles decides, so a role granting the first grants the
 // second, whether or not it is stored.
 export const impliedPermissions: Partial<Record<Permission, Permission>> = {

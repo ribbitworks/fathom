@@ -240,7 +240,7 @@ describe("a date column", () => {
   });
 
   it("is exported as typed", () => {
-    const column = addedColumn<Person, never>(lastReview as Field, []);
+    const column = addedColumn<Person, never>(lastReview as Field, [], {}, []);
     expect(exportValue(column, avery as Person)).toBe("2026-03-14");
     expect(exportValue(column, blake as Person)).toBe("");
   });
