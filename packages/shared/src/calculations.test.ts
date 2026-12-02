@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  builtInDayOf,
   type Calculation,
   calculatedDay,
   calculatedSpan,
@@ -15,6 +16,7 @@ import {
   isCalculatedType,
   type RowInputs,
 } from "./calculations.ts";
+import { defaultClasses } from "./data-classes.ts";
 import type { Duration } from "./durations.ts";
 import { startingWorkingWeek } from "./working-week.ts";
 
@@ -352,5 +354,18 @@ describe("calculationInWords", () => {
     ],
   ])("names %s", (_name, calculation, words) => {
     expect(calculationInWords(calculation, name)).toBe(words);
+  });
+});
+
+describe("builtInDayOf", () => {
+  it("names People's own date as its column and its detail, in the detail's class", () => {
+    expect(
+      builtInDayOf("endDate", { ...defaultClasses, endDate: "confidential" }),
+    ).toEqual({
+      key: "endDate",
+      name: "End",
+      detail: "End date",
+      tier: "confidential",
+    });
   });
 });
