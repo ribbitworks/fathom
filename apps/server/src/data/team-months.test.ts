@@ -39,6 +39,12 @@ const leaves = (fromDate: string, teamId = team, memberId = member) => ({
   member: false,
 });
 
+const maker = {
+  madeBy: "Fictional Maker",
+  madeAs: "Workforce Administrator",
+  madeAt: "2025-06-01T09:00:00.000Z",
+};
+
 const draftOf = (
   action: DraftedTeam["action"],
   {
@@ -56,6 +62,7 @@ const draftOf = (
   action,
   state,
   unpublished,
+  ...maker,
 });
 
 function grid(
@@ -284,7 +291,7 @@ describe("what the reader's drafts would change", () => {
       by: [team],
     });
     expect(made.drafts).toEqual([
-      { teamId: team, action: "changed", state: "waiting" },
+      { teamId: team, action: "changed", state: "waiting", ...maker },
     ]);
   });
 
@@ -334,7 +341,7 @@ describe("what the reader's drafts would change", () => {
     });
     expect(rowOf(made)?.drafted?.teams).toEqual({ "2025-02": [addedTeam] });
     expect(made.drafts).toEqual([
-      { teamId: addedTeam, action: "created", state: "waiting" },
+      { teamId: addedTeam, action: "created", state: "waiting", ...maker },
     ]);
   });
 
@@ -351,11 +358,11 @@ describe("what the reader's drafts would change", () => {
       "2025-03": [],
     });
     expect(made.drafts).toEqual([
-      { teamId: team, action: "deleted", state: "waiting" },
+      { teamId: team, action: "deleted", state: "waiting", ...maker },
     ]);
   });
 
-  it("gives a draft's state, and marks the reader's own unpublished change", () => {
+  it("gives a draft's state and maker, and marks the reader's own unpublished change", () => {
     const made = grid(
       {
         drafts: {
@@ -369,12 +376,13 @@ describe("what the reader's drafts would change", () => {
       ["2025-03"],
     );
     expect(made.drafts).toEqual([
-      { teamId: team, action: "changed", state: "rejected" },
+      { teamId: team, action: "changed", state: "rejected", ...maker },
       {
         teamId: otherTeam,
         action: "changed",
         state: "waiting",
         unpublished: true,
+        ...maker,
       },
     ]);
   });
@@ -443,7 +451,7 @@ describe("planned hires' teams", () => {
       by: [team],
     });
     expect(made.drafts).toEqual([
-      { teamId: team, action: "changed", state: "waiting" },
+      { teamId: team, action: "changed", state: "waiting", ...maker },
     ]);
   });
 

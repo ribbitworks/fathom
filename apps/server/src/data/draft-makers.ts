@@ -99,6 +99,13 @@ export const fieldEditorsOf = (
     ]),
   );
 
+// Who last changed a draft, with the role they acted as and when, as every read of one names them.
+export const madeOf = (maker: Maker | undefined) => ({
+  madeBy: maker?.madeBy ?? null,
+  madeAs: maker?.madeAs ?? null,
+  madeAt: maker?.madeAt.toISOString() ?? null,
+});
+
 // What every read of a draft sends after what the draft changes, in one order for every kind. A read
 // whose reader may not see the whole draft says so with reasonShown, asked only of a rejection.
 export function draftStanding(
@@ -118,9 +125,7 @@ export function draftStanding(
       ? { reason: draft.reason }
       : {}),
     ...(draft.unpublished === true ? { unpublished: true as const } : {}),
-    madeBy: maker?.madeBy ?? null,
-    madeAs: maker?.madeAs ?? null,
-    madeAt: maker?.madeAt.toISOString() ?? null,
+    ...madeOf(maker),
     editors: maker?.editors ?? [],
     ...marks,
   };
