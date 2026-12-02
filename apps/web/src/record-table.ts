@@ -208,7 +208,9 @@ export interface Column<
   // Whether the heading alone is centred, over cells that place their own content, such as a month's;
   // a kind that centres its cells, such as a checkbox, centres its heading with them.
   headingCentred?: boolean;
-  live: (draft: DraftOf<Rec>) => CellValue;
+  // The value as it is live, from the record's draft, given the record too for a value worked out
+  // from others, as the draft holds only the values it changes.
+  live: (draft: DraftOf<Rec>, record?: Rec) => CellValue;
   change: (value: CellValue) => Change;
   // Shown after a record's value, such as a button that opens it.
   mark?: (record: Rec) => ReactNode;

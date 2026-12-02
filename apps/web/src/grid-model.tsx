@@ -400,7 +400,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
       // Only changed columns have a live copy beside them.
       liveBeside(column) as Column<Rec, Change>,
       draft?.action === "changed" && changedIn(draft, column)
-        ? column.live(draft)
+        ? column.live(draft, record)
         : column.value(record),
     );
   };

@@ -5,7 +5,6 @@
 import {
   calculationProblem,
   canBeRequired,
-  mostSensitive,
   classNames,
   type ColumnTable,
   columnTablePolicies,
@@ -44,7 +43,7 @@ import { createField, updateField } from "./column-requests.ts";
 import {
   CalculationFields,
   calculationFrom,
-  columnsPicked,
+  classWithPicks,
   forOtherType,
   picksOf,
 } from "./calculation-fields.tsx";
@@ -343,18 +342,10 @@ export function ColumnDialog({
             tried={tried}
             onPicks={(next) => {
               setPicks(next);
-              // A calculated column shows its inputs' values, so it starts at their strictest class.
-              setVisibility(
-                mostSensitive([
-                  visibility,
-                  ...fields.flatMap((other) =>
-                    columnsPicked(next).includes(other.id) &&
-                    other.visibility !== null
-                      ? [other.visibility]
-                      : [],
-                  ),
-                ]),
-              );
+              // Only while Class is offered; otherwise the server says why a column is refused.
+              if (classifies) {
+                setVisibility(classWithPicks(visibility, next, fields));
+              }
             }}
           />
         )}

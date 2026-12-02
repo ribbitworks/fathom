@@ -327,9 +327,8 @@ describe("the columns a calculated column uses", () => {
       start: { column: award.id },
       add: { length: { amount: 1, unit: "wk" } },
     });
-    expect(errorOf(looser)).toContain(
-      `needs a class at least as strict as ${award.name}'s, Confidential`,
-    );
+    expect(errorOf(looser)).toContain(`${award.name} is Confidential, so `);
+    expect(errorOf(looser)).toContain("needs that class or a stricter one");
     const general = await dates.column(cookie);
     const { field } = await ok<{ field: Field }>(
       await calculated(cookie, "calculated_date", {

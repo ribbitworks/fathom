@@ -31,6 +31,13 @@ test("refuses a fixed date plus a fixed duration, then adds Today plus it", asyn
     await page.getByRole("option", { name: option, exact: true }).click();
   };
 
+  // When it's added with no Start or Add
+  await dialog.getByRole("button", { name: "Add column" }).click();
+
+  // Then each is named as needed
+  await expect(dialog.getByText("Start needed")).toBeVisible();
+  await expect(dialog.getByText("Add needed")).toBeVisible();
+
   // When its Start is a fixed date and its Add a fixed duration
   await choose("Start", "A fixed date");
   await dialog.getByLabel("Start date").fill("20270531");

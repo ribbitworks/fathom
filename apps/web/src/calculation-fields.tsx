@@ -11,7 +11,9 @@ import {
   durationText,
   type Field,
   type LengthSource,
+  mostSensitive,
   parseDuration,
+  type Tier,
 } from "@fathom/shared";
 import { Select, TextInput } from "@mantine/core";
 import { DayInput } from "./day-input.tsx";
@@ -110,6 +112,22 @@ export const columnsPicked = (picks: CalculationPicks): string[] =>
     (pick) => ![fixedDay, today, fixedLength, ""].includes(pick),
   );
 
+// The class a calculated column takes as columns are picked: its own, or the strictest of theirs
+// where that is stricter, since it shows their values.
+export const classWithPicks = (
+  own: Tier,
+  picks: CalculationPicks,
+  fields: readonly Field[],
+): Tier =>
+  mostSensitive([
+    own,
+    ...fields.flatMap(({ id, visibility }) =>
+      columnsPicked(picks).includes(id) && visibility !== null
+        ? [visibility]
+        : [],
+    ),
+  ]);
+
 // What the fields hold once the type changes between Calculated date and Calculated duration: the
 // Start, but no longer an Add or End, which differ between them.
 export const forOtherType = (picks: CalculationPicks): CalculationPicks => ({
@@ -166,12 +184,14 @@ export function CalculationFields({
     <>
       <Select
         {...wholeList}
+        // A choice once made can only be changed for another, so each is always one.
+        allowDeselect={false}
         label="Start"
         data={days}
         value={picks.start === "" ? null : picks.start}
         error={needed(picks.start, "Start")}
         onChange={(value) => {
-          onPicks({ ...picks, start: value ?? "" });
+          onPicks({ ...picks, start: String(value) });
         }}
       />
       {picks.start === fixedDay && (
@@ -186,6 +206,7 @@ export function CalculationFields({
       )}
       <Select
         {...wholeList}
+        allowDeselect={false}
         label={secondLabel}
         data={
           adds
@@ -198,7 +219,7 @@ export function CalculationFields({
         value={picks.second === "" ? null : picks.second}
         error={needed(picks.second, secondLabel)}
         onChange={(value) => {
-          onPicks({ ...picks, second: value ?? "" });
+          onPicks({ ...picks, second: String(value) });
         }}
       />
       {picks.second === fixedDay && (

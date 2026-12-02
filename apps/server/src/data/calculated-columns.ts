@@ -97,8 +97,10 @@ export function refuseUnapprovedInputs(
   const calculation = calculationOf(field);
   for (const id of calculation === null ? [] : columnsUsed(calculation)) {
     if (!state.fields.has(id) && !approvedWith.includes(id)) {
+      // The column exists as a draft, as refuseUnusableColumns has checked.
+      const name = String(draftedField(state, id)?.name);
       throw new ConflictError(
-        `${String(field.name)} works out from a column that isn't approved yet, so approve them together`,
+        `${String(field.name)} works out from ${name}, which isn't approved yet, so approve ${name} first or with it`,
       );
     }
   }
@@ -119,7 +121,7 @@ export function refuseClassGap(
     const input = draftedField(state, used);
     if (input !== undefined && looser(tier, columnTier(state, input))) {
       throw new BadRequestError(
-        `${String(field.name)} needs a class at least as strict as ${String(input.name)}'s, ${classNames[columnTier(state, input)]}`,
+        `${String(input.name)} is ${classNames[columnTier(state, input)]}, so ${String(field.name)} needs that class or a stricter one`,
       );
     }
   }
