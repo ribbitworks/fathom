@@ -4,6 +4,11 @@
 // readers receive them.
 
 import { z } from "zod";
+import {
+  calculationProblem,
+  calculationSchema,
+  isCalculatedType,
+} from "./calculations.ts";
 import { durationUnitSchema } from "./durations.ts";
 import { type Permission, type Tier, tierSchema } from "./access.ts";
 import { seesClass } from "./data-classes.ts";
@@ -49,8 +54,9 @@ export const personLengths = {
 const day = daySchema;
 
 // A column chooses from a list, or holds a web link, a note, a number, a checkbox ("flag"), text, a
-// day ("date"), links to another table's records ("record"), or a length ("duration"). A column's
-// type never changes.
+// day ("date"), links to another table's records ("record"), a length ("duration"), or a day or
+// length worked out from others ("calculated_date" and "calculated_duration"). A column's type never
+// changes.
 export const fieldTypeSchema = z.enum([
   "choice",
   "link",
@@ -61,6 +67,8 @@ export const fieldTypeSchema = z.enum([
   "date",
   "record",
   "duration",
+  "calculated_date",
+  "calculated_duration",
 ]);
 
 export type FieldType = z.infer<typeof fieldTypeSchema>;
@@ -84,6 +92,7 @@ export const fieldDraftSchema = z.object({
       multiple: z.boolean(),
       required: z.boolean(),
       unit: durationUnitSchema.nullable(),
+      calculation: calculationSchema.nullable(),
     })
     .partial(),
   ...draftShape,
@@ -111,6 +120,8 @@ export const fieldSchema = z.object({
   required: z.boolean(),
   // The unit a Duration column's bare number takes; none for every other type.
   unit: durationUnitSchema.nullish(),
+  // How a calculated column works out its values; none for every other type.
+  calculation: calculationSchema.nullish(),
   // The table it is on, whose Approvers decide its drafts; one read without it is on People.
   table: columnTableSchema.optional(),
   draft: fieldDraftSchema.optional(),
@@ -335,6 +346,16 @@ const heldAlone = {
   date: { kind: "date", value: "date", requirable: true },
   record: { kind: "link", value: "record", requirable: true },
   duration: { kind: "duration", value: "length", requirable: true },
+  calculated_date: {
+    kind: "calculated date",
+    value: "date",
+    requirable: false,
+  },
+  calculated_duration: {
+    kind: "calculated duration",
+    value: "length",
+    requirable: false,
+  },
 };
 
 // Whether a column of the type can be one that must be filled in.
@@ -474,6 +495,7 @@ export const fieldRequestSchema = z
     multiple: z.boolean().default(false),
     required: z.boolean().default(false),
     unit: durationUnitSchema.optional(),
+    calculation: calculationSchema.optional(),
   })
   .superRefine((request, context) => {
     const issue = (message: string) => {
@@ -510,6 +532,16 @@ export const fieldRequestSchema = z
     }
     if (request.type !== "duration" && request.unit !== undefined) {
       issue("Only a Duration column has a unit");
+    }
+    if (!isCalculatedType(request.type)) {
+      if (request.calculation !== undefined) {
+        issue("Only a calculated column has a start");
+      }
+    } else if (request.calculation === undefined) {
+      issue("Choose a start");
+    } else {
+      const problem = calculationProblem(request.type, request.calculation);
+      if (problem !== undefined) issue(problem);
     }
   })
   .transform((request) =>

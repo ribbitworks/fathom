@@ -4,6 +4,8 @@
 // data access layer.
 
 import {
+  type Calculation,
+  calculationSchema,
   type ColumnValue,
   type Duration,
   durationSchema,
@@ -39,6 +41,8 @@ export interface TypeSettings {
   linkedTable: LinkedTable | null;
   // The unit a Duration column's bare number takes; null for every other type.
   unit: DurationUnit | null;
+  // How a calculated column works out its values; null for every other type.
+  calculation: Calculation | null;
 }
 
 const noLinkedTable = { linkedTable: null } as const;
@@ -90,6 +94,7 @@ const choice: ColumnType = {
     multiple: field.multiple === true,
     ...noLinkedTable,
     unit: null,
+    calculation: null,
   }),
   tier: ({ listId }, listTier) => listTier(String(listId)),
   count: (value) => choices(value).length,
@@ -121,6 +126,7 @@ const withOwnVisibility = (
       type === "duration"
         ? (durationUnitSchema.safeParse(field.unit).data ?? null)
         : null,
+    calculation: calculationSchema.safeParse(field.calculation).data ?? null,
     ...noLinkedTable,
   }),
   tier: ({ visibility }) => storedTier(visibility),
@@ -319,6 +325,7 @@ const record: ColumnType = {
     visibility: storedTier(field.visibility),
     multiple: field.multiple === true,
     unit: null,
+    calculation: null,
     linkedTable: linkedTableSchema.parse(field.linkedTable),
   }),
   tier: ({ visibility }) => storedTier(visibility),
@@ -357,6 +364,18 @@ const duration = holdingOne({
   row: ({ amount, unit }) => ({ durationAmount: amount, durationUnit: unit }),
 });
 
+// A calculated column holds no values, working them out from other columns' instead.
+const calculated = (
+  type: "calculated_date" | "calculated_duration",
+): ColumnType => ({
+  type,
+  ...withOwnVisibility(type),
+  count: () => 0,
+  fits: (_settings, value) => isNone(value),
+  showLive: () => undefined,
+  rows: () => [],
+});
+
 export const columnTypes: Readonly<Record<FieldType, ColumnType>> = {
   choice,
   link,
@@ -367,6 +386,8 @@ export const columnTypes: Readonly<Record<FieldType, ColumnType>> = {
   date,
   record,
   duration,
+  calculated_date: calculated("calculated_date"),
+  calculated_duration: calculated("calculated_duration"),
 };
 
 // The type of column that holds a recorded value, which the value says, or undefined for none.

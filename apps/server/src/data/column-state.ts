@@ -97,6 +97,7 @@ export const fieldRecord = (row: FieldRow): Recorded => ({
   multiple: row.multiple,
   required: row.required,
   unit: row.unit,
+  calculation: row.calculation,
 });
 
 // Every table's added columns, live and in drafts, and the live order of the People table's columns,
@@ -270,7 +271,7 @@ export const toFieldOut = (
   keyNumber: number,
   field: Recorded,
 ): Field => {
-  const { type, listId, visibility, linkedTable, multiple, unit } =
+  const { type, listId, visibility, linkedTable, multiple, unit, calculation } =
     typeOf(field).settings(field);
   return {
     id,
@@ -283,6 +284,7 @@ export const toFieldOut = (
     multiple,
     required: field.required === true,
     unit,
+    calculation,
     table: columnTableOf(field.tableName),
   };
 };

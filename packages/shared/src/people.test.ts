@@ -201,6 +201,34 @@ describe("fieldRequestSchema", () => {
     ).toEqual(["Only a Duration column has a unit"]);
   });
 
+  it("asks a calculated column for a calculation that can change, and no other column for one", () => {
+    const ask = (type: string, calculation?: object) =>
+      messages(
+        fieldRequestSchema.safeParse({
+          name: "Kick-off",
+          type,
+          visibility: "general",
+          calculation,
+        }),
+      );
+    expect(ask("calculated_date")).toEqual(["Choose a start"]);
+    expect(
+      ask("calculated_date", {
+        start: { day: "2027-05-31" },
+        add: { length: { amount: 10, unit: "wd" } },
+      }),
+    ).toEqual(["Start or Add needs to be a column"]);
+    expect(
+      ask("calculated_duration", {
+        start: { today: true },
+        end: { day: "2027-12-31" },
+      }),
+    ).toEqual([]);
+    expect(
+      ask("date", { start: { today: true }, end: { day: "2027-12-31" } }),
+    ).toEqual(["Only a calculated column has a start"]);
+  });
+
   it("asks a choice column for a list, or a new one, not both", () => {
     expect(messages(fieldRequestSchema.safeParse({ name: "Site" }))).toEqual([
       "Choose a list",
@@ -382,10 +410,10 @@ describe("checkbox columns", () => {
     ).toBe(false);
   });
 
-  it("are the one type that can't be required", () => {
+  it("are, with the calculated types, which are worked out, the types that can't be required", () => {
     expect(
       fieldTypeSchema.options.filter((type) => !canBeRequired(type)),
-    ).toEqual(["flag"]);
+    ).toEqual(["flag", "calculated_date", "calculated_duration"]);
   });
 });
 

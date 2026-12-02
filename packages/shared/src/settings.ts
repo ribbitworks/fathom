@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { dataClassesSchema } from "./data-classes.ts";
 import { passwordSettingsSchema } from "./passwords.ts";
+import { weekdaySchema } from "./working-week.ts";
 
 export const defaultTimeZone = "America/Vancouver";
 
@@ -74,10 +75,12 @@ export const timeZoneSettingSchema = z.object({ timeZone: z.string() });
 export type TimeZoneSetting = z.infer<typeof timeZoneSettingSchema>;
 
 // The classes the organization keeps its built-in details in travel with the settings, since every
-// screen needs them to know which pages and views a role gets.
+// screen needs them to know which pages and views a role gets; so do the working days, which a
+// calculated column counts working days by.
 export const settingsSchema = timeZoneSettingSchema.extend({
   passwords: passwordSettingsSchema,
   dataClasses: dataClassesSchema,
+  workingDays: z.array(weekdaySchema),
 });
 
 export type Settings = z.infer<typeof settingsSchema>;

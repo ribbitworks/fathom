@@ -64,7 +64,8 @@ export const fields = fathomSchema.table(
     name: text("name").notNull(),
     // "choice" for a column drawing on a list, "link" for a web link, "note" for a note, "number"
     // for a number, "flag" for a checkbox, "text" for text, "date" for a day, "duration" for a
-    // length such as 2 wk, or "record" for a link to another table's records.
+    // length such as 2 wk, "record" for a link to another table's records, or "calculated_date" or
+    // "calculated_duration" for a day or length worked out from others.
     type: text("type").notNull().default("choice"),
     listId: uuid("list_id").references(() => lists.id, {
       onDelete: "restrict",
@@ -78,6 +79,9 @@ export const fields = fathomSchema.table(
     required: boolean("required").notNull().default(false),
     // The unit a Duration column's bare number takes: "d", "wd", "wk" or "mo".
     unit: text("unit"),
+    // How a calculated column works out its values, as the server checks it: its start, and the
+    // length it adds or the end it runs to.
+    calculation: jsonb("calculation"),
   },
   (table) => [
     uniqueIndex("fields_table_name_index")
@@ -95,12 +99,17 @@ export const fields = fathomSchema.table(
     // it, names the table it links to.
     check(
       "fields_type_settings",
-      sql`((${table.linkedTable} IS NOT NULL) = (${table.type} = 'record')) AND (${table.linkedTable} IS NULL OR ${table.linkedTable} IN (${sql.raw(linkableTables.map((name) => `'${name}'`).join(", "))})) AND ((${table.type} = 'choice' AND ${table.listId} IS NOT NULL AND ${table.visibility} IS NULL) OR (${table.type} = 'record' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL) OR (${table.type} IN ('link', 'note', 'number', 'flag', 'text', 'date', 'duration') AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND NOT ${table.multiple}))`,
+      sql`((${table.linkedTable} IS NOT NULL) = (${table.type} = 'record')) AND (${table.linkedTable} IS NULL OR ${table.linkedTable} IN (${sql.raw(linkableTables.map((name) => `'${name}'`).join(", "))})) AND ((${table.type} = 'choice' AND ${table.listId} IS NOT NULL AND ${table.visibility} IS NULL) OR (${table.type} = 'record' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL) OR (${table.type} IN ('link', 'note', 'number', 'flag', 'text', 'date', 'duration', 'calculated_date', 'calculated_duration') AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND NOT ${table.multiple}))`,
     ),
     // A Duration column, and only it, has a unit a bare number takes.
     check(
       "fields_unit",
       sql`(${table.unit} IS NOT NULL) = (${table.type} = 'duration') AND (${table.unit} IS NULL OR ${table.unit} IN ('d', 'wd', 'wk', 'mo'))`,
+    ),
+    // A calculated column, and only it, has a calculation.
+    check(
+      "fields_calculation",
+      sql`(${table.calculation} IS NOT NULL) = (${table.type} IN ('calculated_date', 'calculated_duration'))`,
     ),
   ],
 );

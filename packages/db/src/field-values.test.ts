@@ -112,6 +112,8 @@ const deleteRecords = (client: Client, table: string, ids: string[]) =>
   client.query(`DELETE FROM ${table} WHERE id = ANY($1)`, [ids]);
 
 describe("a column's settings", () => {
+  // The database keeps a calculation whole; the server checks what it holds.
+  const calculation = { start: { today: true }, add: { column: "Fictional" } };
   const column = (client: Client, settings: Record<string, unknown>) =>
     addColumn(client, owners[0], JSON.stringify(settings), settings);
 
@@ -119,6 +121,14 @@ describe("a column's settings", () => {
     ["a checkbox", { type: "flag" }],
     ["a date", { type: "date" }],
     ["a duration in weeks", { type: "duration", unit: "wk" }],
+    [
+      "a calculated date",
+      { type: "calculated_date", calculation: JSON.stringify(calculation) },
+    ],
+    [
+      "a calculated duration",
+      { type: "calculated_duration", calculation: JSON.stringify(calculation) },
+    ],
     ["text on one line", { type: "text" }],
     [
       "links to several features",
@@ -143,6 +153,11 @@ describe("a column's settings", () => {
     ["a duration with no unit", { type: "duration" }],
     ["a duration in sprints", { type: "duration", unit: "sprints" }],
     ["a unit on another type", { type: "number", unit: "wk" }],
+    ["a calculated date with no calculation", { type: "calculated_date" }],
+    [
+      "a calculation on another type",
+      { type: "date", calculation: JSON.stringify(calculation) },
+    ],
   ])("refuse %s", async (_, settings) => {
     await withClient(database.app, async (client) => {
       expect(await errorCodeOf(column(client, settings))).toBe(checkViolation);

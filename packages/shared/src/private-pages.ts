@@ -4,6 +4,7 @@
 // receive them and requests change them.
 
 import { z } from "zod";
+import { isCalculatedType } from "./calculations.ts";
 import { durationUnitSchema } from "./durations.ts";
 import { type Permission, tierSchema } from "./access.ts";
 import {
@@ -105,6 +106,10 @@ export const privateColumnRequestSchema = fieldRequestSchema
   .refine(
     ({ type }) => pageColumnTypes.includes(type),
     "A page can't link to a table",
+  )
+  .refine(
+    ({ type }) => !isCalculatedType(type),
+    "A page's columns can't be calculated",
   );
 
 export type PrivateColumnRequest = z.infer<typeof privateColumnRequestSchema>;
