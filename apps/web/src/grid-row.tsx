@@ -43,7 +43,7 @@ import {
   type GridRecord,
   type RowTotals,
 } from "./record-table.ts";
-import { CellOpenButton } from "./row-controls.tsx";
+import { opensAttributes } from "./cell-opener.tsx";
 import { RowTick } from "./row-ticks.tsx";
 import {
   besideLive,
@@ -448,6 +448,13 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                     [recordCellAttribute]: recordCellOf(record.id, column.key),
                   })}
               role="gridcell"
+              // A cell that opens a form names itself to the grid's one pencil, drawn in it while
+              // it's pointed at or has focus.
+              {...(row.record !== undefined &&
+              !editingHere &&
+              column.opens?.offered(row.record) === true
+                ? opensAttributes(cell, column.opens.label(row.record))
+                : {})}
               activeAt={activeAt}
               isSelectedAt={(place) => {
                 const selected = activeOf(place);
@@ -652,16 +659,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 !editingHere &&
                 nameCellControls(row)}
               {column.key !== table.nameColumn && mark}
-              {row.record !== undefined &&
-                !editingHere &&
-                column.opens?.offered(row.record) === true && (
-                  <CellOpenButton
-                    label={column.opens.label(row.record)}
-                    onOpen={() => {
-                      startEdit(cell);
-                    }}
-                  />
-                )}
               {changes && !editingHere && marksRows && (
                 <VisuallyHidden>
                   {live === undefined ? ", draft" : `, draft, live ${live}`}

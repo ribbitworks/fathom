@@ -64,12 +64,14 @@ test("opens New allocation from a month's pencil, from that month, and Enter on 
   const grid = page.getByRole("grid", { name: "Allocations by month" });
   await expect(grid).toBeVisible();
   const row = grid.getByRole("row").nth(2);
-  const pencil = row
-    .getByRole("button", { name: /^New allocation for .* from / })
-    .nth(2);
+  await row.locator("td[data-opens]").nth(2).hover();
+  // Its pencil, the only one in the grid
+  const pencil = grid.getByRole("button", {
+    name: /^New allocation for .* from /,
+  });
+  await expect(pencil).toHaveCount(1);
   const label = String(await pencil.getAttribute("aria-label"));
   const month = label.slice(label.lastIndexOf(" from ") + " from ".length);
-  await pencil.locator("xpath=ancestor::td").hover();
 
   // When its pencil is selected
   await pencil.click();
