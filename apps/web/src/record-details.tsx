@@ -306,8 +306,15 @@ export function RecordLink({
   name: ReactNode;
   onShow: () => void;
 }) {
+  // A button doesn't inherit its row's weight.
   return (
-    <Anchor component="button" type="button" ta="start" onClick={onShow}>
+    <Anchor
+      component="button"
+      type="button"
+      ta="start"
+      fw="inherit"
+      onClick={onShow}
+    >
       {name}
     </Anchor>
   );

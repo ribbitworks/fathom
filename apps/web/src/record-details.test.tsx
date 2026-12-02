@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for a record's details: a click anywhere on a row, its label included, opens its editor, as
-// its change button does, except a click on a control of its own; a row's colour; and a section
-// holding a body other than rows.
+// its change button does, except a click on a control of its own; a row's colour; a record's link
+// taking its row's weight; and a section holding a body other than rows.
 
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
@@ -10,7 +10,12 @@ import { userEvent } from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
-import { ColumnRows, RecordSection, Row } from "./record-details.tsx";
+import {
+  ColumnRows,
+  RecordLink,
+  RecordSection,
+  Row,
+} from "./record-details.tsx";
 import { testTheme, waiting } from "./test-support.tsx";
 import { type Gadget, gadget, gadgetTable } from "./test-gadgets.tsx";
 
@@ -161,6 +166,20 @@ describe("a row's colour", () => {
       </MantineProvider>,
     );
     expect(squares()).toEqual([]);
+  });
+});
+
+describe("a record's link in its details", () => {
+  it("inherits its row's weight, which a draft's change sets to semibold", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <RecordLink name="Fictional Manager" onShow={() => undefined} />
+      </MantineProvider>,
+    );
+    expect(
+      screen.getByRole("button", { name: "Fictional Manager" }).style
+        .fontWeight,
+    ).toBe("inherit");
   });
 });
 

@@ -4,7 +4,7 @@
 // Level to Grade", so they stand out wherever a change is described: a record's menu, the Drafts
 // page, and the change history. Their plain text is what search matches.
 
-import { Anchor } from "@mantine/core";
+import { RecordLink } from "./record-details.tsx";
 import { Fragment, type ReactNode } from "react";
 import classes from "./pages.module.css";
 
@@ -64,9 +64,7 @@ export function PhraseText({ phrase }: { phrase: Phrase }): ReactNode {
         {part.onShow === undefined ? (
           part.value
         ) : (
-          <Anchor component="button" type="button" onClick={part.onShow}>
-            {part.value}
-          </Anchor>
+          <RecordLink name={part.value} onShow={part.onShow} />
         )}
       </span>
     );
