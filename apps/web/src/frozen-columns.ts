@@ -108,11 +108,19 @@ export function useMeasured(
   onEdges: (edges: ScrollEdges) => void,
 ): {
   scrollRef: RefObject<HTMLDivElement | null>;
+  // The box once drawn, kept as state for what needs it drawn, and the ref that sets it.
+  box: HTMLDivElement | null;
+  boxRef: (element: HTMLDivElement | null) => void;
   measured: Measured;
   hold: (held: boolean) => void;
   now: () => Measured;
 } {
   const scroll = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<HTMLDivElement | null>(null);
+  const boxRef = useCallback((element: HTMLDivElement | null) => {
+    scroll.current = element;
+    setBox(element);
+  }, []);
   const held = useRef(false);
   const [measured, setMeasured] = useState<Measured>({
     widths: [],
@@ -148,7 +156,7 @@ export function useMeasured(
       observer.disconnect();
     };
   }, [update]);
-  return { scrollRef: scroll, measured, hold, now };
+  return { scrollRef: scroll, box, boxRef, measured, hold, now };
 }
 
 export interface FrozenLayout {

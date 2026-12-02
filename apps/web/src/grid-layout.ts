@@ -179,6 +179,8 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
   const headerCells = columns.map((column) => (liveBeside(column) ? 2 : 1));
   const {
     scrollRef,
+    box,
+    boxRef,
     measured,
     hold: holdMeasuring,
     now: measuredNow,
@@ -262,6 +264,8 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
     longestText,
     edges,
     scrollRef,
+    box,
+    boxRef,
     measured,
     frozenAsked,
     frozen,

@@ -32,6 +32,8 @@ export function EmptyTableRow({
   table,
   leavesOut,
   below,
+  rowIndex,
+  ariaSpan,
 }: {
   // How many columns the line spans: every one the table has.
   span: number;
@@ -39,10 +41,18 @@ export function EmptyTableRow({
   leavesOut: boolean;
   // Under the words while none are left out, such as a link to where the first record is made.
   below?: ReactNode;
+  // Its row index as assistive technology hears it, where the table numbers its rows.
+  rowIndex?: number;
+  // The columns assistive technology hears it span, less any hidden from it.
+  ariaSpan?: number;
 }) {
   return (
-    <Table.Tr>
-      <Table.Td colSpan={span} className={classes.recordNone}>
+    <Table.Tr aria-rowindex={rowIndex}>
+      <Table.Td
+        colSpan={span}
+        aria-colspan={ariaSpan}
+        className={classes.recordNone}
+      >
         <div className={classes.recordNoneWords}>
           <Text component="span" fz="sm" c="dimmed">
             {emptyTableWords(table, leavesOut)}

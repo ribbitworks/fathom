@@ -159,4 +159,99 @@ describe("reusing the drawn rows", () => {
     // Then every row is drawn
     expect(again).toEqual(rows);
   });
+
+  it("draws only the rows given, keeping those left out for scrolling back to them", () => {
+    // Given the first two rows drawn, as those in view
+    const { result } = rowsDrawn();
+    const props = { records: rows };
+    const first = drawing();
+    const before = result.current.draw(
+      props,
+      rows,
+      String,
+      always,
+      undefined,
+      first.draw,
+      { items: [0, 1] },
+    );
+    expect(first.drawn).toEqual(["a", "b"]);
+    // When the table scrolls to the third alone
+    const scrolled = drawing();
+    const third = result.current.draw(
+      props,
+      rows,
+      String,
+      always,
+      undefined,
+      scrolled.draw,
+      { items: [2] },
+    );
+    // Then only it is drawn
+    expect(scrolled.drawn).toEqual(["c"]);
+    expect(third).toHaveLength(1);
+    // And scrolling back draws none, giving the first two as drawn before
+    const back = drawing();
+    const after = result.current.draw(
+      props,
+      rows,
+      String,
+      always,
+      undefined,
+      back.draw,
+      { items: [0, 1] },
+    );
+    expect(back.drawn).toEqual([]);
+    expect(after[0]).toBe(before[0]);
+    expect(after[1]).toBe(before[1]);
+  });
+
+  it("draws again a row whose menu closed while it was left out, once scrolled back to", () => {
+    // Given every row drawn while the third row's menu is open
+    const props = { records: rows };
+    const { result, rerender } = rowsDrawn({
+      menuFor: { key: "c", place: "end" },
+    });
+    result.current.draw(props, rows, String, always, undefined, drawing().draw);
+    // When its menu closes while only the first row is drawn
+    rerender({ given: { menuFor: undefined } });
+    result.current.draw(
+      props,
+      rows,
+      String,
+      always,
+      undefined,
+      drawing().draw,
+      { items: [0] },
+    );
+    // Then scrolling back to it draws it again, but not the second
+    const back = drawing();
+    result.current.draw(props, rows, String, always, undefined, back.draw, {
+      items: [1, 2],
+    });
+    expect(back.drawn).toEqual(["c"]);
+  });
+
+  it("draws again the rows whose row index heard changes", () => {
+    // Given rows drawn with their row indices
+    const { result } = rowsDrawn();
+    const props = { records: rows };
+    result.current.draw(
+      props,
+      rows,
+      String,
+      always,
+      undefined,
+      drawing().draw,
+      {
+        ariaStarts: [2, 3, 4],
+      },
+    );
+    // When a heading comes before the second
+    const again = drawing();
+    result.current.draw(props, rows, String, always, undefined, again.draw, {
+      ariaStarts: [2, 4, 5],
+    });
+    // Then the second and third are drawn again
+    expect(again.drawn).toEqual(["b", "c"]);
+  });
 });

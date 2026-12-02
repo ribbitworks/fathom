@@ -315,6 +315,7 @@ export function monthGridTable<
     groupings,
     oneLevel: true,
     barFilters: [{ button: filter.button, column: inAnyMonth }],
+    drawsInView: true,
   };
 }
 
