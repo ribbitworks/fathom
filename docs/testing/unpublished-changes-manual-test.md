@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-24"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Unpublished Changes
@@ -18,6 +18,7 @@ Verifies:
 - That publishing and Discard all… in the top bar work.
 - That publishing leaves the changes the role in use can't make.
 - That one record's change is published from its row's menu and discarded from the menu in its details.
+- That publishing asks which value to keep when someone else changed it since, and publishes the one kept.
 
 [Drafts](drafts-manual-test.md) verifies drafts on the People and Lists pages, and [Drafts Page](drafts-page-manual-test.md) publishing and discarding chosen changes on the Drafts page.
 
@@ -291,6 +292,58 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The side panel stays open.
     - Her **Site** has no dot before it, in the table and in the side panel.
     - The top bar shows **Publish 2 changes**.
+  - **Notes:**
+
+**Afterwards:** Run Restore the Seed Data.
+
+### DRAFT-35: Publishing Asks Which Value to Keep
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DRAFT-34. Step `5887` signs in as another account, and step `3C00` as this one again.
+
+**Preconditions:** DRAFT-34's Afterwards done. Signed in with this account. **People** page open.
+
+- [ ] `A11B` Clear the search box above the table, and type `Viktoria Holmberg` in it.
+  - **Expected:** Her row is the only one in the table.
+  - **Notes:**
+
+- [ ] `248B` Select her **Position** cell, choose any other position, and write it down.
+  - **Expected:**
+    - Her **Position** reads the position written down, after a hollow yellow dot.
+    - The top bar shows **Publish 4 changes**.
+  - **Notes:**
+
+- [ ] `5887` Sign out, and sign in as the Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`.
+  - **Expected:** The top bar's right end reads "Second Engineering Operations Manager".
+  - **Notes:**
+
+- [ ] `957C` Select **Publish** in the top bar.
+  - **Expected:** A notification starting "Published" shows, and **Publish** is gone from the top bar.
+  - **Notes:**
+
+- [ ] `3C00` Sign out, and sign in as the Workforce Administrator, `engineering.operations.manager@fathom.test`.
+  - **Expected:** The top bar shows **Publish 4 changes**.
+  - **Notes:**
+
+- [ ] `D063` Select **Publish 4 changes** in the top bar.
+  - **Expected:**
+    - A dialog titled "Publish 4 changes?" opens.
+    - Its first line reads "Second Engineering Operations Manager changed 1 of these values since."
+    - Under it, "Viktoria Holmberg: **Position**", then "· was" and a position, in grey.
+    - Under that, two sides: on the left, the position written down in `248B`, after a hollow yellow dot, with "Unpublished" under it; on the right, another position, after a yellow dot, with "Second Engineering Operations Manager, waiting" under it.
+    - Under **Also published**, the other 3 changes.
+    - **Publish 4 changes** is greyed out, with "Choose which Position to keep first" under it.
+  - **Notes:**
+
+- [ ] `460B` Select the left side.
+  - **Expected:**
+    - The left side is filled in blue.
+    - **Publish 4 changes** is no longer greyed out, and the line under it is gone.
+  - **Notes:**
+
+- [ ] `4309` Select **Publish 4 changes**.
+  - **Expected:**
+    - The dialog closes, and a notification reads "Published 4 changes."
+    - Viktoria Holmberg's **Position** reads the position written down in `248B`, after a yellow dot.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.

@@ -98,7 +98,8 @@ export function ReasonedButton({
   align?: "start" | "end";
   Line?: ComponentType<ReasonLineProps>;
   id?: string;
-  onClick: () => void;
+  type?: "button" | "submit";
+  onClick?: () => void;
   children: ReactNode;
 } & Omit<ButtonProps, "children" | "disabled">) {
   const { control, line } = useTurnedOff(reason, Line);

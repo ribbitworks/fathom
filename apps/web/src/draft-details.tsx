@@ -24,7 +24,7 @@ import classes from "./pages.module.css";
 import { type Phrase, PhraseText, phraseText } from "./phrase.tsx";
 import { DraftDot } from "./status-mark.tsx";
 import { useTurnedOff } from "./turned-off.tsx";
-import { type DraftLike, draftWords } from "./draft-marks.ts";
+import { type DraftLike, draftHeading } from "./draft-marks.ts";
 import { type DetailKey } from "./people-rows.ts";
 import { linkablePeople } from "./linkable-records.ts";
 import { newPersonId, teamsTakenOn } from "./hire-fill.ts";
@@ -414,7 +414,7 @@ export function MenuDraftLines({
     <>
       <Menu.Label className={classes.draftHeading}>
         <DraftDot draft={{ ...draft, reason: undefined }} />
-        {draftWords({ ...draft, reason: undefined })}
+        {draftHeading({ ...draft, reason: undefined })}
       </Menu.Label>
       {draft.state === "rejected" && draft.reason !== undefined && (
         <Text fz="xs" px="sm" pb={4} className={classes.rejectedReason}>

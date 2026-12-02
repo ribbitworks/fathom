@@ -301,7 +301,7 @@ Proved by automated tests in `apps/web/src/planning-settings-page.test.tsx`.
 - [ ] `7CF7` Select the row menu of **Hours a day**.
   - **Expected:**
     - A menu headed **Planning settings** opens.
-    - Under the heading, a yellow dot and "Draft: changed".
+    - Under the heading, a yellow dot and "Waiting for approval".
     - Under that, "Hours a day from 8 to 4, by Engineering Operations Manager".
     - Then **Approve…** and **Reject…**, with no **Discard draft**.
     - No other row has a row menu.

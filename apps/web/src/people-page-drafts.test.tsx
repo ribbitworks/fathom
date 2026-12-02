@@ -63,7 +63,7 @@ describe("drafts", () => {
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Remove person" }),
     );
-    expect(await screen.findByText("Draft: removed")).toBeDefined();
+    expect(await screen.findByText("Waiting for approval")).toBeDefined();
     expect(
       fetch.mock.calls.map(([url, init]) => [url, init?.method]),
     ).toContainEqual(["/api/people/p2", "DELETE"]);

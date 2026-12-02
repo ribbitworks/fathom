@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   changedValue,
+  draftHeading,
   draftTip,
   draftWords,
   emptiedWords,
@@ -111,6 +112,23 @@ describe("a draft's words", () => {
     expect(emptiedWords("Needed by")).toBe("No needed by");
     expect(emptiedWords("Proposal ID")).toBe("No proposal ID");
     expect(noneInSentence("Fictional Score")).toBe("no Fictional Score");
+  });
+});
+
+describe("a draft's heading in its record's menu", () => {
+  it("says whether only the user sees it yet, or it waits for approval", () => {
+    expect(draftHeading({ state: "waiting", unpublished: true })).toBe(
+      "Unpublished",
+    );
+    expect(draftHeading({ action: "deleted", state: "waiting" })).toBe(
+      "Waiting for approval",
+    );
+  });
+
+  it("names what was rejected, as a rejected draft's words do", () => {
+    expect(
+      draftHeading({ action: "created", state: "rejected", unpublished: true }),
+    ).toBe("Rejected, added");
   });
 });
 

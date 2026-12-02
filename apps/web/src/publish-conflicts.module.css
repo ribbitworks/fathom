@@ -1,0 +1,34 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* The sides of a value to keep in the question publishing asks. */
+
+/* Each line of a side is cut short on one line, its whole text in its tip. */
+.sideLine {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Whose a side is, grey until chosen, then in the chosen side's own colour, a little faded, so it
+   stays readable on the fill. */
+.whose {
+  color: var(--mantine-color-dimmed);
+}
+
+.chosen .whose {
+  color: inherit;
+  opacity: 0.85;
+}
+
+/* The two sides share the width evenly, however long their values, each read from its left. */
+.side {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.sideLabel {
+  min-width: 0;
+  text-align: start;
+}

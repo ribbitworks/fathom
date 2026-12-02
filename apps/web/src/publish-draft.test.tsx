@@ -82,13 +82,15 @@ const publishFromMenu = async () => {
 const published = { drafts: { ...noDrafts(), lists: ["g1"] } };
 
 describe("publishing a draft from its record's menu", () => {
-  it("offers it before Discard draft, for the user's own unpublished draft", async () => {
+  it("offers it before Discard draft, for the user's own unpublished draft, headed Unpublished", async () => {
     renderPublishing([gadget("g1", { draft: unpublished })]);
 
     await userEvent.click(rowActions("Gadget g1"));
 
+    const menu = await screen.findByRole("menu");
+    expect(within(menu).getByText("Unpublished")).toBeDefined();
     expect(
-      within(await screen.findByRole("menu"))
+      within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
     ).toEqual(["Publish draft…", "Discard draft", "Remove gadget"]);
@@ -125,6 +127,60 @@ describe("publishing a draft from its record's menu", () => {
     ]);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
+  });
+
+  it("asks which value to keep in place of its own question, putting focus back on its row once cancelled", async () => {
+    // Given the user's draft, which goes with another of their changes, and someone else's change
+    // to the same value since
+    serverAnswers({
+      "GET /api/unpublished": () =>
+        Response.json({ changes: [change("g1", ["list g2"]), change("g2")] }),
+      "POST /api/unpublished/publish": () =>
+        Response.json(
+          {
+            error: "Someone else changed some of these since",
+            conflicts: [
+              {
+                recordType: "list",
+                recordId: "g1",
+                subject: "the gadget g1",
+                field: "code",
+                mine: { field: "code", oldValue: "OLD", newValue: "MINE" },
+                theirs: { field: "code", oldValue: "OLD", newValue: "THEIRS" },
+                state: "waiting",
+                by: "Fictional Other",
+                token: "t1",
+              },
+            ],
+          },
+          { status: 409 },
+        ),
+    });
+    renderPublishing([gadget("g1", { draft: unpublished })]);
+    await publishFromMenu();
+    const along = await screen.findByRole("dialog", {
+      name: "Publish 2 changes?",
+    });
+
+    // When it is published, and someone else changed a value since
+    await userEvent.click(
+      within(along).getByRole("button", { name: "Publish" }),
+    );
+
+    // Then the question about the value takes the first one's place
+    await screen.findByText("Fictional Other changed 1 of these values since.");
+    await waitFor(() => {
+      expect(screen.getAllByRole("dialog")).toHaveLength(1);
+    });
+
+    // And once cancelled, nothing is open, and focus is back on the row
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    await waitFor(() => {
+      expect(document.activeElement?.id).toMatch(/^cell-g1-/);
+    });
   });
 
   it("asks first when other changes go with it, naming them, then publishes them together", async () => {

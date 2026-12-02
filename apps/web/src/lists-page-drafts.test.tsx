@@ -588,7 +588,7 @@ describe("drafts on the Lists page", () => {
     renderApp("/lists/l5");
     await screen.findByRole("heading", { name: "Teams", level: 2 });
     const menu = await listMenu("Teams");
-    expect(within(menu).getByText("Draft: added")).toBeDefined();
+    expect(within(menu).getByText("Waiting for approval")).toBeDefined();
     expect(within(menu).getByText("Added by Fictional Editor")).toBeDefined();
     expect(within(menu).queryAllByRole("menuitem")).toEqual([]);
     // Only the divider under the list's name: no actions follow the draft's section.
