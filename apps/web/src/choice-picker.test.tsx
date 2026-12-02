@@ -337,4 +337,30 @@ describe("keys typed before the picker has focus", () => {
 
     expect(search.value).toBe("Alp");
   });
+
+  it("picks the first match with Enter when they opened it, before anything else is typed", async () => {
+    // Given a picker of one choice opened by keys that narrow it to Beta
+    const onDone = vi.fn();
+    render(
+      <MantineProvider theme={testTheme}>
+        <ChoicePicker
+          id="picker"
+          label="Teams"
+          options={options}
+          multiple={false}
+          initial={[]}
+          typed="Bet"
+          onDone={onDone}
+          onCancel={() => undefined}
+        />
+      </MantineProvider>,
+    );
+    screen.getByLabelText("Teams").focus();
+
+    // When Enter is pressed straight away
+    await userEvent.keyboard("{Enter}");
+
+    // Then Beta is picked
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(["b"], "enter");
+  });
 });
