@@ -3,7 +3,7 @@
 // A draft's details beside the Drafts table.
 
 import { areaWords } from "@fathom/shared";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Button, Stack, Text } from "@mantine/core";
 import { useEffect } from "react";
 import {
   heldWords,
@@ -20,6 +20,7 @@ import { PhraseList } from "./phrase.tsx";
 import type { Column } from "./record-table.ts";
 import {
   type RecordLinkItem,
+  PanelButtons,
   RecordLinkList,
   RecordSection,
   Row,
@@ -210,7 +211,7 @@ export function DraftPanel({
           )}
           <Stack gap="xs" align="flex-start">
             {actions !== undefined && (
-              <Group gap="xs">
+              <PanelButtons>
                 <Button
                   disabled={entry.needsOtherApprover}
                   onClick={actions.approve}
@@ -220,7 +221,7 @@ export function DraftPanel({
                 <Button variant="default" onClick={actions.reject}>
                   Reject…
                 </Button>
-              </Group>
+              </PanelButtons>
             )}
             {why !== undefined && (
               <Text fz="sm" c="dimmed">

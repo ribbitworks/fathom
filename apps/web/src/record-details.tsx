@@ -261,6 +261,15 @@ export function RecordPanel({
   );
 }
 
+// The buttons at a details panel's foot, after its sections, for its main actions, side by side.
+export function PanelButtons({ children }: { children: ReactNode }) {
+  return (
+    <Group gap="xs" align="flex-start">
+      {children}
+    </Group>
+  );
+}
+
 // A details panel's sections, one under another with room between, as every panel spaces them.
 export function DetailSections({ children }: { children: ReactNode }) {
   return <Stack gap="lg">{children}</Stack>;

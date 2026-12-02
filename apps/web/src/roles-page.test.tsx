@@ -332,6 +332,37 @@ describe("a role's details", () => {
     );
   });
 
+  it.each(["{Escape}", "Cancel"])(
+    "put focus back on Edit… once its dialog closes, by %s",
+    async (how) => {
+      // Given
+      serverAnswers({
+        "GET /api/session": roleEditor,
+        "GET /api/roles": roleList,
+        "GET /api/accounts": accountList,
+      });
+      renderApp("/roles");
+      const panel = await openDetails("Fictional Auditors");
+      const edit = within(panel).getByRole("button", { name: "Edit…" });
+      await userEvent.click(edit);
+      const editing = await screen.findByRole("dialog", {
+        name: "Edit Fictional Auditors",
+      });
+      // When
+      if (how === "Cancel") {
+        await userEvent.click(
+          within(editing).getByRole("button", { name: "Cancel" }),
+        );
+      } else {
+        await userEvent.keyboard(how);
+      }
+      // Then
+      await waitFor(() => {
+        expect(document.activeElement).toBe(edit);
+      });
+    },
+  );
+
   it("offer no Edit… to those who may only see roles", async () => {
     serverAnswers({
       "GET /api/session": roleViewer,

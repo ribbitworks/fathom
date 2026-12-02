@@ -7,12 +7,12 @@
 // reactivating it.
 
 import type { Account } from "@fathom/shared";
-import { Button, Group, Stack, Text } from "@mantine/core";
+import { Button, Stack, Text } from "@mantine/core";
 import { useEffect } from "react";
 import { type AccountRow, rolesText } from "./accounts-table.tsx";
 import { focusSoon } from "./focus.ts";
 import type { Column } from "./record-table.ts";
-import { RecordSection, Row } from "./record-details.tsx";
+import { PanelButtons, RecordSection, Row } from "./record-details.tsx";
 import { RecordKey } from "./record-key.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import { FactBox } from "./status-mark.tsx";
@@ -42,7 +42,7 @@ function AccountButtons({
 }) {
   const { control, line } = useTurnedOff(actions.deactivateRefused);
   return (
-    <Group gap="xs" align="flex-start">
+    <PanelButtons>
       <Button variant="default" onClick={actions.edit}>
         Edit…
       </Button>
@@ -63,7 +63,7 @@ function AccountButtons({
         </Button>
         {line}
       </WithReason>
-    </Group>
+    </PanelButtons>
   );
 }
 
