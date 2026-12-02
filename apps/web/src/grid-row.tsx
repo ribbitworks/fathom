@@ -43,6 +43,7 @@ import {
   type GridRecord,
   type RowTotals,
 } from "./record-table.ts";
+import { CellOpenButton } from "./row-controls.tsx";
 import { RowTick } from "./row-ticks.tsx";
 import {
   besideLive,
@@ -651,6 +652,16 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 !editingHere &&
                 nameCellControls(row)}
               {column.key !== table.nameColumn && mark}
+              {row.record !== undefined &&
+                !editingHere &&
+                column.opens?.offered(row.record) === true && (
+                  <CellOpenButton
+                    label={column.opens.label(row.record)}
+                    onOpen={() => {
+                      startEdit(cell);
+                    }}
+                  />
+                )}
               {changes && !editingHere && marksRows && (
                 <VisuallyHidden>
                   {live === undefined ? ", draft" : `, draft, live ${live}`}

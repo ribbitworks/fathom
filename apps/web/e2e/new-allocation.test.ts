@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of New allocation on Capacity's Allocations: opened from a row's menu, refusing Add with
-// no work, then saving a feature chosen as a draft and closing.
+// no work, then saving a feature chosen as a draft and closing; and opened from a month's pencil or
+// Enter on its cell.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";

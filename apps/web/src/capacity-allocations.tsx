@@ -3,7 +3,7 @@
 // Capacity's Allocations: people and planned hires as rows and months as columns, each cell holding
 // the features someone is allocated to that month, as approved, and as drafted for those who see
 // drafts, with each group's capacity and the whole organization's. Those who allocate add an
-// allocation from a row's menu, in the panel beside the grid.
+// allocation in the panel beside the grid, from a month's cell or a row's menu.
 
 import { type LoadMark, monthOf, monthsBetween } from "@fathom/shared";
 import { Menu } from "@mantine/core";
@@ -19,7 +19,6 @@ import { planChoicesQuery, projectPlanQuery } from "./projects.ts";
 import { releaseStreamsQuery } from "./releases.ts";
 import { newRecordQuestion, useDiscardQuestion } from "./discard-question.tsx";
 import { useNarrow } from "./side-panel.tsx";
-import { CellOpenButton } from "./row-controls.tsx";
 import { formatMonth } from "./day-formats.ts";
 import {
   allocationMonthsTable,
@@ -215,6 +214,7 @@ export function CapacityAllocations({
   const newFrom = (row: AllocationRow, month: string) =>
     `New allocation for ${allocatedOf(row).name} from ${formatMonth(month)}`;
   const opensFrom = (month: string) => ({
+    label: (row: AllocationRow) => newFrom(row, month),
     offered: (row: AllocationRow) => allocatableIn(row, month),
     open: (row: AllocationRow, focusBack: () => void) => {
       openNew(row, month, focusBack);
@@ -265,15 +265,6 @@ export function CapacityAllocations({
                   ? {
                       ...column,
                       opens: opensFrom(column.key),
-                      mark: (row: AllocationRow) =>
-                        allocatableIn(row, column.key) ? (
-                          <CellOpenButton
-                            label={newFrom(row, column.key)}
-                            onOpen={(focusBack) => {
-                              openNew(row, column.key, focusBack);
-                            }}
-                          />
-                        ) : undefined,
                     }
                   : column,
               ),
