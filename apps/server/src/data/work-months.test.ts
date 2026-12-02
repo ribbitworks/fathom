@@ -4,8 +4,13 @@
 // to: approved, and as drafts make the records it is read from.
 
 import { describe, expect, it } from "vitest";
-import type { Recorded } from "./draft-records.ts";
-import { type RecordsState, withVersion } from "./record-state.ts";
+import type { Draft, Recorded } from "./draft-records.ts";
+import {
+  type RecordKind,
+  type RecordsState,
+  stateOf,
+  withVersion,
+} from "./record-state.ts";
 import {
   feature,
   kindState,
@@ -23,6 +28,24 @@ import {
 
 const today = "2027-03-10";
 const reads = { readsProjects: true, today };
+
+// The state with the record given drafted to be removed, and that removal rejected.
+function removalRejected(
+  state: RecordsState,
+  type: RecordKind["type"],
+  id: string,
+): RecordsState {
+  const removing = withVersion(state, type, id, undefined);
+  const kind = stateOf(removing, type);
+  const draft = kind.drafts.get(id) as Draft;
+  return {
+    ...removing,
+    [type]: {
+      ...kind,
+      drafts: new Map([...kind.drafts, [id, { ...draft, state: "rejected" }]]),
+    },
+  };
+}
 
 // Streams with cycles in quarters from 2027, with the records given.
 const plan = (parts: Partial<RecordsState> = {}): RecordsState =>
@@ -113,6 +136,32 @@ describe("an activity's last month", () => {
       activityLastMonth(removing, ofProject, "live", reads),
       activityLastMonth(removing, ofProject, "drafted", reads),
     ]).toEqual(["2027-08", null]);
+  });
+
+  it("keeps a milestone or release whose removal was rejected, as it stays", () => {
+    const milestones = removalRejected(
+      plan({
+        milestone: kindState([
+          ["m-1", { projectId: "pr-1", date: "2027-08-20" }],
+        ]),
+      }),
+      "milestone",
+      "m-1",
+    );
+    const releases = removalRejected(
+      plan({
+        release: kindState([
+          ["r-1", release("Fictional Alpha", "2027-01-01", "2027-04-01")],
+        ]),
+      }),
+      "release",
+      "r-1",
+    );
+
+    expect([
+      activityLastMonth(milestones, ofProject, "drafted", reads),
+      activityLastMonth(releases, { releaseId: "r-1" }, "drafted", reads),
+    ]).toEqual(["2027-08", "2027-06"]);
   });
 
   it("is none for a project with no milestones, or a reader who can't read its project", () => {

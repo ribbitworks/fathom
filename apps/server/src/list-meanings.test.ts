@@ -290,6 +290,34 @@ describe("a list with meanings", () => {
     );
   });
 
+  it("counts another choice whose removal was rejected as still offered, as it stays", async () => {
+    // Given a second Proposed choice, live, whose removal an Approver rejected
+    const {
+      choices: [kept],
+    } = await addStates([
+      { label: unique("Fictional Requested"), meaning: "proposed" },
+    ]);
+    const keptId = String(kept?.id);
+    expect((await approve({ choices: [keptId] })).statusCode).toBe(200);
+    expect((await send("DELETE", choiceUrl(keptId))).statusCode).toBe(200);
+    const rejected = await send(
+      "POST",
+      "/api/drafts/rejection",
+      { choices: [keptId], reason: "Fictional reason" },
+      approver,
+    );
+    expect(rejected.statusCode, rejected.body).toBe(200);
+
+    // When the first Proposed choice is retired
+    const retired = await retire(proposed);
+
+    // Then it is allowed, as the other still offers Proposed
+    expect(retired.statusCode, retired.body).toBe(200);
+    // The other tests start from the list as Fathom builds it in.
+    await discardAll();
+    await test.connection.delete(listItems).where(eq(listItems.id, keptId));
+  });
+
   it("refuses publishing a discard once another editor's published retirement relies on the choice discarded", async () => {
     const other = await test.signedIn("workforce-administrator");
     const label = unique("Fictional Interviewing");

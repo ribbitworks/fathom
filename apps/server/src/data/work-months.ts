@@ -5,7 +5,7 @@
 import { cyclesOf, monthOf, projectDates } from "@fathom/shared";
 import type { Recorded } from "./draft-records.ts";
 import { milestoneDays } from "./project-kinds.ts";
-import { type RecordsState, stateOf, versionOf } from "./record-state.ts";
+import { keptVersion, type RecordsState, stateOf } from "./record-state.ts";
 import { text } from "./reporting.ts";
 import { endsOnIn, livePatterns, streamPatterns } from "./stream-cycles.ts";
 
@@ -20,7 +20,7 @@ const recordIn = (
 ): Recorded | undefined =>
   side === "live"
     ? stateOf(state, type).live.get(id)
-    : versionOf(state, type, id);
+    : keptVersion(state, type, id);
 
 const monthIn = (day: string | null): string | null =>
   day === null ? null : monthOf(day);

@@ -109,6 +109,42 @@ describe("columns", () => {
     });
   });
 
+  it("draws on a list whose removal was rejected, as it stays", async () => {
+    // Given a list whose removal an Approver rejected
+    const { cookie } = await editor();
+    const { list } = await listWith(cookie, ["A"]);
+    expect(
+      (await send(cookie, "DELETE", `/api/lists/${list.id}`)).statusCode,
+    ).toBe(200);
+    const approver = await test.signedIn("engineering-director");
+    const rejected = await send(
+      approver.cookie,
+      "POST",
+      "/api/drafts/rejection",
+      {
+        lists: [list.id],
+        reason: "Fictional reason",
+      },
+    );
+    expect(rejected.statusCode, rejected.body).toBe(200);
+
+    // When a column is drafted to draw on it
+    const response = await send(cookie, "POST", "/api/people/columns", {
+      name: unique("Column"),
+      listId: list.id,
+    });
+
+    // Then it is saved
+    expect(response.statusCode, response.body).toBe(201);
+    // The other tests approve every list's drafts, which a rejected one would refuse.
+    const discarded = await send(
+      cookie,
+      "DELETE",
+      `/api/lists/${list.id}/draft`,
+    );
+    expect(discarded.statusCode, discarded.body).toBe(200);
+  });
+
   it("refuses settings the people in Fathom do not fit", async () => {
     const { cookie } = await editor();
     const { field, choices, list } = await columnWith(cookie, ["A", "B"], {

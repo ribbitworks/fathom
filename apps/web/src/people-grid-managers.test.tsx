@@ -126,6 +126,22 @@ describe("managers and teams", () => {
     expect(manager?.choices.map(({ id }) => id)).toEqual(["p1"]);
   });
 
+  it("offers someone whose removal was rejected, as they stay", () => {
+    const manager = columnsFor([], [], [], true, [
+      person("p1", {
+        draft: {
+          action: "deleted",
+          changed: [],
+          live: { values: {}, links: {} },
+          state: "rejected",
+          madeBy: null,
+          madeAt: null,
+        },
+      }),
+    ]).find(({ key }) => key === "managerId");
+    expect(manager?.choices.map(({ id }) => id)).toEqual(["p1"]);
+  });
+
   it("shows live managers, teams and Left marks when only live people are shown", () => {
     const draft = { state: "waiting" as const, madeBy: null, madeAt: null };
     render(

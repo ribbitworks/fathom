@@ -135,6 +135,36 @@ export async function overPublished<
   });
 }
 
+// The records of one kind given that a draft removes, published or not, in one chunk of ids. A
+// published removal that was rejected keeps its record, which others may still link to.
+export async function removedByDrafts(
+  reader: Reader,
+  recordType: string,
+  ids: readonly string[],
+): Promise<Set<string>> {
+  const removing = new Set<string>();
+  const removals = [
+    { table: drafts, kept: ne(drafts.state, "rejected") },
+    { table: privateChanges, kept: undefined },
+  ];
+  for (const { table, kept } of removals) {
+    for (const { recordId } of await reader
+      .select({ recordId: table.recordId })
+      .from(table)
+      .where(
+        and(
+          eq(table.recordType, recordType),
+          eq(table.action, "deleted"),
+          inArray(table.recordId, [...ids]),
+          kept,
+        ),
+      )) {
+      removing.add(recordId);
+    }
+  }
+  return removing;
+}
+
 // The drafts of the people given, or of everyone, by person.
 export const readPersonDrafts = (
   reader: Reader,

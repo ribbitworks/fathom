@@ -627,13 +627,17 @@ export function chartDays(
 }
 
 // The planned hires a draft removes, as their drafts say, which only readers who see the hiring
-// plan's drafts are told.
+// plan's drafts are told; a removal that was rejected keeps the hire.
 export function hiresRemoved({
   people,
 }: Pick<OrgChart, "people">): ReadonlySet<string> {
   return new Set(
     people.flatMap(({ id, planned, draft }) =>
-      planned !== undefined && draft?.removed === true ? [id] : [],
+      planned !== undefined &&
+      draft?.removed === true &&
+      draft.state !== "rejected"
+        ? [id]
+        : [],
     ),
   );
 }

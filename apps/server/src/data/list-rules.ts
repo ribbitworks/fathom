@@ -51,6 +51,7 @@ import { isNamedByRecord } from "./records.ts";
 import {
   type ChoiceRow,
   draftedChoice,
+  keptChoice,
   draftedList,
   draftedOrder,
   listOfChoice,
@@ -383,7 +384,7 @@ const othersOffer = (
   kept: Kept,
 ) =>
   draftedOrder(state, listId).some(
-    (other) => other !== id && offers(draftedChoice(state, other), kept),
+    (other) => other !== id && offers(keptChoice(state, other), kept),
   );
 
 // Whether a list offers a choice for everything it keeps, as the state's drafts make it.

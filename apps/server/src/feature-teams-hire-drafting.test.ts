@@ -402,6 +402,25 @@ describe("a planned hire on a team, refused", () => {
     );
   });
 
+  it("joins once its removal is rejected, as it stays", async () => {
+    // Given a live planned hire whose removal an Approver rejected
+    const hire = await plannedHire();
+    await ok(await send(editor, "DELETE", `/api/planned-hires/${hire}`));
+    await ok(
+      await send(approver, "POST", "/api/drafts/rejection", {
+        plannedHires: [hire],
+        reason: "Fictional reason",
+      }),
+    );
+    const id = await liveTeam();
+
+    // When it is added to a team
+    const response = await change(id, { add: [hire] });
+
+    // Then it joins
+    expect(response.statusCode).toBe(200);
+  });
+
   it("joins while a draft changes something else about it", async () => {
     const hire = await plannedHire();
     await ok(

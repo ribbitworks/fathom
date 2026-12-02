@@ -25,6 +25,7 @@ import {
   type Proposal,
   projectDates,
   removalReasonsIn,
+  removedWhenApplied,
   type RecordType,
   sameDates,
   seesEmployment,
@@ -583,7 +584,7 @@ export async function readPlanChoices(
     featureTeams: teams.map((team) => ({
       ...team,
       colour: knownColour(team.colour),
-      retired: teamDrafts.get(team.id)?.action === "deleted",
+      retired: removedWhenApplied({ draft: teamDrafts.get(team.id) }),
     })),
   };
 }

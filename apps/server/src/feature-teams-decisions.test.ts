@@ -3,7 +3,7 @@
 // Integration tests for deciding feature teams' drafts: approving, rejecting, discarding and
 // resubmitting them, and publishing and discarding unpublished changes.
 
-import { featureTeamLeads, plannedHires } from "@fathom/db";
+import { featureTeamLeads, features, plannedHires } from "@fathom/db";
 import { type Unpublished } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -49,6 +49,35 @@ beforeAll(startFeatureTeamTests);
 afterAll(closeFeatureTeamTests);
 
 describe("discarding and resubmitting a team's draft", () => {
+  it("checks again what names a team whose rejected removal is sent again or approved", async () => {
+    // Given a live team whose removal an Approver rejected, which a feature names since
+    const id = await liveTeam();
+    await ok(await remove(id));
+    await ok(await reject(id));
+    const feature = unique("Fictional Feature");
+    const statusId = await builtInChoice(test.connection, "feature-statuses");
+    await test.connection
+      .insert(features)
+      .values({ name: feature, featureTeamId: id, statusId });
+    const named = `This feature team is named by the feature ${feature}; change that first`;
+
+    // When the removal is sent again, it is refused
+    const resent = await resubmit(id);
+    expect(resent.statusCode).toBe(409);
+    expect(errorOf(resent)).toBe(named);
+
+    // And when it was sent again before the feature named the team, approving it is refused
+    await test.connection.delete(features).where(eq(features.name, feature));
+    await ok(await resubmit(id));
+    await test.connection
+      .insert(features)
+      .values({ name: feature, featureTeamId: id, statusId });
+    const approving = await approve(id);
+    expect(approving.statusCode).toBe(409);
+    expect(errorOf(approving)).toBe(named);
+    await test.connection.delete(features).where(eq(features.name, feature));
+  });
+
   it("puts a changed team back as it is live", async () => {
     const name = unique("Fictional Feature Team");
     const id = await liveTeam({ name });

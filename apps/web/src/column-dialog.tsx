@@ -22,6 +22,7 @@ import {
   listLengths,
   personLengths,
   type Permission,
+  removedWhenApplied,
   seesLinkedTable,
   type Tier,
   sameName,
@@ -216,13 +217,14 @@ export function ColumnDialog({
     nameTaken("column"),
   );
   const shownProblem = tried || name !== "" ? problem : undefined;
-  // Retired lists, and lists drafted to be removed, are not offered, except the one the column
-  // already draws on. A list only drafted to be added is offered, and is approved with the column.
+  // Retired lists, and lists drafted to be removed unless the removal was rejected, are not offered,
+  // except the one the column already draws on. A list only drafted to be added is offered, and is
+  // approved with the column.
   const offered = lists
     .filter((list) => !policy.generalOnly || list.visibility === "general")
     .filter(
       (list) =>
-        (!list.retired && list.draft?.action !== "deleted") ||
+        (!list.retired && !removedWhenApplied(list)) ||
         list.id === field?.listId,
     );
   const needsList = type === "choice" && listId === null;

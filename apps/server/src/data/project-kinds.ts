@@ -18,6 +18,7 @@ import {
   unseenProject,
 } from "./release-kinds.ts";
 import {
+  keptVersion,
   type RecordKind,
   type RecordsState,
   shownIds,
@@ -59,7 +60,7 @@ export function milestoneDays(
       .filter((milestone) => milestone.projectId === projectId)
       .map(asDay),
     drafted: milestonesOf(state, projectId).flatMap((milestone) => {
-      const version = versionOf(state, "milestone", milestone);
+      const version = keptVersion(state, "milestone", milestone);
       return version === undefined ? [] : [asDay(version)];
     }),
   };

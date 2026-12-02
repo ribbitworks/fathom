@@ -33,6 +33,7 @@ import {
   readTeamDrafts,
 } from "./feature-team-reads.ts";
 import { recordType } from "./feature-team-records.ts";
+import { refuseRemovingNamed } from "./records.ts";
 import {
   type DayRefusal,
   type DayRefusals,
@@ -214,6 +215,9 @@ export async function approveTeamsIn(
       ...teamChanges(id, draft.action, before, team, actor.dataClasses),
     );
     if (team === undefined) {
+      // A removal sent again after it was rejected may meanwhile be named, as a rejected removal
+      // keeps the team.
+      await refuseRemovingNamed(transaction, "feature-team", [id], actor);
       await transaction.delete(featureTeams).where(eq(featureTeams.id, id));
       continue;
     }
