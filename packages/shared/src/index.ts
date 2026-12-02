@@ -623,6 +623,19 @@ export {
   timelineSchema,
 } from "./timeline.ts";
 export {
+  type Calculation,
+  calculatedDay,
+  calculatedSpan,
+  calculatedTypes,
+  calculationProblem,
+  calculationSchema,
+  columnsUsed,
+  type DaySource,
+  isCalculatedType,
+  type LengthSource,
+  type RowInputs,
+} from "./calculations.ts";
+export {
   type Duration,
   type DurationRefusal,
   durationRefusalWords,

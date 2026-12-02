@@ -46,6 +46,7 @@ describe("choice columns", () => {
       visibility: null,
       multiple: false,
       unit: null,
+      calculation: null,
       linkedTable: null,
     });
   });
@@ -109,6 +110,7 @@ describe("web link columns", () => {
       visibility: "confidential",
       multiple: false,
       unit: null,
+      calculation: null,
       linkedTable: null,
     });
   });
@@ -162,6 +164,7 @@ describe("note columns", () => {
       visibility: "personal",
       multiple: false,
       unit: null,
+      calculation: null,
       linkedTable: null,
     });
   });
@@ -213,6 +216,7 @@ describe("number columns", () => {
       visibility: "personal",
       multiple: false,
       unit: null,
+      calculation: null,
       linkedTable: null,
     });
   });
@@ -255,6 +259,7 @@ describe("checkbox columns", () => {
       visibility: "personal",
       multiple: false,
       unit: null,
+      calculation: null,
       linkedTable: null,
     });
   });
@@ -296,6 +301,7 @@ describe("text columns", () => {
       visibility: "general",
       multiple: false,
       unit: null,
+      calculation: null,
       linkedTable: null,
     });
   });
@@ -339,6 +345,7 @@ describe("date columns", () => {
       visibility: "personal",
       multiple: false,
       unit: null,
+      calculation: null,
       linkedTable: null,
     });
   });
@@ -392,6 +399,7 @@ describe("link columns", () => {
       visibility: "personal",
       multiple: true,
       unit: null,
+      calculation: null,
       linkedTable: "features",
     });
   });
@@ -452,6 +460,7 @@ describe("Duration columns", () => {
       visibility: "personal",
       multiple: false,
       unit: "wd",
+      calculation: null,
       linkedTable: null,
     });
   });
@@ -465,6 +474,45 @@ describe("Duration columns", () => {
     expect(duration.count({ amount: 1.5, unit: "mo" })).toBe(0);
     expect(duration.count({ amount: 2, unit: "wk", text: "2 wk" })).toBe(0);
     expect(duration.count({ date: "2026-03-14" })).toBe(0);
+  });
+});
+
+describe("calculated columns", () => {
+  const { calculated_date: calculatedDate } = columnTypes;
+  const calculation = {
+    start: { today: true },
+    add: { column: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f60" },
+  };
+
+  it("keep their calculation and a visibility of their own, and hold no value", () => {
+    expect(
+      calculatedDate.settings({ calculation, visibility: "personal" }),
+    ).toEqual({
+      type: "calculated_date",
+      listId: null,
+      visibility: "personal",
+      multiple: false,
+      unit: null,
+      calculation,
+      linkedTable: null,
+    });
+    expect(calculatedDate.count({ date: "2026-03-14" })).toBe(0);
+    expect(
+      calculatedDate.fits(
+        { listId: null, multiple: false, linkedTable: null },
+        { date: "2026-03-14" },
+        new Map(),
+      ),
+    ).toBe(false);
+    const live = noLiveValues();
+    calculatedDate.showLive(live, "f2", undefined);
+    expect(live).toEqual(noLiveValues());
+  });
+
+  it("keep no calculation for one recorded without a known one", () => {
+    expect(
+      calculatedDate.settings({ calculation: { start: "today" } }).calculation,
+    ).toBeNull();
   });
 });
 
@@ -515,6 +563,8 @@ describe("the values table's rows", () => {
         [],
         [{ durationAmount: 2, durationUnit: "wk" }],
       ],
+      ["calculated_date", [], [], [], [], [], [], [], [], []],
+      ["calculated_duration", [], [], [], [], [], [], [], [], []],
     ]);
   });
 });

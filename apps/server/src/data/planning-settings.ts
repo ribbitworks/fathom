@@ -16,8 +16,11 @@ import {
   type PlanningSettingsShown,
   changedSettings,
   effortConversionsOf,
+  type Weekday,
+  weekdaySchema,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
+import { z } from "zod";
 import {
   type Actor,
   requireAnyPermission,
@@ -97,6 +100,10 @@ export async function readHourSettings(reader: Reader) {
     bufferPercent,
   };
 }
+
+// The working days, as approved.
+export const readWorkingDays = async (reader: Reader): Promise<Weekday[]> =>
+  z.array(weekdaySchema).parse((await settingsRow(reader)).workingDays);
 
 export async function readEffortConversions(
   database: Database,

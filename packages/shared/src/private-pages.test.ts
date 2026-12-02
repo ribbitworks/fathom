@@ -74,6 +74,22 @@ describe("privateColumnRequestSchema", () => {
       ),
     ).toEqual(["A page can't link to a table"]);
   });
+
+  it("refuses a calculated column", () => {
+    expect(
+      messages(
+        privateColumnRequestSchema.safeParse({
+          name: "Due",
+          type: "calculated_date",
+          visibility: "general",
+          calculation: {
+            start: { today: true },
+            add: { length: { amount: 2, unit: "wk" } },
+          },
+        }),
+      ),
+    ).toEqual(["A page's columns can't be calculated"]);
+  });
 });
 
 describe("privatePageRequestSchema", () => {

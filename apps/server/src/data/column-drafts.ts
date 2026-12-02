@@ -57,6 +57,10 @@ import {
 } from "./drafts.ts";
 import { draftsUse } from "./drafted-values.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
+import {
+  refuseRemovingUsed,
+  refuseUnusableColumns,
+} from "./calculated-columns.ts";
 import { checkValuesFit, fieldChanges } from "./fields.ts";
 import { unseenDetails } from "./lists.ts";
 import { discardingNewList, draftNewList } from "./new-lists.ts";
@@ -105,6 +109,7 @@ const requested = (request: FieldRequest, tableName: unknown): Recorded => ({
   multiple: request.multiple,
   required: request.required,
   unit: request.unit ?? null,
+  calculation: request.calculation ?? null,
 });
 
 const sameType = "A column's type cannot change";
@@ -227,6 +232,7 @@ export async function createField(
     // A new list is General, as drafted above, and isn't in the state read before it.
     if (newList === undefined) refuseSensitivePlanColumn(state, field);
     refuseUnseenLinkedTable(actor, field);
+    refuseUnusableColumns(state, field);
     classifyDraft(actor, {
       live: false,
       name: request.name,
@@ -325,6 +331,7 @@ async function changeField(
   const after = { ...field, ...requested(request, field.tableName) };
   refuseUnseenTier(actor, state, after);
   refuseSensitivePlanColumn(state, after);
+  refuseUnusableColumns(state, after);
   classifyDraft(actor, {
     live: live !== undefined,
     name: String(field.name),
@@ -500,6 +507,7 @@ export async function deleteField(
 ): Promise<string | null> {
   return drafting(database, actor.user.id, async (transaction, state) => {
     const field = changeableField(actor, state, id, tableName);
+    refuseRemovingUsed(state, id, field.name);
     const live = state.fields.get(id);
     if (live === undefined) {
       await refuseDiscardingOthers(transaction, actor, "field", id);
