@@ -74,7 +74,12 @@ import { focusRecordCell } from "./grid-row.tsx";
 import type { LinkedColumn } from "./record-table.ts";
 import { fillHire } from "./hires.ts";
 import { isHire, noticeName, peopleAndHires } from "./people-rows.ts";
-import { type PeopleData, peopleQuery, peopleQueryOn } from "./people.ts";
+import {
+  type PeopleData,
+  peopleQuery,
+  peopleQueryOn,
+  useLinkedFeatures,
+} from "./people.ts";
 import { peopleRecordActions } from "./people-actions.ts";
 import { useSaving } from "./saving.ts";
 import type { ChangeView } from "./table-controls.tsx";
@@ -164,6 +169,7 @@ export function PeoplePage({
     [day, opened],
   );
   const query = useQuery(peopleQueryOn(day));
+  const linkedFeatures = useLinkedFeatures(query.data?.fields ?? []);
   const teamColourOf = useTeamColours();
   // Changes to rows, columns, and anything undated are made on today.
   const changesRows = canEdit && day === undefined;
@@ -393,6 +399,7 @@ export function PeoplePage({
     content = (
       <>
         <PeopleGrid
+          linkedFeatures={linkedFeatures}
           selected={shownId}
           closeSelected={closeShown}
           linkedColumn={linkedColumn}
@@ -434,9 +441,12 @@ export function PeoplePage({
                           query.data.order,
                           showDates,
                           query.data.people,
-                          !positionHidden,
-                          seesHiringPlan,
-                          canEditHires,
+                          {
+                            showPosition: !positionHidden,
+                            showHireDates: seesHiringPlan,
+                            canAddHires: canEditHires,
+                            linkedFeatures,
+                          },
                         )}
                         narrow={narrow}
                         notes={notes}

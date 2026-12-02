@@ -310,6 +310,7 @@ export async function approveRecordDrafts(
     transaction,
     "features",
     removed.filter(({ kind }) => kind.type === "feature").map(({ id }) => id),
+    approver,
   );
   for (const { kind, id } of removed.reverse()) {
     made.push(

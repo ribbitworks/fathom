@@ -17,6 +17,7 @@ import {
   type RemovalReasonRequest,
   removalReasonsAfter,
   withRemovalReason,
+  draftSight,
   type RecordRef,
   type RecordType,
 } from "@fathom/shared";
@@ -29,7 +30,8 @@ import {
   NotFoundError,
 } from "../errors.ts";
 import type { Added, Saved, Transaction } from "./changes.ts";
-import { type Recorded, unseenDraft } from "./draft-records.ts";
+import { draftFields, type Recorded, unseenDraft } from "./draft-records.ts";
+import { readColumnsState, unseenColumns } from "./column-state.ts";
 import { refuseFeatureFieldChanges } from "./feature-field-editors.ts";
 import { milestonesOf } from "./project-kinds.ts";
 import { text } from "./reporting.ts";
@@ -59,10 +61,15 @@ import {
 } from "./record-drafting.ts";
 import { withUsedRecords } from "./bound-drafts.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
-import { keptNote, readRecordsState } from "./records.ts";
+import { keptNote, noDraft, readRecordsState } from "./records.ts";
 import { hiddenPeople, shownPeople } from "./people-reads.ts";
 import { readToday } from "./settings.ts";
-import { planOut, type PlanRecords, reasonsOf } from "./project-reads.ts";
+import {
+  planOut,
+  type PlanRecords,
+  reasonsOf,
+  seenField,
+} from "./project-reads.ts";
 
 // Runs a change, and answers with every record as the editor now sees them.
 export async function changingPlan(
@@ -120,9 +127,10 @@ export async function addingPlan<Request>(
 }
 
 // Refuses deciding a project's or proposal's draft that gives or takes an owner the actor doesn't
-// see, as a feature team's draft naming someone hidden is refused, since the actor can't tell what
-// it does.
-export async function checkOwnersAsked(
+// see, as a feature team's draft naming someone hidden is refused, since the actor can't tell what it
+// does. A feature's or an activity's draft is judged by the shared rule for drafts seen in part: one
+// holding no field the actor sees is no draft to them, and one holding some is refused.
+export async function checkRecordsAsked(
   transaction: Transaction,
   actor: Actor,
   records: readonly RecordRef[],
@@ -146,7 +154,22 @@ export async function checkOwnersAsked(
     changes.filter((id): id is string => id !== null),
     today,
   );
-  if (hidden.size > 0) throw new ForbiddenError(unseenDraft);
+  const unseen = unseenColumns(await readColumnsState(transaction), actor);
+  const sights = decided.flatMap(({ type, id }) => {
+    const draft = stateOf(state, type).drafts.get(id);
+    return draft === undefined
+      ? []
+      : [
+          draftSight(
+            draftFields(stateOf(state, type).live.get(id), draft),
+            (field) => seenField(unseen, field),
+          ),
+        ];
+  });
+  if (sights.includes("none")) throw new NotFoundError(noDraft);
+  if (hidden.size > 0 || sights.includes("part")) {
+    throw new ForbiddenError(unseenDraft);
+  }
 }
 
 // The owner a request gives a record: the current one when the request names the owner the actor is
@@ -272,7 +295,7 @@ const proposalReads = (
   transaction: Transaction,
   maker: Actor,
   requests: readonly ProposalRequest[],
-) => columnReads(transaction, maker.user.id, "proposals", requests);
+) => columnReads(transaction, maker, "proposals", requests);
 
 // A proposal as a request makes it, with the owner it is given, and its values in Proposals' added
 // columns, from the version shown, if any.
@@ -337,7 +360,7 @@ const featureReads = (
   transaction: Transaction,
   maker: Actor,
   requests: readonly FeatureRequest[],
-) => planningReads(transaction, maker.user.id, "features", requests);
+) => planningReads(transaction, maker, "features", requests);
 
 // A feature as a request makes it: its planning fields, then its customers and target cycle.
 async function featureRecord(

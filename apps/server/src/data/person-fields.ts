@@ -42,6 +42,8 @@ import {
   isNote,
   isNumber,
   isText,
+  seesColumn,
+  seesLinksTo,
   typeOf,
 } from "./column-types.ts";
 import { recordEvents } from "./history.ts";
@@ -63,6 +65,7 @@ import {
 export type PersonRow = typeof people.$inferSelect;
 
 export const noPerson = "There is no such person";
+const noColumn = "There is no such column";
 export const detailFields = [
   "preferredName",
   "employeeId",
@@ -103,11 +106,40 @@ export function personTier(columns: TableColumns) {
   return (field: string): Tier => tiers.get(field) ?? "general";
 }
 
+// The required columns among those given that an editor must fill in: those they see, by the
+// shared rule, or any of a private page, whose maker's own sight is checked as the page is saved. A
+// column the editor can't see holds nothing they can give, so it is never named to them.
+export const requiredOf = (
+  editor: Pick<Actor, "permissions">,
+  columns: readonly ColumnInfo[],
+): ColumnInfo[] =>
+  columns.filter(
+    (column) =>
+      column.required &&
+      (column.pageId !== null || seesColumn(editor.permissions, column)),
+  );
+
+// The value fields of the columns given that the actor doesn't see, by the shared rule.
+export const unseenColumnFields = (
+  actor: Actor,
+  columns: readonly ColumnInfo[],
+): Set<string> =>
+  new Set(
+    columns
+      .filter((column) => !seesColumn(actor.permissions, column))
+      .map(({ id }) => valueField(id)),
+  );
+
 // Whether an actor sees a field of a person's draft: a detail, or a value in one of the columns
-// given, of a class the actor sees. Deciding a draft needs every field it holds seen.
+// given that they see, of a class the actor sees. Deciding a draft needs every field it holds seen.
 export function seesPersonField(actor: Actor, columns: TableColumns) {
   const tierOf = personTier(columns);
-  const shown = new Set(columns.map(({ id }) => valueField(id)));
+  const unseen = unseenColumnFields(actor, columns);
+  const shown = new Set(
+    columns
+      .map(({ id }) => valueField(id))
+      .filter((field) => !unseen.has(field)),
+  );
   return (field: string): boolean =>
     (fieldOfValue(field) === null || shown.has(field)) &&
     seesSensitivity(actor, tierOf(field));
@@ -257,6 +289,12 @@ const columnValueReaders: {
   durations: durationsOf,
 };
 
+// A record's values in every column, as recorded.
+export const valueFieldsOf = (record: Recorded): Recorded =>
+  Object.fromEntries(
+    Object.entries(record).filter(([field]) => fieldOfValue(field) !== null),
+  );
+
 // A person's or planned hire's values in each map, by column, as recorded, in only the columns
 // shown.
 export const columnValuesOf = (
@@ -401,7 +439,7 @@ function checkedOfType<Asked>(
       ([fieldId, asked]): [string, unknown] => {
         const column = columns.find(({ id }) => id === fieldId);
         if (column?.type !== type) {
-          throw new BadRequestError("There is no such column");
+          throw new BadRequestError(noColumn);
         }
         return [valueField(fieldId), recorded(asked, column)];
       },
@@ -440,6 +478,7 @@ const checkedNumbers = (
 // against its column, given the choices asked for, and every required column must then hold one.
 export async function askedColumnValues(
   reader: Reader,
+  editor: Pick<Actor, "permissions">,
   columns: readonly ColumnInfo[],
   known: readonly ChoiceRow[],
   request: SomeRequestedColumnValues & {
@@ -459,13 +498,10 @@ export async function askedColumnValues(
     ...Object.fromEntries(
       [...chosen].map(([fieldId, ids]) => [valueField(fieldId), ids]),
     ),
-    ...(await checkedColumnValues(reader, columns, request)),
+    ...(await checkedColumnValues(reader, editor, columns, request)),
   };
-  for (const column of columns) {
-    if (
-      column.required &&
-      typeOf(column).count(values[valueField(column.id)]) === 0
-    ) {
+  for (const column of requiredOf(editor, columns)) {
+    if (typeOf(column).count(values[valueField(column.id)]) === 0) {
       throw new BadRequestError(`${column.name} must be filled in`);
     }
   }
@@ -544,12 +580,25 @@ const columnValueCheckers: {
   durations: checkedDurations,
 };
 
-// The values asked for in each map, as recorded, checked in turn.
+// The values asked for in each map, as recorded, checked in turn. A column linking to a table the
+// editor doesn't see is not there for them.
 export async function checkedColumnValues(
   reader: Reader,
+  editor: Pick<Actor, "permissions">,
   columns: readonly ColumnInfo[],
   requested: SomeRequestedColumnValues,
 ): Promise<Recorded> {
+  if (
+    Object.keys(requested.linked ?? {}).some(
+      (id) =>
+        !seesLinksTo(
+          editor.permissions,
+          columns.find((column) => column.id === id)?.linkedTable,
+        ),
+    )
+  ) {
+    throw new BadRequestError(noColumn);
+  }
   await refuseUnknownRecords(reader, columns, requested.linked);
   // Only a type parameter lets the compiler match each map's checker to the values asked for in it.
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
@@ -606,11 +655,12 @@ export async function peopleFitColumns(
 
 // Refuses a person missing a required column's value, or with dates out of order.
 export function checkComplete(
+  editor: Pick<Actor, "permissions">,
   columns: readonly ColumnInfo[],
   person: Recorded,
 ): void {
-  for (const column of columns) {
-    if (column.required && person[valueField(column.id)] === undefined) {
+  for (const column of requiredOf(editor, columns)) {
+    if (person[valueField(column.id)] === undefined) {
       throw new BadRequestError(`${column.name} must be filled in`);
     }
   }

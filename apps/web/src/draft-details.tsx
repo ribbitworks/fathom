@@ -7,7 +7,9 @@ import {
   builtInFieldNames,
   type ChangedField,
   type ChangeValue,
+  type Choice,
   type Field,
+  type LinkedTable,
   type List,
   type Person,
   type PersonDraft,
@@ -117,7 +119,14 @@ export function personDraftFields(
   lists: readonly List[],
   // Absent where the people are not to hand, when an old manager goes unnamed.
   people?: readonly Person[],
+  // The features a Record column may link to, for a role that sees them.
+  features: readonly Choice[] = [],
 ): DraftField[] {
+  // The records a Record column offers, by the table it links to.
+  const linkedChoices: Record<LinkedTable, () => readonly Choice[]> = {
+    people: () => linkablePeople(people ?? [], lists, today()),
+    features: () => features,
+  };
   return draft.changed.flatMap((key): DraftField[] => {
     // Only a planned hire's draft fills it, naming the person only to those who see them, then the
     // feature teams the person joins and leads, to those who see feature teams.
@@ -197,9 +206,9 @@ export function personDraftFields(
     // A choice may come from any list, as the column's may have changed.
     const column = {
       choices:
-        field?.type === "record"
-          ? linkablePeople(people ?? [], lists, today())
-          : lists.flatMap(({ choices }) => choices),
+        field?.linkedTable == null
+          ? lists.flatMap(({ choices }) => choices)
+          : linkedChoices[field.linkedTable](),
     };
     const kind = cellKinds[field?.type ?? "choice"];
     const words = (from: PersonDraft["live"]) =>

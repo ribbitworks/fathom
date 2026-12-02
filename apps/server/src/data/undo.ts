@@ -489,7 +489,7 @@ async function undoIn(
   if (personDrafts.length > 0) {
     await undoPersonDrafts(
       transaction,
-      actor.user.id,
+      actor,
       await columnsWithAdded(transaction, actor.user.id),
       personDrafts,
       hireDrafts.map(({ id }) => id),

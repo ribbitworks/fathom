@@ -29,7 +29,7 @@ import {
   draftNames,
   type DraftSelection,
   mayDecide,
-  unseenPeople,
+  unseenDrafts,
   waitsForRejected,
   without,
 } from "./drafts.ts";
@@ -222,7 +222,7 @@ function loadedEntries(
   const takesAlongOthers = new Map<string, boolean>();
   const unseen = ({ selects }: Entry) =>
     unseenInDrafts(selects, listsData, unchangeable) ??
-    unseenPeople(selects, peopleData);
+    unseenDrafts(selects, peopleData, drafted.columns.records);
   const reading = {
     waits: ({ state, selects }: Entry) =>
       state === "waiting" &&

@@ -160,6 +160,31 @@ export const releaseTakesNoActivity = (
   stream: { retired: boolean },
 ) => release.draft?.action === "deleted" || stream.retired;
 
+// What New activity starts with on Activities, as filteredOwner sets out, from the projects and the
+// release streams' releases that take a new activity.
+export const newActivityStart = (
+  filters: View["filters"],
+  projects: readonly Project[],
+  streams: readonly {
+    retired: boolean;
+    releases: readonly { id: string; draft?: { action: string } | undefined }[];
+  }[],
+): FormValues =>
+  filteredOwner(filters, (owner, id) =>
+    owner === "projectId"
+      ? projects.some(
+          (project) =>
+            project.id === id &&
+            !projectActivityFields.takesNoActivity(project),
+        )
+      : streams.some((stream) =>
+          stream.releases.some(
+            (release) =>
+              release.id === id && !releaseTakesNoActivity(release, stream),
+          ),
+        ),
+  );
+
 export const listingActivities = <Rec extends GridRecord, Change>(
   columns: readonly Column<Rec, Change>[],
   row: ActivityRow<Rec> | undefined,

@@ -71,16 +71,18 @@ You can add your own columns to Activities if your role edits features and sees 
 
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Link to another table**, **Web link** or **Note**. A **Text** column holds plain text, a **Date** column a day, a **Duration** column a length, such as 2 wk, and a **Checkbox** column a tick box, for each activity. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, and [People](people.md#tick-a-box) for ticking a box.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Record**, **Web link** or **Note**. A **Text** column holds plain text, a **Date** column a day, a **Duration** column a length, such as 2 wk, and a **Checkbox** column a tick box, for each activity. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, and [People](people.md#tick-a-box) for ticking a box.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees activities sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead. Give the list a name, then type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. To take one out, select **Remove** in its **⋯** menu. The new list is approved with the column.
 1. To let each activity hold more than one of the list's choices, tick **Several choices**.
-1. If you chose **Link to another table**, its **Table** is **Features**. To let each activity link to more than one feature, tick **Several records**.
-1. Unless it's a **Checkbox** column, tick **Required** if every activity must have a value in it.
+1. If you chose **Record**, choose its **Table**: **People** or **Features**. It starts on **Features**. To let each activity link to more than one record, tick **Several records**.
+1. Unless it's a **Checkbox** column, tick **Required** if every activity must have a value in it. A required column linking to **People** is required only of those whose role sees People.
 1. Select **Add column**.
 
-A **Link to another table** column names each linked feature. In the activity's details, select a linked name to open that feature.
+A **Record** column names each linked feature or person. In the activity's details, select a linked name to open that feature on Features, or that person on People.
+
+A column linking to **People** shows only to roles that see People too. Everyone else doesn't see it, its values or its changes.
 
 You can fill the new column's cells straight away. Whoever approves features approves Activities' columns too, with any list made with **New list**.
 

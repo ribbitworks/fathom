@@ -8,10 +8,12 @@ import type { Reader } from "@fathom/db";
 import {
   capacityModeNeeds,
   type ClassifiedView,
+  type ColumnTable,
   type PageNeeds,
   pageNeeds,
   type ViewTable,
 } from "@fathom/shared";
+import { columnsWithAdded } from "./added-columns.ts";
 import { type ClassedColumn, columnClasses, readColumns } from "./values.ts";
 import {
   addedFields,
@@ -30,14 +32,24 @@ async function draftedColumns(
   return addedFields(state).map((id) => {
     // A column drafted to be added is always as its draft makes it.
     const field = draftedField(state, id) as Recorded;
-    return [id, { name: String(field.name), tier: columnTier(state, field) }];
+    return [
+      id,
+      {
+        name: String(field.name),
+        tier: columnTier(state, field),
+        table: "people",
+        linkedTable: (field.linkedTable as string | null | undefined) ?? null,
+      },
+    ];
   });
 }
 
 // A table's columns as its views are checked against: those of each class, by key, and whether a
 // key not among them is a General column of the table's own, as on tables whose columns are all
 // General, which their pages check. A table any of whose columns may be given a class beyond
-// General lists every column instead, so a view on one is checked.
+// General lists every column instead, so a view on one is checked, and a table whose columns may
+// link to another table lists its added columns, with the table each links to. Columns published
+// as drafted to be added are listed too, since a view may already use them.
 export interface ViewColumns {
   classed: ReadonlyMap<string, ClassedColumn>;
   open: boolean;
@@ -63,6 +75,31 @@ const generalTable = (opens: PageNeeds): ViewTableRules => ({
   columns: allGeneral,
 });
 
+// A table of the plan whose added columns are General, but may link to People, which some of its
+// readers don't see.
+const linkingTable = (
+  opens: PageNeeds,
+  table: Exclude<ColumnTable, "people">,
+): ViewTableRules => ({
+  opens,
+  columns: async (reader) => ({
+    classed: new Map(
+      (await columnsWithAdded(reader, undefined, false, table)).map(
+        (column) => [
+          column.id,
+          {
+            name: column.name,
+            tier: column.tier,
+            table,
+            linkedTable: column.linkedTable,
+          },
+        ],
+      ),
+    ),
+    open: true,
+  }),
+});
+
 export const viewTables: Record<ViewTable, ViewTableRules> = {
   people: {
     opens: pageNeeds.people,
@@ -74,8 +111,8 @@ export const viewTables: Record<ViewTable, ViewTableRules> = {
       open: false,
     }),
   },
-  features: generalTable(pageNeeds.features),
-  activities: generalTable(pageNeeds.activities),
+  features: linkingTable(pageNeeds.features, "features"),
+  activities: linkingTable(pageNeeds.activities, "activities"),
   projects: generalTable(pageNeeds.projects),
   proposals: generalTable(pageNeeds.projects),
   customers: generalTable(pageNeeds.projects),

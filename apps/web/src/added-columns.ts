@@ -37,7 +37,7 @@ import { asText } from "./table-rows.ts";
 import type { CellValue, ColumnUnit } from "./table-view.ts";
 import { decimalTo } from "./numbers.ts";
 
-// The records a table's Link to another table columns offer, by the table they're in, each named as
+// The records a table's Record columns offer, by the table they're in, each named as
 // its cell shows it.
 export type LinkableRecords = Readonly<
   Partial<Record<LinkedTable, readonly Choice[]>>
@@ -65,7 +65,7 @@ export const kept = <Value>(
   );
 
 // A column's type is the kind of its cells, and its choices and class are those of the list it
-// draws on, unless it has a class of its own; a Link to another table column's choices are the
+// draws on, unless it has a class of its own; a Record column's choices are the
 // records of the table it links to.
 export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
   field: Field,

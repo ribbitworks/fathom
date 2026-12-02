@@ -43,7 +43,31 @@ export const draftShape = {
   // discarded, or their role discards it whoever changed it, as one that may change cycles does a
   // draft of a schedule's cycles. Others reject it instead.
   discardable: z.boolean().optional(),
+  // Set, for a role that approves its kind, on a draft holding details the role can't see, such as
+  // a fill's or a value in a column the role doesn't see, which another approver must decide.
+  holdsUnseen: z.literal(true).optional(),
 };
+
+// How much of a draft a reader sees, given the fields it holds: none of them, when it is no draft
+// to them; part, when another approver must decide it; or all, as of a draft holding no fields,
+// such as a discard someone hasn't published.
+export type DraftSight = "none" | "part" | "all";
+
+// The mark a draft seen in part carries: only for a role that approves its kind, for which trying
+// to decide it would tell as much, so nobody else learns there is more to it.
+export const unseenMark = (
+  sight: DraftSight,
+  approves: boolean,
+): { holdsUnseen?: true } =>
+  approves && sight === "part" ? { holdsUnseen: true } : {};
+
+export function draftSight(
+  fields: readonly string[],
+  seen: (field: string) => boolean,
+): DraftSight {
+  if (fields.every(seen)) return "all";
+  return fields.some(seen) ? "part" : "none";
+}
 
 // Who holds a record by having unpublished changes to it, by name, when it is someone other than
 // the user: until they publish or discard them, the user sees the record as published and cannot

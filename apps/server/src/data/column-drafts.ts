@@ -81,10 +81,12 @@ import {
   refuseHeldIn,
   refuseSensitivePlanColumn,
   refuseUnseenLinkedTable,
+  seesLinksOf,
   table,
   toBeRemoved,
   toFieldOut,
 } from "./column-state.ts";
+import { seesLinksTo } from "./column-types.ts";
 
 const drafting = <Result>(
   database: Database,
@@ -107,7 +109,7 @@ const requested = (request: FieldRequest, tableName: unknown): Recorded => ({
 
 const sameType = "A column's type cannot change";
 
-const sameTable = "A link column's table cannot change";
+const sameTable = "A Record column's table cannot change";
 
 const listsOnLists = "A list for this table's columns is made on Lists";
 
@@ -224,7 +226,7 @@ export async function createField(
     refuseUnseenTier(actor, state, field);
     // A new list is General, as drafted above, and isn't in the state read before it.
     if (newList === undefined) refuseSensitivePlanColumn(state, field);
-    refuseUnseenLinkedTable(field);
+    refuseUnseenLinkedTable(actor, field);
     classifyDraft(actor, {
       live: false,
       name: request.name,
@@ -259,11 +261,16 @@ export async function createField(
 
 // A column as its draft makes it, refusing one that does not exist or is drafted to be removed.
 function changeableField(
+  actor: Actor,
   state: ColumnsState,
   id: string,
   tableName: ColumnTable,
 ): Recorded {
-  if (!fieldExists(state, id) || !isOnTable(state, id, tableName)) {
+  if (
+    !fieldExists(state, id) ||
+    !isOnTable(state, id, tableName) ||
+    !seesLinksOf(state, actor, id)
+  ) {
     throw new NotFoundError(noField);
   }
   refuseHeldIn(state.held.fields.get(id));
@@ -293,7 +300,7 @@ async function changeField(
   request: FieldRequest,
   tableName: ColumnTable,
 ): Promise<Saved<Field>> {
-  const field = changeableField(state, id, tableName);
+  const field = changeableField(actor, state, id, tableName);
   const live = state.fields.get(id);
   const unseen = unseenDetails(String(field.name));
   refuseUnseenTier(actor, state, field, unseen);
@@ -401,8 +408,12 @@ export async function moveColumnClass(
       .from(fields)
       .where(eq(fields.id, id))
       .for("update");
-    // A private page's column is its maker's alone, so for everyone else it is not there.
-    if (row !== undefined && row.pageId !== null) {
+    // A private page's column is its maker's alone, so for everyone else it is not there, as a
+    // column linking to a table the actor doesn't see isn't.
+    if (
+      row !== undefined &&
+      (row.pageId !== null || !seesLinksTo(actor.permissions, row.linkedTable))
+    ) {
       throw new NotFoundError(noField);
     }
     const state = await readColumnsState(transaction, actor.user.id);
@@ -488,7 +499,7 @@ export async function deleteField(
   tableName: ColumnTable = table,
 ): Promise<string | null> {
   return drafting(database, actor.user.id, async (transaction, state) => {
-    const field = changeableField(state, id, tableName);
+    const field = changeableField(actor, state, id, tableName);
     const live = state.fields.get(id);
     if (live === undefined) {
       await refuseDiscardingOthers(transaction, actor, "field", id);
@@ -517,8 +528,15 @@ export interface ColumnDraftTarget {
   table?: ColumnTable;
 }
 
-function draftOf(state: ColumnsState, target: ColumnDraftTarget): Draft {
-  if (!isOnTable(state, target.id, target.table ?? table)) {
+function draftOf(
+  actor: Actor,
+  state: ColumnsState,
+  target: ColumnDraftTarget,
+): Draft {
+  if (
+    !isOnTable(state, target.id, target.table ?? table) ||
+    !seesLinksOf(state, actor, target.id)
+  ) {
     throw new NotFoundError("There is no such draft");
   }
   refuseHeldIn(state.held.fields.get(target.id));
@@ -535,7 +553,7 @@ export async function discardColumnDraft(
 ): Promise<string | null> {
   return drafting(database, maker.user.id, async (transaction, state) => {
     const { id } = target;
-    const draft = draftOf(state, target);
+    const draft = draftOf(maker, state, target);
     await refuseDiscardingOthers(transaction, maker, "field", id);
     // A column not live is only drafted to be added, so its draft holds all its settings.
     if (!state.fields.has(id)) {
@@ -572,7 +590,7 @@ export async function resubmitColumnDraft(
 ): Promise<string | null> {
   return drafting(database, maker.user.id, async (transaction, state) => {
     const { id } = target;
-    const draft = draftOf(state, target);
+    const draft = draftOf(maker, state, target);
     requireRejected(draft);
     refuseResubmitting(maker, state, id);
     await reopened(transaction, "field", id);

@@ -13,7 +13,9 @@ import {
   type ValuedDraft,
   type BuiltInList,
   type PlanTable,
+  draftSight,
   knownColour,
+  unseenMark,
   type List,
   meaningSchema,
   type Milestone,
@@ -31,10 +33,16 @@ import { asc } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { listChoices } from "./built-in-lists.ts";
 import type { Transaction } from "./changes.ts";
-import type { Recorded } from "./draft-records.ts";
+import { type Draft, draftFields, type Recorded } from "./draft-records.ts";
 import { staffedWork } from "./allocations.ts";
+import { seenHolds } from "./drafts.ts";
 import { readTeamDrafts } from "./feature-team-reads.ts";
-import { readColumnsOut } from "./column-state.ts";
+import {
+  type ColumnsState,
+  readColumnsOut,
+  readColumnsState,
+  unseenColumns,
+} from "./column-state.ts";
 import { liveValuesOf } from "./column-types.ts";
 import { readListsWithin } from "./list-reads.ts";
 import { columnValuesOf, valuesOf } from "./person-fields.ts";
@@ -42,6 +50,7 @@ import { milestoneDays, milestonesOf } from "./project-kinds.ts";
 import { text } from "./reporting.ts";
 import { fieldOfValue } from "./values.ts";
 import {
+  type KindState,
   linkedIds,
   type RecordsState,
   shownIds,
@@ -127,8 +136,14 @@ export async function planColumnsOut(
   transaction: Transaction,
   viewer: Actor,
   table: PlanTable,
+  state: ColumnsState,
 ): Promise<PlanColumns> {
-  const { fields, order } = await readColumnsOut(transaction, viewer, table);
+  const { fields, order } = await readColumnsOut(
+    transaction,
+    viewer,
+    table,
+    state,
+  );
   const drawnOn = new Set(
     fields.flatMap((field) => [field.listId, field.draft?.live.listId]),
   );
@@ -205,19 +220,22 @@ function projectOut(
 }
 
 // A record's values in its table's added columns, and its draft naming them by column, as the
-// viewer sees them.
+// viewer sees them, with the mark its draft carries if the viewer sees only part of it.
 function valuedOut(
   state: RecordsState,
   makers: Makers,
   type: RecordType,
   id: string,
+  mark: { holdsUnseen?: true },
 ) {
   const record = shownVersion(state, type, id) as Recorded;
   const { draft, ...heldBy } = recordExtras(state, makers, type, id);
   return {
     values: Object.fromEntries(valuesOf(record)),
     ...columnValuesOf(record),
-    ...(draft === undefined ? {} : { draft: columnDraftOf(draft) }),
+    ...(draft === undefined
+      ? {}
+      : { draft: { ...columnDraftOf(draft), ...mark } }),
     ...heldBy,
   };
 }
@@ -244,7 +262,8 @@ function proposalOut(
     statusId: String(proposal.statusId),
     featureIds: linkedIds(proposal, "featureIds"),
     removalReasons: reasonsOf(proposal),
-    ...valuedOut(state, makers, "proposal", id),
+    // Proposals' columns link to no table, so none of a proposal's draft is hidden.
+    ...valuedOut(state, makers, "proposal", id, {}),
   };
 }
 
@@ -255,6 +274,7 @@ export function planningOut(
   staffed: ReturnType<typeof staffedWork>,
   type: "feature" | "activity",
   id: string,
+  markOf: (id: string) => { holdsUnseen?: true },
 ) {
   const record = shownVersion(state, type, id) as Recorded;
   return {
@@ -273,7 +293,7 @@ export function planningOut(
     note: text(record.note),
     staffed: staffed.drafted.has(id),
     staffedLive: staffed.live.has(id),
-    ...valuedOut(state, makers, type, id),
+    ...valuedOut(state, makers, type, id, markOf(id)),
   };
 }
 
@@ -282,10 +302,11 @@ function featureOut(
   makers: Makers,
   staffed: ReturnType<typeof staffedWork>,
   id: string,
+  markOf: (id: string) => { holdsUnseen?: true },
 ): Feature {
   const feature = shownVersion(state, "feature", id) as Recorded;
   return {
-    ...planningOut(state, makers, staffed, "feature", id),
+    ...planningOut(state, makers, staffed, "feature", id, markOf),
     customerIds: linkedIds(feature, "customerIds"),
     targetStreamId: text(feature.targetStreamId),
     targetCycle: text(feature.targetCycle),
@@ -297,10 +318,11 @@ function activityOut(
   makers: Makers,
   staffed: ReturnType<typeof staffedWork>,
   id: string,
+  markOf: (id: string) => { holdsUnseen?: true },
 ): Activity {
   const activity = shownVersion(state, "activity", id) as Recorded;
   return {
-    ...planningOut(state, makers, staffed, "activity", id),
+    ...planningOut(state, makers, staffed, "activity", id, markOf),
     releaseId: text(activity.releaseId),
     projectId: text(activity.projectId),
   };
@@ -370,13 +392,69 @@ const without = <Value>(
 ): Record<string, Value> =>
   Object.fromEntries(Object.entries(object).filter(([name]) => name !== key));
 
+// Whether a field is a record's own, or a value in a column not among those hidden.
+export const seenField = (hidden: ReadonlySet<string>, field: string) => {
+  const column = fieldOfValue(field);
+  return column === null || !hidden.has(column);
+};
+
+// The plan's records as a reader sees them, without the values of the columns hidden from them,
+// live and in drafts. A draft holding only hidden fields, and the hold of one, are no draft to
+// them, as the shared rule for drafts seen in part sets out. One holding some is kept, named among
+// those seen in part, without its rejection's reason, which may name what they can't see.
+function withoutColumns(
+  state: RecordsState,
+  hidden: ReadonlySet<string>,
+): { state: RecordsState; partlySeen: ReadonlySet<string> } {
+  const partlySeen = new Set<string>();
+  if (hidden.size === 0) return { state, partlySeen };
+  const seen = (field: string) => seenField(hidden, field);
+  const kept = (record: Recorded): Recorded =>
+    Object.fromEntries(Object.entries(record).filter(([field]) => seen(field)));
+  const seenOf = (type: "feature" | "activity"): KindState => {
+    const { live, drafts, held, ...rest } = stateOf(state, type);
+    const sightOf = (id: string, draft: Draft) =>
+      draftSight(draftFields(live.get(id), draft), seen);
+    return {
+      ...rest,
+      live: new Map([...live].map(([id, record]) => [id, kept(record)])),
+      drafts: new Map(
+        [...drafts].flatMap(([id, draft]): [string, Draft][] => {
+          const sight = sightOf(id, draft);
+          if (sight === "none") return [];
+          if (sight === "all") return [[id, draft]];
+          partlySeen.add(id);
+          return [[id, { ...draft, fields: kept(draft.fields), reason: null }]];
+        }),
+      ),
+      held: seenHolds(held, live, seen),
+    };
+  };
+  return {
+    state: {
+      ...state,
+      feature: seenOf("feature"),
+      activity: seenOf("activity"),
+    },
+    partlySeen,
+  };
+}
+
 export async function planOut(
   transaction: Transaction,
   viewer: Actor,
-  state: RecordsState,
+  read: RecordsState,
   today: string,
 ): Promise<PlanRecords> {
-  const makers = await readRecordMakers(transaction, state, viewer);
+  const columns = await readColumnsState(transaction, viewer.user.id);
+  const unseen = unseenColumns(columns, viewer);
+  const { state, partlySeen } = withoutColumns(read, unseen);
+  const approvesWork = viewer.permissions.includes("features:approve");
+  const markOf = (id: string) =>
+    unseenMark(partlySeen.has(id) ? "part" : "all", approvesWork);
+  const makers = await readRecordMakers(transaction, state, viewer, (field) =>
+    seenField(unseen, field),
+  );
   const staffed = staffedWork(state);
   const projects = inOrder(state, "project").map((id) =>
     projectOut(state, makers, id, today),
@@ -406,14 +484,29 @@ export async function planOut(
     projects: projects.map((project) => ownerShown(project, hidden)),
     proposals: proposals.map((proposal) => ownerShown(proposal, hidden)),
     features: inOrder(state, "feature").map((id) =>
-      featureOut(state, makers, staffed, id),
+      featureOut(state, makers, staffed, id, markOf),
     ),
     activities: inOrder(state, "activity").map((id) =>
-      activityOut(state, makers, staffed, id),
+      activityOut(state, makers, staffed, id, markOf),
     ),
-    proposalColumns: await planColumnsOut(transaction, viewer, "proposals"),
-    activityColumns: await planColumnsOut(transaction, viewer, "activities"),
-    featureColumns: await planColumnsOut(transaction, viewer, "features"),
+    proposalColumns: await planColumnsOut(
+      transaction,
+      viewer,
+      "proposals",
+      columns,
+    ),
+    activityColumns: await planColumnsOut(
+      transaction,
+      viewer,
+      "activities",
+      columns,
+    ),
+    featureColumns: await planColumnsOut(
+      transaction,
+      viewer,
+      "features",
+      columns,
+    ),
   });
 }
 

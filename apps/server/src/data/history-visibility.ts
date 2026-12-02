@@ -45,6 +45,7 @@ import {
   type RecordType,
   type StoredChange,
 } from "./changes.ts";
+import { linkedRecordsOf, seesLinksTo } from "./column-types.ts";
 import { rejectedField } from "./draft-records.ts";
 import { featureTeamTier } from "./feature-team-sight.ts";
 import {
@@ -281,6 +282,18 @@ export async function visibleRows(
       : await viewsNow(database, actor, held);
   const keptViewChange = await readKeptViewChanges(database, actor, viewIds);
   const seenPlan = seenPlanKinds(actor);
+  // A Record column's changes, and the values recorded in it, are seen only by those who see the
+  // table it links to, as recorded with the column or, failing that, as the values name it.
+  const linksSeen = (row: StoredChange): boolean => {
+    const columnId =
+      row.recordType === "field" ? row.recordId : fieldOfValue(row.field);
+    if (columnId === null) return true;
+    const linkedTable =
+      facts.linkedTables.get(columnId) ??
+      linkedRecordsOf(row.newValue)?.table ??
+      linkedRecordsOf(row.oldValue)?.table;
+    return seesLinksTo(actor.permissions, linkedTable);
+  };
   const tiersNow = (row: StoredChange): Tier[] => [
     ...(row.recordType === "person" || row.recordType === "private-row"
       ? valueTiers(row)
@@ -309,6 +322,7 @@ export async function visibleRows(
       : tiers;
   };
   return rows.flatMap((row) => {
+    if (![row, ...(rejected.get(row.id) ?? [])].every(linksSeen)) return [];
     // A rejection's reason needs what each change it rejected needs too.
     const sensitivities = [
       ...sensitivitiesOf(

@@ -31,7 +31,7 @@ import {
 import { privatePages, privateRows } from "./schema-private.ts";
 import { featureTeams } from "./schema-teams.ts";
 
-// The tables a Link to another table column can link to. People's links hold a person or a planned
+// The tables a Record column can link to. People's links hold a person or a planned
 // hire. A table that becomes linkable adds itself here, and its link column below, in its own
 // migration.
 export const linkableTables = [

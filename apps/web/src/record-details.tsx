@@ -19,6 +19,7 @@ import { ColouredName } from "./colour-swatch.tsx";
 import { Icon } from "./icons.tsx";
 import { LinkCell } from "./link-field.tsx";
 import { FoldedNote } from "./folded-note.tsx";
+import type { Identified } from "./identified.ts";
 import { focusSoon } from "./focus.ts";
 import { usePanelMenu } from "./panel-menu.tsx";
 import { RecordKey } from "./record-key.tsx";
@@ -706,5 +707,53 @@ export function LiveRecordPanel<Rec extends GridRecord & { name: string }>({
       </RecordSection>
       {children}
     </RecordPanel>
+  );
+}
+
+export function RecordName({ record }: { record: Identified }) {
+  return (
+    <>
+      {record.externalId != null && (
+        <>
+          <Text span inherit c="dimmed">
+            {record.externalId}
+          </Text>{" "}
+        </>
+      )}
+      {record.name}
+    </>
+  );
+}
+
+// The records a column names, each a link following it, as every record's details draw them.
+export function RecordLinks({
+  column,
+  ids,
+  onShow,
+}: {
+  column: Pick<Column<never, never>, "choices" | "named">;
+  ids: readonly string[];
+  onShow: (id: string) => void;
+}) {
+  const named = column.choices.filter(({ id }) => ids.includes(id));
+  return (
+    <RecordLinkList
+      links={named.map(({ id, label }) => ({
+        id,
+        name: (
+          <RecordName
+            record={
+              column.named?.find((record) => record.id === id) ?? {
+                id,
+                name: label,
+              }
+            }
+          />
+        ),
+        onShow: () => {
+          onShow(id);
+        },
+      }))}
+    />
   );
 }

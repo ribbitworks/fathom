@@ -72,15 +72,10 @@ describe("planned hires beside people", () => {
 
   const dated = { ...(rows[1] as Person), startDate: "2027-03-03" };
   const startOf = (showDates: boolean, showHireDates: boolean) =>
-    columnsFor(
-      [],
-      [positions, states],
-      [],
-      showDates,
-      rows,
-      true,
+    columnsFor([], [positions, states], [], showDates, rows, {
+      showPosition: true,
       showHireDates,
-    ).find(({ label }) => label === "Start") as Column;
+    }).find(({ label }) => label === "Start") as Column;
   const grid = (
     seesHiringPlan: boolean,
     people: Person[] = [
@@ -131,15 +126,10 @@ describe("planned hires beside people", () => {
   });
 
   it("has no Start column for readers sent neither people's start dates nor hires' target dates", () => {
-    const keys = columnsFor(
-      [],
-      [positions, states],
-      [],
-      false,
-      rows,
-      true,
-      false,
-    ).map(({ key }) => key);
+    const keys = columnsFor([], [positions, states], [], false, rows, {
+      showPosition: true,
+      showHireDates: false,
+    }).map(({ key }) => key);
     expect(keys).not.toContain("startDate");
     expect(keys).not.toContain("expected");
   });
@@ -179,15 +169,10 @@ describe("planned hires beside people", () => {
       [true, true],
       [false, false],
     ] as const) {
-      const labels = columnsFor(
-        [],
-        [positions, states],
-        [],
-        showDates,
-        rows,
-        true,
+      const labels = columnsFor([], [positions, states], [], showDates, rows, {
+        showPosition: true,
         showHireDates,
-      ).map(({ label }) => label);
+      }).map(({ label }) => label);
       expect(labels).not.toContain("Expected");
       expect(labels).not.toContain("Team name");
     }

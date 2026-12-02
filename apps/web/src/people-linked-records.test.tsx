@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for Link to another table columns on the People page, with the server's responses
-// simulated: a linked person named in their cell and details, where the name opens them, a person
-// picked, and adding the column through New column.
+// Tests for Record columns on the People page, with the server's responses simulated: a linked
+// person or feature named in its cell and details, where the name opens it, a person picked, and
+// adding the column through New column, which offers the tables the role sees.
 
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -14,7 +14,12 @@ import {
   peopleHolding,
   personWith,
 } from "./test-people-columns.tsx";
-import { cell } from "./test-people-page.tsx";
+import { cell, session } from "./test-people-page.tsx";
+import {
+  answers as planAnswers,
+  featurePlan,
+  first,
+} from "./test-projects-page.tsx";
 
 const mentor = {
   id: "f1",
@@ -39,6 +44,13 @@ afterEach(() => {
 });
 
 describe("a link column on People", () => {
+  it("reads no plan while no column links to Features", async () => {
+    const fetch = await open();
+    expect(
+      fetch.mock.calls.some(([url]) => url.startsWith("/api/projects")),
+    ).toBe(false);
+  });
+
   it("names the linked person in their cell", async () => {
     await open();
     expect(mentorOf("p1").textContent).toBe("Casey Fictional");
@@ -99,6 +111,61 @@ describe("a link column on People", () => {
   });
 });
 
+describe("a link column on People linking to Features", () => {
+  const mainFeature = {
+    ...mentor,
+    id: "f4",
+    name: "Main Feature",
+    linkedTable: "features",
+  };
+  const openLinking = (at = "/people") =>
+    openPeopleWith(
+      peopleHolding(
+        [
+          personWith("p1", "Avery Fictional", "linked", { f4: [first.id] }),
+          blake,
+        ],
+        [mainFeature],
+      ),
+      {
+        ...planAnswers,
+        "GET /api/projects": () => Response.json(featurePlan()),
+      },
+      at,
+    );
+
+  it("names the linked feature in its cell", async () => {
+    await openLinking();
+    await waitFor(() => {
+      expect(cell("p1", "f4").textContent).toBe(first.name);
+    });
+  });
+
+  it("names the linked feature in a person's details, opening it on Features", async () => {
+    await openLinking("/people?open=p1");
+    const details = await screen.findByRole("region", {
+      name: "Avery Fictional",
+    });
+    await userEvent.click(
+      await within(detailRow("Main Feature", details)).findByRole("button", {
+        name: first.name,
+      }),
+    );
+    expect(
+      await screen.findByRole("region", { name: first.name }),
+    ).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Features" })).toBeDefined();
+  });
+
+  it("reads None in the details of a person linking no feature", async () => {
+    await openLinking("/people?open=p2");
+    const details = await screen.findByRole("region", {
+      name: "Blake Fictional",
+    });
+    expect(detailRow("Main Feature", details).textContent).toContain("None");
+  });
+});
+
 describe("a link column's filter", () => {
   it("narrows its many records by typing, named for the column alone", async () => {
     const many = Array.from({ length: 9 }, (_, index) =>
@@ -136,7 +203,7 @@ describe("the New column dialog", () => {
         ),
     });
     await userEvent.type(within(dialog).getByLabelText("Name"), "Buddies");
-    await chooseIn(dialog, "Type", "Link to another table");
+    await chooseIn(dialog, "Type", "Record");
     expect(within(dialog).getByLabelText("Table")).toHaveProperty(
       "value",
       "People",
@@ -160,8 +227,53 @@ describe("the New column dialog", () => {
   });
 });
 
+describe("the New column dialog's tables", () => {
+  const tablesOffered = async (dialog: HTMLElement) => {
+    await chooseIn(dialog, "Type", "Record");
+    await userEvent.click(within(dialog).getByLabelText("Table"));
+    return (await screen.findAllByRole("option")).map(
+      ({ textContent }) => textContent,
+    );
+  };
+
+  it("offers People and Features, adding a column linking to Features", async () => {
+    const { fetch, dialog } = await openNewColumn({
+      "GET /api/people": peopleOf(),
+      "POST /api/people/columns": () =>
+        Response.json(
+          { field: { ...mentor, id: "f3", linkedTable: "features" } },
+          { status: 201 },
+        ),
+    });
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Main Feature");
+    expect(await tablesOffered(dialog)).toEqual(["People", "Features"]);
+    await userEvent.click(screen.getByRole("option", { name: "Features" }));
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+    await waitFor(() => {
+      expect(bodyOf(fetch, "POST", "/api/people/columns")).toMatchObject([
+        { name: "Main Feature", type: "record", linkedTable: "features" },
+      ]);
+    });
+  });
+
+  it("offers only People to a role that doesn't see Features", async () => {
+    const { dialog } = await openNewColumn({
+      "GET /api/session": session([
+        "configuration:edit",
+        "configuration:view",
+        "people:edit",
+        "people:view",
+      ]),
+      "GET /api/people": peopleOf(),
+    });
+    expect(await tablesOffered(dialog)).toEqual(["People"]);
+  });
+});
+
 describe("the Edit column dialog", () => {
-  it("keeps a link column's table, sending it unchanged", async () => {
+  it("keeps a Record column's table, sending it unchanged", async () => {
     const fetch = await openPeopleWith(peopleOf(), {
       "PUT /api/people/columns/f1": () =>
         Response.json({ field: { ...mentor, name: "Mentors" } }),

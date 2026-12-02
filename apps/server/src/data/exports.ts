@@ -20,6 +20,7 @@ import {
 import { type Actor, requirePermission, seesSensitivity } from "../access.ts";
 import { BadRequestError, ConflictError, ForbiddenError } from "../errors.ts";
 import { columnsWithAdded } from "./added-columns.ts";
+import { seesLinksTo } from "./column-types.ts";
 import { recordEvent } from "./history.ts";
 import { columnClasses } from "./values.ts";
 
@@ -128,7 +129,13 @@ export async function recordExport(
     })),
     ...columns.map((key) => {
       const column = byKey.get(key);
-      if (column === undefined) throw new ConflictError(changedColumns);
+      // A column linking to a table the actor doesn't see is not there for them.
+      if (
+        column === undefined ||
+        !seesLinksTo(actor.permissions, column.linkedTable)
+      ) {
+        throw new ConflictError(changedColumns);
+      }
       if (startIsPlan && key === "startDate") {
         return { name: column.name, dataClass: shown.dataClasses.hiringPlan };
       }

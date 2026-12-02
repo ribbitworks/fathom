@@ -24,12 +24,7 @@ import {
 } from "@fathom/shared";
 import { sendJsonFor } from "./api.ts";
 import { lengthIn } from "./duration-cells.ts";
-import {
-  cellKinds,
-  labels,
-  linkedNames,
-  startingText,
-} from "./cell-kinds.tsx";
+import { cellKinds, labels, linkedNames, startingText } from "./cell-kinds.tsx";
 import type { GridRecord } from "./record-table.ts";
 import type { SavedViews } from "./table-controls.tsx";
 import { besideLive, viewedDraft } from "./status-mark.tsx";

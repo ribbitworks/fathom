@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for Link to another table columns, against a migrated PostgreSQL server: adding one, its
-// table kept, one record or several, a record that doesn't exist refused, features linked; with
-// what every type of column shares, and who sees a Personal or Confidential one.
+// Tests for Record columns, against a migrated PostgreSQL server: adding one, its table kept, its
+// records, with what every type of column shares, and who sees a Personal or Confidential one.
 
 import { type Field, type Person, startingRoles } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -48,8 +47,7 @@ const mentor: ColumnKind = {
     return { column: "linkedPersonId" as const, value: linked.ids[0] };
   },
   settings: { linkedTable: "people" },
-  // Features and Activities link only to Features, which their readers all see.
-  onPlan: false,
+  onProposals: false,
 };
 
 const { send, editor, column, addedId, approve, readPerson } = addedColumnTests(
@@ -98,15 +96,15 @@ describe("adding link columns", () => {
     });
   });
 
-  it("refuses linking People to Features, which some who see People can't see", async () => {
-    const { cookie } = await editor();
+  it("refuses linking to a table the editor can't see", async () => {
+    const { cookie } = await test.signedIn(["people:edit"]);
     const response = await send(cookie, "POST", "/api/people/columns", {
       name: unique("Fictional Main Feature"),
       type: "record",
       visibility: "general",
       linkedTable: "features",
     });
-    expect(errorOf(response)).toBe("People columns can't link to Features yet");
+    expect(errorOf(response)).toBe("This role can't see Features");
   });
 
   it("keeps its table when its class moves while it is only drafted", async () => {
@@ -144,7 +142,7 @@ describe("adding link columns", () => {
         linkedTable: "features",
       },
     );
-    expect(errorOf(response)).toBe("A link column's table cannot change");
+    expect(errorOf(response)).toBe("A Record column's table cannot change");
   });
 });
 

@@ -5,7 +5,8 @@
 
 import { z } from "zod";
 import { durationUnitSchema } from "./durations.ts";
-import { type Permission, tierSchema } from "./access.ts";
+import { type Permission, type Tier, tierSchema } from "./access.ts";
+import { seesClass } from "./data-classes.ts";
 import { daySchema, monthSchema } from "./days.ts";
 import { type ColumnTable, columnTableSchema } from "./column-tables.ts";
 import {
@@ -64,7 +65,7 @@ export const fieldTypeSchema = z.enum([
 
 export type FieldType = z.infer<typeof fieldTypeSchema>;
 
-// The tables a Link to another table column may link to. Its table never changes.
+// The tables a Record column may link to. Its table never changes.
 export const linkedTableSchema = z.enum(["people", "features"]);
 
 export type LinkedTable = z.infer<typeof linkedTableSchema>;
@@ -104,7 +105,7 @@ export const fieldSchema = z.object({
   listId: z.string().nullable(),
   // Null for a choice column, whose list's visibility is its own.
   visibility: tierSchema.nullable().default(null),
-  // The table a Link to another table column links to; null for every other type.
+  // The table a Record column links to; null for every other type.
   linkedTable: linkedTableSchema.nullable().optional(),
   multiple: z.boolean(),
   required: z.boolean(),
@@ -140,10 +141,6 @@ export const personDraftSchema = z.object({
     values: valuesSchema,
     ...shownColumnValues,
   }),
-  // Set, for a role that approves people's or planned hires' drafts, on one holding details the role
-  // can't see, such as a fill's, which another approver must decide; trying would tell the role as
-  // much.
-  holdsUnseen: z.literal(true).optional(),
   ...draftShape,
 });
 
@@ -398,19 +395,41 @@ export const columnTablePolicies: Readonly<
   },
 };
 
-// The table each table's columns may link to: only one that every role reading the table can read
-// too, so a link never names a record a reader may not see.
-export const linkedTables: Readonly<Record<ColumnTable, LinkedTable>> = {
+// The table a new Record column on each table links to until another is chosen: its own, or, for
+// Activities, which no column links to, Features. Proposals have none, as their columns link to no
+// table, since each table they could link to is read with another permission than the plan's.
+export const firstLinkedTables: Readonly<
+  Partial<Record<ColumnTable, LinkedTable>>
+> = {
   people: "people",
   features: "features",
   activities: "features",
 };
 
-// Whether a table's columns may link to another table.
-export const linksFrom = (table: ColumnTable, linked: LinkedTable): boolean =>
-  // The table is always one of the fixed tables.
+// Whether permissions let a role see a column's links: none, or a table the role sees.
+export const seesLinkedTable = (
+  permissions: readonly string[],
+  linkedTable: LinkedTable | null,
+): boolean =>
+  linkedTable === null ||
+  // The table is always one of the fixed linked tables.
   // eslint-disable-next-line security/detect-object-injection
-  linkedTables[table] === linked;
+  permissions.includes(columnTablePolicies[linkedTable].viewNeeds);
+
+// Whether permissions let a role see an added column and its values: its own table, its class, and
+// the table it links to, if any, so a column linking to another table is seen only by those who see
+// both.
+export const seesColumnOf = (
+  permissions: readonly Permission[],
+  column: {
+    table: ColumnTable;
+    dataClass: Tier;
+    linkedTable: LinkedTable | null;
+  },
+): boolean =>
+  permissions.includes(columnTablePolicies[column.table].viewNeeds) &&
+  seesClass(permissions, column.dataClass) &&
+  seesLinkedTable(permissions, column.linkedTable);
 
 // Whether permissions let a role add, change and remove a table's columns.
 export const editsColumnsOf = (

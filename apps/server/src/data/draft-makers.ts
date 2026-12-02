@@ -11,6 +11,7 @@ import {
   drafts,
   inChunks,
   privateChanges,
+  rolePermissions,
   roles,
   users,
 } from "@fathom/db";
@@ -21,6 +22,7 @@ import {
   draftKey,
   draftKeyParts,
   type Tier,
+  withImplied,
 } from "@fathom/shared";
 import { and, eq, inArray, or, type SQL, sql } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
@@ -330,4 +332,53 @@ export async function changedByActor(
 ): Promise<boolean> {
   const history = await draftHistory(reader, recordType, [id], actor);
   return draftsChangedBy(history, actor.user.id).has(id);
+}
+
+// The permissions of whoever last changed each record's draft, as the role they acted as grants
+// them, read once for every record given. A change Fathom made itself was made as no role, so grants
+// none.
+export async function readDraftAuthors(
+  reader: Pick<Database, "select">,
+  recordType: DraftKind,
+  ids: readonly string[],
+): Promise<Map<string, Pick<Actor, "permissions">>> {
+  const roleOf = new Map<string, string | null>();
+  for (const chunk of inChunks([...ids])) {
+    const rows = await reader
+      .select({ recordId: changes.recordId, roleId: changeSets.madeAsRoleId })
+      .from(changes)
+      .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
+      .where(
+        and(
+          eq(changes.recordType, recordType),
+          eq(changes.draft, true),
+          inArray(changes.recordId, chunk),
+        ),
+      )
+      .orderBy(changes.id);
+    for (const { recordId, roleId } of rows) roleOf.set(recordId, roleId);
+  }
+  const granted = new Map<string | null, string[]>(
+    [...new Set(roleOf.values())].map((roleId) => [roleId, []]),
+  );
+  const roleIds = [...granted.keys()].filter(
+    (roleId): roleId is string => roleId !== null,
+  );
+  for (const chunk of inChunks(roleIds)) {
+    for (const { roleId, permission } of await reader
+      .select({
+        roleId: rolePermissions.roleId,
+        permission: rolePermissions.permission,
+      })
+      .from(rolePermissions)
+      .where(inArray(rolePermissions.roleId, chunk))) {
+      (granted.get(roleId) as string[]).push(permission);
+    }
+  }
+  return new Map(
+    [...roleOf].map(([recordId, roleId]) => [
+      recordId,
+      { permissions: withImplied(granted.get(roleId) as string[]) },
+    ]),
+  );
 }

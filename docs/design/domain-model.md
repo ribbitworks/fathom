@@ -276,11 +276,13 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 
 ### Tables and Columns
 
-- **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Link field also names the table it links to.
+- **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Record field also names the table it links to.
   - **Built:** columns are built on People, planned hires, Features, Activities and Proposals, with the field types below. Unique columns and Person fields are not built yet.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.
-  - **Other types:** a Text, Number, Date, Duration, Checkbox, Web link, Note or Link field has a class of its own.
-  - **Link to another table:** names the table it links to, which never changes, and whether it takes one record or several. People's columns link to People, and Features' and Activities' to Features. Proposals' columns link to no table yet, since each table they could link to is read with another permission than the plan's.
+  - **Other types:** a Text, Number, Date, Duration, Checkbox, Web link, Note or Record field has a class of its own.
+  - **Record:** names the table it links to, People or Features, which never changes, and whether it takes one record or several. A column on any of People, Features and Activities may link to either. A new one starts on its own table's records, or on Features for Activities. Proposals' columns link to no table yet, since each table they could link to is read with another permission than the plan's.
+  - **Linking to the other table:** a Record column linking to a table other than its own table's, such as People to Features, or Features or Activities to People, is seen only by roles that see both tables. For any other role, the column, its values in every record, its drafts and its changes are left out everywhere, and only an editor who sees the linked table may add it or give it values. `seesColumnOf` in `packages/shared/src/people.ts` holds the rule, with the column's class.
+  - **Required of whom:** a required column on People, Features or Activities is required only of an editor who sees it, since nobody else can give it a value, and is never named to anyone else. Approving a person's draft, or undoing a change to one, judges it by the sight of whoever last changed the draft, or of whoever undoes it.
   - **Duration:** names the unit a bare number takes: calendar days, working days, weeks or months.
   - **Checkbox:** is never required, since an unticked box is a value, No.
   - **On People:** planned hires have every field too, as [Planned Hires](#planned-hires) sets out.
@@ -309,9 +311,9 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 | Date | A day, with no time | A day that exists, such as 2026-03-14 |
 | Duration | A whole amount in one unit, kept as typed, such as 2 wk or −1 mo | Calendar days (d), working days (wd), weeks (wk) or months (mo); up to 9,999 either way |
 | Checkbox | Yes or No | Yes is kept; No is no value |
-| Link to another table | One record of People or Features, or several | Records that exist; its table never changes |
+| Record | One record of People or Features, or several | Records that exist; its table never changes |
 
-- **Not built yet:** Link to another table on private pages, and links to tables other than People and Features, which the database already holds, as [ADR 0005](../adr/0005-flexible-data-model.md#what-is-built) records.
+- **Not built yet:** Record on private pages, and links to tables other than People and Features, which the database already holds, as [ADR 0005](../adr/0005-flexible-data-model.md#what-is-built) records.
 - **Web link:** only http and https addresses, on the internet or a local network, by name or IP address. An address typed without a scheme is taken as https only when its host has a dot. What else is refused, and why, is in the [Security Plan](../security/security-plan.md#tampering).
 - **Note:** what a note may hold, including the one HTML tag it may hold for text colour, is in [Visual Design](visual-design.md#components) under Notes.
 - **Plain text:** built-in text, such as names and a feature's description, and a Text field's value hold no control characters or marks that change which way text runs.

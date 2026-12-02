@@ -173,7 +173,7 @@ export async function createHires(
         ...recordedValues(
           checkedValues(columns, known, request.values, undefined),
         ),
-        ...(await checkedColumnValues(transaction, columns, request)),
+        ...(await checkedColumnValues(transaction, actor, columns, request)),
       });
       if (newlyManaged(undefined, after)) {
         await refuseUnmarked(
@@ -296,7 +296,7 @@ export async function updateHire(
           choiceIds,
         ]),
       ),
-      ...(await checkedColumnValues(transaction, columns, change)),
+      ...(await checkedColumnValues(transaction, actor, columns, change)),
     });
     const tierOf = await readHireTier(transaction, columns);
     if (newlyManaged(hire, after)) {

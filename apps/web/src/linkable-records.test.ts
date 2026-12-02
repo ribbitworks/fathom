@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests of which records a Link to another table column offers, and in what order.
+// Tests of which records a Record column offers, and in what order.
 
 import { describe, expect, it } from "vitest";
 import { linkableChoices } from "./linkable-records.ts";

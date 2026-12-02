@@ -38,6 +38,7 @@ import type { DraftPlace } from "./draft-places.ts";
 import { type DraftTarget, targetSelection } from "./draft-targets.ts";
 import type { Columns, DraftSelection } from "./drafts.ts";
 import { teamPersonNamer } from "./feature-teams.ts";
+import { linkableRecords } from "./linkable-records.ts";
 import { liveLists } from "./lists.ts";
 import { makerNames } from "./names.ts";
 import type { PeopleData } from "./people.ts";
@@ -336,7 +337,11 @@ function columnEntries(
   ];
 }
 
-function personEntries(data: PeopleData, lists: readonly List[]): Entry[] {
+function personEntries(
+  data: PeopleData,
+  lists: readonly List[],
+  features: readonly Choice[],
+): Entry[] {
   return draftedPeople(data).map((drafted) =>
     entry(
       `person ${drafted.person.id}`,
@@ -353,6 +358,7 @@ function personEntries(data: PeopleData, lists: readonly List[]): Entry[] {
             data.fields,
             lists,
             data.people,
+            features,
           ).map((field) =>
             credited(fieldPhrase(field), field.key, drafted.draft),
           ),
@@ -591,7 +597,11 @@ export function entriesOf(read: DraftReads): Entry[] {
   const streams = read.streams ?? [];
   const { plan: planData, settings: settingsData } = read;
   return [
-    ...personEntries(peopleData, listsData),
+    ...personEntries(
+      peopleData,
+      listsData,
+      planData === undefined ? [] : linkableRecords(planData.features),
+    ),
     ...columnEntries(peopleData, listsData),
     ...listEntries(listsData),
     ...recordEntries(streams),

@@ -6,13 +6,16 @@
 import type {
   Asking,
   DecidedKind,
+  Milestone,
+  MilestoneAdding,
   Proposal,
   ProjectPlan,
 } from "@fathom/shared";
 import { allOf, withRemovalReason } from "@fathom/shared";
 import type { CellChange } from "./cell-kinds.tsx";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
-import { draftSentAgain, type DraftSelection } from "./drafts.ts";
+import { draftSentAgain, type DraftSelection, noDrafts } from "./drafts.ts";
+import type { MilestoneMenu } from "./plan-record-details.tsx";
 import {
   adding,
   discarded,
@@ -175,5 +178,19 @@ export function planRecordActions({
     };
   }
 
-  return { decide, discard, changeReason, resubmit, actionsFor };
+  const milestoneMenu = (edit: MilestoneMenu["edit"]): MilestoneMenu => ({
+    decide: (asking, ref) => {
+      decide(asking, { ...noDrafts(), records: [ref] });
+    },
+    discard: (milestone) => {
+      discard("milestone", milestone);
+    },
+    resubmit: (milestone) => {
+      resubmit("milestone", milestone);
+    },
+    remove: actionsFor<Milestone, MilestoneAdding>("milestone").remove,
+    edit,
+  });
+
+  return { decide, discard, changeReason, resubmit, actionsFor, milestoneMenu };
 }

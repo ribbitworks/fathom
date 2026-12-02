@@ -12,7 +12,7 @@ import {
 } from "@mantine/core";
 import { type ReactNode, useState } from "react";
 import { inSentence } from "./draft-marks.ts";
-import { RecordName } from "./plan-table.tsx";
+import { RecordName } from "./record-details.tsx";
 import {
   type DraftLike,
   liveWaitingWords,

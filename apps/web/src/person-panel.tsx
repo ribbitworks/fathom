@@ -2,7 +2,7 @@
 
 // One person's or planned hire's details in a side panel, beside People or the org chart.
 
-import { type Person, type Show } from "@fathom/shared";
+import { type LinkedTable, type Person, type Show } from "@fathom/shared";
 import { Alert, Button, Group, Loader, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -12,8 +12,8 @@ import {
   useEffectEvent,
   useMemo,
 } from "react";
+import { useNavigate } from "@tanstack/react-router";
 import { cellKinds } from "./cell-kinds.tsx";
-import { linkablePeople } from "./linkable-records.ts";
 import { listsQuery } from "./lists.ts";
 import { PersonFeatureTeams } from "./person-feature-teams.tsx";
 import { useTeamColours } from "./org-chart.ts";
@@ -34,7 +34,8 @@ import {
 import { RecordKey } from "./record-key.tsx";
 import { changedFrom, managerChangesFrom } from "./person-change.ts";
 import type { NoteOpening } from "./note-editing.tsx";
-import { peopleQueryOn } from "./people.ts";
+import { peopleQueryOn, useLinkedFeatures } from "./people.ts";
+import { planAddress } from "./projects.ts";
 import {
   personPanelId,
   type EditingContext,
@@ -47,7 +48,7 @@ import classes from "./record-details.module.css";
 import {
   ChoiceRenamings,
   RecordLink,
-  RecordLinkList,
+  RecordLinks,
   RecordSection,
   Row,
   RecordPanel,
@@ -139,6 +140,8 @@ export function PersonPanel({
 }) {
   const query = useQuery(peopleQueryOn(shownOn));
   const lists = useQuery(listsQuery);
+  const linkedFeatures = useLinkedFeatures(query.data?.fields ?? []);
+  const navigate = useNavigate();
   const renamings = useMemo(
     () => choiceRenamings(lists.data ?? []),
     [lists.data],
@@ -252,8 +255,11 @@ export function PersonPanel({
         query.data.order,
         showDates,
         asShown,
-        query.data.positionHidden !== true,
-        showHireDates,
+        {
+          showPosition: query.data.positionHidden !== true,
+          showHireDates,
+          linkedFeatures,
+        },
       ),
       teamNameColumn,
     ],
@@ -350,27 +356,32 @@ export function PersonPanel({
   // view decides how they show.
   // The person shown is found by the drafted person's id, so is always one.
   const ownDraft = (drafted as Person).draft;
-  const linkedPeople = (column: Column) => {
-    const ids = new Set(column.value(person) as string[]);
-    const linked = linkablePeople(asShown, schema.lists, today()).filter(
-      ({ id }) => ids.has(id),
-    );
-    return linked.length === 0 ? undefined : (
-      <RecordLinkList
-        links={linked.map(({ id, label, person: one }) => ({
-          id,
-          name: label,
-          onShow: () => {
-            onPerson(one.employeeId);
-          },
-        }))}
+  // How a Record column's records are followed, by the table it links to: a person's details here,
+  // or a feature's on Features.
+  const opensLinked: Record<LinkedTable, (id: string) => void> = {
+    people: (id) => {
+      onPerson((asShown.find((one) => one.id === id) as Person).employeeId);
+    },
+    features: (id) => {
+      void navigate(planAddress("features", id));
+    },
+  };
+  const linkedRecords = (column: Column, linksTo: LinkedTable) => {
+    const ids = column.value(person) as string[];
+    return ids.length === 0 ? undefined : (
+      <RecordLinks
+        column={column}
+        ids={ids}
+        // The table is one of the fixed linked tables.
+        // eslint-disable-next-line security/detect-object-injection
+        onShow={opensLinked[linksTo]}
       />
     );
   };
   const rowOf = (column: Column) => {
     const special =
-      column.linksTo === "people" ? (
-        linkedPeople(column)
+      column.linksTo !== undefined ? (
+        linkedRecords(column, column.linksTo)
       ) : column.key === "managerId" && manager !== undefined ? (
         <>
           <MarkedItem

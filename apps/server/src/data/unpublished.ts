@@ -52,7 +52,7 @@ import {
 import { chunksByKind, draftKeys, openChangeSets } from "./draft-makers.ts";
 import { lockDrafts, overPublished, readPersonDrafts } from "./drafts.ts";
 import { takenEmployeeIds } from "./drafted-values.ts";
-import { typeOf } from "./column-types.ts";
+import { seesLinksTo, typeOf } from "./column-types.ts";
 import { fieldChanges } from "./fields.ts";
 import { choiceLabelTaken, listNameTaken, keptOffered } from "./list-rules.ts";
 import {
@@ -311,7 +311,12 @@ function subjectOf(versions: Versions, row: Row, actor: Actor): string {
   if (row.recordType === "choice-order") {
     return `the new order for ${listName(id)}`;
   }
-  return `the column ${String(versionOf(versions, "field", id)?.name)}`;
+  const column = versionOf(versions, "field", id);
+  // A column linking to a table the role doesn't see is named as one it doesn't read.
+  if (!seesLinksTo(actor.permissions, column?.linkedTable)) {
+    return other.unseen;
+  }
+  return `the column ${String(column?.name)}`;
 }
 
 const orders = new Set(["choice-order"]);

@@ -289,11 +289,12 @@ export const asDraft = (made: readonly Change[]): Change[] =>
   made.map((change) => ({ ...change, draft: true }));
 
 // Whether the columns hold a person as recorded: each value one its column's type holds, as
-// column-types.ts sets out, and a value in every required column.
+// column-types.ts sets out, and a value in every required column given, every one unless given.
 export function fitsColumns(
   columns: readonly ColumnInfo[],
   listOf: ReadonlyMap<string, string>,
   person: Recorded,
+  required: readonly ColumnInfo[] = columns.filter((column) => column.required),
 ): boolean {
   const known = new Set(columns.map(({ id }) => id));
   const strayValue = Object.keys(person).some((field) => {
@@ -306,7 +307,7 @@ export function fitsColumns(
       const value = person[`value:${column.id}`];
       const type = typeOf(column);
       return (
-        (!column.required || type.count(value) > 0) &&
+        (!required.includes(column) || type.count(value) > 0) &&
         type.fits(column, value, listOf)
       );
     })

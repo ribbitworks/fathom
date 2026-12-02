@@ -15,6 +15,7 @@ import type {
 import { columnsWithAdded } from "./added-columns.ts";
 import { checkBuiltInChoice, firstOfferedOrRefused } from "./built-in-lists.ts";
 import type { Reader } from "@fathom/db";
+import type { Actor } from "../access.ts";
 import type { Transaction } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
 import { checkTeamsForFeatures } from "./feature-team-removals.ts";
@@ -105,19 +106,20 @@ async function optionalChoice(
 
 // What the values a request gives records of a table of the plan are checked against, read once for
 // all of them: the table's columns, live or drafted to be added as the editor sees them, and the
-// choices they name, with the transaction that checks the records they link to, and the built-in
-// choices the records name.
+// choices they name, with the transaction that checks the records they link to, the editor, who may
+// link only to tables they see, and the built-in choices the records name.
 export async function columnReads(
   transaction: Transaction,
-  editor: string,
+  editor: Actor,
   table: PlanTable,
   requests: readonly ValuesRequest[],
 ) {
   const reader: Reader = transaction;
   return {
     reader,
-    columns: await columnsWithAdded(transaction, editor, true, table),
-    known: await choicesAskedFor(transaction, editor, requests),
+    editor,
+    columns: await columnsWithAdded(transaction, editor.user.id, true, table),
+    known: await choicesAskedFor(transaction, editor.user.id, requests),
     choices: choiceReads(transaction),
   };
 }
@@ -128,17 +130,17 @@ export type ColumnReads = Awaited<ReturnType<typeof columnReads>>;
 // if any. Those a request names replace those it has, each checked against its column, and every
 // required column must then hold one.
 export const columnValuesAsked = (
-  { reader, columns, known }: ColumnReads,
+  { reader, editor, columns, known }: ColumnReads,
   request: ValuesRequest,
   current?: Recorded,
 ): Promise<Recorded> =>
-  askedColumnValues(reader, columns, known, request, current);
+  askedColumnValues(reader, editor, columns, known, request, current);
 
 // What the features or activities a request makes are checked against, read once for all of them:
 // their feature teams, and what their values are checked against.
 export async function planningReads(
   transaction: Transaction,
-  editor: string,
+  editor: Actor,
   table: "features" | "activities",
   requests: readonly PlanningRequest[],
 ): Promise<ColumnReads> {

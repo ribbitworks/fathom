@@ -11,16 +11,17 @@ import { planDiscardRule } from "./record-discards.ts";
 import { type RecordsState, refKey, stateOf } from "./record-state.ts";
 import { type Makers, recordKinds } from "./records.ts";
 
-// The makers of the drafts of the records of one kind given, and those the viewer may discard by
-// the plan's rule, worked out once for the read.
+// The makers of the drafts of the records of one kind given, named for the fields the viewer sees,
+// and those the viewer may discard by the plan's rule, worked out once for the read.
 export async function kindMakers(
   reader: Reader,
   viewer: Actor,
   rule: ReturnType<typeof planDiscardRule>,
   type: RecordType,
   ids: readonly string[],
+  seen: (field: string) => boolean = everything,
 ): Promise<{ makers: Map<string, Maker>; discardable: string[] }> {
-  const makers = await draftMakers(reader, type, ids, everything, viewer);
+  const makers = await draftMakers(reader, type, ids, seen, viewer);
   return {
     makers,
     discardable: ids
@@ -37,14 +38,20 @@ export async function readRecordMakers(
   reader: Reader,
   state: RecordsState,
   viewer: Actor,
+  seen: (field: string) => boolean = everything,
 ): Promise<Makers> {
   const rule = planDiscardRule(state, viewer);
   const byKind = new Map<RecordType, Map<string, Maker>>();
   const discardable = new Set<string>();
   for (const kind of recordKinds) {
-    const found = await kindMakers(reader, viewer, rule, kind.type, [
-      ...stateOf(state, kind.type).drafts.keys(),
-    ]);
+    const found = await kindMakers(
+      reader,
+      viewer,
+      rule,
+      kind.type,
+      [...stateOf(state, kind.type).drafts.keys()],
+      seen,
+    );
     byKind.set(kind.type, found.makers);
     for (const key of found.discardable) discardable.add(key);
   }

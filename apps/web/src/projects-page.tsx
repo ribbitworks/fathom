@@ -13,7 +13,7 @@ import type {
   ProjectPlan,
 } from "@fathom/shared";
 import { cardPartSchema } from "@fathom/shared";
-import { Loader, Modal, Stack } from "@mantine/core";
+import { Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { customerFilter } from "./customer-filter.ts";
 import { effortConversionsQuery } from "./effort.ts";
@@ -44,7 +44,6 @@ import {
   useColumnDialog,
 } from "./column-editing.tsx";
 import { DecisionModal } from "./decision-dialog.tsx";
-import { noDrafts } from "./drafts.ts";
 import { type Decision } from "./draft-decisions.ts";
 import { listsQuery } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
@@ -63,7 +62,6 @@ import {
 import {
   allMilestones,
   type FeatureNamer,
-  type MilestoneAdding,
   listedPlanRecords,
   planChoicesQuery,
   planNodes,
@@ -84,12 +82,13 @@ import {
 } from "./plan-page-settings.ts";
 import {
   detailTabs,
-  MilestoneForm,
+  MilestoneDialog,
   panelId,
   panelTitleId,
   recordPanel,
 } from "./plan-record-panel.tsx";
 import { pendingId } from "./grid-drafts.ts";
+import { useShowPerson } from "./record-links.ts";
 import {
   newButtonId,
   newColumnId,
@@ -110,8 +109,7 @@ import { entered, type FormValues, newRecordId } from "./new-record-panel.tsx";
 import {
   editsFeatureKinds,
   leavingFor,
-  filteredOwner,
-  releaseTakesNoActivity,
+  newActivityStart,
   addingActivity,
   activitiesShowOn,
   projectActivityFields,
@@ -154,6 +152,7 @@ export function ProjectsPage({
   const planned = plannedTableOn(tab);
   const query = useQuery(projectPlanQuery);
   const choicesQuery = useQuery(planChoicesQuery);
+  const showPerson = useShowPerson();
   // New activity, which Projects stacks under a project's details, offers releases and effort's
   // units; they don't hold up Projects' own tabs, which need neither.
   const loadsStreams = page.loadsStreams || activitiesOf !== undefined;
@@ -245,16 +244,15 @@ export function ProjectsPage({
   // The release streams, which Features and Activities load, and Projects for New activity.
   const streams = streamsQuery.data?.streams ?? [];
 
-  const { decide, discard, changeReason, resubmit, actionsFor } =
-    planRecordActions({
-      changes,
-      plan: query.data,
-      approves,
-      onDecision: (decision) => {
-        setDecision(decision);
-        setDeciding(true);
-      },
-    });
+  const { changeReason, actionsFor, milestoneMenu } = planRecordActions({
+    changes,
+    plan: query.data,
+    approves,
+    onDecision: (decision) => {
+      setDecision(decision);
+      setDeciding(true);
+    },
+  });
 
   const linked = useAddFromPanel({
     canAdd:
@@ -393,24 +391,12 @@ export function ProjectsPage({
       seesFeatures,
       nodes,
       onClose: closeOpen,
-      menu: {
-        decide: (asking, ref) => {
-          decide(asking, { ...noDrafts(), records: [ref] });
-        },
-        discard: (milestone) => {
-          discard("milestone", milestone);
-        },
-        resubmit: (milestone) => {
-          resubmit("milestone", milestone);
-        },
-        remove: actionsFor<Milestone, MilestoneAdding>("milestone").remove,
-        edit: (project, milestone) => {
-          setMilestoneDialog(
-            milestone === undefined ? { project } : { project, milestone },
-          );
-          setDialogOpened(true);
-        },
-      },
+      menu: milestoneMenu((project, milestone) => {
+        setMilestoneDialog(
+          milestone === undefined ? { project } : { project, milestone },
+        );
+        setDialogOpened(true);
+      }),
       showMilestones: showMilestonesOf,
       showFeatures: showFeaturesOf("proposal"),
       activitiesOf: projectActivities?.of,
@@ -425,6 +411,11 @@ export function ProjectsPage({
         showStream,
         showRelease: (releaseId) => {
           streamsOfRelease(streams, releaseId).forEach(showStream);
+        },
+        showPerson: (personId) => {
+          leave(() => {
+            showPerson(personId);
+          });
         },
       },
       onChange: (type, record, change) => {
@@ -754,21 +745,11 @@ export function ProjectsPage({
             setForms((count) => count + 1);
             const starting =
               tab === "activities"
-                ? filteredOwner(view.filters, (owner, id) =>
-                    owner === "projectId"
-                      ? // New shows only once the plan is read.
-                        (query.data as ProjectPlan).projects.some(
-                          (project) =>
-                            project.id === id &&
-                            !projectActivityFields.takesNoActivity(project),
-                        )
-                      : streams.some((stream) =>
-                          stream.releases.some(
-                            (release) =>
-                              release.id === id &&
-                              !releaseTakesNoActivity(release, stream),
-                          ),
-                        ),
+                ? // New shows only once the plan is read.
+                  newActivityStart(
+                    view.filters,
+                    (query.data as ProjectPlan).projects,
+                    streams,
                   )
                 : {};
             setBeingAdded({ tab, values: starting, starting });
@@ -794,37 +775,24 @@ export function ProjectsPage({
           setDeciding(false);
         }}
       />
-      <Modal
+      <MilestoneDialog
         opened={dialogOpened}
+        editing={milestoneDialog}
         onClose={() => {
           setDialogOpened(false);
         }}
-        title={
-          milestoneDialog?.milestone === undefined
-            ? "New milestone"
-            : "Edit milestone"
-        }
-      >
-        {milestoneDialog && (
-          <MilestoneForm
-            {...milestoneDialog}
-            onCancel={() => {
-              setDialogOpened(false);
-            }}
-            onSaved={(changeSetId) => {
-              setDialogOpened(false);
-              const before = query.data as ProjectPlan;
-              shown(
-                (plan) => plan,
-                changeSetId,
-                () => {
-                  undoable(changeSetId, before);
-                },
-              );
-            }}
-          />
-        )}
-      </Modal>
+        onSaved={(changeSetId) => {
+          setDialogOpened(false);
+          const before = query.data as ProjectPlan;
+          shown(
+            (plan) => plan,
+            changeSetId,
+            () => {
+              undoable(changeSetId, before);
+            },
+          );
+        }}
+      />
     </Stack>
   );
 }

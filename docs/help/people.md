@@ -131,16 +131,18 @@ You're done once the fill is approved. The person then takes the hire's place.
 
 1. Select **New column**.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Link to another table**, **Web link** or **Note**.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Record**, **Web link** or **Note**.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose the list. The column takes the list's class.
 1. To let each person hold more than one of the list's choices, tick **Several choices**.
-1. If you chose **Link to another table**, its **Table** is **People**. To let each person link to more than one person, tick **Several records**.
+1. If you chose **Record**, choose its **Table**: **People** or **Features**, whichever your role sees. To let each person link to more than one record, tick **Several records**.
 1. For any other type, choose the column's **Class**, if your role can set classes.
 1. Tick **Required** if every person must have a value in it.
 1. Select **Add column**.
 
 An empty box means No, so a **Checkbox** column never asks for **Required**.
+
+A required column is required only of those whose role sees it, such as one linking to **Features**, since nobody else can fill it in.
 
 Every column you add has a cell on planned hires too. A planned hire can leave any column empty, even a required one. Fathom asks for the value when you fill the hire with a new person.
 
@@ -158,15 +160,17 @@ You're done when the box shows your change, with a hollow dot until you publish 
 
 ### Link a Person
 
-A **Link to another table** column links each person to people, such as their mentor. A People column links only to People.
+A **Record** column links each person to records of its table: to people, such as their mentor, or to features, such as the one they work on most.
+
+A column linking to **Features** shows only to roles that see Features too. Everyone else doesn't see it, its values or its changes.
 
 1. Select the person's cell in the column, and press Enter.
 1. Type part of a name.
-1. Press Enter to choose the person.
+1. Press Enter to choose the person or feature.
 
 In a column taking several records, choose each one in turn. A person who has left stays where they're linked, but isn't offered again.
 
-Open the person's details to follow a link: each linked name opens that person's details. While someone links to a person, approving that person's removal is refused until the link is taken off.
+Open the person's details to follow a link: a linked person's name opens their details, and a linked feature's opens it on Features. While someone links to a person or feature, approving its removal is refused until the link is taken off.
 
 You're done when the cell shows the name, with a hollow dot until you publish it.
 
@@ -250,7 +254,7 @@ To give a note opened under the details the whole height, select **Maximize**, t
 
 The counts include every row the table shows, planned hires too, but not someone drafted to be removed. So a search or a filter changes them. The last row, **All**, counts every row.
 
-A **Text** column counts as **Populated** and **Empty**, and isn't offered once it's required, since every row is then populated. A **Date** column, and **Start**, count by month, earliest first, then **No date**. A **Link to another table** column counts a row for each person linked, then **Empty**; a person linked to several counts under each.
+A **Text** column counts as **Populated** and **Empty**, and isn't offered once it's required, since every row is then populated. A **Date** column, and **Start**, count by month, earliest first, then **No date**. A **Record** column counts a row for each record linked, then **Empty**; a person linked to several counts under each.
 
 A dot before a count marks a draft that changes it: yellow while the draft waits, hollow for your own unpublished change, and red in a ring for a rejected draft. Under **Drafts & Live**, the live count shows under it. Under **Live only**, a green dot marks a count a waiting draft will change. See [Drafts](drafts.md#marks).
 
@@ -314,7 +318,7 @@ To remove a row:
 1. Open the row's **⋯** menu.
 1. Select **Remove person** or **Remove planned hire**.
 
-You're done when the row is struck through. It's removed once the removal is approved. The removal can't be approved while any of their allocations has a draft, or while a **Link to another table** column links to them.
+You're done when the row is struck through. It's removed once the removal is approved. The removal can't be approved while any of their allocations has a draft, or while a **Record** column links to them.
 
 ## Marks and Terms
 

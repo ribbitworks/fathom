@@ -41,7 +41,9 @@ describe("the order of the columns", () => {
 
   it("leaves Position out for those who cannot see positions, and shows none for a person read without one", () => {
     expect(
-      columnsFor([site], [sites], [], true, [], false).map(({ key }) => key),
+      columnsFor([site], [sites], [], true, [], { showPosition: false }).map(
+        ({ key }) => key,
+      ),
     ).not.toContain("positionId");
     const position = columnsFor([site], [sites], [], true).find(
       ({ key }) => key === "positionId",
@@ -64,19 +66,19 @@ describe("the order of the columns", () => {
 
   it("shows Start only on planned hires to those who see the hiring plan but not people's dates", () => {
     const keys = (showDates: boolean, showHireDates: boolean) =>
-      columnsFor([], [], [], showDates, [], true, showHireDates).map(
+      columnsFor([], [], [], showDates, [], { showHireDates }).map(
         ({ key }) => key,
       );
     expect(keys(false, false)).not.toContain("startDate");
     expect(keys(true, false)).toContain("endDate");
     expect(keys(false, true)).not.toContain("endDate");
-    const start = columnsFor([], [], [], false, [], true, true).find(
-      ({ key }) => key === "startDate",
-    );
+    const start = columnsFor([], [], [], false, [], {
+      showHireDates: true,
+    }).find(({ key }) => key === "startDate");
     expect(start?.offeredOn?.("planned-hire")).toBe(true);
     expect(start?.offeredOn?.("person")).toBe(false);
     expect(
-      columnsFor([], [], [], true, [], true, true).find(
+      columnsFor([], [], [], true, [], { showHireDates: true }).find(
         ({ key }) => key === "startDate",
       )?.offeredOn,
     ).toBeUndefined();

@@ -23,7 +23,6 @@ import {
 import {
   addedColumn,
   byMonthOfDate,
-  drawnFields,
   noLongerOffered,
 } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
@@ -265,6 +264,13 @@ function makeReportingColumns(
   ];
 }
 
+export interface PeopleColumnOptions {
+  showPosition?: boolean;
+  showHireDates?: boolean;
+  canAddHires?: boolean;
+  linkedFeatures?: readonly Choice[];
+}
+
 // The People table's columns, in the order given by their keys: each row's name, optional for a
 // planned hire, its ID, and position, from the built-in Positions list, for those who may see them,
 // whether they have reports, its state, Hired for every person, start dates, for those sent people's
@@ -277,9 +283,12 @@ export function columnsFor(
   order: readonly string[],
   showDates: boolean,
   people: readonly Person[] = [],
-  showPosition = true,
-  showHireDates = showDates,
-  canAddHires = false,
+  {
+    showPosition = true,
+    showHireDates = showDates,
+    canAddHires = false,
+    linkedFeatures = [],
+  }: PeopleColumnOptions = {},
 ): Column[] {
   const builtIn = (
     key: DetailKey,
@@ -301,7 +310,10 @@ export function columnsFor(
     offeredOn: peopleOnly,
   });
   const [manager, team] = reportingColumns(people, lists, today());
-  const linkable = { people: linkablePeople(people, lists, today()) };
+  const linkable = {
+    people: linkablePeople(people, lists, today()),
+    features: linkedFeatures,
+  };
   const featureTeams = featureTeamsColumn(people);
   const position: Column = {
     key: "positionId",
@@ -397,7 +409,7 @@ export function columnsFor(
       team,
       ...(featureTeams === undefined ? [] : [featureTeams]),
       // A column's type is the kind of its cells. Nothing is required of a planned hire.
-      ...drawnFields(fields).map((field): Column => ({
+      ...fields.map((field): Column => ({
         ...addedColumn<Person, RowChange>(field, lists, linkable),
         requiredOn: (kind: string) => field.required && peopleOnly(kind),
       })),
@@ -531,6 +543,7 @@ function peopleTable(
   changesFrom: ChangesFrom | undefined,
   teamColourOf: (personId: string) => PaletteColour | null,
   asOn: string,
+  linkedFeatures: readonly Choice[],
 ): RecordTable<Person, RowChange, RowRequest> {
   const kindOf = (row: Person) => row.kind ?? personKind;
   // Each built-in column's class, as the server decides who is sent it. A Start column showing
@@ -557,16 +570,12 @@ function peopleTable(
     records: readonly Person[],
   ) =>
     withTeamColours(
-      columnsFor(
-        shownFields,
-        shownLists,
-        order,
-        showDates,
-        records,
+      columnsFor(shownFields, shownLists, order, showDates, records, {
         showPosition,
-        seesHiringPlan,
-        canEditHires,
-      ),
+        showHireDates: seesHiringPlan,
+        canAddHires: canEditHires,
+        linkedFeatures,
+      }),
       teamColourOf,
     );
   return {
@@ -652,7 +661,7 @@ function peopleTable(
         ),
     liveRecords: livePeople,
     draftFields: (person, draft, fields, lists) =>
-      personDraftFields(person, draft, fields, lists, people),
+      personDraftFields(person, draft, fields, lists, people, linkedFeatures),
     recordProblem,
     request: requestFromChanges,
     kindOfNewRow: (values) =>
@@ -695,6 +704,8 @@ type PeopleGridProps = Omit<
   teamColourOf?: (personId: string) => PaletteColour | null;
   // The day People shows, which an export says it is as on; today when not given.
   day?: string | undefined;
+  // The features a Record column may link a row to, for a role that sees them.
+  linkedFeatures?: readonly Choice[];
 };
 
 export function PeopleGrid({
@@ -709,6 +720,7 @@ export function PeopleGrid({
   changesFrom,
   teamColourOf = noTeamColour,
   day,
+  linkedFeatures = [],
   ...props
 }: PeopleGridProps) {
   return (
@@ -732,6 +744,7 @@ export function PeopleGrid({
         changesFrom,
         teamColourOf,
         day ?? today(),
+        linkedFeatures,
       )}
       canAdd={showPosition && changesFrom === undefined}
       rowActions={changesFrom === undefined}

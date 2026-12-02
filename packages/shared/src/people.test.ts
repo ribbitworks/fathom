@@ -7,18 +7,26 @@ import { describe, expect, it } from "vitest";
 import {
   canBeRequired,
   columnTableOf,
-  columnTablePolicies,
   editsColumnsOf,
   fieldRequestSchema,
-  linkedTables,
-  linksFrom,
+  firstLinkedTables,
+  type LinkedTable,
+  linkedTableSchema,
+  seesColumnOf,
+  seesLinkedTable,
   fieldTypeSchema,
   newListSchema,
   personChangeSchema,
   personRequestSchema,
   personSchema,
 } from "./people.ts";
-import { columnTableSchema } from "./column-tables.ts";
+import {
+  type Permission,
+  roleSchema,
+  startingRoles,
+  withImplied,
+} from "./access.ts";
+import { type ColumnTable, columnTableSchema } from "./column-tables.ts";
 import { listLengths, mostChoicesAtOnce } from "./lists.ts";
 
 const messages = (result: { error?: { issues: { message: string }[] } }) =>
@@ -55,6 +63,88 @@ describe("editsColumnsOf", () => {
     ["proposals", ["features:edit", "people:view"], false],
   ] as const)("on %s, with %j, is %s", (table, permissions, expected) => {
     expect(editsColumnsOf(permissions, table)).toBe(expected);
+  });
+});
+
+describe("seesColumnOf", () => {
+  // Whether a role sees a General column on a table linking to another.
+  const seesColumn = (
+    permissions: readonly Permission[],
+    table: ColumnTable,
+    linkedTable: LinkedTable | null,
+  ) => seesColumnOf(permissions, { table, dataClass: "general", linkedTable });
+
+  const pairs = columnTableSchema.options.flatMap((table) =>
+    linkedTableSchema.options.map((linked) => [table, linked] as const),
+  );
+
+  it.each(pairs)(
+    "shows a column on %s linking to %s to a role seeing both",
+    (table, linked) => {
+      expect(seesColumn(["people:view", "features:view"], table, linked)).toBe(
+        true,
+      );
+    },
+  );
+
+  it.each([
+    ["people", "people", ["people:view"], true],
+    ["people", "features", ["people:view"], false],
+    ["features", "features", ["features:view"], true],
+    ["features", "people", ["features:view"], false],
+    ["activities", "features", ["features:view"], true],
+    ["activities", "people", ["features:view"], false],
+    ["people", "features", ["features:view"], false],
+    ["features", "people", ["people:view"], false],
+    ["people", null, ["features:view"], false],
+    ["features", null, ["features:view"], true],
+  ] as const)(
+    "shows a column on %s linking to %s, with %j, %s",
+    (table, linked, permissions, expected) => {
+      expect(seesColumn(permissions, table, linked)).toBe(expected);
+    },
+  );
+
+  it.each(roleSchema.options)(
+    "shows a %s every column on each table it sees",
+    (role) => {
+      // The role is always one of the starting roles.
+      // eslint-disable-next-line security/detect-object-injection
+      const permissions = withImplied(startingRoles[role].permissions);
+      for (const [table, linked] of pairs) {
+        expect(seesColumn(permissions, table, linked)).toBe(
+          seesColumn(permissions, table, null),
+        );
+      }
+    },
+  );
+
+  it.each([
+    ["personal", ["people:view"], false],
+    ["personal", ["people:view", "personal:view"], true],
+    ["confidential", ["people:view", "personal:view"], false],
+  ] as const)(
+    "shows a %s column on People, with %j, %s",
+    (dataClass, permissions, expected) => {
+      expect(
+        seesColumnOf(permissions, {
+          table: "people",
+          dataClass,
+          linkedTable: null,
+        }),
+      ).toBe(expected);
+    },
+  );
+
+  it.each(linkedTableSchema.options)(
+    "hides links to %s from a role with no permissions",
+    (linked) => {
+      expect(seesLinkedTable([], linked)).toBe(false);
+    },
+  );
+
+  it("shows a column linking to no table, by its links, to anyone", () => {
+    expect(seesLinkedTable([], null)).toBe(true);
   });
 });
 
@@ -383,27 +473,16 @@ describe("link columns", () => {
     ).toBe(false);
   });
 
-  it.each(columnTableSchema.options)(
-    "on %s link only to a table every reader of their own table reads",
-    (table) => {
-      // eslint-disable-next-line security/detect-object-injection
-      const linked = linkedTables[table];
-      // eslint-disable-next-line security/detect-object-injection
-      expect(columnTablePolicies[linked].viewNeeds).toBe(
-        // eslint-disable-next-line security/detect-object-injection
-        columnTablePolicies[table].viewNeeds,
-      );
-    },
-  );
+  it("start on their own table's records, or on Features on Activities", () => {
+    expect(firstLinkedTables).toEqual({
+      people: "people",
+      features: "features",
+      activities: "features",
+    });
+  });
 
-  it("link only to their own table's linked table", () => {
-    expect(linksFrom("people", "people")).toBe(true);
-    expect(linksFrom("people", "features")).toBe(false);
-    expect(linksFrom("features", "features")).toBe(true);
-    expect(linksFrom("features", "people")).toBe(false);
-    expect(linksFrom("activities", "features")).toBe(true);
-    expect(linksFrom("proposals", "features")).toBe(false);
-    expect(linksFrom("proposals", "people")).toBe(false);
+  it("on Proposals link to no table", () => {
+    expect(firstLinkedTables).not.toHaveProperty("proposals");
   });
 
   it("are the only columns naming a table", () => {

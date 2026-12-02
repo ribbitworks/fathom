@@ -14,9 +14,6 @@ import {
   type HireFill,
   holdsAny,
   type Permission,
-  eachColumnValueMap,
-  type ColumnValueMap,
-  type PersonRequest,
   seesEmployment,
   seesField,
 } from "@fathom/shared";
@@ -74,10 +71,9 @@ import {
   resubmitPersonDraftIn,
 } from "./people.ts";
 import {
-  columnValuesOf,
   noPerson,
   recordSensitiveChanges,
-  valuesOf,
+  valueFieldsOf,
 } from "./person-fields.ts";
 import { notStarted, currentOn, readLive } from "./people-reads.ts";
 import { text } from "./reporting.ts";
@@ -398,27 +394,16 @@ export async function fillHire(
     const made: Change[] = [];
     let personId: string;
     if (fill.by === "new person") {
-      const held = columnValuesOf(hire);
       const added = await draftNewPeople(
         transaction,
         actor,
         [
           {
-            preferredName: fill.preferredName,
-            employeeId: fill.employeeId,
+            ...fill,
             positionId: String(hire.positionId),
-            startDate: fill.startDate,
             managerId,
             isManager: plannedManager,
-            values: { ...fill.values, ...Object.fromEntries(valuesOf(hire)) },
-            ...eachColumnValueMap<
-              Required<Pick<PersonRequest, ColumnValueMap>>
-            >((map) => ({
-              /* eslint-disable security/detect-object-injection -- the map is one of the fill's own */
-              ...fill[map],
-              ...held[map],
-              /* eslint-enable security/detect-object-injection */
-            })),
+            carried: valueFieldsOf(hire),
           },
         ],
         today,
