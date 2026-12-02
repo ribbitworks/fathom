@@ -7,7 +7,6 @@ import { userEvent } from "@testing-library/user-event";
 import { addToMonth, monthOf } from "@fathom/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bodyOf, detailRow } from "./test-support.tsx";
-import { today } from "./today.ts";
 import {
   s1,
   session,
@@ -31,7 +30,10 @@ import {
   pick,
 } from "./test-people-page.tsx";
 
+const now = "2026-06-15";
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -336,8 +338,10 @@ describe("adding from New", () => {
   });
 
   it("asks before another date discards a person being added, which it then closes", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(`${now}T12:00:00Z`));
     // Given a new person with a name, on a page with a date row
-    const lastMonth = `${addToMonth(monthOf(today()), -1)}-01`;
+    const lastMonth = `${addToMonth(monthOf(now), -1)}-01`;
     await openNew(hiringEditor, {
       [`GET /api/people?on=${lastMonth}`]: peopleAnswer,
     });
