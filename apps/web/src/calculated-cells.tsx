@@ -36,8 +36,7 @@ const inputsOf = (source: CellSource): RowInputs => {
     return typeof day === "string" ? day : undefined;
   };
   return {
-    day: (column) =>
-      isBuiltInDay(column) ? ownDay(column) : days.get(column),
+    day: (column) => (isBuiltInDay(column) ? ownDay(column) : days.get(column)),
     length: (column) => lengths.get(column),
   };
 };

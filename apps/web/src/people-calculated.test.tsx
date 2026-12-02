@@ -256,7 +256,15 @@ describe("the New column dialog", () => {
   const added = () => Response.json({ field: fields[3] }, { status: 201 });
 
   it("offers People's Start and End, the table's Date columns, then A fixed date and Today, last", async () => {
+    // Given a role that sees the Personal class People's Start and End are in
     const { dialog } = await openNewColumn({
+      "GET /api/session": session([
+        "configuration:edit",
+        "configuration:view",
+        "people:edit",
+        "people:view",
+        "personal:view",
+      ]),
       "GET /api/people": peopleHolding(people, fields),
     });
     await chooseIn(dialog, "Type", "Calculated duration");
