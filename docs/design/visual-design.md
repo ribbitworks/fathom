@@ -264,7 +264,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **A group of the sidebar's pages:** `SidebarGroup` in `sidebar-group.tsx`, the pages under a section's heading, with `RailTip` there naming each in the collapsed rail, used by the sections in `navigation.ts` and by Mine in `mine-section.tsx`.
 - **Text Fathom fills in, and a day after an item:** `FilledIn` and `FromDay` in `status-mark.tsx`, the grey italics of a made name, and the grey "from" and a day, kept on one line.
 - **A record's key after its name:** `KeyAfter` in `record-key.tsx`.
-- **A page's title row:** `PageHeader` in `page-header.tsx`, with the Export icon from `PageExportMenu` in `page-export.tsx`, and the tabs from `HeadingTabs` and `HeadingTabPanel` there, on a line of their own once narrow.
+- **A page's title row:** `PageHeader` in `page-header.tsx`, with the Export icon from `PageExportMenu` in `page-export.tsx`, and the tabs from `HeadingTabs` and `HeadingTabPanel` there, on a line of their own when they don't fit beside the title.
 - **Exporting a table:** `useTableExport` in `table-export.tsx`, offering the export to the Export icon through `useOfferedExport` in `page-export.tsx`, the question in `export-question.tsx`, and the file, its name and saving it in `exports.ts`.
 - **A dialog's buttons:** `DialogActions` in `dialog-actions.tsx`.
 - **Asking before a removal or a discard:** `useRemovalQuestion` in `removal-question.tsx`, with the button that keeps, such as Cancel or Keep adding, and the change's red button, as a private page's Remove page… and Remove column…, an unusable view's delete and every discard question, through `useDiscardQuestion` in `discard-question.tsx`, ask.
