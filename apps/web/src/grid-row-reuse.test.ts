@@ -33,6 +33,12 @@ const menuOn = (key: string) => ({
   menuFor: { key, place: "end" },
 });
 
+// The table's row reuse, as a table given this state of its edit and menu holds it.
+const rowsDrawn = (state: object = noEdit) =>
+  renderHook(({ given }: { given: object }) => useRowReuse(given).rowReuse, {
+    initialProps: { given: state },
+  });
+
 interface Drawing {
   state: object;
   editingRow: number | undefined;
@@ -162,8 +168,7 @@ describe("reusing the drawn rows", () => {
 
   it("draws only the rows given, keeping those left out for scrolling back to them", () => {
     // Given the first two rows drawn, as those in view
-    const { result } = rowsDrawn();
-    const props = { records: rows };
+    const { result, rerender } = rowsDrawn();
     const first = drawing();
     const before = result.current.draw(
       props,
@@ -176,6 +181,7 @@ describe("reusing the drawn rows", () => {
     );
     expect(first.drawn).toEqual(["a", "b"]);
     // When the table scrolls to the third alone
+    rerender({ given: noEdit });
     const scrolled = drawing();
     const third = result.current.draw(
       props,
@@ -190,6 +196,7 @@ describe("reusing the drawn rows", () => {
     expect(scrolled.drawn).toEqual(["c"]);
     expect(third).toHaveLength(1);
     // And scrolling back draws none, giving the first two as drawn before
+    rerender({ given: noEdit });
     const back = drawing();
     const after = result.current.draw(
       props,
@@ -205,15 +212,36 @@ describe("reusing the drawn rows", () => {
     expect(after[1]).toBe(before[1]);
   });
 
+  it("draws every row in view again when the page draws the table again", () => {
+    // Given the first two rows drawn, as those in view
+    const { result, rerender } = rowsDrawn();
+    result.current.draw(
+      props,
+      rows,
+      String,
+      always,
+      undefined,
+      drawing().draw,
+      {
+        items: [0, 1],
+      },
+    );
+    // When the page draws the table again, with the same rows in view
+    rerender({ given: noEdit });
+    const again = drawing();
+    result.current.draw(props, rows, String, always, undefined, again.draw, {
+      items: [0, 1],
+    });
+    // Then both are drawn again, as with every row drawn
+    expect(again.drawn).toEqual(["a", "b"]);
+  });
+
   it("draws again a row whose menu closed while it was left out, once scrolled back to", () => {
     // Given every row drawn while the third row's menu is open
-    const props = { records: rows };
-    const { result, rerender } = rowsDrawn({
-      menuFor: { key: "c", place: "end" },
-    });
+    const { result, rerender } = rowsDrawn(menuOn("c"));
     result.current.draw(props, rows, String, always, undefined, drawing().draw);
     // When its menu closes while only the first row is drawn
-    rerender({ given: { menuFor: undefined } });
+    rerender({ given: noEdit });
     result.current.draw(
       props,
       rows,
@@ -224,6 +252,7 @@ describe("reusing the drawn rows", () => {
       { items: [0] },
     );
     // Then scrolling back to it draws it again, but not the second
+    rerender({ given: noEdit });
     const back = drawing();
     result.current.draw(props, rows, String, always, undefined, back.draw, {
       items: [1, 2],
@@ -232,9 +261,8 @@ describe("reusing the drawn rows", () => {
   });
 
   it("draws again the rows whose row index heard changes", () => {
-    // Given rows drawn with their row indices
-    const { result } = rowsDrawn();
-    const props = { records: rows };
+    // Given every row drawn with its row index
+    const { result, rerender } = rowsDrawn();
     result.current.draw(
       props,
       rows,
@@ -244,14 +272,17 @@ describe("reusing the drawn rows", () => {
       drawing().draw,
       {
         ariaStarts: [2, 3, 4],
+        items: [0, 1, 2],
       },
     );
-    // When a heading comes before the second
+    // When the table scrolls to the first two, a heading now before the second
+    rerender({ given: noEdit });
     const again = drawing();
     result.current.draw(props, rows, String, always, undefined, again.draw, {
       ariaStarts: [2, 4, 5],
+      items: [0, 1],
     });
-    // Then the second and third are drawn again
-    expect(again.drawn).toEqual(["b", "c"]);
+    // Then the second is drawn again, not the first
+    expect(again.drawn).toEqual(["b"]);
   });
 });
