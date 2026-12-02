@@ -32,32 +32,32 @@ describe("a timeline's change in words", () => {
     [
       "a first manager",
       { field: "manager", value: ana },
-      "Manager Fictional Ana",
+      "Reports to Fictional Ana",
     ],
     [
       "a new manager, from the last",
       { field: "manager", value: ben, was: ana },
-      "Manager Fictional Ben changed from Fictional Ana",
+      "Reports to Fictional Ben changed from Fictional Ana",
     ],
     [
       "no manager",
       { field: "manager", value: null, was: ben },
-      "Manager No manager changed from Fictional Ben",
+      "Reports to No manager changed from Fictional Ben",
     ],
     [
       "a manager after none",
       { field: "manager", value: ana, was: null },
-      "Manager Fictional Ana changed from no manager",
+      "Reports to Fictional Ana changed from no manager",
     ],
     [
       "a change shared with others",
       { field: "manager", value: ben, was: ana, others: 11 },
-      "Manager Fictional Ben changed from Fictional Ana, with 11 others",
+      "Reports to Fictional Ben changed from Fictional Ana, with 11 others",
     ],
     [
       "a change shared with one other",
       { field: "manager", value: ben, was: ana, others: 1 },
-      "Manager Fictional Ben changed from Fictional Ana, with 1 other",
+      "Reports to Fictional Ben changed from Fictional Ana, with 1 other",
     ],
     [
       "a team joined",

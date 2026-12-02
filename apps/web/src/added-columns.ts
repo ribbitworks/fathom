@@ -146,6 +146,15 @@ function lengthColumn<Rec extends CellRecord, Change extends CellChange>(
     },
   };
 }
+// A date column broken down in Metrics by each value's month, as an added Date column and People's
+// Start are.
+export const byMonthOfDate = {
+  months: {
+    of: (value: CellValue) => monthOf(asText(value)),
+    emptyLabel: noDate,
+  },
+  breaksDown: true,
+} as const;
 
 // The settings a column takes from its field's type beyond its cells' kind's, which the built-in
 // columns sharing the kind don't take.
@@ -160,13 +169,7 @@ function ownSettings<Rec extends CellRecord>(
     case "text":
       return { maxLength: textLimit, breaksDown: "unless required" };
     case "date":
-      return {
-        months: {
-          of: (value: CellValue) => monthOf(asText(value)),
-          emptyLabel: noDate,
-        },
-        breaksDown: true,
-      };
+      return byMonthOfDate;
     case "choice":
     case "link":
     case "note":

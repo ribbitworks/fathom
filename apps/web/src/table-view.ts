@@ -75,6 +75,9 @@ export interface TableColumn<Row> {
   emptyLabel?: string;
   // For choice columns: what a filter calls the choices no longer offered, when not "Retired".
   retiredLabel?: string;
+  // For choice columns: what one choice is called in a sentence, where not the column's label, such
+  // as a manager in Reports to.
+  choiceNoun?: string;
   // For choice columns: a cell's choices in words, where their names joined would not read as the
   // cell should, such as a run of cycles as "27.1 to 27.2", in its cell, its details and its drafts.
   choicesInWords?: (chosen: readonly string[]) => string;

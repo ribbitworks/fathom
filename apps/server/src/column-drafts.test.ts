@@ -476,14 +476,7 @@ describe("reading columns", () => {
 
 describe("orders stored before the reporting columns", () => {
   const before = ["preferredName", "employeeId", "startDate", "endDate"];
-  const reporting = [
-    "managerId",
-    "isManager",
-    "managerFrom",
-    "team",
-    "featureTeams",
-    "teamName",
-  ];
+  const reporting = ["managerId", "managerFrom", "team", "featureTeams"];
 
   it("put each built-in column an order does not name just after the one it follows", async () => {
     const stored = await liveOrder();
@@ -491,7 +484,7 @@ describe("orders stored before the reporting columns", () => {
       (key) =>
         !before.includes(key) &&
         !reporting.includes(key) &&
-        !["positionId", "stateId", "expected"].includes(key),
+        !["positionId", "isManager", "stateId", "expected"].includes(key),
     );
     const older = [...before, ...added];
     const write = (keys: string[]) =>
@@ -505,6 +498,7 @@ describe("orders stored before the reporting columns", () => {
         "preferredName",
         "employeeId",
         "positionId",
+        "isManager",
         "stateId",
         "startDate",
         "expected",
@@ -519,13 +513,12 @@ describe("orders stored before the reporting columns", () => {
         "preferredName",
         "employeeId",
         "positionId",
+        "isManager",
         "stateId",
         "expected",
         "managerId",
-        "isManager",
         "team",
         "featureTeams",
-        "teamName",
         ...added.filter((key) => seen.fields.some(({ id }) => id === key)),
       ]);
     } finally {

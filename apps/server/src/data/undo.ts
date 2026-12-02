@@ -482,7 +482,7 @@ async function undoIn(
     await undoSettingsDrafts(transaction, actor.user.id, settingsDrafts);
   }
   // Hires come before people, so undoing a fill puts a planned manager's hires back under it before
-  // its person's Manager? mark comes off.
+  // its person's Has reports mark comes off.
   if (hireDrafts.length > 0) {
     await undoHireDrafts(transaction, actor.user.id, hireDrafts, changedSince);
   }

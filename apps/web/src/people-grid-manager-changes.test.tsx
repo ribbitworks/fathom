@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for changing and pasting managers, teams and Manager? in the People table, and their
+// Tests for changing and pasting managers, teams and Has reports in the People table, and their
 // refusals.
 
 import { act, render, screen, within } from "@testing-library/react";
@@ -61,7 +61,7 @@ describe("managers and teams", () => {
       team: null,
     });
     render(grid({ people: [...people, namesake] }));
-    // When a person's Manager cell is opened
+    // When a person's Reports to cell is opened
     focus("p2", "managerId");
     await userEvent.keyboard("{Enter}");
     // Then each manager shows their position, then the team they are on or whom they report to
@@ -101,7 +101,7 @@ describe("managers and teams", () => {
     await userEvent.paste("Fictional p7\tp7\tFictional Engineer\tFictional p1");
     expect(add).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe(
-      "More than one Manager is called Fictional p1",
+      "More than one manager is called Fictional p1",
     );
   });
 
@@ -126,7 +126,7 @@ describe("managers and teams", () => {
     expect(add).toHaveBeenCalled();
   });
 
-  it("keeps the Team column read only, since a team follows from its manager", async () => {
+  it("keeps the Reporting team column read only, since a team follows from its manager", async () => {
     const update = vi.fn();
     render(grid({ actions: peopleActions({ update }) }));
     focus("p2", "team");
@@ -139,15 +139,9 @@ describe("managers and teams", () => {
     ).toBe("true");
   });
 
-  it("names a team, and moves the date a manager is someone's from, but never clears that date", async () => {
+  it("moves the date a manager is someone's from, but never clears that date", async () => {
     const update = vi.fn();
     render(grid({ actions: peopleActions({ update }) }));
-    focus("p1", "teamName");
-    await userEvent.keyboard("{Enter}{Control>}a{/Control}Quay Crew{Enter}");
-    expect(update).toHaveBeenLastCalledWith(
-      expect.objectContaining({ id: "p1" }),
-      { teamName: "Quay Crew" },
-    );
     focus("p4", "managerFrom");
     await userEvent.keyboard("{Enter}{Control>}a{/Control}2024-03-01{Enter}");
     expect(update).toHaveBeenLastCalledWith(
@@ -164,7 +158,7 @@ describe("managers and teams", () => {
     expect(update).not.toHaveBeenCalled();
   });
 
-  it("checks and unchecks Manager? with one click, Space, or Enter, but not by typing", async () => {
+  it("checks and unchecks Has reports with one click, Space, or Enter, but not by typing", async () => {
     const update = vi.fn();
     render(
       grid({
@@ -196,7 +190,7 @@ describe("managers and teams", () => {
     expect(document.getElementById("cell-p2-isManager-editor")).toBeNull();
   });
 
-  it("adds people pasted as managers or not, and refuses a Manager? that is neither", async () => {
+  it("adds people pasted as managers or not, and refuses a Has reports that is neither", async () => {
     const add = vi.fn();
     render(
       grid({
@@ -219,11 +213,11 @@ describe("managers and teams", () => {
     await userEvent.paste("Fictional p8\tp8\tFictional Engineer\tmaybe");
     expect(add).toHaveBeenCalledTimes(1);
     expect(document.body.textContent).toContain(
-      "Choose Yes or No for Manager?",
+      "Choose Yes or No for Has reports",
     );
   });
 
-  it("adds people with managers pasted by name, and their team's name, but not a team pasted", async () => {
+  it("adds people with managers pasted by name, but not a team pasted", async () => {
     const add = vi.fn();
     render(
       grid({
@@ -234,14 +228,13 @@ describe("managers and teams", () => {
           "positionId",
           "managerId",
           "team",
-          "teamName",
           "managerFrom",
         ],
       }),
     );
     focus("new-0", "preferredName");
     await userEvent.paste(
-      "Fictional p6\tp6\tFictional Engineer\tFictional p1\tHarbour Crew\tQuay Crew\t2024-05-01\nFictional p7\tp7\tFictional Engineer\tFictional p2",
+      "Fictional p6\tp6\tFictional Engineer\tFictional p1\tHarbour Crew\t2024-05-01\nFictional p7\tp7\tFictional Engineer\tFictional p2",
     );
     expect(add).toHaveBeenCalledWith(
       [
@@ -255,7 +248,6 @@ describe("managers and teams", () => {
             endDate: null,
             managerId: "p1",
             managerFrom: "2024-05-01",
-            teamName: "Quay Crew",
             values: {},
             links: {},
           },
@@ -279,7 +271,7 @@ describe("managers and teams", () => {
     );
   });
 
-  it("refuses Manager assigned for someone with no manager and no line, but moves a line with no manager", async () => {
+  it("refuses Reporting since for someone with no manager and no line, but moves a line with no manager", async () => {
     const update = vi.fn();
     render(
       grid({
@@ -293,7 +285,7 @@ describe("managers and teams", () => {
     focus("p1", "managerFrom");
     await userEvent.keyboard("{Enter}2024-05-01{Enter}");
     expect(screen.getByRole("alert").textContent).toBe(
-      "Choose a manager, or leave Manager assigned empty",
+      "Choose a manager, or leave Reporting since empty",
     );
     expect(update).not.toHaveBeenCalled();
     await userEvent.keyboard("{Escape}");
@@ -304,7 +296,7 @@ describe("managers and teams", () => {
     });
   });
 
-  it("refuses a new person's Manager assigned without a manager", async () => {
+  it("refuses a new person's Reporting since without a manager", async () => {
     const add = vi.fn();
     render(
       grid({
@@ -316,7 +308,7 @@ describe("managers and teams", () => {
     await userEvent.paste("Fictional p6\tp6\t2024-05-01");
     expect(add).not.toHaveBeenCalled();
     expect(screen.getByRole("alert").textContent).toBe(
-      "Choose a manager, or leave Manager assigned empty",
+      "Choose a manager, or leave Reporting since empty",
     );
   });
 });

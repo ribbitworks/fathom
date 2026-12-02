@@ -129,7 +129,7 @@ describe("exporting People", () => {
     const [heading = ""] = (await files[0]?.text())?.split(/\r?\n/u) ?? [];
     const headings = heading.split(",");
     expect(headings).toEqual(expect.arrayContaining(["Name", "Site"]));
-    for (const hidden of ["Start", "End", "Manager assigned", "Role on team"]) {
+    for (const hidden of ["Start", "End", "Reporting since", "Role on team"]) {
       expect(headings).not.toContain(hidden);
     }
   });

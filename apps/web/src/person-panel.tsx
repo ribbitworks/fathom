@@ -20,6 +20,7 @@ import {
   columnsFor,
   type Column,
   datedKey,
+  teamNameColumn,
   withTeamColours,
 } from "./people-grid.tsx";
 import {
@@ -72,31 +73,6 @@ const titleId = "person-panel-title";
 
 const byName = new Intl.Collator(undefined, { sensitivity: "base" });
 
-// The columns each section shows, by key, in this order, each where its kind of record has it;
-// added columns follow in People's order.
-export const reportingKeys = ["managerId", "managerFrom", "team", "teamName"];
-// A person's team and its name are their reporting team's, told apart from feature teams.
-const reportingLabels = new Map([
-  ["team", "Reporting team"],
-  ["teamName", "Reporting team name"],
-]);
-const reportingLabel = <Labelled extends { key: string; label: string }>(
-  column: Labelled,
-): Labelled => ({
-  ...column,
-  label: reportingLabels.get(column.key) ?? column.label,
-});
-export const detailKeys = [
-  "preferredName",
-  "employeeId",
-  "positionId",
-  "stateId",
-  "startDate",
-  "endDate",
-  "expected",
-  "isManager",
-];
-
 export function PersonPanel({
   employeeId,
   show,
@@ -135,8 +111,8 @@ export function PersonPanel({
   canEditHires?: boolean;
   // Whether the reader sees feature teams, listed in the person's details.
   seesFeatureTeams?: boolean;
-  // Which teams the person is shown in: their reporting line, or, beside the feature team chart,
-  // their feature teams in its place.
+  // Which teams the person is shown in: their reporting team, with its name and their direct
+  // reports, or, beside the feature team chart, their feature teams alone.
   teams?: "reporting" | "feature-teams";
   narrow: boolean;
   // A link to the record on the other page that shows it, such as the org chart from People.
@@ -267,27 +243,32 @@ export function PersonPanel({
   const kind = person.kind ?? personKind;
   const schema = shownSchema(show, query.data.fields, lists.data);
   const allColumns = withTeamColours(
-    columnsFor(
-      schema.fields,
-      schema.lists,
-      query.data.order,
-      showDates,
-      asShown,
-      query.data.positionHidden !== true,
-      showHireDates,
-    ),
+    [
+      ...columnsFor(
+        schema.fields,
+        schema.lists,
+        query.data.order,
+        showDates,
+        asShown,
+        query.data.positionHidden !== true,
+        showHireDates,
+      ),
+      teamNameColumn,
+    ],
     teamColourOf,
   );
   const columns = allColumns
     .filter((column) => column.offeredOn?.(kind) ?? true)
     .map((column) => onRow(column, person, kind));
   const byKey = new Map(columns.map((column) => [column.key, column]));
-  const section = (keys: readonly string[]) =>
-    keys.flatMap((key) => {
-      const column = byKey.get(key);
-      return column === undefined ? [] : [column];
-    });
+  // People's own columns, in its order and with its labels, then those added to it.
+  const details = columns.filter(
+    (column) => column.field === undefined && column.key !== teamNameColumn.key,
+  );
   const added = columns.filter((column) => column.field !== undefined);
+  // Only someone with reports leads a team that a name can be given to.
+  const teamName =
+    person.isManager === true ? byKey.get(teamNameColumn.key) : undefined;
   const manager = asShown.find(({ id }) => id === person.manager?.id);
   const nameOf = (one: Person) => rowName(one, lists.data);
   // Today's reports, and those who have not started yet, by name; those who have left are not. A
@@ -416,6 +397,7 @@ export function PersonPanel({
             : undefined
         }
         marked={ownDraft}
+        facts={column.facts?.(person)}
       >
         {special}
       </Row>
@@ -462,14 +444,17 @@ export function PersonPanel({
       </div>
       {fill?.form ?? (
         <>
-          {teams === "feature-teams" && (
-            <RecordSection id="person-reporting" title="Reporting">
-              {section(["managerId"]).map(rowOf)}
+          <RecordSection id="person-details" title="Details">
+            {details.map(rowOf)}
+          </RecordSection>
+          {added.length > 0 && (
+            <RecordSection id="person-columns" title="Columns">
+              {added.map(rowOf)}
             </RecordSection>
           )}
           {teams === "reporting" && (
             <RecordSection id="person-reporting" title="Reporting">
-              {section(reportingKeys).map(reportingLabel).map(rowOf)}
+              {teamName !== undefined && rowOf(teamName)}
               <div className={classes.row}>
                 <dt className={classes.label}>Direct reports</dt>
                 <dd className={classes.value}>
@@ -511,14 +496,6 @@ export function PersonPanel({
               employeeId={person.employeeId}
               seesFeatureTeams={seesFeatureTeams}
             />
-          )}
-          <RecordSection id="person-details" title="Details">
-            {section(detailKeys).map(rowOf)}
-          </RecordSection>
-          {added.length > 0 && (
-            <RecordSection id="person-columns" title="Columns">
-              {added.map(rowOf)}
-            </RecordSection>
           )}
           {timeline !== undefined &&
             !isHire(person) &&

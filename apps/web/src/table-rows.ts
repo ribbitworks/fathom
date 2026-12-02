@@ -6,8 +6,10 @@
 import {
   type Filter,
   folded,
+  isMonth,
   type Link,
   linkLabel,
+  monthOf,
   notePlainText,
   searchWords,
   parseRecordKey,
@@ -17,7 +19,7 @@ import {
 import { useState } from "react";
 import { lengthDays } from "./duration-cells.ts";
 import { decimal } from "./numbers.ts";
-import { formatDay, formatMonth } from "./day-formats.ts";
+import { formatDayOrMonth, formatMonth } from "./day-formats.ts";
 import {
   asText,
   type CellValue,
@@ -87,13 +89,24 @@ const monthRules: Rules = {
     textRules.matches(calendarWords(formatMonth, asText(value)), filter),
 };
 
+// A date that only its month is known for sorts as the month's first day, and is in a range when
+// any of its days is.
 const dateRules: Rules = {
-  ...calendarRules(formatDay),
-  matches: (value, { from, to }) =>
-    (from !== undefined || to !== undefined) &&
-    (from === undefined || asText(value) >= from) &&
-    (to === undefined || asText(value) <= to),
+  ...calendarRules(formatDayOrMonth),
+  compare: (_column, a, b) =>
+    firstDayOf(asText(a)).localeCompare(firstDayOf(asText(b))),
+  matches: (value, { from, to }) => {
+    const held = asText(value);
+    const bound = (day: string) => (isMonth(held) ? monthOf(day) : day);
+    return (
+      (from !== undefined || to !== undefined) &&
+      (from === undefined || held >= bound(from)) &&
+      (to === undefined || held <= bound(to))
+    );
+  },
 };
+
+const firstDayOf = (value: string) => (isMonth(value) ? `${value}-01` : value);
 
 // A number is searched as it is typed and as it is shown.
 const numberRules: Rules = {

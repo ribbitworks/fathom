@@ -163,7 +163,7 @@ Percentages are whole.
 - **ID:** the Employee ID the organization uses, free text up to 40 characters. No two rows of the ID column, people or planned hires, have the same one, ignoring letter case.
 - **Position:** a choice of the built-in Positions list, required for people and planned hires alike.
 - **Gender:** not built in. An organization that records it adds a column of its own on People, in the Personal class.
-- **Manager flag:** General, and not the Engineering Manager role. Only people flagged as managers can be named as a manager, of a person or of a planned hire.
+- **Manager flag:** General, and not the Engineering Manager role, shown on People as Has reports. Only people flagged as managers can be named as a manager, of a person or of a planned hire.
   - **Clearing:** the flag cannot be cleared while anyone reports to its person, now or from a later date, or while a planned hire not yet filled names them.
 - **Removing:** a person entered by mistake is removed as a draft, approved like any other, with their allocations, as [Allocation](#allocation) sets out. Removing is refused, when drafted and again when approved, for anyone who:
   - is or was anyone's manager, live or in a draft, since past lines are kept
@@ -173,13 +173,13 @@ Percentages are whole.
 
 ### Reporting Teams
 
-- **Reporting line:** Links a person to their manager, or records that they have none, from a given date until the person's next line starts. A person has at most one manager at a time. Past lines are kept, so past managers are, and future-dated lines represent planned changes.
+- **Reporting line:** Links a person to their manager, or records that they have none, from a given date until the person's next line starts. People shows the manager as Reports to and the date as Reporting since. A person has at most one manager at a time. Past lines are kept, so past managers are, and future-dated lines represent planned changes.
   - **Manager optional:** for the top of the organization and for anyone whose manager is not in Fathom.
   - **Rules:** loops are refused, so nobody reports to themselves or to anyone who reports to them. A line's date is on or after the person's start date, and its manager is active on that date.
   - **A manager leaving:** a manager whose end date passes while people still report to them is warned about, not blocked.
   - **Dates:** a change takes effect from today unless an earlier date is given, such as for a change already made in the HR system, and approving it does not move that date. Until planned reporting changes are built, a line's date is today or earlier, except a new employee's first line, which starts on their start date.
   - **People report to people:** a person's manager is never a planned hire.
-- **Team:** One manager's direct reports. Its members follow from their reporting lines.
+- **Team:** One manager's direct reports, shown on People as Reporting team. Its members follow from their reporting lines.
   - **Name:** optional, up to 60 characters and unique ignoring letter case. It stays with the manager when reports move.
   - **Colour:** once its name is approved, an optional colour from the palette, held by name so the palette can change without a migration. The colour is set directly, never drafted.
   - **Known by its manager:** a team is known by its manager, and stored only once named, so a link to a team points to its manager.

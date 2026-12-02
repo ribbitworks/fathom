@@ -79,7 +79,7 @@ export function recordProblem(
   const noLine = changed === undefined || before?.managerFrom === "";
   if (noLine && !managed && typeof from === "string" && from !== "") {
     return {
-      message: "Choose a manager, or leave Manager assigned empty",
+      message: "Choose a manager, or leave Reporting since empty",
       column: "managerFrom",
     };
   }
@@ -131,7 +131,7 @@ export const requestFromChanges = (
 // The request that adds a person or planned hire, from each column's value as its kind would save
 // it, with every choice column named and no link left empty.
 function requestFor(parts: readonly RowChange[]): RowRequest {
-  // Every table that adds people has its name, Employee ID, Position and Manager columns, since
+  // Every table that adds people has its name, Employee ID, Position and Reports to columns, since
   // those who cannot see positions add none, and its dates together or not at all.
   const {
     preferredName,
@@ -141,7 +141,6 @@ function requestFor(parts: readonly RowChange[]): RowRequest {
     endDate,
     managerId,
     managerFrom,
-    teamName,
     isManager,
     stateId,
   } = Object.assign({}, ...parts) as RowRequest;
@@ -154,7 +153,6 @@ function requestFor(parts: readonly RowChange[]): RowRequest {
     ...(managerId == null
       ? {}
       : { managerId, ...(managerFrom === undefined ? {} : { managerFrom }) }),
-    ...(teamName == null || teamName === "" ? {} : { teamName }),
     ...(isManager === true ? { isManager } : {}),
     ...cellRequest(parts),
   };

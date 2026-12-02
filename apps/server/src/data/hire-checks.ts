@@ -125,7 +125,7 @@ export async function movedByFill(
   return managing?.filledBy === hire.managerId;
 }
 
-// Refuses a change to what a fill drafted sets: a hire's state, manager, and Manager? while its
+// Refuses a change to what a fill drafted sets: a hire's state, manager, and Has reports while its
 // draft fills it, and the manager of a hire the fill moves to its person.
 export async function refuseChangingFill(
   transaction: Transaction,
@@ -443,8 +443,8 @@ export async function refuseRemovingHiresPeople(
   }
 }
 
-// Refuses clearing the Manager? mark of people a hire not yet filled names as its manager, live or,
-// when drafting, in a hire's draft, published or not, as the editor, when given, sees them.
+// Refuses clearing the Has reports mark of people a hire not yet filled names as its manager, live
+// or, when drafting, in a hire's draft, published or not, as the editor, when given, sees them.
 export async function refuseUnmarkingHireManagers(
   reader: Reader,
   ids: readonly string[],

@@ -160,10 +160,10 @@ export async function undoPersonDrafts(
   }
 }
 
-// Refuses putting back, among the fields given: a team name another team has taken since; a manager,
-// line, or Manager? that a fill drafted since holds; a line to a manager no longer checked as one,
-// or one that makes a loop with the drafts made since; and an unchecked Manager? while people report
-// to the person.
+// Refuses putting back, among the fields given: a team name another team has taken since; a
+// manager, line, or Has reports that a fill drafted since holds; a line to a manager no longer
+// checked as one, or one that makes a loop with the drafts made since; and an unchecked Has reports
+// while people report to the person.
 async function refuseUndoneReporting(
   transaction: Transaction,
   editor: string,

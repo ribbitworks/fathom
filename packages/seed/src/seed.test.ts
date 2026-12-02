@@ -25,7 +25,7 @@ import {
   users,
 } from "@fathom/db";
 import { fictionalOrganization } from "@fathom/fixtures";
-import { noteProblem } from "@fathom/shared";
+import { builtInColumnOrder, noteProblem } from "@fathom/shared";
 import { and, count, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { reportingDrafts, seedDrafts, unseedDrafts } from "./drafts.ts";
@@ -64,10 +64,8 @@ describe("seeding", () => {
     expect(await totalOf(connection, lists)).toBe(15);
     expect(await totalOf(connection, fields)).toBe(7);
     const [order] = await connection.select().from(columnOrders);
-    expect(order?.keys.slice(0, 4)).toEqual([
-      "preferredName",
-      "employeeId",
-      "positionId",
+    expect(order?.keys.slice(0, 13)).toEqual([
+      ...builtInColumnOrder,
       organization.columns[0]?.id,
     ]);
     const positioned = await connection
@@ -658,7 +656,7 @@ describe("seeding", () => {
     expect(await unseed(connection, organization)).toEqual(kept);
   });
 
-  it("puts seeded columns right after Employee ID in a stored order, once each, when seeding again", async () => {
+  it("puts seeded columns at the end of a stored order, once each, when seeding again", async () => {
     await connection.delete(people);
     await connection.delete(fields);
     await connection.delete(lists).where(isNull(lists.builtIn));
@@ -675,10 +673,10 @@ describe("seeding", () => {
     });
     const seeded = [
       "employeeId",
-      ...organization.columns.map(({ id }) => id),
       "preferredName",
       "startDate",
       "endDate",
+      ...organization.columns.map(({ id }) => id),
     ];
     await seed(connection, organization);
     expect(await unseed(connection, organization)).toEqual([]);

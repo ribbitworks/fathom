@@ -29,10 +29,10 @@ Once that day has passed, they show as having left. See [People](people.md#remov
 
 ### Give Someone a New Manager
 
-1. If the new manager hasn't managed before, tick their **Manager?** on **People**.
+1. If the new manager hasn't managed before, tick their **Has reports** on **People**.
 1. Select **Publish** in the top bar, and wait for it to be approved.
-1. On the person's row, choose their new **Manager**.
-1. If the change took effect before today, type that day in **Manager assigned**.
+1. On the person's row, choose their new manager in **Reports to**.
+1. If the change took effect before today, type that day in **Reporting since**.
 1. Select **Publish**.
 
 See [People](people.md#give-someone-a-new-manager).

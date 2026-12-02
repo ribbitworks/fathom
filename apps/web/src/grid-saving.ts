@@ -3,7 +3,7 @@
 // Saving a cell's value, checked against its column and the record's other values, and adding the
 // records typed or pasted into new rows.
 
-import { draftsAtOnce } from "@fathom/shared";
+import { capitalized, draftsAtOnce } from "@fathom/shared";
 import { pastedCells } from "./pasted-cells.ts";
 import type { ClipboardEvent } from "react";
 import {
@@ -59,9 +59,12 @@ export function valueChange<Rec extends GridRecord, Change>(
   return problem === undefined ? { change: column.change(value) } : { problem };
 }
 
-// Whether a value is missing from a column that needs one.
+// Whether a value is missing from a column that needs one, naming what one of its choices is called
+// where its label isn't, such as Manager needed for Reports to.
 const neededProblem = (column: AnyColumn, value: CellValue) =>
-  column.required && isEmpty(value) ? `${column.label} needed` : undefined;
+  column.required && isEmpty(value)
+    ? `${column.choiceNoun === undefined ? column.label : capitalized(column.choiceNoun)} needed`
+    : undefined;
 
 // What is wrong with a value besides its being needed, such as a date that is not one.
 const kindProblem = (column: AnyColumn, value: CellValue) =>

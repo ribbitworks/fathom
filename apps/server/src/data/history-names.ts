@@ -13,7 +13,7 @@ import {
   plannedHires,
 } from "@fathom/db";
 import {
-  builtInColumnNames,
+  builtInFieldNames,
   capitalized,
   type ChangeValue,
   durationText,
@@ -337,7 +337,7 @@ export function shown(
 ): ChangeValue {
   const named = (ids: string[]) =>
     ids.flatMap((id) => {
-      const found = builtInColumnNames.get(id) ?? name(id);
+      const found = builtInFieldNames.get(id) ?? name(id);
       return found === undefined ? [] : [found];
     });
   if (fieldOfValue(row.field) !== null && isLink(value)) {

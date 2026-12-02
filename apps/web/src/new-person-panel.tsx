@@ -1,9 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Adding a person or a planned hire in the panel beside People: its rows as empty fields, State
-// first, which decides the kind, then Details, Reporting, and added columns. Changing State to
-// another kind's keeps the values both kinds have and clears the rest, naming them. Each value is
-// checked as a new row's cell checks it.
+// The form beside People that adds a person or a planned hire.
 
 import type { Refusal } from "./api.ts";
 import { allOf, hireCalled, type List, type Person } from "@fathom/shared";
@@ -22,7 +19,6 @@ import {
 } from "./person-editing.tsx";
 import { newRecordQuestion } from "./discard-question.tsx";
 import type { NoteOpening } from "./note-editing.tsx";
-import { detailKeys, reportingKeys } from "./person-panel.tsx";
 import classes from "./record-details.module.css";
 import {
   newRecordFields,
@@ -148,20 +144,15 @@ export function NewPersonPanel({
       editing={editing(column)}
     />
   );
-  const section = (keys: readonly string[]) =>
-    keys.flatMap((key) => {
-      const column = byKey.get(key);
-      return column === undefined ? [] : [column];
-    });
   const state = byKey.get("stateId");
-  const details = section(detailKeys.filter((key) => key !== "stateId"));
-  const reporting = section(reportingKeys);
+  const details = columns.filter(
+    (column) => column.field === undefined && column !== state,
+  );
   const added = columns.filter((column) => column.field !== undefined);
   // In the order the panel shows them, so focus goes to the first problem seen.
   const shownColumns = [
     ...(state === undefined ? [] : [state]),
     ...details,
-    ...reporting,
     ...added,
   ];
   return (
@@ -195,9 +186,6 @@ export function NewPersonPanel({
       </div>
       <RecordSection id="new-record-details" title="Details">
         {details.map(rowOf)}
-      </RecordSection>
-      <RecordSection id="new-record-reporting" title="Reporting">
-        {reporting.map(rowOf)}
       </RecordSection>
       {added.length > 0 && (
         <RecordSection id="new-record-columns" title="Columns">

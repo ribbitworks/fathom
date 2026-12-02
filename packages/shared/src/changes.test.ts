@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the text a change history search looks in.
+// Tests for the names and order of People's built-in columns, and the text a change history search
+// looks in.
 
 import { describe, expect, it } from "vitest";
-import { type ChangedRecord, recordSearchText } from "./changes.ts";
+import {
+  builtInColumnNames,
+  builtInColumnOrder,
+  builtInFieldNames,
+  type ChangedRecord,
+  recordSearchText,
+} from "./changes.ts";
 
 const record = (changed: Partial<ChangedRecord>): ChangedRecord => ({
   kind: "person",
@@ -13,6 +20,37 @@ const record = (changed: Partial<ChangedRecord>): ChangedRecord => ({
   fields: [],
   draft: false,
   ...changed,
+});
+
+describe("People's built-in columns", () => {
+  it("start in the order People shows them, with Start's stand-in kept after Start", () => {
+    expect([...builtInColumnNames.values()]).toEqual([
+      "Name",
+      "ID",
+      "Position",
+      "Has reports",
+      "State",
+      "Start",
+      "End",
+      "Reports to",
+      "Reporting since",
+      "Reporting team",
+      "Feature teams",
+    ]);
+    expect(builtInColumnOrder.slice(4, 8)).toEqual([
+      "stateId",
+      "startDate",
+      "expected",
+      "endDate",
+    ]);
+  });
+
+  it("are named as the history names them, beside the details People's table doesn't show", () => {
+    expect(builtInFieldNames.get("isManager")).toBe("Has reports");
+    expect(builtInFieldNames.get("teamName")).toBe("Team name");
+    expect(builtInFieldNames.get("expected")).toBe("Expected");
+    expect(builtInColumnNames.has("teamName")).toBe(false);
+  });
 });
 
 describe("recordSearchText", () => {

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of the Manager picker on People: each manager offered is described under their name, so
-// two with the same name are told apart.
+// UI tests of the Reports to picker on People: each manager offered is described under their name,
+// so two with the same name are told apart.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -9,7 +9,7 @@ import { changesSent } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-test("describes each manager in a Manager cell's picker by position, then whom they report to or their team, under the name", async ({
+test("describes each manager in a Reports to cell's picker by position, then whom they report to or their team, under the name", async ({
   page,
 }) => {
   // Given the Engineering Operations Manager on People, with one person found
@@ -21,7 +21,7 @@ test("describes each manager in a Manager cell's picker by position, then whom t
   const managerCell = page.locator('[id^="cell-"][id$="-managerId"]').first();
   await expect(managerCell).toContainText("Atmananda Ganaka");
 
-  // When the person's Manager cell is opened
+  // When the person's Reports to cell is opened
   await managerCell.click();
   await page.keyboard.press("Enter");
 

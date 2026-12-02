@@ -16,12 +16,20 @@ import {
   classifiedFieldNames,
   builtInColumnNames,
   builtInColumnTiers,
+  builtInFieldNames,
   defaultClasses,
+  expectedKey,
   personLengths,
 } from "@fathom/shared";
-import { addedColumn, drawnFields } from "./added-columns.ts";
+import { addedColumn, byMonthOfDate, drawnFields } from "./added-columns.ts";
+import { cellKinds } from "./cell-kinds.tsx";
 import { personDraftFields } from "./draft-details.tsx";
-import { leftWarning } from "./status-mark.tsx";
+import {
+  FactBox,
+  draftMarkChars,
+  factBoxChars,
+  leftWarning,
+} from "./status-mark.tsx";
 import { canFill } from "./hire-fill.ts";
 import { noDrafts } from "./drafts.ts";
 import { choice, offered } from "./lists.ts";
@@ -51,9 +59,9 @@ import {
   personKind,
   hireKind,
   type DetailKey,
+  startOf,
 } from "./people-rows.ts";
 import type { CellValue } from "./table-view.ts";
-import { formatMonth } from "./day-formats.ts";
 import { today } from "./today.ts";
 import { type ChangesFrom, managerChangesFrom } from "./person-change.ts";
 import { managersNamed, livePeople } from "./people-live.ts";
@@ -193,8 +201,8 @@ const madeFor = new WeakMap<
   { day: string; lists: readonly List[]; columns: [Column, Column] }
 >();
 
-// The Manager column, picking from the people and planned managers given, and the Team column, which
-// follows from it.
+// The Reports to column, picking from the people and planned managers given, and the Reporting team
+// column, which follows from it.
 function reportingColumns(
   people: readonly Person[],
   lists: readonly List[],
@@ -226,6 +234,7 @@ function makeReportingColumns(
       !hires.has(offeredChoice.id) ||
       (hiresOnly(kind) && offeredChoice.id !== row?.id),
     emptyLabel: "No manager",
+    choiceNoun: "manager",
     retiredLabel: "No longer offered",
     value: (person) => chosen(person.manager?.id),
     live: (draft) => chosen(draft.live.managerId),
@@ -251,26 +260,12 @@ function makeReportingColumns(
   ];
 }
 
-// The months planned hires are expected, earliest first, as choices named as people read them, such
-// as Mar 2027, so the column sorts and filters by month.
-function monthChoices(people: readonly Person[]): Choice[] {
-  return [
-    ...new Set(
-      people.flatMap(({ expected, undated }) =>
-        expected === undefined || undated === true ? [] : expected,
-      ),
-    ),
-  ]
-    .sort()
-    .map((expected) => choice(expected, formatMonth(expected), false));
-}
-
 // The People table's columns, in the order given by their keys: each row's name, optional for a
 // planned hire, its ID, and position, from the built-in Positions list, for those who may see them,
-// its state, Hired for every person, start and end dates, their manager, for those who may see it,
-// the date their manager is theirs from, their team, feature teams and team name, the added columns,
-// which planned hires have too, and the month a planned hire is expected. A column the order does
-// not name yet comes at the end. Managers are picked from the people given.
+// whether they have reports, its state, Hired for every person, start and end dates, their manager,
+// for those who may see it, the date their manager is theirs from, their team, feature teams, and
+// the added columns, which planned hires have too. A column the order does not name yet comes at
+// the end. Managers are picked from the people given.
 export function columnsFor(
   fields: readonly Field[],
   lists: readonly List[],
@@ -362,20 +357,7 @@ export function columnsFor(
       return first === undefined ? [] : [first.id];
     },
   };
-  const expected: Column = {
-    key: "expected",
-    kind: "choice",
-    label: builtInColumnNames.get("expected") as string,
-    required: false,
-    multiple: false,
-    choices: monthChoices(people),
-    readOnly: true,
-    // A month from no date moves with the day shown, so it is left empty.
-    value: (row) => chosen(row.undated === true ? undefined : row.expected),
-    live: () => [],
-    change: () => ({}),
-    offeredOn: hiresOnly,
-  };
+  const start = startColumn(showDates, showHireDates);
   return inOrder(
     [
       {
@@ -390,20 +372,11 @@ export function columnsFor(
         requiredOn: peopleOnly,
       },
       ...(showPosition ? [position] : []),
-      ...(statesList === undefined ? [] : [state]),
-      ...(showDates
-        ? [
-            builtIn("startDate", "date"),
-            onPeopleOnly(builtIn("endDate", "date")),
-          ]
-        : []),
-      // A planned hire's target date is part of the hiring plan, not a personal detail, so readers
-      // who see the plan but not people's dates see it for hires alone.
-      ...(!showDates && showHireDates
-        ? [{ ...builtIn("startDate", "date"), offeredOn: hiresOnly }]
-        : []),
-      manager,
       builtIn("isManager", "flag"),
+      ...(statesList === undefined ? [] : [state]),
+      start,
+      ...(showDates ? [onPeopleOnly(builtIn("endDate", "date"))] : []),
+      manager,
       ...(showDates
         ? [
             // Fathom takes today, or a new person's start date, when no date is given.
@@ -416,18 +389,78 @@ export function columnsFor(
         : []),
       team,
       ...(featureTeams === undefined ? [] : [featureTeams]),
-      onPeopleOnly({
-        ...builtIn("teamName", "text", false, personLengths.teamName),
-      }),
       // A column's type is the kind of its cells. Nothing is required of a planned hire.
       ...drawnFields(fields).map((field): Column => ({
         ...addedColumn<Person, RowChange>(field, lists),
         requiredOn: (kind: string) => field.required && peopleOnly(kind),
       })),
-      expected,
     ],
     order,
   );
+}
+
+// The name of a person's own team, which their details hold, since People's table doesn't.
+export const teamNameColumn: Column = {
+  ...fieldColumn<Person, RowChange>("teamName", "text", {
+    label: builtInFieldNames.get("teamName") as string,
+    required: false,
+    choices: [],
+    multiple: false,
+    maxLength: personLengths.teamName,
+  }),
+  offeredOn: peopleOnly,
+};
+
+const expectedWords = "Expected";
+
+// A planned hire's Start marked Expected, wherever it has one.
+const expectedMark = (shown: (row: Person) => string) => (row: Person) =>
+  isHire(row) && shown(row) !== "" && <FactBox>{expectedWords}</FactBox>;
+
+// A Start column wide enough for its longest value, a draft's dot and the Expected box beside it.
+const withExpectedRoom = (column: Column): Column => ({
+  ...column,
+  cellChars:
+    cellKinds[column.kind].width(column, 0) +
+    draftMarkChars +
+    factBoxChars(expectedWords),
+});
+
+// Start: people's start dates and planned hires' target dates, for readers sent them, and, for
+// readers not sent a hire's target date, the month it is expected, which they can't change. A
+// planned hire's target date is part of the hiring plan, not a personal detail, so readers who see
+// the plan but not people's dates see Start for hires alone. Readers sent neither see the General
+// month alone, under a key of its own, since Start's class is people's start dates'.
+function startColumn(showDates: boolean, showHireDates: boolean): Column {
+  const value = (row: Person) => startOf(row, showHireDates);
+  const common = {
+    label: builtInColumnNames.get("startDate") as string,
+    required: false,
+    choices: [],
+    multiple: false,
+  };
+  if (!showDates && !showHireDates) {
+    return withExpectedRoom({
+      ...fieldColumn<Person, RowChange>(expectedKey, "month", {
+        ...common,
+        readOnly: true,
+      }),
+      ...byMonthOfDate,
+      value: (row) => (isHire(row) ? value(row) : ""),
+      live: () => "",
+      change: () => ({}),
+      facts: expectedMark(value),
+      offeredOn: hiresOnly,
+    });
+  }
+  return withExpectedRoom({
+    ...fieldColumn<Person, RowChange>("startDate", "date", common),
+    ...byMonthOfDate,
+    value,
+    facts: expectedMark(value),
+    ...(showDates ? {} : { offeredOn: hiresOnly }),
+    ...(showHireDates ? {} : { readOnlyOn: hiresOnly }),
+  });
 }
 
 // The only value changed from another day, since the rest take no date.
@@ -438,7 +471,7 @@ const builtInGroupings = ["managerId", "featureTeams", "positionId", "stateId"];
 // The built-in groupings whose choices are listed by name.
 const groupedByName = new Set(["managerId", "featureTeams"]);
 
-// Team follows from Manager, so isn't offered apart.
+// Reporting team follows from Reports to, so isn't offered apart.
 function peopleGroupings(columns: readonly Column[]): RowGrouping<Person>[] {
   const teamOf = new Map(
     columns
@@ -470,8 +503,8 @@ const personRowKeyOf = (row: Person) =>
 
 const noTeamColour = (): PaletteColour | null => null;
 
-// The team columns in their teams' colours: Team in its manager's team's, the team it names, and
-// Team name in the person's own.
+// The team columns in their teams' colours: Reporting team in its manager's team's, the team it
+// names, and Team name in the person's own.
 export const withTeamColours = (
   columns: readonly Column[],
   teamColourOf: (personId: string) => PaletteColour | null,

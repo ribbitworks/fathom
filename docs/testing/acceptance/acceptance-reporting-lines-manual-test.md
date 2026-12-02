@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-setting-up-fathom-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-11-24"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Acceptance, Reporting Lines
@@ -13,7 +13,7 @@ last_updated: "2026-11-24"
 
 Verifies the start of the last round of setting up a brand-new Fathom as [Setting Up Fathom](../../help/setting-up-fathom.md) describes, on the people [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) added.
 
-Once each manager's **Manager?** tick is approved, the Workforce Administrator chooses everyone's manager, names the two reporting teams, gives each person a site, and adds a planned hire. [Feature Teams](acceptance-feature-teams-manual-test.md) finishes the round and publishes it.
+Once each manager's **Has reports** tick is approved, the Workforce Administrator chooses everyone's manager, names the two reporting teams, gives each person a site, and adds a planned hire. [Feature Teams](acceptance-feature-teams-manual-test.md) finishes the round and publishes it.
 
 ## Test Environment
 
@@ -53,32 +53,32 @@ Run the test cases in order, in about 20 minutes, straight after [Setting Up Fat
 - [ ] `32BF` Select the **People** page in the left-hand menu.
   - **Expected:**
     - Seven rows are listed, none with a dot.
-    - Only `Odile Brandt` and `Ada Quill` have **Manager?** checked.
+    - Only `Odile Brandt` and `Ada Quill` have **Has reports** checked.
   - **Notes:**
 
-- [ ] `9C19` Select the **Manager** cell of `Ada Quill`, press Enter, type `Odile`, and choose `Odile Brandt`.
+- [ ] `9C19` Select the **Reports to** cell of `Ada Quill`, press Enter, type `Odile`, and choose `Odile Brandt`.
   - **Expected:**
-    - The **Manager** cell reads `Odile Brandt`, with a hollow yellow dot before it.
-    - **Manager assigned** holds today's date.
+    - The **Reports to** cell reads `Odile Brandt`, with a hollow yellow dot before it.
+    - **Reporting since** holds today's date.
   - **Notes:**
 
-- [ ] `66CE` Select the **Manager** cell of `Dara Finch`, press Enter, type `Odile`, and choose `Odile Brandt`.
-  - **Expected:** The **Manager** cell of `Dara Finch` reads `Odile Brandt`, with a hollow yellow dot before it.
+- [ ] `66CE` Select the **Reports to** cell of `Dara Finch`, press Enter, type `Odile`, and choose `Odile Brandt`.
+  - **Expected:** The **Reports to** cell of `Dara Finch` reads `Odile Brandt`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `32EA` Select the **Manager** cell of `Emil Stone`, press Enter, type `Odile`, and choose `Odile Brandt`.
-  - **Expected:** The **Manager** cell of `Emil Stone` reads `Odile Brandt`, with a hollow yellow dot before it.
+- [ ] `32EA` Select the **Reports to** cell of `Emil Stone`, press Enter, type `Odile`, and choose `Odile Brandt`.
+  - **Expected:** The **Reports to** cell of `Emil Stone` reads `Odile Brandt`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `BE6A` Select the **Manager** cell of `Bram Oakes`, press Enter, type `Ada`, and choose `Ada Quill`.
-  - **Expected:** The **Manager** cell of `Bram Oakes` reads `Ada Quill`, with a hollow yellow dot before it.
+- [ ] `BE6A` Select the **Reports to** cell of `Bram Oakes`, press Enter, type `Ada`, and choose `Ada Quill`.
+  - **Expected:** The **Reports to** cell of `Bram Oakes` reads `Ada Quill`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `B9D9` Select the **Manager** cell of `Cleo Marsh`, press Enter, type `Ada`, and choose `Ada Quill`.
-  - **Expected:** The **Manager** cell of `Cleo Marsh` reads `Ada Quill`, with a hollow yellow dot before it.
+- [ ] `B9D9` Select the **Reports to** cell of `Cleo Marsh`, press Enter, type `Ada`, and choose `Ada Quill`.
+  - **Expected:** The **Reports to** cell of `Cleo Marsh` reads `Ada Quill`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `BDF6` Select the **Manager** cell of `Freya Holt`, press Enter, type `Ada`, and choose `Ada Quill`.
+- [ ] `BDF6` Select the **Reports to** cell of `Freya Holt`, press Enter, type `Ada`, and choose `Ada Quill`.
   - **Expected:**
     - Each of the six rows reads its new manager, with a hollow yellow dot before it.
     - `Odile Brandt` has no manager.
@@ -90,12 +90,28 @@ Run the test cases in order, in about 20 minutes, straight after [Setting Up Fat
 
 **Preconditions:** LINES-01 done. **People** page open.
 
-- [ ] `2F9F` Select the **Team name** cell of `Odile Brandt`, type `Keepers`, and press Enter.
-  - **Expected:** The cell reads `Keepers`, with a hollow yellow dot before it.
+- [ ] `F688` Select the details button in the row of `Odile Brandt`.
+  - **Expected:**
+    - The details panel is headed `Odile Brandt`.
+    - In its **Reporting** section, **Team name** reads "None".
   - **Notes:**
 
-- [ ] `29C5` Select the **Team name** cell of `Ada Quill`, type `Lamp crew`, and press Enter.
-  - **Expected:** The cell reads `Lamp crew`, with a hollow yellow dot before it.
+- [ ] `3955` Select the word **None** beside **Team name**, type `Keepers`, and press Enter.
+  - **Expected:** **Team name** reads `Keepers`, with a hollow yellow dot before it.
+  - **Notes:**
+
+- [ ] `7E5D` Select the details button in the row of `Ada Quill`.
+  - **Expected:**
+    - The details panel is headed `Ada Quill`.
+    - In its **Reporting** section, **Team name** reads "None".
+  - **Notes:**
+
+- [ ] `1FED` Select the word **None** beside **Team name**, type `Lamp crew`, and press Enter.
+  - **Expected:** **Team name** reads `Lamp crew`, with a hollow yellow dot before it.
+  - **Notes:**
+
+- [ ] `3B45` Close the details with the **×** at their top right.
+  - **Expected:** The details close.
   - **Notes:**
 
 ### LINES-03: Each Person Is Given a Site
@@ -162,14 +178,14 @@ Run the test cases in order, in about 20 minutes, straight after [Setting Up Fat
   - **Expected:** **Position** reads "Software Engineer".
   - **Notes:**
 
-- [ ] `6FE0` Choose `Ada Quill` in **Manager** from its change button.
-  - **Expected:** **Manager** reads `Ada Quill`.
+- [ ] `6FE0` Choose `Ada Quill` in **Reports to** from its change button.
+  - **Expected:** **Reports to** reads `Ada Quill`.
   - **Notes:**
 
 - [ ] `251A` Select **Add**.
   - **Expected:**
     - The panel shows `Fictional tide engineer`.
-    - Its row reads "Request to hire" in **State** and `Ada Quill` in **Manager**.
+    - Its row reads "Request to hire" in **State** and `Ada Quill` in **Reports to**.
     - Its row has a hollow yellow dot in its slot.
     - The Publish button reads **Publish 8 changes**.
   - **Notes:**

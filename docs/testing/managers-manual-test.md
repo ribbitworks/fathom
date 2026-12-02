@@ -4,17 +4,17 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Managers and Teams on People
 
 ## Scope
 
-Verifies the People table's **Manager**, **Manager?**, **Manager assigned**, **Team** and **Team name** columns:
+Verifies the People table's **Has reports**, **Reports to**, **Reporting since** and **Reporting team** columns, and a manager's **Team name** in their details:
 
 - Who can be picked as a manager, and how each is described in the picker.
-- Checking and clearing **Manager?** as drafts, and the rule that refuses clearing it.
+- Checking and clearing **Has reports** as drafts, and the rule that refuses clearing it.
 - Team names and their colours.
 - The red **Left** box on a manager who has left.
 - How the rows read grouped by manager.
@@ -38,31 +38,37 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Publish button and searching for a person. This test adds:
 
-- **Manager picker:** the list of people that opens when Enter is pressed in a **Manager** cell.
+- **Manager picker:** the list of people that opens when Enter is pressed in a **Reports to** cell.
 
 ## Test Cases
 
 Run the test cases in order. Start with Start Fathom, then Restore the Seed Data. Record each step's result as [Manual Test Basics](manual-test-basics.md#recording-results) sets out.
 
-### MGR-01: Manager? Shows Who Is Marked as a Manager
+### MGR-01: Has Reports Shows Who Is Marked as a Manager
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`; the first test case.
 
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
 
 - [ ] `C677` Read the column headers from left to right.
-  - **Expected:** After **Manager**, in order:
-    - **Manager?**
-    - **Manager assigned**
-    - **Team**
-    - **Feature teams**
-    - **Team name**
+  - **Expected:**
+    - **Has reports** comes straight after **Position**.
+    - After **End**, in order: **Reports to**, **Reporting since**, **Reporting team** and **Feature teams**.
+    - The added columns, starting with **Site**, come after **Feature teams**.
   - **Notes:**
 
 - [ ] `693C` Search for `Max Munk`.
+  - **Expected:** The **Has reports** cell shows a checked box.
+  - **Notes:**
+
+- [ ] `273C` Select the details button in the row of 'Max Munk'.
   - **Expected:**
-    - The **Manager?** cell shows a checked box.
-    - The **Team name** cell reads 'Mobile team', after a small orange square.
+    - The details panel is headed 'Max Munk'.
+    - In the **Reporting** section, **Team name** reads 'Mobile team', after a small orange square.
+  - **Notes:**
+
+- [ ] `8AC6` Close the details with the **×** at their top right.
+  - **Expected:** The details close.
   - **Notes:**
 
 ### MGR-02: The Manager Picker Offers Only People Marked as Managers and Still Employed
@@ -75,7 +81,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The 'Samuel Richter' row is shown.
   - **Notes:**
 
-- [ ] `1B52` Select the row's **Manager** cell and press Enter.
+- [ ] `1B52` Select the row's **Reports to** cell and press Enter.
   - **Expected:**
     - The Manager picker opens.
     - 'Atmananda Ganaka' is chosen.
@@ -94,10 +100,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `FC50` Press Esc.
   - **Expected:**
     - The picker closes.
-    - The row's **Manager** cell still reads 'Atmananda Ganaka'.
+    - The row's **Reports to** cell still reads 'Atmananda Ganaka'.
   - **Notes:**
 
-### MGR-03: One Click Ticks Manager? as a Draft
+### MGR-03: One Click Ticks Has Reports as a Draft
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as MGR-02.
 
@@ -107,7 +113,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The 'Lilian Lang' row is shown.
   - **Notes:**
 
-- [ ] `9A02` Click once in the row's **Manager?** cell.
+- [ ] `9A02` Click once in the row's **Has reports** cell.
   - **Expected:**
     - The box is checked.
     - A hollow yellow dot is before it.
@@ -130,7 +136,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** One row is shown:
     - **Record** reads 'Lilian Lang'.
     - **Change** reads "Changed".
-    - **What changes** reads "Manager? from No to Yes".
+    - **What changes** reads "Has reports from No to Yes".
     - **Made by** reads "Engineering Operations Manager as Workforce Administrator".
   - **Notes:**
 
@@ -164,7 +170,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The 'Samuel Richter' row is shown.
   - **Notes:**
 
-- [ ] `B7D4` Select the row's **Manager** cell and press Enter.
+- [ ] `B7D4` Select the row's **Reports to** cell and press Enter.
   - **Expected:** The Manager picker opens.
   - **Notes:**
 
@@ -175,12 +181,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `EE56` Press Esc.
   - **Expected:**
     - The picker closes.
-    - The row's **Manager** cell still reads 'Atmananda Ganaka'.
+    - The row's **Reports to** cell still reads 'Atmananda Ganaka'.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.
 
-### MGR-05: Manager? Cannot Be Cleared While People Report to Someone
+### MGR-05: Has Reports Cannot Be Cleared While People Report to Someone
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account MGR-04 ended with.
 
@@ -189,10 +195,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `588F` Search for `Max Munk`.
   - **Expected:**
     - The 'Max Munk' row is shown.
-    - Its **Manager?** box is checked.
+    - Its **Has reports** box is checked.
   - **Notes:**
 
-- [ ] `61BE` Click once in the row's **Manager?** cell.
+- [ ] `61BE` Click once in the row's **Has reports** cell.
   - **Expected:**
     - A message reads "Reassign direct reports first".
     - The box stays checked.
@@ -207,52 +213,53 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `2CB4` Search for `Samuel Richter`.
   - **Expected:**
-    - The **Manager** cell reads 'Atmananda Ganaka'.
-    - The **Team** cell reads 'Payments team'.
+    - The **Reports to** cell reads 'Atmananda Ganaka'.
+    - The **Reporting team** cell reads 'Payments team'.
   - **Notes:**
 
-- [ ] `7A36` Select the row's **Manager** cell and press Enter.
+- [ ] `7A36` Select the row's **Reports to** cell and press Enter.
   - **Expected:** The Manager picker opens.
   - **Notes:**
 
 - [ ] `E6C7` Type `Max`, and choose 'Max Munk'.
   - **Expected:**
-    - The **Manager** cell reads 'Max Munk'.
-    - The **Manager** cell is yellow.
+    - The **Reports to** cell reads 'Max Munk'.
+    - The **Reports to** cell is yellow.
     - A hollow yellow dot is before 'Max Munk'.
-    - The **Team** cell reads 'Mobile team'.
-    - The **Team** cell is yellow.
-    - The **Manager assigned** cell holds today's date.
+    - The **Reporting team** cell reads 'Mobile team'.
+    - The **Reporting team** cell is yellow.
+    - The **Reporting since** cell holds today's date.
   - **Notes:**
 
 - [ ] `15AF` Select the **⋯** button at the end of the row, then **Discard draft**.
   - **Expected:**
-    - The **Manager** cell reads 'Atmananda Ganaka' again.
-    - The **Team** cell reads 'Payments team'.
+    - The **Reports to** cell reads 'Atmananda Ganaka' again.
+    - The **Reporting team** cell reads 'Payments team'.
   - **Notes:**
 
-### MGR-07: A Team Name Is Edited on Its Manager's Row
+### MGR-07: A Team Name Is Edited in Its Manager's Details
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as MGR-06.
 
 **Preconditions:** As MGR-05.
 
 - [ ] `2FD7` Search for `Lorenza Thiel`.
-  - **Expected:**
-    - The 'Lorenza Thiel' row is shown.
-    - Its **Team name** cell is empty, with no colour square.
+  - **Expected:** The 'Lorenza Thiel' row is shown.
   - **Notes:**
 
-- [ ] `F4A6` Select the row's **Team name** cell, type `Fictional Crew`, and press Enter.
+- [ ] `74E6` Select the details button in the row of 'Lorenza Thiel'.
+  - **Expected:** In the **Reporting** section, **Team name** reads "None", with no colour square.
+  - **Notes:**
+
+- [ ] `B395` Select the word **None** beside **Team name**, type `Fictional Crew`, and press Enter.
   - **Expected:**
-    - The **Team name** cell reads `Fictional Crew`.
-    - The **Team name** cell is yellow.
+    - **Team name** reads `Fictional Crew`.
     - A hollow yellow dot is before `Fictional Crew`.
   - **Notes:**
 
-- [ ] `B0E1` Select the **⋯** button at the end of the row, then **Discard draft**.
+- [ ] `B0E1` In the table, select the **⋯** button at the end of the 'Lorenza Thiel' row, then **Discard draft**.
   - **Expected:**
-    - The **Team name** cell is empty.
+    - In the details, **Team name** reads "None".
     - The row has no dot.
   - **Notes:**
 
@@ -263,10 +270,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** As MGR-05.
 
 - [ ] `DED2` Search for `西尾 亮`.
-  - **Expected:** In the row of '西尾 亮', the **Manager** cell reads 'Viktoria Holmberg', followed by a red **Left** box.
+  - **Expected:** In the row of '西尾 亮', the **Reports to** cell reads 'Viktoria Holmberg', followed by a red **Left** box.
   - **Notes:**
 
-### MGR-09: People Are Filtered and Sorted by Manager?
+### MGR-09: People Are Filtered and Sorted by Has Reports
 
 Proved by automated tests in `apps/web/src/table-rows.test.ts` and `apps/web/src/people-grid-managers.test.tsx`.
 
@@ -286,9 +293,9 @@ Proved by automated tests in `apps/web/src/people-grid-managers.test.tsx` and `a
     - The rows show as one list, with no headings.
   - **Notes:**
 
-- [ ] `6B5A` Select **Group by**, then **Manager**.
+- [ ] `6B5A` Select **Group by**, then **Reports to**.
   - **Expected:**
-    - The button reads **Group by: Manager**.
+    - The button reads **Group by: Reports to**.
     - Each heading names a manager, followed by a comma and their team's name where the team has one, such as **Max Munk, Mobile team**.
     - A manager whose team has no name is named alone.
     - Each heading has how many people it holds.
@@ -298,7 +305,7 @@ Proved by automated tests in `apps/web/src/people-grid-managers.test.tsx` and `a
 
 - [ ] `D80E` Type `Max Munk` in the search box above the table.
   - **Expected:**
-    - One heading shows, naming the manager the 'Max Munk' row's **Manager** cell names.
+    - One heading shows, naming the manager the 'Max Munk' row's **Reports to** cell names.
     - The 'Max Munk' row is under it.
   - **Notes:**
 
@@ -306,6 +313,6 @@ Proved by automated tests in `apps/web/src/people-grid-managers.test.tsx` and `a
   - **Expected:** Every person shows again, under their manager's heading.
   - **Notes:**
 
-- [ ] `D69D` Select **Group by: Manager**, then **None** under **Group by**.
+- [ ] `D69D` Select **Group by: Reports to**, then **None** under **Group by**.
   - **Expected:** The headings are gone, and the rows show as one list.
   - **Notes:**

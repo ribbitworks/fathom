@@ -23,7 +23,7 @@ import {
   valueField,
 } from "@fathom/db";
 import {
-  builtInColumnNames,
+  builtInFieldNames,
   builtInColumnTiers,
   type BuiltInTiers,
   type ColumnTable,
@@ -189,7 +189,7 @@ export function columnClasses(
       ([key, tier]): [string, ClassedColumn] => [
         key,
         // Every built-in column of People is named.
-        { name: String(builtInColumnNames.get(key)), tier },
+        { name: String(builtInFieldNames.get(key)), tier },
       ],
     ),
     ...columns.map((column): [string, ClassedColumn] => [

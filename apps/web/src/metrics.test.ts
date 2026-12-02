@@ -189,7 +189,7 @@ describe("a column's groups", () => {
   it("are a checkbox's one choice and what it calls the unchecked, counting each row in one", () => {
     const manager: TableColumn<Row> = {
       key: "manager",
-      label: "Manager?",
+      label: "Has reports",
       kind: "flag",
       choices: [{ id: "yes", label: "Yes" }],
       multiple: false,

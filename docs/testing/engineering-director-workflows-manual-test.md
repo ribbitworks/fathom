@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Engineering Director Workflows
@@ -71,7 +71,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:**
     - The details panel is headed 'Backend engineer 2'.
     - Under **Fill this planned hire**, **New person** is selected.
-    - The fields are **Name**, **ID**, **Position**, **Start** and **Manager**.
+    - The fields are **Name**, **ID**, **Position**, **Start** and **Reports to**.
     - **Position** reads 'Software Engineer'.
   - **Notes:**
 
@@ -138,14 +138,14 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 **Preconditions:** **People** page open, with no filters.
 
 - [ ] `84D1` Search for `Candice Swift`.
-  - **Expected:** Her **Manager** cell reads 'Lorenza Thiel'.
+  - **Expected:** Her **Reports to** cell reads 'Lorenza Thiel'.
   - **Notes:**
 
-- [ ] `B78A` Select her **Manager** cell, press Enter, type `Max`, and choose 'Max Munk'.
+- [ ] `B78A` Select her **Reports to** cell, press Enter, type `Max`, and choose 'Max Munk'.
   - **Expected:** The cell reads 'Max Munk', with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `6F4A` Select her **Manager assigned** cell, type the first day of last month, such as `20261001`, and press Enter.
+- [ ] `6F4A` Select her **Reporting since** cell, type the first day of last month, such as `20261001`, and press Enter.
   - **Expected:** The cell reads the date typed, with a hollow yellow dot before it.
   - **Notes:**
 
@@ -185,7 +185,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `628C` Clear the search box, and type `Candice Swift`.
   - **Expected:**
     - One row is shown, whose **Record** reads 'Candice Swift'.
-    - Its **What changes** changes **Manager** from "Lorenza Thiel" to "Max Munk".
+    - Its **What changes** changes **Reports to** from "Lorenza Thiel" to "Max Munk".
     - The row has a tick box.
   - **Notes:**
 
@@ -352,7 +352,7 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
 - [ ] `B773` Clear the search box, and type `Simone Jean`.
   - **Expected:** One row is shown, with a tick box:
     - **Record** reads 'Simone Jean'.
-    - **What changes** changes **Manager** from "Viktoria Holmberg" to "Silje Holm-Schrøder".
+    - **What changes** changes **Reports to** from "Viktoria Holmberg" to "Silje Holm-Schrøder".
     - **Made by** reads "Engineering Operations Manager".
   - **Notes:**
 

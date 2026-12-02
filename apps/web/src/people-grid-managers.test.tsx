@@ -17,13 +17,13 @@ describe("managers and teams", () => {
     document
       .getElementById(`cell-${row}-${key}`)
       ?.querySelector<HTMLElement>("[data-colour]")?.dataset.colour;
-  it("changes nothing through Team, which follows from Manager", () => {
+  it("changes nothing through Reporting team, which follows from Reports to", () => {
     const team = columnsFor([], [], [], true).find(({ key }) => key === "team");
     expect(team?.readOnly).toBe(true);
     expect(team?.change(["p1"])).toEqual({});
   });
 
-  it("gives each team in Team its colour, for its square in the filter and group headings", () => {
+  it("gives each team in Reporting team its colour, for its square in the filter and group headings", () => {
     const [team] = withTeamColours(
       columnsFor([], [], [], true).filter(({ key }) => key === "team"),
       (id) => (id === "p1" ? "teal" : null),
@@ -32,15 +32,6 @@ describe("managers and teams", () => {
       "teal",
       null,
     ]);
-  });
-
-  it("shows a reporting team's colour as its square before its name", () => {
-    render(grid({ teamColourOf: (id) => (id === "p1" ? "teal" : null) }));
-    expect([
-      squareIn("p1", "teamName"),
-      text("p1", "teamName"),
-      squareIn("p2", "teamName"),
-    ]).toEqual(["teal", "Harbour Crew", undefined]);
   });
 
   it("shows the team a person is in by its manager's team's colour", () => {
@@ -103,7 +94,7 @@ describe("managers and teams", () => {
     expect(pickable("p1", rows[1] as Person)).toBe(true);
   });
 
-  it("offers Manager? on planned hires as on people", () => {
+  it("offers Has reports on planned hires as on people", () => {
     const marked = columnsFor([], [], [], true).find(
       ({ key }) => key === "isManager",
     );
@@ -171,9 +162,6 @@ describe("managers and teams", () => {
       }),
     );
     expect(text("p2", "team")).toBe("Harbour Crew");
-    expect(text("p1", "teamName")).toBe(
-      "Harbour Crew, Live. A change is waiting for approval.",
-    );
     expect(text("p4", "managerId")).toBe(
       "Fictional p3Left, their end date has passed, Live. A change is waiting for approval.",
     );
@@ -308,17 +296,16 @@ describe("managers and teams", () => {
     });
   });
 
-  it("leaves Manager assigned out for those who may not see dates", () => {
+  it("leaves Reporting since out for those who may not see dates", () => {
     expect(columnsFor([], [], [], false, people).map(({ key }) => key)).toEqual(
       [
         "preferredName",
         "employeeId",
         "positionId",
-        "managerId",
         "isManager",
-        "team",
-        "teamName",
         "expected",
+        "managerId",
+        "team",
       ],
     );
   });
@@ -360,7 +347,6 @@ describe("managers and teams", () => {
     render(grid());
     expect(text("p2", "managerId")).toBe("Fictional p1");
     expect(text("p2", "team")).toBe("Harbour Crew");
-    expect(text("p1", "teamName")).toBe("Harbour Crew");
     expect(text("p1", "managerId")).toBe("");
     expect(text("p4", "managerId")).toBe(
       "Fictional p3Left, their end date has passed",
@@ -406,7 +392,7 @@ describe("managers and teams", () => {
     );
   });
 
-  it("says what Manager? was live beside a draft that changes it", () => {
+  it("says what Has reports was live beside a draft that changes it", () => {
     const changing = (live: boolean): Person["draft"] => ({
       action: "changed",
       changed: ["isManager"],

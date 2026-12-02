@@ -143,8 +143,8 @@ export async function readFills(
 }
 
 // The fields of someone already in Fathom that a fill of the hire drafts, as their draft holds
-// them: the hire's position, its manager, with the line's date, and Manager? for a planned manager.
-// Filling is refused while they have a draft of their own, so these are the fill's.
+// them: the hire's position, its manager, with the line's date, and Has reports for a planned
+// manager. Filling is refused while they have a draft of their own, so these are the fill's.
 function fillFields(draft: Draft, hire: Recorded): string[] {
   if (draft.action !== "changed") return [];
   return [
@@ -566,10 +566,10 @@ async function refuseDiscardingAsked(
 }
 
 // Discards the draft asked for, and takes its fill, if any, out of the drafts of the fill's other
-// records, keeping their other changes: the hire's filler and manager, its person's position, manager, Manager? and line,
-// and the hires moved to them, put back as they are live. A person only drafted to be added by the
-// fill is discarded with it. The changes to the drafts left in place are marked as keeping them, so
-// they stay their makers' drafts.
+// records, keeping their other changes: the hire's filler and manager, its person's position,
+// manager, Has reports and line, and the hires moved to them, put back as they are live. A person
+// only drafted to be added by the fill is discarded with it. The changes to the drafts left in
+// place are marked as keeping them, so they stay their makers' drafts.
 async function discardWithFill(
   transaction: Transaction,
   actor: Actor,

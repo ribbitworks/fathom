@@ -378,6 +378,7 @@ export function Row({
   action,
   showOn,
   marked,
+  facts,
 }: {
   column: DetailColumn;
   value: CellValue;
@@ -406,6 +407,8 @@ export function Row({
   // The draft marking the value whatever the view, of its record or another record, which a draft
   // renaming a choice it holds gives way to where the view marks it.
   marked?: GridDraft | undefined;
+  // Facts about the value, such as a planned hire's Start being expected, in boxes after it.
+  facts?: ReactNode;
 }) {
   const renamings = useContext(ChoiceRenamings);
   const show = useDraftView();
@@ -480,6 +483,7 @@ export function Row({
             >
               <DraftedItem
                 draft={draft}
+                facts={facts}
                 from={changed?.from}
                 by={renamed?.by}
                 was={
@@ -629,6 +633,7 @@ export function ColumnRows<Rec extends GridRecord, Change>({
                 : undefined
             }
             marked={cellDraftOf(shown.cellDrafts, column) ?? draft}
+            facts={column.facts?.(shown)}
             action={
               change === undefined ? (
                 actionOf(column)

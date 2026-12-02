@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Drafts of People, Lists and Columns
@@ -103,6 +103,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Name**
     - **ID**
     - **Position**
+    - **Has reports**
+    - **State**
+    - **Start**
+    - **End**
+    - **Reports to**
+    - **Reporting since**
+    - **Reporting team**
+    - **Feature teams**
     - **Site**
     - **Level**
     - **Role on team**
@@ -110,16 +118,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Work pattern**
     - **Compensation band**
     - **Performance rating**
-    - **State**
-    - **Start**
-    - **Expected**
-    - **End**
-    - **Manager**
-    - **Manager?**
-    - **Manager assigned**
-    - **Team**
-    - **Feature teams**
-    - **Team name**
   - **Notes:**
 
 - [ ] `054F` Look at the filter section of the Draft menu, which stays open.
@@ -141,7 +139,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `17CA` Search for `Simone Jean`.
   - **Expected:**
     - Her row is tinted faint yellow.
-    - A yellow dot before her **Manager**.
+    - A yellow dot is before the name in her **Reports to** cell.
     - A light green Live row is under it.
   - **Notes:**
 

@@ -35,7 +35,9 @@ describe("a person's details", () => {
     const history = renderApp("/people?open=E2");
     expect(await panel("Sasha Fictional")).toBeDefined();
     expect(screen.getByRole("grid", { name: "People" })).toBeDefined();
-    expect(within(row("Manager")).getByText("Robin Fictional")).toBeDefined();
+    expect(
+      within(row("Reports to")).getByText("Robin Fictional"),
+    ).toBeDefined();
     expect(within(row("ID")).getByText("E2")).toBeDefined();
     expect(within(row("Background")).getByText("Joined")).toBeDefined();
     expect(
@@ -53,6 +55,54 @@ describe("a person's details", () => {
     expect(
       screen.queryByRole("region", { name: "Sasha Fictional" }),
     ).toBeNull();
+  });
+
+  it("lists People's columns in its order under Details, then Columns, then Reporting", async () => {
+    answers();
+    renderApp("/people?open=E2");
+    const shown = await panel("Sasha Fictional");
+    expect(
+      within(shown)
+        .getAllByRole("heading", { level: 3 })
+        .map(({ textContent }) => textContent),
+    ).toEqual(["Details", "Columns", "Reporting", "Timeline"]);
+    expect(
+      [
+        ...within(shown)
+          .getByRole("region", { name: "Details" })
+          .querySelectorAll("dt"),
+      ].map(({ textContent }) => textContent),
+    ).toEqual([
+      "Name",
+      "ID",
+      "Position",
+      "Has reports",
+      "Start",
+      "End",
+      "Reports to",
+      "Reporting since",
+      "Reporting team",
+    ]);
+    expect(
+      [
+        ...within(shown)
+          .getByRole("region", { name: "Reporting" })
+          .querySelectorAll("dt"),
+      ].map(({ textContent }) => textContent),
+    ).toEqual(["Team name", "Direct reports"]);
+  });
+
+  it("names a team only for someone with reports, whatever name their team still has", async () => {
+    answers([robin, sasha, { ...uma, teamName: "Fictional left-over" }]);
+    renderApp("/people?open=E3");
+    const shown = await panel("Uma Fictional");
+    expect(
+      [
+        ...within(shown)
+          .getByRole("region", { name: "Reporting" })
+          .querySelectorAll("dt"),
+      ].map(({ textContent }) => textContent),
+    ).toEqual(["Direct reports"]);
   });
 
   it("lists today's reports and those starting later, but not those who have left", async () => {
@@ -102,7 +152,9 @@ describe("a person's details", () => {
     const history = renderApp("/people?open=E2");
     await panel("Sasha Fictional");
     await userEvent.click(
-      within(row("Manager")).getByRole("button", { name: "Robin Fictional" }),
+      within(row("Reports to")).getByRole("button", {
+        name: "Robin Fictional",
+      }),
     );
     expect(await panel("Robin Fictional")).toBeDefined();
     expect(history.location.search).toContain("open=E1");
@@ -128,7 +180,7 @@ describe("a person's details", () => {
     answers();
     renderApp("/people?open=E2");
     await panel("Sasha Fictional");
-    const team = row("Reporting team name");
+    const team = row("Team name");
     expect(within(team).getByText("Fictional crew")).toBeDefined();
     expect(within(team).getByText(", Draft: filled in")).toBeDefined();
     expect(within(team).getByText(", live")).toBeDefined();
@@ -184,10 +236,8 @@ describe("a person's details", () => {
     answers();
     renderApp("/people?open=E2&show=live");
     await panel("Sasha Fictional");
-    expect(
-      within(row("Reporting team name")).queryByText("Fictional crew"),
-    ).toBeNull();
-    expect(within(row("Reporting team name")).queryByText("Live")).toBeNull();
+    expect(within(row("Team name")).queryByText("Fictional crew")).toBeNull();
+    expect(within(row("Team name")).queryByText("Live")).toBeNull();
   });
 
   it("finds the person whatever the letter case of the ID", async () => {
@@ -263,6 +313,7 @@ describe("a person's details", () => {
     const taken = person("3", "Uma Fictional", {
       manager: { id: "2", preferredName: "Sasha Fictional" },
       team: "Fictional crew",
+      isManager: true,
       teamName: "Uma's crew",
       draft: {
         ...draft("changed", "rejected"),
@@ -302,9 +353,7 @@ describe("a person's details", () => {
       answers(everyone);
       renderApp("/people?open=E3&show=drafts");
       await panel("Uma Fictional");
-      expect(
-        within(row("Reporting team name")).queryByText("Uma's crew"),
-      ).toBeNull();
+      expect(within(row("Team name")).queryByText("Uma's crew")).toBeNull();
     });
 
     it("leaves out reports whose addition was rejected with Drafts applied", async () => {
@@ -350,18 +399,16 @@ describe("a person's details", () => {
     answers();
     renderApp("/people?open=E1");
     await panel("Robin Fictional");
-    expect(
-      within(row("Reporting team name")).getByText("Fictional team"),
-    ).toBeDefined();
+    expect(within(row("Team name")).getByText("Fictional team")).toBeDefined();
   });
 
   it("draws no colour for a team without a name", async () => {
-    answers();
+    answers([robin, sasha, { ...uma, isManager: true }]);
     renderApp("/people?open=E3");
     await panel("Uma Fictional");
-    expect(within(row("Reporting team name")).getByText("None")).toBeDefined();
+    expect(within(row("Team name")).getByText("None")).toBeDefined();
     expect(
-      row("Reporting team name").querySelector(".mantine-ColorSwatch-root"),
+      row("Team name").querySelector(".mantine-ColorSwatch-root"),
     ).toBeNull();
   });
 
@@ -412,7 +459,9 @@ describe("a person's details", () => {
     const history = renderApp("/org-chart?open=E2");
     await panel("Sasha Fictional");
     await userEvent.click(
-      within(row("Manager")).getByRole("button", { name: "Robin Fictional" }),
+      within(row("Reports to")).getByRole("button", {
+        name: "Robin Fictional",
+      }),
     );
     expect(await panel("Robin Fictional")).toBeDefined();
     expect(history.location.search).toContain("open=E1");
@@ -471,7 +520,7 @@ describe("a person's details", () => {
     ]);
     renderApp("/people?open=E2");
     await panel("Sasha Fictional");
-    expect(within(row("Manager")).getByText("Left")).toBeDefined();
+    expect(within(row("Reports to")).getByText("Left")).toBeDefined();
   });
 
   it("marks a live manager who has left on the live line under a drafted move", async () => {
@@ -496,7 +545,7 @@ describe("a person's details", () => {
     ]);
     renderApp("/people?open=E2");
     await panel("Sasha Fictional");
-    const manager = row("Manager");
+    const manager = row("Reports to");
     expect(within(manager).getByText("Robin Fictional")).toBeDefined();
     const liveLine = within(manager).getByText("Tatum Fictional")
       .parentElement as HTMLElement;
@@ -548,7 +597,7 @@ describe("a person's details", () => {
     renderApp("/people?open=E1");
     await panel("Robin Fictional");
     expect(
-      row("Reporting team name").querySelector(".mantine-ColorSwatch-root"),
+      row("Team name").querySelector(".mantine-ColorSwatch-root"),
     ).not.toBeNull();
   });
 
@@ -673,7 +722,7 @@ describe("a person's feature teams", () => {
   };
   const section = () => screen.getByRole("region", { name: "Feature teams" });
 
-  it("lists those they lead, then those they are a member of with who leads each, linking to the team on the org chart", async () => {
+  it("lists those they lead alone, linking to the team on the org chart", async () => {
     open(featureTeams);
     await panel("Sasha Fictional");
     await waitFor(() => {
@@ -681,31 +730,20 @@ describe("a person's feature teams", () => {
         [...section().querySelectorAll("li")].map(
           ({ textContent }) => textContent,
         ),
-      ).toEqual([
-        "Fictional Beacon",
-        "Fictional LighthouseLed by Robin Fictional",
-        "Fictional PierLed by someone this role can't see",
-        "Fictional QuayNo feature lead",
-      ]);
+      ).toEqual(["Fictional Beacon"]);
     });
     expect(
       [...section().querySelectorAll("dt")].map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["Leads", "Member of"]);
+    ).toEqual(["Leads"]);
     expect(
       within(section())
-        .getByRole("link", { name: "Fictional Quay" })
+        .getByRole("link", { name: "Fictional Beacon" })
         .getAttribute("href"),
     ).toBe(
-      "/org-chart?view=feature-teams&featureTeam=00000000-0000-4000-8000-0000000000f4&open=E2",
+      "/org-chart?view=feature-teams&featureTeam=00000000-0000-4000-8000-0000000000f1&open=E2",
     );
-  });
-
-  it("says when they are on none", async () => {
-    open([]);
-    await panel("Sasha Fictional");
-    expect(within(section()).getByText("None")).toBeDefined();
   });
 
   it("names their reporting team apart from feature teams beside People", async () => {
@@ -713,7 +751,7 @@ describe("a person's feature teams", () => {
     await panel("Sasha Fictional");
     expect([
       row("Reporting team").textContent,
-      within(row("Reporting team name")).getByText("Fictional crew"),
+      within(row("Team name")).getByText("Fictional crew"),
     ]).toEqual([expect.stringContaining("Fictional team"), expect.anything()]);
   });
 });

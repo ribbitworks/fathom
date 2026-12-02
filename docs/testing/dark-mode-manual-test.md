@@ -226,7 +226,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `13FF` Select the details button in the row of 'Simone Jean', not its Live row.
   - **Expected:**
-    - In the **Manager** row, the yellow dot before 'Silje Holm-Schrøder' and the green dot before 'Viktoria Holmberg' are easy to see.
+    - In the **Reports to** row, the yellow dot before 'Silje Holm-Schrøder' and the green dot before 'Viktoria Holmberg' are easy to see.
     - The red **Left** box is easy to read.
     - Every label, value, link and change button in the side panel is easy to read.
   - **Notes:**

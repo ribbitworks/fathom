@@ -70,8 +70,8 @@ describe("changing a manager beside the org chart on an earlier day", () => {
     await panel("Uma Fictional");
     expect(change("Name")).toBeNull();
     expect(change("Position")).toBeNull();
-    expect(change("Manager assigned")).toBeNull();
-    await userEvent.click(change("Manager") as HTMLElement);
+    expect(change("Reporting since")).toBeNull();
+    await userEvent.click(change("Reports to") as HTMLElement);
     await userEvent.click(
       await screen.findByRole("option", { name: /Robin Fictional/ }),
     );
@@ -131,7 +131,7 @@ describe("changing a manager beside the org chart on an earlier day", () => {
     ]);
     renderApp(`/org-chart?open=E3&day=${day}`);
     await panel("Uma Fictional");
-    await userEvent.click(change("Manager") as HTMLElement);
+    await userEvent.click(change("Reports to") as HTMLElement);
     await userEvent.click(
       await screen.findByRole("option", { name: /Sasha Fictional/ }),
     );
@@ -152,13 +152,13 @@ describe("changing a manager beside the org chart on an earlier day", () => {
     );
     renderApp("/org-chart?open=E2&day=2024-02-29");
     await panel("Sasha Fictional");
-    expect(change("Manager")).toBeNull();
+    expect(change("Reports to")).toBeNull();
   });
 
   it("offers no change to those who may not change Personal details", async () => {
     onDay(changesDates.filter((one) => one !== "personal:edit"));
     renderApp(`/org-chart?open=E3&day=${day}`);
     await panel("Uma Fictional");
-    expect(change("Manager")).toBeNull();
+    expect(change("Reports to")).toBeNull();
   });
 });

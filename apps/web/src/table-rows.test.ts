@@ -23,6 +23,9 @@ import {
   shownBy,
 } from "./test-table-view.ts";
 
+// A row whose date only its month is known for, such as a planned hire's Start to some readers.
+const monthOnly: Row = { id: "e", name: "Bo", start: "2024-03", levels: [] };
+
 describe("searching", () => {
   it("shows rows with every word somewhere, ignoring case and accents, in any kind of column", () => {
     expect(shownBy({ search: "zoe" })).toEqual(["a"]);
@@ -31,6 +34,47 @@ describe("searching", () => {
     expect(shownBy({ search: "2024-03" })).toEqual(["a", "d"]);
     expect(shownBy({ search: "jan" })).toEqual(["c"]);
     expect(shownBy({ search: "   " })).toEqual(["a", "b", "c", "d"]);
+  });
+
+  it("searches a date column holding only a month by that month's name", () => {
+    expect(
+      ids(
+        applyView([...rows, monthOnly], columns, view({ search: "mar 2024" })),
+      ),
+    ).toEqual(["a", "d", "e"]);
+  });
+
+  it("sorts a month in a date column as its first day", () => {
+    expect(
+      ids(
+        applyView(
+          [...rows, monthOnly],
+          columns,
+          view({ sort: [{ key: "start", descending: false }] }),
+        ),
+      ),
+    ).toEqual(["a", "d", "e", "c", "b"]);
+  });
+
+  it("filters a month in a date column in when any of its days is in range", () => {
+    const filtered = (from: string | undefined, to: string | undefined) =>
+      ids(
+        applyView(
+          [...rows, monthOnly],
+          columns,
+          view({
+            filters: {
+              start: {
+                ...(from === undefined ? {} : { from }),
+                ...(to === undefined ? {} : { to }),
+              },
+            },
+          }),
+        ),
+      );
+    expect(filtered("2024-03-15", undefined)).toEqual(["c", "e"]);
+    expect(filtered(undefined, "2024-03-01")).toEqual(["a", "d", "e"]);
+    expect(filtered(undefined, "2024-02-29")).toEqual([]);
   });
 
   it("leaves out a column not searched, still filtering and sorting by it", () => {
@@ -251,7 +295,7 @@ describe("sorting", () => {
   it("sorts and filters a checkbox either way, and finds a checked one by its choice", () => {
     const manager: TableColumn<Row> = {
       key: "manager",
-      label: "Manager?",
+      label: "Has reports",
       kind: "flag",
       choices: [{ id: "yes", label: "Yes" }],
       multiple: false,

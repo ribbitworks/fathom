@@ -4,6 +4,7 @@
 // details, and its panel.
 
 import {
+  builtInColumnNames,
   type Person,
   type TimelineChange,
   type TimelineDay,
@@ -44,14 +45,19 @@ export const personTimelineQuery = (personId: string) =>
       ),
   });
 
-// Every field named, and the kind of record each one's values are, which the compiler checks.
+// Every field named, the kind of record each one's values are, which the compiler checks, and,
+// where its name reads badly with No before it, what none is called.
 const fields: Record<
   TimelineField,
-  { name: string; links?: keyof TimelineLinks }
+  { name: string; links?: keyof TimelineLinks; none?: string }
 > = {
   filled: { name: "Filled", links: "hire" },
   start: { name: "Start" },
-  manager: { name: "Manager", links: "person" },
+  manager: {
+    name: builtInColumnNames.get("managerId") as string,
+    links: "person",
+    none: "No manager",
+  },
   featureTeams: { name: "Feature teams", links: "team" },
   leads: { name: "Leads", links: "team" },
   end: { name: "End" },
@@ -82,7 +88,7 @@ export function timelineWords(
   change: TimelineChange,
   links: TimelineLinks,
 ): Phrase {
-  const { name, links: kind } = fields[change.field];
+  const { name, links: kind, none } = fields[change.field];
   const value = (record: TimelineRecord) => {
     const onShow = kind === undefined ? undefined : linkOf(kind, links)(record);
     const shown = change.field === "filled" ? `#${record.name}` : record.name;
@@ -92,13 +98,15 @@ export function timelineWords(
   const words: Phrase[number][] = [
     { strong: name },
     " ",
-    change.value === null ? { value: emptiedWords(name) } : value(change.value),
+    change.value === null
+      ? { value: emptiedWords(name, none) }
+      : value(change.value),
   ];
   if (change.part !== undefined) words.push(` ${change.part}`);
   if (change.was !== undefined) {
     words.push(
       ...(change.was === null
-        ? [` changed from ${noneInSentence(name)}`]
+        ? [` changed from ${noneInSentence(name, none)}`]
         : [" changed from ", value(change.was)]),
     );
   }

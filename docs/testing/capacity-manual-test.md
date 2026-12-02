@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Capacity
@@ -135,10 +135,10 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
   - **Expected:** The **People** page opens.
   - **Notes:**
 
-- [ ] `4CD5` Search for `Payments tester`, and note the month in the **Expected** column of the row.
+- [ ] `4CD5` Search for `Payments tester`, and note the month of the date in the **Start** column of the row.
   - **Expected:**
     - One row is listed, named 'Payments tester'.
-    - **Expected** holds a month.
+    - **Start** holds a date, followed by a small grey **Expected** box.
   - **Notes:**
 
 - [ ] `7C51` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/person-panel*", "apps/web/src/person-change.ts", "apps/web/src/people-grid.tsx", "apps/web/src/org-chart-page.tsx", "apps/web/src/org-chart-cards.tsx", "apps/web/src/org-chart-canvas.tsx", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Person Details
@@ -65,10 +65,16 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - Her card has a blue ring around it.
   - **Notes:**
 
-- [ ] `6ACE` Read the **Reporting** section.
+- [ ] `E578` Read the row labels of the **Details** section, from top to bottom.
   - **Expected:**
-    - **Manager** reads "No manager".
-    - **Reporting team name** reads 'Platform team', after a small teal colour square.
+    - They are **Name**, **ID**, **Position**, **Has reports**, **State**, **Start**, **End**, **Reports to**, **Reporting since**, **Reporting team** and **Feature teams**, in that order.
+    - **Has reports** reads "Yes".
+    - **Reports to** reads "No manager".
+  - **Notes:**
+
+- [ ] `6ACE` Read the **Reporting** section, after **Columns**.
+  - **Expected:**
+    - **Team name** reads 'Platform team', after a small teal colour square.
     - **Direct reports** lists the people under her on the org chart, from 'Blaise Gislason' to '武井 聡', among them:
       - 'Tanushree Patel-Singh'
       - 'Simone Jean', with a yellow dot before her name
@@ -104,7 +110,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - 'Software Engineer' is under the heading.
   - **Notes:**
 
-- [ ] `A07A` Read **Manager** in the **Reporting** section.
+- [ ] `A07A` Read **Reports to** in the **Details** section.
   - **Expected:**
     - It reads 'Silje Holm-Schrøder', a link.
     - A yellow dot is before 'Silje Holm-Schrøder'.
@@ -145,8 +151,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
     - The details panel slides out on the right, headed 'Lorenza Thiel'.
     - The link **Show on org chart** is under her position.
     - The table narrows to make room.
-    - **Details** shows no **Start** or **End**.
-    - **Reporting** shows no **Manager assigned**.
+    - **Details** shows no **Start**, **End** or **Reporting since**.
   - **Notes:**
 
 - [ ] `8CF6` Select **Show on org chart**.
@@ -242,7 +247,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
   - **Expected:**
     - No value shows a change button.
     - **Details** starts with **Name** 'Lorenza Thiel'.
-    - **Manager?** shows a ticked checkbox and "Yes".
+    - **Has reports** shows a ticked checkbox and "Yes".
   - **Notes:**
 
 - [ ] `C23D` Point at the **Site** row, which reads 'Corran Quay'.
@@ -265,13 +270,13 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
     - No notification shows.
   - **Notes:**
 
-- [ ] `BC50` Select the word **None** beside **Reporting team name**.
+- [ ] `BC50` Select the word **None** beside **Team name**, in the **Reporting** section.
   - **Expected:** A box to type in opens in place of **None**.
   - **Notes:**
 
 - [ ] `73E5` Type `Harbour team`, and press Enter.
   - **Expected:**
-    - **Reporting team name** reads `Harbour team`.
+    - **Team name** reads `Harbour team`.
     - A hollow yellow dot is before it.
     - Under it, a green dot, then "None" in grey.
   - **Notes:**
@@ -306,7 +311,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 - [ ] `A318` Press Esc.
   - **Expected:**
     - The Draft menu closes.
-    - **Manager?** reads "Yes" with no checkbox.
+    - **Has reports** reads "Yes" with no checkbox.
   - **Notes:**
 
 - [ ] `F8BF` Point at the **Site** row.
@@ -338,7 +343,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 - [ ] `DAD2` Select her name on her card.
   - **Expected:**
     - The details panel shows 'Lorenza Thiel'.
-    - **Reporting team name** reads `Harbour team`.
+    - **Team name** reads `Harbour team`.
     - A hollow yellow dot is before it.
     - Her card shows `Harbour team` too.
   - **Notes:**
@@ -379,8 +384,8 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
 - [ ] `51CD` In the search box above the table, type `Engineering Manager TBD`, and write down the number in the planned Engineering Manager's name.
   - **Expected:** Three rows show:
     - "Engineering Manager, TBD-" and a number, its name in grey italics
-    - 'Platform engineer', with that planned Engineering Manager in **Manager**
-    - "SDET, TBD-" and another number, with that planned Engineering Manager in **Manager**
+    - 'Platform engineer', with that planned Engineering Manager in **Reports to**
+    - "SDET, TBD-" and another number, with that planned Engineering Manager in **Reports to**
   - **Notes:**
 
 - [ ] `F91F` Select the details button in the row for the planned Engineering Manager.
@@ -390,26 +395,27 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
     - There is no **Show on org chart** link.
   - **Notes:**
 
-- [ ] `162C` Read the **Reporting** and **Details** sections.
+- [ ] `162C` Read the **Details** and **Reporting** sections.
   - **Expected:**
-    - **Manager** reads "No manager".
-    - **Direct reports** lists 'Platform engineer' and "SDET, TBD-" and its number.
     - **Details** shows:
       - **ID** "TBD-" and the number written down at `51CD`
+      - **Has reports**, a ticked checkbox and "Yes"
       - **State** "Request to hire"
-      - **Expected** "None"
-      - no **End**
-    - **Manager?** shows a ticked checkbox and "Yes".
+      - **Start** "None", with no **Expected** box
+      - **Reports to** "No manager"
+      - no **End** or **Reporting since** row
+    - **Reporting** shows no **Team name**.
+    - **Direct reports** lists 'Platform engineer' and "SDET, TBD-" and its number.
   - **Notes:**
 
-- [ ] `82AE` Point at the **Expected** row.
-  - **Expected:** No change button shows.
+- [ ] `6E3E` Point at the **Start** row.
+  - **Expected:** A change button, a pencil, shows at the right of the row.
   - **Notes:**
 
 - [ ] `72F0` Select the SDET under **Direct reports**.
   - **Expected:**
     - The panel shows "SDET, TBD-" and its number.
-    - **Manager** reads "Engineering Manager, TBD-" and the number written down at `51CD`, as a link.
+    - **Reports to** reads "Engineering Manager, TBD-" and the number written down at `51CD`, as a link.
   - **Notes:**
 
 ### DETAILS-11: A Person Is Added From New
@@ -422,8 +428,8 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
   - **Expected:**
     - The details panel opens, headed **New person**.
     - Its first row is **State**, reading "Hired".
-    - **Name**, **ID**, **Start**, **End**, **Manager assigned** and **Team name** are empty boxes to type in.
-    - **Manager?** is an empty checkbox.
+    - **Name**, **ID**, **Start**, **End** and **Reporting since** are empty boxes to type in.
+    - **Has reports** is an empty checkbox.
     - **Cancel** and **Add** are at the foot of the panel.
   - **Notes:**
 

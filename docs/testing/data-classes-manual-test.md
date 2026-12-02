@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/shared/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Data Classes
@@ -115,7 +115,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `A892` Read the column headers.
-  - **Expected:** There are no **Start** and **End** columns.
+  - **Expected:**
+    - There is no **End** column.
+    - **Start** is shown, empty on people's rows.
   - **Notes:**
 
 - [ ] `035D` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.

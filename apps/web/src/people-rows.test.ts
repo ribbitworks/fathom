@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for the People table's two kinds of row: what a planned hire is called, what a request to
-// add one or a change to one becomes for the server, and how a month counts each kind.
+// add one or a change to one becomes for the server, what its Start shows, and how a month counts
+// each kind.
 
 import type { Person } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
@@ -13,6 +14,7 @@ import {
   personOnly,
   plannedHireName,
   rowName,
+  startOf,
 } from "./people-rows.ts";
 import { positions } from "./test-support.tsx";
 
@@ -34,6 +36,42 @@ describe("a row's name", () => {
     ).toBe("Fictional opening");
     expect(rowName(hire, [positions])).toBe("Fictional Engineer, TBD-7");
     expect(rowName(hire, [])).toBe("TBD-7");
+  });
+});
+
+describe("a row's Start", () => {
+  const person: Person = {
+    id: "p1",
+    keyNumber: 2,
+    preferredName: "Fictional Person",
+    employeeId: "E-1",
+    values: {},
+    links: {},
+  };
+  const planned: Person = { ...hire, expected: "2027-03" };
+
+  it("is a person's start date, or none where it isn't sent", () => {
+    expect(startOf({ ...person, startDate: "2026-04-06" }, false)).toBe(
+      "2026-04-06",
+    );
+    expect(startOf({ ...person, startDate: null }, true)).toBe("");
+    expect(startOf(person, true)).toBe("");
+  });
+
+  it("is a planned hire's target date to readers sent the hiring plan", () => {
+    expect(startOf({ ...planned, startDate: "2027-03-03" }, true)).toBe(
+      "2027-03-03",
+    );
+    expect(startOf({ ...planned, startDate: null }, true)).toBe("");
+  });
+
+  it("is the month a planned hire is expected to readers not sent its target date", () => {
+    expect(startOf(planned, false)).toBe("2027-03");
+    expect(startOf(hire, false)).toBe("");
+  });
+
+  it("is empty for a planned hire whose month comes from no date", () => {
+    expect(startOf({ ...planned, undated: true }, false)).toBe("");
   });
 });
 

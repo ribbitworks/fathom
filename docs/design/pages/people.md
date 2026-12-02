@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Fathom: People Page
@@ -16,16 +16,17 @@ People lists everyone, one row each, with planned hires beside them. It sits in 
 ## Columns
 
 - **Kinds of row:** The State column tells people and planned hires apart, so there is no Kind column. Metrics name each kind, such as 150 people and 6 planned hires.
-- **Manager:** Picked from people and planned hires flagged as managers, live, and not gone by today.
+- **Order:** Name, ID, Position, Has reports, State, Start, End, Reports to, Reporting since, Reporting team, Feature teams, then the added columns.
+- **Has reports:** A checkbox straight after Position, ticked for those flagged as managers.
+- **Start:** A person's start date. A planned hire's is its target date, with a grey Expected box after it, changed as any date is by a role that may change planned hires. It sorts and filters as a date, Metrics break it down by month, and it is empty for a hire with no target date.
+  - **Readers not sent the target date:** See the month the hire is expected in its place, such as Mar 2027 with the Expected box, read only, since the month is General. A month sorts as its first day, and a date filter finds it when any of its days is in range.
+- **Reports to:** Picked from people and planned hires flagged as managers, live, and not gone by today.
   - **Each described:** Under their name, by their position, then the name of the team they're on, or whom they report to where it has none, such as Engineering Manager, reports to Mateo Quintero Reynoso, so two with the same name are told apart.
   - **A pasted name:** One that more than one of them has is refused rather than given to the first.
   - **Left:** A manager whose end date has passed shows a Left mark, only to readers who see Personal details.
-- **Manager?:** A checkbox straight after Manager, ticked for those flagged as managers.
-- **Manager assigned:** The Personal date the line runs from; changing it moves the line. The label can't be read as the person being a manager since then.
-- **Team:** Follows from Manager and isn't edited, shown by the team's name, or its manager's while it has none.
-- **Team name:** The person's own team's name, edited on the manager's row.
-- **Feature teams:** After Team, each person's feature teams on the date shown, by their live names, each after its colour's square, read only, since teams change on the [Org chart](org-chart.md#feature-teams). Sent only to those who see feature teams.
-- **Expected:** Read only: the month a planned hire is expected, empty for people.
+- **Reporting since:** The Personal date the line runs from; changing it moves the line.
+- **Reporting team:** Follows from Reports to and isn't edited, shown by the team's name, or its manager's while it has none. The team is renamed on the [Org chart](org-chart.md) or in its manager's details.
+- **Feature teams:** After Reporting team, each person's feature teams on the date shown, by their live names, each after its colour's square, read only, since teams change on the [Org chart](org-chart.md#feature-teams). Sent only to those who see feature teams.
 
 ## Date Row
 
@@ -39,8 +40,8 @@ The date row sits above the table here and above the [Org chart](org-chart.md), 
   - Where nothing can change, it is read only: the chart has no Draft menu and shows teams or reporting lines as approved.
   - People lists those employed then, with no New person, New column or row menu.
 - **Planned hires:** Shown today and later. None show on earlier dates, since past plans are not kept.
-  - One with no target date reads Planned, no target date, with Expected empty, on every date, since the date shown's month would read as one someone set.
-- **What changes:** The date changes the rows and dated values, such as manager, team and feature teams, never the columns shown.
+  - One with no target date reads Planned, no target date, with Start empty, on every date, since the date shown's month would read as one someone set.
+- **What changes:** The date changes the rows and dated values, such as Reports to, Reporting team and Feature teams, never the columns shown.
 - **The count:** After the bar's buttons, it names the day it counts, such as 137 people and 10 planned hires on Nov 20, 2026, as a [month grid's](capacity.md) count names its month.
 - **Back:** Choosing another date adds to the browser's Back, here and on the Org chart.
 - **Place:** Under People's search row, as the Org chart's is under its finder.
@@ -51,19 +52,19 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
 
 - **Heading:** The name, then the position and Show on org chart or Show in People.
 - **Sections, in order:**
-  - Reporting: Manager, the date the line runs from, Reporting team, Reporting team name, Direct reports, including those yet to start, with Starts and the day
-  - Feature teams, for those who see them: Leads and Member of, each team with its lead
-  - Details: Name, ID, Position, State, Start, End, Expected for planned hires, Manager?
+  - Details: People's built-in columns, in People's order and with its labels, each where the kind of record has it
   - Columns: every added column People shows the reader
+  - Reporting: Team name, for someone with reports, the one place on People to rename their team, then Direct reports, including those yet to start, with Starts and the day. Beside the Org chart's feature teams, the panel has no Reporting section.
+  - Feature teams, for those who see them and lead one: Leads, each team after its colour's square
   - Timeline, for a person, not a planned hire, for those who see start and end dates: the next day of changes after the day shown and the latest on or before it, then Show timeline
 - **Same as People:** The panel shows only what People shows the reader, and follows the Draft menu beside it. Personal details shown are recorded in the access history.
 - **Who gets it:** Readers who see the chart but not people have no panel.
 - **Following:** Choosing a manager or a report shows them in the panel.
-- **Editing:** A value the reader may change on People has a pencil opening its cell's editor. Reporting team and Direct reports have none.
-- **Another date:** The panel shows the person then, or says they aren't employed then. Only Manager has a pencil.
+- **Editing:** A value the reader may change on People has a pencil opening its cell's editor, and so does Team name. Reporting team, Feature teams and Direct reports have none.
+- **Another date:** The panel shows the person then, or says they aren't employed then. Only Reports to has a pencil.
 - **Timeline:** Show timeline opens the person's timeline in its own panel under the details, as a note's does, kept in the address (`timeline`). The details then take only the height they need, and the timeline the rest. On a narrow screen it covers the details, opened from them or from an address naming both.
   - **Its days:** newest first, one row a day: planned days in grey above Today's line, drawn across as a timeline draws Today, then the past; six on each side, the rest under Later dates and Earlier dates.
-  - **Its changes:** Filled and the hire, Start, Manager, Feature teams and Leads added or removed, and End, one to a line in that order, in one form: the field, the new value, then changed from the old; with how many others the same new manager came to that day.
+  - **Its changes:** Filled and the hire, Start, Reports to, Feature teams and Leads added or removed, and End, one to a line in that order, in one form: the field, the new value, then changed from the old; with how many others the same new manager came to that day.
   - **Its dates:** each moves the page to that day, for readers who see other days, and a later day only for those who see later days; the day shown is marked, or, with no changes that day, drawn as a line where it falls, in teal.
   - **Who sees what:** readers who see start and end dates; managers until today with Past managers' class and later ones with Future reorganizations', feature teams with their dates' class, and the hire filled with the hiring plan. Reading it is recorded in the access history, and the hiring plan's view too when it names a hire.
   - **Links:** a manager links to their details when People lists them on the day shown; a team to the Org chart's feature teams for readers who see feature teams; a filled hire to its key's link.
@@ -74,6 +75,7 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
 ### Planned Hires
 
 - **Heading:** The name as its Name cell shows it, with a grey Planned, expected box, and no org chart link.
+- **Start:** Its target date with the Expected box, as its cell shows it, and no Expected row.
 - **Pencils:** Only for those who may change planned hires.
 - **State:** Offers only hiring states, since a hire becomes a person only by being filled.
 - **Fill:** In the Name cell and under the heading, for those who may change both people and planned hires, only on today, unless the Draft menu shows live values alone. Its form offers New person and Existing person side by side, with the hire's Position read only.
@@ -90,17 +92,17 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
 
 ### Adding a Person or Planned Hire
 
-- **New person:** Opens a form with State first. A hiring state makes it a planned hire. It offers only the kinds the reader may add, as the table's empty row does.
+- **New person:** Opens a form with State first, then Details, People's other columns that can be typed in, in its order, then Columns. A hiring state makes it a planned hire. It offers only the kinds the reader may add, as the table's empty row does.
   - Changing the kind clears values the new kind lacks, and a grey line names them.
 - **A planned hire's empty Name:** Shows in grey its position and ID, the name it will be shown by.
 
 ## Group By
 
 - **Place:** After Metrics, with Then by as [Tables](../../standards/ui-conventions/tables.md#tables) sets out.
-- **Choices:** None, Manager, Feature teams, Position, State, and every list column, those holding several choices included. Team isn't offered, since it follows from Manager.
+- **Choices:** None, Reports to, Feature teams, Position, State, and every list column, those holding several choices included. Reporting team isn't offered, since it follows from Reports to.
 - **Feature teams:** Someone on two teams shows under each, a planned hire on a team included; those on none show under No feature team.
 - **Heading counts:** Each heading counts each kind it holds, as the count above the table does, such as 2 people, 1 planned hire, or 1 planned hire.
-- **Metrics by Manager:** Count each manager's direct reports among the rows shown.
+- **Metrics grouped by Reports to:** Count each manager's direct reports among the rows shown.
 - **Manager headings:** The manager's name, then their team's, such as Max Munk, Mobile team.
 
 ## Planned

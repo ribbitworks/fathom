@@ -71,7 +71,7 @@ describe("filling a planned hire with a new person", () => {
       screen.getByRole<HTMLInputElement>("textbox", { name: "Start" }).value,
     ).toBe("2030-03-01");
     expect(row("Position").textContent).toContain("Fictional Engineer");
-    expect(row("Manager").textContent).toContain("Robin Fictional");
+    expect(row("Reports to").textContent).toContain("Robin Fictional");
     await type("Name", " Fictional Starter ");
     await type("ID", "E9");
     await userEvent.tab();
@@ -314,7 +314,7 @@ describe("filling a planned hire with a new person", () => {
     await type("Name", "Fictional Starter");
     await type("ID", "E9");
     await userEvent.tab();
-    await pick("Manager", /^Riley Fictional\b/);
+    await pick("Reports to", /^Riley Fictional\b/);
 
     await fillNow();
 
@@ -359,7 +359,7 @@ describe("filling a planned hire with a new person", () => {
     ]);
     renderApp("/people");
     await openForm();
-    expect(row("Manager").textContent).toContain("No manager");
+    expect(row("Reports to").textContent).toContain("No manager");
 
     await fillNow();
 
@@ -438,9 +438,9 @@ describe("filling a planned hire with someone already in Fathom", () => {
     await pick("Person", /Sasha/);
     expect(row("Position").textContent).toContain("Fictional Engineer");
     await userEvent.clear(
-      screen.getByRole("textbox", { name: "Manager assigned" }),
+      screen.getByRole("textbox", { name: "Reporting since" }),
     );
-    await type("Manager assigned", "2026-01-05");
+    await type("Reporting since", "2026-01-05");
     await userEvent.tab();
 
     await fillNow();
@@ -467,7 +467,7 @@ describe("filling a planned hire with someone already in Fathom", () => {
     await pick("Person", /Sam/);
 
     expect(
-      screen.queryByRole("textbox", { name: "Manager assigned" }),
+      screen.queryByRole("textbox", { name: "Reporting since" }),
     ).toBeNull();
   });
 
@@ -488,7 +488,7 @@ describe("filling a planned hire with someone already in Fathom", () => {
     await openForm();
     await useExisting();
     await pick("Person", /Sasha/);
-    expect(row("Manager").textContent).toContain("Keeps their manager");
+    expect(row("Reports to").textContent).toContain("Keeps their manager");
 
     await fillNow();
 

@@ -4,7 +4,7 @@
 // by a column and by two crossed, following the table's filters, and offering only the columns the
 // table has.
 
-import type { Field, List } from "@fathom/shared";
+import type { Field, List, Person } from "@fathom/shared";
 import {
   act,
   fireEvent,
@@ -72,7 +72,7 @@ describe("the Metrics panel", () => {
     });
   });
 
-  it("counts a checkbox column's ticked boxes as Yes and the rest as No, as Manager? does", () => {
+  it("counts a checkbox column's ticked boxes as Yes and the rest as No, as Has reports does", () => {
     const firstAider: Field = {
       ...level,
       id: "f3",
@@ -332,7 +332,7 @@ describe("the Metrics panel", () => {
 
     expect(
       within(panel()).getByLabelText<HTMLInputElement>("Break down by").value,
-    ).toBe("Expected");
+    ).toBe("Role");
   });
 
   it("crosses two columns, with totals, as counts or shares", async () => {
@@ -373,11 +373,11 @@ describe("the Metrics panel", () => {
     expect(await optionsIn(panel(), "Break down by")).toEqual([
       "Choose a column",
       "Position",
-      "Manager",
-      "Manager?",
-      "Team",
+      "Has reports",
+      "Start",
+      "Reports to",
+      "Reporting team",
       "Level",
-      "Expected",
     ]);
     expect(panel().textContent).not.toContain("Choose a column to count");
   });
@@ -493,7 +493,7 @@ describe("the Metrics panel", () => {
     expect(panel().textContent).toContain("4 people");
   });
 
-  it("shows a retired choice only while someone holds it, and dates as Populated and Empty", () => {
+  it("shows a retired choice only while someone holds it, and dates with no months as Populated and Empty", () => {
     const [levels, roles] = lists as [List, List];
     const retired: List = {
       ...levels,
@@ -520,14 +520,41 @@ describe("the Metrics panel", () => {
       <Table
         showDates
         people={[
-          { ...person("a", [], []), startDate: "2024-01-01" },
+          { ...person("a", [], []), endDate: "2024-01-01" },
           person("b", [], []),
         ]}
-        start={{ ...emptyView, breakdown: ["startDate"] }}
+        start={{ ...emptyView, breakdown: ["endDate"] }}
       />,
     );
     expect(figures("Populated")).toEqual(["1", share(1, 2)]);
     expect(figures("Empty")).toEqual(["1", share(1, 2)]);
+  });
+
+  it("breaks Start down by month, a planned hire's target date among people's start dates", () => {
+    const hire: Person = {
+      ...person("h", [], []),
+      kind: "planned-hire",
+      startDate: "2026-03-20",
+      expected: "2026-03",
+    };
+    render(
+      <Table
+        showDates
+        people={[
+          { ...person("a", [], []), startDate: "2026-03-02" },
+          { ...person("b", [], []), startDate: "2025-11-02" },
+          hire,
+        ]}
+        start={{ ...emptyView, breakdown: ["startDate"] }}
+      />,
+    );
+    expect(
+      within(panel())
+        .getAllByRole("rowheader")
+        .map((header) => header.textContent)
+        .slice(0, 2),
+    ).toEqual([formatMonth("2025-11"), formatMonth("2026-03")]);
+    expect(figures(formatMonth("2026-03"))).toEqual(["2", share(2, 3)]);
   });
 
   it("is resized by its edge, from the keyboard or by dragging, never past the table's least width", async () => {

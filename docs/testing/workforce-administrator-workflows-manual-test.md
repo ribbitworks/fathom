@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-workforce-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Workforce Administrator Workflows
@@ -132,21 +132,21 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `8E15` Search for `Samuel Richter`.
   - **Expected:**
-    - The **Manager** cell of 'Samuel Richter' reads 'Atmananda Ganaka'.
-    - His **Team** cell reads 'Payments team'.
+    - The **Reports to** cell of 'Samuel Richter' reads 'Atmananda Ganaka'.
+    - His **Reporting team** cell reads 'Payments team'.
   - **Notes:**
 
-- [ ] `8DC0` Select the row's **Manager** cell, press Enter, type `Max`, and choose 'Max Munk'.
+- [ ] `8DC0` Select the row's **Reports to** cell, press Enter, type `Max`, and choose 'Max Munk'.
   - **Expected:**
-    - The **Manager** cell reads 'Max Munk', with a hollow yellow dot before it.
-    - The **Team** cell reads 'Mobile team'.
-    - The **Manager assigned** cell holds today's date.
+    - The **Reports to** cell reads 'Max Munk', with a hollow yellow dot before it.
+    - The **Reporting team** cell reads 'Mobile team'.
+    - The **Reporting since** cell holds today's date.
     - The row is faintly yellow.
   - **Notes:**
 
 - [ ] `24E9` Select the row's details button, and read the **Reporting** section.
   - **Expected:**
-    - **Manager** reads 'Max Munk', with a hollow yellow dot before it.
+    - **Reports to** reads 'Max Munk', with a hollow yellow dot before it.
     - Under it, 'Atmananda Ganaka' in grey, with a green dot before it.
   - **Notes:**
 
@@ -187,8 +187,8 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `18A5` Search for `Samuel Richter`.
   - **Expected:**
     - The row has no dot.
-    - It reads 'Max Munk' in **Manager**.
-    - It reads 'Mobile team' in **Team**.
+    - It reads 'Max Munk' in **Reports to**.
+    - It reads 'Mobile team' in **Reporting team**.
   - **Notes:**
 
 ### WORKFORCE-04: A Feature Status Is Added to Its List

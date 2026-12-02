@@ -2,10 +2,16 @@
 
 // Tests for a planned hire's details in the person panel, and who may change them.
 
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { positions, renderApp, serverAnswers } from "./test-support.tsx";
+import { formatDay } from "./day-formats.ts";
+import {
+  detailRow,
+  positions,
+  renderApp,
+  serverAnswers,
+} from "./test-support.tsx";
 import {
   setUpEachTest,
   session,
@@ -94,6 +100,30 @@ describe("changing a planned hire's details", () => {
     const details = await panel("Fictional Opening");
     expect(within(details).getByText("Planned, no target date")).toBeDefined();
     expect(within(details).queryByText(/^Planned, expected/)).toBeNull();
+  });
+
+  it("marks a planned hire's Start as expected, and a person's not", async () => {
+    serverAnswers({
+      "GET /api/session": hiringEditor,
+      "GET /api/people": peopleAnswer([
+        robin,
+        { ...opening, startDate: "2027-01-11" },
+      ]),
+      "GET /api/lists": () => Response.json({ lists: [positions, states] }),
+      "GET /api/unpublished": () => Response.json({ changes: [] }),
+      "GET /api/org-chart": () =>
+        Response.json({ people: chart, drafted: chart }),
+    });
+    const history = renderApp("/people?open=REQ-7");
+    const details = await panel("Fictional Opening");
+    expect(detailRow("Start", details).querySelector("dd")?.textContent).toBe(
+      `${formatDay("2027-01-11")}Expected`,
+    );
+    act(() => {
+      history.push("/people?open=E1");
+    });
+    const person = await panel("Robin Fictional");
+    expect(detailRow("Start", person).textContent).not.toContain("Expected");
   });
 
   it("offers a planned hire only the hiring states", async () => {

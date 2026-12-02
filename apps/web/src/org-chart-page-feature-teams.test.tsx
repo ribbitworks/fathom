@@ -309,7 +309,7 @@ describe("feature teams on the org chart", () => {
     expect(rowText(panel, "Name")).toBe("Fictional Quay");
   });
 
-  it("opens a person from their card, with their manager and feature teams in place of their reporting team", async () => {
+  it("opens a person from their card, with their details and no Reporting section", async () => {
     const { history } = await openFeatureTeams();
     const [uma] = await screen.findAllByRole("link", { name: "Uma Fictional" });
     await userEvent.click(uma as HTMLElement);
@@ -317,33 +317,19 @@ describe("feature teams on the org chart", () => {
       name: "Uma Fictional",
     });
     expect(history.location.search).not.toContain("featureTeam=");
-    const reporting = within(details).getByRole("region", {
-      name: "Reporting",
-    });
     expect(
-      [...reporting.querySelectorAll("dt")].map(
-        ({ textContent }) => textContent,
-      ),
-    ).toEqual(["Manager"]);
-    const memberships = within(details).getByRole("region", {
-      name: "Feature teams",
-    });
+      within(details).queryByRole("region", { name: "Reporting" }),
+    ).toBeNull();
+    const shown = within(details).getByRole("region", { name: "Details" });
     expect(
-      [...memberships.querySelectorAll("li")].map(
-        ({ textContent }) => textContent,
-      ),
-    ).toEqual([
-      "Fictional LighthouseLed by Sasha Fictional",
-      "Fictional QuayNo feature lead",
-    ]);
-    await userEvent.click(
-      within(memberships).getByRole("link", { name: "Fictional Quay" }),
-    );
-    expect(await teamPanel()).toBeDefined();
-    expect(screen.getByRole("region", { name: "Uma Fictional" })).toBeDefined();
+      [...shown.querySelectorAll("dt")].map(({ textContent }) => textContent),
+    ).toContain("Reports to");
+    expect(
+      within(details).queryByRole("region", { name: "Feature teams" }),
+    ).toBeNull();
   });
 
-  it("lists the teams a person leads apart from those they are a member of, each after its square", async () => {
+  it("lists the teams a person leads, each after its square, linking to the team", async () => {
     await openFeatureTeams({
       path: "/org-chart?teams=feature&open=FX-p4",
       shown: [
@@ -359,31 +345,31 @@ describe("feature teams on the org chart", () => {
           name: "Fictional Quay",
           leadId: "p4",
           members: ["p4", "p3"],
+          colour: "teal",
         }),
       ],
     });
     const details = await screen.findByRole("region", {
       name: "Uma Fictional",
     });
-    const memberships = within(details).getByRole("region", {
+    const led = within(details).getByRole("region", {
       name: "Feature teams",
     });
-    expect([
-      rowText(memberships, "Leads"),
-      rowText(memberships, "Member of"),
-    ]).toEqual([
-      "Fictional Quay",
-      "Fictional LighthouseLed by Sasha Fictional",
-    ]);
-    const squareOf = (name: string) =>
-      within(memberships)
-        .getByRole("link", { name })
+    expect(
+      [...led.querySelectorAll("dt")].map(({ textContent }) => textContent),
+    ).toEqual(["Leads"]);
+    expect(rowText(led, "Leads")).toBe("Fictional Quay");
+    expect(
+      within(led)
+        .getByRole("link", { name: "Fictional Quay" })
         .parentElement?.querySelector("[data-colour]")
-        ?.getAttribute("data-colour");
-    expect([
-      squareOf("Fictional Lighthouse"),
-      squareOf("Fictional Quay"),
-    ]).toEqual(["teal", undefined]);
+        ?.getAttribute("data-colour"),
+    ).toBe("teal");
+    await userEvent.click(
+      within(led).getByRole("link", { name: "Fictional Quay" }),
+    );
+    expect(await teamPanel()).toBeDefined();
+    expect(screen.getByRole("region", { name: "Uma Fictional" })).toBeDefined();
   });
 
   it("finds people with the feature team of their card, and a team with no lead as a team", async () => {

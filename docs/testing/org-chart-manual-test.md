@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/server/src/data/org-chart.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Org Chart
@@ -457,16 +457,16 @@ Proved by automated tests in `apps/server/src/org-chart.test.ts`.
 - [ ] `7CFA` Select the name on her card.
   - **Expected:**
     - Her details slide out in a panel on the right.
-    - **Manager** reads 'Lorenza Thiel'.
-    - **Manager** has a change button.
-    - **Reporting team name** has no change button.
+    - **Reports to** reads 'Lorenza Thiel'.
+    - **Reports to** has a change button.
+    - **Reporting since** has no change button.
   - **Notes:**
 
-- [ ] `DEBB` Select the change button beside **Manager**, and choose 'Max Munk'.
+- [ ] `DEBB` Select the change button beside **Reports to**, and choose 'Max Munk'.
   - **Expected:**
-    - In the panel, **Manager** reads 'Max Munk'.
+    - In the panel, **Reports to** reads 'Max Munk'.
     - A hollow yellow dot is before it.
-    - **Manager assigned** reads the first day of last month, such as "Oct 1, 2026".
+    - **Reporting since** reads the first day of last month, such as "Oct 1, 2026".
     - On the chart, the card for 'Candice Swift' is under 'Max Munk'.
     - That card is tinted faint yellow.
     - It has a hollow yellow dot before the name.
@@ -499,4 +499,4 @@ Proved by automated tests in `apps/server/src/org-chart-hires.test.ts`.
 
 ### ORG-19: A Team's Colour Shows Before Its Name on People and in Details
 
-Covered by [MGR-01](managers-manual-test.md#mgr-01-manager-shows-who-is-marked-as-a-manager) and [MGR-07](managers-manual-test.md#mgr-07-a-team-name-is-edited-on-its-managers-row) in Managers and Teams on People, and [DETAILS-01](person-details-manual-test.md#details-01-a-persons-details-open-beside-the-org-chart) in Person Details.
+Covered by [MGR-01](managers-manual-test.md#mgr-01-has-reports-shows-who-is-marked-as-a-manager) and [MGR-07](managers-manual-test.md#mgr-07-a-team-name-is-edited-in-its-managers-details) in Managers and Teams on People, and [DETAILS-01](person-details-manual-test.md#details-01-a-persons-details-open-beside-the-org-chart) in Person Details.

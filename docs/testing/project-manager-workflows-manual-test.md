@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-project-manager.md", "docs/product/roles.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Project Manager Workflows
@@ -189,7 +189,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `4CBA` Clear the search box, and type `Simone Jean`.
   - **Expected:** One row is shown, with a tick box:
     - **Record** reads 'Simone Jean'.
-    - **What changes** changes **Manager** from "Viktoria Holmberg" to "Silje Holm-Schrøder".
+    - **What changes** changes **Reports to** from "Viktoria Holmberg" to "Silje Holm-Schrøder".
     - **Type** reads "Person".
     - **Made by** reads "Engineering Operations Manager".
   - **Notes:**

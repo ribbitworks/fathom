@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/web/src/people-grid.tsx", "apps/web/src/feature-team*", "apps/web/src/choice-picker.tsx", "apps/server/src/data/feature-teams.ts", "apps/server/src/data/feature-team-days.ts", "apps/server/src/data/feature-team-rules.ts", "apps/server/src/data/feature-team-held-changes.ts", "apps/server/src/data/feature-team-sight.ts", "apps/server/src/data/feature-team-reads.ts", "apps/server/src/data/feature-team-records.ts", "apps/server/src/data/feature-team-decisions.ts", "apps/server/src/data/feature-team-undo.ts", "apps/server/src/data/feature-team-removals.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Feature Teams
@@ -102,10 +102,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `D867` Click the card of 'Lorenza Thiel'.
   - **Expected:**
     - The details of 'Lorenza Thiel' open beside the chart.
-    - The **Reporting** section's rows read **Manager**, **Reporting team**, **Reporting team name** and **Direct reports**.
-    - A **Feature teams** section has two rows:
-      - **Leads**, reading 'Search and discovery'.
-      - **Member of**, reading 'Payments core', followed by "Led by Gilda Effertz" in grey.
+    - The **Details** section's **Feature teams** row names 'Payments core'.
+    - The **Reporting** section's rows read **Team name** and **Direct reports**.
+    - A **Feature teams** section, after **Reporting**, has one row, **Leads**, reading 'Search and discovery'.
   - **Notes:**
 
 - [ ] `D54D` Select 'Search and discovery' in the **Leads** row.
@@ -422,7 +421,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
   - **Expected:**
     - 'Lorenza Thiel' shows under "Payments core" and again under "Search".
     - Each of the two rows has a dimmed "+1" after the name.
-    - A **Feature teams** column follows the **Team** column.
+    - A **Feature teams** column follows the **Reporting team** column.
     - Its cells read "Payments core, Search", each name after a small square in its team's colour.
     - Pointed at, a **Feature teams** cell shows no pencil.
   - **Notes:**
