@@ -10,8 +10,10 @@ import {
   type LastViewRequest,
   lastViewRequestSchema,
   lastViewsSchema,
+  type TableKeys,
   viewPageOf,
   type ViewTable,
+  viewWith,
 } from "@fathom/shared";
 import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
@@ -51,10 +53,12 @@ export interface Shown {
   mode?: string | undefined;
 }
 
-export function requestFor(shown: Shown): LastViewRequest {
+// The view a page keeps, naming only what its table has, when the page says, as the server keeps it.
+export function requestFor(shown: Shown, keys?: TableKeys): LastViewRequest {
+  const definition = savedFor(shown.view);
   return {
     table: shown.table,
-    definition: savedFor(shown.view),
+    definition: keys === undefined ? definition : viewWith(definition, keys),
     ...(shown.applied === undefined ? {} : { view: shown.applied }),
     ...(shown.mode === undefined ? {} : { mode: shown.mode }),
   };
@@ -105,8 +109,9 @@ export function lastViewAddress(
   };
 }
 
-// Keeps the view a page shows as its last view, once the views kept have been read.
-export function useLastView(shown: Shown): void {
+// Keeps the view a page shows as its last view, once the views kept have been read, naming only what
+// its table has, for a page that says, such as a column removed since.
+export function useLastView(shown: Shown, keys?: TableKeys): void {
   const page = viewPageOf[shown.table];
   const queryClient = useQueryClient();
   const last = useQuery(lastViewsQuery);
@@ -122,7 +127,7 @@ export function useLastView(shown: Shown): void {
       // The page is always one of the fixed pages.
       // eslint-disable-next-line security/detect-object-injection
       shown.table === firstTables[page]);
-  const key = JSON.stringify(requestFor(shown));
+  const key = JSON.stringify(requestFor(shown, keys));
   // The view waiting to be kept, kept at once if the page is left first.
   const pending = useRef<() => void>(undefined);
   useEffect(
