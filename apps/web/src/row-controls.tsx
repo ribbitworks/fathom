@@ -108,6 +108,37 @@ export function MoreButton({
   );
 }
 
+// The pencil over a cell that opens a form beside the table, such as New allocation from a month,
+// shown while the cell is pointed at or has focus. Focus goes back to its cell once the form closes.
+export function CellOpenButton({
+  label,
+  onOpen,
+}: {
+  label: string;
+  onOpen: (focusBack: () => void) => void;
+}) {
+  return (
+    <ActionIcon
+      variant="subtle"
+      color="gray"
+      size="sm"
+      tabIndex={-1}
+      aria-label={label}
+      className={classes.cellOpen}
+      // Only the click is kept from the cell, which would otherwise take it as choosing the cell.
+      onClick={(event) => {
+        event.stopPropagation();
+        const cell = event.currentTarget.closest("td");
+        onOpen(() => {
+          cell?.focus();
+        });
+      }}
+    >
+      <Icon name="edit" />
+    </ActionIcon>
+  );
+}
+
 export function FillHireButton({
   name,
   onFill,
