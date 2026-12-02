@@ -322,6 +322,47 @@ export function viewColumnKeys(definition: ViewDefinition): string[] {
   ];
 }
 
+// What a table has, by key: its columns, and the groupings it offers.
+export interface TableKeys {
+  column: (key: string) => boolean;
+  grouping: (key: string) => boolean;
+}
+
+// A view whose filters, sorts, breakdown, sum and groupings name only what a table has, as its page
+// shows it, so a column removed since drops out of them rather than stopping the view being kept.
+// A filter on drafts, which is no column, stays. The order, hidden columns, widths and units name
+// no value, so they are kept for any column, as a view keeps them for columns others may not see.
+export function viewWith(
+  definition: ViewDefinition,
+  { column, grouping }: TableKeys,
+): ViewDefinition {
+  const grouped = (key: string | undefined) =>
+    key !== undefined && grouping(key) ? key : undefined;
+  const kept = grouped(definition.grouping);
+  return {
+    ...definition,
+    filters:
+      definition.filters === undefined
+        ? undefined
+        : Object.fromEntries(
+            Object.entries(definition.filters).filter(
+              ([key]) => key === draftFilterKey || column(key),
+            ),
+          ),
+    sort: definition.sort?.filter((level) => column(level.replace(/^-/, ""))),
+    breakdown: definition.breakdown?.filter(column),
+    sum:
+      definition.sum === undefined ||
+      definition.sum === "" ||
+      column(definition.sum)
+        ? definition.sum
+        : undefined,
+    grouping: kept,
+    thenBy: kept === undefined ? undefined : grouped(definition.thenBy),
+    groupsReversed: kept === undefined ? undefined : definition.groupsReversed,
+  };
+}
+
 export const viewScopeSchema = z.enum(["personal", "shared"]);
 
 export type ViewScope = z.infer<typeof viewScopeSchema>;
