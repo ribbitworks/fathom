@@ -20,6 +20,7 @@ Verifies the Capacity page's tabs, switching between them, and its link to the p
   - The page left out of the menu for a role that sees no tab.
   - The count of people and planned hires, the same on Feature teams and Allocations, in the month the grid was moved to.
   - The rows kept to those over or under from the Views menu, and the rows kept to what someone is allocated to in any month.
+  - Allocating someone from a row's menu or a month's cell, and changing or ending an allocation from its details.
 - Feature teams, which has its own [Capacity's Feature Teams](capacity-feature-teams-manual-test.md) test.
 
 The seeded allocations are listed in [Development Setup](../design/development-setup.md#fictional-data).
@@ -458,4 +459,43 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `B40E` Select **Cancel**, then press Enter.
   - **Expected:** **New allocation** opens again from the same month.
+  - **Notes:**
+
+### CAP-22: An Allocation Changed and Ended From Its Details
+
+**Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-21.
+
+**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters.
+
+- [ ] `DDE2` Select a feature's name in the current month of a person allocated to one feature at 100%, from before the current month, with no draft.
+  - **Expected:**
+    - The allocation's details open beside the table, titled "Person: Feature" with the person's and the feature's names.
+    - **Details** reads **Person**, **Work** and **Feature team**.
+    - **Months** lists the run with its first month, its last month and its percentage, as in "Mar 2026 to Mar 2027, 100%", or "From" its first month where it has no end.
+    - **Change** and **End** sit under the list.
+  - **Notes:**
+
+- [ ] `4DEC` Reload the page.
+  - **Expected:** The allocation's details open again beside the table.
+  - **Notes:**
+
+- [ ] `71D6` Select **Change**.
+  - **Expected:**
+    - **Change allocation** opens under the details, with the details' title under its own, and **Cancel** and **Save** at its foot.
+    - The cursor is in **From**, which reads the current month.
+    - **Percentage** and **To (optional)** read the run's.
+  - **Notes:**
+
+- [ ] `DE7D` Choose **50%** and select **Save**.
+  - **Expected:**
+    - **Change allocation** closes; the details stay open.
+    - The row shows the feature at 50% from the current month, with a hollow yellow dot before it, and a light green Live row under it.
+    - **Months** lists the run before the current month at its first percentage, then the current month on at 50%.
+    - A grey line under them starts "Live:", with the run as it was.
+  - **Notes:**
+
+- [ ] `3326` Select **End**, then **End** in the form.
+  - **Expected:**
+    - **End allocation** closes.
+    - The row shows the feature up to the current month and none after it.
   - **Notes:**

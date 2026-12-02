@@ -17,13 +17,14 @@ import {
 } from "@fathom/shared";
 import { Modal } from "@mantine/core";
 import { type QueryKey, queryOptions, useQuery } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { z } from "zod";
 import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
 import { useLastView } from "./last-views.ts";
 import { notifySuccess } from "./notices.tsx";
 import { useRemovalQuestion } from "./removal-question.tsx";
 import { useSaving } from "./saving.ts";
+import { useSteady } from "./steady.ts";
 import {
   type SavedViews,
   type ViewPart,
@@ -101,6 +102,10 @@ type Naming =
   | { view: View; parts: readonly ViewPart[] }
   | { renaming: SavedView | UnusableView };
 
+type Handlers = Omit<SavedViews, "views" | "unusable" | "applied">;
+
+const noViews: ListedView[] = [];
+
 // The page's saved views, and keeping the view it shows as its last view, which the router shows
 // again when the page opens with no view in its address.
 export function useSavedViews({
@@ -132,7 +137,7 @@ export function useSavedViews({
   useLastView({ table, view, applied, mode }, keys);
   const query = viewsQuery(table, within);
   // Until the views load, the page offers none, and a view's name is checked against none.
-  const listed = useQuery(query).data ?? [];
+  const listed = useQuery(query).data ?? noViews;
   const [naming, setNaming] = useState<Naming>();
   const [opened, setOpened] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -145,10 +150,8 @@ export function useSavedViews({
     blocked: blocked || opened || deleteOpened,
   });
 
-  const saved: SavedViews = {
-    views: listed.filter(isUsable),
-    unusable: listed.filter(isUnusable),
-    applied,
+  // What acting on a view does now, as the page's handlers and the views' state change.
+  const handlers: Handlers = {
     onApply: (shown, id) => {
       onApply(shown, id);
     },
@@ -208,6 +211,39 @@ export function useSavedViews({
       });
     },
   };
+  const onApplyNow = useSteady(handlers.onApply);
+  const onSaveNow = useSteady(handlers.onSave);
+  const onRenameNow = useSteady(handlers.onRename);
+  const onUpdateNow = useSteady(handlers.onUpdate);
+  const onDeleteNow = useSteady(handlers.onDelete);
+  const onDeleteUnusableNow = useSteady(handlers.onDeleteUnusable);
+  const onScopeNow = useSteady(handlers.onScope);
+  // The same while the views and the one applied are, so the table needn't be drawn again.
+  const saved = useMemo(
+    (): SavedViews => ({
+      views: listed.filter(isUsable),
+      unusable: listed.filter(isUnusable),
+      applied,
+      onApply: onApplyNow,
+      onSave: onSaveNow,
+      onRename: onRenameNow,
+      onUpdate: onUpdateNow,
+      onDelete: onDeleteNow,
+      onDeleteUnusable: onDeleteUnusableNow,
+      onScope: onScopeNow,
+    }),
+    [
+      listed,
+      applied,
+      onApplyNow,
+      onSaveNow,
+      onRenameNow,
+      onUpdateNow,
+      onDeleteNow,
+      onDeleteUnusableNow,
+      onScopeNow,
+    ],
+  );
 
   // The dialog saved the view itself, so the page shows it at once. A new view is then the one
   // applied. Renaming a view that can't be used can't be undone, nor anything before it.

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Moves focus to a control once the page has drawn the result of a change, so the control exists by
-// then, and focus is never left behind on something that has gone. Given several, it focuses the
-// first that is drawn, waiting a few frames for one that is drawn later.
+// Moves focus to a control once the page has drawn the result of a change, so the control exists and
+// can take focus by then, and focus is never left behind on something that has gone. Given several,
+// it focuses the first that is drawn, waiting a few frames for one that is drawn later, or turned
+// back on, such as a button turned off while a change saves.
 
 // How many frames to wait for the control, which a change made through the address, such as
 // opening a panel, may draw a little after the change itself.
@@ -42,7 +43,8 @@ function soon(
 const firstOf = (ids: readonly string[]) => () =>
   ids
     .map((id) => document.getElementById(id))
-    .find((found) => found !== null) ?? undefined;
+    .find((found) => found !== null && !found.matches(":disabled")) ??
+  undefined;
 
 const focus = (element: HTMLElement) => {
   element.focus();

@@ -6,7 +6,6 @@
 import { type DecidedKind, type Field, draftFilterKey } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import { Fragment, type ReactNode, useMemo } from "react";
-import type { SidePanel } from "./side-panel.tsx";
 import {
   type DraftSelection,
   decidable,
@@ -58,7 +57,6 @@ import {
 // A table given none of these keeps the same empty list from one drawing to the next, so its rows
 // can tell it is unchanged.
 const noApprovals: readonly DecidedKind[] = [];
-const noPanels: readonly SidePanel[] = [];
 
 const withoutDraftFilter = (view: View): View =>
   withoutFilters(view, (key) => key !== draftFilterKey);
@@ -85,7 +83,6 @@ export function gridProps<Rec extends GridRecord, Change, Request>({
   linkedColumn,
   withDrafts = true,
   columnBorders = false,
-  panels = noPanels,
   viewChoices,
   count,
   countNarrowed,
@@ -120,7 +117,6 @@ export function gridProps<Rec extends GridRecord, Change, Request>({
     linkedColumn,
     withDrafts,
     columnBorders,
-    panels,
     viewChoices,
     count,
     countNarrowed,

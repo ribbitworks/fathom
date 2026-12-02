@@ -8,7 +8,7 @@ import {
   removedWhenApplied,
   withoutRemovals,
 } from "@fathom/shared";
-import type { ReactNode } from "react";
+import { createContext, type ReactNode, useContext } from "react";
 import type { EditorProps } from "./cell-kinds.tsx";
 import type { HeaderGrid } from "./column-header.tsx";
 import { focusSoon } from "./focus.ts";
@@ -22,9 +22,36 @@ import { ChoiceRenamings } from "./record-details.tsx";
 import { chosenSum, sumAtFirst } from "./table-view.ts";
 import { metricsButtonId, metricsPanelId } from "./metrics.ts";
 import type { Column, GridRecord } from "./record-table.ts";
-import type { SidePanel } from "./side-panel.tsx";
+import { type SidePanel, WithSidePanel } from "./side-panel.tsx";
 import { DecideAllItems, ViewBar } from "./table-controls.tsx";
 import { useTableExport } from "./table-export.tsx";
+
+export const noPanels: readonly SidePanel[] = [];
+
+// Side panels a page opens beside the shared table without drawing the table again, so opening one,
+// such as an allocation's details, draws only the panels.
+export const PanelsBesideContext =
+  createContext<readonly SidePanel[]>(noPanels);
+
+// The table's side panels: the page's given beside it first, then its own. What sits beside them
+// may ask whether any is open, as a board does.
+export function TablePanels({
+  own,
+  pagePanel,
+  children,
+}: {
+  own: readonly SidePanel[];
+  pagePanel: (panel: SidePanel) => SidePanel;
+  children: ReactNode | ((panelOpen: boolean) => ReactNode);
+}) {
+  const beside = useContext(PanelsBesideContext);
+  const panels = [...beside.map(pagePanel), ...own];
+  return (
+    <WithSidePanel panels={panels} storageKey="fathom-table-panel-width">
+      {typeof children === "function" ? children(panels.length > 0) : children}
+    </WithSidePanel>
+  );
+}
 
 export function useGridPanels<Rec extends GridRecord, Change, Request>(
   grid: Pick<
@@ -37,7 +64,6 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     | "onView"
     | "saved"
     | "withDrafts"
-    | "panels"
     | "renamings"
     | "viewChoices"
     | "count"
@@ -87,7 +113,6 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     onView,
     saved,
     withDrafts,
-    panels,
     renamings,
     viewChoices,
     count,
@@ -243,11 +268,11 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     ];
   })();
   // The page's panels show its records' details, whose values mark renamed choices as the cells do.
+  const pagePanel = (panel: SidePanel): SidePanel => ({
+    ...panel,
+    node: <ChoiceRenamings value={renamings}>{panel.node}</ChoiceRenamings>,
+  });
   const sidePanels: SidePanel[] = [
-    ...panels.map((panel) => ({
-      ...panel,
-      node: <ChoiceRenamings value={renamings}>{panel.node}</ChoiceRenamings>,
-    })),
     ...cellPanel,
     ...(metrics === false
       ? []
@@ -330,6 +355,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     );
   return {
     sidePanels,
+    pagePanel,
     exportQuestion,
     bar,
   };

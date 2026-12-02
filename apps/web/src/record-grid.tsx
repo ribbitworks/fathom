@@ -3,7 +3,7 @@
 // The shared table of records, edited like a spreadsheet.
 
 import { Paper, Table, VisuallyHidden } from "@mantine/core";
-import { useSyncExternalStore } from "react";
+import { memo, useSyncExternalStore } from "react";
 import { CellOpener, useCellOpening } from "./cell-opener.tsx";
 import { columnHeaders } from "./column-header.tsx";
 import {
@@ -16,7 +16,12 @@ import { gridEditing } from "./grid-editing.tsx";
 import { useShownRows } from "./grid-groups.tsx";
 import { columnWidth, useGridLayout, widthStyle } from "./grid-layout.ts";
 import { gridProps, useGridModel } from "./grid-model.tsx";
-import { useGridPanels } from "./grid-panels.tsx";
+import {
+  noPanels,
+  PanelsBesideContext,
+  TablePanels,
+  useGridPanels,
+} from "./grid-panels.tsx";
 import { useTableNoteAddress } from "./grid-note-address.ts";
 import { firstBodyRow, gridRows } from "./grid-row.tsx";
 import { PanelMenusContext } from "./panel-menu.tsx";
@@ -28,7 +33,6 @@ import classes from "./pages.module.css";
 import type { GridRecord, RecordGridProps } from "./record-table.ts";
 import { rowMenus } from "./row-menus.tsx";
 import { RowsInView } from "./rows-in-view.tsx";
-import { WithSidePanel } from "./side-panel.tsx";
 import { DraftView, MarkedItem } from "./status-mark.tsx";
 import type { ValueStore } from "./value-store.ts";
 
@@ -37,8 +41,21 @@ import type { ValueStore } from "./value-store.ts";
 const headerLineHeight = "1.125rem";
 const headerPadding = "0.5rem";
 
-export function RecordGrid<Rec extends GridRecord, Change, Request>(
-  props: RecordGridProps<Rec, Change, Request>,
+// The table, given its page's panels apart from what it draws, so opening one draws only the
+// panels, and the table again only when what it's given changes.
+export function RecordGrid<Rec extends GridRecord, Change, Request>({
+  panels,
+  ...props
+}: RecordGridProps<Rec, Change, Request>) {
+  return (
+    <PanelsBesideContext value={panels ?? noPanels}>
+      <SteadyGrid {...props} />
+    </PanelsBesideContext>
+  );
+}
+
+function DrawnGrid<Rec extends GridRecord, Change, Request>(
+  props: Omit<RecordGridProps<Rec, Change, Request>, "panels">,
 ) {
   // Each part takes what the parts before it give. Those named use… call hooks, so all run before
   // the board's early return; gridRows, after it, calls none.
@@ -93,6 +110,7 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
     panelMenuItems,
     header,
     sidePanels,
+    pagePanel,
     exportQuestion,
     bar,
     startEdit,
@@ -107,20 +125,21 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
     return (
       <DraftView show={known.show}>
         <PanelMenusContext value={panelMenuItems}>
-          <WithSidePanel
-            panels={sidePanels}
-            storageKey="fathom-table-panel-width"
-          >
-            {bar}
-            {body({
-              records: shownRecords,
-              panelOpen: sidePanels.length > 0,
-              groupOf,
-              groupsReversed: view.groupsReversed === true,
-              draftOf: (record) => draftById.get(record.id),
-              liveOf: (record) => liveById.get(record.id),
-            })}
-          </WithSidePanel>
+          <TablePanels own={sidePanels} pagePanel={pagePanel}>
+            {(panelOpen) => (
+              <>
+                {bar}
+                {body({
+                  records: shownRecords,
+                  panelOpen,
+                  groupOf,
+                  groupsReversed: view.groupsReversed === true,
+                  draftOf: (record) => draftById.get(record.id),
+                  liveOf: (record) => liveById.get(record.id),
+                })}
+              </>
+            )}
+          </TablePanels>
         </PanelMenusContext>
         {exportQuestion}
       </DraftView>
@@ -136,10 +155,7 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
   return (
     <DraftView show={known.show}>
       <PanelMenusContext value={panelMenuItems}>
-        <WithSidePanel
-          panels={sidePanels}
-          storageKey="fathom-table-panel-width"
-        >
+        <TablePanels own={sidePanels} pagePanel={pagePanel}>
           {bar}
           <Paper
             ref={panelRef}
@@ -312,7 +328,7 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
             />
             {pointerMenu()}
           </Paper>
-        </WithSidePanel>
+        </TablePanels>
       </PanelMenusContext>
       {exportQuestion}
     </DraftView>
@@ -360,3 +376,5 @@ function EdgeMarks({
     </>
   );
 }
+
+const SteadyGrid = memo(DrawnGrid) as typeof DrawnGrid;

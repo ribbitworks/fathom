@@ -81,10 +81,15 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
   onRefused,
   onAdd,
   onCancel,
+  action = "Add",
+  subtitle,
   children,
 }: {
   panelId: string;
   title: string;
+  subtitle?: ReactNode;
+  // The main button's words, Add for a new record, or such as Save or End for a form changing one.
+  action?: string;
   narrow: boolean;
   saving: boolean;
   table: Pick<RecordTable<Rec, Change, Request>, "recordProblem" | "request">;
@@ -176,7 +181,7 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
           onClick={leavingFor("add")}
           loading={saving}
         >
-          Add
+          {action}
         </Button>
       </Group>
     </DetailSections>
@@ -191,6 +196,7 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
         id={panelId}
         titleId={titleId}
         title={title}
+        subtitle={subtitle}
         narrow={narrow}
         close={{
           label: `Close ${title}`,

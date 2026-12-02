@@ -17,7 +17,7 @@ import {
   type TeamMonths,
   wholeMonth,
 } from "@fathom/shared";
-import { VisuallyHidden } from "@mantine/core";
+import { UnstyledButton, VisuallyHidden } from "@mantine/core";
 import { queryOptions } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import styles from "./allocation-lines.module.css";
@@ -127,7 +127,11 @@ export function AllocationLines({
   allocatable,
   show,
   side,
+  onOpen,
 }: {
+  // Opens a line's allocation's details, for those who allocate, given how to put focus back on the
+  // cell; a Live row's lines open nothing.
+  onOpen?: ((workId: string, focusBack: () => void) => void) | undefined;
   lines: readonly AllocationLine[];
   month: string;
   currentMonth: string;
@@ -178,17 +182,44 @@ export function AllocationLines({
                   : "",
               ].join(" ")}
             >
-              <DraftedPartItem draft={draft} part={drafted} live={shownLive}>
-                {inLiveRow === true ? (
-                  <LiveValue draft={rename} fields={["name"]}>
-                    <ColouredName colour={colour}>{name}</ColouredName>
-                  </LiveValue>
-                ) : (
-                  <DraftedValue draft={rename} fields={["name"]} named="Name">
-                    <ColouredName colour={colour}>{name}</ColouredName>
-                  </DraftedValue>
-                )}
-              </DraftedPartItem>
+              {onOpen !== undefined && inLiveRow !== true ? (
+                <UnstyledButton
+                  // Reached from the row's menu by keyboard; a click on the line opens it. It holds
+                  // the draft's mark too, so the name and its mark stay on one line.
+                  tabIndex={-1}
+                  className={styles.opens}
+                  aria-label={`Show details of ${name}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    const cell = event.currentTarget.closest("td");
+                    onOpen(workId, () => {
+                      cell?.focus();
+                    });
+                  }}
+                >
+                  <DraftedPartItem
+                    draft={draft}
+                    part={drafted}
+                    live={shownLive}
+                  >
+                    <DraftedValue draft={rename} fields={["name"]} named="Name">
+                      <ColouredName colour={colour}>{name}</ColouredName>
+                    </DraftedValue>
+                  </DraftedPartItem>
+                </UnstyledButton>
+              ) : (
+                <DraftedPartItem draft={draft} part={drafted} live={shownLive}>
+                  {inLiveRow === true ? (
+                    <LiveValue draft={rename} fields={["name"]}>
+                      <ColouredName colour={colour}>{name}</ColouredName>
+                    </LiveValue>
+                  ) : (
+                    <DraftedValue draft={rename} fields={["name"]} named="Name">
+                      <ColouredName colour={colour}>{name}</ColouredName>
+                    </DraftedValue>
+                  )}
+                </DraftedPartItem>
+              )}
             </span>
             <span>{percentage}%</span>
           </div>
@@ -276,7 +307,12 @@ export function allocationMonthsTable({
   byWork,
   offersWork,
   bufferPercent,
+  onLine,
 }: {
+  // Opens an allocation's details from a click on its line, for those who allocate.
+  onLine?:
+    | ((row: AllocationRow, workId: string, focusBack: () => void) => void)
+    | undefined;
   teamMonths: TeamMonths;
   works: readonly AllocatedWork[];
   allocations: readonly Allocation[];
@@ -310,6 +346,12 @@ export function allocationMonthsTable({
       content: (row, month) =>
         holdsMonth(row, month) && (
           <AllocationLines
+            onOpen={
+              onLine &&
+              ((workId, focusBack) => {
+                onLine(row, workId, focusBack);
+              })
+            }
             lines={row.allocated.get(month) ?? []}
             month={month}
             currentMonth={currentMonth}
