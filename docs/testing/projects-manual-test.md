@@ -552,7 +552,7 @@ Covered by [PROJ-01](#proj-01-a-team-member-sees-the-projects-read-only).
 
 - [ ] `2A3D` In the ⋯ menu of 'Harbour Cranes Upgrade', select **Approve draft…**.
   - **Expected:**
-    - A dialog asks "Approve 1 draft?"
+    - A dialog asks "Approve 2 drafts?"
     - Under "Also approves the drafts these depend on:", it lists "the column Fictional Region".
   - **Notes:**
 

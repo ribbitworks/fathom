@@ -6,6 +6,7 @@
 import { Group, SegmentedControl, Tabs, Title, Tooltip } from "@mantine/core";
 import type { ReactNode } from "react";
 import { useCutTip } from "./cut-tip.ts";
+import { useTabsOnOwnLine } from "./heading-fit.ts";
 import { PageExportMenu } from "./page-export.tsx";
 import headerClasses from "./page-header.module.css";
 import classes from "./pages.module.css";
@@ -24,14 +25,19 @@ export function PageHeader({
   mark?: ReactNode;
   // The switch between the ways the page shows its records.
   beside?: ReactNode;
-  // The page's tabs, which take a line of their own under the title and actions once narrow.
+  // The page's tabs, which take a line of their own under the title and actions when the heading
+  // can't hold them all on one line.
   tabs?: ReactNode;
   action?: ReactNode;
 }) {
   // The heading stays one line however long the title, so the whole title goes in a tip.
   const { words, shown, target } = useCutTip();
+  const tabbed = tabs !== undefined;
+  const { tabsOnOwnLine, headingRef, wordsRef, startRef, tabsRef, actionsRef } =
+    useTabsOnOwnLine(tabbed);
   return (
     <Group
+      ref={headingRef}
       justify="space-between"
       align="center"
       gap="md"
@@ -39,10 +45,11 @@ export function PageHeader({
       mih="var(--fathom-heading-height)"
       className={[
         headerClasses.heading,
-        tabs === undefined ? undefined : headerClasses.tabbed,
+        tabsOnOwnLine ? headerClasses.tabsOnOwnLine : undefined,
       ].join(" ")}
     >
       <Group
+        ref={startRef}
         gap="lg"
         align="center"
         wrap="nowrap"
@@ -61,14 +68,20 @@ export function PageHeader({
             className={headerClasses.title}
             {...target}
           >
-            {mark}
-            {title}
+            <span ref={wordsRef}>
+              {mark}
+              {title}
+            </span>
           </Title>
         </Tooltip>
         {beside}
-        {tabs !== undefined && <div className={headerClasses.tabs}>{tabs}</div>}
+        {tabbed && (
+          <div ref={tabsRef} className={headerClasses.tabs}>
+            {tabs}
+          </div>
+        )}
       </Group>
-      <Group gap="xs" wrap="nowrap">
+      <Group ref={actionsRef} gap="xs" wrap="nowrap">
         <PageExportMenu />
         {action}
       </Group>

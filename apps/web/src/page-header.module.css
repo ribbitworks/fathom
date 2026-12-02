@@ -9,25 +9,28 @@
   white-space: nowrap;
 }
 
-@media (max-width: 48em) {
-  /* Two classes, to outrank the Group's own one line. */
-  .heading.tabbed {
-    flex-wrap: wrap;
-  }
+/* Never wrapped beside the title: once they don't fit there, they take a line of their own. */
+.tabs {
+  flex-shrink: 0;
+}
 
-  .tabbed .start {
-    display: contents;
-  }
+/* Two classes, to outrank the Group's own one line. */
+.heading.tabsOnOwnLine {
+  flex-wrap: wrap;
+}
 
-  /* A button's height, so the tabs' line sits as low on a page without buttons. No basis, so the
-     title shortens beside the actions rather than its whole width pushing them onto a line below. */
-  .tabbed .title {
-    flex: 1 1 0;
-    line-height: var(--fathom-heading-height);
-  }
+.tabsOnOwnLine .start {
+  display: contents;
+}
 
-  .tabbed .tabs {
-    flex-basis: 100%;
-    order: 1;
-  }
+/* A button's height, so the tabs' line sits as low on a page without buttons. No basis, so the title
+   shortens beside the actions rather than its whole width pushing them onto a line below. */
+.tabsOnOwnLine .title {
+  flex: 1 1 0;
+  line-height: var(--fathom-heading-height);
+}
+
+.tabsOnOwnLine .tabs {
+  flex-basis: 100%;
+  order: 1;
 }
