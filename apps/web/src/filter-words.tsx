@@ -2,6 +2,7 @@
 
 // A table's filter in words, as its pill and saved views name it.
 
+import type { DurationUnit } from "@fathom/shared";
 import { formatDay, formatDayRange } from "./day-formats.ts";
 import { ColouredNames } from "./colour-swatch.tsx";
 import { shownBound } from "./duration-cells.ts";
@@ -69,16 +70,21 @@ export function describeFilter(column: AnyColumn, filter: Filter): string {
     }
     case "number":
     case "duration": {
-      // A length's bounds are kept in days and named in the unit shown, such as at least 2 wk.
-      const shown = (bound: number) =>
-        column.kind === "duration" ? shownBound(column, bound) : decimal(bound);
-      const { atLeast, atMost } = filter;
+      // A length's bounds are kept in days and named in the unit each was typed in, such as at
+      // least 5 wd.
+      const shown = (bound: number, typedIn: DurationUnit | undefined) =>
+        column.kind === "duration"
+          ? shownBound(column, bound, typedIn)
+          : decimal(bound);
+      const { atLeast, atMost, atLeastUnit, atMostUnit } = filter;
       if (atLeast !== undefined && atMost !== undefined) {
-        parts.push(`${shown(atLeast)} to ${shown(atMost)}`);
+        parts.push(
+          `${shown(atLeast, atLeastUnit)} to ${shown(atMost, atMostUnit)}`,
+        );
       } else if (atLeast !== undefined) {
-        parts.push(`at least ${shown(atLeast)}`);
+        parts.push(`at least ${shown(atLeast, atLeastUnit)}`);
       } else if (atMost !== undefined) {
-        parts.push(`at most ${shown(atMost)}`);
+        parts.push(`at most ${shown(atMost, atMostUnit)}`);
       }
       if (filter.empty) {
         parts.push(column.kind === "duration" ? noDuration : "No number");

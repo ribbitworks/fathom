@@ -226,12 +226,12 @@ describe("a Duration column", () => {
     await waitFor(() => {
       expect(shownNames()).toEqual(["Casey Fictional"]);
     });
-    expect(screen.getByText("Notice given: at least 28 d")).toBeDefined();
+    expect(screen.getByText("Notice given: at least 4 wk")).toBeDefined();
     const most = within(filter).getByRole("textbox", {
       name: "At most in calendar days",
     });
     await userEvent.type(most, "1 wk");
-    expect(within(filter).getByText("Type 28 d or more")).toBeDefined();
+    expect(within(filter).getByText("Type 4 wk or more")).toBeDefined();
   });
 
   it("keeps a bound exactly, naming it as typed", async () => {
@@ -260,14 +260,14 @@ describe("a Duration column", () => {
       within(filter).getByRole("textbox", { name: "At most in calendar days" }),
       "1 wk",
     );
-    expect(screen.getByText("Notice given: at most 7 d")).toBeDefined();
+    expect(screen.getByText("Notice given: at most 1 wk")).toBeDefined();
     await userEvent.type(
       within(filter).getByRole("textbox", {
         name: "At least in calendar days",
       }),
       "2 wk",
     );
-    expect(within(filter).getByText("Type 14 d or more")).toBeDefined();
+    expect(within(filter).getByText("Type 2 wk or more")).toBeDefined();
     await waitFor(() => {
       expect(screen.queryByText(/^Notice given: /u)).toBeNull();
     });
@@ -287,6 +287,23 @@ describe("a Duration column", () => {
     await waitFor(() => {
       expect(shownNames()).toEqual(["Casey Fictional"]);
     });
+  });
+
+  it("names a bound in a smaller unit as typed, though it is a whole amount of a larger one", async () => {
+    await open();
+    await choose("Filter…");
+    const filter = await screen.findByRole("dialog", {
+      name: "Filter Notice given",
+    });
+    await userEvent.type(
+      within(filter).getByRole("textbox", {
+        name: "At least in calendar days",
+      }),
+      "5 wd",
+    );
+    expect(
+      await screen.findByText("Notice given: at least 5 wd"),
+    ).toBeDefined();
   });
 
   it("reopens a bound set before as its amount, unrefused, and clears it", async () => {

@@ -1760,15 +1760,24 @@ function FilterForm({
         <Stack gap="xs">
           <LengthRange
             column={column}
-            bounds={{ atLeast: filter.atLeast, atMost: filter.atMost }}
-            onBounds={({ atLeast, atMost }) => {
-              onChange(
-                withPart(
-                  withPart(filter, "atLeast", atLeast),
-                  "atMost",
-                  atMost,
-                ),
+            bounds={{
+              atLeast: filter.atLeast,
+              atMost: filter.atMost,
+              atLeastUnit: filter.atLeastUnit,
+              atMostUnit: filter.atMostUnit,
+            }}
+            onBounds={({ atLeast, atMost, atLeastUnit, atMostUnit }) => {
+              const least = withPart(
+                withPart(filter, "atLeast", atLeast),
+                "atLeastUnit",
+                atLeastUnit,
               );
+              const most = withPart(
+                withPart(least, "atMost", atMost),
+                "atMostUnit",
+                atMostUnit,
+              );
+              onChange(most);
             }}
           />
           {empty(noDuration)}
