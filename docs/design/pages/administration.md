@@ -107,12 +107,15 @@ The Administration pages hold accounts, roles, settings, lists, the planning set
 ## Data Classes
 
 - **Place:** After Planning settings, for a role that may Classify data.
-- **Sections:** Built-in details, Columns and Lists, the last two only for a role that reads them.
-- **Tables:** Each has the item, its class as [A class's mark](../../standards/ui-conventions/drafts-and-values.md#access) sets out, and **About**. The three tables share column widths so they line up.
-- **About:** Plain sentences, such as "These People columns use it: Site."
+- **Table:** The shared table, read only, with saved views, as [Tables](../../standards/ui-conventions/tables.md#tables) sets out: one row for each built-in detail, each column added to People and each list, with Name, Kind (Built-in detail, Column or List), Class and About, and Key hidden at first after Name. Rows run by Kind, then Name. A role that doesn't read people has no Column rows, and one that doesn't read configuration no List rows.
+  - **The bar:** Search, Metrics, Group by and Views. Group by offers Kind, whose headings read Built-in details, Columns and Lists.
+  - **Class:** As [A class's mark](../../standards/ui-conventions/drafts-and-values.md#access) sets out.
+  - **About:** Cut to one line, whole in its tip and the details. A built-in detail's names the pages, views and columns that need it, such as "These need it: Planned hires' target dates, drafts and history."; a column's says People shows it, and the list it takes its class from, if any; a list's names every column that uses it, on any table, as the Lists page's Used by does, such as "People: Site", and is blank when nothing uses it.
+- **Export:** As [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out. What holds each class is configuration, General whatever the class, so nothing asks first.
+- **An item's menu:** Its row's ⋯ offers Show details, Copy link for a column or list, then **Change class…**, as [Changing a class](../../standards/ui-conventions/drafts-and-values.md#access) sets out. **Change class…** is turned off, with why under it, for a class the role can't see, and absent on columns that take their list's class. For an item someone else is changing, the row shows the lock, and **Change class…** is turned off: the row's menu says once, at its top, who is changing it, and the panel's menu, which has no such line, says it under **Change class…**.
+- **Details:** A [side panel](../../standards/ui-conventions/pages-and-panels.md#details-panels), read only, with a column's or list's key under its name, and Details, the table's columns. About lists what it names one to a line. Under them, a column's or list's details end in Show on People or Show on Lists, opening it there, for a role that opens that page. Its ⋯ holds the row's menu less Show details.
 - **Class dialog:** Names the classes, with no description under them.
 - **In the access history:** A move reads such as "Engineering Director changed Start date's class: from Personal to General".
-- **Change class…:** Ends each row, as [Changing a class](../../standards/ui-conventions/drafts-and-values.md#access) sets out. It is turned off for a role that can't see the item's class, and absent on columns that take their list's class.
 - **Class names elsewhere:** Lines Fathom writes put the class's symbol before Personal and Confidential; typed words show as typed.
 - **The export question:** Titled such as Export Confidential and Personal data?, then This file holds, and each class, its name semibold in its own colour, with its columns in semibold, such as Confidential data (Salary), then Export and Cancel.
   - Once confirmed and a place to save is chosen, the access history records the table and those columns, then the file is written. Cancelling writes nothing.

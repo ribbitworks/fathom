@@ -254,6 +254,30 @@ describe("Roles opening on the view it last showed", () => {
   });
 });
 
+describe("Data classes opening on the view it last showed", () => {
+  it("opens on it, keeping a built-in detail's details the address names", async () => {
+    const { address } = openOn(
+      "/data-classes?open=startDate",
+      "data-classes",
+      { table: "data-classes", definition: { search: "date" } },
+      ["data:classify", "personal:view"],
+      {},
+    );
+
+    expect(
+      (
+        await screen.findByRole<HTMLInputElement>("textbox", {
+          name: "Search items",
+        })
+      ).value,
+    ).toBe("date");
+    expect(address().get("open")).toBe("startDate");
+    expect(
+      await screen.findByRole("region", { name: "Start date" }),
+    ).toBeDefined();
+  });
+});
+
 describe("the Org chart opening on the view it last showed", () => {
   it.each([
     ["with its choices", { choices: { teams: "feature" } }, "feature"],

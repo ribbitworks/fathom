@@ -26,6 +26,7 @@ export const viewTableSchema = z.enum([
   "org-chart",
   "accounts",
   "roles",
+  "data-classes",
   "drafts",
 ]);
 
@@ -131,6 +132,7 @@ export const viewChoiceSchemas: Record<ViewTable, z.ZodType<ViewChoices>> = {
   }),
   accounts: noChoices,
   roles: noChoices,
+  "data-classes": noChoices,
   // Any tab may be named: a shared view opens on the reader's first tab when their role lacks it.
   drafts: z.strictObject({ tab: draftsTabSchema.optional() }),
 };
@@ -155,6 +157,7 @@ const viewSharers: Record<ViewTable, readonly Permission[]> = {
   "org-chart": ["people:edit"],
   accounts: ["administration:edit"],
   roles: ["administration:edit"],
+  "data-classes": ["data:classify"],
   drafts: ["configuration:edit"],
 };
 

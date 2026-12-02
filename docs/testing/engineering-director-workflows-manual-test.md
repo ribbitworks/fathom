@@ -211,11 +211,11 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `38C9` Select the **Data classes** page under **Administration** in the left-hand menu.
   - **Expected:**
-    - Three sections follow the heading: **Built-in details**, **Columns** and **Lists**.
-    - Most rows end with a **Change class…** button.
+    - One table follows the heading, with the columns **Name**, **Kind**, **Class** and **About**.
+    - Each row ends with a **⋯**.
   - **Notes:**
 
-- [ ] `97B4` Select **Change class…** on the **End date** row.
+- [ ] `97B4` Select **Change class…** in the **⋯** menu at the end of **End date**'s row.
   - **Expected:**
     - A dialog titled "Change the class of End date" opens.
     - **Personal** is chosen.

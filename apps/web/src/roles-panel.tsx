@@ -6,20 +6,16 @@ import type { Account } from "@fathom/shared";
 import { Button, Loader, Text } from "@mantine/core";
 import type { Column } from "./record-table.ts";
 import {
-  ColumnRows,
+  LiveRecordPanel,
   PanelButtons,
-  RecordPanel,
   RecordSection,
 } from "./record-details.tsx";
-import { RecordKey } from "./record-key.tsx";
 import { PermissionGrid } from "./roles-permission-grid.tsx";
 import type { RoleRow } from "./roles-table.tsx";
 import { ShortList } from "./short-list.tsx";
 
 export const rolePanelId = "role-panel";
 export const roleEditButtonId = "role-panel-edit";
-
-const noChange = () => undefined;
 
 // The accounts holding the role, each opening its details on Accounts, once they are read.
 function HeldBy({
@@ -64,26 +60,14 @@ export function RolePanel({
   onClose: () => void;
 }) {
   return (
-    <RecordPanel
+    <LiveRecordPanel
       id={rolePanelId}
-      titleId="role-panel-title"
-      recordId={row.id}
-      title={row.name}
-      subtitle={
-        <RecordKey record={{ kind: "role", keyNumber: row.role.keyNumber }} />
-      }
+      record={row}
+      columns={columns}
+      recordKey={{ kind: "role", keyNumber: row.role.keyNumber }}
       narrow={narrow}
       onClose={onClose}
     >
-      <RecordSection id="role-details" title="Details">
-        <ColumnRows
-          columns={columns}
-          shown={row}
-          draft={undefined}
-          live={row}
-          changeOf={noChange}
-        />
-      </RecordSection>
       <RecordSection
         id="role-holders"
         title="Held by"
@@ -103,6 +87,6 @@ export function RolePanel({
           </Button>
         </PanelButtons>
       )}
-    </RecordPanel>
+    </LiveRecordPanel>
   );
 }

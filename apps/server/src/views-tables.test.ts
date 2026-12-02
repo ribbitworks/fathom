@@ -593,6 +593,10 @@ describe("every starting role on every view table", () => {
     "engineering-manager",
     "engineering-director",
   ];
+  const classifiers: readonly Role[] = [
+    "engineering-director",
+    "workforce-administrator",
+  ];
   // Who opens each table's page, and who of them shares its views.
   const expected: Record<
     ViewTable,
@@ -624,6 +628,7 @@ describe("every starting role on every view table", () => {
       opens: ["engineering-director", "executive", "administrator"],
       shares: ["administrator"],
     },
+    "data-classes": { opens: classifiers, shares: classifiers },
   };
 
   it.each(

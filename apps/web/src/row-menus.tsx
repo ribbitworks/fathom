@@ -36,6 +36,10 @@ import {
 import type { DraftOf, GridRecord } from "./record-table.ts";
 import { MoreButton, RowControls, actionsFor } from "./row-controls.tsx";
 
+// The line at the top of a record's row menu saying who is changing it. A table's own item that
+// waits for them gives this line as its reason.
+export const rowHeldNoteId = (recordId: string) => `${recordId}-held`;
+
 // A table's own item in a record's menu, by its words and what it does to the record, given where
 // focus goes once it has acted, or left out where it does nothing.
 type OwnItem<Rec> =
@@ -316,8 +320,10 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
         <MenuTitle>{table.nameOf(record)}</MenuTitle>
         {/* Who holds the record matters only to those who may change or decide it. */}
         {record.heldBy !== undefined &&
-          (mayChange(record) || approvesInMenu(record)) && (
-            <HeldNote by={record.heldBy} />
+          (mayChange(record) ||
+            approvesInMenu(record) ||
+            table.heldTurnsOffItems === true) && (
+            <HeldNote by={record.heldBy} id={rowHeldNoteId(record.id)} />
           )}
         {draft?.unpublished === true && <UnpublishedNote />}
         {draft && (

@@ -22,17 +22,21 @@ A new list or column that isn't approved yet is different. Its class is part of 
 
 ## See What Each Class Holds
 
-The page has up to three sections:
+The page is one table, with a row for each thing that has a class. **Kind** says what each one is:
 
-- **Built-in details** are the details Fathom has from the start, such as **Start date** and **Hiring plan**. **About** lists the pages, views and columns that need each one, and for **Hiring plan**, the parts of planned hires its class keeps from view.
-- **Columns** are the columns added to **People**. **About** says where each one shows, and the list it takes its class from, if it has one. You see this section if your role sees people.
-- **Lists** are the lists of choices. **About** names the columns on **People** that use each one. You see this section if your role sees configuration.
+- A **Built-in detail** is a detail Fathom has from the start, such as **Start date** and **Hiring plan**. **About** lists the pages, views and columns that need it, and for **Hiring plan**, the parts of planned hires its class keeps from view.
+- A **Column** is a column added to **People**. **About** says where it shows, and the list it takes its class from, if it has one. You see these if your role sees people.
+- A **List** is a list of choices. **About** names every column that uses it, by page, such as **People: Site**, as the **Used by** column on **Lists** does. It's blank when nothing uses the list. You see these if your role sees configuration.
+
+The rows run by kind, then by name. To see each kind under its own heading, choose **Kind** in **Group by**. The search, filters and saved views work as on every table.
+
+To see one row whole, select **Show details** in its ⋯ menu. Its details list what **About** names, one to a line. A column's or list's details end in **Show on People** or **Show on Lists**, which opens it there.
 
 A column that picks from a list takes that list's class. So it has no **Change class…** of its own; you change its list's class instead.
 
 ## Change a Class
 
-1. In the row, select **Change class…**.
+1. In the row's ⋯ menu, select **Change class…**. It's also in the ⋯ menu of the row's details.
 1. Choose the class.
 1. Select **Change**.
 
@@ -44,10 +48,10 @@ You're done when the row shows the class you chose.
 
 ## When Change Class… Is Greyed Out
 
-A line under it says why:
+The menu says why:
 
-- **This role can't see** a class: your role doesn't see the class the data is in now, so it can't move it.
-- **Being changed by** someone: they have unpublished changes to it. You can change its class once they publish or discard them.
+- **This role can't see** a class, under **Change class…**: your role doesn't see the class the data is in now, so it can't move it.
+- **Being changed by** someone: they have unpublished changes to it. You can change its class once they publish or discard them. The row's menu says so at its top, and a lock shows before the row's name. The ⋯ menu of its details says so under **Change class…**.
 
 In the dialog, you can't choose a class your role can't see, so data never moves out of sight of the people who keep it. A list that a column on **Features** or **Activities** uses stays **General**, since everyone who sees the plan sees those columns.
 

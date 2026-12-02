@@ -4,10 +4,12 @@
 
 import {
   type Choice,
+  classNames,
   isCodedKey,
   keyValue,
   type RecordKeyOf,
   shownRecordKey,
+  type Tier,
 } from "@fathom/shared";
 import {
   type CellChange,
@@ -18,6 +20,7 @@ import {
 import { ColouredNames } from "./colour-swatch.tsx";
 import { choice } from "./lists.ts";
 import { isSaved } from "./record-key.tsx";
+import { ClassName } from "./status-mark.tsx";
 import type {
   AnyColumn,
   CellRecord,
@@ -191,6 +194,45 @@ export function wordsColumn<
     live: (draft) => read(draft.live),
   };
 }
+
+// A column of each record's own value, one to a cell, such as a name or description, which Metrics
+// doesn't break down.
+export const ownValueColumn = <
+  Rec extends GridRecord & { draft?: { live: object } | undefined },
+  Change,
+>(
+  key: string,
+  label: string,
+  kind: Kind,
+  rest: Partial<Pick<Column<Rec>, "required" | "readOnly" | "emptyLabel">> = {},
+): Column<Rec, Change> => ({
+  ...fieldColumn<Rec, Change>(key, kind, {
+    label,
+    required: false,
+    multiple: false,
+    choices: [],
+    ...rest,
+  }),
+  breaksDown: false,
+});
+
+// The class of each record's data, by its symbol and name, filtered by the classes the records
+// given hold.
+export const classColumn = <
+  Rec extends GridRecord & {
+    visibility: Tier;
+    draft?: { live: object } | undefined;
+  },
+  Change,
+>(
+  records: readonly Rec[],
+): Column<Rec, Change> => ({
+  ...wordsColumn<Rec, Change>("visibility", "Class", records, {
+    required: true,
+    named: (_tier, record) => classNames[record.visibility],
+  }),
+  content: (row) => <ClassName dataClass={row.visibility} />,
+});
 
 // A cell's choices in words by the names given, such as records' own names where their filter names
 // them with more, or by themselves where none is given.

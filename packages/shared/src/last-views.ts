@@ -23,6 +23,7 @@ export const viewPageSchema = z.enum([
   "org-chart",
   "accounts",
   "roles",
+  "data-classes",
   "drafts",
 ]);
 
@@ -49,6 +50,7 @@ export const viewPageOf: Record<ViewTable, ViewPage> = {
   "org-chart": "org-chart",
   accounts: "accounts",
   roles: "roles",
+  "data-classes": "data-classes",
   drafts: "drafts",
 };
 
@@ -64,6 +66,7 @@ export const firstTables: Record<ViewPage, ViewTable> = {
   "org-chart": "org-chart",
   accounts: "accounts",
   roles: "roles",
+  "data-classes": "data-classes",
   drafts: "drafts",
 };
 

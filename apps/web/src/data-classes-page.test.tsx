@@ -1,30 +1,34 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the Data classes page, with the server's responses simulated: who reaches it, the class
-// of each built-in detail, column and list, with what each is about, and changing a class, which
-// every page then follows.
+// Tests for the Data classes page, with the server's responses simulated: who reaches it, the one
+// table of built-in details, columns and lists, each item's menu and details, and changing a class
+// from either, which every page then follows.
 
-import { defaultClasses, type Permission } from "@fathom/shared";
+import { defaultClasses } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  classifierPermissions,
+  draftedList,
+  profile,
+  removedList,
+  site,
+  sites,
+  sizes,
+  unused,
+} from "./test-data-classes.ts";
+import {
   bodyOf,
+  detailValue,
+  findRowActions,
   fictionalUser,
+  recordCell,
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
 
 type Answers = Parameters<typeof serverAnswers>[0];
-
-const classifierPermissions: Permission[] = [
-  "plan:view",
-  "features:view",
-  "people:view",
-  "personal:view",
-  "configuration:view",
-  "data:classify",
-];
 
 const session =
   (dataClasses = defaultClasses, permissions = classifierPermissions) =>
@@ -35,254 +39,63 @@ const session =
       settings: { ...fictionalUser.settings, dataClasses },
     });
 
-const field = (id: string, name: string, extra: object) => ({
-  id,
-  keyNumber: 1,
-  name,
-  type: "link",
-  listId: null,
-  visibility: "general",
-  multiple: false,
-  required: false,
-  ...extra,
-});
-
-const sites = {
-  id: "l1",
-  keyNumber: 1,
-  name: "Sites",
-  description: "",
-  visibility: "general",
-  retired: false,
-  choices: [],
-};
-const sizes = { ...sites, id: "l2", name: "Sizes", onFeatures: true };
-const removed = {
-  ...sites,
-  id: "l4",
-  name: "Removed",
-  draft: {
-    action: "deleted",
-    changed: [],
-    live: {},
-    state: "waiting",
-    madeBy: "Fictional Editor",
-    madeAt: "2026-11-01T10:00:00.000Z",
-  },
-};
-const drafted = {
-  ...sites,
-  id: "l3",
-  name: "Drafted",
-  draft: {
-    action: "created",
-    changed: [],
-    live: {},
-    state: "waiting",
-    madeBy: "Fictional Editor",
-    madeAt: "2026-11-01T10:00:00.000Z",
-  },
-};
-
 const people = (fields: object[]) => () => Response.json({ fields, order: [] });
 
-const site = field("f1", "Site", {
-  type: "choice",
-  listId: "l1",
-  visibility: null,
-});
-const profile = field("f2", "Profile", { visibility: "personal" });
-
-function openPage(answers: Answers = {}) {
+function openPage(answers: Answers = {}, path = "/data-classes") {
   const fetch = serverAnswers({
     "GET /api/session": session(),
     "GET /api/people/columns": people([site, profile]),
     "GET /api/lists": () =>
-      Response.json({ lists: [sites, sizes, drafted, removed] }),
+      Response.json({
+        lists: [sites, sizes, unused, draftedList, removedList],
+      }),
     ...answers,
   });
-  renderApp("/data-classes");
-  return fetch;
+  const history = renderApp(path);
+  return { fetch, history };
 }
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const section = (name: string) => screen.findByRole("region", { name });
+const table = () => screen.findByRole("grid", { name: "Data classes" });
 
-const cellsOf = (row: HTMLElement) =>
-  within(row)
-    .getAllByRole("cell")
-    .map((cell) => cell.textContent);
+const text = (id: string, key: string) => recordCell(id, key)?.textContent;
 
-const rowOf = (holder: HTMLElement, name: string) =>
-  within(holder).getByRole("cell", { name }).closest("tr") as HTMLElement;
+const cellsOf = (id: string) =>
+  ["name", "kind", "visibility", "about"].map((key) => text(id, key));
 
-describe("the Data classes page", () => {
-  it("shows each built-in detail's class, as its symbol and name, and what needs it", async () => {
-    openPage();
-    const details = await section("Built-in details");
-    expect(cellsOf(rowOf(details, "Start date"))).toEqual([
-      "Start date",
-      "Personal",
-      "These need it: People on other dates, Org chart on other dates, People on future dates, Org chart on future dates, Feature teams, Feature teams grouped by manager, Allocations grouped by manager, Allocations, People's Start.",
-      "Change class…",
-    ]);
-    expect(cellsOf(rowOf(details, "Hiring plan"))).toEqual([
-      "Hiring plan",
-      "Confidential",
-      "These need it: Planned hires' target dates, drafts and history.",
-      "Change class…This role can't see Confidential data",
-    ]);
-    // The symbol is seen only, so the class is read once, by its name.
-    const classCell = within(rowOf(details, "Start date")).getAllByRole(
-      "cell",
-    )[1] as HTMLElement;
-    expect(
-      classCell.querySelector("[class*='classSymbol'] svg"),
-    ).not.toBeNull();
-    expect(
-      within(details).getAllByRole("cell", { name: "Personal" }),
-    ).toContain(classCell);
-  });
+async function menuOf(name: string) {
+  await userEvent.click(await findRowActions(name));
+  return screen.findByRole("menu");
+}
 
-  it("shows People's added columns, a column taking its list's class with no change of its own", async () => {
-    openPage();
-    const columns = await section("Columns");
-    await within(columns).findByRole("cell", { name: "Site" });
-    await waitFor(() => {
-      expect(cellsOf(rowOf(columns, "Site"))).toEqual([
-        "Site",
-        "General",
-        "People shows it. It takes its list's class, Sites.",
-        "",
-      ]);
-    });
-    expect(cellsOf(rowOf(columns, "Profile"))).toEqual([
-      "Profile",
-      "Personal",
-      "People shows it.",
-      "Change class…",
-    ]);
-  });
+const itemNames = (menu: HTMLElement) =>
+  within(menu)
+    .getAllByRole("menuitem")
+    .map(({ textContent }) => textContent);
 
-  it("says in the Columns table while People has no added columns", async () => {
-    openPage({ "GET /api/people/columns": people([]) });
-    const columns = await section("Columns");
-    expect(
-      await within(columns).findByRole("cell", {
-        name: "No People columns yet",
-      }),
-    ).toBeDefined();
-  });
+async function changeClass(name: string) {
+  await userEvent.click(
+    within(await menuOf(name)).getByRole("menuitem", { name: "Change class…" }),
+  );
+  return screen.findByRole("dialog", { name: `Change the class of ${name}` });
+}
 
-  it("says nothing of having no columns while they are still being read", async () => {
-    openPage({ "GET /api/people/columns": () => new Promise<never>(() => {}) });
-    const columns = await section("Columns");
-    expect(within(columns).queryByText("No People columns yet")).toBeNull();
-  });
+async function openDetails(name: string) {
+  await userEvent.click(
+    await screen.findByRole("button", { name: `Show details of ${name}` }),
+  );
+  return screen.findByRole("region", { name });
+}
 
-  it("names the list a column takes its class from, for a role without the Lists section", async () => {
-    openPage({
-      "GET /api/session": session(
-        defaultClasses,
-        classifierPermissions.filter(
-          (permission) => permission !== "configuration:view",
-        ),
-      ),
-    });
-    const columns = await section("Columns");
-    expect(
-      cellsOf(
-        (await within(columns).findByRole("cell", { name: "Site" })).closest(
-          "tr",
-        ) as HTMLElement,
-      )[2],
-    ).toBe("People shows it. It takes its list's class, Sites.");
-    expect(screen.queryByRole("region", { name: "Lists" })).toBeNull();
-  });
+async function choose(dialog: HTMLElement, dataClass: RegExp) {
+  await userEvent.click(within(dialog).getByRole("radio", { name: dataClass }));
+  await userEvent.click(within(dialog).getByRole("button", { name: "Change" }));
+}
 
-  it("says nothing of the columns using a list until they are read", async () => {
-    openPage({
-      "GET /api/people/columns": () =>
-        Response.json({ error: "Internal Server Error" }, { status: 500 }),
-    });
-    await screen.findByText("Fathom could not load the columns.");
-    const lists = await section("Lists");
-    await within(lists).findByRole("cell", { name: "Sites" });
-    expect(cellsOf(rowOf(lists, "Sites"))[2]).toBe("");
-  });
-
-  it("leaves out a column whose list isn't sent, rather than guess its class", async () => {
-    openPage({
-      "GET /api/lists": () => Response.json({ lists: [sizes] }),
-    });
-    const columns = await section("Columns");
-    await within(columns).findByRole("cell", { name: "Profile" });
-    expect(within(columns).queryByRole("cell", { name: "Site" })).toBeNull();
-  });
-
-  it("shows a column taking its list's class only once the lists are read, never as General first", async () => {
-    let answer: (response: Response) => void = () => undefined;
-    openPage({
-      "GET /api/lists": () =>
-        new Promise<Response>((resolve) => {
-          answer = resolve;
-        }),
-    });
-    const columns = await section("Columns");
-    // Profile has a class of its own, so it would be shown as soon as the columns are read, were the
-    // columns not held for the lists; Site with it, as General.
-    await expect(
-      within(columns).findByRole("cell", { name: "Profile" }, { timeout: 500 }),
-    ).rejects.toThrow();
-    expect(within(columns).queryByRole("cell", { name: "Site" })).toBeNull();
-    answer(Response.json({ lists: [{ ...sites, visibility: "personal" }] }));
-    const site = await within(columns).findByRole("cell", { name: "Site" });
-    expect(cellsOf(site.closest("tr") as HTMLElement)[1]).toBe("Personal");
-  });
-
-  it("says why the columns can't be shown when the lists can't be read, and tries both again", async () => {
-    let failing = true;
-    openPage({
-      "GET /api/lists": () =>
-        failing
-          ? Response.json({ error: "Internal Server Error" }, { status: 500 })
-          : Response.json({ lists: [sites] }),
-    });
-    const columns = await screen.findByText(/the columns/u);
-    failing = false;
-    await userEvent.click(
-      within(columns.closest("[role='alert']") as HTMLElement).getByRole(
-        "button",
-        { name: "Try again" },
-      ),
-    );
-    expect(
-      await within(await section("Columns")).findByRole("cell", {
-        name: "Site",
-      }),
-    ).toBeTruthy();
-  });
-
-  it("shows the approved lists with the columns using them", async () => {
-    openPage();
-    const lists = await section("Lists");
-    await within(lists).findByRole("cell", { name: "Sites" });
-    await waitFor(() => {
-      expect(cellsOf(rowOf(lists, "Sites"))).toEqual([
-        "Sites",
-        "General",
-        "These People columns use it: Site.",
-        "Change class…",
-      ]);
-    });
-    expect(cellsOf(rowOf(lists, "Sizes"))[2]).toBe("No People column uses it.");
-    expect(within(lists).queryByRole("cell", { name: "Drafted" })).toBe(null);
-    expect(within(lists).queryByRole("cell", { name: "Removed" })).toBe(null);
-  });
-
+describe("who reaches the Data classes page", () => {
   it("is not in the menu of a role without Classify data", async () => {
     serverAnswers({
       "GET /api/session": () =>
@@ -295,6 +108,70 @@ describe("the Data classes page", () => {
     await screen.findByRole("link", { name: "Overview" });
     expect(screen.queryByRole("link", { name: "Data classes" })).toBe(null);
   });
+});
+
+describe("the table of data classes", () => {
+  it("shows a built-in detail, a column and a list in one table", async () => {
+    openPage();
+    await table();
+    await waitFor(() => {
+      expect(text(sites.id, "name")).toBe("Sites");
+    });
+    expect(cellsOf("startDate")).toEqual([
+      "Start date",
+      "Built-in detail",
+      "Personal",
+      "These need it: People on other dates, Org chart on other dates, People on future dates, Org chart on future dates, Feature teams, Feature teams grouped by manager, Allocations grouped by manager, Allocations, People's Start.",
+    ]);
+    expect(cellsOf(profile.id)).toEqual([
+      "Profile",
+      "Column",
+      "Personal",
+      "People shows it.",
+    ]);
+    expect(cellsOf(sizes.id)).toEqual([
+      "Sizes",
+      "List",
+      "General",
+      "Activities: Size, Features: Size",
+    ]);
+    expect(screen.queryByText("Drafted")).toBeNull();
+    expect(screen.queryByText("Removed")).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Change class/ })).toBeNull();
+    expect(screen.getByText("11 items")).toBeDefined();
+  });
+
+  it("shows a class as its symbol and its name, read once", async () => {
+    openPage();
+    await table();
+    const cell = recordCell("startDate", "visibility") as HTMLElement;
+    expect(cell.querySelector("[class*='classSymbol'] svg")).not.toBeNull();
+    expect(cell.textContent).toBe("Personal");
+  });
+
+  it("offers Group by: Kind, with a heading for each kind", async () => {
+    openPage();
+    await table();
+    await userEvent.click(screen.getByRole("button", { name: "Group by" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: /^Kind/u }),
+    );
+    await waitFor(() => {
+      expect(
+        screen.getAllByRole("rowheader").map(({ textContent }) => textContent),
+      ).toEqual([
+        expect.stringMatching(/^Built-in details/u),
+        expect.stringMatching(/^Columns/u),
+        expect.stringMatching(/^Lists/u),
+      ]);
+    });
+  });
+
+  it("shows a loading indicator until the columns and lists are read", async () => {
+    openPage({ "GET /api/lists": () => new Promise<never>(() => undefined) });
+    expect(await screen.findByLabelText("Loading")).toBeDefined();
+    expect(screen.queryByRole("grid", { name: "Data classes" })).toBeNull();
+  });
 
   it("shows only the built-in details to a role reading neither people nor lists", async () => {
     serverAnswers({
@@ -306,146 +183,197 @@ describe("the Data classes page", () => {
       ]),
     });
     renderApp("/data-classes");
-    await section("Built-in details");
-    expect(screen.queryByRole("region", { name: "Columns" })).toBe(null);
-    expect(screen.queryByRole("region", { name: "Lists" })).toBe(null);
+    await table();
+    expect(text("startDate", "kind")).toBe("Built-in detail");
+    expect(screen.getByText("6 items")).toBeDefined();
   });
 
-  it("turns off changing a class the role can't see, saying why", async () => {
-    openPage();
-    const row = rowOf(
-      await section("Built-in details"),
-      "Future reorganizations",
-    );
-    expect(
-      within(row).getByRole<HTMLButtonElement>("button", {
-        name: "Change the class of Future reorganizations",
-      }).disabled,
-    ).toBe(true);
-    expect(
-      within(row).getByText("This role can't see Confidential data"),
-    ).toBeTruthy();
-  });
-
-  it("turns off changing the class of a column or list someone else is changing, saying who", async () => {
+  it("gives a column its list's class, for a role that doesn't see the lists", async () => {
     openPage({
-      "GET /api/people/columns": people([
-        site,
-        { ...profile, heldBy: "Fictional Editor" },
-      ]),
+      "GET /api/session": session(
+        defaultClasses,
+        classifierPermissions.filter(
+          (permission) => permission !== "configuration:view",
+        ),
+      ),
+      "GET /api/lists": () =>
+        Response.json({ lists: [{ ...sites, visibility: "personal" }] }),
+    });
+    await table();
+    expect(text(site.id, "visibility")).toBe("Personal");
+    expect(recordCell(sites.id, "name")).toBeUndefined();
+  });
+
+  it("says when the columns or lists can't be loaded, and tries again", async () => {
+    let failing = true;
+    const answer = (ok: () => Response) => () =>
+      failing ? Response.json({}, { status: 500 }) : ok();
+    openPage({
+      "GET /api/people/columns": answer(people([site, profile])),
+      "GET /api/lists": answer(() => Response.json({ lists: [sites] })),
+    });
+    expect(
+      await screen.findByText("Fathom could not load the columns."),
+    ).toBeTruthy();
+    expect(screen.getByText("Fathom could not load the lists.")).toBeTruthy();
+    expect(text("startDate", "name")).toBe("Start date");
+    failing = false;
+    const retry = (what: string) =>
+      userEvent.click(
+        within(
+          screen
+            .getByText(`Fathom could not load ${what}.`)
+            .closest("[role='alert']") as HTMLElement,
+        ).getByRole("button", { name: "Try again" }),
+      );
+    // The lists first, since trying the columns again reads the lists too.
+    await retry("the lists");
+    await waitFor(() => {
+      expect(text(sites.id, "name")).toBe("Sites");
+    });
+    await retry("the columns");
+    await waitFor(() => {
+      expect(text(profile.id, "name")).toBe("Profile");
+    });
+    expect(screen.queryByRole("alert")).toBeNull();
+  });
+});
+
+describe("an item's menu", () => {
+  it("offers a list's details, its link, then Change class…", async () => {
+    openPage();
+    await table();
+    expect(itemNames(await menuOf("Sites"))).toEqual([
+      "Show details",
+      "Copy link",
+      "Change class…",
+    ]);
+  });
+
+  it("offers a built-in detail's details, then Change class…, with no link", async () => {
+    openPage();
+    await table();
+    expect(itemNames(await menuOf("End date"))).toEqual([
+      "Show details",
+      "Change class…",
+    ]);
+  });
+
+  it("turns Change class… off for a role that can't see the item's class, saying why", async () => {
+    openPage();
+    await table();
+    const menu = await menuOf("Future reorganizations");
+    const item = within(menu).getByRole("menuitem", { name: "Change class…" });
+    expect(item.getAttribute("aria-disabled")).toBe("true");
+    expect(
+      within(menu).getByText("This role can't see Confidential data"),
+    ).toBeDefined();
+    await userEvent.click(item);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("locks a list someone else is changing, and turns its Change class… off, saying who once", async () => {
+    openPage({
       "GET /api/lists": () =>
         Response.json({ lists: [{ ...sites, heldBy: "Fictional Editor" }] }),
     });
-    for (const name of ["Profile", "Sites"]) {
-      const button = await screen.findByRole<HTMLButtonElement>("button", {
-        name: `Change the class of ${name}`,
-      });
-      expect(button.disabled).toBe(true);
-    }
+    await table();
+    await waitFor(() => {
+      expect(
+        recordCell(sites.id, "name")?.querySelector(
+          "[data-tip='Being changed by Fictional Editor']",
+        ) ?? null,
+      ).not.toBeNull();
+    });
+    const menu = await menuOf("Sites");
+    const item = within(menu).getByRole("menuitem", { name: "Change class…" });
+    expect(item.getAttribute("aria-disabled")).toBe("true");
+    // The menu says who holds it once, and Change class… gives that line as its reason.
     expect(
-      screen.getAllByText("Being changed by Fictional Editor"),
-    ).toHaveLength(2);
+      within(menu).getAllByText(/^Being changed by Fictional Editor/u),
+    ).toHaveLength(1);
+    expect(
+      document.getElementById(item.getAttribute("aria-describedby") ?? "")
+        ?.textContent,
+    ).toMatch(/^Being changed by Fictional Editor/u);
   });
+});
 
+describe("changing a class", () => {
   it("changes a detail's class at once, to a class the role sees", async () => {
     let dataClasses = defaultClasses;
-    const fetch = openPage({
+    const { fetch } = openPage({
       "GET /api/session": () => session(dataClasses)(),
       "PUT /api/data-classes/endDate": () => {
         dataClasses = { ...dataClasses, endDate: "general" };
         return Response.json(dataClasses);
       },
     });
-    await section("Built-in details");
-    await userEvent.click(
-      screen.getByRole("button", { name: "Change the class of End date" }),
-    );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Change the class of End date",
-    });
+    await table();
+    const dialog = await changeClass("End date");
     expect(
       within(dialog).getByRole<HTMLInputElement>("radio", {
         name: /^Confidential/,
       }).disabled,
     ).toBe(true);
-    await userEvent.click(
-      within(dialog).getByRole("radio", { name: /^General/ }),
-    );
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Change" }),
-    );
+    await choose(dialog, /^General/);
     expect(bodyOf(fetch, "PUT", "/api/data-classes/endDate")).toEqual([
       { dataClass: "general" },
     ]);
-    await waitFor(async () => {
-      expect(
-        cellsOf(rowOf(await section("Built-in details"), "End date"))[1],
-      ).toBe("General");
+    await waitFor(() => {
+      expect(text("endDate", "visibility")).toBe("General");
     });
   });
 
   it("changes a column's and a list's class, reloading what holds them", async () => {
     let shownSites = sites;
     let shownProfile = profile;
-    const fetch = openPage({
+    const { fetch } = openPage({
       "GET /api/people/columns": () => people([site, shownProfile])(),
-      "GET /api/lists": () =>
-        Response.json({ lists: [shownSites, sizes, drafted] }),
-      "PUT /api/columns/f2/class": () => {
+      "GET /api/lists": () => Response.json({ lists: [shownSites, sizes] }),
+      [`PUT /api/columns/${profile.id}/class`]: () => {
         shownProfile = { ...profile, visibility: "general" };
         return Response.json({ changeSetId: null });
       },
-      "PUT /api/lists/l1/class": () => {
+      [`PUT /api/lists/${sites.id}/class`]: () => {
         shownSites = { ...sites, visibility: "personal" };
         return Response.json({ changeSetId: null });
       },
     });
-    await screen.findByRole("cell", { name: "Profile" });
-    await userEvent.click(
-      screen.getByRole("button", { name: "Change the class of Profile" }),
-    );
-    let dialog = await screen.findByRole("dialog");
-    await userEvent.click(
-      within(dialog).getByRole("radio", { name: /^General/ }),
-    );
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Change" }),
-    );
-    expect(bodyOf(fetch, "PUT", "/api/columns/f2/class")).toEqual([
+    await table();
+    await choose(await changeClass("Profile"), /^General/);
+    expect(bodyOf(fetch, "PUT", `/api/columns/${profile.id}/class`)).toEqual([
       { dataClass: "general" },
     ]);
-    await waitFor(async () => {
-      expect(cellsOf(rowOf(await section("Columns"), "Profile"))[1]).toBe(
-        "General",
-      );
+    await waitFor(() => {
+      expect(text(profile.id, "visibility")).toBe("General");
     });
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBe(null);
     });
-    await userEvent.click(
-      screen.getByRole("button", { name: "Change the class of Sites" }),
-    );
-    dialog = await screen.findByRole("dialog");
-    await userEvent.click(
-      within(dialog).getByRole("radio", { name: /^Personal/ }),
-    );
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Change" }),
-    );
-    await waitFor(async () => {
-      expect(cellsOf(rowOf(await section("Lists"), "Sites"))[1]).toBe(
-        "Personal",
-      );
+    await choose(await changeClass("Sites"), /^Personal/);
+    await waitFor(() => {
+      expect(text(sites.id, "visibility")).toBe("Personal");
+    });
+    await waitFor(() => {
+      expect(text(site.id, "visibility")).toBe("Personal");
+    });
+  });
+
+  it("puts focus back on the item's name once the dialog closes", async () => {
+    openPage();
+    await table();
+    await changeClass("Start date");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(recordCell("startDate", "name"));
     });
   });
 
   it("keeps a list a column on Features draws on General, saying why", async () => {
     openPage();
-    await screen.findByRole("cell", { name: "Sizes" });
-    await userEvent.click(
-      screen.getByRole("button", { name: "Change the class of Sizes" }),
-    );
-    const dialog = await screen.findByRole("dialog");
+    await table();
+    const dialog = await changeClass("Sizes");
     expect(
       within(dialog).getByRole<HTMLInputElement>("radio", {
         name: /^Personal/,
@@ -459,12 +387,9 @@ describe("the Data classes page", () => {
   });
 
   it("closes without a change when the class stays the same", async () => {
-    const fetch = openPage();
-    await section("Built-in details");
-    await userEvent.click(
-      screen.getByRole("button", { name: "Change the class of Start date" }),
-    );
-    const dialog = await screen.findByRole("dialog");
+    const { fetch } = openPage();
+    await table();
+    const dialog = await changeClass("Start date");
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Change" }),
     );
@@ -484,17 +409,9 @@ describe("the Data classes page", () => {
           };
         }),
     });
-    await section("Built-in details");
-    await userEvent.click(
-      screen.getByRole("button", { name: "Change the class of Start date" }),
-    );
-    const dialog = await screen.findByRole("dialog");
-    await userEvent.click(
-      within(dialog).getByRole("radio", { name: /^General/ }),
-    );
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Change" }),
-    );
+    await table();
+    const dialog = await changeClass("Start date");
+    await choose(dialog, /^General/);
     await waitFor(() => {
       expect(refuse).toBeDefined();
     });
@@ -503,37 +420,109 @@ describe("the Data classes page", () => {
     refuse?.();
     expect(await within(dialog).findByRole("alert")).toBeTruthy();
   });
+});
 
-  it("says when the columns or lists can't be loaded, and tries again", async () => {
-    let failing = true;
-    const answer = (ok: () => Response) => () =>
-      failing ? Response.json({}, { status: 500 }) : ok();
-    openPage({
-      "GET /api/people/columns": answer(people([site, profile])),
-      "GET /api/lists": answer(() =>
-        Response.json({ lists: [sites, sizes, drafted] }),
+describe("an item's details", () => {
+  it("shows a list's key, its columns' values, its uses one to a line, and a link to it on Lists", async () => {
+    openPage();
+    await table();
+    const panel = await openDetails("Sizes");
+    expect(within(panel).getByText("#LIST-4")).toBeDefined();
+    expect(
+      ["Name", "Kind", "Class", "About"].map((label) =>
+        detailValue(label, panel),
       ),
+    ).toEqual(["Sizes", "List", "General", "Activities: SizeFeatures: Size"]);
+    expect(
+      within(panel)
+        .getAllByRole("listitem")
+        .map(({ textContent }) => textContent),
+    ).toEqual(["Activities: Size", "Features: Size"]);
+    expect(
+      within(panel)
+        .getByRole("link", { name: "Show on Lists" })
+        .getAttribute("href"),
+    ).toBe("/go/list/4");
+  });
+
+  it("shows no key or link for a built-in detail, and every page and view needing it one to a line", async () => {
+    openPage();
+    await table();
+    const panel = await openDetails("Hiring plan");
+    expect(within(panel).queryByText(/^#/u)).toBeNull();
+    expect(
+      within(panel)
+        .getAllByRole("listitem")
+        .map(({ textContent }) => textContent),
+    ).toEqual(["Planned hires' target dates, drafts and history"]);
+    expect(within(panel).queryByRole("link", { name: /^Show on/u })).toBeNull();
+  });
+
+  it("offers the row's menu, less Show details, in the panel's ⋯", async () => {
+    openPage();
+    await table();
+    let panel = await openDetails("Sites");
+    await userEvent.click(
+      within(panel).getByRole("button", { name: "Actions for Sites" }),
+    );
+    expect(itemNames(await screen.findByRole("menu"))).toEqual([
+      "Copy link",
+      "Change class…",
+    ]);
+    await userEvent.keyboard("{Escape}");
+    panel = await openDetails("Start date");
+    await userEvent.click(
+      within(panel).getByRole("button", { name: "Actions for Start date" }),
+    );
+    expect(itemNames(await screen.findByRole("menu"))).toEqual([
+      "Change class…",
+    ]);
+  });
+
+  it("changes the class from the panel's menu, keeping the panel open on the new class", async () => {
+    let dataClasses = defaultClasses;
+    openPage({
+      "GET /api/session": () => session(dataClasses)(),
+      "PUT /api/data-classes/endDate": () => {
+        dataClasses = { ...dataClasses, endDate: "general" };
+        return Response.json(dataClasses);
+      },
     });
-    expect(
-      await screen.findByText("Fathom could not load the columns."),
-    ).toBeTruthy();
-    expect(
-      await screen.findByText("Fathom could not load the lists."),
-    ).toBeTruthy();
-    failing = false;
-    const retry = (what: string) =>
-      userEvent.click(
-        within(
-          screen
-            .getByText(`Fathom could not load ${what}.`)
-            .closest("[role='alert']") as HTMLElement,
-        ).getByRole("button", { name: "Try again" }),
+    await table();
+    const panel = await openDetails("End date");
+    await userEvent.click(
+      within(panel).getByRole("button", { name: "Actions for End date" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Change class…" }),
+    );
+    await choose(
+      await screen.findByRole("dialog", {
+        name: "Change the class of End date",
+      }),
+      /^General/,
+    );
+    await waitFor(() => {
+      expect(detailValue("Class", panel)).toBe("General");
+    });
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe("data-class-panel-title");
+    });
+  });
+
+  it("opens from the address, and closes back to the item's name", async () => {
+    const { history } = openPage({}, `/data-classes?open=${sites.id}`);
+    const panel = await screen.findByRole("region", { name: "Sites" });
+    await userEvent.click(
+      within(panel).getByRole("button", { name: "Close details" }),
+    );
+    await waitFor(() => {
+      expect(new URLSearchParams(history.location.search).get("open")).toBe(
+        null,
       );
-    // The lists first, since trying the columns again reads the lists too.
-    await retry("the lists");
-    expect(await screen.findByRole("cell", { name: "Sizes" })).toBeTruthy();
-    await retry("the columns");
-    expect(await screen.findByRole("cell", { name: "Profile" })).toBeTruthy();
-    expect(await screen.findByRole("cell", { name: "Sizes" })).toBeTruthy();
+    });
+    await waitFor(() => {
+      expect(document.activeElement?.textContent).toBe("Sites");
+    });
   });
 });

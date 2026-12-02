@@ -205,6 +205,7 @@ describe("Sharing views", () => {
     drafts: ["configuration:edit"],
     accounts: ["administration:edit"],
     roles: ["administration:edit"],
+    "data-classes": ["data:classify"],
   } as const;
   const permissions = [...new Set(Object.values(sharers).flat())];
 

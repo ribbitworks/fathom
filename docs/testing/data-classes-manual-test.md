@@ -13,7 +13,7 @@ last_updated: "2026-12-01"
 
 Verifies what only a person can judge of changing the class of data:
 
-- The Data classes page and its three sections.
+- The Data classes page's table, its grouping, each item's menu and its details.
 - The dialog that changes a class.
 - The symbol marking a classified column or list.
 - How a change of class changes what another role sees.
@@ -53,14 +53,13 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `DB3B` Select **Data classes** under **Administration** in the left-hand menu.
   - **Expected:**
-    - Three sections follow the heading: **Built-in details**, **Columns** and **Lists**
-    - Each section is a table with **Name**, **Class** and **About**
-    - Most rows end with a **Change class…** button
-    - **Name**, **Class** and the third column start at the same place in all three tables
-    - The **Change class…** buttons line up down the page
+    - One table follows the heading, with the columns **Name**, **Kind**, **Class** and **About**
+    - "27 items" is at the right of the buttons above the table
+    - The rows whose **Kind** is **Built-in detail** come first, then those of **Column**, then those of **List**, each in order of **Name**
+    - Each row ends with a **⋯**, and no row has a **Change class…** button
   - **Notes:**
 
-- [ ] `753A` Look at the **Built-in details** section.
+- [ ] `753A` Look at the rows whose **Kind** is **Built-in detail**.
   - **Expected:**
     - It lists **Start date**, **End date**, **Past managers**, **Feature team dates**, **Future reorganizations** and **Hiring plan**
     - **Start date**'s class is an eye with a line through it, then **Personal**
@@ -70,26 +69,44 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - **Hiring plan**'s **About** reads "These need it: Planned hires' target dates, drafts and history."
   - **Notes:**
 
-- [ ] `A726` Look at the **Columns** section.
+- [ ] `A726` Look at the rows whose **Kind** is **Column**.
   - **Expected:**
     - It lists People's added columns, such as **Site**
     - Each column's class is an open eye, then **General**, except those of **Work pattern**, **Compensation band** and **Performance rating**
     - **Work pattern**'s class is an eye with a line through it, then **Personal**
     - **Compensation band**'s class is a lock with a keyhole, then **Confidential**
     - **Performance rating**'s class is a lock with a keyhole, then **Confidential**
-    - **Site**'s third column reads "People shows it. It takes its list's class, Sites."
-    - **Site** has no **Change class…** button
+    - **Site**'s **About** reads "People shows it. It takes its list's class, Sites."
   - **Notes:**
 
-- [ ] `2A27` Look at the **Lists** section.
+- [ ] `5E1C` Select the **⋯** at the end of **Site**'s row.
+  - **Expected:** A menu opens with **Show details** and **Copy link**, and no **Change class…**.
+  - **Notes:**
+
+- [ ] `9F27` Press Esc.
+  - **Expected:** The menu closes.
+  - **Notes:**
+
+- [ ] `2A27` Look at the rows whose **Kind** is **List**.
   - **Expected:**
-    - It lists the lists, such as 'Sites'
-    - The third column of 'Sites' reads "These People columns use it: Site."
+    - They are the lists, such as 'Sites'
+    - The **About** of 'Sites' reads "People: Site"
+    - The **About** of 'Feature priorities' reads "Features: Priority"
+    - The **About** of 'Languages' is blank
     - The class of 'Work patterns' is an eye with a line through it, then **Personal**
     - The class of 'Compensation bands' is a lock with a keyhole, then **Confidential**
     - The class of 'Performance ratings' is a lock with a keyhole, then **Confidential**
-    - The third column of 'Compensation bands' reads "These People columns use it: Compensation band."
-    - Each list's row ends with a **Change class…** button
+    - The **About** of 'Compensation bands' reads "People: Compensation band"
+  - **Notes:**
+
+- [ ] `B6E3` Choose **Kind** in **Group by**.
+  - **Expected:**
+    - The button reads **Group by: Kind**
+    - Headings split the table, from top to bottom: **Built-in details** with 6, **Columns** with 6, and **Lists** with 15
+  - **Notes:**
+
+- [ ] `4C8D` Choose **Clear grouping** in **Group by: Kind**.
+  - **Expected:** The headings are gone, and the button reads **Group by**.
   - **Notes:**
 
 - [ ] `CA89` Sign out, and sign in as the Engineering Manager, `engineering.manager@fathom.test`.
@@ -125,28 +142,32 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `C38C` Select **Data classes** under **Administration** in the left-hand menu.
-  - **Expected:** The three sections show.
+  - **Expected:** The table shows, with no headings in it.
   - **Notes:**
 
-- [ ] `AB5D` Press Tab until **Change class…** on the **Start date** row has focus.
-  - **Expected:** A focus ring shows around that **Change class…**.
+- [ ] `6D1E` Select **Start date** in the **Name** column.
+  - **Expected:** A focus ring shows around that cell.
   - **Notes:**
 
-- [ ] `3A94` Press Enter.
+- [ ] `C47A` Press Shift+F10.
+  - **Expected:** A menu opens beside the cell, with **Show details**, then **Change class…**.
+  - **Notes:**
+
+- [ ] `0B9F` Press Down arrow until **Change class…** is highlighted, then press Enter.
   - **Expected:**
     - A dialog titled "Change the class of Start date" opens
     - **Personal** is chosen
     - **General**, **Personal** and **Confidential** are listed, with no line under any of them
   - **Notes:**
 
-- [ ] `87E5` Press Esc.
+- [ ] `E58B` Press Esc.
   - **Expected:**
     - The dialog closes
-    - Focus is back on **Change class…** on the **Start date** row
+    - A focus ring shows around **Start date** in the **Name** column
     - The class is still **Personal**
   - **Notes:**
 
-- [ ] `05E5` Press Enter.
+- [ ] `7A3C` Select **Change class…** in the **⋯** menu at the end of **Start date**'s row.
   - **Expected:**
     - The dialog opens again
     - **Personal** is chosen
@@ -164,7 +185,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - **Start date**'s class is an open eye, then **General**
   - **Notes:**
 
-- [ ] `54A3` Select **Change class…** on the **End date** row.
+- [ ] `54A3` Select **Change class…** in the **⋯** menu at the end of **End date**'s row.
   - **Expected:**
     - A dialog titled "Change the class of End date" opens
     - **Personal** is chosen
@@ -265,7 +286,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `D938` Select the **Data classes** page in the left-hand menu.
-  - **Expected:** In the **Columns** section, **Portfolio**'s class is an eye with a line through it, then **Personal**.
+  - **Expected:** In **Portfolio**'s row, **Kind** reads **Column**, and its class is an eye with a line through it, then **Personal**.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.
@@ -325,3 +346,48 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.
+
+### CLASS-05: An Item's Details Show Its Class and What Uses It
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, the same as the account CLASS-04 ended with.
+
+**Preconditions:** CLASS-04 done, so the database is as Reset the Database leaves it. Signed in with this account. **Data classes** page open from the left-hand menu, with no headings in the table.
+
+- [ ] `8E21` Select **Show details** in the **⋯** menu at the end of the row of 'Compensation bands'.
+  - **Expected:**
+    - A side panel titled **Compensation bands** opens beside the table
+    - A key starting #LIST- is under the title
+    - Under **Details**, from top to bottom: **Name** reads 'Compensation bands', **Kind** reads **List**, **Class** reads a lock with a keyhole, then **Confidential**, and **About** reads "People: Compensation band"
+    - Under them, a link reads **Show on Lists**
+  - **Notes:**
+
+- [ ] `FAF9` Select **Show on Lists** in the side panel.
+  - **Expected:**
+    - The **Lists** page opens
+    - The side panel of 'Compensation bands' is open beside its table
+  - **Notes:**
+
+- [ ] `3F03` Press the browser's Back button.
+  - **Expected:** The **Data classes** page shows again, with the side panel of 'Compensation bands' open.
+  - **Notes:**
+
+- [ ] `F05B` Select the details button at the right of the **Name** cell of **Start date**.
+  - **Expected:**
+    - The side panel shows **Start date**, with no key under its title
+    - **About** lists each page and view that needs it, one to a line, starting "People on other dates"
+    - No **Show on** link is under it
+  - **Notes:**
+
+- [ ] `61C9` Select the **⋯** at the top of the side panel.
+  - **Expected:** A menu opens with **Change class…** alone.
+  - **Notes:**
+
+- [ ] `B30D` Press Esc.
+  - **Expected:** The menu closes, and the side panel stays open.
+  - **Notes:**
+
+- [ ] `7E52` Press Esc.
+  - **Expected:**
+    - The side panel closes
+    - A focus ring shows around **Start date** in the **Name** column
+  - **Notes:**

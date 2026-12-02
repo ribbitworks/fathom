@@ -4,7 +4,6 @@
 
 import {
   type Choice,
-  classNames,
   type List,
   listLengths,
   type RecordKeyOf,
@@ -20,7 +19,12 @@ import {
   draftTotal,
   noDrafts,
 } from "./drafts.ts";
-import { fieldColumn, withLiveCopies, wordsColumn } from "./grid-columns.tsx";
+import {
+  classColumn,
+  fieldColumn,
+  withLiveCopies,
+  wordsColumn,
+} from "./grid-columns.tsx";
 import { approvableIn, draftsWaitingIn } from "./list-changes.ts";
 import { listMark } from "./list-drafts.tsx";
 import {
@@ -31,6 +35,7 @@ import {
   listActions,
   listFacts,
   listKindName,
+  listUseWords,
   liveLists,
   nameProblem,
   nameTaken,
@@ -47,7 +52,7 @@ import {
   type RowGrouping,
 } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
-import { ClassName, FactBox } from "./status-mark.tsx";
+import { FactBox } from "./status-mark.tsx";
 import { LiveParts, Parts } from "./summary-row.tsx";
 
 // What a row shows of its list, by column key, as a draft's live values hold it too.
@@ -78,16 +83,13 @@ const textOf = (value: CellValue | undefined) =>
 const offered = (choices: readonly Choice[]) =>
   choices.filter((choice) => !choice.retired);
 
-const useName = ({ page, column }: { page: string; column: string }) =>
-  `${page}: ${column}`;
-
 function valuesOf(list: List): ListValues {
   return {
     name: list.name,
     visibility: list.visibility,
     description: list.description,
     choices: offered(list.choices).map(({ label }) => label),
-    usedBy: (list.usedBy ?? []).map(useName),
+    usedBy: (list.usedBy ?? []).map(listUseWords),
   };
 }
 
@@ -247,13 +249,7 @@ export function listColumns(
       change: (value) => ({ name: textOf(value) }),
       breaksDown: false,
     },
-    {
-      ...wordsColumn<ListRow, ListChange>("visibility", "Class", records, {
-        required: true,
-        named: (tier) => classNames[tier as Tier],
-      }),
-      content: (row) => <ClassName dataClass={row.visibility} />,
-    },
+    classColumn<ListRow, ListChange>(records),
     {
       ...fieldColumn<ListRow, ListChange>("description", "text", {
         label: "Description",

@@ -77,11 +77,11 @@ A change of class takes effect straight away, with no draft and no **Undo**. It'
 1. Select the **Data classes** page.
 1. Read each row's class, and its **About**, which says where the data shows.
 
-The page has sections for **Built-in details**, **Columns** and **Lists**. See [Data classes](data-classes.md#see-what-each-class-holds).
+The table has a row for each built-in detail, column and list, and **Kind** says which. See [Data classes](data-classes.md#see-what-each-class-holds).
 
 ### Change a Class
 
-1. On **Data classes**, select **Change class…** in the row.
+1. On **Data classes**, select **Change class…** in the row's ⋯ menu.
 1. Choose the class.
 1. Select **Change**.
 
