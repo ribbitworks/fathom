@@ -35,7 +35,6 @@ interface Asking {
   asked: DraftsAsked;
   chosen: Unpublished["changes"];
   along: Unpublished["changes"];
-  focusBack: (() => void) | undefined;
 }
 
 const named = (changes: Unpublished["changes"]) =>
@@ -54,24 +53,17 @@ export function PublishDraftProvider({
 }) {
   const queryClient = useQueryClient();
   const question = useDialogState<Asking>();
-  // Publishing closes the question too, so focus goes back only from a question still open.
-  const close = () => {
-    if (question.opened) question.dialog?.focusBack?.();
-    question.close();
-  };
-  const { publish } = useUnpublishedActions(close);
+  const { publish } = useUnpublishedActions(question.close);
   const publishDraft: PublishDraft = (asked, focusBack) => {
     queryClient.query(unpublishedQuery).then(
       ({ changes }) => {
         const along = publishedAlong(changes, asked);
         if (along.length === 0) publish.mutate(asked);
         else
-          question.open({
-            asked,
-            chosen: askedAmong(changes, asked),
-            along,
+          question.open(
+            { asked, chosen: askedAmong(changes, asked), along },
             focusBack,
-          });
+          );
       },
       (error: unknown) => {
         notifyFailure(describeProblem(error, couldNotPublish));
@@ -85,9 +77,9 @@ export function PublishDraftProvider({
       {children}
       <Modal
         opened={question.opened}
-        onClose={close}
+        onClose={question.close}
         // It opens once the changes load, when focus may have moved on, such as to the row's ⋯.
-        returnFocus={asking?.focusBack === undefined}
+        returnFocus={question.returnFocus}
         closeOnEscape={!publish.isPending}
         closeOnClickOutside={!publish.isPending}
         withCloseButton={!publish.isPending}
@@ -111,7 +103,7 @@ export function PublishDraftProvider({
                 error={null}
                 pending={publish.isPending}
                 label="Publish"
-                onCancel={close}
+                onCancel={question.close}
               />
             </Stack>
           </form>

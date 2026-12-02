@@ -350,8 +350,9 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
     approvedOf?: string | undefined;
     rejectedOf?: string | undefined;
   };
-  // What else a record's menu offers, after its columns' own items, such as showing its details.
-  menuItems?: (record: Rec) => ReactNode;
+  // What else a record's menu offers, after its columns' own items, such as showing its details,
+  // given where focus goes once an item has acted from a row, or none from a panel, where it stays.
+  menuItems?: (record: Rec, focusBack: (() => void) | undefined) => ReactNode;
   // Each record's key, for a table whose records have keys, or none for a row with no key: its
   // menu offers Copy link, and typing the key in the search finds the record.
   keyOf?: (record: Rec) => RecordKeyOf | undefined;

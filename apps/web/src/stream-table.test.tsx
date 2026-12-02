@@ -599,7 +599,7 @@ describe("the table of schedules", () => {
       menuItems: retire,
     });
     const row = rowOf(fictionalStream());
-    expect([withMenu.menuItems?.(row), table().menuItems]).toEqual([
+    expect([withMenu.menuItems?.(row, undefined), table().menuItems]).toEqual([
       "Retire",
       undefined,
     ]);

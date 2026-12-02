@@ -77,16 +77,28 @@ export function DialogActions({
 export function useDialogState<Subject>() {
   const [dialog, setDialog] = useState<Subject>();
   const [opened, setOpened] = useState(false);
+  // Where focus goes once the dialog closes, when what opened it is gone, such as a menu's item.
+  const [focusBack, setFocusBack] = useState<() => void>();
   return {
     dialog,
     opened,
-    open: (next: Subject) => {
+    open: (next: Subject, whereBack?: () => void) => {
       setDialog(next);
+      setFocusBack(() => whereBack);
       setOpened(true);
     },
+    // Closes the dialog, putting focus back where focusBack says, from a dialog still open.
     close: () => {
       setOpened(false);
+      if (opened) focusBack?.();
     },
+    // Closes the dialog once its change is made, leaving focus to that change.
+    finish: () => {
+      setOpened(false);
+    },
+    // For the dialog's modal: whether it puts focus back where it was itself, as it does unless
+    // focusBack does.
+    returnFocus: focusBack === undefined,
     // Lets go of what the dialog was open for, once closed, such as a password never to be kept.
     forget: () => {
       setDialog(undefined);

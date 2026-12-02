@@ -4,7 +4,6 @@
 // a role.
 
 import type { Account, RecordKeyOf, RoleSummary } from "@fathom/shared";
-import type { ReactNode } from "react";
 import { fieldColumn } from "./grid-columns.tsx";
 import { liveTableParts } from "./live-table.ts";
 import {
@@ -75,7 +74,7 @@ export function rolesTable({
   menuItems,
 }: {
   onOpen: (role: RoleSummary) => void;
-  menuItems: (row: RoleRow) => ReactNode;
+  menuItems: NonNullable<RecordTable<RoleRow, never, undefined>["menuItems"]>;
 }): RecordTable<RoleRow, never, undefined> {
   const shownColumns = roleColumns();
   return {

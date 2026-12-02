@@ -254,7 +254,7 @@ export function planTable<Rec extends PlanRecord, Request>({
   noun: string;
   columns: (shown: AddedColumns) => Column<Rec, PlanChange>[];
   request: (changes: PlanChange[]) => Request;
-  menuItems?: (record: Rec) => ReactNode;
+  menuItems?: RecordTable<Rec, PlanChange, Request>["menuItems"];
   showDetails?: ((record: Rec) => void) | undefined;
   removeTurnedOff?: (record: Rec) => string | undefined;
   kinds?: readonly string[];

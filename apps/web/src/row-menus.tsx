@@ -36,18 +36,22 @@ import {
 import type { DraftOf, GridRecord } from "./record-table.ts";
 import { MoreButton, RowControls, actionsFor } from "./row-controls.tsx";
 
-// A table's own items in a record's menu, each by its words and what it does to the record, or
-// left out where it does nothing.
+// A table's own item in a record's menu, by its words and what it does to the record, given where
+// focus goes once it has acted, or left out where it does nothing.
+type OwnItem<Rec> =
+  ((record: Rec, focusBack: (() => void) | undefined) => void) | undefined;
+
 function menuItem<Rec extends GridRecord>(
   label: string,
-  onClick: ((record: Rec) => void) | undefined,
+  onClick: OwnItem<Rec>,
   record: Rec,
+  focusBack: (() => void) | undefined,
 ): ReactNode {
   return (
     onClick !== undefined && (
       <Menu.Item
         onClick={() => {
-          onClick(record);
+          onClick(record, focusBack);
         }}
       >
         {label}
@@ -57,13 +61,13 @@ function menuItem<Rec extends GridRecord>(
 }
 
 export const recordMenu =
-  <Rec extends GridRecord>(
-    items: readonly [string, ((record: Rec) => void) | undefined][],
-  ) =>
-  (record: Rec): ReactNode =>
+  <Rec extends GridRecord>(items: readonly [string, OwnItem<Rec>][]) =>
+  (record: Rec, focusBack?: () => void): ReactNode =>
     !isPending(record) &&
     items.map(([label, onClick]) => (
-      <Fragment key={label}>{menuItem(label, onClick, record)}</Fragment>
+      <Fragment key={label}>
+        {menuItem(label, onClick, record, focusBack)}
+      </Fragment>
     ));
 
 const draftItemLabel = (verb: string, of: string | undefined) => {
@@ -168,7 +172,6 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
   // does from the panel once the record is gone, its draft having added it.
   const recordActionItems = (record: Rec, place: MenuPlace) => {
     const ownDraft = ownDraftOf(record);
-    const ownItems = ownItemsOf(record, place);
     const deciding = decidedInMenu(record);
     const decides = table.menuDecides?.(record);
     // A draft keeps needing another approver once rejected, when it is no longer what Approve sends.
@@ -197,6 +200,15 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
       const away = recordLeaves ? besideLeaving : active.row;
       moveTo(ownRow < 0 || recordLeaves ? away : ownRow, active.column);
     };
+    const ownItems = ownItemsOf(
+      record,
+      place,
+      menuPlace(place).backToTable
+        ? () => {
+            backToTable();
+          }
+        : undefined,
+    );
     return (
       <>
         {columns.map((column) => {

@@ -35,9 +35,9 @@ export function useRemovalQuestion() {
     opened,
     open,
     close,
-  } = useDialogState<
-    RemovalQuestion & { go: () => void; kept: (() => void) | undefined }
-  >();
+    finish,
+    returnFocus,
+  } = useDialogState<RemovalQuestion & { go: () => void }>();
   // Removing goes on; otherwise, kept puts focus back where the question came from, where that
   // has gone, such as a menu's item.
   const ask = (
@@ -45,17 +45,13 @@ export function useRemovalQuestion() {
     go: () => void,
     kept?: () => void,
   ) => {
-    open({ ...question, go, kept });
-  };
-  const keep = () => {
-    close();
-    asking?.kept?.();
+    open({ ...question, go }, kept);
   };
   const dialog = (
     <Modal
       opened={opened}
-      onClose={keep}
-      returnFocus={asking?.kept === undefined}
+      onClose={close}
+      returnFocus={returnFocus}
       title={asking?.title}
       size="sm"
       classNames={{ body: classes.body }}
@@ -67,7 +63,7 @@ export function useRemovalQuestion() {
             // Going on first, then closing, closes the question even where going on asks it again,
             // as leaving a dialog does.
             asking.go();
-            close();
+            finish();
           }}
         >
           <Stack gap="md">
@@ -81,7 +77,7 @@ export function useRemovalQuestion() {
               removes
               cancelFocused
               {...(asking.keep === undefined ? {} : { cancel: asking.keep })}
-              onCancel={keep}
+              onCancel={close}
             />
           </Stack>
         </form>

@@ -11,7 +11,6 @@ import {
   type ReleaseStream,
   type Show,
 } from "@fathom/shared";
-import type { ReactNode } from "react";
 import { activitiesColumn, activitiesColumnKey } from "./activity-list.tsx";
 import { differingKeys, type DraftSelection, noDrafts } from "./drafts.ts";
 import { choice } from "./lists.ts";
@@ -358,7 +357,9 @@ export function releaseTable({
   changeable: (row: ReleaseRow) => boolean;
   onOpen: (release: Release) => void;
   // What else a release's menu offers, such as adding a note.
-  menuItems: (row: ReleaseRow) => ReactNode;
+  menuItems: NonNullable<
+    RecordTable<ReleaseRow, never, undefined>["menuItems"]
+  >;
 }): RecordTable<ReleaseRow, never, undefined> {
   // A draft's menu names every value it changes, those only the details show included.
   const describedColumns = (row: ReleaseRow) => [

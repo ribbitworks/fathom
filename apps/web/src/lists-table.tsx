@@ -13,7 +13,6 @@ import {
   sameName,
 } from "@fathom/shared";
 import { Menu } from "@mantine/core";
-import type { ReactNode } from "react";
 import { type DraftLike } from "./draft-marks.ts";
 import {
   latestDraft,
@@ -306,7 +305,9 @@ export function listTable({
   unchangeable: ReadonlyMap<string, string>;
   onOpen: (list: List) => void;
   // What else a list's menu offers, such as retiring it.
-  menuItems: (row: ListRow) => ReactNode;
+  menuItems: NonNullable<
+    RecordTable<ListRow, ListChange, undefined>["menuItems"]
+  >;
 }): RecordTable<ListRow, ListChange, undefined> {
   const describedColumns = (row: ListRow) => listColumns(withLiveCopies([row]));
   const chosen = (ids: readonly string[]) =>

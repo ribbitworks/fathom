@@ -11,7 +11,6 @@ import {
   type ReleaseStream,
   type Show,
 } from "@fathom/shared";
-import type { ReactNode } from "react";
 import {
   creditedBy,
   decidable,
@@ -402,7 +401,7 @@ export function streamTable({
   planned?: PlannedFeatures | undefined;
   onOpen: (stream: ReleaseStream) => void;
   // What else a schedule's menu offers, such as retiring it.
-  menuItems?: ((row: StreamRow) => ReactNode) | undefined;
+  menuItems?: RecordTable<StreamRow, never, undefined>["menuItems"];
 }): RecordTable<StreamRow, never, undefined> {
   // A draft's menu words a schedule's values as drafted and as they are live.
   const describedColumns = (row: StreamRow) =>
