@@ -28,6 +28,7 @@ export const row = (id: string, name: string, due?: string): PrivateRow => ({
   days: due === undefined ? {} : { [dueField]: due },
   linked: {},
   durations: {},
+  efforts: {},
 });
 
 export const followUps = (rows: PrivateRow[]): PrivatePage => ({

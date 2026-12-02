@@ -16,6 +16,7 @@ import {
   type FieldType,
   fieldTypeSchema,
   isDay,
+  isEffortHours,
   isLink,
   isNumberValue,
   type LinkedTable,
@@ -215,21 +216,30 @@ const flag = holdingOne({
 });
 
 // A value recorded as an object of one key, such as { text: "North 4-12" }, so a text or a day is
-// never taken for a note, which is recorded as its own string, nor for each other.
+// never taken for a note, which is recorded as its own string, an effort never for a number, which
+// is recorded as its own number, and none of them for each other.
 const recordedAs =
-  <Key extends string>(key: Key, holds: (held: string) => boolean) =>
-  (value: unknown): value is Record<Key, string> => {
+  <Key extends string, Held>(
+    key: Key,
+    holds: (held: unknown) => held is Held,
+  ) =>
+  (value: unknown): value is Record<Key, Held> => {
     if (typeof value !== "object" || value === null) return false;
     const entries = Object.entries(value);
     return (
-      entries.length === 1 &&
-      entries[0]?.[0] === key &&
-      typeof entries[0][1] === "string" &&
-      holds(entries[0][1])
+      entries.length === 1 && entries[0]?.[0] === key && holds(entries[0][1])
     );
   };
 
-export const isText = recordedAs("text", (text) => text !== "");
+const isString =
+  (holds: (held: string) => boolean) =>
+  (held: unknown): held is string =>
+    typeof held === "string" && holds(held);
+
+export const isText = recordedAs(
+  "text",
+  isString((text) => text !== ""),
+);
 
 const text = holdingOne({
   type: "text",
@@ -241,7 +251,7 @@ const text = holdingOne({
   row: ({ text: held }) => ({ text: held }),
 });
 
-export const isDate = recordedAs("date", isDay);
+export const isDate = recordedAs("date", isString(isDay));
 
 const date = holdingOne({
   type: "date",
@@ -364,6 +374,16 @@ const duration = holdingOne({
   row: ({ amount, unit }) => ({ durationAmount: amount, durationUnit: unit }),
 });
 
+export const isEffort = recordedAs("hours", isEffortHours);
+
+const effort = holdingOne({
+  type: "effort",
+  holds: isEffort,
+  map: "efforts",
+  shown: ({ hours }) => hours,
+  row: ({ hours }) => ({ number: hours }),
+});
+
 // A calculated column holds no values, working them out from other columns' instead.
 const calculated = (
   type: "calculated_date" | "calculated_duration",
@@ -386,6 +406,7 @@ export const columnTypes: Readonly<Record<FieldType, ColumnType>> = {
   date,
   record,
   duration,
+  effort,
   calculated_date: calculated("calculated_date"),
   calculated_duration: calculated("calculated_duration"),
 };

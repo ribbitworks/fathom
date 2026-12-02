@@ -518,53 +518,40 @@ describe("calculated columns", () => {
 
 describe("the values table's rows", () => {
   it("hold each type's value in its own column, and nothing for a value of another type", () => {
+    const values = [
+      ["c1"],
+      link,
+      "*Kind*",
+      0,
+      true,
+      { text: "Desk" },
+      { date: "2026-03-14" },
+      { people: ["p1"] },
+      { amount: 2, unit: "wk" },
+      { hours: 12.5 },
+    ];
+    // Each type's rows for the one value of those it holds, by that value's place.
+    const held = (place: number, rows: object[]) =>
+      values.map((_, index) => (index === place ? rows : []));
+    const holdsNone = values.map(() => []);
     expect(
       Object.values(columnTypes).map((type) => [
         type.type,
-        type.rows(["c1"]),
-        type.rows(link),
-        type.rows("*Kind*"),
-        type.rows(0),
-        type.rows(true),
-        type.rows({ text: "Desk" }),
-        type.rows({ date: "2026-03-14" }),
-        type.rows({ people: ["p1"] }),
-        type.rows({ amount: 2, unit: "wk" }),
+        values.map((value) => type.rows(value)),
       ]),
     ).toEqual([
-      ["choice", [{ choiceId: "c1" }], [], [], [], [], [], [], [], []],
-      [
-        "link",
-        [],
-        [{ linkAddress: link.address, linkText: link.text }],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-      ],
-      ["note", [], [], [{ note: "*Kind*" }], [], [], [], [], [], []],
-      ["number", [], [], [], [{ number: 0 }], [], [], [], [], []],
-      ["flag", [], [], [], [], [{ flag: true }], [], [], [], []],
-      ["text", [], [], [], [], [], [{ text: "Desk" }], [], [], []],
-      ["date", [], [], [], [], [], [], [{ date: "2026-03-14" }], [], []],
-      ["record", [], [], [], [], [], [], [], [{ linkedPersonId: "p1" }], []],
-      [
-        "duration",
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [],
-        [{ durationAmount: 2, durationUnit: "wk" }],
-      ],
-      ["calculated_date", [], [], [], [], [], [], [], [], []],
-      ["calculated_duration", [], [], [], [], [], [], [], [], []],
+      ["choice", held(0, [{ choiceId: "c1" }])],
+      ["link", held(1, [{ linkAddress: link.address, linkText: link.text }])],
+      ["note", held(2, [{ note: "*Kind*" }])],
+      ["number", held(3, [{ number: 0 }])],
+      ["flag", held(4, [{ flag: true }])],
+      ["text", held(5, [{ text: "Desk" }])],
+      ["date", held(6, [{ date: "2026-03-14" }])],
+      ["record", held(7, [{ linkedPersonId: "p1" }])],
+      ["duration", held(8, [{ durationAmount: 2, durationUnit: "wk" }])],
+      ["effort", held(9, [{ number: 12.5 }])],
+      ["calculated_date", holdsNone],
+      ["calculated_duration", holdsNone],
     ]);
   });
 });
@@ -583,6 +570,7 @@ describe("live values", () => {
           ["f7", { date: "2026-03-14" }],
           ["f8", { people: ["p1"] }],
           ["f9", { amount: -1, unit: "mo" }],
+          ["f10", { hours: 7.5 }],
         ]),
       ),
     ).toEqual({
@@ -595,6 +583,7 @@ describe("live values", () => {
       days: { f7: "2026-03-14" },
       linked: { f8: ["p1"] },
       durations: { f9: { amount: -1, unit: "mo" } },
+      efforts: { f10: 7.5 },
     });
   });
 });

@@ -27,6 +27,7 @@ import {
   withImplied,
 } from "./access.ts";
 import { type ColumnTable, columnTableSchema } from "./column-tables.ts";
+import { largestEffortHours } from "./effort.ts";
 import { listLengths, mostChoicesAtOnce } from "./lists.ts";
 
 const messages = (result: { error?: { issues: { message: string }[] } }) =>
@@ -458,6 +459,51 @@ describe("date columns", () => {
       expect(
         personChangeSchema.safeParse({ days: { [column]: refused } }).success,
       ).toBe(false);
+    }
+  });
+});
+
+describe("effort columns", () => {
+  it("keep a visibility of their own, and may be required", () => {
+    expect(
+      fieldRequestSchema.parse({
+        name: "Rework",
+        type: "effort",
+        visibility: "confidential",
+        required: true,
+      }),
+    ).toMatchObject({
+      type: "effort",
+      visibility: "confidential",
+      required: true,
+    });
+  });
+
+  it("refuse a list, several amounts, or no visibility", () => {
+    expect(
+      messages(
+        fieldRequestSchema.safeParse({
+          name: "Rework",
+          type: "effort",
+          listId: randomUUID(),
+          multiple: true,
+        }),
+      ),
+    ).toEqual([
+      "Choose a visibility",
+      "An effort column has no list",
+      "An effort column holds one amount",
+    ]);
+  });
+
+  it("are asked for by column in hours, kept to hundredths, with null removing one", () => {
+    const column = randomUUID();
+    const efforts = (hours: unknown) =>
+      personChangeSchema.safeParse({ efforts: { [column]: hours } });
+    expect(efforts(12.346).data?.efforts).toEqual({ [column]: 12.35 });
+    expect(efforts(null).data?.efforts).toEqual({ [column]: null });
+    for (const refused of [-1, largestEffortHours + 1, "12"]) {
+      expect(efforts(refused).success).toBe(false);
     }
   });
 });

@@ -37,6 +37,7 @@ import type { StoredChange } from "./changes.ts";
 import {
   isDate,
   isDuration,
+  isEffort,
   isFlag,
   isText,
   linkedRecordsOf,
@@ -347,8 +348,8 @@ export function unseenValueName(
 }
 
 // What a value shows: text, yes or no, or several names, with identifiers named, a note as its
-// words without their formatting, a number as written, a box as ticked or not, a text as it is, a
-// day as written, such as 2026-03-14, and linked records by their names.
+// words without their formatting, a number as written, an effort as its hours, a box as ticked or
+// not, a text as it is, a day as written, such as 2026-03-14, and linked records by their names.
 export function shown(
   row: StoredChange,
   value: unknown,
@@ -369,6 +370,9 @@ export function shown(
   if (fieldOfValue(row.field) !== null && isDate(value)) return value.date;
   if (fieldOfValue(row.field) !== null && isDuration(value)) {
     return durationText(value);
+  }
+  if (fieldOfValue(row.field) !== null && isEffort(value)) {
+    return String(value.hours);
   }
   if (fieldOfValue(row.field) !== null && typeof value === "number") {
     return String(value);

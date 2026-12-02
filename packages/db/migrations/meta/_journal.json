@@ -547,6 +547,13 @@
       "when": 1796221246681,
       "tag": "0077_calculated_columns",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1796246450507,
+      "tag": "0078_effort_columns",
+      "breakpoints": true
     }
   ]
 }

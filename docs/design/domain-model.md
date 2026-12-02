@@ -279,11 +279,12 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 - **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Record field also names the table it links to.
   - **Built:** columns are built on People, planned hires, Features, Activities and Proposals, with the field types below. Unique columns and Person fields are not built yet.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.
-  - **Other types:** a Text, Number, Date, Duration, Checkbox, Web link, Note, Record or calculated field has a class of its own.
+  - **Other types:** a Text, Number, Date, Duration, Effort, Checkbox, Web link, Note, Record or calculated field has a class of its own.
   - **Record:** names the table it links to, People or Features, which never changes, and whether it takes one record or several. A column on any of People, Features and Activities may link to either. A new one starts on its own table's records, or on Features for Activities. Proposals' columns link to no table yet, since each table they could link to is read with another permission than the plan's.
   - **Linking to the other table:** a Record column linking to a table other than its own table's, such as People to Features, or Features or Activities to People, is seen only by roles that see both tables. For any other role, the column, its values in every record, its drafts and its changes are left out everywhere, and only an editor who sees the linked table may add it or give it values. `seesColumnOf` in `packages/shared/src/people.ts` holds the rule, with the column's class.
   - **Required of whom:** a required column on People, Features or Activities is required only of an editor who sees it, since nobody else can give it a value, and is never named to anyone else. Approving a person's draft, or undoing a change to one, judges it by the sight of whoever last changed the draft, or of whoever undoes it.
   - **Duration:** names the unit a bare number takes: calendar days, working days, weeks or months.
+  - **Effort:** an amount of work, kept in hours as an [estimate](#estimate) is, with the same limits, and shown in the unit a view picks. Metrics can add it up, and it counts in no capacity.
   - **Calculated date and Calculated duration:** hold no values; each works out its values from the record's other fields. A Calculated date is a Start plus an Add, and a Calculated duration runs from a Start to an End. A Start or End is a Date field of the same table, on People a person's own Start or End date, a fixed day or today, and an Add a Duration field of the same table or a fixed length. At least one is a field, but today may go with a fixed day or length. A calculated field is never another's input, a field one uses can't be removed while it does, and its class is at least as strict as theirs. Neither is required, nor offered on a private page.
   - **Checkbox:** is never required, since an unticked box is a value, No.
   - **On People:** planned hires have every field too, as [Planned Hires](#planned-hires) sets out.
@@ -311,12 +312,13 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 | Number | A whole or decimal number, positive or negative | Up to 15 digits, at most 6 after the point; 0 is a value |
 | Date | A day, with no time | A day that exists, such as 2026-03-14 |
 | Duration | A whole amount in one unit, kept as typed, such as 2 wk or −1 mo | Calendar days (d), working days (wd), weeks (wk) or months (mo); up to 9,999 either way |
+| Effort | An amount of work, in hours, shown in hours, person-days, person-weeks or person-months | 0 to 999,999 hours, kept to hundredths of an hour |
 | Calculated date | A day worked out as its Start plus its Add, the start counting as the first day | None held; empty while there's no length to add |
 | Calculated duration | The days from its Start to its End, both counted | None held; empty while either has no day |
 | Checkbox | Yes or No | Yes is kept; No is no value |
 | Record | One record of People or Features, or several | Records that exist; its table never changes |
 
-- **Not built yet:** Record on private pages, and links to tables other than People and Features, which the database already holds, as [ADR 0005](../adr/0005-flexible-data-model.md#what-is-built) records.
+- **Not built yet:** Effort on screens, which the server already keeps, Record on private pages, and links to tables other than People and Features, which the database already holds, as [ADR 0005](../adr/0005-flexible-data-model.md#what-is-built) records.
 - **Web link:** only http and https addresses, on the internet or a local network, by name or IP address. An address typed without a scheme is taken as https only when its host has a dot. What else is refused, and why, is in the [Security Plan](../security/security-plan.md#tampering).
 - **Note:** what a note may hold, including the one HTML tag it may hold for text colour, is in [Visual Design](visual-design.md#components) under Notes.
 - **Plain text:** built-in text, such as names and a feature's description, and a Text field's value hold no control characters or marks that change which way text runs.

@@ -24,8 +24,10 @@ import {
   activities,
   customers,
   features,
+  milestones,
   projects,
   proposals,
+  releaseStreams,
   releases,
 } from "./schema-plan.ts";
 import { privatePages, privateRows } from "./schema-private.ts";
@@ -64,8 +66,9 @@ export const fields = fathomSchema.table(
     name: text("name").notNull(),
     // "choice" for a column drawing on a list, "link" for a web link, "note" for a note, "number"
     // for a number, "flag" for a checkbox, "text" for text, "date" for a day, "duration" for a
-    // length such as 2 wk, "record" for a link to another table's records, or "calculated_date" or
-    // "calculated_duration" for a day or length worked out from others.
+    // length such as 2 wk, "effort" for an amount of work in hours, "record" for a link to another
+    // table's records, or "calculated_date" or "calculated_duration" for a day or length worked out
+    // from others.
     type: text("type").notNull().default("choice"),
     listId: uuid("list_id").references(() => lists.id, {
       onDelete: "restrict",
@@ -99,7 +102,7 @@ export const fields = fathomSchema.table(
     // it, names the table it links to.
     check(
       "fields_type_settings",
-      sql`((${table.linkedTable} IS NOT NULL) = (${table.type} = 'record')) AND (${table.linkedTable} IS NULL OR ${table.linkedTable} IN (${sql.raw(linkableTables.map((name) => `'${name}'`).join(", "))})) AND ((${table.type} = 'choice' AND ${table.listId} IS NOT NULL AND ${table.visibility} IS NULL) OR (${table.type} = 'record' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL) OR (${table.type} IN ('link', 'note', 'number', 'flag', 'text', 'date', 'duration', 'calculated_date', 'calculated_duration') AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND NOT ${table.multiple}))`,
+      sql`((${table.linkedTable} IS NOT NULL) = (${table.type} = 'record')) AND (${table.linkedTable} IS NULL OR ${table.linkedTable} IN (${sql.raw(linkableTables.map((name) => `'${name}'`).join(", "))})) AND ((${table.type} = 'choice' AND ${table.listId} IS NOT NULL AND ${table.visibility} IS NULL) OR (${table.type} = 'record' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL) OR (${table.type} IN ('link', 'note', 'number', 'flag', 'text', 'date', 'duration', 'effort', 'calculated_date', 'calculated_duration') AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND NOT ${table.multiple}))`,
     ),
     // A Duration column, and only it, has a unit a bare number takes.
     check(
@@ -148,6 +151,22 @@ export const fieldValues = fathomSchema.table(
     proposalId: uuid("proposal_id").references(() => proposals.id, {
       onDelete: "cascade",
     }),
+    projectId: uuid("project_id").references(() => projects.id, {
+      onDelete: "cascade",
+    }),
+    customerId: uuid("customer_id").references(() => customers.id, {
+      onDelete: "cascade",
+    }),
+    milestoneId: uuid("milestone_id").references(() => milestones.id, {
+      onDelete: "cascade",
+    }),
+    releaseId: uuid("release_id").references(() => releases.id, {
+      onDelete: "cascade",
+    }),
+    releaseStreamId: uuid("release_stream_id").references(
+      () => releaseStreams.id,
+      { onDelete: "cascade" },
+    ),
     privateRowId: uuid("private_row_id").references(() => privateRows.id, {
       onDelete: "cascade",
     }),
@@ -159,6 +178,7 @@ export const fieldValues = fathomSchema.table(
     linkText: text("link_text"),
     // Markdown, as the server checks it; a note removed has no row.
     note: text("note"),
+    // A number, or an Effort column's hours.
     number: numeric("number", { mode: "number" }),
     // Only a ticked box has a row.
     flag: boolean("flag"),
@@ -234,6 +254,11 @@ export const fieldValues = fathomSchema.table(
       ["feature", table.featureId],
       ["activity", table.activityId],
       ["proposal", table.proposalId],
+      ["project", table.projectId],
+      ["customer", table.customerId],
+      ["milestone", table.milestoneId],
+      ["release", table.releaseId],
+      ["release_stream", table.releaseStreamId],
       ["private_row", table.privateRowId],
     ] as const;
     return [

@@ -81,18 +81,39 @@ export type EffortConversions = z.infer<typeof effortConversionsSchema>;
 // Effort is worked out in hundredths of an hour, the steps the database keeps, so arithmetic on
 // fractions of a day stays exact.
 const hundredthsInHour = 100;
-// An amount is shown to as many places as a number can be typed with, so it can be typed back.
-const placesShown = numberDigits.afterPoint;
-// The most steps a unit holds is a quarter of 31 whole days, under 100, so an amount shown to six
-// places is within a ten-thousandth of a step of the steps it came from. Counting steps to four
-// places drops that, and what floating point adds, such as 0.30000000000000004, before rounding up.
-const placesCounted = 4;
+
+// The largest effort, in hours: about 125,000 person-days, more than any piece of work needs.
+export const largestEffortHours = 999_999;
 
 const toHundredths = (hours: number): number =>
   Math.round(hours * hundredthsInHour);
 
 const fromHundredths = (hundredths: number): number =>
   hundredths / hundredthsInHour;
+
+const toNearestHundredth = (hours: number): number =>
+  fromHundredths(toHundredths(hours));
+
+// Effort asked for, in hours, kept to the hundredths of an hour the database keeps exactly.
+export const effortHoursSchema = z
+  .number()
+  .min(0)
+  .max(largestEffortHours)
+  .transform(toNearestHundredth);
+
+// Whether a value is effort as it is kept: hours from none to the largest, in hundredths of an hour.
+export const isEffortHours = (value: unknown): value is number =>
+  typeof value === "number" &&
+  value >= 0 &&
+  value <= largestEffortHours &&
+  toNearestHundredth(value) === value;
+
+// An amount is shown to as many places as a number can be typed with, so it can be typed back.
+const placesShown = numberDigits.afterPoint;
+// The most steps a unit holds is a quarter of 31 whole days, under 100, so an amount shown to six
+// places is within a ten-thousandth of a step of the steps it came from. Counting steps to four
+// places drops that, and what floating point adds, such as 0.30000000000000004, before rounding up.
+const placesCounted = 4;
 
 const roundedUp = (steps: number): number =>
   roundedUpTo(steps, 0, placesCounted);

@@ -24,6 +24,7 @@ import {
 import {
   addedColumn,
   byMonthOfDate,
+  drawnFields,
   noLongerOffered,
 } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
@@ -411,7 +412,7 @@ export function columnsFor(
       team,
       ...(featureTeams === undefined ? [] : [featureTeams]),
       // A column's type is the kind of its cells. Nothing is required of a planned hire.
-      ...fields.map((field): Column => ({
+      ...drawnFields(fields).map((field): Column => ({
         ...addedColumn<Person, RowChange>(field, lists, fields, linkable),
         requiredOn: (kind: string) => field.required && peopleOnly(kind),
       })),

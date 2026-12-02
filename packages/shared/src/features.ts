@@ -5,6 +5,7 @@
 import { z } from "zod";
 import { daySchema, monthSchema } from "./days.ts";
 import { recordDraftSchema } from "./drafts.ts";
+import { effortHoursSchema } from "./effort.ts";
 import {
   plannedColumnValues,
   givenColumnValues,
@@ -36,9 +37,6 @@ export const featureColumnKeys = [
 ] as const;
 
 export const featureLengths = { description: 200 } as const;
-
-// The largest estimate, in hours: about 125,000 person-days, more than any feature needs.
-export const largestEstimateHours = 999_999;
 
 // Whether a feature's status commits to it: planned or being worked on, rather than possible, done
 // or cancelled.
@@ -169,8 +167,6 @@ export const featureSchema = z.object({
 
 export type Feature = z.infer<typeof featureSchema>;
 
-const hundredths = 100;
-
 // The planning fields a feature and an activity are added and changed with. One added without a
 // status starts in the first status offered that means Possible, and one changed without a status
 // keeps its own. The note is checked by the server.
@@ -181,15 +177,7 @@ export const planningRequestShape = {
   sizeId: z.uuid().nullable().default(null),
   riskId: z.uuid().nullable().default(null),
   neededBy: monthSchema.nullable().default(null),
-  estimateHours: z
-    .number()
-    .min(0)
-    .max(largestEstimateHours)
-    .nullable()
-    .default(null)
-    .transform((hours) =>
-      hours === null ? null : Math.round(hours * hundredths) / hundredths,
-    ),
+  estimateHours: effortHoursSchema.nullable().default(null),
   featureTeamId: z.uuid().nullable().default(null),
   description: optionalText(featureLengths.description),
   note: z.string().nullable().default(null),

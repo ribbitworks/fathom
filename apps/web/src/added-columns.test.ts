@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for an added Record column: the records it offers, a pasted name taken or
-// refused, its records saved in the linked map, and its value exported by name.
+// refused, its records saved in the linked map, and its value exported by name; and the columns the
+// tables draw.
 
 import type { Field, Person } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { addedColumn } from "./added-columns.ts";
+import { addedColumn, type DrawnField, drawnFields } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { exportValue } from "./exports.ts";
 
-const mentor: Field = {
+const mentor: DrawnField = {
   id: "f1",
   keyNumber: 1,
   name: "Mentor",
@@ -65,5 +66,17 @@ describe("a Record column", () => {
       "Casey Fictional",
     );
     expect(exportValue(linkColumn(), personLinking([]))).toBe("");
+  });
+});
+
+describe("the columns the tables draw", () => {
+  it("leave out an Effort column, whose cells come later", () => {
+    const rework: Field = {
+      ...mentor,
+      id: "f2",
+      type: "effort",
+      linkedTable: null,
+    };
+    expect(drawnFields([mentor, rework])).toEqual([mentor]);
   });
 });
