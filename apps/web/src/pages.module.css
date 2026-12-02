@@ -1324,10 +1324,14 @@ th.liveColumn {
   flex: none;
 }
 
-/* One tier of the axis, such as the years above the months. */
+/* One tier of the axis, such as the years above the months: a line of its names with the ticks'
+   padding above and below, 24px at the usual size, taller as a larger browser font sets the text. */
 .timelineTier {
+  --timeline-tick-line: calc(var(--mantine-font-size-xs) * 4 / 3);
+  --timeline-tick-padding: 4px;
+
   position: relative;
-  height: 24px;
+  height: calc(var(--timeline-tick-line) + 2 * var(--timeline-tick-padding));
 }
 
 .timelineTier + .timelineTier {
@@ -1338,11 +1342,12 @@ th.liveColumn {
   position: absolute;
   top: 0;
   bottom: 0;
-  padding: 4px;
+  padding: var(--timeline-tick-padding);
   overflow: hidden;
   border-left: 1px solid var(--mantine-color-default-border);
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-xs);
+  line-height: var(--timeline-tick-line);
   white-space: nowrap;
 }
 
