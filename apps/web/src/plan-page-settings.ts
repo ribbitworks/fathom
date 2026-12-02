@@ -5,6 +5,7 @@
 import type {
   Customer,
   DecidedKind,
+  Permission,
   PlanMode,
   Project,
   ProjectPlan,
@@ -70,6 +71,8 @@ export const plannedTableOn = (tab: PlanTab): PlannedTable | undefined =>
 
 // What the plan's pages are given.
 export interface ProjectsPageProps {
+  // The role's permissions, which decide the tables a new column may link to.
+  permissions?: readonly Permission[];
   // An added column on Features a link opens, whose menu the table opens with open.
   linkedColumn?: LinkedColumn | undefined;
   tab: PlanTab;

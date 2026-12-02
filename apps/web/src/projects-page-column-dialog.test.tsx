@@ -24,6 +24,22 @@ afterEach(() => {
 });
 
 describe("the column dialog on Features", () => {
+  it("offers People and Features as a Record column's Table, starting on Features", async () => {
+    await openWith(withColumns());
+    const dialog = await newColumn();
+    await chooseIn(dialog, "Type", "Record");
+    expect(within(dialog).getByLabelText("Table")).toHaveProperty(
+      "value",
+      "Features",
+    );
+    await userEvent.click(within(dialog).getByLabelText("Table"));
+    expect(
+      (await screen.findAllByRole("option")).map(
+        ({ textContent }) => textContent,
+      ),
+    ).toEqual(["People", "Features"]);
+  });
+
   it("adds a column with a new list, its choices typed one at a time, and reads the lists again", async () => {
     // Given the New column dialog, with New list chosen
     const path = "POST /api/features/columns";

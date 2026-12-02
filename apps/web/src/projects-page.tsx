@@ -129,6 +129,7 @@ export function ProjectsPage({
   tab,
   onTab,
   approves = [],
+  permissions = [],
   canEditColumns = false,
   editsFeatureTeams = false,
   view,
@@ -596,6 +597,7 @@ export function ProjectsPage({
             fields={fields}
             lists={listsToOffer.data ?? lists}
             saving={changes}
+            permissions={permissions}
             withColumns={columnsOf.withColumns}
             newColumnButton={newColumnId}
           />
