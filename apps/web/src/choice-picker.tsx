@@ -212,15 +212,20 @@ export function ChoicePicker({
   // choice highlighted, so Enter finishes.
   const justPicked = useRef(false);
 
-  // The first choice that matches is highlighted, so Enter or Tab picks it; with none offered,
-  // nothing is.
+  // The list is drawn in a portal a moment after the picker, so a picker opened with words already
+  // typed highlights its first match only once the list is there.
+  const [list, setList] = useState<HTMLDivElement | null>(null);
+
+  // The first choice that matches what is typed is highlighted, so Enter or Tab picks it; with
+  // nothing typed, nothing is, so Enter finishes.
+  const nothingTyped = wanted.length === 0;
   useEffect(() => {
-    if (justPicked.current || noneShown) {
+    if (justPicked.current || nothingTyped) {
       store.resetSelectedOption();
     } else {
       store.selectFirstOption();
     }
-  }, [search, store, noneShown]);
+  }, [search, store, nothingTyped, list]);
 
   const toggled = (value: string) =>
     picked.includes(value)
@@ -337,7 +342,7 @@ export function ChoicePicker({
             </Text>
           </Combobox.Header>
         )}
-        <Combobox.Options className={classes.choiceOptions}>
+        <Combobox.Options ref={setList} className={classes.choiceOptions}>
           {shown
             .filter(({ value }) => value !== addingValue)
             .map((option) => (
