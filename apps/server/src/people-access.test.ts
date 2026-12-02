@@ -6,7 +6,15 @@
 
 import { dayIn, defaultTimeZone, roleSchema } from "@fathom/shared";
 import { randomUUID } from "node:crypto";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { rolesGranting } from "./access.ts";
 import { generalReader, type Method, unique } from "./test-app.ts";
 import {
@@ -194,10 +202,17 @@ describe("who sees Confidential values", () => {
 });
 
 describe("who is listed and what each user sees", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   // Today in Fathom's time zone, which decides who is current.
   const today = () => dayIn(defaultTimeZone);
 
   it("shows users who cannot see Personal details only people current today, without dates or Personal values", async () => {
+    // Held still, so the server reads the same day as the test even across midnight; held at the
+    // real time, so sessions signed in meanwhile stay valid.
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
     const { cookie } = await editor();
     const general = await columnWith(cookie, ["Fictional General"]);
     const personalColumn = await columnWith(cookie, ["Fictional Personal"], {

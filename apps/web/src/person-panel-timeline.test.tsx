@@ -4,7 +4,7 @@
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { fictionalUser, onNarrowScreen, renderApp } from "./test-support.tsx";
 import {
   editAnswers,
@@ -20,7 +20,12 @@ import {
 import { formatDay } from "./day-formats.ts";
 import { personPanelId } from "./person-editing.tsx";
 import { timelinePanelId } from "./person-timeline.tsx";
-import { today } from "./today.ts";
+
+const now = "2026-06-15";
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 setUpEachTest();
 
@@ -313,11 +318,13 @@ describe("a person's timeline", () => {
   });
 
   it("moves People back to today from today's date", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(`${now}T12:00:00Z`));
     editAnswers({
       "GET /api/feature-teams": () => Response.json({ teams: [] }),
       "GET /api/people/2/timeline": () =>
         Response.json({
-          days: [{ day: today(), changes: [{ field: "start" }] }],
+          days: [{ day: now, changes: [{ field: "start" }] }],
         }),
       "GET /api/people?on=2024-03-01": peopleAnswer(),
     });
@@ -328,7 +335,7 @@ describe("a person's timeline", () => {
 
     await userEvent.click(
       await within(timelinePanel() as HTMLElement).findByRole("button", {
-        name: formatDay(today()),
+        name: formatDay(now),
       }),
     );
 

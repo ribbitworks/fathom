@@ -6,7 +6,8 @@ import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatDay } from "./day-formats.ts";
 import { fictionalUser, renderApp, serverAnswers } from "./test-support.tsx";
-import { today } from "./today.ts";
+
+const now = "2026-06-15";
 
 const person = (id: string, preferredName: string) => ({
   id,
@@ -49,14 +50,15 @@ async function openPeople(path: string) {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 describe("People's count", () => {
   it("names today, the day People shows with none chosen", async () => {
-    expect(await openPeople("/people")).toBe(
-      `2 people on ${formatDay(today())}`,
-    );
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(`${now}T12:00:00Z`));
+    expect(await openPeople("/people")).toBe(`2 people on ${formatDay(now)}`);
   });
 
   it("names the day chosen", async () => {

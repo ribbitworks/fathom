@@ -7,7 +7,6 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderApp, savedFiles, serverAnswers } from "./test-support.tsx";
 import { exportedCsv } from "./test-exports.tsx";
-import { today } from "./today.ts";
 import {
   avery,
   blake,
@@ -22,12 +21,17 @@ import {
   site,
 } from "./test-people-page.tsx";
 
+const now = "2026-06-15";
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
 describe("exporting People", () => {
   it("starts each row with the day shown, as on today", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(`${now}T12:00:00Z`));
     // Given People with its Personal columns hidden, shown as of today
     const files = savedFiles();
     serverAnswers({
@@ -45,7 +49,7 @@ describe("exporting People", () => {
     expect(lines[0]).toMatch(/^As on,Draft,Change,Name,/u);
     const rows = lines.slice(1).filter((line) => line !== "");
     expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) expect(row.startsWith(`${today()},`)).toBe(true);
+    for (const row of rows) expect(row.startsWith(`${now},`)).toBe(true);
   });
 
   it("starts each row with another day shown, and names the file after it", async () => {
