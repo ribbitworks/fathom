@@ -62,7 +62,7 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
 
 ## Allocations
 
-- **New allocation:** each row's ⋯ offers it to roles with Edit Allocations and Personal data view, once the features and activities are read. It opens the shared New form beside the grid, with Person filled in and read only, Work, Percentage, From and To (optional).
+- **New allocation:** each row's ⋯ offers it to roles with Edit Allocations that see Personal details, once the features and activities are read. It opens the shared New form beside the grid, with Person filled in and read only, Work, Percentage, From and To (optional).
   - **Work:** a searchable list of the features and activities, under a heading each, features first, every one but those only drafted to be added; each with its feature team under its name, an activity's release or project first. Typing finds one by its name or what's under it.
   - **Percentage:** a switch of the six shares, starting at 100%.
   - **From:** the current month, or the row's first month in its person's employment from then, such as a planned hire's expected month. **To** is optional.

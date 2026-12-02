@@ -144,6 +144,7 @@ describe("New allocation from a row's menu", () => {
         {
           error:
             "This person starts in 2027-04. Choose a first month from then on.",
+          field: "from",
         },
         { status: 400 },
       ),
@@ -247,5 +248,23 @@ describe("New allocation from a row's menu", () => {
     await waitFor(() => {
       expect(screen.queryAllByRole("option")).toEqual([]);
     });
+  });
+
+  it("says a refusal of the work in a notification, keeping the form", async () => {
+    open(() =>
+      Response.json(
+        { error: "This feature is waiting for approval" },
+        { status: 400 },
+      ),
+    );
+    const region = await openNew("Casey Fictional");
+    await chooseWork(region);
+    await userEvent.click(within(region).getByRole("button", { name: "Add" }));
+    expect(
+      await screen.findByText("This feature is waiting for approval"),
+    ).toBeDefined();
+    expect(
+      within(region).queryByText("This feature is waiting for approval"),
+    ).toBeNull();
   });
 });

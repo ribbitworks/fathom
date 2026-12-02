@@ -24,6 +24,7 @@ import { useEffect, useRef, useState } from "react";
 import type { Refusal } from "./api.ts";
 import { OptionWords } from "./choice-picker.tsx";
 import { MonthInput, monthNeeded, monthProblem } from "./day-input.tsx";
+import { focusSoon } from "./focus.ts";
 import { noOthers } from "./new-plan-record-panel.tsx";
 import { NewRecordPanel } from "./new-record-panel.tsx";
 
@@ -283,9 +284,12 @@ export function NewAllocationPanel({
       onAdd={(change) => {
         setProblems({});
         onAllocate(change, ({ reason, field }) => {
-          const at = field === "to" ? "to" : "from";
-          setProblems({ [at]: reason });
-          document.getElementById(`${panelId}-${at}`)?.focus();
+          // A refusal of a month shows under its box; any other, such as of the work, is said in
+          // a notification.
+          if (field !== "from" && field !== "to") return false;
+          setProblems({ [field]: reason });
+          // Once the form is no longer busy, which keeps focus out of it.
+          focusSoon(`${panelId}-${field}`);
           return true;
         });
       }}
@@ -342,6 +346,7 @@ export function NewAllocationPanel({
           problem={problems.from}
           onChange={(month, typed) => {
             enter({ from: month, typedFrom: typed });
+            setProblems((before) => ({ ...before, from: undefined }));
           }}
         />
         <MonthInput
@@ -353,6 +358,7 @@ export function NewAllocationPanel({
           problem={problems.to}
           onChange={(month, typed) => {
             enter({ to: month, typedTo: typed });
+            setProblems((before) => ({ ...before, to: undefined }));
           }}
         />
       </Stack>
