@@ -220,6 +220,43 @@ describe("a schedule's details", () => {
     ]);
   });
 
+  it("shows a schedule drafted to be added by its values alone, with no Live line, though its draft names them", async () => {
+    await openStream([
+      fictionalStream({
+        draft: recordDraft({ action: "created", changed: ["name"] }),
+      }),
+    ]);
+
+    const name = detailRow("Schedule", details());
+    expect([
+      name.querySelector("[class*='dot']") !== null,
+      name.textContent,
+    ]).toEqual([false, "ScheduleFictional Majors"]);
+  });
+
+  it("shows a live schedule's Name pattern live where a new pattern renames its cycles from now", async () => {
+    // Given a day after the new pattern starts
+    vi.setSystemTime(new Date("2027-05-15T12:00:00Z"));
+    await openStream([
+      fictionalStream({
+        patterns: [
+          fictionalPattern(),
+          fictionalPattern({
+            id: "20000000-0000-4000-8000-000000000002",
+            startsOn: "2027-04-01",
+            naming: "{YYYY}.{N}",
+            draft: recordDraft({ action: "created" }),
+          }),
+        ],
+      }),
+    ]);
+
+    expect(detailValue("Name pattern", details())).toMatch(/\{YY\}\.\{N\}/u);
+    expect(
+      detailRow("Name pattern", details()).querySelector("[class*='dot']"),
+    ).not.toBeNull();
+  });
+
   it("marks a drafted Name pattern, with the pattern live", async () => {
     await openStream([
       fictionalStream({
