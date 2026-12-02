@@ -41,6 +41,7 @@ import {
 import { draftTip, liveWaitingWords } from "./draft-marks.ts";
 import { TableTips, Tipped, tipAttribute } from "./table-tips.tsx";
 import { formatDay, formatDayRange } from "./day-formats.ts";
+import { TimelineDiamond } from "./timeline-diamond.tsx";
 import {
   charactersWidth,
   type DayRange,
@@ -178,9 +179,9 @@ function ReleaseBar({
           aria-hidden
         />
       )}
-      <span
+      <TimelineDiamond
+        left={from(shipsAt)}
         className={classes.timelineShips}
-        style={{ left: from(shipsAt) }}
         aria-hidden
       />
       <MarkWords
@@ -280,12 +281,11 @@ function ShipsMark({
 }) {
   const words = `${span.release.name} ships ${formatDay(span.shipsOn)}`;
   return (
-    <li
+    <TimelineDiamond
+      as="li"
+      left={px(span.shipsAt)}
       className={classes.timelineShips}
-      style={{
-        ...releaseColourStyle(span.release.colour),
-        left: px(span.shipsAt),
-      }}
+      style={releaseColourStyle(span.release.colour)}
       {...{ [tipAttribute]: words }}
     >
       <MarkWords
@@ -297,7 +297,7 @@ function ShipsMark({
           })
         }
       />
-    </li>
+    </TimelineDiamond>
   );
 }
 

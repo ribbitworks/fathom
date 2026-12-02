@@ -16,6 +16,7 @@ import {
   viewGroupings,
   viewWith,
 } from "./views.ts";
+import { timelineLimit } from "./timeline-rows.ts";
 
 describe("viewDefinitionSchema", () => {
   it("keeps a number filter's bounds, and drops one that is not a number Fathom keeps", () => {
@@ -106,6 +107,23 @@ describe("viewDefinitionSchema", () => {
       viewDefinitionSchema.parse({ hidden: ["site", "site", "no good", 7] }),
     ).toEqual({ hidden: ["site"] });
     expect(viewDefinitionSchema.parse({ hidden: "site" })).toEqual({});
+  });
+
+  it("reads the timeline's rows in the order added, dropping a repeat, one that does not fit, and any past the limit", () => {
+    const id = "40000000-0000-4000-8000-000000000001";
+    expect(
+      viewDefinitionSchema.parse({
+        onTimeline: [`${id}.0`, "P-12.3", "P-12.4", "P-13", "no good.1", 7],
+      }),
+    ).toEqual({ onTimeline: [`${id}.0`, "P-12.3"] });
+    expect(viewDefinitionSchema.parse({ onTimeline: "P-12.3" })).toEqual({});
+    const many = Array.from(
+      { length: timelineLimit + 1 },
+      (_, at) => `P-${String(at + 1)}.0`,
+    );
+    expect(viewDefinitionSchema.parse({ onTimeline: many }).onTimeline).toEqual(
+      many.slice(0, timelineLimit),
+    );
   });
 
   it("reads a page's choices, dropping each that does not fit on its own", () => {
@@ -294,6 +312,32 @@ describe("savedViewRequestSchema", () => {
       request({ retired: true }).success,
       request({ retired: false }).success,
     ]).toEqual([true, false]);
+  });
+
+  it("accepts the timeline's rows, and refuses a repeated row, one that does not fit, or too many", () => {
+    expect(request({ onTimeline: ["P-12.3", "P-13.4"] }).success).toBe(true);
+    expect(request({ onTimeline: ["P-12.3", "P-12.4"] }).success).toBe(false);
+    expect(request({ onTimeline: ["P-12"] }).success).toBe(false);
+    const many = Array.from(
+      { length: timelineLimit + 1 },
+      (_, at) => `P-${String(at + 1)}.0`,
+    );
+    expect(request({ onTimeline: many }).success).toBe(false);
+  });
+
+  // Node's server reads at most 16 KiB of a request's head, which holds the whole address, the rest
+  // of the view and the cookies, so the timeline's rows keep well under it.
+  const addressRoomForRows = 10_000;
+
+  it("keeps the longest timeline's address short, with every row by its ID", () => {
+    const longest = Array.from(
+      { length: timelineLimit },
+      (_, at) => `40000000-0000-4000-8000-${String(at).padStart(12, "0")}.9`,
+    );
+    expect(request({ onTimeline: longest }).success).toBe(true);
+    expect(encodeURIComponent(JSON.stringify(longest)).length).toBeLessThan(
+      addressRoomForRows,
+    );
   });
 
   it("accepts hidden columns, and refuses a repeat or a key that does not fit", () => {

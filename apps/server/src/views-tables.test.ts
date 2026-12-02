@@ -45,6 +45,7 @@ describe("views of every table", () => {
       grouping: "status",
       hidden: ["size"],
       choices: { hide: ["status"] },
+      onTimeline: ["F-2.0", "F-1.1"],
     };
     const made = await features.save(cookie, unique("Board"), definition);
     expect(made.statusCode).toBe(201);

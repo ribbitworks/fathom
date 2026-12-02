@@ -1510,15 +1510,20 @@ th.liveColumn {
   border-top: 1px dashed var(--release-filled);
 }
 
-.timelineShips {
+/* A diamond marking a single day, in the colour its row or record sets. */
+.timelineDiamond {
   position: absolute;
-  top: calc(var(--release-bar) + var(--release-ships-row) / 2);
   z-index: 1;
   width: 11px;
   height: 11px;
   border: 1px solid var(--mantine-color-body);
   background: var(--release-filled);
   transform: translate(-50%, -50%) rotate(45deg);
+}
+
+/* A release's Ships on diamond, in the row under its bar. */
+.timelineShips {
+  top: calc(var(--release-bar) + var(--release-ships-row) / 2);
 }
 
 .timelineToday {

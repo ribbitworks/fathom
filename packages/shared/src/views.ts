@@ -7,6 +7,11 @@ import { z } from "zod";
 import { daySchema } from "./days.ts";
 import { durationUnitSchema } from "./durations.ts";
 import { numberDigits, numberValueSchema } from "./numbers.ts";
+import {
+  timelineEntryPattern,
+  timelineLimit,
+  timelineRef,
+} from "./timeline-rows.ts";
 
 export const viewLengths = { name: 80 } as const;
 
@@ -76,24 +81,36 @@ const columnsLimit = 100;
 // it keeps of any part by column.
 const choicesLimit = columnsLimit;
 
-// Column keys as an address or saved view holds them: each that does not fit is dropped, as is any
-// repeat.
-const looseColumnKeys = (limit: number) =>
-  z
+// A list as an address or saved view holds it: each item that does not fit is dropped, as is any
+// that repeats one before it, by what `sameAs` gives, up to the limit.
+function looseList(
+  item: z.ZodType<string>,
+  sameAs: (value: string) => string,
+  limit: number,
+) {
+  return z
     .array(z.unknown())
     .optional()
     .catch(undefined)
-    .transform((raw) =>
-      raw === undefined
-        ? undefined
-        : [
-            ...new Set(
-              raw.filter(
-                (name): name is string => columnKey.safeParse(name).success,
-              ),
-            ),
-          ].slice(0, limit),
-    );
+    .transform((raw) => {
+      if (raw === undefined) return undefined;
+      const seen = new Set<string>();
+      return raw
+        .filter((value): value is string => item.safeParse(value).success)
+        .filter((value) => {
+          const same = sameAs(value);
+          if (seen.has(same)) return false;
+          seen.add(same);
+          return true;
+        })
+        .slice(0, limit);
+    });
+}
+
+// Column keys as an address or saved view holds them: each that does not fit is dropped, as is any
+// repeat.
+const looseColumnKeys = (limit: number) =>
+  looseList(columnKey, (name) => name, limit);
 
 // A value for each column, by key, as an address or saved view holds them: each that does not fit
 // is dropped on its own, keeping the others.
@@ -117,6 +134,15 @@ const looseByColumn = <Value>(valueSchema: z.ZodType<Value>) =>
           ),
     );
 
+const timelineEntry = z.string().regex(timelineEntryPattern);
+
+const distinctRefs = (entries: readonly string[]) =>
+  new Set(entries.map(timelineRef)).size === entries.length;
+
+// A timeline's rows as an address or saved view holds them, in the order added: each that does not
+// fit, or names a record named before, is dropped, keeping the others, up to the limit.
+const looseTimeline = looseList(timelineEntry, timelineRef, timelineLimit);
+
 // Column keys as a request sends them, which must fit as a whole.
 const columnKeys = (limit: number) =>
   z
@@ -137,8 +163,8 @@ export type Show = z.infer<typeof showSchema>;
 // puts them, when moved from the table's own order, the width set for each column, in pixels, by
 // key, for those not left to fit what they hold, and the unit and decimal places each column that
 // offers units is shown in, by key, for those not shown as they start. Each filter, sort level,
-// breakdown column, width, unit, and number of places that does not fit is dropped on its own,
-// keeping the others, as is anything else that does not fit.
+// breakdown column, width, unit, number of places and row on the timeline that does not fit is
+// dropped on its own, keeping the others, as is anything else that does not fit.
 export const viewDefinitionSchema = z.object({
   search: z.string().max(textLimit).optional().catch(undefined),
   show: showSchema.optional().catch(undefined),
@@ -183,6 +209,7 @@ export const viewDefinitionSchema = z.object({
   places: looseByColumn(places),
   retired: z.literal(true).optional().catch(undefined),
   choices: looseByColumn(choiceValue),
+  onTimeline: looseTimeline,
 });
 
 // What a view sets besides its search, which versions show, its filters and its sort, each left out
@@ -217,6 +244,8 @@ export interface ViewSettings {
   // The page's own choices kept in the view, by the names its address gives them, such as
   // Features' `mode`.
   choices?: ViewChoices | undefined;
+  // The rows on the table's timeline, in the order added, each with its colour.
+  onTimeline?: string[] | undefined;
 }
 
 // The view as read from the address or a saved view, and as written to them.
@@ -270,6 +299,11 @@ export const strictDefinitionSchema = z.object({
     )
     .optional(),
   retired: z.literal(true).optional(),
+  onTimeline: z
+    .array(timelineEntry)
+    .max(timelineLimit)
+    .refine(distinctRefs, "Repeated row")
+    .optional(),
   // Checked against the view's table where it is saved.
   choices: z
     .record(columnKey, choiceValue.optional())

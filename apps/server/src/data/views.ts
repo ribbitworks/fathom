@@ -245,7 +245,8 @@ export const tableKeys = (table: Table): TableKeys => ({
 // deleted since it was saved, nor the order, hidden or shown columns, or widths of columns the
 // reader may not see. None of those reveals a value, so a view keeps them for columns others may
 // not see, and for any the table no longer has. Every reader is sent the unit and decimal places
-// each column is shown in.
+// each column is shown in, and the rows on the timeline, which name records by key or identifier
+// and reveal no value either; a page draws only those whose records its reader sees.
 export function sentTo(
   actor: Actor,
   table: Table,
@@ -272,6 +273,7 @@ export function sentTo(
     places: kept.places,
     retired: kept.retired,
     choices: kept.choices,
+    onTimeline: kept.onTimeline,
   });
 }
 

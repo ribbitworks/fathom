@@ -222,6 +222,7 @@ export function viewFrom(search: ViewDefinition): View {
     ...(hasEntries(search.places) ? { places: search.places } : {}),
     ...(search.retired === true ? { retired: true } : {}),
     ...(hasEntries(search.choices) ? { choices: search.choices } : {}),
+    ...(hasKeys(search.onTimeline) ? { onTimeline: search.onTimeline } : {}),
   };
 }
 
@@ -397,6 +398,7 @@ export function searchFor(view: View): ViewDefinition {
     ...(hasEntries(view.places) ? { places: view.places } : {}),
     ...(view.retired === true ? { retired: true } : {}),
     ...(hasEntries(view.choices) ? { choices: view.choices } : {}),
+    ...(hasKeys(view.onTimeline) ? { onTimeline: view.onTimeline } : {}),
   };
 }
 
@@ -499,7 +501,8 @@ export const withGroupsReversed = (view: View, reversed: boolean): View => ({
 
 // Whether the view sorts the rows, or sets which columns are frozen, their order, which are hidden,
 // how wide they are, the units and decimal places they are shown in, whether retired records show,
-// or the page's own choices, which the Views menu names and Clear all clears with the filters.
+// the page's own choices, or the rows on its timeline, which the Views menu names and Clear all
+// clears with the filters.
 export function setsApart(view: View): boolean {
   return (
     view.sort.length > 0 ||
@@ -514,7 +517,8 @@ export function setsApart(view: View): boolean {
     view.widths !== undefined ||
     view.units !== undefined ||
     view.places !== undefined ||
-    view.retired !== undefined
+    view.retired !== undefined ||
+    view.onTimeline !== undefined
   );
 }
 
@@ -590,6 +594,8 @@ export function knownView(
     ...(view.frozen === undefined ? {} : { frozen: view.frozen }),
     ...(view.retired === true ? { retired: true as const } : {}),
     ...(view.choices === undefined ? {} : { choices: view.choices }),
+    // Its rows name records, not columns, so a page drops those gone when it draws them.
+    ...(view.onTimeline === undefined ? {} : { onTimeline: view.onTimeline }),
     ...orderOf(view.order, known),
     ...knownKeys("hidden", view.hidden, known),
     ...knownKeys("shown", view.shown, known),

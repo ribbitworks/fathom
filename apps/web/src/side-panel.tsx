@@ -61,7 +61,8 @@ export interface SidePanel {
 // and how far the arrow keys move the edge between them.
 export const stackShares = { least: 20, step: 5 } as const;
 
-const joined = (...names: (string | false | undefined)[]) =>
+// Class names joined, leaving out those not given.
+export const joined = (...names: (string | false | undefined)[]) =>
   names.filter((name) => typeof name === "string").join(" ");
 
 // The panels' names in words, such as "Background and metrics", for the edges that resize them.
