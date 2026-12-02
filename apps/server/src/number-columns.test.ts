@@ -215,7 +215,7 @@ describe("people's numbers", () => {
     const saved = await send(cookie, "PATCH", `/api/people/${id}`, {
       numbers: { [fieldId]: 0 },
     });
-    expect(saved.json()).toEqual({ changeSetId: null });
+    expect(saved.json<{ changeSetId: null }>().changeSetId).toBeNull();
   });
 
   it("come back as 0 when removing one is undone", async () => {

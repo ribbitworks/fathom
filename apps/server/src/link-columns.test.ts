@@ -174,7 +174,7 @@ describe("a link column's records", () => {
     const saved = await send(cookie, "PATCH", `/api/people/${id}`, {
       linked: { [field.id]: [...ids].reverse() },
     });
-    expect(saved.json()).toEqual({ changeSetId: null });
+    expect(saved.json<{ changeSetId: null }>().changeSetId).toBeNull();
   });
 
   it("can't be made to take one record while a value links to several", async () => {

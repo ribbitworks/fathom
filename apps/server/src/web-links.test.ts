@@ -319,7 +319,7 @@ describe("people's links", () => {
     const response = await send(cookie, "PATCH", `/api/people/${id}`, {
       links: { [field.id]: proposal },
     });
-    expect(response.json()).toEqual({ changeSetId: null });
+    expect(response.json<{ changeSetId: null }>().changeSetId).toBeNull();
   });
 
   it("come back when removing one is undone", async () => {
@@ -517,7 +517,7 @@ describe("a link saved unchanged into a draft", () => {
     const response = await send(cookie, "PATCH", `/api/people/${id}`, {
       links: { [field.id]: { text: proposal.text, address: proposal.address } },
     });
-    expect(response.json()).toEqual({ changeSetId: null });
+    expect(response.json<{ changeSetId: null }>().changeSetId).toBeNull();
   });
 });
 

@@ -6,13 +6,14 @@
 
 import {
   type ChangeSetKind,
-  type changes,
+  changes,
   type Database,
   databaseCodes,
   hasDatabaseCode,
   recordChanges as recordChangeSet,
 } from "@fathom/db";
 import type { RecordType as PlanRecordType, Tier } from "@fathom/shared";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 
@@ -173,4 +174,24 @@ export async function recordChanges(
     kind,
     unpublished,
   );
+}
+
+// The records of the kinds given a change set changed, by identifier, once each; none for no
+// change set.
+export async function recordsChangedIn(
+  reader: Pick<Database, "selectDistinct">,
+  changeSetId: string | null,
+  recordTypes: readonly string[],
+): Promise<string[]> {
+  if (changeSetId === null) return [];
+  const rows = await reader
+    .selectDistinct({ recordId: changes.recordId })
+    .from(changes)
+    .where(
+      and(
+        eq(changes.changeSetId, changeSetId),
+        inArray(changes.recordType, [...recordTypes]),
+      ),
+    );
+  return rows.map(({ recordId }) => recordId);
 }

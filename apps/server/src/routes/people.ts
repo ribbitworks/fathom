@@ -13,6 +13,7 @@ import {
   peopleColumnsSchema,
   peopleSchema,
   personChangeSchema,
+  savedPeopleSchema,
   savedSchema,
   teamColourRequestSchema,
   timelineSchema,
@@ -31,6 +32,7 @@ const fieldResponse = z.object({
   changeSetId: changeSetIdSchema,
 });
 const saved = { 200: savedSchema };
+const savedPeople = { 200: savedPeopleSchema };
 
 export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
   return (app, _options, done) => {
@@ -93,9 +95,8 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
         schema: {
           body: peopleRequestSchema,
           response: {
-            [created]: z.object({
+            [created]: savedPeopleSchema.extend({
               ids: z.array(z.string()),
-              changeSetId: changeSetIdSchema,
             }),
           },
         },
@@ -105,7 +106,10 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
           request.actor,
           request.body.people,
         );
-        return reply.status(created).send({ ids: result, changeSetId });
+        return reply.status(created).send({
+          ids: result,
+          ...(await people.answer(request.actor, changeSetId, result)),
+        });
       },
     );
 
@@ -115,16 +119,19 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
         schema: {
           params: personParams,
           body: personChangeSchema,
-          response: saved,
+          response: savedPeople,
         },
       },
-      async (request) => ({
-        changeSetId: await people.update(
+      async (request) =>
+        people.answer(
           request.actor,
-          request.params.personId,
-          request.body,
+          await people.update(
+            request.actor,
+            request.params.personId,
+            request.body,
+          ),
+          [request.params.personId],
         ),
-      }),
     );
 
     app.delete(
@@ -140,25 +147,25 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
 
     app.delete(
       "/api/people/:personId/draft",
-      { schema: { params: personParams, response: saved } },
-      async (request) => ({
-        changeSetId: await people.discardDraft(
+      { schema: { params: personParams, response: savedPeople } },
+      async (request) =>
+        people.answer(
           request.actor,
-          request.params.personId,
+          await people.discardDraft(request.actor, request.params.personId),
+          [request.params.personId],
         ),
-      }),
     );
 
     // Sends a rejected draft for approval again, unchanged.
     app.delete(
       "/api/people/:personId/draft/rejection",
-      { schema: { params: personParams, response: saved } },
-      async (request) => ({
-        changeSetId: await people.resubmitDraft(
+      { schema: { params: personParams, response: savedPeople } },
+      async (request) =>
+        people.answer(
           request.actor,
-          request.params.personId,
+          await people.resubmitDraft(request.actor, request.params.personId),
+          [request.params.personId],
         ),
-      }),
     );
 
     app.post(

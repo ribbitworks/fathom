@@ -186,7 +186,7 @@ export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
         `/api/people/${id}`,
         valued({ [fieldId]: kind.value }),
       );
-      expect(saved.json()).toEqual({ changeSetId: null });
+      expect(saved.json<{ changeSetId: null }>().changeSetId).toBeNull();
     });
 
     it("are refused in a column of another type", async () => {

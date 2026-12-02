@@ -337,12 +337,12 @@ describe("people's notes", () => {
     const drafted = await send(cookie, "PATCH", `/api/people/${id}`, {
       notes: { [field.id]: kind },
     });
-    expect(drafted.json()).toEqual({ changeSetId: null });
+    expect(drafted.json<{ changeSetId: null }>().changeSetId).toBeNull();
     await approve([id]);
     const live = await send(cookie, "PATCH", `/api/people/${id}`, {
       notes: { [field.id]: kind },
     });
-    expect(live.json()).toEqual({ changeSetId: null });
+    expect(live.json<{ changeSetId: null }>().changeSetId).toBeNull();
   });
 
   it("come back when removing one is undone", async () => {

@@ -246,7 +246,7 @@ describe("changing and deleting people", () => {
       values: { [field.id]: [String(choices[0]?.id)] },
     });
     const same = await send(cookie, "PATCH", `/api/people/${id}`, {});
-    expect(same.json()).toEqual({ changeSetId: null });
+    expect(same.json<{ changeSetId: null }>().changeSetId).toBeNull();
     await send(cookie, "PATCH", `/api/people/${id}`, {
       values: { [field.id]: [] },
     });
