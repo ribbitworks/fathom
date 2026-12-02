@@ -9,7 +9,13 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { grid, openAllocations, seesAllocations } from "./test-capacity.tsx";
 import { noStreams } from "./test-drafts-page.tsx";
-import { choices, feature, plan } from "./test-projects-page.tsx";
+import {
+  activity,
+  choices,
+  feature,
+  plan,
+  withRelease,
+} from "./test-projects-page.tsx";
 import { bodyOf, gridNow } from "./test-support.tsx";
 
 const offlineSync = {
@@ -18,8 +24,16 @@ const offlineSync = {
 };
 const allocates = [...seesAllocations, "allocations:edit", "plan:view"];
 
+// An activity of the fictional release, which its list names under it.
+const hardening = activity({
+  id: crypto.randomUUID(),
+  name: "Hardening",
+  releaseId: "30000000-0000-4000-8000-000000000001",
+});
+
 const workAnswers = {
-  "GET /api/projects": () => Response.json(plan({ features: [offlineSync] })),
+  "GET /api/projects": () =>
+    Response.json(plan({ features: [offlineSync], activities: [hardening] })),
   "GET /api/projects/choices": choices,
   "GET /api/release-streams": noStreams,
 };
@@ -35,6 +49,14 @@ const open = (
 
 const rowOf = (name: string) =>
   screen.getByText(name).closest("tr") as HTMLElement;
+
+async function chooseWork(region: HTMLElement) {
+  const [work] = within(region).getAllByLabelText("Work");
+  await userEvent.click(work as HTMLElement);
+  await userEvent.click(
+    await screen.findByRole("option", { name: /Offline Sync/u }),
+  );
+}
 
 async function openNew(name: string) {
   await grid();
@@ -137,5 +159,93 @@ describe("New allocation from a row's menu", () => {
         "This person starts in 2027-04. Choose a first month from then on.",
       ),
     ).toBeDefined();
+  });
+
+  it("shows the server's refusal of a last month under To", async () => {
+    open(() =>
+      Response.json(
+        {
+          error:
+            "This person's last month is 2027-04. Choose a last month by then.",
+          field: "to",
+        },
+        { status: 400 },
+      ),
+    );
+    const region = await openNew("Casey Fictional");
+    const form = within(region);
+    await chooseWork(region);
+    await userEvent.type(form.getByLabelText("To (optional)"), "202706");
+    await userEvent.click(form.getByRole("button", { name: "Add" }));
+    expect(
+      await form.findByText(
+        "This person's last month is 2027-04. Choose a last month by then.",
+      ),
+    ).toBeDefined();
+    expect(document.activeElement).toBe(form.getByLabelText("To (optional)"));
+  });
+
+  it("asks before discarding work chosen, and keeps the form on Keep adding", async () => {
+    open();
+    const region = await openNew("Casey Fictional");
+    const form = within(region);
+    await chooseWork(region);
+    await userEvent.click(form.getByRole("button", { name: "Cancel" }));
+    const question = await screen.findByRole("dialog", {
+      name: "Discard the new allocation?",
+    });
+    await userEvent.click(
+      within(question).getByRole("button", { name: "Keep adding" }),
+    );
+    expect(
+      screen.getByRole("region", { name: "New allocation" }),
+    ).toBeDefined();
+    await userEvent.click(form.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(
+      within(
+        await screen.findByRole("dialog", {
+          name: "Discard the new allocation?",
+        }),
+      ).getByRole("button", { name: "Discard" }),
+    );
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("region", { name: "New allocation" }),
+      ).toBeNull();
+    });
+  });
+
+  it("closes at once with nothing entered", async () => {
+    open();
+    const form = within(await openNew("Casey Fictional"));
+    await userEvent.click(form.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("region", { name: "New allocation" }),
+      ).toBeNull();
+    });
+  });
+
+  it("finds work by what's under its name, such as an activity's release, and nothing for other words", async () => {
+    openAllocations("", {
+      permissions: allocates,
+      more: {
+        ...workAnswers,
+        "GET /api/release-streams": withRelease["GET /api/release-streams"],
+      },
+    });
+    const form = within(await openNew("Casey Fictional"));
+    const [work] = form.getAllByLabelText("Work");
+    await userEvent.type(work as HTMLElement, "Fictional Release");
+    expect(
+      (await screen.findAllByRole("option")).map(
+        ({ textContent }) => textContent,
+      ),
+    ).toEqual(["HardeningFictional Release"]);
+    await userEvent.clear(work as HTMLElement);
+    await userEvent.type(work as HTMLElement, "Nowhere");
+    await waitFor(() => {
+      expect(screen.queryAllByRole("option")).toEqual([]);
+    });
   });
 });

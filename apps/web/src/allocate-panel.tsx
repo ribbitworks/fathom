@@ -5,8 +5,15 @@
 // picked from the features and activities, grouped, each with its feature team, and an activity's
 // release or project, dimmed under it.
 
-import { type AllocationChange, allocationPercentages } from "@fathom/shared";
 import {
+  type AllocationChange,
+  allocationPercentages,
+  matchesWords,
+  searchWords,
+} from "@fathom/shared";
+import {
+  type ComboboxParsedItemGroup,
+  type ComboboxParsedItem,
   SegmentedControl,
   Select,
   Stack,
@@ -15,10 +22,10 @@ import {
 } from "@mantine/core";
 import { useEffect, useRef, useState } from "react";
 import type { Refusal } from "./api.ts";
-import { MonthInput } from "./day-input.tsx";
+import { OptionWords } from "./choice-picker.tsx";
+import { MonthInput, monthNeeded, monthProblem } from "./day-input.tsx";
 import { noOthers } from "./new-plan-record-panel.tsx";
 import { NewRecordPanel } from "./new-record-panel.tsx";
-import { wholeList } from "./theme.ts";
 
 // A feature or an activity that can be allocated, as the picker offers it.
 export interface WorkOption {
@@ -122,8 +129,20 @@ export function allocationRequest(
   const work = works.find(({ value }) => value === entered.work);
   const problems: Refused = {
     ...(work === undefined ? { work: workNeeded } : {}),
+    ...(entered.from === undefined
+      ? { from: entered.typedFrom ? monthProblem : monthNeeded }
+      : {}),
+    ...(entered.typedTo && entered.to === undefined
+      ? { to: monthProblem }
+      : {}),
   };
-  if (work === undefined || entered.from === undefined) return { problems };
+  if (
+    work === undefined ||
+    entered.from === undefined ||
+    problems.to !== undefined
+  ) {
+    return { problems };
+  }
   if (entered.to !== undefined && entered.to < entered.from) {
     return { problems: { to: lastBeforeFirst } };
   }
@@ -143,13 +162,48 @@ export function allocationRequest(
   };
 }
 
+// Whether anything has been entered beyond what the form opened with, so leaving it asks first.
+export const enteredAny = (entered: Entered, from: string): boolean =>
+  entered.work !== null ||
+  entered.percentage !== allPercent ||
+  entered.from !== from ||
+  entered.typedTo;
+
+const allPercent = 100;
+
+// A work option's words, as every list of choices draws them.
+const describedOf = (value: string, works: readonly WorkOption[]) => {
+  // Each option drawn is one of the works.
+  const work = works.find((each) => each.value === value) as WorkOption;
+  return { label: work.label, description: work.description || undefined };
+};
+
+// The work whose name or description holds the words typed, under its group's heading.
+function filteredWork(
+  options: ComboboxParsedItem[],
+  search: string,
+  works: readonly WorkOption[],
+): ComboboxParsedItem[] {
+  const wanted = searchWords(search);
+  // The list is always of groups, as the form gives it.
+  return (options as ComboboxParsedItemGroup[]).flatMap((group) => {
+    const items = group.items.filter((item) => {
+      const { label, description = "" } = describedOf(item.value, works);
+      return matchesWords(`${label} ${description}`, wanted);
+    });
+    return items.length === 0 ? [] : [{ ...group, items }];
+  });
+}
+
 export function NewAllocationPanel({
   panelId,
   allocated,
   from,
   works,
   narrow,
+  saving,
   onAllocate,
+  onEntered,
   onCancel,
 }: {
   panelId: string;
@@ -158,23 +212,31 @@ export function NewAllocationPanel({
   from: string;
   works: readonly WorkOption[];
   narrow: boolean;
-  // Saves the change, given what to do with the server's refusal: name it under From, saying
+  // While the change is being saved, so Add can't send it again.
+  saving: boolean;
+  // Saves the change, given what to do with the server's refusal: name it under its month, saying
   // whether the form is still shown to.
   onAllocate: (
     change: AllocationChange,
     refused: (refusal: Refusal) => boolean,
   ) => void;
+  // Told whether anything has been entered, so leaving the form may ask first.
+  onEntered: (entered: boolean) => void;
   onCancel: () => void;
 }) {
   const [entered, setEntered] = useState<Entered>({
     work: null,
-    percentage: 100,
+    percentage: allPercent,
     from,
     to: undefined,
     typedFrom: true,
     typedTo: false,
   });
   const [problems, setProblems] = useState<Problems>({});
+  const hasEntered = enteredAny(entered, from);
+  useEffect(() => {
+    onEntered(hasEntered);
+  }, [hasEntered, onEntered]);
   // The cursor starts in Work, the first field to fill, the person being filled in.
   const workBox = useRef<HTMLInputElement>(null);
   useEffect(() => {
@@ -190,7 +252,7 @@ export function NewAllocationPanel({
       panelId={panelId}
       title="New allocation"
       narrow={narrow}
-      saving={false}
+      saving={saving}
       table={{
         recordProblem: () => undefined,
         // Add asks for it only once nothing is refused, when the form holds a whole change.
@@ -201,10 +263,7 @@ export function NewAllocationPanel({
       kind="allocation"
       values={{}}
       others={noOthers}
-      unfinished={
-        (entered.typedFrom && entered.from === undefined) ||
-        (entered.typedTo && entered.to === undefined)
-      }
+      unfinished={false}
       withRefused={() => {
         setTried(true);
         return "problems" in asked
@@ -223,8 +282,10 @@ export function NewAllocationPanel({
       }}
       onAdd={(change) => {
         setProblems({});
-        onAllocate(change, ({ reason }) => {
-          setProblems({ from: reason });
+        onAllocate(change, ({ reason, field }) => {
+          const at = field === "to" ? "to" : "from";
+          setProblems({ [at]: reason });
+          document.getElementById(`${panelId}-${at}`)?.focus();
           return true;
         });
       }}
@@ -233,7 +294,6 @@ export function NewAllocationPanel({
       <Stack gap="md">
         <TextInput label="Person" value={allocated.name} readOnly />
         <Select
-          {...wholeList}
           label="Work"
           ref={workBox}
           searchable
@@ -246,13 +306,10 @@ export function NewAllocationPanel({
           })}
           value={entered.work}
           error={problems.work}
+          // Found by its name or what's under it, such as its feature team, as every list is.
+          filter={({ options, search }) => filteredWork(options, search, works)}
           renderOption={({ option }) => (
-            <div>
-              <Text size="sm">{option.label}</Text>
-              <Text size="xs" c="dimmed">
-                {works.find(({ value }) => value === option.value)?.description}
-              </Text>
-            </div>
+            <OptionWords option={describedOf(option.value, works)} />
           )}
           onChange={(work) => {
             enter({ work });
@@ -278,6 +335,7 @@ export function NewAllocationPanel({
           />
         </div>
         <MonthInput
+          id={`${panelId}-from`}
           label="From"
           value={entered.from}
           shown={tried}
@@ -287,6 +345,7 @@ export function NewAllocationPanel({
           }}
         />
         <MonthInput
+          id={`${panelId}-to`}
           label="To (optional)"
           value={entered.to}
           required={false}

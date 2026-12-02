@@ -28,7 +28,7 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
 
 - **Shared table:** grouped one level deep, since each row is made for its group.
 - **Rows:** one per person and planned hire, frozen on the left, in one list at first; Group by offers None, Manager and Feature team, and Allocated to on Allocations.
-  - Planned hires are named by their position and ID in grey when they have no name, and their months before the one they're expected in are shaded. Allocations is read only for everyone.
+  - Planned hires are named by their position and ID in grey when they have no name, and their months before the one they're expected in are shaded. Allocations is read only but for New allocation in a row's menu, for roles that allocate.
   - Planned hires sit under their manager by Manager. By Feature team, a hire sits under each team it is on in the months shown, as a person does, and its cells on Feature teams name its teams from the month it joins. Allocations also puts it under No feature team for the months it's on none, as it does a person.
   - A group's heading counts each kind it holds, as People's count does, such as 2 people, 1 planned hire.
   - A role that doesn't see People has no planned hires' rows.
@@ -62,7 +62,13 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
 
 ## Allocations
 
-- **Read only:** allocating from the grid is planned, below.
+- **New allocation:** each row's ⋯ offers it to roles with Edit Allocations and Personal data view, once the features and activities are read. It opens the shared New form beside the grid, with Person filled in and read only, Work, Percentage, From and To (optional).
+  - **Work:** a searchable list of the features and activities, under a heading each, features first, every one but those only drafted to be added; each with its feature team under its name, an activity's release or project first. Typing finds one by its name or what's under it.
+  - **Percentage:** a switch of the six shares, starting at 100%.
+  - **From:** the current month, or the row's first month in its person's employment from then, such as a planned hire's expected month. **To** is optional.
+  - **Refused:** Work needed under Work; a month missing or half typed under its box; a last month before the first under To; the server's refusal of a month outside employment under From or To, with the cursor put there.
+  - **Saved:** at once, as the allocation's draft, closing the form; Cmd+Z undoes it. Leaving it with anything entered asks Discard the new allocation?
+- **Still to come:** a cell's pencil and Enter, an allocation's details, warnings and deciding drafts from the row, below.
 - **Rows:** someone under several managers or feature teams in the months shown has a row under each, holding only that group's months and blank in the rest. Under No feature team, a row holds the months they were employed on none.
 - **Allocated to:** Group by offers it on Allocations alone, beside Manager and Feature team, to roles with Configuration View: a heading per feature or activity, by name, an activity's naming its project or release, then Not allocated.
   - Someone has a row under each feature or activity they're allocated to, in any month, holding every month but showing its line alone. Features, or activities, the reader can't read are one heading of their kind, with no Effort, Allocated or Remaining.
@@ -107,6 +113,6 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
 - **Schedule picker on the grid tabs:** after the search, kept in the address and saved views; the first schedule by default, with no lines while there are none.
   - Each cycle's end is a thin upright line labelled with its name.
   - Each release is a line on its Ships on day.
-- **Allocating:** from a cell or a row's menu, by picking a feature or an activity, a percentage, a from month and an optional to month ([issue #206](https://github.com/ribbitworks/fathom/issues/206)).
+- **Allocating from a cell:** a cell's pencil or Enter opening New allocation from that month, and an allocation's details, with Change and End ([issue #206](https://github.com/ribbitworks/fathom/issues/206)).
 - **Allocation warnings:** an allocation left outside someone's employment by a date change shows its warning.
   - A Warnings filter shows only the rows that have any.

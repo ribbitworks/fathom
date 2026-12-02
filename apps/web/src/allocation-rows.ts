@@ -130,14 +130,15 @@ export function allocatableIn(row: AllocationRow, month: string): boolean {
   return holdsMonth(row, month) && !row.outside.has(month);
 }
 
-// The month New allocation starts from: the current month, or the row's first month from then that
-// can be allocated, such as a planned hire's expected month, among the months given.
+// The month New allocation starts from: the current month, or the row's first month from then in
+// its person's employment, such as a planned hire's expected month, among the months given; a row
+// under a group holding only some of their months starts from the current month all the same.
 export const firstAllocatable = (
   row: AllocationRow,
   months: readonly string[],
   current: string,
 ): string =>
-  months.find((month) => month >= current && allocatableIn(row, month)) ??
+  months.find((month) => month >= current && !row.outside.has(month)) ??
   current;
 
 // What a line of an allocation's names, with the hours a whole month of its person's time gives.

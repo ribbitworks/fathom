@@ -17,8 +17,8 @@ export class RequestError extends Error {
 }
 
 export class BadRequestError extends RequestError {
-  constructor(message: string) {
-    super(400, message);
+  constructor(message: string, field?: string) {
+    super(400, message, field);
   }
 }
 

@@ -11,6 +11,7 @@ import {
 } from "@fathom/shared";
 import { type Refusal, sendJsonFor } from "./api.ts";
 import { allocationsQuery } from "./allocation-months.tsx";
+import { pendingId } from "./grid-drafts.ts";
 import { useSaving } from "./saving.ts";
 
 const sameAllocation = (
@@ -39,7 +40,7 @@ export function withAllocationChange(
       allocations: [
         ...data.allocations,
         {
-          id: `pending-${crypto.randomUUID()}`,
+          id: pendingId(),
           personId: change.personId ?? null,
           plannedHireId: change.plannedHireId ?? null,
           featureId: change.featureId ?? null,
@@ -91,11 +92,14 @@ export function useAllocating(blocked: boolean) {
       name,
       onRefused,
       onSaved,
+      onFailed,
     }: {
       name: string;
       onRefused: (refusal: Refusal) => boolean;
       // Once saved, such as closing the form.
       onSaved: () => void;
+      // Once refused or failed, such as letting the form be added again.
+      onFailed: () => void;
     },
   ) => {
     save({
@@ -106,6 +110,7 @@ export function useAllocating(blocked: boolean) {
         undoable(changeSetId, before);
         onSaved();
       },
+      onFailed,
       onRefused,
       about: "from",
     });

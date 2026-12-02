@@ -528,8 +528,10 @@ export async function changeAllocation(
     }
     const outside = outsideOf(changedSpans(before, months), bounds);
     if (outside !== undefined) {
+      // About the last month after someone's end, else the first month before their start.
       throw new BadRequestError(
         draftingRefusal(outside, change.personId !== undefined),
+        "after" in outside ? "to" : "from",
       );
     }
     return saveRecordDraft(

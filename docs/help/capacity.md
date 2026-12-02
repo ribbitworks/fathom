@@ -123,7 +123,7 @@ If your role allocates people, such as an Engineering Manager or Director:
 1. Under **To (optional)**, type the last month, or leave it empty for no end.
 1. Select **Add**.
 
-A month before someone starts, or after they leave, is refused under **From**, with the month they start or leave.
+A month before someone starts, or after they leave, is refused under **From** or **To**, with the month they start or leave.
 
 You're done when the work shows in the row's months, with a dot for your draft.
 
