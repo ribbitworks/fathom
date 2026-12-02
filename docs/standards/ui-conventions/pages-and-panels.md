@@ -90,7 +90,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
   - **Example:** Any seeded person's details beside People.
 - **A panel's menu:** A record's details panel has a ⋯ at its top, before its close ×, named Actions for the record.
   - **The same menu:** it opens the menu of the record's row on its table, less Show details: the same items, words and order, such as Copy link, Approve draft…, Reject draft…, Publish draft…, Resubmit and Discard draft.
-  - **Acting:** each item does what it does from the row, and focus stays in the panel.
+  - **Acting:** each item does what it does from the row, and focus stays in the panel: once a dialog one of the table's own items opened closes, such as Edit… or Change class…, it goes back to the ⋯.
   - **A record that goes:** Discarding the draft that added the record takes it away, so focus goes to the table. On the Drafts page, discarding any draft takes its row away, so focus goes to the table too.
   - **Esc:** Esc closes the menu alone, keeping the panel open, as it does any dropdown open in a panel, such as a select's choices; the next Esc closes the panel. `SidePanelFrame` in `apps/web/src/side-panel.tsx` leaves an Esc that closes a dropdown to it.
   - **Nothing to offer:** A panel whose record's row would offer only Show details has no ⋯.
@@ -98,7 +98,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
     - **Drawn by:** `PanelButtons` in `apps/web/src/record-details.tsx`, used by a role's, an account's, a draft's and a data class's details, with `ReasonedButton` in `apps/web/src/turned-off.tsx` for one turned off with its reason under it.
     - **Example:** On Roles, as the Administrator, open Engineering Director's details: Edit… is under Grants.
   - **Panels with their own:** A list's panel on the Lists page keeps its own menu of the list's drafts, and a feature team's panel on the Org chart its buttons at its foot, since neither is a shared table's record. A person's details beside the Org chart, which has no table, have none.
-  - **Drawn by:** `usePanelMenu` in `apps/web/src/panel-menu.tsx`, on `PanelMoreMenu` there, which draws every ⋯ menu in a panel, placed by `RecordPanel` in `apps/web/src/record-details.tsx` and `DraftPanel` in `apps/web/src/drafts-panel.tsx`, with the items from the table beside it, `RecordGrid`, by `panelMenuItems` in `apps/web/src/row-menus.tsx`, the one piece the row's menu draws.
+  - **Drawn by:** `usePanelMenu` in `apps/web/src/panel-menu.tsx`, its ⋯ named by `panelMenuId` there for focus to go back to, on `PanelMoreMenu` there, which draws every ⋯ menu in a panel, placed by `RecordPanel` in `apps/web/src/record-details.tsx` and `DraftPanel` in `apps/web/src/drafts-panel.tsx`, with the items from the table beside it, `RecordGrid`, by `panelMenuItems` in `apps/web/src/row-menus.tsx`, the one piece the row's menu draws.
   - **Example:** On People, as the Engineering Operations Manager, open Mariana Metz's details and select its ⋯.
 - **Follow the Person panel:** Every record's details follow Person details: the record's name and draft mark at the top, then headed sections of its own rows, then the columns an organization added, under Columns, then any sections about the records it links to, such as a person's Reporting and Feature teams. A panel never mixes in another layout, such as labels over form fields.
   - **Labels:** A label sits beside its value while the panel is wide and over it once narrow. The labels form a column as wide as the section's longest, up to half the panel, so none wraps.
@@ -111,7 +111,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
   1. **Under Details:** The table's columns, with What changes in its full form.
   1. **Under Approved with it, or Waiting on it once rejected:** The other drafts that deciding it takes along.
   1. **On Not published, under Linked to:** The user's own changes it is published and discarded with.
-  1. **Then Approve… and Reject…:** While the role may decide it now, or else a dimmed line saying why not, such as Back with its maker to change and resubmit.
+  1. **Then Approve draft… and Reject draft…:** While the role may decide it now, or else a dimmed line saying why not, such as Back with its maker to change and resubmit.
   1. **Last:** A link to its record on its own page.
   - **Drawn by:** `DraftPanel` in `apps/web/src/drafts-panel.tsx`, on `RecordSection`, `Row` and `RecordLinkList` in `apps/web/src/record-details.tsx`. The reasons' words come from `apps/web/src/draft-details.tsx`, which the row's menu shares.
   - **Example:** On the Drafts page's To decide tab, the details of Silje Holm-Schrøder's draft, approved with the new list, column and choice it uses.

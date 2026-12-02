@@ -135,7 +135,7 @@ describe.each(["person", "feature"] as const)(
       expect(
         within(
           document.getElementById(draftPanelId) as HTMLElement,
-        ).queryByRole("button", { name: "Approve…" }),
+        ).queryByRole("button", { name: "Approve draft…" }),
       ).toBeNull();
     });
 

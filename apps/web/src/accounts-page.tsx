@@ -54,9 +54,15 @@ import {
   type AccountRow,
   accountRows,
   accountsTable,
+  activeWord,
 } from "./accounts-table.tsx";
-import { AccountPanel, accountPanelId } from "./accounts-panel.tsx";
+import {
+  type AccountAction,
+  AccountPanel,
+  accountPanelId,
+} from "./accounts-panel.tsx";
 import { LiveRecordGrid } from "./live-record-grid.tsx";
+import { recordMenu } from "./row-menus.tsx";
 import { useNarrow } from "./side-panel.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import type { View } from "./table-view.ts";
@@ -610,6 +616,8 @@ export function AccountsPage({
     open,
     close: closeDialog,
     forget,
+    next,
+    returnFocus,
   } = useDialogState<Dialog>();
   const [busy, setBusy] = useState(false);
   const views = useSavedViews({
@@ -627,38 +635,73 @@ export function AccountsPage({
     closeDialog();
   };
   const all = accounts.data ?? [];
+  const actionsFor = (account: Account): AccountAction[] => {
+    const own = account.id === user.id;
+    const deactivateRefused =
+      roles.data !== undefined &&
+      refusedChanges(
+        account,
+        account.roles.map(({ id }) => id),
+        all,
+        roles.data,
+      ).deactivating
+        ? lastAccountManagerWords
+        : undefined;
+    return [
+      {
+        key: "edit",
+        label: "Edit…",
+        act: (focusBack) => {
+          open({ kind: "edit", account, own, accounts: all }, focusBack);
+        },
+      },
+      // One's own password is changed with the current one, from the account menu.
+      ...(own
+        ? []
+        : [
+            {
+              key: "reset-password",
+              label: "Reset password…",
+              act: (focusBack?: () => void) => {
+                open({ kind: "password", account }, focusBack);
+              },
+            },
+          ]),
+      {
+        key: "change-active",
+        label: activeWord(account),
+        act: (focusBack) => {
+          open({ kind: "active", account, own }, focusBack);
+        },
+        reason: deactivateRefused,
+        takesAway: account.active,
+      },
+    ];
+  };
   const table = accountsTable({
     accounts: all,
     ownId: user.id,
     onOpen: (account) => {
       onOpen(account.id);
     },
+    ...(canManage
+      ? {
+          menuItems: (row: AccountRow, focusBack: (() => void) | undefined) =>
+            recordMenu<AccountRow>(
+              actionsFor(row.account).map(
+                ({ label, act, reason, takesAway }) => [
+                  label,
+                  () => {
+                    act(focusBack);
+                  },
+                  { reason, takesAway },
+                ],
+              ),
+            )(row, focusBack),
+        }
+      : {}),
   });
   const rows = accountRows(all);
-  const actionsFor = (account: Account) => {
-    const own = account.id === user.id;
-    return {
-      edit: () => {
-        open({ kind: "edit", account, own, accounts: all });
-      },
-      resetPassword: () => {
-        open({ kind: "password", account });
-      },
-      changeActive: () => {
-        open({ kind: "active", account, own });
-      },
-      deactivateRefused:
-        roles.data !== undefined &&
-        refusedChanges(
-          account,
-          account.roles.map(({ id }) => id),
-          all,
-          roles.data,
-        ).deactivating
-          ? lastAccountManagerWords
-          : undefined,
-    };
-  };
   const details = (row: AccountRow, onClose: () => void) => ({
     key: "account",
     id: accountPanelId,
@@ -714,6 +757,7 @@ export function AccountsPage({
       {views.dialogs}
       <Modal
         opened={opened}
+        returnFocus={returnFocus}
         // The dialogs that list every role, with what each is for, have room for them.
         size={
           dialog?.kind === "create" || dialog?.kind === "edit" ? "lg" : "md"
@@ -736,7 +780,7 @@ export function AccountsPage({
             dialog={dialog}
             onDone={close}
             onBusy={setBusy}
-            onOpen={open}
+            onOpen={next}
           />
         )}
       </Modal>

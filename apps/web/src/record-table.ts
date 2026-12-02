@@ -3,6 +3,7 @@
 // What a page gives the shared table: its records and their drafts, its columns, what it does
 // with them, and the props the table takes.
 
+import type { MenuPlace } from "./menu-offer.ts";
 import type { Refusal } from "./api.ts";
 import type { Adding } from "./choice-picker.tsx";
 import type {
@@ -357,8 +358,13 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
     rejectedOf?: string | undefined;
   };
   // What else a record's menu offers, after its columns' own items, such as showing its details,
-  // given where focus goes once an item has acted from a row, or none from a panel, where it stays.
-  menuItems?: (record: Rec, focusBack: (() => void) | undefined) => ReactNode;
+  // given where focus goes once an item has acted (back to the row, or to the panel's ⋯), or none
+  // where the menu's items are only counted, and where the menu is.
+  menuItems?: (
+    record: Rec,
+    focusBack: (() => void) | undefined,
+    place: MenuPlace,
+  ) => ReactNode;
   // Each record's key, for a table whose records have keys, or none for a row with no key: its
   // menu offers Copy link, and typing the key in the search finds the record.
   keyOf?: (record: Rec) => RecordKeyOf | undefined;

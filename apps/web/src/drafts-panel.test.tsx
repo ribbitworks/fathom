@@ -198,18 +198,21 @@ describe("a draft's details", () => {
   it("approves or rejects a draft this role may decide now", async () => {
     const actions = deciding();
     show({ actions });
-    await userEvent.click(screen.getByRole("button", { name: "Approve…" }));
-    await userEvent.click(screen.getByRole("button", { name: "Reject…" }));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Approve draft…" }),
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Reject draft…" }),
+    );
     expect(actions.approve).toHaveBeenCalledOnce();
     expect(actions.reject).toHaveBeenCalledOnce();
   });
 
   it("offers no approval of a draft this account changed, saying why", () => {
     show({ one: entry({ needsOtherApprover: true }), actions: deciding() });
-    expect(screen.getByRole("button", { name: "Approve…" })).toHaveProperty(
-      "disabled",
-      true,
-    );
+    expect(
+      screen.getByRole("button", { name: "Approve draft…" }),
+    ).toHaveProperty("disabled", true);
     expect(screen.getByText("Needs another approver")).toBeDefined();
   });
 
@@ -247,7 +250,7 @@ describe("a draft's details", () => {
   ] as const)("says why a draft %s can't be decided", (_case, given, why) => {
     show(given);
     expect(screen.getByText(why)).toBeDefined();
-    expect(screen.queryByRole("button", { name: "Approve…" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Approve draft…" })).toBeNull();
   });
 
   it("gives no reason beside a decision this role may make now", () => {

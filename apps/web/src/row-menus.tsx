@@ -35,46 +35,60 @@ import {
 } from "./menu-offer.ts";
 import type { DraftOf, GridRecord } from "./record-table.ts";
 import { MoreButton, RowControls, actionsFor } from "./row-controls.tsx";
+import { focusSoon } from "./focus.ts";
+import { panelMenuId } from "./panel-menu.tsx";
 
 // The line at the top of a record's row menu saying who is changing it. A table's own item that
 // waits for them gives this line as its reason.
 export const rowHeldNoteId = (recordId: string) => `${recordId}-held`;
 
 // A table's own item in a record's menu, by its words and what it does to the record, given where
-// focus goes once it has acted, or left out where it does nothing.
+// focus goes once it has acted, or left out where it does nothing; turned off, with why under it,
+// while it has a reason, and red where it removes or deactivates, as Remove is.
 type OwnItem<Rec> =
   ((record: Rec, focusBack: (() => void) | undefined) => void) | undefined;
+
+interface OwnItemLook {
+  reason?: string | undefined;
+  takesAway?: boolean | undefined;
+}
 
 function menuItem<Rec extends GridRecord>(
   label: string,
   onClick: OwnItem<Rec>,
+  { reason, takesAway = false }: OwnItemLook,
   record: Rec,
   focusBack: (() => void) | undefined,
 ): ReactNode {
   return (
     onClick !== undefined && (
-      <Menu.Item
+      <ReasonedItem
+        reason={reason}
+        {...(takesAway ? { color: "red" } : {})}
         onClick={() => {
           onClick(record, focusBack);
         }}
       >
         {label}
-      </Menu.Item>
+      </ReasonedItem>
     )
   );
 }
 
 export const recordMenu =
-  <Rec extends GridRecord>(items: readonly [string, OwnItem<Rec>][]) =>
+  <Rec extends GridRecord>(
+    items: readonly (readonly [string, OwnItem<Rec>, OwnItemLook?])[],
+  ) =>
   (record: Rec, focusBack?: () => void): ReactNode =>
     !isPending(record) &&
-    items.map(([label, onClick]) => (
+    items.map(([label, onClick, look = {}]) => (
       <Fragment key={label}>
-        {menuItem(label, onClick, record, focusBack)}
+        {menuItem(label, onClick, look, record, focusBack)}
       </Fragment>
     ));
 
-const draftItemLabel = (verb: string, of: string | undefined) => {
+// Names whose draft it is where it isn't the record's own, such as a release's on a cycle's row.
+export const draftItemLabel = (verb: string, of: string | undefined) => {
   const draft = of === undefined ? "draft" : `${of}'s draft`;
   return `${verb} ${draft}…`;
 };
@@ -211,7 +225,9 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
         ? () => {
             backToTable();
           }
-        : undefined,
+        : () => {
+            focusSoon(panelMenuId(record.id));
+          },
     );
     return (
       <>

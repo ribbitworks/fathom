@@ -627,10 +627,10 @@ describe("the table of schedules", () => {
       menuItems: retire,
     });
     const row = rowOf(fictionalStream());
-    expect([withMenu.menuItems?.(row, undefined), table().menuItems]).toEqual([
-      "Retire",
-      undefined,
-    ]);
+    expect([
+      withMenu.menuItems?.(row, () => undefined, "row"),
+      table().menuItems,
+    ]).toEqual(["Retire", undefined]);
   });
 
   it("names the features of the current cycle as drafted, and as live in its Live row, marked where a draft moves the cycle", () => {

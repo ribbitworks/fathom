@@ -92,7 +92,11 @@ describe("who sees the Accounts page", () => {
       within(panel)
         .getAllByRole("button")
         .map((button) => button.getAttribute("aria-label")),
-    ).toEqual(["Close details", "#ACCOUNT-1, copy link or key"]);
+    ).toEqual([
+      "Actions for Fictional Planner",
+      "Close details",
+      "#ACCOUNT-1, copy link or key",
+    ]);
     expect(fetch).not.toHaveBeenCalledWith("/api/roles", expect.anything());
   });
 
@@ -191,7 +195,7 @@ describe("the list of accounts", () => {
       within(panel)
         .getAllByRole("button")
         .map(({ textContent }) => textContent),
-    ).toEqual(["", "#ACCOUNT-1", "Edit…", "Deactivate…"]);
+    ).toEqual(["", "", "#ACCOUNT-1", "Edit…", "Deactivate…"]);
   });
 
   it("shows an account left without a role as holding none, and asks for one before saving it", async () => {

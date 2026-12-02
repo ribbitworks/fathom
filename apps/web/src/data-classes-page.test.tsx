@@ -562,7 +562,9 @@ describe("an item's details", () => {
       expect(detailValue("Class", panel)).toBe("General");
     });
     await waitFor(() => {
-      expect(document.activeElement?.id).toBe("data-class-panel-title");
+      expect(document.activeElement).toBe(
+        within(panel).getByRole("button", { name: "Actions for End date" }),
+      );
     });
   });
 

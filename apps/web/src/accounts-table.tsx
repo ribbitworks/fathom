@@ -125,6 +125,9 @@ export function accountColumns(
   ];
 }
 
+export const activeWord = (account: Pick<Account, "active">) =>
+  account.active ? "Deactivate…" : "Reactivate…";
+
 // Made once, so the table's Key column is made again only when the accounts change.
 const accountKeyOf = (row: AccountRow): RecordKeyOf => ({
   kind: "account",
@@ -136,10 +139,12 @@ export function accountsTable({
   accounts,
   ownId,
   onOpen,
+  menuItems,
 }: {
   accounts: readonly Account[];
   ownId: string;
   onOpen: (account: Account) => void;
+  menuItems?: RecordTable<AccountRow, never, undefined>["menuItems"];
 }): RecordTable<AccountRow, never, undefined> {
   const shownColumns = accountColumns(accounts, ownId);
   return {
@@ -158,6 +163,7 @@ export function accountsTable({
     showDetails: (row) => {
       onOpen(row.account);
     },
+    ...(menuItems === undefined ? {} : { menuItems }),
     keyOf: accountKeyOf,
   };
 }
