@@ -78,11 +78,11 @@ export interface Table {
 
 const rulesOf = (table: Table) => viewTables[table.name];
 
-// A table and its columns, with those the viewer, if given, sees in drafts too.
+// A table and its columns, with those the viewer sees in drafts too.
 export async function readTable(
   reader: Reader,
   name: ViewTable,
-  viewer?: string,
+  viewer: string,
 ): Promise<Table> {
   // The table is always one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection

@@ -45,8 +45,8 @@ export interface ViewColumns {
 
 export interface ViewTableRules {
   opens: PageNeeds;
-  // Given a viewer, with the columns they see in drafts too.
-  columns(reader: Reader, viewer?: string): Promise<ViewColumns>;
+  // With the columns the viewer sees in drafts too.
+  columns(reader: Reader, viewer: string): Promise<ViewColumns>;
   // Groupings whose headings show data of a class beyond their column, with how they are named.
   groupingNeeds?: ReadonlyMap<string, { view: ClassifiedView; name: string }>;
 }
@@ -69,7 +69,7 @@ export const viewTables: Record<ViewTable, ViewTableRules> = {
     columns: async (reader, viewer) => ({
       classed: new Map([
         ...columnClasses(await readColumns(reader)),
-        ...(viewer === undefined ? [] : await draftedColumns(reader, viewer)),
+        ...(await draftedColumns(reader, viewer)),
       ]),
       open: false,
     }),
