@@ -7,7 +7,6 @@ import {
   type Customer,
   activityColumnKeys,
   draftRemoves,
-  type Feature,
   featureColumnKeys,
   type Meaning,
   planColumnNames,
