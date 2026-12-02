@@ -279,7 +279,7 @@ To give a note opened under the details the whole height, select **Maximize**, t
 
 The counts include every row the table shows, planned hires too, but not someone drafted to be removed. So a search or a filter changes them. The last row, **All**, counts every row.
 
-A **Text** column counts as **Populated** and **Empty**, and isn't offered once it's required, since every row is then populated. A **Date** column, and **Start**, count by month, earliest first, then **No date**. A **Record** column counts a row for each record linked, then **Empty**; a person linked to several counts under each.
+A **Text** column counts as **Populated** and **Empty**, and isn't offered once it's required, since every row is then populated. Dates, such as **Start**, **End date** and a **Date** column, count by month, earliest first, then **No date**. A **Record** column counts a row for each record linked, then **Empty**; a person linked to several counts under each.
 
 A dot before a count marks a draft that changes it: yellow while the draft waits, hollow for your own unpublished change, and red in a ring for a rejected draft. Under **Drafts & Live**, the live count shows under it. Under **Live only**, a green dot marks a count a waiting draft will change. See [Drafts](drafts.md#marks).
 

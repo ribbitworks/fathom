@@ -2,10 +2,12 @@
 
 // Metrics over a table's rows: counts, shares and sums by one column's groups or two crossed.
 
+import { monthOf } from "@fathom/shared";
 import { formatMonth } from "./day-formats.ts";
+import { noDate } from "./filter-words.tsx";
 import { type Identified, isIdentifiedChoice } from "./identified.ts";
 import type { CellValue, TableColumn } from "./table-view.ts";
-import { isEmptyIn } from "./table-rows.ts";
+import { asText, isEmptyIn } from "./table-rows.ts";
 
 export const metricsTitleId = "metrics-title";
 export const metricsButtonId = "metrics-button";
@@ -35,14 +37,19 @@ function groupsOf(column: TableColumn<never>, value: CellValue): string[] {
   if (column.kind === "choice" || column.kind === "record") {
     return [...new Set(value as string[])];
   }
-  const months = monthsOf(column);
-  return months === undefined ? [filledGroup] : [months.of(value)];
+  const month = monthOfValue(column);
+  return month === undefined ? [filledGroup] : [month(value)];
 }
 
-// How a column breaks down by month: as it says, or a month column's by its own months.
-const monthsOf = (column: TableColumn<never>): TableColumn<never>["months"] =>
-  column.months ??
-  (column.kind === "month" ? { of: (value) => value as string } : undefined);
+// How a column breaks down by month, as every date does: a month column by its own months, and a
+// date column by each day's month.
+function monthOfValue(
+  column: TableColumn<never>,
+): ((value: CellValue) => string) | undefined {
+  if (column.kind === "month") return (value) => value as string;
+  if (column.kind === "date") return (value) => monthOf(asText(value));
+  return undefined;
+}
 
 // The amounts of a number column added up over some rows: their total, and how many have one.
 export interface Summed {
@@ -137,7 +144,7 @@ function filledGroups(
         ...(isIdentifiedChoice(choice) ? { record: choice.record } : {}),
       }));
   }
-  if (monthsOf(column) !== undefined) {
+  if (monthOfValue(column) !== undefined) {
     // Months written as 2027-03 sort as text in date order.
     return [...seen]
       .filter((month) => month !== emptyGroup)
@@ -163,7 +170,8 @@ export function groupsFor(
       ? [
           {
             id: emptyGroup,
-            label: column.emptyLabel ?? column.months?.emptyLabel ?? "Empty",
+            label:
+              column.emptyLabel ?? (column.kind === "date" ? noDate : "Empty"),
           },
         ]
       : []),

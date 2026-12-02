@@ -17,7 +17,6 @@ import {
   type List,
   type DurationUnit,
   durationUnitSchema,
-  monthOf,
   unitDays,
   optionalColumnValueMaps,
   requestedColumnValueMapsOf,
@@ -32,11 +31,10 @@ import {
   lengthDays,
   shownLength,
 } from "./duration-cells.ts";
-import { noDate } from "./filter-words.tsx";
 import { cellColumn } from "./grid-columns.tsx";
 import type { CellRecord, Column } from "./record-table.ts";
 import { asText } from "./table-rows.ts";
-import type { CellValue, ColumnUnit, Kind } from "./table-view.ts";
+import type { ColumnUnit, Kind } from "./table-view.ts";
 import { decimalTo } from "./numbers.ts";
 
 // The records a table's Record columns offer, by the table they're in, each named as
@@ -204,16 +202,6 @@ function lengthColumn<Rec extends CellRecord, Change extends CellChange>(
     },
   };
 }
-// A date column broken down in Metrics by each value's month, since a count of each day would give
-// a row for nearly every record.
-export const byMonthOfDate = {
-  months: {
-    of: (value: CellValue) => monthOf(asText(value)),
-    emptyLabel: noDate,
-  },
-  breaksDown: true,
-} as const;
-
 // The settings a column takes from its field's type beyond its cells' kind's, which the built-in
 // columns sharing the kind don't take.
 function ownSettings<Rec extends CellRecord>(
@@ -228,7 +216,8 @@ function ownSettings<Rec extends CellRecord>(
       return { maxLength: textLimit, breaksDown: "unless required" };
     case "date":
     case "calculated_date":
-      return byMonthOfDate;
+      // Counted by month in Metrics, required or not, as a date always is.
+      return { breaksDown: true };
     case "choice":
     case "link":
     case "note":

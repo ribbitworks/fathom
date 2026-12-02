@@ -272,6 +272,23 @@ describe("the Releases table's columns", () => {
   });
 });
 
+describe("Metrics on Releases", () => {
+  it("counts releases by the month they ship in, as every date counts", async () => {
+    // Given releases in two schedules, broken down by Ships on
+    await openPage(twoSchedules(), {
+      path: `/releases?breakdown=${encodeURIComponent(JSON.stringify(["shipsOn"]))}`,
+    });
+
+    // Then each month is a row, not Populated and Empty
+    const panel = await screen.findByRole("region", { name: "Metrics" });
+    expect(
+      within(panel)
+        .getAllByRole("rowheader")
+        .map(({ textContent }) => textContent),
+    ).toEqual(["Mar 2027", "Sep 2027", "All"]);
+  });
+});
+
 describe("the Releases table's cells", () => {
   it("can't be changed in place, though the release can be changed", async () => {
     const { fetch } = await openPage(inStream(release), { can: editsReleases });

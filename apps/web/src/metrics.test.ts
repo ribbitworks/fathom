@@ -13,7 +13,6 @@ import {
   groupsFor,
   share,
 } from "./metrics.ts";
-import { byMonthOfDate } from "./added-columns.ts";
 import type { TableColumn } from "./table-view.ts";
 
 interface Row {
@@ -126,9 +125,16 @@ describe("counting rows", () => {
     expect(counts.of([undefined, undefined])).toBe(4);
   });
 
-  it("counts dates and text by whether they are filled in", () => {
+  it("counts a column without choices or months, such as a number, by whether it is filled in", () => {
+    const counts = countRows(rows, [hours]);
+    expect(counts.of(["filled"])).toBe(3);
+    expect(counts.of([emptyGroup])).toBe(1);
+  });
+
+  it("counts dates by their month", () => {
     const counts = countRows(rows, [start]);
-    expect(counts.of(["filled"])).toBe(2);
+    expect(counts.of(["2024-01"])).toBe(1);
+    expect(counts.of(["2025-06"])).toBe(1);
     expect(counts.of([emptyGroup])).toBe(2);
   });
 
@@ -252,12 +258,11 @@ describe("a column's groups", () => {
     expect(counts.of(["2027-03"])).toBe(2);
   });
 
-  it("are a date column's months, in date order, where it breaks down by month, then its empty value", () => {
-    const byMonth = { ...start, ...byMonthOfDate };
-    const counts = countRows(rows, [byMonth]);
+  it("are a date column's months, in date order, then No date", () => {
+    const counts = countRows(rows, [start]);
     expect(
       groupsFor(
-        byMonth as TableColumn<never>,
+        start as TableColumn<never>,
         (group) => counts.of([group]) > 0,
         counts.seen(0),
       ),
@@ -268,8 +273,8 @@ describe("a column's groups", () => {
     ]);
   });
 
-  it("are Populated and Empty for columns without choices", () => {
-    expect(counted(start).map(({ label }) => label)).toEqual([
+  it("are Populated and Empty for columns without choices or months", () => {
+    expect(counted(hours).map(({ label }) => label)).toEqual([
       "Populated",
       "Empty",
     ]);

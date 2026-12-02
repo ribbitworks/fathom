@@ -21,12 +21,7 @@ import {
   personLengths,
   removedWhenApplied,
 } from "@fathom/shared";
-import {
-  addedColumn,
-  byMonthOfDate,
-  drawnFields,
-  noLongerOffered,
-} from "./added-columns.ts";
+import { addedColumn, drawnFields, noLongerOffered } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { linkablePeople } from "./linkable-records.ts";
 import { personDraftFields } from "./draft-details.tsx";
@@ -461,7 +456,7 @@ function startColumn(showDates: boolean, showHireDates: boolean): Column {
       choices: [],
       multiple: false,
     }),
-    ...byMonthOfDate,
+    breaksDown: true,
     value,
     facts: expectedMark(value),
     ...(showDates ? {} : { offeredOn: hiresOnly }),

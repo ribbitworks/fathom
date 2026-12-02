@@ -514,7 +514,7 @@ describe("the Metrics panel", () => {
     expect(panel().textContent).toContain("4 people");
   });
 
-  it("shows a retired choice only while someone holds it, and dates with no months as Populated and Empty", () => {
+  it("shows a retired choice only while someone holds it, and a date by its month", () => {
     const [levels, roles] = lists as [List, List];
     const retired: List = {
       ...levels,
@@ -547,8 +547,8 @@ describe("the Metrics panel", () => {
         start={{ ...emptyView, breakdown: ["endDate"] }}
       />,
     );
-    expect(figures("Populated")).toEqual(["1", share(1, 2)]);
-    expect(figures("Empty")).toEqual(["1", share(1, 2)]);
+    expect(figures("Jan 2024")).toEqual(["1", share(1, 2)]);
+    expect(figures("No date")).toEqual(["1", share(1, 2)]);
   });
 
   it("breaks Start down by month, a planned hire's target date among people's start dates", () => {
