@@ -13,7 +13,7 @@ last_updated: "2026-12-02"
 
 Verifies that the people who build the plan pick it up once it's approved:
 
-- The Feature Lead keeps her team's feature and team current, as [Working as a Feature Lead](../../help/working-as-a-feature-lead.md) describes: the feature's team, a status, an estimate and a new member.
+- The Feature Lead keeps her team's feature and team current, as [Working as a Feature Lead](../../help/working-as-a-feature-lead.md) describes: the feature's team, a status, an estimate, the feature it depends on, and a new member.
 - The Engineering Manager staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: someone put on a feature team from next month, a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, allocates someone who isn't to a feature from next month, and counts the people by site.
 
 Both roles' changes, but for the allocation, wait for the approvers in [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md). The allocation's draft stays waiting to the end of the run.
@@ -43,6 +43,7 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 [Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Publish button, the teams switch, the Feature teams button, the team panel, the team list, the Group by menu and the tabs. This test adds:
 
 - **Next month:** the month after the current one.
+- **Depends on cell:** a cell in the **Depends on** column, which the Product Manager added at the right end of the Features table in [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md); scroll right to reach it.
 
 ## Test Cases
 
@@ -90,6 +91,10 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 
 - [ ] `12D0` Select the **Effort** cell of `Fictional Gauge Alerts`, above its Live row, type `40`, and press Enter.
   - **Expected:** The cell reads "40 h", with a hollow yellow dot before it.
+  - **Notes:**
+
+- [ ] `3F4F` Select the **Depends on** cell of `Fictional Gauge Alerts`, above its Live row, press Enter, type `Tide`, and press Enter.
+  - **Expected:** The cell reads `Fictional Tide Tables`, with a hollow yellow dot before it.
   - **Notes:**
 
 ### STAFF-03: The Feature Lead Adds a Member to Her Team
@@ -234,7 +239,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
   - **Expected:** The Publish button, which read **Publish 3 changes**, is gone.
   - **Notes:**
 
-### STAFF-08: Someone Not Allocated Is Allocated From a Month
+### STAFF-08: Who Is Over or Under Allocated
 
 **Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-07.
 
@@ -260,12 +265,19 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
   - **Expected:** The cell's only line reads "Not allocated", in bold red.
   - **Notes:**
 
-- [ ] `FF8A` Select her cell for next month, and press Enter.
+### STAFF-09: Someone Not Allocated Is Allocated From a Month
+
+**Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-08.
+
+**Preconditions:** STAFF-08 done. **Capacity** page open on the **Allocations** tab, grouped by **Feature team**, with `Cleo` in the search box.
+
+- [ ] `FF8A` Select the cell for next month in the row of `Cleo Marsh`, and press Enter.
   - **Expected:**
     - **New allocation** opens beside the table, with **Cancel** and **Add** at its foot.
     - **Person** reads `Cleo Marsh`.
     - **Percentage** has **100%** chosen.
-    - **From** reads next month, as digits, such as "2026-12" for a run in November 2026, and **To (optional)** is empty.
+    - **From** reads next month, as digits, such as "2026-12" for a run in November 2026.
+    - **To (optional)** is empty.
   - **Notes:**
 
 - [ ] `241A` Type `Tide Tables` in **Work**, and press Enter.
@@ -284,11 +296,11 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
   - **Expected:** The Publish button, which read **Publish 1 change**, is gone.
   - **Notes:**
 
-### STAFF-09: The People Are Counted by Site
+### STAFF-10: The People Are Counted by Site
 
-**Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-08.
+**Account:** Engineering Manager, `ada.quill@fathom.test`, the same as STAFF-09.
 
-**Preconditions:** STAFF-08 done.
+**Preconditions:** STAFF-09 done.
 
 - [ ] `7C01` Select the **People** page in the left-hand menu.
   - **Expected:** The **Site** column's name has an eye with a line through it before it.

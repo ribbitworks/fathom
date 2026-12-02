@@ -30,13 +30,13 @@ See [Lists](lists.md) for more.
 
 ## Add Columns to People
 
-**People** starts with the columns Fathom needs, such as **Position**, **Reports to** and **Reporting team**. Add a column for each list you made. You can also add a column that holds text, a number, a day, a tick box, a web link or a note.
+**People** starts with the columns Fathom needs, such as **Position**, **Reports to** and **Reporting team**. Add a column for each list you made. You can also add a column of another type: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Record**, **Web link**, **Note**, **Calculated date** or **Calculated duration**. A calculated column works out each person's value from their other columns, such as the day a probation ends from their **Start**.
 
 1. Select the **People** page, then **New column**.
 1. Type the column's name, and choose its type. If the column uses one of your lists, choose **Choice from a list**, then the list.
 1. Select **Add column**.
 
-A column that uses a list takes the list's class. Any other new column starts as **General**, and you can choose another class as you add it. See [People](people.md#add-a-column).
+A column that uses a list takes the list's class. A calculated column's class starts at the strictest of the columns it works out from, since it shows their values. Any other new column starts as **General**, and you can choose another class as you add it. See [People](people.md#add-a-column).
 
 ## Get the Lists Approved
 

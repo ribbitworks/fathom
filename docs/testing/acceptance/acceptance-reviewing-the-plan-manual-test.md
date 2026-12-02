@@ -56,7 +56,7 @@ Run the test cases in order, in about 20 minutes, straight after [Planning Featu
     - **To decide** is chosen beside the page's title.
     - Fourteen rows are shown, each with a tick box and **Made by** "Priya Lund as Product Manager":
       - "Fictional Spring in Fictional Mainline", with **Type** "Release"
-      - `Depends on`, with **Type** "Column"
+      - "Depends on on Features", with **Type** "Column"
       - the three customers, the three projects, the three features, the proposal, and the two milestones of `Fictional Lamp Room`
   - **Notes:**
 
