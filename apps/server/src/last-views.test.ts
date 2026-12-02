@@ -7,6 +7,7 @@ import { lastViews } from "@fathom/db";
 import type { LastViews, Permission } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  errorOf,
   generalReader,
   startTestApp,
   type TestApp,
@@ -322,6 +323,7 @@ describe("the last view's added columns", () => {
 
     // Then it is refused, as a published column of that class is
     expect(kept.statusCode).toBe(400);
+    expect(errorOf(kept)).toBe("Choose only columns this role can see");
   });
 
   it("is kept without a column removed since, rather than refused", async () => {
