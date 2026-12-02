@@ -13,7 +13,7 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Refusal } from "./api.ts";
 import { MonthInput } from "./day-input.tsx";
 import { noOthers } from "./new-plan-record-panel.tsx";
@@ -175,6 +175,11 @@ export function NewAllocationPanel({
     typedTo: false,
   });
   const [problems, setProblems] = useState<Problems>({});
+  // The cursor starts in Work, the first field to fill, the person being filled in.
+  const workBox = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    workBox.current?.focus();
+  }, []);
   const [tried, setTried] = useState(false);
   const enter = (changed: Partial<Entered>) => {
     setEntered((before) => ({ ...before, ...changed }));
@@ -230,7 +235,7 @@ export function NewAllocationPanel({
         <Select
           {...wholeList}
           label="Work"
-          data-autofocus
+          ref={workBox}
           searchable
           data={(["Features", "Activities"] as const).flatMap((group) => {
             // Only each one's value and name, since an item's own group would read as a heading.

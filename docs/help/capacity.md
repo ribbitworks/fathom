@@ -111,6 +111,22 @@ A planned hire's row works the same way, from the month it's expected. Its earli
 
 You're done when the team shows in the cell, with a dot for your draft.
 
+### Allocate Someone
+
+If your role allocates people, such as an Engineering Manager or Director:
+
+1. In **Allocations**, point at the person's row, and select its **⋯**.
+1. Select **New allocation**. The form opens beside the table, with the person filled in.
+1. Under **Work**, choose a feature or an activity. Features come first, then activities, each with its feature team under it, and an activity's release or project first.
+1. Under **Percentage**, choose the share of each month it takes. It starts at **100%**.
+1. **From** starts on the current month, or, for a planned hire expected later, the month it's expected. Type another month to change it, such as `2027-03`.
+1. Under **To (optional)**, type the last month, or leave it empty for no end.
+1. Select **Add**.
+
+A month before someone starts, or after they leave, is refused under **From**, with the month they start or leave.
+
+You're done when the work shows in the row's months, with a dot for your draft.
+
 ### Change Several Members or a Team's Lead
 
 Use the team's panel on the **Org chart**, under **Feature teams**. See [Org chart](org-chart.md#change-a-feature-team).
@@ -146,10 +162,10 @@ You're done when the cell shows its value from before the change.
 - **Someone on a feature team with nothing allocated** reads **Not allocated**, and counts as **0 of 1** in the totals. Being on a team doesn't allocate anyone to its features.
 - **A green dot inside a line**, in the light green Live row under a drafted row, marks a feature or activity the draft takes off or changes. With **Live only** chosen in the **Draft** menu, it marks each one a waiting draft would change.
 - **A dot before a feature's or activity's name** marks a draft renaming it, red once the rename is rejected. With **Drafts applied** chosen in the **Draft** menu, a rejected rename shows the name as it is. With **Live only**, every feature and activity shows its name as it is.
-- **Allocations** is read only.
+- **Allocations** is read only, but for **New allocation** in a row's menu, for roles that allocate.
 
 ## Where Changes Go
 
-A change to someone's teams is a draft of the team, and it's approved with the team's other changes. Each month the draft changes has the draft's dot before the team. See [Drafts](drafts.md).
+A change to someone's teams is a draft of the team, and it's approved with the team's other changes. Each month the draft changes has the draft's dot before the team. A new allocation is a draft of its own, approved by a role that approves allocations. See [Drafts](drafts.md).
 
 Every change is recorded in the change history.
