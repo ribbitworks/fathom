@@ -83,24 +83,16 @@ td:has(.fillHire) {
   --fill-hire-room: 3rem;
 }
 
-/* The pencil over a cell that opens a form, at its right, shown while the cell is pointed at, or has
-   focus while no cell is pointed at, so one shows at a time. The cell makes room for it while it
-   shows, as the Name cell does for its controls, so it never covers the value. It sits beside the
-   cell's first line, however many lines the cell holds. */
+/* The pencil over a cell that opens a form, at its right, in the one cell pointed at, or with focus
+   while none is. The cell makes room for it, as the Name cell does for its controls, so it never
+   covers the value. It sits beside the cell's first line, however many lines the cell holds. */
 .cellOpen {
   position: absolute;
   top: 2px;
   right: 4px;
-  opacity: 0;
 }
 
-tbody td:hover .cellOpen,
-tbody:not(:has(td:hover)) td:focus-within .cellOpen {
-  opacity: 1;
-}
-
-tbody td:hover:has(.cellOpen),
-tbody:not(:has(td:hover)) td:focus-within:has(.cellOpen) {
+tbody td:has(.cellOpen) {
   padding-right: calc(
     var(--table-horizontal-spacing, var(--mantine-spacing-sm)) +
       var(--fathom-small-button-size) + 4px

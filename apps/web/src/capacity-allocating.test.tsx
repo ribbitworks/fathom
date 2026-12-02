@@ -278,18 +278,57 @@ describe("New allocation from a row's menu", () => {
 });
 
 describe("New allocation from a month's cell", () => {
-  it("opens from the cell's pencil, from that month, once for a double click", async () => {
+  it("draws one pencil, in the cell pointed at, which opens from that month, once for a double click", async () => {
+    // Given Casey's June 2027 cell, pointed at
     open();
     await grid();
-    await userEvent.dblClick(
-      within(rowOf("Casey Fictional")).getByRole("button", {
-        name: "New allocation for Casey Fictional from Jun 2027",
-      }),
-    );
+    await userEvent.hover(recordCell("p-casey", "2027-06") as HTMLElement);
+
+    // Then its pencil is the only one
+    const pencils = screen.getAllByRole("button", {
+      name: /^New allocation for /u,
+    });
+    expect(pencils.map((pencil) => pencil.getAttribute("aria-label"))).toEqual([
+      "New allocation for Casey Fictional from Jun 2027",
+    ]);
+
+    // And none once the pointer leaves the grid
+    await userEvent.unhover(await grid());
+    expect(
+      screen.queryByRole("button", { name: /^New allocation for /u }),
+    ).toBeNull();
+    await userEvent.hover(recordCell("p-casey", "2027-06") as HTMLElement);
+    pencils[0] = screen.getByRole("button", {
+      name: "New allocation for Casey Fictional from Jun 2027",
+    });
+
+    // And a double click on it opens New allocation from June
+    await userEvent.dblClick(pencils[0]);
     const form = within(
       await screen.findByRole("region", { name: "New allocation" }),
     );
     expect(form.getByLabelText<HTMLInputElement>("From").value).toBe("2027-06");
+  });
+
+  it("draws the pencil in the cell with focus while none is pointed at, until focus leaves the grid", async () => {
+    open();
+    await grid();
+    act(() => {
+      (recordCell("p-casey", "2027-05") as HTMLElement).focus();
+    });
+    expect(
+      await within(rowOf("Casey Fictional")).findByRole("button", {
+        name: "New allocation for Casey Fictional from May 2027",
+      }),
+    ).toBeDefined();
+    act(() => {
+      (recordCell("p-casey", "2027-05") as HTMLElement).blur();
+    });
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("button", { name: /^New allocation for /u }),
+      ).toBeNull();
+    });
   });
 
   it("opens from Enter on the cell, but not from typing in it, and puts focus back on it", async () => {
@@ -343,11 +382,11 @@ describe("New allocation from a month's cell", () => {
     await userEvent.keyboard("{Enter}");
     expect(screen.queryByRole("region", { name: "New allocation" })).toBeNull();
     const hire = within(rowOf("Payments tester"));
+    await userEvent.hover(recordCell("h-tester", "2027-03") as HTMLElement);
     expect(
-      hire.queryByRole("button", {
-        name: "New allocation for Payments tester from Mar 2027",
-      }),
+      hire.queryByRole("button", { name: /^New allocation for /u }),
     ).toBeNull();
+    await userEvent.hover(recordCell("h-tester", "2027-04") as HTMLElement);
     expect(
       hire.getByRole("button", {
         name: "New allocation for Payments tester from Apr 2027",

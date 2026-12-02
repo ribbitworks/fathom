@@ -4,6 +4,7 @@
 
 import { Paper, Table, VisuallyHidden } from "@mantine/core";
 import { useSyncExternalStore } from "react";
+import { CellOpener, useCellOpening } from "./cell-opener.tsx";
 import { columnHeaders } from "./column-header.tsx";
 import {
   frozenVariables,
@@ -56,6 +57,8 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
   useTableNoteAddress(withEditing);
   const withHeaders = { ...withEditing, ...columnHeaders(withEditing) };
   const grid = { ...withHeaders, ...useGridPanels(withHeaders) };
+  const opening = useCellOpening();
+  const opensCells = grid.columns.some((column) => column.opens !== undefined);
   const {
     table,
     columnBorders,
@@ -89,6 +92,7 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
     sidePanels,
     exportQuestion,
     bar,
+    startEdit,
   } = grid;
   if (body !== undefined) {
     return (
@@ -149,6 +153,7 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
             >
               <Table
                 role="grid"
+                {...(opensCells ? opening.handlers : {})}
                 aria-label={table.label}
                 className={[
                   classes.recordTable,
@@ -242,6 +247,14 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>(
                     )}
                   {bodyRows}
                 </Table.Tbody>
+                {opensCells && (
+                  <CellOpener
+                    opening={opening}
+                    onOpen={(cell) => {
+                      startEdit(cell);
+                    }}
+                  />
+                )}
                 {table.totals !== undefined && (
                   <Table.Tfoot className={classes.recordTotalFoot}>
                     {totalRow(
