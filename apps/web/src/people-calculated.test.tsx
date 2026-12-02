@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for calculated columns on People, with the server's responses simulated: a Calculated
-// date's day, or its offset before its start has a day; a Calculated duration's span, in the unit
+// date's day, or its offset before its start has a day, a person's own Start among its starts; a Calculated duration's span, in the unit
 // shown, and a warning where it runs backwards; both read only; and the New column dialog's Start,
 // Add and End.
 
@@ -61,6 +61,13 @@ const fields = [
   column("f9", "Unseen to today", "calculated_duration", {
     calculation: { start: { column: unseen }, end: { today: true } },
   }),
+  column("f10", "Probation end", "calculated_date", {
+    visibility: "personal",
+    calculation: {
+      start: { column: "startDate" },
+      add: { length: { amount: 3, unit: "mo" } },
+    },
+  }),
 ];
 
 const person = (id: string, name: string, more: object) => ({
@@ -76,6 +83,7 @@ const person = (id: string, name: string, more: object) => ({
 
 const people = [
   person("p1", "Avery Fictional", {
+    startDate: "2027-01-11",
     days: { [award]: "2027-01-11", [delivery]: "2027-01-15" },
     durations: { [after]: { amount: 1, unit: "wk" } },
   }),
@@ -175,6 +183,13 @@ describe("a Calculated date", () => {
     ).toBe("2027-01-24");
   });
 
+  it("works out from a person's own Start, naming it until it has a day", async () => {
+    await open();
+    // The start counts as day 1.
+    expect(cell("p1", "f10").textContent).toBe("Apr 10, 2027");
+    expect(cell("p2", "f10").textContent).toBe("Start + 3 mo");
+  });
+
   it("can't be typed in", async () => {
     const fetch = await open();
     act(() => {
@@ -217,7 +232,7 @@ describe("a Calculated duration", () => {
 describe("the New column dialog", () => {
   const added = () => Response.json({ field: fields[3] }, { status: 201 });
 
-  it("offers the table's Date columns, then A fixed date and Today, last", async () => {
+  it("offers People's Start and End, the table's Date columns, then A fixed date and Today, last", async () => {
     const { dialog } = await openNewColumn({
       "GET /api/people": peopleHolding(people, fields),
     });
@@ -227,6 +242,8 @@ describe("the New column dialog", () => {
       (option) => option.textContent,
     );
     expect(options).toEqual([
+      "Start",
+      "End",
       "Contract award",
       "Delivery",
       "A fixed date",
@@ -368,5 +385,37 @@ describe("the New column dialog", () => {
     );
     expect(await within(dialog).findByText("Start needed")).toBeDefined();
     expect(within(dialog).getByText("End needed")).toBeDefined();
+  });
+
+  it("starts at the class of People's own Start, worked out from it", async () => {
+    const { fetch, dialog } = await openNewColumn({
+      "GET /api/session": session([
+        "configuration:edit",
+        "configuration:view",
+        "people:edit",
+        "people:view",
+        "plan:view",
+        "personal:view",
+        "data:classify",
+      ]),
+      "GET /api/people": peopleHolding(people, fields),
+      "POST /api/people/columns": added,
+    });
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Probation");
+    await chooseIn(dialog, "Type", "Calculated date");
+    await chooseIn(dialog, "Start", "Start");
+    await chooseIn(dialog, "Add", "A fixed duration");
+    await userEvent.type(within(dialog).getByLabelText("Duration"), "3 mo");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+    await waitFor(() => {
+      expect(bodyOf(fetch, "POST", "/api/people/columns")).toMatchObject([
+        {
+          visibility: "personal",
+          calculation: { start: { column: "startDate" } },
+        },
+      ]);
+    });
   });
 });
