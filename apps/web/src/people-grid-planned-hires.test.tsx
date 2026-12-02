@@ -70,19 +70,114 @@ describe("planned hires beside people", () => {
     },
   ];
 
-  it("leaves the Expected month empty for a hire with no date, since it moves with the day shown", () => {
-    const undated = {
-      ...(rows[1] as Person),
-      id: "h2",
-      undated: true as const,
-    };
-    const expected = columnsFor([], [positions], [], true, [
-      ...rows,
-      undated,
-    ]).find((column) => column.key === "expected") as Column;
-    expect(expected.value(rows[1] as Person)).toEqual(["2027-03"]);
-    expect(expected.value(undated)).toEqual([]);
-    expect(expected.choices.map(({ id }) => id)).toEqual(["2027-03"]);
+  const dated = { ...(rows[1] as Person), startDate: "2027-03-03" };
+  const undated = { ...(rows[1] as Person), id: "h2", undated: true as const };
+  const startOf = (showDates: boolean, showHireDates: boolean) =>
+    columnsFor(
+      [],
+      [positions, states],
+      [],
+      showDates,
+      rows,
+      true,
+      showHireDates,
+    ).find(({ label }) => label === "Start") as Column;
+  const grid = (seesHiringPlan: boolean) =>
+    render(
+      <MantineProvider theme={testTheme}>
+        <PeopleGrid
+          people={[{ ...(rows[0] as Person), startDate: "2026-04-06" }, dated]}
+          fields={[]}
+          order={[]}
+          lists={[positions, states]}
+          canEdit
+          canEditColumns={false}
+          canEditHires
+          showDates
+          seesHiringPlan={seesHiringPlan}
+          view={emptyView}
+          onView={noop}
+          actions={peopleActions()}
+        />
+      </MantineProvider>,
+    );
+
+  it("shows a hire's target date in Start, marked Expected, which those who may change hires change", () => {
+    grid(true);
+    const start = document.getElementById("cell-h1-startDate") as HTMLElement;
+    expect(start.textContent).toBe("Mar 3, 2027Expected");
+    expect(start.getAttribute("aria-readonly")).toBeNull();
+    expect(
+      document.getElementById("cell-p1-startDate")?.textContent,
+    ).not.toContain("Expected");
+  });
+
+  it("shows the month a hire is expected in Start, read only, to readers not sent its target date", () => {
+    grid(false);
+    const start = document.getElementById("cell-h1-startDate") as HTMLElement;
+    expect(start.textContent).toBe("Mar 2027Expected");
+    expect(start.getAttribute("aria-readonly")).toBe("true");
+  });
+
+  it("keeps people's Start open to change for readers not sent hires' target dates", () => {
+    const column = startOf(true, false);
+    expect(column.readOnlyOn?.("planned-hire")).toBe(true);
+    expect(column.readOnlyOn?.("person")).toBe(false);
+  });
+
+  it("gives readers sent no dates the General month in Start, under a key of its own, which nobody changes", () => {
+    const start = startOf(false, false);
+    expect([start.key, start.kind, start.readOnly]).toEqual([
+      "expected",
+      "month",
+      true,
+    ]);
+    expect(start.change("2027-03")).toEqual({});
+  });
+
+  it("shows readers sent no dates a hire's month in Start, leaving people's rows and undated hires empty", () => {
+    const start = startOf(false, false);
+    expect(start.offeredOn?.("person")).toBe(false);
+    expect(start.value(rows[1] as Person)).toBe("2027-03");
+    expect(start.value(undated)).toBe("");
+    expect(
+      start.value({ ...(rows[0] as Person), startDate: "2026-04-06" }),
+    ).toBe("");
+    expect(
+      start.live({
+        action: "changed",
+        changed: [],
+        live: { values: {}, links: {} },
+        state: "waiting",
+        madeBy: null,
+        madeAt: null,
+      }),
+    ).toBe("");
+  });
+
+  it("shows readers sent hires' target dates but not people's Start for hires alone", () => {
+    const start = startOf(false, true);
+    expect(start.key).toBe("startDate");
+    expect(start.offeredOn?.("person")).toBe(false);
+  });
+
+  it("has no Expected or Team name column, whatever the reader sees", () => {
+    for (const [showDates, showHireDates] of [
+      [true, true],
+      [false, false],
+    ] as const) {
+      const labels = columnsFor(
+        [],
+        [positions, states],
+        [],
+        showDates,
+        rows,
+        true,
+        showHireDates,
+      ).map(({ label }) => label);
+      expect(labels).not.toContain("Expected");
+      expect(labels).not.toContain("Team name");
+    }
   });
 
   it("offers a hire every added column, never required of it", () => {
@@ -120,22 +215,7 @@ describe("planned hires beside people", () => {
     expect(bare.newRowValue?.("person")).toEqual([]);
   });
 
-  it("shows the month a hire is expected, which nobody changes, and refuses a typed ID that looks temporary", async () => {
-    const expected = columnsFor([], [positions, states], [], true, rows).find(
-      ({ key }) => key === "expected",
-    ) as Column;
-    expect(expected.choices.map(({ label }) => label)).toEqual(["Mar 2027"]);
-    expect(
-      expected.live({
-        action: "changed",
-        changed: [],
-        live: { values: {}, links: {} },
-        state: "waiting",
-        madeBy: null,
-        madeAt: null,
-      }),
-    ).toEqual([]);
-    expect(expected.change(["2027-03"])).toEqual({});
+  it("refuses a typed ID that looks temporary", async () => {
     render(
       <MantineProvider theme={testTheme}>
         <PeopleGrid

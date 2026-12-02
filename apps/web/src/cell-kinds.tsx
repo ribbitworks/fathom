@@ -58,7 +58,7 @@ import {
   unitAmountWords,
 } from "./table-view.ts";
 import { asText } from "./table-rows.ts";
-import { formatDay, formatMonth } from "./day-formats.ts";
+import { formatDay, formatDayOrMonth, formatMonth } from "./day-formats.ts";
 
 type AnyColumn = Pick<
   TableColumn<never>,
@@ -68,6 +68,7 @@ type AnyColumn = Pick<
   | "unit"
   | "places"
   | "emptyLabel"
+  | "choiceNoun"
   | "choicesInWords"
   | "choiceColour"
   | "lengths"
@@ -321,11 +322,19 @@ const day = calendarKind({
 
 const dayOrNone = (value: CellValue) => laidOutOrNone(typedDay, value);
 
+// A date that only its month is known for, such as a planned hire's Start to a reader not sent its
+// day, reads as that month.
+const dayOrMonthWords: CellKind["inWords"] = (_column, value) =>
+  isDay(asText(value)) || isMonth(asText(value))
+    ? formatDayOrMonth(asText(value))
+    : asText(value);
+
 // A day is shown in words in a draft's details too, as the built-in days are.
 const date: CellKind = {
   ...day,
   ...heldAsText("days", dayOrNone, dayOrNone),
-  inDetail: day.inDetail,
+  inWords: dayOrMonthWords,
+  inDetail: dayOrMonthWords,
 };
 
 const month = calendarKind({
@@ -504,14 +513,15 @@ const choice: CellKind = {
       column.choices.filter((option) => pickable(column, option)),
       content,
     );
+    const noun = column.choiceNoun ?? column.label;
     switch (named.match) {
       case "one":
         return { value: [named.choice.id] };
       case "none":
-        return { problem: `No ${column.label} called ${content}` };
+        return { problem: `No ${noun} called ${content}` };
       case "several":
         return {
-          problem: `More than one ${column.label} is called ${content}`,
+          problem: `More than one ${noun} is called ${content}`,
         };
     }
   },

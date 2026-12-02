@@ -263,8 +263,8 @@ describe("changing a person's details", () => {
       await userEvent.click(screen.getByRole("button", { name: "Save" }));
       await screen.findByText("Background needed");
       // When her team name's editor is opened
-      await userEvent.click(change("Reporting team name"));
-      await screen.findByRole("textbox", { name: "Reporting team name" });
+      await userEvent.click(change("Team name"));
+      await screen.findByRole("textbox", { name: "Team name" });
       // Then the note still names why it was refused
       expect(screen.getByText("Background needed")).toBeDefined();
     });
@@ -346,7 +346,7 @@ describe("changing a person's details", () => {
       const fetch = editAnswers({ "PATCH /api/people/2": savedAs });
       renderApp("/people?open=E2");
       await panel("Sasha Fictional");
-      await typeInto("Reporting team name", "Harbour team{Enter}");
+      await typeInto("Team name", "Harbour team{Enter}");
       await settled(fetch);
       await userEvent.click(open("Background"));
       await panel(sashasNote);
@@ -408,7 +408,7 @@ describe("changing a person's details", () => {
       );
       // When her manager is chosen, and the note discarded
       await userEvent.click(
-        within(row("Manager")).getByText("Robin Fictional"),
+        within(row("Reports to")).getByText("Robin Fictional"),
       );
       await userEvent.click(
         within(

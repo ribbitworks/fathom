@@ -48,7 +48,7 @@ describe("changing a person's details", () => {
     renderApp("/people?open=E1");
     await panel("Robin Fictional");
     expect(screen.queryByRole("button", { name: "Change Name" })).toBeNull();
-    expect(screen.queryByRole("checkbox", { name: /Manager\?/ })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: /Has reports/ })).toBeNull();
   });
 
   it("offers no changes beside the live values alone", async () => {
@@ -72,14 +72,14 @@ describe("changing a person's details", () => {
     renderApp("/people?open=E1");
     await screen.findByRole("region", { name: /^Robin Fictional/ });
     expect(screen.queryByRole("button", { name: "Change Name" })).toBeNull();
-    expect(screen.queryByRole("checkbox", { name: /Manager\?/ })).toBeNull();
+    expect(screen.queryByRole("checkbox", { name: /Has reports/ })).toBeNull();
   });
 
   it("offers no change to the team, which follows the manager", async () => {
     editAnswers();
     renderApp("/people?open=E2");
     await panel("Sasha Fictional");
-    expect(change("Manager")).toBeDefined();
+    expect(change("Reports to")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Change Team" })).toBeNull();
   });
 
@@ -89,13 +89,13 @@ describe("changing a person's details", () => {
     renderApp("/people?open=E1");
     await panel("Robin Fictional");
     // When their team's name is typed and Enter pressed
-    await typeInto("Reporting team name", "Harbour team{Enter}");
+    await typeInto("Team name", "Harbour team{Enter}");
     // Then the change is saved, and focus is back on its button
     expect(bodyOf(fetch, "PATCH", "/api/people/1")).toEqual([
       { teamName: "Harbour team" },
     ]);
     await waitFor(() => {
-      expect(document.activeElement).toBe(change("Reporting team name"));
+      expect(document.activeElement).toBe(change("Team name"));
     });
   });
 
@@ -104,7 +104,7 @@ describe("changing a person's details", () => {
     const fetch = editAnswers();
     renderApp("/people?open=E1");
     await panel("Robin Fictional");
-    await typeInto("Reporting team name", "Harbour team{Enter}");
+    await typeInto("Team name", "Harbour team{Enter}");
     await settled(fetch);
     // When Cmd+Z is pressed
     await userEvent.keyboard("{Meta>}z{/Meta}");
@@ -148,7 +148,9 @@ describe("changing a person's details", () => {
     editAnswers();
     renderApp("/people?open=E2");
     await panel("Sasha Fictional");
-    await userEvent.click(within(row("Manager")).getByText("Robin Fictional"));
+    await userEvent.click(
+      within(row("Reports to")).getByText("Robin Fictional"),
+    );
     expect(await panel("Robin Fictional")).toBeDefined();
     expect(screen.queryByRole("combobox")).toBeNull();
   });
@@ -275,7 +277,7 @@ describe("changing a person's details", () => {
     renderApp("/people?open=E1");
     await panel("Robin Fictional");
     await userEvent.click(
-      screen.getByRole("checkbox", { name: "Manager? Yes" }),
+      screen.getByRole("checkbox", { name: "Has reports Yes" }),
     );
     expect(bodyOf(fetch, "PATCH", "/api/people/1")).toEqual([
       { isManager: false },
@@ -300,7 +302,7 @@ describe("changing a person's details", () => {
     });
     renderApp("/people?open=E1");
     await panel("Robin Fictional");
-    const manager = row("Manager?");
+    const manager = row("Has reports");
     expect(
       within(manager).getByRole<HTMLInputElement>("checkbox").checked,
     ).toBe(false);
@@ -380,8 +382,8 @@ describe("changing a person's details", () => {
     editAnswers();
     const history = renderApp("/people?open=E1");
     await panel("Robin Fictional");
-    await userEvent.click(change("Reporting team name"));
-    await screen.findByRole("textbox", { name: "Reporting team name" });
+    await userEvent.click(change("Team name"));
+    await screen.findByRole("textbox", { name: "Team name" });
     // When only the live values are shown, then the drafts again
     act(() => {
       history.push("/people?open=E1&show=live");
@@ -396,9 +398,7 @@ describe("changing a person's details", () => {
     expect(
       await screen.findByRole("button", { name: "Change Name" }),
     ).toBeDefined();
-    expect(
-      screen.queryByRole("textbox", { name: "Reporting team name" }),
-    ).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Team name" })).toBeNull();
     expect(errors).not.toHaveBeenCalled();
     errors.mockRestore();
   });
@@ -407,13 +407,13 @@ describe("changing a person's details", () => {
     editAnswers();
     renderApp("/people?open=E2");
     await panel("Sasha Fictional");
-    await userEvent.click(change("Reporting team name"));
-    await screen.findByRole("textbox", { name: "Reporting team name" });
-    await userEvent.click(within(row("Manager")).getByText("Robin Fictional"));
+    await userEvent.click(change("Team name"));
+    await screen.findByRole("textbox", { name: "Team name" });
+    await userEvent.click(
+      within(row("Reports to")).getByText("Robin Fictional"),
+    );
     await panel("Robin Fictional");
-    expect(
-      screen.queryByRole("textbox", { name: "Reporting team name" }),
-    ).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "Team name" })).toBeNull();
   });
 
   describe("beside the org chart", () => {
@@ -427,7 +427,7 @@ describe("changing a person's details", () => {
       await panel("Robin Fictional");
       const before = charts(fetch);
       // When their team's name is changed
-      await typeInto("Reporting team name", "Harbour team{Enter}");
+      await typeInto("Team name", "Harbour team{Enter}");
       // Then it is saved, and the chart drawn again
       expect(bodyOf(fetch, "PATCH", "/api/people/1")).toEqual([
         { teamName: "Harbour team" },
@@ -442,7 +442,7 @@ describe("changing a person's details", () => {
       const fetch = editAnswers();
       renderApp("/org-chart?open=E1");
       await panel("Robin Fictional");
-      await typeInto("Reporting team name", "Harbour team{Enter}");
+      await typeInto("Team name", "Harbour team{Enter}");
       await settled(fetch);
       const before = charts(fetch);
       // When Cmd+Z is pressed
@@ -486,7 +486,7 @@ describe("changing a person's details", () => {
       });
       renderApp("/org-chart?open=E1");
       await panel("Robin Fictional");
-      await typeInto("Reporting team name", "Harbour team{Enter}");
+      await typeInto("Team name", "Harbour team{Enter}");
       await settled(fetch);
       await userEvent.click(
         screen.getByRole("button", { name: /^Colour of Fictional team:/ }),

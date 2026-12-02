@@ -381,10 +381,10 @@ describe("filtering", () => {
   it("offers no Not empty on a checkbox column, which is never empty", async () => {
     await openAt("/people");
 
-    await choose("Manager?", "Filter…");
+    await choose("Has reports", "Filter…");
 
     const dialog = await screen.findByRole("dialog", {
-      name: "Filter Manager?",
+      name: "Filter Has reports",
     });
     expect(within(dialog).getByRole("checkbox", { name: "No" })).toBeDefined();
     expect(
@@ -494,7 +494,7 @@ describe("filtering", () => {
       "nobody",
     );
     expect(screen.getByText("No matching people").closest("td")?.colSpan).toBe(
-      10,
+      9,
     );
     expect(
       within(screen.getByRole("grid"))
@@ -505,11 +505,10 @@ describe("filtering", () => {
       "Name",
       "Position",
       "Site",
-      "Manager",
-      "Team",
-      "Team name",
-      "Manager?",
-      "Expected",
+      "Reports to",
+      "Reporting team",
+      "Has reports",
+      "Start",
       "Actions",
     ]);
   });

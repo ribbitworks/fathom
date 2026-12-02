@@ -1,29 +1,43 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The change history as users see it: each change set saved, newest first, with who saved it and
-// when, and the records it changed, holding only the changes the reader's roles let them see.
-// Identifiers in values are replaced by the names of what they identify, so the front end only puts
-// them in words.
+// The change history as users see it, and the names and order of People's built-in columns, which
+// the history names fields by.
 
 import { z } from "zod";
 import { textLimit } from "./views.ts";
 
 // The labels of the People table's built-in columns, in the order a new table starts with them,
-// shared so the table and the history name them alike. A person's team is the team of their
-// manager; their team name is that of their own team.
+// from which the stored order and the names of a person's fields are made. A person's team is the
+// team of their manager.
 export const builtInColumnNames: ReadonlyMap<string, string> = new Map([
   ["preferredName", "Name"],
   ["employeeId", "ID"],
   ["positionId", "Position"],
+  ["isManager", "Has reports"],
   ["stateId", "State"],
   ["startDate", "Start"],
-  ["expected", "Expected"],
   ["endDate", "End"],
-  ["managerId", "Manager"],
-  ["isManager", "Manager?"],
-  ["managerFrom", "Manager assigned"],
-  ["team", "Team"],
+  ["managerId", "Reports to"],
+  ["managerFrom", "Reporting since"],
+  ["team", "Reporting team"],
   ["featureTeams", "Feature teams"],
+]);
+
+// A planned hire's Expected month, General where its target date is not, which Start shows in its
+// place to readers sent neither people's start dates nor the hiring plan.
+export const expectedKey = "expected";
+
+// The keys of People's built-in columns in the order kept for the table, with Start's stand-in just
+// after Start.
+export const builtInColumnOrder: readonly string[] = [
+  ...builtInColumnNames.keys(),
+].flatMap((key) => (key === "startDate" ? [key, expectedKey] : [key]));
+
+// The names of a person's built-in details as the history and drafts name them: People's columns,
+// a planned hire's Expected month, and the name of the person's own team, which their details hold.
+export const builtInFieldNames: ReadonlyMap<string, string> = new Map([
+  ...builtInColumnNames,
+  [expectedKey, "Expected"],
   ["teamName", "Team name"],
 ]);
 

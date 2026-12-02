@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-25"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Checkbox Columns
 
 ## Scope
 
-Verifies what only a person can judge of Checkbox columns on the People table: how an added column's boxes look beside **Manager?**'s.
+Verifies what only a person can judge of Checkbox columns on the People table: how an added column's boxes look beside **Has reports**.
 
 ## Test Environment
 
@@ -59,7 +59,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `91F4` Select the first row's First aider cell.
   - **Expected:**
     - The box is ticked, with a hollow yellow dot before it.
-    - It is the same size and colour as a ticked box in the **Manager?** column.
+    - It is the same size and colour as a ticked box in the **Has reports** column.
   - **Notes:**
 
 - [ ] `C0F3` Press Space.

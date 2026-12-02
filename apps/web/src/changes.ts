@@ -5,7 +5,7 @@
 // changes to Fictional Person", and what changed in it, such as "Name from Sites to Locations".
 
 import {
-  builtInColumnNames,
+  builtInFieldNames,
   type ChangedField,
   classNames,
   type ChangedRecord,
@@ -152,7 +152,7 @@ function fieldName({ field, column }: ChangedField, kind?: string): string {
   if (field === "value") return column ?? "A removed column";
   return (
     kindFieldNames.get(kind ?? "")?.get(field) ??
-    builtInColumnNames.get(field) ??
+    builtInFieldNames.get(field) ??
     fieldNames.get(field) ??
     planFieldNames.get(field) ??
     field

@@ -45,7 +45,7 @@ describe("what a hire is called", () => {
 });
 
 describe("adding a hire", () => {
-  it("gives it no name, a temporary ID, no target date, no manager, and no Manager? mark unless told otherwise", () => {
+  it("gives it no name, a temporary ID, no target date, no manager, and no Has reports mark unless told otherwise", () => {
     expect(hireRequestSchema.parse({ positionId: position })).toEqual({
       name: null,
       requisition: null,

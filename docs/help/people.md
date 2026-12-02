@@ -12,8 +12,9 @@ The **People** page lists everyone, one row each, with your planned hires beside
   - A symbol before a column's name shows its class: an eye with a line through it for **Personal**, and a lock with a keyhole for **Confidential**. Point at it to see the class's name.
 - **Drafts:** almost every change you make here is a draft. Nobody else sees it until you select **Publish** in the top bar. A hollow dot marks a change you haven't published yet, and a yellow dot one that's waiting for approval.
 - **Approval:** a draft goes live once an approver, such as a Project Manager or the Engineering Director, approves it on the **Drafts** page.
-- **Managers:** **Manager?** is ticked for each person others can report to. A manager types their team's name in **Team name**, on their own row. Everyone who reports to them then shows that team in **Team**.
-- **Feature teams:** if your role sees feature teams, **Feature teams** follows **Team** and names the teams each person is on, each after its colour's square, on the date the page shows. You can't change it here.
+- **Managers:** **Has reports** is ticked for each person others can report to. **Reports to** names each person's manager, and **Reporting since** the day they started reporting to them. Everyone who reports to a manager shows that manager's team in **Reporting team**.
+- **Team names:** a manager's team takes its name from **Team name**, in the manager's details. You can also rename a team on the **Org chart**.
+- **Feature teams:** if your role sees feature teams, **Feature teams** follows **Reporting team** and names the teams each person is on, each after its colour's square, on the date the page shows. You can't change it here.
   - You change a team's members on the **Org chart**. See [Org chart](org-chart.md).
 
 See [Drafts](drafts.md) for more.
@@ -58,22 +59,22 @@ You're done when the changed value shows a hollow dot.
 
 ### Give Someone a New Manager
 
-You can choose someone as a manager only once their **Manager?** tick is approved. So if they're new to managing, it takes two rounds.
+You can choose someone as a manager only once their **Has reports** tick is approved. So if they're new to managing, it takes two rounds.
 
 First, make them a manager:
 
-1. Tick **Manager?** on their row.
+1. Tick **Has reports** on their row.
 1. Select **Publish**.
 1. Ask your approver to approve it on the **Drafts** page.
 
 Once it's approved, give the person their new manager:
 
-1. On the person's row, choose the manager in **Manager**.
+1. On the person's row, choose the manager in **Reports to**.
    - Each manager shows their position under their name, then the name of the team they're on, or who they report to if that team has no name. That way you can tell apart two people with the same name.
-1. If the change happened before today, type the day it took effect in **Manager assigned**.
+1. If the change happened before today, type the day it took effect in **Reporting since**.
 1. Select **Publish**, and ask your approver to approve it.
 
-You're done once it's approved. The person's **Team** then shows their new manager's team.
+You're done once it's approved. The person's **Reporting team** then shows their new manager's team.
 
 ### See Another Date
 
@@ -88,7 +89,7 @@ On another day, the table lists the people employed then, with their managers an
 
 A future day also lists every planned hire not yet filled. A past day lists none, since past plans aren't kept.
 
-On a past day, you can change someone's manager in **Manager**, from the day shown, if your role changes Personal details. Everything else is changed on today. Otherwise, nothing can be changed on another day, and the table shows people as they're approved.
+On a past day, you can change someone's manager in **Reports to**, from the day shown, if your role changes Personal details. Everything else is changed on today. Otherwise, nothing can be changed on another day, and the table shows people as they're approved.
 
 You're done when the table shows the day you chose.
 
@@ -146,7 +147,7 @@ You're done when the new column shows in the table, with a hollow dot until you 
 
 ### Tick a Box
 
-A **Checkbox** column holds a tick box for each person, as **Manager?** does.
+A **Checkbox** column holds a tick box for each person, as **Has reports** does.
 
 1. Select the person's cell in the column. A click ticks the box, or clears a ticked one.
 
@@ -234,7 +235,7 @@ To give a note opened under the details the whole height, select **Maximize**, t
 
 The counts include every row the table shows, planned hires too, but not someone drafted to be removed. So a search or a filter changes them. The last row, **All**, counts every row.
 
-A **Text** column counts as **Populated** and **Empty**, and isn't offered once it's required, since every row is then populated. A **Date** column counts by month, earliest first, then **No date**.
+A **Text** column counts as **Populated** and **Empty**, and isn't offered once it's required, since every row is then populated. A **Date** column, and **Start**, count by month, earliest first, then **No date**.
 
 A dot before a count marks a draft that changes it: yellow while the draft waits, hollow for your own unpublished change, and red in a ring for a rejected draft. Under **Drafts & Live**, the live count shows under it. Under **Live only**, a green dot marks a count a waiting draft will change. See [Drafts](drafts.md#marks).
 
@@ -247,13 +248,13 @@ You're done when the panel shows how many rows hold each value of the column you
 People starts as one list. You can put the rows under headings instead, such as one for each manager.
 
 1. Select **Group by**, after **Metrics**.
-1. Choose **Manager**, **Feature teams**, **Position**, **State**, or a column such as **Site**.
+1. Choose **Reports to**, **Feature teams**, **Position**, **State**, or a column such as **Site**.
 
-Grouped by manager, each heading names the manager, then their team's name if the team has one. People with no manager come last, under **No manager**. Each heading says how many people and planned hires it holds.
+Grouped by **Reports to**, each heading names the manager, then their team's name if the team has one. People with no manager come last, under **No manager**. Each heading says how many people and planned hires it holds.
 
 Grouped by feature teams, someone on two teams shows under each, with a dimmed **+1** after their name. Point at it to see the other team. A planned hire on a team shows under it too. Anyone on no team comes last, under **No feature team**. Each heading says how many people and planned hires it holds, such as **2 people, 1 planned hire**.
 
-To group each heading's rows again, such as each manager's people by site, select **Group by** again, and choose a column under **Then by**. The button then names both, such as **Group by: Manager, then Site**.
+To group each heading's rows again, such as each manager's people by site, select **Group by** again, and choose a column under **Then by**. The button then names both, such as **Group by: Reports to, then Site**.
 
 Each manager's heading then has a smaller heading for each site, with that site's people under it. A site with nobody under a manager has no heading there.
 
@@ -303,8 +304,7 @@ You're done when the row is struck through. It's removed once the removal is app
 ## Marks and Terms
 
 - **A planned hire with no name** shows its position and ID in grey, such as **SDET, TBD-5**. **TBD-** and a number is a temporary ID, used until the hire has its own.
-- **Expected** is the month the hire is expected to start, worked out from its **Start** date. You can't type it. It's empty for a hire with no **Start**, which is marked **Planned, no target date**.
 - **The hiring plan** holds the planned hires. Some roles may see it, and some may not.
-- **A planned hire's Start** is the day it's planned to start. You see it, and the hire's drafts, only if your role may see the hiring plan. Otherwise you see the hire's name, ID, position, state, manager and **Expected** month.
+- **A planned hire's Start** is the day it's planned to start, with a grey **Expected** box after it. You see it, and the hire's drafts, only if your role may see the hiring plan. Otherwise **Start** shows the month the hire is expected, such as **Mar 2027**, which you can't change. It's empty for a hire with no target date, which is marked **Planned, no target date**.
 - **A red Left box** after a manager's name means they've left, and people still report to them.
 - **A value in red** can't be saved as it is. The reason shows under the row, in its first cell.

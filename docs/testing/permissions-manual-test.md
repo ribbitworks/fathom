@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["packages/shared/src/access.ts", "packages/shared/src/page-access.ts", "apps/web/src/layout.tsx", "apps/web/src/router.tsx", "apps/web/src/signed-in-route.tsx", "apps/web/src/plan-routes.tsx", "apps/web/src/*-page.tsx", "apps/server/src/access.ts", "apps/server/src/data/**", "apps/server/src/routes/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/testing/roles-manual-test.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: What Each Permission Allows
@@ -64,7 +64,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `BE13` Read the column headers, and the top right of the page.
   - **Expected:**
-    - **Start**, **End** and **Manager assigned** are not shown
+    - **End** and **Reporting since** are not shown
+    - **Start** is shown, empty on people's rows
     - **Compensation band** and **Performance rating** are not shown
     - There is no **New person** and no **New column** button
   - **Notes:**
@@ -89,7 +90,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `512C` Look at the column headers and the top right of the page.
   - **Expected:**
-    - **Start**, **End** and **Manager assigned** are shown
+    - **Start**, **End** and **Reporting since** are shown
     - **Compensation band** and **Performance rating** are shown
     - **New person** is at the top right, with **New column** beside it
   - **Notes:**

@@ -96,6 +96,8 @@ describe("the classes of People's built-in columns", () => {
     expect(tiers.get("stateId")).toBe("confidential");
     expect(tiers.get("startDate")).toBe("personal");
     expect(tiers.get("managerFrom")).toBe("general");
+    expect(tiers.get("expected")).toBe("general");
+    expect(tiers.has("teamName")).toBe(false);
   });
 });
 
@@ -117,7 +119,7 @@ describe("what shows a built-in detail", () => {
       "Feature teams grouped by manager",
       "Allocations grouped by manager",
     ]);
-    expect(shownIn("managerHistory")).toContain("People's Manager assigned");
+    expect(shownIn("managerHistory")).toContain("People's Reporting since");
   });
 
   it("names what of planned hires the hiring plan's class keeps from view", () => {

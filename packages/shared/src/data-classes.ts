@@ -9,7 +9,7 @@ import {
   type Tier,
   tierSchema,
 } from "./access.ts";
-import { builtInColumnNames } from "./changes.ts";
+import { builtInColumnNames, expectedKey } from "./changes.ts";
 import { mayDateLineChange } from "./days.ts";
 import { allOf } from "./words.ts";
 
@@ -125,12 +125,11 @@ export function builtInColumnTiers(tiers: BuiltInTiers): Map<string, Tier> {
     ["employeeId", "general"],
     ["positionId", tiers.positionTier],
     ["stateId", tiers.stateTier],
-    ["expected", "general"],
+    [expectedKey, "general"],
     ["managerId", "general"],
     ["isManager", "general"],
     ["team", "general"],
     ["featureTeams", "general"],
-    ["teamName", "general"],
     ...[...classifiedColumns].map(([key, field]): [string, Tier] => [
       key,
       // The field is always one of the fixed fields.

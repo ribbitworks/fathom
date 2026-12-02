@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Planned Hires on People
@@ -60,9 +60,9 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 
 - [ ] `0DE2` Read the column headers from left to right.
   - **Expected:**
-    - **Name**, **ID** and **Position** come first, in that order.
+    - **Name**, **ID**, **Position** and **Has reports** come first, in that order.
     - **State** comes after the added columns, just before **Start**.
-    - **Expected** comes after **Start**.
+    - **End** comes after **Start**.
     - There is no **Kind** column.
   - **Notes:**
 
@@ -79,10 +79,11 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
     - 'Backend engineer 1', 'Backend engineer 2' and 'Payments tester' in the usual colour.
   - **Notes:**
 
-- [ ] `D2C9` Read the **End**, **Manager?**, **Manager assigned** and **Team name** cells of the row for 'Payments tester', and the **Expected** cell of a person.
+- [ ] `D2C9` Read the **Start**, **End** and **Reporting since** cells of the row for 'Payments tester', and the **Start** cell of a person.
   - **Expected:**
-    - All are blank.
-    - The **Expected** cell of 'Payments tester' holds a month and year, such as "Feb 2027".
+    - The **Start** cell of 'Payments tester' holds a day, such as "Feb 1, 2027", followed by a small grey **Expected** box.
+    - Its **End** and **Reporting since** cells are blank.
+    - The person's **Start** cell has no **Expected** box.
   - **Notes:**
 
 ### HIRE-03: Hiring States and People's States Are Filtered Together
@@ -199,8 +200,8 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
   - **Expected:**
     - Only hire rows are shown.
     - None has a dot.
-    - There is no **Start** column.
     - 'REQ-2036' is among them.
+    - The **Start** cell of 'REQ-2036' reads a month and year, such as "Mar 2027", followed by a small grey **Expected** box.
     - 'REQ-2050' is not among them.
   - **Notes:**
 
@@ -215,14 +216,14 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
   - **Expected:** Every row is shown again.
   - **Notes:**
 
-- [ ] `EF24` Select **Metrics** above the table.
+- [ ] `610D` Select **Metrics** above the table.
   - **Expected:** **Break down by** is shown.
   - **Notes:**
 
-- [ ] `11F9` Choose **Expected** in **Break down by**.
+- [ ] `FCA6` Choose **Start** in **Break down by**.
   - **Expected:**
     - A row for each month a hire is expected, such as "Jan 2027", in month order.
-    - An **Empty** row counting the people.
+    - A **No date** row counting the people.
   - **Notes:**
 
 ### HIRE-11: A View of Planned Hires Alone Is Saved and Applied
@@ -241,14 +242,14 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
       - the planned Engineering Manager, whose **Name** reads "Engineering Manager, TBD-" and a number, in grey italics
       - 'Platform engineer'
       - "SDET, TBD-" and another number
-    - The planned Engineering Manager's **Manager?** cell shows a checked box.
+    - The planned Engineering Manager's **Has reports** cell shows a checked box.
   - **Notes:**
 
 - [ ] `71B8` Search for `Platform engineer TBD`.
   - **Expected:**
     - One row is shown.
     - Its **Name** reads 'Platform engineer'.
-    - Its **Manager** and **Team** both read "Engineering Manager, TBD-" and the same number.
+    - Its **Reports to** and **Reporting team** both read "Engineering Manager, TBD-" and the same number.
   - **Notes:**
 
 ### HIRE-13: A Planned Hire Is Filled With a New Person
@@ -267,11 +268,11 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
   - **Expected:**
     - The panel beside the table is headed 'Backend engineer 2'.
     - Under **Fill this planned hire**, **New person** is selected next to **Existing person**.
-    - The fields are **Name**, **ID**, **Position**, **Start** and **Manager**.
+    - The fields are **Name**, **ID**, **Position**, **Start** and **Reports to**.
     - **Position** reads 'Software Engineer'.
     - **Position** has no change button.
     - **Start** holds the date in the row's **Start** cell, visible beside the panel.
-    - **Manager** holds the name in the row's **Manager** cell.
+    - **Reports to** holds the name in the row's **Reports to** cell.
   - **Notes:**
 
 - [ ] `B707` Type `Fictional new starter` in **Name**.
@@ -333,7 +334,7 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
   - **Expected:** One row:
     - No dot.
     - 'Software Engineer' in **Position**.
-    - A name in **Manager**.
+    - A name in **Reports to**.
     - 'Ashgrove' in **Site**.
   - **Notes:**
 
@@ -370,21 +371,21 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
     - The panel stays the same width as the list opens.
   - **Notes:**
 
-- [ ] `70EB` Without typing, select the first person in the list. If no **Manager assigned** row then shows, select the change button and choose the next person in the list.
+- [ ] `70EB` Without typing, select the first person in the list. If no **Reporting since** row then shows, select the change button and choose the next person in the list.
   - **Expected:**
     - The panel stays the same width as the list closes.
     - The **Person** row shows the person chosen.
     - **Position** still reads the planned hire's position.
-    - **Manager** reads the name in the row's **Manager** cell in the table.
-    - **Manager assigned** holds today's date.
+    - **Reports to** reads the name in the row's **Reports to** cell in the table.
+    - **Reporting since** holds today's date.
   - **Notes:**
 
 - [ ] `FC42` Select **Fill** at the foot of the panel.
   - **Expected:**
     - The form closes.
     - The panel is headed with the person chosen in Step `70EB`.
-    - Its **Manager** row reads the name the **Manager** row showed in Step `70EB`.
-    - A hollow yellow dot is before the **Manager** row.
+    - Its **Reports to** row reads the name the **Reports to** row showed in Step `70EB`.
+    - A hollow yellow dot is before the **Reports to** row.
     - Its **Position** row reads the planned hire's position.
     - A hollow yellow dot is before the **Position** row.
   - **Notes:**

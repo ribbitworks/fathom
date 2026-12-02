@@ -61,7 +61,7 @@ describe("managers and teams", () => {
     ]);
   });
 
-  it("offers Group by Manager, Position, State and added choice columns, but not Team", async () => {
+  it("offers Group by Reports to, Position, State and added choice columns, but not Reporting team", async () => {
     const levels: Field = { ...site, id: "f2", name: "Levels", multiple: true };
     const states: List = {
       ...sites,
@@ -77,7 +77,7 @@ describe("managers and teams", () => {
       ),
     ).toEqual([
       "None, chosen",
-      "Manager",
+      "Reports to",
       "Position",
       "State",
       "Site",
@@ -85,7 +85,7 @@ describe("managers and teams", () => {
     ]);
   });
 
-  it("offers Group by Feature teams after Manager, once people's feature teams are sent", async () => {
+  it("offers Group by Feature teams after Reports to, once people's feature teams are sent", async () => {
     render(
       grid({
         people: [person("p1", { featureTeams: [] })],
@@ -97,7 +97,7 @@ describe("managers and teams", () => {
       (await screen.findAllByRole("menuitem")).map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["None, chosen", "Manager", "Feature teams", "Position"]);
+    ).toEqual(["None, chosen", "Reports to", "Feature teams", "Position"]);
   });
 
   it("groups people under each feature team they are on, by name, then those on none, counting each once", () => {
@@ -224,6 +224,6 @@ describe("managers and teams", () => {
       (await screen.findAllByRole("menuitem")).map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["None, chosen", "Manager", "Position", "Site"]);
+    ).toEqual(["None, chosen", "Reports to", "Position", "Site"]);
   });
 });

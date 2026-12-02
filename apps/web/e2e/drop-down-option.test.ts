@@ -31,7 +31,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   test(`marks the keyboard's option clearly apart from its list, in ${colorScheme} mode`, async ({
     page,
   }) => {
-    // Given People in this mode, with a Manager cell's list open
+    // Given People in this mode, with a Reports to cell's list open
     await page.emulateMedia({ colorScheme });
     await page.goto("/people");
     await page

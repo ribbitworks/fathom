@@ -50,7 +50,7 @@ afterEach(() => {
 });
 
 describe("a checkbox column", () => {
-  it("shows each box ticked or not, as Manager? does", async () => {
+  it("shows each box ticked or not, as Has reports does", async () => {
     await open();
     expect(boxOf("p1").textContent).toBe("Yes");
     expect(boxOf("p2").textContent).toBe("No");

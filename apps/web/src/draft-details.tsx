@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What a draft changes, field by field, and who changed each field, in words, as the menu of a
-// record with a draft and the Drafts page show it, so whoever decides a draft sees what it holds,
-// since several people's changes to one record make one draft.
+// What a draft changes, field by field, and who changed each field, in words, for the menus and
+// details of records with drafts.
 
 import {
-  builtInColumnNames,
+  builtInFieldNames,
   type ChangedField,
   type ChangeValue,
   type Field,
@@ -176,7 +175,7 @@ export function personDraftFields(
         },
       ];
     }
-    if (builtInColumnNames.has(key)) {
+    if (builtInFieldNames.has(key)) {
       if (draft.action === "created" && key === "preferredName") return [];
       const detail = key as DetailKey;
       return [

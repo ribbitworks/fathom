@@ -2,7 +2,7 @@
 
 // Days, moments and months as people read them, in their own language, each with its year.
 
-import { parseDay } from "@fathom/shared";
+import { isMonth, parseDay } from "@fathom/shared";
 
 const day = new Intl.DateTimeFormat(undefined, {
   day: "numeric",
@@ -49,6 +49,11 @@ const month = new Intl.DateTimeFormat(undefined, {
 export function formatMonth(value: string): string {
   return month.format(parseDay(`${value}-01`));
 }
+
+// A date as people read it, or, where only its month is known, such as a planned hire's Start to a
+// reader not sent its day, that month.
+export const formatDayOrMonth = (value: string): string =>
+  isMonth(value) ? formatMonth(value) : formatDay(value);
 
 interface Expected {
   expected: string;

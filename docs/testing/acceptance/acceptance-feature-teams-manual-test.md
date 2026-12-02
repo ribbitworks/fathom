@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reporting-lines-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Acceptance, Feature Teams
@@ -231,8 +231,8 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 - [ ] `0DFB` Select the **People** page in the left-hand menu.
   - **Expected:**
     - No row has a dot.
-    - **Team** reads `Lamp crew` for `Bram Oakes`, `Cleo Marsh`, `Freya Holt` and `Fictional tide engineer`.
-    - **Team** reads `Keepers` for `Ada Quill`, `Dara Finch` and `Emil Stone`.
+    - **Reporting team** reads `Lamp crew` for `Bram Oakes`, `Cleo Marsh`, `Freya Holt` and `Fictional tide engineer`.
+    - **Reporting team** reads `Keepers` for `Ada Quill`, `Dara Finch` and `Emil Stone`.
     - **Site** reads `Harbourside` for `Odile Brandt`, `Bram Oakes`, `Dara Finch` and `Emil Stone`.
     - **Site** reads `Northmere` for `Ada Quill`, `Cleo Marsh` and `Freya Holt`.
   - **Notes:**

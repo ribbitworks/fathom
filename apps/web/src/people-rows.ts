@@ -32,6 +32,13 @@ export function personOnly<Row extends RowChange | RowRequest>(
 export const isHire = (row: Pick<Person, "kind">) =>
   row.kind === "planned-hire";
 
+// What a row's Start holds: a person's start date, or a planned hire's target date, or, for readers
+// not sent the hire's target date, the month it is expected, unless that month comes from no date.
+export function startOf(row: Person, seesHireDates: boolean): string {
+  if (!isHire(row) || seesHireDates) return row.startDate ?? "";
+  return row.undated === true ? "" : (row.expected ?? "");
+}
+
 // The key of someone's row in People or card on the Org chart: a planned hire's, a feature team's
 // own card's, which stands for the team while it has no lead, or a person's.
 export const personKeyOf = ({

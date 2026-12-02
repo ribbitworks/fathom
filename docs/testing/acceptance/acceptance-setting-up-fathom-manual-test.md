@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-team-accounts-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Acceptance, Setting Up Fathom
@@ -347,7 +347,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
     - The count reads "1 person".
   - **Notes:**
 
-- [ ] `E216` Click once in the **Manager?** cell of `Odile Brandt`.
+- [ ] `E216` Click once in the **Has reports** cell of `Odile Brandt`.
   - **Expected:** Her box is checked.
   - **Notes:**
 
@@ -368,13 +368,13 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 - [ ] `30FC` Paste.
   - **Expected:**
     - Six rows are shown under `Odile Brandt`, one for each line, none of them with a dot.
-    - Under the row of `Ada Quill`, red text reads "Choose Yes or No for Manager?", and her **Manager?** box is clear.
+    - Under the row of `Ada Quill`, red text reads "Choose Yes or No for Has reports", and her **Has reports** box is clear.
     - Under the row of `Dara Finch`, red text reads "No Position called Sofware Engineer", and her **Position** cell is empty.
     - `Bram Oakes` reads "Software Engineer" in **Position**, with capitals.
     - The count still reads "1 person".
   - **Notes:**
 
-- [ ] `257F` Click once in the **Manager?** cell of `Ada Quill`.
+- [ ] `257F` Click once in the **Has reports** cell of `Ada Quill`.
   - **Expected:**
     - Her box is checked.
     - The red text under her row is gone.
@@ -391,7 +391,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
     - No red text shows.
     - Each of the six rows has a hollow yellow dot in its slot.
     - `Dara Finch` reads "Software Engineer" in **Position**.
-    - Each of the seven rows reads "Hired" in **State**, and only `Odile Brandt` and `Ada Quill` have **Manager?** checked.
+    - Each of the seven rows reads "Hired" in **State**, and only `Odile Brandt` and `Ada Quill` have **Has reports** checked.
     - The count reads "7 people on" and today's date.
   - **Notes:**
 

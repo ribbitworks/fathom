@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for managers' part in reporting lines, against a migrated PostgreSQL server: the Manager?
-// mark someone needs before anyone reports to them, and team names and who sees what of them.
+// Tests for managers' part in reporting lines, against a migrated PostgreSQL server: the Has
+// reports mark someone needs before anyone reports to them, and team names and who sees what of
+// them.
 
 import { teams } from "@fathom/db";
 import { eq } from "drizzle-orm";
@@ -27,9 +28,9 @@ beforeAll(startOrgChartTests);
 
 afterAll(closeOrgChartTests);
 
-describe("the Manager? mark", () => {
+describe("the Has reports mark", () => {
   const notMarked = (name: string) =>
-    `${name} is not a manager yet: check Manager? on their row and have it approved first`;
+    `${name} is not a manager yet: check Has reports on their row and have it approved first`;
   const stillReporting = "Reassign direct reports first";
   const nameOf = async (id: string) =>
     String((await readPerson(id))?.preferredName);

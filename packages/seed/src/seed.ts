@@ -31,7 +31,7 @@ import {
 import { createAuth } from "@fathom/server/auth";
 import { loadAuthConfig } from "@fathom/server/config";
 import { createDataAccess } from "@fathom/server/data";
-import { builtInColumnNames, dayIn } from "@fathom/shared";
+import { builtInColumnOrder, dayIn } from "@fathom/shared";
 import { eq, sql } from "drizzle-orm";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -165,24 +165,18 @@ export async function seed(
       const { id, ...settings } = row;
       made.push(...recorded("field", id, "created", settings));
     }
-    // The seeded columns go right after Position, with the other columns in any stored order
-    // kept as they are, so seeding again after unseeding, which leaves their keys in it, lays them
-    // out the same way. A stored order names every built-in column, as Fathom always stores a whole
-    // order, so Position is found; an order stored before Position was built in has them after
-    // Employee ID, which Position then goes just after.
+    // The seeded columns go after every other column, as an added column does, with the others in
+    // any stored order kept as they are, so seeding again after unseeding, which leaves their keys
+    // in it, lays them out the same way.
     const [stored] = await transaction
       .select({ keys: columnOrders.keys })
       .from(columnOrders)
       .where(eq(columnOrders.tableName, "people"));
     const added = organization.columns.map(({ id }) => id);
-    const others = (stored?.keys ?? [...builtInColumnNames.keys()]).filter(
+    const others = (stored?.keys ?? builtInColumnOrder).filter(
       (key) => !added.includes(key),
     );
-    const at =
-      others.indexOf(
-        others.includes("positionId") ? "positionId" : "employeeId",
-      ) + 1;
-    const keys = [...others.slice(0, at), ...added, ...others.slice(at)];
+    const keys = [...others, ...added];
     await transaction
       .insert(columnOrders)
       .values({ tableName: "people", keys })

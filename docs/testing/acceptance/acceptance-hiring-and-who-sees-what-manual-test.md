@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-feature-teams-manual-test.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-11-24"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Acceptance, Hiring and Who Sees What
@@ -93,8 +93,8 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
   - **Expected:**
     - The details panel is headed `Fictional tide engineer`.
     - Under **Fill this planned hire**, **New person** is selected.
-    - The fields are **Name**, **ID**, **Position**, **Start** and **Manager**.
-    - **Position** reads "Software Engineer", and **Manager** `Ada Quill`.
+    - The fields are **Name**, **ID**, **Position**, **Start** and **Reports to**.
+    - **Position** reads "Software Engineer", and **Reports to** `Ada Quill`.
   - **Notes:**
 
 - [ ] `2B01` Type `Gil Ashby` in **Name**.
@@ -133,7 +133,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
 
 - [ ] `49EB` Select the **People** page in the left-hand menu.
   - **Expected:**
-    - A row for `Gil Ashby` reads `EMP-107` in **ID**, "Software Engineer" in **Position**, `Ada Quill` in **Manager** and `Lamp crew` in **Team**, with no dot.
+    - A row for `Gil Ashby` reads `EMP-107` in **ID**, "Software Engineer" in **Position**, `Ada Quill` in **Reports to** and `Lamp crew` in **Reporting team**, with no dot.
     - No row is named `Fictional tide engineer`.
   - **Notes:**
 
@@ -143,10 +143,10 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
 
 **Preconditions:** HIRING-02 done. **People** page open.
 
-- [ ] `8F34` Select the **Manager** cell of `Emil Stone`, press Enter, type `Ada`, and choose `Ada Quill`.
+- [ ] `8F34` Select the **Reports to** cell of `Emil Stone`, press Enter, type `Ada`, and choose `Ada Quill`.
   - **Expected:**
     - The cell reads `Ada Quill`, with a hollow yellow dot before it.
-    - **Team** reads `Lamp crew`.
+    - **Reporting team** reads `Lamp crew`.
   - **Notes:**
 
 - [ ] `594C` Select the **Org chart** page in the left-hand menu.
@@ -164,7 +164,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
   - **Notes:**
 
 - [ ] `4DFF` Select the **Drafts** page in the left-hand menu.
-  - **Expected:** One row is shown, whose **Record** reads `Emil Stone`, and whose **What changes** changes **Manager** from "Odile Brandt" to "Ada Quill".
+  - **Expected:** One row is shown, whose **Record** reads `Emil Stone`, and whose **What changes** changes **Reports to** from "Odile Brandt" to "Ada Quill".
   - **Notes:**
 
 - [ ] `1DA4` Tick that row's tick box.
@@ -222,7 +222,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
   - **Expected:** The **Site** column's name has an eye with a line through it before it.
   - **Notes:**
 
-- [ ] `9FE5` Select **Manager** in the Group by menu.
+- [ ] `9FE5` Select **Reports to** in the Group by menu.
   - **Expected:**
     - The headings read "Ada Quill, Lamp crew", "Odile Brandt, Keepers" and "No manager", in that order.
     - Each heading says how many people it holds.

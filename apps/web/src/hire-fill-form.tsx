@@ -227,7 +227,7 @@ export function HireFillForm({
   const chosenPerson = candidates.find(({ id }) => id === personId);
   const moves = wouldMove(chosenPerson, managerId);
   const managerFrom = columnOf("managerFrom");
-  // Every record has a Manager column, offering everyone who may manage.
+  // Every record has a Reports to column, offering everyone who may manage.
   const offeredManagers = onRow<Person, Column>(
     columnOf("managerId") as Column,
     undefined,

@@ -164,7 +164,7 @@ export async function checkState(
   }
 }
 
-// A person as recorded, with Manager? left out unless checked, or unchecked from a live check,
+// A person as recorded, with Has reports left out unless checked, or unchecked from a live check,
 // since only a check is recorded: so unchecking what the live person does not have changes nothing.
 export function withMark(
   person: Recorded,

@@ -120,6 +120,8 @@ export {
 } from "./roles.ts";
 export {
   builtInColumnNames,
+  builtInColumnOrder,
+  builtInFieldNames,
   type ChangedField,
   changedFieldSchema,
   type ChangedRecord,
@@ -133,6 +135,7 @@ export {
   changeKindSchema,
   type ChangeValue,
   changeValueSchema,
+  expectedKey,
   historySearchLength,
   recordSearchText,
 } from "./changes.ts";

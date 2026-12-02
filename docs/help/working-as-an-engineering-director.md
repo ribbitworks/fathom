@@ -43,10 +43,10 @@ If the hire has allocations, remove them first, since Fathom doesn't move them t
 
 ### Give Someone a New Manager
 
-1. If the new manager hasn't managed before, tick their **Manager?** on **People**.
+1. If the new manager hasn't managed before, tick their **Has reports** on **People**.
 1. Publish that, and approve it, in a round of its own.
-1. On the person's row, choose their new **Manager**.
-1. If the change took effect before today, type that day in **Manager assigned**.
+1. On the person's row, choose their new manager in **Reports to**.
+1. If the change took effect before today, type that day in **Reporting since**.
 1. Select **Publish**, and approve the draft.
 
 See [People](people.md#give-someone-a-new-manager).

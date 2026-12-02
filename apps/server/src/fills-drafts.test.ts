@@ -487,7 +487,7 @@ describe("a fill's draft", () => {
 });
 
 describe("a fill waiting for approval", () => {
-  it("keeps the hire's state, manager, and Manager? as the fill has them", async () => {
+  it("keeps the hire's state, manager, and Has reports as the fill has them", async () => {
     const id = await hire({ isManager: true, managerId: await person() });
     await filled(id, newPerson());
 
@@ -512,7 +512,7 @@ describe("a fill waiting for approval", () => {
     );
   });
 
-  it("keeps the manager of a hire it moves, and its person's manager and Manager?", async () => {
+  it("keeps the manager of a hire it moves, and its person's manager and Has reports", async () => {
     const transfer = await person({ isManager: false });
     const id = await hire({ isManager: true, managerId: await person() });
     const report = await hire({ managerId: id });

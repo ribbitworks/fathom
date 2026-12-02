@@ -287,14 +287,14 @@ export function changedReporting(
 
 // Why someone cannot be named as a manager until marked as one, which takes an approval first.
 export const notMarked = ({ preferredName }: { preferredName: string }) =>
-  `${preferredName} is not a manager yet: check Manager? on their row and have it approved first`;
+  `${preferredName} is not a manager yet: check Has reports on their row and have it approved first`;
 
 // Why someone, or a planned manager, stays a manager while others report to them.
 export const reassignReports = "Reassign direct reports first";
 
-// Refuses clearing the Manager? mark of people anyone still employed reports to, by a line in force
-// or yet to start. When drafting, drafts naming them as a manager, published or not, count too; on
-// approval, each drafted line is checked against its manager when it is approved instead.
+// Refuses clearing the Has reports mark of people anyone still employed reports to, by a line in
+// force or yet to start. When drafting, drafts naming them as a manager, published or not, count
+// too; on approval, each drafted line is checked against its manager when it is approved instead.
 export async function refuseUnmarkingManagers(
   reader: Reader,
   ids: readonly string[],

@@ -447,12 +447,12 @@ describe("adding from New", () => {
         }),
     });
     await typeInto("End", "2027-01-31");
-    await choose("Manager", /^Avery Fictional\b/);
-    await typeInto("Manager assigned", "2026-12-01");
+    await choose("Reports to", /^Avery Fictional\b/);
+    await typeInto("Reporting since", "2026-12-01");
     await choose("State", "Request to hire");
     expect(
       await screen.findByText(
-        "End and Manager assigned were cleared, since a planned hire doesn't have them.",
+        "End and Reporting since were cleared, since a planned hire doesn't have them.",
       ),
     ).toBeDefined();
   });

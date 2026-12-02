@@ -30,7 +30,7 @@ See [Lists](lists.md) for more.
 
 ## Add Columns to People
 
-**People** starts with the columns Fathom needs, such as **Position**, **Manager** and **Team**. Add a column for each list you made. You can also add a column that holds text, a number, a day, a tick box, a web link or a note.
+**People** starts with the columns Fathom needs, such as **Position**, **Reports to** and **Reporting team**. Add a column for each list you made. You can also add a column that holds text, a number, a day, a tick box, a web link or a note.
 
 1. Select the **People** page, then **New column**.
 1. Type the column's name, and choose its type. If the column uses one of your lists, choose **Choice from a list**, then the list.
@@ -52,14 +52,14 @@ The quickest way to add everyone is to paste them in from a spreadsheet.
 1. Put your spreadsheet's columns in the same order as the table's, from **Name** across.
 1. Make each value that comes from a list match a choice's name. Capitals and spaces at either end don't matter.
 1. On **People**, select the **Name** cell of the empty row at the end of the table, and paste the rows there.
-1. Tick **Manager?** for everyone who manages others.
+1. Tick **Has reports** for everyone who manages others.
 1. Add your planned hires: the jobs you plan to fill. Give each one a hiring state in **State**, such as **Request to hire**.
 1. Select **Publish**, and ask your approver to approve the changes on the **Drafts** page.
 
-Fathom only lets you choose a manager once their **Manager?** tick is approved. So once it is:
+Fathom only lets you choose a manager once their **Has reports** tick is approved. So once it is:
 
-1. Choose the **Manager** of each person and each planned hire.
-1. On each manager's own row, type their team's name in **Team name**. Everyone who reports to them then shows that team in **Team**.
+1. Choose the manager of each person and each planned hire in **Reports to**.
+1. Open each manager's details, and type their team's name in **Team name**, under **Reporting**. Everyone who reports to them then shows that team in **Reporting team**.
 
 ## Set Up Planning
 

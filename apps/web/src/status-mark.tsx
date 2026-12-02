@@ -34,6 +34,10 @@ export const draftMarkChars = 2;
 // it.
 const kindBoxChars = 2;
 
+// How many characters a box after an item takes in a table, such as Moved or Expected.
+export const factBoxChars = (words: string): number =>
+  words.length + kindBoxChars;
+
 export type Tone = "draft" | "rejected" | "live" | "unpublished" | "private";
 
 const toneClass = new Map<Tone, string | undefined>([
@@ -341,10 +345,7 @@ export function draftedItemChars(
     Boolean,
   ).length;
   const kind = shown === undefined ? undefined : draftKind(shown);
-  return (
-    dots * draftMarkChars +
-    (kind === undefined ? 0 : kind.length + kindBoxChars)
-  );
+  return dots * draftMarkChars + (kind === undefined ? 0 : factBoxChars(kind));
 }
 
 const partActions = {

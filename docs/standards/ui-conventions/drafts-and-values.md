@@ -20,7 +20,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Drawn by:** `DraftedItem` in `apps/web/src/status-mark.tsx`, with the words from `draftWords` and `draftTip` in `apps/web/src/draft-marks.ts`, and the menu's heading from `apps/web/src/draft-details.tsx`.
   - **Example:** Vianney Rousseau, drafted to be added, and Ophélie Roussel, whose addition was rejected, on People.
 - **What a dot can't say:** On a draft still waiting, Moved, Reordered, Retired and Restored are a small yellow box after the item. A dot always means a draft's state, never a fact.
-  - **Facts:** A fact about an item is also a box after it: grey for Built in, for Planned, expected and its month, and for a schedule's Ended; red for a warning, such as Left. A warning with no value before it, such as No feature team, is red words with no box, as [Warnings on a value](#values) sets out.
+  - **Facts:** A fact about an item is also a box after it: grey for Built in, for Planned, expected and its month, for Expected after a planned hire's Start, and for a schedule's Ended; red for a warning, such as Left. A warning with no value before it, such as No feature team, is red words with no box, as [Warnings on a value](#values) sets out.
   - **Their order:** Facts come before the draft's box: a fact says what the item is, the draft's box what is about to happen to it.
   - **Drawn by:** `DraftedItem`, `FactBox` and `MarkedItem` in `apps/web/src/status-mark.tsx`; a schedule's Ended by `EndedBox` there too.
   - **Example:** Languages on the Lists page, then its Retired box; Viktoria Holmberg's Left on People.
@@ -142,7 +142,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
     - **A choice's colour:** a choice column's `choiceColour`, in `apps/web/src/table-view.ts`, which its cells, panels, pickers, group headings, the Board's lanes and the filter's list draw from.
     - **A record's colour:** a column's `colour`, for one that comes from the record, such as a manager's team; `colourOf` in `apps/web/src/record-table.ts` picks between the two.
     - **A filter's pill:** `FilterWords` in `apps/web/src/filter-words.tsx`.
-  - **Example:** Mobile apps in the Org chart's list of feature teams, a manager's Team name on People, or Features grouped by Feature team.
+  - **Example:** Mobile apps in the Org chart's list of feature teams, a manager's Team name in their details on People, or Features grouped by Feature team.
 
 ## Access
 

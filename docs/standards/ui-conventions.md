@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/code-review.md", "docs/standards/ui-conventions/drafts-and-values.md", "docs/standards/ui-conventions/dates-timelines-and-boards.md", "docs/standards/ui-conventions/pages-and-panels.md", "docs/standards/ui-conventions/entering-and-saving.md", "docs/standards/ui-conventions/tables.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-11-28"
 ---
 
 # UI Conventions
@@ -24,7 +24,7 @@ Each convention gives:
 These principles come first:
 
 - **No instructional text:** If a screen needs explaining, the design is wrong. No hints, help lines, or placeholder sentences telling people what to do.
-  - **Text always on screen:** The rule is for this text. A refusal may say what to do next, such as Choose a manager, or leave Manager assigned empty.
+  - **Text always on screen:** The rule is for this text. A refusal may say what to do next, such as Choose a manager, or leave Reporting since empty.
   - **Menus and dialogs:** A menu or dialog may state, in one short line, a fact needed at that moment, such as Nobody else sees these changes until they're published, but never how to use the control.
   - **Labels:** One or two words. An optional field may add "(optional)" to its label.
   - **Not instruction:** Familiar patterns, such as a grip handle for dragging, speak for themselves. Saying what an action will do, as a confirmation does, is not instruction, and neither is reference material, such as what each role lets a user do.

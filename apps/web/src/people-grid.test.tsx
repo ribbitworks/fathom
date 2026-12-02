@@ -15,6 +15,7 @@ import { columnsFor, PeopleGrid, peopleKeys } from "./people-grid.tsx";
 import { columnWidth } from "./grid-layout.ts";
 import { emptyView } from "./table-view.ts";
 import { formatDay } from "./day-formats.ts";
+import { draftMarkChars, factBoxChars } from "./status-mark.tsx";
 import { noop, positions, testTheme } from "./test-support.tsx";
 import { peopleActions, site, sites } from "./test-people-grid.tsx";
 
@@ -29,14 +30,12 @@ describe("the order of the columns", () => {
       "employeeId",
       "preferredName",
       "positionId",
+      "isManager",
       "startDate",
       "endDate",
       "managerId",
-      "isManager",
       "managerFrom",
       "team",
-      "teamName",
-      "expected",
     ]);
   });
 
@@ -158,11 +157,11 @@ describe("how wide each column is", () => {
     });
   });
 
-  it("fits a date column to the longest date", () => {
-    const start = columnsFor([], [], [], true).find(
-      ({ key }) => key === "startDate",
-    );
-    const width = start && columnWidth(start, new Map());
+  it("fits a date column to the longest date, and Start to a planned hire's Expected box beside it", () => {
+    const columns = columnsFor([], [], [], true);
+    const end = columns.find(({ key }) => key === "endDate");
+    const start = columns.find(({ key }) => key === "startDate");
+    const width = end && columnWidth(end, new Map());
     const longest = Math.max(
       ...Array.from(
         { length: 12 },
@@ -171,7 +170,11 @@ describe("how wide each column is", () => {
       ),
     );
     expect(width?.cells).toBe(longest);
-    expect(width?.header).toBe(5);
+    expect(width?.header).toBe(3);
+    const dotAndBox = draftMarkChars + factBoxChars("Expected");
+    expect(start && columnWidth(start, new Map()).cells).toBe(
+      longest + dotAndBox,
+    );
   });
 
   it("fits a header to its name and its draft's dot, however long the draft's reason", () => {

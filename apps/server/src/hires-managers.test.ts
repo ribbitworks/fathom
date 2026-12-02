@@ -144,7 +144,7 @@ describe("a hire's manager", () => {
     const response = await approve({ plannedHires: [id] });
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "Fictional Unmarked is not a manager yet: check Manager? on their row and have it approved first",
+      "Fictional Unmarked is not a manager yet: check Has reports on their row and have it approved first",
     );
   });
 
@@ -179,7 +179,7 @@ describe("a hire's manager", () => {
     );
     expect(undone.statusCode).toBe(409);
     expect(errorOf(undone)).toBe(
-      "Fictional First Manager is not a manager yet: check Manager? on their row and have it approved first",
+      "Fictional First Manager is not a manager yet: check Has reports on their row and have it approved first",
     );
   });
 
@@ -275,7 +275,7 @@ describe("a planned manager", () => {
     );
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      `${name} is not a manager yet: check Manager? on their row and have it approved first`,
+      `${name} is not a manager yet: check Has reports on their row and have it approved first`,
     );
     const nameless = await liveHire();
     const id = await liveHire();

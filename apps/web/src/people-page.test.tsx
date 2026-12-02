@@ -109,11 +109,10 @@ describe("who sees the People page", () => {
       "Name",
       "Site",
       "Position",
-      "Manager",
-      "Manager?",
-      "Team",
-      "Team name",
-      "Expected",
+      "Has reports",
+      "Start",
+      "Reports to",
+      "Reporting team",
       "Actions",
     ]);
     expect(screen.queryByRole("button", { name: "New column" })).toBeNull();
@@ -230,24 +229,24 @@ describe("the table", () => {
     await userEvent.keyboard("{ArrowDown}");
     expect(document.activeElement).toBe(cell("p2", "employeeId"));
     await userEvent.keyboard("{End}");
-    expect(document.activeElement).toBe(cell("p2", "expected"));
+    expect(document.activeElement).toBe(cell("p2", "isManager"));
     await userEvent.keyboard("{Home}{ArrowUp}{ArrowUp}{ArrowLeft}");
     expect(document.activeElement).toBe(cell("p1", "preferredName"));
     await userEvent.keyboard("{Control>}{ArrowDown}{/Control}");
     expect(document.activeElement).toBe(cell("p1", "preferredName"));
     // Ctrl+End and Ctrl+Home go to the table's last and first cells.
     await userEvent.keyboard("{Control>}{End}{/Control}");
-    expect(document.activeElement).toBe(cell("new-0", "expected"));
+    expect(document.activeElement).toBe(cell("new-0", "isManager"));
     await userEvent.keyboard("{Meta>}{Home}{/Meta}");
     expect(document.activeElement).toBe(cell("p1", "preferredName"));
     // Tab moves across, on to the next row at the end of one, and back with Shift+Tab.
     await userEvent.keyboard("{Tab}");
     expect(document.activeElement).toBe(cell("p1", "employeeId"));
-    focusCell("p1", "expected");
+    focusCell("p1", "isManager");
     await userEvent.keyboard("{Tab}");
     expect(document.activeElement).toBe(cell("p2", "preferredName"));
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
-    expect(document.activeElement).toBe(cell("p1", "expected"));
+    expect(document.activeElement).toBe(cell("p1", "isManager"));
     // From the first cell, Shift+Tab leaves the table, and so does Tab from the last.
     focusCell("p1", "preferredName");
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}");

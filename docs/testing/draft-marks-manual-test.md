@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/standards/ui-conventions.md", "docs/design/visual-design.md", "docs/design/development-setup.md"]
-last_updated: "2026-11-23"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Draft Marks
@@ -92,8 +92,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Nothing in the slot
     - A red dot in a ring before the **Position** value
     - The **Position** value in semibold
-    - **Manager** reads 'Viktoria Holmberg', then a red **Left** box
-    - No dot before the **Manager** value
+    - **Reports to** reads 'Viktoria Holmberg', then a red **Left** box
+    - No dot before the **Reports to** value
     - The row faintly red
   - **Notes:**
 
@@ -104,7 +104,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** **People** page open, with 'Simone Jean' typed in the search box.
 
 - [ ] `26DE` Select the details button in the row of 'Simone Jean'.
-  - **Expected:** In the side panel's **Manager** row:
+  - **Expected:** In the side panel's **Reports to** row:
     - A yellow dot before 'Silje Holm-Schrøder', in semibold
     - Under it, a green dot before 'Viktoria Holmberg', not semibold, then a red **Left** box
   - **Notes:**
@@ -286,7 +286,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `B992` Type `우아현` in the search box.
   - **Expected:** In the row of '우아현':
     - No dot
-    - **Manager** reads 'Viktoria Holmberg', then a red **Left** box
+    - **Reports to** reads 'Viktoria Holmberg', then a red **Left** box
   - **Notes:**
 
 **Afterwards:** Open the **Views** menu above the table and select **Clear view**.

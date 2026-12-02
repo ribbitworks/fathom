@@ -150,9 +150,7 @@ describe("drafts", () => {
       "",
       "",
       "",
-      "",
       "No",
-      "",
       "",
     ]);
     // Moving down from the draft row skips the live row.

@@ -206,7 +206,7 @@ This deletes the installation's containers, its database, its secrets and its fo
 - **Search for:** clear anything already in the search box above a table, then type the text, so only the matching rows show. A step that types in the search box clears it first too, since a page can open with its last search still there.
 - **Views menu:** the menu that opens from the last of the buttons after the search box above a table. The button reads **Views**, or the name of the view applied.
 - **Draft menu:** the menu that opens from the **Draft** button above a table, beside the search box, or, on the **Org chart** page, just right of the finder. The button, with a funnel icon, names the choice shown, such as **Drafts & Live**, and has a dot after it while a draft filter is in use.
-- **Group by menu:** the menu that opens from the button above a table whose label starts **Group by**, such as **Group by**, **Group by: Cycle** or **Group by: Manager, then Site**.
+- **Group by menu:** the menu that opens from the button above a table whose label starts **Group by**, such as **Group by**, **Group by: Cycle** or **Group by: Reports to, then Site**.
   - Choices: they may be under a **Group by** label and a **Then by** label.
   - While the rows are grouped: the two orders the headings can run in, such as **Earliest first** and **Latest first**, follow the groupings, under a line, and the menu ends with **Clear grouping**.
 - **Group heading:** the full-width row above each group of rows in a grouped table, naming the group, with how many rows it holds at its right.

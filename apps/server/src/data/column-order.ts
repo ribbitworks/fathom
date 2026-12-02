@@ -5,14 +5,14 @@
 // changes the view, not this order; approving a new column adds it at the end.
 
 import { columnOrders, type Database, fields, type Reader } from "@fathom/db";
-import { builtInColumnNames } from "@fathom/shared";
+import { builtInColumnOrder } from "@fathom/shared";
 import { asc, eq } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
 
 const table = "people";
 
 // The People table's built-in columns, in the order they start in.
-export const builtInColumns: readonly string[] = [...builtInColumnNames.keys()];
+export const builtInColumns = builtInColumnOrder;
 
 // A private page's order, kept under a name of its own.
 const pageOrder = (pageId: string) => `private:${pageId}`;
