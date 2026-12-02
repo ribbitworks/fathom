@@ -34,6 +34,7 @@ import {
   panel,
   openRowMenu,
   calls,
+  giveCycleLength,
 } from "./test-releases-page.tsx";
 
 setUpEachTest();
@@ -487,22 +488,12 @@ describe("changing one cycle's length", () => {
       can: editsAll,
       answers: { [`PUT ${streamPath}/cycles/2027-04-01/length`]: saved },
     });
-    await userEvent.click(
+    await giveCycleLength(
       within(panel()).getByRole("button", {
         name: "Change Duration of 27.2",
       }),
-    );
-    await userEvent.click(
-      await screen.findByRole("menuitem", { name: "This cycle only…" }),
-    );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Change the length of 27.2",
-    });
-    const length = within(dialog).getByRole("textbox", { name: "Length" });
-    await userEvent.clear(length);
-    await userEvent.type(length, "2");
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Change length" }),
+      "27.2",
+      "2",
     );
     expect(await screen.findByText("Drafted the new length.")).toBeDefined();
     expect(calls(fetch, "PUT")).toHaveLength(1);

@@ -35,6 +35,7 @@ import {
   cycleHeading,
   cyclePanel,
 } from "./test-cycle-tab.tsx";
+import { giveCycleLength } from "./test-releases-page.tsx";
 
 setUpEachTest();
 
@@ -165,20 +166,12 @@ describe("changing a cycle's Duration from its details", () => {
       [fictionalStream({ releases: [rejected] })],
       { can: editsStreams },
     );
-    await userEvent.click(durationPencil() as HTMLElement);
-    await userEvent.click(
-      await screen.findByRole("menuitem", { name: "This cycle only…" }),
-    );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Change the length of 27.2",
-    });
 
     // When the cycle is given two months, which would move the release
-    const length = within(dialog).getByRole("textbox", { name: "Length" });
-    await userEvent.clear(length);
-    await userEvent.type(length, "2");
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Change length" }),
+    const dialog = await giveCycleLength(
+      durationPencil() as HTMLElement,
+      "27.2",
+      "2",
     );
 
     // Then the dialog says why, naming the release, and nothing is sent
