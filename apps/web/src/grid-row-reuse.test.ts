@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for reusing the shared table's drawn rows while an edit only starts: which rows are drawn
-// again, and that any other change draws them all.
+// Tests for reusing the shared table's drawn rows while an edit only starts or a row's menu only
+// opens or closes: which rows are drawn again, and that any other change draws them all.
 
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -86,7 +86,7 @@ describe("reusing the drawn rows", () => {
   });
 
   it.each([
-    ["no edit starts", true, true],
+    ["no edit starts, with a handler changed", true, true],
     ["what the table was given or keeps changes", false, true],
     ["the table's state changes", true, false],
   ])("draws every row again when %s", (change, sameProps, sameState) => {
@@ -97,10 +97,15 @@ describe("reusing the drawn rows", () => {
     result.current.draw(props, rows, String, always, undefined, drawing().draw);
     // When the rows are drawn again with that change
     if (!sameState) rerender({ given: { problem: "Name needed" } });
-    result.current.editStarting.current = change !== "no edit starts";
+    const noEdit = change.startsWith("no edit starts");
+    result.current.editStarting.current = !noEdit;
     const again = drawing();
     result.current.draw(
-      sameProps ? props : { records: [...rows] },
+      sameProps
+        ? noEdit
+          ? { ...props, onRow: () => undefined }
+          : props
+        : { records: [...rows] },
       rows,
       String,
       always,
@@ -109,5 +114,92 @@ describe("reusing the drawn rows", () => {
     );
     // Then every row is drawn
     expect(again.drawn).toEqual(rows);
+  });
+
+  it("draws again only the row whose menu opens, then the one whose menu closes", () => {
+    // Given rows drawn once with no menu open
+    const props = { records: rows };
+    const { result, rerender } = rowsDrawn({ menuFor: undefined });
+    const before = result.current.draw(
+      props,
+      rows,
+      String,
+      always,
+      undefined,
+      drawing().draw,
+    );
+    // When the second row's menu opens
+    rerender({ given: { menuFor: { key: "b", place: "end" } } });
+    const opened = drawing();
+    const after = result.current.draw(
+      props,
+      rows,
+      String,
+      always,
+      undefined,
+      opened.draw,
+    );
+    // Then only that row is drawn again
+    expect(opened.drawn).toEqual(["b"]);
+    expect(after[0]).toBe(before[0]);
+    // And once it closes, only that row is drawn again
+    rerender({ given: { menuFor: undefined } });
+    const closed = drawing();
+    result.current.draw(props, rows, String, always, undefined, closed.draw);
+    expect(closed.drawn).toEqual(["b"]);
+  });
+
+  it.each([
+    ["anything else in the table's state", { problem: "Name needed" }],
+    ["the edit", { editingAt: { row: 0, column: 0 } }],
+  ])("draws every row again when a menu opens as %s changes", (_, other) => {
+    // Given rows drawn once with no menu open
+    const props = { records: rows };
+    const { result, rerender } = rowsDrawn({
+      menuFor: undefined,
+      problem: undefined,
+      editingAt: undefined,
+    });
+    result.current.draw(props, rows, String, always, undefined, drawing().draw);
+    // When a menu opens as that changes too
+    rerender({
+      given: {
+        menuFor: { key: "b", place: "end" },
+        problem: undefined,
+        editingAt: undefined,
+        ...other,
+      },
+    });
+    const again = drawing();
+    result.current.draw(props, rows, String, always, undefined, again.draw);
+    // Then every row is drawn
+    expect(again.drawn).toEqual(rows);
+  });
+
+  it("reuses every row when nothing they're drawn from changes, as when React draws twice", () => {
+    // Given rows drawn once
+    const { result } = rowsDrawn();
+    const props = { records: rows, onRow: () => undefined };
+    const before = result.current.draw(
+      props,
+      rows,
+      String,
+      always,
+      undefined,
+      drawing().draw,
+    );
+    // When they're drawn again from the same
+    const again = drawing();
+    const after = result.current.draw(
+      props,
+      rows,
+      String,
+      always,
+      undefined,
+      again.draw,
+    );
+    // Then none is drawn
+    expect(again.drawn).toEqual([]);
+    expect(after[1]).toBe(before[1]);
   });
 });
