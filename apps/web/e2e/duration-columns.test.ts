@@ -5,28 +5,16 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import {
+  addedColumn,
+  discardedAfterEach,
+  focusedCell,
+} from "./test-columns.ts";
 import { send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-// What a run drafted, discarded so no run leaves a column behind: the person's draft first, since
-// it depends on the column's.
-const made: { personId?: string; fieldId?: string } = {};
-
-test.afterEach(async ({ page }) => {
-  const { personId, fieldId } = made;
-  delete made.personId;
-  delete made.fieldId;
-  for (const path of [
-    ...(personId === undefined ? [] : [`/api/people/${personId}/draft`]),
-    ...(fieldId === undefined ? [] : [`/api/people/columns/${fieldId}/draft`]),
-  ]) {
-    const answer = await send(page, "DELETE", path);
-    expect
-      .soft(answer.ok, `${path}: ${JSON.stringify(answer.body)}`)
-      .toBe(true);
-  }
-});
+const made = discardedAfterEach();
 
 test("adds a Duration column in working days, refuses part of a unit, keeps a bare number, then shows weeks", async ({
   page,
@@ -44,30 +32,11 @@ test("adds a Duration column in working days, refuses part of a unit, keeps a ba
   await page.getByRole("option", { name: "Duration", exact: true }).click();
   await dialog.getByLabel("Unit").click();
   await page.getByRole("option", { name: "Working days", exact: true }).click();
-  const saved = page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" &&
-      response.url().endsWith("/api/people/columns"),
-  );
-  await dialog.getByRole("button", { name: "Add column" }).click();
-  const { field } = (await (await saved).json()) as {
-    field: { id: string; type: string; unit: string };
-  };
-  made.fieldId = field.id;
+  const field = await addedColumn(page, dialog, made);
   expect([field.type, field.unit]).toEqual(["duration", "wd"]);
-  await expect(dialog).toHaveCount(0);
 
   // And part of a unit is typed in a person's cell
-  await page
-    .getByRole("textbox", { name: "Search people" })
-    .fill("Samuel Richter");
-  const cell = page
-    .getByRole("row", { name: /^Samuel Richter / })
-    .locator(`[id^="cell-"][id$="-${field.id}"]`);
-  made.personId = String(await cell.getAttribute("id"))
-    .replace(/^cell-/u, "")
-    .replace(`-${field.id}`, "");
-  await cell.focus();
+  const cell = await focusedCell(page, field.id, made);
   await page.keyboard.type("1.5 mo");
   await page.keyboard.press("Enter");
 
