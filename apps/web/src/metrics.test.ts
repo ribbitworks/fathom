@@ -13,6 +13,7 @@ import {
   groupsFor,
   share,
 } from "./metrics.ts";
+import { byMonthOfDate } from "./added-columns.ts";
 import type { TableColumn } from "./table-view.ts";
 
 interface Row {
@@ -249,6 +250,22 @@ describe("a column's groups", () => {
       { id: emptyGroup, label: "Empty" },
     ]);
     expect(counts.of(["2027-03"])).toBe(2);
+  });
+
+  it("are a date column's months, in date order, where it breaks down by month, then its empty value", () => {
+    const byMonth = { ...start, ...byMonthOfDate };
+    const counts = countRows(rows, [byMonth]);
+    expect(
+      groupsFor(
+        byMonth as TableColumn<never>,
+        (group) => counts.of([group]) > 0,
+        counts.seen(0),
+      ),
+    ).toEqual([
+      { id: "2024-01", label: "Jan 2024" },
+      { id: "2025-06", label: "Jun 2025" },
+      { id: emptyGroup, label: "No date" },
+    ]);
   });
 
   it("are Populated and Empty for columns without choices", () => {

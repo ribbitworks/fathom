@@ -563,3 +563,7 @@ Covered by [PROJ-01](#proj-01-a-team-member-sees-the-projects-read-only).
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.
+
+### PROJ-23: Metrics Count Dates by Month
+
+Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/web/src/metrics.test.ts`.

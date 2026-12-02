@@ -204,8 +204,8 @@ function lengthColumn<Rec extends CellRecord, Change extends CellChange>(
     },
   };
 }
-// A date column broken down in Metrics by each value's month, as an added Date column and People's
-// Start are.
+// A date column broken down in Metrics by each value's month, since a count of each day would give
+// a row for nearly every record.
 export const byMonthOfDate = {
   months: {
     of: (value: CellValue) => monthOf(asText(value)),

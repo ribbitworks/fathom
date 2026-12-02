@@ -261,6 +261,11 @@ export const answers = {
   "GET /api/projects/choices": choices,
   "GET /api/effort-conversions": () => Response.json(startingEffortConversions),
 };
+// The address part asking for Metrics broken down by the columns given, and the open Metrics panel.
+export const breakdown = (keys: string[]) =>
+  `breakdown=${encodeURIComponent(JSON.stringify(keys))}`;
+export const metrics = () => screen.findByRole("region", { name: "Metrics" });
+
 export const featureEditor = ["plan:view", "features:view", "features:edit"];
 export const planEditor = [...featureEditor, "plan:edit"];
 export const open = (
