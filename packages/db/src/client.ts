@@ -2,6 +2,7 @@
 
 // Creates the PostgreSQL connection pool and the Drizzle client that queries through it.
 
+import type { Logger } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import type { DatabaseConfig } from "./config.ts";
@@ -31,8 +32,9 @@ export function createPool(
   return pool;
 }
 
-export function createDatabase(pool: Pool) {
-  return drizzle(pool, { schema });
+// A logger, such as a test's counting the queries a read makes, sees every query.
+export function createDatabase(pool: Pool, logger?: Logger) {
+  return drizzle(pool, { schema, ...(logger === undefined ? {} : { logger }) });
 }
 
 export type Database = ReturnType<typeof createDatabase>;

@@ -48,6 +48,23 @@ describe("database client", () => {
     }
   });
 
+  it("shows each query to the logger given", async () => {
+    const pool = createPool(database.app);
+    const queries: string[] = [];
+    try {
+      await createDatabase(pool, {
+        logQuery: (query) => {
+          queries.push(query);
+        },
+      })
+        .select()
+        .from(appInfo);
+      expect(queries).toEqual([expect.stringContaining('"app_info"')]);
+    } finally {
+      await pool.end();
+    }
+  });
+
   it("passes idle connection errors to the given handler instead of ending the process", async () => {
     const handler = vi.fn();
     const pool = createPool(database.app, handler);
