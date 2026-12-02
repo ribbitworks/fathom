@@ -103,6 +103,12 @@ describe("what is drawn", () => {
     ]);
   });
 
+  it("gives the room in whole pixels", () => {
+    expect(
+      drawnPieces(offsetsOf([10.4, 10.4, 10]), { start: 2, end: 3 }, []),
+    ).toEqual([{ gap: { count: 2, size: 21 } }, { item: 2 }]);
+  });
+
   it("leaves out room that takes no space", () => {
     expect(
       drawnPieces(offsetsOf([0, 0, 10]), { start: 2, end: 3 }, []),

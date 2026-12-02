@@ -70,6 +70,10 @@ function sizesFor(
   return keys.map((key) => measured.get(key) ?? mean);
 }
 
+// How far the box scrolls.
+const furthest = (scroller: HTMLElement) =>
+  scroller.scrollHeight - scroller.clientHeight;
+
 const sameSpan = (first: Span, second: Span) =>
   first.start === second.start && first.end === second.end;
 
@@ -170,9 +174,13 @@ export function RowsInView({
 
   // What the rows in view are found from outside a drawing, as last drawn.
   const latest = useRef({ offsets, count });
-  // Where the table was scrolled to and the rows' places as drawn, while heights newly measured are
-  // drawn, to keep the row at the top where it is.
-  const correction = useRef<{ before: number[]; scrollTop: number }>(undefined);
+  // Where the table was scrolled to, whether that was its end, and the rows' places as drawn, while
+  // heights newly measured are drawn, to keep the row at the top where it is, or the end in view.
+  const correction = useRef<{
+    before: number[];
+    scrollTop: number;
+    atEnd: boolean;
+  }>(undefined);
   const recompute = useCallback((scroller: HTMLDivElement) => {
     const rows = scroller.querySelector("tbody") as HTMLTableSectionElement;
     if (scroller.clientHeight === 0) {
@@ -206,12 +214,14 @@ export function RowsInView({
     const pending = correction.current;
     correction.current = undefined;
     if (pending !== undefined) {
-      const top =
-        shiftAbove(
-          pending.before,
-          offsets,
-          pending.scrollTop - rows.offsetTop,
-        ) + rows.offsetTop;
+      // A table scrolled to its end, as Ctrl+End leaves it, stays there, its last row in view.
+      const top = pending.atEnd
+        ? furthest(scroller)
+        : shiftAbove(
+            pending.before,
+            offsets,
+            pending.scrollTop - rows.offsetTop,
+          ) + rows.offsetTop;
       if (Math.abs(top - scroller.scrollTop) >= 1) scroller.scrollTop = top;
     }
     if (span !== undefined) {
@@ -222,7 +232,20 @@ export function RowsInView({
         },
       );
       if (changed.length > 0) {
-        correction.current = { before: offsets, scrollTop: scroller.scrollTop };
+        correction.current = {
+          before: offsets,
+          scrollTop: scroller.scrollTop,
+          // At its end as the rows were placed before they were measured, or as they are now.
+          atEnd:
+            scroller.scrollTop >=
+            Math.min(
+              furthest(scroller) -
+                rows.offsetHeight +
+                (offsets.at(-1) as number),
+              furthest(scroller),
+            ) -
+              1,
+        };
         measuredAgain(changed);
       }
     }

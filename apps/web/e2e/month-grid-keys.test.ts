@@ -109,6 +109,31 @@ test("goes to the last cell with Ctrl+End and back to the first with Ctrl+Home",
   expect((await focused(page)).inView).toBe(true);
 });
 
+test("goes to the last cell with Ctrl+End from far down the grid, its last row in view", async ({
+  page,
+}) => {
+  // Given the first cell, then sixty-six rows down by ArrowDown, each press once focus has moved
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await fromFirstCell(page);
+  for (let row = 3; row <= 68; row += 1) {
+    await pressTo(page, "ArrowDown", row, 1);
+  }
+  // When Ctrl+End is pressed
+  const rows = await countOf(grid(page), "aria-rowcount");
+  const columns = await countOf(grid(page), "aria-colcount");
+  await page.keyboard.press("Control+End");
+  // Then the last person's last month has focus, wholly in view, and nothing failed
+  await expect
+    .poll(async () => {
+      const { row, column } = await focused(page);
+      return [row, column];
+    })
+    .toEqual([rows - 1, columns - 1]);
+  await expect.poll(async () => (await focused(page)).inView).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test("goes to a row's last month with End and back with Home, the Person column frozen", async ({
   page,
 }) => {

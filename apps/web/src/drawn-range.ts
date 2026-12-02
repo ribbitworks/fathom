@@ -98,7 +98,11 @@ export function drawnPieces(
   const pieces: DrawnPiece[] = [];
   let next = 0;
   const gapTo = (item: number) => {
-    const size = (offsets.at(item) as number) - (offsets.at(next) as number);
+    // In whole pixels, so the items after it sit at the same fraction of a pixel however the room
+    // is estimated, and are measured the same: a browser gives places rounded to a pixel.
+    const size = Math.round(
+      (offsets.at(item) as number) - (offsets.at(next) as number),
+    );
     if (item > next && size > 0) {
       pieces.push({ gap: { count: item - next, size } });
     }
