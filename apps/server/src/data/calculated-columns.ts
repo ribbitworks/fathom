@@ -19,11 +19,13 @@ import {
 } from "@fathom/shared";
 import { mostSensitive } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
+import type { Transaction } from "./changes.ts";
 import {
   type ColumnsState,
   columnTier,
   draftedField,
   isOnTable,
+  readColumnsState,
 } from "./column-state.ts";
 import { typeOf } from "./column-types.ts";
 import type { Recorded } from "./draft-records.ts";
@@ -168,11 +170,13 @@ export function refuseClassGap(
 
 // Refuses moving one of People's own dates to a class stricter than a calculated column that works
 // out from it, which would then show its values to readers who can't see them.
-export function refuseBuiltInDayClass(
-  state: ColumnsState,
+export async function refuseBuiltInDayClass(
+  transaction: Transaction,
   key: string,
   to: Tier,
-): void {
+): Promise<void> {
+  if (!isBuiltInDay(key)) return;
+  const state = await readColumnsState(transaction);
   const user = usersOf(state, key).find((version) =>
     looser(columnTier(state, version), to),
   );
