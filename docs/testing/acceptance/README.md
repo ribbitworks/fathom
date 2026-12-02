@@ -15,10 +15,10 @@ The acceptance tests install Fathom, set it up, and follow work as it passes bet
 | 7 | [Planning Projects](acceptance-planning-projects-manual-test.md) | What Hiring and Who Sees What leaves | 5 | 25 minutes |
 | 8 | [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) | What Planning Projects leaves, with its changes not yet published | 5 | 35 minutes |
 | 9 | [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) | What Planning Features and a Release leaves | 4 | 20 minutes |
-| 10 | [Staffing the Work](acceptance-staffing-the-work-manual-test.md) | What Reviewing the Plan leaves | 9 | 35 minutes |
+| 10 | [Staffing the Work](acceptance-staffing-the-work-manual-test.md) | What Reviewing the Plan leaves | 10 | 35 minutes |
 | 11 | [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) | What Staffing the Work leaves | 5 | 30 minutes |
 | 12 | [Reading the Plan](acceptance-reading-the-plan-manual-test.md) | What Deciding the Changes leaves | 9 | 30 minutes |
-| | **Total** | | **74** | **About 5 hours 55 minutes, plus the images' download** |
+| | **Total** | | **75** | **About 5 hours 55 minutes, plus the images' download** |
 
 Installing Fathom installs a release's published images, with their own secrets, containers and database, in a folder of their own. Every later test runs on that installation, straight after the one before, using only what the run has made: no seed data and no development accounts.
 
@@ -38,7 +38,7 @@ They aren't part of a whole run. Each starts from [Reset the Database](../manual
 | [Project Manager](../project-manager-workflows-manual-test.md) | 6 | 30 minutes |
 | [Engineering Manager](../engineering-manager-workflows-manual-test.md) | 6 | 35 minutes |
 | [Engineering Director](../engineering-director-workflows-manual-test.md) | 6 | 30 minutes |
-| [Workforce Administrator](../workforce-administrator-workflows-manual-test.md) | 9 | 35 minutes |
+| [Workforce Administrator](../workforce-administrator-workflows-manual-test.md) | 8 | 30 minutes |
 | [Executive](../executive-workflows-manual-test.md) | 5 | 25 minutes |
 | [Administrator](../administrator-workflows-manual-test.md) | 9 | 30 minutes |
 

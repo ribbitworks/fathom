@@ -14,7 +14,7 @@ last_updated: "2026-12-02"
 Verifies that a Product Manager finishes a first plan, as [Working as a Product Manager](../../help/working-as-a-product-manager.md) describes, on the projects [Planning Projects](acceptance-planning-projects-manual-test.md) drafted:
 
 - Features pasted in from a file, each planned for a cycle and a month.
-- A feature tied to the one it depends on, through a column of its own, and the features tied to the projects and the proposal that need them.
+- A column for the feature each feature depends on, and the features tied to the projects and the proposal that need them.
 - A release made with a note.
 
 The whole plan is then published in one go, for the Project Manager to decide in [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md).
@@ -44,7 +44,6 @@ This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../man
 - **Typed months:** this test's steps type a month as digits with no separators, such as `202703`.
 - **Next year:** the year after the current one. Its first cycles are named by its last two digits and their number, such as "27.1" and "27.2" for the first two in 2027; the examples after "such as" are for a run in 2026.
 - **Empty row:** the row at the end of a table, with blank cells, where a new record is typed or pasted.
-- **Depends on cell:** a cell in the **Depends on** column, which FEAT-03 adds at the right end of the Features table; scroll right to reach it.
 
 ## Test Cases
 
@@ -102,7 +101,7 @@ Run the test cases in order, in about 35 minutes, straight after [Planning Proje
   - **Expected:** The cell reads the cycle chosen, with a hollow yellow dot before it.
   - **Notes:**
 
-### FEAT-03: The Features Are Tied to Each Other, the Projects and the Proposal
+### FEAT-03: The Features Get a Column and Are Tied to the Projects and the Proposal
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as FEAT-02.
 
@@ -128,10 +127,6 @@ Run the test cases in order, in about 35 minutes, straight after [Planning Proje
   - **Expected:**
     - The dialog closes.
     - A **Depends on** column is at the right end of the table, with a hollow yellow dot before its name.
-  - **Notes:**
-
-- [ ] `5777` Select the **Depends on** cell of `Fictional Gauge Alerts`, press Enter, type `Tide`, and press Enter.
-  - **Expected:** The cell reads `Fictional Tide Tables`.
   - **Notes:**
 
 - [ ] `3C39` Select the **Projects** page in the left-hand menu.

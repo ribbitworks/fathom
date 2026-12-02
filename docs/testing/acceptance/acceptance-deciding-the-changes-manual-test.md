@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-staffing-the-work-manual-test.md", "docs/help/how-work-moves-between-roles.md", "docs/help/working-as-a-product-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-11-25"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Acceptance, Deciding the Changes
@@ -43,7 +43,7 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
 
 ### DECIDE-01: The Rejected Release Is Changed and Sent Again
 
-**Account:** Product Manager, `priya.lund@fathom.test`, changed from STAFF-09 in [Staffing the Work](acceptance-staffing-the-work-manual-test.md); the first test case. The first step signs in as this account.
+**Account:** Product Manager, `priya.lund@fathom.test`, changed from STAFF-10 in [Staffing the Work](acceptance-staffing-the-work-manual-test.md); the first test case. The first step signs in as this account.
 
 **Preconditions:** [Staffing the Work](acceptance-staffing-the-work-manual-test.md) run just before.
 

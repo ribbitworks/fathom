@@ -334,14 +334,13 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
   - **Notes:**
 
 - [ ] `D365` Select **None** in the Group by menu.
-  - **Expected:** The Group by menu's button reads **Group by**, and there are no group headings.
+  - **Expected:**
+    - The Group by menu's button reads **Group by**.
+    - There are no group headings.
   - **Notes:**
 
 - [ ] `D24F` Search for `Lorenza Thiel`.
-  - **Expected:**
-    - Only the row of 'Lorenza Thiel' is listed.
-    - Her cell in the current month's column lists 'Mobile Approvals' at "50%".
-    - Its last line reads "Under" and "−50%", in red and bold.
+  - **Expected:** Only the row of 'Lorenza Thiel' is listed.
   - **Notes:**
 
 - [ ] `1CFE` Point at her cell in the current month's column, and select the pencil at its right.

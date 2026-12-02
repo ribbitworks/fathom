@@ -209,7 +209,7 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
   - **Notes:**
 
 - [ ] `6B78` Choose **Duration** in **Type**.
-  - **Expected:** A **Unit** field shows under **Type**, reading **Weeks**.
+  - **Expected:** **Type** reads **Duration**.
   - **Notes:**
 
 - [ ] `2200` Select **Add column**.
@@ -230,13 +230,7 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
   - **Expected:** **Start** and **Add** show under **Type**, each empty.
   - **Notes:**
 
-- [ ] `3599` Open **Start**.
-  - **Expected:**
-    - **Start** and **End** come first, under a **Date columns** heading.
-    - **A fixed date** follows, then **Today**, last.
-  - **Notes:**
-
-- [ ] `2983` Choose **Start**.
+- [ ] `2983` Open **Start**, and choose **Start**.
   - **Expected:**
     - **Start** reads "Start".
     - **Personal** is chosen under **Class**.

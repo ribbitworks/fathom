@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-product-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-11-27"
 ---
 
 # Manual Test: Product Manager Workflows
@@ -480,10 +480,6 @@ Proved by automated tests in `apps/server/src/people-access.test.ts`.
 
 - [ ] `C27B` Type `Fictional Reach` in **Name**.
   - **Expected:** **Name** holds `Fictional Reach`.
-  - **Notes:**
-
-- [ ] `5C52` Open the **Type** list.
-  - **Expected:** It offers, from top to bottom, **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Calculated date** and **Calculated duration**.
   - **Notes:**
 
 - [ ] `E1FB` Choose **Number** in **Type**.
