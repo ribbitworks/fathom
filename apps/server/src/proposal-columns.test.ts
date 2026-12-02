@@ -264,6 +264,24 @@ describe("a column proposals hold values in", () => {
     );
   });
 
+  it("cannot link to a table", async () => {
+    for (const linkedTable of ["people", "features"]) {
+      const response = await test.request(
+        planner.cookie,
+        "POST",
+        "/api/proposals/columns",
+        {
+          name: unique("Fictional Account Lead"),
+          type: "record",
+          visibility: "general",
+          linkedTable,
+        },
+      );
+
+      expect(errorOf(response)).toBe("Proposals columns can't link to records");
+    }
+  });
+
   it("cannot take one choice while a proposal has several", async () => {
     const { listId, choices } = await addList();
     const field = await liveColumn({ listId, multiple: true });
