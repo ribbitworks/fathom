@@ -188,10 +188,12 @@ export async function refuseBuiltInDayClass(
   transaction: Transaction,
   key: ClassifiedField,
   to: Tier,
+  viewer: string,
 ): Promise<void> {
   if (!isBuiltInDay(key)) return;
   await lockDrafts(transaction);
-  const state = await readColumnsState(transaction);
+  // The mover's own unpublished drafts among them; another editor's are checked once approved.
+  const state = await readColumnsState(transaction, viewer);
   // The key is always one of the fixed dates.
   // eslint-disable-next-line security/detect-object-injection
   refuseLooserUser(state, key, classifiedFieldNames[key], to);
