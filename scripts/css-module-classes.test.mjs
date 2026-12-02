@@ -17,7 +17,7 @@ const moduleImport =
   /import\s+(\w+)\s+from\s+["'](\.{1,2}\/[^"']+\.module\.css)["']/gu;
 
 // The classes a CSS module defines, leaving out what its comments name.
-export function definedClasses(css) {
+function definedClasses(css) {
   const code = css.replace(/\/\*[\s\S]*?\*\//gu, "");
   return new Set(
     [...code.matchAll(/\.(-?[_a-zA-Z][\w-]*)/gu)].map(([, name]) => name),
@@ -33,22 +33,19 @@ const codeOf = (source) =>
     .replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/gu, '""');
 
 // The classes a TypeScript file names from each CSS module it imports, by the module's path.
-export function namedClasses(source) {
+function namedClasses(source) {
   const named = new Map();
   const uses = [...codeOf(source).matchAll(/\b(\w+)\.([A-Za-z_]\w*)/gu)];
   for (const [, binding, path] of source.matchAll(moduleImport)) {
-    named.set(
-      path,
-      new Set(
-        uses.filter(([, used]) => used === binding).map(([, , name]) => name),
-      ),
-    );
+    const names = named.get(path) ?? new Set();
+    for (const [, used, name] of uses) if (used === binding) names.add(name);
+    named.set(path, names);
   }
   return named;
 }
 
 // Each class a file names that its module doesn't define, as "file: module .class".
-export function undefinedClasses(file, source, readModule) {
+function undefinedClasses(file, source, readModule) {
   return [...namedClasses(source)].flatMap(([path, names]) => {
     const defined = definedClasses(readModule(path));
     return [...names]
