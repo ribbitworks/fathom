@@ -130,6 +130,16 @@ export function allocatableIn(row: AllocationRow, month: string): boolean {
   return holdsMonth(row, month) && !row.outside.has(month);
 }
 
+// The month New allocation starts from: the current month, or the row's first month from then that
+// can be allocated, such as a planned hire's expected month, among the months given.
+export const firstAllocatable = (
+  row: AllocationRow,
+  months: readonly string[],
+  current: string,
+): string =>
+  months.find((month) => month >= current && allocatableIn(row, month)) ??
+  current;
+
 // What a line of an allocation's names, with the hours a whole month of its person's time gives.
 function workOf(
   works: ReadonlyMap<string, AllocatedWork>,

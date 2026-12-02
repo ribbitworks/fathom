@@ -266,6 +266,10 @@ export const capacityRoute = createRoute({
         groupsByWork={permissions.includes("configuration:view")}
         seesHires={opensWith(pageNeeds["org-chart"], access)}
         editsTeams={editsFeatureTeams(permissions)}
+        allocates={
+          permissions.includes("allocations:edit") &&
+          permissions.includes("personal:view")
+        }
         changesDates={editsField(access, "featureTeamDates")}
         // The tab is always one of the fixed tabs.
         // eslint-disable-next-line security/detect-object-injection

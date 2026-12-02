@@ -592,6 +592,7 @@ export {
   type Allocation,
   type AllocationChange,
   allocationChangeSchema,
+  allocationPercentages,
   type AllocationDraft,
   allocationDraftSchema,
   type AllocationMonths,

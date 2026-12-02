@@ -96,9 +96,12 @@ export function openAllocations(
     ],
     allocationsAnswer = () => Response.json(allocations),
     tab = "allocations",
+    more = {},
   }: {
     permissions?: readonly string[];
     allocationsAnswer?: () => Response;
+    // What else the server answers, such as the plan's work for allocating.
+    more?: Parameters<typeof serverAnswers>[0];
     // The tab the address names when the search names none, if any.
     tab?: string | null;
   } = {},
@@ -109,6 +112,7 @@ export function openAllocations(
     "GET /api/allocations": allocationsAnswer,
     "GET /api/org-chart": () => Response.json(chart),
     "GET /api/planning-settings": () => Response.json(startingPlanningSettings),
+    ...more,
   });
   const tabbed =
     search.includes("mode=") || tab === null
