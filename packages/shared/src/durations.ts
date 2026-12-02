@@ -176,7 +176,7 @@ export function durationRefusalWords(
 const looksLikeDay = [/\d[-/]\d/u, /^[a-z]{3,9}\.? \d/u];
 
 // A sign, a number, whole or not, and words naming a unit, if any.
-const typedLength = /^([−-]?)\s*([\d.,]+)\s*([a-z ]*)$/u;
+const typedLength = /^([−-]?)\s*([\d.,]+)([a-z ]*)$/u;
 
 // What a Duration cell holds once typed, or why it's refused. A bare number takes the column's
 // unit, and a minus sign counts back.
@@ -191,7 +191,7 @@ export function parseDuration(
   }
   const parts = typedLength.exec(typed);
   if (parts === null) {
-    return { refused: /\d.*\D\d/u.test(typed) ? "oneUnit" : "unit" };
+    return { refused: /\d\D+\d/u.test(typed) ? "oneUnit" : "unit" };
   }
   const [, minus = "", number = "", words = ""] = parts;
   if (/[.,]/u.test(number)) return { refused: "whole" };
