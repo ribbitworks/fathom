@@ -13,12 +13,8 @@ import { liveLists, withRetiring } from "./lists.ts";
 import { RecordKey } from "./record-key.tsx";
 import { RightReasonLine, useTurnedOff, WithReason } from "./turned-off.tsx";
 import { changedValue, recordMark } from "./draft-marks.ts";
-import {
-  DraftedItem,
-  DraftedValue,
-  LiveLine,
-  MarkRow,
-} from "./status-mark.tsx";
+import { DraftedItem, LiveLine, MarkRow } from "./status-mark.tsx";
+import { DraftedValue } from "./drafted-value.tsx";
 
 // What a list's panel shows of the list, each marked before it where a draft changes it.
 const listFields = new Set(["name", "description"]);

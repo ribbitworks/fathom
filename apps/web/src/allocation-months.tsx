@@ -39,13 +39,8 @@ import type { RecordTable, RowGrouping, RowTotals } from "./record-table.ts";
 import { rankOfNone } from "./row-groups.ts";
 import { allocatedHours, countedTo, WorkFacts } from "./allocated-work.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
-import {
-  DraftedPartItem,
-  besideLive,
-  DraftedValue,
-  LiveValue,
-  viewedDraft,
-} from "./status-mark.tsx";
+import { DraftedPartItem, besideLive, viewedDraft } from "./status-mark.tsx";
+import { DraftedValue, LiveValue } from "./drafted-value.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import { monthGridTable, monthGroupings } from "./team-months.tsx";
 

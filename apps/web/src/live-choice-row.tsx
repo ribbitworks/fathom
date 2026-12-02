@@ -7,7 +7,8 @@ import type { Choice, Meaning } from "@fathom/shared";
 import { choiceRowFields, meaningText, weightText } from "./choice-row.tsx";
 import classes from "./pages.module.css";
 import { recordMark } from "./draft-marks.ts";
-import { LiveRowMarks, LiveValue } from "./status-mark.tsx";
+import { LiveRowMarks } from "./status-mark.tsx";
+import { LiveValue } from "./drafted-value.tsx";
 
 // The moved choices grouped by the choice their live place is just after, or by null for the top,
 // as the live order has them.
