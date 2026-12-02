@@ -2,11 +2,13 @@
 
 // Calculated columns, which are worked out rather than typed: a Calculated date is a start plus a
 // length, and a Calculated duration the span from a start to an end. Each start and end is a Date
-// column, a fixed day or today, and each length a Duration column or a fixed length. A calculation
+// column, or on People its own Start or End date, a fixed day or today, and each length a Duration
+// column or a fixed length. A calculation
 // that could never change is refused, and a calculated column is never another's input, so none
 // chains.
 
 import { z } from "zod";
+import { builtInColumnNames } from "./changes.ts";
 import { daySchema } from "./days.ts";
 import {
   type Duration,
@@ -16,7 +18,15 @@ import {
 } from "./durations.ts";
 import type { Weekday } from "./working-week.ts";
 
-const columnSource = z.strictObject({ column: z.uuid() });
+// People's own dates a calculation may use, by their keys, as its Date columns are by theirs.
+export const builtInDays = ["startDate", "endDate"] as const;
+
+export const isBuiltInDay = (column: string): boolean =>
+  (builtInDays as readonly string[]).includes(column);
+
+const columnSource = z.strictObject({
+  column: z.union([z.uuid(), z.enum(builtInDays)]),
+});
 
 // The day a calculation starts or ends on: a Date column's on each row, a fixed day, or today.
 export const daySourceSchema = z.union([
@@ -86,7 +96,7 @@ export function calculationProblem(
     : "Start or End needs to be a column";
 }
 
-// The columns a calculation uses, start first.
+// The columns a calculation uses, start first, People's own dates among them by their keys.
 export const columnsUsed = (calculation: Calculation): string[] =>
   Object.values(calculation).flatMap((source: DaySource | LengthSource) =>
     "column" in source ? [source.column] : [],
@@ -142,12 +152,15 @@ export function calculatedSpan(
 }
 
 // A calculation in words, such as "Contract award + Kick-off after" or "Today to 2027-12-31", its
-// columns by name, or "A column" for one the reader can't name.
+// columns by name, People's own dates as their columns are, or "A column" for one the reader can't
+// name.
 export function calculationInWords(
   calculation: Calculation,
   name: (id: string) => string | undefined,
 ): string {
-  const columnWords = (column: string) => name(column) ?? "A column";
+  const columnWords = (column: string) =>
+    (isBuiltInDay(column) ? builtInColumnNames.get(column) : name(column)) ??
+    "A column";
   const dayWords = (source: DaySource) =>
     "column" in source
       ? columnWords(source.column)

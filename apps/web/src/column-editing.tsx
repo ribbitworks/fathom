@@ -32,6 +32,7 @@ import {
   resubmitColumnDraft,
 } from "./column-requests.ts";
 import type { useSaving } from "./saving.ts";
+import type { OwnDay } from "./calculation-fields.tsx";
 
 type Dialog =
   | { kind: "new" }
@@ -129,8 +130,11 @@ export function ColumnModal<Data>({
   saving: { save, shown, undoable, done },
   withColumns,
   newColumnButton,
+  ownDays,
 }: {
   state: ReturnType<typeof useColumnDialog>;
+  // The table's own dates a calculated column may use, such as People's Start and End.
+  ownDays?: readonly OwnDay[];
   table: ColumnTable;
   fields: Field[];
   lists: List[];
@@ -234,6 +238,7 @@ export function ColumnModal<Data>({
             onBusy={setBusy}
             onChanged={setChanged}
             permissions={permissions}
+            {...(ownDays === undefined ? {} : { ownDays })}
           />
         )}
       </Modal>

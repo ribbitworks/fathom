@@ -6,6 +6,8 @@
 // warns where its end is before its start.
 
 import {
+  builtInColumnNames,
+  builtInDays,
   type Calculation,
   calculatedDay,
   calculatedSpan,
@@ -14,6 +16,7 @@ import {
   daysBetween,
   type DurationUnit,
   type Field,
+  isBuiltInDay,
   type RowInputs,
   workingDaysBetween,
 } from "@fathom/shared";
@@ -24,11 +27,18 @@ import type { CellRecord, Column } from "./record-table.ts";
 import { FilledIn } from "./status-mark.tsx";
 import { theWorkingDays, today } from "./today.ts";
 
+// A row's days and lengths: its Date and Duration columns', and on People its own Start and End,
+// held by their keys.
 const inputsOf = (source: CellSource): RowInputs => {
   const days = new Map(Object.entries(source.days ?? {}));
   const lengths = new Map(Object.entries(source.durations ?? {}));
   return {
-    day: (column) => days.get(column),
+    day: (column) =>
+      isBuiltInDay(column)
+        ? // A person's own date is a day, or none.
+          // eslint-disable-next-line security/detect-object-injection -- one of the fixed dates
+          ((source[column] as string | null | undefined) ?? undefined)
+        : days.get(column),
     length: (column) => lengths.get(column),
   };
 };
@@ -44,6 +54,13 @@ function liveSource(
     Object.entries(held).filter(([column]) => !draft.changed.includes(column));
   return {
     ...record,
+    // People's own dates the draft changes, as they are live.
+    ...Object.fromEntries(
+      builtInDays
+        .filter((key) => draft.changed.includes(key))
+        // eslint-disable-next-line security/detect-object-injection -- one of the fixed dates
+        .map((key) => [key, draft.live[key]]),
+    ),
     days: Object.fromEntries([
       ...unchanged(record.days),
       ...Object.entries(draft.live.days ?? {}),
@@ -55,11 +72,15 @@ function liveSource(
   };
 }
 
+// A column's name, People's own dates' as their columns are named, or none for one not sent.
+const columnName = (column: string, fields: readonly Field[]) =>
+  isBuiltInDay(column)
+    ? builtInColumnNames.get(column)
+    : fields.find(({ id }) => id === column)?.name;
+
 // What a start or end is called: its column's name, its day, or Today.
 const sourceName = (source: DaySource, fields: readonly Field[]): string => {
-  if ("column" in source) {
-    return fields.find(({ id }) => id === source.column)?.name ?? "";
-  }
+  if ("column" in source) return columnName(source.column, fields) ?? "";
   return "day" in source ? formatDay(source.day) : "Today";
 };
 
@@ -97,7 +118,7 @@ export function calculatedColumn<
       const day = worked(record);
       if (day === undefined) return "";
       if ("day" in day) return formatDay(day.day);
-      const from = fields.find(({ id }) => id === day.from)?.name;
+      const from = columnName(day.from, fields);
       if (from === undefined) return "";
       const { amount, unit } = day.offset;
       const sign = amount < 0 ? "−" : "+";
