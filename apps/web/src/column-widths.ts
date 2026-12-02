@@ -17,6 +17,11 @@ import {
 import type { DragPoint } from "./resize-edge.tsx";
 import { type View, widthStep, widthWithin, withWidth } from "./table-view.ts";
 
+// The CSS variable on the table holding a column's width, by its place among the table's columns,
+// so a drag can change it in place.
+export const columnWidthVariable = (index: number) =>
+  `--column-width-${String(index)}`;
+
 interface Drag {
   // Where the edge was pressed across the page, the column's width then, the table measured then,
   // and the width it is dragged to, if any.
@@ -89,9 +94,15 @@ export function useColumnWidths({
   };
   const showDragged = (key: string, index: number, width: number) => {
     const panel = panelRef.current as HTMLDivElement;
-    for (const columnElement of panel.querySelectorAll("col")) {
+    const table = panel.querySelector("table") as HTMLTableElement;
+    for (const [place, columnElement] of [
+      ...panel.querySelectorAll("col"),
+    ].entries()) {
       if (columnElement.dataset.column === key) {
-        columnElement.style.setProperty("--set-width", `${String(width)}px`);
+        const variable = columnWidthVariable(place);
+        table.style.setProperty(variable, `${String(width)}px`);
+        // A column taking the table's room to spare is set too, so the drag moves it alone.
+        columnElement.style.width = `var(${variable})`;
       }
     }
     const variables = frozenVariables(

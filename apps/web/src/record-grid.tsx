@@ -15,7 +15,7 @@ import { EmptyTableRow, leavesOutRecords } from "./empty-table.tsx";
 import { useGridTimeline } from "./grid-timeline.tsx";
 import { gridEditing } from "./grid-editing.tsx";
 import { useShownRows } from "./grid-groups.tsx";
-import { columnWidth, useGridLayout, widthStyle } from "./grid-layout.ts";
+import { useGridLayout } from "./grid-layout.ts";
 import { gridProps, useGridModel } from "./grid-model.tsx";
 import {
   noPanels,
@@ -146,7 +146,6 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
     groupOf,
     shownRecords,
     noneBelow,
-    longestText,
     edges,
     scrollRef,
     box,
@@ -155,7 +154,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
     frozen,
     frozenCell,
     panelRef,
-    widths,
+    sizes,
     pointerMenu,
     panelMenuItems,
     header,
@@ -243,40 +242,14 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                   ticks === undefined ? "" : classes.tickingTable,
                 ].join(" ")}
                 layout="fixed"
+                style={sizes.table}
                 withColumnBorders={columnBorders}
                 tabularNums
               >
                 <colgroup>
-                  {columns.flatMap((column, columnIndex) => {
-                    const live = liveBeside(column);
-                    return [
-                      <col
-                        key={column.key}
-                        data-column={column.key}
-                        className={
-                          columnIndex === 0
-                            ? classes.recordColFirst
-                            : classes.recordCol
-                        }
-                        style={widthStyle(
-                          columnWidth(column, longestText, table.nameColumn),
-                          widths.setWidthOf(column.key),
-                        )}
-                      />,
-                      live && (
-                        <col
-                          key={`${column.key}-live`}
-                          data-column={column.key}
-                          className={classes.recordCol}
-                          style={widthStyle(
-                            columnWidth(live, longestText),
-                            widths.setWidthOf(column.key),
-                          )}
-                        />
-                      ),
-                    ];
-                  })}
-                  {withActions && <col className={classes.recordColActions} />}
+                  {sizes.columns.map(({ id, key, style }) => (
+                    <col key={id} data-column={key} style={style} />
+                  ))}
                 </colgroup>
                 <Table.Thead>
                   <Table.Tr aria-rowindex={1}>

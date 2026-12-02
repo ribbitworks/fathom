@@ -14,7 +14,13 @@ import { useTableScroll } from "./grid-layout.ts";
 import { RecordGrid } from "./record-grid.tsx";
 import type { Column, RecordTable } from "./record-table.ts";
 import { type View, emptyView } from "./table-view.ts";
-import { noop, rowActions, testTheme, waiting } from "./test-support.tsx";
+import {
+  noop,
+  rowActions,
+  startingWidths,
+  testTheme,
+  waiting,
+} from "./test-support.tsx";
 import {
   type Gadget,
   type GadgetChange,
@@ -418,11 +424,7 @@ describe("what a table can ask of its columns and rows", () => {
   it("sets a column to the characters asked for", () => {
     renderTable(noted({ cellChars: 7 }), [gadget("a")]);
 
-    expect(
-      document
-        .querySelector<HTMLElement>('col[data-column="code"]')
-        ?.style.getPropertyValue("--cell-chars"),
-    ).toBe("7");
+    expect(startingWidths()[1]).toContain("max(7ch,");
   });
 
   describe("scrolling from above the table", () => {

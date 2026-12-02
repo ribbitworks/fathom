@@ -5,14 +5,15 @@
 
 import type { Field, List } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
+import type { CSSProperties } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { fieldColumn } from "./grid-columns.tsx";
-import { columnWidth } from "./grid-layout.ts";
+import { type PlacedColumn, columnWidth, tableWidths } from "./grid-layout.ts";
 import { RecordGrid } from "./record-grid.tsx";
 import { type View, emptyView } from "./table-view.ts";
-import { noop, testTheme } from "./test-support.tsx";
+import { noop, startingWidths, testTheme, waiting } from "./test-support.tsx";
 import {
   type Gadget,
   actions,
@@ -481,10 +482,136 @@ describe("column widths", () => {
       expect(columnWidth(text, long, "note").cells).toBe(24);
     });
 
-    it("starts a name column of short names as wide as they need", () => {
+    it("starts a name column as wide as its longest name", () => {
+      expect(columnWidth(text, new Map([["note", 16]]), "note").cells).toBe(16);
+    });
+
+    it("starts a name column of short names wide enough for a box after one", () => {
+      expect(columnWidth(text, new Map([["note", 5]]), "note").cells).toBe(12);
+    });
+
+    it("keeps a name column set in characters to them", () => {
       expect(
-        columnWidth(text, new Map([["note", 12]]), "note").cells,
-      ).toBeLessThan(24);
+        columnWidth({ ...text, cellChars: 8 }, new Map(), "note").cells,
+      ).toBe(8);
+    });
+
+    it("measures the name column from the rows shown, not every record", () => {
+      renderGadgets({
+        gadgets: [
+          gadget("a", { name: "Short" }),
+          gadget("b", { name: "A gadget with a long name" }),
+        ],
+        view: { ...emptyView, search: "short" },
+      });
+      // The name with the row's slot.
+      expect(startingWidths()[0]).toContain("max(12ch,");
+    });
+
+    it("measures the first column with the box saying what a record's draft does", () => {
+      renderGadgets({
+        gadgets: [
+          gadget("a", {
+            name: "Twelve chars",
+            draft: { ...waiting, action: "changed", changed: [], moved: true },
+          }),
+        ],
+      });
+      // The slot, the name and the Moved box.
+      expect(startingWidths()[0]).toContain("max(23ch,");
+    });
+  });
+
+  describe("sharing the room to spare", () => {
+    const placed = (
+      key: string,
+      more: Partial<PlacedColumn> & { cut?: boolean } = {},
+    ): PlacedColumn => ({
+      key,
+      width: { cells: 10, header: 4, measured: true, cut: more.cut ?? false },
+      set: undefined,
+      first: false,
+      name: false,
+      ...more,
+    });
+    const widthsOf = (columns: PlacedColumn[], withActions = true) =>
+      tableWidths(columns, withActions).columns.map(({ style }) => style.width);
+
+    it("gives it to the columns whose values are cut, never the name column", () => {
+      expect(
+        widthsOf([
+          placed("name", { name: true, first: true, cut: true }),
+          placed("description", { cut: true }),
+          placed("notes", { cut: true }),
+          placed("count"),
+        ]),
+      ).toEqual([
+        "var(--column-width-0)",
+        "auto",
+        "auto",
+        "var(--column-width-3)",
+        "var(--column-width-4)",
+      ]);
+    });
+
+    it("gives it to the row's ⋯ column when no value is cut", () => {
+      expect(
+        widthsOf([
+          placed("name", { name: true, first: true }),
+          placed("count"),
+        ]),
+      ).toEqual(["var(--column-width-0)", "var(--column-width-1)", "auto"]);
+    });
+
+    it("gives it to the last column of a table with no ⋯ column", () => {
+      expect(
+        widthsOf(
+          [placed("name", { name: true, first: true }), placed("count")],
+          false,
+        ),
+      ).toEqual(["var(--column-width-0)", "auto"]);
+    });
+
+    it("keeps the width a person set, even for a column whose values are cut", () => {
+      const widths = tableWidths(
+        [
+          placed("name", { name: true }),
+          placed("notes", { cut: true, set: 90 }),
+        ],
+        true,
+      );
+      expect(widths.columns.map(({ style }) => style.width)).toEqual([
+        "var(--column-width-0)",
+        "var(--column-width-1)",
+        "auto",
+      ]);
+      expect(widths.table).toMatchObject({ "--column-width-1": "90px" });
+    });
+
+    it("keeps the table at least as wide as its columns start", () => {
+      expect(
+        tableWidths([placed("name", { name: true }), placed("count")], true)
+          .table.minWidth,
+      ).toBe(
+        "max(100%, calc(var(--column-width-0) + var(--column-width-1) + var(--column-width-2)))",
+      );
+    });
+
+    it("leaves room after a measured first column for the row's controls, and after one set in characters for its widest mark", () => {
+      const firstOf = (measured: boolean) =>
+        String(
+          tableWidths(
+            [
+              placed("name", {
+                first: true,
+                width: { cells: 12, header: 4, measured, cut: false },
+              }),
+            ],
+            false,
+          ).table["--column-width-0" as keyof CSSProperties],
+        );
+      expect(firstOf(true)).toContain("var(--record-controls-room)");
+      expect(firstOf(false)).toContain("var(--record-mark-room)");
     });
   });
 
@@ -505,9 +632,7 @@ describe("column widths", () => {
   const edgeOf = (label: string) =>
     headerOf(label).closest("th")?.lastElementChild as HTMLElement;
   const setWidths = () =>
-    [...document.querySelectorAll("col")].map((col) =>
-      col.style.getPropertyValue("--set-width"),
-    );
+    startingWidths().map((width) => (width.endsWith("px") ? width : ""));
   const menuItem = async (label: string, name: string) => {
     await userEvent.click(headerOf(label));
     const menu = await screen.findByRole("menu", {
