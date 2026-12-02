@@ -243,6 +243,13 @@ export interface Column<
   // Why one record's cell can't be changed though its others can, such as a planned hire's months
   // before it's expected, shown as the cell's tip; undefined when it can.
   readOnlyIn?: (record: Rec) => string | undefined;
+  // For a cell that opens a form beside the table in place of an editor, such as New allocation
+  // from a month, from Enter: whether a record's cell offers it, and opening it, given what puts
+  // focus back on the cell once the form closes. Its pencil is the column's mark.
+  opens?: {
+    offered: (record: Rec) => boolean;
+    open: (record: Rec, focusBack: () => void) => void;
+  };
   // What a new row of a kind shows before anything is put in it, such as its kind.
   newRowValue?: (kind: string) => CellValue;
   // For a column the reader may show in one of several units: the units offered, the first of which

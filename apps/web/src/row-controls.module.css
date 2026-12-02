@@ -82,3 +82,21 @@ td:has(.fillHire) {
 td:has(.fillHire) {
   --fill-hire-room: 3rem;
 }
+
+/* The pencil over a cell that opens a form, at its right, shown while the cell is pointed at or has
+   focus. */
+
+.cellOpen {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 4px;
+  margin-block: auto;
+  opacity: 0;
+}
+
+td:hover .cellOpen,
+td:focus-within .cellOpen,
+.cellOpen:focus-visible {
+  opacity: 1;
+}

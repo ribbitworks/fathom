@@ -119,6 +119,19 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     // A cell already being edited keeps what is typed, such as when its editor is double-clicked.
     if (editing?.row === cell.row && editing.column === cell.column) return;
     const { row, column } = at(cell);
+    // A cell that opens a form beside the table opens it, and only from Enter, F2 or a click.
+    if (column.opens !== undefined) {
+      if (
+        typedFirst === undefined &&
+        row.record !== undefined &&
+        column.opens.offered(row.record)
+      ) {
+        column.opens.open(row.record, () => {
+          moveTo(cell.row, cell.column);
+        });
+      }
+      return;
+    }
     const { toggled, inPanel: opensPanel, asTyped } = kindOf(column);
     if (readOnlyAt(cell) && opensPanel !== true) return;
     // Typing does nothing in a cell edited in the side panel, as in a checkbox.
@@ -313,7 +326,10 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       return;
     }
     if (row.record && locked(row.record)) {
-      if (inPanel === true && (event.key === "Enter" || event.key === "F2")) {
+      if (
+        (inPanel === true || column.opens !== undefined) &&
+        (event.key === "Enter" || event.key === "F2")
+      ) {
         event.preventDefault();
         startEdit(cell);
       }

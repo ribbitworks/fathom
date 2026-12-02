@@ -19,12 +19,15 @@ import { planChoicesQuery, projectPlanQuery } from "./projects.ts";
 import { releaseStreamsQuery } from "./releases.ts";
 import { newRecordQuestion, useDiscardQuestion } from "./discard-question.tsx";
 import { useNarrow } from "./side-panel.tsx";
+import { CellOpenButton } from "./row-controls.tsx";
+import { formatMonth } from "./day-formats.ts";
 import {
   allocationMonthsTable,
   allocationsQuery,
   marksFrom,
 } from "./allocation-months.tsx";
 import {
+  allocatableIn,
   allocatedWork,
   allocationMonthRecords,
   type AllocationRow,
@@ -192,6 +195,31 @@ export function CapacityAllocations({
   const leaving = (then: () => void) => {
     discard.ask(entered ? newRecordQuestion("allocation") : undefined, then);
   };
+  // Opens New allocation for a row from a month, asking first if another holds anything entered.
+  const openNew = (
+    row: AllocationRow,
+    from: string,
+    focusBack: (() => void) | undefined,
+  ) => {
+    leaving(() => {
+      setEntered(false);
+      setAdding((before) => ({
+        row,
+        from,
+        focusBack,
+        opening: (before?.opening ?? 0) + 1,
+      }));
+    });
+  };
+  // What a month's pencil is called, and opening New allocation from that month.
+  const newFrom = (row: AllocationRow, month: string) =>
+    `New allocation for ${allocatedOf(row).name} from ${formatMonth(month)}`;
+  const opensFrom = (month: string) => ({
+    offered: (row: AllocationRow) => allocatableIn(row, month),
+    open: (row: AllocationRow, focusBack: () => void) => {
+      openNew(row, month, focusBack);
+    },
+  });
   const close = () => {
     const back = adding?.focusBack;
     setAdding(undefined);
@@ -229,6 +257,26 @@ export function CapacityAllocations({
         ? table
         : {
             ...table,
+            // Each month's cell that can be allocated opens New allocation from that month, by its
+            // pencil or Enter.
+            columnsFor: (...given: Parameters<typeof table.columnsFor>) =>
+              table.columnsFor(...given).map((column) =>
+                months.includes(column.key)
+                  ? {
+                      ...column,
+                      opens: opensFrom(column.key),
+                      mark: (row: AllocationRow) =>
+                        allocatableIn(row, column.key) ? (
+                          <CellOpenButton
+                            label={newFrom(row, column.key)}
+                            onOpen={(focusBack) => {
+                              openNew(row, column.key, focusBack);
+                            }}
+                          />
+                        ) : undefined,
+                    }
+                  : column,
+              ),
             menuItems: (
               row: AllocationRow,
               focusBack: (() => void) | undefined,
@@ -237,15 +285,11 @@ export function CapacityAllocations({
                 // One change saves at a time, the form waiting for it.
                 disabled={saving}
                 onClick={() => {
-                  leaving(() => {
-                    setEntered(false);
-                    setAdding((before) => ({
-                      row,
-                      from: firstAllocatable(row, months, currentMonth),
-                      focusBack,
-                      opening: (before?.opening ?? 0) + 1,
-                    }));
-                  });
+                  openNew(
+                    row,
+                    firstAllocatable(row, months, currentMonth),
+                    focusBack,
+                  );
                 }}
               >
                 New allocation

@@ -4,7 +4,7 @@
 // allocation from a row's menu, for a role that allocates, saved as a draft at once, and the
 // server's refusal of a month shown under From.
 
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { grid, openAllocations, seesAllocations } from "./test-capacity.tsx";
@@ -16,7 +16,7 @@ import {
   plan,
   withRelease,
 } from "./test-projects-page.tsx";
-import { bodyOf, gridNow, detailValue } from "./test-support.tsx";
+import { bodyOf, detailValue, gridNow, recordCell } from "./test-support.tsx";
 
 const offlineSync = {
   ...feature("Offline Sync", null),
@@ -36,6 +36,10 @@ const workAnswers = {
     Response.json(plan({ features: [offlineSync], activities: [hardening] })),
   "GET /api/projects/choices": choices,
   "GET /api/release-streams": noStreams,
+  // The count of unpublished changes the top bar reads once a draft is made.
+  "GET /api/unpublished": () => Response.json({ changes: [] }),
+  // The view kept a second after it changes, in a test that waits that long.
+  "PUT /api/last-views/capacity": () => new Response(null, { status: 204 }),
 };
 
 const open = (
@@ -47,8 +51,9 @@ const open = (
     more: { ...workAnswers, "POST /api/allocations/changes": saved },
   });
 
+// The row of a name, the drafted one where a draft adds a Live row under it.
 const rowOf = (name: string) =>
-  screen.getByText(name).closest("tr") as HTMLElement;
+  screen.getAllByText(name)[0]?.closest("tr") as HTMLElement;
 
 async function chooseWork(region: HTMLElement) {
   const [work] = within(region).getAllByLabelText("Work");
@@ -269,5 +274,57 @@ describe("New allocation from a row's menu", () => {
     expect(
       within(region).queryByText("This feature is waiting for approval"),
     ).toBeNull();
+  });
+});
+
+describe("New allocation from a month's cell", () => {
+  it("opens from the cell's pencil, from that month", async () => {
+    open();
+    await grid();
+    await userEvent.click(
+      within(rowOf("Casey Fictional")).getByRole("button", {
+        name: "New allocation for Casey Fictional from Jun 2027",
+      }),
+    );
+    const form = within(
+      await screen.findByRole("region", { name: "New allocation" }),
+    );
+    expect(form.getByLabelText<HTMLInputElement>("From").value).toBe("2027-06");
+  });
+
+  it("opens from Enter on the cell, but not from typing in it, and puts focus back on it", async () => {
+    open();
+    await grid();
+    const cell = recordCell("p-casey", "2027-05") as HTMLElement;
+    act(() => {
+      cell.focus();
+    });
+    await userEvent.keyboard("5");
+    expect(screen.queryByRole("region", { name: "New allocation" })).toBeNull();
+    await userEvent.keyboard("{Enter}");
+    const form = within(
+      await screen.findByRole("region", { name: "New allocation" }),
+    );
+    expect(form.getByLabelText<HTMLInputElement>("From").value).toBe("2027-05");
+    await userEvent.click(form.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(recordCell("p-casey", "2027-05"));
+    });
+  });
+
+  it("offers no pencil in a planned hire's months before it's expected", async () => {
+    open();
+    await grid();
+    const hire = within(rowOf("Payments tester"));
+    expect(
+      hire.queryByRole("button", {
+        name: "New allocation for Payments tester from Mar 2027",
+      }),
+    ).toBeNull();
+    expect(
+      hire.getByRole("button", {
+        name: "New allocation for Payments tester from Apr 2027",
+      }),
+    ).toBeDefined();
   });
 });
