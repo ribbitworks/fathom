@@ -16,6 +16,7 @@ import {
 } from "@fathom/shared";
 import { Menu, type MenuItemProps, Text } from "@mantine/core";
 import type { ReactNode } from "react";
+import { kindOf } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { describeField } from "./changes.ts";
 import { nameAs } from "./names.ts";
@@ -210,7 +211,7 @@ export function personDraftFields(
           ? lists.flatMap(({ choices }) => choices)
           : linkedChoices[field.linkedTable](),
     };
-    const kind = cellKinds[field?.type ?? "choice"];
+    const kind = cellKinds[kindOf(field?.type ?? "choice")];
     const words = (from: PersonDraft["live"]) =>
       kind.inDetail(column, kind.read(from, key));
     return [

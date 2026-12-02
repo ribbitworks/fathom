@@ -1,0 +1,211 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Tests for calculated columns on People, with the server's responses simulated: a Calculated
+// date's day, or its offset before its start has a day; a Calculated duration's span, in the unit
+// shown, and a warning where it runs backwards; both read only; and the New column dialog's Start,
+// Add and End.
+
+import { act, screen, waitFor, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { bodyOf, chooseIn } from "./test-support.tsx";
+import {
+  openNewColumn,
+  openPeopleWith,
+  peopleHolding,
+} from "./test-people-columns.tsx";
+import { cell, choose } from "./test-people-page.tsx";
+
+const column = (id: string, name: string, type: string, more = {}) => ({
+  id,
+  keyNumber: 1,
+  name,
+  type,
+  listId: null,
+  visibility: "general",
+  multiple: false,
+  required: false,
+  ...more,
+});
+
+const award = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f60";
+const delivery = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f61";
+const after = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f62";
+const fields = [
+  column(award, "Contract award", "date"),
+  column(delivery, "Delivery", "date"),
+  column(after, "Kick-off after", "duration", { unit: "wk" }),
+  column("f4", "Kick-off", "calculated_date", {
+    calculation: { start: { column: award }, add: { column: after } },
+  }),
+  column("f5", "Award to delivery", "calculated_duration", {
+    calculation: { start: { column: award }, end: { column: delivery } },
+  }),
+];
+
+const person = (id: string, name: string, more: object) => ({
+  id,
+  keyNumber: 1,
+  preferredName: name,
+  employeeId: id,
+  positionId: "position-1",
+  values: {},
+  links: {},
+  ...more,
+});
+
+const people = [
+  person("p1", "Avery Fictional", {
+    days: { [award]: "2027-01-11", [delivery]: "2027-01-15" },
+    durations: { [after]: { amount: 1, unit: "wk" } },
+  }),
+  person("p2", "Blake Fictional", {
+    durations: { [after]: { amount: -2, unit: "wk" } },
+  }),
+  person("p3", "Casey Fictional", {
+    days: { [award]: "2027-03-01", [delivery]: "2027-01-11" },
+  }),
+];
+
+const open = () => openPeopleWith(peopleHolding(people, fields));
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2027-04-05T19:00:00Z"));
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+describe("a Calculated date", () => {
+  it("is the start plus the row's length, or the offset after the start's name, in grey italics, until the start has a day", async () => {
+    await open();
+    expect(cell("p1", "f4").textContent).toBe("Jan 17, 2027");
+    expect(cell("p2", "f4").textContent).toBe("Contract award − 2 wk");
+    expect(
+      within(cell("p2", "f4")).getByText("Contract award − 2 wk").className,
+    ).toContain("Text");
+    expect(cell("p3", "f4").textContent).toBe("");
+  });
+
+  it("can't be typed in", async () => {
+    const fetch = await open();
+    act(() => {
+      cell("p1", "f4").focus();
+    });
+    await userEvent.keyboard("2027-02-01{Enter}");
+    expect(bodyOf(fetch, "PATCH", "/api/people/p1")).toEqual([]);
+  });
+});
+
+describe("a Calculated duration", () => {
+  it("counts both its days, in calendar days to start, and warns where its end is before its start", async () => {
+    await open();
+    expect(cell("p1", "f5").textContent).toBe("5 d");
+    expect(cell("p3", "f5").textContent).toContain(
+      "Delivery is before Contract award",
+    );
+  });
+
+  it("counts working days on the calendar, and shows weeks by their size", async () => {
+    await open();
+    await choose("Award to delivery", "Working days (wd)");
+    await waitFor(() => {
+      expect(cell("p1", "f5").textContent).toBe("5 wd");
+    });
+    await choose("Award to delivery", "Weeks (wk)");
+    await waitFor(() => {
+      expect(cell("p1", "f5").textContent).toBe("0.7 wk");
+    });
+  });
+});
+
+describe("the New column dialog", () => {
+  const added = () => Response.json({ field: fields[3] }, { status: 201 });
+
+  it("offers the table's Date columns, then A fixed date and Today, last", async () => {
+    const { dialog } = await openNewColumn({
+      "GET /api/people": peopleHolding(people, fields),
+    });
+    await chooseIn(dialog, "Type", "Calculated duration");
+    await userEvent.click(within(dialog).getByLabelText("Start"));
+    const options = (await screen.findAllByRole("option")).map(
+      (option) => option.textContent,
+    );
+    expect(options).toEqual([
+      "Contract award",
+      "Delivery",
+      "A fixed date",
+      "Today",
+    ]);
+  });
+
+  it("adds a Calculated date from a Date column plus a fixed duration", async () => {
+    const { fetch, dialog } = await openNewColumn({
+      "GET /api/people": peopleHolding(people, fields),
+      "POST /api/people/columns": added,
+    });
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Handover");
+    await chooseIn(dialog, "Type", "Calculated date");
+    await chooseIn(dialog, "Start", "Contract award");
+    await chooseIn(dialog, "Add", "A fixed duration");
+    await userEvent.type(within(dialog).getByLabelText("Duration"), "10 wd");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+    await waitFor(() => {
+      expect(bodyOf(fetch, "POST", "/api/people/columns")).toEqual([
+        {
+          name: "Handover",
+          type: "calculated_date",
+          visibility: "general",
+          multiple: false,
+          required: false,
+          calculation: {
+            start: { column: award },
+            add: { length: { amount: 10, unit: "wd" } },
+          },
+        },
+      ]);
+    });
+  });
+
+  it("refuses a fixed date plus a fixed duration at its foot, sending nothing", async () => {
+    const { fetch, dialog } = await openNewColumn({
+      "GET /api/people": peopleHolding(people, fields),
+      "POST /api/people/columns": added,
+    });
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Launch");
+    await chooseIn(dialog, "Type", "Calculated date");
+    await chooseIn(dialog, "Start", "A fixed date");
+    await userEvent.type(
+      within(dialog).getByLabelText("Start date"),
+      "20270531",
+    );
+    await chooseIn(dialog, "Add", "A fixed duration");
+    await userEvent.type(within(dialog).getByLabelText("Duration"), "10 wd");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+    expect(await within(dialog).findByRole("alert")).toHaveProperty(
+      "textContent",
+      "Start or Add needs to be a column",
+    );
+    expect(bodyOf(fetch, "POST", "/api/people/columns")).toEqual([]);
+  });
+
+  it("names each field still needed", async () => {
+    const { dialog } = await openNewColumn({
+      "GET /api/people": peopleHolding(people, fields),
+    });
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Launch");
+    await chooseIn(dialog, "Type", "Calculated duration");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+    expect(await within(dialog).findByText("Start needed")).toBeDefined();
+    expect(within(dialog).getByText("End needed")).toBeDefined();
+  });
+});

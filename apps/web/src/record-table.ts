@@ -167,8 +167,8 @@ export interface Column<
   // a key's do. Its change is never asked for: a new record asks nothing of it, and its cells and
   // details are never edited.
   readOnly?: boolean;
-  // The key of the column whose drafts change this one's values, when another's do.
-  changesWith?: string;
+  // The keys of the columns whose drafts change this one's values, when others' do.
+  changesWith?: readonly string[];
   // Set to depart from the kind's rule, such as false for a column with a choice for each record, or
   // "unless required" for an added text column, which the built-in ones of its kind don't share.
   breaksDown?: boolean | "unless required";

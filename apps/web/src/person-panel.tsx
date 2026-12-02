@@ -400,7 +400,9 @@ export function PersonPanel({
       ) : undefined;
     const draft =
       ownDraft?.action === "changed" &&
-      ownDraft.changed.includes(column.changesWith ?? column.key)
+      (column.changesWith ?? [column.key]).some((key) =>
+        ownDraft.changed.includes(key),
+      )
         ? ownDraft
         : undefined;
     return (

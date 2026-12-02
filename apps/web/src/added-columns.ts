@@ -24,6 +24,7 @@ import {
   type SomeRequestedColumnValues,
   textLimit,
 } from "@fathom/shared";
+import { calculatedColumn, type SpanShown } from "./calculated-cells.tsx";
 import { type CellChange, type CellSource, cellKinds } from "./cell-kinds.tsx";
 import {
   durationUnitsShown,
@@ -34,7 +35,7 @@ import { noDate } from "./filter-words.tsx";
 import { cellColumn } from "./grid-columns.tsx";
 import type { CellRecord, Column } from "./record-table.ts";
 import { asText } from "./table-rows.ts";
-import type { CellValue, ColumnUnit } from "./table-view.ts";
+import type { CellValue, ColumnUnit, Kind } from "./table-view.ts";
 import { decimalTo } from "./numbers.ts";
 
 // The records a table's Record columns offer, by the table they're in, each named as
@@ -64,18 +65,31 @@ export const kept = <Value>(
     ),
   );
 
+// The kind of a column's cells: its type's, or, for a calculated type, that of what it works out.
+export const kindOf = (type: Field["type"]): Kind => {
+  switch (type) {
+    case "calculated_date":
+      return "date";
+    case "calculated_duration":
+      return "duration";
+    default:
+      return type;
+  }
+};
+
 // A column's type is the kind of its cells, and its choices and class are those of the list it
-// draws on, unless it has a class of its own; a Record column's choices are the
-// records of the table it links to.
+// draws on, unless it has a class of its own; a Record column's choices are the records of the
+// table it links to. A calculated column names the table's other columns it works out from.
 export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
   field: Field,
   lists: readonly List[],
   linkable: LinkableRecords = {},
+  fields: readonly Field[] = [],
 ): Column<Rec, Change> => {
   const list = lists.find(({ id }) => id === field.listId);
   const linksTo = field.linkedTable ?? undefined;
   const column: Column<Rec, Change> = {
-    ...cellColumn<Rec, Change>(field.id, field.type, {
+    ...cellColumn<Rec, Change>(field.id, kindOf(field.type), {
       label: field.name,
       required: field.required,
       field,
@@ -93,9 +107,16 @@ export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
     dataClass: columnClass(field, list),
     ...ownSettings<Rec>(field),
   };
-  return field.unit === null || field.unit === undefined
+  const { calculation, unit } = field;
+  if (calculation !== null && calculation !== undefined) {
+    const calculated = calculatedColumn(column, calculation, fields);
+    return calculated.spanShown === undefined
+      ? calculated
+      : lengthColumn(calculated, "d", calculated.spanShown);
+  }
+  return unit === null || unit === undefined
     ? column
-    : lengthColumn(column, field.unit);
+    : lengthColumn(column, unit);
 };
 
 // The units a Duration column is shown in, as typed first, each with its code and words.
@@ -121,10 +142,13 @@ const lengthPlaces = [0, 1, 2];
 const lengthPlacesAtFirst = 1;
 
 // A Duration column, shown as typed or in the unit the view names, in which a bare number is typed;
-// its cells are compared, filtered and added up in that unit, or its own while shown as typed.
+// its cells are compared, filtered and added up in that unit, or its own while shown as typed. A
+// Calculated duration's span is shown in a unit from the start, calendar days first, and in working
+// days as its span counts them.
 function lengthColumn<Rec extends CellRecord, Change extends CellChange>(
   column: Column<Rec, Change>,
   own: DurationUnit,
+  spanShown?: SpanShown<Rec>,
 ): Column<Rec, Change> {
   const shownIn = (unit: ColumnUnit, places: number): Column<Rec, Change> => {
     const shown = durationUnitSchema.safeParse(unit.key).data;
@@ -138,6 +162,7 @@ function lengthColumn<Rec extends CellRecord, Change extends CellChange>(
         ? {}
         : {
             content: (record: Rec) =>
+              spanShown?.(record, shown, places) ??
               shownLength({ lengths }, column.value(record), places),
           }),
       sum: {
@@ -152,10 +177,12 @@ function lengthColumn<Rec extends CellRecord, Change extends CellChange>(
         cellKinds.duration.change(column.key, value, { lengths }) as Change,
     };
   };
+  const [first = asTyped, ...others] =
+    spanShown === undefined ? [asTyped, ...unitsShown] : unitsShown;
   return {
-    ...shownIn(asTyped, lengthPlacesAtFirst),
+    ...shownIn(first, lengthPlacesAtFirst),
     units: {
-      offered: [asTyped, ...unitsShown],
+      offered: [first, ...others],
       places: { offered: lengthPlaces, starting: lengthPlacesAtFirst },
       shownIn,
     },
@@ -184,6 +211,7 @@ function ownSettings<Rec extends CellRecord>(
     case "text":
       return { maxLength: textLimit, breaksDown: "unless required" };
     case "date":
+    case "calculated_date":
       return byMonthOfDate;
     case "choice":
     case "link":
@@ -191,6 +219,7 @@ function ownSettings<Rec extends CellRecord>(
     case "flag":
     case "duration":
     case "record":
+    case "calculated_duration":
       return {};
   }
 }

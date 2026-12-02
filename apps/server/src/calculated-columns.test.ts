@@ -168,6 +168,55 @@ describe("a calculated date", () => {
   });
 });
 
+describe("a calculation changed", () => {
+  it("is drafted, and recorded in the change history in words", async () => {
+    // Given an approved calculated date from a Date column
+    const { cookie } = await editor();
+    const award = await dates.column(cookie);
+    const { field } = await ok<{ field: Field }>(
+      await calculated(cookie, "calculated_date", {
+        start: { column: award.id },
+        add: { length: { amount: 2, unit: "wk" } },
+      }),
+      201,
+    );
+    await test.approveLists();
+
+    // When only its Add changes
+    const { field: changed } = await ok<{ field: Field }>(
+      await send(cookie, "PUT", `/api/people/columns/${field.id}`, {
+        name: field.name,
+        type: "calculated_date",
+        visibility: "general",
+        calculation: {
+          start: { column: award.id },
+          add: { length: { amount: 10, unit: "wd" } },
+        },
+      }),
+    );
+    await test.approveLists();
+
+    // Then it's drafted and approved, and the history names the start by its column's name
+    expect(changed.calculation).toMatchObject({
+      add: { length: { amount: 10, unit: "wd" } },
+    });
+    const history = await ok<{
+      entries: {
+        records: { fields: { field: string; newValue: unknown }[] }[];
+      }[];
+    }>(await send(cookie, "GET", "/api/changes"));
+    const fields = history.entries.flatMap(({ records }) =>
+      records.flatMap((record) => record.fields),
+    );
+    expect(fields).toContainEqual(
+      expect.objectContaining({
+        field: "calculation",
+        newValue: `${award.name} + 10 wd`,
+      }),
+    );
+  });
+});
+
 describe("a calculated duration", () => {
   it("runs from today to a fixed day, and refuses today to today", async () => {
     const { cookie } = await editor();

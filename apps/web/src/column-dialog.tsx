@@ -3,6 +3,7 @@
 // The dialog for adding a column to a table or changing one.
 
 import {
+  calculationProblem,
   canBeRequired,
   classNames,
   type ColumnTable,
@@ -39,6 +40,11 @@ import { listsQuery, nameProblem, nameTaken } from "./lists.ts";
 import { wholeList } from "./theme.ts";
 import { ClassChoice } from "./move-class-dialog.tsx";
 import { createField, updateField } from "./column-requests.ts";
+import {
+  CalculationFields,
+  calculationFrom,
+  picksOf,
+} from "./calculation-fields.tsx";
 
 const conflict = 409;
 
@@ -57,6 +63,8 @@ const typeNames: Record<FieldType, string> = {
   record: "Record",
   link: "Web link",
   note: "Note",
+  calculated_date: "Calculated date",
+  calculated_duration: "Calculated duration",
 };
 
 export const typesOffered = Object.entries(typeNames).map(
@@ -126,6 +134,20 @@ export function ColumnDialog({
   const [required, setRequired] = useState(field?.required ?? false);
   // The unit a Duration column's bare number takes; weeks to start, as plans are mostly in weeks.
   const [unit, setUnit] = useState<DurationUnit>(field?.unit ?? "wk");
+  const [picks, setPicks] = useState(picksOf(field?.calculation));
+  const calculatedType =
+    type === "calculated_date" || type === "calculated_duration"
+      ? type
+      : undefined;
+  const calculation =
+    calculatedType === undefined
+      ? undefined
+      : calculationFrom(calculatedType, picks);
+  // A calculation that could never change, said at the dialog's foot, as it's about no one field.
+  const calculationRefused =
+    calculatedType === undefined || calculation === undefined
+      ? undefined
+      : calculationProblem(calculatedType, calculation);
   // The table is always one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
   const policy = columnTablePolicies[table];
@@ -144,6 +166,7 @@ export function ColumnDialog({
     multiple,
     required,
     unit,
+    picks,
     listName,
     choices,
     typingChoice,
@@ -232,7 +255,9 @@ export function ColumnDialog({
           problem !== undefined ||
           needsList ||
           listNameProblem !== undefined ||
-          choicesProblem !== undefined
+          choicesProblem !== undefined ||
+          (calculatedType !== undefined && calculation === undefined) ||
+          calculationRefused !== undefined
         ) {
           focusRefusedSoon(form);
           return;
@@ -250,6 +275,7 @@ export function ColumnDialog({
                   : { multiple: false }),
                 required: canBeRequired(type) && required,
                 ...(type === "duration" ? { unit } : {}),
+                ...(calculation === undefined ? {} : { calculation }),
               }
             : {
                 name: name.trim(),
@@ -303,6 +329,15 @@ export function ColumnDialog({
             onChange={(value) => {
               setUnit(durationUnitSchema.parse(value));
             }}
+          />
+        )}
+        {calculatedType !== undefined && (
+          <CalculationFields
+            type={calculatedType}
+            fields={fields.filter((other) => other.id !== field?.id)}
+            picks={picks}
+            tried={tried}
+            onPicks={setPicks}
           />
         )}
         {type !== "choice" ? (
@@ -416,6 +451,11 @@ export function ColumnDialog({
               setRequired(event.currentTarget.checked);
             }}
           />
+        )}
+        {tried && calculationRefused !== undefined && (
+          <Text fz="sm" c="red" role="alert">
+            {calculationRefused}
+          </Text>
         )}
         {saving.error && !refusedAsTaken && !listRefusedAsTaken && (
           <Text fz="sm" c="red" role="alert">

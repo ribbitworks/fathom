@@ -16,6 +16,7 @@ import {
 import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { kindOf } from "./added-columns.ts";
 import { NewPlanRecordPanel } from "./new-plan-record-panel.tsx";
 import { type FormValues, newRecordId } from "./new-record-panel.tsx";
 import { useNoteEditing } from "./note-editing.tsx";
@@ -37,7 +38,7 @@ const column = (
   kind: FieldType,
   more: { required?: boolean; multiple?: boolean } = {},
 ) =>
-  cellColumn<CellRecord, PlanChange>(key, kind, {
+  cellColumn<CellRecord, PlanChange>(key, kindOf(kind), {
     label: key,
     required: more.required ?? false,
     multiple: more.multiple ?? false,

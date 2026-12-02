@@ -627,6 +627,7 @@ export {
   calculatedDay,
   calculatedSpan,
   calculatedTypes,
+  calculationInWords,
   calculationProblem,
   calculationSchema,
   columnsUsed,

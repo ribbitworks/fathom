@@ -524,7 +524,7 @@ export function cycleColumns(
       // where two releases share a name.
       choicesInWords: choicesNamed(releaseNames),
       // The release's square shows its colour.
-      changesWith: "releaseColour",
+      changesWith: ["releaseColour"],
       colour: releaseColourOf,
       // A release renamed keeps its identifier, so each row names its own.
       content: ({ releaseName }) => releaseName,

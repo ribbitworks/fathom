@@ -145,7 +145,7 @@ describe("a row's Features column", () => {
       ["60000000-0000-4000-8000-000000000001"],
       [],
       true,
-      "cycles",
+      ["cycles"],
     ]);
   });
 

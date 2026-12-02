@@ -8,6 +8,7 @@ import {
   type Calculation,
   calculatedDay,
   calculatedSpan,
+  calculationInWords,
   calculationProblem,
   calculationSchema,
   columnsUsed,
@@ -308,5 +309,32 @@ describe("calculatedSpan", () => {
         today,
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("calculationInWords", () => {
+  const name = (id: string) => (id === award ? "Contract award" : undefined);
+
+  it.each<[string, Calculation, string]>([
+    [
+      "a column plus a column",
+      { start: { column: award }, add: { column: after } },
+      "Contract award + A column",
+    ],
+    [
+      "a fixed day plus a fixed length",
+      {
+        start: { day: "2027-05-31" },
+        add: { length: { amount: -1, unit: "wk" } },
+      },
+      "2027-05-31 + −1 wk",
+    ],
+    [
+      "today to a column",
+      { start: { today: true }, end: { column: award } },
+      "Today to Contract award",
+    ],
+  ])("names %s", (_name, calculation, words) => {
+    expect(calculationInWords(calculation, name)).toBe(words);
   });
 });

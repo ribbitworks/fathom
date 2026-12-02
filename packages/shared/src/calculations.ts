@@ -8,7 +8,12 @@
 
 import { z } from "zod";
 import { daySchema } from "./days.ts";
-import { type Duration, durationSchema, plusDuration } from "./durations.ts";
+import {
+  type Duration,
+  durationSchema,
+  durationText,
+  plusDuration,
+} from "./durations.ts";
 import type { Weekday } from "./working-week.ts";
 
 const columnSource = z.strictObject({ column: z.uuid() });
@@ -131,4 +136,26 @@ export function calculatedSpan(
   const end = dayOf(calculation.end, row, today);
   if (start === undefined || end === undefined) return undefined;
   return end < start ? "reversed" : { start, end };
+}
+
+// A calculation in words, such as "Contract award + Kick-off after" or "Today to 2027-12-31", its
+// columns by name, or "A column" for one the reader can't name.
+export function calculationInWords(
+  calculation: Calculation,
+  name: (id: string) => string | undefined,
+): string {
+  const columnWords = (column: string) => name(column) ?? "A column";
+  const dayWords = (source: DaySource) =>
+    "column" in source
+      ? columnWords(source.column)
+      : "day" in source
+        ? source.day
+        : "Today";
+  if ("end" in calculation) {
+    return `${dayWords(calculation.start)} to ${dayWords(calculation.end)}`;
+  }
+  const { add } = calculation;
+  const added =
+    "column" in add ? columnWords(add.column) : durationText(add.length);
+  return `${dayWords(calculation.start)} + ${added}`;
 }

@@ -57,6 +57,8 @@ export const fieldFields = [
   "linkedTable",
   "multiple",
   "required",
+  "unit",
+  "calculation",
 ] as const;
 
 export const fieldChanges = (
