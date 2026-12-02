@@ -940,6 +940,22 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Each class's symbol is easy to see, and centred on its word.
   - **Notes:**
 
+- [ ] `D5B2` Select the details button at the right of the **Name** cell of **Hiring plan**.
+  - **Expected:** The side panel's **Details** are easy to read.
+  - **Notes:**
+
+- [ ] `3E9C` Select the **⋯** at the top of the side panel.
+  - **Expected:** The menu and its items are easy to read.
+  - **Notes:**
+
+- [ ] `A16F` Press Esc.
+  - **Expected:** The menu closes.
+  - **Notes:**
+
+- [ ] `7C40` Close the side panel with the **×** at its top right.
+  - **Expected:** The side panel closes.
+  - **Notes:**
+
 - [ ] `A8E0` Select the **Change history** page in the left-hand menu.
   - **Expected:** The entries are easy to read.
   - **Notes:**

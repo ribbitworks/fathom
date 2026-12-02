@@ -172,7 +172,7 @@ See [Data classes](data-classes.md#see-what-each-class-holds).
 
 ### Change a Class
 
-1. On **Data classes**, select **Change class…** in the row.
+1. On **Data classes**, select **Change class…** in the row's ⋯ menu.
 1. Choose the class.
 1. Select **Change**.
 

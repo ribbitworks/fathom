@@ -12,6 +12,7 @@ import {
   choiceSchema,
   type List,
   type ListRequest,
+  type ListUse,
   listSchema,
   listsSchema,
   type Permission,
@@ -24,6 +25,9 @@ import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
 import { choicesOf, type DraftSelection } from "./drafts.ts";
+
+// A column that uses a list, as Used by names it, such as People: Site.
+export const listUseWords = ({ page, column }: ListUse) => `${page}: ${column}`;
 
 // Why a list can't go to a class beyond the role's own reasons: a column on Features draws on it,
 // and columns there stay General.

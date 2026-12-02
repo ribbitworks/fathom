@@ -130,23 +130,27 @@ function MoveClassDialog({
   );
 }
 
-// The dialog in its modal, open while something is being moved.
+// The dialog in its modal, open while something is being moved. Focus goes back where it opened
+// from, unless returnFocus is false, where whoever opened it puts focus back as it closes.
 export function MoveClassModal({
   moving,
   opened,
   permissions,
   onClose,
+  returnFocus = true,
 }: {
   moving: MoveSubject | undefined;
   opened: boolean;
   permissions: readonly Permission[];
   onClose: () => void;
+  returnFocus?: boolean;
 }) {
   const [busy, setBusy] = useState(false);
   return (
     <Modal
       opened={opened}
       onClose={onClose}
+      returnFocus={returnFocus}
       closeOnEscape={!busy}
       closeOnClickOutside={!busy}
       withCloseButton={!busy}

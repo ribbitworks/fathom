@@ -10,12 +10,12 @@ import {
   changesHiringPlan,
   changesLinesOn,
   chartLevelsSchema,
+  classifiedFieldSchema,
   daySchema,
   draftsTabSchema,
   editsColumnsOf,
   editsField,
   historySearchLength,
-  opensWith,
   parseRecordKey,
   parseRecordLink,
   personLengths,
@@ -25,12 +25,10 @@ import {
   sharesViews,
   showSchema,
 } from "@fathom/shared";
-import { Anchor } from "@mantine/core";
 import {
   createRoute,
   createRouter,
   getRouteApi,
-  Link,
   notFound,
   type RouterHistory,
 } from "@tanstack/react-router";
@@ -45,7 +43,6 @@ import { HelpPageView } from "./help-page.tsx";
 import { helpIndexPage, shownHelpPage } from "./help-pages.ts";
 import { ChangeHistoryPage } from "./change-history-page.tsx";
 import { draftsSeen } from "./draft-reading.ts";
-import { shownPlace } from "./draft-places.ts";
 import { DraftsPage } from "./drafts-page.tsx";
 import { HistoryPage } from "./history-page.tsx";
 import { Home } from "./home.tsx";
@@ -72,6 +69,7 @@ import {
   releasesRoute,
 } from "./plan-routes.tsx";
 import { followLink } from "./record-links.ts";
+import { ShowOnLink } from "./show-on-link.tsx";
 import { ServerProblem } from "./problems.tsx";
 import { RolesPage } from "./roles-page.tsx";
 import {
@@ -243,13 +241,37 @@ const rolesRoute = createRoute({
   },
 });
 
+// Data classes' address: the table's view, and the item whose details are shown beside it, a
+// column or list by its identifier, or a built-in detail by its own name.
+const dataClassesSearch = viewSearchSchema.extend({
+  open: z.union([z.uuid(), classifiedFieldSchema]).optional().catch(undefined),
+});
+
 const dataClassesRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/data-classes",
-  beforeLoad: reaching("data-classes"),
+  validateSearch: dataClassesSearch,
+  beforeLoad: (match) => {
+    reaching("data-classes")(match);
+    openOnLastView(match, shownOn("data-classes", match.search));
+  },
   component: function DataClasses() {
-    const { access } = signedIn.useRouteContext();
-    return <DataClassesPage access={access} />;
+    const { access, permissions } = signedIn.useRouteContext();
+    const navigate = dataClassesRoute.useNavigate();
+    const { open, ...search } = dataClassesRoute.useSearch();
+    return (
+      <DataClassesPage
+        access={access}
+        canShareViews={sharesViews("data-classes", permissions)}
+        {...viewProps(search, (next, replace) => {
+          void navigate({ search: { ...next, open }, replace });
+        })}
+        open={open}
+        onOpen={(next) => {
+          void navigate({ search: { ...search, open: next } });
+        }}
+      />
+    );
   },
 });
 
@@ -331,19 +353,7 @@ const draftsRoute = createRoute({
         onOpen={(next, replace = false) => {
           void navigate({ search: { ...search, open: next }, replace });
         }}
-        recordLink={(place) => {
-          const { pageName, needs, address } = shownPlace(place);
-          return (
-            opensWith(needs, access) && (
-              <Anchor
-                size="sm"
-                renderRoot={(props) => <Link {...props} {...address} />}
-              >
-                Show on {pageName}
-              </Anchor>
-            )
-          );
-        }}
+        recordLink={(place) => <ShowOnLink place={place} access={access} />}
       />
     );
   },

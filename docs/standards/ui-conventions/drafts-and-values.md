@@ -25,7 +25,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Drawn by:** `DraftedItem`, `FactBox` and `MarkedItem` in `apps/web/src/status-mark.tsx`; a schedule's Ended by `EndedBox` there too.
   - **Example:** Languages on the Lists page, then its Retired box; Viktoria Holmberg's Left on People.
 - **The lock:** A record someone else has unpublished changes to has a grey lock before it, its tip Being changed by and their name. It is read only until they publish or discard them. Its menu says the same, and that it can be changed once they do.
-  - **Drawn by:** `DraftedItem`'s `heldBy` in `apps/web/src/status-mark.tsx`, with the menu's words from `apps/web/src/draft-details.tsx`.
+  - **Drawn by:** `DraftedItem`'s `heldBy` in `apps/web/src/status-mark.tsx`, with the menu's words from `apps/web/src/draft-details.tsx`. A table whose own menu items wait for it, such as Change class… on Data classes, sets `heldTurnsOffItems` in `apps/web/src/record-table.ts`, so its menu says who holds the record to every role, and the item names that line as its reason. A panel's menu, which has no such line, says it under the item.
   - **Example:** Viktoria Holmberg on People, held by the second Engineering Operations Manager.
 - **A summary row:** A table of records with few columns, such as the Lists page's lists, names each record's parts, such as a list's choices, in one cell: how many, then their names, after the mark of their drafts, and the same as they are live in the record's Live row.
   - **Drawn by:** `Parts` and `LiveParts` in `apps/web/src/summary-row.tsx`, as a column's `content` on the shared table, which then marks each part itself.
@@ -83,7 +83,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Drawn by:** `DraftView`, `DraftedItem` and `viewedDraft` in `apps/web/src/status-mark.tsx`, with `liveWaitingWords` in `apps/web/src/draft-marks.ts`; each page sets its view once.
   - **Example:** On People, choose Live only in the Draft menu: the Level column's name has a green dot.
 - **A selected row:** A selected row, such as the record whose details are open beside its table, has the hover grey with a thin accent bar at its left edge. It never has the accent's fill, since a row's fill says its draft's state.
-  - **Drawn by:** `selectedRow` in `apps/web/src/pages.module.css`, given on the shared table by `RecordGrid`'s `selected` in `apps/web/src/record-table.ts`, which every page passes the record whose details are open: People, Features, Projects' Projects, Proposals and Customers tabs, Releases' Releases, Cycles and Schedules tabs, Lists, Accounts, Roles and Drafts.
+  - **Drawn by:** `selectedRow` in `apps/web/src/pages.module.css`, given on the shared table by `RecordGrid`'s `selected` in `apps/web/src/record-table.ts`, which every page passes the record whose details are open: People, Features, Projects' Projects, Proposals and Customers tabs, Releases' Releases, Cycles and Schedules tabs, Lists, Accounts, Roles, Data classes and Drafts.
   - **Example:** On People, select the details button of any row.
 - **Centring:** Every mark (dot, lock or box), and a colour's swatch beside text, is centred on the centreline of its text's capitals. A line holding them lines them up on its text's baseline, and the marks' own spacing is the only spacing. A swatch alone, such as a menu item's icon, is centred in its place instead.
   - **Drawn by:** `dotPlace`, `kind` and `swatchPlace` in `apps/web/src/status-mark.module.css`, `MarkRow` in `apps/web/src/status-mark.tsx`, and `Swatch` in `apps/web/src/colour-swatch.tsx`.
@@ -170,6 +170,6 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **Changing a class:** Wherever it starts, Change class… opens one dialog, as [Data Classes](../../design/pages/administration.md#data-classes) sets out.
   - **Takes effect at once:** Never as a draft, and is changed back rather than undone. A move is recorded in the access history and marked worth checking. A list's or column's move is recorded in the change history too.
   - **A list or column only drafted to be added:** The same dialog changes its draft instead, which can be undone. Drafts and the change history name a class beyond General with the addition, such as Class Confidential. Once approved, it is recorded as a move, naming the Approver.
-  - **Turned off:** The dialog turns off each class the data can't go to, and says why. The button itself is turned off, with why, for a role that can't see the data's current class, or while someone else has unpublished changes to the record.
+  - **Turned off:** The dialog turns off each class the data can't go to, and says why. Change class… itself is turned off, with why, for a role that can't see the data's current class, or while someone else has unpublished changes to the record.
   - **Drawn by:** `MoveClassModal`, `ClassChoice` and `showMoved` in `apps/web/src/move-class-dialog.tsx`.
   - **Example:** Change class… in the panel of Sites on the Lists page, as the Engineering Director.

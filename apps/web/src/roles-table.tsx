@@ -4,7 +4,7 @@
 // a role.
 
 import type { Account, RecordKeyOf, RoleSummary } from "@fathom/shared";
-import { fieldColumn } from "./grid-columns.tsx";
+import { ownValueColumn } from "./grid-columns.tsx";
 import { liveTableParts } from "./live-table.ts";
 import {
   type Column,
@@ -13,7 +13,6 @@ import {
   readOnlyTableParts,
   type RecordTable,
 } from "./record-table.ts";
-import type { Kind } from "./table-view.ts";
 
 export interface RoleRow extends GridRecord {
   draft?: undefined;
@@ -37,30 +36,13 @@ export const roleColumnOrder = ["name", "description", "accounts"];
 // The table's columns, which the role's details list too. Metrics counts roles only: each role's
 // name and description are its own, and adding up Accounts would count an account once for each
 // role it holds.
-export function roleColumns(): Column<RoleRow, never>[] {
-  const column = (
-    key: string,
-    label: string,
-    kind: Kind,
-    required: boolean,
-  ): Column<RoleRow, never> => ({
-    ...fieldColumn<RoleRow, never>(key, kind, {
-      label,
-      required,
-      multiple: false,
-      choices: [],
-    }),
-    breaksDown: false,
-  });
-  return [
-    column("name", "Role", "text", true),
-    {
-      ...column("description", "Description", "text", false),
-      emptyLabel: "No description",
-    },
-    column("accounts", "Accounts", "number", true),
-  ];
-}
+export const roleColumns = (): Column<RoleRow, never>[] => [
+  ownValueColumn("name", "Role", "text", { required: true }),
+  ownValueColumn("description", "Description", "text", {
+    emptyLabel: "No description",
+  }),
+  ownValueColumn("accounts", "Accounts", "number", { required: true }),
+];
 
 // Made once, so the table's Key column is made again only when the roles change.
 const roleKeyOf = (row: RoleRow): RecordKeyOf => ({

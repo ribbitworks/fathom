@@ -4,7 +4,7 @@
 // place for those who may, with a draft's live value under it, and a link to another record that
 // shows it instead.
 
-import type { Link as WebLink } from "@fathom/shared";
+import type { RecordKeyOf, Link as WebLink } from "@fathom/shared";
 import { ActionIcon, Anchor, Group, Menu, Stack, Text } from "@mantine/core";
 import {
   createContext,
@@ -21,6 +21,7 @@ import { LinkCell } from "./link-field.tsx";
 import { FoldedNote } from "./folded-note.tsx";
 import { focusSoon } from "./focus.ts";
 import { usePanelMenu } from "./panel-menu.tsx";
+import { RecordKey } from "./record-key.tsx";
 import { OpenBesideButton } from "./row-controls.tsx";
 import {
   changeId,
@@ -659,5 +660,51 @@ export function ColumnRows<Rec extends GridRecord, Change>({
         );
       })}
     </>
+  );
+}
+
+const noChange = () => undefined;
+
+// The details of a record with no drafts that is changed only in its dialogs, never in its panel:
+// its key, the table's columns under Details, then any sections of its own.
+export function LiveRecordPanel<Rec extends GridRecord & { name: string }>({
+  id,
+  record,
+  columns,
+  recordKey,
+  narrow,
+  onClose,
+  children,
+}: {
+  id: string;
+  record: Rec;
+  columns: readonly Column<Rec, never>[];
+  recordKey: RecordKeyOf | undefined;
+  narrow: boolean;
+  onClose: () => void;
+  children?: ReactNode;
+}) {
+  return (
+    <RecordPanel
+      id={id}
+      titleId={`${id}-title`}
+      recordId={record.id}
+      title={record.name}
+      subtitle={recordKey && <RecordKey record={recordKey} />}
+      heldBy={record.heldBy}
+      narrow={narrow}
+      onClose={onClose}
+    >
+      <RecordSection id={`${id}-details`} title="Details">
+        <ColumnRows
+          columns={columns}
+          shown={record}
+          draft={undefined}
+          live={record}
+          changeOf={noChange}
+        />
+      </RecordSection>
+      {children}
+    </RecordPanel>
   );
 }

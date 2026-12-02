@@ -187,11 +187,11 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
 
 - [ ] `7D86` Select the **Data classes** page under **Administration** in the left-hand menu.
   - **Expected:**
-    - Three sections follow the heading: **Built-in details**, **Columns** and **Lists**.
-    - Under **Lists**, `Sites` reads **General**.
+    - One table follows the heading, with the columns **Name**, **Kind**, **Class** and **About**.
+    - In the row of `Sites`, **Kind** reads **List** and **Class** reads **General**.
   - **Notes:**
 
-- [ ] `28BF` Select **Change class…** in the row of `Sites`.
+- [ ] `28BF` Select **Change class…** in the **⋯** menu at the end of the row of `Sites`.
   - **Expected:**
     - A dialog titled "Change the class of Sites" opens.
     - **General** is chosen.

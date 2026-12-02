@@ -306,6 +306,9 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   showDetails?: (record: Rec) => void;
   // Whether a record cannot be changed by this user, though others of the table can.
   readOnlyRecord?: (record: Rec) => boolean;
+  // Set where the table's own items in a record's menu wait while someone else holds the record, so
+  // the menu says who holds it to everyone, as it does to those who may change or decide it.
+  heldTurnsOffItems?: boolean;
   // The table's columns, from its added columns and their lists, and the records, live or as
   // drafted, for columns whose choices are records. A table may start them in its own order rather
   // than the one given by their keys, so the grid places them in the view's order itself.

@@ -158,6 +158,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
     - **Capacity:** Edit Allocations on its Allocations, and Edit Feature teams on its Feature teams.
     - **Accounts and Roles:** Edit Administration.
     - **Lists and Drafts:** Edit Configuration.
+    - **Data classes:** Classify data.
   - **Changing a shared view:** Only a shared view's maker, or a role that may share views on that table, updates, renames or deletes it. Only the maker stops sharing it, and only while they may still share.
 
 ## Setting Up the Plan's Tables

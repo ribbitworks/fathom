@@ -84,6 +84,7 @@ export const viewTableNeeds: Record<ViewTable, Needs> = {
   ),
   accounts: allOf("administration:view"),
   roles: allOf("administration:view"),
+  "data-classes": allOf("data:classify"),
 };
 
 // The role a new account is given, which must exist, read once the server has started.
