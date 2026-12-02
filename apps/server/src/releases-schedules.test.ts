@@ -353,6 +353,41 @@ describe("changing streams, patterns, and releases", () => {
     await test.request(other.cookie, "POST", "/api/unpublished/discard");
   });
 
+  it("shows each record's own draft and holder when several kinds have them at once", async () => {
+    // Given a live stream someone else is renaming, and a release drafted in it
+    const stream = await liveStream();
+    await rename(stream.id, `${stream.name} Held`, other.cookie);
+    await draftRelease(stream.id, { name: "Fictional Drafted", ...firstHalf });
+
+    // When each of them reads the stream
+    const seen = await readStream(stream.id);
+    const theirs = await readStream(stream.id, other.cookie);
+
+    // Then the stream is held for one and drafted for the other, and the release is drafted for both
+    expect([
+      seen?.heldBy,
+      seen?.draft,
+      theirs?.heldBy,
+      theirs?.draft?.state,
+      theirs?.name,
+    ]).toEqual([
+      expect.stringMatching(/^Fictional User/) as unknown,
+      undefined,
+      undefined,
+      "waiting",
+      `${stream.name} Held`,
+    ]);
+    expect(
+      [seen, theirs].map((reader) =>
+        reader?.releases.map(({ name, draft }) => [name, draft?.action]),
+      ),
+    ).toEqual([
+      [["Fictional Drafted", "created"]],
+      [["Fictional Drafted", "created"]],
+    ]);
+    await test.request(other.cookie, "POST", "/api/unpublished/discard");
+  });
+
   it("adds and publishes a release in a stream someone else is renaming", async () => {
     const stream = await liveStream();
     await rename(stream.id, `${stream.name} Held`, other.cookie);

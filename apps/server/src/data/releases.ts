@@ -4,7 +4,7 @@
 // and drafting changes to them. Part of the data access layer; the caller checks the actor's
 // permissions.
 
-import type { Database } from "@fathom/db";
+import type { Database, Reader } from "@fathom/db";
 import type {
   CycleLengthRequest,
   CyclePatternRequest,
@@ -27,10 +27,16 @@ import {
   saveRecordDrafts,
 } from "./record-drafting.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
+import { everything } from "./draft-makers.ts";
 import { readRecordMakers } from "./record-makers.ts";
+import { releaseKinds } from "./release-kinds.ts";
 import { keptNote, readRecordsState } from "./records.ts";
 import { streamAsSeen, streamOut, streamsOut } from "./release-stream-view.ts";
 import { readToday } from "./settings.ts";
+
+// The makers of the drafts of streams, patterns and releases, the only records a stream shows.
+const streamMakers = (reader: Reader, state: RecordsState, viewer: Actor) =>
+  readRecordMakers(reader, state, viewer, everything, releaseKinds);
 
 // Every stream as the viewer sees it, with its patterns, cycles, and releases.
 export async function readReleaseStreams(
@@ -43,7 +49,7 @@ export async function readReleaseStreams(
       const state = await readRecordsState(transaction, viewer.user.id);
       return streamsOut(
         state,
-        await readRecordMakers(transaction, state, viewer),
+        await streamMakers(transaction, state, viewer),
         await readToday(transaction),
       ).map(streamAsSeen(viewer));
     },
@@ -69,7 +75,7 @@ async function changingStream(
       result: streamAsSeen(editor)(
         streamOut(
           now,
-          await readRecordMakers(transaction, now, editor),
+          await streamMakers(transaction, now, editor),
           streamId,
           await readToday(transaction),
         ),
