@@ -68,7 +68,8 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
   - **From:** the current month, or the row's first month in its person's employment from then, such as a planned hire's expected month. **To** is optional.
   - **Refused:** Work needed under Work; a month missing or half typed under its box; a last month before the first under To; the server's refusal of a month outside employment under From or To, with the cursor put there.
   - **Saved:** at once, as the allocation's draft, closing the form, with no Undo, as for every change to the plan; the draft is changed or discarded instead. Leaving it with anything entered asks Discard the new allocation?
-- **Still to come:** a cell's pencil and Enter, an allocation's details, warnings and deciding drafts from the row, below.
+- **From a month's cell:** a pencil at the cell's right, shown while the cell is pointed at or has focus, named New allocation for the person from the month, such as New allocation for Casey Fictional from Jun 2027, opens New allocation from that month; Enter or F2 on the cell does the same, and typing in it does nothing. A shaded month has none. Focus goes back to the cell once the form closes.
+- **Still to come:** an allocation's details, warnings and deciding drafts from the row, below.
 - **Rows:** someone under several managers or feature teams in the months shown has a row under each, holding only that group's months and blank in the rest. Under No feature team, a row holds the months they were employed on none.
 - **Allocated to:** Group by offers it on Allocations alone, beside Manager and Feature team, to roles with Configuration View: a heading per feature or activity, by name, an activity's naming its project or release, then Not allocated.
   - Someone has a row under each feature or activity they're allocated to, in any month, holding every month but showing its line alone. Features, or activities, the reader can't read are one heading of their kind, with no Effort, Allocated or Remaining.
@@ -113,6 +114,6 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
 - **Schedule picker on the grid tabs:** after the search, kept in the address and saved views; the first schedule by default, with no lines while there are none.
   - Each cycle's end is a thin upright line labelled with its name.
   - Each release is a line on its Ships on day.
-- **Allocating from a cell:** a cell's pencil or Enter opening New allocation from that month, and an allocation's details, with Change and End ([issue #206](https://github.com/ribbitworks/fathom/issues/206)).
+- **An allocation's details:** from a click on its line, with Change and End ([issue #206](https://github.com/ribbitworks/fathom/issues/206)).
 - **Allocation warnings:** an allocation left outside someone's employment by a date change shows its warning.
   - A Warnings filter shows only the rows that have any.
