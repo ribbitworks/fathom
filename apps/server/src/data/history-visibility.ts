@@ -25,11 +25,8 @@ import {
 } from "@fathom/shared";
 import {
   and,
-  asc,
   eq,
-  gt,
   inArray,
-  lt,
   ne,
   notExists,
   or,
@@ -75,7 +72,7 @@ import {
   seenSets,
   strings,
 } from "./history-names.ts";
-import { madeInOrder } from "./history-order.ts";
+import { madeInOrder, placeOf } from "./history-order.ts";
 import { ownPrivateChanges } from "./private-history.ts";
 
 // Configuration is seen by those who may open the configuration pages, and people by those who may
@@ -193,7 +190,7 @@ export async function readRejected(
           eq(rejection.recordType, changes.recordType),
           eq(rejection.recordId, changes.recordId),
           or(
-            lt(changes.id, rejection.id),
+            sql`${placeOf(changes)} < ${placeOf(rejection)}`,
             eq(changes.changeSetId, rejection.changeSetId),
           ),
         ),
@@ -213,9 +210,9 @@ export async function readRejected(
                   eq(live.recordId, changes.recordId),
                   eq(live.field, changes.field),
                   eq(live.draft, false),
-                  gt(live.id, changes.id),
+                  sql`${placeOf(live)} > ${placeOf(changes)}`,
                   or(
-                    lt(live.id, rejection.id),
+                    sql`${placeOf(live)} < ${placeOf(rejection)}`,
                     eq(live.changeSetId, rejection.changeSetId),
                   ),
                 ),
@@ -223,7 +220,7 @@ export async function readRejected(
           ),
         ),
       )
-      .orderBy(rejection.id, asc(changes.id));
+      .orderBy(rejection.id, sql`${placeOf(changes)}`);
     for (const { rejectionId, change } of sinceLive) {
       found.get(rejectionId)?.push(change);
     }
