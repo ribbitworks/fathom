@@ -5,6 +5,7 @@
 // day, or a save answered without them, reads it again.
 
 import { z } from "zod";
+import { featureTeamSchema } from "./feature-teams.ts";
 import { personSchema, savedSchema } from "./people.ts";
 
 // A save's answer with the rows it touched: those it changed or added, and the identifiers of those
@@ -18,13 +19,22 @@ export const savedPeopleSchema = savedRowsSchema(personSchema);
 
 export type SavedPeople = z.infer<typeof savedPeopleSchema>;
 
+export const savedFeatureTeamsSchema = savedRowsSchema(featureTeamSchema);
+
+export type SavedFeatureTeams = z.infer<typeof savedFeatureTeamsSchema>;
+
+export interface RowsTouched<Row> {
+  changed: Row[];
+  gone: string[];
+}
+
 // The rows a save touched, in the table's order: those saved, and those showing one of them, such
 // as a person naming their manager; with the identifiers of those saved the table no longer shows.
 export function rowsTouched<Row extends { id: string }>(
   rows: readonly Row[],
   saved: readonly string[],
   shows: (row: Row) => readonly string[],
-): { changed: Row[]; gone: string[] } {
+): RowsTouched<Row> {
   const ids = new Set(saved);
   const shown = new Set(rows.map(({ id }) => id));
   return {
