@@ -23,6 +23,7 @@ import {
   draftKeysOf,
   draftsAskedOf,
   draftRemoves,
+  removalRejected,
   removedWhenApplied,
   withNeeded,
   withoutRemovals,
@@ -383,6 +384,17 @@ describe("whether a record's draft removes it", () => {
     ["a rejected removal", true, { action: "deleted", state: "rejected" }],
   ])("for %s: %s", (_case, removes, draft) => {
     expect(draftRemoves({ draft })).toBe(removes);
+  });
+});
+
+describe("whether an Approver rejected a record's removal", () => {
+  it.each([
+    ["no draft", false, undefined],
+    ["a rejected change", false, { action: "changed", state: "rejected" }],
+    ["a removal waiting", false, { action: "deleted", state: "waiting" }],
+    ["a rejected removal", true, { action: "deleted", state: "rejected" }],
+  ])("for %s: %s", (_case, rejected, draft) => {
+    expect(removalRejected({ draft })).toBe(rejected);
   });
 });
 

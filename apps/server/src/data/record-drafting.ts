@@ -33,6 +33,7 @@ import {
   writeDraft,
 } from "./drafts.ts";
 import {
+  keptVersion,
   linkedIds,
   type RecordKind,
   recordExists,
@@ -142,9 +143,9 @@ export const kindChanges = (
   ]);
 
 // Why a record as wanted breaks a rule, or undefined when it keeps them all: a unique value someone
-// else has, a link to a record that does not exist or is drafted to be removed, or a rule across
-// records, as the records are now or once someone else publishes the changes they hold. A removal
-// is judged by the record as it was.
+// else has, a link to a record that does not exist or is drafted to be removed (unless the removal
+// was rejected, which keeps it), or a rule across records, as the records are now or once someone
+// else publishes the changes they hold. A removal is judged by the record as it was.
 function misfitOf(
   kind: RecordKind,
   state: RecordsState,
@@ -162,7 +163,7 @@ function misfitOf(
         if (!recordExists(state, type, target)) {
           return new NotFoundError(noRecord);
         }
-        if (versionOf(state, type, target) === undefined) {
+        if (keptVersion(state, type, target) === undefined) {
           return new ConflictError(
             `This links to ${subjectFor(kindOf(type), state, target, access)}, which is drafted to be removed; discard that draft first`,
           );
@@ -237,7 +238,7 @@ function holderBreaking(
       wanted !== undefined &&
       Object.entries(kind.links).some(([name, type]) =>
         linkedIds(wanted, name).some(
-          (target) => versionOf(theirs, type, target) === undefined,
+          (target) => keptVersion(theirs, type, target) === undefined,
         ),
       );
     if (linkGone || ruleProblem(theirs, touched, access) !== undefined) {

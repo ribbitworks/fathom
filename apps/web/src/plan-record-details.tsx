@@ -2,14 +2,15 @@
 
 // The values of a plan record open beside its table, with a project's dates and milestones.
 
-import type {
-  Asking,
-  DecidedKind,
-  LinkedTable,
-  Milestone,
-  Project,
-  RecordRef,
-  Show,
+import {
+  type Asking,
+  type DecidedKind,
+  type LinkedTable,
+  type Milestone,
+  type Project,
+  type RecordRef,
+  removedWhenApplied,
+  type Show,
 } from "@fathom/shared";
 import { Button, Group, Menu, Stack, Text } from "@mantine/core";
 import { Icon } from "./icons.tsx";
@@ -367,7 +368,7 @@ export function ProjectExtras({
   menu: MilestoneMenu;
   showMilestones: (project: Project) => void;
 }) {
-  const editable = canEdit && project.draft?.action !== "deleted";
+  const editable = canEdit && !removedWhenApplied(project);
   const publishDraft = usePublishDraft();
   // Under Drafts applied, rejected drafts taken back, as the Milestones tab takes them back.
   const milestones =

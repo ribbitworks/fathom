@@ -48,6 +48,7 @@ import {
   type PlanChange,
   planTable,
   projectColumn,
+  keptMilestonesReason,
   removeTurnedOffBy,
   savedKind,
   wordsOf,
@@ -262,7 +263,7 @@ export function projectTable(
       removeTurnedOffBy(
         projectKeptBy({ activities: choices.activities ?? [] }, project.id),
         "project",
-      ),
+      ) ?? keptMilestonesReason(project.milestones),
     menuItems: (project) =>
       !isPending(project) && (
         <>

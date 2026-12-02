@@ -170,7 +170,7 @@ While another record names one, its **Remove** is greyed out, with a line under 
 
 - **A customer:** while a project, proposal or feature names it.
 - **A proposal:** while a project names it.
-- **A project:** while an activity names it.
+- **A project:** while an activity names it, or while it has a milestone whose removal was rejected.
 
 Take the record off what names it first. A record whose removal was rejected still names it: send its draft again or discard it first.
 

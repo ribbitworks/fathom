@@ -486,6 +486,10 @@ export const draftRemoves = ({ draft }: Removable): boolean =>
 export const removedWhenApplied = (record: Removable): boolean =>
   draftRemoves(record) && record.draft?.state !== "rejected";
 
+// Whether an Approver rejected a record's removal, which keeps it.
+export const removalRejected = (record: Removable): boolean =>
+  draftRemoves(record) && record.draft?.state === "rejected";
+
 export const withoutRemovals = <Rec extends Removable>(
   records: readonly Rec[],
 ): Rec[] => records.filter((record) => !removedWhenApplied(record));

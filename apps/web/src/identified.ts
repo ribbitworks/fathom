@@ -10,7 +10,7 @@ export interface Identified {
   id: string;
   name: string;
   externalId?: string | null;
-  draft?: { action: string } | undefined;
+  draft?: { action: string; state?: string } | undefined;
 }
 
 // A choice of a record, which keeps the record so its ID can be shown apart from its name.

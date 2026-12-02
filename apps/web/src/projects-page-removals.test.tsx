@@ -7,11 +7,13 @@ import { within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { allocatedFeatureWords } from "./feature-table.tsx";
 import { turnedOffItem } from "./test-menus.tsx";
+import { recordDraft } from "./test-support.tsx";
 import {
   activity,
   answers,
   featurePlan,
   first,
+  milestone,
   openPage,
   plan,
   planEditor,
@@ -71,6 +73,35 @@ describe("removing a record another names", () => {
         await rowMenu("Fictional Project"),
         "Remove project",
         "Fictional Migration names this project.",
+      ),
+    ).toBeDefined();
+  });
+
+  it("is turned off for a project while a milestone of its whose removal was rejected stays", async () => {
+    // Given a project with a milestone whose removal an Approver rejected
+    await openPage(
+      "/projects?tab=projects",
+      plan({
+        proposals: [proposal()],
+        projects: [
+          project({
+            proposalIds: [],
+            milestones: [
+              milestone({
+                draft: recordDraft({ action: "deleted", state: "rejected" }),
+              }),
+            ],
+          }),
+        ],
+      }),
+    );
+
+    // Then Remove project is turned off, described by that milestone
+    expect(
+      turnedOffItem(
+        await rowMenu("Fictional Project"),
+        "Remove project",
+        "An Approver kept the milestone Fictional Kickoff.",
       ),
     ).toBeDefined();
   });
