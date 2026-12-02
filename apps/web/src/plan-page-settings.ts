@@ -2,20 +2,20 @@
 
 // The settings the Projects, Features and Activities pages share one component by.
 
-import type {
-  Customer,
-  DecidedKind,
-  Permission,
-  PlanMode,
-  Project,
-  ProjectPlan,
+import {
+  type Customer,
+  type DecidedKind,
+  type Permission,
+  planColumnsOf,
+  type PlanMode,
+  type PlanTable,
+  planTables,
+  type Project,
+  type ProjectPlan,
 } from "@fathom/shared";
 import type { ActivitiesOf } from "./activity-list.tsx";
 import type { BoardPlace } from "./feature-board-view.tsx";
-import {
-  withActivityColumns,
-  withFeatureColumns,
-} from "./plan-record-changes.ts";
+import { withPlanColumns } from "./plan-record-changes.ts";
 import type { FeatureNamer, PlanTab } from "./projects.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import type { ChangeView } from "./table-controls.tsx";
@@ -46,41 +46,36 @@ export const planPages = {
   },
 };
 
-// The tables of planned work, whose columns can be added to, by the tab that shows each.
-export const plannedTables = {
-  features: {
-    table: "features",
-    columns: (plan: ProjectPlan) => plan.featureColumns,
-    withColumns: withFeatureColumns,
-  },
-  activities: {
-    table: "activities",
-    columns: (plan: ProjectPlan) => plan.activityColumns,
-    withColumns: withActivityColumns,
-  },
-} as const;
+// A table of the plan whose columns can be added to, shown on the tab of the same name.
+export const planColumnTable = (table: PlanTable) => ({
+  table,
+  // The table is always one of the fixed tables.
+  // eslint-disable-next-line security/detect-object-injection
+  columns: (plan: ProjectPlan) => plan[planColumnsOf[table]],
+  withColumns: withPlanColumns(table),
+});
 
-export type PlannedTable = (typeof plannedTables)[keyof typeof plannedTables];
+export type PlanColumnTable = ReturnType<typeof planColumnTable>;
 
-export const plannedTableOn = (tab: PlanTab): PlannedTable | undefined =>
-  tab === "features" || tab === "activities"
-    ? // The tab is always one of the two fixed tabs here.
-      // eslint-disable-next-line security/detect-object-injection
-      plannedTables[tab]
-    : undefined;
+export const planColumnTableOn = (
+  tab: PlanTab,
+): PlanColumnTable | undefined => {
+  const table = planTables.find((one) => one === tab);
+  return table === undefined ? undefined : planColumnTable(table);
+};
 
 // What the plan's pages are given.
 export interface ProjectsPageProps {
   // The role's permissions, which decide the tables a new column may link to.
   permissions?: readonly Permission[];
-  // An added column on Features a link opens, whose menu the table opens with open.
+  // An added column a link opens, whose menu the table opens with open.
   linkedColumn?: LinkedColumn | undefined;
   tab: PlanTab;
   // Shows another of the plan's pages or tabs, with a record's details open if one is named.
   onTab?: (tab: PlanTab, open?: string) => void;
   // The kinds of draft the user's role approves and rejects.
   approves?: readonly DecidedKind[];
-  // Whether the user may add and change the columns on Features.
+  // Whether the user may add and change the columns on the table shown, where it takes them.
   canEditColumns?: boolean;
   // Whether the user may set a feature's feature team.
   editsFeatureTeams?: boolean;

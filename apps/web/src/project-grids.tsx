@@ -21,9 +21,11 @@ import {
   type ProjectRequest,
   projectLengths,
   type Proposal,
+  proposalColumnKeys,
   type ProposalRequest,
 } from "@fathom/shared";
 import { Menu } from "@mantine/core";
+import type { AddedColumns } from "./added-columns.ts";
 import type { DraftField } from "./draft-details.tsx";
 import { featureColumns } from "./feature-table.tsx";
 import {
@@ -39,6 +41,7 @@ import {
   field,
   firstStatus,
   idColumn,
+  inGroupsThenAdded,
   merged,
   nameColumn,
   namersColumn,
@@ -51,6 +54,7 @@ import {
   keptMilestonesReason,
   removeTurnedOffBy,
   savedKind,
+  valuedRequest,
   wordsOf,
   workedOutColumn,
 } from "./plan-table.tsx";
@@ -289,12 +293,19 @@ const featuresShowOn = (
         },
       };
 
-// A proposal's columns; its Features shows on Features, filtered to it, while it names any.
+// A proposal's own columns, in the one group its details show them in, before those added to it.
+export const proposalColumnGroups: readonly ColumnGroup[] = [
+  { title: "Details", keys: proposalColumnKeys },
+];
+
+// A proposal's columns, then those added to Proposals; its Features shows on Features, filtered to
+// it, while it names any.
 export function proposalColumns(
   choices: TableChoices,
   onFeatures?: (proposal: Proposal) => void,
+  shown: AddedColumns = choices.proposalColumns,
 ): Column<Proposal, PlanChange>[] {
-  return [
+  const builtIn: Column<Proposal, PlanChange>[] = [
     nameColumn(),
     idColumn<Proposal>(planIdNames.proposal),
     field<Proposal>("link", planColumnNames.link, "link"),
@@ -319,6 +330,7 @@ export function proposalColumns(
       showOn: (proposal: Proposal) => featuresShowOn(onFeatures, proposal),
     },
   ];
+  return inGroupsThenAdded(builtIn, proposalColumnGroups, shown);
 }
 
 export function proposalTable(
@@ -328,8 +340,8 @@ export function proposalTable(
   return planTable<Proposal, ProposalRequest>({
     type: "proposal",
     ...wordsOf("proposals"),
-    columns: () => proposalColumns(choices, onFeatures),
-    request: (changes) => merged(changes) as ProposalRequest,
+    columns: (shown) => proposalColumns(choices, onFeatures, shown),
+    request: (changes) => valuedRequest(changes) as ProposalRequest,
     showDetails: onOpen,
     removeTurnedOff: (proposal) =>
       removeTurnedOffBy(proposalKeptBy(choices, proposal.id), "proposal"),

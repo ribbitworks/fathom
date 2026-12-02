@@ -31,6 +31,7 @@ type RecordAddress =
   | { to: "/org-chart"; search: { teams: "feature"; featureTeam: string } }
   | { to: "/lists/{-$listId}"; params: { listId: string } }
   | { to: "/features" | "/activities" | "/people"; search: { column: string } }
+  | { to: "/projects"; search: { tab: "proposals"; column: string } }
   | { to: "/accounts" | "/roles"; search: { open: string } };
 
 // A private page's address, or the page's with a row's details open, which Mine's page will serve.
@@ -39,13 +40,16 @@ export const privatePagePath = ({ kind, id, pageId }: FoundPrivateRecord) =>
     ? `/mine/${pageId}`
     : `/mine/${pageId}?${new URLSearchParams({ open: id }).toString()}`;
 
-// The page each table's added columns open on, the column shown; Proposals', which is a table of
-// Projects, opens on that table.
+// The page each table's added columns open on, the column shown; Proposals', which is a tab of
+// Projects, on that tab.
 const columnPages: Record<ColumnTable, (id: string) => RecordAddress> = {
   people: (id) => ({ to: "/people", search: { column: id } }),
   features: (id) => ({ to: "/features", search: { column: id } }),
   activities: (id) => ({ to: "/activities", search: { column: id } }),
-  proposals: () => planAddress("proposals"),
+  proposals: (id) => ({
+    to: "/projects",
+    search: { tab: "proposals", column: id },
+  }),
 };
 
 // A release stream's details on Releases.

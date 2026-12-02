@@ -31,6 +31,7 @@ import {
   milestoneColumns,
   projectColumns,
   projectDateColumns,
+  proposalColumnGroups,
   proposalColumns,
 } from "./project-grids.tsx";
 import {
@@ -80,7 +81,7 @@ const columnGroupsOf: Record<
 > = {
   customer: customerColumnGroups,
   project: undefined,
-  proposal: undefined,
+  proposal: proposalColumnGroups,
   milestone: undefined,
   feature: featureColumnGroups,
   activity: activityColumnGroups,

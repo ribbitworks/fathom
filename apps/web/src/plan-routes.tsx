@@ -309,9 +309,11 @@ const planRecordSearch = viewSearchSchema.extend({
   open: z.uuid().optional().catch(undefined),
 });
 
-// The Projects page's address adds its tab. Changing the tab starts its view afresh.
+// The Projects page's address adds its tab, and a column on Proposals a link opens. Changing the tab
+// starts its view afresh.
 const projectsSearch = planRecordSearch.extend({
   tab: projectTabSchema.optional().catch(undefined),
+  column: linkedColumnSearch,
 });
 
 // Features' address adds whether it shows a board, and the board's stream, the cycle it starts from,
@@ -507,11 +509,20 @@ export const projectsRoute = createRoute({
     const { permissions, access } = signedIn.useRouteContext();
     const navigate = projectsRoute.useNavigate();
     const opensActivities = opensWith(pageNeeds.activities, access);
-    const { tab, open, note, tableNote, ...search } = projectsRoute.useSearch();
+    const { tab, open, note, tableNote, column, ...search } =
+      projectsRoute.useSearch();
     const notes = { note, tableNote };
+    const linkedColumn = useLinkedColumn(column, () => {
+      void navigate({
+        search: (shown) => ({ ...shown, column: undefined }),
+        replace: true,
+      });
+    });
     return (
       <ProjectsPage
+        linkedColumn={linkedColumn}
         tab={tab ?? "projects"}
+        canEditColumns={editsColumnsOf(permissions, "proposals")}
         canShareViews={sharesViews(tab ?? "projects", permissions)}
         editsFeatureTeams={editsFeatureTeams(permissions)}
         onTab={(next, record) => {

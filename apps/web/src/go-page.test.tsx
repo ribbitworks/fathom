@@ -161,8 +161,8 @@ describe("a link to a record found", () => {
     });
     await waitFor(() => {
       expect(history.location.pathname).toBe("/projects");
+      expect(history.location.search).toBe("?tab=proposals");
     });
-    expect(history.location.search).toBe("?tab=proposals");
   });
 
   it("opens an added column that names no table on People", async () => {

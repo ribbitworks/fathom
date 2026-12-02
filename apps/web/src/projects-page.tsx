@@ -4,14 +4,7 @@
 // projects, proposals, customers and milestones, the Features page, as a table or a board, and the
 // Activities page.
 
-import type {
-  Activity,
-  Customer,
-  Feature,
-  Milestone,
-  Project,
-  ProjectPlan,
-} from "@fathom/shared";
+import type { Customer, Milestone, Project, ProjectPlan } from "@fathom/shared";
 import { cardPartSchema } from "@fathom/shared";
 import { Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
@@ -45,7 +38,12 @@ import { HeadingTabPanel } from "./page-header.tsx";
 import classes from "./pages.module.css";
 import { activityTable } from "./activity-table.tsx";
 import { featureTable } from "./feature-table.tsx";
-import { livePlanRecords, type PlanChange, wordsOf } from "./plan-table.tsx";
+import {
+  livePlanRecords,
+  type PlanChange,
+  type Valued,
+  wordsOf,
+} from "./plan-table.tsx";
 import {
   customerTable,
   milestoneTable,
@@ -68,10 +66,10 @@ import {
   tableChoices,
 } from "./projects.ts";
 import {
+  planColumnTable,
+  type PlanColumnTable,
+  planColumnTableOn,
   planPages,
-  type PlannedTable,
-  plannedTableOn,
-  plannedTables,
   type ProjectsPageProps,
 } from "./plan-page-settings.ts";
 import {
@@ -144,7 +142,7 @@ export function ProjectsPage({
 }: ProjectsPageProps) {
   const page =
     planPages[tab === "features" || tab === "activities" ? tab : "projects"];
-  const planned = plannedTableOn(tab);
+  const planned = planColumnTableOn(tab);
   const query = useQuery(projectPlanQuery);
   const choicesQuery = useQuery(planChoicesQuery);
   const showPerson = useShowPerson();
@@ -166,11 +164,11 @@ export function ProjectsPage({
   const settingsPending =
     (page.loadsStreams && streamsQuery.isPending) ||
     (page.loadsEffort && effortQuery.isPending);
-  const editsFeatureColumns = planned !== undefined && canEditColumns;
+  const editsColumns = planned !== undefined && canEditColumns;
   // Every list a new column could draw on; the plan holds only those columns already do.
   const listsToOffer = useQuery({
     ...listsQuery,
-    enabled: editsFeatureColumns,
+    enabled: editsColumns,
   });
   const columnDialog = useColumnDialog();
   const choicesSettled = choicesQuery.isSuccess && !settingsPending;
@@ -295,7 +293,7 @@ export function ProjectsPage({
           void choicesQuery.refetch();
           if (page.loadsStreams) void streamsQuery.refetch();
           if (page.loadsEffort) void effortQuery.refetch();
-          if (editsFeatureColumns) void listsToOffer.refetch();
+          if (editsColumns) void listsToOffer.refetch();
         }}
       />
     );
@@ -533,11 +531,10 @@ export function ProjectsPage({
         </TableTips>
       );
     }
-    // A table of planned work, Features or Activities, with the columns added to it and the dialog
-    // that sets them up.
-    function plannedGrid<Rec extends Feature | Activity, Request>(
-      type: "feature" | "activity",
-      columnsOf: PlannedTable,
+    // A table taking added columns, with the columns added to it and the dialog that sets them up.
+    function plannedGrid<Rec extends Valued, Request>(
+      type: "feature" | "activity" | "proposal",
+      columnsOf: PlanColumnTable,
       table: RecordTable<Rec, PlanChange, Request>,
       records: Rec[],
       extra: Partial<
@@ -610,7 +607,7 @@ export function ProjectsPage({
         );
         return plannedGrid(
           "feature",
-          plannedTables.features,
+          planColumnTable("features"),
           featureTable(choices, {
             onOpen: openRecord,
             ...featureEdits,
@@ -646,7 +643,7 @@ export function ProjectsPage({
       activities: () =>
         plannedGrid(
           "activity",
-          plannedTables.activities,
+          planColumnTable("activities"),
           activityTable(choices, { onOpen: openRecord, editsFeatureTeams }),
           plan.activities,
         ),
@@ -661,8 +658,9 @@ export function ProjectsPage({
           plan.customers,
         ),
       proposals: () =>
-        gridOf(
+        plannedGrid(
           "proposal",
+          planColumnTable("proposals"),
           proposalTable(choices, {
             onOpen: openRecord,
             onFeatures: showFeaturesOf("proposal"),
@@ -706,7 +704,7 @@ export function ProjectsPage({
         tab={tab}
         mode={mode}
         onMode={board?.onMode}
-        editsColumns={editsFeatureColumns}
+        editsColumns={editsColumns}
         canEdit={canEdit}
         show={view.show}
         columnsReady={query.isSuccess && listsToOffer.isSuccess}
