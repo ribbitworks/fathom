@@ -644,8 +644,11 @@ export function ColumnRows<Rec extends GridRecord, Change>({
             value={value}
             colour={colourOf(column, shown)}
             showOn={column.showOn?.(shown)}
+            // A record a draft adds has no live value, so none of its values is changed.
             changed={
-              draft?.changed.includes(column.key) === true
+              draft !== undefined &&
+              draft.action !== "created" &&
+              draft.changed.includes(column.key)
                 ? {
                     live: column.live(draft),
                     liveColour: colourOf(column, live),
