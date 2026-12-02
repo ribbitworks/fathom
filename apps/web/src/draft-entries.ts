@@ -5,6 +5,8 @@
 
 import {
   allOf,
+  calculationInWords,
+  calculationSchema,
   type ChangeValue,
   type Choice,
   type ColumnTable,
@@ -299,6 +301,16 @@ function columnEntries(
   // A web link column has no list, and a list not sent to the reader goes unnamed.
   const listName = (id: unknown) =>
     lists.find((list) => list.id === id)?.name ?? null;
+  // A calculation names its columns, by the names the reader is sent.
+  const calculationWords = (value: unknown) => {
+    const calculation = calculationSchema.safeParse(value).data;
+    return calculation === undefined
+      ? null
+      : calculationInWords(
+          calculation,
+          (id) => data.fields.find((field) => field.id === id)?.name,
+        );
+  };
   return [
     ...data.fields.flatMap((field) =>
       field.draft
@@ -319,9 +331,20 @@ function columnEntries(
                         ...(field.draft.live.listId === undefined
                           ? {}
                           : { listId: listName(field.draft.live.listId) }),
+                        ...(field.draft.live.calculation === undefined
+                          ? {}
+                          : {
+                              calculation: calculationWords(
+                                field.draft.live.calculation,
+                              ),
+                            }),
                       },
                     },
-                    { ...field, listId: listName(field.listId) },
+                    {
+                      ...field,
+                      listId: listName(field.listId),
+                      calculation: calculationWords(field.calculation),
+                    },
                   ),
               { kind: "column", id: field.id, table: field.table ?? table },
               {

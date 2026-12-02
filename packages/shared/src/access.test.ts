@@ -13,6 +13,7 @@ import {
   sameGrants,
   startingRoles,
   withImplied,
+  mostSensitive,
 } from "./access.ts";
 
 describe("permissionDescriptions", () => {
@@ -145,5 +146,13 @@ describe("startingRoles", () => {
         expect(permissions).toContain("features:edit");
       }
     }
+  });
+});
+
+describe("mostSensitive", () => {
+  it("is the most sensitive class given, or General for none", () => {
+    expect(mostSensitive(["personal", "general"])).toBe("personal");
+    expect(mostSensitive(["confidential", "personal"])).toBe("confidential");
+    expect(mostSensitive([])).toBe("general");
   });
 });

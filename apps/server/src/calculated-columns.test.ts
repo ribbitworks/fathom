@@ -163,7 +163,7 @@ describe("a calculated date", () => {
     // Then it is refused, naming the column that uses it
     expect(removed.statusCode).toBe(409);
     expect(errorOf(removed)).toBe(
-      `${field.name} works out from ${award.name}, so change or delete ${field.name} first`,
+      `${field.name} works out from ${award.name}, so change or remove ${field.name} first`,
     );
   });
 });
@@ -196,8 +196,17 @@ describe("a calculation changed", () => {
     );
     await test.approveLists();
 
-    // Then it's drafted and approved, and the history names the start by its column's name
+    // Then it's drafted, and once approved the live column holds it, and the history names the
+    // start by its column's name
     expect(changed.calculation).toMatchObject({
+      add: { length: { amount: 10, unit: "wd" } },
+    });
+    const { fields: read } = await ok<{ fields: Field[] }>(
+      await send(cookie, "GET", "/api/people"),
+    );
+    const live = read.find(({ id }) => id === field.id);
+    expect(live?.draft).toBeUndefined();
+    expect(live?.calculation).toMatchObject({
       add: { length: { amount: 10, unit: "wd" } },
     });
     const history = await ok<{
@@ -214,6 +223,165 @@ describe("a calculation changed", () => {
         newValue: `${award.name} + 10 wd`,
       }),
     );
+  });
+});
+
+describe("the columns a calculated column uses", () => {
+  const approver = () => test.signedIn("engineering-director");
+  const decide = async (body: object) =>
+    test.request(
+      (await approver()).cookie,
+      "POST",
+      "/api/drafts/approval",
+      body,
+    );
+
+  it("aren't discarded while only drafted and in use", async () => {
+    const { cookie } = await editor();
+    const { field: award } = await ok<{ field: Field }>(
+      await send(cookie, "POST", "/api/people/columns", {
+        name: unique("Fictional Award"),
+        type: "date",
+        visibility: "general",
+      }),
+      201,
+    );
+    await ok(
+      await calculated(cookie, "calculated_date", {
+        start: { column: award.id },
+        add: { length: { amount: 1, unit: "wk" } },
+      }),
+      201,
+    );
+    const discarded = await send(
+      cookie,
+      "DELETE",
+      `/api/people/columns/${award.id}/draft`,
+    );
+    expect(discarded.statusCode).toBe(409);
+  });
+
+  it("are approved before, or with, the calculated column", async () => {
+    const { cookie } = await editor();
+    const { field: award } = await ok<{ field: Field }>(
+      await send(cookie, "POST", "/api/people/columns", {
+        name: unique("Fictional Award"),
+        type: "date",
+        visibility: "general",
+      }),
+      201,
+    );
+    const { field } = await ok<{ field: Field }>(
+      await calculated(cookie, "calculated_date", {
+        start: { column: award.id },
+        add: { length: { amount: 1, unit: "wk" } },
+      }),
+      201,
+    );
+    const alone = await decide({ columns: [field.id] });
+    expect(alone.statusCode).toBe(409);
+    expect((await decide({ columns: [award.id, field.id] })).statusCode).toBe(
+      200,
+    );
+  });
+
+  it("aren't removed on approval while a live calculated column uses them", async () => {
+    // Given a live calculated column, whose draft stops using its Date column
+    const { cookie } = await editor();
+    const award = await dates.column(cookie);
+    const { field } = await ok<{ field: Field }>(
+      await calculated(cookie, "calculated_date", {
+        start: { column: award.id },
+        add: { length: { amount: 1, unit: "wk" } },
+      }),
+      201,
+    );
+    await test.approveLists();
+    await ok(
+      await send(cookie, "PUT", `/api/people/columns/${field.id}`, {
+        name: field.name,
+        type: "calculated_date",
+        visibility: "general",
+        calculation: {
+          start: { today: true },
+          add: { length: { amount: 1, unit: "wk" } },
+        },
+      }),
+    );
+
+    // When removing the Date column is drafted
+    const removed = await send(
+      cookie,
+      "DELETE",
+      `/api/people/columns/${award.id}`,
+    );
+
+    // Then it's refused while the live calculated column still uses it
+    expect(removed.statusCode).toBe(409);
+  });
+
+  it("are never of a stricter class than the calculated column, either way", async () => {
+    const { cookie } = await editor();
+    const award = await dates.column(cookie, { visibility: "confidential" });
+    const looser = await calculated(cookie, "calculated_date", {
+      start: { column: award.id },
+      add: { length: { amount: 1, unit: "wk" } },
+    });
+    expect(errorOf(looser)).toContain(
+      `needs a class at least as strict as ${award.name}'s, Confidential`,
+    );
+    const general = await dates.column(cookie);
+    const { field } = await ok<{ field: Field }>(
+      await calculated(cookie, "calculated_date", {
+        start: { column: general.id },
+        add: { length: { amount: 1, unit: "wk" } },
+      }),
+      201,
+    );
+    await test.approveLists();
+    const raised = await send(
+      cookie,
+      "PUT",
+      `/api/columns/${general.id}/class`,
+      { dataClass: "confidential" },
+    );
+    expect(errorOf(raised)).toBe(
+      `${field.name} works out from ${general.name}, so give ${field.name} that class first`,
+    );
+  });
+});
+
+describe("a drafted column's class", () => {
+  it("moves with its unit or calculation kept", async () => {
+    const { cookie } = await editor();
+    const after = await send(cookie, "POST", "/api/people/columns", {
+      name: unique("Fictional After"),
+      type: "duration",
+      visibility: "general",
+      unit: "wd",
+    });
+    const kickOff = await calculated(cookie, "calculated_date", {
+      start: { today: true },
+      add: { length: { amount: 1, unit: "wk" } },
+    });
+    for (const added of [after, kickOff]) {
+      const { field } = added.json<{ field: Field }>();
+      await ok(
+        await send(cookie, "PUT", `/api/columns/${field.id}/class`, {
+          dataClass: "personal",
+        }),
+      );
+    }
+    const { fields } = await ok<{ fields: Field[] }>(
+      await send(cookie, "GET", "/api/people"),
+    );
+    const read = (added: typeof after) =>
+      fields.find(({ id }) => id === added.json<{ field: Field }>().field.id);
+    expect(read(after)).toMatchObject({ visibility: "personal", unit: "wd" });
+    expect(read(kickOff)).toMatchObject({
+      visibility: "personal",
+      calculation: { start: { today: true } },
+    });
   });
 });
 

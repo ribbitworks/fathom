@@ -45,6 +45,7 @@ export {
   roleSchema,
   startingRoles,
   type Tier,
+  mostSensitive,
   tierSchema,
   sameGrants,
   withImplied,

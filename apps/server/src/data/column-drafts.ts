@@ -56,8 +56,10 @@ import {
   writeDraft,
 } from "./drafts.ts";
 import { draftsUse } from "./drafted-values.ts";
+import { typeOf } from "./column-types.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import {
+  refuseClassGap,
   refuseRemovingUsed,
   refuseUnusableColumns,
 } from "./calculated-columns.ts";
@@ -233,6 +235,7 @@ export async function createField(
     if (newList === undefined) refuseSensitivePlanColumn(state, field);
     refuseUnseenLinkedTable(actor, field);
     refuseUnusableColumns(state, field);
+    refuseClassGap(state, id, field);
     classifyDraft(actor, {
       live: false,
       name: request.name,
@@ -332,6 +335,7 @@ async function changeField(
   refuseUnseenTier(actor, state, after);
   refuseSensitivePlanColumn(state, after);
   refuseUnusableColumns(state, after);
+  refuseClassGap(state, id, after);
   classifyDraft(actor, {
     live: live !== undefined,
     name: String(field.name),
@@ -379,6 +383,7 @@ async function classifyAddedField(
   columnEditor(actor, columnTableOf(field.tableName));
   const row = columnRow(id, field);
   if (row.visibility === null) throw new BadRequestError(takesListsClass);
+  const { unit, calculation } = typeOf(field).settings(field);
   const { changeSetId } = await changeField(
     transaction,
     actor,
@@ -393,6 +398,8 @@ async function classifyAddedField(
         : { linkedTable: linkedTableSchema.parse(row.linkedTable) }),
       multiple: row.multiple,
       required: row.required,
+      ...(unit === null ? {} : { unit }),
+      ...(calculation === null ? {} : { calculation }),
     },
     columnTableOf(row.tableName),
   );
@@ -442,6 +449,7 @@ export async function moveColumnClass(
         `Everyone who sees the plan sees columns on ${policyOf(row.tableName).name}, so they stay General`,
       );
     }
+    refuseClassGap(state, id, { ...fieldRecord(row), visibility: to });
     await transaction
       .update(fields)
       .set({ visibility: to })
@@ -565,6 +573,7 @@ export async function discardColumnDraft(
     await refuseDiscardingOthers(transaction, maker, "field", id);
     // A column not live is only drafted to be added, so its draft holds all its settings.
     if (!state.fields.has(id)) {
+      refuseRemovingUsed(state, id, draft.fields.name);
       await refuseIfDraftsFill(transaction, maker.user.id, id, draft.fields);
     }
     return discardColumn(transaction, maker, state, id, draft.fields);

@@ -5,6 +5,7 @@
 import {
   calculationProblem,
   canBeRequired,
+  mostSensitive,
   classNames,
   type ColumnTable,
   columnTablePolicies,
@@ -43,6 +44,8 @@ import { createField, updateField } from "./column-requests.ts";
 import {
   CalculationFields,
   calculationFrom,
+  columnsPicked,
+  forOtherType,
   picksOf,
 } from "./calculation-fields.tsx";
 
@@ -134,7 +137,7 @@ export function ColumnDialog({
   const [required, setRequired] = useState(field?.required ?? false);
   // The unit a Duration column's bare number takes; weeks to start, as plans are mostly in weeks.
   const [unit, setUnit] = useState<DurationUnit>(field?.unit ?? "wk");
-  const [picks, setPicks] = useState(picksOf(field?.calculation));
+  const [picks, setPicks] = useState(picksOf(field?.calculation, fields));
   const calculatedType =
     type === "calculated_date" || type === "calculated_duration"
       ? type
@@ -318,6 +321,7 @@ export function ColumnDialog({
           onChange={(value) => {
             setType(fieldTypeSchema.parse(value));
             setMultiple(false);
+            setPicks(forOtherType);
           }}
         />
         {type === "duration" && (
@@ -337,7 +341,21 @@ export function ColumnDialog({
             fields={fields.filter((other) => other.id !== field?.id)}
             picks={picks}
             tried={tried}
-            onPicks={setPicks}
+            onPicks={(next) => {
+              setPicks(next);
+              // A calculated column shows its inputs' values, so it starts at their strictest class.
+              setVisibility(
+                mostSensitive([
+                  visibility,
+                  ...fields.flatMap((other) =>
+                    columnsPicked(next).includes(other.id) &&
+                    other.visibility !== null
+                      ? [other.visibility]
+                      : [],
+                  ),
+                ]),
+              );
+            }}
           />
         )}
         {type !== "choice" ? (

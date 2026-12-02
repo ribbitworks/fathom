@@ -52,8 +52,9 @@ export function privateTable({
   page: Pick<PrivatePage, "name" | "columns" | "firstFieldId">;
   lists: readonly List[];
 }): PrivateTable {
-  const columns = privateFields(page).map((field) =>
-    addedColumn<PrivateRecord, CellChange>(field, lists),
+  const fields = privateFields(page);
+  const columns = fields.map((field) =>
+    addedColumn<PrivateRecord, CellChange>(field, lists, {}, fields),
   );
   const [first] = columns;
   const groupings = columns

@@ -133,7 +133,7 @@ You're done once the fill is approved. The person then takes the hire's place.
 1. Type the column's **Name**.
 1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Calculated date** or **Calculated duration**.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
-1. If you chose a calculated type, choose what it works out from, as [Work Out a Date or Length](#work-out-a-date-or-length) sets out.
+1. If you chose a calculated type, choose what it works out from, as **Work Out a Date or Length**, below, sets out.
 1. If you chose **Choice from a list**, choose the list. The column takes the list's class.
 1. To let each person hold more than one of the list's choices, tick **Several choices**.
 1. If you chose **Record**, choose its **Table**: **People** or **Features**, whichever your role sees. To let each person link to more than one record, tick **Several records**.
@@ -236,7 +236,7 @@ The start day counts as the first day:
 
 Until a person's start has a day, a **Calculated date** shows the start's name and the length added in grey, such as *Contract award + 2 wk*. A **Calculated duration** whose end is before its start says so in red, such as **Delivery is before Contract award**. A **Calculated duration** starts in calendar days; choose another unit under **Show in** in the column's menu.
 
-You can't remove a column while a calculated column works out from it; change or remove the calculated column first.
+Its class starts at the strictest of the columns it works out from, and can't be less strict, since it shows their values. You can't remove a column while a calculated column works out from it; change or remove the calculated column first.
 
 ### Change or Remove a Column
 

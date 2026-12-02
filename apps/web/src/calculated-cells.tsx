@@ -15,7 +15,7 @@ import {
   type DurationUnit,
   type Field,
   type RowInputs,
-  spanBetween,
+  workingDaysBetween,
 } from "@fathom/shared";
 import type { CellChange, CellSource } from "./cell-kinds.tsx";
 import { formatDay } from "./day-formats.ts";
@@ -24,11 +24,14 @@ import type { CellRecord, Column } from "./record-table.ts";
 import { FilledIn } from "./status-mark.tsx";
 import { theWorkingDays, today } from "./today.ts";
 
-const inputsOf = (source: CellSource): RowInputs => ({
-  day: (column) => new Map(Object.entries(source.days ?? {})).get(column),
-  length: (column) =>
-    new Map(Object.entries(source.durations ?? {})).get(column),
-});
+const inputsOf = (source: CellSource): RowInputs => {
+  const days = new Map(Object.entries(source.days ?? {}));
+  const lengths = new Map(Object.entries(source.durations ?? {}));
+  return {
+    day: (column) => days.get(column),
+    length: (column) => lengths.get(column),
+  };
+};
 
 // What a start or end is called: its column's name, its day, or Today.
 const sourceName = (source: DaySource, fields: readonly Field[]): string => {
@@ -111,7 +114,7 @@ export function calculatedColumn<
       const days = span(record);
       return unit === "wd" && typeof days === "object"
         ? amountText(
-            spanBetween(days.start, days.end, "wd", theWorkingDays()) as number,
+            workingDaysBetween(days.start, days.end, theWorkingDays()),
             "wd",
             places,
           )

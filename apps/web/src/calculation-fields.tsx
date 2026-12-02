@@ -46,26 +46,28 @@ const dayPick = (source: DaySource): [string, string | undefined] =>
       ? [fixedDay, source.day]
       : [today, undefined];
 
-// What a column's calculation shows in the fields, or none for one without.
+// What a column's calculation shows in the fields, or none for one without. A column the fields
+// don't offer, as the reader isn't sent it, is left to be chosen again.
 export function picksOf(
   calculation: Calculation | null | undefined,
+  fields: readonly Field[],
 ): CalculationPicks {
   if (calculation === null || calculation === undefined) return noPicks;
+  const offered = (pick: string) =>
+    [fixedDay, today, fixedLength].includes(pick) ||
+    fields.some(({ id }) => id === pick)
+      ? pick
+      : "";
   const [start, startDay] = dayPick(calculation.start);
+  const picks = { ...noPicks, start: offered(start), startDay };
   if ("end" in calculation) {
     const [second, secondDay] = dayPick(calculation.end);
-    return { ...noPicks, start, startDay, second, secondDay };
+    return { ...picks, second: offered(second), secondDay };
   }
   const { add } = calculation;
   return "column" in add
-    ? { ...noPicks, start, startDay, second: add.column }
-    : {
-        ...noPicks,
-        start,
-        startDay,
-        second: fixedLength,
-        length: durationText(add.length),
-      };
+    ? { ...picks, second: offered(add.column) }
+    : { ...picks, second: fixedLength, length: durationText(add.length) };
 }
 
 const daySource = (
@@ -93,15 +95,28 @@ export function calculationFrom(
   picks: CalculationPicks,
 ): Calculation | undefined {
   const start = daySource(picks.start, picks.startDay);
-  const second =
-    type === "calculated_date"
-      ? lengthSource(picks)
-      : daySource(picks.second, picks.secondDay);
-  if (start === undefined || second === undefined) return undefined;
-  return type === "calculated_date"
-    ? { start, add: second as LengthSource }
-    : { start, end: second as DaySource };
+  if (start === undefined) return undefined;
+  if (type === "calculated_date") {
+    const add = lengthSource(picks);
+    return add === undefined ? undefined : { start, add };
+  }
+  const end = daySource(picks.second, picks.secondDay);
+  return end === undefined ? undefined : { start, end };
 }
+
+// The columns picked, whose classes the calculated column's must be at least as strict as.
+export const columnsPicked = (picks: CalculationPicks): string[] =>
+  [picks.start, picks.second].filter(
+    (pick) => ![fixedDay, today, fixedLength, ""].includes(pick),
+  );
+
+// What the fields hold once the type changes between Calculated date and Calculated duration: the
+// Start, but no longer an Add or End, which differ between them.
+export const forOtherType = (picks: CalculationPicks): CalculationPicks => ({
+  ...noPicks,
+  start: picks.start,
+  startDay: picks.startDay,
+});
 
 // What is wrong with a fixed duration typed, if anything.
 export function lengthProblem(typed: string): string | undefined {

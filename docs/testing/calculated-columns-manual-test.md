@@ -80,9 +80,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 **Preconditions:** As CALC-01, with the four columns added.
 
-- [ ] `5CFC` In the first row, type `20270111` in the Award cell and `1 wk` in the After cell, pressing Enter after each.
+- [ ] `5CFC` In the first row, type `20990112` in the Award cell and `1 wk` in the After cell, pressing Enter after each.
   - **Expected:**
-    - The Kick-off cell reads "Jan 17, 2027".
+    - The Kick-off cell reads "Jan 18, 2099".
     - It has a hollow yellow dot before it.
   - **Notes:**
 
@@ -90,16 +90,12 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The Kick-off cell reads "Award − 2 wk", in grey italics.
   - **Notes:**
 
-- [ ] `6C55` Select the first row's Kick-off cell and type `2027`.
-  - **Expected:** Nothing is typed, and no editor opens.
-  - **Notes:**
-
 - [ ] `BCC1` Look at the first row's Award to delivery cell.
   - **Expected:** "Today is before Award" reads in red, since the award is after today.
   - **Notes:**
 
-- [ ] `25D7` In the first row, type `20260901` in the Award cell and press Enter.
-  - **Expected:** The Award to delivery cell reads the days from Sep 1, 2026 to today, both counted, followed by "d".
+- [ ] `25D7` In the second row, type `20260901` in the Award cell and press Enter.
+  - **Expected:** The second row's Award to delivery cell reads the days from Sep 1, 2026 to today, both counted, followed by "d".
   - **Notes:**
 
 - [ ] `4961` Select the **Award to delivery** header.

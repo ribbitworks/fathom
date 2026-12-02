@@ -429,9 +429,18 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
           const namedMark = column.key === table.nameColumn ? mark : undefined;
           const frozenAt = frozenCell(columnIndex);
           const value = shownAt(row, column);
+          // A value worked out from others is as the record is live, since the draft holds only
+          // the values it changes.
           const live =
             changes && cellDraft?.action === "changed"
-              ? shown(liveColumn(column), column.live(cellDraft)) || "empty"
+              ? shown(
+                  liveColumn(column),
+                  column.readOnly === true &&
+                    cellDraft === draft &&
+                    liveRecord !== undefined
+                    ? liveColumn(column).value(liveRecord)
+                    : column.live(cellDraft),
+                ) || "empty"
               : undefined;
           return [
             <SelectableCell

@@ -322,7 +322,8 @@ describe("the Drafts page", () => {
     expect(within(dialog).getByText("Finley Fictional")).toBeDefined();
   });
 
-  it("puts drafts of columns, web link columns included, in words, and approves one", async () => {
+  it("puts drafts of columns, web link and calculated columns included, in words, and approves one", async () => {
+    const award = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f60";
     const levels = {
       ...sites,
       id: "l2",
@@ -365,6 +366,36 @@ describe("the Drafts page", () => {
             { ...site, id: "f4", name: "Team" },
             {
               ...site,
+              id: award,
+              name: "Award",
+              type: "date",
+              listId: null,
+              visibility: "general",
+            },
+            {
+              ...site,
+              id: "f7",
+              name: "Kick-off",
+              type: "calculated_date",
+              listId: null,
+              visibility: "general",
+              calculation: {
+                start: { column: award },
+                add: { length: { amount: 10, unit: "wd" } },
+              },
+              draft: draft({
+                action: "changed",
+                changed: ["calculation"],
+                live: {
+                  calculation: {
+                    start: { today: true },
+                    add: { length: { amount: 2, unit: "wk" } },
+                  },
+                },
+              }),
+            },
+            {
+              ...site,
               id: "f5",
               keyNumber: 1,
               name: "Wiki",
@@ -385,6 +416,11 @@ describe("the Drafts page", () => {
     ).toBeDefined();
     expect(screen.getByText("Previous site")).toBeDefined();
     expect(screen.getByText("Wiki")).toBeDefined();
+    expect(
+      screen.getByText(
+        wholeText(/Calculation from Today \+ 2 wk to Award \+ 10 wd/),
+      ),
+    ).toBeDefined();
     await userEvent.click(
       screen.getByRole("checkbox", {
         name: "Select the draft of Previous site",

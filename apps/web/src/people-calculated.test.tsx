@@ -41,6 +41,9 @@ const fields = [
   column("f5", "Award to delivery", "calculated_duration", {
     calculation: { start: { column: award }, end: { column: delivery } },
   }),
+  column("f6", "Award to year end", "calculated_duration", {
+    calculation: { start: { column: award }, end: { day: "2027-01-01" } },
+  }),
 ];
 
 const person = (id: string, name: string, more: object) => ({
@@ -90,6 +93,31 @@ describe("a Calculated date", () => {
     expect(cell("p3", "f4").textContent).toBe("");
   });
 
+  it("is worked out as it is live from the live record, when a draft changes one of its columns", async () => {
+    // Given a person whose draft moves their award, but not their length
+    await openPeopleWith(
+      peopleHolding(
+        [
+          {
+            ...people[0],
+            draft: {
+              action: "changed",
+              changed: [award],
+              live: { values: {}, links: {}, days: { [award]: "2027-01-04" } },
+              state: "waiting",
+              madeBy: "Fictional Editor",
+              madeAt: "2026-11-06T09:00:00.000Z",
+            },
+          },
+        ],
+        fields,
+      ),
+    );
+    // Then the cell reads its drafted day, and its live day from the live award plus the length
+    expect(cell("p1", "f4").textContent).toContain("Jan 17, 2027");
+    expect(cell("p1", "f4").textContent).toContain("live Jan 10, 2027");
+  });
+
   it("can't be typed in", async () => {
     const fetch = await open();
     act(() => {
@@ -106,6 +134,9 @@ describe("a Calculated duration", () => {
     expect(cell("p1", "f5").textContent).toBe("5 d");
     expect(cell("p3", "f5").textContent).toContain(
       "Delivery is before Contract award",
+    );
+    expect(cell("p1", "f6").textContent).toContain(
+      "Jan 1, 2027 is before Contract award",
     );
   });
 
@@ -194,6 +225,48 @@ describe("the New column dialog", () => {
       "Start or Add needs to be a column",
     );
     expect(bodyOf(fetch, "POST", "/api/people/columns")).toEqual([]);
+  });
+
+  it("starts at the strictest class of the columns it works out from", async () => {
+    const confidential = fields.map((field) =>
+      field.id === award ? { ...field, visibility: "confidential" } : field,
+    );
+    const { fetch, dialog } = await openNewColumn({
+      "GET /api/people": peopleHolding(people, confidential),
+      "POST /api/people/columns": added,
+    });
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Handover");
+    await chooseIn(dialog, "Type", "Calculated duration");
+    await chooseIn(dialog, "Start", "Contract award");
+    await chooseIn(dialog, "End", "A fixed date");
+    await userEvent.type(within(dialog).getByLabelText("End date"), "20271231");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+    await waitFor(() => {
+      expect(bodyOf(fetch, "POST", "/api/people/columns")).toMatchObject([
+        {
+          visibility: "confidential",
+          calculation: { end: { day: "2027-12-31" } },
+        },
+      ]);
+    });
+  });
+
+  it("keeps the Start, but not the Add, when the type changes", async () => {
+    const { dialog } = await openNewColumn({
+      "GET /api/people": peopleHolding(people, fields),
+    });
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Launch");
+    await chooseIn(dialog, "Type", "Calculated date");
+    await chooseIn(dialog, "Start", "Contract award");
+    await chooseIn(dialog, "Add", "Kick-off after");
+    await chooseIn(dialog, "Type", "Calculated duration");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+    expect(await within(dialog).findByText("End needed")).toBeDefined();
+    expect(within(dialog).queryByText("Start needed")).toBeNull();
   });
 
   it("names each field still needed", async () => {

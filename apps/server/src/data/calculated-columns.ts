@@ -1,21 +1,46 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The columns a calculated column works out from: each a Date or Duration column on its own table,
-// and none removed while a calculated column uses it. Part of the data access layer.
+// live once the calculated column is, none removed while a calculated column uses it, and none of a
+// stricter class than the calculated column, whose values would show theirs. Part of the data
+// access layer.
 
 import {
   type ColumnTable,
+  classNames,
   columnsUsed,
   type DaySource,
   type LengthSource,
+  type Tier,
 } from "@fathom/shared";
+import { mostSensitive } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
-import { type ColumnsState, draftedField, isOnTable } from "./column-state.ts";
+import {
+  type ColumnsState,
+  columnTier,
+  draftedField,
+  isOnTable,
+} from "./column-state.ts";
 import { typeOf } from "./column-types.ts";
 import type { Recorded } from "./draft-records.ts";
 
 const calculationOf = (field: Recorded) =>
   typeOf(field).settings(field).calculation;
+
+const uses = (field: Recorded | undefined, id: string) => {
+  const calculation = field === undefined ? null : calculationOf(field);
+  return calculation !== null && columnsUsed(calculation).includes(id);
+};
+
+// Each calculated column, as it is live and as its draft makes it, that works out from a column.
+function usersOf(state: ColumnsState, id: string): Recorded[] {
+  const ids = new Set([...state.fields.keys(), ...state.fieldDrafts.keys()]);
+  return [...ids].flatMap((other) =>
+    [state.fields.get(other), draftedField(state, other)].filter(
+      (version): version is Recorded => uses(version, id),
+    ),
+  );
+}
 
 // Refuses a calculation whose Start, End or Add names a column that isn't a Date column, or a
 // Duration column for Add, on the calculated column's own table, as its drafts make the table.
@@ -47,22 +72,63 @@ export function refuseUnusableColumns(
   }
 }
 
-// Refuses removing a column, or discarding one drafted to be added, while a calculated column, as
-// its draft makes it, works out from it.
+// Refuses removing a column, or discarding one drafted to be added, while a calculated column, live
+// or as its draft makes it, works out from it.
 export function refuseRemovingUsed(
   state: ColumnsState,
   id: string,
   name: unknown,
 ): void {
-  const ids = new Set([...state.fields.keys(), ...state.fieldDrafts.keys()]);
-  for (const other of ids) {
-    const field = draftedField(state, other);
-    const calculation = field === undefined ? null : calculationOf(field);
-    if (calculation !== null && columnsUsed(calculation).includes(id)) {
-      const user = String(field?.name);
+  const [user] = usersOf(state, id);
+  if (user !== undefined) {
+    const called = String(user.name);
+    throw new ConflictError(
+      `${called} works out from ${String(name)}, so change or remove ${called} first`,
+    );
+  }
+}
+
+// Refuses approving a calculated column while a column it uses isn't live, nor approved with it.
+export function refuseUnapprovedInputs(
+  state: ColumnsState,
+  field: Recorded,
+  approvedWith: readonly string[],
+): void {
+  const calculation = calculationOf(field);
+  for (const id of calculation === null ? [] : columnsUsed(calculation)) {
+    if (!state.fields.has(id) && !approvedWith.includes(id)) {
       throw new ConflictError(
-        `${user} works out from ${String(name)}, so change or delete ${user} first`,
+        `${String(field.name)} works out from a column that isn't approved yet, so approve them together`,
       );
     }
+  }
+}
+
+const looser = (one: Tier, other: Tier) => mostSensitive([one, other]) !== one;
+
+// Refuses a column's class where a calculated column would show values of a stricter class than
+// its own: one of the column's own inputs, or the column itself, used by a calculated column.
+export function refuseClassGap(
+  state: ColumnsState,
+  id: string,
+  field: Recorded,
+): void {
+  const tier = columnTier(state, field);
+  const calculation = calculationOf(field);
+  for (const used of calculation === null ? [] : columnsUsed(calculation)) {
+    const input = draftedField(state, used);
+    if (input !== undefined && looser(tier, columnTier(state, input))) {
+      throw new BadRequestError(
+        `${String(field.name)} needs a class at least as strict as ${String(input.name)}'s, ${classNames[columnTier(state, input)]}`,
+      );
+    }
+  }
+  const user = usersOf(state, id).find((version) =>
+    looser(columnTier(state, version), tier),
+  );
+  if (user !== undefined) {
+    throw new ConflictError(
+      `${String(user.name)} works out from ${String(field.name)}, so give ${String(user.name)} that class first`,
+    );
   }
 }
