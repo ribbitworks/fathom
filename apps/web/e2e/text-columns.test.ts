@@ -5,28 +5,15 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { send } from "./test-requests.ts";
+import {
+  addedColumn,
+  discardedAfterEach,
+  focusedCell,
+} from "./test-columns.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-// What a run drafted, discarded so no run leaves a column behind: the person's draft first, since
-// it depends on the column's.
-const made: { personId?: string; fieldId?: string } = {};
-
-test.afterEach(async ({ page }) => {
-  const { personId, fieldId } = made;
-  delete made.personId;
-  delete made.fieldId;
-  for (const path of [
-    ...(personId === undefined ? [] : [`/api/people/${personId}/draft`]),
-    ...(fieldId === undefined ? [] : [`/api/people/columns/${fieldId}/draft`]),
-  ]) {
-    const answer = await send(page, "DELETE", path);
-    expect
-      .soft(answer.ok, `${path}: ${JSON.stringify(answer.body)}`)
-      .toBe(true);
-  }
-});
+const made = discardedAfterEach();
 
 // Long enough to be cut short in its cell, and within a text column's 200 characters.
 const directions =
@@ -46,29 +33,10 @@ test("adds a text column, then shows a person's long text cut short in its cell 
   await dialog.getByLabel("Name").fill(name);
   await dialog.getByLabel("Type").click();
   await page.getByRole("option", { name: "Text", exact: true }).click();
-  const saved = page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" &&
-      response.url().endsWith("/api/people/columns"),
-  );
-  await dialog.getByRole("button", { name: "Add column" }).click();
-  const { field } = (await (await saved).json()) as {
-    field: { id: string };
-  };
-  made.fieldId = field.id;
-  await expect(dialog).toHaveCount(0);
+  const field = await addedColumn(page, dialog, made);
 
   // And a person's long text is typed in its cell
-  await page
-    .getByRole("textbox", { name: "Search people" })
-    .fill("Samuel Richter");
-  const cell = page
-    .getByRole("row", { name: /^Samuel Richter / })
-    .locator(`[id^="cell-"][id$="-${field.id}"]`);
-  made.personId = String(await cell.getAttribute("id"))
-    .replace(/^cell-/u, "")
-    .replace(`-${field.id}`, "");
-  await cell.focus();
+  const cell = await focusedCell(page, field.id, made);
   await page.keyboard.type(directions);
   await page.keyboard.press("Enter");
 

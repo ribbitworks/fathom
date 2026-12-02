@@ -7,6 +7,11 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import {
+  addedColumn,
+  discardedAfterEach,
+  focusedCell,
+} from "./test-columns.ts";
 import { changesSent, send } from "./test-requests.ts";
 
 // The page's own key event, which the UI tests' types, made for Node, don't name.
@@ -17,24 +22,7 @@ declare const KeyboardEvent: new (
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-// What a run drafted, discarded so no run leaves a column behind: the person's draft first, since
-// it depends on the column's.
-const made: { personId?: string; fieldId?: string } = {};
-
-test.afterEach(async ({ page }) => {
-  const { personId, fieldId } = made;
-  delete made.personId;
-  delete made.fieldId;
-  for (const path of [
-    ...(personId === undefined ? [] : [`/api/people/${personId}/draft`]),
-    ...(fieldId === undefined ? [] : [`/api/people/columns/${fieldId}/draft`]),
-  ]) {
-    const answer = await send(page, "DELETE", path);
-    expect
-      .soft(answer.ok, `${path}: ${JSON.stringify(answer.body)}`)
-      .toBe(true);
-  }
-});
+const made = discardedAfterEach();
 
 test("adds a date column, refuses a day that doesn't exist, then keeps a person's day", async ({
   page,
@@ -62,30 +50,11 @@ test("adds a date column, refuses a day that doesn't exist, then keeps a person'
   ).toBe(true);
   await page.getByRole("option", { name: "Date", exact: true }).click();
   await expect(dialog.getByLabel("Required", { exact: true })).toBeVisible();
-  const saved = page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" &&
-      response.url().endsWith("/api/people/columns"),
-  );
-  await dialog.getByRole("button", { name: "Add column" }).click();
-  const { field } = (await (await saved).json()) as {
-    field: { id: string; type: string };
-  };
-  made.fieldId = field.id;
+  const field = await addedColumn(page, dialog, made);
   expect(field.type).toBe("date");
-  await expect(dialog).toHaveCount(0);
 
   // And a day that doesn't exist is typed in a person's cell
-  await page
-    .getByRole("textbox", { name: "Search people" })
-    .fill("Samuel Richter");
-  const cell = page
-    .getByRole("row", { name: /^Samuel Richter / })
-    .locator(`[id^="cell-"][id$="-${field.id}"]`);
-  made.personId = String(await cell.getAttribute("id"))
-    .replace(/^cell-/u, "")
-    .replace(`-${field.id}`, "");
-  await cell.focus();
+  const cell = await focusedCell(page, field.id, made);
   await page.keyboard.type("20260230");
   await page.keyboard.press("Enter");
 
