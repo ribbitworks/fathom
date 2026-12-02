@@ -20,7 +20,7 @@ import {
   Text,
   TextInput,
 } from "@mantine/core";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Refusal } from "./api.ts";
 import { OptionWords } from "./choice-picker.tsx";
 import { MonthInput, monthNeeded, monthProblem } from "./day-input.tsx";
@@ -238,11 +238,11 @@ export function NewAllocationPanel({
   useEffect(() => {
     onEntered(hasEntered);
   }, [hasEntered, onEntered]);
-  // The cursor starts in Work, the first field to fill, the person being filled in.
-  const workBox = useRef<HTMLInputElement>(null);
+  // The cursor starts in Work, the first field to fill, the person being filled in, once the panel
+  // has opened, at any width.
   useEffect(() => {
-    workBox.current?.focus();
-  }, []);
+    focusSoon(`${panelId}-work`);
+  }, [panelId]);
   const [tried, setTried] = useState(false);
   const enter = (changed: Partial<Entered>) => {
     setEntered((before) => ({ ...before, ...changed }));
@@ -298,9 +298,11 @@ export function NewAllocationPanel({
       <Stack gap="md">
         <TextInput label="Person" value={allocated.name} readOnly />
         <Select
+          id={`${panelId}-work`}
           label="Work"
-          ref={workBox}
           searchable
+          // Once something is typed, the first match is chosen by Enter, as in every list.
+          selectFirstOptionOnChange
           data={(["Features", "Activities"] as const).flatMap((group) => {
             // Only each one's value and name, since an item's own group would read as a heading.
             const items = works

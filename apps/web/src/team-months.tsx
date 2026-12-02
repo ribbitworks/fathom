@@ -82,6 +82,7 @@ type Table = RecordTable<PersonMonths, CellChange, CellChange>;
 
 // Labels are in a smaller font than the table, so this fits about 20 of their letters.
 const monthCellChars = 15;
+const nameCellChars = 12;
 const monthsBack = 12;
 const monthsAhead = 11;
 
@@ -279,6 +280,9 @@ export function monthGridTable<
       }),
       readOnly: true,
       standIn: madeNameOf,
+      // As narrow as a month, so the names stay frozen beside a panel opened at the side, a long
+      // name cut short as any is.
+      cellChars: nameCellChars,
     },
     ...monthColumns,
   ];

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Allocating someone to a feature or an activity from Capacity's Allocations: the allocations as a
-// change leaves them, shown at once, and saving it as their draft, which can be undone.
+// change leaves them, shown at once, and saving it as their draft.
 
 import {
   type AllocationChange,
@@ -76,10 +76,11 @@ const allocationChange = async (change: AllocationChange) =>
   (await sendJsonFor("POST", "/api/allocations/changes", change, savedSchema))
     .changeSetId;
 
-// Saving a change to someone's allocation, shown at once and saved as its draft, which can be
-// undone, with the server's refusal of a month shown under its field.
+// Saving a change to someone's allocation, shown at once and saved as its draft, with the server's
+// refusal of a month shown under its field. Changes to the plan and allocations can't be undone yet,
+// so none is offered; the draft is changed or discarded instead.
 export function useAllocating(blocked: boolean) {
-  const { save, undoable } = useSaving<Allocations>({
+  const { save } = useSaving<Allocations>({
     queryKey: allocationsQuery.queryKey,
     refreshes: [],
     removed:
@@ -106,10 +107,7 @@ export function useAllocating(blocked: boolean) {
       next: (data) => withAllocationChange(data, change),
       save: () => allocationChange(change),
       failure: `Fathom could not allocate ${name}.`,
-      onSaved: (changeSetId, before) => {
-        undoable(changeSetId, before);
-        onSaved();
-      },
+      onSaved,
       onFailed,
       onRefused,
     });

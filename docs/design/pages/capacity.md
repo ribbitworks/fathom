@@ -67,7 +67,7 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
   - **Percentage:** a switch of the six shares, starting at 100%.
   - **From:** the current month, or the row's first month in its person's employment from then, such as a planned hire's expected month. **To** is optional.
   - **Refused:** Work needed under Work; a month missing or half typed under its box; a last month before the first under To; the server's refusal of a month outside employment under From or To, with the cursor put there.
-  - **Saved:** at once, as the allocation's draft, closing the form; Cmd+Z undoes it. Leaving it with anything entered asks Discard the new allocation?
+  - **Saved:** at once, as the allocation's draft, closing the form, with no Undo, as for every change to the plan; the draft is changed or discarded instead. Leaving it with anything entered asks Discard the new allocation?
 - **Still to come:** a cell's pencil and Enter, an allocation's details, warnings and deciding drafts from the row, below.
 - **Rows:** someone under several managers or feature teams in the months shown has a row under each, holding only that group's months and blank in the rest. Under No feature team, a row holds the months they were employed on none.
 - **Allocated to:** Group by offers it on Allocations alone, beside Manager and Feature team, to roles with Configuration View: a heading per feature or activity, by name, an activity's naming its project or release, then Not allocated.
