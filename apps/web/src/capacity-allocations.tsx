@@ -181,6 +181,8 @@ export function CapacityAllocations({
     row: AllocationRow;
     from: string;
     focusBack: (() => void) | undefined;
+    // How many times the form has opened, so each opening starts it afresh.
+    opening: number;
   }>();
   const [saving, setSaving] = useState(false);
   // Whether anything is entered in the form, so leaving it asks first.
@@ -232,14 +234,17 @@ export function CapacityAllocations({
               focusBack: (() => void) | undefined,
             ) => (
               <Menu.Item
+                // One change saves at a time, the form waiting for it.
+                disabled={saving}
                 onClick={() => {
                   leaving(() => {
                     setEntered(false);
-                    setAdding({
+                    setAdding((before) => ({
                       row,
                       from: firstAllocatable(row, months, currentMonth),
                       focusBack,
-                    });
+                      opening: (before?.opening ?? 0) + 1,
+                    }));
                   });
                 }}
               >
@@ -249,7 +254,7 @@ export function CapacityAllocations({
           },
     // The question's state changes as the form is filled in, which the items read when chosen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [table, allocates, works, months, currentMonth, entered],
+    [table, allocates, works, months, currentMonth, entered, saving],
   );
   const panels =
     adding === undefined || works === undefined
@@ -261,7 +266,7 @@ export function CapacityAllocations({
             name: "New allocation",
             node: (
               <NewAllocationPanel
-                key={`${adding.row.personId}-${adding.from}`}
+                key={adding.opening}
                 panelId={newAllocationId}
                 allocated={allocatedOf(adding.row)}
                 from={adding.from}
