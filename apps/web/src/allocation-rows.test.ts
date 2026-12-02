@@ -5,8 +5,12 @@
 import { describe, expect, it } from "vitest";
 import {
   type AllocationLine,
+  type AllocationRow,
+  employmentAhead,
+  outsideWords,
   percentageOn,
   sideOf,
+  warned,
 } from "./allocation-rows.ts";
 import { allocation, casey, draft, rowsOf } from "./test-allocation-months.ts";
 
@@ -40,5 +44,73 @@ describe("the side a row draws", () => {
       "drafted",
       "live",
     ]);
+  });
+});
+
+describe("a month outside employment", () => {
+  const months = ["2027-01", "2027-02", "2027-03", "2027-04", "2027-05"];
+  const row = (outside: string[], expected?: string) => ({
+    outside: new Set(outside),
+    ...(expected === undefined ? {} : { expected }),
+  });
+
+  it("is Not started before the first month employed, and Left after the last", () => {
+    const employed = row(["2027-01", "2027-05"]);
+    expect(outsideWords(employed, months, "2027-01")).toEqual({
+      words: "Not started",
+      month: "2027-02",
+    });
+    expect(outsideWords(employed, months, "2027-05")).toEqual({
+      words: "Left",
+      month: "2027-04",
+    });
+    expect(outsideWords(employed, months, "2027-03")).toBeUndefined();
+  });
+
+  it("is Not started before a planned hire's expected month, with none employed in view", () => {
+    expect(outsideWords(row(months, "2027-09"), months, "2027-02")).toEqual({
+      words: "Not started",
+      month: "2027-09",
+    });
+    expect(outsideWords(row(months), months, "2027-02")).toBeUndefined();
+  });
+});
+
+describe("a start or end still to come", () => {
+  const months = ["2027-01", "2027-02", "2027-03", "2027-04"];
+
+  it("names the month someone starts, and their last month, from the current month", () => {
+    const row = { outside: new Set(["2027-01", "2027-04"]) };
+    expect(employmentAhead(row, months, "2027-01")).toEqual({
+      starts: "2027-02",
+      lastMonth: "2027-03",
+    });
+    expect(employmentAhead(row, months, "2027-04")).toEqual({});
+  });
+
+  it("names a planned hire's expected month with none employed in view", () => {
+    expect(
+      employmentAhead(
+        { outside: new Set(months), expected: "2027-06" },
+        months,
+        "2027-01",
+      ),
+    ).toEqual({ starts: "2027-06" });
+  });
+});
+
+describe("a row warned of", () => {
+  const rowWith = (allocatedIn: string, outside: string[]) =>
+    ({
+      allocated: new Map([
+        [allocatedIn, [{ workId: "w" }]],
+        ["2027-03", []],
+      ]),
+      outside: new Set(outside),
+    }) as unknown as AllocationRow;
+
+  it("holds work in a month outside employment, not merely a month outside it", () => {
+    expect(warned(rowWith("2027-02", ["2027-02"]))).toBe(true);
+    expect(warned(rowWith("2027-01", ["2027-02", "2027-03"]))).toBe(false);
   });
 });

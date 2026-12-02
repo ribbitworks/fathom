@@ -76,10 +76,12 @@ export const cyclesViewChoices = z.strictObject({
 });
 
 // Capacity's Allocations' own choices: only the rows over, or under, a whole month from the current
-// month on, each kept while set, and either while both are.
+// month on, or with work allocated outside employment, each kept while set, and any while several
+// are.
 export const allocationsViewChoices = z.strictObject({
   over: shownChoiceSchema.optional(),
   under: shownChoiceSchema.optional(),
+  warnings: shownChoiceSchema.optional(),
 });
 
 // The Drafts page's tabs, kept in its view as a choice of its own: the drafts the reader may decide

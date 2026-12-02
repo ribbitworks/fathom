@@ -60,6 +60,8 @@ import {
 import {
   allocatableIn,
   allocatedWork,
+  employmentAhead,
+  warned,
   allocationMonthRecords,
   type AllocationRow,
   firstAllocatable,
@@ -80,12 +82,14 @@ import {
 
 const overChoice = namedChoice("over");
 const underChoice = namedChoice("under");
+const warningsChoice = namedChoice("warnings");
 
-// Over and Under, each keeping the rows whose cells show it from the current month on.
+// Over and Under, each keeping the rows whose cells show it from the current month on, and
+// Warnings, keeping those with work allocated outside employment.
 const loadChoices = (
   marks: ReadonlyMap<AllocationRow, ReadonlySet<LoadMark>>,
-) =>
-  (
+) => [
+  ...(
     [
       [overChoice, "Over", "over"],
       [underChoice, "Under", "under"],
@@ -94,7 +98,9 @@ const loadChoices = (
     choice,
     label,
     matches: (row: AllocationRow) => marks.get(row)?.has(mark) === true,
-  }));
+  })),
+  { choice: warningsChoice, label: "Warnings", matches: warned },
+];
 
 const newAllocationId = "new-allocation";
 const newAllocation = "New allocation";
@@ -406,6 +412,7 @@ export function CapacityAllocations({
   }, [sources, records, currentMonth, view.show, byWork]);
   const overOn = overChoice.on(view);
   const underOn = underChoice.on(view);
+  const warningsOn = warningsChoice.on(view);
   const narrow = useNarrow();
   // A row's allocations, each by its work's name as the Draft view shows it, in the order named.
   // Worked out once for each read, since every row's menu asks as the grid is drawn.
@@ -698,6 +705,14 @@ export function CapacityAllocations({
                 key={adding.opening}
                 panelId={newAllocationId}
                 allocated={allocatedOf(adding.row)}
+                ahead={
+                  sources &&
+                  employmentAhead(
+                    adding.row,
+                    sources.teamMonths.months,
+                    currentMonth,
+                  )
+                }
                 held={
                   new Map(
                     allocationsOf(adding.row).map(({ workId, months }) => [
@@ -754,9 +769,12 @@ export function CapacityAllocations({
         rows: records,
         choices: loadChoices(marks),
         // The view as far as the choices read it, so the rows stay the same while the rest changes.
-        view: overChoice.turned(underChoice.turned(emptyView, underOn), overOn),
+        view: warningsChoice.turned(
+          overChoice.turned(underChoice.turned(emptyView, underOn), overOn),
+          warningsOn,
+        ),
       }),
-    [records, marks, overOn, underOn],
+    [records, marks, overOn, underOn, warningsOn],
   );
   return (
     <>

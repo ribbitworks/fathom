@@ -177,8 +177,7 @@ describe("New allocation from a row's menu", () => {
     open(() =>
       Response.json(
         {
-          error:
-            "This person starts in 2027-04. Choose a first month from then on.",
+          error: "Casey Fictional starts in Apr 2027",
           field: "from",
         },
         { status: 400 },
@@ -191,9 +190,7 @@ describe("New allocation from a row's menu", () => {
     );
     await userEvent.click(form.getByRole("button", { name: "Add" }));
     expect(
-      await form.findByText(
-        "This person starts in 2027-04. Choose a first month from then on.",
-      ),
+      await form.findByText("Casey Fictional starts in Apr 2027"),
     ).toBeDefined();
   });
 
@@ -201,8 +198,7 @@ describe("New allocation from a row's menu", () => {
     open(() =>
       Response.json(
         {
-          error:
-            "This person's last month is 2027-04. Choose a last month by then.",
+          error: "Casey Fictional leaves in Apr 2027",
           field: "to",
         },
         { status: 400 },
@@ -214,9 +210,7 @@ describe("New allocation from a row's menu", () => {
     await userEvent.type(form.getByLabelText("To (optional)"), "202706");
     await userEvent.click(form.getByRole("button", { name: "Add" }));
     expect(
-      await form.findByText(
-        "This person's last month is 2027-04. Choose a last month by then.",
-      ),
+      await form.findByText("Casey Fictional leaves in Apr 2027"),
     ).toBeDefined();
     expect(document.activeElement).toBe(form.getByLabelText("To (optional)"));
   });

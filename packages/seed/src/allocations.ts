@@ -22,9 +22,13 @@ import { filledIn, recorded, type SeededChange } from "./recorded.ts";
 import { type WorkItem, workIds, workloadRows } from "./workload.ts";
 
 // Who is allocated: a member of a seeded feature team, by the team's place and the member's place
-// on it, the organization's first open planned hire with a target date, or a planned hire by name.
+// on it, the organization's first open planned hire with a target date, a planned hire by name, or
+// the person leaving last after the seed day.
 type Assignee =
-  { team: number; member: number } | "planned hire" | { hire: string };
+  | { team: number; member: number }
+  | "planned hire"
+  | { hire: string }
+  | "leaving";
 
 // Each month is counted from the seed day's, or a planned hire's from the month it is expected,
 // before it when negative; null stops the allocation.
@@ -131,6 +135,13 @@ export const seededAllocations: readonly ({
     feature: "work-order-sync",
     months: { 0: 100, 4: null },
   },
+  // Allocated with no end, past the day they leave, so their months after it warn Left.
+  {
+    key: "past-leaving",
+    assignee: "leaving",
+    feature: "usage-alerts",
+    months: { 0: 50 },
+  },
 ];
 
 export const allocationId = (key: string) => fictionalId(`allocation:${key}`);
@@ -181,6 +192,20 @@ export function seededAllocationRows(
   // Who an allocation names, and the month its months are counted from: the seed day's for a person,
   // the month a planned hire is expected for a hire; none for a hire missing or with no target.
   const assigned = (assignee: Assignee) => {
+    if (assignee === "leaving") {
+      const leaver = organization.people
+        .filter(
+          ({ endDate }) =>
+            endDate !== null && endDate > organization.referenceDate,
+        )
+        .sort((one, other) =>
+          String(one.endDate).localeCompare(String(other.endDate)),
+        )
+        .at(-1);
+      return leaver === undefined
+        ? undefined
+        : { personId: leaver.id, plannedHireId: null, from: current };
+    }
     if (assignee !== "planned hire" && !("hire" in assignee)) {
       const member = membersOf(organization, assignee.team).at(assignee.member);
       return { personId: String(member), plannedHireId: null, from: current };

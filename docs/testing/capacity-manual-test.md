@@ -20,6 +20,7 @@ Verifies the Capacity page's tabs, switching between them, and its link to the p
   - The page left out of the menu for a role that sees no tab.
   - The count of people and planned hires, the same on Feature teams and Allocations, in the month the grid was moved to.
   - The rows kept to those over or under from the Views menu, and the rows kept to what someone is allocated to in any month.
+  - Work allocated outside someone's employment, and the rows kept to it.
   - Allocating someone from a row's menu or a month's cell, and changing or ending an allocation from its details.
 - Feature teams, which has its own [Capacity's Feature Teams](capacity-feature-teams-manual-test.md) test.
 
@@ -498,4 +499,30 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
   - **Expected:**
     - **End allocation** closes.
     - The row shows the feature up to the current month and none after it.
+  - **Notes:**
+
+### CAP-23: Work Allocated Outside Employment
+
+**Account:** Engineering Director, `engineering.director@fathom.test`.
+
+**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters, and the seed data as `pnpm db:reseed` adds it, which allocates someone leaving within the next two months to 'Usage Alerts' past their last month.
+
+- [ ] `05C9` Select a planned hire's row's **⋯** where its months up to one after the current month are shaded, then **New allocation**.
+  - **Expected:** Under **Person**, a grey line reads **Expected** and the month the hire is expected, such as **Expected Apr 2027**.
+  - **Notes:**
+
+- [ ] `1F1C` Select **Cancel**.
+  - **Expected:** **New allocation** closes.
+  - **Notes:**
+
+- [ ] `1984` Open the **Views** menu, and choose **Warnings**.
+  - **Expected:**
+    - **Warnings** sits with **Over** and **Under**, with the count of rows it keeps.
+    - Only rows with work allocated outside employment show, among them the person on 'Usage Alerts'.
+  - **Notes:**
+
+- [ ] `05F4` Point at 'Usage Alerts' in that person's first shaded month.
+  - **Expected:**
+    - The line is grey, with a red **Left** box after the name.
+    - The tip names the month, such as **Left: last month Jan 2027**.
   - **Notes:**

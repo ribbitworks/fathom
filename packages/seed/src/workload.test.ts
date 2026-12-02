@@ -169,6 +169,27 @@ describe("the workload", () => {
     ).toEqual([String(early?.id), String(soonest?.id)].sort());
   });
 
+  it("stops the work of anyone else leaving by the month after they leave", () => {
+    const leaver = workloadPeople(organization, { seededPeople }).working.find(
+      ({ endDate }) => endDate === null,
+    );
+    const endDate = addDays(referenceDate, 200);
+    const leaving = {
+      ...organization,
+      people: organization.people.map((person) =>
+        person === leaver ? { ...person, endDate } : person,
+      ),
+    };
+    const theirs = workloadRows(leaving, { seededPeople }).filter(
+      ({ personId }) => personId === leaver?.id,
+    );
+    expect(theirs).not.toHaveLength(0);
+    for (const { months } of theirs) {
+      const stop = Object.entries(months).find(([, value]) => value === null);
+      expect(String(stop?.[0]) <= addToMonth(monthOf(endDate), 1)).toBe(true);
+    }
+  });
+
   it("ends some work in months to come, and lets the rest run on", () => {
     const ending = rows.filter(({ months }) =>
       Object.entries(months).some(

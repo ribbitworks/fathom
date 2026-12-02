@@ -76,6 +76,7 @@ You're done when the rows show under the headings you chose.
 - To find people by name, type in the search box. You can also type a team's, a feature's or an activity's name, such as `Payments core`, `Checkout` or `Data migration`, to find everyone on it in any month.
 - To filter one month by team, feature or activity, open that month's column menu, select **Filter…**, and pick them.
 - To see only who is over or under, on **Allocations**, select **Views**, then **Over** or **Under**. They keep the rows **Over**, or **Under** or **Not allocated**, in the current month or any later month in the table.
+- To see only who has work allocated outside their employment, on **Allocations**, select **Views**, then **Warnings**.
 - To see who is either over or under, choose both. To turn one off, select it again.
 - To see only who is on some teams, features or activities in any month, select the button after the search box, and pick them. The button is **Feature teams** on the **Feature teams** tab, and **Allocations** on **Allocations**.
 - To see who has none in any month, pick **No feature team** or **Not allocated** there.
@@ -165,6 +166,8 @@ You're done when the cell shows its value from before the change.
 - **Not allocated**, in red, ends a month with nothing allocated. A month at exactly 100% has no last line.
 - **Over**, **Under** and **Not allocated** show from the current month on, and features and activities whose status means Possible don't count. Point at **Over** or **Under** to see the month's total.
 - **An earlier month** has no last line, though the totals still count everyone who could be allocated then, a planned hire from the month it was expected included. A cell with nothing allocated is blank, and counts as **0 of 1**.
+- **Left** or **Not started**, in a red box after a line's name, marks work allocated in a shaded month outside someone's employment: **Left** after their last month, **Not started** before their first, or a planned hire's expected month. The line is greyed and doesn't count in the totals. Point at the box to see the month, such as **Left: last month Jan 2027**.
+- **Warnings**, at the top of the **Views** menu with **Over** and **Under**, keeps only the rows with such a line.
 - **Planned hires** have rows of their own, under their manager, and under each feature team they're on or under **No feature team**. A group's heading counts people and planned hires apart, such as **2 people, 1 planned hire**. One with no name shows its position and ID in grey, such as **SDET, TBD-5**. Months before one is expected are shaded.
 - **Total, person-months**, in bold, ends each group, and **Organization, person-months** stays at the foot of the table. Grouped by **Allocated to**, **Allocated, all work** stays at the foot instead, in hours.
 - **A total**, such as **7.5 of 9**, is the person-months allocated that month, out of those available. The share is under it.
