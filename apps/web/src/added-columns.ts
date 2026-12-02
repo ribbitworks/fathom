@@ -93,7 +93,13 @@ const asTyped: ColumnUnit = {
 };
 
 const unitsShown: ColumnUnit[] = durationUnitsShown.map(
-  ({ unit, label, name, one }) => ({ key: unit, label, code: unit, name, one }),
+  ({ unit, label, name, one }) => ({
+    key: unit,
+    label: `${label} (${unit})`,
+    code: unit,
+    name,
+    one,
+  }),
 );
 
 const lengthPlaces = [0, 1, 2];

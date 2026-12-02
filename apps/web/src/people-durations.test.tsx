@@ -140,7 +140,7 @@ describe("a Duration column", () => {
 
   it("shows every length in the unit Show in chooses, where a bare number is then typed", async () => {
     const fetch = await open();
-    await choose("Weeks");
+    await choose("Weeks (wk)");
     await waitFor(() => {
       expect(lengthOf("p3").textContent).toBe("4.3 wk");
     });
@@ -157,7 +157,7 @@ describe("a Duration column", () => {
     });
   });
 
-  it("starts Show in on As typed, ticked", async () => {
+  it("starts Show in on As typed, ticked, then each unit with its code", async () => {
     await open();
     await userEvent.click(
       screen.getByRole("button", { name: /^Notice given column/u }),
@@ -165,6 +165,18 @@ describe("a Duration column", () => {
     expect(
       await screen.findByRole("menuitem", { name: /^As typed.*chosen/u }),
     ).toBeDefined();
+    const showIn = within(screen.getByRole("group", { name: "Show in" }));
+    expect(
+      showIn
+        .getAllByRole("menuitem")
+        .slice(1)
+        .map(({ textContent }) => textContent),
+    ).toEqual([
+      "Calendar days (d)",
+      "Working days (wd)",
+      "Weeks (wk)",
+      "Months (mo)",
+    ]);
   });
 
   it("changes a length in a person's details, typed with its unit and no menu of units", async () => {
@@ -236,7 +248,7 @@ describe("a Duration column", () => {
 
   it("keeps a bound exactly, naming it as typed", async () => {
     await open();
-    await choose("Weeks");
+    await choose("Weeks (wk)");
     await choose("Filter…");
     const filter = await screen.findByRole("dialog", {
       name: "Filter Notice given",
@@ -275,7 +287,7 @@ describe("a Duration column", () => {
 
   it("includes a cell of exactly the length typed, in whatever unit is shown", async () => {
     await open();
-    await choose("Weeks");
+    await choose("Weeks (wk)");
     await choose("Filter…");
     const filter = await screen.findByRole("dialog", {
       name: "Filter Notice given",
