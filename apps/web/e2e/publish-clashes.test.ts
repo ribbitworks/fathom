@@ -164,3 +164,30 @@ test("puts focus back on Publish in the top bar once the question is left", asyn
     }
   });
 });
+
+test("puts focus back on the Drafts page's Publish once the question is left", async ({
+  page,
+  browser,
+}) => {
+  // Given the Workforce Administrator's private rename of someone the Engineering Director renamed
+  // since, published, ticked on the Drafts page
+  await withClash(page, browser, async ({ mine }) => {
+    await page.goto("/drafts?tab=unpublished");
+    await page
+      .getByRole("row")
+      .filter({ hasText: mine })
+      .getByRole("checkbox")
+      .check();
+    const publish = page.getByRole("button", { name: "Publish 1 change" });
+
+    // When the question is opened from Publish, then left
+    await publish.click();
+    const dialog = page.getByRole("dialog", { name: "Publish 1 change?" });
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
+
+    // Then focus is back on Publish
+    await expect(dialog).toBeHidden();
+    await expect(publish).toBeFocused();
+  });
+});

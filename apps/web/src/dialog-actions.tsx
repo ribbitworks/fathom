@@ -80,6 +80,12 @@ export function DialogActions({
 
 // What a dialog is open for, such as the record it changes, and whether its modal is open. It stays
 // set while the modal closes, so the dialog's content does not vanish mid-animation.
+// A focusBack putting focus on the control with the identifier given, such as the button that
+// opened a dialog, where by then its menu is gone or the button was busy.
+export const focusOn = (id: string) => () => {
+  document.getElementById(id)?.focus();
+};
+
 export function useDialogState<Subject>() {
   const [dialog, setDialog] = useState<Subject>();
   const [opened, setOpened] = useState(false);
