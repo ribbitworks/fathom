@@ -11,7 +11,8 @@ import {
 } from "@fathom/shared";
 import { Button, Loader, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
+import { focusOn } from "./dialog-actions.tsx";
 import { DecisionModal, drafts } from "./decision-dialog.tsx";
 import { type DraftsSeen, useDraftEntries } from "./draft-reading.ts";
 import { type DraftPlace, placeKey } from "./draft-places.ts";
@@ -121,10 +122,14 @@ export function DraftsPage({
       ),
     [unpublished.data],
   );
-  const sent = useUnpublishedActions(() => {
-    setDiscarding(undefined);
-    setTicked(new Set());
-  });
+  const publishId = useId();
+  const sent = useUnpublishedActions(
+    () => {
+      setDiscarding(undefined);
+      setTicked(new Set());
+    },
+    { focusBack: focusOn(publishId) },
+  );
   const narrow = useNarrow();
   const tabs = tabsFor(approves, makesDrafts);
   const tab = draftsTabOf(view, tabs);
@@ -306,6 +311,7 @@ export function DraftsPage({
             Discard {changeCount(chosen.length)}…
           </Button>
           <Button
+            id={publishId}
             disabled={sent.discard.isPending}
             loading={sent.publish.isPending}
             onClick={() => {

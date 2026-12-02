@@ -28,7 +28,7 @@ import {
   sendJsonFor,
 } from "./api.ts";
 import { AppMenu } from "./app-menu.tsx";
-import { useDialogState } from "./dialog-actions.tsx";
+import { focusOn, useDialogState } from "./dialog-actions.tsx";
 import { MenuTitle, UnpublishedNote } from "./draft-details.tsx";
 import { notifyFailure, notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
@@ -225,12 +225,6 @@ export function DiscardChangesModal({
     </Modal>
   );
 }
-
-// Puts focus on the control with the identifier given, such as the button that opened a question,
-// once the question closes, since by then its menu is gone or the button was busy.
-const focusOn = (id: string) => () => {
-  document.getElementById(id)?.focus();
-};
 
 export function UnpublishedControl() {
   const unpublished = useQuery(unpublishedQuery);
