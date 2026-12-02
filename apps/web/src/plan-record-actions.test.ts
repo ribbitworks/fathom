@@ -7,9 +7,9 @@ import {
   approvableKinds,
   decidedKinds,
   type Field,
-  planColumnsOf,
   type ProjectPlan,
   planTables,
+  withPlanColumnsIn,
 } from "@fathom/shared";
 import { describe, expect, it, vi } from "vitest";
 import type { Decision } from "./draft-decisions.ts";
@@ -108,10 +108,9 @@ describe("approving drafts from the plan's pages", () => {
   it.each(planTables)("names a drafted column on %s", (table) => {
     // Given a column only drafted to be added to the table
     const column = draftedColumn(table);
-    const shown = plan({
-      // The table is always one of the fixed tables.
-      // eslint-disable-next-line security/detect-object-injection
-      [planColumnsOf[table]]: { ...noPlanColumns, fields: [column] },
+    const shown = withPlanColumnsIn(plan(), table, {
+      ...noPlanColumns,
+      fields: [column],
     });
 
     // When its draft is approved

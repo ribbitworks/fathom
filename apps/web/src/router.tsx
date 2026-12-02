@@ -472,12 +472,7 @@ const peopleRoute = createRoute({
       ...search
     } = people.useSearch();
     const notes = { note, tableNote };
-    const linkedColumn = useLinkedColumn(column, () => {
-      void navigate({
-        search: (shown) => ({ ...shown, column: undefined }),
-        replace: true,
-      });
-    });
+    const linkedColumn = useLinkedColumn(column, navigate);
     const otherDates = seesView("orgChartOtherDates", access);
     const futureDates = seesView("orgChartFutureDates", access);
     const day = shownDay(asked, { otherDates, futureDates });

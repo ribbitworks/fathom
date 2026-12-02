@@ -243,6 +243,30 @@ export const planColumnsOf = {
   proposals: "proposalColumns",
 } as const satisfies Record<PlanTable, keyof ProjectPlan>;
 
+// The part of the plan holding the columns added to its tables.
+export type PlanColumnsHeld = Pick<
+  ProjectPlan,
+  (typeof planColumnsOf)[PlanTable]
+>;
+
+const planColumnsKey = (table: PlanTable) =>
+  // The table is typed as one of the fixed tables, so the key is always the plan's own.
+  // eslint-disable-next-line security/detect-object-injection
+  planColumnsOf[table];
+
+// The columns added to one of the plan's tables.
+export const planColumnsIn = (
+  plan: PlanColumnsHeld,
+  table: PlanTable,
+): PlanColumns => plan[planColumnsKey(table)];
+
+// The plan with the columns added to one of its tables replaced.
+export const withPlanColumnsIn = <Plan extends PlanColumnsHeld>(
+  plan: Plan,
+  table: PlanTable,
+  columns: PlanColumns,
+): Plan => ({ ...plan, [planColumnsKey(table)]: columns });
+
 // What a record of the plan can be given: people as owners, by name alone, those who have left
 // retired, the proposal and feature statuses, in their lists' order, the feature statuses with their
 // meanings, and the feature teams, so those who see the plan can choose them without seeing People,

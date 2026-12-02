@@ -8,7 +8,7 @@ import {
   type FoundRecord,
   opensWith,
   pageNeeds,
-  planColumnsOf,
+  planColumnsIn,
   planTables,
   type RecordKeyKind,
   type RecordLookup,
@@ -124,10 +124,7 @@ export function createRecordFinders(database: Database): Finders {
       const plan = await unlessRefused(async () => seenPlan(database, actor));
       const onPlan = planTables.find(
         (table) =>
-          plan !== undefined &&
-          // The table is always one of the plan's fixed tables.
-          // eslint-disable-next-line security/detect-object-injection
-          among(plan[planColumnsOf[table]].fields, id),
+          plan !== undefined && among(planColumnsIn(plan, table).fields, id),
       );
       if (onPlan !== undefined) return { kind: "column", id, table: onPlan };
       const people = await seenPeopleColumns(database, actor);

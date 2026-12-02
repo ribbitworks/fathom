@@ -13,6 +13,7 @@ import {
   opensWith,
   pageNeeds,
   planModeSchema,
+  planTables,
   releasesViewChoices,
   seesView,
   sharesViews,
@@ -360,12 +361,7 @@ export const featuresRoute = createRoute({
       featuresRoute.useSearch();
     const notes = { note, tableNote };
     const { stream, schedule, hide } = search;
-    const linkedColumn = useLinkedColumn(column, () => {
-      void navigate({
-        search: (shown) => ({ ...shown, column: undefined }),
-        replace: true,
-      });
-    });
+    const linkedColumn = useLinkedColumn(column, navigate);
     return (
       <ProjectsPage
         linkedColumn={linkedColumn}
@@ -458,12 +454,7 @@ export const activitiesRoute = createRoute({
     const { open, note, tableNote, column, ...search } =
       activitiesRoute.useSearch();
     const notes = { note, tableNote };
-    const linkedColumn = useLinkedColumn(column, () => {
-      void navigate({
-        search: (shown) => ({ ...shown, column: undefined }),
-        replace: true,
-      });
-    });
+    const linkedColumn = useLinkedColumn(column, navigate);
     return (
       <ProjectsPage
         linkedColumn={linkedColumn}
@@ -512,16 +503,16 @@ export const projectsRoute = createRoute({
     const { tab, open, note, tableNote, column, ...search } =
       projectsRoute.useSearch();
     const notes = { note, tableNote };
-    const linkedColumn = useLinkedColumn(column, () => {
-      void navigate({
-        search: (shown) => ({ ...shown, column: undefined }),
-        replace: true,
-      });
-    });
+    const linkedColumn = useLinkedColumn(
+      column,
+      navigate,
+      planTables.some((table) => table === tab),
+    );
     return (
       <ProjectsPage
         linkedColumn={linkedColumn}
         tab={tab ?? "projects"}
+        permissions={permissions}
         canEditColumns={editsColumnsOf(permissions, "proposals")}
         canShareViews={sharesViews(tab ?? "projects", permissions)}
         editsFeatureTeams={editsFeatureTeams(permissions)}

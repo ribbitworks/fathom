@@ -93,6 +93,12 @@ export const overviewJobs: readonly JobTag[] = [
         place: on("Projects"),
         help: ["project-manager", "product-manager"],
       },
+      {
+        title: "Add a Column to Proposals",
+        needs: ["people:view"],
+        place: on("Projects"),
+        help: ["product-manager"],
+      },
     ],
   },
   {

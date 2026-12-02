@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The heading of a page: its title, what switches how it shows its records, the Export icon and
-// its main action.
+// The heading of a page: its title, what switches how it shows its records or its tabs, the Export
+// icon and its main action.
 
 import { Group, SegmentedControl, Tabs, Title, Tooltip } from "@mantine/core";
 import type { ReactNode } from "react";
@@ -16,12 +16,16 @@ export function PageHeader({
   title,
   mark,
   beside,
+  tabs,
   action,
 }: {
   title: string;
   // Before the title, such as a private page's ring.
   mark?: ReactNode;
+  // The switch between the ways the page shows its records.
   beside?: ReactNode;
+  // The page's tabs, which take a line of their own under the title and actions once narrow.
+  tabs?: ReactNode;
   action?: ReactNode;
 }) {
   // The heading stays one line however long the title, so the whole title goes in a tip.
@@ -33,8 +37,18 @@ export function PageHeader({
       gap="md"
       wrap="nowrap"
       mih="var(--fathom-heading-height)"
+      className={[
+        headerClasses.heading,
+        tabs === undefined ? undefined : headerClasses.tabbed,
+      ].join(" ")}
     >
-      <Group gap="lg" align="center" wrap="nowrap" miw={0}>
+      <Group
+        gap="lg"
+        align="center"
+        wrap="nowrap"
+        miw={0}
+        className={headerClasses.start}
+      >
         <Tooltip label={title} opened={shown}>
           <Title
             order={1}
@@ -52,6 +66,7 @@ export function PageHeader({
           </Title>
         </Tooltip>
         {beside}
+        {tabs !== undefined && <div className={headerClasses.tabs}>{tabs}</div>}
       </Group>
       <Group gap="xs" wrap="nowrap">
         <PageExportMenu />
@@ -88,7 +103,7 @@ export function ModeSwitch<Mode extends string>({
   );
 }
 
-// A page's tabs, beside its title, such as Projects' tables. Arrow keys move between them.
+// A page's tabs, for the heading's tabs, such as Projects' tables. Arrow keys move between them.
 export function HeadingTabs<Tab extends string>({
   id,
   label,

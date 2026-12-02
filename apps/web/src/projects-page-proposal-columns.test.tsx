@@ -1,14 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the columns added to Proposals: who may add them, their values in the table and the
-// details panel, and a link to one.
+// Tests for the columns added to Proposals: who may add them, their values in the table, the
+// details panel and New proposal, and a link to one.
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chooseIn } from "./test-support.tsx";
 import {
+  addingAnswer,
   changeSetId,
+  newButton,
+  newId,
   openPage,
   plan,
   proposal,
@@ -97,6 +100,58 @@ describe("the columns added to Proposals", () => {
     expect(columns.textContent).toContain("Small");
   });
 
+  it("lists a proposal's own rows under Details, before Columns", async () => {
+    await openProposals(`/projects?tab=proposals&open=${proposalId}`);
+    const details = await within(sidePanel()).findByRole("region", {
+      name: "Details",
+    });
+    const terms = within(details)
+      .getAllByRole("term")
+      .map(({ textContent }) => textContent);
+    expect(terms.at(0)).toBe("Name");
+    expect(terms.at(-1)).toBe("Features");
+    expect(terms).not.toContain("Fictional Tier");
+  });
+
+  it("sends a value chosen in New proposal's added column", async () => {
+    // Given New proposal on Proposals, which has an added column
+    const path = "POST /api/proposals";
+    const after = withTier({
+      proposals: [proposal(), proposal({ id: newId, name: "Added Proposal" })],
+    });
+    const { fetch, held } = await openProposals(undefined, withTier(), {
+      [path]: addingAnswer(() => after),
+    });
+    await userEvent.click(await newButton("proposal"));
+    const form = await screen.findByRole("region", { name: "New proposal" });
+
+    // When it is named, given a choice in the column, and added
+    await userEvent.type(
+      within(form).getByRole("textbox", { name: "Name" }),
+      "Added Proposal",
+    );
+    await userEvent.click(
+      within(form).getByRole("button", { name: "Change Fictional Tier" }),
+    );
+    await userEvent.click(await screen.findByRole("option", { name: "Small" }));
+    held.plan = after;
+    await userEvent.click(within(form).getByRole("button", { name: "Add" }));
+
+    // Then the request holds the column's value
+    await waitFor(() => {
+      expect(sent(fetch, path)).toEqual([
+        {
+          records: [
+            expect.objectContaining({
+              name: "Added Proposal",
+              values: { [tier.id]: [small] },
+            }),
+          ],
+        },
+      ]);
+    });
+  });
+
   it("opens a linked column's menu and takes the column out of the address", async () => {
     const { history } = await openProposals(
       `/projects?tab=proposals&column=${tier.id}`,
@@ -106,6 +161,24 @@ describe("the columns added to Proposals", () => {
     await waitFor(() => {
       expect(history.location.search).not.toContain("column=");
     });
+  });
+
+  it("lets a linked column go on a tab without added columns, so Proposals opens no menu", async () => {
+    // Given a link to the column on the Projects tab
+    const { history } = await openProposals(`/projects?column=${tier.id}`);
+    await waitFor(() => {
+      expect(history.location.search).not.toContain("column=");
+    });
+
+    // When Proposals shows
+    await userEvent.click(screen.getByRole("tab", { name: "Proposals" }));
+    await screen.findByRole("grid", { name: "Proposals" });
+
+    // Then the column's menu stays closed
+    expect(
+      screen.getByRole("button", { name: /^Fictional Tier column/ }),
+    ).toBeDefined();
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 
   it("opens a link to one of its columns on Proposals with the column's menu", async () => {

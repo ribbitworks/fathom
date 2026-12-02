@@ -448,7 +448,7 @@ export function DraftsPage({
       <PageHeader
         title="Drafts"
         action={actions}
-        beside={
+        tabs={
           <HeadingTabs
             id={tabsId}
             label="Drafts shown"

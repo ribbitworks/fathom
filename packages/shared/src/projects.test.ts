@@ -2,7 +2,8 @@
 
 // Tests for projects' dates from their milestones, the requests that add and change the plan's
 // records, a feature's projects and proposals, the reasons kept for features removed from a
-// proposal, the records naming a record, what an activity is of, and a customer's links.
+// proposal, the records naming a record, what an activity is of, a customer's links, and the columns
+// added to each table of the plan.
 
 import { describe, expect, it } from "vitest";
 import { draftsAtOnce } from "./drafts.ts";
@@ -18,6 +19,7 @@ import {
   milestoneAddingSchema,
   milestoneRequestSchema,
   namedBy,
+  planColumnsIn,
   projectDates,
   projectKeptBy,
   projectRequestSchema,
@@ -30,6 +32,7 @@ import {
   removalReasonsAfter,
   removalReasonsIn,
   sameDates,
+  withPlanColumnsIn,
   withRemovalReason,
 } from "./projects.ts";
 
@@ -563,5 +566,29 @@ describe("what keeps a proposal, a feature, a project or a release from being re
         "release",
       ).map(({ id }) => id),
     ).toEqual(["activity"]);
+  });
+});
+
+describe("the columns added to each table of the plan", () => {
+  const columns = (order: string[]) => ({ fields: [], order, lists: [] });
+  const held = {
+    featureColumns: columns(["feature"]),
+    activityColumns: columns(["activity"]),
+    proposalColumns: columns(["proposal"]),
+  };
+
+  it("are read for each table from where the plan holds them", () => {
+    expect(
+      (["features", "activities", "proposals"] as const).map(
+        (table) => planColumnsIn(held, table).order,
+      ),
+    ).toEqual([["feature"], ["activity"], ["proposal"]]);
+  });
+
+  it("are replaced for one table, leaving the others", () => {
+    expect(withPlanColumnsIn(held, "proposals", columns(["changed"]))).toEqual({
+      ...held,
+      proposalColumns: columns(["changed"]),
+    });
   });
 });

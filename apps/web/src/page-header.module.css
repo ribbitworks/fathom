@@ -1,11 +1,33 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
 /* A page heading's own styles: its title, cut short with an ellipsis rather than taking a second
-   line. */
+   line, and its tabs, which take a line of their own once the page is as narrow as a side panel
+   covering it. */
 
 .title {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+@media (max-width: 48em) {
+  /* Two classes, to outrank the Group's own one line. */
+  .heading.tabbed {
+    flex-wrap: wrap;
+  }
+
+  .tabbed .start {
+    display: contents;
+  }
+
+  /* A button's height, so the tabs' line sits as low on a page without buttons. */
+  .tabbed .title {
+    line-height: var(--fathom-heading-height);
+  }
+
+  .tabbed .tabs {
+    flex-basis: 100%;
+    order: 1;
+  }
 }

@@ -6,7 +6,7 @@ import {
   type Customer,
   type DecidedKind,
   type Permission,
-  planColumnsOf,
+  planColumnsIn,
   type PlanMode,
   type PlanTable,
   planTables,
@@ -16,7 +16,7 @@ import {
 import type { ActivitiesOf } from "./activity-list.tsx";
 import type { BoardPlace } from "./feature-board-view.tsx";
 import { withPlanColumns } from "./plan-record-changes.ts";
-import type { FeatureNamer, PlanTab } from "./projects.ts";
+import { type FeatureNamer, type PlanTab, valuedKinds } from "./projects.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import type { ChangeView } from "./table-controls.tsx";
 import type { View } from "./table-view.ts";
@@ -46,16 +46,20 @@ export const planPages = {
   },
 };
 
-// A table of the plan whose columns can be added to, shown on the tab of the same name.
-export const planColumnTable = (table: PlanTable) => ({
+// A table of the plan whose columns can be added to, shown on the tab of the same name, with the
+// kind of record it holds.
+export const planColumnTable = <Table extends PlanTable>(table: Table) => ({
   table,
-  // The table is always one of the fixed tables.
+  // The table is typed as one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
-  columns: (plan: ProjectPlan) => plan[planColumnsOf[table]],
+  kind: valuedKinds[table],
+  columns: (plan: ProjectPlan) => planColumnsIn(plan, table),
   withColumns: withPlanColumns(table),
 });
 
-export type PlanColumnTable = ReturnType<typeof planColumnTable>;
+export type PlanColumnTable<Table extends PlanTable = PlanTable> = ReturnType<
+  typeof planColumnTable<Table>
+>;
 
 export const planColumnTableOn = (
   tab: PlanTab,

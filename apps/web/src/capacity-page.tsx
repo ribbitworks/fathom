@@ -96,8 +96,8 @@ export function CapacityPage({
             </Anchor>
           )
         }
-        beside={
-          tabbed && (
+        tabs={
+          tabbed ? (
             <HeadingTabs
               id={tabsId}
               label="Capacity tabs"
@@ -110,7 +110,7 @@ export function CapacityPage({
               tab={mode}
               onTab={onMode}
             />
-          )
+          ) : undefined
         }
       />
       {tabbed ? (

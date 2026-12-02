@@ -4,7 +4,13 @@
 // projects, proposals, customers and milestones, the Features page, as a table or a board, and the
 // Activities page.
 
-import type { Customer, Milestone, Project, ProjectPlan } from "@fathom/shared";
+import type {
+  Customer,
+  Milestone,
+  PlanTable,
+  Project,
+  ProjectPlan,
+} from "@fathom/shared";
 import { cardPartSchema } from "@fathom/shared";
 import { Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
@@ -38,12 +44,7 @@ import { HeadingTabPanel } from "./page-header.tsx";
 import classes from "./pages.module.css";
 import { activityTable } from "./activity-table.tsx";
 import { featureTable } from "./feature-table.tsx";
-import {
-  livePlanRecords,
-  type PlanChange,
-  type Valued,
-  wordsOf,
-} from "./plan-table.tsx";
+import { livePlanRecords, type PlanChange, wordsOf } from "./plan-table.tsx";
 import {
   customerTable,
   milestoneTable,
@@ -64,6 +65,7 @@ import {
   projectTabs,
   streamsOfRelease,
   tableChoices,
+  type ValuedRecords,
 } from "./projects.ts";
 import {
   planColumnTable,
@@ -532,35 +534,36 @@ export function ProjectsPage({
       );
     }
     // A table taking added columns, with the columns added to it and the dialog that sets them up.
-    function plannedGrid<Rec extends Valued, Request>(
-      type: "feature" | "activity" | "proposal",
-      columnsOf: PlanColumnTable,
-      table: RecordTable<Rec, PlanChange, Request>,
-      records: Rec[],
+    function valuedGrid<Table extends PlanTable, Request>(
+      columnsOf: PlanColumnTable<Table>,
+      table: RecordTable<ValuedRecords[Table], PlanChange, Request>,
+      records: ValuedRecords[Table][],
       extra: Partial<
         Pick<
-          RecordGridProps<Rec, PlanChange, Request>,
+          RecordGridProps<ValuedRecords[Table], PlanChange, Request>,
           "pageParts" | "pageFilter" | "body" | "viewChoices"
         >
       > & {
         key?: string;
         // The rows the table shows, when not every record, as the Board leaves out finished ones.
-        rows?: Rec[] | undefined;
+        rows?: ValuedRecords[Table][] | undefined;
       } = {},
     ): ReactElement {
+      const type = columnsOf.kind;
       const adding = addingTo(table, addsFor(type));
-      const actions: RecordActions<Rec, PlanChange, Request> = {
-        ...actionsFor<Rec, Request>(type),
-        ...columnDraftActions(columnsOf.table, changes),
-        editColumn: (field) => {
-          columnDialog.open({ kind: "edit", field });
-        },
-        removeColumn: columnRemover(
-          columnsOf.table,
-          changes,
-          columnsOf.withColumns,
-        ),
-      };
+      const actions: RecordActions<ValuedRecords[Table], PlanChange, Request> =
+        {
+          ...actionsFor<ValuedRecords[Table], Request>(type),
+          ...columnDraftActions(columnsOf.table, changes),
+          editColumn: (field) => {
+            columnDialog.open({ kind: "edit", field });
+          },
+          removeColumn: columnRemover(
+            columnsOf.table,
+            changes,
+            columnsOf.withColumns,
+          ),
+        };
       const { fields, order, lists } = columnsOf.columns(plan);
       const { key, rows, ...parts } = extra;
       return (
@@ -605,8 +608,7 @@ export function ProjectsPage({
           view,
           livePlanRecords,
         );
-        return plannedGrid(
-          "feature",
+        return valuedGrid(
           planColumnTable("features"),
           featureTable(choices, {
             onOpen: openRecord,
@@ -641,8 +643,7 @@ export function ProjectsPage({
         );
       },
       activities: () =>
-        plannedGrid(
-          "activity",
+        valuedGrid(
           planColumnTable("activities"),
           activityTable(choices, { onOpen: openRecord, editsFeatureTeams }),
           plan.activities,
@@ -658,8 +659,7 @@ export function ProjectsPage({
           plan.customers,
         ),
       proposals: () =>
-        plannedGrid(
-          "proposal",
+        valuedGrid(
           planColumnTable("proposals"),
           proposalTable(choices, {
             onOpen: openRecord,
