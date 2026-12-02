@@ -4,7 +4,6 @@
 // table.
 
 import { activitiesColumn } from "./activity-list.tsx";
-import { byMonthOfDate } from "./added-columns.ts";
 import { activityColumns } from "./activity-table.tsx";
 import {
   type Activity,
@@ -189,7 +188,6 @@ export const projectDateColumn = (
   label: string,
 ): Column<Project, PlanChange> => ({
   ...field<Project>(key, label, "date", { readOnly: true }),
-  ...byMonthOfDate,
   // The key is always one of the fixed dates.
   // eslint-disable-next-line security/detect-object-injection
   value: (project) => dayOrEmpty(project.dates[key]),
@@ -372,7 +370,8 @@ export function milestoneColumns(
       ...field<Milestone>("date", planColumnNames.date, "date", {
         required: true,
       }),
-      ...byMonthOfDate,
+      // Offered in Metrics, though required, as a date always counts by month there.
+      breaksDown: true,
     },
     field<Milestone>(
       "customerDelivery",
