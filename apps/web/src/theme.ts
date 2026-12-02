@@ -4,6 +4,7 @@
 
 import { matchesWords, searchWords } from "@fathom/shared";
 import {
+  Checkbox,
   Combobox,
   type ComboboxItem,
   type ComboboxParsedItem,
@@ -22,6 +23,7 @@ import {
   Table,
   VisuallyHidden,
 } from "@mantine/core";
+import checkboxClasses from "./checkbox.module.css";
 import comboboxClasses from "./combobox.module.css";
 import overlayClasses from "./overlay.module.css";
 import tableClasses from "./table.module.css";
@@ -142,6 +144,13 @@ export const theme = createTheme({
         ),
       },
       defaultProps: { middlewares: heldToWindow },
+    }),
+    Checkbox: Checkbox.extend({
+      classNames: {
+        root: checkboxClasses.root,
+        input: checkboxClasses.input,
+        label: checkboxClasses.label,
+      },
     }),
     Popover: Popover.extend({
       classNames: { dropdown: overlayClasses.dropdown },

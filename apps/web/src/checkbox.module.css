@@ -1,0 +1,6 @@
+/* A tick box that can't be changed, such as a role's grants in its details, keeps the arrow over it
+   and its label, as any value read only does, rather than a hand or a no-entry sign. */
+.root:has(input[readonly]) .input,
+.root:has(input[readonly]) .label {
+  cursor: default;
+}
