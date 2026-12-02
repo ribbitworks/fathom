@@ -2,7 +2,7 @@
 
 // Tests for the People table on its own: the order and width of its columns, adding people for a
 // user who does not see start and end dates, refusals of a taken Employee ID and of dates out of
-// order, and the buttons over a Name cell.
+// order, the buttons over a Name cell, and what the table has, which its last view keeps to.
 
 import type { Field, List, Person } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";

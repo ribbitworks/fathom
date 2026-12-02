@@ -222,7 +222,7 @@ function widthsSeen(
 }
 
 // A view's column added up, kept while it is nothing or a column that passes the test given.
-export const keptSum = (
+const keptSum = (
   sum: string | undefined,
   kept: (key: string) => boolean,
 ): string | undefined =>

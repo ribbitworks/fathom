@@ -138,7 +138,7 @@ flowchart LR
   - **Sharing:** only roles with Edit Configuration can share a Drafts view.
   - **Accepted:** a shared view's filters show what its maker typed or chose, such as a person's name in a Record filter, to readers who don't see that area, though never a row they may not see.
 - **Last views:** Each account's last view of each page is read and written only by that account.
-  - **Saving:** saving one refuses a column or grouping the role can't see, as saving a view does. It leaves out one the table no longer has, such as a column removed since, and takes the account's own drafted columns, which it sees.
+  - **Saving:** saving one refuses a column or grouping the role can't see, as saving a view does. It leaves out one the table no longer has, such as a column removed since, and takes a drafted column the account sees: its own, or one published for approval, at the class its draft gives it.
   - **Reading:** reading it leaves out the filters, sorts, breakdowns, groupings and columns on what the role can no longer see, the whole view once the role no longer opens its page, and a saved view the account may no longer apply.
   - **History:** neither history records it.
   - **Accepted:** its search is kept as typed, so it may name something the role no longer sees, though only to the account that typed it.

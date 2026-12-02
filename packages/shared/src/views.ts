@@ -331,7 +331,7 @@ export interface TableKeys {
 const filtersOf = (filters: [string, Filter][]) =>
   filters.length === 0 ? undefined : Object.fromEntries(filters);
 
-const someOf = <Value>(values: Value[] | undefined) =>
+const nonEmpty = <Value>(values: Value[] | undefined) =>
   values === undefined || values.length === 0 ? undefined : values;
 
 // A view whose filters, sorts, breakdown, sum and groupings name only what a table has, as its page
@@ -353,7 +353,7 @@ export function viewWith(
         ([key]) => key === draftFilterKey || column(key),
       ),
     ),
-    sort: someOf(
+    sort: nonEmpty(
       definition.sort?.filter((level) => column(level.replace(/^-/, ""))),
     ),
     // An empty breakdown is Metrics shown without one, so it stays.
