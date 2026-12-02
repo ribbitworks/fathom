@@ -12,12 +12,11 @@ test.use({ storageState: signedInAs("fathomAdministrator") });
 
 const why = "No other account can manage accounts.";
 
-// One's own account is headed with This account after the name.
-async function openAccount(page: Page, name: string, heading = name) {
+async function openAccount(page: Page, name: string) {
   await page
     .getByRole("button", { name: `Show details of ${name}`, exact: true })
     .click();
-  return page.getByRole("region", { name: heading, exact: true });
+  return page.getByRole("region", { name, exact: true });
 }
 
 async function changeActive(page: Page, name: string, action: string) {
@@ -39,11 +38,7 @@ test("says why the last account that manages accounts can't give up its role or 
     const changes = changesSent(page);
 
     // When they open their own account
-    const panel = await openAccount(
-      page,
-      "Fathom Administrator",
-      "Fathom Administrator This account",
-    );
+    const panel = await openAccount(page, "Fathom Administrator");
 
     // Then Deactivate… is turned off, with the reason under it, read with it
     const deactivate = panel.getByRole("button", { name: "Deactivate…" });
