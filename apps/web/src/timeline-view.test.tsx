@@ -606,11 +606,12 @@ describe("the release layer's forms", () => {
       named("Cycles of Fictional Majors"),
       named("Cycles of Fictional Weeks"),
     ]).toEqual([4, 0]);
-    expect(
-      within(timeline)
-        .getByRole("list", { name: "Cycles of Fictional Majors" })
-        .lastElementChild?.getAttribute("data-tip"),
-    ).toBe("Fictional One ships Jun 30, 2027");
+    const ships = within(timeline).getByRole("list", {
+      name: "Cycles of Fictional Majors",
+    }).lastElementChild as HTMLElement;
+    expect(ships.getAttribute("data-tip")).toBe(
+      "Fictional One ships Jun 30, 2027",
+    );
   });
 });
 

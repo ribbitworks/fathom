@@ -80,7 +80,8 @@ export function placeNames(
   return [...names]
     .sort((a, b) => a.x - b.x)
     .map(({ key, name, x }) => {
-      const end = x + labelWidth(name, labelPadding.block);
+      // Drawn at medium weight, kept a block's room from the next.
+      const end = x + labelWidth(name, labelPadding.block, 500);
       if (x >= first) {
         first = end;
         return { key, line: 0 as const };

@@ -294,10 +294,10 @@ describe("the timeline of release streams", () => {
     const monthTicks = ["Dec 0+31", "Jan 31+31", "Feb 62+28"];
 
     it("cuts the axis as finely as its names fit the pixels a day takes", () => {
-      // "Wed 30" needs 50 pixels in a day, "30" 22 in a week, "Sep" 29 in 28 days, and "Q1 27"
-      // 43 in 90 days.
+      // With a tick's padding and border, "Wed 30" needs 51 pixels in a day, "30" 23 in a week,
+      // "Sep" 30 in 28 days, and "Q1 27" 44 in 90 days.
       expect(
-        [50, 49.9, 22 / 7, 3.14, 29 / 28, 1.03, 43 / 90, 0.47].map(axisScale),
+        [51, 50.9, 23 / 7, 3.28, 30 / 28, 1.07, 44 / 90, 0.48].map(axisScale),
       ).toEqual([
         "days",
         "weeks",

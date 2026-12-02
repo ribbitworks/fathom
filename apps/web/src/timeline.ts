@@ -15,6 +15,7 @@ import {
   weeksWithin,
 } from "@fathom/shared";
 import type { ReactNode } from "react";
+import { characterWidth, textWidth, type Weight } from "./text-width.ts";
 import {
   lastCycleEnd,
   placingFields,
@@ -193,13 +194,16 @@ export function releaseLayer(
 // under years, quarters under half years, months under quarters, then weeks and days under months.
 export type AxisScale = "halves" | "quarters" | "months" | "weeks" | "days";
 
-// About how wide a label is at the extra-small size: a width for each character, and the padding
-// beside it, less on the axis than in a cycle or a release.
-const characterWidth = 7;
-export const labelPadding = { axis: 8, block: 12 } as const;
+// The room a label's frame takes beside its words: an axis tick's 4px of padding each side and 1px
+// border, and a cycle block's 6px each side and 3px border, the widest of the blocks named inside.
+export const labelPadding = { axis: 2 * 4 + 1, block: 2 * 6 + 3 } as const;
 
-export const labelWidth = (label: string, padding: number): number =>
-  label.length * characterWidth + padding;
+// How wide a label is at the extra-small size, as drawn at its weight, with its frame.
+export const labelWidth = (
+  label: string,
+  padding: number,
+  weight: Weight = 400,
+): number => textWidth(label, weight) + padding;
 
 // About how wide some characters are, such as the room a mark takes before a name.
 export const charactersWidth = (characters: number): number =>
@@ -374,7 +378,8 @@ export const fits = (
   label: string,
   width: number,
   padding: number = labelPadding.block,
-): boolean => width >= labelWidth(label, padding);
+  weight: Weight = 400,
+): boolean => width >= labelWidth(label, padding, weight);
 
 export interface Px {
   (days: number): string;
