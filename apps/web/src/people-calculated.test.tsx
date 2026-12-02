@@ -156,6 +156,31 @@ describe("a Calculated date", () => {
     expect(cell("p1", "f4").textContent).toContain("live Jan 10, 2027");
   });
 
+  it("is worked out as it is live from a person's live Start, when a draft moves it", async () => {
+    // Given a person whose draft moves their Start from Jan 4 to Jan 11
+    await openPeopleWith(
+      peopleHolding(
+        [
+          {
+            ...people[0],
+            draft: {
+              action: "changed",
+              changed: ["startDate"],
+              live: { values: {}, links: {}, startDate: "2027-01-04" },
+              state: "waiting",
+              madeBy: "Fictional Editor",
+              madeAt: "2026-11-06T09:00:00.000Z",
+            },
+          },
+        ],
+        fields,
+      ),
+    );
+    // Then the cell reads its drafted day, and its live day from the live Start
+    expect(cell("p1", "f10").textContent).toContain("Apr 10, 2027");
+    expect(cell("p1", "f10").textContent).toContain("live Apr 3, 2027");
+  });
+
   it("is worked out as it is live from the draft alone, without the record, and from a draft holding no days", () => {
     const kickOff = addedColumn<CellRecord, never>(
       fields[3] as Field,
