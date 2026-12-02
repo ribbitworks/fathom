@@ -8,12 +8,13 @@ import { z } from "zod";
 import { featureTeamSchema } from "./feature-teams.ts";
 import { personSchema, savedSchema } from "./people.ts";
 
+const rowsTouchedSchema = <Row extends z.ZodType>(row: Row) =>
+  z.object({ changed: z.array(row), gone: z.array(z.string()) });
+
 // A save's answer with the rows it touched: those it changed or added, and the identifiers of those
 // it saved that the table no longer shows.
 export const savedRowsSchema = <Row extends z.ZodType>(row: Row) =>
-  savedSchema.extend({
-    rows: z.object({ changed: z.array(row), gone: z.array(z.string()) }),
-  });
+  savedSchema.extend({ rows: rowsTouchedSchema(row) });
 
 export const savedPeopleSchema = savedRowsSchema(personSchema);
 
@@ -23,10 +24,9 @@ export const savedFeatureTeamsSchema = savedRowsSchema(featureTeamSchema);
 
 export type SavedFeatureTeams = z.infer<typeof savedFeatureTeamsSchema>;
 
-export interface RowsTouched<Row> {
-  changed: Row[];
-  gone: string[];
-}
+export type RowsTouched<Row> = z.infer<
+  ReturnType<typeof rowsTouchedSchema<z.ZodType<Row>>>
+>;
 
 // The rows a save touched, in the table's order: those saved, and those showing one of them, such
 // as a person naming their manager; with the identifiers of those saved the table no longer shows.

@@ -95,7 +95,6 @@ export interface PeopleAccess {
   discardDraft(actor: Actor, id: string): Promise<ChangeSetId>;
   // Sends a rejected draft for approval again, unchanged.
   resubmitDraft(actor: Actor, id: string): Promise<ChangeSetId>;
-  // A save's answer: its change set, with the table's rows it touched as the actor now sees them.
   savedRows: SavedRows<Person>;
   createField(actor: Actor, request: FieldRequest): Promise<Saved<Field>>;
   updateField(
@@ -132,7 +131,7 @@ type SavedRows<Row> = (
   actor: Actor,
   changeSetId: string | null,
   saved: readonly string[],
-) => Promise<{ changeSetId: string | null; rows: RowsTouched<Row> }>;
+) => Promise<{ changeSetId: ChangeSetId; rows: RowsTouched<Row> }>;
 
 export interface FeatureTeamAccess {
   read(actor: Actor, on?: string): Promise<FeatureTeams>;

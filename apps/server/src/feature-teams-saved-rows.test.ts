@@ -4,78 +4,39 @@
 // server: every team a save changed, as the table now shows it, the teams it no longer shows named
 // as gone, and a view of Personal details recorded as reading the table records one.
 
-import type { FeatureTeam, SavedFeatureTeams } from "@fathom/shared";
-import { isDeepStrictEqual } from "node:util";
+import type { SavedFeatureTeams } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type InjectedResponse, ok, unique } from "./test-app.ts";
+import { ok, unique } from "./test-app.ts";
 import {
   accessRecords,
   closeFeatureTeamTests,
+  drafted,
   editor,
+  liveTeam,
   person,
+  reject,
   send,
   startFeatureTeamTests,
+  teamsSeen,
   test,
 } from "./test-feature-teams.ts";
+import {
+  answeredFrom,
+  idsOf,
+  sorted,
+  unpublishedSaves,
+} from "./test-saved-rows.ts";
 
 beforeAll(startFeatureTeamTests);
 
 afterAll(closeFeatureTeamTests);
 
-// Saves as the editor, or the account given, leaving the change unpublished, as the page does.
-const save = (
-  method: "PATCH" | "POST" | "DELETE",
-  url: string,
-  body?: object,
-  who: { cookie: string } = editor,
-) => send(who, method, url, body, { publish: false });
+const save = unpublishedSaves(send, () => editor);
 
-const tableNow = async (): Promise<FeatureTeam[]> =>
-  (
-    await ok<{ teams: FeatureTeam[] }>(
-      await send(editor, "GET", "/api/feature-teams"),
-    )
-  ).teams;
+const answered = answeredFrom(() => teamsSeen());
 
-const sorted = (ids: readonly string[]) => [...ids].sort();
-
-// Makes the save given, and checks its answer against the table read before and after it: every
-// team it changed or added is answered as the table now shows it, every team it took off is gone,
-// and nothing else is gone.
-async function answered<Answer extends SavedFeatureTeams>(
-  saving: () => Promise<InjectedResponse>,
-  status = 200,
-): Promise<Answer> {
-  const before = new Map((await tableNow()).map((team) => [team.id, team]));
-  const answer = await ok<Answer>(await saving(), status);
-  const after = await tableNow();
-  const now = new Map(after.map((team) => [team.id, team]));
-  const differing = after
-    .filter((team) => !isDeepStrictEqual(team, before.get(team.id)))
-    .map(({ id }) => id);
-  expect(answer.rows.changed.map(({ id }) => id)).toEqual(
-    expect.arrayContaining(differing),
-  );
-  for (const team of answer.rows.changed) {
-    expect(team).toEqual(now.get(team.id));
-  }
-  const takenOff = [...before.keys()].filter((id) => !now.has(id));
-  expect(sorted(answer.rows.gone)).toEqual(sorted(takenOff));
-  return answer;
-}
-
-const idsOf = (answer: SavedFeatureTeams) =>
-  sorted(answer.rows.changed.map(({ id }) => id));
-
-const added = async () =>
-  (
-    await ok<{ id: string }>(
-      await save("POST", "/api/feature-teams", {
-        name: unique("Fictional Team"),
-      }),
-      201,
-    )
-  ).id;
+// A team drafted to be added, unpublished.
+const added = async () => (await drafted({}, editor, { publish: false })).id;
 
 describe("the rows feature team saves answer with", () => {
   it("answers adding a team with its row", async () => {
@@ -116,6 +77,38 @@ describe("the rows feature team saves answer with", () => {
     expect(idsOf(answer)).toEqual(sorted([first, second]));
   });
 
+  it("answers changing someone's teams in no way with no rows", async () => {
+    // Given a team someone isn't on
+    const id = await added();
+    const member = await person();
+
+    // When they leave it, then nothing is saved or answered
+    const answer = await answered(() =>
+      save("PATCH", `/api/feature-teams/members/${member}`, { remove: [id] }),
+    );
+    expect(answer).toEqual({
+      changeSetId: null,
+      rows: { changed: [], gone: [] },
+    });
+  });
+
+  it("answers discarding a live team's draft with its row as it is live", async () => {
+    // Given a live team with a draft renaming it
+    const id = await liveTeam();
+    await ok(
+      await save("PATCH", `/api/feature-teams/${id}`, {
+        name: unique("Fictional Draft"),
+      }),
+    );
+
+    // When the draft is discarded, then the answer holds its row without it
+    const answer = await answered(() =>
+      save("DELETE", `/api/feature-teams/${id}/draft`),
+    );
+    expect(idsOf(answer)).toEqual([id]);
+    expect(answer.rows.changed[0]?.draft).toBeUndefined();
+  });
+
   it("answers discarding a team only drafted to be added with it gone", async () => {
     // Given a team drafted to be added, unpublished
     const id = await added();
@@ -127,29 +120,53 @@ describe("the rows feature team saves answer with", () => {
     expect(answer.rows).toEqual({ changed: [], gone: [id] });
   });
 
-  it("records a view of Personal details as reading the table does", async () => {
-    // Given a published team, someone to join it, and a Workforce Administrator who hasn't read the
-    // table today
-    const { id } = await ok<{ id: string }>(
-      await send(editor, "POST", "/api/feature-teams", {
-        name: unique("Fictional Team"),
-      }),
-      201,
-    );
-    const member = await person();
-    const reader = await test.signedIn("workforce-administrator");
+  it("answers sending a rejected draft again with its row", async () => {
+    // Given a team whose draft was rejected
+    const { id } = await drafted();
+    await ok(await reject(id));
 
-    // When they add the person from a day, which the team's draft shows
+    // When it is sent for approval again, then the answer holds its row
+    const answer = await answered(() =>
+      save("DELETE", `/api/feature-teams/${id}/draft/rejection`),
+    );
+    expect(idsOf(answer)).toEqual([id]);
+  });
+});
+
+describe("the views feature team saves record", () => {
+  // A published team, and someone added to it by a fresh account in the role given, from the day
+  // given or from today.
+  async function joined(
+    role: "workforce-administrator" | "feature-lead",
+    from?: string,
+  ) {
+    const { id } = await drafted();
+    const member = await person();
+    const reader = await test.signedIn(role);
     await ok(
       await save(
         "PATCH",
         `/api/feature-teams/${id}`,
-        { add: [member], from: "2025-02-03" },
+        { add: [member], ...(from === undefined ? {} : { from }) },
         reader,
       ),
     );
+    return reader;
+  }
 
-    // Then the view is recorded, as reading the table records it
+  it("records a view of Personal details for a change showing its days, as reading the table does", async () => {
+    // When a Workforce Administrator, who hasn't read the table today, adds someone from a day
+    const reader = await joined("workforce-administrator", "2025-02-03");
+
+    // Then the view is recorded
     expect(await accessRecords("personal-viewed", reader.id)).toHaveLength(1);
+  });
+
+  it("records no view for a change showing no days", async () => {
+    // When a Feature Lead, who can't give a day, adds someone
+    const reader = await joined("feature-lead");
+
+    // Then no view is recorded
+    expect(await accessRecords("personal-viewed", reader.id)).toEqual([]);
   });
 });
