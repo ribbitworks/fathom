@@ -36,6 +36,8 @@ interface Drawn {
   edit: Map<string, unknown>;
   menuRow: string | undefined;
   editingRow: number | undefined;
+  // The rows drawn, by index, as a table drawing only those in view moves them.
+  shownRows: string;
   rows: Map<string, DrawnRow>;
 }
 
@@ -63,8 +65,8 @@ const sameInputs = (
   before.size === now.size &&
   [...now].every(([key, value]) => Object.is(before.get(key), value));
 
-// Rows are reused only when the edit or the row whose menu is open has changed and nothing else has,
-// so a page drawing the table again, with whatever its cells read, draws every row. The rows those
+// Rows are reused only when the edit, the row whose menu is open or the rows in view have changed and
+// nothing else has, so a page drawing the table again, with whatever its cells read, draws every row. The rows those
 // touch, before and now, are always drawn again, as are new rows. A reused row keeps the event
 // handlers it was drawn with, which is safe as it is never one of those: each handler asks about
 // the edit only for its own cell, or for a new row. Each drawing is compared with the last one put
@@ -93,11 +95,15 @@ export function useRowReuse(state: object) {
       ): ReactNode[][] => {
         const { others, edit } = inputsOf(sources, state);
         const menuRow = openMenuKey(state);
+        const { ariaStarts, items = rows.map((_, index) => index) } = drawing;
+        const shownRows = items.join(" ");
         const last = drawn.current;
         const reusing =
           last !== undefined &&
           sameInputs(last.others, others) &&
-          (!sameInputs(last.edit, edit) || last.menuRow !== menuRow);
+          (!sameInputs(last.edit, edit) ||
+            last.menuRow !== menuRow ||
+            last.shownRows !== shownRows);
         // The rows a menu opened or closed on, drawn again as it shows or goes.
         const menuRows = new Set([last?.menuRow, menuRow]);
         // Rows not drawn this time are kept, as they were drawn, for scrolling back to them, but
@@ -112,7 +118,6 @@ export function useRowReuse(state: object) {
               )
             : [],
         );
-        const { ariaStarts, items = rows.map((_, index) => index) } = drawing;
         const drawnRows = items.map((rowIndex) => {
           const row = rows.at(rowIndex) as Row;
           const key = keyOf(row);
@@ -130,7 +135,14 @@ export function useRowReuse(state: object) {
           rowsNow.set(key, { rowIndex, ariaStart, drawn: shown });
           return shown;
         });
-        made.current = { others, edit, menuRow, editingRow, rows: rowsNow };
+        made.current = {
+          others,
+          edit,
+          menuRow,
+          editingRow,
+          shownRows,
+          rows: rowsNow,
+        };
         return drawnRows;
       },
     },
