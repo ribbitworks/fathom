@@ -26,8 +26,9 @@ import {
   type PlanChoice,
   type PlanChoices,
   planChoicesSchema,
-  planColumnsOf,
+  type PlanColumnsHeld,
   type PlanTable,
+  planColumnsIn,
   planTables,
   type Project,
   type ProjectPlan,
@@ -387,20 +388,13 @@ export const planNodes = (
     recordNode(kind, record, subject),
   );
 
-type PlanTablesColumns = Pick<ProjectPlan, (typeof planColumnsOf)[PlanTable]>;
-
 // The columns added to each table of the plan.
-export const planColumnsByTable = (plan: PlanTablesColumns) =>
-  planTables.map((table) => ({
-    table,
-    // The table is always one of the fixed tables.
-    // eslint-disable-next-line security/detect-object-injection
-    columns: plan[planColumnsOf[table]],
-  }));
+export const planColumnsByTable = (plan: PlanColumnsHeld) =>
+  planTables.map((table) => ({ table, columns: planColumnsIn(plan, table) }));
 
 // The columns added to every table of the plan, and the lists they draw on.
 export function allPlanColumns(
-  plan: PlanTablesColumns,
+  plan: PlanColumnsHeld,
 ): Pick<PlanColumns, "fields" | "lists"> {
   const columns = planColumnsByTable(plan).map(({ columns }) => columns);
   return {
@@ -448,10 +442,25 @@ export type PlanRecord =
 export const isPlanned = (record: PlanRecord): record is Feature | Activity =>
   "featureTeamId" in record;
 
-// A record of a table taking added columns, which holds their values.
-export const holdsValues = (
-  record: PlanRecord,
-): record is Feature | Activity | Proposal => "values" in record;
+// The records of each table taking added columns, which hold those columns' values.
+export interface ValuedRecords {
+  features: Feature;
+  activities: Activity;
+  proposals: Proposal;
+}
+
+// A record of a table taking added columns.
+export type Valued = ValuedRecords[PlanTable];
+
+// The kind of record each table taking added columns holds.
+export const valuedKinds = {
+  features: "feature",
+  activities: "activity",
+  proposals: "proposal",
+} as const satisfies Record<PlanTable, PlanRecordKind>;
+
+export const holdsValues = (record: PlanRecord): record is Valued =>
+  "values" in record;
 
 export type PlanRecordKind = keyof PlanAddingRequests;
 
@@ -630,7 +639,7 @@ export function releaseOfCycle(
 }
 
 export const tableChoices = (
-  plan: PlanLists & PlanTablesColumns,
+  plan: PlanLists & PlanColumnsHeld,
   picks: PlanChoices,
   streams: readonly ReleaseStream[],
   effortConversions?: EffortConversions,

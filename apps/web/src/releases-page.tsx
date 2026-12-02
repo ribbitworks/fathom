@@ -529,7 +529,7 @@ export function ReleasesPage({
     <Stack gap="md" className={classes.tablePage} onClick={onPageClick}>
       <PageHeader
         title="Releases"
-        beside={
+        tabs={
           <HeadingTabs
             id={tabsId}
             label="Releases tables"

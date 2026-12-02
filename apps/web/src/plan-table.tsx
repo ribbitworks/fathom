@@ -3,7 +3,6 @@
 // What the plan's tables share: their columns, the words for their records, and the table itself.
 
 import {
-  type Activity,
   type Choice,
   type Customer,
   activityColumnKeys,
@@ -40,6 +39,7 @@ import {
   type PlanRecordKind,
   type PlanTab,
   identifiedLabel,
+  type Valued,
 } from "./projects.ts";
 import type { Identified, IdentifiedChoice } from "./identified.ts";
 import { RecordName } from "./record-details.tsx";
@@ -106,9 +106,6 @@ export function livePlanRecords<Rec extends PlanRecord>(
       : liveRecordsBy([withLiveDates(record)], withLiveFields),
   );
 }
-
-// A record of a table taking added columns.
-export type Valued = Feature | Activity | Proposal;
 
 // A table's columns: its own in its details' groups' order, then those added to it in the order the
 // server keeps.

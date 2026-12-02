@@ -1,6 +1,6 @@
 # Working as a Product Manager
 
-As a Product Manager, you shape the plan: the features to build, the projects customers need, and the proposals that may become projects. You also add columns to Features and Activities, and approve other people's drafts of the plan, features, activities and releases, and the columns on Features, Activities and Proposals.
+As a Product Manager, you shape the plan: the features to build, the projects customers need, and the proposals that may become projects. You also add columns to Features, Activities and Proposals, and approve other people's drafts of the plan, features, activities and releases, and the columns on Features, Activities and Proposals.
 
 Your pages are **Features**, **Activities** and **Projects**, under **Plan** in the left-hand menu, and **Drafts**, under **History**.
 
@@ -68,6 +68,16 @@ As a proposal is won, lost or withdrawn, choose its new **Status** on the **Prop
 1. Select **Add milestone** or **Save**.
 
 See [Projects](projects.md#add-a-milestone-to-a-project).
+
+### Add a Column to Proposals
+
+1. On **Projects**, select the **Proposals** tab.
+1. Select **New column**, at the right of the page's heading.
+1. Type the column's **Name**.
+1. Choose its **Type**.
+1. Select **Add column**.
+
+You can fill its cells straight away. See [Projects](projects.md#add-a-column-to-proposals).
 
 ## Tie Features to Projects and Proposals
 

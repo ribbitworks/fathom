@@ -233,17 +233,26 @@ export const signedInRoute = createRoute({
 // switching to the Board and back does, doesn't open it again.
 export const linkedColumnSearch = z.uuid().optional().catch(undefined);
 
-export function useLinkedColumn(
+// A page whose tab takes no added columns lets the column go at once, so it can't open a menu once
+// another tab shows.
+export function useLinkedColumn<Search extends { column?: string | undefined }>(
   column: string | undefined,
-  drop: () => void,
+  navigate: (options: {
+    search: (shown: Search) => Search;
+    replace: boolean;
+  }) => Promise<void>,
+  takesColumns = true,
 ): LinkedColumn | undefined {
-  const [linked, setLinked] = useState(column);
+  const [linked, setLinked] = useState(takesColumns ? column : undefined);
   const dropped = useRef(false);
   useEffect(() => {
     if (column === undefined || dropped.current) return;
     dropped.current = true;
-    drop();
-  }, [column, drop]);
+    void navigate({
+      search: (shown) => ({ ...shown, column: undefined }),
+      replace: true,
+    });
+  }, [column, navigate]);
   return linked === undefined
     ? undefined
     : {

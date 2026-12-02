@@ -4,7 +4,7 @@
 // and the buttons that add a column or a record.
 
 import type { PlanMode, Show } from "@fathom/shared";
-import { Button, Group } from "@mantine/core";
+import { Button } from "@mantine/core";
 import { planModes } from "./feature-board.ts";
 import { HeadingTabs, ModeSwitch, PageHeader } from "./page-header.tsx";
 import { wordsOf } from "./plan-table.tsx";
@@ -48,6 +48,13 @@ export function PlanPageHeading({
     <PageHeader
       title={title}
       beside={
+        !tabbed &&
+        tab === "features" &&
+        onMode !== undefined && (
+          <ModeSwitch modes={planModes} mode={mode} onMode={onMode} />
+        )
+      }
+      tabs={
         tabbed ? (
           <HeadingTabs
             id={tabsId}
@@ -59,15 +66,12 @@ export function PlanPageHeading({
             tab={tab}
             onTab={onTab}
           />
-        ) : (
-          tab === "features" &&
-          onMode !== undefined && (
-            <ModeSwitch modes={planModes} mode={mode} onMode={onMode} />
-          )
-        )
+        ) : undefined
       }
       action={
-        <Group gap="xs">
+        // Given as they are, with no wrapper, since an empty one would add the heading's gap after the
+        // Export icon.
+        <>
           {editsColumns && (
             <Button
               id={newColumnId}
@@ -89,7 +93,7 @@ export function PlanPageHeading({
               New {wordsOf(tab).one}
             </Button>
           )}
-        </Group>
+        </>
       }
     />
   );

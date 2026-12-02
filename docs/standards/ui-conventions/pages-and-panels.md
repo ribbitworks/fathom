@@ -23,10 +23,11 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
 ## The Page Heading
 
 - **The row under the heading stays put:** Every page's heading is one line: the title; where the page shows its records more than one way, the switch between them, centred on the title's line; and the page's actions at the right. A page's tabs, such as Projects', also sit there, after the title.
+  - **Narrow tabs:** On a screen 768 pixels wide or narrower, a page's tabs take a line of their own under the title and the actions, on every page with tabs.
   - **A long title:** It is cut short with an ellipsis, with its whole text in a tip on pointing, or when focus lands on it from the keyboard. The heading's title can take focus but has no stop for Tab, so a page landed on, such as after removing the open one, can put focus there.
   - **No added rows:** Nothing adds a row between the heading and the search row, so the search row never shifts between pages.
-  - **Height and gap:** On every page the heading is a button's height, and the gap under it is the theme's medium spacing.
-  - **Drawn by:** `PageHeader` in `apps/web/src/page-header.tsx`. Its `beside` holds the switch, `ModeSwitch`, or the tabs, `HeadingTabs` with each tab's content in `HeadingTabPanel`, all in that file.
+  - **Height and gap:** On every page the heading is a button's height, each line of it with narrow tabs, and the gap under it is the theme's medium spacing.
+  - **Drawn by:** `PageHeader` in `apps/web/src/page-header.tsx`. Its `beside` holds the switch, `ModeSwitch`, and its `tabs` the tabs, `HeadingTabs` with each tab's content in `HeadingTabPanel`, all in that file. The narrow tabs' line is in `apps/web/src/page-header.module.css`.
     - **The theme's height:** The heading's height is the theme's `--fathom-heading-height` in `apps/web/src/theme.ts`. Each page puts the gap after it.
   - **Example:** Table and Board beside the Features heading.
 - **A page's ⋯:** A page with actions of its own, such as a private page's Rename page… and Remove page…, has a ⋯ after the Export icon at the heading's right, read as Actions for and the page's name, drawn as a side panel's ⋯ is.
@@ -128,7 +129,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
   - **Drawn by:** `FoldedList` in `apps/web/src/folded-list.tsx`, with the controls' style `foldControl` from `apps/web/src/folded-note.tsx`.
   - **Example:** A schedule's Cycles in its details on Releases.
 - **Columns follow the panel's order:** A table's default column order and its details panel's sections and rows follow one shared definition.
-  - **Drawn by:** `inGroupOrder` in `apps/web/src/record-table.ts`, from `featureColumnGroups` in `apps/web/src/feature-table.tsx`, `activityColumnGroups` in `apps/web/src/activity-table.tsx`, whose shared columns come from `planningColumns` in `apps/web/src/planning-columns.tsx`, and `customerColumnGroups` in `apps/web/src/project-grids.tsx`; on People, `columnsFor` in `apps/web/src/people-grid.tsx`, whose order Person details' Details section keeps.
+  - **Drawn by:** `inGroupOrder` in `apps/web/src/record-table.ts`, from `featureColumnGroups` in `apps/web/src/feature-table.tsx`, `activityColumnGroups` in `apps/web/src/activity-table.tsx`, whose shared columns come from `planningColumns` in `apps/web/src/planning-columns.tsx`, and `customerColumnGroups` and `proposalColumnGroups` in `apps/web/src/project-grids.tsx`; on People, `columnsFor` in `apps/web/src/people-grid.tsx`, whose order Person details' Details section keeps.
   - **Example:** Features, whose columns start Name, Status, Description, Notes, as its details' Details section does; Projects' Customers tab, whose columns run Name, Description, Notes, Projects, Proposals, Features.
 - **Actions on a list in a panel:** Actions on a list inside a details panel sit under the list, at its left, as outlined buttons without an icon, the main one first. They sit where the next item would go, and the list's heading stays plain, like every other section's.
   - **Pickers:** A picker that adds to the list, such as a feature team's Add member, is such an action: an outlined button under the list that opens the picker.

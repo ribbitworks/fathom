@@ -6,10 +6,11 @@
 import {
   type ColumnValueMap,
   type PlanColumns,
-  planColumnsOf,
+  planColumnsIn,
   type PlanTable,
   noColumnValues,
   type ProjectPlan,
+  withPlanColumnsIn,
 } from "@fathom/shared";
 import { withCellChange } from "./added-columns.ts";
 import type { CellChange, CellSource } from "./cell-kinds.tsx";
@@ -31,11 +32,8 @@ export const withPlanColumns =
     plan: ProjectPlan,
     change: (columns: PlanColumns) => Partial<PlanColumns>,
   ): ProjectPlan => {
-    // The table is always one of the fixed tables.
-    // eslint-disable-next-line security/detect-object-injection
-    const key = planColumnsOf[table];
-    // eslint-disable-next-line security/detect-object-injection
-    return { ...plan, [key]: { ...plan[key], ...change(plan[key]) } };
+    const columns = planColumnsIn(plan, table);
+    return withPlanColumnsIn(plan, table, { ...columns, ...change(columns) });
   };
 
 // A draft waiting for the server to save it, holding no live values; one of a record holding added
