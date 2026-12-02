@@ -23,6 +23,7 @@ import {
   draftTotal,
   heldBack,
   joined,
+  lastMaker,
   linkedGroups,
   mayDecide,
   noDrafts,
@@ -71,6 +72,30 @@ describe("who changed each value several drafts change", () => {
         { key: "colour", drafts: [] },
       ]),
     ).toEqual({ name: "Later Editor" });
+  });
+});
+
+describe("who one draft standing for several is credited to", () => {
+  it("is whoever last changed one, with the role they acted as", () => {
+    const earlier = {
+      madeBy: "Earlier Editor",
+      madeAs: "Engineering Manager",
+      madeAt: "2027-01-01T09:00:00Z",
+    };
+    const later = {
+      madeBy: "Later Editor",
+      madeAs: "Engineering Director",
+      madeAt: "2027-01-02T09:00:00Z",
+    };
+
+    expect(lastMaker([later, earlier])).toEqual({
+      madeBy: "Later Editor",
+      madeAs: "Engineering Director",
+    });
+  });
+
+  it("is Fathom itself for none", () => {
+    expect(lastMaker([])).toEqual({ madeBy: null, madeAs: undefined });
   });
 });
 

@@ -16,6 +16,7 @@ import {
   decidable,
   differingKeys,
   type DraftSelection,
+  lastMaker,
   latestDraft,
   noDrafts,
 } from "./drafts.ts";
@@ -115,13 +116,11 @@ function partsDraft(
   changedParts: readonly { key: string; drafts: readonly RecordDraft[] }[],
   live: StreamValues,
 ): GridDraft & { live: StreamValues } {
-  const last = latestDraft(parts);
   return {
     action: "changed",
     state: waitingIn(parts) ? "waiting" : "rejected",
     changed: changedParts.map(({ key }) => key),
-    madeBy: last.madeBy,
-    madeAs: last.madeAs,
+    ...lastMaker(parts),
     changedBy: creditedBy(changedParts),
     unpublished: parts.every(({ unpublished }) => unpublished === true),
     needsOtherApprover: parts.some(

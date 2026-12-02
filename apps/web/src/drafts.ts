@@ -513,6 +513,18 @@ export function latestDraft<Draft extends { madeAt?: string | null }>(
   );
 }
 
+// Who a draft standing for several drafts, such as a row's for its parts', is credited to.
+export function lastMaker(
+  drafts: readonly {
+    madeAt?: string | null;
+    madeBy: string | null;
+    madeAs?: string | null | undefined;
+  }[],
+): { madeBy: string | null; madeAs: string | null | undefined } {
+  const last = latestDraft(drafts);
+  return { madeBy: last?.madeBy ?? null, madeAs: last?.madeAs };
+}
+
 // Who changed each value of a row whose values several drafts change, such as a schedule's row its
 // patterns' and releases' drafts change: whoever last changed a draft changing it.
 export const creditedBy = (
