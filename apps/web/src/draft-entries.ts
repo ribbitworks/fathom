@@ -26,9 +26,7 @@ import {
   type Person,
   type PersonDraft,
   type PlanChoices,
-  planColumnsOf,
   type PlanningSettingsShown,
-  planTables,
   type ProjectPlan,
   type RecordDraft,
   type RecordType,
@@ -55,6 +53,7 @@ import { planDraftFields } from "./project-grids.tsx";
 import {
   allPlanColumns,
   listedPlanRecords,
+  planColumnsByTable,
   planNodes,
   tableChoices,
 } from "./projects.ts";
@@ -638,18 +637,16 @@ export function entriesOf(read: DraftReads): Entry[] {
       : teamEntries(read.teams, read.chartPeople)),
     ...(planData === undefined
       ? []
-      : planTables.flatMap((table) => {
-          // The table is always one of the fixed tables.
-          // eslint-disable-next-line security/detect-object-injection
-          const columns = planData[planColumnsOf[table]];
-          return columnEntries(
+      : planColumnsByTable(planData).flatMap(({ table, columns }) =>
+          columnEntries(
             columns,
             columns.lists,
+            // The table is always one of the fixed tables.
             // eslint-disable-next-line security/detect-object-injection
             (name) => `${name} on ${columnTablePolicies[table].name}`,
             table,
-          );
-        })),
+          ),
+        )),
     ...(planData === undefined || read.choices === undefined
       ? []
       : planEntries(planData, read.choices, streams)),

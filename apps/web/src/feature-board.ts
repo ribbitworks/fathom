@@ -20,7 +20,7 @@ import { formatMonth } from "./day-formats.ts";
 import { monthQuarters, quarterPeriod, quarterSteps } from "./month-strip.ts";
 import { cycleChoiceId } from "./projects.ts";
 import type { ViewPart } from "./table-controls.tsx";
-import { namedChoice } from "./view-choices.ts";
+import { hiddenUnlessShown, namedChoice } from "./view-choices.ts";
 import type { View } from "./table-view.ts";
 import { includesCycle, keptReleases } from "./releases.ts";
 
@@ -75,6 +75,32 @@ export const finishedWords = {
   label: "Show done and cancelled",
   records: "Done and cancelled features",
 } as const;
+
+// The features the Board shows, leaving out done and cancelled ones unless its view shows them, each
+// by its status as the Draft view shows it, and the view's choice to show them. The live versions
+// come from the caller, which keeps these rules free of the tables' components.
+export function boardFeatures(
+  features: readonly Feature[],
+  statuses: readonly { id: string; meaning?: Meaning | null | undefined }[],
+  view: View,
+  liveFeatures: (features: readonly Feature[]) => Feature[],
+) {
+  const live =
+    view.show === "live"
+      ? new Map(liveFeatures(features).map((one) => [one.id, one]))
+      : undefined;
+  return hiddenUnlessShown({
+    rows: features,
+    hidden: (feature) => {
+      const shown = live === undefined ? feature : live.get(feature.id);
+      return shown !== undefined && finishedOnBoard(shown, statuses);
+    },
+    choice: finishedChoice,
+    label: finishedWords.label,
+    records: finishedWords.records,
+    view,
+  });
+}
 
 // The Board's columns as an address names them: a schedule's cycles, or months of one schedule's
 // features, never both, so a view kept from it is one the server takes.

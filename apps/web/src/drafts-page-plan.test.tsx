@@ -356,6 +356,9 @@ describe("the Drafts page", () => {
     expect(await entries()).toEqual([
       "Fictional Migration, Draft | Changed | Waiting | Name from Fictional Move to Fictional Migration | Activity | Features and releases | Fictional Editor | Oct 30, 2026 | ",
     ]);
+    expect(await showOn("Fictional Migration", "Activities")).toBe(
+      "/go/activity/7",
+    );
   });
 
   it("tries the plan's records again when they could not be loaded", async () => {

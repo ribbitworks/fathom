@@ -36,6 +36,9 @@ export const planSubjects = {
     `the release ${release} in ${stream}`,
 };
 
+// What a reader who doesn't see a release is told one is.
+export const unseenRelease = "a release";
+
 export const shipsBeforeStart =
   "A release cannot ship before its first cycle starts";
 

@@ -4,7 +4,7 @@
 // with Features' permissions. Part of the data access layer.
 
 import { activities } from "@fathom/db";
-import { projectSubjects, unseenProject } from "@fathom/shared";
+import { activityOwnerSubject, projectSubjects } from "@fathom/shared";
 import { planningRefers, releaseCalled } from "./release-kinds.ts";
 import type { Recorded } from "./draft-records.ts";
 import {
@@ -13,18 +13,23 @@ import {
   shownVersion,
 } from "./record-state.ts";
 
+const ownerId = (id: unknown) => (typeof id === "string" ? id : null);
+
 // What an activity belongs to: its release, with its schedule, since releases are seen with
-// Features; its project by name only to a reader of the plan, else "a project".
+// Features; its project by name only to a reader of the plan, else as a decision names it.
 export const activityOwnerCalled = (
   state: RecordsState,
   activity: Recorded,
   readsPlan: boolean,
-) =>
-  typeof activity.projectId === "string"
-    ? readsPlan
-      ? String(shownVersion(state, "project", activity.projectId)?.name)
-      : unseenProject
-    : releaseCalled(state, String(activity.releaseId));
+) => {
+  const projectId = ownerId(activity.projectId);
+  return projectId !== null && readsPlan
+    ? String(shownVersion(state, "project", projectId)?.name)
+    : activityOwnerSubject(
+        { projectId, releaseId: ownerId(activity.releaseId) },
+        (releaseId) => releaseCalled(state, releaseId),
+      );
+};
 
 // An activity holds a feature's planning fields and refers to the same lists and feature teams; its
 // name is unique within its project or its release.

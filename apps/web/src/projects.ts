@@ -9,6 +9,7 @@ import {
   withSchedule,
   type Choice,
   type Activity,
+  activityOwnerSubject,
   type ActivityRequest,
   type Customer,
   type CustomerRequest,
@@ -39,7 +40,6 @@ import {
   type RemovalReasonRequest,
   savedSchema,
   scopeHistorySchema,
-  unseenProject,
   unseenRelease,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
@@ -296,16 +296,15 @@ const scheduledReleases = (streams: readonly ReleaseStream[]) =>
     })),
   );
 
-// What an activity is of, as the server names it in a decision, the same for every reader.
-const activityOwner = (
-  { projectId, releaseId }: Activity,
-  streams: readonly ReleaseStream[],
-) =>
-  projectId === null
-    ? (scheduledReleases(streams).find(
-        ({ release }) => release.id === releaseId,
-      )?.name ?? unseenRelease)
-    : unseenProject;
+// What an activity is of in a decision. "a release" is only this page's stand-in until the streams
+// are read; the server always names an activity's release with its schedule.
+const activityOwner = (activity: Activity, streams: readonly ReleaseStream[]) =>
+  activityOwnerSubject(
+    activity,
+    (releaseId) =>
+      scheduledReleases(streams).find(({ release }) => release.id === releaseId)
+        ?.name ?? unseenRelease,
+  );
 
 // Every customer, proposal, project, milestone, feature, and activity, named as decisions name
 // them, and as the Drafts table names them.
@@ -364,6 +363,22 @@ export function listedPlanRecords(
   ];
 }
 
+const planRecordsOf = (
+  plan: PlanLists,
+): Readonly<Record<PlanRecordKind, readonly PlanRecord[]>> => ({
+  customer: plan.customers,
+  project: plan.projects,
+  proposal: plan.proposals,
+  milestone: allMilestones(plan),
+  feature: plan.features,
+  activity: plan.activities,
+});
+
+export const holdsPlanRecord = (plan: PlanLists, id: string) =>
+  Object.values(planRecordsOf(plan)).some((records) =>
+    records.some((record) => record.id === id),
+  );
+
 export const planNodes = (
   plan: PlanLists,
   streams: readonly ReleaseStream[],
@@ -372,16 +387,22 @@ export const planNodes = (
     recordNode(kind, record, subject),
   );
 
+type PlanTablesColumns = Pick<ProjectPlan, (typeof planColumnsOf)[PlanTable]>;
+
+// The columns added to each table of the plan.
+export const planColumnsByTable = (plan: PlanTablesColumns) =>
+  planTables.map((table) => ({
+    table,
+    // The table is always one of the fixed tables.
+    // eslint-disable-next-line security/detect-object-injection
+    columns: plan[planColumnsOf[table]],
+  }));
+
 // The columns added to every table of the plan, and the lists they draw on.
 export function allPlanColumns(
-  plan: Pick<ProjectPlan, (typeof planColumnsOf)[PlanTable]>,
+  plan: PlanTablesColumns,
 ): Pick<PlanColumns, "fields" | "lists"> {
-  const columns = planTables.map(
-    (table) =>
-      // The table is always one of the fixed tables.
-      // eslint-disable-next-line security/detect-object-injection
-      plan[planColumnsOf[table]],
-  );
+  const columns = planColumnsByTable(plan).map(({ columns }) => columns);
   return {
     fields: columns.flatMap(({ fields }) => fields),
     lists: [
