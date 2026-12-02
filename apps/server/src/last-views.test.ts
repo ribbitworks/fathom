@@ -39,7 +39,11 @@ const lastOf = async (cookie: string, page: keyof LastViews) =>
 
 const peopleView = {
   table: "people",
-  definition: { search: "fictional", sort: ["-preferredName"] },
+  definition: {
+    search: "fictional",
+    sort: ["-preferredName"],
+    onTimeline: ["40000000-0000-4000-8000-000000000001.3"],
+  },
 };
 
 describe("the last view of a page", () => {

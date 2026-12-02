@@ -16,6 +16,7 @@ import {
 import { useLocalStorage } from "@mantine/hooks";
 import {
   type CSSProperties,
+  type ReactNode,
   useCallback,
   useEffect,
   useId,
@@ -56,7 +57,8 @@ import {
   TimelineStrip,
 } from "./timeline-strip.tsx";
 
-type Preset = "all" | "year" | "half" | "quarter" | "month" | "week" | "days";
+export type Preset =
+  "all" | "year" | "half" | "quarter" | "month" | "week" | "days";
 
 // Each zoom offered, with how many days it shows across the view, so a wider screen shows each day
 // wider, and how its axis is cut, naming its own period above the next smaller one. All shows the
@@ -76,10 +78,6 @@ const presets: readonly {
   { value: "days", label: "Days", shows: 14, scale: "days" },
 ];
 
-const yearPreset = presets.find(
-  ({ value }) => value === "year",
-) as (typeof presets)[number];
-
 // Zooming in or out shows a third less, or half as much again; never less than two weeks.
 const zoomStep = 1.5;
 const leastShown = 14;
@@ -87,11 +85,12 @@ const leastShown = 14;
 // The zoom kept: an offered zoom, or how many days the view shows after zooming in or out.
 type Zoom = Preset | number;
 
-// The offered zoom kept, Year when the zoom kept is not one, or none after zooming in or out.
-const presetOf = (zoom: Zoom) =>
-  typeof zoom === "number"
-    ? undefined
-    : (presets.find(({ value }) => value === zoom) ?? yearPreset);
+// The offered zoom kept, or none after zooming in or out.
+const presetOf = (zoom: Zoom) => presets.find(({ value }) => value === zoom);
+
+// Whether a zoom kept is one the timeline knows: an offered one, or a number of days.
+const known = (zoom: unknown): zoom is Zoom =>
+  typeof zoom === "number" || presets.some(({ value }) => value === zoom);
 
 // How many days the view shows at a zoom, no more than the whole timeline.
 const shownDays = (zoom: Zoom, days: number): number =>
@@ -144,6 +143,8 @@ export function TimelineView({
   onOpen,
   rows,
   spanWhileEmpty,
+  defaultZoom = "year",
+  empty,
 }: {
   title: string;
   // Where the zoom is kept in the browser.
@@ -155,19 +156,28 @@ export function TimelineView({
   layerForm: ReleaseLayerForm;
   // Opens the record a mark of the release layer stands for, which makes each mark a button.
   onOpen?: ((record: LayerRecord) => void) | undefined;
-  // The view's own rows, under the release layer, with the days they cover.
-  rows?: (RowGroup & { range: DayRange }) | undefined;
+  // The view's own rows, under the release layer, with the days they cover, none where none has a
+  // day, as a table's timeline of rows with no dates.
+  rows?: (RowGroup & { range?: DayRange | undefined }) | undefined;
   // The days the timeline spans while it draws nothing.
   spanWhileEmpty?: DayRange | undefined;
+  // The zoom it opens at until the reader picks one, such as All for a table's timeline, which
+  // frames the whole months holding its rows.
+  defaultZoom?: Preset;
+  // What it shows under its title while it has no rows and nothing else to draw, in place of
+  // nothing at all.
+  empty?: ReactNode;
 }) {
   const titleId = useId();
   const scroller = useRef<HTMLDivElement>(null);
-  const [zoom, setZoom] = useLocalStorage<Zoom>({
+  const [kept, setZoom] = useLocalStorage<Zoom>({
     key: zoomKey,
-    defaultValue: "year",
-    // Read before the view is first drawn, so it opens at the zoom kept, not at Year first.
+    defaultValue: defaultZoom,
+    // Read before the view is first drawn, so it opens at the zoom kept, not at its own first.
     getInitialValueInEffect: false,
   });
+  // A zoom kept that the timeline no longer offers opens at the view's own.
+  const zoom = known(kept) ? kept : defaultZoom;
   // The tracks' width in the view, known once the view is drawn.
   const [room, setRoom] = useState<number>();
   // None while today is held a sixth of the way across, until the reader scrolls.
@@ -189,7 +199,7 @@ export function TimelineView({
         spannedRanges(
           [
             dayRange(layerRange?.first, layerRange?.last),
-            dayRange(rows?.range.first, rows?.range.last),
+            dayRange(rows?.range?.first, rows?.range?.last),
           ],
           dayRange(spanWhileEmpty?.first, spanWhileEmpty?.last),
         ),
@@ -198,8 +208,8 @@ export function TimelineView({
     [
       layerRange?.first,
       layerRange?.last,
-      rows?.range.first,
-      rows?.range.last,
+      rows?.range?.first,
+      rows?.range?.last,
       spanWhileEmpty?.first,
       spanWhileEmpty?.last,
       today,
@@ -257,7 +267,17 @@ export function TimelineView({
     () => (dayWidth === undefined ? undefined : pxAt(dayWidth)),
     [dayWidth],
   );
-  if (frame === undefined) return null;
+  if (frame === undefined) {
+    const noRows = rows === undefined || rows.rows.length === 0;
+    return empty === undefined || !noRows ? null : (
+      <section aria-labelledby={titleId} className={classes.timelineSection}>
+        <Text component="h2" id={titleId} fz="md" fw={600} mt={0} mb="xs">
+          {title}
+        </Text>
+        {empty}
+      </section>
+    );
+  }
   const placed = px === undefined ? undefined : { px, room: room as number };
   // Scrolls the day given a sixth of the way across, as far as the timeline goes, and holds the day
   // then in the middle while zooming.

@@ -27,6 +27,25 @@ export const emptyTableWords = (
     ? `No matching ${table.noun}`
     : (table.none ?? `No ${table.noun} yet`);
 
+// The words a view shows while it shows nothing, dimmed, with what goes under them, such as a link
+// to where the first record is made.
+export function EmptyLine({
+  words,
+  below,
+}: {
+  words: string;
+  below?: ReactNode;
+}) {
+  return (
+    <div className={classes.recordNoneWords}>
+      <Text component="span" fz="sm" c="dimmed">
+        {words}
+      </Text>
+      {below}
+    </div>
+  );
+}
+
 export function EmptyTableRow({
   span,
   table,
@@ -53,12 +72,10 @@ export function EmptyTableRow({
         aria-colspan={ariaSpan}
         className={classes.recordNone}
       >
-        <div className={classes.recordNoneWords}>
-          <Text component="span" fz="sm" c="dimmed">
-            {emptyTableWords(table, leavesOut)}
-          </Text>
-          {!leavesOut && below}
-        </div>
+        <EmptyLine
+          words={emptyTableWords(table, leavesOut)}
+          below={leavesOut ? undefined : below}
+        />
       </Table.Td>
     </Table.Tr>
   );

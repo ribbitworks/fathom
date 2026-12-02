@@ -259,6 +259,17 @@ export {
   type ViewChoices,
 } from "./views.ts";
 export {
+  entriesOf,
+  rowsShown,
+  type TimelineEntry,
+  timelineLimit,
+  timelineOf,
+  timelineRef,
+  withAll,
+  withoutRow,
+  withRow,
+} from "./timeline-rows.ts";
+export {
   allChartLevels,
   type CardPart,
   cardPartSchema,

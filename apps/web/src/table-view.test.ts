@@ -358,6 +358,28 @@ describe("a view's order of columns", () => {
   });
 });
 
+describe("a view's timeline", () => {
+  it("is read from and written to the address in the order added, leaving out an empty one", () => {
+    expect(viewFrom({ onTimeline: ["P-2.1", "P-1.0"] }).onTimeline).toEqual([
+      "P-2.1",
+      "P-1.0",
+    ]);
+    expect(viewFrom({ onTimeline: [] })).not.toHaveProperty("onTimeline");
+    expect(
+      searchFor({ ...emptyView, onTimeline: ["P-2.1"] }).onTimeline,
+    ).toEqual(["P-2.1"]);
+    expect(searchFor(emptyView)).not.toHaveProperty("onTimeline");
+  });
+
+  it("sets the view apart, so Clear view empties it, and is kept whatever columns the table has", () => {
+    const withRows = { ...emptyView, onTimeline: ["P-2.1"] };
+    expect(setsApart(withRows)).toBe(true);
+    expect(knownView(withRows, [{ key: "name" }]).onTimeline).toEqual([
+      "P-2.1",
+    ]);
+  });
+});
+
 describe("a view's hidden columns", () => {
   const ordered = ["name", "code", "colour", "size"].map((key) => ({ key }));
 

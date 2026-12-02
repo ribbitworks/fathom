@@ -51,9 +51,9 @@ export interface TimelineFrame {
 
 const monthStart = (day: string) => `${monthOf(day)}-01`;
 
-const earliest = (days: readonly string[]) =>
+export const earliest = (days: readonly string[]) =>
   days.reduce((a, b) => (a < b ? a : b));
-const latest = (days: readonly string[]) =>
+export const latest = (days: readonly string[]) =>
   days.reduce((a, b) => (a > b ? a : b));
 
 // The days a timeline spans: those of what it draws, or, while it draws nothing, the days given, so

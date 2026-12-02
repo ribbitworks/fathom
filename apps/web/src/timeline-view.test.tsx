@@ -24,6 +24,7 @@ import {
 import { recordDraft, testTheme } from "./test-support.tsx";
 import type { ReleaseLayerForm } from "./release-layer.tsx";
 import type { DayRange, TimelineRow } from "./timeline.ts";
+import { EmptyLine } from "./empty-table.tsx";
 import { TimelineView } from "./timeline-view.tsx";
 
 // The view leaves 540 pixels for the tracks beside the rows' labels, and Month shows 180 days
@@ -585,7 +586,7 @@ describe("the release layer's forms", () => {
           "timelineCycle timelineCycleBlock",
           "timelineCycle timelineCycleAlternate",
           "timelineStreamEnd",
-          "timelineShips",
+          "timelineDiamond timelineShips",
         ],
       },
     ]);
@@ -621,5 +622,105 @@ describe("today", () => {
       { selector: "span" },
     );
     expect(named.className).toContain("mantine-VisuallyHidden-root");
+  });
+});
+
+describe("a view's own start", () => {
+  it.each([
+    ["none is kept", undefined],
+    ["the zoom kept isn't one it offers", '"fortnight"'],
+  ])("opens at the zoom the view sets when %s", (_case, stored) => {
+    if (stored === undefined) localStorage.removeItem(zoomKey);
+    else localStorage.setItem(zoomKey, stored);
+    render(
+      <MantineProvider theme={testTheme}>
+        <TimelineView
+          title="Fictional Timeline"
+          zoomKey={zoomKey}
+          layerForm="releases"
+          defaultZoom="all"
+          rows={{
+            name: "Fictional rows",
+            range: { first: "2027-01-04", last: "2027-03-01" },
+            rows: [],
+          }}
+          today="2027-02-01"
+        />
+      </MantineProvider>,
+    );
+    expect(
+      screen.getByRole<HTMLInputElement>("radio", { name: "All" }).checked,
+    ).toBe(true);
+  });
+
+  it("draws rows with no dates on empty lanes, framed as it is told, rather than its empty state", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <TimelineView
+          title="Fictional Timeline"
+          zoomKey={zoomKey}
+          layerForm="releases"
+          today="2027-02-01"
+          rows={{
+            name: "Fictional rows",
+            rows: [
+              { id: "undated", label: "Fictional Undated", lanes: () => null },
+            ],
+          }}
+          spanWhileEmpty={{ first: "2027-01-01", last: "2027-12-31" }}
+          empty={<EmptyLine words="No people on the timeline yet" />}
+        />
+      </MantineProvider>,
+    );
+    expect(screen.getByText("Fictional Undated")).toBeDefined();
+    expect(screen.queryByText("No people on the timeline yet")).toBeNull();
+  });
+
+  it("draws nothing, not its empty state, while its rows have no dates and nothing frames them", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <TimelineView
+          title="Fictional Timeline"
+          zoomKey={zoomKey}
+          layerForm="releases"
+          today="2027-02-01"
+          rows={{
+            name: "Fictional rows",
+            rows: [
+              { id: "undated", label: "Fictional Undated", lanes: () => null },
+            ],
+          }}
+          empty={<EmptyLine words="No people on the timeline yet" />}
+        />
+      </MantineProvider>,
+    );
+    expect(screen.queryByRole("region")).toBeNull();
+  });
+
+  it("shows the empty state it gives while it draws nothing, under its title", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <TimelineView
+          title="Fictional Timeline"
+          zoomKey={zoomKey}
+          layerForm="releases"
+          today="2027-02-01"
+          empty={
+            <EmptyLine
+              words="No people on the timeline yet"
+              below={<a href="#add">Add all 9 people</a>}
+            />
+          }
+        />
+      </MantineProvider>,
+    );
+    const timeline = screen.getByRole("region", { name: "Fictional Timeline" });
+    expect(
+      within(timeline).getByText("No people on the timeline yet"),
+    ).toBeDefined();
+    expect(
+      within(timeline).getByRole("link", { name: "Add all 9 people" }),
+    ).toBeDefined();
+    expect(within(timeline).queryByRole("radio")).toBeNull();
   });
 });
