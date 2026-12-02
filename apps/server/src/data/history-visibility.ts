@@ -72,7 +72,7 @@ import {
   seenSets,
   strings,
 } from "./history-names.ts";
-import { madeInOrder, placeOf } from "./history-order.ts";
+import { madeInOrder } from "./history-order.ts";
 import { ownPrivateChanges } from "./private-history.ts";
 
 // Configuration is seen by those who may open the configuration pages, and people by those who may
@@ -179,40 +179,49 @@ export async function readRejected(
     rejections.map(({ id }) => [id, []]),
   );
   const rejection = alias(changes, "rejection");
+  const rejectionSet = alias(changeSets, "rejection_set");
   const live = alias(changes, "live");
+  const liveSet = alias(changeSets, "live_set");
+  // Where a change stands in the order changes were made, as madeInOrder sorts them.
+  const placeOfChange = sql`(${changeSets.madeAt}, ${changes.id})`;
+  const placeOfRejection = sql`(${rejectionSet.madeAt}, ${rejection.id})`;
+  const placeOfLive = sql`(${liveSet.madeAt}, ${live.id})`;
   for (const chunk of inChunks(rejections.map(({ id }) => id))) {
     const sinceLive = await database
       .select({ rejectionId: rejection.id, change: changes })
       .from(changes)
+      .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
       .innerJoin(
         rejection,
         and(
           eq(rejection.recordType, changes.recordType),
           eq(rejection.recordId, changes.recordId),
-          or(
-            sql`${placeOf(changes)} < ${placeOf(rejection)}`,
-            eq(changes.changeSetId, rejection.changeSetId),
-          ),
         ),
       )
+      .innerJoin(rejectionSet, eq(rejectionSet.id, rejection.changeSetId))
       .where(
         and(
           inArray(rejection.id, chunk),
+          or(
+            sql`${placeOfChange} < ${placeOfRejection}`,
+            eq(changes.changeSetId, rejection.changeSetId),
+          ),
           eq(changes.draft, true),
           ne(changes.field, rejectedField),
           notExists(
             database
               .select({ one: sql`1` })
               .from(live)
+              .innerJoin(liveSet, eq(liveSet.id, live.changeSetId))
               .where(
                 and(
                   eq(live.recordType, changes.recordType),
                   eq(live.recordId, changes.recordId),
                   eq(live.field, changes.field),
                   eq(live.draft, false),
-                  sql`${placeOf(live)} > ${placeOf(changes)}`,
+                  sql`${placeOfLive} > ${placeOfChange}`,
                   or(
-                    sql`${placeOf(live)} < ${placeOf(rejection)}`,
+                    sql`${placeOfLive} < ${placeOfRejection}`,
                     eq(live.changeSetId, rejection.changeSetId),
                   ),
                 ),
@@ -220,7 +229,7 @@ export async function readRejected(
           ),
         ),
       )
-      .orderBy(rejection.id, sql`${placeOf(changes)}`);
+      .orderBy(rejection.id, ...madeInOrder);
     for (const { rejectionId, change } of sinceLive) {
       found.get(rejectionId)?.push(change);
     }

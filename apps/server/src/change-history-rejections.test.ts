@@ -163,8 +163,9 @@ it("judges a reason by a change made before its rejection though saved after it"
     })
     .returning({ id: changeSets.id });
 
-  // When the draft's change in the second column is saved after the rejection but made before it,
-  // as the copy of a private change set a record gone parts keeps its original's time
+  // When the draft's change in the second column is saved after the rejection but made before it.
+  // Only a record gone parting a private change set saves one so, which no route can time against a
+  // rejection, so the copy is written straight to the history.
   await test.connection.insert(changes).values({
     changeSetId: String(copy?.id),
     recordType: "person",
