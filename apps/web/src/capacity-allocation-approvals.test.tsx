@@ -203,6 +203,48 @@ describe("an allocation draft", () => {
     expect(menu.textContent).toContain("Checkout 25% from Mar 2027");
   });
 
+  it("says each of a row's drafts in its menu, and why each was rejected, naming its work", async () => {
+    const rejected = (reason: string) => ({
+      state: "rejected" as const,
+      reason,
+      madeBy: "Fictional Manager",
+      madeAt: null,
+    });
+    const both = onSearch({
+      action: "deleted",
+      months: {},
+      ...rejected("Search is done"),
+    });
+    open(approves, {
+      ...both,
+      allocations: both.allocations.map((allocation) =>
+        allocation.id === "a-1"
+          ? {
+              ...allocation,
+              draft: {
+                action: "changed" as const,
+                months: { "2027-03": 25, "2027-04": 50, "2027-05": null },
+                ...rejected("Checkout needs more"),
+              },
+            }
+          : allocation,
+      ),
+    });
+    await grid();
+    const [more] = within(rowOf("Casey Fictional")).getAllByRole("button", {
+      name: "Actions for Casey Fictional",
+    });
+    await userEvent.click(more as HTMLElement);
+    const menu = await screen.findByRole("menu");
+    expect(menu.textContent).toContain(
+      "Reason: Checkout: Checkout needs more; Search: Search is done",
+    );
+    expect(menu.textContent).toContain(
+      "Checkout 25% in Mar 2027; 50% in Apr 2027, by Fictional Manager",
+    );
+    expect(menu.textContent).toContain("Search taken off");
+  });
+
   it("is read again once decided, so the grid shows the decision", async () => {
     open();
     const reads = () =>

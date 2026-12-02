@@ -65,12 +65,17 @@ export const runWords = ({ from, to, percentage }: AllocationRun): string =>
         : `${formatMonth(from)} to ${formatMonth(to)}`
   }, ${String(percentage)}%`;
 
-// A run as a phrase, its percentage and months set apart, such as "50% from Dec 2026".
+// A run as a phrase, its percentage and months set apart, such as "50% from Dec 2026" or "25% in
+// Mar 2027".
 export const runPhrase = ({ from, to, percentage }: AllocationRun): Phrase => [
   { value: `${String(percentage)}%` },
-  " from ",
-  { value: formatMonth(from) },
-  ...(to === undefined ? [] : [" to ", { value: formatMonth(to) }]),
+  ...(from === to
+    ? [" in ", { value: formatMonth(from) }]
+    : [
+        " from ",
+        { value: formatMonth(from) },
+        ...(to === undefined ? [] : [" to ", { value: formatMonth(to) }]),
+      ]),
 ];
 
 // The ids of the buttons opening Change and End, which focus goes back to once they close.
