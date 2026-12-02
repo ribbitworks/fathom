@@ -58,6 +58,17 @@ export const projectRequest = (project: Project): ProjectRequest => ({
   featureIds: project.featureIds,
 });
 
+// The added columns' values a save sends: only those the change names, since the server keeps those
+// not named.
+const columnValuesChanged = (change: CellChange = {}) => ({
+  values: change.values ?? {},
+  ...eachColumnValueMap<RequestedColumnValues>(
+    // The map is one of the change's own.
+    // eslint-disable-next-line security/detect-object-injection
+    (map) => change[map] ?? {},
+  ),
+});
+
 export const proposalRequest = (proposal: Proposal): ProposalRequest => ({
   name: proposal.name,
   externalId: proposal.externalId,
@@ -66,6 +77,7 @@ export const proposalRequest = (proposal: Proposal): ProposalRequest => ({
   customerIds: proposal.customerIds,
   statusId: proposal.statusId,
   featureIds: proposal.featureIds,
+  ...columnValuesChanged(),
 });
 
 export const milestoneRequest = (milestone: Milestone): MilestoneRequest => ({
@@ -120,12 +132,7 @@ export const planningRequest = (
   featureTeamId,
   description,
   note,
-  values: change.values ?? {},
-  ...eachColumnValueMap<RequestedColumnValues>(
-    // The map is one of the change's own.
-    // eslint-disable-next-line security/detect-object-injection
-    (map) => change[map] ?? {},
-  ),
+  ...columnValuesChanged(change),
 });
 
 // What saving a feature sends: its planning fields, its customers, and its target as a stream and
@@ -284,6 +291,8 @@ const planRecordOperations: Readonly<
       statusId: "",
       featureIds: [],
       removalReasons: {},
+      values: {},
+      links: {},
     },
     all: (plan) => plan.proposals,
     withAll: (plan, records) => ({

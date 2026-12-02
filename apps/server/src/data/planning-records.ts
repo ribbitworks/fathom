@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The planning fields features and activities share, and the status every record of the plan with
-// one is given, as requests make them. Part of the data access layer.
+// The planning fields features and activities share, the values in added columns that they and
+// proposals hold, and the status every record of the plan with one is given, as requests make them.
+// Part of the data access layer.
 
 import type {
   ActivityRequest,
@@ -9,6 +10,7 @@ import type {
   ColumnTable,
   FeatureRequest,
   Meaning,
+  SomeRequestedColumnValues,
 } from "@fathom/shared";
 import { columnsWithAdded } from "./added-columns.ts";
 import { checkBuiltInChoice, firstOfferedOrRefused } from "./built-in-lists.ts";
@@ -19,9 +21,14 @@ import { checkTeamsForFeatures } from "./feature-team-removals.ts";
 import { askedColumnValues, choicesAskedFor } from "./person-fields.ts";
 import { keptNote } from "./records.ts";
 
-type PlanningTable = Exclude<ColumnTable, "people">;
+type PlanTable = Exclude<ColumnTable, "people">;
 
 type PlanningRequest = FeatureRequest | ActivityRequest;
+
+// A request naming a record's values in added columns, as each table of the plan takes them.
+type ValuesRequest = SomeRequestedColumnValues & {
+  values?: Readonly<Record<string, readonly string[]>> | undefined;
+};
 
 type StatusList = Extract<
   BuiltInList,
@@ -77,7 +84,7 @@ export function readOnce<Asked extends unknown[], Value>(
 }
 
 // Each built-in choice a batch of records asks for, read once however many of them ask for it.
-export const choiceReads = (transaction: Transaction) => ({
+const choiceReads = (transaction: Transaction) => ({
   status: readOnce(
     (list: StatusList, asked: string | undefined, had: unknown) =>
       statusFor(transaction, list, asked, had),
@@ -86,8 +93,6 @@ export const choiceReads = (transaction: Transaction) => ({
     optionalChoice(transaction, list, asked, had),
   ),
 });
-
-export type ChoiceReads = ReturnType<typeof choiceReads>;
 
 // A choice of a built-in list a record need not have: none, or one offered or the record already has.
 async function optionalChoice(
@@ -100,19 +105,16 @@ async function optionalChoice(
   return asked;
 }
 
-// What the features or activities a request makes are checked against, read once for all of them:
-// their feature teams, their table's columns, live or drafted to be added as the editor sees them,
-// and the choices they name, with the transaction that checks the records they link to.
-export async function planningReads(
+// What the values a request gives records of a table of the plan are checked against, read once for
+// all of them: the table's columns, live or drafted to be added as the editor sees them, and the
+// choices they name, with the transaction that checks the records they link to, and the built-in
+// choices the records name.
+export async function columnReads(
   transaction: Transaction,
   editor: string,
-  table: PlanningTable,
-  requests: readonly PlanningRequest[],
+  table: PlanTable,
+  requests: readonly ValuesRequest[],
 ) {
-  await checkTeamsForFeatures(
-    transaction,
-    requests.map(({ featureTeamId }) => featureTeamId),
-  );
   const reader: Reader = transaction;
   return {
     reader,
@@ -122,18 +124,43 @@ export async function planningReads(
   };
 }
 
-export type PlanningReads = Awaited<ReturnType<typeof planningReads>>;
+export type ColumnReads = Awaited<ReturnType<typeof columnReads>>;
+
+// A record's values in its table's added columns, as a request makes them, from the version shown,
+// if any. Those a request names replace those it has, each checked against its column, and every
+// required column must then hold one.
+export const columnValuesAsked = (
+  { reader, columns, known }: ColumnReads,
+  request: ValuesRequest,
+  current?: Recorded,
+): Promise<Recorded> =>
+  askedColumnValues(reader, columns, known, request, current);
+
+// What the features or activities a request makes are checked against, read once for all of them:
+// their feature teams, and what their values are checked against.
+export async function planningReads(
+  transaction: Transaction,
+  editor: string,
+  table: "features" | "activities",
+  requests: readonly PlanningRequest[],
+): Promise<ColumnReads> {
+  await checkTeamsForFeatures(
+    transaction,
+    requests.map(({ featureTeamId }) => featureTeamId),
+  );
+  return columnReads(transaction, editor, table, requests);
+}
 
 // A feature's or an activity's planning fields and column values, as a request makes them, from
-// the version shown, if any. Those a request names replace those it has, each checked against its
-// column, and every required column must then hold one.
+// the version shown, if any.
 export async function planningRecord(
-  { reader, columns, known, choices }: PlanningReads,
+  reads: ColumnReads,
   request: PlanningRequest,
   current?: Recorded,
 ): Promise<Recorded> {
+  const { choices } = reads;
   return {
-    ...(await askedColumnValues(reader, columns, known, request, current)),
+    ...(await columnValuesAsked(reads, request, current)),
     name: request.name,
     statusId: await choices.status(
       "feature-statuses",

@@ -19,6 +19,7 @@ const columnsPaths: Readonly<Record<ColumnTable, string>> = {
   people: "/api/people/columns",
   features: "/api/features/columns",
   activities: "/api/activities/columns",
+  proposals: "/api/proposals/columns",
 };
 
 const columnPath = (id: string, table: ColumnTable) =>

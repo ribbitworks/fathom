@@ -77,7 +77,7 @@ export interface ColumnSettings {
 }
 
 // What every type of column holding one value does with its values, beyond People: planned hires'
-// values, features' and activities' values, and each person's value kept in its own map and row,
+// values, features', activities' and proposals' values, and each person's value kept in its own map and row,
 // changed by a draft, recorded in the change history, and recorded as removed when its column is
 // deleted.
 export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
@@ -109,6 +109,7 @@ export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
     test().signedIn([
       ...startingRoles["workforce-administrator"].permissions,
       "features:edit",
+      "plan:edit",
     ]);
 
   describe(`${kind.type} columns' values`, () => {
@@ -297,6 +298,22 @@ export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
         (one) => one.name === name,
       ) as Activity;
       expect(valuesOf(activity)).toEqual({ [fieldId]: kind.value });
+    });
+
+    it.runIf(onPlan)("are kept with a proposal", async () => {
+      const { id: fieldId } = await column((await editsPlan()).cookie, {
+        table: "proposals",
+      });
+      const planner = await test().signedIn("product-manager");
+      const name = unique("Fictional Proposal");
+      const { plan } = await ok<{ plan: ProjectPlan }>(
+        await send(planner.cookie, "POST", "/api/proposals", {
+          records: [{ name, ...valued({ [fieldId]: kind.value }) }],
+        }),
+        201,
+      );
+      const proposal = plan.proposals.find((one) => one.name === name);
+      expect(valuesOf(proposal)).toEqual({ [fieldId]: kind.value });
     });
 
     it("are recorded as removed when their column is deleted, leaving no row", async () => {

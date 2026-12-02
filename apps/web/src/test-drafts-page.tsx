@@ -123,6 +123,7 @@ export const noPlan = () =>
     canEditFeatures: false,
     featureColumns: noFeatureColumns,
     activities: [],
+    proposalColumns: noFeatureColumns,
     activityColumns: noFeatureColumns,
   });
 export const noPlanChoices = () =>

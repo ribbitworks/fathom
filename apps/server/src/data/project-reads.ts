@@ -12,6 +12,7 @@ import {
   type FeatureColumns,
   type FeatureDraft,
   type BuiltInList,
+  type ColumnTable,
   knownColour,
   type List,
   meaningSchema,
@@ -60,8 +61,8 @@ import { readToday } from "./settings.ts";
 
 export type PlanRecords = Omit<ProjectPlan, "canEdit" | "canEditFeatures">;
 
-// A draft of a feature, naming its added columns as a person's draft does.
-function featureDraftOf(draft: RecordDraftOut): FeatureDraft {
+// A draft of a record of a table of the plan, naming its added columns as a person's draft does.
+function columnDraftOf(draft: RecordDraftOut): FeatureDraft {
   const columnOf = (field: string) => fieldOfValue(field) ?? field;
   const inColumns = Object.entries(draft.live).flatMap(
     ([field, value]): [string, unknown][] => {
@@ -119,13 +120,13 @@ function withoutDrafts(list: List): List {
   return plain;
 }
 
-// The columns added to Features or Activities as the viewer sees them, and the lists they draw on.
+// The columns added to a table of the plan as the viewer sees them, and the lists they draw on.
 // Those lists' choices go to everyone who sees the table, so only General ones are sent, as a column
 // there may draw only on those.
-export async function planningColumnsOut(
+export async function planColumnsOut(
   transaction: Transaction,
   viewer: Actor,
-  table: "features" | "activities",
+  table: Exclude<ColumnTable, "people">,
 ): Promise<FeatureColumns> {
   const { fields, order } = await readColumnsOut(transaction, viewer, table);
   const drawnOn = new Set(
@@ -203,6 +204,24 @@ function projectOut(
   };
 }
 
+// A record's values in its table's added columns, and its draft naming them by column, as the viewer
+// sees them.
+function valuedOut(
+  state: RecordsState,
+  makers: Makers,
+  type: RecordType,
+  id: string,
+) {
+  const record = shownVersion(state, type, id) as Recorded;
+  const { draft, ...heldBy } = recordExtras(state, makers, type, id);
+  return {
+    values: Object.fromEntries(valuesOf(record)),
+    ...columnValuesOf(record),
+    ...(draft === undefined ? {} : { draft: columnDraftOf(draft) }),
+    ...heldBy,
+  };
+}
+
 // The reasons a proposal keeps for the features removed from it, by feature.
 export const reasonsOf = (
   proposal: Recorded | undefined,
@@ -225,7 +244,7 @@ function proposalOut(
     statusId: String(proposal.statusId),
     featureIds: linkedIds(proposal, "featureIds"),
     removalReasons: reasonsOf(proposal),
-    ...recordExtras(state, makers, "proposal", id),
+    ...valuedOut(state, makers, "proposal", id),
   };
 }
 
@@ -238,7 +257,6 @@ export function planningOut(
   id: string,
 ) {
   const record = shownVersion(state, type, id) as Recorded;
-  const { draft, ...heldBy } = recordExtras(state, makers, type, id);
   return {
     id,
     keyNumber: recordKeyNumber(state, type, id),
@@ -253,12 +271,9 @@ export function planningOut(
     featureTeamId: text(record.featureTeamId),
     description: text(record.description),
     note: text(record.note),
-    values: Object.fromEntries(valuesOf(record)),
-    ...columnValuesOf(record),
     staffed: staffed.drafted.has(id),
     staffedLive: staffed.live.has(id),
-    ...(draft === undefined ? {} : { draft: featureDraftOf(draft) }),
-    ...heldBy,
+    ...valuedOut(state, makers, type, id),
   };
 }
 
@@ -291,8 +306,11 @@ function activityOut(
   };
 }
 
+const noColumns: FeatureColumns = { fields: [], order: [], lists: [] };
+
 // The plan's records a reader may see: features, activities and their columns with features, and
-// the rest with the plan. Every read and every change's answer goes through it.
+// the rest, with Proposals' columns, with the plan. Every read and every change's answer goes
+// through it.
 export function seenRecords(reader: Actor, records: PlanRecords): PlanRecords {
   const seesPlan = reader.permissions.includes("plan:view");
   const seesFeatures = reader.permissions.includes("features:view");
@@ -300,14 +318,11 @@ export function seenRecords(reader: Actor, records: PlanRecords): PlanRecords {
     customers: seesPlan ? records.customers : [],
     projects: seesPlan ? records.projects : [],
     proposals: seesPlan ? records.proposals : [],
+    proposalColumns: seesPlan ? records.proposalColumns : noColumns,
     features: seesFeatures ? records.features : [],
-    featureColumns: seesFeatures
-      ? records.featureColumns
-      : { fields: [], order: [], lists: [] },
+    featureColumns: seesFeatures ? records.featureColumns : noColumns,
     activities: seesFeatures ? records.activities : [],
-    activityColumns: seesFeatures
-      ? records.activityColumns
-      : { fields: [], order: [], lists: [] },
+    activityColumns: seesFeatures ? records.activityColumns : noColumns,
   };
 }
 
@@ -396,12 +411,9 @@ export async function planOut(
     activities: inOrder(state, "activity").map((id) =>
       activityOut(state, makers, staffed, id),
     ),
-    activityColumns: await planningColumnsOut(
-      transaction,
-      viewer,
-      "activities",
-    ),
-    featureColumns: await planningColumnsOut(transaction, viewer, "features"),
+    proposalColumns: await planColumnsOut(transaction, viewer, "proposals"),
+    activityColumns: await planColumnsOut(transaction, viewer, "activities"),
+    featureColumns: await planColumnsOut(transaction, viewer, "features"),
   });
 }
 

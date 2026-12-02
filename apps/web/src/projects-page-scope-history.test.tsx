@@ -5,7 +5,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { recordDraft } from "./test-support.tsx";
+import { featureDraft, recordDraft } from "./test-support.tsx";
 import {
   proposalId,
   projectId,
@@ -45,7 +45,7 @@ describe("the Features page", () => {
             proposal({
               featureIds: [],
               removalReasons: { [first.id]: "Too costly" },
-              draft: recordDraft({
+              draft: featureDraft({
                 changed: ["featureIds", "removalReasons"],
                 live: { featureIds: [first.id], removalReasons: {} },
               }),
@@ -165,7 +165,7 @@ describe("the Features page", () => {
             proposals: [
               proposal({
                 featureIds: [],
-                draft: recordDraft({
+                draft: featureDraft({
                   changed: ["featureIds"],
                   live: { featureIds: [first.id] },
                   madeAt: null,
@@ -280,7 +280,7 @@ describe("the Features page", () => {
             proposals: [
               proposal({
                 featureIds: [],
-                draft: recordDraft({
+                draft: featureDraft({
                   changed: ["featureIds"],
                   live: { featureIds: [gone] },
                 }),

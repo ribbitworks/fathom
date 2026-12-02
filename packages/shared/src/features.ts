@@ -132,10 +132,17 @@ export const featureDraftSchema = recordDraftSchema.extend({
 
 export type FeatureDraft = z.infer<typeof featureDraftSchema>;
 
-// The planning fields a feature and an activity share, as a draft makes them.
-export const planningShape = {
+// A record of a table that takes added columns, with its values in them, as a draft makes it.
+export const valuedRecordShape = {
   ...recordShape,
   draft: featureDraftSchema.optional(),
+  values: valuesSchema,
+  ...shownColumnValues,
+};
+
+// The planning fields a feature and an activity share, as a draft makes them.
+export const planningShape = {
+  ...valuedRecordShape,
   name: z.string(),
   statusId: z.string(),
   priorityId: z.string().nullable(),
@@ -146,8 +153,6 @@ export const planningShape = {
   featureTeamId: z.string().nullable(),
   description: z.string().nullable(),
   note: z.string().nullable(),
-  values: valuesSchema,
-  ...shownColumnValues,
   // Whether any allocation gives it a month, as drafts make the allocations, and as they are live:
   // a fact about the work, seen by all who see it, though the allocations aren't.
   staffed: z.boolean(),

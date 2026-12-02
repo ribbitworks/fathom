@@ -34,10 +34,10 @@ import { refuseFeatureFieldChanges } from "./feature-field-editors.ts";
 import { milestonesOf } from "./project-kinds.ts";
 import { text } from "./reporting.ts";
 import {
-  type ChoiceReads,
-  choiceReads,
+  columnReads,
+  type ColumnReads,
+  columnValuesAsked,
   planningReads,
-  type PlanningReads,
   planningRecord,
 } from "./planning-records.ts";
 import {
@@ -268,20 +268,28 @@ export async function changeProject(
   });
 }
 
-// A proposal as a request makes it, with the owner it is given, from the version shown, if any.
+const proposalReads = (
+  transaction: Transaction,
+  maker: Actor,
+  requests: readonly ProposalRequest[],
+) => columnReads(transaction, maker.user.id, "proposals", requests);
+
+// A proposal as a request makes it, with the owner it is given, and its values in Proposals' added
+// columns, from the version shown, if any.
 async function proposalRecord(
-  choices: ChoiceReads,
+  reads: ColumnReads,
   request: ProposalRequest,
   ownerId: string | null,
   current?: Recorded,
 ) {
   return {
+    ...(await columnValuesAsked(reads, request, current)),
     name: request.name,
     externalId: request.externalId,
     link: request.link,
     ownerId,
     customerIds: request.customerIds,
-    statusId: await choices.status(
+    statusId: await reads.choices.status(
       "proposal-statuses",
       request.statusId,
       current?.statusId,
@@ -316,7 +324,7 @@ export async function changeProposal(
       "proposal",
       id,
       await proposalRecord(
-        choiceReads(transaction),
+        await proposalReads(transaction, maker, [request]),
         request,
         ownerId,
         proposal,
@@ -333,7 +341,7 @@ const featureReads = (
 
 // A feature as a request makes it: its planning fields, then its customers and target cycle.
 async function featureRecord(
-  reads: PlanningReads,
+  reads: ColumnReads,
   request: FeatureRequest,
   current?: Recorded,
 ) {
@@ -500,8 +508,8 @@ const newRecords: {
   },
   proposal: async (transaction, maker, requests) => {
     await refuseNewOwnersUnseen(transaction, maker, requests);
-    const choices = choiceReads(transaction);
-    return (request) => proposalRecord(choices, request, request.ownerId);
+    const reads = await proposalReads(transaction, maker, requests);
+    return (request) => proposalRecord(reads, request, request.ownerId);
   },
   feature: async (transaction, maker, requests) => {
     const reads = await featureReads(transaction, maker, requests);

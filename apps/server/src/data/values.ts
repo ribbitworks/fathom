@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The values of columns on people, planned hires, features, activities and private rows, and how
-// they are recorded in the change history. Part of the data access layer.
+// The values of columns on people, planned hires, features, activities, proposals and private rows,
+// and how they are recorded in the change history. Part of the data access layer.
 
 import { storedTier } from "../access.ts";
 import {
@@ -41,16 +41,25 @@ export { fieldOfValue, valueField } from "@fathom/db";
 export type FieldRow = typeof fields.$inferSelect;
 
 // The kinds of record that hold values in added columns, each in its own owner column.
-export type ValueOwner =
-  "person" | "planned-hire" | "feature" | "activity" | "private-row";
-
 const ownerColumns = {
   person: { column: fieldValues.personId, key: "personId" },
   "planned-hire": { column: fieldValues.plannedHireId, key: "plannedHireId" },
   feature: { column: fieldValues.featureId, key: "featureId" },
   activity: { column: fieldValues.activityId, key: "activityId" },
+  proposal: { column: fieldValues.proposalId, key: "proposalId" },
   "private-row": { column: fieldValues.privateRowId, key: "privateRowId" },
 } as const;
+
+export type ValueOwner = keyof typeof ownerColumns;
+
+// Each owner column of the values table, by the key a row read with ownerColumnsByKey names it.
+export const ownerColumnsByKey = Object.fromEntries(
+  Object.values(ownerColumns).map(({ column, key }) => [key, column]),
+) as {
+  [
+    Owner in ValueOwner as (typeof ownerColumns)[Owner]["key"]
+  ]: (typeof ownerColumns)[Owner]["column"];
+};
 
 // The kinds of record holding each table's added columns' values, the table's own records first.
 export const valueOwnersOf: Readonly<
@@ -59,17 +68,19 @@ export const valueOwnersOf: Readonly<
   people: ["person", "planned-hire"],
   features: ["feature"],
   activities: ["activity"],
+  proposals: ["proposal"],
 };
 
-// The tables whose records are planned work, by the one kind that alone holds their values.
-export const planningTableOf = {
+// The tables other than People, by the one kind of record that alone holds their values.
+export const soleOwnerTableOf = {
   feature: "features",
   activity: "activities",
+  proposal: "proposals",
 } as const satisfies Partial<Record<ValueOwner, ColumnTable>>;
 
-export type PlanningOwner = keyof typeof planningTableOf;
+export type SoleOwner = keyof typeof soleOwnerTableOf;
 
-export const planningOwners: readonly PlanningOwner[] = ["feature", "activity"];
+export const soleOwners = Object.keys(soleOwnerTableOf) as SoleOwner[];
 
 // The table a private page's columns are on, each column naming its page.
 export const privateTable = "private";

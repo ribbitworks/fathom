@@ -59,7 +59,7 @@ export type LinkedRecord =
   | { kind: Exclude<RecordKeyKind, "column">; keyNumber: number }
   | { kind: "column"; keyNumber: number; table: ColumnTable };
 
-// The page each kind's link opens; an added column opens on the table it is on.
+// The page each kind's link opens.
 const recordPages = {
   feature: "features",
   activity: "activities",
@@ -77,10 +77,21 @@ const recordPages = {
   role: "roles",
 } as const satisfies Record<Exclude<RecordKeyKind, "column">, GuardedPage>;
 
+// The page showing each table an added column is on; Proposals is a table of the Projects page.
+const columnPages = {
+  people: "people",
+  features: "features",
+  activities: "activities",
+  proposals: "projects",
+} as const satisfies Record<ColumnTable, GuardedPage>;
+
 export type RecordPage =
-  (typeof recordPages)[keyof typeof recordPages] | ColumnTable;
+  | (typeof recordPages)[keyof typeof recordPages]
+  | (typeof columnPages)[ColumnTable];
 
 export const recordPage = (
   found: Pick<FoundRecord, "kind" | "table">,
 ): RecordPage =>
-  found.kind === "column" ? (found.table ?? "people") : recordPages[found.kind];
+  found.kind === "column"
+    ? columnPages[found.table ?? "people"]
+    : recordPages[found.kind];

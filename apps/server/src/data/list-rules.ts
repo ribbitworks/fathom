@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The rules lists and choices keep: names taken, choices and lists in use, meanings and the
-// choices kept, choices' positions, and the lists a Features or Activities column draws on. Part of
+// choices kept, choices' positions, and the lists a column on a table of the plan draws on. Part of
 // the data access layer.
 
 import {
@@ -539,7 +539,7 @@ const generalOnlyTables = columnTables.filter(
   (table) => columnTablePolicies[table].generalOnly,
 );
 
-// The lists a column on Features or Activities draws on, built in or added, live or in a draft,
+// The lists a column on a table of the plan draws on, built in or added, live or in a draft,
 // published or not. Anyone's unpublished drafts count, since raising such a list is refused whoever's
 // draft it is, so telling readers says no more than the refusal would.
 export async function generalOnlyListIds(reader: Reader): Promise<Set<string>> {
@@ -573,13 +573,13 @@ export async function generalOnlyListIds(reader: Reader): Promise<Set<string>> {
   );
 }
 
-// Whether a column on Features or Activities draws on the list.
+// Whether a column on a table of the plan draws on the list.
 export const generalOnlyColumnDrawsOn = async (
   reader: Reader,
   listId: string,
 ): Promise<boolean> => (await generalOnlyListIds(reader)).has(listId);
 
-// Refuses a visibility other than General for a list a column on Features or Activities draws on.
+// Refuses a visibility other than General for a list a column on a table of the plan draws on.
 export async function refuseSensitivePlanningList(
   reader: Reader,
   listId: string,

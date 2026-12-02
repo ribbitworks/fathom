@@ -39,12 +39,13 @@ export const privatePagePath = ({ kind, id, pageId }: FoundPrivateRecord) =>
     ? `/mine/${pageId}`
     : `/mine/${pageId}?${new URLSearchParams({ open: id }).toString()}`;
 
-// The page each table's added columns open on.
+// The page each table's added columns open on, the column shown; Proposals', which is a table of
+// Projects, opens on that table.
 const columnPages = {
   people: "/people",
   features: "/features",
   activities: "/activities",
-} as const satisfies Record<ColumnTable, string>;
+} as const satisfies Record<Exclude<ColumnTable, "proposals">, string>;
 
 // A release stream's details on Releases.
 export const streamAddress = (streamId: string) =>
@@ -95,10 +96,9 @@ async function recordAddress(
     case "list":
       return { to: "/lists/{-$listId}", params: { listId: id } };
     case "column":
-      return {
-        to: columnPages[found.table ?? "people"],
-        search: { column: id },
-      };
+      return found.table === "proposals"
+        ? planAddress("proposals")
+        : { to: columnPages[found.table ?? "people"], search: { column: id } };
     case "account":
       return { to: "/accounts", search: { open: id } };
     case "role":

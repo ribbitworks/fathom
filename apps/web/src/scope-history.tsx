@@ -10,7 +10,6 @@ import {
   type Project,
   projectLengths,
   type Proposal,
-  type RecordDraft,
   type Show,
 } from "@fathom/shared";
 import { ActionIcon, Stack, Text } from "@mantine/core";
@@ -40,7 +39,7 @@ interface ScopeRow {
   name: string | null;
   added: boolean;
   // The draft that makes the change, for a row a draft makes.
-  draft?: RecordDraft;
+  draft?: Scoped["draft"];
   at: string | null;
   reason: string | null;
 }

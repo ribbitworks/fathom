@@ -11,7 +11,7 @@ import type { Saved, Transaction } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
 import {
   planningReads,
-  type PlanningReads,
+  type ColumnReads,
   planningRecord,
 } from "./planning-records.ts";
 import { addingPlan, changingPlan } from "./projects.ts";
@@ -21,7 +21,7 @@ import { changeableRecord, saveRecordDraft } from "./record-drafting.ts";
 // An activity as a request makes it, belonging to the release or project its reads were checked to
 // name; moving it to another clears the one it had.
 async function activityRecord(
-  reads: PlanningReads,
+  reads: ColumnReads,
   request: ActivityRequest,
   current?: Recorded,
 ): Promise<Recorded> {
@@ -37,7 +37,7 @@ async function activityReads(
   transaction: Transaction,
   maker: Actor,
   requests: readonly ActivityRequest[],
-): Promise<PlanningReads> {
+): Promise<ColumnReads> {
   for (const request of requests) {
     const problem = activityOwnerProblem(request);
     if (problem !== undefined) throw new BadRequestError(problem);

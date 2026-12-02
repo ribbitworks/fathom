@@ -181,6 +181,8 @@ const proposalRequest = (proposal: Proposal) => ({
   customerIds: proposal.customerIds,
   statusId: proposal.statusId,
   featureIds: proposal.featureIds,
+  values: {},
+  ...noColumnValues(),
 });
 
 const featureRequest = (feature: Feature): FeatureRequest => ({

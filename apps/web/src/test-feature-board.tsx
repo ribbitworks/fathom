@@ -98,6 +98,7 @@ export const plan = (features: Feature[]): ProjectPlan => ({
   customers,
   projects: [],
   proposals: [],
+  proposalColumns: noFeatureColumns,
   features,
   featureColumns: noFeatureColumns,
   activities: [],

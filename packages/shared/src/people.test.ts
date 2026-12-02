@@ -47,6 +47,9 @@ describe("editsColumnsOf", () => {
     ["features", ["features:edit", "people:view"], true],
     ["features", ["features:edit"], false],
     ["features", ["configuration:edit", "people:view"], false],
+    ["proposals", ["plan:edit", "people:view"], true],
+    ["proposals", ["plan:edit"], false],
+    ["proposals", ["features:edit", "people:view"], false],
   ] as const)("on %s, with %j, is %s", (table, permissions, expected) => {
     expect(editsColumnsOf(permissions, table)).toBe(expected);
   });
@@ -383,6 +386,8 @@ describe("link columns", () => {
     expect(linksFrom("features", "features")).toBe(true);
     expect(linksFrom("features", "people")).toBe(false);
     expect(linksFrom("activities", "features")).toBe(true);
+    expect(linksFrom("proposals", "features")).toBe(false);
+    expect(linksFrom("proposals", "people")).toBe(false);
   });
 
   it("are the only columns naming a table", () => {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The routes for the columns added to one table of planned work, under its path, such as
+// The routes for the columns added to one table of the plan, under its path, such as
 // /api/features/columns: adding, changing and removing them, and discarding and resubmitting their
 // drafts. The data access layer checks the actor's permissions.
 

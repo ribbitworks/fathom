@@ -32,11 +32,20 @@ export async function startDeciderTests() {
   const test: TestApp = await startTestApp();
   const featureEditor = await test.signedIn("feature-lead");
   const peopleEditor = await test.signedIn("workforce-administrator");
+  // Each table's records edited by one who decides none of its drafts.
+  const editors: Readonly<Record<ColumnTable, { cookie: string }>> = {
+    people: peopleEditor,
+    features: featureEditor,
+    activities: featureEditor,
+    proposals: await test.signedIn("engineering-manager"),
+  };
 
   // A web link column drafted on a table by one who edits its records.
   async function draftedColumn(table: ColumnTable): Promise<Field> {
     const response = await test.request(
-      table === "people" ? peopleEditor.cookie : featureEditor.cookie,
+      // The table is always one of the fixed tables.
+      // eslint-disable-next-line security/detect-object-injection
+      editors[table].cookie,
       "POST",
       `/api/${table}/columns`,
       { name: unique("Fictional Link"), type: "link", visibility: "general" },

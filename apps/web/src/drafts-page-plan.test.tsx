@@ -79,7 +79,9 @@ describe("the Drafts page", () => {
               statusId: "f0000000-0000-4000-8000-000000000001",
               featureIds: [],
               removalReasons: {},
-              draft: recordDraft({ action: "deleted" }),
+              values: {},
+              links: {},
+              draft: featureDraft({ action: "deleted" }),
             },
           ],
           projects: [
@@ -115,6 +117,7 @@ describe("the Drafts page", () => {
           canEditFeatures: false,
           featureColumns: noFeatureColumns,
           activities: [],
+          proposalColumns: noFeatureColumns,
           activityColumns: noFeatureColumns,
         }),
     });
@@ -181,6 +184,7 @@ describe("the Drafts page", () => {
             lists: [],
           },
           activities: [],
+          proposalColumns: noFeatureColumns,
           activityColumns: noFeatureColumns,
           canEdit: false,
           canEditFeatures: false,
@@ -213,6 +217,7 @@ describe("the Drafts page", () => {
           features: [],
           featureColumns: noFeatureColumns,
           activities: [],
+          proposalColumns: noFeatureColumns,
           activityColumns: {
             fields: [
               {
@@ -307,6 +312,7 @@ describe("the Drafts page", () => {
           canEditFeatures: false,
           featureColumns: noFeatureColumns,
           activities: [],
+          proposalColumns: noFeatureColumns,
           activityColumns: noFeatureColumns,
         }),
     });

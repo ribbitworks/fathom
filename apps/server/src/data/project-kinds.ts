@@ -95,6 +95,7 @@ export const proposalKind: RecordKind = {
   ],
   links: { customerIds: "customer", featureIds: "feature" },
   refers: { ownerId: "person", statusId: "choice" },
+  addedColumns: { owner: "proposal", table: "proposals" },
   unique: [
     { field: "name", message: "Another proposal has that name" },
     {

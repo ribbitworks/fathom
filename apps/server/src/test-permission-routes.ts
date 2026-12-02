@@ -371,24 +371,30 @@ export const routes: Route[] = [
     needs: allOf("people:edit", "people:view"),
   })),
 
-  // Features' and Activities' columns, set up by those who edit them and see people.
-  ...["features", "activities"].flatMap((table): Route[] => [
+  // The plan's tables' columns, set up by those who edit their records and see people.
+  ...(
+    [
+      ["features", "features:edit"],
+      ["activities", "features:edit"],
+      ["proposals", "plan:edit"],
+    ] as const
+  ).flatMap(([table, edits]): Route[] => [
     {
       method: "POST",
       pattern: `/api/${table}/columns`,
-      needs: allOf("features:edit", "people:view"),
+      needs: allOf(edits, "people:view"),
       body: () => ({ ...named(), type: "link", visibility: "general" }),
     },
     {
       method: "PUT",
       pattern: `/api/${table}/columns/:fieldId`,
-      needs: allOf("features:edit", "people:view"),
+      needs: allOf(edits, "people:view"),
       body: () => ({ ...named(), type: "link", visibility: "general" }),
     },
     ...["", "/draft", "/draft/rejection"].map((end): Route => ({
       method: "DELETE",
       pattern: `/api/${table}/columns/:fieldId${end}`,
-      needs: allOf("features:edit", "people:view"),
+      needs: allOf(edits, "people:view"),
     })),
   ]),
 

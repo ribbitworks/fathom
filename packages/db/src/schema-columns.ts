@@ -136,6 +136,9 @@ export const fieldValues = fathomSchema.table(
     activityId: uuid("activity_id").references(() => activities.id, {
       onDelete: "cascade",
     }),
+    proposalId: uuid("proposal_id").references(() => proposals.id, {
+      onDelete: "cascade",
+    }),
     privateRowId: uuid("private_row_id").references(() => privateRows.id, {
       onDelete: "cascade",
     }),
@@ -215,18 +218,19 @@ export const fieldValues = fathomSchema.table(
       ["date", table.date],
       ["duration", table.durationAmount],
     ] as const;
+    // Each kind of record holding values, its owner column, with the name its indexes take.
+    const owners = [
+      ["person", table.personId],
+      ["planned_hire", table.plannedHireId],
+      ["feature", table.featureId],
+      ["activity", table.activityId],
+      ["proposal", table.proposalId],
+      ["private_row", table.privateRowId],
+    ] as const;
     return [
       // Each owner's values are indexed apart, so each index holds only its own owner's rows: one row
       // for each value a column holds several of, and one row in all for a value it holds once.
-      ...(
-        [
-          ["person", table.personId],
-          ["planned_hire", table.plannedHireId],
-          ["feature", table.featureId],
-          ["activity", table.activityId],
-          ["private_row", table.privateRowId],
-        ] as const
-      ).flatMap(([owner, ownerId]) => [
+      ...owners.flatMap(([owner, ownerId]) => [
         uniqueIndex(`field_values_${owner}_choice_index`)
           .on(table.fieldId, ownerId, table.choiceId)
           .where(sql`${ownerId} IS NOT NULL`),
@@ -240,22 +244,10 @@ export const fieldValues = fathomSchema.table(
             .on(table.fieldId, ownerId)
             .where(sql`${ownerId} IS NOT NULL AND ${held} IS NOT NULL`),
         ),
+        index(`field_values_${owner}_index`)
+          .on(ownerId)
+          .where(sql`${ownerId} IS NOT NULL`),
       ]),
-      index("field_values_feature_index")
-        .on(table.featureId)
-        .where(sql`${table.featureId} IS NOT NULL`),
-      index("field_values_activity_index")
-        .on(table.activityId)
-        .where(sql`${table.activityId} IS NOT NULL`),
-      index("field_values_private_row_index")
-        .on(table.privateRowId)
-        .where(sql`${table.privateRowId} IS NOT NULL`),
-      index("field_values_person_index")
-        .on(table.personId)
-        .where(sql`${table.personId} IS NOT NULL`),
-      index("field_values_planned_hire_index")
-        .on(table.plannedHireId)
-        .where(sql`${table.plannedHireId} IS NOT NULL`),
       index("field_values_choice_index").on(table.choiceId),
       ...links.map(([kind, held]) =>
         index(`field_values_${kind}_index`)
@@ -264,7 +256,10 @@ export const fieldValues = fathomSchema.table(
       ),
       check(
         "field_values_one_owner",
-        sql`num_nonnulls(${table.personId}, ${table.plannedHireId}, ${table.featureId}, ${table.activityId}, ${table.privateRowId}) = 1`,
+        sql`num_nonnulls(${sql.join(
+          owners.map(([, ownerId]) => ownerId),
+          sql`, `,
+        )}) = 1`,
       ),
       check(
         "field_values_one_kind",

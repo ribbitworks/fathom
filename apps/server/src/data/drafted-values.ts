@@ -22,7 +22,7 @@ import {
 } from "drizzle-orm";
 import { columnTableOf } from "@fathom/shared";
 import { typeHolding } from "./column-types.ts";
-import { planningOwners, valueOwnersOf } from "./values.ts";
+import { soleOwners, valueOwnersOf } from "./values.ts";
 
 // The IDs asked for that another row of the ID column already has, ignoring letter case: a person's
 // Employee ID or a planned hire's requisition, live or as a draft makes it, published or not. A live
@@ -162,7 +162,7 @@ export async function draftsUse(
                   ? notReplacedBy("planned-hire", table.recordId, editor)
                   : undefined,
               ),
-              ...planningOwners.map((recordType) =>
+              ...soleOwners.map((recordType) =>
                 and(
                   eq(table.recordType, recordType),
                   holdsChoice(table.fields, use.choice),

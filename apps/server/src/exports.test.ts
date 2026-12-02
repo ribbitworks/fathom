@@ -250,10 +250,14 @@ describe("recording an export", () => {
     ).toEqual({ exported: "People", personalColumns: ["Start"] });
   });
 
-  it.each(["features", "activities"] as const)(
+  it.each([
+    ["features", ["features:view"]],
+    ["activities", ["features:view"]],
+    ["proposals", ["plan:view"]],
+  ] as const)(
     "records nothing for %s, whose columns are all General",
-    async (table) => {
-      const reader = await test.signedIn(["features:view"]);
+    async (table, permissions) => {
+      const reader = await test.signedIn(permissions);
       const response = await exported(reader.cookie, ["name"], table);
       expect(response.json()).toEqual({ recorded: false });
     },
@@ -294,6 +298,7 @@ describe("who may record an export", () => {
     ["people", ["plan:view"]],
     ["features", ["plan:view"]],
     ["activities", ["plan:view"]],
+    ["proposals", ["features:view"]],
   ] as const)(
     "refuses an export of %s to a role that doesn't see it",
     async (table, permissions) => {

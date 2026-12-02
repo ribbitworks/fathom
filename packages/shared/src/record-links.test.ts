@@ -34,6 +34,10 @@ describe("the page a record opens on", () => {
     expect(recordPage({ kind: "column", table: "people" })).toBe("people");
   });
 
+  it("opens a column on Proposals on Projects, whose table Proposals is", () => {
+    expect(recordPage({ kind: "column", table: "proposals" })).toBe("projects");
+  });
+
   it("opens an added column named without its table on People", () => {
     expect(recordPage({ kind: "column" })).toBe("people");
   });

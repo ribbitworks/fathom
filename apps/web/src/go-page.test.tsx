@@ -155,6 +155,16 @@ describe("a link to a record found", () => {
     },
   );
 
+  it("opens a column on Proposals on Projects' Proposals table", async () => {
+    const { history } = await follow("/go/column/4", {
+      "GET /api/go/column/4": found("column", { table: "proposals" }),
+    });
+    await waitFor(() => {
+      expect(history.location.pathname).toBe("/projects");
+    });
+    expect(history.location.search).toBe("?tab=proposals");
+  });
+
   it("opens an added column that names no table on People", async () => {
     const { history } = await follow("/go/column/4", {
       "GET /api/go/column/4": found("column", {}),

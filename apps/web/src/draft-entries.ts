@@ -590,6 +590,7 @@ type PlanTable = Exclude<ColumnTable, "people">;
 const planColumns: Record<PlanTable, (plan: ProjectPlan) => FeatureColumns> = {
   features: (plan) => plan.featureColumns,
   activities: (plan) => plan.activityColumns,
+  proposals: (plan) => plan.proposalColumns,
 };
 
 const planTables = columnTables.filter(
