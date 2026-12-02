@@ -439,3 +439,19 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
     - The person's row shows the feature at 50% from the current month on, each with a hollow yellow dot before it.
     - A light green Live row sits under it.
   - **Notes:**
+
+- [ ] `D067` Point at the same person's cell two months ahead.
+  - **Expected:**
+    - A pencil shows at the cell's right, and only in that cell.
+    - Its tip names the person and the month, such as "New allocation for … from Feb 2027".
+  - **Notes:**
+
+- [ ] `501C` Select the pencil.
+  - **Expected:** **New allocation** opens beside the table, with **From** reading that month, and the person's name still in view at the table's left.
+  - **Notes:**
+
+- [ ] `B40E` Select **Cancel**, then press Enter.
+  - **Expected:**
+    - **New allocation** opens again from the same month.
+    - Pressing Esc twice closes the list, then the form, and the table stays on the same months.
+  - **Notes:**

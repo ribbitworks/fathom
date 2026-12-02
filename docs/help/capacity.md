@@ -115,11 +115,11 @@ You're done when the team shows in the cell, with a dot for your draft.
 
 If your role allocates people, such as an Engineering Manager or Director:
 
-1. In **Allocations**, point at the person's row, and select its **⋯**.
-1. Select **New allocation**. The form opens beside the table, with the person filled in.
+1. In **Allocations**, point at the person's cell in the month to start from, and select its pencil, or select the cell and press Enter. To start from the current month instead, select the row's **⋯**, then **New allocation**.
+1. The form opens beside the table, with the person filled in.
 1. Under **Work**, choose a feature or an activity. Features come first, then activities, each with its feature team under it, and an activity's release or project first.
 1. Under **Percentage**, choose the share of each month it takes. It starts at **100%**.
-1. **From** starts on the current month, or, for a planned hire expected later, the month it's expected. Type another month to change it, such as `2027-03`.
+1. **From** starts on the month you chose, or, from the row's menu, on the current month, or the month a planned hire is expected. Type another month to change it, such as `2027-03`.
 1. Under **To (optional)**, type the last month, or leave it empty for no end.
 1. Select **Add**.
 

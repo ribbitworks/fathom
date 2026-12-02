@@ -55,3 +55,41 @@ test("refuses New allocation with no work, then saves a feature chosen as a draf
   expect((await saved).ok()).toBe(true);
   await expect(form).toHaveCount(0);
 });
+
+test("opens New allocation from a month's pencil, from that month, and Enter on the cell after", async ({
+  page,
+}) => {
+  // Given a person's month cell, pointed at
+  const grid = page.getByRole("grid", { name: "Allocations by month" });
+  await expect(grid).toBeVisible();
+  const row = grid.getByRole("row").nth(2);
+  const pencil = row
+    .getByRole("button", { name: /^New allocation for .* from / })
+    .nth(2);
+  const label = String(await pencil.getAttribute("aria-label"));
+  const month = label.slice(label.lastIndexOf(" from ") + " from ".length);
+  await pencil.locator("xpath=ancestor::td").hover();
+
+  // When its pencil is selected
+  await pencil.click();
+
+  // Then New allocation opens from that month, its cursor in Work
+  const form = page.getByRole("region", { name: "New allocation" });
+  await expect(form.getByRole("combobox", { name: "Work" })).toBeFocused();
+  const from = await form.getByLabel("From", { exact: true }).inputValue();
+  expect(
+    new Date(`${from}-01T12:00:00Z`).toLocaleString("en", {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    }),
+  ).toBe(month);
+
+  // And once it's cancelled, Enter on the cell, which has focus again, opens it again
+  await form.getByRole("button", { name: "Cancel" }).click();
+  await expect(form).toHaveCount(0);
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("region", { name: "New allocation" }),
+  ).toBeVisible();
+});
