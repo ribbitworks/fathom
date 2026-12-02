@@ -53,6 +53,12 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **No row header:** There is no row header at the left: the slot before the first value keeps the draft's dot.
   - **Drawn by:** `RowControls` and `MoreButton` in `apps/web/src/row-controls.tsx`, placed by `nameCellControls` in `apps/web/src/row-menus.tsx` in the column its table names as `nameColumn`, the menu's items by `recordActionItems` there, from the rule `recordMenuOffer` in `apps/web/src/menu-offer.ts`, with the draft's `discardable` mark. The record's details come from the table's `showDetails`, and its own items from its `menuItems`, given where focus goes after them as `focusBack` (the row's cell, or the panel's ⋯) and where the menu is, which a dialog's `useDialogState` in `apps/web/src/dialog-actions.tsx` takes when it opens. `MenuAtPoint` in `apps/web/src/app-menu.tsx` draws the menu beside the pointer, and a card's `CardMenu` uses it too.
   - **Example:** On People, point at any row, or right-click its Start cell.
+- **Column widths:** Each column starts as wide as what it holds, up to about 30 characters, and never follows typing.
+  - **The name column:** The column naming each record, such as Role on Roles, starts as wide as its longest name shown, from 12 to 24 characters, with room for the row's controls. A longer name is cut with "…".
+  - **Room to spare:** Goes to the columns whose values are cut, or else to the ⋯ column, never to the name column.
+  - **Set widths:** A width a person sets wins and is kept in the view; Reset width brings back the start.
+  - **Drawn by:** `columnWidth` and `tableWidths` in `apps/web/src/grid-layout.ts`, with set widths in `useColumnWidths` in `apps/web/src/column-widths.ts`.
+  - **Example:** On Roles, the Role column ends just after Workforce Administrator, and Description takes the rest.
 - **Moving columns:** Anyone who sees a table can move any of its columns, built-in or added. A new table is drawn by the shared table, so its columns move too.
   - **Part of the view:** Column order, hiding, freezing and widths are part of the view, never a draft. So each user has their own, and nothing needs approval.
   - **Kept and cleared:** They are kept in the address, saved views and [the last view](#tables), and cleared by Clear all and Clear view. Every view starts from the table's own order.

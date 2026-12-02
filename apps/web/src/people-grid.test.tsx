@@ -16,7 +16,7 @@ import { columnWidth } from "./grid-layout.ts";
 import { emptyView } from "./table-view.ts";
 import { formatDay } from "./day-formats.ts";
 import { draftMarkChars, factBoxChars } from "./status-mark.tsx";
-import { noop, positions, testTheme } from "./test-support.tsx";
+import { noop, positions, startingWidths, testTheme } from "./test-support.tsx";
 import { peopleActions, site, sites } from "./test-people-grid.tsx";
 
 describe("the order of the columns", () => {
@@ -118,8 +118,7 @@ describe("how wide each column is", () => {
       />
     </MantineProvider>
   );
-  const nameChars = () =>
-    document.querySelector("col")?.style.getPropertyValue("--cell-chars");
+  const nameWidth = () => startingWidths()[0];
   const choice = (label: string, retired = false) => ({
     id: label,
     label,
@@ -137,14 +136,14 @@ describe("how wide each column is", () => {
     const { rerender } = render(
       grid([person("p1", "Hana Fictional"), person("p2", "Ian")]),
     );
-    expect(nameChars()).toBe("18");
+    expect(nameWidth()).toContain("max(18ch,");
     rerender(
       grid([
         person("p1", "Hana Fictional With A Much Longer Name"),
         person("p2", "Ian"),
       ]),
     );
-    expect(nameChars()).toBe("18");
+    expect(nameWidth()).toContain("max(18ch,");
   });
 
   it("fits a column drawing on a list to its longest choice, retired ones included, however many a cell may hold", () => {
@@ -152,8 +151,8 @@ describe("how wide each column is", () => {
       ...sites,
       choices: [choice("Harbour"), choice("Lighthouse Point", true)],
     };
-    expect(widthOf(site, list)).toEqual({ cells: 16, header: 4 });
-    expect(widthOf({ ...site, multiple: true }, list)).toEqual({
+    expect(widthOf(site, list)).toMatchObject({ cells: 16, header: 4 });
+    expect(widthOf({ ...site, multiple: true }, list)).toMatchObject({
       cells: 16,
       header: 4,
     });
@@ -217,7 +216,7 @@ describe("how wide each column is", () => {
 
   it("fits a text column with no values to its header", () => {
     const [name] = columnsFor([], [], [], false);
-    expect(name && columnWidth(name, new Map())).toEqual({
+    expect(name && columnWidth(name, new Map())).toMatchObject({
       cells: 0,
       header: 4,
     });
@@ -227,7 +226,7 @@ describe("how wide each column is", () => {
     const long = "L".repeat(40);
     expect(
       widthOf({ ...site, name: long }, { ...sites, choices: [choice(long)] }),
-    ).toEqual({ cells: 30, header: 30 });
+    ).toMatchObject({ cells: 30, header: 30 });
   });
 });
 

@@ -539,6 +539,14 @@ export const waiting = {
 
 export const noop = () => undefined;
 
+// The width each column of the table shown starts at, as the table's style holds it.
+export function startingWidths(): string[] {
+  const table = document.querySelector("table") as HTMLElement;
+  return [...document.querySelectorAll("col")].map((_col, index) =>
+    table.style.getPropertyValue(`--column-width-${String(index)}`),
+  );
+}
+
 // The built-in Positions list, with the one position the fictional people have.
 export const positions: List = {
   id: "positions",
