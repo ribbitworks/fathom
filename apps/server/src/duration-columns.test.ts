@@ -93,6 +93,17 @@ describe("adding Duration columns", () => {
     });
   });
 
+  it("keeps its unit once approved", async () => {
+    const { cookie } = await editor();
+    const { id } = await durationColumn(cookie);
+    const { fields } = await ok<{ fields: Field[] }>(
+      await send(cookie, "GET", "/api/people"),
+    );
+    const approved = fields.find((field) => field.id === id);
+    expect(approved?.draft).toBeUndefined();
+    expect(approved?.unit).toBe("wk");
+  });
+
   it("refuses one with no unit, and a unit on another type", async () => {
     const { cookie } = await editor();
     for (const [settings, refusal] of [
