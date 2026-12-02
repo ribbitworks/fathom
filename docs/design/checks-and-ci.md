@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/workflows/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-02"
 ---
 
 # Checks and CI
@@ -152,7 +152,7 @@ flowchart TD
     Free -- No --> Wait["Waiting to run a check, naming the turns' holders; it looks again each second"]
     Wait --> Free
     Free -- Yes --> Run["Runs the jobs side by side"]
-    Run --> Limit{"Did each job end within FATHOM_CHECK_JOB_SECONDS, 900 seconds unless set?"}
+    Run --> Limit{"Did each job end within FATHOM_CHECK_JOB_SECONDS, 1,800 seconds unless set?"}
     Limit -- No --> Stopped["The job's process group is stopped, its output shown, and it counts as Stopped"]
     Limit -- Yes --> Results["Each job's output, then a table of each one's result and seconds"]
     Stopped --> Results
@@ -174,7 +174,7 @@ This chart is part of [The Local Check](#the-local-check), which also draws the 
   - **Two at once:** the server's and the web app's tests alone, side by side, slowed each by about a third. A whole `pnpm test:changed` took 489 seconds beside the UI tests and other copies' checks, against 483 alone.
   - **Two turns:** both mean two copies finish sooner side by side than in turn, and three pairs of runs had no failures from load, so two copies hold turns at once.
 - **Test databases:** no more than 8 test database servers start at once on one computer.
-- **Time limit:** a check stops a job still running after 15 minutes, shows its output up to then, and fails it as Stopped, so a hung job never holds a turn for long. `FATHOM_CHECK_JOB_SECONDS` sets another limit.
+- **Time limit:** a check stops a job still running after 30 minutes, shows its output up to then, and fails it as Stopped, so a hung job never holds a turn for long. Every package's tests after a change to a shared package took 898 seconds beside other copies' checks, so the limit is twice that. `FATHOM_CHECK_JOB_SECONDS` sets another limit.
   - `pnpm test:changed`, `pnpm test:packages` and `pnpm test`, run alone or within a check, stop each pnpm step they run past the same limit, naming the step, and fail.
   - A step stopped, by the limit or by the check stopping it, has every process it started killed if it hasn't ended two seconds later.
 - **Slots and tickets:** they're files in a folder under the system's temporary folder, which only that account on the computer can use. A slot is held until the work is done.
@@ -278,7 +278,7 @@ flowchart TD
     Free -- No --> Wait["Waiting to run a check, naming the turns' holders; it looks again each second"]
     Wait --> Free
     Free -- Yes --> Run["Runs the jobs side by side"]
-    Run --> Limit{"Did each job end within FATHOM_CHECK_JOB_SECONDS, 900 seconds unless set?"}
+    Run --> Limit{"Did each job end within FATHOM_CHECK_JOB_SECONDS, 1,800 seconds unless set?"}
     Limit -- No --> Stopped["The job's process group is stopped, its output shown, and it counts as Stopped"]
     Limit -- Yes --> Results["Each job's output, then a table of each one's result and seconds"]
     Stopped --> Results
@@ -322,7 +322,7 @@ flowchart TD
     Whole -- No --> Imported
     WholePackages --> Imported{"Is any path a script in a package's src folder, or a Help page?"}
     Imported -- Yes --> Related["vitest related: the tests importing those files, in the packages that hold or depend on them and haven't run whole, measuring the coverage of the changed source files alone"]
-    Imported -- No --> InTime{"Did each pnpm step end within FATHOM_CHECK_JOB_SECONDS, 900 seconds unless set?"}
+    Imported -- No --> InTime{"Did each pnpm step end within FATHOM_CHECK_JOB_SECONDS, 1,800 seconds unless set?"}
     Everything --> InTime
     Related --> InTime
     InTime -- No --> TooLong["The step and every process it started are stopped, naming it, and it fails"]
