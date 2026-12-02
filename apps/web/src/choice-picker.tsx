@@ -11,7 +11,6 @@ import {
   type KeyboardEvent,
   type ReactNode,
   useEffect,
-  useRef,
   useState,
 } from "react";
 import { ColouredName } from "./colour-swatch.tsx";
@@ -208,24 +207,33 @@ export function ChoicePicker({
         ]),
   ];
 
-  // Whether a choice was picked since anything was typed or the arrow keys moved, which leaves no
-  // choice highlighted, so Enter finishes.
-  const justPicked = useRef(false);
+  const turnedOff = (value: string) =>
+    options.some(
+      (option) => option.value === value && option.turnedOff !== undefined,
+    );
 
   // The list is drawn in a portal a moment after the picker, so a picker opened with words already
   // typed highlights its first match only once the list is there.
   const [list, setList] = useState<HTMLDivElement | null>(null);
 
+  // A refused choice shown again is highlighted itself, where it may be picked, never another choice
+  // whose name holds its words, so Enter and Tab keep it.
+  const refusedAt = shownRefused
+    ? shown.findIndex(({ value }) => value === initial[0] && !turnedOff(value))
+    : -1;
+
   // The first choice that matches what is typed is highlighted, so Enter or Tab picks it; with
-  // nothing typed, nothing is, so Enter finishes.
+  // nothing typed, as after a choice is picked where several can be, nothing is, so Enter finishes.
   const nothingTyped = wanted.length === 0;
   useEffect(() => {
-    if (justPicked.current || nothingTyped) {
+    if (nothingTyped || (shownRefused && refusedAt === -1)) {
       store.resetSelectedOption();
+    } else if (shownRefused) {
+      store.selectOption(refusedAt);
     } else {
       store.selectFirstOption();
     }
-  }, [search, store, nothingTyped, list]);
+  }, [search, store, nothingTyped, shownRefused, refusedAt, list]);
 
   const toggled = (value: string) =>
     picked.includes(value)
@@ -233,11 +241,6 @@ export function ChoicePicker({
       : options
           .map((option) => option.value)
           .filter((other) => other === value || picked.includes(other));
-
-  const turnedOff = (value: string) =>
-    options.some(
-      (option) => option.value === value && option.turnedOff !== undefined,
-    );
 
   const pick = (value: string) => {
     if (turnedOff(value)) return;
@@ -252,7 +255,6 @@ export function ChoicePicker({
       onDone(value === noneValue ? [] : [value], "enter");
       return;
     }
-    justPicked.current = true;
     store.resetSelectedOption();
     setPicked(toggled(value));
     setSearch("");
@@ -265,7 +267,6 @@ export function ChoicePicker({
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (composingWord(event)) return;
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      justPicked.current = false;
       // The combobox moves on after this, so Down from nothing passes over none to the first choice.
       if (
         event.key === "ArrowDown" &&
@@ -325,7 +326,6 @@ export function ChoicePicker({
           placeholder={labels}
           autoComplete="off"
           onChange={(event) => {
-            justPicked.current = false;
             setSearch(event.currentTarget.value);
           }}
           onKeyDown={onKeyDown}

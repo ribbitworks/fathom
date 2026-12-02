@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-01"
+last_updated: "2026-12-02"
 ---
 
 # Entering and Saving Data
@@ -23,8 +23,12 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
 - **A choice with a description:** In a picker, a choice's description shows dimmed under its name. Typing finds a choice by its description too, ignoring letter case and accents, as [Finding rows](tables.md#search) does.
   - **Drawn by:** `ChoicePicker` and `OptionWords` in `apps/web/src/choice-picker.tsx`.
   - **Example:** On the Org chart, choose Feature teams, open Search's details and change its Lead: under each person's name are their position and the name of the team they're on, or whom they report to where it has none, such as Engineering Manager, reports to Mateo Quintero Reynoso under Max Munk.
+- **Highlighting:** In every picker, nothing is highlighted while nothing is typed, including once the search is emptied, until an arrow key moves to an option or the pointer points at one, so Enter finishes and keeps the value. Once something is typed, the first match is highlighted, so Enter or Tab picks it.
+  - **A refused choice:** Shown again in the box, it is highlighted itself, never another choice whose name holds its words; where it may no longer be picked, nothing is. So Enter and Tab keep it.
+  - **Drawn by:** `ChoicePicker` in `apps/web/src/choice-picker.tsx`.
+  - **Example:** On People, open a person's Reports to cell, type `Max`, then delete it: nothing is highlighted, and Enter closes the list, keeping whom they report to.
 - **Choosing none:** A picker for a value that takes one choice, and need not have one, offers the column's word for an empty value, such as None, No manager or Later, as its first option, with a line under it, until something is typed. Choosing it empties the value.
-  - **Highlighting:** Nothing is highlighted until a key is pressed or an option pointed at; once something is typed, the first match is. So none is always in sight, but Enter never picks it unasked.
+  - **Highlighting:** Nothing is highlighted until something is typed, as [Highlighting](#choices) sets out for every picker. So none is always in sight, but Enter never picks it unasked.
   - **Drawn by:** `ChoicePicker` in `apps/web/src/choice-picker.tsx`, given the word through `cellKinds` in `apps/web/src/cell-kinds.tsx` from the column's `emptyLabel`.
   - **Example:** On People, open a person's Manager cell: No manager is first.
 - **Adding from a picker:** A picker of the plan's linked records, in a details panel or a table's cell, offers New and the kind of record last, under a line, in the accent colour, with what was typed in quotes, such as New customer “Harbour Ferries”.

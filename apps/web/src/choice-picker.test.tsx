@@ -77,6 +77,82 @@ describe("picking choices", () => {
       expect(onDone).toHaveBeenCalledExactlyOnceWith(["a", "b"], "enter");
     },
   );
+
+  it("finishes with Enter, keeping what was picked, once a search is emptied", async () => {
+    // Given a picker where one can be picked, with no word for none, and a match typed
+    const onDone = vi.fn();
+    renderPicker(false, onDone);
+    await userEvent.type(screen.getByLabelText("Teams"), "alp");
+
+    // When the search is emptied and Enter pressed
+    await userEvent.keyboard("{Backspace}{Backspace}{Backspace}{Enter}");
+
+    // Then the picker finishes with Beta, as picked before
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(["b"], "enter");
+  });
+});
+
+describe("a refused choice shown again", () => {
+  // Ops's name is within DevOps's, which comes first.
+  const renderRefused = (
+    onDone: (values: string[], finish: string) => void,
+    opsTurnedOff?: string,
+  ) =>
+    render(
+      <MantineProvider theme={testTheme}>
+        <ChoicePicker
+          id="picker"
+          label="Team"
+          invalid
+          options={[
+            { value: "d", label: "DevOps" },
+            { value: "o", label: "Ops", turnedOff: opsTurnedOff },
+          ]}
+          multiple={false}
+          initial={["o"]}
+          typed=""
+          onDone={onDone}
+          onCancel={() => undefined}
+        />
+      </MantineProvider>,
+    );
+
+  it.each([
+    ["{Enter}", "enter"],
+    ["{Tab}", "next"],
+  ])(
+    "is kept with %s, not another choice whose name holds it",
+    async (key, finish) => {
+      // Given Ops, refused, shown again
+      const onDone = vi.fn();
+      renderRefused(onDone);
+      screen.getByLabelText("Team").focus();
+
+      // When the key is pressed
+      await userEvent.keyboard(key);
+
+      // Then Ops is kept
+      expect(onDone).toHaveBeenCalledExactlyOnceWith(["o"], finish);
+    },
+  );
+
+  it("highlights nothing where it may no longer be picked, so Enter keeps it", async () => {
+    // Given Ops, refused and turned off, shown again
+    const onDone = vi.fn();
+    renderRefused(onDone, "No longer offered");
+    screen.getByLabelText("Team").focus();
+
+    // When Enter is pressed
+    await userEvent.keyboard("{Enter}");
+
+    // Then nothing is highlighted, and Ops is kept
+    expect(
+      screen
+        .getAllByRole("option")
+        .some((option) => option.hasAttribute("data-combobox-selected")),
+    ).toBe(false);
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(["o"], "enter");
+  });
 });
 
 function renderOptional(
@@ -339,7 +415,7 @@ describe("keys typed before the picker has focus", () => {
   });
 
   it("picks the first match with Enter when they opened it, before anything else is typed", async () => {
-    // Given a picker of one choice opened by keys that narrow it to Beta
+    // Given a picker where one can be picked, opened by keys that narrow it to Beta
     const onDone = vi.fn();
     render(
       <MantineProvider theme={testTheme}>
