@@ -109,6 +109,7 @@ export {
   type PlanColumnsHeld,
   planColumnsOf,
   planIdNames,
+  planTableRecordKinds,
   projectSubjects,
   type Proposal,
   proposalColumnKeys,

@@ -13,7 +13,6 @@ import {
   opensWith,
   pageNeeds,
   planModeSchema,
-  planTables,
   releasesViewChoices,
   seesView,
   sharesViews,
@@ -37,6 +36,7 @@ import { lastViewsQuery } from "./last-views.ts";
 import { customerChoiceKey } from "./customer-filter.ts";
 import { ProjectsPage, projectTabSchema } from "./projects-page.tsx";
 import type { ActivitiesOf, ActivityOwner } from "./activity-list.tsx";
+import { planColumnTableOn } from "./plan-page-settings.ts";
 import { featureNamers, planAddress } from "./projects.ts";
 import { streamAddress } from "./record-links.ts";
 import {
@@ -506,7 +506,7 @@ export const projectsRoute = createRoute({
     const linkedColumn = useLinkedColumn(
       column,
       navigate,
-      planTables.some((table) => table === tab),
+      planColumnTableOn(tab ?? "projects") !== undefined,
     );
     return (
       <ProjectsPage

@@ -43,6 +43,15 @@ See [Features](features.md#plan-when-a-feature-ships).
 
 You can fill its cells straight away. See [Features](features.md#add-a-column).
 
+### Add a Column to Activities
+
+1. On **Activities**, select **New column**, at the right of the page's heading.
+1. Type the column's **Name**.
+1. Choose its **Type**.
+1. Select **Add column**.
+
+You can fill its cells straight away. See [Activities](activities.md#add-a-column).
+
 ## Keep Projects and Proposals Current
 
 Once you've made your changes, select **Publish** in the top bar.

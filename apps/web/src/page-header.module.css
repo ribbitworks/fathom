@@ -1,8 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* A page heading's own styles: its title, cut short with an ellipsis rather than taking a second
-   line, and its tabs, which take a line of their own once the page is as narrow as a side panel
-   covering it. */
+/* A page heading's own styles: its title and its tabs. */
 
 .title {
   min-width: 0;
@@ -21,8 +19,10 @@
     display: contents;
   }
 
-  /* A button's height, so the tabs' line sits as low on a page without buttons. */
+  /* A button's height, so the tabs' line sits as low on a page without buttons. No basis, so the
+     title shortens beside the actions rather than its whole width pushing them onto a line below. */
   .tabbed .title {
+    flex: 1 1 0;
     line-height: var(--fathom-heading-height);
   }
 

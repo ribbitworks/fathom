@@ -243,6 +243,13 @@ export const planColumnsOf = {
   proposals: "proposalColumns",
 } as const satisfies Record<PlanTable, keyof ProjectPlan>;
 
+// The kind of record each of the plan's tables holds, which alone holds its added columns' values.
+export const planTableRecordKinds = {
+  features: "feature",
+  activities: "activity",
+  proposals: "proposal",
+} as const satisfies Record<PlanTable, keyof PlanAddingRequests>;
+
 // The part of the plan holding the columns added to its tables.
 export type PlanColumnsHeld = Pick<
   ProjectPlan,

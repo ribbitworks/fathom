@@ -103,7 +103,7 @@ export function ModeSwitch<Mode extends string>({
   );
 }
 
-// A page's tabs, for the heading's tabs, such as Projects' tables. Arrow keys move between them.
+// A page's tabs, in its heading, such as Projects' tables. Arrow keys move between them.
 export function HeadingTabs<Tab extends string>({
   id,
   label,
