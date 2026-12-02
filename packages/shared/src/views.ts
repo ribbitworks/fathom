@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 import { daySchema } from "./days.ts";
+import { durationUnitSchema } from "./durations.ts";
 import { numberDigits, numberValueSchema } from "./numbers.ts";
 
 export const viewLengths = { name: 80 } as const;
@@ -53,6 +54,10 @@ export const filterSchema = z.object({
   to: daySchema.optional(),
   atLeast: numberValueSchema.optional(),
   atMost: numberValueSchema.optional(),
+  // For a Duration column, whose bounds are kept in calendar days: the unit each was typed in, which
+  // the filter names it in.
+  atLeastUnit: durationUnitSchema.optional(),
+  atMostUnit: durationUnitSchema.optional(),
   any: z.array(key).max(textLimit).optional(),
   empty: z.boolean().optional(),
   notEmpty: z.boolean().optional(),
