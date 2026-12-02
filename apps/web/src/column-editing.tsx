@@ -8,7 +8,7 @@
 import { removedWords } from "./removal-question.tsx";
 import type {
   ColumnTable,
-  FeatureColumns,
+  PlanColumns,
   Field,
   List,
   Permission,
@@ -38,7 +38,7 @@ type Dialog =
   | { kind: "edit"; field: Field }
   | { kind: "move"; field: Field; from: Tier };
 
-type TableColumns = Pick<FeatureColumns, "fields" | "order">;
+type TableColumns = Pick<PlanColumns, "fields" | "order">;
 
 // What a page's saving gives the columns' changes.
 type ColumnSaving<Data> = Pick<

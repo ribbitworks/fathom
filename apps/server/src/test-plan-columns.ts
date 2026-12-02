@@ -18,7 +18,7 @@ export let planner: { id: string; cookie: string };
 export let planApprover: { id: string; cookie: string };
 export let viewer: { id: string; cookie: string };
 
-export async function startFeatureColumnTests(): Promise<void> {
+export async function startPlanColumnTests(): Promise<void> {
   test = await startTestApp();
   // Edits features and configuration, so makes the lists its columns draw on.
   editor = await test.signedIn([
@@ -31,7 +31,7 @@ export async function startFeatureColumnTests(): Promise<void> {
   viewer = await test.signedIn(["plan:view", "features:view"]);
 }
 
-export async function closeFeatureColumnTests(): Promise<void> {
+export async function closePlanColumnTests(): Promise<void> {
   await test.close();
 }
 

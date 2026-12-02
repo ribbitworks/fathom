@@ -10,8 +10,8 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { errorOf, unique } from "./test-app.ts";
 import {
-  closeFeatureColumnTests,
-  startFeatureColumnTests,
+  closePlanColumnTests,
+  startPlanColumnTests,
   test,
   editor,
   columnApprover,
@@ -27,11 +27,11 @@ import {
   approveFeature,
   liveFeature,
   change,
-} from "./test-feature-columns.ts";
+} from "./test-plan-columns.ts";
 
-beforeAll(startFeatureColumnTests);
+beforeAll(startPlanColumnTests);
 
-afterAll(closeFeatureColumnTests);
+afterAll(closePlanColumnTests);
 
 describe("a feature's values", () => {
   it("holds a choice in a draft until the feature is approved", async () => {

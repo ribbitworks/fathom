@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The columns people add to People, Features, Activities and Proposals: checking a column's settings against
-// the records' values, and deleting a live column with its values. Part of the data access layer.
+// The columns people add to People, Features, Activities and Proposals: checking a column's
+// settings against the records' values, and deleting a live column with its values. Part of the
+// data access layer.
 
 import {
   activities,

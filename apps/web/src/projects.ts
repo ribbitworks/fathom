@@ -14,7 +14,7 @@ import {
   type CustomerRequest,
   type EffortConversions,
   type Feature,
-  type FeatureColumns,
+  type PlanColumns,
   featureNamerKeys,
   type FeatureProjectsRequest,
   featureProjectsRequestSchema,
@@ -399,8 +399,8 @@ export interface TableChoices {
   releases: Choice[];
   // The activities, for a page whose role sees them.
   activities?: readonly Activity[] | undefined;
-  featureColumns: FeatureColumns;
-  activityColumns: FeatureColumns;
+  featureColumns: PlanColumns;
+  activityColumns: PlanColumns;
   // The records with their drafts, whatever the view, which mark the records each lists, or the
   // features a project or proposal names, as each draft adds or takes them away.
   drafted: {

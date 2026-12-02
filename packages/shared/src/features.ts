@@ -119,9 +119,9 @@ export function featuresByMeaning<
   return byMeaning;
 }
 
-// A feature's draft, naming added columns as a person's draft does: by column, with their live
-// values held by type beside the live values of the feature's own fields.
-export const featureDraftSchema = recordDraftSchema.extend({
+// The draft of a record holding added columns' values, naming those columns as a person's draft
+// does: by column, with their live values held by type beside the live values of its own fields.
+export const valuedDraftSchema = recordDraftSchema.extend({
   live: z
     .object({
       values: valuesSchema,
@@ -130,12 +130,12 @@ export const featureDraftSchema = recordDraftSchema.extend({
     .loose(),
 });
 
-export type FeatureDraft = z.infer<typeof featureDraftSchema>;
+export type ValuedDraft = z.infer<typeof valuedDraftSchema>;
 
 // A record of a table that takes added columns, with its values in them, as a draft makes it.
 export const valuedRecordShape = {
   ...recordShape,
-  draft: featureDraftSchema.optional(),
+  draft: valuedDraftSchema.optional(),
   values: valuesSchema,
   ...shownColumnValues,
 };

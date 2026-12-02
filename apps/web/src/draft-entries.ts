@@ -9,9 +9,7 @@ import {
   type Choice,
   type ColumnTable,
   columnTablePolicies,
-  columnTables,
   type Decided,
-  type FeatureColumns,
   type DecidedKind,
   type DraftKind,
   type DraftState,
@@ -26,7 +24,9 @@ import {
   type Person,
   type PersonDraft,
   type PlanChoices,
+  planColumnsOf,
   type PlanningSettingsShown,
+  planTables,
   type ProjectPlan,
   type RecordDraft,
   type RecordType,
@@ -584,19 +584,6 @@ export interface DraftedData {
 
 const noPeople: PeopleData = { people: [], fields: [], order: [] };
 
-type PlanTable = Exclude<ColumnTable, "people">;
-
-// The columns of each table the plan holds, as the plan sends them.
-const planColumns: Record<PlanTable, (plan: ProjectPlan) => FeatureColumns> = {
-  features: (plan) => plan.featureColumns,
-  activities: (plan) => plan.activityColumns,
-  proposals: (plan) => plan.proposalColumns,
-};
-
-const planTables = columnTables.filter(
-  (table): table is PlanTable => table !== "people",
-);
-
 // Every draft read, newest first.
 export function entriesOf(read: DraftReads): Entry[] {
   const peopleData = read.people ?? noPeople;
@@ -616,7 +603,7 @@ export function entriesOf(read: DraftReads): Entry[] {
       : planTables.flatMap((table) => {
           // The table is always one of the fixed tables.
           // eslint-disable-next-line security/detect-object-injection
-          const columns = planColumns[table](planData);
+          const columns = planData[planColumnsOf[table]];
           return columnEntries(
             columns,
             columns.lists,
@@ -647,7 +634,7 @@ export function draftedOf(read: DraftReads): DraftedData {
           : planTables.flatMap(
               // The table is always one of the fixed tables.
               // eslint-disable-next-line security/detect-object-injection
-              (table) => planColumns[table](planData).fields,
+              (table) => planData[planColumnsOf[table]].fields,
             )),
       ],
       people: peopleData.people,

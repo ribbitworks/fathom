@@ -13,6 +13,12 @@ export const columnTables = [
 
 export type ColumnTable = (typeof columnTables)[number];
 
+export type PlanTable = Exclude<ColumnTable, "people">;
+
+export const planTables = columnTables.filter(
+  (table): table is PlanTable => table !== "people",
+);
+
 export const columnTableSchema = z.enum(columnTables);
 
 // The table a column is on, by the name its row records; one recorded before columns had tables is

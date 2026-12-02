@@ -36,7 +36,7 @@ import {
   recordDraft,
   serverAnswers,
   signedOut,
-  noFeatureColumns,
+  noPlanColumns,
   featureDraft,
 } from "./test-support.tsx";
 
@@ -489,10 +489,10 @@ describe("the dialog changing one cycle's length", () => {
           ],
           canEdit: false,
           canEditFeatures: false,
-          featureColumns: noFeatureColumns,
+          featureColumns: noPlanColumns,
           activities: [],
-          proposalColumns: noFeatureColumns,
-          activityColumns: noFeatureColumns,
+          proposalColumns: noPlanColumns,
+          activityColumns: noPlanColumns,
         }),
     });
     show((handlers) => (

@@ -7,7 +7,7 @@ import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import {
   fictionalUser,
-  noFeatureColumns,
+  noPlanColumns,
   renderApp,
   serverAnswers,
 } from "./test-support.tsx";
@@ -121,10 +121,10 @@ export const noPlan = () =>
     features: [],
     canEdit: false,
     canEditFeatures: false,
-    featureColumns: noFeatureColumns,
+    featureColumns: noPlanColumns,
     activities: [],
-    proposalColumns: noFeatureColumns,
-    activityColumns: noFeatureColumns,
+    proposalColumns: noPlanColumns,
+    activityColumns: noPlanColumns,
   });
 export const noPlanChoices = () =>
   Response.json({

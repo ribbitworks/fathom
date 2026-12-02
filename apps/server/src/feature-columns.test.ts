@@ -5,14 +5,14 @@
 
 import { drafts, lists } from "@fathom/db";
 import type { Field } from "@fathom/shared";
-import { featuresListGeneral } from "@fathom/shared";
+import { planListGeneral } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { draftedValues } from "./data/drafted-values.ts";
 import { errorOf, unique } from "./test-app.ts";
 import {
-  closeFeatureColumnTests,
-  startFeatureColumnTests,
+  closePlanColumnTests,
+  startPlanColumnTests,
   test,
   editor,
   columnApprover,
@@ -24,11 +24,11 @@ import {
   liveColumn,
   draftFeature,
   columns,
-} from "./test-feature-columns.ts";
+} from "./test-plan-columns.ts";
 
-beforeAll(startFeatureColumnTests);
+beforeAll(startPlanColumnTests);
 
-afterAll(closeFeatureColumnTests);
+afterAll(closePlanColumnTests);
 
 // Enough that columns in any other order would not pass by chance.
 const columnsToOrder = 6;
@@ -318,7 +318,7 @@ describe("keeping columns on Features General", () => {
       { name: unique("Fictional Raised"), visibility: "personal" },
     );
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe(featuresListGeneral);
+    expect(errorOf(response)).toBe(planListGeneral);
   });
 
   it("tells readers of the lists which ones a column on Features draws on, live or drafted", async () => {

@@ -7,7 +7,7 @@
 import type {
   Choice,
   Feature,
-  FeatureDraft,
+  ValuedDraft,
   List,
   RecordDraft,
   TeamMonths,
@@ -257,7 +257,7 @@ export const recordDraft = (
   ...fields,
 });
 
-export const noFeatureColumns = { fields: [], order: [], lists: [] };
+export const noPlanColumns = { fields: [], order: [], lists: [] };
 
 // A draft of a feature, whose added columns' live values are held by type.
 export const featureDraft = ({
@@ -265,7 +265,7 @@ export const featureDraft = ({
   ...fields
 }: Omit<Partial<RecordDraft>, "live"> & {
   live?: Record<string, unknown>;
-} = {}): FeatureDraft => ({
+} = {}): ValuedDraft => ({
   ...recordDraft(fields),
   live: { values: {}, ...noColumnValues(), ...live },
 });
@@ -312,8 +312,8 @@ export const choices = (more: Partial<TableChoices> = {}): TableChoices => ({
   cycles: [],
   releaseOfCycle: new Map(),
   releases: [],
-  featureColumns: noFeatureColumns,
-  activityColumns: noFeatureColumns,
+  featureColumns: noPlanColumns,
+  activityColumns: noPlanColumns,
   drafted: { projects: [], proposals: [], features: [] },
   ...more,
 });
@@ -341,10 +341,10 @@ export const planAnswers = (features: readonly Feature[]) => ({
       projects: [],
       proposals: [],
       features,
-      featureColumns: noFeatureColumns,
+      featureColumns: noPlanColumns,
       activities: [],
-      proposalColumns: noFeatureColumns,
-      activityColumns: noFeatureColumns,
+      proposalColumns: noPlanColumns,
+      activityColumns: noPlanColumns,
       canEdit: false,
       canEditFeatures: false,
     }),

@@ -72,7 +72,7 @@ import {
   refuseLastKept,
   refuseMeaningMisfit,
   refusePeoplesMeaningWhileHeld,
-  refuseSensitivePlanningList,
+  refuseSensitivePlanList,
   refuseWeightMisfit,
 } from "./list-rules.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
@@ -317,7 +317,7 @@ export async function updateList(
 const listSettings =
   (actor: Actor, id: string, request: ListRequest): ListChange =>
   async (transaction, state, list) => {
-    await refuseSensitivePlanningList(transaction, id, request.visibility);
+    await refuseSensitivePlanList(transaction, id, request.visibility);
     refuseUnseenVisibility(actor, request.visibility, unseenVisibility);
     if (listNameTaken(state, request.name, id)) {
       throw new ConflictError(duplicateList);
@@ -369,7 +369,7 @@ export async function moveListClass(
     const from = storedTier(row.visibility);
     requireMove(actor, from, to);
     if (from === to) return null;
-    await refuseSensitivePlanningList(transaction, id, to);
+    await refuseSensitivePlanList(transaction, id, to);
     await transaction
       .update(lists)
       .set({ visibility: to })

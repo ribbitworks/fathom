@@ -6,7 +6,6 @@
 // changed.
 
 import {
-  featuresListGeneral,
   changeSetIdSchema,
   type Choice,
   type ChoiceRequest,
@@ -16,6 +15,7 @@ import {
   listSchema,
   listsSchema,
   type Permission,
+  planListGeneral,
   savedSchema,
   type Tier,
   whyNoListChange,
@@ -30,9 +30,7 @@ import { choicesOf, type DraftSelection } from "./drafts.ts";
 export const listRefusal =
   (list: Pick<List, "onFeatures">) =>
   (to: Tier): string | undefined =>
-    list.onFeatures === true && to !== "general"
-      ? featuresListGeneral
-      : undefined;
+    list.onFeatures === true && to !== "general" ? planListGeneral : undefined;
 
 // Which lists the Lists page shows: every one, those Fathom builds in, or those people added.
 export const listKindSchema = z.enum(["all", "built-in", "custom"]);

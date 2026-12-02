@@ -9,6 +9,7 @@ import {
   opensWith,
   pageNeeds,
   planColumnsOf,
+  planTables,
   type RecordKeyKind,
   type RecordLookup,
   recordPage,
@@ -50,9 +51,6 @@ export async function unlessRefused<Read>(
     throw error;
   }
 }
-
-// The plan's tables that take added columns.
-const planTables = Object.keys(planColumnsOf) as (keyof typeof planColumnsOf)[];
 
 const among = (records: readonly { id: string }[], id: string) =>
   records.some((record) => record.id === id);

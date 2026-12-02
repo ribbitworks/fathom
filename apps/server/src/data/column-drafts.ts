@@ -79,7 +79,7 @@ import {
   policyOf,
   readColumnsState,
   refuseHeldIn,
-  refuseSensitivePlanningColumn,
+  refuseSensitivePlanColumn,
   refuseUnseenLinkedTable,
   table,
   toBeRemoved,
@@ -158,7 +158,7 @@ function refuseUnseenTier(
   field: Recorded,
   message = unseenTier,
 ) {
-  // Columns on the plan's tables are General, which refuseSensitivePlanningColumn holds them
+  // Columns on the plan's tables are General, which refuseSensitivePlanColumn holds them
   // to.
   if (policyOf(field.tableName).generalOnly) return;
   if (!seesSensitivity(actor, columnTier(state, field))) {
@@ -223,7 +223,7 @@ export async function createField(
     );
     refuseUnseenTier(actor, state, field);
     // A new list is General, as drafted above, and isn't in the state read before it.
-    if (newList === undefined) refuseSensitivePlanningColumn(state, field);
+    if (newList === undefined) refuseSensitivePlanColumn(state, field);
     refuseUnseenLinkedTable(field);
     classifyDraft(actor, {
       live: false,
@@ -317,7 +317,7 @@ async function changeField(
   }
   const after = { ...field, ...requested(request, field.tableName) };
   refuseUnseenTier(actor, state, after);
-  refuseSensitivePlanningColumn(state, after);
+  refuseSensitivePlanColumn(state, after);
   classifyDraft(actor, {
     live: live !== undefined,
     name: String(field.name),

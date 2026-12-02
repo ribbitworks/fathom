@@ -9,10 +9,10 @@ import {
   type Activity,
   type Customer,
   type Feature,
-  type FeatureColumns,
-  type FeatureDraft,
+  type PlanColumns,
+  type ValuedDraft,
   type BuiltInList,
-  type ColumnTable,
+  type PlanTable,
   knownColour,
   type List,
   meaningSchema,
@@ -62,7 +62,7 @@ import { readToday } from "./settings.ts";
 export type PlanRecords = Omit<ProjectPlan, "canEdit" | "canEditFeatures">;
 
 // A draft of a record of a table of the plan, naming its added columns as a person's draft does.
-function columnDraftOf(draft: RecordDraftOut): FeatureDraft {
+function columnDraftOf(draft: RecordDraftOut): ValuedDraft {
   const columnOf = (field: string) => fieldOfValue(field) ?? field;
   const inColumns = Object.entries(draft.live).flatMap(
     ([field, value]): [string, unknown][] => {
@@ -126,8 +126,8 @@ function withoutDrafts(list: List): List {
 export async function planColumnsOut(
   transaction: Transaction,
   viewer: Actor,
-  table: Exclude<ColumnTable, "people">,
-): Promise<FeatureColumns> {
+  table: PlanTable,
+): Promise<PlanColumns> {
   const { fields, order } = await readColumnsOut(transaction, viewer, table);
   const drawnOn = new Set(
     fields.flatMap((field) => [field.listId, field.draft?.live.listId]),
@@ -204,8 +204,8 @@ function projectOut(
   };
 }
 
-// A record's values in its table's added columns, and its draft naming them by column, as the viewer
-// sees them.
+// A record's values in its table's added columns, and its draft naming them by column, as the
+// viewer sees them.
 function valuedOut(
   state: RecordsState,
   makers: Makers,
@@ -306,7 +306,7 @@ function activityOut(
   };
 }
 
-const noColumns: FeatureColumns = { fields: [], order: [], lists: [] };
+const noColumns: PlanColumns = { fields: [], order: [], lists: [] };
 
 // The plan's records a reader may see: features, activities and their columns with features, and
 // the rest, with Proposals' columns, with the plan. Every read and every change's answer goes
