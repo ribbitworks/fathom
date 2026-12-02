@@ -14,9 +14,9 @@ import {
 import { Menu } from "@mantine/core";
 import { type DraftLike } from "./draft-marks.ts";
 import {
-  latestDraft,
   type DraftSelection,
   draftTotal,
+  lastMaker,
   noDrafts,
 } from "./drafts.ts";
 import {
@@ -127,13 +127,11 @@ function rowDraft(
     ...original.choices.map(({ draft }) => draft),
     original.orderDraft,
   ].filter(keeps);
-  const last = latestDraft(drafts);
   const choices: NonNullable<ListRow["draft"]> = {
     action: "changed",
     state: parts.state,
     changed: ["choices"],
-    madeBy: last?.madeBy ?? null,
-    madeAs: last?.madeAs,
+    ...lastMaker(drafts),
     unpublished: drafts.every(({ unpublished }) => unpublished === true),
     live,
   };

@@ -4,7 +4,7 @@
 // as a draft from a month, the people, planned hires and features that can be allocated and when,
 // unpublished changes, and someone's employment dates.
 
-import { features, people } from "@fathom/db";
+import { features, people, users } from "@fathom/db";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { type ChangeHistory, monthInWords } from "@fathom/shared";
@@ -446,6 +446,40 @@ describe("unpublished changes", () => {
         .changes.map(({ subject }) => subject)
         .sort(),
     ).toEqual([`an allocation to the feature ${String(feature?.name)}`]);
+    await test.request(manager.cookie, "POST", "/api/unpublished/discard");
+  });
+
+  it("name their maker, on a draft waiting for approval as on a new one", async () => {
+    // Given a new draft, and a waiting one, each changed by the Engineering Manager without
+    // publishing
+    const [{ name }] = (await test.connection
+      .select({ name: users.name })
+      .from(users)
+      .where(eq(users.id, manager.id))) as [{ name: string }];
+    const added = {
+      personId: await addPerson(),
+      featureId: await addFeature(),
+    };
+    const waiting = {
+      personId: await addPerson(),
+      featureId: await addFeature(),
+    };
+    await changed({ ...waiting, percentage: 50, from: month(0) });
+    for (const drafted of [added, waiting]) {
+      const response = await change(
+        { ...drafted, percentage: 75, from: month(0) },
+        manager,
+        false,
+      );
+      expect(response.statusCode, response.body).toBe(200);
+    }
+
+    // Then each draft names them as its maker
+    for (const { personId, featureId } of [added, waiting]) {
+      expect(
+        (await allocationOf({ personId }, featureId, manager))?.draft,
+      ).toMatchObject({ unpublished: true, madeBy: name });
+    }
     await test.request(manager.cookie, "POST", "/api/unpublished/discard");
   });
 });
