@@ -54,7 +54,7 @@ export function privateTable({
 }): PrivateTable {
   const fields = privateFields(page);
   const columns = fields.map((field) =>
-    addedColumn<PrivateRecord, CellChange>(field, lists, {}, fields),
+    addedColumn<PrivateRecord, CellChange>(field, lists, fields),
   );
   const [first] = columns;
   const groupings = columns
