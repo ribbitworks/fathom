@@ -93,6 +93,7 @@ export async function approveColumnDrafts(
     asked.columns.includes(id),
   );
   refuseRejected(approved.map((id) => state.fieldDrafts.get(id)));
+  const dataClasses = await readDataClasses(transaction);
   const made: Change[] = [];
   for (const id of approved) {
     const live = state.fields.get(id);
@@ -112,7 +113,7 @@ export async function approveColumnDrafts(
     // Another editor's unpublished drafts weren't seen when this one was made, so its columns are
     // checked again as they are now.
     refuseUnusableColumns(state, field);
-    refuseClassGap(state, id, field, await readDataClasses(transaction));
+    refuseClassGap(state, id, field, dataClasses);
     refuseUnapprovedInputs(state, field, approved);
     const after = columnRow(id, field);
     if (after.listId !== null) {

@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Calculated columns, which are worked out rather than typed: a Calculated date is a start plus a
-// length, and a Calculated duration the span from a start to an end. Each start and end is a Date
-// column, or on People its own Start or End date, a fixed day or today, and each length a Duration
-// column or a fixed length. A calculation
-// that could never change is refused, and a calculated column is never another's input, so none
-// chains.
+// Calculated columns, worked out rather than typed: a Calculated date is a start plus a length,
+// and a Calculated duration the span from a start to an end.
 
 import { z } from "zod";
 import { builtInColumnNames } from "./changes.ts";
+import { classifiedFieldNames, type DataClasses } from "./data-classes.ts";
 import { daySchema } from "./days.ts";
 import {
   type Duration,
@@ -21,8 +18,21 @@ import type { Weekday } from "./working-week.ts";
 // People's own dates a calculation may use, by their keys, as its Date columns are by theirs.
 export const builtInDays = ["startDate", "endDate"] as const;
 
-export const isBuiltInDay = (column: string): boolean =>
+export type BuiltInDay = (typeof builtInDays)[number];
+
+export const isBuiltInDay = (column: string): column is BuiltInDay =>
   (builtInDays as readonly string[]).includes(column);
+
+// One of People's own dates as a calculation shows and classes it: its column's name, such as
+// Start, the detail's, such as Start date, and the detail's class.
+export const builtInDayOf = (key: BuiltInDay, dataClasses: DataClasses) => ({
+  key,
+  name: String(builtInColumnNames.get(key)),
+  // eslint-disable-next-line security/detect-object-injection -- one of the fixed dates
+  detail: classifiedFieldNames[key],
+  // eslint-disable-next-line security/detect-object-injection -- one of the fixed dates
+  tier: dataClasses[key],
+});
 
 const columnSource = z.strictObject({
   column: z.union([z.uuid(), z.enum(builtInDays)]),

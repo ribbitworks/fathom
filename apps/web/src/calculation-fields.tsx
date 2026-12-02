@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A calculated column's Start, and the Add or End after it, in the column's dialog. Each is one of
-// the table's columns, under their type's heading, People's own Start and End first among the date
-// columns, or a value of its own: a fixed date or Today, or a fixed duration typed as a Duration
-// cell's is. Today comes last, after the date columns.
+// A calculated column's Start, and the Add or End after it, in the column's dialog: a column, a
+// fixed value, or Today, last.
 
 import {
-  builtInColumnNames,
+  builtInDayOf,
   builtInDays,
   type Calculation,
   type DataClasses,
@@ -16,6 +14,8 @@ import {
   type Field,
   type LengthSource,
   mostSensitive,
+  type Permission,
+  seesClass,
   parseDuration,
   type Tier,
 } from "@fathom/shared";
@@ -40,14 +40,16 @@ export interface OwnDay {
   tier: Tier;
 }
 
-// People's own Start and End, named as their columns are, each in its detail's class.
-export const peopleOwnDays = (dataClasses: DataClasses): OwnDay[] =>
-  builtInDays.map((key) => ({
-    value: key,
-    label: String(builtInColumnNames.get(key)),
-    // eslint-disable-next-line security/detect-object-injection -- one of the fixed details
-    tier: dataClasses[key],
-  }));
+// People's own Start and End, named as their columns are, each in its detail's class, those of a
+// class the reader sees.
+export const peopleOwnDays = (
+  dataClasses: DataClasses,
+  permissions: readonly Permission[],
+): OwnDay[] =>
+  builtInDays
+    .map((key) => builtInDayOf(key, dataClasses))
+    .filter(({ tier }) => seesClass(permissions, tier))
+    .map(({ key, name, tier }) => ({ value: key, label: name, tier }));
 
 export const noPicks: CalculationPicks = {
   start: "",

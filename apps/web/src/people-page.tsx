@@ -633,7 +633,7 @@ export function PeoplePage({
           lists={lists.data}
           saving={changes}
           permissions={access.permissions}
-          ownDays={peopleOwnDays(access.dataClasses)}
+          ownDays={peopleOwnDays(access.dataClasses, access.permissions)}
           withColumns={withPeopleColumns}
           newColumnButton={newColumnId}
         />

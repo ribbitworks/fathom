@@ -70,33 +70,29 @@ describe("People's own dates in a calculation", () => {
     });
     expect(general.statusCode).toBe(400);
     expect(errorOf(general)).toMatch(
-      /^Start is Personal, so .* needs that class or a stricter one$/u,
+      /^Start date is Personal, so .* needs that class or a stricter one$/u,
     );
   });
 
-  it.each([
-    [
-      "on another table",
-      startPlusThreeMonths,
-      "features",
-      "Start needs to be a Date column",
-    ],
-    [
-      "as a length to add",
-      { start: { today: true }, add: { column: "endDate" } },
-      "people",
-      "Add needs to be a Duration column",
-    ],
-  ])("are refused %s", async (_which, calculation, table, refusal) => {
-    const { cookie } = await editor();
+  it("are refused on another table", async () => {
     const planner = await test.signedIn("product-manager");
+    const refused = await calculated(planner.cookie, startPlusThreeMonths, {
+      table: "features",
+      visibility: "general",
+    });
+    expect(refused.statusCode).toBe(400);
+    expect(errorOf(refused)).toBe("Start needs to be a Date column");
+  });
+
+  it("are refused as a length to add", async () => {
+    const { cookie } = await editor();
     const refused = await calculated(
-      table === "people" ? cookie : planner.cookie,
-      calculation,
-      { table, visibility: "general" },
+      cookie,
+      { start: { today: true }, add: { column: "endDate" } },
+      { visibility: "general" },
     );
     expect(refused.statusCode).toBe(400);
-    expect(errorOf(refused)).toBe(refusal);
+    expect(errorOf(refused)).toBe("Add needs to be a Duration column");
   });
 
   it("keep their class from moving past a column that works out from them", async () => {
@@ -115,7 +111,7 @@ describe("People's own dates in a calculation", () => {
     // Then it's refused, naming a column that works out from it; moving it to General isn't
     expect(moved.statusCode).toBe(409);
     expect(errorOf(moved)).toMatch(
-      /^(.+) works out from Start, so give \1 that class first$/u,
+      /^(.+) works out from Start date, so give \1 that class first$/u,
     );
     await ok(
       await test.request(cookie, "PUT", "/api/data-classes/startDate", {

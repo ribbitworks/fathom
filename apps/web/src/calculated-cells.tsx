@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A calculated column's cells, worked out from the row's other columns and read only. A Calculated
-// date shows its day, or, while its start has no day, the length it adds after the start's name in
-// grey italics. A Calculated duration holds its span in calendar days, shown in the unit chosen, and
-// warns where its end is before its start.
+// A calculated column's cells, read only, worked out from the row's other columns: a Calculated
+// date's day and a Calculated duration's span.
 
 import {
   builtInColumnNames,
@@ -32,13 +30,14 @@ import { theWorkingDays, today } from "./today.ts";
 const inputsOf = (source: CellSource): RowInputs => {
   const days = new Map(Object.entries(source.days ?? {}));
   const lengths = new Map(Object.entries(source.durations ?? {}));
+  const ownDay = (key: string) => {
+    // eslint-disable-next-line security/detect-object-injection -- one of the fixed dates
+    const day = source[key];
+    return typeof day === "string" ? day : undefined;
+  };
   return {
     day: (column) =>
-      isBuiltInDay(column)
-        ? // A person's own date is a day, or none.
-          // eslint-disable-next-line security/detect-object-injection -- one of the fixed dates
-          ((source[column] as string | null | undefined) ?? undefined)
-        : days.get(column),
+      isBuiltInDay(column) ? ownDay(column) : days.get(column),
     length: (column) => lengths.get(column),
   };
 };
