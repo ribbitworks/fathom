@@ -32,7 +32,7 @@ import {
   useClassMove,
 } from "./move-class-dialog.tsx";
 import { PageHeader } from "./page-header.tsx";
-import { LiveRecordPanel } from "./record-details.tsx";
+import { LiveRecordPanel, PanelButtons } from "./record-details.tsx";
 import classes from "./pages.module.css";
 import { peopleColumnsQuery, peopleQuery } from "./people.ts";
 import { useSavedViews } from "./saved-views.tsx";
@@ -40,10 +40,12 @@ import { ShowOnLink } from "./show-on-link.tsx";
 import { sessionQuery } from "./session.ts";
 import { useNarrow } from "./side-panel.tsx";
 import type { View } from "./table-view.ts";
+import { ReasonedButton } from "./turned-off.tsx";
 
 const viewsWithin = ["data-classes"];
 const classPanelId = "data-class-panel";
 const classPanelTitleId = `${classPanelId}-title`;
+const classButtonId = `${classPanelId}-change-class`;
 
 export function DataClassesPage({
   access,
@@ -204,6 +206,8 @@ export function DataClassesPage({
   const table = dataClassesTable({ onOpen, menuItems });
   const details = (row: ClassRow, onClose: () => void) => {
     const showOn = classPlaceOf(row);
+    // The panel has no line saying who holds the item, so the reason is spelt out.
+    const offer = changeClassOffer(row, access.permissions, false);
     return {
       key: "data-class",
       id: classPanelId,
@@ -218,6 +222,22 @@ export function DataClassesPage({
           narrow={narrow}
           onClose={onClose}
         >
+          {offer && (
+            <PanelButtons>
+              <ReasonedButton
+                id={classButtonId}
+                reason={offer.reason}
+                variant="default"
+                onClick={() => {
+                  classMove.open(subjectOf(row), () => {
+                    focusSoon(classButtonId);
+                  });
+                }}
+              >
+                Change class…
+              </ReasonedButton>
+            </PanelButtons>
+          )}
           {showOn && <ShowOnLink place={showOn} access={access} />}
         </LiveRecordPanel>
       ),

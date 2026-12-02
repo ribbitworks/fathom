@@ -16,7 +16,7 @@ import { PanelButtons, RecordSection, Row } from "./record-details.tsx";
 import { RecordKey } from "./record-key.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import { FactBox } from "./status-mark.tsx";
-import { useTurnedOff, WithReason } from "./turned-off.tsx";
+import { ReasonedButton } from "./turned-off.tsx";
 
 export const accountPanelId = "account-panel";
 const titleId = "account-panel-title";
@@ -40,7 +40,6 @@ function AccountButtons({
   own: boolean;
   actions: AccountActions;
 }) {
-  const { control, line } = useTurnedOff(actions.deactivateRefused);
   return (
     <PanelButtons>
       <Button variant="default" onClick={actions.edit}>
@@ -51,18 +50,15 @@ function AccountButtons({
           Reset password…
         </Button>
       )}
-      <WithReason align="start">
-        <Button
-          {...(account.active
-            ? { variant: "outline", color: "red" }
-            : { variant: "default" })}
-          {...control}
-          onClick={actions.changeActive}
-        >
-          {account.active ? "Deactivate…" : "Reactivate…"}
-        </Button>
-        {line}
-      </WithReason>
+      <ReasonedButton
+        reason={actions.deactivateRefused}
+        {...(account.active
+          ? { variant: "outline", color: "red" }
+          : { variant: "default" })}
+        onClick={actions.changeActive}
+      >
+        {account.active ? "Deactivate…" : "Reactivate…"}
+      </ReasonedButton>
     </PanelButtons>
   );
 }

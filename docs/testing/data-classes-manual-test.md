@@ -358,7 +358,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - A side panel titled **Compensation bands** opens beside the table
     - A key starting #LIST- is under the title
     - Under **Details**, from top to bottom: **Name** reads 'Compensation bands', **Kind** reads **List**, **Class** reads a lock with a keyhole, then **Confidential**, and **About** reads "People: Compensation band"
-    - Under them, a link reads **Show on Lists**
+    - Under them, a **Change class…** button, then a link reading **Show on Lists**
   - **Notes:**
 
 - [ ] `FAF9` Select **Show on Lists** in the side panel.

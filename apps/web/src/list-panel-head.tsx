@@ -11,7 +11,7 @@ import { ListDraftMenu, type ListDraftActions } from "./list-drafts.tsx";
 import { ListFacts } from "./list-facts.tsx";
 import { liveLists, withRetiring } from "./lists.ts";
 import { RecordKey } from "./record-key.tsx";
-import { RightReasonLine, useTurnedOff, WithReason } from "./turned-off.tsx";
+import { ReasonedButton, RightReasonLine } from "./turned-off.tsx";
 import { changedValue, recordMark } from "./draft-marks.ts";
 import { DraftedItem, LiveLine, MarkRow } from "./status-mark.tsx";
 import { DraftedValue } from "./drafted-value.tsx";
@@ -62,22 +62,19 @@ function ChangeClass({
   heldBy: string | undefined;
   onMoveClass: () => void;
 }) {
-  const { control, line } = useTurnedOff(
-    heldBy === undefined ? undefined : `${heldBy} is changing this list`,
-    RightReasonLine,
-  );
   return (
-    <WithReason align="end">
-      <Button
-        variant="default"
-        size="compact-sm"
-        {...control}
-        onClick={onMoveClass}
-      >
-        Change class…
-      </Button>
-      {line}
-    </WithReason>
+    <ReasonedButton
+      reason={
+        heldBy === undefined ? undefined : `${heldBy} is changing this list`
+      }
+      align="end"
+      Line={RightReasonLine}
+      variant="default"
+      size="compact-sm"
+      onClick={onMoveClass}
+    >
+      Change class…
+    </ReasonedButton>
   );
 }
 
