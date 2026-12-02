@@ -16,7 +16,7 @@ import {
 import type { Choice, Field, List, Person } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { listTier, type ListsState } from "./data/list-state.ts";
+import { emptyLists, listTier } from "./data/list-state.ts";
 import {
   generalReader,
   startTestApp,
@@ -176,21 +176,7 @@ describe("people given what is only drafted to be added", () => {
 
 describe("the tier of values in a column drafted to be added", () => {
   it("is the most sensitive for a list that is neither live nor drafted", () => {
-    expect(
-      listTier(
-        {
-          lists: new Map(),
-          builtIn: new Map(),
-          choices: new Map(),
-          listDrafts: new Map(),
-          choiceDrafts: new Map(),
-          orderDrafts: new Map(),
-          held: { lists: new Map(), choices: new Map(), orders: new Map() },
-          keys: new Map(),
-        } satisfies ListsState,
-        "missing",
-      ),
-    ).toBe("confidential");
+    expect(listTier(emptyLists(), "missing")).toBe("confidential");
   });
 
   it("is not lowered by the editor's own unpublished change to the list", async () => {

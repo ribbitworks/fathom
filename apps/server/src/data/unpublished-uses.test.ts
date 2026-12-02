@@ -6,9 +6,10 @@
 
 import { withNeeded, withUsers } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import type { ColumnsState } from "./column-state.ts";
-import type { ListsState } from "./list-state.ts";
-import type { RecordsState } from "./record-state.ts";
+import { type ColumnsState, emptyColumns } from "./column-state.ts";
+import type { Draft, Recorded } from "./draft-records.ts";
+import { emptyLists, type ListsState } from "./list-state.ts";
+import { emptyRecords, type RecordsState } from "./record-state.ts";
 import {
   fillKeys,
   type OwnDrafts,
@@ -116,5 +117,47 @@ describe("which of a user's changes use which", () => {
     });
     expect([...withNeeded(found, ["person d"])].sort()).toEqual(keys);
     expect([...withUsers(found, ["person d"])].sort()).toEqual(keys);
+  });
+
+  it("links a person's change to a choice the user added, with the lists read and no columns", () => {
+    // Given the user's choice drafted to be added, and a person given it in a live column, the
+    // columns unread since the user changed none
+    const draft = (
+      action: Draft["action"],
+      fields: Recorded,
+      sequence: number,
+    ): Draft => ({
+      action,
+      fields,
+      state: "waiting",
+      reason: null,
+      sequence,
+      unpublished: true,
+    });
+    const lists = {
+      ...emptyLists(),
+      choiceDrafts: new Map([
+        ["north", draft("created", { listId: "sites" }, 1)],
+      ]),
+    };
+    const found = usesAmong(
+      {
+        lists,
+        columns: emptyColumns(lists),
+        records: emptyRecords(),
+        people: new Map([
+          ["avery", draft("changed", { "value:site": ["north"] }, 2)],
+        ]),
+        hires: new Map(),
+        together: [],
+      },
+      [
+        { recordType: "person", recordId: "avery" },
+        { recordType: "list-item", recordId: "north" },
+      ],
+    );
+
+    // Then the person's change uses the choice
+    expect(found.get("person avery")).toEqual(["list-item north"]);
   });
 });

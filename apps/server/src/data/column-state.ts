@@ -105,9 +105,20 @@ export interface ColumnsState {
   held: { fields: Map<string, Held> };
 }
 
+// No columns, where none are read, beside the lists given.
+export const emptyColumns = (lists: ListsState): ColumnsState => ({
+  fields: new Map(),
+  fieldDrafts: new Map(),
+  liveOrder: [],
+  lists,
+  held: { fields: new Map() },
+});
+
 export async function readColumnsState(
   reader: Reader,
   viewer?: Viewer,
+  // The lists as the same viewer sees them, where already read; another's would mix versions.
+  lists?: ListsState,
 ): Promise<ColumnsState> {
   // Every table's columns, since a column's draft is decided the same way whichever table it is on.
   const rows = await reader.select().from(fields).orderBy(asc(fields.id));
@@ -115,7 +126,7 @@ export async function readColumnsState(
     fields: new Map(rows.map((row) => [row.id, fieldRecord(row)])),
     fieldDrafts: await readDrafts(reader, "field", undefined, viewer),
     liveOrder: await readColumnOrder(reader),
-    lists: await readState(reader, viewer),
+    lists: lists ?? (await readState(reader, viewer)),
     held: {
       fields: await readHeld(reader, "field", viewer),
     },

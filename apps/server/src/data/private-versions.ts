@@ -27,6 +27,7 @@ import { NotFoundError } from "../errors.ts";
 import {
   type ColumnsState,
   draftedField,
+  emptyColumns,
   readColumnsState,
 } from "./column-state.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
@@ -34,6 +35,7 @@ import { overPublished, readPersonDrafts } from "./drafts.ts";
 import {
   draftedChoice,
   draftedList,
+  emptyLists,
   type ListsState,
   readState,
 } from "./list-state.ts";
@@ -44,8 +46,9 @@ import {
   type RecordVersions,
   recordSubject,
 } from "./records.ts";
+import { statesNeeded } from "./private-reads.ts";
 import { readLive } from "./people-reads.ts";
-import { readsKind } from "./record-state.ts";
+import { emptyRecords, readsKind } from "./record-state.ts";
 import { type HireTier, hireIdOf, readHireTier } from "./hire-fields.ts";
 import { readHireDrafts, readLiveHires } from "./hire-reads.ts";
 import { columnsWithAdded } from "./added-columns.ts";
@@ -128,16 +131,19 @@ export async function readVersions(
   const hireIds = idsOf(rows, "planned-hire");
   const teamIds = idsOf(rows, "feature-team");
   const columns = await columnsWithAdded(reader, userId);
+  const needed = statesNeeded(rows.map(({ recordType }) => recordType));
+  const listsOf = async (viewer?: string) =>
+    needed.lists ? readState(reader, viewer) : emptyLists();
+  const columnsOf = async (lists: ListsState, viewer?: string) =>
+    needed.columns
+      ? readColumnsState(reader, viewer, lists)
+      : emptyColumns(lists);
+  const myLists = await listsOf(userId);
+  const theirLists = await listsOf();
   return {
     rows,
-    mine: {
-      lists: await readState(reader, userId),
-      columns: await readColumnsState(reader, userId),
-    },
-    theirs: {
-      lists: await readState(reader),
-      columns: await readColumnsState(reader),
-    },
+    mine: { lists: myLists, columns: await columnsOf(myLists, userId) },
+    theirs: { lists: theirLists, columns: await columnsOf(theirLists) },
     people: {
       columns,
       live: await readLive(reader, columns, { ids: personIds }),
@@ -157,7 +163,9 @@ export async function readVersions(
       mine: await readTeamDrafts(reader, teamIds, userId),
       theirs: await readTeamDrafts(reader, teamIds),
     },
-    records: await readRecordVersions(reader, userId),
+    records: needed.records
+      ? await readRecordVersions(reader, userId)
+      : { mine: emptyRecords(), theirs: emptyRecords() },
     liveSince: await readLiveSince(reader, userId, rows),
     removedAt: await readRemovedAt(reader, rows),
   };
