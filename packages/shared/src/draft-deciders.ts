@@ -167,9 +167,19 @@ const everyDecided: readonly Decided[] = [
 export const decidedKinds: readonly DecidedKind[] =
   everyDecided.map(decidedKindOf);
 
-export const approvableKinds = (
+// Kept for each set of permissions, so a page given the same again, as each change of address gives
+// them, gets the same kinds and needn't draw its tables again.
+const approvable = new Map<string, readonly DecidedKind[]>();
+
+export function approvableKinds(
   permissions: readonly string[],
-): DecidedKind[] =>
-  everyDecided
+): readonly DecidedKind[] {
+  const key = [...permissions].sort().join(" ");
+  const kept = approvable.get(key);
+  if (kept !== undefined) return kept;
+  const kinds = everyDecided
     .filter((decided) => decides(permissions, decided))
     .map(decidedKindOf);
+  approvable.set(key, kinds);
+  return kinds;
+}

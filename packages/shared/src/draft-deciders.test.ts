@@ -264,6 +264,12 @@ describe("decidedKindOf", () => {
 });
 
 describe("approvableKinds", () => {
+  it("gives the same kinds for the same permissions, in any order, so a page needn't draw again", () => {
+    expect(approvableKinds(["allocations:approve", "people:approve"])).toBe(
+      approvableKinds(["people:approve", "allocations:approve"]),
+    );
+  });
+
   it("names the kinds some permissions decide", () => {
     expect(
       approvableKinds(["people:approve", "features:approve", "people:view"]),
