@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-01"
 ---
 
 # Pages and Panels
@@ -93,6 +93,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
   - **A record that goes:** Discarding the draft that added the record takes it away, so focus goes to the table. On the Drafts page, discarding any draft takes its row away, so focus goes to the table too.
   - **Esc:** Esc closes the menu alone, keeping the panel open, as it does any dropdown open in a panel, such as a select's choices; the next Esc closes the panel. `SidePanelFrame` in `apps/web/src/side-panel.tsx` leaves an Esc that closes a dropdown to it.
   - **Nothing to offer:** A panel whose record's row would offer only Show details has no ⋯.
+  - **Buttons at its foot:** A panel's main actions also show as buttons at its foot, after its sections, in the same words as in its ⋯, for those who may use them, such as Edit… under a role's Grants. They open what the same items in the ⋯ open.
   - **Panels with their own:** A list's panel on the Lists page keeps its own menu of the list's drafts, and a feature team's panel on the Org chart its buttons at its foot, since neither is a shared table's record. A person's details beside the Org chart, which has no table, have none.
   - **Drawn by:** `usePanelMenu` in `apps/web/src/panel-menu.tsx`, on `PanelMoreMenu` there, which draws every ⋯ menu in a panel, placed by `RecordPanel` in `apps/web/src/record-details.tsx` and `DraftPanel` in `apps/web/src/drafts-panel.tsx`, with the items from the table beside it, `RecordGrid`, by `panelMenuItems` in `apps/web/src/row-menus.tsx`, the one piece the row's menu draws.
   - **Example:** On People, as the Engineering Operations Manager, open Mariana Metz's details and select its ⋯.
