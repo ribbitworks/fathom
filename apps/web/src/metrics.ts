@@ -124,8 +124,13 @@ function filledGroups(
     column.kind === "record" ||
     column.kind === "flag"
   ) {
+    // A link column's choices are every record its table holds, so only those linked are shown.
     return column.choices
-      .filter((choice) => choice.retired !== true || held(choice.id))
+      .filter((choice) =>
+        column.kind === "record"
+          ? held(choice.id)
+          : choice.retired !== true || held(choice.id),
+      )
       .map((choice) => ({
         id: choice.id,
         label: choice.label,

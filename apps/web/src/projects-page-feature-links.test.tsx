@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests of a Link to another table column on the Features page: a linked feature named in its cell
-// and in a feature's details, where the name opens it, and a feature picked in a cell.
+// Tests of a Link to another table column on the Features and Activities pages: a linked feature
+// named in its cell and in a record's details, where the name opens it, and a feature picked in a
+// cell.
 
 import { userEvent } from "@testing-library/user-event";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { detailRow, recordCell } from "./test-support.tsx";
 import {
+  activity,
   answers,
   featureEditor,
   featurePlan,
@@ -82,11 +84,41 @@ describe("a link column on Features", () => {
     const details = await screen.findByRole("region", { name: later.name });
     await userEvent.click(
       within(detailRow(dependsOn.name, details)).getByRole("button", {
-        name: new RegExp(first.name, "u"),
+        name: first.name,
       }),
     );
     expect(
       await screen.findByRole("region", { name: first.name }),
     ).toBeDefined();
+  });
+});
+
+describe("a link column on Activities", () => {
+  it("names the linked feature in an activity's details, opening it on Features", async () => {
+    const forFeature = { ...dependsOn, name: "Fictional For Feature" };
+    const linking = activity({ linked: { [forFeature.id]: [first.id] } });
+    await openPage(
+      `/activities?open=${linking.id}`,
+      featurePlan({
+        activities: [linking],
+        activityColumns: {
+          fields: [forFeature],
+          order: ["name", forFeature.id],
+          lists: [],
+        },
+      }),
+      answers,
+      featureEditor,
+    );
+    const details = await screen.findByRole("region", { name: linking.name });
+    await userEvent.click(
+      within(detailRow(forFeature.name, details)).getByRole("button", {
+        name: first.name,
+      }),
+    );
+    expect(
+      await screen.findByRole("region", { name: first.name }),
+    ).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Features" })).toBeDefined();
   });
 });

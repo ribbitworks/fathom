@@ -37,6 +37,24 @@ describe("describeFilter of every value that isn't empty", () => {
   });
 });
 
+describe("describeFilter of a link column", () => {
+  it("names the records it keeps, then Empty", () => {
+    expect(
+      describeFilter(
+        column({
+          label: "Mentor",
+          kind: "record",
+          choices: [
+            { id: "p1", label: "Avery Fictional" },
+            { id: "p3", label: "Casey Fictional" },
+          ],
+        }),
+        { any: ["p3"], empty: true },
+      ),
+    ).toBe("Mentor: Casey Fictional, Empty");
+  });
+});
+
 const unlabelled = column({
   key: "team",
   label: "Team",

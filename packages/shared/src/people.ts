@@ -398,18 +398,19 @@ export const columnTablePolicies: Readonly<
   },
 };
 
-// What reading each table a column may link to needs.
-const linkedTableViewNeeds: Readonly<Record<LinkedTable, Permission>> = {
-  people: "people:view",
-  features: "features:view",
+// The table each table's columns may link to: only one that every role reading the table can read
+// too, so a link never names a record a reader may not see.
+export const linkedTables: Readonly<Record<ColumnTable, LinkedTable>> = {
+  people: "people",
+  features: "features",
+  activities: "features",
 };
 
-// Whether a table's columns may link to another table: only one that every role reading the table
-// can read too, so a link never names a record a reader may not see.
+// Whether a table's columns may link to another table.
 export const linksFrom = (table: ColumnTable, linked: LinkedTable): boolean =>
-  // The tables are always among the fixed tables.
+  // The table is always one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
-  columnTablePolicies[table].viewNeeds === linkedTableViewNeeds[linked];
+  linkedTables[table] === linked;
 
 // Whether permissions let a role add, change and remove a table's columns.
 export const editsColumnsOf = (

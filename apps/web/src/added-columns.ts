@@ -43,6 +43,9 @@ export type LinkableRecords = Readonly<
   Partial<Record<LinkedTable, readonly Choice[]>>
 >;
 
+// What a filter calls the records or people it no longer offers, though some still hold them.
+export const noLongerOffered = "No longer offered";
+
 // The added columns a table shows, in the order and as the Draft menu's choice makes them.
 export interface AddedColumns {
   fields: readonly Field[];
@@ -83,7 +86,9 @@ export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
             // eslint-disable-next-line security/detect-object-injection
             [...(linkable[linksTo] ?? [])],
       multiple: field.multiple,
-      ...(linksTo === undefined ? {} : { linksTo }),
+      ...(linksTo === undefined
+        ? {}
+        : { linksTo, retiredLabel: noLongerOffered }),
     }),
     dataClass: columnClass(field, list),
     ...ownSettings<Rec>(field),

@@ -1926,7 +1926,7 @@ function ChoiceFilter({
     <Stack gap="xs" className={classes.choiceFilter}>
       {many && (
         <TextInput
-          aria-label={`Narrow ${column.label} choices`}
+          aria-label={`Narrow ${column.label}${column.kind === "record" ? "" : " choices"}`}
           size="sm"
           data-autofocus
           autoComplete="off"

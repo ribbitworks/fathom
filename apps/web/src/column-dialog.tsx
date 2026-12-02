@@ -14,9 +14,7 @@ import {
   type FieldType,
   fieldTypeSchema,
   duplicateList,
-  type LinkedTable,
-  linkedTableSchema,
-  linksFrom,
+  linkedTables,
   type List,
   listLengths,
   personLengths,
@@ -108,13 +106,9 @@ export function ColumnDialog({
   // The list name last sent, so a refusal of it as taken no longer applies once the name changes.
   const [sentListName, setSentListName] = useState("");
   const [multiple, setMultiple] = useState(field?.multiple ?? false);
-  // The tables this table's columns may link to, as Fathom allows.
-  const linkable = linkedTableSchema.options.filter((linked) =>
-    linksFrom(table, linked),
-  );
-  const [linkedTable, setLinkedTable] = useState<LinkedTable | undefined>(
-    field?.linkedTable ?? linkable[0],
-  );
+  // The table is always one of the fixed tables.
+  // eslint-disable-next-line security/detect-object-injection
+  const linkedTable = field?.linkedTable ?? linkedTables[table];
   const [required, setRequired] = useState(field?.required ?? false);
   // The unit a Duration column's bare number takes; weeks to start, as plans are mostly in weeks.
   const [unit, setUnit] = useState<DurationUnit>(field?.unit ?? "wk");
@@ -283,6 +277,7 @@ export function ColumnDialog({
           value={type}
           onChange={(value) => {
             setType(fieldTypeSchema.parse(value));
+            setMultiple(false);
           }}
         />
         {type === "duration" && (
@@ -298,14 +293,6 @@ export function ColumnDialog({
         )}
         {type !== "choice" ? (
           <>
-            {classifies && (
-              <ClassChoice
-                from={field?.visibility ?? "general"}
-                value={visibility}
-                permissions={permissions}
-                onChange={setVisibility}
-              />
-            )}
             {type === "record" && (
               <>
                 <Select
@@ -317,16 +304,15 @@ export function ColumnDialog({
                       : "A column's table cannot change"
                   }
                   disabled={field !== undefined}
-                  data={linkable.map((linked) => ({
-                    value: linked,
-                    // The table is one of the fixed linked tables.
-                    // eslint-disable-next-line security/detect-object-injection
-                    label: columnTablePolicies[linked].name,
-                  }))}
-                  value={linkedTable ?? null}
-                  onChange={(value) => {
-                    setLinkedTable(linkedTableSchema.parse(value));
-                  }}
+                  data={[
+                    {
+                      value: linkedTable,
+                      // The table is one of the fixed linked tables.
+                      // eslint-disable-next-line security/detect-object-injection
+                      label: columnTablePolicies[linkedTable].name,
+                    },
+                  ]}
+                  value={linkedTable}
                 />
                 <Checkbox
                   label="Several records"
@@ -336,6 +322,14 @@ export function ColumnDialog({
                   }}
                 />
               </>
+            )}
+            {classifies && (
+              <ClassChoice
+                from={field?.visibility ?? "general"}
+                value={visibility}
+                permissions={permissions}
+                onChange={setVisibility}
+              />
             )}
           </>
         ) : (

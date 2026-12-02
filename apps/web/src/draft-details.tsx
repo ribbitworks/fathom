@@ -22,8 +22,8 @@ import { type Phrase, PhraseText, phraseText } from "./phrase.tsx";
 import { DraftDot } from "./status-mark.tsx";
 import { useTurnedOff } from "./turned-off.tsx";
 import { type DraftLike, draftWords } from "./draft-marks.ts";
-import { type DetailKey, rowName } from "./people-rows.ts";
-import { choice } from "./lists.ts";
+import { type DetailKey } from "./people-rows.ts";
+import { linkablePeople } from "./linkable-records.ts";
 import { newPersonId, teamsTakenOn } from "./hire-fill.ts";
 import { today } from "./today.ts";
 
@@ -194,14 +194,11 @@ export function personDraftFields(
       ];
     }
     const field = fields.find(({ id }) => id === key);
-    // A choice may come from any list, as the column's may have changed; the people a link column
-    // links to are named as their rows are.
+    // A choice may come from any list, as the column's may have changed.
     const column = {
       choices:
         field?.type === "record"
-          ? (people ?? []).map((one) =>
-              choice(one.id, rowName(one, lists), false),
-            )
+          ? linkablePeople(people ?? [], lists, today())
           : lists.flatMap(({ choices }) => choices),
     };
     const kind = cellKinds[field?.type ?? "choice"];

@@ -292,6 +292,22 @@ describe("sorting", () => {
     ]);
   });
 
+  it("sorts several choices by the first in the list's order, whatever order they're kept in", () => {
+    const kept: Row[] = [
+      { id: "x", name: "Fictional X", start: "", levels: ["l3", "l1"] },
+      { id: "y", name: "Fictional Y", start: "", levels: ["l2"] },
+    ];
+    expect(
+      ids(
+        applyView(
+          kept,
+          columns,
+          view({ sort: [{ key: "level", descending: false }] }),
+        ),
+      ),
+    ).toEqual(["x", "y"]);
+  });
+
   it("sorts and filters a checkbox either way, and finds a checked one by its choice", () => {
     const manager: TableColumn<Row> = {
       key: "manager",

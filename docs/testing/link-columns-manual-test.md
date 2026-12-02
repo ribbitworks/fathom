@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-01"
 ---
 
 # Manual Test: Link Columns
@@ -14,7 +14,7 @@ last_updated: "2026-11-28"
 Verifies what only a person can judge of Link to another table columns:
 
 - Choosing a record from the keyboard in a cell, on People and on Features.
-- Following a linked name from a record's details to that record's details.
+- Following a linked name from a record's details to that record's details, on its own page.
 
 ## Test Environment
 
@@ -37,6 +37,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 
 - **Mentor cell:** a cell in the **Mentor** column, which LINK-01 adds at the right end of the People table; scroll right to reach it.
 - **Depends on cell:** a cell in the **Depends on** column, which LINK-03 adds at the right end of the Features table; scroll right to reach it.
+- **For feature cell:** a cell in the **For feature** column, which LINK-04 adds at the right end of the Activities table; scroll right to reach it.
 
 ## Test Cases
 
@@ -48,16 +49,29 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
 
-- [ ] `B6FF` Select **New column**, type `Mentor` in **Name**, choose **Link to another table** in **Type**.
+- [ ] `B6FF` Select **New column**.
+  - **Expected:** The **New column** dialog opens.
+  - **Notes:**
+- [ ] `CBAE` Type `Mentor` in **Name**.
+  - **Expected:** **Name** reads "Mentor".
+  - **Notes:**
+- [ ] `877C` Choose **Link to another table** in **Type**.
   - **Expected:**
-    - **Table** shows under the class choices, reading **People**.
-    - **Several records** and **Required** follow, both unticked.
+    - **Table** follows **Type**, reading **People**.
+    - **Several records** follows it, unticked.
+    - The class choices follow, then **Required**, unticked.
   - **Notes:**
 - [ ] `193E` Select **Add column**.
   - **Expected:** The dialog closes, and a **Mentor** column is at the right end of the table, with a hollow yellow dot before its name.
   - **Notes:**
-- [ ] `F66B` Type `Samuel Richter` in **Search people**, then select the row's Mentor cell, press Enter, and type `Lorenza`.
-  - **Expected:** A list opens under the cell, offering 'Lorenza Thiel'.
+- [ ] `7229` Type `Samuel Richter` in **Search people**.
+  - **Expected:** The table shows only the row of 'Samuel Richter'.
+  - **Notes:**
+- [ ] `F66B` Select the row's Mentor cell, and press Enter.
+  - **Expected:** A box opens in the cell, with a list under it.
+  - **Notes:**
+- [ ] `8D50` Type `Lorenza`.
+  - **Expected:** The list offers 'Lorenza Thiel'.
   - **Notes:**
 - [ ] `CDE9` Press Enter.
   - **Expected:** The cell reads "Lorenza Thiel", with a hollow yellow dot before it.
@@ -82,12 +96,54 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 **Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
 
-- [ ] `B706` Select **New column**, type `Depends on` in **Name**, choose **Link to another table** in **Type**, then select **Add column**.
+- [ ] `2A5A` Select **New column**.
+  - **Expected:** The **New column** dialog opens.
+  - **Notes:**
+- [ ] `6127` Type `Depends on` in **Name**.
+  - **Expected:** **Name** reads "Depends on".
+  - **Notes:**
+- [ ] `FFC9` Choose **Link to another table** in **Type**.
+  - **Expected:** **Table** follows **Type**, reading **Features**.
+  - **Notes:**
+- [ ] `7673` Select **Add column**.
   - **Expected:** The dialog closes, and a **Depends on** column is at the right end of the table.
   - **Notes:**
-- [ ] `4BBA` Select 'Offline Sync''s Depends on cell, press Enter, type `Barcode`, and press Enter.
-  - **Expected:** The cell names 'Barcode Scanning', with its feature ID before its name.
+- [ ] `4BBA` Choose 'Barcode Scanning' in 'Offline Sync''s Depends on cell.
+  - **Expected:** The cell reads "Barcode Scanning".
   - **Notes:**
-- [ ] `108D` Open 'Offline Sync''s details, and select the 'Barcode Scanning' link under **Depends on**.
+- [ ] `FF2A` Open 'Offline Sync''s details from the row's details button.
+  - **Expected:** Under **Depends on**, "Barcode Scanning" shows as a link.
+  - **Notes:**
+- [ ] `108D` Select **Barcode Scanning** there.
   - **Expected:** The details panel shows 'Barcode Scanning''s details.
+  - **Notes:**
+
+### LINK-04: An Activity's Linked Feature Opens on Features
+
+**Account:** Product Manager, `product.manager@fathom.test`, the same as LINK-03.
+
+**Preconditions:** Signed in with this account. **Activities** page open from the left-hand menu.
+
+- [ ] `4BD4` Select **New column**.
+  - **Expected:** The **New column** dialog opens.
+  - **Notes:**
+- [ ] `AF13` Type `For feature` in **Name**.
+  - **Expected:** **Name** reads "For feature".
+  - **Notes:**
+- [ ] `5474` Choose **Link to another table** in **Type**.
+  - **Expected:** **Table** follows **Type**, reading **Features**.
+  - **Notes:**
+- [ ] `60D1` Select **Add column**.
+  - **Expected:** The dialog closes, and a **For feature** column is at the right end of the table.
+  - **Notes:**
+- [ ] `8BD4` Choose 'Barcode Scanning' in 'Operator training''s For feature cell.
+  - **Expected:** The cell reads "Barcode Scanning".
+  - **Notes:**
+- [ ] `ED03` Open 'Operator training''s details from the row's details button.
+  - **Expected:** Under **For feature**, "Barcode Scanning" shows as a link.
+  - **Notes:**
+- [ ] `0092` Select **Barcode Scanning** there.
+  - **Expected:**
+    - The **Features** page opens, highlighted in the left-hand menu.
+    - The details panel shows 'Barcode Scanning''s details.
   - **Notes:**

@@ -15,9 +15,9 @@ import type {
   RecordKeyOf,
   RecordRef,
   Show,
+  LinkedTable,
   Tier,
 } from "@fathom/shared";
-import type { LinkedTable } from "@fathom/shared";
 import type { ReactNode } from "react";
 import { type CellSource, chosenColour } from "./cell-kinds.tsx";
 import type { Credited, DraftField } from "./draft-details.tsx";

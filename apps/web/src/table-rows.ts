@@ -122,11 +122,12 @@ const numberRules: Rules = {
     (atMost === undefined || Number(asText(value)) <= atMost),
 };
 
-// Where each chosen choice comes in its list, so choices sort in their list's order.
+// Where each chosen choice comes in its list, in that order, as its cell shows them, so choices
+// sort in their list's order.
 const places = (column: TableColumn<never>, value: CellValue) =>
-  asChoices(value).map((id) =>
-    column.choices.findIndex((choice) => choice.id === id),
-  );
+  asChoices(value)
+    .map((id) => column.choices.findIndex((choice) => choice.id === id))
+    .toSorted((one, other) => one - other);
 
 const choiceRules: Rules = {
   isEmpty: (value) => asChoices(value).length === 0,

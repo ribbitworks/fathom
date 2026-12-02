@@ -20,8 +20,14 @@ import {
   defaultClasses,
   personLengths,
 } from "@fathom/shared";
-import { addedColumn, byMonthOfDate, drawnFields } from "./added-columns.ts";
+import {
+  addedColumn,
+  byMonthOfDate,
+  drawnFields,
+  noLongerOffered,
+} from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
+import { linkablePeople } from "./linkable-records.ts";
 import { personDraftFields } from "./draft-details.tsx";
 import {
   FactBox,
@@ -96,33 +102,6 @@ const mayManage = (person: Person, today: string) =>
   !isPending(person) &&
   markedLive(person) &&
   (person.endDate == null || person.endDate >= today);
-
-// The people a Link to another table column may link a row to, by name: those Fathom holds, so
-// neither planned hires nor people still being added, and, no longer offered but still shown where
-// linked, those gone by today or drafted to be removed.
-function linkablePeople(
-  people: readonly Person[],
-  lists: readonly List[],
-  today: string,
-): Choice[] {
-  return byLabel(
-    people
-      .filter(
-        (person) =>
-          !isHire(person) &&
-          person.draft?.action !== "created" &&
-          !isPending(person),
-      )
-      .map((person) =>
-        choice(
-          person.id,
-          rowName(person, lists),
-          person.draft?.action === "deleted" ||
-            (person.endDate != null && person.endDate < today),
-        ),
-      ),
-  );
-}
 
 export const byLabel = (choices: Choice[]) =>
   choices.sort((a, b) => collator.compare(a.label, b.label));
@@ -261,7 +240,7 @@ function makeReportingColumns(
       (hiresOnly(kind) && offeredChoice.id !== row?.id),
     emptyLabel: "No manager",
     choiceNoun: "manager",
-    retiredLabel: "No longer offered",
+    retiredLabel: noLongerOffered,
     value: (person) => chosen(person.manager?.id),
     live: (draft) => chosen(draft.live.managerId),
     change: (value) => ({ managerId: asIds(value)[0] ?? null }),

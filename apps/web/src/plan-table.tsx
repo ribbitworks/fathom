@@ -30,6 +30,7 @@ import {
   identifiedLabel,
 } from "./projects.ts";
 import type { Identified, IdentifiedChoice } from "./identified.ts";
+import { linkableChoices } from "./linkable-records.ts";
 import { andOthers } from "./numbers.ts";
 import { tipAttribute } from "./table-tips.tsx";
 import {
@@ -146,17 +147,27 @@ export const identified = (
     record,
   }));
 
-// The records a Link to another table column may link to, by ID and name: those Fathom holds, so
-// none still being added, and, no longer offered but still shown where linked, those drafted to be
-// removed.
-export const linkableRecords = (
+// The records a Link to another table column on the plan may link to, named as other pickers of
+// them are, each with its record, so Metrics can link to it; made once for each set of records.
+const linkableMade = new WeakMap<
+  readonly (Identified & GridRecord)[],
+  IdentifiedChoice[]
+>();
+
+export function linkableRecords(
   records: readonly (Identified & GridRecord)[],
-): IdentifiedChoice[] =>
-  identified(
-    records.filter(
-      (record) => record.draft?.action !== "created" && !isPending(record),
-    ),
-  ).sort((one, other) => one.label.localeCompare(other.label));
+): IdentifiedChoice[] {
+  const made = linkableMade.get(records);
+  if (made !== undefined) return made;
+  const choices = linkableChoices(records, {
+    offer: (record, retired) => ({
+      ...choice(record.id, identifiedLabel(record), retired),
+      record,
+    }),
+  });
+  linkableMade.set(records, choices);
+  return choices;
+}
 
 export function RecordName({ record }: { record: Identified }) {
   return (
