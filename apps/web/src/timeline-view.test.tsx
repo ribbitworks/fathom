@@ -620,6 +620,6 @@ describe("today", () => {
       (_, element) => element?.textContent === "Today, Jun 15, 2027",
       { selector: "span" },
     );
-    expect(named.className).toContain("visuallyHidden");
+    expect(named.className).toContain("mantine-VisuallyHidden-root");
   });
 });

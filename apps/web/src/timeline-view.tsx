@@ -11,6 +11,7 @@ import {
   Paper,
   SegmentedControl,
   Text,
+  VisuallyHidden,
 } from "@mantine/core";
 import { useLocalStorage } from "@mantine/hooks";
 import {
@@ -528,9 +529,7 @@ function Tracks({
               className={classes.timelineToday}
               style={{ left: px(frame.today) }}
             >
-              <span className={classes.visuallyHidden}>
-                Today, {formatDay(today)}
-              </span>
+              <VisuallyHidden>Today, {formatDay(today)}</VisuallyHidden>
             </div>
           )}
         </div>
