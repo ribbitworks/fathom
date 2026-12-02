@@ -76,9 +76,11 @@ You can add your own columns to Activities if your role edits features and sees 
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees activities sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead. Give the list a name, then type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. To take one out, select **Remove** in its **⋯** menu. The new list is approved with the column.
 1. To let each activity hold more than one of the list's choices, tick **Several choices**.
-1. If you chose **Link to another table**, its **Table** is **Features**, and it links each activity to features, named by ID and name. To link to more than one, tick **Several records**. In the details, each linked name opens that feature.
+1. If you chose **Link to another table**, its **Table** is **Features**. To let each activity link to more than one feature, tick **Several records**.
 1. Unless it's a **Checkbox** column, tick **Required** if every activity must have a value in it.
 1. Select **Add column**.
+
+A **Link to another table** column names each linked feature. In the activity's details, select a linked name to open that feature.
 
 You can fill the new column's cells straight away. Whoever approves features approves Activities' columns too, with any list made with **New list**.
 

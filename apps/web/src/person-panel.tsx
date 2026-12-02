@@ -13,6 +13,7 @@ import {
   useMemo,
 } from "react";
 import { cellKinds } from "./cell-kinds.tsx";
+import { linkablePeople } from "./linkable-records.ts";
 import { listsQuery } from "./lists.ts";
 import { PersonFeatureTeams } from "./person-feature-teams.tsx";
 import { useTeamColours } from "./org-chart.ts";
@@ -349,18 +350,16 @@ export function PersonPanel({
   // view decides how they show.
   // The person shown is found by the drafted person's id, so is always one.
   const ownDraft = (drafted as Person).draft;
-  // The people a Link to another table column links the person to, by name, each a link that opens
-  // their details.
   const linkedPeople = (column: Column) => {
-    const ids = column.value(person) as string[];
-    const linked = asShown
-      .filter(({ id }) => ids.includes(id))
-      .sort((a, b) => byName.compare(nameOf(a), nameOf(b)));
+    const ids = new Set(column.value(person) as string[]);
+    const linked = linkablePeople(asShown, schema.lists, today()).filter(
+      ({ id }) => ids.has(id),
+    );
     return linked.length === 0 ? undefined : (
       <RecordLinkList
-        links={linked.map((one) => ({
-          id: one.id,
-          name: nameOf(one),
+        links={linked.map(({ id, label, person: one }) => ({
+          id,
+          name: label,
           onShow: () => {
             onPerson(one.employeeId);
           },

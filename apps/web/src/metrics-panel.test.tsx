@@ -319,6 +319,28 @@ describe("the Metrics panel", () => {
     },
   );
 
+  it("names a link column's several records in the note under the figures", () => {
+    const buddy: Field = {
+      ...role,
+      name: "Buddy",
+      type: "record",
+      listId: null,
+      linkedTable: "people",
+      multiple: true,
+    };
+    render(
+      <Table
+        fields={[level, buddy]}
+        start={{ ...emptyView, breakdown: ["f2"] }}
+      />,
+    );
+    expect(
+      within(panel()).getByText(
+        "A person in several buddy records counts in each.",
+      ),
+    ).toBeTruthy();
+  });
+
   it("opens a column's list on Enter, and picks from it with the arrow keys and Enter", async () => {
     const user = userEvent.setup();
     render(<Table start={{ ...emptyView, breakdown: [] }} />);

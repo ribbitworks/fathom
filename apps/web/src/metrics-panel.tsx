@@ -109,12 +109,19 @@ function GroupName({ group }: { group: Group }) {
   );
 }
 
-function CountsInEach({ one, name }: { one: string; name: string }) {
-  const named = inSentence(name);
+function CountsInEach({
+  one,
+  column,
+}: {
+  one: string;
+  column: { label: string; kind: string };
+}) {
+  const named = inSentence(column.label);
+  const things = column.kind === "record" ? "records" : "choices";
   return (
     <Text fz="xs" c="dimmed" mt="xs">
-      A {one} in several {isPlural(name) ? named : `${named} choices`} counts in
-      each.
+      A {one} in several {isPlural(column.label) ? named : `${named} ${things}`}{" "}
+      counts in each.
     </Text>
   );
 }
@@ -371,7 +378,7 @@ export function MetricsPanel<Row>({
             </Table.Tfoot>
           </Table>
         </div>
-        {first.multiple && <CountsInEach one={one} name={first.label} />}
+        {first.multiple && <CountsInEach one={one} column={first} />}
       </>
     );
   } else {
@@ -434,10 +441,7 @@ export function MetricsPanel<Row>({
           </Table>
         </div>
         {(first.multiple || second.multiple) && (
-          <CountsInEach
-            one={one}
-            name={(first.multiple ? first : second).label}
-          />
+          <CountsInEach one={one} column={first.multiple ? first : second} />
         )}
       </>
     );

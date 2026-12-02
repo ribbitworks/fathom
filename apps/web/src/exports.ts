@@ -24,7 +24,12 @@ import {
 } from "@fathom/shared";
 import { sendJsonFor } from "./api.ts";
 import { lengthIn } from "./duration-cells.ts";
-import { cellKinds, labels, startingText } from "./cell-kinds.tsx";
+import {
+  cellKinds,
+  labels,
+  linkedNames,
+  startingText,
+} from "./cell-kinds.tsx";
 import type { GridRecord } from "./record-table.ts";
 import type { SavedViews } from "./table-controls.tsx";
 import { besideLive, viewedDraft } from "./status-mark.tsx";
@@ -102,7 +107,7 @@ const exportedByKind: Readonly<
     column.lengths?.shown === undefined || asText(value) === ""
       ? asText(value)
       : String(Number(lengthIn(column, value).toFixed(column.places ?? 0))),
-  record: (column, value) => labels(column, value).join(joiner),
+  record: (column, value) => linkedNames(column, value).join(joiner),
 };
 
 // A column's heading, naming the unit its amounts are in, such as Effort (PD).

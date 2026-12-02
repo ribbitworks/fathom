@@ -490,7 +490,8 @@ export const colouredChoices = (
   });
 };
 
-const choice: CellKind = {
+// A choice kind as its cells show and edit it, which a link column's kind shares.
+const choiceInCells: CellKind = {
   empty: [],
   // The key is a column's own.
   // eslint-disable-next-line security/detect-object-injection
@@ -499,14 +500,6 @@ const choice: CellKind = {
     column.choicesInWords?.(chosen(value)) ?? labels(column, value).join(", "),
   inDetail: (column, value) =>
     column.choicesInWords?.(chosen(value)) ?? labels(column, value),
-  ownField: {
-    read: (held) => {
-      if (Array.isArray(held)) return held as string[];
-      return typeof held === "string" ? [held] : [];
-    },
-    save: (value, multiple) =>
-      multiple ? value : (chosen(value).at(0) ?? null),
-  },
   problem: () => undefined,
   pasted: (column, content) => {
     const named = choiceNamed(
@@ -561,6 +554,18 @@ const choice: CellKind = {
       onCancel={onCancel}
     />
   ),
+};
+
+const choice: CellKind = {
+  ...choiceInCells,
+  ownField: {
+    read: (held) => {
+      if (Array.isArray(held)) return held as string[];
+      return typeof held === "string" ? [held] : [];
+    },
+    save: (value, multiple) =>
+      multiple ? value : (chosen(value).at(0) ?? null),
+  },
 };
 
 const linkOf = (value: CellValue): Link | null =>
@@ -724,10 +729,20 @@ const flag: CellKind = {
   Cell: ({ value }) => <FlagCell checked={chosen(value).length > 0} />,
 };
 
+// The names of the records a value links to, in the order its column offers them, A to Z.
+export const linkedNames = (column: Choices, value: CellValue): string[] => {
+  const linked = new Set(chosen(value));
+  return column.choices
+    .filter(({ id }) => linked.has(id))
+    .map(({ label }) => label);
+};
+
 // Records of another table a cell links to, offered as its column's choices, which name them, and
 // kept in the record's linked map rather than its choices.
 const record: CellKind = {
-  ...choice,
+  ...choiceInCells,
+  inWords: (column, value) => linkedNames(column, value).join(", "),
+  inDetail: linkedNames,
   // The key is a column's own.
   // eslint-disable-next-line security/detect-object-injection
   read: (source, key) => source.linked?.[key] ?? [],

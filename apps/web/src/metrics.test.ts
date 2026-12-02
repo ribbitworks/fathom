@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for metrics over a table's rows: counting rows by one column's groups and by two crossed,
-// with rows holding several choices counted in each; adding a number column up in each group; the
-// groups each kind of column offers, months among them; shares; and what moves a figure.
+// with rows holding several choices or linked records counted in each; adding a number column up
+// in each group; the groups each kind of column offers, months among them; shares; and what moves
+// a figure.
 
 import { describe, expect, it } from "vitest";
 import {
@@ -203,6 +204,35 @@ describe("a column's groups", () => {
     const counted = countRows(rows, [manager]);
     expect(counted.of(["yes"])).toBe(2);
     expect(counted.of([emptyGroup])).toBe(2);
+  });
+
+  it("are a link column's records only where a row links to them, each row counted under each", () => {
+    const mentors: TableColumn<Row> = {
+      key: "mentors",
+      label: "Mentors",
+      kind: "record",
+      choices: [
+        { id: "ada", label: "Ada" },
+        { id: "bo", label: "Bo" },
+        { id: "cy", label: "Cy" },
+      ],
+      multiple: true,
+      value: (row) => row.role,
+    };
+    const linked = countRows(
+      [
+        { start: "", level: [], role: ["ada", "cy"] },
+        { start: "", level: [], role: ["cy"] },
+        { start: "", level: [], role: [] },
+      ],
+      [mentors],
+    );
+    expect(groupsFor(mentors, (group) => linked.of([group]) > 0)).toEqual([
+      { id: "ada", label: "Ada" },
+      { id: "cy", label: "Cy" },
+      { id: emptyGroup, label: "Empty" },
+    ]);
+    expect(linked.of(["cy"])).toBe(2);
   });
 
   it("are a month column's months, in date order, then its empty value", () => {

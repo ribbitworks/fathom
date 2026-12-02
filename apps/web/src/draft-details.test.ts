@@ -132,6 +132,57 @@ describe("a draft's details", () => {
     ]);
   });
 
+  it.each([
+    ["names", true, ["Blake Fictional"], ["Casey Fictional"]],
+    ["leaves unnamed, with no people given,", false, [], []],
+  ])(
+    "%s the people a drafted link column links to, and those it linked live",
+    (_, given, live, drafted) => {
+      const mentor: Field = {
+        id: "f1",
+        keyNumber: 1,
+        name: "Mentor",
+        type: "record",
+        listId: null,
+        visibility: "general",
+        linkedTable: "people",
+        multiple: false,
+        required: false,
+      };
+      const person = (id: string, preferredName: string) => ({
+        id,
+        keyNumber: 1,
+        preferredName,
+        employeeId: id,
+        positionId: "position-1",
+        values: {},
+        links: {},
+      });
+      const [field] = personDraftFields(
+        { ...person("p1", "Fictional Mentee"), linked: { f1: ["p3"] } },
+        {
+          action: "changed",
+          changed: ["f1"],
+          live: { values: {}, links: {}, linked: { f1: ["p2"] } },
+          state: "waiting",
+          madeBy: null,
+          madeAt: null,
+        },
+        [mentor],
+        [],
+        given
+          ? [person("p2", "Blake Fictional"), person("p3", "Casey Fictional")]
+          : undefined,
+      );
+      expect(field?.field).toEqual({
+        field: "value",
+        column: "Mentor",
+        oldValue: live,
+        newValue: drafted,
+      });
+    },
+  );
+
   it("gives a drafted day in a date column, and its live day, in words", () => {
     const lastReview: Field = {
       id: "f1",

@@ -7,8 +7,10 @@ import { describe, expect, it } from "vitest";
 import {
   canBeRequired,
   columnTableOf,
+  columnTablePolicies,
   editsColumnsOf,
   fieldRequestSchema,
+  linkedTables,
   linksFrom,
   fieldTypeSchema,
   newListSchema,
@@ -16,6 +18,7 @@ import {
   personRequestSchema,
   personSchema,
 } from "./people.ts";
+import { columnTableSchema } from "./column-tables.ts";
 import { listLengths, mostChoicesAtOnce } from "./lists.ts";
 
 const messages = (result: { error?: { issues: { message: string }[] } }) =>
@@ -380,7 +383,20 @@ describe("link columns", () => {
     ).toBe(false);
   });
 
-  it("link only to a table every reader of their own table reads", () => {
+  it.each(columnTableSchema.options)(
+    "on %s link only to a table every reader of their own table reads",
+    (table) => {
+      // eslint-disable-next-line security/detect-object-injection
+      const linked = linkedTables[table];
+      // eslint-disable-next-line security/detect-object-injection
+      expect(columnTablePolicies[linked].viewNeeds).toBe(
+        // eslint-disable-next-line security/detect-object-injection
+        columnTablePolicies[table].viewNeeds,
+      );
+    },
+  );
+
+  it("link only to their own table's linked table", () => {
     expect(linksFrom("people", "people")).toBe(true);
     expect(linksFrom("people", "features")).toBe(false);
     expect(linksFrom("features", "features")).toBe(true);

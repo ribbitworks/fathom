@@ -173,6 +173,7 @@ export {
   fieldTypeSchema,
   type LinkedTable,
   linkedTableSchema,
+  linkedTables,
   linksFrom,
   type Person,
   type PersonChange,
