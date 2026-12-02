@@ -94,7 +94,7 @@ export interface PeopleAccess {
   // Sends a rejected draft for approval again, unchanged.
   resubmitDraft(actor: Actor, id: string): Promise<ChangeSetId>;
   // A save's answer: its change set, with the table's rows it touched as the actor now sees them.
-  answer: Answer;
+  savedRows: SavedRows;
   createField(actor: Actor, request: FieldRequest): Promise<Saved<Field>>;
   updateField(
     actor: Actor,
@@ -122,10 +122,10 @@ export interface HireAccess {
   resubmitDraft(actor: Actor, id: string): Promise<ChangeSetId>;
   fill(actor: Actor, id: string, fill: HireFill): Promise<ChangeSetId>;
   // With People's rows a save touched, since planned hires are shown there.
-  answer: Answer;
+  savedRows: SavedRows;
 }
 
-type Answer = (
+type SavedRows = (
   actor: Actor,
   changeSetId: string | null,
   saved: readonly string[],
@@ -224,20 +224,12 @@ export function createHireAccess(database: Database): HireAccess {
         database,
         actor,
       );
-      if (read.wholePlan && read.hires.length > 0) {
-        await recordPersonalView(
-          database,
-          actor.user.id,
-          await readTimeZone(database),
-          "hiring-plan-viewed",
-        );
-      } else if (includedPersonal) {
-        await recordPersonalView(
-          database,
-          actor.user.id,
-          await readTimeZone(database),
-        );
-      }
+      const hiringPlan = read.wholePlan && read.hires.length > 0;
+      // The whole plan's view covers its Personal details.
+      await recordViews(database, actor, {
+        personal: !hiringPlan && includedPersonal,
+        hiringPlan,
+      });
       return read;
     },
     create: async (actor, requests) => {
@@ -256,7 +248,7 @@ export function createHireAccess(database: Database): HireAccess {
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "planned-hire", id }),
     fill: async (actor, id, fill) => fills.fillHire(database, actor, id, fill),
-    answer: answer(database),
+    savedRows: savedRows(database),
   };
 }
 
@@ -264,29 +256,39 @@ export function createHireAccess(database: Database): HireAccess {
 // details or of the whole hiring plan.
 async function peopleViewed(database: Database, actor: Actor, on?: string) {
   const read = await seenPeople(database, actor, on);
-  if (read.includedPersonal) {
-    await recordPersonalView(
-      database,
-      actor.user.id,
-      await readTimeZone(database),
-    );
+  await recordViews(database, actor, {
+    personal: read.includedPersonal,
+    hiringPlan: read.hiringPlanViewed,
+  });
+  return read;
+}
+
+// Records that the actor saw Personal details, or the whole hiring plan, where they did.
+async function recordViews(
+  database: Database,
+  actor: Actor,
+  seen: { personal: boolean; hiringPlan: boolean },
+) {
+  if (!seen.personal && !seen.hiringPlan) return;
+  const timeZone = await readTimeZone(database);
+  if (seen.personal) {
+    await recordPersonalView(database, actor.user.id, timeZone);
   }
-  if (read.hiringPlanViewed) {
+  if (seen.hiringPlan) {
     await recordPersonalView(
       database,
       actor.user.id,
-      await readTimeZone(database),
+      timeZone,
       "hiring-plan-viewed",
     );
   }
-  return read;
 }
 
 // A save's change set, with the rows of the records saved and of the people and planned hires the
 // change set changed, such as a fill's, and those naming one of them as their manager, read as the
 // table is.
-const answer =
-  (database: Database): Answer =>
+const savedRows =
+  (database: Database): SavedRows =>
   async (actor, changeSetId, saved) => {
     const changed = await recordsChangedIn(database, changeSetId, [
       "person",
@@ -295,7 +297,7 @@ const answer =
     const { people } = await peopleViewed(database, actor);
     return {
       changeSetId,
-      rows: rowsTouched(people, [...new Set([...saved, ...changed])], (row) =>
+      rows: rowsTouched(people, [...saved, ...changed], (row) =>
         row.manager ? [row.manager.id] : [],
       ),
     };
@@ -335,21 +337,10 @@ export function createPeopleAccess(database: Database): PeopleAccess {
       undefined
         ? readOrgChart(database, actor)
         : readOrgChartOn(database, actor, on));
-      if (includedPersonal) {
-        await recordPersonalView(
-          database,
-          actor.user.id,
-          await readTimeZone(database),
-        );
-      }
-      if (includedHiringPlan) {
-        await recordPersonalView(
-          database,
-          actor.user.id,
-          await readTimeZone(database),
-          "hiring-plan-viewed",
-        );
-      }
+      await recordViews(database, actor, {
+        personal: includedPersonal,
+        hiringPlan: includedHiringPlan,
+      });
       return chart;
     },
     setTeamColour: async (actor, managerId, colour) => {
@@ -371,7 +362,7 @@ export function createPeopleAccess(database: Database): PeopleAccess {
       fills.discardDraft(database, actor, { kind: "person", id }),
     resubmitDraft: async (actor, id) =>
       fills.resubmitDraft(database, actor, { kind: "person", id }),
-    answer: answer(database),
+    savedRows: savedRows(database),
     createField: async (actor, request) => {
       columnEditor(actor, "people");
       return columnDrafts.createField(database, actor, request);

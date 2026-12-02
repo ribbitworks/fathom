@@ -20,7 +20,6 @@ import type { HireAccess } from "../data/people-access.ts";
 const created = 201;
 const hireParams = z.object({ hireId: z.uuid() });
 const saved = { 200: savedSchema };
-// People's rows a save touched, since planned hires are shown there.
 const savedPeople = { 200: savedPeopleSchema };
 
 export function hireRoutes(hires: HireAccess): FastifyPluginCallbackZod {
@@ -50,7 +49,7 @@ export function hireRoutes(hires: HireAccess): FastifyPluginCallbackZod {
         );
         return reply.status(created).send({
           ids: result,
-          ...(await hires.answer(request.actor, changeSetId, result)),
+          ...(await hires.savedRows(request.actor, changeSetId, result)),
         });
       },
     );
@@ -65,7 +64,7 @@ export function hireRoutes(hires: HireAccess): FastifyPluginCallbackZod {
         },
       },
       async (request) =>
-        hires.answer(
+        hires.savedRows(
           request.actor,
           await hires.update(
             request.actor,
@@ -88,7 +87,7 @@ export function hireRoutes(hires: HireAccess): FastifyPluginCallbackZod {
       "/api/planned-hires/:hireId/draft",
       { schema: { params: hireParams, response: savedPeople } },
       async (request) =>
-        hires.answer(
+        hires.savedRows(
           request.actor,
           await hires.discardDraft(request.actor, request.params.hireId),
           [request.params.hireId],
@@ -105,7 +104,7 @@ export function hireRoutes(hires: HireAccess): FastifyPluginCallbackZod {
         },
       },
       async (request) =>
-        hires.answer(
+        hires.savedRows(
           request.actor,
           await hires.fill(request.actor, request.params.hireId, request.body),
           [request.params.hireId],
@@ -117,7 +116,7 @@ export function hireRoutes(hires: HireAccess): FastifyPluginCallbackZod {
       "/api/planned-hires/:hireId/draft/rejection",
       { schema: { params: hireParams, response: savedPeople } },
       async (request) =>
-        hires.answer(
+        hires.savedRows(
           request.actor,
           await hires.resubmitDraft(request.actor, request.params.hireId),
           [request.params.hireId],

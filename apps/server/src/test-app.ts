@@ -118,7 +118,7 @@ export async function changeEntry(
 export const errorOf = (response: { json: () => unknown }) =>
   (response.json() as { error: string }).error;
 
-type InjectedResponse = Awaited<ReturnType<App["inject"]>>;
+export type InjectedResponse = Awaited<ReturnType<App["inject"]>>;
 
 // The body of a response expected to have the status given.
 export async function ok<T>(

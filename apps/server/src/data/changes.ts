@@ -12,7 +12,11 @@ import {
   hasDatabaseCode,
   recordChanges as recordChangeSet,
 } from "@fathom/db";
-import type { RecordType as PlanRecordType, Tier } from "@fathom/shared";
+import type {
+  DraftKind,
+  RecordType as PlanRecordType,
+  Tier,
+} from "@fathom/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { ConflictError } from "../errors.ts";
@@ -181,7 +185,7 @@ export async function recordChanges(
 export async function recordsChangedIn(
   reader: Pick<Database, "selectDistinct">,
   changeSetId: string | null,
-  recordTypes: readonly string[],
+  recordTypes: readonly DraftKind[],
 ): Promise<string[]> {
   if (changeSetId === null) return [];
   const rows = await reader

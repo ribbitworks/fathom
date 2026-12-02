@@ -108,7 +108,7 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
         );
         return reply.status(created).send({
           ids: result,
-          ...(await people.answer(request.actor, changeSetId, result)),
+          ...(await people.savedRows(request.actor, changeSetId, result)),
         });
       },
     );
@@ -123,7 +123,7 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
         },
       },
       async (request) =>
-        people.answer(
+        people.savedRows(
           request.actor,
           await people.update(
             request.actor,
@@ -149,7 +149,7 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
       "/api/people/:personId/draft",
       { schema: { params: personParams, response: savedPeople } },
       async (request) =>
-        people.answer(
+        people.savedRows(
           request.actor,
           await people.discardDraft(request.actor, request.params.personId),
           [request.params.personId],
@@ -161,7 +161,7 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
       "/api/people/:personId/draft/rejection",
       { schema: { params: personParams, response: savedPeople } },
       async (request) =>
-        people.answer(
+        people.savedRows(
           request.actor,
           await people.resubmitDraft(request.actor, request.params.personId),
           [request.params.personId],
