@@ -111,6 +111,7 @@ function DatesLane({
               as="li"
               left={px(at(mark.day))}
               className={classes.diamond}
+              focusable
               {...{ [tipAttribute]: words }}
             >
               <VisuallyHidden>{words}</VisuallyHidden>

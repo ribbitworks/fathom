@@ -1312,9 +1312,10 @@ th.liveColumn {
   inset: 0;
 }
 
-/* Inside the button, since the lane clips what is drawn outside it. */
+/* Inside the button, since the lane clips what is drawn outside it; a diamond's ring is its own. */
 .timelineMark:focus-visible,
-.timelineLabelButton:focus-visible {
+.timelineLabelButton:focus-visible,
+.timelineDiamond:focus-visible {
   outline: 2px solid var(--mantine-primary-color-filled);
   outline-offset: -2px;
 }

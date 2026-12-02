@@ -113,10 +113,12 @@ function ReleaseBar({
   const markRoom = mark.live
     ? draftMarkChars
     : draftedItemChars(draft, show, mark.heldBy);
+  // Drawn at medium weight, with no frame of its own.
   const name = fits(
     release.name,
     px.of(days),
     charactersWidth(markRoom + colouredNameChars),
+    500,
   )
     ? release.name
     : undefined;

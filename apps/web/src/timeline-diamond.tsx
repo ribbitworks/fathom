@@ -10,6 +10,7 @@ import { joined } from "./side-panel.tsx";
 export function TimelineDiamond({
   as: Tag = "span",
   left,
+  focusable = false,
   className,
   style,
   children,
@@ -19,6 +20,9 @@ export function TimelineDiamond({
   as?: "span" | "li";
   // Where its day falls, from the left of what holds it.
   left: string;
+  // Set for one with a tip that opens nothing, so its tip can be read from the keyboard: focus shows
+  // it, as a pointer over it does.
+  focusable?: boolean;
   // Its place in what holds it, such as under a release's bar.
   className?: string | undefined;
   style?: CSSProperties | undefined;
@@ -28,6 +32,7 @@ export function TimelineDiamond({
     <Tag
       className={joined(classes.timelineDiamond, className)}
       style={{ ...style, left }}
+      tabIndex={focusable ? 0 : undefined}
       {...rest}
     >
       {children}

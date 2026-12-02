@@ -1,0 +1,112 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Tests for how wide timeline labels are drawn.
+
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
+
+const loaded = (module: typeof import("./text-width.ts")) => module;
+
+describe("how wide text is drawn", () => {
+  it("is measured as the browser draws it, so wide scripts fit", async () => {
+    const { widthOf } = loaded(await import("./text-width.ts"));
+    const measuring = {
+      font: "",
+      measureText: (text: string) => ({
+        width: text.length * (/[ㄱ-힝]/u.test(text) ? 12 : 6),
+      }),
+    };
+    expect(widthOf("김민준", measuring)).toBe(36);
+    expect(widthOf("Start", measuring)).toBe(30);
+  });
+
+  it("counts about seven pixels a character where nothing can measure it", async () => {
+    vi.stubGlobal("OffscreenCanvas", undefined);
+    const { textWidth } = loaded(await import("./text-width.ts"));
+    expect(textWidth("Start")).toBe(35);
+  });
+
+  it("names the app's font at the weight and size given", async () => {
+    const { fontOf } = loaded(await import("./text-width.ts"));
+    expect(fontOf(500, 12)).toMatch(/^500 12px "IBM Plex Sans"/u);
+  });
+
+  it("has no canvas to measure with where the browser has none, or gives no context", async () => {
+    const { measuringContext } = loaded(await import("./text-width.ts"));
+    vi.stubGlobal("OffscreenCanvas", undefined);
+    expect(measuringContext()).toBeUndefined();
+    vi.stubGlobal(
+      "OffscreenCanvas",
+      class {
+        getContext() {
+          return null;
+        }
+      },
+    );
+    expect(measuringContext()).toBeUndefined();
+  });
+});
+
+describe("measuring each text", () => {
+  const measureText = vi.fn((text: string) => ({ width: text.length * 6 }));
+  const fonts: string[] = [];
+  const fontsStatus = { status: "loading" };
+
+  beforeEach(() => {
+    measureText.mockClear();
+    fonts.length = 0;
+    vi.stubGlobal(
+      "OffscreenCanvas",
+      class {
+        getContext() {
+          return {
+            set font(value: string) {
+              fonts.push(value);
+            },
+            measureText,
+          };
+        }
+      },
+    );
+    // jsdom's fonts never say they have loaded, so whether they have is given here.
+    Object.defineProperty(document.fonts, "status", {
+      get: () => fontsStatus.status,
+      configurable: true,
+    });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(document.fonts, "status");
+  });
+
+  it("measures at the weight drawn, and again until the page's fonts have loaded", async () => {
+    fontsStatus.status = "loading";
+    const { textWidth } = loaded(await import("./text-width.ts"));
+    expect([textWidth("Start", 500), textWidth("Start", 500)]).toEqual([
+      30, 30,
+    ]);
+    expect(measureText).toHaveBeenCalledTimes(2);
+    expect(fonts[0]).toMatch(/^500 12px /u);
+  });
+
+  it("measures at three quarters of the page's font size, as a larger browser font sets it", async () => {
+    vi.spyOn(window, "getComputedStyle").mockReturnValue({
+      fontSize: "20px",
+    } as CSSStyleDeclaration);
+    const { textWidth } = loaded(await import("./text-width.ts"));
+    textWidth("Start");
+    expect(fonts[0]).toMatch(/^400 15px /u);
+    vi.restoreAllMocks();
+  });
+
+  it("measures each text once the page's fonts have loaded", async () => {
+    fontsStatus.status = "loaded";
+    const { textWidth } = loaded(await import("./text-width.ts"));
+    expect([textWidth("Start"), textWidth("Start")]).toEqual([30, 30]);
+    expect(measureText).toHaveBeenCalledTimes(1);
+  });
+});

@@ -158,6 +158,21 @@ describe("a row's lane", () => {
   });
 });
 
+describe("a diamond's tip", () => {
+  it("shows when the diamond has focus, so it can be read from the keyboard", async () => {
+    showDates([avery]);
+    const start = within(lane("Avery Fictional"))
+      .getByText(/^Start, /u)
+      .closest("li") as HTMLElement;
+    expect(start.tabIndex).toBe(0);
+    start.focus();
+    expect(await screen.findByRole("tooltip")).toHaveProperty(
+      "textContent",
+      "Start, Jan 4, 2027",
+    );
+  });
+});
+
 describe("a row's menu", () => {
   it("offers Show details, Copy link once saved, and Remove from timeline, from its ⋯", async () => {
     const onRemove = vi.fn();
