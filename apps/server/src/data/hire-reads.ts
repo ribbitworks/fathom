@@ -37,6 +37,7 @@ import {
   fieldOfValue,
   readColumns,
   readValues,
+  type TableColumns,
 } from "./values.ts";
 import {
   type Draft,
@@ -70,6 +71,8 @@ export async function readLiveHires(
   reader: Reader,
   ids?: readonly string[],
   lock = false,
+  // The columns whose values are read, where the caller has them already; every live one otherwise.
+  columnIds?: readonly string[],
 ): Promise<Map<string, Recorded>> {
   const rows: HireRow[] = [];
   const read = async (chunk?: readonly string[]) => {
@@ -87,7 +90,7 @@ export async function readLiveHires(
   const values = await readValues(
     reader,
     rows.map(({ id }) => id),
-    (await readColumns(reader)).map(({ id }) => id),
+    columnIds ?? (await readColumns(reader)).map(({ id }) => id),
     "planned-hire",
   );
   return new Map(
@@ -159,21 +162,33 @@ export async function readHiresIn(
   transaction: Reader,
   actor: Actor,
   today: string,
-  { approvedOnly = false }: { approvedOnly?: boolean } = {},
+  {
+    approvedOnly = false,
+    withAdded,
+  }: {
+    approvedOnly?: boolean;
+    // People's columns with those the actor drafted to be added, where the caller read them already.
+    withAdded?: TableColumns;
+  } = {},
 ): Promise<Hires & { includedPersonal: boolean }> {
   const wholePlan = seesSensitivity(actor, "hiring-plan");
   const withDrafts = wholePlan && !approvedOnly;
-  const live = await readLiveHires(transaction);
+  // Columns drafted to be added are seen only by those who see the whole plan's drafts.
+  const columns = withDrafts
+    ? (withAdded ?? (await columnsWithAdded(transaction, actor.user.id)))
+    : await readColumns(transaction);
+  const live = await readLiveHires(
+    transaction,
+    undefined,
+    false,
+    columns.map(({ id }) => id),
+  );
   const draftsNow = withDrafts
     ? await readHireDrafts(transaction, undefined, actor.user.id)
     : new Map<string, Draft>();
   const held = approvedOnly
     ? new Map()
     : await readHeld(transaction, recordType, actor.user.id);
-  // Columns drafted to be added are seen only by those who see the whole plan's drafts.
-  const columns = withDrafts
-    ? await columnsWithAdded(transaction, actor.user.id)
-    : await readColumns(transaction);
   const tierOf = await readHireTier(transaction, columns);
   const seesField = seesHireField(
     actor,

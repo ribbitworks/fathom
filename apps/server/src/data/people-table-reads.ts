@@ -387,6 +387,7 @@ async function readPeopleIn(
     on === undefined || on > today
       ? await readHiresIn(database, actor, day, {
           approvedOnly: on !== undefined,
+          withAdded: allColumns,
         })
       : { hires: [], includedPersonal: false, wholePlan: false };
   const teamOf = new Map(
