@@ -494,7 +494,7 @@ describe("filtering", () => {
       "nobody",
     );
     expect(screen.getByText("No matching people").closest("td")?.colSpan).toBe(
-      9,
+      8,
     );
     expect(
       within(screen.getByRole("grid"))
@@ -508,7 +508,6 @@ describe("filtering", () => {
       "Reports to",
       "Reporting team",
       "Has reports",
-      "Start",
       "Actions",
     ]);
   });

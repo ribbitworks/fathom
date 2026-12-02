@@ -384,6 +384,7 @@ export function PersonPanel({
                 live: column.live(draft),
                 // Only a record drafted to be added has no live copy, and its draft changes no value.
                 liveColour: colourOf(column, { ...person, ...live }),
+                liveFacts: column.facts?.({ ...person, ...live }),
                 draft,
                 warning:
                   column.key === "managerId" && live?.managerLeft === true

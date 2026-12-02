@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-01"
 ---
 
 # Manual Test: Planned Hires on People
@@ -201,7 +201,7 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
     - Only hire rows are shown.
     - None has a dot.
     - 'REQ-2036' is among them.
-    - The **Start** cell of 'REQ-2036' reads a month and year, such as "Mar 2027", followed by a small grey **Expected** box.
+    - There is no **Start** column.
     - 'REQ-2050' is not among them.
   - **Notes:**
 

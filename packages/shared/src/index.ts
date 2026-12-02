@@ -135,7 +135,6 @@ export {
   changeKindSchema,
   type ChangeValue,
   changeValueSchema,
-  expectedKey,
   historySearchLength,
   recordSearchText,
 } from "./changes.ts";

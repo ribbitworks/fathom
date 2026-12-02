@@ -96,7 +96,6 @@ describe("the classes of People's built-in columns", () => {
     expect(tiers.get("stateId")).toBe("confidential");
     expect(tiers.get("startDate")).toBe("personal");
     expect(tiers.get("managerFrom")).toBe("general");
-    expect(tiers.get("expected")).toBe("general");
     expect(tiers.has("teamName")).toBe(false);
   });
 });

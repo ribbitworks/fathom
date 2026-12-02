@@ -396,6 +396,8 @@ export function Row({
         from?: string | undefined;
         // A warning about the live value, such as a manager who has left.
         warning?: { words: string; spoken?: string } | undefined;
+        // Facts about the live value, in boxes after it, as the drafted value's are after it.
+        liveFacts?: ReactNode;
       }
     | undefined;
   editing?: Editing | undefined;
@@ -573,6 +575,7 @@ export function Row({
                   )}
                 </ColouredName>
               </MarkedItem>
+              {liveUnder.liveFacts}
             </MarkedItem>
             {liveEmpty && <EmptyLive />}
           </MarkRow>
@@ -627,6 +630,7 @@ export function ColumnRows<Rec extends GridRecord, Change>({
                 ? {
                     live: column.live(draft),
                     liveColour: colourOf(column, live),
+                    liveFacts: column.facts?.(live),
                     // A value another record's draft changes is marked by that draft.
                     draft: cellDraftOf(shown.cellDrafts, column) ?? draft,
                   }

@@ -110,7 +110,6 @@ describe("who sees the People page", () => {
       "Site",
       "Position",
       "Has reports",
-      "Start",
       "Reports to",
       "Reporting team",
       "Actions",

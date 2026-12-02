@@ -484,7 +484,7 @@ describe("orders stored before the reporting columns", () => {
       (key) =>
         !before.includes(key) &&
         !reporting.includes(key) &&
-        !["positionId", "isManager", "stateId", "expected"].includes(key),
+        !["positionId", "isManager", "stateId"].includes(key),
     );
     const older = [...before, ...added];
     const write = (keys: string[]) =>
@@ -501,7 +501,6 @@ describe("orders stored before the reporting columns", () => {
         "isManager",
         "stateId",
         "startDate",
-        "expected",
         "endDate",
         ...reporting,
         ...added,
@@ -515,7 +514,6 @@ describe("orders stored before the reporting columns", () => {
         "positionId",
         "isManager",
         "stateId",
-        "expected",
         "managerId",
         "team",
         "featureTeams",

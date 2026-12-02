@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-01"
 ---
 
 # Fathom: People Page
@@ -19,7 +19,8 @@ People lists everyone, one row each, with planned hires beside them. It sits in 
 - **Order:** Name, ID, Position, Has reports, State, Start, End, Reports to, Reporting since, Reporting team, Feature teams, then the added columns.
 - **Has reports:** A checkbox straight after Position, ticked for those flagged as managers.
 - **Start:** A person's start date. A planned hire's is its target date, with a grey Expected box after it, changed as any date is by a role that may change planned hires. It sorts and filters as a date, Metrics break it down by month, and it is empty for a hire with no target date.
-  - **Readers not sent the target date:** See the month the hire is expected in its place, such as Mar 2027 with the Expected box, read only, since the month is General. A month sorts as its first day, and a date filter finds it when any of its days is in range.
+  - **Readers sent people's dates but not the target date:** See the month the hire is expected in its place, such as Mar 2027 with the Expected box, read only, since the month is General. A month sorts as its first day, and a date filter finds it when any of its days is in range.
+  - **Readers sent neither:** See no Start column, and no Start in any record's details. A planned hire's heading still names its month, such as Planned, expected Mar 2027.
 - **Reports to:** Picked from people and planned hires flagged as managers, live, and not gone by today.
   - **Each described:** Under their name, by their position, then the name of the team they're on, or whom they report to where it has none, such as Engineering Manager, reports to Mateo Quintero Reynoso, so two with the same name are told apart.
   - **A pasted name:** One that more than one of them has is refused rather than given to the first.
@@ -75,7 +76,7 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
 ### Planned Hires
 
 - **Heading:** The name as its Name cell shows it, with a grey Planned, expected box, and no org chart link.
-- **Start:** Its target date with the Expected box, as its cell shows it, and no Expected row.
+- **Start:** Its target date with the Expected box, as its cell shows it, and no Expected row. A reader sent neither people's dates nor the hiring plan sees no Start row.
 - **Pencils:** Only for those who may change planned hires.
 - **State:** Offers only hiring states, since a hire becomes a person only by being filled.
 - **Fill:** In the Name cell and under the heading, for those who may change both people and planned hires, only on today, unless the Draft menu shows live values alone. Its form offers New person and Existing person side by side, with the hire's Position read only.

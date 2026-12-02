@@ -305,6 +305,6 @@ You're done when the row is struck through. It's removed once the removal is app
 
 - **A planned hire with no name** shows its position and ID in grey, such as **SDET, TBD-5**. **TBD-** and a number is a temporary ID, used until the hire has its own.
 - **The hiring plan** holds the planned hires. Some roles may see it, and some may not.
-- **A planned hire's Start** is the day it's planned to start, with a grey **Expected** box after it. You see it, and the hire's drafts, only if your role may see the hiring plan. Otherwise **Start** shows the month the hire is expected, such as **Mar 2027**, which you can't change. It's empty for a hire with no target date, which is marked **Planned, no target date**.
+- **A planned hire's Start** is the day it's planned to start, with a grey **Expected** box after it. You see it, and the hire's drafts, only if your role may see the hiring plan. Otherwise, if your role may see people's start dates, **Start** shows the month the hire is expected, such as **Mar 2027**, which you can't change; if it may see neither, there's no **Start** column, and the hire's details name its month under its name, such as **Planned, expected Mar 2027**. It's empty for a hire with no target date, which is marked **Planned, no target date**.
 - **A red Left box** after a manager's name means they've left, and people still report to them.
 - **A value in red** can't be saved as it is. The reason shows under the row, in its first cell.

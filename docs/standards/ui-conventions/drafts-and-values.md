@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-01"
 ---
 
 # Drafts, Values and Access
@@ -62,7 +62,8 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Example:** Patches on the Releases page.
 - **Live:** Beside live, a record or value as it is now is drawn under its draft, after a green dot whose tip is Live. It is a light green Live row under a table's row, a Live line under a panel's value or a column's name, and a Live card on the org chart.
   - **A Live row:** A Live row is read only and skipped when moving between cells. It marks each live value under a changed one, rejected drafts' included.
-  - **Drawn by:** `LiveRowMarks` and `LiveLine` in `apps/web/src/status-mark.tsx`, `LiveValue` in `apps/web/src/drafted-value.tsx`, and the table's rows in `apps/web/src/grid-row.tsx`.
+  - **Its facts:** A Live row or line shows the live value's facts, such as Expected after a planned hire's Start, as its draft does.
+  - **Drawn by:** `LiveRowMarks` and `LiveLine` in `apps/web/src/status-mark.tsx`, `LiveValue` in `apps/web/src/drafted-value.tsx`, the table's rows in `apps/web/src/grid-row.tsx`, and `Row`'s `liveFacts` in `apps/web/src/record-details.tsx`, each from the column's `facts` of the live record.
   - **Example:** The Live row under 西尾 亮 on People.
 - **A column's draft:** A column a draft adds, removes or changes has its dot before its name. A draft that changes only its heading, such as its name, keeps one column, with the live name on a Live line under the drafted one. A draft that changes what its cells show puts the live column beside it.
   - **Drawn by:** `columnHeaders` in `apps/web/src/column-header.tsx`, with the live column beside it from `useGridModel` in `apps/web/src/grid-model.tsx`.

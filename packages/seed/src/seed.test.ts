@@ -64,7 +64,7 @@ describe("seeding", () => {
     expect(await totalOf(connection, lists)).toBe(15);
     expect(await totalOf(connection, fields)).toBe(7);
     const [order] = await connection.select().from(columnOrders);
-    expect(order?.keys.slice(0, 13)).toEqual([
+    expect(order?.keys.slice(0, builtInColumnOrder.length + 1)).toEqual([
       ...builtInColumnOrder,
       organization.columns[0]?.id,
     ]);

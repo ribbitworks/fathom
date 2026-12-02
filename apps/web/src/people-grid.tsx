@@ -18,7 +18,6 @@ import {
   builtInColumnTiers,
   builtInFieldNames,
   defaultClasses,
-  expectedKey,
   personLengths,
 } from "@fathom/shared";
 import { addedColumn, byMonthOfDate, drawnFields } from "./added-columns.ts";
@@ -262,9 +261,9 @@ function makeReportingColumns(
 
 // The People table's columns, in the order given by their keys: each row's name, optional for a
 // planned hire, its ID, and position, from the built-in Positions list, for those who may see them,
-// whether they have reports, its state, Hired for every person, start and end dates, their manager,
-// for those who may see it, the date their manager is theirs from, their team, feature teams, and
-// the added columns, which planned hires have too. A column the order does not name yet comes at
+// whether they have reports, its state, Hired for every person, start dates, for those sent people's
+// or hires' dates, end dates, their manager, for those who may see it, the date their manager is
+// theirs from, their team, feature teams, and the added columns, which planned hires have too. A column the order does not name yet comes at
 // the end. Managers are picked from the people given.
 export function columnsFor(
   fields: readonly Field[],
@@ -357,7 +356,8 @@ export function columnsFor(
       return first === undefined ? [] : [first.id];
     },
   };
-  const start = startColumn(showDates, showHireDates);
+  const start =
+    showDates || showHireDates ? [startColumn(showDates, showHireDates)] : [];
   return inOrder(
     [
       {
@@ -374,7 +374,7 @@ export function columnsFor(
       ...(showPosition ? [position] : []),
       builtIn("isManager", "flag"),
       ...(statesList === undefined ? [] : [state]),
-      start,
+      ...start,
       ...(showDates ? [onPeopleOnly(builtIn("endDate", "date"))] : []),
       manager,
       ...(showDates
@@ -427,34 +427,18 @@ const withExpectedRoom = (column: Column): Column => ({
 });
 
 // Start: people's start dates and planned hires' target dates, for readers sent them, and, for
-// readers not sent a hire's target date, the month it is expected, which they can't change. A
-// planned hire's target date is part of the hiring plan, not a personal detail, so readers who see
-// the plan but not people's dates see Start for hires alone. Readers sent neither see the General
-// month alone, under a key of its own, since Start's class is people's start dates'.
+// readers sent people's dates but not a hire's target date, the month it is expected, which they
+// can't change. A planned hire's target date is part of the hiring plan, not a personal detail, so
+// readers who see the plan but not people's dates see Start for hires alone.
 function startColumn(showDates: boolean, showHireDates: boolean): Column {
   const value = (row: Person) => startOf(row, showHireDates);
-  const common = {
-    label: builtInColumnNames.get("startDate") as string,
-    required: false,
-    choices: [],
-    multiple: false,
-  };
-  if (!showDates && !showHireDates) {
-    return withExpectedRoom({
-      ...fieldColumn<Person, RowChange>(expectedKey, "month", {
-        ...common,
-        readOnly: true,
-      }),
-      ...byMonthOfDate,
-      value: (row) => (isHire(row) ? value(row) : ""),
-      live: () => "",
-      change: () => ({}),
-      facts: expectedMark(value),
-      offeredOn: hiresOnly,
-    });
-  }
   return withExpectedRoom({
-    ...fieldColumn<Person, RowChange>("startDate", "date", common),
+    ...fieldColumn<Person, RowChange>("startDate", "date", {
+      label: builtInColumnNames.get("startDate") as string,
+      required: false,
+      choices: [],
+      multiple: false,
+    }),
     ...byMonthOfDate,
     value,
     facts: expectedMark(value),

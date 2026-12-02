@@ -766,6 +766,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                           <FilledIn>{standIn}</FilledIn>
                         )}
                       </MarkedItem>
+                      {column.facts?.(liveRecord)}
                     </MarkedItem>
                   </MarkedItem>
                 </Table.Td>,

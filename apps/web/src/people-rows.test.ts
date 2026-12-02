@@ -65,7 +65,7 @@ describe("a row's Start", () => {
     expect(startOf({ ...planned, startDate: null }, true)).toBe("");
   });
 
-  it("is the month a planned hire is expected to readers not sent its target date", () => {
+  it("is the month a planned hire is expected to readers sent people's dates but not its target date", () => {
     expect(startOf(planned, false)).toBe("2027-03");
     expect(startOf(hire, false)).toBe("");
   });

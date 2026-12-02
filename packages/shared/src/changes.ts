@@ -23,21 +23,15 @@ export const builtInColumnNames: ReadonlyMap<string, string> = new Map([
   ["featureTeams", "Feature teams"],
 ]);
 
-// A planned hire's Expected month, General where its target date is not, which Start shows in its
-// place to readers sent neither people's start dates nor the hiring plan.
-export const expectedKey = "expected";
-
-// The keys of People's built-in columns in the order kept for the table, with Start's stand-in just
-// after Start.
+// The keys of People's built-in columns in the order kept for the table.
 export const builtInColumnOrder: readonly string[] = [
   ...builtInColumnNames.keys(),
-].flatMap((key) => (key === "startDate" ? [key, expectedKey] : [key]));
+];
 
 // The names of a person's built-in details as the history and drafts name them: People's columns,
-// a planned hire's Expected month, and the name of the person's own team, which their details hold.
+// and the name of the person's own team, which their details hold.
 export const builtInFieldNames: ReadonlyMap<string, string> = new Map([
   ...builtInColumnNames,
-  [expectedKey, "Expected"],
   ["teamName", "Team name"],
 ]);
 
