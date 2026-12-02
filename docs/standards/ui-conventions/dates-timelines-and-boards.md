@@ -28,6 +28,9 @@ Part of [UI Conventions](../ui-conventions.md): how days and months are shown an
   - **Saving:** A cell or a details panel's field lays out on saving text left as typed, such as 202611-08, saved as 2026-11-08. A day's box takes only a whole day, such as 2026-11-08, as it is typed.
   - **Drawn by:** `typedInPlace` in `packages/shared/src/days.ts`, used by `DayInput` in `apps/web/src/day-input.tsx` for a day's box, and by `cellKinds` in `apps/web/src/cell-kinds.tsx` for a table's day and month cells, each put in its box by `typeIn` in `apps/web/src/type-in.ts`.
   - **Example:** A milestone's Date.
+- **Today as a choice:** Where a choice of a day can follow the current day, such as a calculated column's Start or End, Today is offered as a choice like any other, last after the date columns, and worked out in Fathom's time zone.
+  - **Drawn by:** `CalculationFields` in `apps/web/src/calculation-fields.tsx`, which offers the table's date columns, a fixed date and Today.
+  - **Example:** The Start of a Calculated date column in New column on People.
 - **A time:** History entries show the day, its year and the time in the reader's language.
   - **Drawn by:** `EntryRow` in `apps/web/src/history-entries.tsx`.
   - **Example:** Any entry on the Change history page.
