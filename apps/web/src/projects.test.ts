@@ -6,6 +6,8 @@
 import type { ProjectPlan } from "@fathom/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  allPlanColumns,
+  listedPlanRecords,
   namersIn,
   releaseOfCycle,
   streamOfReleaseGroup,
@@ -22,9 +24,12 @@ import {
 import {
   bodyOf,
   noPlanColumns,
+  sitesList,
+  teamsList,
   recordDraft,
   serverAnswers,
 } from "./test-support.tsx";
+import { activity } from "./test-projects-page.tsx";
 
 const featureId = "a0000000-0000-4000-8000-000000000001";
 const otherId = "a0000000-0000-4000-8000-000000000002";
@@ -140,6 +145,71 @@ describe("the plan with a feature's projects changed", () => {
       [featureId, otherId].sort(),
     ]);
     expect(changed.proposals).toEqual(plan().proposals);
+  });
+});
+
+describe("the plan's records as decisions name them", () => {
+  it("names an activity as the server does: by its release with its schedule, or of a project or a release", () => {
+    const release = fictionalRelease();
+    const listed = listedPlanRecords(
+      {
+        ...plan(),
+        projects: [],
+        proposals: [],
+        activities: [
+          activity(),
+          activity({
+            id: "released",
+            name: "Fictional Rollout",
+            projectId: null,
+            releaseId: release.id,
+          }),
+          activity({
+            id: "unread",
+            name: "Fictional Cutover",
+            projectId: null,
+            releaseId: "not-read",
+          }),
+        ],
+      },
+      [fictionalStream({ releases: [release] })],
+    );
+    expect(
+      listed.map(({ kind, subject, name }) => ({ kind, subject, name })),
+    ).toEqual([
+      {
+        kind: "activity",
+        subject: "the activity Fictional Migration of a project",
+        name: "Fictional Migration",
+      },
+      {
+        kind: "activity",
+        subject:
+          "the activity Fictional Rollout of Fictional Majors: Fictional One",
+        name: "Fictional Rollout",
+      },
+      {
+        kind: "activity",
+        subject: "the activity Fictional Cutover of a release",
+        name: "Fictional Cutover",
+      },
+    ]);
+  });
+});
+
+describe("the columns added to the plan's tables", () => {
+  it("gives each list the tables' columns draw on once", () => {
+    const columns = (lists: (typeof teamsList)[]) => ({
+      ...noPlanColumns,
+      lists,
+    });
+    expect(
+      allPlanColumns({
+        ...plan(),
+        featureColumns: columns([teamsList]),
+        activityColumns: columns([teamsList, sitesList]),
+      }).lists,
+    ).toEqual([teamsList, sitesList]);
   });
 });
 

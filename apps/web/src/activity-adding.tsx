@@ -44,6 +44,7 @@ export function useActivityAdding({
   const { actionsFor } = planRecordActions({
     changes,
     plan,
+    streams,
     approves: [],
     onDecision,
   });

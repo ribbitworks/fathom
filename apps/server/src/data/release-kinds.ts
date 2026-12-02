@@ -11,6 +11,7 @@ import {
   planSubjects,
   projectSubjects,
   type RecordRef,
+  unseenRelease,
   withSchedule,
 } from "@fathom/shared";
 import {
@@ -143,7 +144,7 @@ export const releaseKind: RecordKind = {
   ],
   // Releases themselves are seen with features, not with planning configuration, as Roles sets out.
   readWith: ["features:view"],
-  unseenSubject: "a release",
+  unseenSubject: unseenRelease,
   subject: (state, id) => {
     const release = shownVersion(state, "release", id);
     return planSubjects.release(
@@ -164,9 +165,8 @@ export const releaseKind: RecordKind = {
   },
 };
 
-// Who reads projects, and what anyone else is told one is.
+// Who reads projects.
 export const projectReaders: readonly Permission[] = ["plan:view"];
-export const unseenProject = "a project";
 
 // A feature's name as a role is told it, or only its kind to a role that doesn't read features.
 export const featureNaming = (

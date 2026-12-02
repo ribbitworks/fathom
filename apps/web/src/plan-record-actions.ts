@@ -10,6 +10,7 @@ import type {
   MilestoneAdding,
   Proposal,
   ProjectPlan,
+  ReleaseStream,
 } from "@fathom/shared";
 import { allOf, withRemovalReason } from "@fathom/shared";
 import type { CellChange } from "./cell-kinds.tsx";
@@ -27,6 +28,7 @@ import {
 import type { PlanChange } from "./plan-table.tsx";
 import { noColumnActions } from "./project-grids.tsx";
 import {
+  allPlanColumns,
   changeRemovalReason,
   namesOf,
   planNodes,
@@ -41,28 +43,29 @@ import type { RecordSaving } from "./saving.ts";
 export function planRecordActions({
   changes: { save, undoable, done },
   plan,
+  streams,
   approves,
   onDecision,
 }: {
   changes: RecordSaving<ProjectPlan>;
   // The plan as last read, which each action reads only once the page has it.
   plan: ProjectPlan | undefined;
+  // The release streams, which name the release an activity is of.
+  streams: readonly ReleaseStream[];
   // The kinds of draft the user's role approves and rejects.
   approves: readonly DecidedKind[];
   onDecision: (decision: Decision) => void;
 }) {
   const decide = (asking: Asking, chosen: DraftSelection, all?: boolean) => {
     const shownPlan = plan as ProjectPlan;
+    const { fields, lists } = allPlanColumns(shownPlan);
     onDecision(
       decisionFor(
         asking,
         chosen,
         approves,
-        shownPlan.featureColumns.lists,
-        {
-          fields: shownPlan.featureColumns.fields,
-          records: planNodes(shownPlan),
-        },
+        lists,
+        { fields, records: planNodes(shownPlan, streams) },
         all,
       ),
     );

@@ -76,6 +76,10 @@ export const planColumnKinds = [
   "feature",
 ] as const;
 
+// What a reader who doesn't see a project or a release is told one is.
+export const unseenProject = "a project";
+export const unseenRelease = "a release";
+
 export const projectSubjects = {
   customer: (customer: string) => `the customer ${customer}`,
   project: (project: string) => `the project ${project}`,

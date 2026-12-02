@@ -4,7 +4,7 @@
 // with Features' permissions. Part of the data access layer.
 
 import { activities } from "@fathom/db";
-import { projectSubjects } from "@fathom/shared";
+import { projectSubjects, unseenProject } from "@fathom/shared";
 import { planningRefers, releaseCalled } from "./release-kinds.ts";
 import type { Recorded } from "./draft-records.ts";
 import {
@@ -23,7 +23,7 @@ export const activityOwnerCalled = (
   typeof activity.projectId === "string"
     ? readsPlan
       ? String(shownVersion(state, "project", activity.projectId)?.name)
-      : "a project"
+      : unseenProject
     : releaseCalled(state, String(activity.releaseId));
 
 // An activity holds a feature's planning fields and refers to the same lists and feature teams; its
