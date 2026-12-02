@@ -22,6 +22,7 @@ Verifies the Capacity page's tabs, switching between them, and its link to the p
   - The rows kept to those over or under from the Views menu, and the rows kept to what someone is allocated to in any month.
   - Work allocated outside someone's employment, and the rows kept to it.
   - Allocating someone from a row's menu or a month's cell, and changing or ending an allocation from its details.
+  - Approving and rejecting allocation drafts from a row's menu and the Draft menu.
 - Feature teams, which has its own [Capacity's Feature Teams](capacity-feature-teams-manual-test.md) test.
 
 The seeded allocations are listed in [Development Setup](../design/development-setup.md#fictional-data).
@@ -34,6 +35,7 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out.
 
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
+- **Engineering Director:** `engineering.director@fathom.test`.
 - **Engineering Manager:** `engineering.manager@fathom.test`.
 - **Team Member:** `team.member@fathom.test`.
 
@@ -525,4 +527,26 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
   - **Expected:**
     - The line is grey, with a red **Left** box after the name.
     - The tip names the month, such as **Left: last month Jan 2027**.
+  - **Notes:**
+
+### CAP-24: Allocation Drafts Approved and Rejected
+
+**Account:** Engineering Director, `engineering.director@fathom.test`.
+
+**Preconditions:** **Capacity** open, with the **Allocations** tab chosen, no grouping, nothing in the search box and no filters, and drafts waiting for three people's allocations, one each, made by the Engineering Manager through each allocation's details and **Change**.
+
+- [ ] `76C2` Select the **⋯** of a row with an allocation drafted, then **Approve**, naming its work, and **Approve** in the dialog.
+  - **Expected:**
+    - A notification says the draft was approved.
+    - The draft's dot goes from the row.
+  - **Notes:**
+
+- [ ] `5717` Select the **⋯** of another row with an allocation drafted, then **Reject**, naming its work, enter a reason, and select **Reject** in the dialog.
+  - **Expected:**
+    - A notification says the draft was rejected.
+    - The draft's dot is red, in a ring.
+  - **Notes:**
+
+- [ ] `4312` Open the **Draft** menu.
+  - **Expected:** **Approve** and **Reject** offer the one allocation draft still waiting.
   - **Notes:**

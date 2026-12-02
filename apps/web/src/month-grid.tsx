@@ -4,7 +4,12 @@
 // what it reads has loaded, under the strip of quarters every view with time across it shares,
 // following the grid as it scrolls.
 
-import { type MonthRange, monthOf, monthsBetween } from "@fathom/shared";
+import {
+  type DecidedKind,
+  type MonthRange,
+  monthOf,
+  monthsBetween,
+} from "@fathom/shared";
 import { Center, Loader } from "@mantine/core";
 import type { UseQueryResult } from "@tanstack/react-query";
 import {
@@ -83,7 +88,11 @@ export function MonthGrid<Rec extends MonthRow>({
   viewChoices,
   rowActions = false,
   panels,
+  approves,
 }: {
+  // The kinds of draft the reader's role approves and rejects, offered from each row's menu and the
+  // Draft menu.
+  approves?: readonly DecidedKind[] | undefined;
   // What could not be loaded, such as "the allocations".
   what: string;
   reads: readonly Pick<UseQueryResult, "isError" | "refetch">[];
@@ -168,6 +177,7 @@ export function MonthGrid<Rec extends MonthRow>({
         canAdd={false}
         rowActions={rowActions}
         panels={panels}
+        {...(approves === undefined ? {} : { approves })}
         canEditColumns={false}
         actions={actions}
         view={view}

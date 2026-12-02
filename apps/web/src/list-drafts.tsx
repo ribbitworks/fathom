@@ -7,11 +7,9 @@ import { allOf } from "@fathom/shared";
 import type { Choice, List } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import {
-  approveTurnedOff,
   HeldNote,
   MenuDraftLines,
   MenuTitle,
-  ReasonedItem,
   UnpublishedNote,
 } from "./draft-details.tsx";
 import { decidable, type DraftSelection, noDrafts } from "./drafts.ts";
@@ -20,6 +18,7 @@ import { makerNames } from "./names.ts";
 import { withRetiring } from "./lists.ts";
 import classes from "./pages.module.css";
 import { PanelMoreMenu } from "./panel-menu.tsx";
+import { DecideItems } from "./row-menus.tsx";
 import { type DraftLike, partsMark } from "./draft-marks.ts";
 
 // What can be done with drafts on the Lists page; each names the draft it acts on.
@@ -366,15 +365,15 @@ export function DraftItems({
     <>
       {offersDraft(offer) && <Menu.Divider />}
       {offer.decide && (
-        <>
-          <ReasonedItem
-            reason={approveTurnedOff({ waits, othersApprove })}
-            onClick={onApprove}
-          >
-            Approve…
-          </ReasonedItem>
-          <Menu.Item onClick={onReject}>Reject…</Menu.Item>
-        </>
+        <DecideItems
+          approve="Approve…"
+          reject="Reject…"
+          othersApprove={othersApprove}
+          waits={waits}
+          onDecide={(asking) => {
+            (asking === "approve" ? onApprove : onReject)();
+          }}
+        />
       )}
       {offer.publish && (
         <Menu.Item onClick={onPublish}>Publish draft…</Menu.Item>

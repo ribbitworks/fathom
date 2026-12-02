@@ -9,29 +9,24 @@ import {
   type Allocation,
   type AllocationMonths,
   type Allocations,
+  type DecidedKind,
   type LoadMark,
   monthOf,
   monthsBetween,
 } from "@fathom/shared";
+import {
+  type HeldAllocation,
+  useAllocationDeciding,
+} from "./allocation-deciding.tsx";
 import { Menu } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { type Allocated, allocationIds } from "./allocate-panel.tsx";
 import {
-  type ComponentProps,
-  type ReactNode,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
-import {
-  type Allocated,
-  allocationIds,
-  NewAllocationPanel,
-  type WorkOption,
-  type WorkRead,
-  workOptions,
-} from "./allocate-panel.tsx";
+  AllocationPanel,
+  OfferedWork,
+  ReadsAllocatableWork,
+} from "./allocatable-work.tsx";
 import {
   AllocationDetails,
   allocationRuns,
@@ -43,8 +38,6 @@ import {
 import { viewedDraft } from "./status-mark.tsx";
 import { focusSoon } from "./focus.ts";
 import { useAllocating } from "./allocation-saving.ts";
-import { planChoicesQuery, projectPlanQuery } from "./projects.ts";
-import { releaseStreamsQuery } from "./releases.ts";
 import {
   changesQuestion,
   newRecordQuestion,
@@ -74,11 +67,8 @@ import { orgChartQuery } from "./org-chart.ts";
 import { monthManagers } from "./planned-hire-months.ts";
 import { activeGrouping, emptyView } from "./table-view.ts";
 import { keptByChoices, namedChoice } from "./view-choices.ts";
-import {
-  gridMonthsAround,
-  readOnlyMonthActions,
-  teamMonthsQuery,
-} from "./team-months.tsx";
+import { gridMonthsAround, teamMonthsQuery } from "./team-months.tsx";
+import { PanelMenusContext } from "./panel-menu.tsx";
 
 const overChoice = namedChoice("over");
 const underChoice = namedChoice("under");
@@ -102,65 +92,10 @@ const loadChoices = (
   { choice: warningsChoice, label: "Warnings", matches: warned },
 ];
 
+const noKinds: readonly DecidedKind[] = [];
+
 const newAllocationId = "new-allocation";
 const newAllocation = "New allocation";
-
-// The features and activities those who allocate may allocate to, as read; read for no one else.
-function useAllocatableWork(allocates: boolean): WorkRead {
-  const planRead = useQuery({ ...projectPlanQuery, enabled: allocates });
-  const choicesRead = useQuery({ ...planChoicesQuery, enabled: allocates });
-  const streamsRead = useQuery({ ...releaseStreamsQuery, enabled: allocates });
-  const failed = planRead.isError || choicesRead.isError || streamsRead.isError;
-  return useMemo(() => {
-    const plan = planRead.data;
-    const choices = choicesRead.data;
-    const streams = streamsRead.data;
-    if (failed) return "failed";
-    return plan === undefined || choices === undefined || streams === undefined
-      ? "loading"
-      : workOptions({
-          features: plan.features,
-          activities: plan.activities,
-          featureTeams: choices.featureTeams,
-          owners: [
-            ...streams.streams.flatMap((stream) => stream.releases),
-            ...plan.projects,
-          ],
-        });
-  }, [planRead.data, choicesRead.data, streamsRead.data, failed]);
-}
-
-// Reads the work to allocate to beside the grid, so the grid is drawn without waiting for it and
-// isn't drawn again when it arrives.
-function ReadsAllocatableWork({ allocates }: { allocates: boolean }) {
-  useAllocatableWork(allocates);
-  return null;
-}
-
-// New allocation with the work as it's read now, so a refetch reaches the open form without
-// drawing the grid again.
-function AllocationPanel(
-  props: Omit<ComponentProps<typeof NewAllocationPanel>, "works">,
-) {
-  return <NewAllocationPanel {...props} works={useAllocatableWork(true)} />;
-}
-
-// The work an allocation is to, as those who allocate may allocate to it, read beside the grid as
-// New allocation reads it, or none while it's read or for work it can't be allocated to.
-function OfferedWork({
-  workId,
-  children,
-}: {
-  workId: string;
-  children: (offered: WorkOption | undefined) => ReactNode;
-}) {
-  const works = useAllocatableWork(true);
-  return children(
-    typeof works === "string"
-      ? undefined
-      : works.find(({ value }) => value === workId),
-  );
-}
 
 const allocationDetailsId = "allocation-details";
 const changeAllocationId = "change-allocation";
@@ -188,21 +123,32 @@ const draftedMonths = ({ months, draft }: Allocation): AllocationMonths =>
 
 // Each person's or planned hire's allocations, by the work's name as the Draft view shows it, in
 // the order the work is named, with the months each holds as drafted.
-function allocationsByPerson(named: Allocations) {
-  const held = new Map<string, Map<string, AllocationMonths>>();
+function allocationsByPerson(
+  named: Allocations,
+): Map<string, HeldAllocation[]> {
+  const held = new Map<string, Map<string, Allocation>>();
   for (const allocation of named.allocations) {
     const holder = holderOf(allocation);
-    const works = held.get(holder) ?? new Map<string, AllocationMonths>();
-    works.set(workIdOf(allocation), draftedMonths(allocation));
+    const works = held.get(holder) ?? new Map<string, Allocation>();
+    works.set(workIdOf(allocation), allocation);
     held.set(holder, works);
   }
   const works = allocatedWork(named);
   return new Map(
-    [...held].map(([holder, months]) => [
+    [...held].map(([holder, allocations]) => [
       holder,
       works.flatMap(({ id, name }) => {
-        const holds = months.get(id);
-        return holds === undefined ? [] : [{ workId: id, name, months: holds }];
+        const allocation = allocations.get(id);
+        return allocation === undefined
+          ? []
+          : [
+              {
+                workId: id,
+                name,
+                months: draftedMonths(allocation),
+                allocation,
+              },
+            ];
       }),
     ]),
   );
@@ -228,7 +174,11 @@ export function CapacityAllocations({
   canShareViews,
   open,
   onOpen,
+  approves = noKinds,
 }: MonthGridProps & {
+  // The kinds of draft the reader's role approves and rejects; allocations among them offer each
+  // row's drafts, and an allocation's, to approve or reject.
+  approves?: readonly DecidedKind[] | undefined;
   // Whether the reader allocates people, which their row's menu offers.
   allocates?: boolean;
   // The allocation whose details are shown, as the address keeps it, and showing or closing them,
@@ -498,6 +448,12 @@ export function CapacityAllocations({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [table, allocates, months, currentMonth, entered, saving],
   );
+  const deciding = useAllocationDeciding({
+    table: shownTable,
+    records,
+    allocatedBy,
+    approves,
+  });
   // The allocation shown, as the server sends it, once it's read, with the row of whoever holds it
   // and the work's name; gone once it's taken off, or for a link to one the reader can't see.
   const shown =
@@ -586,44 +542,46 @@ export function CapacityAllocations({
       name: "details",
       node: (
         // The work as the form offers it; none for work it can't be allocated to, which can't change.
-        <OfferedWork workId={workId}>
-          {(offered) => (
-            <AllocationDetails
-              id={allocationDetailsId}
-              allocationId={shown.id}
-              title={title}
-              person={allocated.name}
-              work={shownName}
-              team={offered?.team}
-              changes={offered !== undefined}
-              saving={saving}
-              months={months}
-              live={live}
-              draft={draft}
-              narrow={narrow}
-              onChange={() => {
-                leaving(() => {
-                  stack("change");
-                });
-              }}
-              onEnd={() => {
-                leaving(() => {
-                  stack("end");
-                });
-              }}
-              onClose={() => {
-                // A change saving keeps its form, as the form's own × does.
-                if (saving) return;
-                leaving(() => {
-                  setEntered(false);
-                  setShowing(undefined);
-                  onOpen(undefined);
-                  showing.focusBack?.();
-                });
-              }}
-            />
-          )}
-        </OfferedWork>
+        <PanelMenusContext value={deciding.detailsMenu(shown)}>
+          <OfferedWork workId={workId}>
+            {(offered) => (
+              <AllocationDetails
+                id={allocationDetailsId}
+                allocationId={shown.id}
+                title={title}
+                person={allocated.name}
+                work={shownName}
+                team={offered?.team}
+                changes={offered !== undefined}
+                saving={saving}
+                months={months}
+                live={live}
+                draft={draft}
+                narrow={narrow}
+                onChange={() => {
+                  leaving(() => {
+                    stack("change");
+                  });
+                }}
+                onEnd={() => {
+                  leaving(() => {
+                    stack("end");
+                  });
+                }}
+                onClose={() => {
+                  // A change saving keeps its form, as the form's own × does.
+                  if (saving) return;
+                  leaving(() => {
+                    setEntered(false);
+                    setShowing(undefined);
+                    onOpen(undefined);
+                    showing.focusBack?.();
+                  });
+                }}
+              />
+            )}
+          </OfferedWork>
+        </PanelMenusContext>
       ),
     };
     const form: SidePanel | undefined =
@@ -782,12 +740,13 @@ export function CapacityAllocations({
       <MonthGrid
         what="the allocations"
         reads={[monthsRead, allocationsRead, chartRead]}
-        table={shownTable}
+        table={deciding.table}
         records={kept.rows}
         rowActions={allocates}
         panels={withQuestion}
         viewChoices={kept.choices}
-        actions={readOnlyMonthActions}
+        actions={deciding.actions}
+        approves={approves}
         canEdit={false}
         now={now}
         range={range}
@@ -795,6 +754,7 @@ export function CapacityAllocations({
         onView={onView}
         views={views}
       />
+      {deciding.modal}
     </>
   );
 }

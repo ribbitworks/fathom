@@ -3,6 +3,7 @@
 // A row's menu in the shared table, from its ⋯ buttons or a right-click, the controls over its Name
 // cell, and the same menu's items for the ⋯ in the record's details panel.
 
+import type { Asking } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import { Fragment, type MouseEvent, type ReactNode } from "react";
 import {
@@ -92,6 +93,42 @@ export const draftItemLabel = (verb: string, of: string | undefined) => {
   const draft = of === undefined ? "draft" : `${of}'s draft`;
   return `${verb} ${draft}…`;
 };
+
+// Approving and rejecting a draft from a menu, Approve turned off where only another approver may
+// approve it, or while the draft waits for another.
+export function DecideItems({
+  approve,
+  reject,
+  othersApprove,
+  waits = false,
+  onDecide,
+}: {
+  approve: string;
+  reject: string;
+  othersApprove: boolean;
+  waits?: boolean | undefined;
+  onDecide: (asking: Asking) => void;
+}) {
+  return (
+    <>
+      <ReasonedItem
+        reason={approveTurnedOff({ waits, othersApprove })}
+        onClick={() => {
+          onDecide("approve");
+        }}
+      >
+        {approve}
+      </ReasonedItem>
+      <Menu.Item
+        onClick={() => {
+          onDecide("reject");
+        }}
+      >
+        {reject}
+      </Menu.Item>
+    </>
+  );
+}
 
 export function rowMenus<Rec extends GridRecord, Change, Request>(
   grid: Pick<
@@ -248,21 +285,19 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
         {deciding !== undefined && (
           <>
             {ownItems.length > 0 && <Menu.Divider />}
-            <ReasonedItem
-              reason={approveTurnedOff({ othersApprove })}
-              onClick={() => {
-                actions.decide("approve", decides?.approved ?? deciding);
+            <DecideItems
+              approve={draftItemLabel("Approve", decides?.approvedOf)}
+              reject={draftItemLabel("Reject", decides?.rejectedOf)}
+              othersApprove={othersApprove}
+              onDecide={(asking) => {
+                actions.decide(
+                  asking,
+                  asking === "approve"
+                    ? (decides?.approved ?? deciding)
+                    : deciding,
+                );
               }}
-            >
-              {draftItemLabel("Approve", decides?.approvedOf)}
-            </ReasonedItem>
-            <Menu.Item
-              onClick={() => {
-                actions.decide("reject", deciding);
-              }}
-            >
-              {draftItemLabel("Reject", decides?.rejectedOf)}
-            </Menu.Item>
+            />
           </>
         )}
         {offersOwn(offer) && (
