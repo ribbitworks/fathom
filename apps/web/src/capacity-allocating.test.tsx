@@ -16,7 +16,7 @@ import {
   plan,
   withRelease,
 } from "./test-projects-page.tsx";
-import { bodyOf, gridNow } from "./test-support.tsx";
+import { bodyOf, gridNow, detailValue } from "./test-support.tsx";
 
 const offlineSync = {
   ...feature("Offline Sync", null),
@@ -95,9 +95,12 @@ describe("New allocation from a row's menu", () => {
     // Given a role that allocates, in New allocation for Casey
     open();
     const form = within(await openNew("Casey Fictional"));
-    expect(form.getByLabelText<HTMLInputElement>("Person").value).toBe(
-      "Casey Fictional",
-    );
+    expect(
+      detailValue(
+        "Person",
+        screen.getByRole("region", { name: "New allocation" }),
+      ),
+    ).toBe("Casey Fictional");
     expect(form.getByLabelText<HTMLInputElement>("From").value).toBe(
       gridNow.slice(0, 7),
     );

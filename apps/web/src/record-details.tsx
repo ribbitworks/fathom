@@ -79,6 +79,16 @@ type DetailColumn = Pick<
   | "choiceColour"
 >;
 
+// A row of text that is no table's column, such as a form's field drawn as a row.
+export const textRow = (key: string, label: string): DetailColumn => ({
+  key,
+  label,
+  kind: "text",
+  multiple: false,
+  choices: [],
+  required: false,
+});
+
 // A value as it was before a draft changed it, for its draft's tip; none for a note or a link,
 // whose words a tip cannot hold.
 function liveWords(column: DetailColumn, value: unknown): Was | undefined {

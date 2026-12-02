@@ -15,7 +15,7 @@ import {
   workOptions,
 } from "./allocate-panel.tsx";
 import { monthNeeded, monthProblem } from "./day-input.tsx";
-import { testTheme } from "./test-support.tsx";
+import { testTheme, detailValue } from "./test-support.tsx";
 
 const person = "10000000-0000-4000-8000-000000000001";
 const feature = "20000000-0000-4000-8000-000000000001";
@@ -186,9 +186,7 @@ describe("NewAllocationPanel", () => {
 
   it("names the person and starts from the month given, at 100%", async () => {
     open();
-    expect(screen.getByLabelText<HTMLInputElement>("Person").value).toBe(
-      "Avery Fictional",
-    );
+    expect(detailValue("Person")).toBe("Avery Fictional");
     expect(screen.getByLabelText<HTMLInputElement>("From").value).toBe(
       "2027-03",
     );

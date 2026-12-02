@@ -67,6 +67,7 @@ function CalendarInput({
   calendar,
   id,
   label,
+  labelledBy,
   value,
   description,
   required = true,
@@ -82,7 +83,9 @@ function CalendarInput({
 }: {
   calendar: Calendar;
   id?: string;
-  label: string;
+  // Its own label, or the id of what labels it, such as a form's row's.
+  label?: string;
+  labelledBy?: string;
   value: string | undefined;
   description?: string | undefined;
   // Whether a submitted form needs a day here.
@@ -118,6 +121,7 @@ function CalendarInput({
     <TextInput
       {...(id === undefined ? {} : { id })}
       label={label}
+      aria-labelledby={labelledBy}
       {...(size === undefined ? {} : { size })}
       {...(placeholder === undefined ? {} : { placeholder })}
       {...(description === undefined ? {} : { description })}
