@@ -22,7 +22,7 @@ import {
   columnRow,
   columnTier,
   mayRemoveValuesOf,
-  refuseSensitivePlanningColumn,
+  refuseSensitivePlanColumn,
   nameTaken,
   readColumnsState,
 } from "./column-state.ts";
@@ -35,7 +35,7 @@ import {
   refuseIfChosen,
   refuseIfUsed,
   refuseLastKept,
-  refuseSensitivePlanningList,
+  refuseSensitivePlanList,
 } from "./list-rules.ts";
 import {
   draftedList,
@@ -339,7 +339,7 @@ export async function undoListDrafts(
       if (wanted !== undefined && live === undefined) {
         const to = storedTier(wanted.visibility);
         reclassifyDraft(actor, wanted, now?.visibility, to);
-        await refuseSensitivePlanningList(transaction, record.id, to);
+        await refuseSensitivePlanList(transaction, record.id, to);
       }
     } else if (wanted !== undefined) {
       // A choice always records its list.
@@ -409,7 +409,7 @@ export async function undoColumnDrafts(
       if (nameTaken(state, String(wanted.name), record.id, wanted.tableName)) {
         throw new ConflictError(changedSince);
       }
-      refuseSensitivePlanningColumn(state, wanted);
+      refuseSensitivePlanColumn(state, wanted);
       const { listId, visibility } = typeOf(wanted).settings(wanted);
       const before = drafted(live, draft);
       if (visibility !== null && live === undefined) {

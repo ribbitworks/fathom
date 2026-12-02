@@ -33,6 +33,8 @@ export {
   columnTableOf,
   columnTables,
   columnTableSchema,
+  type PlanTable,
+  planTables,
 } from "./column-tables.ts";
 
 export const personLengths = {

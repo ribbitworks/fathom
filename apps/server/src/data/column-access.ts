@@ -4,7 +4,7 @@
 // or Proposals, each change a draft by those who may set up the table's columns.
 
 import type { Database } from "@fathom/db";
-import type { ColumnTable, Field, FieldRequest } from "@fathom/shared";
+import type { Field, FieldRequest, PlanTable } from "@fathom/shared";
 import type { Actor } from "../access.ts";
 import type { ChangeSetId, Saved } from "./changes.ts";
 import * as columnDrafts from "./column-drafts.ts";
@@ -24,7 +24,7 @@ export interface ColumnAccess {
 
 export function createColumnAccess(
   database: Database,
-  table: Exclude<ColumnTable, "people">,
+  table: PlanTable,
 ): ColumnAccess {
   const editor = (actor: Actor) => columnEditor(actor, table);
   return {

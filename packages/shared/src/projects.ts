@@ -16,7 +16,7 @@ import { listSchema, meaningSchema } from "./lists.ts";
 import { draftsAtOnce } from "./drafts.ts";
 import { addressProblem, linkLengths, webAddress } from "./links.ts";
 import { paletteColourSchema } from "./palette.ts";
-import type { ColumnTable } from "./column-tables.ts";
+import type { PlanTable } from "./column-tables.ts";
 import { changeSetIdSchema, fieldSchema } from "./people.ts";
 import {
   optionalText,
@@ -193,30 +193,29 @@ export const proposalSchema = z.object({
 
 export type Proposal = z.infer<typeof proposalSchema>;
 
-// The columns added to a table of the plan, such as Features, the order of its columns, and the
-// lists those columns draw on, which everyone who sees the table is sent, though they may not see
-// Lists.
-export const featureColumnsSchema = z.object({
+// The columns added to a table of the plan, the order of its columns, and the lists those columns
+// draw on, which everyone who sees the table is sent, though they may not see Lists.
+export const planColumnsSchema = z.object({
   fields: z.array(fieldSchema),
   order: z.array(z.string()),
   lists: z.array(listSchema),
 });
 
-export type FeatureColumns = z.infer<typeof featureColumnsSchema>;
+export type PlanColumns = z.infer<typeof planColumnsSchema>;
 
-// Every customer, project, proposal, feature and activity, the live ones by name, then those drafted
-// to be added, in the order drafted, with the columns added to their tables and whether the user may
-// change them: features and activities apart from the rest, since Edit Features is a permission of
-// its own.
+// Every customer, project, proposal, feature and activity, the live ones by name, then those
+// drafted to be added, in the order drafted, with the columns added to their tables and whether the
+// user may change them: features and activities apart from the rest, since Edit Features is a
+// permission of its own.
 export const projectPlanSchema = z.object({
   customers: z.array(customerSchema),
   projects: z.array(projectSchema),
   proposals: z.array(proposalSchema),
-  proposalColumns: featureColumnsSchema,
+  proposalColumns: planColumnsSchema,
   features: z.array(featureSchema),
-  featureColumns: featureColumnsSchema,
+  featureColumns: planColumnsSchema,
   activities: z.array(activitySchema),
-  activityColumns: featureColumnsSchema,
+  activityColumns: planColumnsSchema,
   canEdit: z.boolean(),
   canEditFeatures: z.boolean(),
 });
@@ -228,7 +227,7 @@ export const planColumnsOf = {
   features: "featureColumns",
   activities: "activityColumns",
   proposals: "proposalColumns",
-} as const satisfies Record<Exclude<ColumnTable, "people">, keyof ProjectPlan>;
+} as const satisfies Record<PlanTable, keyof ProjectPlan>;
 
 // What a record of the plan can be given: people as owners, by name alone, those who have left
 // retired, the proposal and feature statuses, in their lists' order, the feature statuses with their

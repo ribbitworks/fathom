@@ -4,12 +4,13 @@
 // saved.
 
 import {
-  type FeatureColumns,
+  type ColumnValueMap,
+  type PlanColumns,
   noColumnValues,
   type ProjectPlan,
 } from "@fathom/shared";
 import { withCellChange } from "./added-columns.ts";
-import type { CellChange } from "./cell-kinds.tsx";
+import type { CellChange, CellSource } from "./cell-kinds.tsx";
 import { pendingDraft, unsavedKeyNumber } from "./drafts.ts";
 import { livePlanRecords, type PlanChange } from "./plan-table.tsx";
 import {
@@ -26,7 +27,7 @@ const withPlannedColumns =
   (key: "featureColumns" | "activityColumns") =>
   (
     plan: ProjectPlan,
-    change: (columns: FeatureColumns) => Partial<FeatureColumns>,
+    change: (columns: PlanColumns) => Partial<PlanColumns>,
   ): ProjectPlan => ({
     ...plan,
     // The key is always one of the two fixed ones.
@@ -49,6 +50,15 @@ const pendingWithValues = (action: "created" | "deleted") => ({
   uses: [],
 });
 
+// A record holding added columns' values with a change applied: the change's maps of values are
+// replaced by those it makes of the record's.
+const withValuesChanged = <
+  Valued extends Pick<CellSource, "values" | ColumnValueMap>,
+>(
+  record: Valued,
+  change: CellChange,
+): Valued => ({ ...record, ...change, ...withCellChange(record, change) });
+
 // A record being added, as the table shows it before it is saved: a draft adding it.
 export function adding(
   kind: PlanRecordKind,
@@ -58,14 +68,11 @@ export function adding(
   const blank = operationsOf(kind).blank;
   const shown = { id, keyNumber: unsavedKeyNumber };
   return "values" in blank
-    ? // The change's maps of values are replaced by those it makes of the blank's.
-      ({
-        ...blank,
-        ...request,
-        ...withCellChange(blank, request),
+    ? {
+        ...withValuesChanged(blank, request),
         ...shown,
         draft: pendingWithValues("created"),
-      } as PlanRecord)
+      }
     : { ...blank, ...request, ...shown, draft: pending("created") };
 }
 

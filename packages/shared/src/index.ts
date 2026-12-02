@@ -248,7 +248,7 @@ export * from "./drafts.ts";
 export {
   duplicateList,
   mostChoicesAtOnce,
-  featuresListGeneral,
+  planListGeneral,
   featureBuiltInLists,
   type BuiltInList,
   builtInListSchema,

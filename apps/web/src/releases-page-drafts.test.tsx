@@ -16,7 +16,7 @@ import {
 import {
   bodyOf,
   featureDraft,
-  noFeatureColumns,
+  noPlanColumns,
   recordDraft,
   renderApp,
   serverAnswers,
@@ -259,10 +259,10 @@ describe("a schedule's draft in its row's menu", () => {
             ],
             canEdit: false,
             canEditFeatures: false,
-            featureColumns: noFeatureColumns,
+            featureColumns: noPlanColumns,
             activities: [],
-            proposalColumns: noFeatureColumns,
-            activityColumns: noFeatureColumns,
+            proposalColumns: noPlanColumns,
+            activityColumns: noPlanColumns,
           }),
       },
     });

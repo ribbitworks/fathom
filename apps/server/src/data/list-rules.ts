@@ -18,7 +18,7 @@ import {
 import {
   columnTablePolicies,
   columnTables,
-  featuresListGeneral,
+  planListGeneral,
   featureBuiltInLists,
   builtInListUses,
   builtInListSchema,
@@ -580,7 +580,7 @@ export const generalOnlyColumnDrawsOn = async (
 ): Promise<boolean> => (await generalOnlyListIds(reader)).has(listId);
 
 // Refuses a visibility other than General for a list a column on a table of the plan draws on.
-export async function refuseSensitivePlanningList(
+export async function refuseSensitivePlanList(
   reader: Reader,
   listId: string,
   visibility: string,
@@ -589,6 +589,6 @@ export async function refuseSensitivePlanningList(
     visibility !== "general" &&
     (await generalOnlyColumnDrawsOn(reader, listId))
   ) {
-    throw new ConflictError(featuresListGeneral);
+    throw new ConflictError(planListGeneral);
   }
 }

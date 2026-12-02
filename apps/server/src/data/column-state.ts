@@ -9,6 +9,7 @@ import {
   builtInColumnTiers,
   seesBuiltInColumn,
   type ColumnTable,
+  type PlanTable,
   columnTableOf,
   activityColumnKeys,
   columnTablePolicies,
@@ -64,9 +65,7 @@ export const table = "people";
 export const noField = "There is no such column";
 
 // The built-in columns of the plan's tables, in the order the tables show them.
-const planColumnKeys: Readonly<
-  Record<Exclude<ColumnTable, "people">, readonly string[]>
-> = {
+const planColumnKeys: Readonly<Record<PlanTable, readonly string[]>> = {
   features: featureColumnKeys,
   activities: activityColumnKeys,
   proposals: proposalColumnKeys,
@@ -300,7 +299,7 @@ export function refuseUnseenLinkedTable(field: Recorded) {
 
 // Refuses a column on a table of the plan whose values are not General, since everyone who sees
 // the plan is sent them.
-export function refuseSensitivePlanningColumn(
+export function refuseSensitivePlanColumn(
   state: ColumnsState,
   field: Recorded,
 ) {

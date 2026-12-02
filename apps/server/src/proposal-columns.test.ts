@@ -4,7 +4,13 @@
 // proposals' values, drafted, approved and read with the plan, and the column rules that count
 // proposals.
 
-import { changes, drafts, fieldValues, privateChanges } from "@fathom/db";
+import {
+  changes,
+  drafts,
+  fields,
+  fieldValues,
+  privateChanges,
+} from "@fathom/db";
 import {
   type AddedPlan,
   type Field,
@@ -16,17 +22,17 @@ import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   addList,
-  closeFeatureColumnTests,
+  closePlanColumnTests,
   planApprover as approver,
   planner,
-  startFeatureColumnTests,
+  startPlanColumnTests,
   test,
-} from "./test-feature-columns.ts";
+} from "./test-plan-columns.ts";
 import { errorOf, unique } from "./test-app.ts";
 
-beforeAll(startFeatureColumnTests);
+beforeAll(startPlanColumnTests);
 
-afterAll(closeFeatureColumnTests);
+afterAll(closePlanColumnTests);
 
 const runbook = { address: "https://example.com/runbook", text: "" };
 
@@ -161,6 +167,36 @@ describe("a proposal's values in the columns added to Proposals", () => {
         ),
       );
     expect(recorded.map(({ action }) => action)).toContain("changed");
+  });
+});
+
+describe("a proposal given a value in a column only drafted to be added", () => {
+  it("is approved with the column by an approver with Approve Plan alone", async () => {
+    // Given a column drafted to be added to Proposals, and a proposal given a value in it
+    const field = await addColumn({ type: "link", visibility: "general" });
+    const proposal = await draftProposal({ links: { [field.id]: runbook } });
+    const planApprover = await test.signedIn([
+      "plan:approve",
+      "plan:view",
+      "people:view",
+    ]);
+
+    // When the proposal alone is approved
+    const approved = await test.request(
+      planApprover.cookie,
+      "POST",
+      "/api/drafts/approval",
+      { records: [{ type: "proposal", id: proposal.id }] },
+    );
+
+    // Then the column is approved with it, holding the proposal's value
+    expect(approved.statusCode, approved.body).toBe(200);
+    const [live] = await test.connection
+      .select({ id: fields.id })
+      .from(fields)
+      .where(eq(fields.id, field.id));
+    expect(live).toEqual({ id: field.id });
+    expect(await heldBy(proposal.id)).toEqual([{ fieldId: field.id }]);
   });
 });
 

@@ -88,12 +88,12 @@ export const permissionDescriptions: Record<
   },
   "plan:edit": {
     allows:
-      "Drafts changes to projects, proposals, customers, milestones, and the columns on Proposals, and, with View Features and releases or View Configuration, to schedules with their cycles.",
+      "Drafts changes to projects, proposals, customers, milestones, and the columns on Proposals; with View Features and releases or View Configuration, also to schedules with their cycles.",
     without: "Cannot change the plan.",
   },
   "plan:approve": {
     allows:
-      "Approves or rejects drafts of projects, proposals, customers, milestones, and the columns on Proposals, with the lists made with them, and, with View Features and releases or View Configuration, of schedules and cycle patterns.",
+      "Approves or rejects drafts of projects, proposals, customers, milestones, and the columns on Proposals, with the lists made with those columns; with View Features and releases or View Configuration, also of schedules and cycle patterns.",
     without: "Cannot approve drafts of the plan.",
     needs: ["plan:view"],
   },

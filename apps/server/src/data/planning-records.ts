@@ -7,9 +7,9 @@
 import type {
   ActivityRequest,
   BuiltInList,
-  ColumnTable,
   FeatureRequest,
   Meaning,
+  PlanTable,
   SomeRequestedColumnValues,
 } from "@fathom/shared";
 import { columnsWithAdded } from "./added-columns.ts";
@@ -20,8 +20,6 @@ import type { Recorded } from "./draft-records.ts";
 import { checkTeamsForFeatures } from "./feature-team-removals.ts";
 import { askedColumnValues, choicesAskedFor } from "./person-fields.ts";
 import { keptNote } from "./records.ts";
-
-type PlanTable = Exclude<ColumnTable, "people">;
 
 type PlanningRequest = FeatureRequest | ActivityRequest;
 

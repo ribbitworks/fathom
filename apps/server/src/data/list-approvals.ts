@@ -19,7 +19,7 @@ import {
   rejectionChange,
 } from "./draft-records.ts";
 import {
-  refuseSensitivePlanningList,
+  refuseSensitivePlanList,
   lockChoices,
   refuseIfChosen,
   refuseIfUsed,
@@ -211,7 +211,7 @@ export async function approveListDrafts(
         await refuseIfUsed(transaction, id, "retired");
       }
       const { name, description, visibility, retired } = asList(id, list);
-      await refuseSensitivePlanningList(transaction, id, visibility);
+      await refuseSensitivePlanList(transaction, id, visibility);
       await transaction
         .update(listTable)
         .set({ name, description, visibility, retired })

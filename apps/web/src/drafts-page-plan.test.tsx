@@ -16,7 +16,7 @@ import {
 import {
   bodyOf,
   featureDraft,
-  noFeatureColumns,
+  noPlanColumns,
   recordDraft,
   renderApp,
   serverAnswers,
@@ -115,10 +115,10 @@ describe("the Drafts page", () => {
           features: [],
           canEdit: false,
           canEditFeatures: false,
-          featureColumns: noFeatureColumns,
+          featureColumns: noPlanColumns,
           activities: [],
-          proposalColumns: noFeatureColumns,
-          activityColumns: noFeatureColumns,
+          proposalColumns: noPlanColumns,
+          activityColumns: noPlanColumns,
         }),
     });
     renderApp("/drafts");
@@ -184,8 +184,8 @@ describe("the Drafts page", () => {
             lists: [],
           },
           activities: [],
-          proposalColumns: noFeatureColumns,
-          activityColumns: noFeatureColumns,
+          proposalColumns: noPlanColumns,
+          activityColumns: noPlanColumns,
           canEdit: false,
           canEditFeatures: false,
         }),
@@ -215,9 +215,9 @@ describe("the Drafts page", () => {
           projects: [],
           proposals: [],
           features: [],
-          featureColumns: noFeatureColumns,
+          featureColumns: noPlanColumns,
           activities: [],
-          proposalColumns: noFeatureColumns,
+          proposalColumns: noPlanColumns,
           activityColumns: {
             fields: [
               {
@@ -310,10 +310,10 @@ describe("the Drafts page", () => {
           ],
           canEdit: false,
           canEditFeatures: false,
-          featureColumns: noFeatureColumns,
+          featureColumns: noPlanColumns,
           activities: [],
-          proposalColumns: noFeatureColumns,
-          activityColumns: noFeatureColumns,
+          proposalColumns: noPlanColumns,
+          activityColumns: noPlanColumns,
         }),
     });
     // Approving the plan doesn't approve features, so the draft is under All drafts.

@@ -21,7 +21,7 @@ import {
 } from "./test-releases.ts";
 import {
   bodyOf,
-  noFeatureColumns,
+  noPlanColumns,
   recordDraft,
   serverAnswers,
 } from "./test-support.tsx";
@@ -65,11 +65,11 @@ const plan = (): ProjectPlan => ({
       links: {},
     },
   ],
-  proposalColumns: noFeatureColumns,
+  proposalColumns: noPlanColumns,
   features: [],
-  featureColumns: noFeatureColumns,
+  featureColumns: noPlanColumns,
   activities: [],
-  activityColumns: noFeatureColumns,
+  activityColumns: noPlanColumns,
   canEdit: true,
   canEditFeatures: true,
 });

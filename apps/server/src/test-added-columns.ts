@@ -77,9 +77,9 @@ export interface ColumnSettings {
 }
 
 // What every type of column holding one value does with its values, beyond People: planned hires'
-// values, features', activities' and proposals' values, and each person's value kept in its own map and row,
-// changed by a draft, recorded in the change history, and recorded as removed when its column is
-// deleted.
+// values, features', activities' and proposals' values, and each person's value kept in its own map
+// and row, changed by a draft, recorded in the change history, and recorded as removed when its
+// column is deleted.
 export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
   const {
     send,
