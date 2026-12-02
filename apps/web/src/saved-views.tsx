@@ -11,6 +11,7 @@ import {
   type SavedView,
   type SavedViewChange,
   type SavedViewRequest,
+  type TableKeys,
   type UnusableView,
   type ViewTable,
 } from "@fathom/shared";
@@ -111,6 +112,7 @@ export function useSavedViews({
   onApply,
   canShare,
   blocked = false,
+  keys,
 }: {
   table: ViewTable;
   // The key of the page's records.
@@ -124,8 +126,10 @@ export function useSavedViews({
   canShare: boolean;
   // While another of the page's dialogs is open, which Cmd+Z leaves alone.
   blocked?: boolean;
+  // What the page's table has, for a table whose columns change, so its last view names no other.
+  keys?: TableKeys | undefined;
 }): { saved: SavedViews; dialogs: ReactNode; opened: boolean } {
-  useLastView({ table, view, applied, mode });
+  useLastView({ table, view, applied, mode }, keys);
   const query = viewsQuery(table, within);
   // Until the views load, the page offers none, and a view's name is checked against none.
   const listed = useQuery(query).data ?? [];

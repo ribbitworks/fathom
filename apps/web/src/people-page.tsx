@@ -6,11 +6,17 @@ import { LoadProblem } from "./load-problem.tsx";
 import type {
   ClassAccess,
   DecidedKind,
+  Field,
   HireFill,
   List,
   Person,
+  TableKeys,
 } from "@fathom/shared";
-import { defaultClasses, sharesViews } from "@fathom/shared";
+import {
+  builtInColumnNames,
+  defaultClasses,
+  sharesViews,
+} from "@fathom/shared";
 import { Anchor, Button, Group, Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -90,6 +96,17 @@ const withPeopleColumns = (
 
 const cannotAddId = "people-cannot-add";
 const newRecordButtonId = "people-new";
+
+// What People has: its built-in columns and the added ones the reader is sent, drafts included,
+// which it may also be grouped by; nothing is known until they are read.
+export function peopleKeys(
+  fields: readonly Field[] | undefined,
+): TableKeys | undefined {
+  if (fields === undefined) return undefined;
+  const has = (key: string) =>
+    builtInColumnNames.has(key) || fields.some(({ id }) => id === key);
+  return { column: has, grouping: has };
+}
 
 export function PeoplePage({
   canEdit,
@@ -197,6 +214,7 @@ export function PeoplePage({
     onApply,
     canShare: sharesViews("people", access.permissions),
     blocked: columnDialog.opened || decisionDialog.opened,
+    keys: peopleKeys(query.data?.fields),
   });
   // A record's details, or one being added, and a note of its being written, beside the table.
   const notes = usePersonNotes();
