@@ -94,6 +94,7 @@ export const fieldRecord = (row: FieldRow): Recorded => ({
   linkedTable: row.linkedTable,
   multiple: row.multiple,
   required: row.required,
+  unit: row.unit,
 });
 
 // Every table's added columns, live and in drafts, and the live order of the People table's columns,
