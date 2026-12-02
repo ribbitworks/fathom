@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The records a Link to another table column offers as its choices, alike on every table, and the
-// people People's offer.
+// The records a Record column offers as its choices, alike on every table: the people People's
+// offer, and the features the plan's offer.
 
 import type { Choice, List, Person } from "@fathom/shared";
 import { isPending } from "./grid-drafts.ts";
+import type { Identified, IdentifiedChoice } from "./identified.ts";
 import { choice } from "./lists.ts";
 import { isHire, rowName } from "./people-rows.ts";
+import { identifiedLabel, type TableChoices } from "./projects.ts";
+import type { LinkableRecords } from "./added-columns.ts";
 import type { GridRecord } from "./record-table.ts";
 
 const byName = new Intl.Collator(undefined, { sensitivity: "base" });
@@ -34,15 +37,15 @@ export function linkableChoices<Rec extends GridRecord, Offered extends Choice>(
     .sort((one, other) => byName.compare(one.label, other.label));
 }
 
-// A person a People Link to another table column may link to, named as their row is.
+// A person a People Record column may link to, named as their row is.
 export interface PersonChoice extends Choice {
   person: Person;
 }
 
-// The people a People Link to another table column may link a row to, by name, made once for each
+// The people a People Record column may link a row to, by name, made once for each
 // set of people, lists and day, as the reporting columns are: people only, never planned hires,
 // those who have left by today still shown where linked.
-const linkableMade = new WeakMap<
+const peopleMade = new WeakMap<
   readonly Person[],
   { day: string; lists: readonly List[]; choices: PersonChoice[] }
 >();
@@ -52,7 +55,7 @@ export function linkablePeople(
   lists: readonly List[],
   today: string,
 ): PersonChoice[] {
-  const made = linkableMade.get(people);
+  const made = peopleMade.get(people);
   if (made?.day === today && made.lists === lists) return made.choices;
   const choices = linkableChoices(
     people.filter((person) => !isHire(person)),
@@ -64,6 +67,37 @@ export function linkablePeople(
       gone: (person) => person.endDate != null && person.endDate < today,
     },
   );
-  linkableMade.set(people, { day: today, lists, choices });
+  peopleMade.set(people, { day: today, lists, choices });
   return choices;
 }
+
+// The records a Record column on the plan may link to, named as other pickers of
+// them are, each with its record, so Metrics can link to it; made once for each set of records.
+const recordsMade = new WeakMap<
+  readonly (Identified & GridRecord)[],
+  IdentifiedChoice[]
+>();
+
+export function linkableRecords(
+  records: readonly (Identified & GridRecord)[],
+): IdentifiedChoice[] {
+  const made = recordsMade.get(records);
+  if (made !== undefined) return made;
+  const choices = linkableChoices(records, {
+    offer: (record, retired) => ({
+      ...choice(record.id, identifiedLabel(record), retired),
+      record,
+    }),
+  });
+  recordsMade.set(records, choices);
+  return choices;
+}
+
+// The records the plan's Record columns may link to: its features, and people by name, as owners are
+// offered, which every reader of the plan is sent.
+export const planLinkable = (
+  choices: Pick<TableChoices, "features" | "people">,
+): LinkableRecords => ({
+  features: linkableRecords(choices.features),
+  people: choices.people,
+});

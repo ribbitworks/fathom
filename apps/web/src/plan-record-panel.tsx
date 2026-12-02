@@ -13,7 +13,7 @@ import type {
   Proposal,
   Show,
 } from "@fathom/shared";
-import { Stack } from "@mantine/core";
+import { Modal, Stack } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { type SubmitEvent, useState } from "react";
 import { cellKinds } from "./cell-kinds.tsx";
@@ -85,6 +85,33 @@ const columnGroupsOf: Record<
   feature: featureColumnGroups,
   activity: activityColumnGroups,
 };
+
+// The dialog adding a milestone to a project, or changing one, in the project's panel.
+export function MilestoneDialog({
+  opened,
+  editing,
+  onClose,
+  onSaved,
+}: {
+  opened: boolean;
+  editing: { project: Project; milestone?: Milestone } | undefined;
+  onClose: () => void;
+  onSaved: (changeSetId: string | null) => void;
+}) {
+  return (
+    <Modal
+      opened={opened}
+      onClose={onClose}
+      title={
+        editing?.milestone === undefined ? "New milestone" : "Edit milestone"
+      }
+    >
+      {editing && (
+        <MilestoneForm {...editing} onCancel={onClose} onSaved={onSaved} />
+      )}
+    </Modal>
+  );
+}
 
 // A milestone's name, date, and whether it is a delivery to customers, added to a project or
 // changed, saved as a draft.

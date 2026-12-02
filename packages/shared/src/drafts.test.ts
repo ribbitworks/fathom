@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for the drafts an Approver approves or rejects at once, the area each kind belongs to,
-// which drafts a user changed, which of a user's unpublished changes go with those chosen, and the
-// records a removal leaves out once drafts are applied.
+// which drafts a user changed, how much of a draft a reader sees, which of a user's unpublished
+// changes go with those chosen, and the records a removal leaves out once drafts are applied.
 
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import { permissionGrid } from "./access.ts";
 import {
+  draftSight,
+  unseenMark,
   draftsChangedBy,
   approvePermissions,
   draftsAtOnce,
@@ -411,4 +413,35 @@ describe("the records a removal leaves out once drafts are applied", () => {
     // Then the rejected removal's record stays
     expect(kept.map(({ id }) => id)).toEqual(["kept", "rejected"]);
   });
+});
+
+describe("draftSight", () => {
+  const seen = (field: string) => field !== "value:hidden";
+
+  it.each([
+    [
+      "none of a draft holding only fields the reader can't see",
+      ["value:hidden"],
+      "none",
+    ],
+    ["part of a draft holding some", ["name", "value:hidden"], "part"],
+    ["all of a draft holding only fields the reader sees", ["name"], "all"],
+    ["all of a draft holding nothing", [], "all"],
+  ] as const)("sees %s", (_, fields, sight) => {
+    expect(draftSight(fields, seen)).toBe(sight);
+  });
+});
+
+describe("unseenMark", () => {
+  it.each([
+    ["part", true, { holdsUnseen: true }],
+    ["part", false, {}],
+    ["all", true, {}],
+    ["none", true, {}],
+  ] as const)(
+    "marks a draft seen in %s, for a role approving it %s, as %j",
+    (sight, approves, mark) => {
+      expect(unseenMark(sight, approves)).toEqual(mark);
+    },
+  );
 });

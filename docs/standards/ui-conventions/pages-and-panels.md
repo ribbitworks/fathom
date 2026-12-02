@@ -40,7 +40,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
 ## Links to Records
 
 - **A record with an ID:** Wherever a project or proposal is named, in a cell, a link, a picker or a filter, its ID comes before its name, so similar names are told apart. The ID is dimmed in cells and links. Its details panel's title does the same; notifications name it alone.
-  - **Drawn by:** `RecordName` in `apps/web/src/plan-table.tsx`.
+  - **Drawn by:** `RecordName` in `apps/web/src/record-details.tsx`.
   - **Example:** P-2001 Crane Control.
 - **A record's key:** A record's key, such as #FEATURE-123, shows small and dimmed under its details' title and under a card's name. [Record key](../../design/domain-model.md#change-and-history-entities) sets out which records have keys.
   - **Copying:** The key under a title is a button whose menu offers Copy link and Copy key. The menus of a row, a card, an Org chart card's right-click and an added column offer Copy link. A page with a key, such as a private page, offers Copy link and Copy key in its ⋯ instead, and its key never shows on the page itself, even when a view shows the Key column, which is about its rows. Copying changes nothing in view, so a notification says it was done.

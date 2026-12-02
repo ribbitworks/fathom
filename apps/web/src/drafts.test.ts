@@ -29,7 +29,7 @@ import {
   rejectedAmong,
   usedDrafts,
   unseenDetails,
-  unseenPeople,
+  unseenDrafts,
   usingDrafts,
   without,
 } from "./drafts.ts";
@@ -703,14 +703,42 @@ describe("a person's draft holding details the role can't see", () => {
       { id: "p2", draft: {} },
       { id: "p3" },
     ];
-    expect(unseenPeople({ people: ["p2", "p1"] }, people)).toBe(unseenDetails);
-    expect(unseenPeople({ people: ["p2", "p3"] }, people)).toBeUndefined();
-    expect(unseenPeople({ people: [] }, people)).toBeUndefined();
+    expect(unseenDrafts({ people: ["p2", "p1"] }, people)).toBe(unseenDetails);
+    expect(unseenDrafts({ people: ["p2", "p3"] }, people)).toBeUndefined();
+    expect(unseenDrafts({ people: [] }, people)).toBeUndefined();
+  });
+
+  it("is why another approver must decide a plan record's draft holding it", () => {
+    const node = (id: string, holdsUnseen: boolean) =>
+      recordNode(
+        "feature",
+        {
+          id,
+          draft: {
+            action: "changed",
+            changed: ["name"],
+            live: {},
+            uses: [],
+            state: "waiting",
+            madeBy: null,
+            madeAt: null,
+            ...(holdsUnseen ? { holdsUnseen: true as const } : {}),
+          },
+        },
+        `the feature ${id}`,
+      );
+    const nodes = [node("r1", true), node("r2", false)];
+    const asking = (id: string) => ({
+      people: [],
+      records: [{ type: "feature" as const, id }],
+    });
+    expect(unseenDrafts(asking("r1"), [], nodes)).toBe(unseenDetails);
+    expect(unseenDrafts(asking("r2"), [], nodes)).toBeUndefined();
   });
 
   it("is why another approver must decide a planned hire's draft holding it, as a fill's does", () => {
     const rows = [{ id: "h1", draft: { holdsUnseen: true as const } }];
-    expect(unseenPeople({ people: [], plannedHires: ["h1"] }, rows)).toBe(
+    expect(unseenDrafts({ people: [], plannedHires: ["h1"] }, rows)).toBe(
       unseenDetails,
     );
   });

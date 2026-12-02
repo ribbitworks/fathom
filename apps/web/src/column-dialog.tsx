@@ -14,11 +14,14 @@ import {
   type FieldType,
   fieldTypeSchema,
   duplicateList,
-  linkedTables,
+  firstLinkedTables,
+  type LinkedTable,
+  linkedTableSchema,
   type List,
   listLengths,
   personLengths,
   type Permission,
+  seesLinkedTable,
   type Tier,
   sameName,
 } from "@fathom/shared";
@@ -51,7 +54,7 @@ const typeNames: Record<FieldType, string> = {
   duration: "Duration",
   flag: "Checkbox",
   choice: "Choice from a list",
-  record: "Link to another table",
+  record: "Record",
   link: "Web link",
   note: "Note",
 };
@@ -106,9 +109,20 @@ export function ColumnDialog({
   // The list name last sent, so a refusal of it as taken no longer applies once the name changes.
   const [sentListName, setSentListName] = useState("");
   const [multiple, setMultiple] = useState(field?.multiple ?? false);
+  // The tables a Record column may link to: those the role sees.
+  const linkable = linkedTableSchema.options.filter((linked) =>
+    seesLinkedTable(permissions, linked),
+  );
   // The table is always one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
-  const linkedTable = field?.linkedTable ?? linkedTables[table];
+  const firstLinked = firstLinkedTables[table];
+  const [linkedTable, setLinkedTable] = useState<LinkedTable | undefined>(
+    field?.linkedTable ?? firstLinked,
+  );
+  // Record only on a table whose columns may link to records.
+  const types = typesOffered.filter(
+    ({ value }) => value !== "record" || firstLinked !== undefined,
+  );
   const [required, setRequired] = useState(field?.required ?? false);
   // The unit a Duration column's bare number takes; weeks to start, as plans are mostly in weeks.
   const [unit, setUnit] = useState<DurationUnit>(field?.unit ?? "wk");
@@ -273,7 +287,7 @@ export function ColumnDialog({
             field === undefined ? undefined : "A column's type cannot change"
           }
           disabled={field !== undefined}
-          data={typesOffered}
+          data={types}
           value={type}
           onChange={(value) => {
             setType(fieldTypeSchema.parse(value));
@@ -293,7 +307,7 @@ export function ColumnDialog({
         )}
         {type !== "choice" ? (
           <>
-            {type === "record" && (
+            {type === "record" && linkedTable !== undefined && (
               <>
                 <Select
                   {...wholeList}
@@ -304,15 +318,18 @@ export function ColumnDialog({
                       : "A column's table cannot change"
                   }
                   disabled={field !== undefined}
-                  data={[
-                    {
-                      value: linkedTable,
+                  data={(field === undefined ? linkable : [linkedTable]).map(
+                    (linked) => ({
+                      value: linked,
                       // The table is one of the fixed linked tables.
                       // eslint-disable-next-line security/detect-object-injection
-                      label: columnTablePolicies[linkedTable].name,
-                    },
-                  ]}
+                      label: columnTablePolicies[linked].name,
+                    }),
+                  )}
                   value={linkedTable}
+                  onChange={(value) => {
+                    setLinkedTable(linkedTableSchema.parse(value));
+                  }}
                 />
                 <Checkbox
                   label="Several records"

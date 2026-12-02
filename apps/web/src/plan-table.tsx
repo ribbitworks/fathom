@@ -15,7 +15,6 @@ import {
   type RecordKeyOf,
   type Show,
 } from "@fathom/shared";
-import { Text } from "@mantine/core";
 import { Fragment, type ReactNode } from "react";
 import type { AddedColumns } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
@@ -30,7 +29,7 @@ import {
   identifiedLabel,
 } from "./projects.ts";
 import type { Identified, IdentifiedChoice } from "./identified.ts";
-import { linkableChoices } from "./linkable-records.ts";
+import { RecordName } from "./record-details.tsx";
 import { andOthers } from "./numbers.ts";
 import { tipAttribute } from "./table-tips.tsx";
 import {
@@ -146,43 +145,6 @@ export const identified = (
     ),
     record,
   }));
-
-// The records a Link to another table column on the plan may link to, named as other pickers of
-// them are, each with its record, so Metrics can link to it; made once for each set of records.
-const linkableMade = new WeakMap<
-  readonly (Identified & GridRecord)[],
-  IdentifiedChoice[]
->();
-
-export function linkableRecords(
-  records: readonly (Identified & GridRecord)[],
-): IdentifiedChoice[] {
-  const made = linkableMade.get(records);
-  if (made !== undefined) return made;
-  const choices = linkableChoices(records, {
-    offer: (record, retired) => ({
-      ...choice(record.id, identifiedLabel(record), retired),
-      record,
-    }),
-  });
-  linkableMade.set(records, choices);
-  return choices;
-}
-
-export function RecordName({ record }: { record: Identified }) {
-  return (
-    <>
-      {record.externalId != null && (
-        <>
-          <Text span inherit c="dimmed">
-            {record.externalId}
-          </Text>{" "}
-        </>
-      )}
-      {record.name}
-    </>
-  );
-}
 
 // Why a record can't be removed while others name it, naming the first that does and counting the
 // others, as the server refuses its removal.

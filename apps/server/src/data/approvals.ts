@@ -4,7 +4,7 @@
 // the data access layer.
 
 import { checkAllocationsAsked, removeAllocationsOf } from "./allocations.ts";
-import { checkOwnersAsked } from "./projects.ts";
+import { checkRecordsAsked } from "./projects.ts";
 import {
   type Database,
   databaseCodes,
@@ -17,6 +17,7 @@ import {
 } from "@fathom/db";
 import {
   type Asking,
+  draftSight,
   draftKeysOf,
   type DraftsRequest,
   seesEmployment,
@@ -46,12 +47,17 @@ import {
   refuseHeldDecision,
   rejectedIn,
 } from "./drafts.ts";
-import { refuseOwnDrafts, draftKeys } from "./draft-makers.ts";
+import {
+  draftKeys,
+  readDraftAuthors,
+  refuseOwnDrafts,
+} from "./draft-makers.ts";
 import { refuseLinkedRemovals } from "./linked-records.ts";
 import { readDecided, refuseBeyondRole } from "./draft-deciders.ts";
 import { currentOn, readLive } from "./people-reads.ts";
 import {
   personChanges,
+  requiredOf,
   personTier,
   recordSensitiveChanges,
   seesPersonField,
@@ -136,13 +142,11 @@ async function seenAsked(
   const listed = (id: string, draft: Draft) =>
     seesEmployment(actor) || currentOn(live.get(id) ?? draft.fields, today);
   for (const [id, draft] of found) {
-    const fields = draftFields(live.get(id), draft);
-    if (!fields.some(seen) || !listed(id, draft)) {
+    const sight = draftSight(draftFields(live.get(id), draft), seen);
+    if (sight === "none" || !listed(id, draft)) {
       throw new NotFoundError(noDraft);
     }
-    if (!fields.every(seen)) {
-      throw new ForbiddenError(unseenDraft);
-    }
+    if (sight === "part") throw new ForbiddenError(unseenDraft);
   }
   await refuseHeldDecision(transaction, "person", ids);
   return { columns, found, live };
@@ -202,6 +206,7 @@ const detailNames = new Set([
 // person whose details change is updated on their own.
 async function apply(
   transaction: Transaction,
+  approver: Actor,
   wanted: ReadonlyMap<string, { draft: Draft; person: Recorded | undefined }>,
 ): Promise<void> {
   const added: ReturnType<typeof detailColumns>[] = [];
@@ -245,7 +250,7 @@ async function apply(
       chosen.push(...valueRows(id, fieldId, value, "person"));
     }
   }
-  await refuseLinkedRemovals(transaction, "people", removed);
+  await refuseLinkedRemovals(transaction, "people", removed, approver);
   for (const chunk of inChunks(removed)) {
     await transaction.delete(people).where(inArray(people.id, chunk));
   }
@@ -309,8 +314,14 @@ async function approvePeopleIn(
       listId,
     ]),
   );
-  for (const { person } of wanted.values()) {
-    if (person !== undefined && !fitsColumns(columns, listOf, person)) {
+  // A required column is required only of a draft whose author sees it.
+  const authors = await readDraftAuthors(transaction, "person", ids);
+  for (const [id, { person }] of wanted) {
+    const author = authors.get(id) as Pick<Actor, "permissions">;
+    if (
+      person !== undefined &&
+      !fitsColumns(columns, listOf, person, requiredOf(author, columns))
+    ) {
       throw new ConflictError(
         `The draft of ${String(person.preferredName)} no longer fits the columns; change it, then approve it`,
       );
@@ -324,7 +335,7 @@ async function approvePeopleIn(
   await refuseRemovingNamed(transaction, "person", removed, actor);
   await refuseRemovingOnTeams(transaction, removed, onTeamsRefusals.person);
   made.push(...(await removeAllocationsOf(transaction, "personId", removed)));
-  await apply(transaction, wanted);
+  await apply(transaction, actor, wanted);
   await applyReporting(transaction, wanted, today);
   const unmarked = ids.filter(
     (id) =>
@@ -412,7 +423,7 @@ export async function approveDrafts(
         today,
         "approve",
       );
-      await checkOwnersAsked(
+      await checkRecordsAsked(
         transaction,
         actor,
         requested.records,
@@ -532,7 +543,7 @@ export async function rejectDrafts(
       today,
       "reject",
     );
-    await checkOwnersAsked(transaction, actor, asked.records, today, "reject");
+    await checkRecordsAsked(transaction, actor, asked.records, today, "reject");
     await refuseUsedAcross(transaction, asked);
     const made = await rejectRecordDrafts(transaction, asked.records, reason);
     if (asksForLists(asked)) {

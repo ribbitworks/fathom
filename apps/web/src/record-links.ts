@@ -14,8 +14,8 @@ import {
   recordLookupSchema,
   shownRecordKey,
 } from "@fathom/shared";
-import type { QueryClient } from "@tanstack/react-query";
-import { redirect } from "@tanstack/react-router";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
+import { redirect, useNavigate } from "@tanstack/react-router";
 import { getJson } from "./api.ts";
 import { peopleQuery } from "./people.ts";
 import { planAddress } from "./projects.ts";
@@ -56,6 +56,26 @@ export const streamAddress = (streamId: string) =>
     search: { tab: "schedules", open: streamId },
   }) as const;
 
+// A person's or planned hire's details on People, which open by the ID People shows them by.
+export async function personAddress(
+  queryClient: QueryClient,
+  id: string,
+): Promise<{ to: "/people"; search: { open: string | undefined } }> {
+  const { people } = await queryClient.query(peopleQuery);
+  const row = people.find((one) => one.id === id);
+  return { to: "/people", search: { open: row?.employeeId } };
+}
+
+export function useShowPerson(): (personId: string) => void {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  return (personId) => {
+    void personAddress(queryClient, personId).then((address) =>
+      navigate(address),
+    );
+  };
+}
+
 async function recordAddress(
   queryClient: QueryClient,
   found: FoundRecord,
@@ -82,13 +102,9 @@ async function recordAddress(
         params: { streamId: undefined },
         search: { open: id },
       };
-    // People's and planned hires' details open by the ID People shows them by.
     case "person":
-    case "hire": {
-      const { people } = await queryClient.query(peopleQuery);
-      const row = people.find((one) => one.id === id);
-      return { to: "/people", search: { open: row?.employeeId } };
-    }
+    case "hire":
+      return personAddress(queryClient, id);
     case "team":
       return {
         to: "/org-chart",

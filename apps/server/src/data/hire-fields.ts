@@ -84,10 +84,12 @@ export function hireSensitivities(
   return field === rejectedField ? ["hiring-plan", ...tiers] : [...tiers];
 }
 
-// Whether the actor sees a field of a hire, of the tiers given.
+// Whether the actor sees a field of a hire, of the tiers given, other than a value in a column
+// linking to a table they don't see, among those given.
 export const seesHireField =
-  (actor: Actor, tierOf: HireTier) =>
+  (actor: Actor, tierOf: HireTier, unseenLinks: ReadonlySet<string>) =>
   (field: string): boolean =>
+    !unseenLinks.has(field) &&
     hireSensitivities(field, [tierOf(field)]).every((sensitivity) =>
       seesSensitivity(actor, sensitivity),
     );

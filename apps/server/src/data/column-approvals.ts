@@ -20,6 +20,7 @@ import {
   columnTier,
   draftedField,
   readColumnsState,
+  seesLinksOf,
 } from "./column-state.ts";
 import { columnMoved } from "./column-drafts.ts";
 import { appendColumn } from "./column-order.ts";
@@ -49,7 +50,12 @@ async function stateWithDrafts(
   asked: ColumnSelection,
 ) {
   const state = await readColumnsState(transaction);
-  if (asked.columns.some((id) => !state.fieldDrafts.has(id))) {
+  // A column linking to a table the actor doesn't see is not there for them.
+  if (
+    asked.columns.some(
+      (id) => !state.fieldDrafts.has(id) || !seesLinksOf(state, actor, id),
+    )
+  ) {
     throw new NotFoundError(gone);
   }
   for (const id of asked.columns) {

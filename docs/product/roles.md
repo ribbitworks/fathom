@@ -97,6 +97,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
   - **The permission that changes or approves:** Edit or Approve Configuration for a list; for a column, Edit or Approve on its table's area. A new list drafted with a Features, Activities or Proposals column takes only what the column takes, as [A new list with a column](#columns-and-saved-views) sets out.
   - **Sight of the class:** View People for General (General values are people's details), View Personal details for Personal, and View Confidential data for Confidential.
 - **New lists and columns:** They start General; giving one another class needs Classify data.
+- **Columns linking to another table:** A Record column linking to a table other than its own, such as People to Features, needs View on both tables, besides its class: to see it and its values, and to add it or give it values. None of the starting roles sees one table without the other, so this matters only for roles an organization makes.
 
 ## Who Sees Which People
 

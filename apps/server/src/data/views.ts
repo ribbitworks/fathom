@@ -47,6 +47,7 @@ import {
   type Saved,
   type Transaction,
 } from "./changes.ts";
+import { seesColumn } from "./column-types.ts";
 import { type ViewColumns, viewTables } from "./view-tables.ts";
 
 const noView = "There is no such view";
@@ -115,12 +116,18 @@ const groupingNeed = (table: Table, grouping: string) =>
 const groups = (table: Table, grouping: string) =>
   knows(table, grouping) || groupingNeed(table, grouping) !== undefined;
 
-export const seesColumn = (actor: Actor, table: Table, key: string) => {
+// Whether the actor sees a column of a view's table: any column the table lists, by the shared rule
+// and any need of a built-in column of its own.
+export const seesViewColumn = (actor: Actor, table: Table, key: string) => {
   const column = table.columns.classed.get(key);
   return (
     column === undefined ||
-    (seesClass(actor.permissions, column.tier) &&
-      seesBuiltInColumn(actor.permissions, key))
+    (seesBuiltInColumn(actor.permissions, key) &&
+      seesColumn(actor.permissions, {
+        tableName: column.table,
+        tier: column.tier,
+        linkedTable: column.linkedTable,
+      }))
   );
 };
 
@@ -128,7 +135,7 @@ export const seesColumn = (actor: Actor, table: Table, key: string) => {
 export function seesGrouping(actor: Actor, table: Table, grouping: string) {
   const need = groupingNeed(table, grouping);
   return (
-    seesColumn(actor, table, grouping) &&
+    seesViewColumn(actor, table, grouping) &&
     (need === undefined || seesView(need.view, actor))
   );
 }
@@ -160,7 +167,7 @@ function missingFor(
   definition: ViewDefinition,
 ): UnusableView["missing"] {
   const groupings = viewGroupings(definition);
-  const unseen = (key: string) => !seesColumn(actor, table, key);
+  const unseen = (key: string) => !seesViewColumn(actor, table, key);
   const nameOf = (key: string) =>
     // Only a column with a class, which is named, goes unseen.
     (table.columns.classed.get(key) as { name: string }).name;
@@ -216,7 +223,7 @@ function widthsSeen(
 ): Record<string, number> {
   return Object.fromEntries(
     Object.entries(widths ?? {}).filter(
-      ([key]) => seesColumn(actor, table, key) === seen,
+      ([key]) => seesViewColumn(actor, table, key) === seen,
     ),
   );
 }
@@ -245,7 +252,7 @@ export function sentTo(
   definition: ViewDefinition,
 ): ViewDefinition {
   const kept = viewWith(definition, tableKeys(table));
-  const seen = (key: string) => seesColumn(actor, table, key);
+  const seen = (key: string) => seesViewColumn(actor, table, key);
   return stored({
     search: kept.search,
     show: kept.show,
@@ -458,7 +465,7 @@ export async function updateView(
       // see, so keeps those already set.
       const keepingUnseen = (row: ViewRow, definition: ViewDefinition) => {
         const kept = definitionOf(row);
-        const unseen = (key: string) => !seesColumn(actor, table, key);
+        const unseen = (key: string) => !seesViewColumn(actor, table, key);
         const widths = {
           ...widthsSeen(actor, table, kept.widths, false),
           ...definition.widths,
@@ -558,6 +565,8 @@ export interface ViewNow {
   // Unknown for a view on a table Fathom no longer keeps views of, which nobody opens.
   table: ViewTable | undefined;
   tier: Tier;
+  // Whether the actor sees every column and grouping each definition it has had uses.
+  seen: boolean;
 }
 
 export async function viewNow(
@@ -615,33 +624,36 @@ export async function viewsNow(
   for (const [id, definitions] of held) {
     const known = viewTableSchema.safeParse(current.get(id)?.tableName);
     if (!known.success) {
-      result.set(id, { table: undefined, tier: "confidential" });
+      result.set(id, { table: undefined, tier: "confidential", seen: false });
       continue;
     }
     const name = known.data;
     const table =
       tables.get(name) ?? (await readTable(reader, name, actor.user.id));
     tables.set(name, table);
+    const read = [current.get(id)?.definition, ...definitions].flatMap(
+      (definition) => viewDefinitionSchema.safeParse(definition).data ?? [],
+    );
     result.set(id, {
       table: name,
       tier: mostSensitive(
-        [current.get(id)?.definition, ...definitions].flatMap((definition) => {
-          const read = viewDefinitionSchema.safeParse(definition);
-          return read.success ? usedTiers(actor, table, read.data) : [];
-        }),
+        read.flatMap((definition) => usedTiers(actor, table, definition)),
       ),
+      seen: read.every((definition) => sees(actor, table, definition)),
     });
   }
   return result;
 }
 
-// Whether the actor sees a change to a view: they open its page and see every class it has used.
+// Whether the actor sees a change to a view: they open its page, see every class it has used, and
+// see every column it has used, such as one linking to another table.
 export const seesViewHistory = (
   actor: Actor,
   view: ViewNow,
   tiers: readonly Tier[],
 ) =>
   opensTable(actor, view.table) &&
+  view.seen &&
   tiers.every((tier) => seesClass(actor.permissions, tier));
 
 // Whether the actor opens any table's views, so the change history looks for changes to them.

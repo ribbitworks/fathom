@@ -14,12 +14,13 @@ import {
   activityColumnKeys,
   columnTablePolicies,
   editsColumnsOf,
+  firstLinkedTables,
   featureColumnKeys,
   proposalColumnKeys,
   type Field,
   type FieldDraft,
   linkedTableSchema,
-  linksFrom,
+  seesLinkedTable,
   type Tier,
 } from "@fathom/shared";
 import { and, asc, eq, inArray, min } from "drizzle-orm";
@@ -48,7 +49,7 @@ import {
   readHeld,
   refuseHolder,
 } from "./drafts.ts";
-import { typeOf } from "./column-types.ts";
+import { seesLinksTo, typeOf } from "./column-types.ts";
 import { fieldFields } from "./fields.ts";
 import {
   draftedList,
@@ -286,16 +287,42 @@ export const toFieldOut = (
   };
 };
 
-// Refuses a link column linking to a table some readers of its own table can't read.
-export function refuseUnseenLinkedTable(field: Recorded) {
+// Refuses a Record column on a table whose columns link to none, or linking to a table the editor
+// can't see.
+export function refuseUnseenLinkedTable(editor: Actor, field: Recorded) {
   const table = linkedTableSchema.safeParse(field.linkedTable);
+  if (!table.success) return;
   const { name } = policyOf(field.tableName);
-  if (table.success && !linksFrom(columnTableOf(field.tableName), table.data)) {
+  if (firstLinkedTables[columnTableOf(field.tableName)] === undefined) {
+    throw new BadRequestError(`${name} columns can't link to records`);
+  }
+  if (!seesLinkedTable(editor.permissions, table.data)) {
     throw new BadRequestError(
-      `${name} columns can't link to ${columnTablePolicies[table.data].name} yet`,
+      `This role can't see ${columnTablePolicies[table.data].name}`,
     );
   }
 }
+
+// Whether the actor sees a column, live or only drafted to be added, by the table it links to. A
+// column's table never changes, so its live version says, if it has one.
+export const seesLinksOf = (
+  state: ColumnsState,
+  actor: Actor,
+  id: string,
+): boolean =>
+  seesLinksTo(
+    actor.permissions,
+    (state.fields.get(id) ?? state.fieldDrafts.get(id)?.fields)?.linkedTable,
+  );
+
+// The columns, live or only drafted to be added, whose values the actor may not see: those linking
+// to a table they don't see.
+export const unseenColumns = (state: ColumnsState, actor: Actor): Set<string> =>
+  new Set(
+    [...new Set([...state.fields.keys(), ...state.fieldDrafts.keys()])].filter(
+      (id) => !seesLinksOf(state, actor, id),
+    ),
+  );
 
 // Refuses a column on a table of the plan whose values are not General, since everyone who sees
 // the plan is sent them.
@@ -373,18 +400,20 @@ export async function readColumnsOut(
   reader: Reader,
   actor: Actor,
   tableName: ColumnTable = table,
+  // The columns as the actor sees them, when the caller has read them already.
+  read?: ColumnsState,
 ): Promise<{
   fields: Field[];
   order: string[];
 }> {
-  const viewer = actor.user.id;
-  const state = await readColumnsState(reader, viewer);
+  const state = read ?? (await readColumnsState(reader, actor.user.id));
+  const unseen = unseenColumns(state, actor);
   const ids = [
     ...[...state.fields]
       .filter(([, field]) => field.tableName === tableName)
       .map(([id]) => id),
     ...addedFields(state, tableName),
-  ];
+  ].filter((id) => !unseen.has(id));
   const makers = await draftMakers(reader, "field", ids, everything, actor);
   const keys = await readKeyNumbers(reader, "column", ids);
   const shown = ids.flatMap((id): Field[] => {

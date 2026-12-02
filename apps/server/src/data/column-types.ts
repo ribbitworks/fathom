@@ -19,6 +19,10 @@ import {
   type LinkedTable,
   linkedTableSchema,
   noColumnValues,
+  columnTableOf,
+  type Permission,
+  seesColumnOf,
+  seesLinkedTable,
   textProblem,
   type Tier,
 } from "@fathom/shared";
@@ -271,6 +275,41 @@ export const linkedValueColumns = {
   people: "linkedPersonId",
   features: "linkedFeatureId",
 } as const satisfies Record<LinkedTable, keyof ValueColumns>;
+
+// The table a column links to as stored: none, a linked table, or, for one Fathom doesn't know,
+// undefined, which is taken as unseen rather than trusted.
+const storedLinkedTable = (
+  linkedTable: unknown,
+): LinkedTable | null | undefined =>
+  linkedTable === null || linkedTable === undefined
+    ? null
+    : linkedTableSchema.safeParse(linkedTable).data;
+
+// Whether a role sees a column given the table it links to as stored: none, or one the role sees.
+export const seesLinksTo = (
+  permissions: readonly string[],
+  linkedTable: unknown,
+): boolean => {
+  const table = storedLinkedTable(linkedTable);
+  return table !== undefined && seesLinkedTable(permissions, table);
+};
+
+// Whether a role sees a column of People, Features or Activities and its values, as stored, by the
+// shared rule: its table, its class and the table it links to.
+export const seesColumn = (
+  permissions: readonly Permission[],
+  column: { tableName: unknown; tier: Tier; linkedTable: unknown },
+): boolean => {
+  const linkedTable = storedLinkedTable(column.linkedTable);
+  return (
+    linkedTable !== undefined &&
+    seesColumnOf(permissions, {
+      table: columnTableOf(column.tableName),
+      dataClass: column.tier,
+      linkedTable,
+    })
+  );
+};
 
 const record: ColumnType = {
   type: "record",

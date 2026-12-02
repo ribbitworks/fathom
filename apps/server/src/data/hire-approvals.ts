@@ -22,11 +22,13 @@ import {
   plannedHires,
 } from "@fathom/db";
 import { and, eq, inArray } from "drizzle-orm";
+import { draftSight } from "@fathom/shared";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { peoplesMeaning } from "./list-rules.ts";
 import { fieldOfValue, readColumns, valueRows } from "./values.ts";
+import { unseenColumnFields } from "./person-fields.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import {
   type Draft,
@@ -78,12 +80,13 @@ async function seenHires(
   const found = await readHireDrafts(transaction, ids);
   if (found.size !== ids.length) throw new NotFoundError(noDraft);
   const live = await readLiveHires(transaction, ids, true);
-  const tierOf = await readHireTier(transaction);
+  const columns = await readColumns(transaction);
+  const tierOf = await readHireTier(transaction, columns);
+  const seen = seesHireField(actor, tierOf, unseenColumnFields(actor, columns));
   for (const [id, draft] of found) {
-    const fields = draftFields(live.get(id), draft);
-    if (!fields.every(seesHireField(actor, tierOf))) {
-      throw new ForbiddenError(unseenDraft);
-    }
+    const sight = draftSight(draftFields(live.get(id), draft), seen);
+    if (sight === "none") throw new NotFoundError(noDraft);
+    if (sight === "part") throw new ForbiddenError(unseenDraft);
   }
   await refuseHeldDecision(transaction, recordType, ids);
   return { found, live, tierOf };

@@ -12,6 +12,8 @@ import {
   type Reader,
 } from "@fathom/db";
 import {
+  draftSight,
+  unseenMark,
   hireCalled,
   columnValuesIn,
   type Hire,
@@ -23,7 +25,12 @@ import {
 import { eq, inArray } from "drizzle-orm";
 import { type Actor, requirePermission, seesSensitivity } from "../access.ts";
 import { columnsWithAdded } from "./added-columns.ts";
-import { type LiveValues, noLiveValues, typeOf } from "./column-types.ts";
+import {
+  type LiveValues,
+  noLiveValues,
+  seesColumn,
+  typeOf,
+} from "./column-types.ts";
 import {
   choiceLabels,
   type ColumnInfo,
@@ -39,10 +46,10 @@ import {
   type Viewer,
 } from "./draft-records.ts";
 import { draftMakers, draftStanding, fieldEditorsOf } from "./draft-makers.ts";
-import { heldByOf, readDrafts, readHeld } from "./drafts.ts";
+import { heldByOf, readDrafts, readHeld, seenHolds } from "./drafts.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { notStarted } from "./people-reads.ts";
-import { shownValuesOf } from "./person-fields.ts";
+import { shownValuesOf, unseenColumnFields } from "./person-fields.ts";
 import { text } from "./reporting.ts";
 import { readToday } from "./settings.ts";
 import {
@@ -168,14 +175,19 @@ export async function readHiresIn(
     ? await columnsWithAdded(transaction, actor.user.id)
     : await readColumns(transaction);
   const tierOf = await readHireTier(transaction, columns);
-  const seesField = seesHireField(actor, tierOf);
+  const seesField = seesHireField(
+    actor,
+    tierOf,
+    unseenColumnFields(actor, columns),
+  );
   const seesPositions = seesSensitivity(actor, tierOf("positionId"));
   const seesStates = seesSensitivity(actor, tierOf("stateId"));
   // The columns whose values the reader sees on hires.
   const shownColumns = columns.filter((column) =>
-    seesSensitivity(actor, column.tier),
+    seesColumn(actor.permissions, column),
   );
   const shownValue = new Set(shownColumns.map(({ id }) => id));
+  const holds = seenHolds(held, live, seesField);
   // A draft's makers are named only for the changes the reader sees.
   const makers = await draftMakers(
     transaction,
@@ -280,7 +292,7 @@ export async function readHiresIn(
               targetDate,
               ...draftedFiller(hire, filledBy),
               ...shownDraft(id, before, draft),
-              ...heldByOf(held, id),
+              ...heldByOf(holds, id),
             }
           : {}),
       },
@@ -310,7 +322,8 @@ export async function readHiresIn(
       const fieldId = fieldOfValue(field);
       return fieldId === null ? seesField(field) : shownValue.has(fieldId);
     };
-    if (!drafted.some(seen)) return {};
+    const sight = draftSight(drafted, seen);
+    if (sight === "none") return {};
     // A hire's ID is one field to the reader, whichever of the two a draft changes.
     const fields = [
       ...new Set(
@@ -358,9 +371,10 @@ export async function readHiresIn(
       action: draft.action,
       changed: fields.map((field) => fieldOfValue(field) ?? field),
       live: liveValues,
+      ...unseenMark(sight, actor.permissions.includes("hiring-plan:approve")),
       ...draftStanding(draft, maker, {
         // The reason covers the whole draft, so it is shown only to those who see all of it.
-        reasonShown: () => drafted.every(seen),
+        reasonShown: () => sight === "all",
       }),
       changedBy: fieldEditorsOf(
         maker,

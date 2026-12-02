@@ -186,10 +186,13 @@ async function columnsWhere(
 }
 
 // Each of People's columns, built-in and added, by key, with its name and the class of its values.
-// A column as its class is checked: its name, as people read it, and its tier.
+// A column as its class is checked: its name, as people read it, its tier, and, for a Record
+// column, the table it links to, which a reader must see too.
 export interface ClassedColumn {
   name: string;
   tier: Tier;
+  table: ColumnTable;
+  linkedTable?: string | null;
 }
 
 export function columnClasses(
@@ -200,12 +203,17 @@ export function columnClasses(
       ([key, tier]): [string, ClassedColumn] => [
         key,
         // Every built-in column of People is named.
-        { name: String(builtInFieldNames.get(key)), tier },
+        { name: String(builtInFieldNames.get(key)), tier, table: "people" },
       ],
     ),
     ...columns.map((column): [string, ClassedColumn] => [
       column.id,
-      { name: column.name, tier: column.tier },
+      {
+        name: column.name,
+        tier: column.tier,
+        table: "people",
+        linkedTable: column.linkedTable,
+      },
     ]),
   ]);
 }

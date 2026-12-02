@@ -135,14 +135,16 @@ export interface Facts {
   lists: Map<string, string>;
   // The latest visibility recorded for each list, for lists deleted since.
   visibilities: Map<string, unknown>;
+  // The table each Record column links to, as recorded when it was added.
+  linkedTables: Map<string, unknown>;
 }
 
 // The change sets the actor may see: all but those holding other users' unpublished changes.
 export const seenSets = (actor: Actor) =>
   or(eq(changeSets.private, false), eq(changeSets.madeBy, actor.user.id));
 
-// What the history the actor may see last recorded about each record: its name, its list, and a
-// list's visibility.
+// What the history the actor may see last recorded about each record: its name, its list, a list's
+// visibility, and the table a column links to.
 export async function readFacts(
   database: Database,
   actor: Actor,
@@ -151,6 +153,7 @@ export async function readFacts(
     names: new Map(),
     lists: new Map(),
     visibilities: new Map(),
+    linkedTables: new Map(),
   },
 ): Promise<Facts> {
   for (const chunk of inChunks([...new Set(ids)])) {
@@ -169,6 +172,7 @@ export async function readFacts(
             ...nameFields,
             ...new Set(belonging.values()),
             "visibility",
+            "linkedTable",
           ]),
           sql`${changes.newValue} IS NOT NULL`,
           seenSets(actor),
@@ -187,6 +191,7 @@ export async function readFacts(
         facts.lists.set(recordId, String(value));
       } else if (field === "visibility")
         facts.visibilities.set(recordId, value);
+      else if (field === "linkedTable") facts.linkedTables.set(recordId, value);
       else facts.names.set(recordId, String(value));
     }
     // Choices Fathom made itself, such as the hiring states it starts with, have no history, so

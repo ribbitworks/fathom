@@ -11,6 +11,7 @@ import {
   personDraftFields,
 } from "./draft-details.tsx";
 import { formatDay } from "./day-formats.ts";
+import { choice } from "./lists.ts";
 import { phraseText } from "./phrase.tsx";
 
 const draft = {
@@ -182,6 +183,53 @@ describe("a draft's details", () => {
       });
     },
   );
+
+  it("names the features a drafted link column links to, and those it linked live", () => {
+    const mainFeature: Field = {
+      id: "f2",
+      keyNumber: 2,
+      name: "Main Feature",
+      type: "record",
+      listId: null,
+      visibility: "general",
+      linkedTable: "features",
+      multiple: false,
+      required: false,
+    };
+    const [field] = personDraftFields(
+      {
+        id: "p1",
+        keyNumber: 1,
+        preferredName: "Fictional Lead",
+        employeeId: "p1",
+        positionId: "position-1",
+        values: {},
+        links: {},
+        linked: { f2: ["r2"] },
+      },
+      {
+        action: "changed",
+        changed: ["f2"],
+        live: { values: {}, links: {}, linked: { f2: ["r1"] } },
+        state: "waiting",
+        madeBy: null,
+        madeAt: null,
+      },
+      [mainFeature],
+      [],
+      [],
+      [
+        choice("r1", "Fictional Offline Sync", false),
+        choice("r2", "Fictional Voice Notes", false),
+      ],
+    );
+    expect(field?.field).toEqual({
+      field: "value",
+      column: "Main Feature",
+      oldValue: ["Fictional Offline Sync"],
+      newValue: ["Fictional Voice Notes"],
+    });
+  });
 
   it("gives a drafted day in a date column, and its live day, in words", () => {
     const lastReview: Field = {

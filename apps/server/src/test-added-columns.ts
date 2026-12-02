@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What the tests of each type of added column share, against a migrated PostgreSQL server: adding a
-// column of the type and giving people its values, kept, drafted, recorded and naming a private
-// page's rows, and who sees a Personal or Confidential column of it, live, in drafts, on planned
-// hires, in the change history, the access history and exports.
+// What the tests of each type of added column share, against a migrated PostgreSQL server: adding
+// one and giving records its values, kept, drafted, recorded and naming a private page's rows, and
+// who sees a Personal or Confidential column of it wherever its values show.
 
 import { accessHistory, fieldValues } from "@fathom/db";
 import {
@@ -51,8 +50,8 @@ export interface ColumnKind {
   stored: { column: HeldColumn; value: unknown };
   // Settings a column of the type is added with beyond its name, type and visibility.
   settings?: object;
-  // Whether its columns, so set, may be added to the plan's tables too.
-  onPlan?: boolean;
+  // Whether its columns, so set, may be added to Proposals too.
+  onProposals?: boolean;
 }
 
 // The values table's columns that hold one value for each record and column.
@@ -248,31 +247,24 @@ export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
       expect(valuesOf(hire?.draft?.live)).toEqual({ [fieldId]: kind.value });
     });
 
-    const onPlan = kind.onPlan ?? true;
+    it("are kept with a feature, and shown live beside its draft", async () => {
+      const { id: fieldId } = await column((await editsPlan()).cookie, {
+        table: "features",
+      });
+      const planner = await test().signedIn("product-manager");
+      const name = unique("Fictional Feature");
+      const { plan } = await ok<{ plan: ProjectPlan }>(
+        await send(planner.cookie, "POST", "/api/features", {
+          records: [{ name, ...valued({ [fieldId]: kind.value }) }],
+        }),
+        201,
+      );
+      const feature = plan.features.find((one) => one.name === name) as Feature;
+      expect(valuesOf(feature)).toEqual({ [fieldId]: kind.value });
+      expect(valuesOf(feature.draft?.live)).toEqual({});
+    });
 
-    it.runIf(onPlan)(
-      "are kept with a feature, and shown live beside its draft",
-      async () => {
-        const { id: fieldId } = await column((await editsPlan()).cookie, {
-          table: "features",
-        });
-        const planner = await test().signedIn("product-manager");
-        const name = unique("Fictional Feature");
-        const { plan } = await ok<{ plan: ProjectPlan }>(
-          await send(planner.cookie, "POST", "/api/features", {
-            records: [{ name, ...valued({ [fieldId]: kind.value }) }],
-          }),
-          201,
-        );
-        const feature = plan.features.find(
-          (one) => one.name === name,
-        ) as Feature;
-        expect(valuesOf(feature)).toEqual({ [fieldId]: kind.value });
-        expect(valuesOf(feature.draft?.live)).toEqual({});
-      },
-    );
-
-    it.runIf(onPlan)("are kept with an activity", async () => {
+    it("are kept with an activity", async () => {
       const { id: fieldId } = await column((await editsPlan()).cookie, {
         table: "activities",
       });
@@ -300,7 +292,7 @@ export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
       expect(valuesOf(activity)).toEqual({ [fieldId]: kind.value });
     });
 
-    it.runIf(onPlan)("are kept with a proposal", async () => {
+    it.runIf(kind.onProposals ?? true)("are kept with a proposal", async () => {
       const { id: fieldId } = await column((await editsPlan()).cookie, {
         table: "proposals",
       });

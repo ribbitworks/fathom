@@ -6,8 +6,9 @@
 import { features, fields, fieldValues, people, type Reader } from "@fathom/db";
 import { type LinkedTable, linkedTableSchema } from "@fathom/shared";
 import { and, eq, inArray, isNull, notInArray, or } from "drizzle-orm";
+import { type Actor, storedTier } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
-import { linkedValueColumns } from "./column-types.ts";
+import { linkedValueColumns, seesColumn } from "./column-types.ts";
 import type { ColumnInfo } from "./values.ts";
 
 // Each table a column links to, with the values table's column its records hold values in.
@@ -58,12 +59,17 @@ export async function refuseUnknownRecords(
   }
 }
 
+// Said of a record still linked to from a column the approver can't see, which isn't named.
+const linkedFromUnseen = "A column this role can't see still links to this";
+
 // Refuses removing records of a table while a value links to one, as a choice in use can't be
-// removed, unless the record holding the value is removed with them.
+// removed, unless the record holding the value is removed with them. The column is named only to an
+// approver who sees it, by the shared rule.
 export async function refuseLinkedRemovals(
   reader: Reader,
   tableName: LinkedTable,
   removed: readonly string[],
+  approver: Actor,
 ): Promise<void> {
   if (removed.length === 0) return;
   // The table is one of the fixed linked tables.
@@ -72,7 +78,12 @@ export async function refuseLinkedRemovals(
   // eslint-disable-next-line security/detect-object-injection
   const linked = fieldValues[linkedValueColumns[tableName]];
   const [inUse] = await reader
-    .select({ column: fields.name })
+    .select({
+      column: fields.name,
+      tableName: fields.tableName,
+      visibility: fields.visibility,
+      linkedTable: fields.linkedTable,
+    })
     .from(fieldValues)
     .innerJoin(fields, eq(fields.id, fieldValues.fieldId))
     .where(
@@ -84,7 +95,12 @@ export async function refuseLinkedRemovals(
     .limit(1);
   if (inUse !== undefined) {
     throw new ConflictError(
-      `This is linked from ${inUse.column}; remove that link first`,
+      seesColumn(approver.permissions, {
+        ...inUse,
+        tier: storedTier(inUse.visibility),
+      })
+        ? `This is linked from ${inUse.column}; remove that link first`
+        : linkedFromUnseen,
     );
   }
 }

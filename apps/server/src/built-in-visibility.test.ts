@@ -477,9 +477,10 @@ describe("changes to positions and states", () => {
     const refused = await send(unseeing, "POST", "/api/drafts/approval", {
       plannedHires: [id],
     });
-    expect(refused.statusCode).toBe(403);
+    // A draft changing only what the role can't see is no draft to it.
+    expect(refused.statusCode).toBe(404);
     expect(errorOf(refused)).toBe(
-      "One of these drafts holds details this role can't see, so an Approver who sees them must decide it",
+      "One of these planned hires has no draft; refresh to see the latest",
     );
     const approved = await send(approver, "POST", "/api/drafts/approval", {
       plannedHires: [id],

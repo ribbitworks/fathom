@@ -3,6 +3,7 @@
 // Activities' table: its columns, in the order its details show them, and the groups its rows can
 // be put in.
 
+import { planLinkable } from "./linkable-records.ts";
 import {
   type Activity,
   activityOwnerProblem,
@@ -15,7 +16,6 @@ import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import {
   field,
   projectColumn,
-  linkableRecords,
   newKind,
   type PlanChange,
   planTable,
@@ -86,7 +86,7 @@ export function activityColumns(
     fields,
     lists,
     order,
-    linkable: { features: linkableRecords(choices.features) },
+    linkable: planLinkable(choices),
   });
 }
 

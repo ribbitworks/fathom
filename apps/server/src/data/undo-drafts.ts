@@ -45,7 +45,7 @@ import {
   writeOrderDraft,
 } from "./list-state.ts";
 import { refuseUnseenList, unseenDetails } from "./lists.ts";
-import { withMark } from "./person-fields.ts";
+import { requiredOf, withMark } from "./person-fields.ts";
 import { readLive } from "./people-reads.ts";
 import {
   notMarked,
@@ -87,14 +87,15 @@ function fromOld(old: ReadonlyMap<string, unknown>): Recorded {
 // Puts back the drafts of the people a change set changed in their drafts: the person it drafted
 // adding taken out, the one it drafted removing put back as they were, and the fields it changed
 // put back, with a rejection's reason. Each must still fit the columns, and keep an Employee ID no
-// one else has taken since.
+// one else has taken since. A column the undoer can't see is never required of them.
 export async function undoPersonDrafts(
   transaction: Transaction,
-  editor: string,
+  undoer: Actor,
   columns: readonly ColumnInfo[],
   records: readonly Undone[],
   hiresUndone: readonly string[],
 ): Promise<void> {
+  const editor = undoer.user.id;
   const ids = records.map(({ id }) => id);
   const today = await readToday(transaction);
   const live = await readLive(transaction, columns, {
@@ -143,7 +144,10 @@ export async function undoPersonDrafts(
         [String(person.employeeId)],
         [id],
       );
-      if (taken.length > 0 || !fitsColumns(columns, listOf, person)) {
+      if (
+        taken.length > 0 ||
+        !fitsColumns(columns, listOf, person, requiredOf(undoer, columns))
+      ) {
         throw new ConflictError(changedSince);
       }
       await refuseUndoneReporting(

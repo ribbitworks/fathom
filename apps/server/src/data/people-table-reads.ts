@@ -7,6 +7,8 @@ import { type Database, fieldOfValue, type Reader } from "@fathom/db";
 import {
   changesLinesOn,
   draftKey,
+  draftSight,
+  unseenMark,
   seesBuiltInColumn,
   seesEmployment,
   type Person,
@@ -29,9 +31,20 @@ import {
 } from "./draft-records.ts";
 import { draftMakers, draftStanding, fieldEditorsOf } from "./draft-makers.ts";
 import { fillsBeyondSight } from "./fills.ts";
-import { heldByOf, readHeld, readPersonDrafts } from "./drafts.ts";
+import {
+  type Held,
+  heldByOf,
+  readHeld,
+  readPersonDrafts,
+  seenHolds,
+} from "./drafts.ts";
 import { columnsWithAdded } from "./added-columns.ts";
-import { type LiveValues, noLiveValues, typeOf } from "./column-types.ts";
+import {
+  type LiveValues,
+  noLiveValues,
+  seesColumn,
+  typeOf,
+} from "./column-types.ts";
 import { readToday } from "./settings.ts";
 import { readTeamsCarried } from "./feature-team-fills.ts";
 import { readTeamsOfMembers } from "./feature-team-reads.ts";
@@ -45,6 +58,7 @@ import {
   personTier,
   meaningOn,
   seesPersonField,
+  unseenColumnFields,
   shownValuesOf,
 } from "./person-fields.ts";
 import { currentOn, readLive } from "./people-reads.ts";
@@ -188,9 +202,11 @@ async function readPeopleIn(
   };
   const seesPersonal = seesEmployment(access);
   const columns = allColumns.filter((column) =>
-    seesSensitivity(actor, column.tier),
+    seesColumn(actor.permissions, column),
   );
   const tierOf = personTier(allColumns);
+  // A rejection's reason may name the records a column links to too.
+  const unseenLinks = unseenColumnFields(actor, allColumns);
   const seesDraftField = seesPersonField(actor, allColumns);
   const approvesPeople = actor.permissions.includes("people:approve");
   const shownFields = new Set<string>([
@@ -214,9 +230,13 @@ async function readPeopleIn(
     on === undefined
       ? draftsRead
       : await draftsOn(database, draftsRead, live, { today, day });
-  const held = withDrafts
-    ? await readHeld(database, "person", actor.user.id)
-    : new Map();
+  const held = seenHolds(
+    withDrafts
+      ? await readHeld(database, "person", actor.user.id)
+      : new Map<string, Held>(),
+    live,
+    seesDraftField,
+  );
   const makers = await draftMakers(
     database,
     "person",
@@ -336,15 +356,18 @@ async function readPeopleIn(
       }
     }
     const maker = makers.get(id);
-    const unseen = approvesPeople && !held.every(seesDraftField);
+
     return {
       action: draft.action,
       changed: fields.map((field) => fieldOfValue(field) ?? field),
       live: liveValues,
-      ...(unseen ? { holdsUnseen: true as const } : {}),
+      ...unseenMark(draftSight(held, seesDraftField), approvesPeople),
       ...draftStanding(draft, maker, {
         reasonShown: () =>
-          held.every((field) => seesSensitivity(actor, tierOf(field))),
+          held.every(
+            (field) =>
+              seesSensitivity(actor, tierOf(field)) && !unseenLinks.has(field),
+          ),
       }),
       changedBy: fieldEditorsOf(
         maker,

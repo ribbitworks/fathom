@@ -42,7 +42,12 @@ export async function addedColumn(
   page: Page,
   dialog: Locator,
   made: Made,
-): Promise<{ id: string; type: string; unit: string | null }> {
+): Promise<{
+  id: string;
+  type: string;
+  unit: string | null;
+  linkedTable: string | null;
+}> {
   const saved = page.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
@@ -50,7 +55,12 @@ export async function addedColumn(
   );
   await dialog.getByRole("button", { name: "Add column" }).click();
   const { field } = (await (await saved).json()) as {
-    field: { id: string; type: string; unit: string | null };
+    field: {
+      id: string;
+      type: string;
+      unit: string | null;
+      linkedTable: string | null;
+    };
   };
   made.fieldId = field.id;
   await expect(dialog).toHaveCount(0);

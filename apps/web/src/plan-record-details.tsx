@@ -5,6 +5,7 @@
 import type {
   Asking,
   DecidedKind,
+  LinkedTable,
   Milestone,
   Project,
   RecordRef,
@@ -21,7 +22,6 @@ import {
   noRecordProblem,
   partsShown,
   type PlanChange,
-  RecordName,
 } from "./plan-table.tsx";
 import {
   dayOrEmpty,
@@ -36,6 +36,8 @@ import {
 import {
   inUnitsWords,
   RecordLinkList,
+  RecordLinks,
+  RecordName,
   RecordSection,
   Row,
   DetailSections,
@@ -82,6 +84,7 @@ export interface Follow {
   showRecord: (tab: PlanTab, id: string) => void;
   showStream: (streamId: string) => void;
   showRelease: (releaseId: string) => void;
+  showPerson: (personId: string) => void;
 }
 
 const onTabOf =
@@ -89,6 +92,17 @@ const onTabOf =
   (follow: Follow, id: string): void => {
     follow.showRecord(tab, id);
   };
+
+// How a Record column's records are followed: to Features, or to the person on People.
+const linkedTablePages: Record<
+  LinkedTable,
+  (follow: Follow, id: string) => void
+> = {
+  features: onTabOf("features"),
+  people: (follow, id) => {
+    follow.showPerson(id);
+  },
+};
 
 // How each column's values are followed, for those that can be: to the records they name, or, for
 // a feature's or an activity's release, to its stream.
@@ -111,38 +125,6 @@ const linkedPages = new Map<string, (follow: Follow, id: string) => void>([
     },
   ],
 ]);
-
-function RecordLinks({
-  column,
-  ids,
-  onShow,
-}: {
-  column: Column<never, PlanChange>;
-  ids: readonly string[];
-  onShow: (id: string) => void;
-}) {
-  const named = column.choices.filter(({ id }) => ids.includes(id));
-  return (
-    <RecordLinkList
-      links={named.map(({ id, label }) => ({
-        id,
-        name: (
-          <RecordName
-            record={
-              column.named?.find((record) => record.id === id) ?? {
-                id,
-                name: label,
-              }
-            }
-          />
-        ),
-        onShow: () => {
-          onShow(id);
-        },
-      }))}
-    />
-  );
-}
 
 // A record's values, as its table shows them, each changed in place as in its cell by those who may.
 export function PlanRecordDetails({
@@ -271,7 +253,9 @@ function DetailRow({
       : undefined;
   const linkedPage =
     linkedPages.get(column.key) ??
-    (column.linksTo === "features" ? onTabOf("features") : undefined);
+    (column.linksTo === undefined
+      ? undefined
+      : linkedTablePages[column.linksTo]);
   const also = inUnitsWords(column, units, record);
   const show = useDraftView();
   // A list of records, those naming this one or those its own field names, shows as the Draft

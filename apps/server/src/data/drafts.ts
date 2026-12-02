@@ -12,13 +12,14 @@ import {
   type Reader,
   users,
 } from "@fathom/db";
-import type { DraftKind } from "@fathom/shared";
+import { type DraftKind, draftSight } from "@fathom/shared";
 import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import { ConflictError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import {
   type Draft,
   draftBetween,
+  draftFields,
   noDraft,
   type Recorded,
   same,
@@ -150,6 +151,20 @@ export interface Held {
 }
 
 // Who holds a record, to add to it, when someone does.
+// The records others hold, but for those whose held draft holds nothing the reader sees, as the
+// shared rule for drafts seen in part has it, so who is changing them isn't named either.
+export const seenHolds = (
+  held: ReadonlyMap<string, Held>,
+  live: ReadonlyMap<string, Recorded>,
+  seen: (field: string) => boolean,
+): Map<string, Held> =>
+  new Map(
+    [...held].filter(
+      ([id, { draft }]) =>
+        draftSight(draftFields(live.get(id), draft), seen) !== "none",
+    ),
+  );
+
 export const heldByOf = (
   held: ReadonlyMap<string, Held>,
   id: string,

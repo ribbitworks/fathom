@@ -11,10 +11,11 @@ last_updated: "2026-12-01"
 
 ## Scope
 
-Verifies what only a person can judge of Link to another table columns:
+Verifies what only a person can judge of Record columns:
 
 - Choosing a record from the keyboard in a cell, on People and on Features.
 - Following a linked name from a record's details to that record's details, on its own page.
+- Choosing the table a column on People links to, and following a linked feature from People to Features.
 
 ## Test Environment
 
@@ -38,6 +39,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 - **Mentor cell:** a cell in the **Mentor** column, which LINK-01 adds at the right end of the People table; scroll right to reach it.
 - **Depends on cell:** a cell in the **Depends on** column, which LINK-03 adds at the right end of the Features table; scroll right to reach it.
 - **For feature cell:** a cell in the **For feature** column, which LINK-04 adds at the right end of the Activities table; scroll right to reach it.
+- **Main feature cell:** a cell in the **Main feature** column, which LINK-05 adds at the right end of the People table; scroll right to reach it.
 
 ## Test Cases
 
@@ -55,7 +57,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `CBAE` Type `Mentor` in **Name**.
   - **Expected:** **Name** reads "Mentor".
   - **Notes:**
-- [ ] `877C` Choose **Link to another table** in **Type**.
+- [ ] `877C` Choose **Record** in **Type**.
   - **Expected:**
     - **Table** follows **Type**, reading **People**.
     - **Several records** follows it, unticked.
@@ -102,7 +104,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `6127` Type `Depends on` in **Name**.
   - **Expected:** **Name** reads "Depends on".
   - **Notes:**
-- [ ] `FFC9` Choose **Link to another table** in **Type**.
+- [ ] `FFC9` Choose **Record** in **Type**.
   - **Expected:** **Table** follows **Type**, reading **Features**.
   - **Notes:**
 - [ ] `7673` Select **Add column**.
@@ -130,7 +132,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `AF13` Type `For feature` in **Name**.
   - **Expected:** **Name** reads "For feature".
   - **Notes:**
-- [ ] `5474` Choose **Link to another table** in **Type**.
+- [ ] `5474` Choose **Record** in **Type**.
   - **Expected:** **Table** follows **Type**, reading **Features**.
   - **Notes:**
 - [ ] `60D1` Select **Add column**.
@@ -143,6 +145,45 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** Under **For feature**, "Barcode Scanning" shows as a link.
   - **Notes:**
 - [ ] `0092` Select **Barcode Scanning** there.
+  - **Expected:**
+    - The **Features** page opens, highlighted in the left-hand menu.
+    - The details panel shows 'Barcode Scanning''s details.
+  - **Notes:**
+
+### LINK-05: A Person's Linked Feature Opens on Features
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from LINK-04.
+
+**Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
+
+- [ ] `3D7A` Select **New column**.
+  - **Expected:** The **New column** dialog opens.
+  - **Notes:**
+- [ ] `5F92` Type `Main feature` in **Name**.
+  - **Expected:** **Name** reads "Main feature".
+  - **Notes:**
+- [ ] `B3C8` Choose **Record** in **Type**.
+  - **Expected:** **Table** follows **Type**, reading **People**.
+  - **Notes:**
+- [ ] `9E41` Open the **Table** list.
+  - **Expected:** It offers **People**, then **Features**.
+  - **Notes:**
+- [ ] `C05B` Choose **Features**.
+  - **Expected:** **Table** reads **Features**.
+  - **Notes:**
+- [ ] `D16A` Select **Add column**.
+  - **Expected:** The dialog closes, and a **Main feature** column is at the right end of the table, with a hollow yellow dot before its name.
+  - **Notes:**
+- [ ] `52F8` Type `Samuel Richter` in **Search people**.
+  - **Expected:** The table shows only the row of 'Samuel Richter'.
+  - **Notes:**
+- [ ] `A7D3` Choose 'Barcode Scanning' in the row's Main feature cell.
+  - **Expected:** The cell reads "Barcode Scanning", with a hollow yellow dot before it.
+  - **Notes:**
+- [ ] `6B1E` Open 'Samuel Richter''s details from the row's details button.
+  - **Expected:** Under **Columns**, **Main feature** reads "Barcode Scanning", as a link.
+  - **Notes:**
+- [ ] `E84C` Select **Barcode Scanning** there.
   - **Expected:**
     - The **Features** page opens, highlighted in the left-hand menu.
     - The details panel shows 'Barcode Scanning''s details.

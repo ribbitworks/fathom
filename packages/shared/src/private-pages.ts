@@ -25,7 +25,7 @@ export const mostColumnsAtOnce = 50;
 
 export const makesPrivatePages: Permission = "private-pages:make";
 
-// The types a page's columns may be: every type but Link to another table, which pages don't offer
+// The types a page's columns may be: every type but Record, which pages don't offer
 // yet.
 export const pageColumnTypes: readonly FieldType[] =
   fieldTypeSchema.options.filter((type) => type !== "record");

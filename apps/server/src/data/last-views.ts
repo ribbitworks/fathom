@@ -26,7 +26,7 @@ import {
   readTable,
   requireOpens,
   requireSeen,
-  seesColumn,
+  seesViewColumn,
   seesGrouping,
   sentTo,
   stored,
@@ -44,7 +44,7 @@ const seenParts = (
   definition: ViewDefinition,
 ): ViewDefinition =>
   viewWith(definition, {
-    column: (key) => seesColumn(actor, table, key),
+    column: (key) => seesViewColumn(actor, table, key),
     grouping: (key) => seesGrouping(actor, table, key),
   });
 

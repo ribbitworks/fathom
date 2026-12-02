@@ -138,11 +138,12 @@ export async function createPeople(
 }
 
 // Drafts adding people, within a change already under way with drafts locked, and returns them with
-// the changes made, for the caller to record.
+// the changes made, for the caller to record. A request may carry values checked when they were
+// given, such as a planned hire's as it is filled, which aren't checked against the editor's sight.
 export async function draftNewPeople(
   transaction: Transaction,
   actor: Actor,
-  requests: readonly PersonRequest[],
+  requests: readonly (PersonRequest & { carried?: Recorded })[],
   today: string,
 ): Promise<{ ids: string[]; made: Change[] }> {
   requirePermission(actor, "people:edit");
@@ -163,6 +164,7 @@ export async function draftNewPeople(
     const values = checkedValues(columns, known, request.values, undefined);
     const columnValues = await checkedColumnValues(
       transaction,
+      actor,
       columns,
       request,
     );
@@ -180,6 +182,7 @@ export async function draftNewPeople(
     const after = tidy({
       ...recorded(row, values),
       ...columnValues,
+      ...request.carried,
       ...(request.managerId == null
         ? {}
         : {
@@ -190,7 +193,7 @@ export async function draftNewPeople(
           }),
       ...(request.teamName == null ? {} : { teamName: request.teamName }),
     });
-    checkComplete(columns, after);
+    checkComplete(actor, columns, after);
     await checkState(transaction, after, today, undefined);
     made.push(...personChanges(columns, id, "created", undefined, after));
     added.push({ id, fields: after });
@@ -330,12 +333,12 @@ export async function draftPersonChange(
           choiceIds,
         ]),
       ),
-      ...(await checkedColumnValues(transaction, columns, change)),
+      ...(await checkedColumnValues(transaction, actor, columns, change)),
       ...changedReporting(person, change, today),
     }),
     before,
   );
-  checkComplete(columns, after);
+  checkComplete(actor, columns, after);
   if (change.stateId !== undefined) {
     // Those who see no dates are offered states from the live end date, so their choice is
     // checked against it, and a draft's end date is never revealed by a refusal; a state that

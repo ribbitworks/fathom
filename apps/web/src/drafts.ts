@@ -546,26 +546,33 @@ export const decidable = (record: {
   record.draft.holdsUnseen !== true &&
   record.heldBy === undefined;
 
-// Why another approver must decide a person's draft holding details the role can't see.
+// Why another approver must decide a draft holding details the role can't see.
 export const unseenDetails = "This role can't see all of this draft's details";
 
-// Why another approver must decide some drafts, if any of them is of a person, or of a planned hire
-// a fill holds, holding details the role can't see, as the people read marks them.
-export function unseenPeople(
+// Why another approver must decide some drafts, if any of them is of a person, of a planned hire a
+// fill holds, or of one of the plan's records, holding details the role can't see, as the reads
+// mark them.
+export function unseenDrafts(
   selection: Pick<DraftSelection, "people"> &
-    Partial<Pick<DraftSelection, "plannedHires">>,
+    Partial<Pick<DraftSelection, "plannedHires" | "records">>,
   people: readonly {
     id: string;
     draft?: { holdsUnseen?: true | undefined } | undefined;
   }[],
+  records: readonly RecordNode[] = [],
 ): string | undefined {
   const asked = new Set([
     ...selection.people,
     ...(selection.plannedHires ?? []),
   ]);
+  const askedRecords = new Set((selection.records ?? []).map(recordKey));
   return people.some(
     ({ id, draft }) => asked.has(id) && draft?.holdsUnseen === true,
-  )
+  ) ||
+    records.some(
+      ({ ref, draft }) =>
+        askedRecords.has(recordKey(ref)) && draft?.holdsUnseen === true,
+    )
     ? unseenDetails
     : undefined;
 }

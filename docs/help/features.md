@@ -107,16 +107,18 @@ You can add your own columns to Features if your role edits features and sees pe
 
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Link to another table**, **Web link** or **Note**. A **Text** column holds plain text, a **Date** column a day, a **Duration** column a length, such as 2 wk, and a **Checkbox** column a tick box, for each feature. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, and [People](people.md#tick-a-box) for ticking a box.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Record**, **Web link** or **Note**. A **Text** column holds plain text, a **Date** column a day, a **Duration** column a length, such as 2 wk, and a **Checkbox** column a tick box, for each feature. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, and [People](people.md#tick-a-box) for ticking a box.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees features sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead. Give the list a name, then type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. To take one out, select **Remove** in its **⋯** menu. The new list is approved with the column.
 1. To let each feature hold more than one of the list's choices, tick **Several choices**.
-1. If you chose **Link to another table**, its **Table** is **Features**. To let each feature link to more than one feature, tick **Several records**.
-1. Unless it's a **Checkbox** column, tick **Required** if every feature must have a value in it.
+1. If you chose **Record**, choose its **Table**: **People** or **Features**. It starts on **Features**. To let each feature link to more than one record, tick **Several records**.
+1. Unless it's a **Checkbox** column, tick **Required** if every feature must have a value in it. A required column linking to **People** is required only of those whose role sees People.
 1. Select **Add column**.
 
-A **Link to another table** column names each linked feature. In the feature's details, select a linked name to open that feature.
+A **Record** column names each linked feature or person. In the feature's details, select a linked name to open that feature, or that person on People.
+
+A column linking to **People** shows only to roles that see People too. Everyone else doesn't see it, its values or its changes.
 
 You're done when the new column shows in the table, with a hollow dot until you publish it.
 
@@ -129,7 +131,7 @@ You can fill the new column's cells straight away, before it's approved. Approvi
 1. To count by two columns at once, choose the second under **and by**.
 1. To add up a number column, choose it under **Measure**, which shows once you've chosen a column to count by. It starts on **Effort**; choose **Nothing** to leave it out.
 
-The counts include every row the table shows, but not a feature drafted to be removed. So a search or a filter changes them. **Needed by** counts by each month, in date order. A **Link to another table** column counts a row for each feature linked, then **Empty**. A feature with several projects or proposals adds its effort to each of them, so their totals can add up to more than the **All** row. If the panel opens under a feature's details, select **Maximize** to give it the whole height.
+The counts include every row the table shows, but not a feature drafted to be removed. So a search or a filter changes them. **Needed by** counts by each month, in date order. A **Record** column counts a row for each record linked, then **Empty**. A feature with several projects or proposals adds its effort to each of them, so their totals can add up to more than the **All** row. If the panel opens under a feature's details, select **Maximize** to give it the whole height.
 
 A dot before a count marks a draft that changes it, as on [People](people.md#count-people).
 
@@ -212,7 +214,7 @@ While a project or proposal names a feature, **Remove feature** is greyed out, w
 
 Once people are allocated to a feature, **Remove feature** is greyed out too, since that time was spent. Choose a status that means Cancelled instead.
 
-You're done when the row is struck through. It's removed once the removal is approved. The removal can't be approved while a **Link to another table** column links to the feature.
+You're done when the row is struck through. It's removed once the removal is approved. The removal can't be approved while a **Record** column links to the feature.
 
 ## Marks and Terms
 

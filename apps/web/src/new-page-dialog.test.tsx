@@ -162,8 +162,7 @@ describe("New page", () => {
     });
   });
 
-  it("offers a later column every type but Link to another table", async () => {
-    serverAnswers(pageAnswers(followUps([])));
+  async function secondColumnTypes() {
     renderApp("/help");
     const dialog = within(await openNewPage());
     await userEvent.type(
@@ -176,28 +175,21 @@ describe("New page", () => {
     );
     const [, type] = dialog.getAllByRole("combobox", { name: "Type" });
     await userEvent.click(type as HTMLElement);
+    return dialog;
+  }
+
+  it("offers a later column every type but Record", async () => {
+    serverAnswers(pageAnswers(followUps([])));
+    await secondColumnTypes();
     expect(
       await screen.findByRole("option", { name: "Choice from a list" }),
     ).toBeDefined();
-    expect(
-      screen.queryByRole("option", { name: "Link to another table" }),
-    ).toBeNull();
+    expect(screen.queryByRole("option", { name: "Record" })).toBeNull();
   });
 
   it("refuses a choice column with no list, naming it under the list", async () => {
     const fetch = serverAnswers(pageAnswers(followUps([])));
-    renderApp("/help");
-    const dialog = within(await openNewPage());
-    await userEvent.type(
-      dialog.getByRole("textbox", { name: "Name" }),
-      "Reading list{Enter}",
-    );
-    await userEvent.type(
-      await dialog.findByRole("textbox", { name: "New column name" }),
-      "Stage",
-    );
-    const [, type] = dialog.getAllByRole("combobox", { name: "Type" });
-    await userEvent.click(type as HTMLElement);
+    const dialog = await secondColumnTypes();
     await userEvent.click(
       await screen.findByRole("option", { name: "Choice from a list" }),
     );

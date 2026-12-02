@@ -64,15 +64,13 @@ type Step = "name" | "columns";
 
 const firstColumnName = "Name";
 
-// A Duration column needs a unit, which a page's columns don't offer yet.
-const pageTypes = typesOffered.filter(({ value }) => value !== "duration");
-
 const namingTypes = typesOffered.filter(({ value }) =>
   rowNamingTypes.includes(value),
 );
 
-const pageTypes = typesOffered.filter(({ value }) =>
-  pageColumnTypes.includes(value),
+// A Duration column needs a unit, which a page's columns don't offer yet.
+const pageTypes = typesOffered.filter(
+  ({ value }) => value !== "duration" && pageColumnTypes.includes(value),
 );
 
 const isTyped = (column: TypedColumn) => column.name.trim() !== "";

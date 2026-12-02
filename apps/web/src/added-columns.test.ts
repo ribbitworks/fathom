@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for an added Link to another table column: the records it offers, a pasted name taken or
+// Tests for an added Record column: the records it offers, a pasted name taken or
 // refused, its records saved in the linked map, and its value exported by name.
 
 import type { Field, Person } from "@fathom/shared";
@@ -40,7 +40,7 @@ const personLinking = (linked: string[]) =>
     linked: { f1: linked },
   }) as Person;
 
-describe("a Link to another table column", () => {
+describe("a Record column", () => {
   it("offers no records when its table's records aren't given", () => {
     expect(addedColumn<Person, never>(mentor, []).choices).toEqual([]);
   });

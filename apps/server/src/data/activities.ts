@@ -42,7 +42,7 @@ async function activityReads(
     const problem = activityOwnerProblem(request);
     if (problem !== undefined) throw new BadRequestError(problem);
   }
-  return planningReads(transaction, maker.user.id, "activities", requests);
+  return planningReads(transaction, maker, "activities", requests);
 }
 
 // Adds activities, all in one change set or none.
