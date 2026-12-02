@@ -12,7 +12,7 @@ import {
   type Feature,
   featureLengths,
   isCommitted,
-  largestEstimateHours,
+  largestEffortHours,
   largestIn,
   type Meaning,
   needsFeatureTeam,
@@ -31,6 +31,7 @@ import {
   addedColumn,
   type AddedColumns,
   cellRequest,
+  drawnFields,
 } from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import { inOrder } from "./grid-columns.tsx";
@@ -86,7 +87,7 @@ export function effortColumn<Rec extends Planned>(
       ...field<Rec>("estimateHours", planColumnNames.estimateHours, "number"),
       unit,
       least: 0,
-      most: largestIn(largestEstimateHours, effortUnit, converting),
+      most: largestIn(largestEffortHours, effortUnit, converting),
       // Hours add up, shown in the unit the column is, rounded up as its cells are. A record's
       // effort is what its rows are most often added up by.
       sum: {
@@ -265,7 +266,7 @@ export function inGroupsThenAdded<Rec extends Planned>(
   return [
     ...inGroupOrder(builtIn, groups),
     ...inOrder(
-      fields.map((added) =>
+      drawnFields(fields).map((added) =>
         addedColumn<Rec, CellChange>(added, lists, fields, linkable),
       ),
       order,

@@ -12,6 +12,7 @@ import {
   columnValueMapsOf,
   type Choice,
   type Field,
+  type FieldType,
   type LinkedTable,
   type List,
   type DurationUnit,
@@ -65,8 +66,15 @@ export const kept = <Value>(
     ),
   );
 
+// A column the tables draw, of a type with a kind of cell. Effort's cells come later, so no table
+// shows an Effort column yet.
+export type DrawnField = Field & { type: Exclude<FieldType, "effort"> };
+
+export const drawnFields = (fields: readonly Field[]): DrawnField[] =>
+  fields.filter((field): field is DrawnField => field.type !== "effort");
+
 // The kind of a column's cells: its type's, or, for a calculated type, that of what it works out.
-export const kindOf = (type: Field["type"]): Kind => {
+export const kindOf = (type: DrawnField["type"]): Kind => {
   switch (type) {
     case "calculated_date":
       return "date";
@@ -89,7 +97,7 @@ export const kindOf = (type: Field["type"]): Kind => {
 // draws on, unless it has a class of its own; a Record column's choices are the records of the
 // table it links to. A calculated column names the table's other columns it works out from.
 export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
-  field: Field,
+  field: DrawnField,
   lists: readonly List[],
   fields: readonly Field[],
   linkable: LinkableRecords = {},
@@ -209,7 +217,7 @@ export const byMonthOfDate = {
 // The settings a column takes from its field's type beyond its cells' kind's, which the built-in
 // columns sharing the kind don't take.
 function ownSettings<Rec extends CellRecord>(
-  field: Field,
+  field: DrawnField,
 ): Partial<Column<Rec, never>> {
   switch (field.type) {
     case "number":

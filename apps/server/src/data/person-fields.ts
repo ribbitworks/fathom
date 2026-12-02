@@ -13,6 +13,7 @@ import {
   type Duration,
   type Durations,
   eachColumnValueMap,
+  type Efforts,
   isLink,
   type FieldType,
   linkedTableSchema,
@@ -37,6 +38,7 @@ import { checkBuiltInChoice } from "./built-in-lists.ts";
 import {
   isDate,
   isDuration,
+  isEffort,
   isFlag,
   isLinkedRecords,
   isNote,
@@ -272,6 +274,8 @@ const durationsOf = (person: Recorded, shows: Shows): Durations =>
     amount,
     unit,
   }));
+const effortsOf = (person: Recorded, shows: Shows): Efforts =>
+  valuesHolding(person, isEffort, shows, ({ hours }) => hours);
 
 const columnValueReaders: {
   [Kind in ColumnValueMap]: (
@@ -287,6 +291,7 @@ const columnValueReaders: {
   days: daysOf,
   linked: linkedOf,
   durations: durationsOf,
+  efforts: effortsOf,
 };
 
 // A record's values in every column, as recorded.
@@ -563,6 +568,15 @@ const checkedDurations = (
   checkedOfType(columns, requested, "duration", (length) =>
     length === null ? [] : { amount: length.amount, unit: length.unit },
   );
+// The efforts asked for each column, as recorded in hours, or none, for an effort removed. The
+// shared schema has already checked and rounded each.
+const checkedEfforts = (
+  columns: readonly ColumnInfo[],
+  requested: Readonly<Record<string, number | null>> | undefined,
+): Recorded =>
+  checkedOfType(columns, requested, "effort", (hours) =>
+    hours === null ? [] : { hours },
+  );
 
 const columnValueCheckers: {
   [Kind in ColumnValueMap]: (
@@ -578,6 +592,7 @@ const columnValueCheckers: {
   days: checkedDays,
   linked: checkedLinked,
   durations: checkedDurations,
+  efforts: checkedEfforts,
 };
 
 // The values asked for in each map, as recorded, checked in turn. A column linking to a table the

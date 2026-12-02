@@ -106,6 +106,7 @@ describe("reading a page", () => {
         days: {},
         linked: {},
         durations: {},
+        efforts: {},
       },
       {
         id: rowIds[1],
@@ -120,6 +121,7 @@ describe("reading a page", () => {
         days: {},
         linked: {},
         durations: {},
+        efforts: {},
       },
     ]);
   });

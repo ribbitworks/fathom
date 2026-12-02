@@ -129,7 +129,6 @@ export {
   featureSchema,
   featuresByMeaning,
   isCommitted,
-  largestEstimateHours,
   needsFeatureTeam,
   needsStaffing,
   type ProgressMeaning,

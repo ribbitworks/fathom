@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { daySchema } from "./days.ts";
 import { type Duration, durationSchema } from "./durations.ts";
+import { effortHoursSchema } from "./effort.ts";
 import { type Link, linkValueSchema } from "./links.ts";
 import { numberValueSchema } from "./numbers.ts";
 import { textValueSchema } from "./text-values.ts";
@@ -111,6 +112,17 @@ export const requestedDurationsSchema = z.record(
   durationSchema.nullable(),
 );
 
+// Each Effort column's amount of work, in hours, by column. A column with no effort is left out.
+export const effortsSchema = z.record(z.string(), z.number());
+
+export type Efforts = Record<string, number>;
+
+// Effort asked for, in hours, by column; null removes a column's effort.
+export const requestedEffortsSchema = z.record(
+  z.uuid(),
+  effortHoursSchema.nullable(),
+);
+
 // Choices asked for, by column: each a choice's identifier, at most once.
 export const requestedValuesSchema = z.record(
   z.uuid(),
@@ -131,6 +143,7 @@ export const columnValueMaps = [
   "days",
   "linked",
   "durations",
+  "efforts",
 ] as const;
 
 export type ColumnValueMap = (typeof columnValueMaps)[number];
@@ -152,6 +165,7 @@ interface ColumnValueOf {
   days: string;
   linked: string[];
   durations: Duration;
+  efforts: number;
 }
 
 // One column's value in a map.
@@ -185,6 +199,7 @@ const columnValueSchemas = {
   days: daysSchema,
   linked: linkedSchema,
   durations: durationsSchema,
+  efforts: effortsSchema,
 } satisfies { [Kind in ColumnValueMap]: z.ZodType<ColumnValues[Kind]> };
 
 const requestedColumnValueSchemas = {
@@ -196,6 +211,7 @@ const requestedColumnValueSchemas = {
   days: requestedDaysSchema,
   linked: requestedLinkedSchema,
   durations: requestedDurationsSchema,
+  efforts: requestedEffortsSchema,
 } satisfies {
   [Kind in ColumnValueMap]: z.ZodType<RequestedColumnValues[Kind]>;
 };

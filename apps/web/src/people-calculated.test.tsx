@@ -7,7 +7,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Field } from "@fathom/shared";
-import { addedColumn } from "./added-columns.ts";
+import { addedColumn, type DrawnField } from "./added-columns.ts";
 import type { CellRecord } from "./record-table.ts";
 import { bodyOf, chooseIn } from "./test-support.tsx";
 import {
@@ -181,7 +181,7 @@ describe("a Calculated date", () => {
 
   it("is worked out as it is live from the draft alone, without the record, and from a draft holding no days", () => {
     const kickOff = addedColumn<CellRecord, never>(
-      fields[3] as Field,
+      fields[3] as DrawnField,
       [],
       fields as Field[],
     );

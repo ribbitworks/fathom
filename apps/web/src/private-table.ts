@@ -11,7 +11,7 @@ import type {
   PrivateRow,
   RecordKeyOf,
 } from "@fathom/shared";
-import { addedColumn, cellRequest } from "./added-columns.ts";
+import { addedColumn, cellRequest, drawnFields } from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import { unsavedKeyNumber } from "./drafts.ts";
@@ -53,7 +53,7 @@ export function privateTable({
   lists: readonly List[];
 }): PrivateTable {
   const fields = privateFields(page);
-  const columns = fields.map((field) =>
+  const columns = drawnFields(fields).map((field) =>
     addedColumn<PrivateRecord, CellChange>(field, lists, fields),
   );
   const [first] = columns;

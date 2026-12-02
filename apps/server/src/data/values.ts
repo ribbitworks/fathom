@@ -33,7 +33,15 @@ import {
   type LinkedTable,
   type Tier,
 } from "@fathom/shared";
-import { and, asc, eq, inArray, isNotNull, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  getTableName,
+  inArray,
+  isNotNull,
+  type SQL,
+} from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
 export { fieldOfValue, valueField } from "@fathom/db";
@@ -228,7 +236,8 @@ export const valuesTier = (
 };
 
 // A column's value for one person, as the change history records it: the chosen choices, a link, a
-// note, a number, a ticked box, a text, a day, a length, or the records it links to, by their table.
+// note, a number, a ticked box, a text, a day, a length, an effort in hours, or the records it links
+// to, by their table.
 export type FieldValue =
   | string[]
   | Link
@@ -238,10 +247,12 @@ export type FieldValue =
   | { text: string }
   | { date: string }
   | Duration
+  | { hours: number }
   | LinkedRecords;
 
 // Each record's values, by record and column, for the records and columns given: chosen choices in
-// their list's order, links, notes, numbers, ticked boxes, texts, days, lengths and linked records.
+// their list's order, links, notes, numbers, ticked boxes, texts, days, lengths, efforts and linked
+// records.
 export async function readValues(
   reader: Reader,
   recordIds: readonly string[],
@@ -318,7 +329,8 @@ async function readChoices(
 }
 
 // Reads what a column of one value holds in the values table, by record and column, from the table's
-// column that holds it, and another kept beside it, if any, such as a link's text or a length's unit.
+// column that holds it, and another kept beside it, if any, such as a link's text, a length's unit
+// or the type of the column a number is in, joined only then.
 const readerOf =
   <Held>(
     column: PgColumn,
@@ -333,7 +345,7 @@ const readerOf =
   ): Promise<Map<string, Map<string, Held>>> => {
     const found = new Map<string, Map<string, Held>>();
     if (recordIds.length === 0 || fieldIds.length === 0) return found;
-    const rows = await reader
+    const query = reader
       .select({
         recordId: ownerColumn(owner),
         fieldId: fieldValues.fieldId,
@@ -341,13 +353,18 @@ const readerOf =
         beside: besideColumn,
       })
       .from(fieldValues)
-      .where(
-        and(
-          inArray(ownerColumn(owner), [...recordIds]),
-          inArray(fieldValues.fieldId, [...fieldIds]),
-          isNotNull(column),
-        ),
-      );
+      .$dynamic();
+    const rows = await (
+      getTableName(besideColumn.table) === getTableName(fields)
+        ? query.innerJoin(fields, eq(fields.id, fieldValues.fieldId))
+        : query
+    ).where(
+      and(
+        inArray(ownerColumn(owner), [...recordIds]),
+        inArray(fieldValues.fieldId, [...fieldIds]),
+        isNotNull(column),
+      ),
+    );
     for (const { fieldId, value, beside, ...row } of rows) {
       const recordId = String(row.recordId);
       const byField = found.get(recordId) ?? new Map<string, Held>();
@@ -364,7 +381,14 @@ const readLinks = readerOf(
   fieldValues.linkText,
 );
 const readNotes = readerOf(fieldValues.note, String);
-const readNumbers = readerOf(fieldValues.number, Number);
+// An Effort column keeps its hours where a Number column keeps its number, so its type tells them
+// apart.
+const readNumbers = readerOf(
+  fieldValues.number,
+  (number, type): number | { hours: number } =>
+    type === "effort" ? { hours: Number(number) } : Number(number),
+  fields.type,
+);
 const readFlags = readerOf(fieldValues.flag, (): true => true);
 const readTexts = readerOf(fieldValues.text, (text) => ({
   text: String(text),

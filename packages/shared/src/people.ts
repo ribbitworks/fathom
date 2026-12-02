@@ -54,9 +54,9 @@ export const personLengths = {
 const day = daySchema;
 
 // A column chooses from a list, or holds a web link, a note, a number, a checkbox ("flag"), text, a
-// day ("date"), links to another table's records ("record"), a length ("duration"), or a day or
-// length worked out from others ("calculated_date" and "calculated_duration"). A column's type never
-// changes.
+// day ("date"), links to another table's records ("record"), a length ("duration"), an amount of
+// work in hours ("effort"), or a day or length worked out from others ("calculated_date" and
+// "calculated_duration"). A column's type never changes.
 export const fieldTypeSchema = z.enum([
   "choice",
   "link",
@@ -67,6 +67,7 @@ export const fieldTypeSchema = z.enum([
   "date",
   "record",
   "duration",
+  "effort",
   "calculated_date",
   "calculated_duration",
 ]);
@@ -338,21 +339,26 @@ export type PersonChange = z.infer<typeof personChangeSchema>;
 
 // An unticked box is a value, No, so a checkbox column is never required.
 const heldAlone = {
-  link: { kind: "web link", value: "link", requirable: true },
-  note: { kind: "note", value: "note", requirable: true },
-  number: { kind: "number", value: "number", requirable: true },
-  flag: { kind: "checkbox", value: "box", requirable: false },
-  text: { kind: "text", value: "text", requirable: true },
-  date: { kind: "date", value: "date", requirable: true },
-  record: { kind: "link", value: "record", requirable: true },
-  duration: { kind: "duration", value: "length", requirable: true },
+  link: { column: "A web link column", value: "link", requirable: true },
+  note: { column: "A note column", value: "note", requirable: true },
+  number: { column: "A number column", value: "number", requirable: true },
+  flag: { column: "A checkbox column", value: "box", requirable: false },
+  text: { column: "A text column", value: "text", requirable: true },
+  date: { column: "A date column", value: "date", requirable: true },
+  record: { column: "A link column", value: "record", requirable: true },
+  duration: {
+    column: "A duration column",
+    value: "length",
+    requirable: true,
+  },
+  effort: { column: "An effort column", value: "amount", requirable: true },
   calculated_date: {
-    kind: "calculated date",
+    column: "A calculated date column",
     value: "date",
     requirable: false,
   },
   calculated_duration: {
-    kind: "calculated duration",
+    column: "A calculated duration column",
     value: "length",
     requirable: false,
   },
@@ -512,19 +518,19 @@ export const fieldRequestSchema = z
         issue("Choose a list or a new one, not both");
       }
     } else {
-      const { kind, value } = heldAlone[request.type];
+      const { column, value } = heldAlone[request.type];
       if (request.visibility === undefined) issue("Choose a visibility");
       if (request.listId !== undefined || request.newList !== undefined) {
-        issue(`A ${kind} column has no list`);
+        issue(`${column} has no list`);
       }
       if (request.type === "record" && request.linkedTable === undefined) {
         issue("Choose a table");
       }
       if (request.multiple && request.type !== "record") {
-        issue(`A ${kind} column holds one ${value}`);
+        issue(`${column} holds one ${value}`);
       }
       if (request.required && !canBeRequired(request.type)) {
-        issue(`A ${kind} column can't be required`);
+        issue(`${column} can't be required`);
       }
     }
     if (request.type === "duration" && request.unit === undefined) {

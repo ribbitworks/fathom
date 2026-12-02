@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests of the values table's ticked boxes, texts, dates, durations and links to other tables' records, and
-// each column type's settings, against a real PostgreSQL server.
+// Tests of the values table's owners, ticked boxes, texts, dates, durations, efforts and links to
+// other tables' records, and each column type's settings, against a real PostgreSQL server.
 
 import { startTestDatabase, type TestDatabase } from "@fathom/test-utils";
 import type { Client } from "pg";
@@ -46,6 +46,10 @@ const adding: Record<string, (word: string) => string> = {
     `INSERT INTO feature_teams (name) VALUES ('Fictional Team ${word}') RETURNING id`,
   activities: (word) =>
     `WITH project AS (INSERT INTO projects (name) VALUES ('Fictional Project for ${word}') RETURNING id) INSERT INTO activities (project_id, name, status_id) SELECT id, 'Fictional Activity ${word}', ${anyOf("feature-statuses")} FROM project RETURNING id`,
+  milestones: (word) =>
+    `WITH project AS (INSERT INTO projects (name) VALUES ('Fictional Project at ${word}') RETURNING id) INSERT INTO milestones (project_id, name, date) SELECT id, 'Fictional Milestone ${word}', '2027-03-01' FROM project RETURNING id`,
+  release_streams: (word) =>
+    `INSERT INTO release_streams (name) VALUES ('Fictional Schedule ${word}') RETURNING id`,
 };
 
 const addRecord = (client: Client, table: string, word: string) =>
@@ -61,6 +65,11 @@ const owners = [
   { owner: "feature_id", table: "features", on: "features" },
   { owner: "activity_id", table: "activities", on: "activities" },
   { owner: "proposal_id", table: "proposals", on: "proposals" },
+  { owner: "project_id", table: "projects", on: "projects" },
+  { owner: "customer_id", table: "customers", on: "customers" },
+  { owner: "milestone_id", table: "milestones", on: "milestones" },
+  { owner: "release_id", table: "releases", on: "releases" },
+  { owner: "release_stream_id", table: "release_streams", on: "schedules" },
 ] as const;
 
 type Owner = (typeof owners)[number];
@@ -121,6 +130,7 @@ describe("a column's settings", () => {
     ["a checkbox", { type: "flag" }],
     ["a date", { type: "date" }],
     ["a duration in weeks", { type: "duration", unit: "wk" }],
+    ["an effort", { type: "effort" }],
     [
       "a calculated date",
       { type: "calculated_date", calculation: JSON.stringify(calculation) },
@@ -147,6 +157,8 @@ describe("a column's settings", () => {
   it.each<[string, Record<string, unknown>]>([
     ["a checkbox with several values", { type: "flag", multiple: true }],
     ["text with several values", { type: "text", multiple: true }],
+    ["an effort with several values", { type: "effort", multiple: true }],
+    ["an effort in weeks", { type: "effort", unit: "wk" }],
     ["a link naming no table", { type: "record" }],
     ["a link to another table", { type: "record", linked_table: "teams" }],
     ["a table on another type", { type: "text", linked_table: "people" }],
@@ -168,6 +180,7 @@ describe("a column's settings", () => {
     ["a checkbox", { type: "flag" }],
     ["text", { type: "text" }],
     ["a date", { type: "date" }],
+    ["an effort", { type: "effort" }],
     ["a link", { type: "record", linked_table: "people" }],
   ])("refuse %s with a list, or with no class", async (word, settings) => {
     await withClient(database.app, async (client) => {
@@ -194,7 +207,7 @@ describe("a column's settings", () => {
 
 describe("the values table's kinds of value", () => {
   it.each(owners)(
-    "holds a ticked box, a text and a date once for each $table record and column, and the same value for another",
+    "holds a ticked box, a text, a date, a length and an effort once for each $table record and column, and the same value for another",
     async (owner) => {
       await withClient(database.app, async (client) => {
         for (const [type, one, other] of [
@@ -206,6 +219,7 @@ describe("the values table's kinds of value", () => {
             { duration_amount: 2, duration_unit: "wk" },
             { duration_amount: -1, duration_unit: "mo" },
           ],
+          ["effort", { number: 12.5 }, { number: 40 }],
         ] as const) {
           const word = `${owner.table} ${type}`;
           const fieldId = await addColumn(client, owner, word, {
@@ -274,6 +288,41 @@ describe("the values table's kinds of value", () => {
       }
     });
   });
+
+  it("belongs to exactly one record, and is deleted with it", async () => {
+    await withClient(database.app, async (client) => {
+      const [, , , , , project, customer, , , stream] = owners;
+      const fieldId = await addColumn(client, stream, "Owned", {
+        type: "effort",
+      });
+      const streamId = await addRecord(client, "release_streams", "Owned");
+      const projectId = await addRecord(client, "projects", "Owned");
+      const customerId = await addRecord(client, "customers", "Owned");
+      expect(
+        await errorCodeOf(
+          client.query(
+            `INSERT INTO field_values (field_id, ${project.owner}, ${customer.owner}, number) VALUES ($1, $2, $3, 8)`,
+            [fieldId, projectId, customerId],
+          ),
+        ),
+      ).toBe(checkViolation);
+      expect(
+        await errorCodeOf(
+          client.query(
+            "INSERT INTO field_values (field_id, number) VALUES ($1, 8)",
+            [fieldId],
+          ),
+        ),
+      ).toBe(checkViolation);
+      await insertValue(client, fieldId, stream, streamId, { number: 8 });
+      await deleteRecords(client, "release_streams", [streamId]);
+      const left = await client.query(
+        "SELECT 1 FROM field_values WHERE field_id = $1",
+        [fieldId],
+      );
+      expect(left.rows).toEqual([]);
+    });
+  });
 });
 
 describe("links to other tables' records", () => {
@@ -317,6 +366,9 @@ describe("links to other tables' records", () => {
     { owner: owners[2], column: "linked_feature_id" },
     { owner: owners[3], column: "linked_activity_id" },
     { owner: owners[4], column: "linked_proposal_id" },
+    { owner: owners[5], column: "linked_project_id" },
+    { owner: owners[6], column: "linked_customer_id" },
+    { owner: owners[8], column: "linked_release_id" },
   ])(
     "let a $owner.table record that links itself be deleted",
     async ({ owner, column }) => {

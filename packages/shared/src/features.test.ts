@@ -9,10 +9,10 @@ import {
   featureRequestSchema,
   featuresByMeaning,
   isCommitted,
-  largestEstimateHours,
   needsFeatureTeam,
   needsStaffing,
 } from "./features.ts";
+import { largestEffortHours } from "./effort.ts";
 import { projectSubjects } from "./projects.ts";
 
 const parse = (body: object) =>
@@ -41,6 +41,7 @@ describe("a feature request", () => {
       texts: {},
       days: {},
       durations: {},
+      efforts: {},
     });
   });
 
@@ -80,8 +81,8 @@ describe("a feature request", () => {
   });
 
   it("takes the largest estimate and refuses one beyond it", () => {
-    expect(parse({ estimateHours: largestEstimateHours }).success).toBe(true);
-    expect(parse({ estimateHours: largestEstimateHours + 1 }).success).toBe(
+    expect(parse({ estimateHours: largestEffortHours }).success).toBe(true);
+    expect(parse({ estimateHours: largestEffortHours + 1 }).success).toBe(
       false,
     );
   });

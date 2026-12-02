@@ -55,6 +55,7 @@ afterAll(closeHireTests);
 const placeholderKeys = [
   "days",
   "durations",
+  "efforts",
   "expected",
   "flags",
   "id",

@@ -1,15 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for effort: the conversions between units and rounding up to each unit's step.
+// Tests for effort: the hours it is kept in, the conversions between units and rounding up to each
+// unit's step.
 
 import { describe, expect, it } from "vitest";
 import {
   type EffortConversions,
   effortConversionsSchema,
+  effortHoursSchema,
   type EffortUnit,
   effortUnits,
   enteredHours,
   exactEffort,
+  isEffortHours,
+  largestEffortHours,
   largestIn,
   shownEffort,
   startingEffortConversions,
@@ -192,5 +196,41 @@ describe("effortConversionsSchema", () => {
     expect(result.error?.issues.map((issue) => issue.message)).toContain(
       message,
     );
+  });
+});
+
+describe("effortHoursSchema", () => {
+  it.each([
+    [0, 0],
+    [12, 12],
+    [1.005, 1],
+    [2.346, 2.35],
+    [largestEffortHours, largestEffortHours],
+  ])("keeps %s hours as %s, to hundredths of an hour", (asked, kept) => {
+    expect(effortHoursSchema.parse(asked)).toBe(kept);
+  });
+
+  it.each([
+    ["a negative amount", -0.01],
+    ["more than the largest", largestEffortHours + 1],
+    ["text", "12"],
+  ])("refuses %s", (_case, asked) => {
+    expect(effortHoursSchema.safeParse(asked).success).toBe(false);
+  });
+});
+
+describe("isEffortHours", () => {
+  it.each([0, 12, 2.35, largestEffortHours])("takes %s hours", (hours) => {
+    expect(isEffortHours(hours)).toBe(true);
+  });
+
+  it.each([
+    ["a negative amount", -1],
+    ["more than the largest", largestEffortHours + 1],
+    ["finer than hundredths of an hour", 2.346],
+    ["not a number", Number.NaN],
+    ["text", "12"],
+  ])("refuses %s", (_case, hours) => {
+    expect(isEffortHours(hours)).toBe(false);
   });
 });
