@@ -275,6 +275,9 @@ export const cssVariables: CSSVariablesResolver = (mantine) => ({
     // Mantine's own dark error red is too deep to read on the dark panel; red words' lighter shade
     // reads well.
     "--mantine-color-error": "var(--mantine-color-red-text)",
+    // Mantine fills a turned-off control with dark-6, which is the dark panel's own colour, so a
+    // turned-off button would lose its box; two steps lighter stands out as light mode's grey does.
+    "--mantine-color-disabled": "var(--mantine-color-dark-4)",
     // The same colours as faint washes over the dark background, so light text stays readable.
     "--fathom-draft-tint":
       "color-mix(in srgb, var(--mantine-color-yellow-5) 5%, transparent)",
