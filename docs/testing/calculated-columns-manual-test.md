@@ -49,7 +49,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `631B` Choose **Calculated date**, then open **Start**.
   - **Expected:**
-    - **Award** is listed under a **Date columns** heading.
+    - **Start** and **End** come first under a **Date columns** heading, then **Award**.
     - **A fixed date** follows, then **Today**, last.
     - **Required** isn't shown.
   - **Notes:**

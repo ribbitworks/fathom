@@ -225,7 +225,7 @@ A calculated column works out each person's value from their other columns, so y
 1. For a **Calculated date**, choose **Add**: one of the table's **Duration** columns, or **A fixed duration**, typed as a length is, such as `10 wd`.
 1. For a **Calculated duration**, choose **End**, from the same choices as **Start**.
 
-At least one of the two must be a column, since the same value on every row would never change. A column worked out from a person's **Start** or **End** is in their class at least, **Personal** unless it has been moved. **Today** with a fixed date or a fixed duration is allowed, as it changes each day.
+At least one of the two must be a column, since the same value on every row would never change. **Today** with a fixed date or a fixed duration is allowed, as it changes each day.
 
 The start day counts as the first day:
 
@@ -236,7 +236,7 @@ The start day counts as the first day:
 
 Until a person's start has a day, a **Calculated date** shows the start's name and the length added in grey, such as *Contract award + 2 wk*. A **Calculated duration** whose end is before its start says so in red, such as **Delivery is before Contract award**. A **Calculated duration** starts in calendar days; choose another unit under **Show in** in the column's menu.
 
-Its class starts at the strictest of the columns it works out from, and can't be less strict, since it shows their values. You can't remove a column while a calculated column works out from it; change or remove the calculated column first.
+Its class starts at the strictest of the columns it works out from, a person's **Start** and **End** among them, in the class of **Start date** and **End date** on [Data classes](data-classes.md), and can't be less strict, since it shows their values. You can't remove a column while a calculated column works out from it; change or remove the calculated column first.
 
 ### Change or Remove a Column
 
