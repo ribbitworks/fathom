@@ -76,9 +76,8 @@ export const planColumnKinds = [
   "feature",
 ] as const;
 
-// What a reader who doesn't see a project or a release is told one is.
+// What a reader who doesn't see a project is told one is.
 export const unseenProject = "a project";
-export const unseenRelease = "a release";
 
 export const projectSubjects = {
   customer: (customer: string) => `the customer ${customer}`,
@@ -90,6 +89,17 @@ export const projectSubjects = {
   activity: (activity: string, owner: string) =>
     `the activity ${activity} of ${owner}`,
 };
+
+// What an activity is of in a decision, alike for every reader: its release, named by the caller, or
+// only "a project", since the project's name is kept from readers who don't see projects.
+export const activityOwnerSubject = (
+  {
+    projectId,
+    releaseId,
+  }: { projectId: string | null; releaseId: string | null },
+  releaseCalled: (releaseId: string) => string,
+): string =>
+  projectId === null ? releaseCalled(String(releaseId)) : unseenProject;
 
 // The first and last days of a project's milestones, and the day of its next customer delivery
 // from today, each null when it has no such milestone.

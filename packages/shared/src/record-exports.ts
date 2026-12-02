@@ -41,6 +41,7 @@ export {
   scheduleEndRequestSchema,
   type ReleaseStreams,
   releaseStreamsSchema,
+  unseenRelease,
   withSchedule,
 } from "./releases.ts";
 export {
@@ -115,7 +116,7 @@ export {
   proposalSchema,
   sameDates,
   unseenProject,
-  unseenRelease,
+  activityOwnerSubject,
 } from "./projects.ts";
 export {
   type Feature,

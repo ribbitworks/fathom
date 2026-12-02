@@ -19,13 +19,7 @@ import { customerFilter } from "./customer-filter.ts";
 import { effortConversionsQuery } from "./effort.ts";
 import { FeatureBoard } from "./feature-board-view.tsx";
 import { focusCard } from "./feature-card.tsx";
-import {
-  boardParts,
-  finishedChoice,
-  finishedOnBoard,
-  finishedWords,
-} from "./feature-board.ts";
-import { hiddenUnlessShown } from "./view-choices.ts";
+import { boardFeatures, boardParts } from "./feature-board.ts";
 import { today } from "./today.ts";
 import { TableTips } from "./table-tips.tsx";
 import {
@@ -62,7 +56,7 @@ import {
 import {
   allMilestones,
   type FeatureNamer,
-  listedPlanRecords,
+  holdsPlanRecord,
   planChoicesQuery,
   planNodes,
   type PlanRecord,
@@ -206,9 +200,7 @@ export function ProjectsPage({
     if (
       justAdded === undefined ||
       query.data === undefined ||
-      !listedPlanRecords(query.data, []).some(
-        ({ record }) => record.id === justAdded,
-      )
+      !holdsPlanRecord(query.data, justAdded)
     ) {
       return;
     }
@@ -609,28 +601,13 @@ export function ProjectsPage({
     const grids: Readonly<Record<PlanTab, () => ReactElement>> = {
       features: () => {
         const offeredParts = cardPartSchema.options;
-        // The Board leaves out done and cancelled features unless its view shows them, each by its
-        // status as the Draft view shows it; the table shows every feature.
-        const live =
-          view.show === "live"
-            ? new Map(
-                livePlanRecords(plan.features).map((one) => [one.id, one]),
-              )
-            : undefined;
-        const finished = hiddenUnlessShown({
-          rows: plan.features,
-          hidden: (feature) => {
-            const shown = live === undefined ? feature : live.get(feature.id);
-            return (
-              shown !== undefined &&
-              finishedOnBoard(shown, choices.featureStatuses)
-            );
-          },
-          choice: finishedChoice,
-          label: finishedWords.label,
-          records: finishedWords.records,
+        // The Board leaves out finished features unless its view shows them; the table shows all.
+        const finished = boardFeatures(
+          plan.features,
+          choices.featureStatuses,
           view,
-        });
+          livePlanRecords,
+        );
         return plannedGrid(
           "feature",
           plannedTables.features,

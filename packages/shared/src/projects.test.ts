@@ -2,11 +2,12 @@
 
 // Tests for projects' dates from their milestones, the requests that add and change the plan's
 // records, a feature's projects and proposals, the reasons kept for features removed from a
-// proposal, the records naming a record, and a customer's links.
+// proposal, the records naming a record, what an activity is of, and a customer's links.
 
 import { describe, expect, it } from "vitest";
 import { draftsAtOnce } from "./drafts.ts";
 import {
+  activityOwnerSubject,
   addedRecordsSchema,
   customerFeatures,
   customerKeptBy,
@@ -261,6 +262,23 @@ describe("subjects", () => {
     expect(projectSubjects.proposal("Fictional")).toBe(
       "the proposal Fictional",
     );
+  });
+
+  it("name an activity's release as the caller names it", () => {
+    expect(
+      activityOwnerSubject(
+        { projectId: null, releaseId: first },
+        (releaseId) => (releaseId === first ? "Platform: Harbor 1" : ""),
+      ),
+    ).toBe("Platform: Harbor 1");
+  });
+
+  it("name an activity's project to no one", () => {
+    expect(
+      activityOwnerSubject({ projectId: first, releaseId: null }, () => {
+        throw new Error("A project's activity names no release");
+      }),
+    ).toBe("a project");
   });
 });
 

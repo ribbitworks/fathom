@@ -6,7 +6,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { exportedCsv } from "./test-exports.tsx";
-import { recordCell, savedFiles } from "./test-support.tsx";
+import { featureDraft, recordCell, savedFiles } from "./test-support.tsx";
 import {
   addingAnswer,
   activity,
@@ -14,6 +14,7 @@ import {
   chooseFrom,
   deleted,
   newButton,
+  newId,
   openPage,
   plan,
   project,
@@ -136,8 +137,19 @@ describe("the Activities page", () => {
     expect(search.get("tab")).toBe("schedules");
   });
 
-  it("adds an activity of a project, sending what it belongs to", async () => {
-    const { fetch, held } = await open(activityPlan(), {
+  it("adds an activity of a project, sending what it belongs to, and shows it", async () => {
+    const after = activityPlan({
+      activities: [
+        ...activityPlan().activities,
+        activity({
+          id: newId,
+          keyNumber: 9,
+          name: "Fictional Rehearsal",
+          draft: featureDraft({ action: "created" }),
+        }),
+      ],
+    });
+    const { fetch, history, held } = await open(activityPlan(), {
       "POST /api/activities": addingAnswer(() => held.plan),
     });
     await userEvent.click(await newButton("activity"));
@@ -150,20 +162,25 @@ describe("the Activities page", () => {
       within(form).getByRole("button", { name: "Change Project" }),
     );
     await userEvent.keyboard("Crane{ArrowDown}{Enter}");
+    held.plan = after;
     await userEvent.click(within(form).getByRole("button", { name: "Add" }));
-    await waitFor(() => {
-      expect(sent(fetch, "POST /api/activities")).toEqual([
-        {
-          records: [
-            expect.objectContaining({
-              name: "Fictional Rehearsal",
-              projectId,
-              releaseId: null,
-            }),
-          ],
-        },
-      ]);
-    });
+    expect(
+      await screen.findByRole("heading", { name: /Fictional Rehearsal/ }),
+    ).toBeDefined();
+    expect(new URLSearchParams(history.location.search).get("open")).toBe(
+      newId,
+    );
+    expect(sent(fetch, "POST /api/activities")).toEqual([
+      {
+        records: [
+          expect.objectContaining({
+            name: "Fictional Rehearsal",
+            projectId,
+            releaseId: null,
+          }),
+        ],
+      },
+    ]);
   });
 
   it("moves an activity to a release chosen in its cell, clearing its project", async () => {
