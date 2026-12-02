@@ -5,6 +5,7 @@
 // from either, which every page then follows.
 
 import { defaultClasses } from "@fathom/shared";
+import { heldWords } from "./draft-details.tsx";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -423,6 +424,61 @@ describe("changing a class", () => {
 });
 
 describe("an item's details", () => {
+  it("offer Change class… at their foot, before the link", async () => {
+    openPage();
+    await table();
+    const panel = await openDetails("Sizes");
+    const button = within(panel).getByRole("button", {
+      name: "Change class…",
+    });
+    expect(
+      button.compareDocumentPosition(
+        within(panel).getByRole("link", { name: "Show on Lists" }),
+      ) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("put focus back on Change class… at their foot once its dialog closes", async () => {
+    // Given
+    openPage();
+    await table();
+    const panel = await openDetails("Sizes");
+    const button = within(panel).getByRole("button", {
+      name: "Change class…",
+    });
+    await userEvent.click(button);
+    await screen.findByRole("dialog", { name: "Change the class of Sizes" });
+    // When
+    await userEvent.keyboard("{Escape}");
+    // Then
+    await waitFor(() => {
+      expect(document.activeElement).toBe(button);
+    });
+  });
+
+  it("offer no Change class… at their foot for a column taking its list's class", async () => {
+    openPage();
+    await table();
+    const panel = await openDetails("Site");
+    expect(
+      within(panel).queryByRole("button", { name: "Change class…" }),
+    ).toBeNull();
+  });
+
+  it("turn Change class… at their foot off, saying who, while someone else is changing the item", async () => {
+    openPage({
+      "GET /api/lists": () =>
+        Response.json({ lists: [{ ...sites, heldBy: "Fictional Editor" }] }),
+    });
+    await table();
+    const panel = await openDetails("Sites");
+    const button = within(panel).getByRole<HTMLButtonElement>("button", {
+      name: "Change class…",
+      description: heldWords("Fictional Editor"),
+    });
+    expect(button.disabled).toBe(true);
+  });
+
   it("shows a list's key, its columns' values, its uses one to a line, and a link to it on Lists", async () => {
     openPage();
     await table();

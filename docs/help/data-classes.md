@@ -36,7 +36,7 @@ A column that picks from a list takes that list's class. So it has no **Change c
 
 ## Change a Class
 
-1. In the row's ⋯ menu, select **Change class…**. It's also in the ⋯ menu of the row's details.
+1. In the row's ⋯ menu, select **Change class…**. It's also under the row's details, and in their ⋯ menu.
 1. Choose the class.
 1. Select **Change**.
 
@@ -48,10 +48,10 @@ You're done when the row shows the class you chose.
 
 ## When Change Class… Is Greyed Out
 
-The menu says why:
+The menu, or the row's details, say why:
 
 - **This role can't see** a class, under **Change class…**: your role doesn't see the class the data is in now, so it can't move it.
-- **Being changed by** someone: they have unpublished changes to it. You can change its class once they publish or discard them. The row's menu says so at its top, and a lock shows before the row's name. The ⋯ menu of its details says so under **Change class…**.
+- **Being changed by** someone: they have unpublished changes to it. You can change its class once they publish or discard them. The row's menu says so at its top, and a lock shows before the row's name. Its details say so under **Change class…**, as their ⋯ menu does.
 
 In the dialog, you can't choose a class your role can't see, so data never moves out of sight of the people who keep it. A list that a column on **Features** or **Activities** uses stays **General**, since everyone who sees the plan sees those columns.
 

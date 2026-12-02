@@ -2,7 +2,13 @@
 
 // A control turned off, with the line saying why, which describes the control for screen readers.
 
-import { Stack, Text, type TextProps } from "@mantine/core";
+import {
+  Button,
+  type ButtonProps,
+  Stack,
+  Text,
+  type TextProps,
+} from "@mantine/core";
 import { type ComponentType, type ReactNode, useId } from "react";
 
 // The room between a control and its reason line, so the line reads as the control's.
@@ -42,7 +48,7 @@ export function RightReasonLine(props: ReasonLineProps) {
 }
 
 // A control with its reason line under it, lined up at the start or the end of the control.
-export function WithReason({
+function WithReason({
   align,
   children,
 }: {
@@ -76,4 +82,32 @@ export function useTurnedOff(
     control: { disabled: true, "aria-describedby": id },
     line: <Line id={id}>{reason}</Line>,
   };
+}
+
+// A button turned off while it has a reason, with the reason in a line under it.
+export function ReasonedButton({
+  reason,
+  align = "start",
+  Line = ReasonLine,
+  id,
+  onClick,
+  children,
+  ...button
+}: {
+  reason: string | undefined;
+  align?: "start" | "end";
+  Line?: ComponentType<ReasonLineProps>;
+  id?: string;
+  onClick: () => void;
+  children: ReactNode;
+} & Omit<ButtonProps, "children" | "disabled">) {
+  const { control, line } = useTurnedOff(reason, Line);
+  return (
+    <WithReason align={align}>
+      <Button id={id} {...button} {...control} onClick={onClick}>
+        {children}
+      </Button>
+      {line}
+    </WithReason>
+  );
 }
