@@ -24,7 +24,7 @@ import {
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
-import { expect } from "vitest";
+import { expect, vi } from "vitest";
 import { readToday } from "./data/settings.ts";
 import {
   generalReader,
@@ -34,6 +34,10 @@ import {
   testPosition,
   unique,
 } from "./test-app.ts";
+
+// The tests read this month once, and the server on every request, so the clock is held at the time
+// they start, for a run crossing a month's end to read one month throughout.
+vi.useFakeTimers({ toFake: ["Date"], now: Date.now() });
 
 export let test: TestApp;
 let today: string;
@@ -74,6 +78,7 @@ export async function startAllocationTests(): Promise<void> {
 
 export async function closeAllocationTests(): Promise<void> {
   await test.close();
+  vi.useRealTimers();
 }
 
 export const dayIn = (offset: number) => `${month(offset)}-15`;

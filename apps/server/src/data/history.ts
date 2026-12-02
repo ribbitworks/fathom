@@ -61,7 +61,7 @@ export async function recordEvents(
 // each user and kind of view, by the day in Fathom's time zone, so what they see often does not bury
 // other entries. Changing the time zone checks PostgreSQL knows it.
 export async function recordPersonalView(
-  database: Database,
+  database: Pick<Database, "select" | "insert">,
   actorId: string,
   timeZone: string,
   action: "personal-viewed" | "hiring-plan-viewed" = "personal-viewed",
