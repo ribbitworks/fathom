@@ -315,6 +315,34 @@ describe("a role's details", () => {
     expect(box(grants, "View Configuration").checked).toBe(false);
   });
 
+  it("offer Edit… under the grid to those who may edit roles, opening the role's dialog", async () => {
+    serverAnswers({
+      "GET /api/session": roleEditor,
+      "GET /api/roles": roleList,
+      "GET /api/accounts": accountList,
+    });
+    renderApp("/roles");
+    const panel = await openDetails("Fictional Auditors");
+    await userEvent.click(within(panel).getByRole("button", { name: "Edit…" }));
+    const editing = await screen.findByRole("dialog", {
+      name: "Edit Fictional Auditors",
+    });
+    expect(within(editing).getByLabelText<HTMLInputElement>("Name").value).toBe(
+      "Fictional Auditors",
+    );
+  });
+
+  it("offer no Edit… to those who may only see roles", async () => {
+    serverAnswers({
+      "GET /api/session": roleViewer,
+      "GET /api/roles": roleList,
+      "GET /api/accounts": accountList,
+    });
+    renderApp("/roles");
+    const panel = await openDetails("Fictional Auditors");
+    expect(within(panel).queryByRole("button", { name: "Edit…" })).toBeNull();
+  });
+
   it("open an account holding the role on Accounts, with its details", async () => {
     serverAnswers({
       "GET /api/session": roleViewer,
