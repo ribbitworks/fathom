@@ -172,7 +172,7 @@ While another record names one, its **Remove** is greyed out, with a line under 
 - **A proposal:** while a project names it.
 - **A project:** while an activity names it.
 
-Take the record off what names it first.
+Take the record off what names it first. A record whose removal was rejected still names it: send its draft again or discard it first.
 
 You're done when the row is struck through.
 

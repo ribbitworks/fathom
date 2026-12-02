@@ -29,6 +29,7 @@ import {
   addFeature,
   addMilestone,
   approve,
+  reject,
   projectNamed,
   statuses,
   addPerson,
@@ -255,6 +256,25 @@ describe("customers", () => {
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
       `This is used by the project ${project.name}; change that first`,
+    );
+  });
+
+  it("cannot be removed while a project whose removal was rejected uses it", async () => {
+    // Given a project naming the customer, whose removal an Approver rejected
+    const customer = await addCustomer();
+    await approve([{ type: "customer", id: customer.id }]);
+    const project = await addProject({ customerIds: [customer.id] });
+    await approve([{ type: "project", id: project.id }]);
+    await send("DELETE", `/api/projects/${project.id}`);
+    await reject([{ type: "project", id: project.id }]);
+
+    // When the customer is removed
+    const response = await send("DELETE", `/api/customers/${customer.id}`);
+
+    // Then it is refused, naming the project and what to do with it
+    expect(response.statusCode).toBe(409);
+    expect(errorOf(response)).toBe(
+      `This is used by the project ${project.name}, whose removal was rejected; send that draft again or discard it first`,
     );
   });
 
