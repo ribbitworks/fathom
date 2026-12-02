@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Feature teams: reading them, for everyone who sees feature teams, and drafting teams added,
-// changed, and removed, and the teams someone is on changed, discarding drafts, sending rejected
-// ones for approval again, and setting a team's colour. Approving and rejecting drafts is in
-// drafts.ts. The data access layer checks the actor's permissions.
+// The routes for feature teams and the teams someone is on; approving and rejecting drafts is in
+// drafts.ts, and the data access layer checks permissions.
 
 import {
   dayQuerySchema,

@@ -8,9 +8,8 @@
 import { accessHistory } from "@fathom/db";
 import type { Person, SavedPeople } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
-import { isDeepStrictEqual } from "node:util";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { type InjectedResponse, ok, testPosition, unique } from "./test-app.ts";
+import { ok, testPosition, unique } from "./test-app.ts";
 import {
   closeFillTests,
   editor,
@@ -22,6 +21,12 @@ import {
   startFillTests,
   test,
 } from "./test-fills.ts";
+import {
+  answeredFrom,
+  idsOf,
+  sorted,
+  unpublishedSaves,
+} from "./test-saved-rows.ts";
 
 beforeAll(startFillTests);
 
@@ -34,44 +39,13 @@ const newRequest = () => ({
   startDate: "2020-01-01",
 });
 
-// Saves as the editor, or the account given, leaving the change unpublished, as the page does.
-const save = (
-  method: "PATCH" | "POST" | "DELETE",
-  url: string,
-  body?: object,
-  who: { cookie: string } = editor,
-) => send(who, method, url, body, { publish: false });
+const save = unpublishedSaves(send, () => editor);
 
 const tableNow = async (): Promise<Person[]> =>
   (await ok<{ people: Person[] }>(await send(editor, "GET", "/api/people")))
     .people;
 
-const sorted = (ids: readonly string[]) => [...ids].sort();
-
-// Makes the save given, and checks its answer against the table read before and after it: every
-// row it changed or added is answered as the table now shows it, every row it took off is gone, and
-// nothing else is gone.
-async function answered<Answer extends SavedPeople>(
-  saving: () => Promise<InjectedResponse>,
-  status = 200,
-): Promise<Answer> {
-  const before = new Map((await tableNow()).map((row) => [row.id, row]));
-  const answer = await ok<Answer>(await saving(), status);
-  const after = await tableNow();
-  const now = new Map(after.map((row) => [row.id, row]));
-  const differing = after
-    .filter((row) => !isDeepStrictEqual(row, before.get(row.id)))
-    .map(({ id }) => id);
-  const answeredIds = answer.rows.changed.map(({ id }) => id);
-  expect(answeredIds).toEqual(expect.arrayContaining(differing));
-  for (const row of answer.rows.changed) expect(row).toEqual(now.get(row.id));
-  const takenOff = [...before.keys()].filter((id) => !now.has(id));
-  expect(sorted(answer.rows.gone)).toEqual(sorted(takenOff));
-  return answer;
-}
-
-const idsOf = (answer: SavedPeople) =>
-  sorted(answer.rows.changed.map(({ id }) => id));
+const answered = answeredFrom(tableNow);
 
 describe("the rows People's saves answer with", () => {
   it("answers a change to a person with their row", async () => {
