@@ -921,12 +921,6 @@ export const showLabel = (show: Show) =>
   // eslint-disable-next-line security/detect-object-injection
   showLabels[show];
 
-const check = (on: boolean) => (
-  <span className={classes.appliedMark} aria-hidden>
-    {on ? "✓" : ""}
-  </span>
-);
-
 // The Draft button of a table with drafts: a menu choosing which version of each record shows, the
 // draft beside the live record, the draft applied, as everything will be once approved, or the
 // live record alone, as everything is now, which is read only; and, where the table filters by
@@ -972,7 +966,7 @@ export function DraftMenu({
         {showSchema.options.map((each) => (
           <Menu.Item
             key={each}
-            leftSection={check(each === show)}
+            leftSection={<Tick chosen={each === show} />}
             onClick={() => {
               onShow(each);
             }}
@@ -1076,7 +1070,7 @@ function DraftFilterItems({
           <Menu.Item
             key={choice.id}
             disabled={disabled || unavailable.includes(choice.id)}
-            leftSection={check(on)}
+            leftSection={<Tick chosen={on} />}
             onClick={() => {
               toggle(
                 withPart(
@@ -1096,7 +1090,7 @@ function DraftFilterItems({
       })}
       <Menu.Item
         disabled={disabled}
-        leftSection={check(current.empty === true)}
+        leftSection={<Tick chosen={current.empty === true} />}
         onClick={() => {
           toggle(
             withPart(
