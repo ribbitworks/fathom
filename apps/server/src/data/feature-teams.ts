@@ -629,6 +629,10 @@ export async function resubmitFeatureTeamDraft(
       today,
     );
     requireRejected(draft);
+    // A rejected removal kept the team, which others may have named since.
+    if (draft.action === "deleted") {
+      await refuseRemovingNamed(transaction, "feature-team", [id], actor);
+    }
     // A person's day before today needs the right to change Personal details, as choosing one does.
     if (
       [

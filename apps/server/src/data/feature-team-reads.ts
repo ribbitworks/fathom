@@ -23,6 +23,7 @@ import {
   bySubject,
   inForceOn,
   onTeamTodayOrLater,
+  removedWhenApplied,
 } from "@fathom/shared";
 import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { type Actor, requirePermission, requireView } from "../access.ts";
@@ -479,7 +480,8 @@ export async function readMembers(
   return found;
 }
 
-// The planned hires given that a draft removes, published or not.
+// The planned hires given that a draft removes, published or not, unless the removal was rejected,
+// which keeps the hire.
 async function removalsDrafted(
   reader: Reader,
   ids: readonly string[],
@@ -491,7 +493,9 @@ async function removalsDrafted(
     ),
   ];
   return new Set(
-    drafts.flatMap(([id, draft]) => (draft.action === "deleted" ? [id] : [])),
+    drafts.flatMap(([id, draft]) =>
+      removedWhenApplied({ draft }) ? [id] : [],
+    ),
   );
 }
 

@@ -4,7 +4,7 @@
 // team, and the team changes removing a planned hire makes. Part of the data access layer.
 
 import { featureTeams, inChunks, type Reader } from "@fathom/db";
-import { bySubject, inForceOrLater } from "@fathom/shared";
+import { bySubject, inForceOrLater, removedWhenApplied } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
@@ -46,8 +46,8 @@ export async function checkTeamsForFeatures(
   const drafts = await readTeamDrafts(reader, ids);
   const held = await readHeld(reader, recordType, undefined, ids);
   const removing = (id: string) =>
-    [drafts.get(id), held.get(id)?.draft].some(
-      (draft) => draft?.action === "deleted",
+    [drafts.get(id), held.get(id)?.draft].some((draft) =>
+      removedWhenApplied({ draft }),
     );
   if (ids.some(removing)) {
     throw new ConflictError(

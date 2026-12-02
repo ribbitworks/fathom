@@ -14,7 +14,7 @@ import {
   sameName,
   mostChoicesAtOnce,
 } from "@fathom/shared";
-import { nameProblem } from "./lists.ts";
+import { nameProblem, offered } from "./lists.ts";
 
 const duplicateChoice = "Already in this list";
 
@@ -25,9 +25,7 @@ export const removedChoice = (choice: Choice) =>
   choice.draft?.action === "deleted";
 
 const offers = (choice: Choice, kept: Kept) =>
-  !choice.retired &&
-  !removedChoice(choice) &&
-  (kept === "any" || choice.meaning === kept);
+  offered(choice) && (kept === "any" || choice.meaning === kept);
 
 // What a choice is the last one offered for, as the list's drafts make it, if anything: a meaning
 // it keeps, or, in Positions, the list's last choice. It is not retired or removed, and keeps its

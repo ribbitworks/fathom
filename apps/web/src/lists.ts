@@ -17,6 +17,7 @@ import {
   listsSchema,
   type Permission,
   planListGeneral,
+  removedWhenApplied,
   savedSchema,
   type Tier,
   whyNoListChange,
@@ -202,10 +203,10 @@ export async function resubmitListDraft(
 }
 
 // Whether a choice can be given to people: it is not retired, as its draft makes it, nor drafted
-// to be removed. A choice only drafted to be added is offered too, and a person given it is
-// approved with it.
+// to be removed, unless the removal was rejected. A choice only drafted to be added is offered too,
+// and a person given it is approved with it.
 export const offered = (choice: Choice) =>
-  !choice.retired && choice.draft?.action !== "deleted";
+  !choice.retired && !removedWhenApplied(choice);
 
 // What is wrong with a name, if anything.
 // What a name says when another of its kind, such as a view, already has it.

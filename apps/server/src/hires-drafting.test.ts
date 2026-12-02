@@ -32,6 +32,7 @@ import {
   recruiting,
   retiredPosition,
   send,
+  approver,
   approve,
   approved,
   person,
@@ -313,6 +314,29 @@ describe("adding a hire", () => {
       hireRequest({ managerId: leaving }),
     );
     expect(removed.statusCode).toBe(400);
+  });
+
+  it("takes a manager whose removal was rejected, as they stay", async () => {
+    // Given someone whose removal an Approver rejected
+    const kept = await person();
+    await ok(await send(editor, "DELETE", `/api/people/${kept}`));
+    await ok(
+      await send(approver, "POST", "/api/drafts/rejection", {
+        people: [kept],
+        reason: "Fictional reason",
+      }),
+    );
+
+    // When a hire is drafted under them
+    const response = await send(
+      editor,
+      "POST",
+      "/api/planned-hires",
+      hireRequest({ managerId: kept }),
+    );
+
+    // Then it is saved
+    expect(response.statusCode, response.body).toBe(201);
   });
 });
 

@@ -483,6 +483,29 @@ describe("a reporting line", () => {
     ).toBe(409);
   });
 
+  it("takes a manager whose removal was rejected, as they stay", async () => {
+    // Given someone whose removal an Approver rejected
+    const kept = await person();
+    const report = await person();
+    expect(
+      (await test.request(cookie, "DELETE", `/api/people/${kept}`)).statusCode,
+    ).toBe(200);
+    const approver = await test.signedIn("engineering-director");
+    const rejected = await test.request(
+      approver.cookie,
+      "POST",
+      "/api/drafts/rejection",
+      { people: [kept], reason: "Fictional reason" },
+    );
+    expect(rejected.statusCode, rejected.body).toBe(200);
+
+    // When they are given as someone's manager
+    const response = await change(report, { managerId: kept });
+
+    // Then it is saved
+    expect(response.statusCode, response.body).toBe(200);
+  });
+
   it("is not written when its draft is rejected", async () => {
     const manager = await person();
     const report = await person();

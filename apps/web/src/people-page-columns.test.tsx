@@ -94,9 +94,9 @@ describe("columns", () => {
     });
   });
 
-  it("offers lists drafted to be added, marked new, and not those drafted to be removed", async () => {
-    const draft = (action: string) => ({
-      state: "waiting",
+  it("offers lists drafted to be added, marked new, and not those drafted to be removed unless the removal was rejected", async () => {
+    const draft = (action: string, state = "waiting") => ({
+      state,
       madeBy: "Fictional Editor",
       madeAt: "2026-10-30T15:00:00.000Z",
       action,
@@ -115,6 +115,10 @@ describe("columns", () => {
               draft: draft("created"),
             },
             { ...list("l6", "Gone", []), draft: draft("deleted") },
+            {
+              ...list("l7", "Kept", []),
+              draft: draft("deleted", "rejected"),
+            },
           ],
         }),
     });
@@ -124,6 +128,7 @@ describe("columns", () => {
       "Sites",
       "Guilds (new)",
       "Chapters (new, Confidential)",
+      "Kept",
     ]);
   });
 

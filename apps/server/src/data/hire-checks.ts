@@ -19,6 +19,7 @@ import { peoplesMeaning } from "./list-rules.ts";
 import { choiceLabels } from "./values.ts";
 import { type Transaction } from "./changes.ts";
 import { drafted, type Recorded } from "./draft-records.ts";
+import { removedByDrafts } from "./drafts.ts";
 import { takenEmployeeIds } from "./drafted-values.ts";
 import { notMarked, readManagers, reassignReports } from "./reporting.ts";
 import {
@@ -47,31 +48,15 @@ export function refuseHired(meaning: string | null): void {
   if (peoplesMeaning(meaning)) throw new BadRequestError(hiredState);
 }
 
-// Whether any draft, published or not, removes the record given.
-async function draftedRemoval(
+// Whether any draft, published or not, removes the record given, unless it was rejected.
+const draftedRemoval = async (
   transaction: Transaction,
   type: "person" | typeof recordType,
   id: string,
-): Promise<boolean> {
-  for (const table of [drafts, privateChanges]) {
-    const [found] = await transaction
-      .select({ recordId: table.recordId })
-      .from(table)
-      .where(
-        and(
-          eq(table.recordType, type),
-          eq(table.recordId, id),
-          eq(table.action, "deleted"),
-        ),
-      )
-      .limit(1);
-    if (found !== undefined) return true;
-  }
-  return false;
-}
+): Promise<boolean> => (await removedByDrafts(transaction, type, [id])).has(id);
 
 // Whether a hire may have the manager given: none, a live person, or a live planned hire not yet
-// filled, whom no draft removes, published or not.
+// filled, whom no draft removes, published or not, unless that removal was rejected.
 export async function managerAllowed(
   transaction: Transaction,
   managerId: unknown,

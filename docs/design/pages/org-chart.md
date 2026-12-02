@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/org-chart.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 # Fathom: Org Chart Page
@@ -82,7 +82,7 @@ The views follow [The three Draft views](../../standards/ui-conventions/drafts-a
   - Feature lead's and Members' pickers describe each person as People's Manager picker does, as [A choice with a description](../../standards/ui-conventions/entering-and-saving.md#choices) sets out.
   - Feature lead's and Members' pickers, here and in New feature team, offer the planned hires the chart draws after people, under no heading of their own, one named by its position and ID in grey italics as everywhere else, each described by when it's expected, after its position, such as Software Engineer, expected Mar 2027, or, where its name is made from its position, by when alone, such as Expected Mar 2027 or No target date. A hire joins from the date shown, as a person does, and one chosen as lead joins the team in the same draft.
   - A hire the server would refuse on the date shown is turned off in both pickers, greyed, with why in place of its description, as [Controls turned off](../../standards/ui-conventions/entering-and-saving.md#refusals) sets out: Can't join before May 2027 for one not yet expected, and Drafted to be removed. The arrow keys still reach it, so a screen reader hears why, but it can't be picked. A hire already on the team stays free to be taken off.
-  - Drafted to be removed comes from the hire's own removal draft, which only readers who see the hiring plan are sent, and only on today's chart, where hire drafts are read. On another date, or to another reader, such a hire is offered and refused, its refusal naming no draft: This planned hire can't join or lead a team.
+  - Drafted to be removed comes from the hire's own removal draft, unless that removal was rejected, which keeps the hire, which only readers who see the hiring plan are sent, and only on today's chart, where hire drafts are read. On another date, or to another reader, such a hire is offered and refused, its refusal naming no draft: This planned hire can't join or lead a team.
   - A filled hire whose person hasn't started is still offered to a role that doesn't see Personal details, since the chart draws it. The server refuses it as This planned hire can't join or lead a team, never naming the fill; a role that sees the fill is told to choose the person who filled it.
   - The server's refusal of a change to Feature lead or Members opens that row's picker again on what was chosen, outlined in red, a single choice in red in its box with the list finding it, and the reason under the row and at the head of the list, which covers the row's line; nothing is saved, as [A value refused](../../standards/ui-conventions/entering-and-saving.md#refusals) sets out. Esc puts the row back.
   - A planned hire a draft adds, or makes the lead, gives the day it joins or starts to lead, as a person does, where that is not the date shown.

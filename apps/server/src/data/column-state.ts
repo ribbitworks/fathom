@@ -52,7 +52,7 @@ import {
 import { seesLinksTo, typeOf } from "./column-types.ts";
 import { fieldFields } from "./fields.ts";
 import {
-  draftedList,
+  keptList,
   listExists,
   type ListsState,
   listTier,
@@ -226,7 +226,7 @@ export function usesAddedList(state: ColumnsState, field: Recorded): boolean {
 export const badRequest = (message: string) => new BadRequestError(message);
 
 // Refuses a list a column may not draw on: one that is neither live nor drafted to be added, one
-// drafted to be removed, or one that is retired: a live list as it is live, since approving its
+// drafted to be removed unless the removal was rejected, or one that is retired: a live list as it is live, since approving its
 // retirement is refused while a column draws on it. The refusal is made by the caller's own error.
 export async function checkList(
   transaction: Transaction,
@@ -235,7 +235,7 @@ export async function checkList(
   refusal: (message: string) => Error,
 ) {
   const list = listExists(state.lists, listId)
-    ? draftedList(state.lists, listId)
+    ? keptList(state.lists, listId)
     : undefined;
   if (list === undefined) throw refusal("There is no such list");
   if ((state.lists.lists.get(listId) ?? list).retired === true) {

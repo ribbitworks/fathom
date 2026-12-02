@@ -668,4 +668,17 @@ describe("the planned hires a draft removes", () => {
       ...hiresRemoved({ people: [person("p1", null), removed, filling] }),
     ]).toEqual(["h-removed"]);
   });
+
+  it("leave out one whose removal was rejected, as it stays", () => {
+    const kept = {
+      ...person("h-kept", null),
+      planned: { expected: "2027-03" },
+      draft: {
+        state: "rejected" as const,
+        unpublished: false,
+        removed: true as const,
+      },
+    };
+    expect([...hiresRemoved({ people: [kept] })]).toEqual([]);
+  });
 });

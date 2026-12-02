@@ -9,12 +9,11 @@ import {
   defaultLineFrom,
   inForceOn,
   inForceOrLater,
+  removedWhenApplied,
 } from "@fathom/shared";
 import {
-  drafts,
   inChunks,
   people,
-  privateChanges,
   type Reader,
   reportingLines,
   teams,
@@ -24,7 +23,7 @@ import { ConflictError, BadRequestError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
 import { draftedPersonValues } from "./drafted-values.ts";
-import { readPersonDrafts } from "./drafts.ts";
+import { readPersonDrafts, removedByDrafts } from "./drafts.ts";
 
 export type LineRow = typeof reportingLines.$inferSelect;
 
@@ -368,21 +367,7 @@ export async function readManagers(
   const wanted = [...new Set(ids.filter((id) => id !== null))];
   const found = new Map<string, Manager>();
   for (const chunk of inChunks(wanted)) {
-    const removing = new Set<string>();
-    for (const table of [drafts, privateChanges]) {
-      for (const { recordId } of await reader
-        .select({ recordId: table.recordId })
-        .from(table)
-        .where(
-          and(
-            eq(table.recordType, "person"),
-            eq(table.action, "deleted"),
-            inArray(table.recordId, chunk),
-          ),
-        )) {
-        removing.add(recordId);
-      }
-    }
+    const removing = await removedByDrafts(reader, "person", chunk);
     for (const row of await reader
       .select({
         id: people.id,
@@ -485,7 +470,8 @@ export async function checkLine(
 }
 
 // Each person's lines as drafts make them for the editor given: published drafts, with the editor's
-// unpublished ones in their place. People drafted to be removed have none.
+// unpublished ones in their place. People drafted to be removed have none, unless the removal was
+// rejected.
 async function linesSeen(
   reader: Reader,
   today: string,
@@ -497,7 +483,7 @@ async function linesSeen(
     undefined,
     editor,
   )) {
-    if (draft.action === "deleted") all.delete(personId);
+    if (removedWhenApplied({ draft })) all.delete(personId);
     else if (changesLine(draft)) {
       all.set(
         personId,

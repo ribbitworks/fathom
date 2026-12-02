@@ -448,6 +448,28 @@ describe("feature teams", () => {
     ).toBe(true);
   });
 
+  it("are offered again once the removal is rejected, as the team stays", async () => {
+    const featureTeamId = await liveTeam();
+    await removeTeam(featureTeamId);
+    const rejected = await test.request(
+      approver.cookie,
+      "POST",
+      "/api/drafts/rejection",
+      { featureTeams: [featureTeamId], reason: "Fictional reason" },
+    );
+    expect(rejected.statusCode, rejected.body).toBe(200);
+    const response = await test.request(
+      viewer.cookie,
+      "GET",
+      "/api/projects/choices",
+    );
+    expect(
+      response
+        .json<PlanChoices>()
+        .featureTeams.find(({ id }) => id === featureTeamId)?.retired,
+    ).toBe(false);
+  });
+
   it("offer only live teams, never one only drafted to be added", async () => {
     const name = unique("Fictional Drafted Team");
     await test.request(configurer.cookie, "POST", "/api/feature-teams", {
@@ -506,6 +528,28 @@ describe("feature teams", () => {
     expect(errorOf(response)).toBe(
       "This feature team is drafted to be removed; choose another",
     );
+  });
+
+  it("take one whose removal was rejected, as it stays", async () => {
+    // Given a feature team whose removal an Approver rejected
+    const featureTeamId = await liveTeam();
+    expect((await removeTeam(featureTeamId)).statusCode).toBe(200);
+    const rejected = await test.request(
+      approver.cookie,
+      "POST",
+      "/api/drafts/rejection",
+      { featureTeams: [featureTeamId], reason: "Fictional reason" },
+    );
+    expect(rejected.statusCode, rejected.body).toBe(200);
+
+    // When a feature is given it
+    const response = await post(
+      { name: unique("Fictional Feature"), featureTeamId },
+      featureLead.cookie,
+    );
+
+    // Then it is saved
+    expect(response.statusCode, response.body).toBe(201);
   });
 
   it("refuse every row added at once when a later one's is drafted to be removed", async () => {

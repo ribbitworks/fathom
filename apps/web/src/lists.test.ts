@@ -10,11 +10,13 @@ import {
   draftedLists,
   listActions,
   listFacts,
+  offered,
   retiredLive,
   unchangeableLists,
   unseenInDrafts,
   withRetiring,
 } from "./lists.ts";
+import { fictionalChoice } from "./test-support.tsx";
 
 const waiting = { state: "waiting" as const, madeBy: null, madeAt: null };
 const rejected = { ...waiting, state: "rejected" as const, reason: "Not yet" };
@@ -258,5 +260,28 @@ describe("the lists a role may not change, by their class", () => {
 
   it("finds no list for a choice it doesn't have", () => {
     expect(unseen(["people:view"])({ choices: ["gone"] })).toBeUndefined();
+  });
+});
+
+describe("the choices offered to give", () => {
+  const removal = (state: "waiting" | "rejected") => ({
+    ...fictionalChoice("c"),
+    draft: {
+      action: "deleted" as const,
+      changed: [],
+      live: {},
+      state,
+      madeBy: null,
+      madeAt: null,
+    },
+  });
+
+  it("leave out one drafted to be removed, or retired", () => {
+    expect(offered(removal("waiting"))).toBe(false);
+    expect(offered({ ...fictionalChoice("c"), retired: true })).toBe(false);
+  });
+
+  it("offer one whose removal was rejected, as it stays", () => {
+    expect(offered(removal("rejected"))).toBe(true);
   });
 });

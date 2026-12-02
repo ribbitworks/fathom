@@ -19,6 +19,7 @@ import {
   builtInFieldNames,
   defaultClasses,
   personLengths,
+  removedWhenApplied,
 } from "@fathom/shared";
 import {
   addedColumn,
@@ -93,10 +94,11 @@ const markedLive = (person: Person) =>
     : person.isManager === true;
 
 // Whether someone, or a planned hire, may be given as a manager: live and marked as a manager live,
-// so neither drafted to be added or removed nor still being added, and not gone by today, as far
-// as the reader sees their end date. Fathom checks the rest, such as loops.
+// so neither drafted to be added nor removed, unless the removal was rejected, nor still being
+// added, and not gone by today, as far as the reader sees their end date. Fathom checks the rest,
+// such as loops.
 const mayManage = (person: Person, today: string) =>
-  person.draft?.action !== "deleted" &&
+  !removedWhenApplied(person) &&
   person.draft?.action !== "created" &&
   !isPending(person) &&
   markedLive(person) &&

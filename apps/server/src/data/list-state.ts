@@ -4,7 +4,7 @@
 // them, and each list's order of choices. Part of the data access layer.
 
 import { listItems, lists, type Reader } from "@fathom/db";
-import { type Tier } from "@fathom/shared";
+import { removalRejected, type Tier } from "@fathom/shared";
 import { asc } from "drizzle-orm";
 import { mostSensitive, storedTier } from "../access.ts";
 import { type Change, changesBetween, type Transaction } from "./changes.ts";
@@ -162,6 +162,18 @@ export const draftedList = (state: ListsState, id: string) =>
 
 export const draftedChoice = (state: ListsState, id: string) =>
   drafted(state.choices.get(id)?.record, state.choiceDrafts.get(id));
+
+// A list or choice as its drafts make it, but kept when its removal was rejected, since it stays
+// until its draft is discarded or sent again.
+const kept = <Draft extends { action: string; state?: string }>(
+  draft: Draft | undefined,
+): Draft | undefined => (removalRejected({ draft }) ? undefined : draft);
+
+export const keptList = (state: ListsState, id: string) =>
+  drafted(state.lists.get(id), kept(state.listDrafts.get(id)));
+
+export const keptChoice = (state: ListsState, id: string) =>
+  drafted(state.choices.get(id)?.record, kept(state.choiceDrafts.get(id)));
 
 // Whether a list or choice is live, or drafted to be added.
 export const listExists = (state: ListsState, id: string) =>

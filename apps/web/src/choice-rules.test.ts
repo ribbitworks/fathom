@@ -117,6 +117,21 @@ describe("the last choice a built-in list keeps", () => {
     );
   });
 
+  it("counts another whose removal was rejected, as it stays", () => {
+    const kept = {
+      ...approved,
+      draft: {
+        action: "deleted" as const,
+        changed: [],
+        live: {},
+        state: "rejected" as const,
+        madeBy: null,
+        madeAt: null,
+      },
+    };
+    expect(lastKept(states(open, kept), open)).toBeUndefined();
+  });
+
   it("is never a retired choice, nor one in a list without meanings", () => {
     expect(
       lastKept(states({ ...open, retired: true }), {
