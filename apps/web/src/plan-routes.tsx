@@ -211,6 +211,7 @@ const capacitySearch = viewSearchSchema.extend({
     .catch(undefined),
   over: shownChoiceSchema.optional().catch(undefined),
   under: shownChoiceSchema.optional().catch(undefined),
+  warnings: shownChoiceSchema.optional().catch(undefined),
   // The allocation whose details are shown beside Allocations.
   open: z.string().min(1).optional().catch(undefined),
 });

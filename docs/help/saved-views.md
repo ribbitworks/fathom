@@ -10,7 +10,7 @@ A view is how you've set up a table. You can save a view under a name, and apply
 On some pages, a view keeps more:
 
 - On **Releases**, it also keeps whether **Show shipped**, **Show past cycles**, **Show later cycles** or **Show retired** is on.
-- On **Capacity**'s **Allocations**, it also keeps whether **Over** or **Under** is on.
+- On **Capacity**'s **Allocations**, it also keeps whether **Over**, **Under** or **Warnings** is on.
 - On **Lists**, it also keeps whether **Show retired** is on.
 - On **Drafts**, it also keeps its tab.
 - On **Features**, it also keeps the board's columns, what its cards show, and whether **Show done and cancelled** is on. The table and the board share one view. Switching between them doesn't change it.

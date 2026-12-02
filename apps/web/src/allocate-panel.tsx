@@ -21,6 +21,8 @@ import {
   Loader,
   SegmentedControl,
   Select,
+  Stack,
+  Text,
 } from "@mantine/core";
 import { type ReactNode, useEffect, useState } from "react";
 import type { Refusal } from "./api.ts";
@@ -32,6 +34,7 @@ import { NewRecordPanel } from "./new-record-panel.tsx";
 import { Row, textRow } from "./record-details.tsx";
 import classes from "./record-details.module.css";
 import { type Editing, labelId } from "./record-editing.tsx";
+import type { EmploymentAhead } from "./allocation-rows.ts";
 
 // A feature or an activity that can be allocated, as the picker offers it.
 export interface WorkOption {
@@ -280,7 +283,10 @@ export function NewAllocationPanel({
   changing,
   subtitle,
   held,
+  ahead,
 }: {
+  // When the person's start or end is still to come, said under Person.
+  ahead?: EmploymentAhead | undefined;
   // The months of the work the person already holds, which New allocation refuses to add again.
   held?: ReadonlyMap<string, AllocationMonths> | undefined;
   panelId: string;
@@ -385,7 +391,25 @@ export function NewAllocationPanel({
     >
       <dl className={classes.list}>
         {changing === undefined && (
-          <Row column={personRow} value={allocated.name} />
+          <Row column={personRow} value={allocated.name}>
+            <Stack gap={0}>
+              {allocated.name}
+              {ahead?.starts !== undefined && (
+                <Text size="sm" c="dimmed">
+                  {/* A planned hire's month is the one it's expected, as the grid calls it. */}
+                  {allocated.plannedHireId === undefined
+                    ? "Starts"
+                    : "Expected"}{" "}
+                  {formatMonth(ahead.starts)}
+                </Text>
+              )}
+              {ahead?.lastMonth !== undefined && (
+                <Text size="sm" c="dimmed">
+                  Last month {formatMonth(ahead.lastMonth)}
+                </Text>
+              )}
+            </Stack>
+          </Row>
         )}
         {changing === undefined && (
           <Row

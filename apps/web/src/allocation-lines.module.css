@@ -22,6 +22,41 @@
   text-overflow: ellipsis;
 }
 
+/* A line allocated outside someone's employment, dimmed, its warning after its name. The name is
+   cut short before the warning, which always shows. */
+.outside {
+  color: var(--mantine-color-dimmed);
+}
+
+.name.warned {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+/* Where the cell is too narrow for both, the name shortens first, down to its colour, its start and
+   its ellipsis; only then does the warning shorten its word to an ellipsis inside its border, which
+   always shows whole. */
+.warnedName {
+  flex: 0 1000 auto;
+  min-width: 3em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.name.warned > :not(.warnedName) {
+  flex: 0 1 auto;
+  min-width: 2.5em;
+  overflow: hidden;
+}
+
+.name.warned > :not(.warnedName) > * {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* The month's total, or its status, set apart from the features as the sum of them. */
 .total {
   margin-top: calc(var(--mantine-spacing-xs) / 3);

@@ -140,13 +140,15 @@ function outsideOf(
 const nothingToStop = (work: string) =>
   `There is no allocation to stop on that ${work}`;
 
-function draftingRefusal(outside: Outside, person: boolean): string {
+// Why a change can't be drafted outside someone's employment, naming them and the month in words.
+function draftingRefusal(
+  outside: Outside,
+  { called, person }: { called: string; person: boolean },
+): string {
   if ("after" in outside) {
-    return `This person's last month is ${outside.after}. Choose a last month by then.`;
+    return `${called} leaves in ${monthInWords(outside.after)}`;
   }
-  return person
-    ? `This person starts in ${outside.before}. Choose a first month from then on.`
-    : `This planned hire is expected in ${monthInWords(outside.before)}. Choose a first month from then on.`;
+  return `${called} ${person ? "starts" : "is expected"} in ${monthInWords(outside.before)}`;
 }
 
 // An Approver has no month to choose, so is told what does not fit, and what to do about it. The
@@ -485,23 +487,24 @@ function workCalled(
 
 // The months someone can be allocated in, refusing someone who cannot be: a person who does not exist,
 // or a planned hire that does not exist or is filled.
+// The months someone may be allocated in, and what they're called.
 async function boundsFor(
   reader: Reader,
   change: AllocationChange,
   today: string,
-): Promise<Bounds> {
+): Promise<{ bounds: Bounds; called: string }> {
   if (change.personId !== undefined) {
     const person = (await employmentOf(reader, [change.personId])).get(
       change.personId,
     );
     if (person === undefined) throw new NotFoundError(chooseSomeone);
-    return employedMonths(person);
+    return { bounds: employedMonths(person), called: person.preferredName };
   }
   const hireId = String(change.plannedHireId);
   const hire = (await hiresOf(reader, [hireId], today)).get(hireId);
   if (hire === undefined) throw new NotFoundError(chooseSomeone);
   if (hire.filledBy !== null) throw new ConflictError(notAllocatedYet);
-  return { first: hire.expected };
+  return { bounds: { first: hire.expected }, called: hire.called };
 }
 
 // Changes one allocation as a draft, from a month, until a month or with no end. A change that
@@ -517,7 +520,7 @@ export async function changeAllocation(
   return drafting(database, editor.user.id, async (transaction, state) => {
     const work = workOf(change);
     checkWork(state, work);
-    const bounds = await boundsFor(transaction, change, today);
+    const { bounds, called } = await boundsFor(transaction, change, today);
     // Someone else's unpublished changes to it, if any, refuse the change as they hold it.
     const made = allocationFor(state, change);
     const id = made ?? randomUUID();
@@ -530,7 +533,10 @@ export async function changeAllocation(
     if (outside !== undefined) {
       // About the last month after someone's end, else the first month before their start.
       throw new BadRequestError(
-        draftingRefusal(outside, change.personId !== undefined),
+        draftingRefusal(outside, {
+          called,
+          person: change.personId !== undefined,
+        }),
         "after" in outside ? "to" : "from",
       );
     }

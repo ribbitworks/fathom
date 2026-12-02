@@ -28,6 +28,8 @@ import {
   type AllocationLine,
   type AllocationRow,
   holdsMonth,
+  type OutsideWords,
+  outsideWords,
   percentageOn,
   recordSide,
   type Side,
@@ -44,7 +46,13 @@ import type { RecordTable, RowGrouping, RowTotals } from "./record-table.ts";
 import { rankOfNone } from "./row-groups.ts";
 import { allocatedHours, countedTo, WorkFacts } from "./allocated-work.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
-import { DraftedPartItem, besideLive, viewedDraft } from "./status-mark.tsx";
+import { formatMonth } from "./day-formats.ts";
+import {
+  DraftedPartItem,
+  MarkedItem,
+  besideLive,
+  viewedDraft,
+} from "./status-mark.tsx";
 import { DraftedValue, LiveValue } from "./drafted-value.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import { monthGridTable, monthGroupings } from "./team-months.tsx";
@@ -120,6 +128,11 @@ export function marksFrom(
   );
 }
 
+// A month outside employment's words, such as "last month Jan 2027", for a line's tip and read
+// aloud after its warning.
+const outsideWhen = ({ words, month }: OutsideWords) =>
+  `${words === "Left" ? "last" : "first"} month ${formatMonth(month)}`;
+
 export function AllocationLines({
   lines,
   month,
@@ -127,8 +140,12 @@ export function AllocationLines({
   allocatable,
   show,
   side,
+  outside,
   onOpen,
 }: {
+  // For a month outside someone's employment: Left or Not started, and the month it's after or
+  // before, which each line warns of.
+  outside?: OutsideWords | undefined;
   // Opens a line's allocation's details, for those who allocate, given how to put focus back on the
   // cell; a Live row's lines open nothing.
   onOpen?: ((workId: string, focusBack: () => void) => void) | undefined;
@@ -163,67 +180,87 @@ export function AllocationLines({
           draft,
           shownLive,
           inLiveRow,
-        }) => (
-          <div
-            key={workId}
-            className={[
-              styles.line,
-              drafted === "removed" && shownLive !== true ? pages.struck : "",
-            ].join(" ")}
-            {...{ [tipAttribute]: tip }}
-          >
-            <span
-              className={[
-                styles.name,
-                inLiveRow !== true &&
-                besideLive(show) &&
-                viewedDraft(rename, show).draft !== undefined
-                  ? pages.changedValue
-                  : "",
-              ].join(" ")}
-            >
-              {onOpen !== undefined && inLiveRow !== true ? (
-                <UnstyledButton
-                  // Reached from the row's menu by keyboard; a click on the line opens it. It holds
-                  // the draft's mark too, so the name and its mark stay on one line.
-                  tabIndex={-1}
-                  className={styles.opens}
-                  aria-label={`Show details of ${name}`}
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    const cell = event.currentTarget.closest("td");
-                    onOpen(workId, () => {
-                      cell?.focus();
-                    });
-                  }}
-                >
-                  <DraftedPartItem
-                    draft={draft}
-                    part={drafted}
-                    live={shownLive}
-                  >
-                    <DraftedValue draft={rename} fields={["name"]} named="Name">
-                      <ColouredName colour={colour}>{name}</ColouredName>
-                    </DraftedValue>
-                  </DraftedPartItem>
-                </UnstyledButton>
-              ) : (
+        }) => {
+          // A Live row shows the work as it is, so only the drafted row warns of it.
+          const warns = inLiveRow === true ? undefined : outside;
+          const nameNode =
+            onOpen !== undefined && inLiveRow !== true ? (
+              <UnstyledButton
+                // Reached from the row's menu by keyboard; a click on the line opens it. It holds
+                // the draft's mark too, so the name and its mark stay on one line.
+                tabIndex={-1}
+                className={styles.opens}
+                aria-label={`Show details of ${name}`}
+                onClick={(event) => {
+                  event.stopPropagation();
+                  const cell = event.currentTarget.closest("td");
+                  onOpen(workId, () => {
+                    cell?.focus();
+                  });
+                }}
+              >
                 <DraftedPartItem draft={draft} part={drafted} live={shownLive}>
-                  {inLiveRow === true ? (
-                    <LiveValue draft={rename} fields={["name"]}>
-                      <ColouredName colour={colour}>{name}</ColouredName>
-                    </LiveValue>
-                  ) : (
-                    <DraftedValue draft={rename} fields={["name"]} named="Name">
-                      <ColouredName colour={colour}>{name}</ColouredName>
-                    </DraftedValue>
-                  )}
+                  <DraftedValue draft={rename} fields={["name"]} named="Name">
+                    <ColouredName colour={colour}>{name}</ColouredName>
+                  </DraftedValue>
                 </DraftedPartItem>
-              )}
-            </span>
-            <span>{percentage}%</span>
-          </div>
-        ),
+              </UnstyledButton>
+            ) : (
+              <DraftedPartItem draft={draft} part={drafted} live={shownLive}>
+                {inLiveRow === true ? (
+                  <LiveValue draft={rename} fields={["name"]}>
+                    <ColouredName colour={colour}>{name}</ColouredName>
+                  </LiveValue>
+                ) : (
+                  <DraftedValue draft={rename} fields={["name"]} named="Name">
+                    <ColouredName colour={colour}>{name}</ColouredName>
+                  </DraftedValue>
+                )}
+              </DraftedPartItem>
+            );
+          return (
+            <div
+              key={workId}
+              className={[
+                styles.line,
+                drafted === "removed" && shownLive !== true ? pages.struck : "",
+                warns === undefined ? "" : styles.outside,
+              ].join(" ")}
+              {...{
+                [tipAttribute]:
+                  warns === undefined
+                    ? tip
+                    : `${tip}. ${warns.words}: ${outsideWhen(warns)}`,
+              }}
+            >
+              <span
+                className={[
+                  styles.name,
+                  warns === undefined ? "" : styles.warned,
+                  inLiveRow !== true &&
+                  besideLive(show) &&
+                  viewedDraft(rename, show).draft !== undefined
+                    ? pages.changedValue
+                    : "",
+                ].join(" ")}
+              >
+                {warns === undefined ? (
+                  nameNode
+                ) : (
+                  // The name is cut short before its warning, which always shows.
+                  <MarkedItem
+                    tone="warning"
+                    words={warns.words}
+                    spoken={outsideWhen(warns)}
+                  >
+                    <span className={styles.warnedName}>{nameNode}</span>
+                  </MarkedItem>
+                )}
+              </span>
+              <span>{percentage}%</span>
+            </div>
+          );
+        },
       )}
       {/* Only a month off a whole month has a last line, so a whole month reads alike with one feature
           or several. */}
@@ -359,6 +396,7 @@ export function allocationMonthsTable({
             allocatable={!byWork && allocatableIn(row, month)}
             show={show}
             side={sideOf(row)}
+            outside={outsideWords(row, teamMonths.months, month)}
           />
         ),
       readOnly: () => true,

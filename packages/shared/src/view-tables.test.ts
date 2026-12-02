@@ -146,18 +146,20 @@ describe("Allocations' choices", () => {
   const fits = (choices: object) =>
     viewChoiceSchemas.capacity.safeParse(choices).success;
 
-  it("accepts the rows over kept, those under, both, or nothing chosen", () => {
+  it("accepts the rows over kept, those under, those with warnings, several, or nothing chosen", () => {
     expect([
       fits({ over: "shown" }),
       fits({ under: "shown" }),
-      fits({ over: "shown", under: "shown" }),
+      fits({ warnings: "shown" }),
+      fits({ over: "shown", under: "shown", warnings: "shown" }),
       fits({}),
-    ]).toEqual([true, true, true, true]);
+    ]).toEqual([true, true, true, true, true]);
   });
 
   it.each([
     ["the rows over set any other way", { over: "hidden" }],
     ["the rows under set any other way", { under: "hidden" }],
+    ["the rows with warnings set any other way", { warnings: "hidden" }],
     ["past cycles, which only Cycles keeps", { past: "shown" }],
   ])("refuses %s", (_, choices) => {
     expect(fits(choices)).toBe(false);

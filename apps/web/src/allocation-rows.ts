@@ -130,6 +130,67 @@ export function allocatableIn(row: AllocationRow, month: string): boolean {
   return holdsMonth(row, month) && !row.outside.has(month);
 }
 
+// A month outside someone's employment, as its lines warn of it: Left, after the last month employed
+// before it, or Not started, before the first after it, or a planned hire's expected month.
+export interface OutsideWords {
+  words: "Left" | "Not started";
+  month: string;
+}
+
+// When someone's start or end is still to come: the month they start, or a planned hire is
+// expected, and the last month they're employed.
+export interface EmploymentAhead {
+  starts?: string;
+  lastMonth?: string;
+}
+
+type Employment = Pick<AllocationRow, "outside" | "expected">;
+
+const employedIn = (row: Employment, months: readonly string[]) =>
+  months.filter((month) => !row.outside.has(month));
+
+// What a month outside someone's employment says; none for a month in their employment, or one with
+// neither a month employed nor an expected month to name in the months given.
+export function outsideWords(
+  row: Employment,
+  months: readonly string[],
+  month: string,
+): OutsideWords | undefined {
+  if (!row.outside.has(month)) return undefined;
+  const employed = employedIn(row, months);
+  const before = employed.filter((one) => one < month).at(-1);
+  if (before !== undefined) return { words: "Left", month: before };
+  const after = employed.find((one) => one > month) ?? row.expected;
+  return after === undefined
+    ? undefined
+    : { words: "Not started", month: after };
+}
+
+// Whether a row holds work allocated in a month outside its person's employment, which its lines
+// warn of and the Warnings choice keeps.
+export const warned = (row: AllocationRow): boolean =>
+  [...row.allocated].some(
+    ([month, lines]) => lines.length > 0 && row.outside.has(month),
+  );
+
+// When someone's start or end is still to come, from the current month, in the months given.
+export function employmentAhead(
+  row: Employment,
+  months: readonly string[],
+  current: string,
+): EmploymentAhead {
+  const employed = employedIn(row, months);
+  const first = employed[0] ?? row.expected;
+  const last = employed.at(-1);
+  const leaves =
+    last !== undefined &&
+    months.some((month) => month > last && row.outside.has(month));
+  return {
+    ...(first !== undefined && first > current ? { starts: first } : {}),
+    ...(leaves && last >= current ? { lastMonth: last } : {}),
+  };
+}
+
 // The month New allocation starts from: the current month, or the row's first month from then in
 // its person's employment, such as a planned hire's expected month, among the months given; a row
 // under a group holding only some of their months starts from the current month all the same.
