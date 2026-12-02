@@ -163,6 +163,62 @@ describe("a role's menu, for those who may edit roles", () => {
       "Copy of Fictional Auditors",
     );
   });
+
+  it.each(["Edit…", "Copy…"])(
+    "puts focus back on the role's name once %s closes",
+    async (item) => {
+      // Given
+      serverAnswers({
+        "GET /api/session": roleEditor,
+        "GET /api/roles": roleList,
+      });
+      renderApp("/roles");
+      await openFromMenu(
+        "Fictional Auditors",
+        item,
+        `${item.slice(0, -1)} Fictional Auditors`,
+      );
+      // When
+      await userEvent.keyboard("{Escape}");
+      // Then
+      await waitFor(() => {
+        expect(document.activeElement).toBe(recordCell(auditors.id, "name"));
+      });
+    },
+  );
+
+  it("puts focus back on the role's name once Cancel closes a dialog opened from the keyboard", async () => {
+    // Given
+    serverAnswers({
+      "GET /api/session": roleEditor,
+      "GET /api/roles": roleList,
+    });
+    renderApp("/roles");
+    await screen.findByRole("grid", { name: "Roles" });
+    const name = await waitFor(() => {
+      const cell = recordCell(auditors.id, "name");
+      expect(cell).not.toBeNull();
+      return cell;
+    });
+    name?.focus();
+    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+    await userEvent.click(
+      within(await screen.findByRole("menu")).getByRole("menuitem", {
+        name: "Edit…",
+      }),
+    );
+    const editing = await screen.findByRole("dialog", {
+      name: "Edit Fictional Auditors",
+    });
+    // When
+    await userEvent.click(
+      within(editing).getByRole("button", { name: "Cancel" }),
+    );
+    // Then
+    await waitFor(() => {
+      expect(document.activeElement).toBe(name);
+    });
+  });
 });
 
 describe("a role's menu, for those who may only see roles", () => {
@@ -178,6 +234,19 @@ describe("a role's menu, for those who may only see roles", () => {
       "View…",
     ]);
     expect(screen.queryByRole("button", { name: "New role" })).toBeNull();
+  });
+
+  it("puts focus back on the role's name once View… closes", async () => {
+    serverAnswers({
+      "GET /api/session": roleViewer,
+      "GET /api/roles": roleList,
+    });
+    renderApp("/roles");
+    await openFromMenu("Fictional Auditors", "View…", "Fictional Auditors");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(recordCell(auditors.id, "name"));
+    });
   });
 
   it("shows what a role grants read only, and closes", async () => {

@@ -422,7 +422,7 @@ export function RolesPage({
   onOpen: (id: string | undefined) => void;
 }) {
   const roles = useQuery(rolesQuery);
-  const { dialog, opened, open, close } = useDialogState<Dialog>();
+  const { dialog, opened, open, close, returnFocus } = useDialogState<Dialog>();
   const [busy, setBusy] = useState(false);
   const narrow = useNarrow();
   const navigate = useNavigate();
@@ -446,8 +446,8 @@ export function RolesPage({
       const { label, dialog: dialogFor } = roleItem(action);
       return [
         label,
-        (row) => {
-          open(dialogFor(row.role));
+        (row, focusBack) => {
+          open(dialogFor(row.role), focusBack);
         },
       ];
     }),
@@ -523,6 +523,7 @@ export function RolesPage({
         opened={opened}
         size="70rem"
         onClose={close}
+        returnFocus={returnFocus}
         closeOnEscape={!busy}
         closeOnClickOutside={!busy}
         withCloseButton={!busy}

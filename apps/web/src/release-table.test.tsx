@@ -467,7 +467,7 @@ describe("the table of releases", () => {
     expect([
       releases.columnsFor([], [], [], []).map(({ key }) => key),
       releases.nameOf(row),
-      releases.menuItems?.(row),
+      releases.menuItems?.(row, undefined),
       releases.newRowLabel(""),
       releases.removeLabel(row),
       releases.recordProblem({}, () => []),
