@@ -11,21 +11,29 @@ const firstServerError = 500;
 const maximumRetries = 2;
 
 // A failed request, with the server's status, its message for users when it gave one, Better
-// Auth's code for the problem when it gave one, and the field the server's refusal is about, when it
-// named one.
+// Auth's code for the problem when it gave one, the field the server's refusal is about, when it
+// named one, and the whole answer, for a refusal that says more, such as which values to keep.
 export class ApiError extends Error {
   readonly status: number;
   readonly code: string | undefined;
   // The server's own message for users, when it gave one.
   readonly serverMessage: string | undefined;
   readonly field: string | undefined;
+  readonly body: unknown;
 
-  constructor(status: number, message?: string, code?: string, field?: string) {
+  constructor(
+    status: number,
+    message?: string,
+    code?: string,
+    field?: string,
+    body?: unknown,
+  ) {
     super(message ?? `The server answered with status ${String(status)}`);
     this.status = status;
     this.code = code;
     this.serverMessage = message;
     this.field = field;
+    this.body = body;
   }
 }
 
@@ -40,9 +48,10 @@ const failureSchema = z.object({
 });
 
 async function failure(response: Response): Promise<ApiError> {
-  const body = failureSchema.safeParse(await response.json().catch(() => ({})));
+  const answer: unknown = await response.json().catch(() => ({}));
+  const body = failureSchema.safeParse(answer);
   const { error, code, field } = body.success ? body.data : {};
-  return new ApiError(response.status, error, code, field);
+  return new ApiError(response.status, error, code, field, answer);
 }
 
 export function isSignedOut(error: unknown): boolean {

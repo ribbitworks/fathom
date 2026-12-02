@@ -13,7 +13,7 @@ import {
   serverAnswers,
   wholeText,
 } from "./test-support.tsx";
-import { changeCount } from "./unpublished.tsx";
+import { changeCount } from "./unpublished-words.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();

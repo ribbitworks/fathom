@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The buttons at the foot of a dialog that changes something, with any other actions it offers on
-// the left or beside Cancel, and why the change it asked for was refused. Cancelling is not
-// possible while the change is being saved. Also, what a dialog is open for, which is kept while
-// its modal closes.
+// The buttons at the foot of a dialog that changes something, and what a dialog is open for, kept
+// while its modal closes.
 
 import { Alert, Button, Group } from "@mantine/core";
 import { type ReactNode, useState } from "react";
 import { describeProblem } from "./api.ts";
+import { ReasonedButton, RightReasonLine } from "./turned-off.tsx";
 
 export function DialogActions({
   error,
@@ -20,6 +19,7 @@ export function DialogActions({
   cancelFocused = false,
   cancel = "Cancel",
   failure = "Fathom could not make this change. Try again in a moment.",
+  turnedOff,
 }: {
   error: Error | null;
   pending: boolean;
@@ -37,6 +37,8 @@ export function DialogActions({
   cancel?: string;
   // What a failure says when the server gives no reason, for a dialog that changes nothing.
   failure?: string;
+  // Why the change can't be made yet, under its button, which is turned off until it can.
+  turnedOff?: string | undefined;
 }) {
   return (
     <>
@@ -45,9 +47,10 @@ export function DialogActions({
           {describeProblem(error, failure)}
         </Alert>
       )}
-      <Group justify="space-between" wrap="nowrap">
+      <Group justify="space-between" align="flex-start" wrap="nowrap">
         <Group gap="xs">{others}</Group>
-        <Group gap="xs">
+        {/* Buttons line up by their tops, so a reason line under one leaves the rest in place. */}
+        <Group gap="xs" align="flex-start">
           {beforeCancel}
           <Button
             variant="default"
@@ -59,13 +62,16 @@ export function DialogActions({
           >
             {cancel}
           </Button>
-          <Button
+          <ReasonedButton
             type="submit"
+            reason={turnedOff}
+            align="end"
+            Line={RightReasonLine}
             loading={pending}
             {...(removes ? { color: "red" } : {})}
           >
             {label}
-          </Button>
+          </ReasonedButton>
         </Group>
       </Group>
     </>

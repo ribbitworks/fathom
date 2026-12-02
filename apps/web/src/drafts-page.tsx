@@ -45,11 +45,11 @@ import { useNarrow } from "./side-panel.tsx";
 import { TableTips } from "./table-tips.tsx";
 import type { View } from "./table-view.ts";
 import {
-  changeCount,
   DiscardChangesModal,
   unpublishedQuery,
   useUnpublishedActions,
 } from "./unpublished.tsx";
+import { changeCount } from "./unpublished-words.ts";
 
 const draftsKey = ["drafts"] as const;
 
@@ -498,6 +498,7 @@ export function DraftsPage({
             : "The chosen changes are discarded. This cannot be undone."}
         </DiscardChangesModal>
       )}
+      {sent.question}
       <DecisionModal
         decision={decision}
         opened={opened}

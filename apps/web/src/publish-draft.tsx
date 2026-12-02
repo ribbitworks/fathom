@@ -6,19 +6,15 @@
 import type { DraftsAsked, Unpublished } from "@fathom/shared";
 import { Modal, Stack, Text } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, createContext, useContext } from "react";
+import { type ReactNode, createContext, useContext, useRef } from "react";
 import { useSteady } from "./steady.ts";
 import { describeProblem } from "./api.ts";
 import { CountedList } from "./counted-list.tsx";
 import { DialogActions, useDialogState } from "./dialog-actions.tsx";
 import { notifyFailure } from "./notices.tsx";
 import { PhraseText } from "./phrase.tsx";
-import {
-  changeCount,
-  changeWords,
-  unpublishedQuery,
-  useUnpublishedActions,
-} from "./unpublished.tsx";
+import { unpublishedQuery, useUnpublishedActions } from "./unpublished.tsx";
+import { changeCount, changeWords } from "./unpublished-words.ts";
 import { askedAmong, publishedAlong } from "./unpublished-links.ts";
 
 // Publishes the draft asked for, with those that go with it. Where it asks first, focus goes back
@@ -54,8 +50,15 @@ export function PublishDraftProvider({
 }) {
   const queryClient = useQueryClient();
   const question = useDialogState<Asking>();
-  const { publish } = useUnpublishedActions(question.close);
+  // Where focus goes once a question about values someone else changed since is cancelled, as for
+  // the question naming the changes that go along.
+  const focusAfter = useRef<(() => void) | undefined>(undefined);
+  const { publish, question: clashQuestion } = useUnpublishedActions(
+    question.close,
+    { onAsk: question.finish, focusBack: () => focusAfter.current?.() },
+  );
   const publishing: PublishDraft = (asked, focusBack) => {
+    focusAfter.current = focusBack;
     queryClient.query(unpublishedQuery).then(
       ({ changes }) => {
         const along = publishedAlong(changes, asked);
@@ -113,6 +116,7 @@ export function PublishDraftProvider({
           </form>
         )}
       </Modal>
+      {clashQuestion}
     </PublishDraftContext.Provider>
   );
 }

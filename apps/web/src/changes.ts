@@ -149,7 +149,10 @@ const kindFieldNames = new Map(
   }),
 );
 
-function fieldName({ field, column }: ChangedField, kind?: string): string {
+export function fieldName(
+  { field, column }: ChangedField,
+  kind?: string,
+): string {
   if (field === "value") return column ?? "A removed column";
   return (
     kindFieldNames.get(kind ?? "")?.get(field) ??
@@ -161,7 +164,7 @@ function fieldName({ field, column }: ChangedField, kind?: string): string {
 }
 
 // A value in words, or null when there is none.
-function valueText(field: string, value: ChangeValue): string | null {
+export function valueText(field: string, value: ChangeValue): string | null {
   if (
     value === null ||
     value === "" ||

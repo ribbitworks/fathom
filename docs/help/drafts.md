@@ -43,6 +43,18 @@ The menu also offers **Resubmit** once your draft is rejected, and **Approve dra
 
 You're done when the record's hollow dot turns yellow, once published, or is gone, once discarded.
 
+## When Someone Else Changed It Too
+
+Others can change a record while you change it. If someone else changed the same value, and published it, after you made your change, publishing asks which to keep before it publishes anything. It shows each value someone else changed since: yours on the left, marked **Unpublished**, and theirs on the right, with who changed it.
+
+1. Select **Publish**, from the top bar, a record's **⋯** menu or the **Drafts** page.
+1. For each value, select the one to keep. If someone removed the record, choose between their removal and your change.
+1. Select **Publish** again. Your other changes go with it, without asking.
+
+If someone changed a value your role can't see, your change to that value is given up, and Fathom says so. You can't overwrite what you can't see. The rest of your change still goes.
+
+You're done when the notification says your changes were published.
+
 ## Marks
 
 - **A hollow dot** marks a change you haven't published yet. Nobody else sees it.

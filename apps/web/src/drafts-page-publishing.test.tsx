@@ -6,7 +6,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { bodyOf } from "./test-support.tsx";
+import { bodyOf, wholeText } from "./test-support.tsx";
 import {
   sites,
   draft,
@@ -249,6 +249,82 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     ]);
     await waitFor(() => {
       expect(box("Equipment")).toHaveProperty("checked", false);
+    });
+  });
+
+  it("asks which value to keep of the changes ticked someone else changed since, naming the rest", async () => {
+    // Given the list and its choice ticked together, whose list someone else renamed since
+    let sent = 0;
+    const { fetch } = await openOwn(["Laptop"], {
+      "POST /api/unpublished/publish": () => {
+        sent += 1;
+        return sent > 1
+          ? Response.json({ total: 2, left: 0 })
+          : Response.json(
+              {
+                error: "Someone else changed some of these since",
+                conflicts: [
+                  {
+                    recordType: "list",
+                    recordId: "l9",
+                    subject: "the list Equipment",
+                    field: "name",
+                    mine: {
+                      field: "name",
+                      oldValue: "Kit",
+                      newValue: "Equipment",
+                    },
+                    theirs: {
+                      field: "name",
+                      oldValue: "Kit",
+                      newValue: "Gear",
+                    },
+                    state: "waiting",
+                    by: "Second Fictional Editor",
+                    token: "t1",
+                  },
+                ],
+              },
+              { status: 409 },
+            );
+      },
+    });
+    await userEvent.click(
+      await screen.findByRole("checkbox", {
+        name: "Select the change to Laptop in Equipment",
+      }),
+    );
+
+    // When Publish is chosen, and the list's own name kept
+    await userEvent.click(
+      screen.getByRole("button", { name: "Publish 2 changes" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Publish 2 changes?",
+    });
+    expect(
+      within(dialog).getByText(
+        wholeText("Added the choice Laptop in Equipment"),
+      ),
+    ).toBeDefined();
+    await userEvent.click(within(dialog).getByText("Equipment"));
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Publish 2 changes" }),
+    );
+
+    // Then the ticked changes are sent again with the value kept
+    expect(await screen.findByText("Published 2 changes.")).toBeDefined();
+    expect(bodyOf(fetch, "POST", "/api/unpublished/publish").at(-1)).toEqual({
+      drafts: selection({ lists: ["l9"], choices: ["c90"] }),
+      resolutions: [
+        {
+          recordType: "list",
+          recordId: "l9",
+          field: "name",
+          keep: "mine",
+          token: "t1",
+        },
+      ],
     });
   });
 

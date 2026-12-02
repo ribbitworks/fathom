@@ -5,9 +5,10 @@
 
 import {
   type DraftsAsked,
+  privateConflictsSchema,
+  type Resolution,
   type Unpublished,
   unpublishedDoneSchema,
-  type UnpublishedPublished,
   unpublishedPublishedSchema,
   unpublishedSchema,
 } from "@fathom/shared";
@@ -19,13 +20,26 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
-import { describeProblem, getJson, sendJsonFor } from "./api.ts";
+import {
+  ApiError,
+  describeProblem,
+  getJson,
+  isConflict,
+  sendJsonFor,
+} from "./api.ts";
 import { AppMenu } from "./app-menu.tsx";
 import { MenuTitle, UnpublishedNote } from "./draft-details.tsx";
 import { notifyFailure, notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
-import { type Phrase, PhraseText } from "./phrase.tsx";
+import { PhraseText } from "./phrase.tsx";
+import { usePublishQuestion } from "./publish-conflicts-dialog.tsx";
 import { MoreButton } from "./row-controls.tsx";
+import { askedAmong, publishedAlong } from "./unpublished-links.ts";
+import {
+  changeCount,
+  changeWords,
+  publishedWords,
+} from "./unpublished-words.ts";
 
 export const unpublishedQuery = queryOptions({
   queryKey: ["unpublished"],
@@ -35,64 +49,62 @@ export const unpublishedQuery = queryOptions({
 // The most changes the menu names; the rest are counted.
 const named = 10;
 
-export const changeCount = (total: number) =>
-  total === 1 ? "1 change" : `${count(total)} changes`;
-
-// What publishing did, as its notification says, with the changes it left since the acting role
-// may not make them.
-function publishedWords({ total, left }: UnpublishedPublished): string {
-  if (left === 0) return `Published ${changeCount(total)}.`;
-  if (total === 0) {
-    return `Nothing was published. ${left === 1 ? "1 change needs" : `${count(left)} changes need`} another role.`;
-  }
-  return `Published ${changeCount(total)}. ${left === 1 ? "1 needs" : `${count(left)} need`} another role.`;
+// What publishing asks for: the changes chosen, or every one, and the side kept of each value
+// someone else changed since.
+interface Publishing {
+  drafts: DraftsAsked | undefined;
+  resolutions: Resolution[];
 }
 
-const verbs = new Map([
-  ["created", "Added"],
-  ["changed", "Changed"],
-  ["deleted", "Removed"],
-]);
-
-const newOrder = "the new order for ";
-
-// A change in words, as a record's menu puts its draft: what was done, in semibold, then to what. A
-// change without an action is a new order.
-export function changeWords({
-  subject,
-  action,
-  discarded,
-}: Unpublished["changes"][number]): Phrase {
-  const order = subject.startsWith(newOrder);
-  if (discarded === true) {
-    return [
-      { strong: "Discarded" },
-      order ? ` ${subject}` : ` the draft of ${subject}`,
-    ];
-  }
-  const verb = action === undefined ? undefined : verbs.get(action);
-  if (verb !== undefined) return [{ strong: verb }, ` ${subject}`];
-  return [{ strong: "Reordered" }, ` ${subject.slice(newOrder.length)}`];
+// The values someone else changed since that a refusal to publish names, or nothing for any other
+// failure.
+function clashesIn(error: Error) {
+  if (!(error instanceof ApiError) || !isConflict(error)) return undefined;
+  const refusal = privateConflictsSchema.safeParse(error.body);
+  return refusal.success ? refusal.data : undefined;
 }
+
+// The changes a publish takes: those asked for, with those that go with them, or every one.
+const goingWith = (
+  changes: Unpublished["changes"],
+  drafts: DraftsAsked | undefined,
+) =>
+  drafts === undefined
+    ? changes
+    : [...askedAmong(changes, drafts), ...publishedAlong(changes, drafts)];
 
 // Publishing and discarding the user's changes: every one, or those chosen, with those that go with
 // them, which the server adds. Each says how many it took in a notification, and publishing how
-// many it left for another role.
-export function useUnpublishedActions(onDone: () => void) {
+// many it left for another role. Where someone else changed some of them since, publishing asks
+// which value to keep of each, in a question the caller shows.
+export function useUnpublishedActions(
+  onDone: () => void,
+  asking: Parameters<typeof usePublishQuestion>[0] = {},
+) {
   const queryClient = useQueryClient();
+  const clashQuestion = usePublishQuestion(asking);
   const finished = async (notify: () => void) => {
+    clashQuestion.close();
     onDone();
     notify();
     await queryClient.invalidateQueries();
   };
+  const couldNotPublish = (error: unknown) => {
+    notifyFailure(
+      describeProblem(error, "Fathom could not publish the changes."),
+    );
+  };
   const asked = (drafts?: DraftsAsked) =>
     drafts === undefined ? {} : { drafts };
-  const publish = useMutation({
-    mutationFn: (drafts?: DraftsAsked) =>
+  const publishing = useMutation({
+    mutationFn: ({ drafts, resolutions }: Publishing) =>
       sendJsonFor(
         "POST",
         "/api/unpublished/publish",
-        asked(drafts),
+        {
+          ...asked(drafts),
+          ...(resolutions.length === 0 ? {} : { resolutions }),
+        },
         unpublishedPublishedSchema,
       ),
     onSuccess: (result) =>
@@ -102,12 +114,32 @@ export function useUnpublishedActions(onDone: () => void) {
           publishedWords(result),
         );
       }),
-    onError: (error) => {
-      notifyFailure(
-        describeProblem(error, "Fathom could not publish the changes."),
-      );
+    onError: async (error, { drafts }) => {
+      const clashing = clashesIn(error);
+      if (clashing === undefined) {
+        // A failure while asking shows in the question, which stays open.
+        if (!clashQuestion.opened) couldNotPublish(error);
+        return;
+      }
+      try {
+        const { changes } = await queryClient.query(unpublishedQuery);
+        clashQuestion.ask({
+          drafts,
+          going: goingWith(changes, drafts),
+          clashes: clashing.conflicts,
+          givenUp: clashing.givenUp ?? [],
+        });
+      } catch (failure: unknown) {
+        couldNotPublish(failure);
+      }
     },
   });
+  const publish = {
+    mutate: (drafts?: DraftsAsked) => {
+      publishing.mutate({ drafts, resolutions: [] });
+    },
+    isPending: publishing.isPending,
+  };
   const discard = useMutation({
     mutationFn: (drafts?: DraftsAsked) =>
       sendJsonFor(
@@ -126,7 +158,25 @@ export function useUnpublishedActions(onDone: () => void) {
       );
     },
   });
-  return { publish, discard, busy: publish.isPending || discard.isPending };
+  return {
+    publish,
+    discard,
+    busy: publishing.isPending || discard.isPending,
+    question: clashQuestion.question({
+      pending: publishing.isPending,
+      // The refusal that asked is answered by the question itself.
+      error:
+        publishing.error === null || clashesIn(publishing.error) !== undefined
+          ? null
+          : publishing.error,
+      onPublish: (drafts, resolutions) => {
+        publishing.mutate({ drafts, resolutions });
+      },
+      onCancel: () => {
+        publishing.reset();
+      },
+    }),
+  };
 }
 
 // Asks before discarding changes, which cannot be undone.
@@ -174,7 +224,7 @@ export function DiscardChangesModal({
 export function UnpublishedControl() {
   const unpublished = useQuery(unpublishedQuery);
   const [discarding, setDiscarding] = useState(false);
-  const { publish, discard, busy } = useUnpublishedActions(() => {
+  const { publish, discard, busy, question } = useUnpublishedActions(() => {
     setDiscarding(false);
   });
   const changes = unpublished.data?.changes ?? [];
@@ -239,6 +289,7 @@ export function UnpublishedControl() {
       >
         The unpublished changes are discarded. This cannot be undone.
       </DiscardChangesModal>
+      {question}
     </Group>
   );
 }

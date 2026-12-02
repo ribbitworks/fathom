@@ -62,6 +62,13 @@ export const rejectedChangeWords = "A change was rejected.";
 export const liveWaitingWords = (draft: DraftLike): string =>
   `Live. ${waitingWords(draft)}`;
 
+// What a record's menu calls its draft above the lines saying what it does: unpublished while only
+// the user sees it, waiting for approval, or rejected, naming what was rejected.
+export function draftHeading(draft: DraftLike): string {
+  if (draft.state === "rejected") return draftWords(draft);
+  return draft.unpublished === true ? "Unpublished" : "Waiting for approval";
+}
+
 // What a draft is, in words, naming what it does, so a rejected one still says what was rejected.
 export function draftWords(draft: DraftLike): string {
   const change = changeWord(draft);
