@@ -565,7 +565,7 @@ function Tracks({
                   </MarkRow>
                 </div>
                 <div className={classes.timelineTrack} style={width}>
-                  {lanes(px)}
+                  {lanes(px, frame.from)}
                 </div>
               </li>
             ))}

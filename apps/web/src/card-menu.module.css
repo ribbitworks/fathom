@@ -13,6 +13,23 @@
   opacity: 0;
 }
 
+/* A name on a line, cut short before the ⋯ after it. */
+.inlineHolder {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+
+.inlineHolder .more {
+  position: static;
+  flex: none;
+  margin-left: auto;
+  opacity: 0;
+}
+
+.inlineHolder:hover .more,
+.inlineHolder:focus-within .more,
 .holder:hover .more,
 .holder:focus-within .more,
 .more:has([aria-expanded="true"]) {

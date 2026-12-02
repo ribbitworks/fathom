@@ -1,0 +1,52 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* A table's timeline of dates: each row's lane, with its span, diamonds and names. */
+
+/* A lane of a row's dates: names over it, on up to two lines, then its span and diamonds at its
+   foot, in the row's colour. */
+.lane {
+  --dates-span: 6px;
+}
+
+.live {
+  opacity: 0.7;
+}
+
+.span {
+  position: absolute;
+  top: calc(var(--dates-foot) - var(--dates-span) / 2);
+  height: var(--dates-span);
+  border-radius: calc(var(--dates-span) / 2);
+  background: var(--release-filled);
+}
+
+.diamond {
+  top: var(--dates-foot);
+}
+
+/* Live's dot, just before the first diamond of a Live lane. */
+.liveMark {
+  position: absolute;
+  top: var(--dates-foot);
+  transform: translate(calc(-100% - 9px), -50%);
+  line-height: 0;
+}
+
+.name {
+  position: absolute;
+  font-size: var(--mantine-font-size-xs);
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+/* A name lifted a line, with a short line down to its diamond. */
+.lifted::before {
+  content: "";
+  position: absolute;
+  top: 14px;
+  left: 4px;
+  height: 14px;
+  border-left: 1px solid var(--mantine-color-dimmed);
+  opacity: 0.6;
+}

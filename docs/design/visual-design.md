@@ -252,6 +252,8 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **A record's menu outside a table:** `RecordMenu` in `record-menu.tsx`, such as a milestone's in a project's details, offering Publish draft… where `usePublishDraft` in `publish-draft.tsx` gives it.
 - **An empty table's line:** `EmptyTableRow` in `empty-table.tsx`, with its words from `emptyTableWords`, in the shared table; its words and link alone, as an empty timeline shows them, are `EmptyLine` there.
 - **A diamond on a timeline:** `TimelineDiamond` in `timeline-diamond.tsx`, marking a single day, as a release's Ships on does.
+- **A table's timeline of dates:** `DatesTimeline` in `dates-timeline.tsx`, on the shared timeline: a row for each record put on it, its lane spanning its dates with a named diamond for each, crowded names lifted a line, a Live lane where a draft moves its dates, and each row's menu.
+- **A timeline row's name:** `TimelineRowName` in `timeline-row-name.tsx`, with its draft's marks, cut short with its whole name in its tip, as the schedules' and a table's timeline rows show it.
 - **Something that could not be loaded:** `LoadProblem` in `load-problem.tsx`.
 - **The buttons over a Name cell:** `RowControls` in `row-controls.tsx`, placed by `nameCellControls` in `row-menus.tsx` in the column its table names.
 - **Notes:** `NotePanel`, `NoteView`, and `NoteCell` in `note-editor.tsx`, with `useNoteEditing` in `note-editing.tsx` opening one from a record's details and keeping it in the address, through `note-address.ts`, and `useTableNoteAddress` in `grid-note-address.ts` keeping one opened from a table's cell.

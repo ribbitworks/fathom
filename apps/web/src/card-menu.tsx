@@ -32,6 +32,7 @@ export function CardMenu({
   name,
   items,
   withMore = true,
+  inline = false,
   children,
 }: {
   // The card's record, as the ⋯ names it.
@@ -39,14 +40,17 @@ export function CardMenu({
   items: ReactNode;
   // Whether the card has room for the ⋯, which a small card, such as the Org chart's, leaves out.
   withMore?: boolean;
+  // Set for a name on a line, such as a timeline row's, which is cut short before the ⋯ after it.
+  inline?: boolean;
   children: (handlers: CardMenuHandlers) => ReactNode;
 }) {
   const [menu, setMenu] = useState({ at: noPoint, opened: false });
   const openAt = (at: ScreenPoint) => {
     setMenu({ at, opened: true });
   };
+  const Holder = inline ? "span" : "div";
   return (
-    <div className={classes.holder}>
+    <Holder className={inline ? classes.inlineHolder : classes.holder}>
       {children({
         onContextMenu: (event) => {
           event.preventDefault();
@@ -84,6 +88,6 @@ export function CardMenu({
         <MenuTitle>{name}</MenuTitle>
         {items}
       </MenuAtPoint>
-    </div>
+    </Holder>
   );
 }

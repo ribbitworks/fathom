@@ -93,6 +93,59 @@ export function placeNames(
     });
 }
 
+// The height of a line of names over a lane, and the room under the diamonds.
+const nameLine = 16;
+const lanePadding = 8;
+// A name starts a little before its diamond's middle, as a release's name sits on its bar.
+const nameInset = 5;
+
+// Where a lane's names go, given the middle of each date's day in pixels: each a little before its
+// diamond, on the line placeNames gives it, the lower line at the bottom, with the diamonds at the
+// lane's foot under every line; a name with no line is left to its diamond's tip. A lane with no
+// dates keeps the lane's own height.
+export function laneLayout(
+  dates: readonly RowDate[],
+  middleOf: (day: string) => number,
+): {
+  foot: number;
+  height: number | undefined;
+  names: {
+    key: string;
+    name: string;
+    left: number;
+    top: number;
+    lifted: boolean;
+  }[];
+} {
+  const named = dates.map(({ key, name, day }) => ({
+    key,
+    name,
+    x: middleOf(day) - nameInset,
+  }));
+  const placed = placeNames(named);
+  const lines = placed.some(({ line }) => line === 1) ? 2 : 1;
+  const foot = lines * nameLine + lanePadding;
+  const at = new Map(named.map((name) => [name.key, name]));
+  return {
+    foot,
+    height: dates.length === 0 ? undefined : foot + lanePadding,
+    names: placed.flatMap(({ key, line }) => {
+      const name = at.get(key);
+      return line === undefined || name === undefined
+        ? []
+        : [
+            {
+              key,
+              name: name.name,
+              left: name.x,
+              top: (lines - 1 - line) * nameLine,
+              lifted: line === 1,
+            },
+          ];
+    }),
+  };
+}
+
 // What an empty timeline says, by its table's noun: none on it yet, or none matching while the view
 // leaves records out, as an empty table says.
 export const emptyTimelineWords = (noun: string, leavesOut: boolean): string =>
