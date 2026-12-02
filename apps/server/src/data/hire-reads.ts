@@ -157,18 +157,18 @@ export async function readHiresIn(
   today: string,
   {
     approvedOnly = false,
-    withAdded,
+    columns: read,
   }: {
     approvedOnly?: boolean;
     // People's columns with those the actor drafted to be added, where the caller read them already.
-    withAdded?: TableColumns;
+    columns?: TableColumns;
   } = {},
 ): Promise<Hires & { includedPersonal: boolean }> {
   const wholePlan = seesSensitivity(actor, "hiring-plan");
   const withDrafts = wholePlan && !approvedOnly;
   // Columns drafted to be added are seen only by those who see the whole plan's drafts.
   const columns = withDrafts
-    ? (withAdded ?? (await columnsWithAdded(transaction, actor.user.id)))
+    ? (read ?? (await columnsWithAdded(transaction, actor.user.id)))
     : await readColumns(transaction);
   const live = await readLiveHires(
     transaction,
