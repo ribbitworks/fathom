@@ -17,7 +17,8 @@ import {
   typedMonth,
 } from "@fathom/shared";
 import { TextInput } from "@mantine/core";
-import { useState } from "react";
+import { useContext, useState } from "react";
+import { NewFormEnter } from "./new-form-enter.ts";
 import { typeIn } from "./type-in.ts";
 
 export const dayProblem = `Date needed, such as ${daySample}`;
@@ -101,6 +102,8 @@ function CalendarInput({
   onKeyDown?: (event: React.KeyboardEvent<HTMLInputElement>) => void;
 }) {
   const [text, setText] = useState(value ?? "");
+  // In a New form, Enter adds, as in every field of one.
+  const formEnter = useContext(NewFormEnter);
   // A day chosen elsewhere replaces what the box holds, but never while it is being typed in.
   const [lastValue, setLastValue] = useState(value);
   const [typing, setTyping] = useState(false);
@@ -125,7 +128,17 @@ function CalendarInput({
         setTyping(false);
         onBlur?.();
       }}
-      {...(onKeyDown === undefined ? {} : { onKeyDown })}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (
+          event.key === "Enter" &&
+          !event.defaultPrevented &&
+          formEnter !== undefined
+        ) {
+          event.preventDefault();
+          formEnter();
+        }
+      }}
       aria-required={required}
       autoComplete="off"
       inputMode="numeric"

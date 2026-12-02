@@ -4,7 +4,7 @@
 // what's missing and saving a whole change.
 
 import { MantineProvider } from "@mantine/core";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -184,7 +184,7 @@ describe("NewAllocationPanel", () => {
     return onAllocate;
   };
 
-  it("names the person and starts from the month given, at 100%", () => {
+  it("names the person and starts from the month given, at 100%", async () => {
     open();
     expect(screen.getByLabelText<HTMLInputElement>("Person").value).toBe(
       "Avery Fictional",
@@ -196,7 +196,9 @@ describe("NewAllocationPanel", () => {
       screen.getByRole<HTMLInputElement>("radio", { name: "100%" }).checked,
     ).toBe(true);
     const [work] = screen.getAllByLabelText("Work");
-    expect(document.activeElement).toBe(work);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(work);
+    });
   });
 
   it("takes a From month typed in place of the one it opened with", async () => {
@@ -220,5 +222,24 @@ describe("NewAllocationPanel", () => {
     await userEvent.click(work as HTMLElement);
     expect(await screen.findByText("Features")).toBeDefined();
     expect(screen.queryByText("Activities")).toBeNull();
+  });
+
+  it("picks the first match typed in Work with Enter, then adds on Enter in From", async () => {
+    const onAllocate = open();
+    const work = screen.getByRole("combobox", { name: "Work" });
+    await userEvent.type(work, "Hard{Enter}");
+    expect((work as HTMLInputElement).value).toBe("Hardening");
+    await userEvent.type(screen.getByLabelText("From"), "{Enter}");
+    await waitFor(() => {
+      expect(onAllocate).toHaveBeenCalledWith(
+        {
+          personId: person,
+          activityId: activity,
+          percentage: 100,
+          from: "2027-03",
+        },
+        expect.any(Function),
+      );
+    });
   });
 });

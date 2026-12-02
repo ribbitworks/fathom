@@ -439,7 +439,3 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
     - The person's row shows the feature at 50% from the current month on, each with a hollow yellow dot before it.
     - A light green Live row sits under it.
   - **Notes:**
-
-- [ ] `BFFD` Press Cmd+Z on a Mac, or Ctrl+Z elsewhere.
-  - **Expected:** The feature is gone from the row, and the Live row with it.
-  - **Notes:**
