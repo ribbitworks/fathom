@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A Duration column's filter bounds, At least and At most, each typed as a cell is, such as 3 mo, and
-// kept in calendar days to the places a month's size needs, so a cell of the length typed matches.
+// A Duration column's filter bounds, At least and At most: a cell's length each, kept in calendar days
+// with the unit it was typed in.
 
 import {
   type DurationUnit,

@@ -54,12 +54,15 @@ export const durationIn = (
 ): number =>
   unit === shown ? amount : (amount * unitDays(unit)) / unitDays(shown);
 
-// A length as typed, by its unit's code, with a minus sign where it counts back, such as −1 wk.
-// A length's size in calendar days, to the four decimal places a month's size needs, so a working
-// day's size, which floating point can't hold exactly, comes out the same every time.
-export const durationDays = ({ amount, unit }: Duration): number =>
-  Math.round(amount * unitDays(unit) * 1e4) / 1e4;
+// A month's size in days, 30.4375, needs four decimal places.
+const daysPrecision = 1e4;
 
+// A length's size in calendar days, to the places a month's size needs, so a working day's size,
+// which floating point can't hold exactly, comes out the same every time.
+export const durationDays = ({ amount, unit }: Duration): number =>
+  Math.round(amount * unitDays(unit) * daysPrecision) / daysPrecision;
+
+// A length as typed, by its unit's code, with a minus sign where it counts back, such as −1 wk.
 export const durationText = ({ amount, unit }: Duration): string =>
   `${amount < 0 ? "−" : ""}${String(Math.abs(amount))} ${unit}`;
 
@@ -126,7 +129,7 @@ export function spanBetween(
 }
 
 // What a typed unit is called, by its code, its short names and its whole names.
-const unitWords = new Map<string, DurationUnit>([
+const unitNames = new Map<string, DurationUnit>([
   ["d", "d"],
   ["day", "d"],
   ["days", "d"],
@@ -163,7 +166,7 @@ export function durationRefusalWords(
     case "whole":
       return `Type a whole number for ${label}, such as 2 wk`;
     case "tooLong":
-      return `Type ${String(durationLimit)} or less for ${label}, such as 2 wk`;
+      return `Use −9,999 to 9,999 for ${label}`;
     case "unit":
       return `Type d, wd, wk or mo for ${label}, such as 2 wk`;
   }
@@ -194,7 +197,7 @@ export function parseDuration(
   if (/[.,]/u.test(number)) return { refused: "whole" };
   if (Number(number) > durationLimit) return { refused: "tooLong" };
   const named = words.trim();
-  const unit = named === "" ? columnUnit : unitWords.get(named);
+  const unit = named === "" ? columnUnit : unitNames.get(named);
   if (unit === undefined) return { refused: "unit" };
   return {
     duration: { amount: (minus === "" ? 1 : -1) * Number(number), unit },

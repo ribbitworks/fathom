@@ -174,7 +174,7 @@ describe("durationRefusalWords", () => {
     ["oneUnit", "Type one unit for Kick-off after, such as 3 mo"],
     ["whole", "Type a whole number for Kick-off after, such as 2 wk"],
     ["unit", "Type d, wd, wk or mo for Kick-off after, such as 2 wk"],
-    ["tooLong", "Type 9999 or less for Kick-off after, such as 2 wk"],
+    ["tooLong", "Use −9,999 to 9,999 for Kick-off after"],
   ] as const)("names the column for %s", (refusal, words) => {
     expect(durationRefusalWords(refusal, "Kick-off after")).toBe(words);
   });

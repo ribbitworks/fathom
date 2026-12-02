@@ -319,6 +319,14 @@ describe("a Duration column", () => {
     });
   });
 
+  it("opens a working-day bound from the address as typed, applying it", async () => {
+    await open({}, '/people?filters={"f1":{"atLeast":4.2,"atLeastUnit":"wd"}}');
+    expect(
+      await screen.findByText("Notice given: at least 3 wd"),
+    ).toBeDefined();
+    expect(shownNames()).toEqual(["Avery Fictional", "Casey Fictional"]);
+  });
+
   it("names a bound in a smaller unit as typed, though it is a whole amount of a larger one", async () => {
     await open();
     await choose("Filter…");

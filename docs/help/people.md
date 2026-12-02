@@ -131,7 +131,7 @@ You're done once the fill is approved. The person then takes the hire's place.
 1. Select **New column**.
 1. Type the column's **Name**.
 1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Web link** or **Note**.
-1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it.
+1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose the list. The column takes the list's class.
 1. To let each person hold more than one of the list's choices, tick **Several choices**.
 1. For any other type, choose the column's **Class**, if your role can set classes.
@@ -185,7 +185,7 @@ A **Duration** column holds a length for each person, such as their notice perio
 1. Type a whole number and its unit, such as `2 wk`, `3 weeks` or `10 wd`. A number alone takes the unit the column is shown in, or its own unit while it shows lengths as typed. A minus sign counts back, such as `-1 mo`.
 1. Press Enter to save.
 
-A date, two units, or part of a unit, such as `1.5 mo`, is refused under the row; type `6 wk` instead.
+A date, words with no number, two units, part of a unit such as `1.5 mo`, or more than 9,999 is refused under the row; type `6 wk` instead of `1.5 mo`.
 
 To filter by a length, type it in **At least** or **At most** as you would in a cell, such as `3 mo`; a number alone is taken in the unit the box names.
 

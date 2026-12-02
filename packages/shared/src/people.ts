@@ -3,8 +3,8 @@
 // People, their drafts, and the columns added to the People table, as requests send them and
 // readers receive them.
 
-import { durationUnitSchema } from "./durations.ts";
 import { z } from "zod";
+import { durationUnitSchema } from "./durations.ts";
 import { type Permission, tierSchema } from "./access.ts";
 import { daySchema, monthSchema } from "./days.ts";
 import { type ColumnTable, columnTableSchema } from "./column-tables.ts";
