@@ -13,6 +13,26 @@ import {
   type ViewTable,
 } from "@fathom/shared";
 import { type ClassedColumn, columnClasses, readColumns } from "./values.ts";
+import {
+  addedFields,
+  columnTier,
+  draftedField,
+  readColumnsState,
+} from "./column-state.ts";
+import type { Recorded } from "./draft-records.ts";
+
+// The People columns a viewer sees only in drafts, their own unpublished ones included, by key.
+async function draftedColumns(
+  reader: Reader,
+  viewer: string,
+): Promise<[string, ClassedColumn][]> {
+  const state = await readColumnsState(reader, viewer);
+  return addedFields(state).map((id) => {
+    // A column drafted to be added is always as its draft makes it.
+    const field = draftedField(state, id) as Recorded;
+    return [id, { name: String(field.name), tier: columnTier(state, field) }];
+  });
+}
 
 // A table's columns as its views are checked against: those of each class, by key, and whether a
 // key not among them is a General column of the table's own, as on tables whose columns are all
@@ -25,7 +45,8 @@ export interface ViewColumns {
 
 export interface ViewTableRules {
   opens: PageNeeds;
-  columns(reader: Reader): Promise<ViewColumns>;
+  // Given a viewer, with the columns they see in drafts too.
+  columns(reader: Reader, viewer?: string): Promise<ViewColumns>;
   // Groupings whose headings show data of a class beyond their column, with how they are named.
   groupingNeeds?: ReadonlyMap<string, { view: ClassifiedView; name: string }>;
 }
@@ -45,8 +66,11 @@ const generalTable = (opens: PageNeeds): ViewTableRules => ({
 export const viewTables: Record<ViewTable, ViewTableRules> = {
   people: {
     opens: pageNeeds.people,
-    columns: async (reader) => ({
-      classed: columnClasses(await readColumns(reader)),
+    columns: async (reader, viewer) => ({
+      classed: new Map([
+        ...columnClasses(await readColumns(reader)),
+        ...(viewer === undefined ? [] : await draftedColumns(reader, viewer)),
+      ]),
       open: false,
     }),
   },

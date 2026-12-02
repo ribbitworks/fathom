@@ -233,6 +233,8 @@ export {
   draftFilterKey,
   viewColumnKeys,
   viewGroupings,
+  type TableKeys,
+  viewWith,
   inPlacesOf,
   viewDefinitionSchema,
   viewScopeSchema,

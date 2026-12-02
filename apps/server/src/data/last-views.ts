@@ -17,6 +17,7 @@ import {
   viewPageOf,
   viewPageSchema,
   viewTableSchema,
+  viewWith,
 } from "@fathom/shared";
 import { and, eq, or } from "drizzle-orm";
 import type { Actor } from "../access.ts";
@@ -31,6 +32,7 @@ import {
   seesGrouping,
   sentTo,
   type Table,
+  tableKeys,
 } from "./views.ts";
 
 const otherPage = "Choose a table of this page";
@@ -101,7 +103,7 @@ async function sentLastView(
   ) {
     return undefined;
   }
-  const table = await readTable(reader, name);
+  const table = await readTable(reader, name, actor.user.id);
   const { choices, ...definition } = sentTo(
     actor,
     table,
@@ -160,11 +162,11 @@ export async function saveLastView(
   if (request.mode !== undefined && modeOf(page, request.mode) === undefined) {
     throw new BadRequestError(unknownMode);
   }
-  requireSeen(
-    actor,
-    await readTable(database, request.table),
-    request.definition,
-  );
+  const table = await readTable(database, request.table, actor.user.id);
+  // What the table no longer has, such as a column removed since, drops out rather than being
+  // refused, as the page shows the view without it.
+  const definition = viewWith(request.definition, tableKeys(table));
+  requireSeen(actor, table, definition);
   const [saved] =
     request.view === undefined
       ? []
@@ -183,7 +185,7 @@ export async function saveLastView(
           );
   const values = {
     tableName: request.table,
-    definition: request.definition,
+    definition: JSON.parse(JSON.stringify(definition)) as ViewDefinition,
     savedViewId: saved?.id ?? null,
     mode: request.mode ?? null,
   };

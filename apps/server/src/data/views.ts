@@ -13,6 +13,8 @@ import {
 import {
   classesOfView,
   draftFilterKey,
+  type TableKeys,
+  viewWith,
   inPlacesOf,
   type ListedView,
   opensWith,
@@ -76,13 +78,15 @@ export interface Table {
 
 const rulesOf = (table: Table) => viewTables[table.name];
 
+// A table and its columns, with those the viewer, if given, sees in drafts too.
 export async function readTable(
   reader: Reader,
   name: ViewTable,
+  viewer?: string,
 ): Promise<Table> {
   // The table is always one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
-  return { name, columns: await viewTables[name].columns(reader) };
+  return { name, columns: await viewTables[name].columns(reader, viewer) };
 }
 
 export const opensTable = (actor: Actor, name: ViewTable | undefined) =>
@@ -224,6 +228,15 @@ export const keptSum = (
 ): string | undefined =>
   sum === undefined || sum === "" || kept(sum) ? sum : undefined;
 
+// What a table has, by key: its columns, and the groupings it offers.
+export const tableKeys = (table: Table): TableKeys => ({
+  column: (key) => knows(table, key),
+  grouping: (key) => groups(table, key),
+});
+
+const someOf = <Value>(values: Value[] | undefined) =>
+  values?.length === 0 ? undefined : values;
+
 // The view as a reader is sent it: without filters, sorts, breakdowns, sums, and groupings on columns
 // deleted since it was saved, nor the order, hidden or shown columns, or widths of columns the
 // reader may not see. None of those reveals a value, so a view keeps them for columns others may
@@ -234,38 +247,28 @@ export function sentTo(
   table: Table,
   definition: ViewDefinition,
 ): ViewDefinition {
-  const known = (key: string) => knows(table, key);
-  const filters = Object.entries(definition.filters ?? {}).filter(
-    ([key]) => known(key) || key === draftFilterKey,
-  );
-  const sort = (definition.sort ?? []).filter((level) =>
-    known(level.replace(/^-/, "")),
-  );
-  const grouped = (grouping: string | undefined) =>
-    grouping !== undefined && groups(table, grouping) ? grouping : undefined;
+  const kept = viewWith(definition, tableKeys(table));
   const seen = (key: string) => seesColumn(actor, table, key);
-  const grouping = grouped(definition.grouping);
   return stored({
-    search: definition.search,
-    show: definition.show,
-    filters: filters.length === 0 ? undefined : Object.fromEntries(filters),
-    sort: sort.length === 0 ? undefined : sort,
-    breakdown: definition.breakdown?.filter(known),
-    sum: keptSum(definition.sum, known),
-    grouping,
-    thenBy: grouped(definition.thenBy),
-    groupsReversed:
-      grouping === undefined ? undefined : definition.groupsReversed,
-    frozen: definition.frozen,
-    order: definition.order?.filter(seen),
-    hidden: definition.hidden?.filter(seen),
-    shown: definition.shown?.filter(seen),
-    widths:
-      definition.widths && widthsSeen(actor, table, definition.widths, true),
-    units: definition.units,
-    places: definition.places,
-    retired: definition.retired,
-    choices: definition.choices,
+    search: kept.search,
+    show: kept.show,
+    filters:
+      Object.keys(kept.filters ?? {}).length === 0 ? undefined : kept.filters,
+    sort: someOf(kept.sort),
+    breakdown: kept.breakdown,
+    sum: kept.sum,
+    grouping: kept.grouping,
+    thenBy: kept.thenBy,
+    groupsReversed: kept.groupsReversed,
+    frozen: kept.frozen,
+    order: kept.order?.filter(seen),
+    hidden: kept.hidden?.filter(seen),
+    shown: kept.shown?.filter(seen),
+    widths: kept.widths && widthsSeen(actor, table, kept.widths, true),
+    units: kept.units,
+    places: kept.places,
+    retired: kept.retired,
+    choices: kept.choices,
   });
 }
 

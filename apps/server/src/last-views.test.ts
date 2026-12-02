@@ -280,3 +280,51 @@ describe("the last view of a page", () => {
     expect(Object.keys(await lastViewsOf(cookie))).toEqual(["people"]);
   });
 });
+
+describe("the last view's added columns", () => {
+  const addColumn = async (cookie: string) =>
+    (
+      await test.request(cookie, "POST", "/api/people/columns", {
+        name: unique("Fictional Review"),
+        type: "date",
+        visibility: "general",
+      })
+    ).json<{ field: { id: string } }>().field.id;
+
+  it("is kept filtering by a column drafted to be added, which its maker sees", async () => {
+    // Given the maker of a column only drafted to be added
+    const { cookie } = await test.signedIn("workforce-administrator");
+    const id = await addColumn(cookie);
+
+    // When a view filtering and sorting by it is kept
+    const view = {
+      table: "people",
+      definition: { filters: { [id]: { empty: true } }, sort: [id] },
+    };
+    const kept = await remember(cookie, "people", view);
+
+    // Then it is kept and read back whole
+    expect(kept.statusCode).toBe(204);
+    expect(await lastOf(cookie, "people")).toEqual(view);
+  });
+
+  it("is kept without a column removed since, rather than refused", async () => {
+    // Given a column, removed while only drafted
+    const { cookie } = await test.signedIn("workforce-administrator");
+    const id = await addColumn(cookie);
+    await test.request(cookie, "DELETE", `/api/people/columns/${id}`);
+
+    // When a view still naming it is kept
+    const kept = await remember(cookie, "people", {
+      table: "people",
+      definition: { search: "north", filters: { [id]: { empty: true } } },
+    });
+
+    // Then it is kept, without the column
+    expect(kept.statusCode).toBe(204);
+    expect(await lastOf(cookie, "people")).toEqual({
+      table: "people",
+      definition: { search: "north" },
+    });
+  });
+});

@@ -14,6 +14,7 @@ import {
   viewColumnKeys,
   viewDefinitionSchema,
   viewGroupings,
+  viewWith,
 } from "./views.ts";
 
 describe("viewDefinitionSchema", () => {
@@ -384,5 +385,69 @@ describe("viewColumnKeys", () => {
 
   it("names no column for a view adding nothing up", () => {
     expect(viewColumnKeys({ breakdown: ["team"], sum: "" })).toEqual(["team"]);
+  });
+});
+
+describe("viewWith", () => {
+  const has = new Set(["name", "site", "f1"]);
+  const table = {
+    column: (key: string) => has.has(key),
+    grouping: (key: string) => key === "site" || key === "manager",
+  };
+
+  it("keeps a view naming only what the table has as it is", () => {
+    const definition = {
+      search: "north",
+      filters: { site: { any: ["s1"] }, draft: { any: ["waiting"] } },
+      sort: ["-name"],
+      breakdown: ["site"],
+      sum: "f1",
+      grouping: "site",
+      thenBy: "manager",
+      groupsReversed: true as const,
+    };
+    expect(viewWith(definition, table)).toEqual(definition);
+  });
+
+  it("drops each filter, sort, breakdown, sum and grouping the table no longer has, keeping a filter on drafts and the columns' settings", () => {
+    expect(
+      viewWith(
+        {
+          filters: { gone: { any: ["c1"] }, draft: { any: ["waiting"] } },
+          sort: ["gone", "-name"],
+          breakdown: ["gone"],
+          sum: "gone",
+          grouping: "gone",
+          thenBy: "site",
+          groupsReversed: true,
+          hidden: ["gone"],
+          widths: { gone: 120 },
+        },
+        table,
+      ),
+    ).toEqual({
+      filters: { draft: { any: ["waiting"] } },
+      sort: ["-name"],
+      breakdown: [],
+      sum: undefined,
+      grouping: undefined,
+      thenBy: undefined,
+      groupsReversed: undefined,
+      hidden: ["gone"],
+      widths: { gone: 120 },
+    });
+  });
+
+  it("keeps a sum of none, and a view without those parts as it is", () => {
+    expect(viewWith({ sum: "" }, table).sum).toBe("");
+    expect(viewWith({}, table)).toEqual({
+      filters: undefined,
+      sort: undefined,
+      breakdown: undefined,
+      sum: undefined,
+      grouping: undefined,
+      thenBy: undefined,
+      groupsReversed: undefined,
+    });
   });
 });
