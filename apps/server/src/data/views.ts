@@ -234,9 +234,6 @@ export const tableKeys = (table: Table): TableKeys => ({
   grouping: (key) => groups(table, key),
 });
 
-const someOf = <Value>(values: Value[] | undefined) =>
-  values?.length === 0 ? undefined : values;
-
 // The view as a reader is sent it: without filters, sorts, breakdowns, sums, and groupings on columns
 // deleted since it was saved, nor the order, hidden or shown columns, or widths of columns the
 // reader may not see. None of those reveals a value, so a view keeps them for columns others may
@@ -252,9 +249,8 @@ export function sentTo(
   return stored({
     search: kept.search,
     show: kept.show,
-    filters:
-      Object.keys(kept.filters ?? {}).length === 0 ? undefined : kept.filters,
-    sort: someOf(kept.sort),
+    filters: kept.filters,
+    sort: kept.sort,
     breakdown: kept.breakdown,
     sum: kept.sum,
     grouping: kept.grouping,
@@ -350,7 +346,7 @@ export function requireSeen(
 }
 
 // A view as stored, leaving out what is not set.
-function stored(definition: ViewDefinition): ViewDefinition {
+export function stored(definition: ViewDefinition): ViewDefinition {
   return JSON.parse(JSON.stringify(definition)) as ViewDefinition;
 }
 

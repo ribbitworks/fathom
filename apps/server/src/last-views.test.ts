@@ -282,12 +282,12 @@ describe("the last view of a page", () => {
 });
 
 describe("the last view's added columns", () => {
-  const addColumn = async (cookie: string) =>
+  const addColumn = async (cookie: string, visibility = "general") =>
     (
       await test.request(cookie, "POST", "/api/people/columns", {
         name: unique("Fictional Review"),
         type: "date",
-        visibility: "general",
+        visibility,
       })
     ).json<{ field: { id: string } }>().field.id;
 
@@ -306,6 +306,22 @@ describe("the last view's added columns", () => {
     // Then it is kept and read back whole
     expect(kept.statusCode).toBe(204);
     expect(await lastOf(cookie, "people")).toEqual(view);
+  });
+
+  it("is refused filtering by a drafted column of a class the role doesn't see", async () => {
+    // Given a Personal column drafted to be added by someone else, and a role without Personal
+    const maker = await test.signedIn("workforce-administrator");
+    const id = await addColumn(maker.cookie, "personal");
+    const { cookie } = await test.signedIn(generalReader);
+
+    // When the role keeps a view filtering by it
+    const kept = await remember(cookie, "people", {
+      table: "people",
+      definition: { filters: { [id]: { empty: true } } },
+    });
+
+    // Then it is refused, as a published column of that class is
+    expect(kept.statusCode).toBe(400);
   });
 
   it("is kept without a column removed since, rather than refused", async () => {

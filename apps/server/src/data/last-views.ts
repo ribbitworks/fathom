@@ -5,7 +5,6 @@
 
 import { type Database, lastViews, type Reader, savedViews } from "@fathom/db";
 import {
-  draftFilterKey,
   type LastView,
   lastViewModes,
   type LastViews,
@@ -23,7 +22,6 @@ import { and, eq, or } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { BadRequestError } from "../errors.ts";
 import {
-  keptSum,
   opensTable,
   readTable,
   requireOpens,
@@ -31,6 +29,7 @@ import {
   seesColumn,
   seesGrouping,
   sentTo,
+  stored,
   type Table,
   tableKeys,
 } from "./views.ts";
@@ -39,32 +38,15 @@ const otherPage = "Choose a table of this page";
 const unknownMode = "Choose a mode this page has";
 
 // A view with only the filters, sorts, breakdowns, sum and groupings on what the actor may see.
-function seenParts(
+const seenParts = (
   actor: Actor,
   table: Table,
   definition: ViewDefinition,
-): ViewDefinition {
-  const seen = (key: string) => seesColumn(actor, table, key);
-  const grouped = (grouping: string | undefined) =>
-    grouping !== undefined && seesGrouping(actor, table, grouping)
-      ? grouping
-      : undefined;
-  const filters = Object.entries(definition.filters ?? {}).filter(
-    ([key]) => key === draftFilterKey || seen(key),
-  );
-  const grouping = grouped(definition.grouping);
-  return {
-    ...definition,
-    filters: filters.length === 0 ? undefined : Object.fromEntries(filters),
-    sort: definition.sort?.filter((level) => seen(level.replace(/^-/, ""))),
-    breakdown: definition.breakdown?.filter(seen),
-    sum: keptSum(definition.sum, seen),
-    grouping,
-    thenBy: grouping === undefined ? undefined : grouped(definition.thenBy),
-    groupsReversed:
-      grouping === undefined ? undefined : definition.groupsReversed,
-  };
-}
+): ViewDefinition =>
+  viewWith(definition, {
+    column: (key) => seesColumn(actor, table, key),
+    grouping: (key) => seesGrouping(actor, table, key),
+  });
 
 const modeOf = (page: ViewPage, mode: string | null | undefined) =>
   // The page is always one of the fixed pages.
@@ -185,7 +167,7 @@ export async function saveLastView(
           );
   const values = {
     tableName: request.table,
-    definition: JSON.parse(JSON.stringify(definition)) as ViewDefinition,
+    definition: stored(definition),
     savedViewId: saved?.id ?? null,
     mode: request.mode ?? null,
   };

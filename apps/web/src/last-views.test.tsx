@@ -3,7 +3,7 @@
 // Tests for the view a page last showed: what is kept of it, the address a page opens on, and the
 // hook that keeps it.
 
-import { type Field, historySearchLength, type LastView } from "@fathom/shared";
+import { historySearchLength, type LastView } from "@fathom/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { type ReactNode, StrictMode } from "react";
@@ -18,7 +18,6 @@ import {
   type Shown,
   useLastView,
 } from "./last-views.ts";
-import { peopleKeys } from "./people-page.tsx";
 import { emptyView, type View } from "./table-view.ts";
 import { bodyOf, serverAnswers } from "./test-support.tsx";
 
@@ -54,28 +53,16 @@ describe("what is kept of a page's view", () => {
   it("keeps only what the table has, where the page says what it has", () => {
     const has = (key: string) => key === "name";
     expect(
-      JSON.parse(
-        JSON.stringify(
-          requestFor(
-            peopleShown({
-              view: {
-                ...sorted,
-                sort: [...sorted.sort, { key: "gone", descending: false }],
-              },
-            }),
-            { column: has, grouping: has },
-          ),
-        ),
-      ),
-    ).toEqual({ table: "people", definition: { sort: ["-name"] } });
-  });
-
-  it("keeps People's built-in columns and the added ones it is sent, once they're read", () => {
-    const keys = peopleKeys([{ id: "f1" } as Field]);
-    expect(
-      ["preferredName", "f1", "gone"].map((key) => keys?.column(key)),
-    ).toEqual([true, true, false]);
-    expect(peopleKeys(undefined)).toBeUndefined();
+      requestFor(
+        peopleShown({
+          view: {
+            ...sorted,
+            sort: [...sorted.sort, { key: "gone", descending: false }],
+          },
+        }),
+        { column: has, grouping: has },
+      ).definition.sort,
+    ).toEqual(["-name"]);
   });
 
   it("keeps only the table of a view that sets nothing", () => {

@@ -11,7 +11,7 @@ import { userEvent } from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { columnsFor, PeopleGrid } from "./people-grid.tsx";
+import { columnsFor, PeopleGrid, peopleKeys } from "./people-grid.tsx";
 import { columnWidth } from "./grid-layout.ts";
 import { emptyView } from "./table-view.ts";
 import { formatDay } from "./day-formats.ts";
@@ -406,5 +406,15 @@ describe("the buttons over a Name cell", () => {
     )?.[1];
     expect(rule).toContain("position: absolute");
     expect(stylesheet).not.toMatch(/\btransform\s*:/);
+  });
+});
+
+describe("what People has", () => {
+  it("keeps People's built-in columns and the added ones it is sent, once they're read", () => {
+    const keys = peopleKeys([{ id: "f1" } as Field]);
+    expect(
+      ["preferredName", "f1", "gone"].map((key) => keys?.column(key)),
+    ).toEqual([true, true, false]);
+    expect(peopleKeys(undefined)).toBeUndefined();
   });
 });

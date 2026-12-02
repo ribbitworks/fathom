@@ -438,6 +438,12 @@ describe("viewWith", () => {
     });
   });
 
+  it("leaves out filters and sorts all dropped", () => {
+    expect(
+      viewWith({ filters: { gone: { empty: true } }, sort: ["gone"] }, table),
+    ).toMatchObject({ filters: undefined, sort: undefined });
+  });
+
   it("keeps a sum of none, and a view without those parts as it is", () => {
     expect(viewWith({ sum: "" }, table).sum).toBe("");
     expect(viewWith({}, table)).toEqual({
