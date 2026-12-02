@@ -53,6 +53,7 @@ describe("a month's cell", () => {
             currentMonth="2027-03"
             allocatable={month !== "2027-02"}
             show={show}
+            side="drafted"
           />
         </div>
       </MantineProvider>,
@@ -153,6 +154,7 @@ describe("a month's cell", () => {
           currentMonth="2027-03"
           allocatable
           show="both"
+          side="drafted"
         />
       </MantineProvider>,
     );
@@ -647,10 +649,10 @@ describe("monthHoursOf", () => {
     live,
   });
 
-  it("gives the hours at the drafted percentage while drafts show, and at the approved one otherwise, none for a line a draft adds", () => {
+  it("gives the hours at each line's percentage on the side drawn, none live for a line a draft adds", () => {
     const lines = [line(100, 50), line(25, null)];
     expect([
-      monthHoursOf(lines, "drafts"),
+      monthHoursOf(lines, "drafted"),
       monthHoursOf(lines, "live"),
     ]).toEqual([100, 40]);
   });

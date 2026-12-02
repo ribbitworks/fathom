@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/capacity.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 # Fathom: Capacity Page
@@ -75,6 +75,7 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
 - **A month's cell:** each feature or activity, after its feature team's colour square, with its percentage at the right. An activity's tooltip names its project or release, such as General (Crane Control), since activities of different projects and releases can share a name.
   - **A renamed feature or activity:** named as the Draft view shows its rename, and marked as a table marks a changed name: beside live, the rename's dot, a red ring once rejected; with drafts applied, a rejected rename taken back; live only, the live name, with Live's dot while the rename waits. Semibold beside live, as a changed cell is. A Live row names it as it is live. A rename alone gives a person's row no tint or Live row, since a row's draft is the person's allocations. The filter's choices follow the same names.
   - From the current month on, a month off a whole month has a last line, in red and bold, over a faint rule: Over or Under, with how far off at the right, such as +25% or −90%, and the month's total in its tooltip, such as Total 125%. A month with nothing allocated shows Not allocated alone instead.
+  - **Drafts:** a drafted row totals and marks its months as drafted, a feature or activity taken off counting nothing, and its Live row as live.
   - A whole month, and every past month, has no last line. The totals still count each row that could be allocated in a past month, a planned hire from the month it was expected included, since the plan allowed allocating it then, so a past cell with nothing allocated is blank and counts as 0 of 1, as a person's does.
   - These are a status, not a [warning](../../standards/ui-conventions/drafts-and-values.md#values).
 - **Over:** more than 100%, counting every feature and activity but Possible ones. Done and Cancelled ones count, since allocations are time spent, so future allocations to a cancelled feature or activity show Over until cleared.
@@ -82,6 +83,7 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
 - **Over and Under choices:** Over and Under at the top of the Views menu keep only the rows Over, or Under or Not allocated, in the current month or any later month in the grid, and either while both are on.
   - Each shows how many rows it keeps, and is offered while a row matches it or while it is on.
   - They don't depend on the months in view, so scrolling never changes the rows.
+  - They read each person's row as the Draft menu draws it: as drafted, beside live or applied, and as live under Live only.
   - The view and the address keep them, as `over` and `under`.
 - **Capacity:** as the [Domain Model](../domain-model.md#allocation) sets out.
 - **Totals:** a Total, person-months row per group and an Organization, person-months row fixed at the foot, such as 7.5 of 9.
