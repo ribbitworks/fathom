@@ -65,13 +65,7 @@ describe("a person's details", () => {
       within(shown)
         .getAllByRole("heading", { level: 3 })
         .map(({ textContent }) => textContent),
-    ).toEqual([
-      "Details",
-      "Columns",
-      "Reporting",
-      "Feature teams",
-      "Timeline",
-    ]);
+    ).toEqual(["Details", "Columns", "Reporting", "Feature teams", "Timeline"]);
     expect(
       [
         ...within(shown)
