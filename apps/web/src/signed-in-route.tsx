@@ -28,6 +28,7 @@ import { FirstPasswordChange } from "./change-password.tsx";
 import { Layout } from "./layout.tsx";
 import {
   lastViewAddress,
+  lastViewsAhead,
   lastViewsQuery,
   menuChoiceSchema,
   opensLastView,
@@ -138,6 +139,9 @@ export const signedInRoute = createRoute({
   // The notes open beside any page, which every page keeps in its address.
   validateSearch: noteSearch,
   beforeLoad: async ({ context, location }) => {
+    // Read before the first page shows, so it opens on its last view at once; without them, every
+    // page opens on its default.
+    const lastViewsRead = lastViewsAhead(context.queryClient);
     // Checked afresh on every change of page, so an expired session is noticed.
     const session = await context.queryClient.query(sessionQuery);
     if (session === null) {
@@ -151,9 +155,7 @@ export const signedInRoute = createRoute({
     // Every page works out today in Fathom's time zone, as the session has it now.
     setTimeZone(session.settings.timeZone);
     setWorkingDays(session.settings.workingDays);
-    // Read before the first page shows, so it opens on its last view at once; without them, every
-    // page opens on its default.
-    await context.queryClient.query(lastViewsQuery).catch(() => undefined);
+    await lastViewsRead();
     return {
       user: session.user,
       role: session.role,

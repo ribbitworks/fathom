@@ -13,9 +13,12 @@ import {
   fictionalUser,
   gridNow,
   monthsUrl,
+  overviewGreeting,
   planAnswers,
   renderApp,
   serverAnswers,
+  signedIn,
+  signedOut,
 } from "./test-support.tsx";
 
 type Answers = Parameters<typeof serverAnswers>[0];
@@ -368,4 +371,108 @@ describe("Capacity opening on the view it last showed", () => {
       ]).toEqual(["feature-teams", null, null]);
     },
   );
+});
+
+describe("reading the views kept", () => {
+  const callsTo = (fetch: ReturnType<typeof serverAnswers>, url: string) =>
+    fetch.mock.calls.filter(([called]) => called === url);
+
+  it("asks for them beside the session, not once it answers", async () => {
+    // Given a session the server hasn't answered yet
+    let answer: () => void = () => undefined;
+    const answered = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const fetch = serverAnswers({
+      "GET /api/session": async () => {
+        await answered;
+        return session(["people:view"])();
+      },
+      "GET /api/last-views": () =>
+        Response.json({
+          people: { table: "people", definition: { search: "Fictional" } },
+        }),
+      ...onePerson,
+    });
+
+    // When a page opens
+    renderApp("/people");
+
+    // Then the views kept are asked for already, and the page opens on its own once the session
+    // answers
+    await vi.waitFor(() => {
+      expect(callsTo(fetch, "/api/session")).toHaveLength(1);
+    });
+    expect(callsTo(fetch, "/api/last-views")).toHaveLength(1);
+    answer();
+    expect(
+      (
+        await screen.findByRole<HTMLInputElement>("textbox", {
+          name: "Search people",
+        })
+      ).value,
+    ).toBe("Fictional");
+  });
+
+  it("asks for them once, however many pages open", async () => {
+    const fetch = serverAnswers({
+      "GET /api/session": session(["people:view"]),
+      "GET /api/last-views": () => Response.json({}),
+      ...onePerson,
+    });
+    renderApp("/people");
+    await screen.findByRole("textbox", { name: "Search people" });
+
+    await userEvent.click(screen.getByRole("link", { name: "Overview" }));
+
+    expect(await screen.findByText(overviewGreeting)).toBeDefined();
+    expect(callsTo(fetch, "/api/last-views")).toHaveLength(1);
+  });
+
+  it("sends someone to sign in when the views kept find the session has ended", async () => {
+    // Given a session that answers, then ends before the views kept answer
+    let session = signedIn;
+    let sessionAnswered: () => void = () => undefined;
+    const answered = new Promise<void>((resolve) => {
+      sessionAnswered = resolve;
+    });
+    const fetch = serverAnswers({
+      "GET /api/session": () => {
+        const answer = session();
+        sessionAnswered();
+        return answer;
+      },
+      "GET /api/last-views": async () => {
+        await answered;
+        session = signedOut;
+        return signedOut();
+      },
+    });
+
+    // When a page opens
+    renderApp("/people");
+
+    // Then the sign-in page shows, each read again only once as the page is checked afresh
+    expect(
+      await screen.findByRole("heading", { name: "Sign in" }),
+    ).toBeDefined();
+    expect([
+      callsTo(fetch, "/api/session").length,
+      callsTo(fetch, "/api/last-views").length,
+    ]).toEqual([2, 2]);
+  });
+
+  it("sends someone signed out to sign in, asking for the session once", async () => {
+    const fetch = serverAnswers({
+      "GET /api/session": signedOut,
+      "GET /api/last-views": signedOut,
+    });
+
+    renderApp("/people");
+
+    expect(
+      await screen.findByRole("heading", { name: "Sign in" }),
+    ).toBeDefined();
+    expect(callsTo(fetch, "/api/session")).toHaveLength(1);
+  });
 });
