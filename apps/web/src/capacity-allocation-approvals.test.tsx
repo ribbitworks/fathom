@@ -203,7 +203,7 @@ describe("an allocation draft", () => {
     expect(menu.textContent).toContain("Checkout 25% from Mar 2027");
   });
 
-  it("says each of a row's drafts in its menu, and why each was rejected, naming its work", async () => {
+  it("says each of a row's drafts in its menu, only the months it changes, and why each was rejected, naming its work", async () => {
     const rejected = (reason: string) => ({
       state: "rejected" as const,
       reason,
@@ -223,7 +223,8 @@ describe("an allocation draft", () => {
               ...allocation,
               draft: {
                 action: "changed" as const,
-                months: { "2027-03": 25, "2027-04": 50, "2027-05": null },
+                // A quarter in March, then none from April, a month early
+                months: { "2027-03": 25, "2027-04": null },
                 ...rejected("Checkout needs more"),
               },
             }
@@ -240,7 +241,7 @@ describe("an allocation draft", () => {
       "Reason: Checkout: Checkout needs more; Search: Search is done",
     );
     expect(menu.textContent).toContain(
-      "Checkout 25% in Mar 2027; 50% in Apr 2027, by Fictional Manager",
+      "Checkout 25% in Mar 2027; 0% in Apr 2027, by Fictional Manager",
     );
     expect(menu.textContent).toContain("Search taken off");
   });
