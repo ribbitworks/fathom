@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for phrases: their plain text, and their parts marked when shown, one by one or in a run.
+// Tests for phrases: their plain text, their parts marked when shown, one by one or in a run, and a
+// linked value taking its value's weight.
 
-import { render } from "@testing-library/react";
+import { MantineProvider } from "@mantine/core";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { type Phrase, PhraseList, PhraseText, phraseText } from "./phrase.tsx";
+import { testTheme } from "./test-support.tsx";
 
 const renamed: Phrase = [
   { strong: "Name" },
@@ -144,5 +147,24 @@ describe("a phrase", () => {
     expect(container.textContent).toBe(
       "Name from Level to Grade; Required set to Yes",
     );
+  });
+});
+
+describe("a linked value in a phrase", () => {
+  it("inherits its value's weight, as a record's link in a panel does", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <PhraseText
+          phrase={[
+            { strong: "Manager" },
+            { value: "Fictional Manager", onShow: () => undefined },
+          ]}
+        />
+      </MantineProvider>,
+    );
+    expect(
+      screen.getByRole("button", { name: "Fictional Manager" }).style
+        .fontWeight,
+    ).toBe("inherit");
   });
 });
