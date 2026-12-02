@@ -334,9 +334,14 @@ describe("New allocation from a month's cell", () => {
     ).toBe("2027-05");
   });
 
-  it("offers no pencil in a planned hire's months before it's expected", async () => {
+  it("offers no pencil in a planned hire's months before it's expected, nor opens from Enter there", async () => {
     open();
     await grid();
+    act(() => {
+      (recordCell("h-tester", "2027-03") as HTMLElement).focus();
+    });
+    await userEvent.keyboard("{Enter}");
+    expect(screen.queryByRole("region", { name: "New allocation" })).toBeNull();
     const hire = within(rowOf("Payments tester"));
     expect(
       hire.queryByRole("button", {

@@ -85,14 +85,12 @@ td:has(.fillHire) {
 
 /* The pencil over a cell that opens a form, at its right, shown while the cell is pointed at, or has
    focus while no cell is pointed at, so one shows at a time. The cell makes room for it while it
-   shows, as the Name cell does for its controls, so it never covers the value. */
-
+   shows, as the Name cell does for its controls, so it never covers the value. It sits beside the
+   cell's first line, however many lines the cell holds. */
 .cellOpen {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: 2px;
   right: 4px;
-  margin-block: auto;
   opacity: 0;
 }
 
