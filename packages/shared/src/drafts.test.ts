@@ -15,7 +15,10 @@ import {
   planningSettingsId,
   recordRefSchema,
   rejectionRequestSchema,
+  draftKey,
+  draftKeyParts,
   draftKeysOf,
+  draftsAskedOf,
   withNeeded,
   withUsers,
 } from "./drafts.ts";
@@ -197,6 +200,50 @@ describe("the keys of the drafts asked for", () => {
 
   it("names none of the kinds not asked for", () => {
     expect(draftKeysOf({ columns: ["f"] })).toEqual(["field f"]);
+  });
+});
+
+describe("the drafts asked for by their keys", () => {
+  const every = {
+    people: ["p"],
+    plannedHires: ["h"],
+    featureTeams: ["t"],
+    lists: ["l"],
+    choices: ["c"],
+    orders: ["o"],
+    columns: ["f"],
+    records: [
+      { type: "release" as const, id: "10000000-0000-4000-8000-000000000001" },
+    ],
+  };
+
+  it("asks for each key's draft, of every kind, the reverse of their keys", () => {
+    expect(draftsAskedOf(draftKeysOf(every))).toEqual(every);
+  });
+
+  it("gathers several drafts of one kind, and asks for none of the kinds not given", () => {
+    expect(draftsAskedOf(["person p", "person q"])).toEqual({
+      people: ["p", "q"],
+    });
+    expect(draftsAskedOf([])).toEqual({});
+  });
+
+  it("refuses a key of a kind that has no drafts, or a plan record's with no record's identifier", () => {
+    expect(() => draftsAskedOf(["planet p"])).toThrow();
+    expect(() => draftsAskedOf(["release p"])).toThrow();
+  });
+});
+
+describe("a draft's key read back", () => {
+  it("gives its kind and its record's identifier", () => {
+    expect(draftKeyParts(draftKey("feature", "f1"))).toEqual({
+      kind: "feature",
+      id: "f1",
+    });
+  });
+
+  it("gives a key with no identifier as its kind alone", () => {
+    expect(draftKeyParts("person")).toEqual({ kind: "person", id: "" });
   });
 });
 

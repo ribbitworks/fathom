@@ -7,13 +7,20 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { send } from "./test-requests.ts";
+import { send, settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
-// Whatever a test drafted is discarded, however it ended.
+// Whatever a test drafted is discarded, however it ended, and nothing else, so the account's
+// seeded changes stay for the tests after it.
+let noted = new Set<string>();
+
+test.beforeEach(async ({ page }) => {
+  noted = await unpublishedKeys(page);
+});
+
 test.afterEach(async ({ page }) => {
-  await send(page, "POST", "/api/unpublished/discard", {});
+  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
 
 // The seeded hire on Field tools from the month it was expected.

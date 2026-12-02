@@ -2,16 +2,45 @@
 
 // UI tests of acting on a record's own draft from its row's menu and its details panel's menu, on
 // People: publishing a change alone, then discarding it, and cancelling the question for one that
-// goes with another. Each run renames to a name of its own, since taking back a published draft
-// waits, unpublished, until its maker publishes it.
+// goes with another. Each run renames to a name of its own and leaves no change behind.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { draftKey } from "@fathom/shared";
+import {
+  send,
+  settleChangesSince,
+  unpublishedChanges,
+  unpublishedKeys,
+} from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
 const person = "Max Munk";
+
+// However a run ended, the rename it made is taken back and the taking back published, since until
+// then others still see a published rename, and nothing else is published, so the account's seeded
+// changes stay for the tests after it.
+let noted = new Set<string>();
+let renamedId: string | undefined;
+
+test.beforeEach(async ({ page }) => {
+  noted = await unpublishedKeys(page);
+  renamedId = undefined;
+});
+
+test.afterEach(async ({ page }) => {
+  const takenBack = (await unpublishedChanges(page)).some(
+    ({ key, discarded }) =>
+      key === draftKey("person", String(renamedId)) && discarded === true,
+  );
+  if (renamedId !== undefined && !takenBack) {
+    // Refused when the run discarded its unpublished rename itself, which leaves nothing to take back.
+    await send(page, "DELETE", `/api/people/${renamedId}/draft`);
+  }
+  expect(await settleChangesSince(page, noted, "publish")).toBe(true);
+});
 
 function grid(page: Page) {
   return page.getByRole("grid", { name: "People" });
@@ -44,7 +73,15 @@ async function renamed(page: Page): Promise<string> {
   await nameCell(page, person).dblclick();
   const input = grid(page).getByRole("textbox");
   await input.fill(name);
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "PATCH" &&
+      /\/api\/people\/[^/]+$/u.test(new URL(response.url()).pathname),
+  );
   await input.press("Enter");
+  const answer = await saved;
+  expect(answer.ok()).toBe(true);
+  renamedId = new URL(answer.url()).pathname.split("/").at(-1);
   await expect(nameCell(page, name)).toBeVisible();
   return name;
 }

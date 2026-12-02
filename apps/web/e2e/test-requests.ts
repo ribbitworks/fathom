@@ -3,6 +3,11 @@
 // Requests between a UI test's page and the server: those a test sends straight from the page, such
 // as to discard what it drafted, and those the page sends to save a change.
 
+import {
+  draftsAskedOf,
+  unpublishedPublishedSchema,
+  unpublishedSchema,
+} from "@fathom/shared";
 import type { Page } from "@playwright/test";
 
 // A request sent from the page, signed in as it is, answering whether it was done and its body.
@@ -42,4 +47,38 @@ export function changesSent(page: Page): string[] {
       changes.push(`${request.method()} ${path}`);
   });
   return changes;
+}
+
+// The account's unpublished changes, read through the page's context rather than the page, so it
+// works before the page opens Fathom.
+export async function unpublishedChanges(page: Page) {
+  const answer = await page.request.get("/api/unpublished");
+  return unpublishedSchema.parse(await answer.json()).changes;
+}
+
+// The keys of the account's unpublished changes, noted before a test so that afterwards it acts on
+// only the changes it made, leaving the seeded ones for the tests after it. A change is told by its
+// record, so a test's edit to a record the account already had a change to isn't taken as its own.
+export const unpublishedKeys = async (page: Page): Promise<Set<string>> =>
+  new Set((await unpublishedChanges(page)).map(({ key }) => key));
+
+// Publishes or discards the account's unpublished changes made since the keys noted, answering
+// whether every one of them was.
+export async function settleChangesSince(
+  page: Page,
+  noted: ReadonlySet<string>,
+  how: "publish" | "discard",
+): Promise<boolean> {
+  const made = [...(await unpublishedKeys(page))].filter(
+    (key) => !noted.has(key),
+  );
+  if (made.length === 0) return true;
+  const answer = await send(page, "POST", `/api/unpublished/${how}`, {
+    drafts: draftsAskedOf(made),
+  });
+  return (
+    answer.ok &&
+    (how === "discard" ||
+      unpublishedPublishedSchema.parse(answer.body).left === 0)
+  );
 }

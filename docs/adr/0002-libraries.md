@@ -18,6 +18,7 @@
   - 2026-11-24, to adopt Playwright for UI tests, as ADR 0013 sets out
   - 2026-11-26, to ship github-slugger in the browser, where the Overview links to Help pages' headings by their anchors
   - 2026-11-27, to add jscpd, which fails a change that copies a block of code
+  - 2026-12-01, to bring Renovate's minor and patch updates once a month, in one pull request, after 14 days, and its major updates after 30 days, once approved on the dependency dashboard, with the container images' and Node.js's patch and digest updates at once
 
 ## Context
 
@@ -103,9 +104,10 @@ Better Auth settings Fathom's security relies on:
   - **Alpine:** Alpine was chosen over Debian because its known vulnerabilities all have fixes available.
   - **One Dockerfile:** Development, tests, the security report, and production all build the image from the same Dockerfile.
 - **Sorting:** The database sorts text with ICU's international rules, set when the database is created because it cannot be changed afterwards. When an image update changes the ICU version, affected indexes must be rebuilt (`REINDEX`) and the collation version refreshed (`ALTER DATABASE ... REFRESH COLLATION VERSION`).
-- **Dependency updates:** Renovate, as the Renovate GitHub App on the repository, opens one pull request each week for the minor and patch updates of npm packages, and one for each other update, such as a major release or a container image.
+- **Dependency updates:** Renovate, as the Renovate GitHub App on the repository, opens one pull request on the first Monday of each month for every minor, patch and digest update, of npm packages, container images, pnpm and Node.js alike, released at least 14 days before.
+  - **Major updates:** Each waits 30 days from its release, then for approval on the dependency dashboard before its pull request opens.
   - **Pull request text:** Its commit messages and descriptions follow the Commit Message Rules, and each description ends with Renovate's own controls, such as the box that rebases it.
-  - **Priority:** Security fixes, and PostgreSQL's minor, patch and image updates, come first, without the seven-day wait or the limits on how many pull requests are open.
+  - **Priority:** Security fixes, the container images' and Node.js's patch and digest updates, and PostgreSQL's minor releases come at once, each in its own pull request, without the wait, the monthly schedule or the limits on how many pull requests are open. An image's fixes never come as a security alert, so they would otherwise miss the deadline for a critical fix.
   - **Review:** Renovate's updates are reviewed like any other change.
 
 ## Consequences
