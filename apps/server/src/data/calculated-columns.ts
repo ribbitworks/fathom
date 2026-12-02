@@ -1,14 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The columns a calculated column works out from: each a Date or Duration column on its own table,
-// or on People its own Start or End date, live once the calculated column is, none removed while a
-// calculated column uses it, and none of a stricter class than the calculated column, whose values
-// would show theirs. Part of the data access layer.
+// The columns a calculated column works out from, and the classes they keep it in. Part of the
+// data access layer.
 
 import {
-  builtInColumnNames,
+  builtInDayOf,
   type ClassifiedField,
   type ColumnTable,
+  classifiedFieldNames,
   classNames,
   columnsUsed,
   type DataClasses,
@@ -28,6 +27,7 @@ import {
   readColumnsState,
 } from "./column-state.ts";
 import { typeOf } from "./column-types.ts";
+import { lockDrafts } from "./drafts.ts";
 import type { Recorded } from "./draft-records.ts";
 
 const calculationOf = (field: Recorded) =>
@@ -123,12 +123,43 @@ export function refuseUnapprovedInputs(
 
 const looser = (one: Tier, other: Tier) => mostSensitive([one, other]) !== one;
 
-// The name and class of one of People's own dates, by its key, which is its detail's.
-const builtInInput = (key: string, dataClasses: DataClasses) => ({
-  name: builtInColumnNames.get(key),
-  // A built-in day's key is its classified detail's.
-  tier: dataClasses[key as ClassifiedField],
-});
+// The refusals of a class gap: a calculated column looser than an input, or an input moved past a
+// calculated column that works out from it.
+const needsStricter = (input: string, tier: Tier, field: unknown) =>
+  new BadRequestError(
+    // The class is always one of the fixed classes.
+    // eslint-disable-next-line security/detect-object-injection
+    `${input} is ${classNames[tier]}, so ${String(field)} needs that class or a stricter one`,
+  );
+
+function refuseLooserUser(
+  state: ColumnsState,
+  id: string,
+  input: string,
+  to: Tier,
+) {
+  const user = usersOf(state, id).find((version) =>
+    looser(columnTier(state, version), to),
+  );
+  if (user !== undefined) {
+    throw new ConflictError(
+      `${String(user.name)} works out from ${input}, so give ${String(user.name)} that class first`,
+    );
+  }
+}
+
+// A calculation's input by name and class: People's own date as the Data classes page names it, or
+// the column as its drafts make it; none for a column gone.
+function inputOf(state: ColumnsState, used: string, dataClasses: DataClasses) {
+  if (isBuiltInDay(used)) {
+    const { detail, tier } = builtInDayOf(used, dataClasses);
+    return { name: detail, tier };
+  }
+  const version = draftedField(state, used);
+  return (
+    version && { name: String(version.name), tier: columnTier(state, version) }
+  );
+}
 
 // Refuses a column's class where a calculated column would show values of a stricter class than
 // its own: one of the column's own inputs, People's own dates among them, or the column itself,
@@ -142,47 +173,26 @@ export function refuseClassGap(
   const tier = columnTier(state, field);
   const calculation = calculationOf(field);
   for (const used of calculation === null ? [] : columnsUsed(calculation)) {
-    if (isBuiltInDay(used)) {
-      const input = builtInInput(used, dataClasses);
-      if (looser(tier, input.tier)) {
-        throw new BadRequestError(
-          `${String(input.name)} is ${classNames[input.tier]}, so ${String(field.name)} needs that class or a stricter one`,
-        );
-      }
-      continue;
-    }
-    const input = draftedField(state, used);
-    if (input !== undefined && looser(tier, columnTier(state, input))) {
-      throw new BadRequestError(
-        `${String(input.name)} is ${classNames[columnTier(state, input)]}, so ${String(field.name)} needs that class or a stricter one`,
-      );
+    const input = inputOf(state, used, dataClasses);
+    if (input !== undefined && looser(tier, input.tier)) {
+      throw needsStricter(input.name, input.tier, field.name);
     }
   }
-  const user = usersOf(state, id).find((version) =>
-    looser(columnTier(state, version), tier),
-  );
-  if (user !== undefined) {
-    throw new ConflictError(
-      `${String(user.name)} works out from ${String(field.name)}, so give ${String(user.name)} that class first`,
-    );
-  }
+  refuseLooserUser(state, id, String(field.name), tier);
 }
 
 // Refuses moving one of People's own dates to a class stricter than a calculated column that works
-// out from it, which would then show its values to readers who can't see them.
+// out from it, which would then show its values to readers who can't see them. Drafting and
+// approving columns take the drafts' lock, so neither passes beside the move.
 export async function refuseBuiltInDayClass(
   transaction: Transaction,
-  key: string,
+  key: ClassifiedField,
   to: Tier,
 ): Promise<void> {
   if (!isBuiltInDay(key)) return;
+  await lockDrafts(transaction);
   const state = await readColumnsState(transaction);
-  const user = usersOf(state, key).find((version) =>
-    looser(columnTier(state, version), to),
-  );
-  if (user !== undefined) {
-    throw new ConflictError(
-      `${String(user.name)} works out from ${String(builtInColumnNames.get(key))}, so give ${String(user.name)} that class first`,
-    );
-  }
+  // The key is always one of the fixed dates.
+  // eslint-disable-next-line security/detect-object-injection
+  refuseLooserUser(state, key, classifiedFieldNames[key], to);
 }

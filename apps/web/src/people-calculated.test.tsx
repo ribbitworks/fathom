@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for calculated columns on People, with the server's responses simulated: a Calculated
-// date's day, or its offset before its start has a day, a person's own Start among its starts; a Calculated duration's span, in the unit
-// shown, and a warning where it runs backwards; both read only; and the New column dialog's Start,
-// Add and End.
+// Tests for calculated columns on People, with the server's responses simulated: their cells,
+// from Date and Duration columns and a person's own Start, and the New column dialog.
 
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";

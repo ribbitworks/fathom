@@ -4,7 +4,8 @@
 // give, and a fixed duration refused.
 
 import { describe, expect, it } from "vitest";
-import { defaultClasses, type Field } from "@fathom/shared";
+import { defaultClasses, type Field, type Permission } from "@fathom/shared";
+
 import {
   calculationFrom,
   classWithPicks,
@@ -15,6 +16,9 @@ import {
   peopleOwnDays,
   picksOf,
 } from "./calculation-fields.tsx";
+
+// A reader who sees Personal and Confidential data.
+const seesAll: Permission[] = ["personal:view", "confidential:view"];
 
 const award = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f60";
 const after = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f62";
@@ -120,19 +124,24 @@ describe("the class a calculated column takes", () => {
   });
 
   it("takes the class of People's own date picked, such as a Personal Start", () => {
-    const days = peopleOwnDays({ ...defaultClasses, startDate: "personal" });
+    const days = peopleOwnDays(
+      { ...defaultClasses, startDate: "personal" },
+      seesAll,
+    );
     const picks = { ...noPicks, start: "startDate", second: "length" };
     expect(classWithPicks("general", picks, [], days)).toBe("personal");
   });
 });
 
 describe("People's own dates", () => {
-  it("are named as their columns are, in their details' classes", () => {
-    expect(
-      peopleOwnDays({ ...defaultClasses, endDate: "confidential" }),
-    ).toEqual([
+  it("are named as their columns are, in their details' classes, those the reader sees", () => {
+    const classes = { ...defaultClasses, endDate: "confidential" } as const;
+    expect(peopleOwnDays(classes, seesAll)).toEqual([
       { value: "startDate", label: "Start", tier: "personal" },
       { value: "endDate", label: "End", tier: "confidential" },
+    ]);
+    expect(peopleOwnDays(classes, ["personal:view"])).toEqual([
+      { value: "startDate", label: "Start", tier: "personal" },
     ]);
   });
 
@@ -141,7 +150,11 @@ describe("People's own dates", () => {
       start: { column: "startDate" },
       end: { column: "endDate" },
     } as const;
-    const picks = picksOf(calculation, [], peopleOwnDays(defaultClasses));
+    const picks = picksOf(
+      calculation,
+      [],
+      peopleOwnDays(defaultClasses, seesAll),
+    );
     expect(calculationFrom("calculated_duration", picks)).toEqual(calculation);
     expect(columnsPicked(picks)).toEqual(["startDate", "endDate"]);
   });
