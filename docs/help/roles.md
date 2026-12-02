@@ -13,7 +13,7 @@ The **Roles** page lists the roles accounts can hold, and what each one lets its
 
 ## See What a Role Gives
 
-The table shows each role's **Role**, **Description** and **Accounts**, how many active accounts hold it. To see a role's details, point at its row and select the details button at the right of its **Role**. They open in a panel beside the table: its description, the accounts holding it, each opening its details on **Accounts**, and the grid of what it grants. To change the role, select **Edit…** under the grid.
+The table shows each role's **Role**, **Description** and **Accounts**, how many active accounts hold it. To see a role's details, point at its row and select the details button at the right of its **Role**. They open in a panel beside the table: its description, the accounts holding it, each opening its details on **Accounts**, and the grid of what it grants. If you may change roles, select **Edit…** under the grid to change it.
 
 For the summary too, select **View…** in the role's **⋯** menu. If you may change roles, select **Edit…** instead.
 

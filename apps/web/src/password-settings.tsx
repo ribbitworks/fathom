@@ -159,7 +159,13 @@ function KindsChoice({
     >
       <Stack gap="xs" mt="xs">
         {characterKinds.map((kind) => (
-          <Checkbox key={kind.type} value={kind.type} label={kindLabel(kind)} />
+          // A group read only doesn't make its boxes read only, so each says so itself.
+          <Checkbox
+            key={kind.type}
+            value={kind.type}
+            label={kindLabel(kind)}
+            readOnly={readOnly}
+          />
         ))}
       </Stack>
     </Checkbox.Group>

@@ -44,8 +44,9 @@ import { PageHeader } from "./page-header.tsx";
 import classes from "./pages.module.css";
 import { LiveRecordGrid } from "./live-record-grid.tsx";
 import { Effects, Summary } from "./roles-consequences.tsx";
+import { focusSoon } from "./focus.ts";
 import { recordMenu } from "./row-menus.tsx";
-import { RolePanel, rolePanelId } from "./roles-panel.tsx";
+import { roleEditButtonId, RolePanel, rolePanelId } from "./roles-panel.tsx";
 import {
   type RoleAction,
   roleActions,
@@ -481,7 +482,9 @@ export function RolesPage({
         onEdit={
           canEdit
             ? () => {
-                open(roleItem("edit").dialog(row.role));
+                open(roleItem("edit").dialog(row.role), () => {
+                  focusSoon(roleEditButtonId);
+                });
               }
             : undefined
         }

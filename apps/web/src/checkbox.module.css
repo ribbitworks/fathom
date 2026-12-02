@@ -1,5 +1,9 @@
-/* A tick box that can't be changed, such as a role's grants in its details, keeps the arrow over it
-   and its label, as any value read only does, rather than a hand or a no-entry sign. */
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Every tick box, through the theme. */
+
+/* Mantine shows a hand over a tick box, and a no-entry sign over a greyed one, even when it can't
+   be changed; one read only keeps the arrow over it and its label, as any value read only does. */
 .root:has(input[readonly]) .input,
 .root:has(input[readonly]) .label {
   cursor: default;
