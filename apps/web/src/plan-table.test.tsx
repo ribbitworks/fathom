@@ -2,14 +2,15 @@
 
 // Tests for what the plan's tables share: their records as they are live.
 
-import type { Customer } from "@fathom/shared";
+import type { Customer, Proposal } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   identified,
   keptMilestonesReason,
   livePlanRecords,
 } from "./plan-table.tsx";
-import { recordDraft } from "./test-support.tsx";
+import { proposal } from "./test-projects-page.tsx";
+import { featureDraft, recordDraft } from "./test-support.tsx";
 
 describe("the plan's records as they are live", () => {
   const record = (more: object) =>
@@ -31,6 +32,25 @@ describe("the plan's records as they are live", () => {
       { id: "c3", name: "Now", draft: undefined },
       { id: "c4", name: "Before", draft: undefined },
     ]);
+  });
+
+  it("gives a proposal its live values back, in its own fields and its added columns", () => {
+    // Given a proposal whose draft renames it and changes a value in an added column
+    const drafted: Proposal = proposal({
+      name: "Drafted",
+      values: { c1: ["drafted"] },
+      draft: featureDraft({
+        changed: ["name", "c1"],
+        live: { name: "Live", values: { c1: ["live"] } },
+      }),
+    });
+
+    // When it is shown as it is live
+    const [live] = livePlanRecords([drafted]);
+
+    // Then both have their live values back
+    expect(live).toMatchObject({ name: "Live", values: { c1: ["live"] } });
+    expect(live?.draft).toBeUndefined();
   });
 });
 

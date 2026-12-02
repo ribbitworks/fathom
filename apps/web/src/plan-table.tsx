@@ -3,28 +3,38 @@
 // What the plan's tables share: their columns, the words for their records, and the table itself.
 
 import {
+  type Activity,
   type Choice,
   type Customer,
   activityColumnKeys,
   draftRemoves,
+  type Feature,
   featureColumnKeys,
   type Meaning,
   planColumnNames,
+  type PlanTable,
   type Project,
   projectLengths,
   type Proposal,
+  proposalColumnKeys,
   type RecordKeyOf,
   removalRejected,
   removedWhenApplied,
   type Show,
 } from "@fathom/shared";
 import { Fragment, type ReactNode } from "react";
-import type { AddedColumns } from "./added-columns.ts";
-import { cellKinds } from "./cell-kinds.tsx";
+import {
+  addedColumn,
+  type AddedColumns,
+  cellRequest,
+  drawnFields,
+} from "./added-columns.ts";
+import { type CellChange, cellKinds } from "./cell-kinds.tsx";
 import type { DraftField } from "./draft-details.tsx";
 import { noDrafts } from "./drafts.ts";
 import { choice, offered } from "./lists.ts";
 import {
+  holdsValues,
   isPlanned,
   type PlanRecord,
   type PlanRecordKind,
@@ -40,7 +50,7 @@ import {
   DraftedPartItem,
   useDraftView,
 } from "./status-mark.tsx";
-import { fieldColumn } from "./grid-columns.tsx";
+import { fieldColumn, inOrder } from "./grid-columns.tsx";
 import { changedIn } from "./grid-drafts.ts";
 import {
   liveRecordsBy,
@@ -49,8 +59,10 @@ import {
 } from "./live-records.ts";
 import {
   type Column,
+  type ColumnGroup,
   generalExport,
   type GridRecord,
+  inGroupOrder,
   type NamingPart,
   type RecordTable,
   type RowGrouping,
@@ -67,26 +79,61 @@ const withLiveDates = <Rec extends PlanRecord>(record: Rec): Rec =>
     ? { ...record, dates: record.liveDates }
     : record;
 
-// What a feature's or an activity's draft names that is its own, rather than an added column's.
-const plannedDetailKeys: readonly string[] = [
-  ...new Set([...featureColumnKeys, ...activityColumnKeys, "targetStreamId"]),
+// What a draft of a record holding added columns' values names that is its own, rather than an added
+// column's.
+const ownDetailKeys: readonly string[] = [
+  ...new Set([
+    ...featureColumnKeys,
+    ...activityColumnKeys,
+    "targetStreamId",
+    ...proposalColumnKeys,
+    "removalReasons",
+  ]),
 ];
 
-// Records as they are live, without drafts: those only drafted to be added are left out, each
-// field a draft changes has its live value back, and planned work is staffed as allocations are
-// live.
+// Planned work is staffed as allocations are live.
+const withLiveStaffing = <Rec extends PlanRecord>(record: Rec): Rec =>
+  isPlanned(record) ? { ...record, staffed: record.staffedLive } : record;
+
+// Records as they are live, without drafts: those only drafted to be added are left out, and each
+// field a draft changes, an added column's too, has its live value back.
 export function livePlanRecords<Rec extends PlanRecord>(
   records: readonly Rec[],
 ): Rec[] {
   return records.flatMap((record) =>
-    isPlanned(record)
-      ? (liveRecordsOf([record], plannedDetailKeys).map((planned) => ({
-          ...planned,
-          staffed: planned.staffedLive,
-        })) as Rec[])
+    holdsValues(record)
+      ? (liveRecordsOf([record], ownDetailKeys) as Rec[]).map(withLiveStaffing)
       : liveRecordsBy([withLiveDates(record)], withLiveFields),
   );
 }
+
+// A record of a table taking added columns.
+export type Valued = Feature | Activity | Proposal;
+
+// A table's columns: its own in its details' groups' order, then those added to it in the order the
+// server keeps.
+export function inGroupsThenAdded<Rec extends Valued>(
+  builtIn: readonly Column<Rec, PlanChange>[],
+  groups: readonly ColumnGroup[],
+  { fields, lists, order, linkable }: AddedColumns,
+): Column<Rec, PlanChange>[] {
+  return [
+    ...inGroupOrder(builtIn, groups),
+    ...inOrder(
+      drawnFields(fields).map((added) =>
+        addedColumn<Rec, CellChange>(added, lists, fields, linkable),
+      ),
+      order,
+    ),
+  ];
+}
+
+// The request a new row of a table taking added columns makes, from the changes its columns' values
+// save.
+export const valuedRequest = (changes: PlanChange[]): PlanChange => ({
+  ...merged(changes),
+  ...cellRequest(changes),
+});
 
 type Kinds =
   "text" | "date" | "month" | "number" | "choice" | "link" | "note" | "flag";
@@ -199,18 +246,17 @@ export function draftFieldsOf<Rec extends GridRecord, Change>(
     }));
 }
 
-// What an export of each kind's table is recorded as: those of planned work, so their added
+// What an export of each kind's table is recorded as: those taking added columns, so their added
 // columns' classes are checked; the plan's other tables are General and record nothing.
-const exportedAs: Readonly<
-  Record<PlanRecordKind, { recordedAs?: "features" | "activities" }>
-> = {
-  customer: generalExport,
-  project: generalExport,
-  proposal: generalExport,
-  milestone: generalExport,
-  feature: { recordedAs: "features" },
-  activity: { recordedAs: "activities" },
-};
+const exportedAs: Readonly<Record<PlanRecordKind, { recordedAs?: PlanTable }>> =
+  {
+    customer: generalExport,
+    project: generalExport,
+    proposal: { recordedAs: "proposals" },
+    milestone: generalExport,
+    feature: { recordedAs: "features" },
+    activity: { recordedAs: "activities" },
+  };
 
 const drafts = (type: PlanRecordKind) => (ids: string[]) => ({
   ...noDrafts(),
@@ -264,8 +310,9 @@ export function planTable<Rec extends PlanRecord, Request>({
     label,
     one,
     noun,
-    // The plan's records are General, and so are Features' added columns, so exporting them asks
-    // nothing; Features is named for recording all the same, so no classified column escapes it.
+    // The plan's records are General, and so are the columns added to its tables, so exporting them
+    // asks nothing; a table taking added columns is named for recording all the same, so no
+    // classified column escapes it.
     // The kind is always one of the fixed kinds above.
     // eslint-disable-next-line security/detect-object-injection
     exported: exportedAs[type],

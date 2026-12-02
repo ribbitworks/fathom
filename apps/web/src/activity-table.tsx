@@ -16,16 +16,16 @@ import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import {
   field,
   projectColumn,
+  inGroupsThenAdded,
   newKind,
   type PlanChange,
   planTable,
+  valuedRequest,
   wordsOf,
   savedKind,
 } from "./plan-table.tsx";
 import {
   byNeededBy,
-  inGroupsThenAdded,
-  plannedRequest,
   planningColumns,
   staffedColumnKey,
 } from "./planning-columns.tsx";
@@ -150,7 +150,7 @@ export function activityTable(
       columns: (shown) =>
         activityColumns(choices, { shown, editsFeatureTeams }),
       groupings: [byNeededBy, ...byListed],
-      request: (changes) => plannedRequest(changes) as ActivityFields,
+      request: (changes) => valuedRequest(changes) as ActivityFields,
       showDetails: onOpen,
     }),
     recordProblem: (values, _others, changed) =>

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The plan as the Projects, Features and Activities pages show it while a change to its records is
-// saved.
+// The plan as the Projects, Features and Activities pages show it while a change to its records or
+// the columns added to its tables is saved.
 
 import {
   type ColumnValueMap,
   type PlanColumns,
+  planColumnsOf,
+  type PlanTable,
   noColumnValues,
   type ProjectPlan,
 } from "@fathom/shared";
@@ -22,21 +24,19 @@ import {
 } from "./projects.ts";
 import { operationsOf } from "./plan-record-operations.ts";
 
-// The plan with the columns of one of its tables of planned work changed.
-const withPlannedColumns =
-  (key: "featureColumns" | "activityColumns") =>
+// The plan with the columns added to one of its tables changed.
+export const withPlanColumns =
+  (table: PlanTable) =>
   (
     plan: ProjectPlan,
     change: (columns: PlanColumns) => Partial<PlanColumns>,
-  ): ProjectPlan => ({
-    ...plan,
-    // The key is always one of the two fixed ones.
+  ): ProjectPlan => {
+    // The table is always one of the fixed tables.
     // eslint-disable-next-line security/detect-object-injection
-    [key]: { ...plan[key], ...change(plan[key]) },
-  });
-
-export const withFeatureColumns = withPlannedColumns("featureColumns");
-export const withActivityColumns = withPlannedColumns("activityColumns");
+    const key = planColumnsOf[table];
+    // eslint-disable-next-line security/detect-object-injection
+    return { ...plan, [key]: { ...plan[key], ...change(plan[key]) } };
+  };
 
 // A draft waiting for the server to save it, holding no live values; one of a record holding added
 // columns' values holds none of those either.

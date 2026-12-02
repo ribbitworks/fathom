@@ -15,6 +15,8 @@ import {
 } from "./project-grids.tsx";
 import { planNodes } from "./projects.ts";
 import { usedRecords } from "./record-drafts.ts";
+import { size, sizes } from "./test-feature-columns.tsx";
+import { proposal } from "./test-projects-page.tsx";
 import {
   choices,
   feature,
@@ -374,6 +376,26 @@ describe("what a draft changes, in words", () => {
         },
       },
     ]);
+  });
+
+  it("names a change to a proposal's added column", () => {
+    const shown = choices({
+      proposalColumns: {
+        fields: [{ ...size, table: "proposals" }],
+        order: [size.id],
+        lists: [{ ...sizes, visibility: "general" }],
+      },
+    });
+    expect(
+      planDraftFields(
+        "proposal",
+        proposal({
+          values: { [size.id]: [String(sizes.choices[0]?.id)] },
+          draft: featureDraft({ changed: [size.id] }),
+        }),
+        shown,
+      ).map(({ field }) => field),
+    ).toEqual([{ field: "Fictional Size", oldValue: [], newValue: ["Small"] }]);
   });
 
   it("names a customer's and a milestone's changes, and takes the live value as none when missing", () => {

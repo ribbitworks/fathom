@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/projects.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Projects, Proposals, Customers and Milestones
@@ -21,6 +21,7 @@ Verifies the Projects page:
 - The projects, proposals and features each customer's row and details list.
 - A project's activities, and adding one from its details.
 - Adding a customer, a project and a feature from a record's pickers and details.
+- A column added to Proposals, filled in, and approved with the proposal.
 
 [Drafts of Projects, Proposals, Customers and Milestones](project-drafts-manual-test.md) verifies adding a customer, a proposal and a project with milestones, and approving, changing and removing them.
 
@@ -34,10 +35,11 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 - **Team Member:** `team.member@fathom.test`
 - **Product Manager:** `product.manager@fathom.test`
+- **Project Manager:** `project.manager@fathom.test`
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes) and [Publish](manual-test-basics.md#publish).
 
 ## Terms
 
@@ -501,3 +503,63 @@ Covered by [PROJ-01](#proj-01-a-team-member-sees-the-projects-read-only).
   - **Notes:**
 
 **Afterwards:** Run Discard the Unpublished Changes.
+
+### PROJ-21: The Product Manager Adds a Column to Proposals and Fills It
+
+**Account:** Product Manager, `product.manager@fathom.test`, the account PROJ-20 ended with.
+
+**Preconditions:** **Projects** page open, **Proposals** tab chosen.
+
+- [ ] `56C6` Select **New column**, at the right of the page's heading.
+  - **Expected:**
+    - The **New column** dialog opens.
+    - **Type** reads **Text**.
+  - **Notes:**
+
+- [ ] `7D90` Type `Fictional Region` in **Name**.
+  - **Expected:** **Name** holds `Fictional Region`.
+  - **Notes:**
+
+- [ ] `B079` Select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - A `Fictional Region` column is added at the right end of the table, after **Features**.
+    - A hollow yellow dot is before `Fictional Region` in its header.
+  - **Notes:**
+
+- [ ] `A039` Select the `Fictional Region` cell of 'Harbour Cranes Upgrade', type `North Sea` and press Enter.
+  - **Expected:** The cell reads `North Sea`, with a hollow yellow dot before it.
+  - **Notes:**
+
+- [ ] `B3E8` Point at 'Harbour Cranes Upgrade' and select the details button at the right of its **Name** cell.
+  - **Expected:**
+    - The side panel opens, headed 'Harbour Cranes Upgrade'.
+    - Its first section is headed **Details**, and runs from **Name** to **Features**.
+    - The next section is headed **Columns**, with **Fictional Region** reading `North Sea`.
+  - **Notes:**
+
+- [ ] `D2F3` Run Publish.
+  - **Expected:**
+    - The dot before `Fictional Region` in its header is filled yellow.
+    - The dot before `North Sea` is filled yellow.
+  - **Notes:**
+
+### PROJ-22: The Project Manager Approves a Proposal With Its New Column
+
+**Account:** Project Manager, `project.manager@fathom.test`, changed from PROJ-21.
+
+**Preconditions:** Signed in with this account. **Projects** page open, **Proposals** tab chosen.
+
+- [ ] `2A3D` In the ⋯ menu of 'Harbour Cranes Upgrade', select **Approve draft…**.
+  - **Expected:**
+    - A dialog asks "Approve 1 draft?"
+    - Under "Also approves the drafts these depend on:", it lists "the column Fictional Region".
+  - **Notes:**
+
+- [ ] `CAA0` Select **Approve** in the dialog.
+  - **Expected:**
+    - The `Fictional Region` header has no dot.
+    - The `Fictional Region` cell of 'Harbour Cranes Upgrade' reads `North Sea`, with no dot.
+  - **Notes:**
+
+**Afterwards:** Run Restore the Seed Data.

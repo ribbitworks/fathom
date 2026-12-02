@@ -21,6 +21,7 @@ import {
   fictionalStream,
   quarters,
 } from "./test-releases.ts";
+import { size, sizes } from "./test-feature-columns.tsx";
 import {
   bodyOf,
   noPlanColumns,
@@ -210,6 +211,18 @@ describe("the columns added to the plan's tables", () => {
         activityColumns: columns([teamsList, sitesList]),
       }).lists,
     ).toEqual([teamsList, sitesList]);
+  });
+
+  it("holds every table's columns, Proposals' among them", () => {
+    const list = { ...sizes, visibility: "general" as const };
+    const tier = { ...size, id: "c2", table: "proposals" as const };
+    expect(
+      allPlanColumns({
+        featureColumns: { fields: [size], order: [], lists: [list] },
+        activityColumns: noPlanColumns,
+        proposalColumns: { fields: [tier], order: [], lists: [list] },
+      }),
+    ).toEqual({ fields: [size, tier], lists: [list] });
   });
 });
 

@@ -315,6 +315,7 @@ export const choices = (more: Partial<TableChoices> = {}): TableChoices => ({
   releases: [],
   featureColumns: noPlanColumns,
   activityColumns: noPlanColumns,
+  proposalColumns: noPlanColumns,
   drafted: { projects: [], proposals: [], features: [] },
   ...more,
 });

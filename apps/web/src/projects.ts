@@ -483,6 +483,7 @@ export interface TableChoices {
   activities?: readonly Activity[] | undefined;
   featureColumns: PlanColumns;
   activityColumns: PlanColumns;
+  proposalColumns: PlanColumns;
   // The records with their drafts, whatever the view, which mark the records each lists, or the
   // features a project or proposal names, as each draft adds or takes them away.
   drafted: {
@@ -629,7 +630,7 @@ export function releaseOfCycle(
 }
 
 export const tableChoices = (
-  plan: PlanLists & Pick<ProjectPlan, "featureColumns" | "activityColumns">,
+  plan: PlanLists & PlanTablesColumns,
   picks: PlanChoices,
   streams: readonly ReleaseStream[],
   effortConversions?: EffortConversions,
@@ -660,6 +661,7 @@ export const tableChoices = (
   features: plan.features,
   featureColumns: plan.featureColumns,
   activityColumns: plan.activityColumns,
+  proposalColumns: plan.proposalColumns,
   drafted: {
     projects: plan.projects,
     proposals: plan.proposals,

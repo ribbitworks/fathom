@@ -62,6 +62,26 @@ You're done when the record's details are open beside the table.
 
 You're done when the changed value shows a hollow dot.
 
+### Add a Column to Proposals
+
+You can add your own columns to **Proposals** if your role edits the plan and sees people, such as the Product Manager's or the Project Manager's. Everyone who sees the plan sees them.
+
+1. Select the **Proposals** tab.
+1. Select **New column**, at the right of the page's heading.
+1. Type the column's **Name**.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Web link** or **Note**. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, and [People](people.md#tick-a-box) for ticking a box.
+1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
+1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees the plan sees these columns.
+1. If the list you need isn't there, choose **New list**, last under **List**, instead. Give the list a name, then type each choice in the row that starts with **+** under **Choices**, pressing Enter after each. The new list is approved with the column.
+1. Unless it's a **Checkbox** column, tick **Required** if every proposal must have a value in it.
+1. Select **Add column**.
+
+You can fill the new column's cells straight away. A proposal's details show its added columns under **Columns**. Whoever approves the plan approves Proposals' columns too, with any list made with **New list**, and a proposal filled in a new column is approved with it.
+
+To change or remove a column later, select its heading, then **Edit column…**. The same menu has **Copy link**, which copies a link that opens the column on **Proposals**.
+
+You're done when the new column shows in the table, with a hollow dot until you publish it.
+
 ### Choose the Features a Project Needs
 
 1. Select the project's **Features** cell, and press Enter.

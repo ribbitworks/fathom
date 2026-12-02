@@ -32,6 +32,10 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 - **Show on Milestones:** a project's row menu opens the Milestones tab filtered to it.
 - **Activities column:** for those who see features, names each project's activities on one line, cut short, every name in its tip; read only, since an activity moves on [Activities](activities.md).
 - **New:** a form in the side panel; Project starts as the one the table is filtered to.
+- **Proposals' added columns:** Proposals' own, after its built-in columns, added with New column at the right of the heading, for those who edit the plan and see people, in the shared column dialog, with New list last in a choice column's List picker.
+  - **Like Features' and Activities':** searched, sorted, filtered, broken down by Metrics, exported and drafted as any added column, and filled in New proposal.
+  - **Approval:** by those who approve the plan, with any list made with New list; a proposal filled in a column only drafted to be added is approved with it.
+  - **Links:** a column's link opens the Proposals tab with the column's menu open.
 
 ## Record Details
 
@@ -44,6 +48,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 - **Activities:** for those who see features, a project's Activities row lists them one to a line, folded past the first five, each opening on [Activities](activities.md), or None. An activity a draft adds to the project, or takes from it, carries that draft's mark, as the Draft view shows it, as a milestone does in Milestones.
   - **Show on Activities:** whenever the project has an activity, the row's name, Activities, is a link opening Activities filtered to the project, read as "Activities, show on Activities"; the project's ⋯ menu, on its row and in its details, offers Show on Activities too, whenever the link shows.
   - **Add activity:** under the list for those who edit features, opening New activity stacked under the project's details, on Projects, with the project set, as [Adding from a record's details](../../standards/ui-conventions/entering-and-saving.md#choices) sets out; once added, the details list it, and focus goes back to Add activity.
+- **A proposal:** Name to Features under Details, then Columns, the added ones.
 - **A proposal's Features:** in its details, Choose features and New feature sit under the list, in place of the row's pencil, as [Actions on a list in a panel](../../standards/ui-conventions/pages-and-panels.md#panels) sets out. Choose features opens the picker the pencil opened. New feature, shown only to a role that may add features, opens the New feature form stacked under the details; the feature is added as a draft and linked as a draft of the proposal that uses it, so the two are approved together. The proposal's Features cell offers New feature in its picker too.
   - **Show on Features:** whenever the proposal names a feature, the row's name, Features, is a link opening Features filtered to the proposal, read as "Features, show on Features", as the proposal's ⋯ menu's Show on Features does.
 

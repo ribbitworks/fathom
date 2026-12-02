@@ -24,12 +24,14 @@ import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import {
   customersColumn,
   field,
+  inGroupsThenAdded,
   namersColumn,
   newKind,
   type PlanChange,
   planTable,
   removeTurnedOffBy,
   savedKind,
+  valuedRequest,
   wordsOf,
 } from "./plan-table.tsx";
 import {
@@ -41,8 +43,6 @@ import {
 import { type RowGroup, rankOfNone } from "./row-groups.ts";
 import {
   byNeededBy,
-  inGroupsThenAdded,
-  plannedRequest,
   planningColumns,
   staffedColumnKey,
 } from "./planning-columns.tsx";
@@ -263,7 +263,7 @@ export function featureTable(
       byNeededBy,
       ...byListed,
     ],
-    request: (changes) => plannedRequest(changes) as FeatureFields,
+    request: (changes) => valuedRequest(changes) as FeatureFields,
     showDetails: onOpen,
     // Allocations keep a feature first, as the server checks them first.
     removeTurnedOff: (feature) =>
