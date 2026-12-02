@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for Duration columns, against a migrated PostgreSQL server: adding them with the unit a bare
-// number takes, a required one refusing none, and a length not whole, too long or in no known unit
-// refused; with what every type of column shares, for people, planned hires, features, activities,
-// undo, the change history, and who sees a Personal or Confidential column.
+// Tests for Duration columns against a migrated PostgreSQL server: added with their unit, kept once
+// approved, required, lengths refused, and what every type of column shares.
 
 import type { Field } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";

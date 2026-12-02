@@ -61,7 +61,11 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** It offers **Calendar days**, **Working days**, **Weeks** and **Months**, in that order.
   - **Notes:**
 
-- [ ] `1D50` Choose **Weeks**, type `Notice` in **Name**, and select **Add column**.
+- [ ] `1D50` Close the list, and type `Notice` in **Name**.
+  - **Expected:** **Name** holds `Notice`, and **Unit** still reads **Weeks**.
+  - **Notes:**
+
+- [ ] `FB88` Select **Add column**.
   - **Expected:**
     - The dialog closes.
     - A **Notice** column is at the right end of the table.
