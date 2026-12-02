@@ -23,7 +23,7 @@ import {
   type Viewer,
 } from "./draft-records.ts";
 import { draftStanding, type Maker, viewerMarks } from "./draft-makers.ts";
-import { heldByOf, readDrafts, readHeld } from "./drafts.ts";
+import { heldByOf, readKindsDrafts, readKindsHeld } from "./drafts.ts";
 import { activityKind } from "./activity-kinds.ts";
 import { allocationKind, allocationProblem } from "./allocation-kinds.ts";
 import { planningSettingsKind } from "./planning-settings-kind.ts";
@@ -227,6 +227,9 @@ export async function readRecordsState(
     reader,
     recordKinds.flatMap((kind) => draftKeyKinds[kind.type] ?? []),
   );
+  const types = recordKinds.map(({ type }) => type);
+  const draftsOf = await readKindsDrafts(reader, types, viewer);
+  const heldOf = await readKindsHeld(reader, types, viewer);
   for (const kind of recordKinds) {
     const keyKind = draftKeyKinds[kind.type];
     const rows = (await reader
@@ -244,8 +247,8 @@ export async function readRecordsState(
           ]),
         ),
         rows: new Map(rows.map((row) => [String(row.id), row])),
-        drafts: await readDrafts(reader, kind.type, undefined, viewer),
-        held: await readHeld(reader, kind.type, viewer),
+        drafts: draftsOf(kind.type),
+        held: heldOf(kind.type),
         keys: (keyKind === null ? undefined : keys.get(keyKind)) ?? new Map(),
       },
     ]);

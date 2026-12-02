@@ -8,7 +8,12 @@ import type { RecordType } from "@fathom/shared";
 import type { Actor } from "../access.ts";
 import { draftMakers, everything, type Maker } from "./draft-makers.ts";
 import { planDiscardRule } from "./record-discards.ts";
-import { type RecordsState, refKey, stateOf } from "./record-state.ts";
+import {
+  type RecordKind,
+  type RecordsState,
+  refKey,
+  stateOf,
+} from "./record-state.ts";
 import { type Makers, recordKinds } from "./records.ts";
 
 // The makers of the drafts of the records of one kind given, named for the fields the viewer sees,
@@ -34,16 +39,19 @@ export async function kindMakers(
   };
 }
 
+// The makers of the drafts of the records of the kinds given, every kind unless a read shows only
+// some, as each kind takes its own statements to read.
 export async function readRecordMakers(
   reader: Reader,
   state: RecordsState,
   viewer: Actor,
   seen: (field: string) => boolean = everything,
+  kinds: readonly RecordKind[] = recordKinds,
 ): Promise<Makers> {
   const rule = planDiscardRule(state, viewer);
   const byKind = new Map<RecordType, Map<string, Maker>>();
   const discardable = new Set<string>();
-  for (const kind of recordKinds) {
+  for (const kind of kinds) {
     const found = await kindMakers(
       reader,
       viewer,

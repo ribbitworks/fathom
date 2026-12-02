@@ -41,8 +41,8 @@ export async function lockDrafts(transaction: Transaction) {
   );
 }
 
-// Rows of one table for the records of one kind given, or of every record of that kind, read in
-// chunks small enough for one statement each.
+// Rows of one table for the records given, or for every record, read in chunks small enough for one
+// statement each.
 async function readRows<Row>(
   ids: readonly string[] | undefined,
   read: (chunk: readonly string[] | undefined) => Promise<Row[]>,
@@ -58,39 +58,38 @@ const bySequence = (
   second: { sequence: number },
 ) => first.sequence - second.sequence;
 
-// The drafts of the records of one kind given, or of every record of that kind, by record, in the
-// order they were made: the published drafts, with the viewer's own unpublished drafts over them, and the records only the viewer drafts adding after them. A record the viewer wants no
-// draft of has none.
-export async function readDrafts(
+type DraftRow = typeof drafts.$inferSelect;
+type PrivateRow = typeof privateChanges.$inferSelect;
+
+// The published drafts of the records of the kinds given, or of every record of those kinds, and the
+// viewer's own unpublished changes to them.
+async function readDraftRows(
   reader: Reader,
-  recordType: DraftKind,
-  ids?: readonly string[],
-  viewer?: Viewer,
-): Promise<Map<string, Draft>> {
+  recordTypes: readonly DraftKind[],
+  ids: readonly string[] | undefined,
+  viewer: Viewer,
+): Promise<{ published: DraftRow[]; own: PrivateRow[] }> {
   const published = await readRows(ids, (chunk) =>
     reader
       .select()
       .from(drafts)
       .where(
         and(
-          eq(drafts.recordType, recordType),
+          inArray(drafts.recordType, [...recordTypes]),
           chunk === undefined
             ? undefined
             : inArray(drafts.recordId, [...chunk]),
         ),
       ),
   );
-  const found = new Map(
-    published.sort(bySequence).map((row) => [row.recordId, toDraft(row)]),
-  );
-  if (viewer === undefined) return found;
+  if (viewer === undefined) return { published, own: [] };
   const own = await readRows(ids, (chunk) =>
     reader
       .select()
       .from(privateChanges)
       .where(
         and(
-          eq(privateChanges.recordType, recordType),
+          inArray(privateChanges.recordType, [...recordTypes]),
           eq(privateChanges.userId, viewer),
           chunk === undefined
             ? undefined
@@ -98,12 +97,74 @@ export async function readDrafts(
         ),
       ),
   );
-  for (const row of own.sort(bySequence)) {
+  return { published, own };
+}
+
+// A getter of each kind's records from rows read for several kinds at once, refusing a kind not
+// read, which would otherwise look like one with none.
+export function byKindRead<Found>(
+  recordTypes: readonly DraftKind[],
+  ofKind: (recordType: DraftKind) => Found,
+): (recordType: DraftKind) => Found {
+  return (recordType) => {
+    if (!recordTypes.includes(recordType)) {
+      throw new Error(`The ${recordType} records were not read`);
+    }
+    return ofKind(recordType);
+  };
+}
+
+// The drafts of one kind's records, by record, in the order they were made: the published drafts,
+// with the viewer's own unpublished drafts over them, and the records only the viewer drafts adding
+// after them. A record the viewer wants no draft of has none.
+export function draftsOfKind(
+  recordType: DraftKind,
+  {
+    published,
+    own,
+  }: { published: readonly DraftRow[]; own: readonly PrivateRow[] },
+): Map<string, Draft> {
+  const found = new Map(
+    published
+      .filter((row) => row.recordType === recordType)
+      .sort(bySequence)
+      .map((row) => [row.recordId, toDraft(row)]),
+  );
+  for (const row of own
+    .filter((each) => each.recordType === recordType)
+    .sort(bySequence)) {
     const draft = withOwnFields(found.get(row.recordId), row);
     if (draft === undefined) found.delete(row.recordId);
     else found.set(row.recordId, draft);
   }
   return found;
+}
+
+// The drafts of the records of one kind given, or of every record of that kind, as draftsOfKind
+// gives them.
+export async function readDrafts(
+  reader: Reader,
+  recordType: DraftKind,
+  ids?: readonly string[],
+  viewer?: Viewer,
+): Promise<Map<string, Draft>> {
+  return draftsOfKind(
+    recordType,
+    await readDraftRows(reader, [recordType], ids, viewer),
+  );
+}
+
+// The drafts of every record of each kind given, read at once rather than kind by kind; then each
+// kind's, as draftsOfKind gives them.
+export async function readKindsDrafts(
+  reader: Reader,
+  recordTypes: readonly DraftKind[],
+  viewer: Viewer,
+): Promise<(recordType: DraftKind) => Map<string, Draft>> {
+  const rows = await readDraftRows(reader, recordTypes, undefined, viewer);
+  return byKindRead(recordTypes, (recordType) =>
+    draftsOfKind(recordType, rows),
+  );
 }
 
 // A user's private changes as they stand over the published drafts now: each holds the fields its
@@ -173,6 +234,51 @@ export const heldByOf = (
   return holder === undefined ? {} : { heldBy: holder };
 };
 
+interface HeldRow {
+  row: PrivateRow;
+  holder: string;
+}
+
+// The unpublished changes to the records of the kinds given, or of every record of those kinds, of
+// users other than the viewer, or of anyone when there is no viewer, with who made them.
+const readHeldRows = (
+  reader: Reader,
+  recordTypes: readonly DraftKind[],
+  viewer: Viewer,
+  ids: readonly string[] | undefined,
+): Promise<HeldRow[]> =>
+  readRows(ids, (chunk) =>
+    reader
+      .select({ row: privateChanges, holder: users.name })
+      .from(privateChanges)
+      .innerJoin(users, eq(users.id, privateChanges.userId))
+      .where(
+        and(
+          inArray(privateChanges.recordType, [...recordTypes]),
+          viewer === undefined ? undefined : ne(privateChanges.userId, viewer),
+          chunk === undefined
+            ? undefined
+            : inArray(privateChanges.recordId, [...chunk]),
+        ),
+      ),
+  );
+
+// The records of one kind someone holds, by record, from the held rows of any kinds.
+export function heldOfKind(
+  recordType: DraftKind,
+  rows: readonly HeldRow[],
+): Map<string, Held> {
+  return new Map(
+    rows
+      .filter((each) => each.row.recordType === recordType)
+      .sort((first, second) => bySequence(first.row, second.row))
+      .map(({ row, holder }) => [
+        row.recordId,
+        { holderId: row.userId, holder, draft: toUnpublished(row) },
+      ]),
+  );
+}
+
 // The records of one kind given, or of every record of that kind, that users other than the viewer
 // hold, or that anyone holds when there is no viewer, by record.
 export async function readHeld(
@@ -181,29 +287,21 @@ export async function readHeld(
   viewer: Viewer,
   ids?: readonly string[],
 ): Promise<Map<string, Held>> {
-  const rows = await readRows(ids, (chunk) =>
-    reader
-      .select({ row: privateChanges, holder: users.name })
-      .from(privateChanges)
-      .innerJoin(users, eq(users.id, privateChanges.userId))
-      .where(
-        and(
-          eq(privateChanges.recordType, recordType),
-          viewer === undefined ? undefined : ne(privateChanges.userId, viewer),
-          chunk === undefined
-            ? undefined
-            : inArray(privateChanges.recordId, [...chunk]),
-        ),
-      ),
+  return heldOfKind(
+    recordType,
+    await readHeldRows(reader, [recordType], viewer, ids),
   );
-  return new Map(
-    rows
-      .sort((first, second) => bySequence(first.row, second.row))
-      .map(({ row, holder }) => [
-        row.recordId,
-        { holderId: row.userId, holder, draft: toUnpublished(row) },
-      ]),
-  );
+}
+
+// The records of each kind given that others hold, read at once rather than kind by kind; then each
+// kind's, as heldOfKind gives them.
+export async function readKindsHeld(
+  reader: Reader,
+  recordTypes: readonly DraftKind[],
+  viewer: Viewer,
+): Promise<(recordType: DraftKind) => Map<string, Held>> {
+  const rows = await readHeldRows(reader, recordTypes, viewer, undefined);
+  return byKindRead(recordTypes, (recordType) => heldOfKind(recordType, rows));
 }
 
 export const heldMessage = (holder: string) =>
