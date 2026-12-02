@@ -55,7 +55,7 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
   - Details: People's built-in columns, in People's order and with its labels, each where the kind of record has it
   - Columns: every added column People shows the reader
   - Reporting: Team name, for someone with reports, the one place on People to rename their team, then Direct reports, including those yet to start, with Starts and the day. Beside the Org chart's feature teams, the panel has no Reporting section.
-  - Feature teams, for those who see them and lead one: Leads, each team after its colour's square
+  - Feature teams, for a person, not a planned hire, for those who see them: Leads, each team after its colour's square, or None
   - Timeline, for a person, not a planned hire, for those who see start and end dates: the next day of changes after the day shown and the latest on or before it, then Show timeline
 - **Same as People:** The panel shows only what People shows the reader, and follows the Draft menu beside it. Personal details shown are recorded in the access history.
 - **Who gets it:** Readers who see the chart but not people have no panel.

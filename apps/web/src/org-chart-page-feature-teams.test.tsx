@@ -309,7 +309,7 @@ describe("feature teams on the org chart", () => {
     expect(rowText(panel, "Name")).toBe("Fictional Quay");
   });
 
-  it("opens a person from their card, with their details and no Reporting section", async () => {
+  it("opens a person from their card, with their details, no Reporting section and None under Leads", async () => {
     const { history } = await openFeatureTeams();
     const [uma] = await screen.findAllByRole("link", { name: "Uma Fictional" });
     await userEvent.click(uma as HTMLElement);
@@ -325,8 +325,10 @@ describe("feature teams on the org chart", () => {
       [...shown.querySelectorAll("dt")].map(({ textContent }) => textContent),
     ).toContain("Reports to");
     expect(
-      within(details).queryByRole("region", { name: "Feature teams" }),
-    ).toBeNull();
+      within(
+        within(details).getByRole("region", { name: "Feature teams" }),
+      ).getByText("Leads").nextElementSibling?.textContent,
+    ).toBe("None");
   });
 
   it("lists the teams a person leads, each after its square, linking to the team", async () => {

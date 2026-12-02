@@ -3,7 +3,7 @@
 // The Feature teams section of a person's details, listing the teams they lead.
 
 import type { FeatureTeam } from "@fathom/shared";
-import { Anchor } from "@mantine/core";
+import { Anchor, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ColouredName } from "./colour-swatch.tsx";
@@ -32,7 +32,6 @@ export function PersonFeatureTeams({
   const led = (query.data?.teams ?? []).filter(
     ({ leadId, members }) => leadId === personId && members.includes(personId),
   );
-  if (led.length === 0) return null;
   const teamLink = (team: FeatureTeam) => (
     <ColouredName colour={team.colour}>
       <Anchor
@@ -57,11 +56,15 @@ export function PersonFeatureTeams({
       <div className={classes.row}>
         <dt className={classes.label}>Leads</dt>
         <dd className={classes.value}>
-          <ul className={classes.reports}>
-            {led.map((team) => (
-              <li key={team.id}>{teamLink(team)}</li>
-            ))}
-          </ul>
+          {led.length === 0 ? (
+            <Text c="dimmed">None</Text>
+          ) : (
+            <ul className={classes.reports}>
+              {led.map((team) => (
+                <li key={team.id}>{teamLink(team)}</li>
+              ))}
+            </ul>
+          )}
         </dd>
       </div>
     </RecordSection>
