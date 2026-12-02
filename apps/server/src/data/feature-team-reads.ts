@@ -27,7 +27,7 @@ import {
 import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { type Actor, requirePermission, requireView } from "../access.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
-import { draftMakers } from "./draft-makers.ts";
+import { draftMakers, madeOf } from "./draft-makers.ts";
 import { type Held, heldByOf, readDrafts, readHeld } from "./drafts.ts";
 import {
   datesOf,
@@ -333,7 +333,7 @@ export interface DraftedMembership {
   fromDate: string;
 }
 
-export interface DraftedTeam {
+export interface DraftedTeam extends ReturnType<typeof madeOf> {
   teamId: string;
   name: string;
   action: Draft["action"];
@@ -341,15 +341,22 @@ export interface DraftedTeam {
   unpublished: boolean;
 }
 
-// The team drafts a viewer sees, and the membership records approving them would make, judged
-// against the teams as they are today, as a draft is made. Approving a team's removal takes its
-// past records with it.
+// The team drafts a viewer sees, with who last changed each as they may see it, and the membership
+// records approving them would make, judged against the teams as they are today, as a draft is
+// made. Approving a team's removal takes its past records with it.
 export async function readDraftedMemberships(
   reader: Reader,
-  viewer: string,
+  viewer: Actor,
   today: string,
 ): Promise<{ teams: DraftedTeam[]; records: DraftedMembership[] }> {
-  const draftsNow = await readTeamDrafts(reader, undefined, viewer);
+  const draftsNow = await readTeamDrafts(reader, undefined, viewer.user.id);
+  const makers = await draftMakers(
+    reader,
+    recordType,
+    [...draftsNow.keys()],
+    seesTeamField(viewer),
+    viewer,
+  );
   const live = await readLiveTeams(reader, today, {
     ids: [...draftsNow.keys()],
   });
@@ -373,6 +380,7 @@ export async function readDraftedMemberships(
       action: draft.action,
       state: draft.state,
       unpublished: draft.unpublished === true,
+      ...madeOf(makers.get(teamId)),
     });
     if (after === undefined) continue;
     records.push(

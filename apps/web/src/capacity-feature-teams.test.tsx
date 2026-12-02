@@ -23,6 +23,7 @@ import {
   monthsUrl,
   platform,
   renderApp,
+  waitingTeamDraft,
 } from "./test-support.tsx";
 
 const now = gridNow;
@@ -138,10 +139,7 @@ describe("Capacity's Feature teams", () => {
             }
           : person,
       ),
-      drafts: [
-        { teamId: mobile.id, action: "changed", state: "waiting" },
-        { teamId: platform.id, action: "changed", state: "waiting" },
-      ],
+      drafts: [waitingTeamDraft(mobile.id), waitingTeamDraft(platform.id)],
     };
     const draftRow = () =>
       screen

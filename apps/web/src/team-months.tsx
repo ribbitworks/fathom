@@ -22,7 +22,7 @@ import { queryOptions } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { getJson } from "./api.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import { noDrafts } from "./drafts.ts";
+import { lastMaker, noDrafts } from "./drafts.ts";
 import { cellColumn, fieldColumn } from "./grid-columns.tsx";
 import {
   type CellRecord,
@@ -433,6 +433,8 @@ export function withMonthChange(
           action: "changed" as const,
           state: "waiting" as const,
           unpublished: true,
+          madeBy: null,
+          madeAt: null,
         })),
     ],
   };
@@ -526,9 +528,10 @@ function draftOf(
 ): PersonMonths {
   const draftedMonths = Object.entries(drafted.teams);
   // The server lists each team draft a person's drafted months name.
-  const draft = personDraft(
-    drafted.by.map((teamId) => drafts.get(teamId) as TeamDraft),
+  const teamDrafts = drafted.by.map(
+    (teamId) => drafts.get(teamId) as TeamDraft,
   );
+  const draft = personDraft(teamDrafts);
   return {
     ...live,
     values: { ...live.values, ...drafted.teams },
@@ -544,7 +547,7 @@ function draftOf(
       changed: draftedMonths.map(([month]) => month),
       live: { values: live.values, links: {} },
       ...draft,
-      madeBy: null,
+      ...lastMaker(teamDrafts),
     },
     live: withLiveMarks(live, new Map(draftedMonths), draft),
   };

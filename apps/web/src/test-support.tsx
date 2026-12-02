@@ -423,6 +423,17 @@ export const platform = {
   colour: null,
 };
 
+// A team's draft waiting for approval, changing someone's months, with no maker on record.
+export const waitingTeamDraft = (
+  teamId: string,
+): TeamMonths["drafts"][number] => ({
+  teamId,
+  action: "changed",
+  state: "waiting",
+  madeBy: null,
+  madeAt: null,
+});
+
 // Three fictional people and their feature teams, month by month.
 export const fictionalTeamMonths: TeamMonths = {
   months: monthsBetween("2026-03", "2028-02"),

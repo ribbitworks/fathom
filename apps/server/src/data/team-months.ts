@@ -132,7 +132,7 @@ export async function readTeamMonths(
     async (transaction) => ({
       // Drafts show only to readers who see people, as feature teams' drafts do everywhere.
       drafts: actor.permissions.includes("people:view")
-        ? await readDraftedMemberships(transaction, actor.user.id, today)
+        ? await readDraftedMemberships(transaction, actor, today)
         : { teams: [], records: [] },
       rows: await transaction
         .select({
@@ -299,11 +299,16 @@ export function teamMonthsFrom(
     hires: shownHires,
     drafts: drafts.teams
       .filter(({ teamId }) => draftedBy.has(teamId))
-      .map(({ teamId, action, state, unpublished }) => ({
-        teamId,
-        action,
-        state,
-        ...(unpublished ? { unpublished } : {}),
-      })),
+      .map(
+        ({ teamId, action, state, unpublished, madeBy, madeAs, madeAt }) => ({
+          teamId,
+          action,
+          state,
+          ...(unpublished ? { unpublished } : {}),
+          madeBy,
+          madeAs,
+          madeAt,
+        }),
+      ),
   };
 }

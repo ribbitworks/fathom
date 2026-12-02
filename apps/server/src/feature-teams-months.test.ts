@@ -299,7 +299,18 @@ describe("feature teams month by month", () => {
   });
 
   describe("as drafts would make them", () => {
-    it("shows a draft's change from the month it reaches, naming its team and draft", async () => {
+    // Who made a team's draft, as Feature teams names them, never Fathom itself.
+    async function makerOf(id: string, who = editor) {
+      const draft = (await teamSeen(id, who))?.draft;
+      expect(draft?.madeBy).toMatch(/^Fictional User \d+$/);
+      return {
+        madeBy: draft?.madeBy,
+        madeAs: draft?.madeAs,
+        madeAt: draft?.madeAt,
+      };
+    }
+
+    it("shows a draft's change from the month it reaches, naming its team, draft and maker", async () => {
       const member = await person();
       const id = await liveTeam({ from: "2025-01-15" });
       await changed(id, { add: [member], from: "2025-02-15" });
@@ -313,6 +324,7 @@ describe("feature teams month by month", () => {
         teamId: id,
         action: "changed",
         state: "waiting",
+        ...(await makerOf(id)),
       });
     });
 
@@ -326,11 +338,13 @@ describe("feature teams month by month", () => {
       expect(
         read.people.find((one) => one.id === member)?.drafted?.teams,
       ).toEqual({ "2025-02": [], "2025-03": [] });
-      expect(read.drafts).toContainEqual({
-        teamId: id,
-        action: "deleted",
-        state: "waiting",
-      });
+      expect(read.drafts).toContainEqual(
+        expect.objectContaining({
+          teamId: id,
+          action: "deleted",
+          state: "waiting",
+        }),
+      );
     });
 
     it("leaves drafts out for readers who do not see people", async () => {
@@ -357,7 +371,7 @@ describe("feature teams month by month", () => {
       });
     });
 
-    it("shows unpublished changes only to their maker, marked as theirs", async () => {
+    it("shows unpublished changes only to their maker, marked as theirs and naming them", async () => {
       const maker = await test.signedIn("workforce-administrator");
       const member = await person();
       const id = await liveTeam({ from: "2025-01-15" });
@@ -376,6 +390,7 @@ describe("feature teams month by month", () => {
         action: "changed",
         state: "waiting",
         unpublished: true,
+        ...(await makerOf(id, maker)),
       });
       expect(
         (await rowOf(member, "2025-03", "2025-03"))?.drafted,

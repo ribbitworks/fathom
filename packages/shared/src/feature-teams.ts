@@ -6,12 +6,7 @@
 import { z } from "zod";
 import { addDays, addMonths } from "./cycles.ts";
 import { daySchema, isFirstOfMonth, monthOf, monthSchema } from "./days.ts";
-import {
-  draftActionSchema,
-  draftShape,
-  draftStateSchema,
-  heldBySchema,
-} from "./drafts.ts";
+import { draftActionSchema, draftShape, heldBySchema } from "./drafts.ts";
 import { paletteColourSchema } from "./palette.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 
@@ -146,13 +141,17 @@ export const teamMonthsSchema = z.object({
     )
     .optional(),
   // Each team draft changing someone's months: whether it adds or removes the team, whether it waits
-  // or was rejected, and whether it holds the reader's own changes, not yet published.
+  // or was rejected, whether it holds the reader's own changes, not yet published, and who last
+  // changed it.
   drafts: z.array(
     z.object({
       teamId: z.string(),
       action: draftActionSchema,
-      state: draftStateSchema,
-      unpublished: z.boolean().optional(),
+      state: draftShape.state,
+      unpublished: draftShape.unpublished,
+      madeBy: draftShape.madeBy,
+      madeAs: draftShape.madeAs,
+      madeAt: draftShape.madeAt,
     }),
   ),
 });

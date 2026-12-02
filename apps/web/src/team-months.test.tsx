@@ -22,7 +22,7 @@ import {
   useTeamMonthActions,
   withMonthChange,
 } from "./team-months.tsx";
-import { serverAnswers } from "./test-support.tsx";
+import { serverAnswers, waitingTeamDraft } from "./test-support.tsx";
 
 const edits = { today: "2027-03-10", changesDates: false };
 
@@ -163,13 +163,27 @@ describe("a person's months as drafts change them", () => {
         teams: { "2027-03": [search.id], "2027-04": [search.id] },
         drafted: {
           teams: { "2027-04": [mobile.id] },
-          by: [mobile.id, search.id],
+          by: [search.id, mobile.id],
         },
       },
     ],
     drafts: [
-      { teamId: mobile.id, action: "changed", state: "waiting" },
-      { teamId: search.id, action: "changed", state: "rejected" },
+      {
+        teamId: search.id,
+        action: "changed",
+        state: "rejected",
+        madeBy: "Earlier Editor",
+        madeAs: "Engineering Manager",
+        madeAt: "2027-03-01T09:00:00Z",
+      },
+      {
+        teamId: mobile.id,
+        action: "changed",
+        state: "waiting",
+        madeBy: "Later Editor",
+        madeAs: "Engineering Director",
+        madeAt: "2027-03-02T09:00:00Z",
+      },
     ],
   };
 
@@ -190,6 +204,15 @@ describe("a person's months as drafts change them", () => {
       changed: ["2027-04"],
       live: { values: data.people[0]?.teams },
       state: "rejected",
+    });
+  });
+
+  it("credits the row's draft to whoever last changed a team draft changing it", () => {
+    const [record] = teamMonthRecords(data, undefined, "both");
+
+    expect(record?.draft).toMatchObject({
+      madeBy: "Later Editor",
+      madeAs: "Engineering Director",
     });
   });
 
@@ -345,7 +368,7 @@ describe("a planned hire's months", () => {
         drafted: { teams: { "2027-04": [field.id] }, by: [field.id] },
       },
     ],
-    drafts: [{ teamId: field.id, action: "changed", state: "waiting" }],
+    drafts: [waitingTeamDraft(field.id)],
   };
   const hires = [
     hireRow("h-joining", "Fictional joiner"),
@@ -546,7 +569,7 @@ describe("the months shown at once while a change saves", () => {
         teams: { "2027-04": ["t-web"] },
       },
     ],
-    drafts: [{ teamId: "t-search", action: "changed", state: "waiting" }],
+    drafts: [waitingTeamDraft("t-search")],
   };
 
   it("changes that month and every later one as the person's own draft, leaving others as they were", () => {
@@ -561,13 +584,8 @@ describe("the months shown at once while a change saves", () => {
     });
     expect(shown.people[1]).toBe(data.people[1]);
     expect(shown.drafts).toEqual([
-      { teamId: "t-search", action: "changed", state: "waiting" },
-      {
-        teamId: "t-mobile",
-        action: "changed",
-        state: "waiting",
-        unpublished: true,
-      },
+      waitingTeamDraft("t-search"),
+      { ...waitingTeamDraft("t-mobile"), unpublished: true },
     ]);
   });
 
