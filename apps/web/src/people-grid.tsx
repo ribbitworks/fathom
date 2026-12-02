@@ -10,6 +10,7 @@ import type {
   List,
   PaletteColour,
   Person,
+  TableKeys,
 } from "@fathom/shared";
 import {
   classifiedFieldNames,
@@ -713,4 +714,15 @@ export function PeopleGrid({
       {...props}
     />
   );
+}
+
+// What People has: its built-in columns and the added ones the reader is sent, drafts included,
+// which it may also be grouped by; nothing is known until they are read.
+export function peopleKeys(
+  fields: readonly Field[] | undefined,
+): TableKeys | undefined {
+  if (fields === undefined) return undefined;
+  const has = (key: string) =>
+    builtInColumnNames.has(key) || fields.some(({ id }) => id === key);
+  return { column: has, grouping: has };
 }

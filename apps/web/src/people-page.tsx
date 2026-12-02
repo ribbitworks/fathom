@@ -6,17 +6,11 @@ import { LoadProblem } from "./load-problem.tsx";
 import type {
   ClassAccess,
   DecidedKind,
-  Field,
   HireFill,
   List,
   Person,
-  TableKeys,
 } from "@fathom/shared";
-import {
-  builtInColumnNames,
-  defaultClasses,
-  sharesViews,
-} from "@fathom/shared";
+import { defaultClasses, sharesViews } from "@fathom/shared";
 import { Anchor, Button, Group, Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -69,7 +63,12 @@ import {
   type HireFilling,
   newFilling,
 } from "./hire-fill.ts";
-import { columnsFor, type PeopleActions, PeopleGrid } from "./people-grid.tsx";
+import {
+  columnsFor,
+  type PeopleActions,
+  PeopleGrid,
+  peopleKeys,
+} from "./people-grid.tsx";
 import { isPending, pendingId } from "./grid-drafts.ts";
 import { focusRecordCell } from "./grid-row.tsx";
 import type { LinkedColumn } from "./record-table.ts";
@@ -96,17 +95,6 @@ const withPeopleColumns = (
 
 const cannotAddId = "people-cannot-add";
 const newRecordButtonId = "people-new";
-
-// What People has: its built-in columns and the added ones the reader is sent, drafts included,
-// which it may also be grouped by; nothing is known until they are read.
-export function peopleKeys(
-  fields: readonly Field[] | undefined,
-): TableKeys | undefined {
-  if (fields === undefined) return undefined;
-  const has = (key: string) =>
-    builtInColumnNames.has(key) || fields.some(({ id }) => id === key);
-  return { column: has, grouping: has };
-}
 
 export function PeoplePage({
   canEdit,

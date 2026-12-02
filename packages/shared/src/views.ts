@@ -328,10 +328,17 @@ export interface TableKeys {
   grouping: (key: string) => boolean;
 }
 
+const filtersOf = (filters: [string, Filter][]) =>
+  filters.length === 0 ? undefined : Object.fromEntries(filters);
+
+const someOf = <Value>(values: Value[] | undefined) =>
+  values === undefined || values.length === 0 ? undefined : values;
+
 // A view whose filters, sorts, breakdown, sum and groupings name only what a table has, as its page
-// shows it, so a column removed since drops out of them rather than stopping the view being kept.
-// A filter on drafts, which is no column, stays. The order, hidden columns, widths and units name
-// no value, so they are kept for any column, as a view keeps them for columns others may not see.
+// shows it, so a column removed since drops out of them rather than stopping the view being kept,
+// leaving out filters and sorts left empty. A filter on drafts, which is no column, stays. The order,
+// hidden columns, widths and units name no value, so they are kept for any column, as a view keeps
+// them for columns others may not see.
 export function viewWith(
   definition: ViewDefinition,
   { column, grouping }: TableKeys,
@@ -341,15 +348,15 @@ export function viewWith(
   const kept = grouped(definition.grouping);
   return {
     ...definition,
-    filters:
-      definition.filters === undefined
-        ? undefined
-        : Object.fromEntries(
-            Object.entries(definition.filters).filter(
-              ([key]) => key === draftFilterKey || column(key),
-            ),
-          ),
-    sort: definition.sort?.filter((level) => column(level.replace(/^-/, ""))),
+    filters: filtersOf(
+      Object.entries(definition.filters ?? {}).filter(
+        ([key]) => key === draftFilterKey || column(key),
+      ),
+    ),
+    sort: someOf(
+      definition.sort?.filter((level) => column(level.replace(/^-/, ""))),
+    ),
+    // An empty breakdown is Metrics shown without one, so it stays.
     breakdown: definition.breakdown?.filter(column),
     sum:
       definition.sum === undefined ||
