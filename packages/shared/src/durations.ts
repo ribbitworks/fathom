@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A Duration column's lengths, such as 2 wk: a whole amount in one unit, what one reads as typed,
-// a day moved by one, and the length between two days. The start day counts as the first, so a
-// length from a day to the day it was moved to gives back the amount moved by.
+// a day moved by one, and the length between two days, both counting the start day as the first.
 
 import { z } from "zod";
-import { addDays, daysBetween, daysInWeek } from "./cycles.ts";
+import { addDays, addMonths, daysBetween, daysInWeek } from "./cycles.ts";
+import { monthsInYear } from "./days.ts";
 import {
   isWorkingDay,
   type Weekday,
@@ -29,7 +29,6 @@ export const durationSchema = z.object({
 export type Duration = z.infer<typeof durationSchema>;
 
 const daysInYear = 365.25;
-const monthsInYear = 12;
 
 // The working days in a week, by which a working day's size is set.
 const workingDaysInWeek = 5;
@@ -56,28 +55,25 @@ export const durationIn = (
   unit === shown ? amount : (amount * unitDays(unit)) / unitDays(shown);
 
 // A length as typed, by its unit's code, with a minus sign where it counts back, such as −1 wk.
+// A length's size in calendar days, to the four decimal places a month's size needs, so a working
+// day's size, which floating point can't hold exactly, comes out the same every time.
+export const durationDays = ({ amount, unit }: Duration): number =>
+  Math.round(amount * unitDays(unit) * 1e4) / 1e4;
+
 export const durationText = ({ amount, unit }: Duration): string =>
   `${amount < 0 ? "−" : ""}${String(Math.abs(amount))} ${unit}`;
 
-const lastDayOfMonth = (year: number, monthIndex: number): number =>
-  new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
-
-const dayFrom = (year: number, monthIndex: number, day: number): string =>
-  new Date(Date.UTC(year, monthIndex, day)).toISOString().slice(0, 10);
-
-// The day months away whose day of the month is the start's, or the month's last where that day
-// doesn't exist; counting the start as the first, the span ends the day before it, or on it when cut
-// short to the month's end, and back from the start, the day after it.
+// The day months away, as the calendar's months run, the last day of a shorter month where the start's
+// day doesn't exist in it; counting the start as the first, the span ends the day before it, or on
+// it when cut short to the month's end, and back from the start, the day after it.
 function plusMonths(start: string, months: number): string {
-  const [year = 0, month = 1, day = 1] = start.split("-").map(Number);
-  const target = month - 1 + months;
-  const targetYear = year + Math.floor(target / monthsInYear);
-  const targetMonth = ((target % monthsInYear) + monthsInYear) % monthsInYear;
-  const last = lastDayOfMonth(targetYear, targetMonth);
-  const reached = dayFrom(targetYear, targetMonth, Math.min(day, last));
+  const reached = addMonths(start, months);
   if (months < 0) return addDays(reached, 1);
-  return day > last ? reached : addDays(reached, -1);
+  const cutShort = dayOfMonth(reached) < dayOfMonth(start);
+  return cutShort ? reached : addDays(reached, -1);
 }
+
+const dayOfMonth = (day: string): number => Number(day.slice(-2));
 
 // The start begins on a working day, the next one, or the one before counting back; each working day
 // after it counts until the amount is reached.
@@ -117,7 +113,7 @@ export function plusDuration(
 }
 
 // The length from the start to the end, both counted, in the unit given; an end before the start is
-// reversed, which the cell says rather than showing a length.
+// reversed rather than a length.
 export function spanBetween(
   start: string,
   end: string,
@@ -149,10 +145,11 @@ const unitWords = new Map<string, DurationUnit>([
   ["months", "mo"],
 ]);
 
-// Why a typed length is refused: a date, two units, part of a unit, or a unit not known.
-export type DurationRefusal = "amount" | "oneUnit" | "whole" | "unit";
+// Why a typed length is refused: no amount, as a date or words alone, two units, part of a unit,
+// more than the longest, or a unit not known.
+export type DurationRefusal =
+  "amount" | "oneUnit" | "whole" | "tooLong" | "unit";
 
-// A day typed in any form: digits joined by a dash or a slash, or a month's name and then a day.
 // Why a length typed in a column is refused, naming the column.
 export function durationRefusalWords(
   refusal: DurationRefusal,
@@ -165,11 +162,14 @@ export function durationRefusalWords(
       return `Type one unit for ${label}, such as 3 mo`;
     case "whole":
       return `Type a whole number for ${label}, such as 2 wk`;
+    case "tooLong":
+      return `Type ${String(durationLimit)} or less for ${label}, such as 2 wk`;
     case "unit":
       return `Type d, wd, wk or mo for ${label}, such as 2 wk`;
   }
 }
 
+// A day typed in any form: digits joined by a dash or a slash, or a month's name and then a day.
 const looksLikeDay = [/\d[-/]\d/u, /^[a-z]{3,9}\.? \d/u];
 
 // A sign, a number, whole or not, and words naming a unit, if any.
@@ -183,7 +183,7 @@ export function parseDuration(
 ): { empty: true } | { duration: Duration } | { refused: DurationRefusal } {
   const typed = text.trim().toLowerCase();
   if (typed === "") return { empty: true };
-  if (looksLikeDay.some((form) => form.test(typed))) {
+  if (!/\d/u.test(typed) || looksLikeDay.some((form) => form.test(typed))) {
     return { refused: "amount" };
   }
   const parts = typedLength.exec(typed);
@@ -192,6 +192,7 @@ export function parseDuration(
   }
   const [, minus = "", number = "", words = ""] = parts;
   if (/[.,]/u.test(number)) return { refused: "whole" };
+  if (Number(number) > durationLimit) return { refused: "tooLong" };
   const named = words.trim();
   const unit = named === "" ? columnUnit : unitWords.get(named);
   if (unit === undefined) return { refused: "unit" };

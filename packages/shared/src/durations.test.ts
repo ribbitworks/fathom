@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import {
   type Duration,
+  durationDays,
   durationIn,
   durationRefusalWords,
   durationText,
@@ -133,9 +134,21 @@ describe("parseDuration", () => {
     ["1.5 mo", "whole"],
     ["2,5 wk", "whole"],
     ["6 sprints", "unit"],
-    ["soon", "unit"],
+    ["3 wk!", "unit"],
+    ["soon", "amount"],
+    ["wk", "amount"],
+    ["10000 d", "tooLong"],
+    ["-10000 wk", "tooLong"],
   ])("refuses %s", (text, refused) => {
     expect(parseDuration(text, "wk")).toEqual({ refused });
+  });
+});
+
+describe("durationDays", () => {
+  it("gives a length's size in days the same way every time, a working day's included", () => {
+    expect(durationDays(of(3, "wd"))).toBe(4.2);
+    expect(durationDays(of(3, "mo"))).toBe(91.3125);
+    expect(durationDays(of(-2, "wk"))).toBe(-14);
   });
 });
 
@@ -161,6 +174,7 @@ describe("durationRefusalWords", () => {
     ["oneUnit", "Type one unit for Kick-off after, such as 3 mo"],
     ["whole", "Type a whole number for Kick-off after, such as 2 wk"],
     ["unit", "Type d, wd, wk or mo for Kick-off after, such as 2 wk"],
+    ["tooLong", "Type 9999 or less for Kick-off after, such as 2 wk"],
   ] as const)("names the column for %s", (refusal, words) => {
     expect(durationRefusalWords(refusal, "Kick-off after")).toBe(words);
   });

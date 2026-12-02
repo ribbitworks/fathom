@@ -619,6 +619,7 @@ export {
   type DurationRefusal,
   durationRefusalWords,
   type DurationUnit,
+  durationDays,
   durationIn,
   durationLimit,
   durationSchema,

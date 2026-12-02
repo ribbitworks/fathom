@@ -182,7 +182,7 @@ You're done when the cell shows the day, with a hollow dot until you publish it.
 A **Duration** column holds a length for each person, such as their notice period, in one unit: calendar days (d), working days (wd), weeks (wk) or months (mo).
 
 1. Select the person's cell in the column.
-1. Type a whole number and its unit, such as `2 wk`, `3 weeks` or `10 wd`. A number alone takes the column's unit. A minus sign counts back, such as `-1 mo`.
+1. Type a whole number and its unit, such as `2 wk`, `3 weeks` or `10 wd`. A number alone takes the unit the column is shown in, or its own unit while it shows lengths as typed. A minus sign counts back, such as `-1 mo`.
 1. Press Enter to save.
 
 A date, two units, or part of a unit, such as `1.5 mo`, is refused under the row; type `6 wk` instead.

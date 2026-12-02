@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The bounds of a Duration column's filter, At least and At most: each a length typed as a cell
-// takes it, such as 3 mo, or a bare number in the unit the column is shown in, which each field
-// names. A bound is kept in calendar days, in which every unit's size has at most four decimal
-// places, so it holds the length typed exactly, and a cell of that length falls within it.
+// A Duration column's filter bounds, At least and At most, each typed as a cell is, such as 3 mo, and
+// kept in calendar days to the places a month's size needs, so a cell of the length typed matches.
 
 import {
   type DurationUnit,
+  durationDays,
   durationRefusalWords,
   parseDuration,
-  unitDays,
 } from "@fathom/shared";
 import { useState } from "react";
 import { ClearableInput } from "./clearable-input.tsx";
@@ -50,7 +48,7 @@ export function LengthRange({
     }
     return "duration" in length
       ? {
-          days: length.duration.amount * unitDays(length.duration.unit),
+          days: durationDays(length.duration),
           unit: length.duration.unit,
         }
       : { days: undefined, unit: undefined };

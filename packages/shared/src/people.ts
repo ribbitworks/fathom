@@ -335,7 +335,7 @@ const heldAlone = {
   text: { kind: "text", value: "text", requirable: true },
   date: { kind: "date", value: "date", requirable: true },
   record: { kind: "link", value: "record", requirable: true },
-  duration: { kind: "Duration", value: "length", requirable: true },
+  duration: { kind: "duration", value: "length", requirable: true },
 };
 
 // Whether a column of the type can be one that must be filled in.

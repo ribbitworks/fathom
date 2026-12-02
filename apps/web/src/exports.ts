@@ -82,8 +82,9 @@ function exportedLink(value: CellValue): string {
   return link === null ? "" : linkInWords(link);
 }
 
-// Each kind's value as a file holds it: days and months as typed, numbers without their unit,
-// choices by name, notes as plain text, and checkboxes as Yes or No.
+// Each kind's value as a file holds it: days and months as typed, numbers without their unit, lengths
+// as typed or as the amount of the unit shown, choices by name, notes as plain text, and checkboxes as
+// Yes or No.
 const exportedByKind: Readonly<
   Record<Kind, (column: ExportColumn<never>, value: CellValue) => string>
 > = {

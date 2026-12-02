@@ -46,18 +46,14 @@ interface Rules {
   // How two values that are not empty sort, ascending.
   compare: (column: TableColumn<never>, a: CellValue, b: CellValue) => number;
   // Whether a value that is not empty matches what the filter sets, other than `empty`.
-  matches: (
-    column: TableColumn<never>,
-    value: CellValue,
-    filter: Filter,
-  ) => boolean;
+  matches: (value: CellValue, filter: Filter) => boolean;
 }
 
 const textRules: Rules = {
   isEmpty: (value) => asText(value).trim() === "",
   words: (_column, value) => asText(value),
   compare: (_column, a, b) => collator.compare(asText(a), asText(b)),
-  matches: (_column, value, filter) => {
+  matches: (value, filter) => {
     const contains = folded((filter.contains ?? "").trim());
     return contains !== "" && folded(asText(value)).includes(contains);
   },
@@ -69,8 +65,8 @@ const noteRules: Rules = {
   words: (_column, value) => notePlainText(asText(value)),
   compare: (_column, a, b) =>
     collator.compare(notePlainText(asText(a)), notePlainText(asText(b))),
-  matches: (column, value, filter) =>
-    textRules.matches(column, notePlainText(asText(value)), filter),
+  matches: (value, filter) =>
+    textRules.matches(notePlainText(asText(value)), filter),
 };
 
 // A calendar value is searched by its digits and its name, and sorts as it is kept.
@@ -87,17 +83,13 @@ const calendarRules = (
 
 const monthRules: Rules = {
   ...calendarRules(formatMonth),
-  matches: (column, value, filter) =>
-    textRules.matches(
-      column,
-      calendarWords(formatMonth, asText(value)),
-      filter,
-    ),
+  matches: (value, filter) =>
+    textRules.matches(calendarWords(formatMonth, asText(value)), filter),
 };
 
 const dateRules: Rules = {
   ...calendarRules(formatDay),
-  matches: (_column, value, { from, to }) =>
+  matches: (value, { from, to }) =>
     (from !== undefined || to !== undefined) &&
     (from === undefined || asText(value) >= from) &&
     (to === undefined || asText(value) <= to),
@@ -111,7 +103,7 @@ const numberRules: Rules = {
       ? ""
       : `${asText(value)} ${decimal(Number(asText(value)))}`,
   compare: (_column, a, b) => Number(asText(a)) - Number(asText(b)),
-  matches: (_column, value, { atLeast, atMost }) =>
+  matches: (value, { atLeast, atMost }) =>
     (atLeast !== undefined || atMost !== undefined) &&
     (atLeast === undefined || Number(asText(value)) >= atLeast) &&
     (atMost === undefined || Number(asText(value)) <= atMost),
@@ -140,7 +132,7 @@ const choiceRules: Rules = {
       ? first.length - second.length
       : Number(first.at(at)) - Number(second.at(at));
   },
-  matches: (_column, value, filter) =>
+  matches: (value, filter) =>
     asChoices(value).some((id) => (filter.any ?? []).includes(id)),
 };
 
@@ -156,7 +148,7 @@ const linkRules: Rules = {
       linkLabel(asLink(a) as Link),
       linkLabel(asLink(b) as Link),
     ),
-  matches: (_column, value, filter) => {
+  matches: (value, filter) => {
     const contains = folded((filter.contains ?? "").trim());
     const link = asLink(value) as Link;
     return (
@@ -176,7 +168,7 @@ const flagRules: Rules = {
   words: (column, value) =>
     checked(value) ? choiceRules.words(column, value) : "",
   compare: (_column, a, b) => Number(checked(b)) - Number(checked(a)),
-  matches: (_column, value, filter) =>
+  matches: (value, filter) =>
     checked(value)
       ? asChoices(value).some((id) => (filter.any ?? []).includes(id))
       : filter.empty === true,
@@ -187,7 +179,7 @@ const durationRules: Rules = {
   isEmpty: (value) => asText(value) === "",
   words: (_column, value) => asText(value),
   compare: (_column, a, b) => lengthDays(a) - lengthDays(b),
-  matches: (_column, value, { atLeast, atMost }) => {
+  matches: (value, { atLeast, atMost }) => {
     const amount = lengthDays(value);
     return (
       (atLeast !== undefined || atMost !== undefined) &&
@@ -223,7 +215,7 @@ function matchesFilter(
 ): boolean {
   const kind = rulesFor(column);
   if (kind.isEmpty(value)) return filter.empty === true;
-  return filter.notEmpty === true || kind.matches(column, value, filter);
+  return filter.notEmpty === true || kind.matches(value, filter);
 }
 
 // The rows the view shows, in its order: those matching every filter and every word searched for,

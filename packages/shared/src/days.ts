@@ -42,7 +42,7 @@ const monthWords = new Intl.DateTimeFormat("en", {
 export const monthInWords = (month: string): string =>
   monthWords.format(new Date(`${month}-01T00:00:00Z`));
 
-const monthsInYear = 12;
+export const monthsInYear = 12;
 
 // A month, or the month of a day, as a count of months, so two can be compared or subtracted.
 export const monthNumber = (monthOrDay: string): number =>

@@ -27,7 +27,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
 - **Name:** refused under the field as Name needed, Too long, or Another page has that name, among the maker's own pages, ignoring letter case; the server refuses a name taken since in the same words, and the dialog returns to this step with focus on it.
 - **Columns:** one row each, with Name, Type and, for Choice from a list, List, typed in as a table is: Tab moves across, and Enter goes to the next row's name. The empty last row is where a new column is typed; typing in it adds another empty row under it. Each row but the first and the empty one has a × at its end.
   - **The first row:** Name, Text, naming each row of the page. Its name and type can change, but it stays first and has no ×. Its types are only those that can name a row: Text, Number and Date.
-  - **Types:** every column type, in the order the column dialog offers them.
+  - **Types:** every column type, in the order the column dialog offers them, but Duration, whose unit a page's columns don't offer yet.
   - **Lists:** Choice from a list offers the lists on Lists as they are live, with their drafts undone, leaving out a retired list and one only drafted to be added, since a page saves at once and its own lists wait for #215.
   - **Class:** every new column is General.
   - **Refusals:** under its field, with focus on the first: Name needed, Another column has that name for the later of two, and List needed.
