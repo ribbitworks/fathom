@@ -478,6 +478,13 @@ export function RolesPage({
         onShowAccount={(id) => {
           void navigate({ to: "/accounts", search: { open: id } });
         }}
+        onEdit={
+          canEdit
+            ? () => {
+                open(roleItem("edit").dialog(row.role));
+              }
+            : undefined
+        }
         onClose={onClose}
       />
     ),

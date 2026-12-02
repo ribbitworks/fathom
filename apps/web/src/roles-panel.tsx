@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A role's details beside the Roles table, read only: its key, the table's columns, the active
-// accounts holding it, and the grid of what it grants.
+// accounts holding it, and the grid of what it grants, with Edit… under it for those who may edit
+// roles, as an account's details offer theirs.
 
 import type { Account } from "@fathom/shared";
-import { Loader, Text } from "@mantine/core";
+import { Button, Group, Loader, Text } from "@mantine/core";
 import type { Column } from "./record-table.ts";
 import { ColumnRows, RecordPanel, RecordSection } from "./record-details.tsx";
 import { RecordKey } from "./record-key.tsx";
@@ -46,6 +47,7 @@ export function RolePanel({
   holders,
   narrow,
   onShowAccount,
+  onEdit,
   onClose,
 }: {
   row: RoleRow;
@@ -53,6 +55,8 @@ export function RolePanel({
   holders: readonly Account[] | "loading" | "failed";
   narrow: boolean;
   onShowAccount: (id: string) => void;
+  // Opens the role's Edit dialog, for those who may edit roles.
+  onEdit: (() => void) | undefined;
   onClose: () => void;
 }) {
   return (
@@ -88,6 +92,13 @@ export function RolePanel({
           <PermissionGrid granted={row.role.permissions} disabled={false} />
         }
       />
+      {onEdit !== undefined && (
+        <Group gap="xs">
+          <Button variant="default" onClick={onEdit}>
+            Edit…
+          </Button>
+        </Group>
+      )}
     </RecordPanel>
   );
 }

@@ -407,7 +407,7 @@ Proved by automated tests in `apps/server/src/roles.test.ts` and `apps/web/src/r
     - A side panel headed **Engineering Director** opens beside the table, with its key under the name.
     - **Details** reads **Role**, **Description**, in full, and **Accounts**.
     - **Held by** lists a link for each account holding the role, such as **Engineering Director**.
-    - **Grants** shows the grid, whole, with no box that can be changed.
+    - **Grants** shows the grid, whole, with no box that can be changed, and **Edit…** under it.
   - **Notes:**
 
 - [ ] `C28E` Select the **⋯** at the top of the side panel.
