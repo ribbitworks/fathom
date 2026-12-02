@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of publishing a change someone else changed meanwhile: the question showing both values,
-// Publish turned off with its reason until one is kept, kept from the keyboard, and publishing the
-// value kept. Each run renames to names of its own, and publishes only that person's draft.
+// Publish turned off with its reason until one is kept, kept from the keyboard, publishing the
+// value kept, and focus back on the top bar's Publish once the question is left. Each run renames
+// to names of its own, and publishes only that person's draft.
 
-import type { Page } from "@playwright/test";
+import type { Browser, Page } from "@playwright/test";
 import { expect, keepViewsInBrowser, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { send } from "./test-requests.ts";
@@ -43,12 +44,13 @@ async function discardDraft(page: Page, id: string) {
   await send(page, "POST", "/api/unpublished/publish", personOnly(id));
 }
 
-test("asks which name to keep of a person someone else renamed since, and publishes the one kept", async ({
-  page,
-  browser,
-}) => {
-  // Given the Workforce Administrator's private rename of someone with no draft, and the
-  // Engineering Director's rename of them since, published
+// The Workforce Administrator's private rename of someone with no draft, and the Engineering
+// Director's rename of them since, published; then the test, then both taken back.
+async function withClash(
+  page: Page,
+  browser: Browser,
+  test: (names: { id: string; mine: string; theirs: string }) => Promise<void>,
+) {
   await page.goto("/people");
   const { people } = (await send(page, "GET", "/api/people")).body as {
     people: PersonRow[];
@@ -77,7 +79,21 @@ test("asks which name to keep of a person someone else renamed since, and publis
     await ok(
       send(director, "POST", "/api/unpublished/publish", personOnly(person.id)),
     );
+    await test({ id: person.id, mine, theirs });
+  } finally {
+    await send(page, "POST", "/api/unpublished/discard", personOnly(person.id));
+    await discardDraft(director, person.id);
+    await directorContext.close();
+  }
+}
 
+test("asks which name to keep of a person someone else renamed since, and publishes the one kept", async ({
+  page,
+  browser,
+}) => {
+  // Given the Workforce Administrator's private rename of someone with no draft, and the
+  // Engineering Director's rename of them since, published
+  await withClash(page, browser, async ({ id, mine, theirs }) => {
     // When Publish draft… is chosen in the person's row menu
     await page.goto(`/people?search=${encodeURIComponent(mine)}`);
     const grid = page.getByRole("grid", { name: "People" });
@@ -116,12 +132,35 @@ test("asks which name to keep of a person someone else renamed since, and publis
     const after = (await send(page, "GET", "/api/people")).body as {
       people: PersonRow[];
     };
-    expect(
-      after.people.find((one) => one.id === person.id)?.preferredName,
-    ).toBe(mine);
-  } finally {
-    await send(page, "POST", "/api/unpublished/discard", personOnly(person.id));
-    await discardDraft(director, person.id);
-    await directorContext.close();
-  }
+    expect(after.people.find((one) => one.id === id)?.preferredName).toBe(mine);
+  });
+});
+
+test("puts focus back on Publish in the top bar once the question is left", async ({
+  page,
+  browser,
+}) => {
+  // Given the Workforce Administrator's private rename of someone the Engineering Director renamed
+  // since, published
+  await withClash(page, browser, async () => {
+    await page.reload();
+    const publish = page.getByRole("button", {
+      name: /^Publish \d+ changes?$/u,
+    });
+
+    for (const leave of ["Escape", "Cancel", "Close"] as const) {
+      // When the question is opened from the top bar's Publish, then left
+      await publish.click();
+      const dialog = page.getByRole("dialog", {
+        name: /^Publish \d+ changes?\?$/u,
+      });
+      await expect(dialog).toBeVisible();
+      if (leave === "Escape") await page.keyboard.press("Escape");
+      else await dialog.getByRole("button", { name: leave }).click();
+
+      // Then focus is back on Publish
+      await expect(dialog).toBeHidden();
+      await expect(publish).toBeFocused();
+    }
+  });
 });

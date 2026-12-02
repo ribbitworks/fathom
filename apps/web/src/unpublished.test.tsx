@@ -2,7 +2,7 @@
 
 // Tests for the user's unpublished changes in the top bar, with the server's responses simulated:
 // shown only while there are any, to those who may make drafts, with Publish, and a menu naming them
-// with Discard all, which asks first.
+// with Discard all, which asks first and puts focus back on the menu's button once cancelled.
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -191,6 +191,32 @@ describe("unpublished changes", () => {
     );
     expect(await screen.findByText("Discarded 2 changes.")).toBeDefined();
     expect(posted(fetch, "/api/unpublished/discard")).toBe(true);
+  });
+
+  it("puts focus back on its menu's button once Discard all… is cancelled", async () => {
+    await openHelp({ "GET /api/unpublished": changes(2) });
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Unpublished changes" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Discard all…" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Discard 2 changes?",
+    });
+
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Cancel" }),
+    );
+
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Unpublished changes" }),
+      );
+    });
   });
 
   it("says when publishing or discarding fails", async () => {

@@ -227,7 +227,8 @@ function PublishConflictsModal({
 
 // The question's own state: what it asks about and the sides kept so far. Asking again keeps the
 // sides still standing. Where the question opens from another, such as a record's Publish draft…,
-// that one closes, and focus goes back where the caller says once the question is cancelled.
+// that one closes. Focus goes back where the caller says once it is cancelled, since it opens after
+// the request, by when the button that sent it was busy and lost focus.
 export function usePublishQuestion({
   onAsk,
   focusBack,
@@ -237,18 +238,21 @@ export function usePublishQuestion({
 } = {}) {
   const asking = useDialogState<Clashing>();
   const [kept, setKept] = useState<Kept>(new Map());
-  const close = () => {
-    asking.close();
+  const forgetKept = () => {
     setKept(new Map());
   };
   return {
     opened: asking.opened,
     ask: (clashing: Clashing) => {
       setKept(keptAgain(kept, asking.dialog?.clashes ?? [], clashing.clashes));
-      asking.open(clashing);
+      asking.open(clashing, focusBack);
       onAsk?.();
     },
-    close,
+    // Closes the question once its changes are published, leaving focus to what they changed.
+    finish: () => {
+      asking.finish();
+      forgetKept();
+    },
     question: ({
       pending,
       error,
@@ -272,11 +276,11 @@ export function usePublishQuestion({
         }}
         pending={pending}
         error={error}
-        returnFocus={focusBack === undefined}
+        returnFocus={asking.returnFocus}
         onCancel={() => {
-          close();
+          asking.close();
+          forgetKept();
           onCancel();
-          focusBack?.();
         }}
         onPublish={({ drafts, clashes }) => {
           onPublish(drafts, resolutionsOf(clashes, kept));

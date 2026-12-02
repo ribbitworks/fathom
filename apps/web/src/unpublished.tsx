@@ -19,7 +19,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useId } from "react";
 import {
   ApiError,
   describeProblem,
@@ -28,6 +28,7 @@ import {
   sendJsonFor,
 } from "./api.ts";
 import { AppMenu } from "./app-menu.tsx";
+import { useDialogState } from "./dialog-actions.tsx";
 import { MenuTitle, UnpublishedNote } from "./draft-details.tsx";
 import { notifyFailure, notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
@@ -84,7 +85,7 @@ export function useUnpublishedActions(
   const queryClient = useQueryClient();
   const clashQuestion = usePublishQuestion(asking);
   const finished = async (notify: () => void) => {
-    clashQuestion.close();
+    clashQuestion.finish();
     onDone();
     notify();
     await queryClient.invalidateQueries();
@@ -182,6 +183,7 @@ export function useUnpublishedActions(
 // Asks before discarding changes, which cannot be undone.
 export function DiscardChangesModal({
   opened,
+  returnFocus = true,
   total,
   pending,
   onCancel,
@@ -189,6 +191,8 @@ export function DiscardChangesModal({
   children,
 }: {
   opened: boolean;
+  // False where the caller puts focus back itself, as useDialogState's focusBack does.
+  returnFocus?: boolean;
   // Such as "3 changes".
   total: string;
   pending: boolean;
@@ -201,6 +205,7 @@ export function DiscardChangesModal({
     <Modal
       opened={opened}
       onClose={onCancel}
+      returnFocus={returnFocus}
       title={`Discard ${total}?`}
       closeOnEscape={!pending}
       closeOnClickOutside={!pending}
@@ -221,18 +226,28 @@ export function DiscardChangesModal({
   );
 }
 
+// Puts focus on the control with the identifier given, such as the button that opened a question,
+// once the question closes, since by then its menu is gone or the button was busy.
+const focusOn = (id: string) => () => {
+  document.getElementById(id)?.focus();
+};
+
 export function UnpublishedControl() {
   const unpublished = useQuery(unpublishedQuery);
-  const [discarding, setDiscarding] = useState(false);
-  const { publish, discard, busy, question } = useUnpublishedActions(() => {
-    setDiscarding(false);
-  });
+  const discarding = useDialogState<true>();
+  const publishId = useId();
+  const menuId = useId();
+  const { publish, discard, busy, question } = useUnpublishedActions(
+    discarding.finish,
+    { focusBack: focusOn(publishId) },
+  );
   const changes = unpublished.data?.changes ?? [];
   if (changes.length === 0) return null;
   const total = changeCount(changes.length);
   return (
     <Group gap={4} wrap="nowrap">
       <Button
+        id={publishId}
         size="compact-sm"
         loading={publish.isPending}
         disabled={discard.isPending}
@@ -242,7 +257,13 @@ export function UnpublishedControl() {
       >
         Publish {total}
       </Button>
-      <AppMenu position="bottom-end" width={280} hideDetached={false}>
+      {/* Mantine names a menu's button from the menu's identifier, overriding the button's own. */}
+      <AppMenu
+        id={menuId}
+        position="bottom-end"
+        width={280}
+        hideDetached={false}
+      >
         <AppMenu.Target>
           <MoreButton disabled={busy} label="Unpublished changes" />
         </AppMenu.Target>
@@ -269,7 +290,7 @@ export function UnpublishedControl() {
           <Menu.Item
             color="red"
             onClick={() => {
-              setDiscarding(true);
+              discarding.open(true, focusOn(menuId));
             }}
           >
             Discard all…
@@ -277,12 +298,11 @@ export function UnpublishedControl() {
         </AppMenu.Dropdown>
       </AppMenu>
       <DiscardChangesModal
-        opened={discarding}
+        opened={discarding.opened}
+        returnFocus={discarding.returnFocus}
         total={total}
         pending={discard.isPending}
-        onCancel={() => {
-          setDiscarding(false);
-        }}
+        onCancel={discarding.close}
         onDiscard={() => {
           discard.mutate(undefined);
         }}
