@@ -57,7 +57,7 @@ describe("a person's details", () => {
     ).toBeNull();
   });
 
-  it("lists People's columns in its order under Details, then Columns, then Reporting", async () => {
+  it("lists People's columns in its order under Details, then Columns, Reporting and Feature teams", async () => {
     answers();
     renderApp("/people?open=E2");
     const shown = await panel("Sasha Fictional");
@@ -65,7 +65,13 @@ describe("a person's details", () => {
       within(shown)
         .getAllByRole("heading", { level: 3 })
         .map(({ textContent }) => textContent),
-    ).toEqual(["Details", "Columns", "Reporting", "Timeline"]);
+    ).toEqual([
+      "Details",
+      "Columns",
+      "Reporting",
+      "Feature teams",
+      "Timeline",
+    ]);
     expect(
       [
         ...within(shown)
@@ -744,6 +750,16 @@ describe("a person's feature teams", () => {
     ).toBe(
       "/org-chart?view=feature-teams&featureTeam=00000000-0000-4000-8000-0000000000f1&open=E2",
     );
+  });
+
+  it("reads None under Leads for someone who leads no team", async () => {
+    open(featureTeams.filter(({ leadId }) => leadId !== "2"));
+    await panel("Sasha Fictional");
+    await waitFor(() => {
+      expect(
+        within(section()).getByText("Leads").nextElementSibling?.textContent,
+      ).toBe("None");
+    });
   });
 
   it("names their reporting team apart from feature teams beside People", async () => {
