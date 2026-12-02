@@ -175,8 +175,8 @@ setInterval(() => {}, 1000);`,
     );
   });
 
-  it("is a check's job limit, 15 minutes unless set to a whole number of seconds, at most as long as a timer waits", () => {
-    assert.equal(jobLimitSeconds({}), 900);
+  it("is a check's job limit, 30 minutes unless set to a whole number of seconds, at most as long as a timer waits", () => {
+    assert.equal(jobLimitSeconds({}), 1_800);
     assert.equal(jobLimitSeconds({ FATHOM_CHECK_JOB_SECONDS: "3" }), 3);
     assert.equal(
       jobLimitSeconds({ FATHOM_CHECK_JOB_SECONDS: "99999999" }),
@@ -185,7 +185,7 @@ setInterval(() => {}, 1000);`,
     for (const setting of ["", "0", "-2", "1.5", "soon"])
       assert.equal(
         jobLimitSeconds({ FATHOM_CHECK_JOB_SECONDS: setting }),
-        900,
+        1_800,
         setting,
       );
   });

@@ -26,9 +26,9 @@ function stopSignals(ownGroup) {
   return process.stdin.isTTY && !ownGroup ? passedOn : [...passedOn, "SIGINT"];
 }
 
-// A check's job running longer than this has hung; the longest, the package tests, takes about 5
-// minutes. FATHOM_CHECK_JOB_SECONDS sets another.
-const defaultJobLimitSeconds = 900;
+// A check's job running longer than this has hung, with room for every package's tests on a busy
+// machine, as Checks and CI records. FATHOM_CHECK_JOB_SECONDS sets another.
+const defaultJobLimitSeconds = 1_800;
 
 // Node's timers wait at most this long.
 const longestLimitSeconds = 2_147_483;
