@@ -1,11 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests of what every page shares through the theme: its drop-down lists, Selects, dialogs, menus
-// and words only screen readers hear.
+// Tests of what every page shares through the theme: its drop-down lists, Selects, dialogs, menus,
+// words only screen readers hear, and turned-off controls in dark mode.
 
 import {
   Combobox,
+  DEFAULT_THEME,
+  defaultCssVariablesResolver,
   MantineProvider,
+  mergeMantineTheme,
   Menu,
   Modal,
   Popover,
@@ -19,6 +22,7 @@ import { describe, expect, it } from "vitest";
 import comboboxClasses from "./combobox.module.css";
 import overlayClasses from "./overlay.module.css";
 import { testTheme } from "./test-support.tsx";
+import { cssVariables, theme } from "./theme.ts";
 import visuallyHiddenClasses from "./visually-hidden.module.css";
 
 function OpenList() {
@@ -230,6 +234,29 @@ describe("words only screen readers hear", () => {
     );
     expect(screen.getByText(", draft").classList).toContain(
       visuallyHiddenClasses.root,
+    );
+  });
+});
+
+describe("a turned-off control in dark mode", () => {
+  // A colour as the variables give it, following a Mantine palette colour to its value.
+  const resolved = (value: string): string => {
+    const shade = /^var\(--mantine-color-(\w+)-(\d)\)$/u.exec(value);
+    if (shade === null) return value;
+    const [, name, step] = shade;
+    const colour = theme.colors?.[String(name)]?.[Number(step)];
+    if (colour === undefined) throw new Error(`No colour for ${value}`);
+    return colour;
+  };
+
+  it("is filled with a colour of its own, not the panel's, so it reads as a control", () => {
+    const merged = mergeMantineTheme(DEFAULT_THEME, theme);
+    const dark = {
+      ...defaultCssVariablesResolver(merged).dark,
+      ...cssVariables(merged).dark,
+    };
+    expect(resolved(String(dark["--mantine-color-disabled"]))).not.toBe(
+      resolved(String(dark["--mantine-color-body"])),
     );
   });
 });

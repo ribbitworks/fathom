@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/development-setup.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Dark Mode
@@ -641,6 +641,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The strip's names are easy to read.
     - The tint and this quarter's underline are clear against the dark page.
+  - **Notes:**
+
+- [ ] `E480` Select the timeline's **Zoom in**, its **+** button, until it is turned off.
+  - **Expected:** The turned-off **+** shows a grey box around its dim sign, as **−** beside it has a box, not only the dim sign.
   - **Notes:**
 
 - [ ] `82FD` Select the box for the quarter after next in the strip, such as **Q2 2027**.
