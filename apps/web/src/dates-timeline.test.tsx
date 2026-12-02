@@ -1,0 +1,218 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Tests for a table's timeline of dates: each row's lane, its span, named diamonds and colour, rows
+// with no dates last, crowded names, a draft's Live lane, each row's menu, and the empty timeline.
+
+import { MantineProvider } from "@mantine/core";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { type DatesRow, DatesTimeline } from "./dates-timeline.tsx";
+import { EmptyLine } from "./empty-table.tsx";
+import { testTheme, waitingDraft } from "./test-support.tsx";
+
+const zoomKey = "fathom-test-dates-timeline-zoom";
+
+beforeEach(() => {
+  vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(
+    () => 900,
+  );
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  localStorage.removeItem(zoomKey);
+});
+
+const avery: DatesRow = {
+  id: "p1",
+  name: "Avery Fictional",
+  colour: "violet",
+  dates: [
+    { key: "end", name: "End date", day: "2027-06-30" },
+    { key: "start", name: "Start", day: "2027-01-04" },
+  ],
+};
+
+function showDates(
+  rows: readonly DatesRow[],
+  handlers: {
+    onShowDetails?: (id: string) => void;
+    onRemove?: (id: string) => void;
+  } = {},
+) {
+  render(
+    <MantineProvider theme={testTheme}>
+      <DatesTimeline
+        title="People timeline"
+        zoomKey={zoomKey}
+        today="2027-02-01"
+        rows={rows}
+        empty={<EmptyLine words="No people on the timeline yet" />}
+        onShowDetails={handlers.onShowDetails ?? vi.fn()}
+        onRemove={handlers.onRemove ?? vi.fn()}
+      />
+    </MantineProvider>,
+  );
+  return screen.queryByRole("region", { name: "People timeline" });
+}
+
+const lane = (name: string) => screen.getByRole("list", { name });
+
+describe("a row's lane", () => {
+  it("spans its dates, with a diamond for each named by its column, in its colour", () => {
+    showDates([avery]);
+    const row = lane("Avery Fictional");
+    expect(within(row).getByText("Start")).toBeDefined();
+    expect(within(row).getByText("End date")).toBeDefined();
+    expect(
+      within(row)
+        .getAllByText(/^(Start|End date), /u)
+        .map(({ textContent }) => textContent),
+    ).toEqual(["Start, Jan 4, 2027", "End date, Jun 30, 2027"]);
+    const coloured = row.closest<HTMLElement>('[style*="--release-filled"]');
+    expect(coloured?.style.getPropertyValue("--release-filled")).toContain(
+      "violet",
+    );
+  });
+
+  it("puts rows with no dates last, each on an empty lane", () => {
+    showDates([
+      { id: "p2", name: "Blake Undated", colour: "teal", dates: [] },
+      avery,
+    ]);
+    expect(
+      screen
+        .getAllByRole("list", { name: /^(Avery|Blake)/u })
+        .map((list) => list.getAttribute("aria-label")),
+    ).toEqual(["Avery Fictional", "Blake Undated"]);
+    expect(within(lane("Blake Undated")).queryAllByRole("listitem")).toEqual(
+      [],
+    );
+  });
+
+  it("lifts a name that would touch the one before, and leaves one out with both lines full, its diamond's tip naming it", () => {
+    showDates([
+      {
+        ...avery,
+        dates: [
+          { key: "a", name: "Signed", day: "2027-03-01" },
+          { key: "b", name: "Started", day: "2027-03-01" },
+          { key: "c", name: "Staffed", day: "2027-03-01" },
+        ],
+      },
+    ]);
+    const row = lane("Avery Fictional");
+    expect(within(row).getByText("Signed")).toBeDefined();
+    expect(within(row).getByText("Started")).toBeDefined();
+    expect(within(row).queryByText("Staffed")).toBeNull();
+    expect(within(row).getByText(/^Staffed, /u)).toBeDefined();
+  });
+
+  it("draws a Live lane where a draft moves its dates, with the draft's mark on its name", () => {
+    showDates([
+      {
+        ...avery,
+        draft: waitingDraft,
+        live: [{ key: "start", name: "Start", day: "2026-12-01" }],
+      },
+    ]);
+    const live = lane("Avery Fictional as it is live");
+    expect(within(live).getByText(/^Start, Dec 1, 2026/u)).toBeDefined();
+    expect(within(live).getByText(/live$/u)).toBeDefined();
+    const label = screen.getByRole("button", { name: /^Avery Fictional/u });
+    expect(label.closest("li")?.textContent).toMatch(
+      /^Avery Fictional, Draft/u,
+    );
+  });
+
+  it("draws each diamond in the middle of its day, across a timeline framed in whole months", () => {
+    showDates([avery]);
+    // January to June 2027, 181 days, across the 720 pixels beside the labels at All.
+    const start = within(lane("Avery Fictional"))
+      .getByText(/^Start, /u)
+      .closest("li") as HTMLElement;
+    expect(Number.parseFloat(start.style.left)).toBeCloseTo(
+      (3.5 * 720) / 181,
+      1,
+    );
+  });
+
+  it("draws one date as a diamond alone, with no span", () => {
+    showDates([
+      { ...avery, dates: [{ key: "start", name: "Start", day: "2027-01-04" }] },
+    ]);
+    const row = lane("Avery Fictional");
+    expect(within(row).getAllByRole("listitem", { hidden: true })).toHaveLength(
+      2,
+    );
+    expect(within(row).getByText("Start")).toBeDefined();
+  });
+
+  it("frames rows that have no dates by today's month, so their empty lanes show", () => {
+    const timeline = showDates([
+      { id: "p2", name: "Blake Undated", colour: "teal", dates: [] },
+    ]);
+    expect(timeline).not.toBeNull();
+    expect(lane("Blake Undated")).toBeDefined();
+  });
+});
+
+describe("a row's menu", () => {
+  it("offers Show details, Copy link once saved, and Remove from timeline, from its ⋯", async () => {
+    const onRemove = vi.fn();
+    showDates([{ ...avery, link: { kind: "person", keyNumber: 7 } }], {
+      onRemove,
+    });
+    await userEvent.click(
+      screen.getByRole("button", { name: "Actions for Avery Fictional" }),
+    );
+    const menu = await screen.findByRole("menu");
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map(({ textContent }) => textContent),
+    ).toEqual(["Show details", "Copy link", "Remove from timeline"]);
+    await userEvent.click(
+      within(menu).getByRole("menuitem", { name: "Remove from timeline" }),
+    );
+    expect(onRemove).toHaveBeenCalledWith("p1");
+  });
+
+  it("opens from a right-click on its name, which shows its details when clicked", async () => {
+    const onShowDetails = vi.fn();
+    showDates([avery], { onShowDetails });
+    const name = screen.getByRole("button", { name: "Avery Fictional" });
+    fireEvent.contextMenu(name);
+    expect(await screen.findByRole("menu")).toBeDefined();
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(name);
+    expect(onShowDetails).toHaveBeenCalledWith("p1");
+  });
+});
+
+describe("a row's menu from the keyboard", () => {
+  it("opens with Shift+F10 on its name, and Show details shows them", async () => {
+    const onShowDetails = vi.fn();
+    showDates([avery], { onShowDetails });
+    screen.getByRole("button", { name: "Avery Fictional" }).focus();
+    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+    await userEvent.click(
+      within(await screen.findByRole("menu")).getByRole("menuitem", {
+        name: "Show details",
+      }),
+    );
+    expect(onShowDetails).toHaveBeenCalledWith("p1");
+  });
+});
+
+describe("an empty timeline", () => {
+  it("shows its empty state while no rows are on it", () => {
+    const timeline = showDates([]);
+    expect(
+      within(timeline as HTMLElement).getByText(
+        "No people on the timeline yet",
+      ),
+    ).toBeDefined();
+  });
+});

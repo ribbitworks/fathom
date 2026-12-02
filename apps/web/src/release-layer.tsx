@@ -39,9 +39,10 @@ import {
   viewedDraft,
 } from "./status-mark.tsx";
 import { draftTip, liveWaitingWords } from "./draft-marks.ts";
-import { TableTips, Tipped, tipAttribute } from "./table-tips.tsx";
+import { TableTips, tipAttribute } from "./table-tips.tsx";
 import { formatDay, formatDayRange } from "./day-formats.ts";
 import { TimelineDiamond } from "./timeline-diamond.tsx";
+import { TimelineRowName } from "./timeline-row-name.tsx";
 import {
   charactersWidth,
   type DayRange,
@@ -488,31 +489,20 @@ export function useReleaseLayer(
         id: row.stream.id,
         label: (
           <>
-            <DraftedItem
+            <TimelineRowName
+              name={row.stream.name}
               draft={markedDraft(
                 drafts.get(row.stream.id),
                 retired.get(row.stream.id),
               )}
               heldBy={heldBy.get(row.stream.id)}
-            >
-              <Tipped
-                tip={row.stream.name}
-                className={classes.timelineLabelName}
-              >
-                {onOpen === undefined ? (
-                  row.stream.name
-                ) : (
-                  <UnstyledButton
-                    className={classes.timelineLabelButton}
-                    onClick={() => {
-                      onOpen({ kind: "schedule", id: row.stream.id });
-                    }}
-                  >
-                    {row.stream.name}
-                  </UnstyledButton>
-                )}
-              </Tipped>
-            </DraftedItem>
+              onOpen={
+                onOpen &&
+                (() => {
+                  onOpen({ kind: "schedule", id: row.stream.id });
+                })
+              }
+            />
             <EndedBox stream={row.stream} day={today} />
           </>
         ),

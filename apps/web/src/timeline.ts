@@ -393,9 +393,9 @@ export function pxAt(dayWidth: number): Px {
 }
 
 // A row a view puts on a timeline: its label, kept in view while the tracks scroll, and its lanes,
-// drawn at the pixels a day takes.
+// drawn at the pixels a day takes, from the timeline's first day.
 export interface TimelineRow {
   id: string;
   label: ReactNode;
-  lanes: (px: Px) => ReactNode;
+  lanes: (px: Px, from: string) => ReactNode;
 }

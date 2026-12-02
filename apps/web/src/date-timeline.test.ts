@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   datesSpan,
   emptyTimelineWords,
+  laneLayout,
   lanesInOrder,
   offersTimeline,
   placeNames,
@@ -116,6 +117,52 @@ describe("names crowding each other on a lane", () => {
       { key: "a", line: 0 },
       { key: "b", line: 0 },
     ]);
+  });
+});
+
+describe("a lane's layout", () => {
+  const start = { key: "start", name: "Start", day: "2027-01-04" };
+  const end = { key: "end", name: "End date", day: "2027-06-30" };
+  const middleOf = (day: string) => (day === start.day ? 40 : 400);
+
+  it("puts each name a little before its diamond's middle, on the top line while one line holds them all, and the diamonds at the foot", () => {
+    expect(laneLayout([start, end], middleOf)).toEqual({
+      foot: 24,
+      height: 32,
+      names: [
+        { key: "start", name: "Start", left: 35, top: 0, lifted: false },
+        { key: "end", name: "End date", left: 395, top: 0, lifted: false },
+      ],
+    });
+  });
+
+  it("puts a lifted name on the top line and the rest a line lower, leaving out one with no line", () => {
+    const sameDay = (key: string, name: string) => ({
+      key,
+      name,
+      day: "2027-01-04",
+    });
+    const layout = laneLayout(
+      [
+        sameDay("a", "Signed"),
+        sameDay("b", "Started"),
+        sameDay("c", "Staffed"),
+      ],
+      () => 40,
+    );
+    expect([layout.foot, layout.height]).toEqual([40, 48]);
+    expect(layout.names).toEqual([
+      { key: "a", name: "Signed", left: 35, top: 16, lifted: false },
+      { key: "b", name: "Started", left: 35, top: 0, lifted: true },
+    ]);
+  });
+
+  it("keeps a lane with no dates at the lane's own height", () => {
+    expect(laneLayout([], middleOf)).toEqual({
+      foot: 24,
+      height: undefined,
+      names: [],
+    });
   });
 });
 
