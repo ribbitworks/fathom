@@ -2,7 +2,13 @@
 
 // A project's or a release's activities: its table's Activities column and its details' row.
 
-import type { Activity, Project, Show } from "@fathom/shared";
+import {
+  type Activity,
+  type Project,
+  type Removable,
+  removedWhenApplied,
+  type Show,
+} from "@fathom/shared";
 import {
   listParts,
   NamerName,
@@ -146,19 +152,20 @@ export const activitiesShowOn = <Rec,>(
         },
       };
 
-// How a project's activities belong to it, and that a project being removed takes no new one.
+// How a project's activities belong to it, and that a project being removed takes no new one, unless
+// its removal was rejected, which keeps it.
 export const projectActivityFields = {
   owner: "projectId",
   idOf: ({ id }: Project) => id,
-  takesNoActivity: ({ draft }: Project) => draft?.action === "deleted",
+  takesNoActivity: removedWhenApplied,
 } as const;
 
-// A release takes no new activity while it is being removed, or once its schedule is retired, since
-// New activity offers such a release only as retired.
+// A release takes no new activity while it is being removed, unless that was rejected, or once its
+// schedule is retired, since New activity offers such a release only as retired.
 export const releaseTakesNoActivity = (
-  release: { draft?: { action: string } | undefined },
+  release: Removable,
   stream: { retired: boolean },
-) => release.draft?.action === "deleted" || stream.retired;
+) => removedWhenApplied(release) || stream.retired;
 
 // What New activity starts with on Activities, as filteredOwner sets out, from the projects and the
 // release streams' releases that take a new activity.

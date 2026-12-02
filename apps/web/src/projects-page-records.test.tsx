@@ -217,7 +217,7 @@ describe("the panel in the Live only and Drafts applied views", () => {
     expect(within(sidePanel()).queryByText("NEW-1")).toBeNull();
   });
 
-  it("keeps a record whose removal was rejected locked while drafts are applied", async () => {
+  it("keeps a record whose removal was rejected locked while drafts are applied, though it takes milestones", async () => {
     await openPage(
       `/projects?open=${projectId}&show=drafts`,
       plan({
@@ -233,8 +233,8 @@ describe("the panel in the Live only and Drafts applied views", () => {
       within(sidePanel()).queryByRole("button", { name: "Change Name" }),
     ).toBeNull();
     expect(
-      within(sidePanel()).queryByRole("button", { name: "Add milestone" }),
-    ).toBeNull();
+      within(sidePanel()).getByRole("button", { name: "Add milestone" }),
+    ).toBeTruthy();
   });
 
   it("shows a value a waiting draft fills as Live's dot alone under Live only, read as empty", async () => {

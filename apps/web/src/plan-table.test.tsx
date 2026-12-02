@@ -4,7 +4,11 @@
 
 import type { Customer } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { livePlanRecords } from "./plan-table.tsx";
+import {
+  identified,
+  keptMilestonesReason,
+  livePlanRecords,
+} from "./plan-table.tsx";
 import { recordDraft } from "./test-support.tsx";
 
 describe("the plan's records as they are live", () => {
@@ -27,5 +31,69 @@ describe("the plan's records as they are live", () => {
       { id: "c3", name: "Now", draft: undefined },
       { id: "c4", name: "Before", draft: undefined },
     ]);
+  });
+});
+
+describe("why a project's milestones keep it", () => {
+  const milestone = (name: string, state: "waiting" | "rejected") => ({
+    id: name,
+    name,
+    draft: recordDraft({ action: "deleted", state }),
+  });
+
+  it("names the first milestone whose removal was rejected, counting the rest", () => {
+    expect(
+      keptMilestonesReason([
+        milestone("Fictional Kickoff", "rejected"),
+        milestone("Fictional Launch", "rejected"),
+      ]),
+    ).toBe("An Approver kept the milestone Fictional Kickoff and 1 other.");
+    expect(
+      keptMilestonesReason([milestone("Fictional Kickoff", "rejected")]),
+    ).toBe("An Approver kept the milestone Fictional Kickoff.");
+  });
+
+  it("is none while no removal of its milestones was rejected", () => {
+    expect(
+      keptMilestonesReason([
+        { id: "own", name: "Fictional Kickoff" },
+        milestone("Fictional Launch", "waiting"),
+      ]),
+    ).toBeUndefined();
+  });
+});
+
+describe("records offered to link to", () => {
+  const record = (id: string, state?: "waiting" | "rejected") => ({
+    id,
+    name: id,
+    ...(state === undefined
+      ? {}
+      : { draft: recordDraft({ action: "deleted", state }) }),
+  });
+  const retiredOf = (choices: ReturnType<typeof identified>) =>
+    choices.filter(({ retired }) => retired).map(({ id }) => id);
+
+  it("retire one drafted to be removed, but not one whose removal was rejected, as it stays", () => {
+    expect(
+      retiredOf(
+        identified([
+          record("live"),
+          record("going", "waiting"),
+          record("kept", "rejected"),
+        ]),
+      ),
+    ).toEqual(["going"]);
+  });
+
+  it("retire any drafted to be removed where the column says so", () => {
+    expect(
+      retiredOf(
+        identified(
+          [record("live"), record("kept", "rejected")],
+          ({ draft }) => draft?.action === "deleted",
+        ),
+      ),
+    ).toEqual(["kept"]);
   });
 });

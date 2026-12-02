@@ -395,6 +395,52 @@ describe("projects", () => {
     );
   });
 
+  it("take a customer whose removal was rejected, as it stays", async () => {
+    // Given a customer whose removal an Approver rejected
+    const customer = await addCustomer();
+    await approve([{ type: "customer", id: customer.id }]);
+    await send("DELETE", `/api/customers/${customer.id}`);
+    await reject([{ type: "customer", id: customer.id }]);
+
+    // When a project naming it is added
+    const response = await send("POST", "/api/projects", {
+      records: [
+        { name: unique("Fictional Project"), customerIds: [customer.id] },
+      ],
+    });
+
+    // Then it is saved
+    expect(response.statusCode).toBe(201);
+  });
+
+  it("take a customer whose removal was rejected while another holds unpublished changes", async () => {
+    // Given a customer whose removal an Approver rejected, and another editor's unpublished change
+    const customer = await addCustomer();
+    await approve([{ type: "customer", id: customer.id }]);
+    await send("DELETE", `/api/customers/${customer.id}`);
+    await reject([{ type: "customer", id: customer.id }]);
+    const other = await test.signedIn(["plan:edit"]);
+    const held = await test.request(
+      other.cookie,
+      "POST",
+      "/api/customers",
+      { records: [{ name: unique("Fictional Customer") }] },
+      { publish: false },
+    );
+    expect(held.statusCode).toBe(201);
+
+    // When a project naming the customer is added
+    const response = await send("POST", "/api/projects", {
+      records: [
+        { name: unique("Fictional Project"), customerIds: [customer.id] },
+      ],
+    });
+
+    // Then it is saved, as the other's changes leave the customer in place too
+    expect(response.statusCode).toBe(201);
+    await test.request(other.cookie, "POST", "/api/unpublished/discard");
+  });
+
   it("keep their names and Project IDs unique, ignoring letter case, but share having none", async () => {
     const externalId = unique("P");
     const project = await addProject({ externalId });
@@ -437,6 +483,30 @@ describe("projects", () => {
       name: unique("Fictional Nobody"),
     });
     expect(response.statusCode).toBe(404);
+  });
+
+  it("can't be removed while a milestone whose removal was rejected stays", async () => {
+    // Given a project with a milestone whose removal an Approver rejected
+    const project = await addProject();
+    await addMilestone(project.id, { date: "2027-01-04" });
+    const drafted = await projectNamed(project.id);
+    const milestone = drafted.milestones[0] as { id: string };
+    await approve([
+      { type: "project", id: project.id },
+      { type: "milestone", id: milestone.id },
+    ]);
+    await send(
+      "DELETE",
+      `/api/projects/${project.id}/milestones/${milestone.id}`,
+    );
+    await reject([{ type: "milestone", id: milestone.id }]);
+
+    // When the project is removed
+    const response = await send("DELETE", `/api/projects/${project.id}`);
+
+    // Then it is refused, as the Approver kept the milestone
+    expect(response.statusCode).toBe(409);
+    expect(errorOf(response)).toContain("whose removal was rejected");
   });
 
   it("are removed with their milestones, approved and discarded together", async () => {

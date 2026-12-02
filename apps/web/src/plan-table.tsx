@@ -6,6 +6,7 @@ import {
   type Choice,
   type Customer,
   activityColumnKeys,
+  draftRemoves,
   featureColumnKeys,
   type Meaning,
   planColumnNames,
@@ -13,6 +14,8 @@ import {
   projectLengths,
   type Proposal,
   type RecordKeyOf,
+  removalRejected,
+  removedWhenApplied,
   type Show,
 } from "@fathom/shared";
 import { Fragment, type ReactNode } from "react";
@@ -134,15 +137,14 @@ export function field<Rec extends PlanRecord>(
 }
 
 // Records offered by their ID, if they have one, then their name, so similar names are told apart.
+// One drafted to be removed is retired, unless its removal was rejected, as it then stays; a column
+// whose link is kept on the record offered says otherwise, as linking changes that record's draft.
 export const identified = (
   records: readonly Identified[],
+  retired: (record: Identified) => boolean = removedWhenApplied,
 ): IdentifiedChoice[] =>
   records.map((record) => ({
-    ...choice(
-      record.id,
-      identifiedLabel(record),
-      record.draft?.action === "deleted",
-    ),
+    ...choice(record.id, identifiedLabel(record), retired(record)),
     record,
   }));
 
@@ -157,6 +159,18 @@ export function removeTurnedOffBy(
   return others.length === 0
     ? `${identifiedLabel(first)} names this ${one}.`
     : `${identifiedLabel(first)} ${andOthers(others.length)} name this ${one}.`;
+}
+
+// Why a project can't be removed while milestones of its whose removal was rejected stay, naming
+// the first and counting the rest.
+export function keptMilestonesReason(
+  milestones: readonly Identified[],
+): string | undefined {
+  const [first, ...others] = milestones.filter(removalRejected);
+  if (first === undefined) return undefined;
+  return others.length === 0
+    ? `An Approver kept the milestone ${first.name}.`
+    : `An Approver kept the milestone ${first.name} ${andOthers(others.length)}.`;
 }
 
 // A new row is of its own kind, so what is set only on a saved record, such as a milestone's
@@ -468,17 +482,19 @@ export function recordsColumn<
   {
     namedBy,
     readOnly = false,
+    retired,
   }: {
     // The records a row names, when they are not its own field.
     namedBy?: ((record: Rec) => string[]) | undefined;
     readOnly?: boolean;
+    retired?: (record: Identified) => boolean;
   } = {},
 ): Column<Rec, Change> {
   const column = fieldColumn<Rec, Change>(key, "choice", {
     label,
     required: false,
     multiple: true,
-    choices: identified(records),
+    choices: identified(records, retired),
     readOnly,
   });
   const value = namedBy ?? ((record: Rec) => column.value(record) as string[]);
@@ -572,6 +588,8 @@ export function namersColumn<Rec extends PlanRecord>(
   );
   return {
     ...recordsColumn<Rec, PlanChange>(key, label, records, {
+      // Linking changes the namer, so one whose removal was rejected is not offered.
+      retired: draftRemoves,
       namedBy: (record) =>
         records
           // The link is always one of the fixed link fields.

@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/projects.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 # Fathom: Projects Page
@@ -27,7 +27,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 - **Remove:** turned off while another record names the one in the row, with a line naming the first and counting the others, such as "P-2001 Crane Control names this customer." or "P-2017 Depot Operations and 1 other name this customer.", as [Controls turned off](../../standards/ui-conventions/entering-and-saving.md#refusals) sets out:
   - **A customer:** while a project, proposal or feature names it.
   - **A proposal:** while a project names it.
-  - **A project:** while an activity names it. Its milestones are its own, and go with it.
+  - **A project:** while an activity names it, or while it has a milestone whose removal was rejected, since its Approver kept it: "An Approver kept the milestone Kickoff." Its other milestones are its own, and go with it.
   - **Drafts:** one drafted to be removed no longer counts, unless the removal was rejected, since it stays until its draft is discarded or sent again. The server still refuses a removal another draft makes untrue meanwhile, or one a record the role can't see makes, naming only what the role sees.
 - **Show on Milestones:** a project's row menu opens the Milestones tab filtered to it.
 - **Activities column:** for those who see features, names each project's activities on one line, cut short, every name in its tip; read only, since an activity moves on [Activities](activities.md).

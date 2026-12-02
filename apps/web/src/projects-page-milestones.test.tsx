@@ -225,6 +225,22 @@ describe("a project's milestones in its panel", () => {
     expect(screen.queryByRole("button", { name: "Add milestone" })).toBeNull();
   });
 
+  it("offers adding to a project whose removal was rejected, as it stays", async () => {
+    await openPage(
+      atProject,
+      plan({
+        projects: [
+          project({
+            draft: recordDraft({ action: "deleted", state: "rejected" }),
+          }),
+        ],
+      }),
+    );
+    expect(
+      await screen.findByRole("button", { name: "Add milestone" }),
+    ).toBeTruthy();
+  });
+
   it("offers only discarding its draft while it is being removed", async () => {
     await openPage(
       atProject,

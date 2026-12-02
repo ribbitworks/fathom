@@ -4,8 +4,14 @@
 // activity starts with on Activities filtered to one.
 
 import { describe, expect, it } from "vitest";
-import { activitiesIn, filteredOwner } from "./activity-list.tsx";
-import { activity } from "./test-projects-page.tsx";
+import {
+  activitiesIn,
+  filteredOwner,
+  projectActivityFields,
+  releaseTakesNoActivity,
+} from "./activity-list.tsx";
+import { activity, project } from "./test-projects-page.tsx";
+import { recordDraft } from "./test-support.tsx";
 
 const ofProject = activity({ id: "a1", projectId: "p1", releaseId: null });
 const ofRelease = activity({ id: "a2", projectId: null, releaseId: "r1" });
@@ -53,6 +59,30 @@ describe("what New activity starts with on a filtered Activities", () => {
     );
     expect(filteredOwner({ releaseId: { any: ["r1"] } }, () => false)).toEqual(
       {},
+    );
+  });
+});
+
+describe("a project or release taking new activities", () => {
+  const removal = recordDraft({ action: "deleted" });
+  const rejectedRemoval = recordDraft({ action: "deleted", state: "rejected" });
+  const open = { retired: false };
+
+  it("takes none while drafted to be removed", () => {
+    expect(
+      projectActivityFields.takesNoActivity(project({ draft: removal })),
+    ).toBe(true);
+    expect(releaseTakesNoActivity({ draft: removal }, open)).toBe(true);
+  });
+
+  it("takes them once the removal is rejected, as the record stays", () => {
+    expect(
+      projectActivityFields.takesNoActivity(
+        project({ draft: rejectedRemoval }),
+      ),
+    ).toBe(false);
+    expect(releaseTakesNoActivity({ draft: rejectedRemoval }, open)).toBe(
+      false,
     );
   });
 });
