@@ -74,9 +74,13 @@ describe("seesColumnOf", () => {
     linkedTable: LinkedTable | null,
   ) => seesColumnOf(permissions, { table, dataClass: "general", linkedTable });
 
-  const pairs = columnTableSchema.options.flatMap((table) =>
-    linkedTableSchema.options.map((linked) => [table, linked] as const),
-  );
+  // Each table whose columns may link to records, with each table it may link to.
+  const pairs = columnTableSchema.options
+    // eslint-disable-next-line security/detect-object-injection
+    .filter((table) => firstLinkedTables[table] !== undefined)
+    .flatMap((table) =>
+      linkedTableSchema.options.map((linked) => [table, linked] as const),
+    );
 
   it.each(pairs)(
     "shows a column on %s linking to %s to a role seeing both",
