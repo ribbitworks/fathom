@@ -1,6 +1,6 @@
 # Fathom: Roles
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-02
 
 What each role can see, change and approve. The [Administration Pages](../design/pages/administration.md#roles) describe the Roles page.
 
@@ -164,9 +164,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
 
 ## Setting Up the Plan's Tables
 
-Whoever edits a table's records sets the table up, and whoever approves them approves its columns (owner, 2026-11-23), so there is no permission of its own; [Columns and Saved Views](#columns-and-saved-views) sets out what is built. The rest is not built yet ([#13](https://github.com/ribbitworks/fathom/issues/13)). Until it is, the rules for schedules under [Approving](#approving) and [Releases](#releases) hold. Then:
-
-- **Schedules:** Schedules and cycle lengths become the plan's alone, edited with Edit Plan and approved with Approve Plan, so Edit Configuration and Approve Configuration no longer change them.
+Whoever edits a table's records sets the table up, and whoever approves them approves its columns (owner, 2026-11-23), so there is no permission of its own; [Columns and Saved Views](#columns-and-saved-views) sets out the rules. Schedules and cycle lengths don't become the plan's alone (owner, 2026-11-26); [Approving](#approving) and [Releases](#releases) set out who changes and approves them.
 
 ## Safeguards for Administrators
 
