@@ -10,6 +10,8 @@ import { signedInAs } from "./test-accounts.ts";
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
 const accountName = "Engineering Operations Manager";
+// The account's avatar in the top bar, which is never cut.
+const avatarSize = 30;
 
 interface BarParts {
   fits: boolean;
@@ -17,11 +19,13 @@ interface BarParts {
   nameCut: boolean;
   labelCut: boolean;
   labelAtLeast: boolean;
+  placeCut: boolean;
 }
 
 // How the bar's parts are drawn: whether its content fits inside it, how many lines the name, the
 // place and the label each take, whether the name and the label are cut short, by their words'
-// width against their box's, and whether the label is down to the least room it keeps.
+// width against their box's, whether the label is down to the least room it keeps, and whether
+// any of the place's parts is cut short.
 const barParts = (page: Page) =>
   page.evaluate<BarParts>(`(() => {
     const bar = document.querySelector("header");
@@ -56,6 +60,7 @@ const barParts = (page: Page) =>
           labelBox.getBoundingClientRect().width -
             parseFloat(getComputedStyle(labelBox).minWidth),
         ) < 1,
+      placeCut: [...place.children].some(cut),
     };
   })()`);
 
@@ -79,6 +84,7 @@ test("keeps the top bar to one line, cutting the development label short before 
     lines: [1, 1, 1],
     nameCut: false,
     labelCut: false,
+    placeCut: false,
   });
 
   // When the window narrows to 760 pixels
@@ -93,6 +99,7 @@ test("keeps the top bar to one line, cutting the development label short before 
       nameCut: false,
       labelCut: true,
       labelAtLeast: false,
+      placeCut: false,
     });
 
   // And when it narrows until the name no longer fits, the label has given up all it can first
@@ -105,6 +112,7 @@ test("keeps the top bar to one line, cutting the development label short before 
       nameCut: true,
       labelCut: true,
       labelAtLeast: true,
+      placeCut: false,
     });
 });
 
@@ -154,4 +162,28 @@ test("shows the account's whole name, cut short, in a tip on keyboard focus but 
   await expect(
     page.getByRole("tooltip").filter({ hasText: accountName }),
   ).toBeVisible();
+});
+
+test("keeps the account's menu whole on a phone, cutting the place short beside Publish", async ({
+  page,
+}) => {
+  // Given People on a phone, where the account's name and the label are hidden
+  const phoneWidth = 390;
+  await openPeopleAt(page, phoneWidth);
+
+  // When the account's button is measured
+  const account = page.getByRole("button", { name: /^Account, / });
+  const box = await account.boundingBox();
+  expect(box).not.toBeNull();
+
+  // Then the place is cut short, and the account's button is its avatar's width, in the window
+  expect(await barParts(page)).toMatchObject({ fits: true, placeCut: true });
+  expect(box?.width).toBeGreaterThanOrEqual(avatarSize);
+  expect((box?.x ?? phoneWidth) + (box?.width ?? 0)).toBeLessThanOrEqual(
+    phoneWidth,
+  );
+
+  // And its menu opens
+  await account.click();
+  await expect(page.getByRole("menu")).toBeVisible();
 });
