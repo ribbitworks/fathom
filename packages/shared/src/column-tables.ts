@@ -4,7 +4,12 @@
 
 import { z } from "zod";
 
-export const columnTables = ["people", "features", "activities"] as const;
+export const columnTables = [
+  "people",
+  "features",
+  "activities",
+  "proposals",
+] as const;
 
 export type ColumnTable = (typeof columnTables)[number];
 

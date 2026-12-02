@@ -386,6 +386,14 @@ export const columnTablePolicies: Readonly<
     generalOnly: true,
     newLists: true,
   },
+  proposals: {
+    name: "Proposals",
+    viewNeeds: "plan:view",
+    editNeeds: ["plan:edit", "people:view"],
+    approveNeeds: "plan:approve",
+    generalOnly: true,
+    newLists: true,
+  },
 };
 
 // What reading each table a column may link to needs.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The data access layer's interface to the columns added to one table of planned work, such as
-// Features or Activities, each change a draft by those who may set up the table's columns.
+// The data access layer's interface to the columns added to one table of the plan, such as Features
+// or Proposals, each change a draft by those who may set up the table's columns.
 
 import type { Database } from "@fathom/db";
 import type { ColumnTable, Field, FieldRequest } from "@fathom/shared";

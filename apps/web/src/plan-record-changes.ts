@@ -3,13 +3,17 @@
 // The plan as the Projects, Features and Activities pages show it while a change to its records is
 // saved.
 
-import type { FeatureColumns, ProjectPlan } from "@fathom/shared";
+import {
+  type FeatureColumns,
+  noColumnValues,
+  type ProjectPlan,
+} from "@fathom/shared";
 import { withCellChange } from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import { pendingDraft, unsavedKeyNumber } from "./drafts.ts";
 import { livePlanRecords, type PlanChange } from "./plan-table.tsx";
 import {
-  isPlanned,
+  holdsValues,
   namersIn,
   type PlanRecord,
   type PlanRecordKind,
@@ -33,6 +37,18 @@ const withPlannedColumns =
 export const withFeatureColumns = withPlannedColumns("featureColumns");
 export const withActivityColumns = withPlannedColumns("activityColumns");
 
+// A draft waiting for the server to save it, holding no live values; one of a record holding added
+// columns' values holds none of those either.
+const pending = (action: "created" | "deleted") => ({
+  ...pendingDraft(action, {}),
+  uses: [],
+});
+
+const pendingWithValues = (action: "created" | "deleted") => ({
+  ...pendingDraft(action, { values: {}, ...noColumnValues() }),
+  uses: [],
+});
+
 // A record being added, as the table shows it before it is saved: a draft adding it.
 export function adding(
   kind: PlanRecordKind,
@@ -40,14 +56,17 @@ export function adding(
   request: CellChange,
 ): PlanRecord {
   const blank = operationsOf(kind).blank;
-  return {
-    ...blank,
-    ...request,
-    ...("values" in blank ? withCellChange(blank, request) : {}),
-    id,
-    keyNumber: unsavedKeyNumber,
-    draft: { ...pendingDraft("created", {}), uses: [] },
-  };
+  const shown = { id, keyNumber: unsavedKeyNumber };
+  return "values" in blank
+    ? // The change's maps of values are replaced by those it makes of the blank's.
+      ({
+        ...blank,
+        ...request,
+        ...withCellChange(blank, request),
+        ...shown,
+        draft: pendingWithValues("created"),
+      } as PlanRecord)
+    : { ...blank, ...request, ...shown, draft: pending("created") };
 }
 
 // The plan with a record of a kind changed, or taken out when the change gives none.
@@ -81,7 +100,7 @@ export function withAdded(
 const withChange = (record: PlanRecord, change: PlanChange): PlanRecord => ({
   ...record,
   ...change,
-  ...(isPlanned(record) ? withCellChange(record, change) : {}),
+  ...(holdsValues(record) ? withCellChange(record, change) : {}),
 });
 
 // The plan with a change to a record applied, as the table shows it before it is saved: the
@@ -100,10 +119,10 @@ export function withRecordChange(
   );
 }
 
-export const removing = (record: PlanRecord): PlanRecord => ({
-  ...record,
-  draft: { ...pendingDraft("deleted", {}), uses: [] },
-});
+export const removing = (record: PlanRecord): PlanRecord =>
+  holdsValues(record)
+    ? { ...record, draft: pendingWithValues("deleted") }
+    : { ...record, draft: pending("deleted") };
 
 export const discarded = (record: PlanRecord): PlanRecord | undefined =>
   record.draft?.action === "created"

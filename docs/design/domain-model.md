@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-01"
 ---
 
 # Fathom: Domain Model
@@ -57,6 +57,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 - **Fields:** a name, required and unique ignoring letter case, and a status, required, starting as the first status offered, Open to start. Optionally a Proposal ID, unique ignoring letter case when entered, a web link, an owner, who is a person, and customers, picked directly from Customers.
 - **Status:** a choice of the built-in Proposal statuses, with no rules tied to them, so any status may follow any other.
 - **Scope:** the features it proposes, which count toward the forecast by their own status. Each change, from either side, is a draft of the proposal. It keeps the reason given for each feature removed from it while that feature is not in it.
+- **Its own columns:** columns added to Proposals hold values of their own, approved with the proposal. Like Features' and Activities', they are General, and shown to everyone who sees the plan.
 - **A new feature from a proposal:** a feature added from a proposal's details is a draft of its own, and the proposal's link to it a draft of the proposal that uses it, so approving the proposal takes the feature along, which needs an approver of features too.
 
 ### Feature
@@ -276,10 +277,10 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 ### Tables and Columns
 
 - **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Link field also names the table it links to.
-  - **Built:** columns are built on People, planned hires, Features and Activities, with the field types below. Unique columns and Person fields are not built yet, and no screen offers Link fields yet.
+  - **Built:** columns are built on People, planned hires, Features, Activities and Proposals, with the field types below. Unique columns and Person fields are not built yet, and no screen offers Link fields yet.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.
   - **Other types:** a Text, Number, Date, Duration, Checkbox, Web link, Note or Link field has a class of its own.
-  - **Link to another table:** names the table it links to, which never changes, and whether it takes one record or several. People's columns link to People, and Features' and Activities' to Features.
+  - **Link to another table:** names the table it links to, which never changes, and whether it takes one record or several. People's columns link to People, and Features' and Activities' to Features. Proposals' columns link to no table yet, since each table they could link to is read with another permission than the plan's.
   - **Duration:** names the unit a bare number takes: calendar days, working days, weeks or months.
   - **Checkbox:** is never required, since an unticked box is a value, No.
   - **On People:** planned hires have every field too, as [Planned Hires](#planned-hires) sets out.
@@ -401,13 +402,13 @@ erDiagram
     - an order placing a choice drafted to be added
     - a column drawing on a list drafted to be added
     - a person or planned hire given a value in a column, or a choice, drafted to be added
-    - a feature or an activity given a value in a column on Features or Activities, or a choice, drafted to be added
+    - a feature, an activity or a proposal given a value in a column on its table, or a choice, drafted to be added
     - a record of the plan, such as a project, linking to one drafted to be added
   - **The exceptions:** a schedule's cycles, as [ADR 0010](../adr/0010-cycles-from-patterns.md) sets out, and a project's removal, which uses the removals of its milestones.
-  - Approving a draft approves the drafts it uses with it, so the approver's role must approve the areas of both. A column, and a list made with it through New list, is approved in its table's area, so a feature or an activity given a value in a new column needs Approve Features alone, unless the column draws on a new list made on Lists, or the feature is given a new choice made on Lists in a live list, which also need Approve Configuration.
+  - Approving a draft approves the drafts it uses with it, so the approver's role must approve the areas of both. A column, and a list made with it through New list, is approved in its table's area, so a feature or an activity given a value in a new column needs Approve Features alone, and a proposal Approve Plan alone, unless the column draws on a new list made on Lists, or the feature is given a new choice made on Lists in a live list, which also need Approve Configuration.
   - A draft that others use is rejected only together with them, or once they no longer use it.
   - It cannot be discarded, nor its adding undone, while others use it, except that discarding a list drafted to be added discards its choices' drafts, and discarding a schedule drafted to be added discards its cycles' and releases' drafts, whoever made them, and removing a project discards its new milestones' drafts. Only the draft asked for is checked, as the second exception under [Discarding a draft](../product/roles.md#approving) sets out.
-  - A column on Features or Activities drafted to be added with a new list takes the list and its choices with it: adding them is one change, undone together, and discarding the draft of the last such column drawing on the list, whether the one it was made with or another since, discards the list's, unless anything changed the list since it was made, or someone else is changing it.
+  - A column on Features, Activities or Proposals drafted to be added with a new list takes the list and its choices with it: adding them is one change, undone together, and discarding the draft of the last such column drawing on the list, whether the one it was made with or another since, discards the list's, unless anything changed the list since it was made, or someone else is changing it.
 - **Feature teams:** a team's name, lead and member changes make one draft, approved or rejected together.
 - **Lists:** a list cannot be drafted to be removed while its choices or their order have drafts, and the choices of a list drafted to be removed cannot be changed. A restored choice keeps its place in the order.
 - **Undo:** takes back an edit to a draft. Approving and rejecting are not undone: an approved change is changed by a new draft, and a rejected draft by changing it.

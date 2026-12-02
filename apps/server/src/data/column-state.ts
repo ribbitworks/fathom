@@ -14,6 +14,7 @@ import {
   columnTablePolicies,
   editsColumnsOf,
   featureColumnKeys,
+  proposalColumnKeys,
   type Field,
   type FieldDraft,
   linkedTableSchema,
@@ -62,12 +63,13 @@ import { type FieldRow, readBuiltInTiers } from "./values.ts";
 export const table = "people";
 export const noField = "There is no such column";
 
-// The built-in columns of the tables of planned work, in the order the tables show them.
-const planningColumnKeys: Readonly<
+// The built-in columns of the plan's tables, in the order the tables show them.
+const planColumnKeys: Readonly<
   Record<Exclude<ColumnTable, "people">, readonly string[]>
 > = {
   features: featureColumnKeys,
   activities: activityColumnKeys,
+  proposals: proposalColumnKeys,
 };
 
 // What differs between the tables that can have columns added, for a column by its recorded table.
@@ -285,8 +287,6 @@ export const toFieldOut = (
   };
 };
 
-// Refuses a column on Features or Activities whose values are not General, since everyone who sees
-// the plan is sent them.
 // Refuses a link column linking to a table some readers of its own table can't read.
 export function refuseUnseenLinkedTable(field: Recorded) {
   const table = linkedTableSchema.safeParse(field.linkedTable);
@@ -298,6 +298,8 @@ export function refuseUnseenLinkedTable(field: Recorded) {
   }
 }
 
+// Refuses a column on a table of the plan whose values are not General, since everyone who sees
+// the plan is sent them.
 export function refuseSensitivePlanningColumn(
   state: ColumnsState,
   field: Recorded,
@@ -395,7 +397,7 @@ export async function readColumnsOut(
       columnTier(state, field),
       ...(live === undefined ? [] : [columnTier(state, live)]),
     ]);
-    // Columns on Features and Activities are General, and shown to everyone who sees the table.
+    // Columns on the plan's tables are General, and shown to everyone who sees the table.
     if (!policyOf(tableName).generalOnly && !seesSensitivity(actor, tier)) {
       return [];
     }
@@ -416,7 +418,7 @@ export async function readColumnsOut(
       order: [
         // The table is always one of the fixed tables.
         // eslint-disable-next-line security/detect-object-injection
-        ...planningColumnKeys[tableName],
+        ...planColumnKeys[tableName],
         ...(await columnsAsAdded(reader, [...shownIds])),
       ],
     };

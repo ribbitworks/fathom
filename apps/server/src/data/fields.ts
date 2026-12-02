@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The columns people add to People, Features and Activities: checking a column's settings against
+// The columns people add to People, Features, Activities and Proposals: checking a column's settings against
 // the records' values, and deleting a live column with its values. Part of the data access layer.
 
 import {
@@ -11,6 +11,7 @@ import {
   lists,
   people,
   plannedHires,
+  proposals,
 } from "@fathom/db";
 import {
   type ColumnTable,
@@ -35,12 +36,13 @@ import { personChanges } from "./person-fields.ts";
 import {
   type FieldRow,
   ownerColumn,
+  ownerColumnsByKey,
   ownerKey,
-  type PlanningOwner,
-  planningOwners,
-  planningTableOf,
   readColumns,
   readValues,
+  type SoleOwner,
+  soleOwners,
+  soleOwnerTableOf,
   valueField,
   valueOwnersOf,
 } from "./values.ts";
@@ -113,12 +115,13 @@ export const hiresHave = (total: number) =>
 export const featuresHave = (total: number) =>
   have(total, "feature", "features");
 const activitiesHave = (total: number) => have(total, "activity", "activities");
+const proposalsHave = (total: number) => have(total, "proposal", "proposals");
 const rowsHave = (total: number) => have(total, "row", "rows");
 
-// The record of planned work a value row is held by.
+// The record of a table other than People a value row is held by.
 const heldBy = (
-  row: Readonly<Record<"featureId" | "activityId", string | null>>,
-  owner: PlanningOwner,
+  row: Readonly<Record<ReturnType<typeof ownerKey<SoleOwner>>, string | null>>,
+  owner: SoleOwner,
 ) => row[ownerKey(owner)];
 
 // Each table's own records, which a required column needs a value from, and how many lack one is
@@ -127,7 +130,8 @@ const recordsOf: Readonly<
   Record<
     ColumnTable,
     {
-      records: typeof people | typeof features | typeof activities;
+      records:
+        typeof people | typeof features | typeof activities | typeof proposals;
       have: (total: number) => string;
     }
   >
@@ -135,6 +139,7 @@ const recordsOf: Readonly<
   people: { records: people, have: peopleHave },
   features: { records: features, have: featuresHave },
   activities: { records: activities, have: activitiesHave },
+  proposals: { records: proposals, have: proposalsHave },
 };
 
 // Refuses settings that the people and planned hires already in Fathom, live or in drafts, do not
@@ -208,25 +213,13 @@ export async function checkValuesFit(
   }
   if (!request.multiple && field.multiple) {
     const several = await transaction
-      .select({
-        personId: fieldValues.personId,
-        plannedHireId: fieldValues.plannedHireId,
-        featureId: fieldValues.featureId,
-        activityId: fieldValues.activityId,
-        privateRowId: fieldValues.privateRowId,
-      })
+      .select(ownerColumnsByKey)
       .from(fieldValues)
       .leftJoin(plannedHires, eq(plannedHires.id, fieldValues.plannedHireId))
       .where(
         and(eq(fieldValues.fieldId, field.id), isNull(plannedHires.filledBy)),
       )
-      .groupBy(
-        fieldValues.personId,
-        fieldValues.plannedHireId,
-        fieldValues.featureId,
-        fieldValues.activityId,
-        fieldValues.privateRowId,
-      )
+      .groupBy(...Object.values(ownerColumnsByKey))
       .having(gt(count(), 1));
     const people = several.filter(({ personId }) => personId !== null).length;
     if (people > 0) {
@@ -234,13 +227,13 @@ export async function checkValuesFit(
         `${peopleHave(people)} ${severalValues} for ${field.name}, so it cannot take only one yet`,
       );
     }
-    for (const owner of planningOwners) {
+    for (const owner of soleOwners) {
       const holding = several.filter((row) => heldBy(row, owner) !== null);
       if (holding.length > 0) {
         throw new ConflictError(
           // The owner is always one of the fixed kinds.
           // eslint-disable-next-line security/detect-object-injection
-          `${recordsOf[planningTableOf[owner]].have(holding.length)} ${severalValues} for ${field.name}, so it cannot take only one yet`,
+          `${recordsOf[soleOwnerTableOf[owner]].have(holding.length)} ${severalValues} for ${field.name}, so it cannot take only one yet`,
         );
       }
     }
@@ -291,22 +284,17 @@ export async function deleteLiveField(
     .for("update")) as [FieldRow];
   const columns = await readColumns(transaction);
   const holders = await transaction
-    .selectDistinct({
-      personId: fieldValues.personId,
-      plannedHireId: fieldValues.plannedHireId,
-      featureId: fieldValues.featureId,
-      activityId: fieldValues.activityId,
-    })
+    .selectDistinct(ownerColumnsByKey)
     .from(fieldValues)
     .where(eq(fieldValues.fieldId, id));
-  const planned: Change[] = [];
-  for (const owner of planningOwners) {
+  const soleOwned: Change[] = [];
+  for (const owner of soleOwners) {
     const ownerIds = holders.flatMap((holder) => {
       const held = heldBy(holder, owner);
       return held === null ? [] : [held];
     });
     const held = await readValues(transaction, ownerIds, [id], owner);
-    planned.push(
+    soleOwned.push(
       ...ownerIds.flatMap((ownerId) =>
         changesBetween(
           owner,
@@ -334,7 +322,7 @@ export async function deleteLiveField(
   );
   const hireTier = await readHireTier(transaction, columns);
   const valueChanges = [
-    ...planned,
+    ...soleOwned,
     ...personIds.flatMap((personId) =>
       personChanges(
         columns,

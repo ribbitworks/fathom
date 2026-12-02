@@ -99,6 +99,8 @@ describe("a column of features picked", () => {
     statusId: "s1",
     featureIds,
     removalReasons: {},
+    values: {},
+    links: {},
   });
 
   it("names every feature in one line, with each on a line of its tip", () => {
@@ -133,6 +135,8 @@ describe("the columns' values", () => {
     statusId: "s1",
     featureIds: [],
     removalReasons: {},
+    values: {},
+    links: {},
   };
 
   it("reads and saves a web link by its address, and none as nothing", () => {
@@ -347,7 +351,12 @@ describe("what a draft changes, in words", () => {
           statusId: "s1",
           featureIds: [],
           removalReasons: {},
-          draft: draft(["link"], { link: "https://example.test/old" }),
+          values: {},
+          links: {},
+          draft: featureDraft({
+            changed: ["link"],
+            live: { link: "https://example.test/old" },
+          }),
         },
         given,
       ),

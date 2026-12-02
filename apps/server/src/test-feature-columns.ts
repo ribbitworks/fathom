@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Shared setup for the integration tests of the columns added to Features: a test app with the users
-// they act as, and helpers that add and approve columns and features through the routes.
+// Shared setup for the integration tests of the columns added to Features and Proposals: a test app
+// with the users they act as, and helpers that add and approve columns and features through the
+// routes.
 
 import { listItems, lists } from "@fathom/db";
 import type { AddedPlan, Feature, Field, ProjectPlan } from "@fathom/shared";

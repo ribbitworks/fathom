@@ -8,6 +8,7 @@ import {
   type FoundRecord,
   opensWith,
   pageNeeds,
+  planColumnsOf,
   type RecordKeyKind,
   type RecordLookup,
   recordPage,
@@ -49,6 +50,9 @@ export async function unlessRefused<Read>(
     throw error;
   }
 }
+
+// The plan's tables that take added columns.
+const planTables = Object.keys(planColumnsOf) as (keyof typeof planColumnsOf)[];
 
 const among = (records: readonly { id: string }[], id: string) =>
   records.some((record) => record.id === id);
@@ -120,12 +124,14 @@ export function createRecordFinders(database: Database): Finders {
         : undefined,
     column: async (actor, id) => {
       const plan = await unlessRefused(async () => seenPlan(database, actor));
-      if (plan !== undefined && among(plan.featureColumns.fields, id)) {
-        return { kind: "column", id, table: "features" };
-      }
-      if (plan !== undefined && among(plan.activityColumns.fields, id)) {
-        return { kind: "column", id, table: "activities" };
-      }
+      const onPlan = planTables.find(
+        (table) =>
+          plan !== undefined &&
+          // The table is always one of the plan's fixed tables.
+          // eslint-disable-next-line security/detect-object-injection
+          among(plan[planColumnsOf[table]].fields, id),
+      );
+      if (onPlan !== undefined) return { kind: "column", id, table: onPlan };
       const people = await seenPeopleColumns(database, actor);
       return among(people.fields, id)
         ? { kind: "column", id, table: "people" }

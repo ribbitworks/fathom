@@ -71,6 +71,8 @@ export const proposal = (more: Partial<Plan["proposals"][number]> = {}) => ({
   statusId,
   featureIds: [],
   removalReasons: {},
+  values: {},
+  links: {},
   ...more,
 });
 
@@ -89,6 +91,7 @@ export const plan = (more: Partial<Plan> = {}): Plan => ({
   customers: [customer()],
   projects: [project()],
   proposals: [proposal()],
+  proposalColumns: noFeatureColumns,
   features: [],
   featureColumns: noFeatureColumns,
   activities: [],

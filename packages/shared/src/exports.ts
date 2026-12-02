@@ -4,15 +4,9 @@
 
 import { z } from "zod";
 import { type Permission, type Tier, tierSchema } from "./access.ts";
-import type { ColumnTable } from "./people.ts";
+import { columnTables } from "./column-tables.ts";
 import { classifiedFieldSchema, classNames } from "./data-classes.ts";
 import { allOf } from "./words.ts";
-
-const columnTables = [
-  "people",
-  "features",
-  "activities",
-] as const satisfies readonly ColumnTable[];
 
 const fixedTables = ["accounts"] as const;
 

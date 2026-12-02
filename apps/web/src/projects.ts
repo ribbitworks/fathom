@@ -362,9 +362,14 @@ export const planAddress = (next: PlanTab, record?: string) => {
 
 export type PlanRecord =
   Customer | Project | Proposal | Milestone | Feature | Activity;
-// Planned work, a feature or an activity, which alone holds added columns' values and Staffed.
+// Planned work, a feature or an activity, which alone holds Staffed.
 export const isPlanned = (record: PlanRecord): record is Feature | Activity =>
   "featureTeamId" in record;
+
+// A record of a table taking added columns, which holds their values.
+export const holdsValues = (
+  record: PlanRecord,
+): record is Feature | Activity | Proposal => "values" in record;
 
 export type PlanRecordKind = keyof PlanAddingRequests;
 

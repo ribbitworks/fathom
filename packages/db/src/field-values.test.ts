@@ -60,6 +60,7 @@ const owners = [
   { owner: "planned_hire_id", table: "planned_hires", on: "people" },
   { owner: "feature_id", table: "features", on: "features" },
   { owner: "activity_id", table: "activities", on: "activities" },
+  { owner: "proposal_id", table: "proposals", on: "proposals" },
 ] as const;
 
 type Owner = (typeof owners)[number];
@@ -300,6 +301,7 @@ describe("links to other tables' records", () => {
     { owner: owners[1], column: "linked_planned_hire_id" },
     { owner: owners[2], column: "linked_feature_id" },
     { owner: owners[3], column: "linked_activity_id" },
+    { owner: owners[4], column: "linked_proposal_id" },
   ])(
     "let a $owner.table record that links itself be deleted",
     async ({ owner, column }) => {

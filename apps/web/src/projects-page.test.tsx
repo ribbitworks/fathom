@@ -9,6 +9,7 @@ import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fictionalUser,
+  featureDraft,
   recordDraft,
   renderApp,
   serverAnswers,
@@ -235,7 +236,7 @@ describe("the side panel", () => {
         proposals: [
           proposal({
             externalId: "NEW-1",
-            draft: recordDraft({
+            draft: featureDraft({
               changed: ["externalId"],
               live: { externalId: "OLD-1" },
             }),
@@ -581,7 +582,7 @@ describe("the page around its tables", () => {
         proposals: [
           proposal({
             externalId: "NEW-1",
-            draft: recordDraft({
+            draft: featureDraft({
               changed: ["externalId"],
               live: { externalId: null },
             }),

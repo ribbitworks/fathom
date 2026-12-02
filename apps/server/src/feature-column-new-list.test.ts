@@ -538,77 +538,79 @@ describe("a new list drafted with a column on Features", () => {
   });
 });
 
-describe("a new list drafted with a column on Activities, as on Features", () => {
-  it("is drafted General with its choices, and the column draws on it", async () => {
-    const { field } = await addedColumn({ table: "activities" });
+describe.each(["activities", "proposals"] as const)(
+  "a new list drafted with a column on %s, as on Features",
+  (table) => {
+    it("is drafted General with its choices, and the column draws on it", async () => {
+      const { field } = await addedColumn({ table });
 
-    const listId = String(field.listId);
-    expect(
-      (await draftsOf("field")).find(({ recordId }) => recordId === field.id)
-        ?.fields,
-    ).toMatchObject({ tableName: "activities", listId });
-    expect(await listDraftOf(listId)).toMatchObject({
-      fields: { visibility: "general", retired: false },
+      const listId = String(field.listId);
+      expect(
+        (await draftsOf("field")).find(({ recordId }) => recordId === field.id)
+          ?.fields,
+      ).toMatchObject({ tableName: table, listId });
+      expect(await listDraftOf(listId)).toMatchObject({
+        fields: { visibility: "general", retired: false },
+      });
+      expect(
+        (await choiceDraftsOf(listId)).map(
+          ({ fields: choice }) => (choice as { label: string }).label,
+        ),
+      ).toEqual(tiers);
     });
-    expect(
-      (await choiceDraftsOf(listId)).map(
-        ({ fields: choice }) => (choice as { label: string }).label,
-      ),
-    ).toEqual(tiers);
-  });
 
-  it("is approved with the column, with its choices", async () => {
-    // Given a column on Activities drafted with a new list
-    const { field } = await addedColumn({ table: "activities" });
-    const listId = String(field.listId);
+    it("is approved with the column, with its choices", async () => {
+      // Given a column on the table drafted with a new list
+      const { field } = await addedColumn({ table });
+      const listId = String(field.listId);
 
-    // When an approver approves the column alone
-    const approved = await test.request(
-      approver.cookie,
-      "POST",
-      "/api/drafts/approval",
-      { columns: [field.id] },
-    );
+      // When an approver approves the column alone
+      const approved = await test.request(
+        approver.cookie,
+        "POST",
+        "/api/drafts/approval",
+        { columns: [field.id] },
+      );
 
-    // Then the column, the list and its choices are live
-    expect(approved.statusCode, approved.body).toBe(200);
-    expect(
-      await test.connection
-        .select()
-        .from(fields)
-        .where(eq(fields.id, field.id)),
-    ).toHaveLength(1);
-    expect(
-      (
+      // Then the column, the list and its choices are live
+      expect(approved.statusCode, approved.body).toBe(200);
+      expect(
         await test.connection
-          .select({ label: listItems.label })
-          .from(listItems)
-          .where(eq(listItems.listId, listId))
-      ).map(({ label }) => label),
-    ).toEqual(tiers);
-  });
+          .select()
+          .from(fields)
+          .where(eq(fields.id, field.id)),
+      ).toHaveLength(1);
+      expect(
+        (
+          await test.connection
+            .select({ label: listItems.label })
+            .from(listItems)
+            .where(eq(listItems.listId, listId))
+        ).map(({ label }) => label),
+      ).toEqual(tiers);
+    });
 
-  it("is discarded with the column's draft", async () => {
-    // Given a column on Activities drafted with a new list
-    const { field } = await addedColumn({ table: "activities" });
-    const listId = String(field.listId);
+    it("is discarded with the column's draft", async () => {
+      // Given a column on the table drafted with a new list
+      const { field } = await addedColumn({ table });
+      const listId = String(field.listId);
 
-    // When the column's draft is discarded
-    const discarded = await test.request(
-      planner.cookie,
-      "DELETE",
-      `/api/activities/columns/${field.id}/draft`,
-    );
+      // When the column's draft is discarded
+      const discarded = await test.request(
+        planner.cookie,
+        "DELETE",
+        `/api/${table}/columns/${field.id}/draft`,
+      );
 
-    // Then the list and its choices go with it
-    expect(discarded.statusCode, discarded.body).toBe(200);
-    expect(await listDraftOf(listId)).toBeUndefined();
-    expect(await choiceDraftsOf(listId)).toEqual([]);
-  });
-});
+      // Then the list and its choices go with it
+      expect(discarded.statusCode, discarded.body).toBe(200);
+      expect(await listDraftOf(listId)).toBeUndefined();
+      expect(await choiceDraftsOf(listId)).toEqual([]);
+    });
+  },
+);
 
-// The starting roles that set up Features' and Activities' columns: those that edit features and
-// see people.
+// The starting roles that set up each table's columns: those that edit its records and see people.
 const setsUpFeatures: Readonly<Record<Role, boolean>> = {
   "team-member": false,
   "product-manager": true,
@@ -621,9 +623,15 @@ const setsUpFeatures: Readonly<Record<Role, boolean>> = {
   administrator: false,
 };
 
+const setsUp: Readonly<Record<ListMaking, Readonly<Record<Role, boolean>>>> = {
+  features: setsUpFeatures,
+  activities: setsUpFeatures,
+  proposals: { ...setsUpFeatures, "feature-lead": false },
+};
+
 describe("each starting role adding a column with a new list", () => {
   const cases = (Object.keys(startingRoles) as Role[]).flatMap((role) =>
-    (["features", "activities"] as const).map(
+    (["features", "activities", "proposals"] as const).map(
       (table) => [table, role] as const,
     ),
   );
@@ -639,7 +647,7 @@ describe("each starting role adding a column with a new list", () => {
     );
 
     // eslint-disable-next-line security/detect-object-injection
-    const allowed = setsUpFeatures[role];
+    const allowed = setsUp[table][role];
     expect(response.statusCode, response.body).toBe(allowed ? 201 : 403);
     expect(
       (await draftsOf("list")).some(

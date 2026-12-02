@@ -12,6 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   detailRow,
   recordCell,
+  featureDraft,
   recordDraft,
   savedFiles,
 } from "./test-support.tsx";
@@ -127,7 +128,7 @@ describe("changing a record in its panel", () => {
       "a record drafted to be removed",
       atProposal,
       {},
-      { draft: recordDraft({ action: "deleted" }) },
+      { draft: featureDraft({ action: "deleted" }) },
     ],
   ])(
     "offers no pencils to %s",
@@ -154,7 +155,7 @@ describe("the panel in the Live only and Drafts applied views", () => {
     proposals: [
       proposal({
         externalId: "NEW-1",
-        draft: recordDraft({
+        draft: featureDraft({
           changed: ["externalId"],
           live: { externalId: "OLD-1" },
         }),
@@ -199,7 +200,7 @@ describe("the panel in the Live only and Drafts applied views", () => {
         proposals: [
           proposal({
             externalId: "NEW-1",
-            draft: recordDraft({
+            draft: featureDraft({
               state: "rejected",
               changed: ["externalId"],
               live: { externalId: "OLD-1" },
@@ -243,7 +244,7 @@ describe("the panel in the Live only and Drafts applied views", () => {
         proposals: [
           proposal({
             externalId: "NEW-1",
-            draft: recordDraft({
+            draft: featureDraft({
               changed: ["externalId"],
               live: { externalId: null },
             }),
@@ -267,7 +268,7 @@ describe("the panel in the Live only and Drafts applied views", () => {
         proposals: [
           proposal({
             externalId: "NEW-1",
-            draft: recordDraft({
+            draft: featureDraft({
               state: "rejected",
               changed: ["externalId"],
               live: { externalId: null },

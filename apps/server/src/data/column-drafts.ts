@@ -158,7 +158,7 @@ function refuseUnseenTier(
   field: Recorded,
   message = unseenTier,
 ) {
-  // Columns on Features and Activities are General, which refuseSensitivePlanningColumn holds them
+  // Columns on the plan's tables are General, which refuseSensitivePlanningColumn holds them
   // to.
   if (policyOf(field.tableName).generalOnly) return;
   if (!seesSensitivity(actor, columnTier(state, field))) {
@@ -178,7 +178,7 @@ async function discardColumn(
   const made = discardingField(state, id);
   await discardDrafts(transaction, maker.user.id, "field", [id]);
   // Only a table whose columns make lists takes one along, so a People column, which may draw on a
-  // list made with a Features or Activities column, never discards it without Edit Configuration.
+  // list made with a column on a table of the plan, never discards it without Edit Configuration.
   const listMade =
     policyOf(drafted.tableName).newLists &&
     typeof drafted.listId === "string" &&
