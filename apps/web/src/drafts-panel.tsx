@@ -25,6 +25,7 @@ import {
   RecordLinkList,
   RecordSection,
   Row,
+  textRow,
 } from "./record-details.tsx";
 import { KeyedName, RecordKey } from "./record-key.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
@@ -34,14 +35,8 @@ export const draftPanelId = "draft-panel";
 const titleId = "draft-panel-title";
 
 // The row naming the other drafts a decision takes with it.
-const relatedColumn = (count: number) => ({
-  key: "related",
-  label: count === 1 ? "Draft" : "Drafts",
-  kind: "text" as const,
-  multiple: false,
-  choices: [],
-  required: false,
-});
+const relatedColumn = (count: number) =>
+  textRow("related", count === 1 ? "Draft" : "Drafts");
 
 // The row naming the user's own changes published and discarded only with this one.
 const linkedColumn = (count: number) => ({

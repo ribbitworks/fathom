@@ -16,17 +16,17 @@ import {
   type ComboboxParsedItem,
   SegmentedControl,
   Select,
-  Stack,
-  Text,
-  TextInput,
 } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import type { Refusal } from "./api.ts";
 import { OptionWords } from "./choice-picker.tsx";
 import { MonthInput, monthNeeded, monthProblem } from "./day-input.tsx";
 import { focusSoon } from "./focus.ts";
 import { noOthers } from "./new-plan-record-panel.tsx";
 import { NewRecordPanel } from "./new-record-panel.tsx";
+import { Row, textRow } from "./record-details.tsx";
+import classes from "./record-details.module.css";
+import { type Editing, labelId } from "./record-editing.tsx";
 
 // A feature or an activity that can be allocated, as the picker offers it.
 export interface WorkOption {
@@ -95,6 +95,21 @@ export function workOptions({
 // The words the form's fields are refused with.
 export const workNeeded = "Work needed";
 export const lastBeforeFirst = "Choose a last month from the first month on";
+
+// The form's rows, drawn as every New form's are, each field open beside its label, naming its
+// own problem under it.
+const personRow = textRow("person", "Person");
+const workRow = textRow("work", "Work");
+const percentageRow = textRow("percentage", "Percentage");
+const fromRow = textRow("from", "From");
+const toRow = textRow("to", "To (optional)");
+
+const field = (editor: ReactNode): Editing => ({
+  scope: "new-record",
+  open: true,
+  editor,
+  problem: undefined,
+});
 
 // Who is being allocated: a person or a planned hire, by name.
 export interface Allocated {
@@ -284,86 +299,107 @@ export function NewAllocationPanel({
       onAdd={(change) => {
         setProblems({});
         onAllocate(change, ({ reason, field }) => {
-          // A refusal of a month shows under its box; any other, such as of the work, is said in
-          // a notification.
-          if (field !== "from" && field !== "to") return false;
-          setProblems({ [field]: reason });
+          // Only a refusal of a month names a field, From or To; any other, such as of the work, is
+          // said in a notification.
+          const at = field === "to" ? "to" : "from";
+          setProblems({ [at]: reason });
           // Once the form is no longer busy, which keeps focus out of it.
-          focusSoon(`${panelId}-${field}`);
+          focusSoon(`${panelId}-${at}`);
           return true;
         });
       }}
       onCancel={onCancel}
     >
-      <Stack gap="md">
-        <TextInput label="Person" value={allocated.name} readOnly />
-        <Select
-          id={`${panelId}-work`}
-          label="Work"
-          searchable
-          // Once something is typed, the first match is chosen by Enter, as in every list.
-          selectFirstOptionOnChange
-          data={(["Features", "Activities"] as const).flatMap((group) => {
-            // Only each one's value and name, since an item's own group would read as a heading.
-            const items = works
-              .filter((work) => work.group === group)
-              .map(({ value, label }) => ({ value, label }));
-            return items.length === 0 ? [] : [{ group, items }];
-          })}
-          value={entered.work}
-          error={problems.work}
-          // Found by its name or what's under it, such as its feature team, as every list is.
-          filter={({ options, search }) => filteredWork(options, search, works)}
-          renderOption={({ option }) => (
-            <OptionWords option={describedOf(option.value, works)} />
+      <dl className={classes.list}>
+        <Row column={personRow} value={allocated.name} />
+        <Row
+          column={workRow}
+          value=""
+          editing={field(
+            <Select
+              id={`${panelId}-work`}
+              aria-labelledby={labelId(workRow, "new-record")}
+              searchable
+              // Once something is typed, the first match is chosen by Enter, as in every list.
+              selectFirstOptionOnChange
+              data={(["Features", "Activities"] as const).flatMap((group) => {
+                // Only each one's value and name, since an item's own group would read as a heading.
+                const items = works
+                  .filter((work) => work.group === group)
+                  .map(({ value, label }) => ({ value, label }));
+                return items.length === 0 ? [] : [{ group, items }];
+              })}
+              value={entered.work}
+              error={problems.work}
+              // Found by its name or what's under it, such as its feature team, as every list is.
+              filter={({ options, search }) =>
+                filteredWork(options, search, works)
+              }
+              renderOption={({ option }) => (
+                <OptionWords option={describedOf(option.value, works)} />
+              )}
+              onChange={(work) => {
+                enter({ work });
+                setProblems((before) => ({ ...before, work: undefined }));
+              }}
+            />,
           )}
-          onChange={(work) => {
-            enter({ work });
-            setProblems((before) => ({ ...before, work: undefined }));
-          }}
         />
-        <div>
-          <Text component="span" size="sm" fw={500} id={`${panelId}-share`}>
-            Percentage
-          </Text>
-          <SegmentedControl
-            aria-labelledby={`${panelId}-share`}
-            w="fit-content"
-            display="flex"
-            data={allocationPercentages.map((share) => ({
-              value: String(share),
-              label: `${String(share)}%`,
-            }))}
-            value={String(entered.percentage)}
-            onChange={(share) => {
-              enter({ percentage: Number(share) });
-            }}
-          />
-        </div>
-        <MonthInput
-          id={`${panelId}-from`}
-          label="From"
-          value={entered.from}
-          shown={tried}
-          problem={problems.from}
-          onChange={(month, typed) => {
-            enter({ from: month, typedFrom: typed });
-            setProblems((before) => ({ ...before, from: undefined }));
-          }}
+        <Row
+          column={percentageRow}
+          value=""
+          editing={field(
+            <SegmentedControl
+              aria-labelledby={labelId(percentageRow, "new-record")}
+              w="fit-content"
+              display="flex"
+              data={allocationPercentages.map((share) => ({
+                value: String(share),
+                label: `${String(share)}%`,
+              }))}
+              value={String(entered.percentage)}
+              onChange={(share) => {
+                enter({ percentage: Number(share) });
+              }}
+            />,
+          )}
         />
-        <MonthInput
-          id={`${panelId}-to`}
-          label="To (optional)"
-          value={entered.to}
-          required={false}
-          shown={tried}
-          problem={problems.to}
-          onChange={(month, typed) => {
-            enter({ to: month, typedTo: typed });
-            setProblems((before) => ({ ...before, to: undefined }));
-          }}
+        <Row
+          column={fromRow}
+          value=""
+          editing={field(
+            <MonthInput
+              id={`${panelId}-from`}
+              labelledBy={labelId(fromRow, "new-record")}
+              value={entered.from}
+              shown={tried}
+              problem={problems.from}
+              onChange={(month, typed) => {
+                enter({ from: month, typedFrom: typed });
+                setProblems((before) => ({ ...before, from: undefined }));
+              }}
+            />,
+          )}
         />
-      </Stack>
+        <Row
+          column={toRow}
+          value=""
+          editing={field(
+            <MonthInput
+              id={`${panelId}-to`}
+              labelledBy={labelId(toRow, "new-record")}
+              value={entered.to}
+              required={false}
+              shown={tried}
+              problem={problems.to}
+              onChange={(month, typed) => {
+                enter({ to: month, typedTo: typed });
+                setProblems((before) => ({ ...before, to: undefined }));
+              }}
+            />,
+          )}
+        />
+      </dl>
     </NewRecordPanel>
   );
 }
