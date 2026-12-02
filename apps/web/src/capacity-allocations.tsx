@@ -5,21 +5,52 @@
 // drafts, with each group's capacity and the whole organization's. Those who allocate add an
 // allocation in the panel beside the grid, from a month's cell or a row's menu.
 
-import { type LoadMark, monthOf, monthsBetween } from "@fathom/shared";
+import {
+  type Allocation,
+  type AllocationMonths,
+  type Allocations,
+  type LoadMark,
+  monthOf,
+  monthsBetween,
+} from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { type ComponentProps, useMemo, useState } from "react";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   type Allocated,
+  allocationIds,
   NewAllocationPanel,
+  type WorkOption,
   type WorkRead,
   workOptions,
 } from "./allocate-panel.tsx";
+import {
+  AllocationDetails,
+  allocationRuns,
+  changeButtonId,
+  changeRun,
+  EndAllocationPanel,
+  endButtonId,
+} from "./allocation-details.tsx";
+import { viewedDraft } from "./status-mark.tsx";
+import { focusSoon } from "./focus.ts";
 import { useAllocating } from "./allocation-saving.ts";
 import { planChoicesQuery, projectPlanQuery } from "./projects.ts";
 import { releaseStreamsQuery } from "./releases.ts";
-import { newRecordQuestion, useDiscardQuestion } from "./discard-question.tsx";
-import { useNarrow } from "./side-panel.tsx";
+import {
+  changesQuestion,
+  newRecordQuestion,
+  useDiscardQuestion,
+} from "./discard-question.tsx";
+import { type SidePanel, useNarrow } from "./side-panel.tsx";
 import { formatMonth } from "./day-formats.ts";
 import {
   allocationMonthsTable,
@@ -108,6 +139,69 @@ function AllocationPanel(
   return <NewAllocationPanel {...props} works={useAllocatableWork(true)} />;
 }
 
+// The work an allocation is to, as those who allocate may allocate to it, read beside the grid as
+// New allocation reads it, or none while it's read or for work it can't be allocated to.
+function OfferedWork({
+  workId,
+  children,
+}: {
+  workId: string;
+  children: (offered: WorkOption | undefined) => ReactNode;
+}) {
+  const works = useAllocatableWork(true);
+  return children(
+    typeof works === "string"
+      ? undefined
+      : works.find(({ value }) => value === workId),
+  );
+}
+
+const allocationDetailsId = "allocation-details";
+const changeAllocationId = "change-allocation";
+const endAllocationId = "end-allocation";
+
+const workIdOf = (allocation: Allocation) =>
+  String(allocation.featureId ?? allocation.activityId);
+
+// Whom an allocation is for: its person, or its planned hire.
+const holderOf = (allocation: Allocation) =>
+  String(allocation.personId ?? allocation.plannedHireId);
+
+// The allocation whose details are shown, by its ID, where focus goes once they close, and the form
+// stacked under them, with how many times one has opened, so each starts afresh.
+interface Showing {
+  id: string;
+  focusBack: (() => void) | undefined;
+  form?: "change" | "end" | undefined;
+  opening: number;
+}
+
+// The months an allocation holds as its draft leaves them, as the server changes them.
+const draftedMonths = ({ months, draft }: Allocation): AllocationMonths =>
+  draft === undefined ? months : draft.action === "deleted" ? {} : draft.months;
+
+// Each person's or planned hire's allocations, by the work's name as the Draft view shows it, in
+// the order the work is named, with the months each holds as drafted.
+function allocationsByPerson(named: Allocations) {
+  const held = new Map<string, Map<string, AllocationMonths>>();
+  for (const allocation of named.allocations) {
+    const holder = holderOf(allocation);
+    const works = held.get(holder) ?? new Map<string, AllocationMonths>();
+    works.set(workIdOf(allocation), draftedMonths(allocation));
+    held.set(holder, works);
+  }
+  const works = allocatedWork(named);
+  return new Map(
+    [...held].map(([holder, months]) => [
+      holder,
+      works.flatMap(({ id, name }) => {
+        const holds = months.get(id);
+        return holds === undefined ? [] : [{ workId: id, name, months: holds }];
+      }),
+    ]),
+  );
+}
+
 // Who a row allocates: its person, or its planned hire, by the name the row shows.
 const allocatedOf = (row: AllocationRow): Allocated => ({
   name: row.madeName ?? row.name,
@@ -126,9 +220,15 @@ export function CapacityAllocations({
   applied,
   onApply,
   canShareViews,
+  open,
+  onOpen,
 }: MonthGridProps & {
   // Whether the reader allocates people, which their row's menu offers.
   allocates?: boolean;
+  // The allocation whose details are shown, as the address keeps it, and showing or closing them,
+  // pushing the address, or replacing it for one gone.
+  open?: string | undefined;
+  onOpen: (id: string | undefined, replace?: boolean) => void;
 }) {
   const [range] = useState(() => gridMonthsAround(now));
   const monthsRead = useQuery(teamMonthsQuery(range));
@@ -163,6 +263,83 @@ export function CapacityAllocations({
           },
     [teamMonths, allocations, chart, show],
   );
+  const allocate = useAllocating(false);
+  // The row being allocated from its menu, the month the form starts from, and where focus goes
+  // once it closes.
+  const [adding, setAdding] = useState<{
+    row: AllocationRow;
+    from: string;
+    focusBack: (() => void) | undefined;
+    // How many times the form has opened, so each opening starts it afresh.
+    opening: number;
+  }>();
+  // The allocation shown, as the row's menu reads it when chosen, without the table, which the grid
+  // draws its rows from, being made again each time details open or close.
+  const opened = useRef(open);
+  useLayoutEffect(() => {
+    opened.current = open;
+  });
+  // For the allocation whose details are shown: where focus goes once they close, and the form
+  // stacked under them, with how many times one has opened, so each starts afresh.
+  const [showingState, setShowing] = useState<Showing>();
+  // As the address names it, opened from there, such as by Back or a link, with nothing stacked.
+  const showing: Showing | undefined =
+    open === undefined
+      ? undefined
+      : showingState?.id === open
+        ? showingState
+        : { id: open, focusBack: undefined, opening: 0 };
+  const [saving, setSaving] = useState(false);
+  // Whether anything is entered in the form, so leaving it asks first.
+  const [entered, setEntered] = useState(false);
+  const discard = useDiscardQuestion();
+  // Leaves the form, asking first when anything is entered, then does what was asked.
+  const leaving = (then: () => void) => {
+    discard.ask(
+      !entered
+        ? undefined
+        : adding === undefined
+          ? changesQuestion("allocation")
+          : newRecordQuestion("allocation"),
+      then,
+    );
+  };
+  // Opens New allocation for a row from a month, asking first if another holds anything entered.
+  const openNew = (
+    row: AllocationRow,
+    from: string,
+    focusBack: (() => void) | undefined,
+  ) => {
+    leaving(() => {
+      setEntered(false);
+      if (opened.current !== undefined) onOpen(undefined);
+      setAdding((before) => ({
+        row,
+        from,
+        focusBack,
+        opening: (before?.opening ?? 0) + 1,
+      }));
+    });
+  };
+  // Shows an allocation's details, from a click on its line or the row's menu, in place of a form.
+  const openDetails = (
+    row: AllocationRow,
+    workId: string,
+    focusBack: (() => void) | undefined,
+  ) => {
+    // Every line and menu item names an allocation the grid was drawn from.
+    const { id } = allocations?.allocations.find(
+      (allocation) =>
+        holderOf(allocation) === row.personId &&
+        workIdOf(allocation) === workId,
+    ) as Allocation;
+    leaving(() => {
+      setEntered(false);
+      setAdding(undefined);
+      setShowing({ id, focusBack, opening: 0 });
+      onOpen(id);
+    });
+  };
   const table = useMemo(
     () =>
       sources === undefined
@@ -177,10 +354,22 @@ export function CapacityAllocations({
             currentMonth,
             show: view.show,
             byWork,
+            onLine: allocates ? openDetails : undefined,
             offersWork: groupsByWork,
             bufferPercent: sources.allocations.bufferPercent,
           }),
-    [sources, byManager, currentMonth, view.show, byWork, groupsByWork],
+    // Opening details reads the form's state when a line is clicked.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      sources,
+      byManager,
+      currentMonth,
+      view.show,
+      byWork,
+      groupsByWork,
+      allocates,
+      entered,
+    ],
   );
   const grouping = activeGrouping(view, table?.groupings)?.key;
   const records = useMemo(
@@ -218,40 +407,14 @@ export function CapacityAllocations({
   const overOn = overChoice.on(view);
   const underOn = underChoice.on(view);
   const narrow = useNarrow();
-  const allocate = useAllocating(false);
-  // The row being allocated from its menu, the month the form starts from, and where focus goes
-  // once it closes.
-  const [adding, setAdding] = useState<{
-    row: AllocationRow;
-    from: string;
-    focusBack: (() => void) | undefined;
-    // How many times the form has opened, so each opening starts it afresh.
-    opening: number;
-  }>();
-  const [saving, setSaving] = useState(false);
-  // Whether anything is entered in the form, so leaving it asks first.
-  const [entered, setEntered] = useState(false);
-  const discard = useDiscardQuestion();
-  // Leaves the form, asking first when anything is entered, then does what was asked.
-  const leaving = (then: () => void) => {
-    discard.ask(entered ? newRecordQuestion("allocation") : undefined, then);
-  };
-  // Opens New allocation for a row from a month, asking first if another holds anything entered.
-  const openNew = (
-    row: AllocationRow,
-    from: string,
-    focusBack: (() => void) | undefined,
-  ) => {
-    leaving(() => {
-      setEntered(false);
-      setAdding((before) => ({
-        row,
-        from,
-        focusBack,
-        opening: (before?.opening ?? 0) + 1,
-      }));
-    });
-  };
+  // A row's allocations, each by its work's name as the Draft view shows it, in the order named.
+  // Worked out once for each read, since every row's menu asks as the grid is drawn.
+  const allocatedBy = useMemo(
+    () => sources && allocationsByPerson(sources.allocations),
+    [sources],
+  );
+  const allocationsOf = (row: AllocationRow) =>
+    allocatedBy?.get(row.personId) ?? [];
   // What a month's pencil is called, and opening New allocation from that month.
   const newFrom = (row: AllocationRow, month: string) =>
     `New allocation for ${allocatedOf(row).name} from ${formatMonth(month)}`;
@@ -295,28 +458,236 @@ export function CapacityAllocations({
               row: AllocationRow,
               focusBack: (() => void) | undefined,
             ) => (
-              <Menu.Item
-                // One change saves at a time, the form waiting for it.
-                disabled={saving}
-                onClick={() => {
-                  openNew(
-                    row,
-                    firstAllocatable(row, months, currentMonth),
-                    focusBack,
-                  );
-                }}
-              >
-                {newAllocation}
-              </Menu.Item>
+              <>
+                <Menu.Item
+                  // One change saves at a time, the form waiting for it.
+                  disabled={saving}
+                  onClick={() => {
+                    openNew(
+                      row,
+                      firstAllocatable(row, months, currentMonth),
+                      focusBack,
+                    );
+                  }}
+                >
+                  {newAllocation}
+                </Menu.Item>
+                {/* Each allocation's details, reached by keyboard here, as a click on its line does. */}
+                {allocationsOf(row).map(({ workId, name }) => (
+                  <Menu.Item
+                    key={workId}
+                    disabled={saving}
+                    onClick={() => {
+                      openDetails(row, workId, focusBack);
+                    }}
+                  >
+                    Show details of {name}
+                  </Menu.Item>
+                ))}
+              </>
             ),
           },
     // The question's state changes as the form is filled in, which the items read when chosen.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [table, allocates, months, currentMonth, entered, saving],
   );
+  // The allocation shown, as the server sends it, once it's read, with the row of whoever holds it
+  // and the work's name; gone once it's taken off, or for a link to one the reader can't see.
+  const shown =
+    showing === undefined
+      ? undefined
+      : allocations?.allocations.find(({ id }) => id === showing.id);
+  const shownRow =
+    shown && records.find(({ personId }) => personId === holderOf(shown));
+  const shownName =
+    shown &&
+    shownRow &&
+    allocationsOf(shownRow).find(({ workId }) => workId === workIdOf(shown))
+      ?.name;
+  // Once the allocation shown is gone, such as when its draft adding it is discarded, its details
+  // close, replacing the address, rather than coming back should it be added again, and focus goes
+  // back where they were opened from.
+  const gone = showing !== undefined && allocations !== undefined && !shownName;
+  const goneBack = gone ? showing.focusBack : undefined;
+  useEffect(() => {
+    if (!gone) return;
+    onOpen(undefined, true);
+    goneBack?.();
+  }, [gone, goneBack, onOpen]);
+  // Opens Change or End under the details, afresh, or closes it, back to the details.
+  const stack = (form: "change" | "end" | undefined) => {
+    setEntered(false);
+    setShowing(showing && { ...showing, form, opening: showing.opening + 1 });
+  };
+  const closeForm = () => {
+    const closed = showing?.form;
+    stack(undefined);
+    focusSoon(
+      closed === "end"
+        ? endButtonId(allocationDetailsId)
+        : changeButtonId(allocationDetailsId),
+    );
+  };
+  const saveChange = (
+    change: Parameters<typeof allocate>[0],
+    name: string,
+    refused: Parameters<typeof allocate>[1]["onRefused"],
+  ) => {
+    setSaving(true);
+    allocate(change, {
+      name,
+      onRefused: refused,
+      onSaved: () => {
+        setSaving(false);
+        closeForm();
+      },
+      onFailed: () => {
+        setSaving(false);
+      },
+    });
+  };
+  const detailsPanels = (): SidePanel[] => {
+    if (
+      showing === undefined ||
+      shown === undefined ||
+      shownRow === undefined ||
+      shownName === undefined
+    ) {
+      return [];
+    }
+    const workId = workIdOf(shown);
+    const allocated = allocatedOf(shownRow);
+    const title = `${allocated.name}: ${shownName}`;
+    const ids = allocationIds(allocated, {
+      kind: shown.featureId === null ? "activityId" : "featureId",
+      value: workId,
+    });
+    // The draft as the grid shows it, by the Draft menu, and the months it gives, with the live
+    // months beside them.
+    const { draft } = viewedDraft(shown.draft, view.show);
+    const months =
+      draft === undefined
+        ? shown.months
+        : draft.action === "deleted"
+          ? {}
+          : draft.months;
+    const live = draft && shown.months;
+    const changing = changeRun(allocationRuns(months), currentMonth);
+    const details: SidePanel = {
+      key: allocationDetailsId,
+      id: allocationDetailsId,
+      name: "details",
+      node: (
+        // The work as the form offers it; none for work it can't be allocated to, which can't change.
+        <OfferedWork workId={workId}>
+          {(offered) => (
+            <AllocationDetails
+              id={allocationDetailsId}
+              allocationId={shown.id}
+              title={title}
+              person={allocated.name}
+              work={shownName}
+              team={offered?.team}
+              changes={offered !== undefined}
+              saving={saving}
+              months={months}
+              live={live}
+              draft={draft}
+              narrow={narrow}
+              onChange={() => {
+                leaving(() => {
+                  stack("change");
+                });
+              }}
+              onEnd={() => {
+                leaving(() => {
+                  stack("end");
+                });
+              }}
+              onClose={() => {
+                // A change saving keeps its form, as the form's own × does.
+                if (saving) return;
+                leaving(() => {
+                  setEntered(false);
+                  setShowing(undefined);
+                  onOpen(undefined);
+                  showing.focusBack?.();
+                });
+              }}
+            />
+          )}
+        </OfferedWork>
+      ),
+    };
+    const form: SidePanel | undefined =
+      changing === undefined
+        ? undefined
+        : showing.form === "change"
+          ? {
+              key: changeAllocationId,
+              id: changeAllocationId,
+              name: "Change allocation",
+              node: (
+                <AllocationPanel
+                  key={showing.opening}
+                  panelId={changeAllocationId}
+                  subtitle={title}
+                  allocated={allocated}
+                  changing={{
+                    work: workId,
+                    percentage: changing.run.percentage,
+                    to: changing.run.to,
+                  }}
+                  from={changing.from}
+                  narrow={narrow}
+                  saving={saving}
+                  onEntered={setEntered}
+                  onAllocate={(change, refused) => {
+                    saveChange(change, allocated.name, refused);
+                  }}
+                  onCancel={() => {
+                    leaving(closeForm);
+                  }}
+                />
+              ),
+            }
+          : showing.form === "end"
+            ? {
+                key: endAllocationId,
+                id: endAllocationId,
+                name: "End allocation",
+                node: (
+                  <EndAllocationPanel
+                    key={showing.opening}
+                    panelId={endAllocationId}
+                    subtitle={title}
+                    from={currentMonth}
+                    narrow={narrow}
+                    saving={saving}
+                    onEntered={setEntered}
+                    onEnd={(stopFrom, refused) => {
+                      saveChange(
+                        {
+                          ...ids,
+                          percentage: null,
+                          from: stopFrom,
+                        },
+                        allocated.name,
+                        refused,
+                      );
+                    }}
+                    onCancel={() => {
+                      leaving(closeForm);
+                    }}
+                  />
+                ),
+              }
+            : undefined;
+    return form === undefined ? [details] : [details, form];
+  };
   const panels =
     adding === undefined
-      ? undefined
+      ? detailsPanels()
       : [
           {
             key: newAllocationId,
@@ -327,6 +698,14 @@ export function CapacityAllocations({
                 key={adding.opening}
                 panelId={newAllocationId}
                 allocated={allocatedOf(adding.row)}
+                held={
+                  new Map(
+                    allocationsOf(adding.row).map(({ workId, months }) => [
+                      workId,
+                      months,
+                    ]),
+                  )
+                }
                 from={adding.from}
                 narrow={narrow}
                 saving={saving}
@@ -352,16 +731,23 @@ export function CapacityAllocations({
             ),
           },
         ];
-  // The question asked before leaving the form, beside it while it's open.
-  const withQuestion = panels?.map((panel) => ({
-    ...panel,
-    node: (
-      <>
-        {panel.node}
-        {discard.dialog}
-      </>
-    ),
-  }));
+  // The question asked before leaving a form, beside the first panel while any is open.
+  const withQuestion =
+    panels.length === 0
+      ? undefined
+      : panels.map((panel, index) =>
+          index === 0
+            ? {
+                ...panel,
+                node: (
+                  <>
+                    {panel.node}
+                    {discard.dialog}
+                  </>
+                ),
+              }
+            : panel,
+        );
   const kept = useMemo(
     () =>
       keptByChoices({

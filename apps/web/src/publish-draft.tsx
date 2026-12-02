@@ -7,6 +7,7 @@ import type { DraftsAsked, Unpublished } from "@fathom/shared";
 import { Modal, Stack, Text } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, createContext, useContext } from "react";
+import { useSteady } from "./steady.ts";
 import { describeProblem } from "./api.ts";
 import { CountedList } from "./counted-list.tsx";
 import { DialogActions, useDialogState } from "./dialog-actions.tsx";
@@ -54,7 +55,7 @@ export function PublishDraftProvider({
   const queryClient = useQueryClient();
   const question = useDialogState<Asking>();
   const { publish } = useUnpublishedActions(question.close);
-  const publishDraft: PublishDraft = (asked, focusBack) => {
+  const publishing: PublishDraft = (asked, focusBack) => {
     queryClient.query(unpublishedQuery).then(
       ({ changes }) => {
         const along = publishedAlong(changes, asked);
@@ -70,6 +71,9 @@ export function PublishDraftProvider({
       },
     );
   };
+  // The same while the page is shown, so the tables that offer it needn't be drawn again whenever
+  // the address changes.
+  const publishDraft = useSteady(publishing);
   const asking = question.dialog;
   const along = asking?.along ?? [];
   return (

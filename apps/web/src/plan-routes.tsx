@@ -211,6 +211,8 @@ const capacitySearch = viewSearchSchema.extend({
     .catch(undefined),
   over: shownChoiceSchema.optional().catch(undefined),
   under: shownChoiceSchema.optional().catch(undefined),
+  // The allocation whose details are shown beside Allocations.
+  open: z.string().min(1).optional().catch(undefined),
 });
 
 export const capacityRoute = createRoute({
@@ -251,10 +253,14 @@ export const capacityRoute = createRoute({
   component: function Capacity() {
     const { permissions, access } = signedIn.useRouteContext();
     const navigate = capacityRoute.useNavigate();
-    const { mode: asked, ...search } = capacityRoute.useSearch();
+    const { mode: asked, open, ...search } = capacityRoute.useSearch();
     const mode = shownCapacityMode(asked, access);
-    // The address keeps the tab shown, not one asked for that the role doesn't see.
-    const kept = asked === undefined ? {} : { mode };
+    // The address keeps the tab shown, not one asked for that the role doesn't see, and the
+    // allocation shown, while the view changes.
+    const kept = {
+      ...(asked === undefined ? {} : { mode }),
+      ...(open === undefined ? {} : { open }),
+    };
     return (
       <CapacityPage
         modes={capacityModes(access)}
@@ -270,6 +276,13 @@ export const capacityRoute = createRoute({
           permissions.includes("allocations:edit") &&
           permissions.includes("personal:view")
         }
+        open={open}
+        onOpen={(id, replace = false) => {
+          void navigate({
+            search: (before) => ({ ...before, open: id }),
+            replace,
+          });
+        }}
         changesDates={editsField(access, "featureTeamDates")}
         // The tab is always one of the fixed tabs.
         // eslint-disable-next-line security/detect-object-injection

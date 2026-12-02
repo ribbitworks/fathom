@@ -1,14 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests that the shared table draws again only the rows an edit is in while the edit alone changes,
-// and every row once the page draws it again.
+// every row once the page draws it again with anything changed, and none as it opens a panel beside it
+// or the page above it is drawn again.
 
 import { MantineProvider } from "@mantine/core";
-import { act, render } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, render, screen } from "@testing-library/react";
 import { StrictMode } from "react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { PublishDraftProvider } from "./publish-draft.tsx";
 import { RecordGrid } from "./record-grid.tsx";
+import type { SidePanel } from "./side-panel.tsx";
 import type { RecordTable } from "./record-table.ts";
 import { emptyView } from "./table-view.ts";
 import {
@@ -42,10 +46,17 @@ function countingTable() {
   return { drawn, drawnIds, table };
 }
 
+// Kept from one drawing to the next, as a page keeps what it gives the table.
+const fields = [colour];
+const lists = [colours];
+const noOrder: string[] = [];
+const noApprovals: [] = [];
+
 const tableOf = (
   records: Gadget[],
   table: RecordTable<Gadget, GadgetChange, GadgetChange>,
   given: ReturnType<typeof actions>,
+  panels: readonly SidePanel[] = [],
 ) => (
   // Drawn as the app draws, each change made twice in development.
   <StrictMode>
@@ -53,15 +64,16 @@ const tableOf = (
       <RecordGrid
         records={records}
         table={table}
-        fields={[colour]}
-        order={[]}
-        lists={[colours]}
+        fields={fields}
+        order={noOrder}
+        lists={lists}
         canEdit
-        approves={[]}
+        approves={noApprovals}
         canEditColumns={false}
         view={emptyView}
         onView={noop}
         actions={given}
+        panels={panels}
       />
     </MantineProvider>
   </StrictMode>
@@ -107,5 +119,53 @@ describe("drawing the shared table again", () => {
 
     // Then every row is drawn again, since any cell may read what the page changed
     expect(new Set(drawnIds()).size).toBe(rowCount);
+  });
+
+  it("draws no row again when the page opens a panel beside the table, giving it the same else", () => {
+    // Given a long table, drawn once
+    const { drawn, drawnIds, table } = countingTable();
+    const given = actions();
+    const { rerender } = render(tableOf(gadgets, table, given));
+    expect(drawn).toHaveBeenCalled();
+    drawn.mockClear();
+
+    // When the page opens a panel beside it
+    rerender(
+      tableOf(gadgets, table, given, [
+        {
+          key: "details",
+          id: "gadget-details",
+          name: "details",
+          node: <p>Gadget details</p>,
+        },
+      ]),
+    );
+
+    // Then the panel shows, and no row is drawn again
+    expect(screen.getByText("Gadget details")).toBeTruthy();
+    expect(drawnIds()).toEqual([]);
+  });
+
+  it("draws no row again when a page offering Publish draft is drawn again", () => {
+    // Given a long table under the offer to publish drafts, drawn once
+    const { drawn, drawnIds, table } = countingTable();
+    const kept = tableOf(gadgets, table, actions());
+    const client = new QueryClient();
+    const publishing = () => (
+      <QueryClientProvider client={client}>
+        <MantineProvider theme={testTheme}>
+          <PublishDraftProvider publishes>{kept}</PublishDraftProvider>
+        </MantineProvider>
+      </QueryClientProvider>
+    );
+    const { rerender } = render(publishing());
+    expect(drawn).toHaveBeenCalled();
+    drawn.mockClear();
+
+    // When the page above it is drawn again, as a change of address does
+    rerender(publishing());
+
+    // Then no row is drawn again
+    expect(drawnIds()).toEqual([]);
   });
 });

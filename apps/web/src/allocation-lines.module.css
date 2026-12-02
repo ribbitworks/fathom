@@ -41,3 +41,22 @@
 .marked {
   color: var(--mantine-color-red-text);
 }
+
+/* A line's name that opens its allocation's details, read as the line it sits in, its cursor saying
+   it opens, and cut short with an ellipsis as the name is, since a button takes no ellipsis from
+   around it. */
+.name .opens {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.name .opens:hover {
+  text-decoration: underline;
+}

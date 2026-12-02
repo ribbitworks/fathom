@@ -28,6 +28,7 @@ const works: WorkOption[] = [
     value: feature,
     label: "Offline Sync",
     description: "Payments",
+    team: "Payments",
     group: "Features",
     kind: "featureId",
   },
@@ -35,6 +36,7 @@ const works: WorkOption[] = [
     value: activity,
     label: "Hardening",
     description: "Release 4, Payments",
+    team: "Payments",
     group: "Activities",
     kind: "activityId",
   },
@@ -162,6 +164,29 @@ describe("allocationRequest", () => {
     ).toEqual({
       problems: { to: "Choose a last month from the first month on" },
     });
+  });
+
+  it("refuses work already allocated at the share and months asked, which would change nothing", () => {
+    const allocated = { name: "Avery", personId: person };
+    // From January, naming the month its run starts, not the one asked
+    const held = new Map([[feature, { "2027-01": 50, "2027-09": 50 }]]);
+    expect(allocationRequest(allocated, works, entered, held)).toEqual({
+      problems: {
+        work: "Already allocated to Offline Sync at 50% from Jan 2027",
+      },
+    });
+    // Another share, or months it doesn't hold, change it
+    expect(
+      allocationRequest(allocated, works, { ...entered, percentage: 25 }, held),
+    ).toHaveProperty("change");
+    expect(
+      allocationRequest(
+        allocated,
+        works,
+        entered,
+        new Map([[feature, { "2027-01": 50, "2027-04": null }]]),
+      ),
+    ).toHaveProperty("change");
   });
 });
 

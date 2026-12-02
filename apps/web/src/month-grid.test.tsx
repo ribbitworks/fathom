@@ -14,7 +14,8 @@ import {
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MonthGrid, monthGridCount } from "./month-grid.tsx";
-import { emptyView } from "./table-view.ts";
+import type { SidePanel } from "./side-panel.tsx";
+import { emptyView, type View } from "./table-view.ts";
 import {
   readOnlyMonthActions,
   teamMonthRecords,
@@ -367,5 +368,104 @@ describe("a month grid's count", () => {
       monthGridCount("2026-12", rows, [leaving]),
       monthGridCount("2027-01", rows, [leaving]),
     ]).toEqual(["Dec 2026: 1 of 2 people", "Jan 2027: 0 of 1 person"]);
+  });
+});
+
+describe("a panel opening beside the grid", () => {
+  const saved = {
+    views: [],
+    unusable: [],
+    applied: undefined,
+    onApply: noop,
+    onSave: noop,
+    onRename: noop,
+    onUpdate: noop,
+    onDelete: noop,
+    onDeleteUnusable: noop,
+    onScope: noop,
+  };
+  const range = { from: "2026-03", to: "2028-02" };
+  const records = teamMonthRecords(fictionalTeamMonths, undefined, "both");
+  // The Feature teams table, counting each row it draws, by the record drawn.
+  const drawn = vi.fn();
+  const base = teamMonthsTable(
+    fictionalTeamMonths,
+    "both",
+    { today: gridNow, changesDates: false },
+    [{ id: "p-blair", name: "Blair Fictional" }],
+  );
+  const table: typeof base = {
+    ...base,
+    columnsFor: (...given) =>
+      base.columnsFor(...given).map((column) => {
+        const { content } = column;
+        return content === undefined
+          ? column
+          : {
+              ...column,
+              content: (record) => {
+                drawn(record.id);
+                return content(record);
+              },
+            };
+      }),
+  };
+  const gridWith = (
+    panels: readonly SidePanel[],
+    onView: (view: View) => void,
+  ) => (
+    <MantineProvider theme={testTheme}>
+      <MonthGrid
+        what="the months"
+        reads={[]}
+        table={table}
+        records={records}
+        actions={readOnlyMonthActions}
+        canEdit={false}
+        now={gridNow}
+        range={range}
+        view={emptyView}
+        onView={onView}
+        views={{ saved, dialogs: null }}
+        panels={panels}
+      />
+    </MantineProvider>
+  );
+
+  it("draws no row again, though the page gives a new view handler, which the grid then calls", async () => {
+    // Given the grid drawn beside no panel
+    const first = vi.fn();
+    const { rerender } = render(gridWith([], first));
+    await screen.findByRole("grid");
+    expect(drawn).toHaveBeenCalled();
+    drawn.mockClear();
+
+    // When the page opens a panel beside it, with a new view handler as a change of address gives
+    const latest = vi.fn();
+    rerender(
+      gridWith(
+        [
+          {
+            key: "details",
+            id: "details",
+            name: "details",
+            node: <p>Details</p>,
+          },
+        ],
+        latest,
+      ),
+    );
+
+    // Then the panel shows and no row is drawn again
+    expect(screen.getByText("Details")).toBeTruthy();
+    expect(drawn).not.toHaveBeenCalled();
+
+    // And a change of view goes to the latest handler
+    await userEvent.click(screen.getByRole("button", { name: "Group by" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: /Manager/u }),
+    );
+    expect(latest).toHaveBeenCalled();
+    expect(first).not.toHaveBeenCalled();
   });
 });

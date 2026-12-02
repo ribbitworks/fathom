@@ -30,8 +30,14 @@ export function CapacityPage({
   changesDates,
   opensSettings,
   allocates = false,
+  open,
+  onOpen,
   ...grid
 }: Omit<MonthGridProps, "now"> & {
+  // The allocation whose details are shown, as the address keeps it, and showing or closing them,
+  // pushing the address, or replacing it for one gone.
+  open?: string | undefined;
+  onOpen: (id: string | undefined, replace?: boolean) => void;
   // The tabs the role sees, in order.
   modes: readonly CapacityMode[];
   mode: CapacityMode;
@@ -57,7 +63,13 @@ export function CapacityPage({
       />
     ),
     allocations: () => (
-      <CapacityAllocations now={now} allocates={allocates} {...grid} />
+      <CapacityAllocations
+        now={now}
+        allocates={allocates}
+        open={open}
+        onOpen={onOpen}
+        {...grid}
+      />
     ),
   };
   // The tab is always one of the fixed tabs.

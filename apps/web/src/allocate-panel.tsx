@@ -7,10 +7,14 @@
 
 import {
   type AllocationChange,
+  type AllocationMonths,
   allocationPercentages,
+  changedSpans,
   matchesWords,
   searchWords,
+  withChange,
 } from "@fathom/shared";
+import { formatMonth } from "./day-formats.ts";
 import {
   type ComboboxParsedItemGroup,
   type ComboboxParsedItem,
@@ -36,6 +40,7 @@ export interface WorkOption {
   description: string;
   group: "Features" | "Activities";
   kind: "featureId" | "activityId";
+  team?: string | undefined;
 }
 
 interface Named {
@@ -77,6 +82,7 @@ export function workOptions({
       value: feature.id,
       label: feature.name,
       description: described(nameOf(featureTeams, feature.featureTeamId)),
+      team: nameOf(featureTeams, feature.featureTeamId),
       group: "Features" as const,
       kind: "featureId" as const,
     })),
@@ -87,6 +93,7 @@ export function workOptions({
         nameOf(owners, activity.releaseId ?? activity.projectId),
         nameOf(featureTeams, activity.featureTeamId),
       ),
+      team: nameOf(featureTeams, activity.featureTeamId),
       group: "Activities" as const,
       kind: "activityId" as const,
     })),
@@ -138,10 +145,21 @@ type Refused = Partial<Record<Field, string>>;
 type Problems = Partial<Record<Field, string | undefined>>;
 
 // What the form holds, as the change it asks for, or why it can't be asked yet.
+// Refuses work already allocated at the share asked, from the month its run starts, which adding it
+// again would change nothing of.
+export const alreadyAllocated = (
+  work: string,
+  percentage: number,
+  from: string,
+) =>
+  `Already allocated to ${work} at ${String(percentage)}% from ${formatMonth(from)}`;
+
 export function allocationRequest(
   allocated: Allocated,
   works: readonly WorkOption[],
   entered: Entered,
+  // The months of the work the person already holds, as their drafts leave them, by work.
+  held: ReadonlyMap<string, AllocationMonths> = new Map(),
 ): { change: AllocationChange } | { problems: Refused } {
   const work = works.find(({ value }) => value === entered.work);
   const problems: Refused = {
@@ -163,30 +181,59 @@ export function allocationRequest(
   if (entered.to !== undefined && entered.to < entered.from) {
     return { problems: { to: lastBeforeFirst } };
   }
-  return {
-    change: {
-      ...(allocated.personId === undefined
-        ? {}
-        : { personId: allocated.personId }),
-      ...(allocated.plannedHireId === undefined
-        ? {}
-        : { plannedHireId: allocated.plannedHireId }),
-      [work.kind]: work.value,
-      percentage: entered.percentage as AllocationChange["percentage"],
-      from: entered.from,
-      ...(entered.to === undefined ? {} : { to: entered.to }),
-    },
+  const change = {
+    ...allocationIds(allocated, work),
+    percentage: entered.percentage as AllocationChange["percentage"],
+    from: entered.from,
+    ...(entered.to === undefined ? {} : { to: entered.to }),
   };
+  const months = held.get(work.value);
+  if (
+    months !== undefined &&
+    changedSpans(months, withChange(months, change)).length === 0
+  ) {
+    // The run it's already in starts on the last month the allocation names up to the one asked.
+    const since = Object.keys(months).reduce(
+      (last, month) => (month <= change.from && month > last ? month : last),
+      "",
+    );
+    return {
+      problems: {
+        work: alreadyAllocated(work.label, entered.percentage, since),
+      },
+    };
+  }
+  return { change };
 }
 
+// Whom and what an allocation change is for.
+export const allocationIds = (
+  allocated: Allocated,
+  { kind, value }: Pick<WorkOption, "kind" | "value">,
+) => ({
+  ...(allocated.personId === undefined ? {} : { personId: allocated.personId }),
+  ...(allocated.plannedHireId === undefined
+    ? {}
+    : { plannedHireId: allocated.plannedHireId }),
+  [kind]: value,
+});
+
 // Whether anything has been entered beyond what the form opened with, so leaving it asks first.
-export const enteredAny = (entered: Entered, from: string): boolean =>
-  entered.work !== null ||
-  entered.percentage !== allPercent ||
-  entered.from !== from ||
-  entered.typedTo;
+export const enteredAny = (entered: Entered, opened: Entered): boolean =>
+  entered.work !== opened.work ||
+  entered.percentage !== opened.percentage ||
+  entered.from !== opened.from ||
+  entered.to !== opened.to ||
+  entered.typedTo !== opened.typedTo;
 
 const allPercent = 100;
+
+// An allocation as Change opens on it: its work, the share and months of the run changed.
+export interface Changing {
+  work: string;
+  percentage: number;
+  to: string | undefined;
+}
 
 // A work option's words, as every list of choices draws them.
 const describedOf = (value: string, works: readonly WorkOption[]) => {
@@ -230,8 +277,18 @@ export function NewAllocationPanel({
   onAllocate,
   onEntered,
   onCancel,
+  changing,
+  subtitle,
+  held,
 }: {
+  // The months of the work the person already holds, which New allocation refuses to add again.
+  held?: ReadonlyMap<string, AllocationMonths> | undefined;
   panelId: string;
+  // What the form is for, under its title, such as the allocation Change changes.
+  subtitle?: string | undefined;
+  // For Change: the allocation's work and the run's share and last month, which the form opens on,
+  // without Person or Work, the panel naming them.
+  changing?: Changing | undefined;
   allocated: Allocated;
   // The month it starts from, as the form opens.
   from: string;
@@ -249,35 +306,40 @@ export function NewAllocationPanel({
   onEntered: (entered: boolean) => void;
   onCancel: () => void;
 }) {
-  const [entered, setEntered] = useState<Entered>({
-    work: null,
-    percentage: allPercent,
+  const [opened] = useState<Entered>({
+    work: changing?.work ?? null,
+    percentage: changing?.percentage ?? allPercent,
     from,
-    to: undefined,
+    to: changing?.to,
     typedFrom: true,
-    typedTo: false,
+    typedTo: changing?.to !== undefined,
   });
+  const [entered, setEntered] = useState(opened);
   const [problems, setProblems] = useState<Problems>({});
-  const hasEntered = enteredAny(entered, from);
+  const hasEntered = enteredAny(entered, opened);
   useEffect(() => {
     onEntered(hasEntered);
   }, [hasEntered, onEntered]);
   const listed = typeof works === "string" ? noWork : works;
   const loading = works === "loading";
   // The cursor starts in Work, the first field to fill, the person being filled in, once the panel
-  // has opened, at any width, and the work is read.
+  // has opened, at any width, and the work is read; or From, for a change.
+  const changes = changing !== undefined;
   useEffect(() => {
-    if (!loading) focusSoon(`${panelId}-work`);
-  }, [panelId, loading]);
+    if (changes) focusSoon(`${panelId}-from`);
+    else if (!loading) focusSoon(`${panelId}-work`);
+  }, [panelId, changes, loading]);
   const [tried, setTried] = useState(false);
   const enter = (changed: Partial<Entered>) => {
     setEntered((before) => ({ ...before, ...changed }));
   };
-  const asked = allocationRequest(allocated, listed, entered);
+  const asked = allocationRequest(allocated, listed, entered, held);
   return (
     <NewRecordPanel
       panelId={panelId}
-      title="New allocation"
+      title={changing === undefined ? "New allocation" : "Change allocation"}
+      action={changing === undefined ? "Add" : "Save"}
+      subtitle={subtitle}
       narrow={narrow}
       saving={saving}
       table={{
@@ -322,50 +384,56 @@ export function NewAllocationPanel({
       onCancel={onCancel}
     >
       <dl className={classes.list}>
-        <Row column={personRow} value={allocated.name} />
-        <Row
-          column={workRow}
-          value=""
-          editing={field(
-            loading ? (
-              <Loader size="sm" role="status" aria-label="Loading" />
-            ) : (
-              <Select
-                id={`${panelId}-work`}
-                aria-labelledby={labelId(workRow, "new-record")}
-                searchable
-                // The list opens once Work is clicked or typed in, not as the form opens with the
-                // cursor there, where it would cover Cancel and Add.
-                openOnFocus={false}
-                // Once something is typed, the first match is chosen by Enter, as in every list.
-                selectFirstOptionOnChange
-                data={(["Features", "Activities"] as const).flatMap((group) => {
-                  // Only each one's value and name, since an item's own group would read as a heading.
-                  const items = listed
-                    .filter((work) => work.group === group)
-                    .map(({ value, label }) => ({ value, label }));
-                  return items.length === 0 ? [] : [{ group, items }];
-                })}
-                value={entered.work}
-                error={
-                  problems.work ??
-                  (works === "failed" ? workLoadProblem : undefined)
-                }
-                // Found by its name or what's under it, such as its feature team, as every list is.
-                filter={({ options, search }) =>
-                  filteredWork(options, search, listed)
-                }
-                renderOption={({ option }) => (
-                  <OptionWords option={describedOf(option.value, listed)} />
-                )}
-                onChange={(work) => {
-                  enter({ work });
-                  setProblems((before) => ({ ...before, work: undefined }));
-                }}
-              />
-            ),
-          )}
-        />
+        {changing === undefined && (
+          <Row column={personRow} value={allocated.name} />
+        )}
+        {changing === undefined && (
+          <Row
+            column={workRow}
+            value=""
+            editing={field(
+              loading ? (
+                <Loader size="sm" role="status" aria-label="Loading" />
+              ) : (
+                <Select
+                  id={`${panelId}-work`}
+                  aria-labelledby={labelId(workRow, "new-record")}
+                  searchable
+                  // The list opens once Work is clicked or typed in, not as the form opens with the
+                  // cursor there, where it would cover Cancel and Add.
+                  openOnFocus={false}
+                  // Once something is typed, the first match is chosen by Enter, as in every list.
+                  selectFirstOptionOnChange
+                  data={(["Features", "Activities"] as const).flatMap(
+                    (group) => {
+                      // Only each one's value and name, since an item's own group would read as a heading.
+                      const items = listed
+                        .filter((work) => work.group === group)
+                        .map(({ value, label }) => ({ value, label }));
+                      return items.length === 0 ? [] : [{ group, items }];
+                    },
+                  )}
+                  value={entered.work}
+                  error={
+                    problems.work ??
+                    (works === "failed" ? workLoadProblem : undefined)
+                  }
+                  // Found by its name or what's under it, such as its feature team, as every list is.
+                  filter={({ options, search }) =>
+                    filteredWork(options, search, listed)
+                  }
+                  renderOption={({ option }) => (
+                    <OptionWords option={describedOf(option.value, listed)} />
+                  )}
+                  onChange={(work) => {
+                    enter({ work });
+                    setProblems((before) => ({ ...before, work: undefined }));
+                  }}
+                />
+              ),
+            )}
+          />
+        )}
         <Row
           column={percentageRow}
           value=""

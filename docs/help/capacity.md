@@ -123,9 +123,19 @@ If your role allocates people, such as an Engineering Manager or Director:
 1. Under **To (optional)**, type the last month, or leave it empty for no end.
 1. Select **Add**.
 
-A month before someone starts, or after they leave, is refused under **From** or **To**, with the month they start or leave.
+A month before someone starts, or after they leave, is refused under **From** or **To**, with the month they start or leave. Work they already have at that percentage over those months is refused under **Work**, such as "Already allocated to Checkout at 50% from Mar 2027"; change it from its details instead.
 
 You're done when the work shows in the row's months, with a dot for your draft.
+
+### Change or End an Allocation
+
+If your role allocates people:
+
+1. In **Allocations**, select the feature or activity's name in a month's cell, or select the row's **⋯**, then **Show details of** it. Its details open beside the table, with each run of months and its percentage under **Months**.
+1. To change it, select **Change**. The form starts from the current month, on the run in force then. Choose another **Percentage**, or type other months under **From** and **To (optional)**, then select **Save**. The months before and after the ones you give keep their percentage.
+1. To end it, select **End**, type the last month it holds under **Last month**, then select **End**.
+
+You're done when the row's months show the change, with a dot for your draft.
 
 ### Change Several Members or a Team's Lead
 

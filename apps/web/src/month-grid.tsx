@@ -26,6 +26,7 @@ import {
 } from "./people-rows.ts";
 import { type TableScroll, useTableScroll } from "./grid-layout.ts";
 import { RecordGrid } from "./record-grid.tsx";
+import { useSteady } from "./steady.ts";
 import type { RecordActions, RecordTable } from "./record-table.ts";
 import type { SidePanel } from "./side-panel.tsx";
 import type { SavedViews, ViewChoice } from "./table-controls.tsx";
@@ -61,6 +62,12 @@ export interface MonthGridProps {
   canShareViews: boolean;
 }
 
+// A month grid has no added columns, keeping the same empty lists from one drawing to the next, so
+// its rows can tell it is unchanged.
+const noFields: [] = [];
+const noOrder: [] = [];
+const noLists: [] = [];
+
 export function MonthGrid<Rec extends MonthRow>({
   what,
   reads,
@@ -70,7 +77,7 @@ export function MonthGrid<Rec extends MonthRow>({
   canEdit,
   now,
   range,
-  view,
+  view: asked,
   onView,
   views,
   viewChoices,
@@ -98,6 +105,12 @@ export function MonthGrid<Rec extends MonthRow>({
   // Side panels the page opens beside the grid, such as New allocation.
   panels?: readonly SidePanel[] | undefined;
 }) {
+  // The view as asked, kept the same while the address changes in other ways, such as for a panel
+  // beside the grid, so its rows needn't be drawn again.
+  const [view, setView] = useState(asked);
+  if (asked !== view && JSON.stringify(asked) !== JSON.stringify(view)) {
+    setView(asked);
+  }
   // The month the count is for, which only the count listens for, so scrolling never redraws the
   // table; the current month, where the grid opens, until the strip says otherwise.
   const [countedMonth] = useState(() =>
@@ -112,6 +125,15 @@ export function MonthGrid<Rec extends MonthRow>({
       <CountInView rows={rows} shown={shown} month={countedMonth} />
     ),
     [countedMonth],
+  );
+  // Kept the same, as is the strip above, so the table needn't be drawn again whenever the page is,
+  // as when a panel opens beside it.
+  const onViewNow = useSteady(onView);
+  const above = useCallback(
+    () => (
+      <MonthStrip range={range} now={now} onCountedMonth={countedMonth.set} />
+    ),
+    [range, now, countedMonth],
   );
   if (reads.some(({ isError }) => isError)) {
     return (
@@ -139,9 +161,9 @@ export function MonthGrid<Rec extends MonthRow>({
         table={countedTable}
         count={count}
         countNarrowed={count}
-        fields={[]}
-        order={[]}
-        lists={[]}
+        fields={noFields}
+        order={noOrder}
+        lists={noLists}
         canEdit={canEdit}
         canAdd={false}
         rowActions={rowActions}
@@ -149,19 +171,13 @@ export function MonthGrid<Rec extends MonthRow>({
         canEditColumns={false}
         actions={actions}
         view={view}
-        onView={onView}
+        onView={onViewNow}
         saved={views.saved}
         viewChoices={viewChoices}
         opensAtColumn={scrollTargetFor(monthOf(now), range.from)}
         withDrafts
         columnBorders
-        above={() => (
-          <MonthStrip
-            range={range}
-            now={now}
-            onCountedMonth={countedMonth.set}
-          />
-        )}
+        above={above}
       />
       {views.dialogs}
     </TableTips>

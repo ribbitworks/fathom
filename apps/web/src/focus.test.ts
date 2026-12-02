@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for moving focus once the page has drawn: waiting a few frames for a control drawn later,
-// selecting a field's text only where it has text to select, and holding what is typed meanwhile.
+// Tests for moving focus once the page has drawn: waiting a few frames for a control drawn or turned
+// back on later, selecting a field's text only where it has text to select, and holding what is
+// typed meanwhile.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { focusRefusedSoon, focusSoon, holdKeys, selectSoon } from "./focus.ts";
@@ -42,6 +43,22 @@ describe("focusing a control a change draws", () => {
     vi.runAllTimers();
 
     expect(document.activeElement).toBe(title);
+  });
+
+  it("waits for a button turned off, such as while a change saves, to be turned back on", () => {
+    vi.useFakeTimers();
+    const change = document.createElement("button");
+    change.id = "change";
+    change.disabled = true;
+    document.body.append(change);
+    focusSoon("change");
+    vi.advanceTimersByTime(framesTime);
+    expect(document.activeElement).not.toBe(change);
+
+    change.disabled = false;
+    vi.runAllTimers();
+
+    expect(document.activeElement).toBe(change);
   });
 
   it("gives way to a click elsewhere while it waits", () => {
