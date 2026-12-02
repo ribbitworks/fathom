@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-workforce-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Workforce Administrator Workflows
@@ -19,6 +19,7 @@ Verifies the jobs of [Working as a Workforce Administrator](../help/working-as-a
 - Keeping the feature teams current: moving someone to another team from next month.
 - Setting up the choices people pick from: adding a choice and retiring one.
 - Setting the working time: the hours a day.
+- Adding a column worked out from each person's start: a probation's end.
 
 [Engineering Director](engineering-director-workflows-manual-test.md) verifies filling a hire and choosing classes.
 
@@ -46,7 +47,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Da
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
+Run the test cases in order, in about 35 minutes. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
 
 ### WORKFORCE-01: A Planned Hire Is Requested
 
@@ -144,7 +145,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The row is faintly yellow.
   - **Notes:**
 
-- [ ] `24E9` Select the row's details button, and read the **Reporting** section.
+- [ ] `24E9` Select the row's details button, and read **Reports to** in the **Details** section.
   - **Expected:**
     - **Reports to** reads 'Max Munk', with a hollow yellow dot before it.
     - Under it, 'Atmananda Ganaka' in grey, with a green dot before it.
@@ -405,6 +406,63 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:**
     - A notification says "Approved 1 draft."
     - **Hours a day** reads "4", with no mark and nothing under it.
+  - **Notes:**
+
+### WORKFORCE-09: A Probation's End Is Worked Out From Each Person's Start
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from WORKFORCE-08.
+
+**Preconditions:** Signed in with this account.
+
+- [ ] `FF08` Select the **People** page in the left-hand menu.
+  - **Expected:** The **People** page opens.
+  - **Notes:**
+
+- [ ] `E98A` Select **New column**.
+  - **Expected:** The **New column** dialog opens, and **Type** reads **Text**.
+  - **Notes:**
+
+- [ ] `4552` Type `Fictional probation end` in **Name**.
+  - **Expected:** **Name** shows what was typed.
+  - **Notes:**
+
+- [ ] `5FDA` Choose **Calculated date** in **Type**.
+  - **Expected:**
+    - **Start** and **Add** follow **Type**.
+    - **Required** isn't shown.
+  - **Notes:**
+
+- [ ] `00CB` Choose **Start**, the first choice under **Date columns**, in **Start**.
+  - **Expected:**
+    - **Start** reads **Start**.
+    - **Class** has **Personal** chosen.
+  - **Notes:**
+
+- [ ] `93FF` Choose **A fixed duration** in **Add**.
+  - **Expected:** A **Duration** field shows under **Add**.
+  - **Notes:**
+
+- [ ] `89C4` Type `3 mo` in **Duration**.
+  - **Expected:** **Duration** reads "3 mo".
+  - **Notes:**
+
+- [ ] `A311` Select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - A `Fictional probation end` column is at the right end of the table.
+    - Its heading has a hollow yellow dot, and an eye with a line through it before its name.
+  - **Notes:**
+
+- [ ] `FF27` Search for `Samuel Richter`, and write down the date in his **Start** cell.
+  - **Expected:** Only the row of 'Samuel Richter' is listed.
+  - **Notes:**
+
+- [ ] `F0B6` Scroll right to the row's `Fictional probation end` cell.
+  - **Expected:** It reads the day before the same day three months after the date written down, such as "May 31, 2024" for a **Start** of "Mar 1, 2024".
+  - **Notes:**
+
+- [ ] `60E7` Run Publish.
+  - **Expected:** The Publish button is gone.
   - **Notes:**
 
 **Afterwards:** Run Reset the Database.

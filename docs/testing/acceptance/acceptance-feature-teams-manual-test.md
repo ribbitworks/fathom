@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reporting-lines-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Acceptance, Feature Teams
@@ -13,14 +13,14 @@ last_updated: "2026-11-28"
 
 Verifies the end of the last round of setting up a brand-new Fathom as [Setting Up Fathom](../../help/setting-up-fathom.md) describes:
 
-- The Workforce Administrator records two feature teams from six months ago and publishes the whole round, with the managers, team names, sites and planned hire [Reporting Lines](acceptance-reporting-lines-manual-test.md) drafted.
+- The Workforce Administrator records two feature teams from six months ago and publishes the whole round, with the managers, team names, sites, planned hire and probation columns [Reporting Lines](acceptance-reporting-lines-manual-test.md) drafted.
 - The Engineering Director signs in for the first time, approves them all in one pass, and reads the people and teams that result.
 
 ## Test Environment
 
 What [Reporting Lines](acceptance-reporting-lines-manual-test.md) left, run straight after it:
 
-- Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Workforce Administrator with eight changes not yet published.
+- Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Workforce Administrator with ten changes not yet published.
 - The password list, open in a plain text editor.
 
 ## Test Accounts
@@ -48,7 +48,7 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 
 ### FTEAM-01: Two Feature Teams Are Recorded From Six Months Ago
 
-**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as LINES-04 in [Reporting Lines](acceptance-reporting-lines-manual-test.md); the first test case.
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as LINES-05 in [Reporting Lines](acceptance-reporting-lines-manual-test.md); the first test case.
 
 **Preconditions:** [Reporting Lines](acceptance-reporting-lines-manual-test.md) run just before.
 
@@ -170,7 +170,7 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 **Preconditions:** FTEAM-02 done.
 
 - [ ] `5F11` Run Publish.
-  - **Expected:** The Publish button, which read **Publish 10 changes**, is gone.
+  - **Expected:** The Publish button, which read **Publish 12 changes**, is gone.
   - **Notes:**
 
 ### FTEAM-04: The Engineering Director Signs In for the First Time
@@ -202,23 +202,24 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 - [ ] `2D2B` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
     - **To decide** is chosen beside the page's title.
-    - Ten rows are shown, each with a tick box, whose **Record** reads:
+    - Twelve rows are shown, each with a tick box, whose **Record** reads:
       - each of the seven people, with **Type** "Person"
+      - `Probation` and `Probation ends`, each with **Type** "Column"
       - `Fictional tide engineer`, with **Type** "Planned hire"
       - `Tide team` and `Harbour team`, each with **Type** "Feature team"
   - **Notes:**
 
 - [ ] `58F3` Tick the tick box before **Record** in the table's header.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 10 drafts…**.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 12 drafts…**.
   - **Notes:**
 
-- [ ] `29DA` Select **Approve 10 drafts…** at the right of the page's heading.
-  - **Expected:** A dialog titled "Approve 10 drafts?" opens.
+- [ ] `29DA` Select **Approve 12 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 12 drafts?" opens.
   - **Notes:**
 
 - [ ] `6BEB` Select **Approve** in the dialog.
   - **Expected:**
-    - A notification says "Approved 10 drafts."
+    - A notification says "Approved 12 drafts."
     - The table reads "No drafts".
   - **Notes:**
 

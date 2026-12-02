@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-team-accounts-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Acceptance, Setting Up Fathom
@@ -138,7 +138,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 
 - [ ] `5DBC` Select the **People** page in the left-hand menu.
   - **Expected:**
-    - The table has its column names and only the empty row.
+    - The table has its column names, then, dimmed, "No people yet", above the empty row.
     - The count above the table reads "0 people on" and today's date, such as "0 people on Nov 20, 2026".
   - **Notes:**
 
@@ -317,7 +317,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 
 - [ ] `EA9C` Select the **People** page in the left-hand menu.
   - **Expected:**
-    - The **People** page opens, with only the empty row.
+    - The **People** page opens, reading "No people yet", dimmed, above the empty row.
     - **Site** has no dot before its name.
   - **Notes:**
 

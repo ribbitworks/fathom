@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-hiring-and-who-sees-what-manual-test.md", "docs/help/working-as-a-product-manager.md", "docs/help/projects.md", "docs/product/roles.md"]
-last_updated: "2026-11-24"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Acceptance, Planning Projects
@@ -77,11 +77,12 @@ Run the test cases in order, in about 25 minutes, straight after [Hiring and Who
 - [ ] `36C7` Select the **Projects** page in the left-hand menu.
   - **Expected:**
     - The **Projects** tab is chosen.
-    - The table has only its empty row, and the count above it reads "0 projects".
+    - In the table, dimmed, it reads "No projects yet", above the empty row.
+    - The count above the table reads "0 projects".
   - **Notes:**
 
 - [ ] `CAF4` Select the **Customers** tab.
-  - **Expected:** The table has only its empty row.
+  - **Expected:** In the table, dimmed, it reads "No customers yet", above the empty row.
   - **Notes:**
 
 - [ ] `514D` Copy the rows of `customers.tsv`.
@@ -103,7 +104,7 @@ Run the test cases in order, in about 25 minutes, straight after [Hiring and Who
 **Preconditions:** PROJ-02 done.
 
 - [ ] `BF5C` Select the **Projects** tab.
-  - **Expected:** The table has only its empty row.
+  - **Expected:** In the table, dimmed, it reads "No projects yet", above the empty row.
   - **Notes:**
 
 - [ ] `F511` Copy the rows of `projects.tsv`.
@@ -137,7 +138,7 @@ Run the test cases in order, in about 25 minutes, straight after [Hiring and Who
 **Preconditions:** PROJ-03 done.
 
 - [ ] `70EA` Select the **Proposals** tab.
-  - **Expected:** The table has only its empty row.
+  - **Expected:** In the table, dimmed, it reads "No proposals yet", above the empty row.
   - **Notes:**
 
 - [ ] `8EC4` Select **New proposal**.

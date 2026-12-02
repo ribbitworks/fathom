@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Engineering Manager Workflows
@@ -16,7 +16,7 @@ Verifies the workflows of [Working as an Engineering Manager](../help/working-as
 - The role the Overview says the Engineering Manager is acting as, and its link to Capacity's feature teams.
 - Estimating a feature, seeing what each cycle holds, and giving a feature that isn't staffed a team.
 - Putting someone on a feature team from a month ahead, approved by a Project Manager, and changing a team's lead.
-- Finding who is over or under allocated.
+- Finding who is over or under allocated, and allocating someone under from a month's cell.
 - Finding a team on the org chart, and seeing one alone and on an earlier date.
 
 ## Test Environment
@@ -43,7 +43,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Da
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
+Run the test cases in order, in about 35 minutes. Start with Start Fathom, then Reset the Database. Record each step's result as [Recording Results](manual-test-basics.md#recording-results) sets out.
 
 ### MANAGER-01: Someone Is Put on a Feature Team From a Month Ahead
 
@@ -320,6 +320,55 @@ Covered by [METRICS-05](metrics-manual-test.md#metrics-05-metrics-show-live-figu
   - **Notes:**
 
 - [ ] `9C8F` Run Publish.
+  - **Expected:** The Publish button is gone.
+  - **Notes:**
+
+### MANAGER-10: Someone Under Allocated Is Given More Work From a Month's Cell
+
+**Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as MANAGER-09.
+
+**Preconditions:** None beyond MANAGER-09.
+
+- [ ] `9850` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
+  - **Expected:** **Allocations** is chosen in the **Capacity** page's tabs.
+  - **Notes:**
+
+- [ ] `D365` Select **None** in the Group by menu.
+  - **Expected:** The Group by menu's button reads **Group by**, and there are no group headings.
+  - **Notes:**
+
+- [ ] `D24F` Search for `Lorenza Thiel`.
+  - **Expected:**
+    - Only the row of 'Lorenza Thiel' is listed.
+    - Her cell in the current month's column lists 'Mobile Approvals' at "50%".
+    - Its last line reads "Under" and "−50%", in red and bold.
+  - **Notes:**
+
+- [ ] `1CFE` Point at her cell in the current month's column, and select the pencil at its right.
+  - **Expected:**
+    - **New allocation** opens beside the table, with **Cancel** and **Add** at its foot.
+    - **Person** reads 'Lorenza Thiel'.
+    - **From** reads the current month, such as "2026-12".
+    - **Percentage** has **100%** chosen.
+  - **Notes:**
+
+- [ ] `B10C` Open **Work**, type `Offline`, and choose 'Offline Sync'.
+  - **Expected:** **Work** reads 'Offline Sync'.
+  - **Notes:**
+
+- [ ] `8434` Choose **50%** under **Percentage**.
+  - **Expected:** **50%** is chosen.
+  - **Notes:**
+
+- [ ] `E4DD` Select **Add**.
+  - **Expected:**
+    - **New allocation** closes.
+    - Her cell in the current month's column lists 'Mobile Approvals' at "50%", and 'Offline Sync' at "50%" after a hollow yellow dot.
+    - The cell has no "Under" line.
+    - A light green Live row is under her row.
+  - **Notes:**
+
+- [ ] `83F5` Run Publish.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 

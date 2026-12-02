@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-features-and-a-release-manual-test.md", "docs/help/working-as-a-project-manager.md", "docs/help/drafts-page.md", "docs/product/roles.md"]
-last_updated: "2026-11-25"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Acceptance, Reviewing the Plan
@@ -54,8 +54,9 @@ Run the test cases in order, in about 20 minutes, straight after [Planning Featu
 - [ ] `13AA` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
     - **To decide** is chosen beside the page's title.
-    - Thirteen rows are shown, each with a tick box and **Made by** "Priya Lund as Product Manager":
+    - Fourteen rows are shown, each with a tick box and **Made by** "Priya Lund as Product Manager":
       - "Fictional Spring in Fictional Mainline", with **Type** "Release"
+      - `Depends on`, with **Type** "Column"
       - the three customers, the three projects, the three features, the proposal, and the two milestones of `Fictional Lamp Room`
   - **Notes:**
 
@@ -92,16 +93,16 @@ Run the test cases in order, in about 20 minutes, straight after [Planning Featu
   - **Notes:**
 
 - [ ] `D8A1` Tick the tick box before **Record** in the table's header.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 12 drafts…**.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 13 drafts…**.
   - **Notes:**
 
-- [ ] `E7B9` Select **Approve 12 drafts…** at the right of the page's heading.
-  - **Expected:** A dialog titled "Approve 12 drafts?" opens.
+- [ ] `E7B9` Select **Approve 13 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 13 drafts?" opens.
   - **Notes:**
 
 - [ ] `F3AE` Select **Approve** in the dialog.
   - **Expected:**
-    - A notification says "Approved 12 drafts."
+    - A notification says "Approved 13 drafts."
     - The table reads "No drafts".
   - **Notes:**
 
