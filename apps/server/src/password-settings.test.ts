@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the password settings through the API: every signed-in user receives them with their
-// session, only those who may edit settings change them, settings the rules refuse are refused,
-// each change is recorded in the access history, a password a person chooses is refused when it
-// breaks the rules or is too common or easy to guess, and every password Fathom makes follows the
-// recipe. Each rule's variations are unit-tested in the shared package's passwords.test.ts.
+// Tests for the password settings through the API. Each rule's variations are unit-tested in the shared
+// package's passwords.test.ts.
 
 import { appInfo } from "@fathom/db";
 import {

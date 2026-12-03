@@ -537,6 +537,22 @@ describe("changing a generated password first", () => {
     ).toBeDefined();
   });
 
+  it("offers to try again when Fathom can't be read once the password is changed", async () => {
+    let session = mustChange;
+    serverAnswers({
+      "GET /api/session": () => session(),
+      "POST /api/auth/change-password": () => {
+        session = () => Response.json({ error: "Too many" }, { status: 429 });
+        return Response.json({});
+      },
+    });
+    renderApp("/");
+    await change(generated, "fictional password 2");
+    expect(
+      await screen.findByRole("button", { name: "Try again" }),
+    ).toBeDefined();
+  });
+
   it("opens Fathom once the password is changed", async () => {
     let session = mustChange;
     const fetch = serverAnswers({

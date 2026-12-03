@@ -1,12 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Sign-in, sign-out, changing one's own password, the signed-in user, with the role their session
-// acts as and what it lets them do, and switching that role. Only the Better Auth requests Fathom
-// uses are passed on, so its other features, such as users changing their own name, stay closed,
-// including any a later version adds.
-// Each is passed with the client's address the server already knows, in place of any a client
-// sends, so sign-in limits cannot be dodged by forging an address, and sign-in is passed only an
-// email address and password, so a client cannot ask for a longer session.
+// Sign-in, sign-out, changing one's own password, the signed-in user and their role. Only the Better
+// Auth requests Fathom uses are passed on, so its other features stay closed, including any a later
+// version adds.
 
 import {
   passwordChangeSchema,
@@ -35,7 +31,8 @@ const refusedSignIn = {
   message: "Invalid email or password",
 };
 
-// The request's headers as Better Auth reads them, with the client's address the server knows.
+// The request's headers as Better Auth reads them, with the client's address the server knows in place of
+// any a client sends, so sign-in limits can't be dodged by forging one.
 function headersFor(request: FastifyRequest): Headers {
   const headers = fromNodeHeaders(request.headers);
   headers.set(clientAddressHeader, request.ip);
@@ -185,7 +182,8 @@ export function authRoutes(
       );
 
     // Every refused sign-in gets the same answer, so it never reveals that a password was right
-    // for an account that has been deactivated.
+    // for an account that has been deactivated. Only an email address and password are passed on, so a
+    // client can't ask for a longer session.
     app.post(
       "/api/auth/sign-in/email",
       { schema: { body: signInRequestSchema } },
