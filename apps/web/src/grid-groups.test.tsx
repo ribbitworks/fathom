@@ -7,6 +7,7 @@ import { act, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { focusRecordCell } from "./grid-row.tsx";
+import { pageHeadingId } from "./page-header.tsx";
 import { RecordGrid } from "./record-grid.tsx";
 import type { RecordActions, RecordTable } from "./record-table.ts";
 import { emptyView } from "./table-view.ts";
@@ -210,6 +211,35 @@ describe("a record under several groups", () => {
     await waitFor(() => {
       expect(document.activeElement).toBe(second);
     });
+  });
+
+  it("puts focus on the table's active cell for a record the table doesn't show", async () => {
+    renderGadgets({ gadgets, table: byLetters, view });
+    const last = nameCells().at(-1);
+    act(() => {
+      last?.focus();
+      last?.blur();
+    });
+
+    focusRecordCell("hidden", "name");
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(last);
+    });
+  });
+
+  it("puts focus on the page's heading for a record of a table with no rows", async () => {
+    const heading = document.createElement("h1");
+    heading.id = pageHeadingId;
+    heading.tabIndex = -1;
+    document.body.append(heading);
+
+    focusRecordCell("hidden", "name");
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(heading);
+    });
+    heading.remove();
   });
 });
 
