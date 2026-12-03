@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Moves focus to a control once the page has drawn the result of a change, so the control exists and
-// can take focus by then, and focus is never left behind on something that has gone. Given several,
-// it focuses the first that is drawn, waiting a few frames for one that is drawn later, or turned
-// back on, such as a button turned off while a change saves.
+// Moves focus to a control once the page has drawn it, so focus is never left on something that has
+// gone.
 
 // How many frames to wait for the control, which a change made through the address, such as
 // opening a panel, may draw a little after the change itself.
@@ -14,25 +12,29 @@ function soon(
   act: (element: HTMLElement) => void,
 ) {
   let framesLeft = framesToWait;
-  // A key pressed or a click since, such as on another control, is the person moving on: waiting
-  // gives way. Focus a menu hands back by itself as it closes is not.
+  // A press on another control since is the person moving on, so this gives way. A press that leaves an
+  // editor starts before focus is asked back from it, so its end counts too. So does a key pressed
+  // while it waits, though not one before it first looks, which is often typing meant for the
+  // control. Focus a menu hands back by itself as it closes doesn't.
   let movedOn = false;
   const moveOn = () => {
     movedOn = true;
   };
   const listen = { capture: true } as const;
-  document.addEventListener("keydown", moveOn, listen);
   document.addEventListener("pointerdown", moveOn, listen);
+  document.addEventListener("pointerup", moveOn, listen);
   const done = () => {
     document.removeEventListener("keydown", moveOn, listen);
     document.removeEventListener("pointerdown", moveOn, listen);
+    document.removeEventListener("pointerup", moveOn, listen);
   };
   const attempt = () => {
-    const element = find();
+    const element = movedOn ? undefined : find();
     if (element !== undefined) {
       done();
       act(element);
     } else if (framesLeft > 0 && !movedOn) {
+      document.addEventListener("keydown", moveOn, listen);
       framesLeft -= 1;
       requestAnimationFrame(attempt);
     } else done();
