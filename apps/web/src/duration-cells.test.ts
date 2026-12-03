@@ -51,6 +51,7 @@ describe("a length in a form or panel", () => {
   );
 
   it("shows a unit typed in the menu, and drops it once another is chosen", () => {
+    expect(typeLength("", "mo")).toEqual({ text: "", unit: "mo" });
     const typed = typeLength("10 wd", "d");
     expect(typed).toEqual({ text: "10 wd", unit: "wd" });
     expect(chooseLengthUnit(typed, "wk")).toEqual({ text: "10", unit: "wk" });
