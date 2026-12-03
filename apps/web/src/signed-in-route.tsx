@@ -151,18 +151,22 @@ const checkedPage = new WeakMap<QueryClient, string>();
 // The session, checked afresh on every change of page, so one that has ended is noticed, and kept while
 // the page stays, since typing in a search changes its address at every key.
 async function sessionFor(queryClient: QueryClient, page: string) {
-  const kept = queryClient.getQueryData(sessionQuery.queryKey);
-  const samePage = checkedPage.get(queryClient) === page;
+  const last = queryClient.getQueryData(sessionQuery.queryKey);
+  // One that asks for a new password is never kept, since changing it ends that.
+  const kept =
+    checkedPage.get(queryClient) === page && last?.mustChangePassword === false
+      ? last
+      : undefined;
   try {
     const session = await queryClient.query({
       ...sessionQuery,
-      staleTime: kept && samePage ? Infinity : 0,
+      staleTime: kept === undefined ? 0 : Infinity,
     });
     checkedPage.set(queryClient, page);
     return session;
   } catch (problem) {
     // A check that fails never takes the page away; one that finds the session ended answers with none.
-    if (kept && samePage) return kept;
+    if (kept !== undefined) return kept;
     throw problem;
   }
 }

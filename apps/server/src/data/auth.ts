@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Sign-in and sessions, through Better Auth, which keeps its accounts, sessions, and sign-in rate
-// limits in Fathom's database. Accounts are created only by administrators, there is no email, and
-// sessions are checked against the database on every request, so deactivating an account takes
-// effect at once, and a deactivated account cannot sign in. Better Auth's warnings and errors go to
-// Fathom's log as its fixed messages only, without the details it attaches, which can name a user.
+// Sign-in and sessions, through Better Auth. Its warnings and errors go to Fathom's log as its fixed
+// messages only, without the details it attaches, which can name a user.
 
 import { randomUUID } from "node:crypto";
 import {
@@ -75,7 +72,8 @@ export function createAuth(
       minPasswordLength: passwordLength.minimum,
       maxPasswordLength: passwordLength.maximum,
     },
-    // A session ends after a time without use, and is never cached in a cookie. Its expiry is
+    // A session ends after a time without use, and is never cached in a cookie, so deactivating an
+    // account takes effect at once. Its expiry is
     // pushed back at most once a minute, so a session in use is not written to the database on
     // every request, and ends no more than a minute early.
     session: {
