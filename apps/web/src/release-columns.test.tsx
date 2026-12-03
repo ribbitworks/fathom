@@ -179,6 +179,26 @@ describe("a column added to Releases", () => {
     });
   });
 
+  it("offers an effort's units in New release", async () => {
+    await openPage(inStream(), {
+      can: columned({ ...theme, type: "effort" }),
+      answers: {
+        "GET /api/effort-conversions": () =>
+          Response.json({ hoursPerDay: 8, daysPerWeek: 5, daysPerMonth: 20 }),
+      },
+    });
+    await userEvent.click(screen.getByRole("button", { name: "New release" }));
+    const dialog = await screen.findByRole("dialog", { name: "New release" });
+
+    await userEvent.selectOptions(
+      await within(dialog).findByRole("combobox", { name: "Theme unit" }),
+      "Person-days",
+    );
+    expect(
+      within(dialog).getByRole("textbox", { name: "Theme in person-days" }),
+    ).toBeDefined();
+  });
+
   it("is added through New column by those who edit features and see people", async () => {
     let added = false;
     const { fetch } = await openPage(inStream(release), {
