@@ -1,0 +1,159 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Tests for who sees and changes the columns added to each table.
+
+import { describe, expect, it } from "vitest";
+import {
+  type Permission,
+  permissionSchema,
+  roleSchema,
+  startingRoles,
+  withImplied,
+} from "./access.ts";
+import {
+  editsColumnsOf,
+  firstLinkedTables,
+  seesColumnOf,
+  seesColumnTable,
+  seesLinkedTable,
+} from "./column-policies.ts";
+import { type ColumnTable, columnTableSchema } from "./column-tables.ts";
+import { type LinkedTable, linkedTableSchema } from "./people.ts";
+
+describe("seesColumnTable", () => {
+  it.each([
+    ["people", "people:view"],
+    ["features", "features:view"],
+    ["activities", "features:view"],
+    ["proposals", "plan:view"],
+    ["projects", "plan:view"],
+    ["customers", "plan:view"],
+    ["milestones", "plan:view"],
+  ] as const)("shows %s with %s and no other permission", (table, shows) => {
+    expect(
+      permissionSchema.options.filter((permission) =>
+        seesColumnTable([permission], table),
+      ),
+    ).toEqual([shows]);
+  });
+});
+
+describe("editsColumnsOf", () => {
+  it.each([
+    ["people", ["people:edit", "people:view"], true],
+    ["people", ["people:edit"], false],
+    ["people", ["people:view"], false],
+    ["people", ["configuration:edit", "people:view"], false],
+    ["features", ["features:edit", "features:view", "people:view"], true],
+    ["features", ["features:edit", "people:view"], false],
+    ["features", ["features:edit", "features:view"], false],
+    ["features", ["configuration:edit", "people:view"], false],
+    ["activities", ["features:edit", "features:view", "people:view"], true],
+    ["activities", ["features:edit", "features:view"], false],
+    ["activities", ["plan:edit", "people:view"], false],
+    ["proposals", ["plan:edit", "plan:view", "people:view"], true],
+    ["proposals", ["plan:edit", "plan:view"], false],
+    ["proposals", ["features:edit", "people:view"], false],
+    ["projects", ["plan:edit", "plan:view", "people:view"], true],
+    ["customers", ["plan:edit", "plan:view", "people:view"], true],
+    ["milestones", ["plan:edit", "plan:view", "people:view"], true],
+  ] as const)("on %s, with %j, is %s", (table, permissions, expected) => {
+    expect(editsColumnsOf(permissions, table)).toBe(expected);
+  });
+});
+
+describe("seesColumnOf", () => {
+  // Whether a role sees a General column on a table linking to another.
+  const seesColumn = (
+    permissions: readonly Permission[],
+    table: ColumnTable,
+    linkedTable: LinkedTable | null,
+  ) => seesColumnOf(permissions, { table, dataClass: "general", linkedTable });
+
+  // Each table whose columns may link to records, with each table it may link to.
+  const pairs = columnTableSchema.options
+    // eslint-disable-next-line security/detect-object-injection
+    .filter((table) => firstLinkedTables[table] !== undefined)
+    .flatMap((table) =>
+      linkedTableSchema.options.map((linked) => [table, linked] as const),
+    );
+
+  it.each(pairs)(
+    "shows a column on %s linking to %s to a role seeing both",
+    (table, linked) => {
+      expect(seesColumn(["people:view", "features:view"], table, linked)).toBe(
+        true,
+      );
+    },
+  );
+
+  it.each([
+    ["people", "people", ["people:view"], true],
+    ["people", "features", ["people:view"], false],
+    ["features", "features", ["features:view"], true],
+    ["features", "people", ["features:view"], false],
+    ["activities", "features", ["features:view"], true],
+    ["activities", "people", ["features:view"], false],
+    ["people", "features", ["features:view"], false],
+    ["features", "people", ["people:view"], false],
+    ["people", null, ["features:view"], false],
+    ["features", null, ["features:view"], true],
+  ] as const)(
+    "shows a column on %s linking to %s, with %j, %s",
+    (table, linked, permissions, expected) => {
+      expect(seesColumn(permissions, table, linked)).toBe(expected);
+    },
+  );
+
+  it.each(roleSchema.options)(
+    "shows a %s every column on each table it sees",
+    (role) => {
+      // The role is always one of the starting roles.
+      // eslint-disable-next-line security/detect-object-injection
+      const permissions = withImplied(startingRoles[role].permissions);
+      for (const [table, linked] of pairs) {
+        expect(seesColumn(permissions, table, linked)).toBe(
+          seesColumn(permissions, table, null),
+        );
+      }
+    },
+  );
+
+  it.each([
+    ["personal", ["people:view"], false],
+    ["personal", ["people:view", "personal:view"], true],
+    ["confidential", ["people:view", "personal:view"], false],
+  ] as const)(
+    "shows a %s column on People, with %j, %s",
+    (dataClass, permissions, expected) => {
+      expect(
+        seesColumnOf(permissions, {
+          table: "people",
+          dataClass,
+          linkedTable: null,
+        }),
+      ).toBe(expected);
+    },
+  );
+
+  it.each(linkedTableSchema.options)(
+    "hides links to %s from a role with no permissions",
+    (linked) => {
+      expect(seesLinkedTable([], linked)).toBe(false);
+    },
+  );
+
+  it("shows a column linking to no table, by its links, to anyone", () => {
+    expect(seesLinkedTable([], null)).toBe(true);
+  });
+});
+
+describe("firstLinkedTables", () => {
+  it("starts Record columns on their own table's records, or on Features on Activities, and link to none on the plan's other tables", () => {
+    expect(firstLinkedTables).toEqual({
+      people: "people",
+      features: "features",
+      activities: "features",
+    });
+  });
+});

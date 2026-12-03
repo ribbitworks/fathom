@@ -10,15 +10,10 @@ import {
   isCalculatedType,
 } from "./calculations.ts";
 import { durationUnitSchema } from "./durations.ts";
-import { holdsAny, type Permission, type Tier, tierSchema } from "./access.ts";
-import { seesClass } from "./data-classes.ts";
+import { tierSchema } from "./access.ts";
 import { daySchema, monthSchema } from "./days.ts";
-import { type ColumnTable, columnTableSchema } from "./column-tables.ts";
-import {
-  type ApprovePermission,
-  draftActionSchema,
-  draftShape,
-} from "./drafts.ts";
+import { columnTableSchema } from "./column-tables.ts";
+import { draftActionSchema, draftShape } from "./drafts.ts";
 import {
   changedColumnValues,
   requestedColumnValues,
@@ -366,122 +361,6 @@ export const canBeRequired = (type: FieldType): boolean =>
   // The type is always one of the fixed types.
   // eslint-disable-next-line security/detect-object-injection
   type === "choice" || heldAlone[type].requirable;
-
-// What changing or deciding any table's columns also needs: the sight of people that General lists
-// and columns take, since their values are people's details.
-export const columnSight: Permission = "people:view";
-
-// What sets apart the tables seen, edited and approved with the plan.
-const planArea = {
-  readWith: ["plan:view"],
-  editWith: ["plan:edit"],
-  approveWith: ["plan:approve"],
-  generalOnly: true,
-  newLists: true,
-} as const;
-
-// Any one permission in a list is enough. Changing a table's columns, or deciding their drafts, also
-// needs columnSight. A column may draft a new list where the table's editors don't make them on
-// Lists.
-export const columnTablePolicies: Readonly<
-  Record<
-    ColumnTable,
-    {
-      name: string;
-      readWith: readonly Permission[];
-      editWith: readonly Permission[];
-      approveWith: readonly [ApprovePermission, ...ApprovePermission[]];
-      generalOnly: boolean;
-      newLists: boolean;
-    }
-  >
-> = {
-  people: {
-    name: "People",
-    readWith: ["people:view"],
-    editWith: ["people:edit"],
-    approveWith: ["people:approve"],
-    generalOnly: false,
-    newLists: false,
-  },
-  features: {
-    name: "Features",
-    readWith: ["features:view"],
-    editWith: ["features:edit"],
-    approveWith: ["features:approve"],
-    generalOnly: true,
-    newLists: true,
-  },
-  activities: {
-    name: "Activities",
-    readWith: ["features:view"],
-    editWith: ["features:edit"],
-    approveWith: ["features:approve"],
-    generalOnly: true,
-    newLists: true,
-  },
-  proposals: { name: "Proposals", ...planArea },
-  projects: { name: "Projects", ...planArea },
-  customers: { name: "Customers", ...planArea },
-  milestones: { name: "Milestones", ...planArea },
-};
-
-// The table a new Record column on each table links to until another is chosen: its own, or, for
-// Activities, which no column links to, Features. The others have none, as their columns link to no
-// table, since each they could link to is read with another permission than the plan's.
-export const firstLinkedTables: Readonly<
-  Partial<Record<ColumnTable, LinkedTable>>
-> = {
-  people: "people",
-  features: "features",
-  activities: "features",
-};
-
-// Whether permissions let a role see a table that can have columns added.
-export const seesColumnTable = (
-  permissions: readonly string[],
-  table: ColumnTable,
-): boolean =>
-  // The table is always one of the fixed tables.
-  // eslint-disable-next-line security/detect-object-injection
-  holdsAny(permissions, columnTablePolicies[table].readWith);
-
-// Whether permissions let a role see a column's links: none, or a table the role sees.
-export const seesLinkedTable = (
-  permissions: readonly string[],
-  linkedTable: LinkedTable | null,
-): boolean => linkedTable === null || seesColumnTable(permissions, linkedTable);
-
-// Whether permissions let a role see an added column and its values: its own table, its class, and
-// the table it links to, if any, so a column linking to another table is seen only by those who see
-// both.
-export const seesColumnOf = (
-  permissions: readonly Permission[],
-  column: {
-    table: ColumnTable;
-    dataClass: Tier;
-    linkedTable: LinkedTable | null;
-  },
-): boolean =>
-  seesColumnTable(permissions, column.table) &&
-  seesClass(permissions, column.dataClass) &&
-  seesLinkedTable(permissions, column.linkedTable);
-
-// Whether a role may change the columns of a table that any one of these permissions edits.
-export const editsColumnsWith = (
-  permissions: readonly string[],
-  editWith: readonly Permission[],
-): boolean =>
-  holdsAny(permissions, editWith) && permissions.includes(columnSight);
-
-// Whether permissions let a role add, change and remove a table's columns.
-export const editsColumnsOf = (
-  permissions: readonly string[],
-  table: ColumnTable,
-): boolean =>
-  // The table is always one of the fixed tables.
-  // eslint-disable-next-line security/detect-object-injection
-  editsColumnsWith(permissions, columnTablePolicies[table].editWith);
 
 // A General list drafted with the column that draws on it, and its choices, in order, approved with
 // the column; offered only on the plan's tables, whose editors don't make lists on Lists.

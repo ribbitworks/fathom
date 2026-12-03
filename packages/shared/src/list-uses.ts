@@ -5,7 +5,8 @@
 
 import { builtInColumnNames } from "./changes.ts";
 import type { BuiltInList, ListUse } from "./lists.ts";
-import { type ColumnTable, columnTablePolicies } from "./people.ts";
+import { columnTablePolicies } from "./column-policies.ts";
+import type { ColumnTable } from "./column-tables.ts";
 import { planColumnNames } from "./projects.ts";
 
 const { people, features } = columnTablePolicies;

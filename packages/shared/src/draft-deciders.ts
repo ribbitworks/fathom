@@ -26,7 +26,7 @@ import {
   type DraftKind,
   draftKinds,
 } from "./drafts.ts";
-import { columnSight, columnTablePolicies } from "./people.ts";
+import { columnSight, columnTablePolicies } from "./column-policies.ts";
 import { eitherOf } from "./words.ts";
 
 // The kinds a column's table decides: a column, and a list or choice made with one.
