@@ -11,6 +11,7 @@ import {
   type Show,
   withoutRemovals,
 } from "@fathom/shared";
+import { noDrafts } from "./drafts.ts";
 import type { ReactNode } from "react";
 import { byChoice } from "./choice-grouping.ts";
 import type { LayerRecord } from "./release-layer.tsx";
@@ -165,7 +166,10 @@ export const draftActions = <Row, Draft>(
   resubmit: (row: Row, draft: Draft) => {
     run(() => resubmitRecordDraft(refOf(row, draft)), "Resubmitted the draft.");
   },
-  draftRef: refOf,
+  publishes: (row: Row, draft: Draft) => ({
+    ...noDrafts(),
+    records: [refOf(row, draft)],
+  }),
 });
 
 // A row's menu's discarding and resubmitting of the record's own draft, never its parts'.

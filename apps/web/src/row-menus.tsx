@@ -21,7 +21,7 @@ import {
   ReasonedItem,
   UnpublishedNote,
 } from "./draft-details.tsx";
-import { type DraftSelection, draftTotal, noDrafts } from "./drafts.ts";
+import { type DraftSelection, draftTotal } from "./drafts.ts";
 import { kindOf } from "./grid-columns.tsx";
 import { isPending } from "./grid-drafts.ts";
 import type { SavingGrid } from "./grid-saving.ts";
@@ -214,12 +214,10 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
       publishes: publishDraft !== undefined,
     });
 
-  // The user's own draft of a record, as publishing names it: by the record it is of, where the
-  // page says, or else as the table names the record's own draft.
+  // The user's own draft of a record, as publishing names it: as the page says, or else as the table
+  // names the record's own draft.
   const publishedOf = (record: Rec, draft: DraftOf<Rec>): DraftSelection =>
-    actions.draftRef === undefined
-      ? ownSelectionOf(record)
-      : { ...noDrafts(), records: [actions.draftRef(record, draft)] };
+    actions.publishes?.(record, draft) ?? ownSelectionOf(record);
 
   // What a record's menu offers to do with it, the same from its row and from its details panel:
   // following its links, the table's own items, deciding its draft, then the user's own draft and

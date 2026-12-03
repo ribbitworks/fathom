@@ -14,7 +14,6 @@ import type {
   Field,
   List,
   RecordKeyOf,
-  RecordRef,
   Show,
   LinkedTable,
   Tier,
@@ -71,7 +70,7 @@ export interface GridRecord {
 export type DraftOf<Rec extends GridRecord> = NonNullable<Rec["draft"]>;
 
 // What a table's records and columns do. The table keeps each one the same while calling the latest
-// given, so only draftRef, which rows call while drawing, may be called anywhere but from an event.
+// given, so each may be called only from an event.
 export interface RecordActions<Rec extends GridRecord, Change, Request> {
   // Adds records, all saved together, showing each at once under the identifier given until saved,
   // then gives their own identifiers; if they cannot be saved, gives back what was entered, and the
@@ -90,9 +89,10 @@ export interface RecordActions<Rec extends GridRecord, Change, Request> {
   discard: (record: Rec, draft: DraftOf<Rec>) => void;
   // Sends a rejected draft for approval again, unchanged.
   resubmit: (record: Rec, draft: DraftOf<Rec>) => void;
-  // The record a draft is of, where the table's drafts name only those that can be decided, so
-  // the user's own unpublished draft is published by it.
-  draftRef?: ((record: Rec, draft: DraftOf<Rec>) => RecordRef) | undefined;
+  // A record's own draft, as publishing names it, where the table's drafts name only those that can
+  // be decided, so never the user's own unpublished one.
+  publishes?:
+    ((record: Rec, draft: DraftOf<Rec>) => DraftSelection) | undefined;
   // Absent where a table's columns can't be edited yet, as a private page's.
   editColumn?: ((field: Field) => void) | undefined;
   // Removes an added column, for a role that may: as a draft, or, on a table without drafts, once

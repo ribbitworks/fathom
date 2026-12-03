@@ -3,7 +3,7 @@
 // The shared table of records, edited like a spreadsheet.
 
 import { Paper, Table, VisuallyHidden } from "@mantine/core";
-import { memo, useMemo, useSyncExternalStore } from "react";
+import { memo, useSyncExternalStore } from "react";
 import { CellOpener, useCellOpening } from "./cell-opener.tsx";
 import { columnHeaders } from "./column-header.tsx";
 import {
@@ -57,8 +57,7 @@ const sameIfEmpty = <Items extends readonly unknown[]>(items: Items): Items =>
 // The table, given its page's panels apart from what it draws, so opening one draws only the
 // panels, and the table again only when what it's given changes. Its actions and view are kept the
 // same while they do and read the same, so a page drawing it again with new ones made alike draws no
-// row again; an action that names a draft's record, which the rows call while drawing, is kept as
-// given.
+// row again.
 export function RecordGrid<Rec extends GridRecord, Change, Request>({
   panels,
   actions,
@@ -70,13 +69,7 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>({
   const steadyView = useSteadyValue(view);
   const changeView = useSteady(onView);
   const close = useSteadyGiven(closeSelected);
-  const { draftRef, ...handlers } = actions;
-  const steadyHandlers = useSteadyMethods(handlers);
-  const steadyActions = useMemo(
-    () =>
-      draftRef === undefined ? steadyHandlers : { ...steadyHandlers, draftRef },
-    [steadyHandlers, draftRef],
-  );
+  const steadyActions = useSteadyMethods(actions);
   return (
     <PanelsBesideContext value={panels ?? noPanels}>
       <SteadyGrid
