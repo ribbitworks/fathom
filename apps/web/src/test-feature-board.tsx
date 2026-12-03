@@ -84,6 +84,8 @@ export const customers = [
     name: "Fictional Harbour",
     description: null,
     note: null,
+    values: {},
+    links: {},
   },
   {
     id: "c0000000-0000-4000-8000-000000000002",
@@ -91,6 +93,8 @@ export const customers = [
     name: "Fictional Quay",
     description: null,
     note: null,
+    values: {},
+    links: {},
   },
 ];
 
@@ -98,6 +102,8 @@ export const plan = (features: Feature[]): ProjectPlan => ({
   customers,
   projects: [],
   proposals: [],
+  customerColumns: noPlanColumns,
+  projectColumns: noPlanColumns,
   proposalColumns: noPlanColumns,
   features,
   featureColumns: noPlanColumns,

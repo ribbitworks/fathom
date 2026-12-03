@@ -16,7 +16,7 @@ import {
 import { planNodes } from "./projects.ts";
 import { usedRecords } from "./record-drafts.ts";
 import { size, sizes } from "./test-feature-columns.tsx";
-import { proposal } from "./test-projects-page.tsx";
+import { customer, project, proposal } from "./test-projects-page.tsx";
 import {
   choices,
   feature,
@@ -198,7 +198,7 @@ describe("the columns' values", () => {
 
   it("works out a project's dates, with nothing to save or compare", () => {
     const first = projectColumns(choices()).find(({ key }) => key === "first");
-    expect(first?.live(recordDraft())).toBe("");
+    expect(first?.live(featureDraft())).toBe("");
     expect(first?.change("2030-01-01")).toEqual({});
   });
 });
@@ -209,14 +209,7 @@ describe("the records a draft uses", () => {
     const nodes = planNodes(
       {
         customers: [
-          {
-            id: "c",
-            keyNumber: 1,
-            name: "Fictional Customer",
-            description: null,
-            note: null,
-            draft: recordDraft({ action: "created" }),
-          },
+          customer({ id: "c", draft: recordDraft({ action: "created" }) }),
         ],
         projects: [],
         proposals: [],
@@ -238,14 +231,10 @@ describe("what a draft changes, in words", () => {
     expect(
       planDraftFields(
         "customer",
-        {
-          id: "c",
-          keyNumber: 1,
+        customer({
           name: "After",
-          description: null,
-          note: null,
           draft: recordDraft({ changed: ["name"], live: { name: "Before" } }),
-        },
+        }),
         choices(),
       ),
     ).toEqual([
@@ -260,17 +249,14 @@ describe("what a draft changes, in words", () => {
     expect(
       planDraftFields(
         "customer",
-        {
-          id: "c",
-          keyNumber: 1,
-          name: "Fictional",
+        customer({
           description: "After",
           note: "**Pilot** first",
           draft: recordDraft({
             changed: ["description", "note"],
             live: { description: "Before", note: null },
           }),
-        },
+        }),
         choices(),
       ),
     ).toEqual([
@@ -319,19 +305,10 @@ describe("what a draft changes, in words", () => {
     expect(
       planDraftFields(
         "project",
-        {
-          id: "p1",
-          keyNumber: 1,
-          name: "One",
-          externalId: null,
+        project({
           ownerId: "o1",
-          customerIds: [],
-          proposalIds: [],
-          featureIds: [],
-          milestones: [],
-          dates: { first: null, last: null, nextDelivery: null },
           draft: draft(["ownerId"], { ownerId: "gone" }),
-        },
+        }),
         given,
       ),
     ).toEqual([
@@ -402,14 +379,7 @@ describe("what a draft changes, in words", () => {
     expect(
       planDraftFields(
         "customer",
-        {
-          id: "c1",
-          keyNumber: 1,
-          name: "New",
-          description: null,
-          note: null,
-          draft: draft(["name"], { name: "Old" }),
-        },
+        customer({ name: "New", draft: draft(["name"], { name: "Old" }) }),
         given,
       ),
     ).toEqual([
@@ -436,18 +406,11 @@ describe("what a draft changes, in words", () => {
   });
 
   it("says nothing for a record without a draft, or one added", () => {
-    const customer = {
-      id: "c1",
-      keyNumber: 1,
-      name: "One",
-      description: null,
-      note: null,
-    };
-    expect(planDraftFields("customer", customer, given)).toEqual([]);
+    expect(planDraftFields("customer", customer(), given)).toEqual([]);
     expect(
       planDraftFields(
         "customer",
-        { ...customer, draft: recordDraft({ action: "created" }) },
+        customer({ draft: recordDraft({ action: "created" }) }),
         given,
       ),
     ).toEqual([]);

@@ -345,6 +345,8 @@ export const planAnswers = (features: readonly Feature[]) => ({
       features,
       featureColumns: noPlanColumns,
       activities: [],
+      customerColumns: noPlanColumns,
+      projectColumns: noPlanColumns,
       proposalColumns: noPlanColumns,
       activityColumns: noPlanColumns,
       canEdit: false,

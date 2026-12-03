@@ -491,6 +491,8 @@ describe("the dialog changing one cycle's length", () => {
           canEditFeatures: false,
           featureColumns: noPlanColumns,
           activities: [],
+          customerColumns: noPlanColumns,
+          projectColumns: noPlanColumns,
           proposalColumns: noPlanColumns,
           activityColumns: noPlanColumns,
         }),

@@ -43,6 +43,8 @@ const namer = (id: string, featureIds: string[]) => ({
   ownerId: null,
   customerIds: [],
   featureIds,
+  values: {},
+  links: {},
 });
 
 const plan = (): ProjectPlan => ({
@@ -67,10 +69,10 @@ const plan = (): ProjectPlan => ({
       link: null,
       statusId: "open",
       removalReasons: {},
-      values: {},
-      links: {},
     },
   ],
+  customerColumns: noPlanColumns,
+  projectColumns: noPlanColumns,
   proposalColumns: noPlanColumns,
   features: [],
   featureColumns: noPlanColumns,
@@ -218,8 +220,8 @@ describe("the columns added to the plan's tables", () => {
     const tier = { ...size, id: "c2", table: "proposals" as const };
     expect(
       allPlanColumns({
+        ...plan(),
         featureColumns: { fields: [size], order: [], lists: [list] },
-        activityColumns: noPlanColumns,
         proposalColumns: { fields: [tier], order: [], lists: [list] },
       }),
     ).toEqual({ fields: [size, tier], lists: [list] });

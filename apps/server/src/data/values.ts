@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The values of columns on people, planned hires, features, activities, proposals and private rows,
-// and how they are recorded in the change history. Part of the data access layer.
+// The values of columns on people, planned hires, the plan's records and private rows, and
+// how they are recorded in the change history. Part of the data access layer.
 
 import { storedTier } from "../access.ts";
 import {
@@ -57,6 +57,8 @@ const ownerColumns = {
   feature: { column: fieldValues.featureId, key: "featureId" },
   activity: { column: fieldValues.activityId, key: "activityId" },
   proposal: { column: fieldValues.proposalId, key: "proposalId" },
+  project: { column: fieldValues.projectId, key: "projectId" },
+  customer: { column: fieldValues.customerId, key: "customerId" },
   "private-row": { column: fieldValues.privateRowId, key: "privateRowId" },
 } as const;
 
@@ -79,6 +81,8 @@ export const valueOwnersOf: Readonly<
   features: [planTableRecordKinds.features],
   activities: [planTableRecordKinds.activities],
   proposals: [planTableRecordKinds.proposals],
+  projects: [planTableRecordKinds.projects],
+  customers: [planTableRecordKinds.customers],
 };
 
 // The tables other than People, by the one kind of record that alone holds their values.

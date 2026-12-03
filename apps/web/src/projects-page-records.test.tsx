@@ -4,6 +4,7 @@
 // and its row's menu, the panel in the Live only and Drafts applied views, exporting a table, and a
 // customer's description and notes.
 
+import { noColumnValues } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { unsavedExport } from "./exports.ts";
@@ -394,7 +395,13 @@ describe("changing a record from its row", () => {
     await typeInto(`cell-${customerId}-name`, "A");
     await waitFor(() => {
       expect(sent(fetch, `PUT /api/customers/${customerId}`)).toEqual([
-        { name: "A", description: null, note: null },
+        {
+          name: "A",
+          description: null,
+          note: null,
+          values: {},
+          ...noColumnValues(),
+        },
       ]);
     });
     await userEvent.click(screen.getByRole("tab", { name: "Projects" }));

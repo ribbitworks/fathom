@@ -1,17 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The columns people add to People, Features, Activities and Proposals: checking a column's
-// settings against the records' values, and deleting a live column with its values. Part of the
-// data access layer.
+// The columns people add to tables: checking a column's settings against the records' values, and
+// deleting a live column with its values. Part of the data access layer.
 
 import {
   activities,
+  customers,
   features,
   fields,
   fieldValues,
   lists,
   people,
   plannedHires,
+  projects,
   proposals,
 } from "@fathom/db";
 import {
@@ -119,6 +120,8 @@ export const featuresHave = (total: number) =>
   have(total, "feature", "features");
 const activitiesHave = (total: number) => have(total, "activity", "activities");
 const proposalsHave = (total: number) => have(total, "proposal", "proposals");
+const projectsHave = (total: number) => have(total, "project", "projects");
+const customersHave = (total: number) => have(total, "customer", "customers");
 const rowsHave = (total: number) => have(total, "row", "rows");
 
 // The record of a table other than People a value row is held by.
@@ -134,7 +137,12 @@ const recordsOf: Readonly<
     ColumnTable,
     {
       records:
-        typeof people | typeof features | typeof activities | typeof proposals;
+        | typeof people
+        | typeof features
+        | typeof activities
+        | typeof proposals
+        | typeof projects
+        | typeof customers;
       have: (total: number) => string;
     }
   >
@@ -143,6 +151,8 @@ const recordsOf: Readonly<
   features: { records: features, have: featuresHave },
   activities: { records: activities, have: activitiesHave },
   proposals: { records: proposals, have: proposalsHave },
+  projects: { records: projects, have: projectsHave },
+  customers: { records: customers, have: customersHave },
 };
 
 // Refuses settings that the people and planned hires already in Fathom, live or in drafts, do not

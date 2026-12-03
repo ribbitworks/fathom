@@ -12,6 +12,7 @@ import {
   type FeatureRequest,
   type MilestoneRequest,
   type PlanAddingRequests,
+  planTableRecordKinds,
   type ProjectRequest,
   type ProposalRequest,
   type RemovalReasonRequest,
@@ -227,9 +228,9 @@ const refuseNewOwnersUnseen = (
     maker,
     requests.flatMap(({ ownerId }) => (ownerId === null ? [] : [ownerId])),
   );
+
 // Refuses a proposal as a draft makes it, against the proposal before it, as proposalRecord
-// refuses a request: a status not offered unless it had it, its values in Proposals' columns, or a
-// new owner who isn't one of People as the actor sees them.
+// refuses a request: a status not offered unless it had it, or what it shares with projects.
 export async function checkProposalDraft(
   transaction: Transaction,
   reads: ColumnReads,
@@ -242,23 +243,24 @@ export async function checkProposalDraft(
     String(after.statusId),
     before?.statusId,
   );
-  await checkPlanColumns(reads, after, before);
-  await checkOwnerDraft(transaction, reads.editor, after, before, today);
+  await checkOwnedDraft(transaction, reads, after, before, today);
 }
 
 // Refuses a project or proposal as a draft makes it, against the record before it, as a fresh
-// change to it is refused: a new owner who isn't one of People as the actor sees them.
-export async function checkOwnerDraft(
+// change to it is refused: its values in its table's columns, or a new owner who isn't one of People
+// as the actor sees them.
+export async function checkOwnedDraft(
   transaction: Transaction,
-  actor: Actor,
+  reads: ColumnReads,
   after: Recorded,
   before: Recorded | undefined,
   today: string,
 ): Promise<void> {
+  await checkPlanColumns(reads, after, before);
   if (!same(after.ownerId, before?.ownerId)) {
     await ownerFor(
       transaction,
-      actor,
+      reads.editor,
       text(after.ownerId),
       before?.ownerId,
       today,
@@ -282,7 +284,13 @@ export type PlanAdding<Kinds extends AddedKind = AddedKind> = {
   [Kind in Kinds]: { type: Kind; requests: PlanAddingRequests[Kind][] };
 }[Kinds];
 
-const customerRecord = (request: CustomerRequest) => ({
+// A customer as a request makes it, from the version shown, if any.
+const customerRecord = async (
+  reads: ColumnReads,
+  request: CustomerRequest,
+  current?: Recorded,
+) => ({
+  ...(await columnValuesAsked(reads, request, current, current)),
   name: request.name,
   description: request.description,
   note: keptNote(request.note),
@@ -294,53 +302,38 @@ export async function changeCustomer(
   id: string,
   request: CustomerRequest,
 ): Promise<Saved<PlanRecords>> {
-  return changingPlan(database, maker, (transaction, state) =>
-    saveRecordDraft(transaction, maker, state, "customer", id, {
-      ...changeableRecord(state, "customer", id),
-      ...customerRecord(request),
-    }),
-  );
-}
-
-const projectRecord = (request: ProjectRequest) => ({
-  name: request.name,
-  externalId: request.externalId,
-  ownerId: request.ownerId,
-  customerIds: request.customerIds,
-  proposalIds: request.proposalIds,
-  featureIds: request.featureIds,
-});
-
-export async function changeProject(
-  database: Database,
-  maker: Actor,
-  id: string,
-  request: ProjectRequest,
-): Promise<Saved<PlanRecords>> {
   return changingPlan(database, maker, async (transaction, state) => {
-    changeableRecord(state, "project", id);
-    const ownerId = await ownerFor(
-      transaction,
-      maker,
-      request.ownerId,
-      shownVersion(state, "project", id)?.ownerId,
-    );
+    const customer = changeableRecord(state, "customer", id);
     return saveRecordDraft(
       transaction,
       maker,
       state,
-      "project",
+      "customer",
       id,
-      projectRecord({ ...request, ownerId }),
+      await customerRecord(
+        await columnReads(transaction, maker, "customers", [request]),
+        request,
+        customer,
+      ),
     );
   });
 }
 
-const proposalReads = (
-  transaction: Transaction,
-  maker: Actor,
-  requests: readonly ProposalRequest[],
-) => columnReads(transaction, maker, "proposals", requests);
+// A project as a request makes it, with the owner it is given, from the version shown, if any.
+const projectRecord = async (
+  reads: ColumnReads,
+  request: ProjectRequest,
+  ownerId: string | null,
+  current?: Recorded,
+) => ({
+  ...(await columnValuesAsked(reads, request, current, current)),
+  name: request.name,
+  externalId: request.externalId,
+  ownerId,
+  customerIds: request.customerIds,
+  proposalIds: request.proposalIds,
+  featureIds: request.featureIds,
+});
 
 // A proposal as a request makes it, with the owner it is given, and its values in Proposals' added
 // columns, from the version shown, if any.
@@ -371,35 +364,65 @@ async function proposalRecord(
   };
 }
 
-export async function changeProposal(
-  database: Database,
-  maker: Actor,
-  id: string,
-  request: ProposalRequest,
-): Promise<Saved<PlanRecords>> {
-  return changingPlan(database, maker, async (transaction, state) => {
-    const proposal = changeableRecord(state, "proposal", id);
-    const ownerId = await ownerFor(
-      transaction,
-      maker,
-      request.ownerId,
-      proposal.ownerId,
-    );
-    return saveRecordDraft(
-      transaction,
-      maker,
-      state,
-      "proposal",
-      id,
-      await proposalRecord(
-        await proposalReads(transaction, maker, [request]),
-        request,
-        ownerId,
-        proposal,
-      ),
-    );
-  });
-}
+// What each kind with an owner makes of a request, given the owner and the version shown, if any.
+type OwnedRecord<Request> = (
+  reads: ColumnReads,
+  request: Request,
+  ownerId: string | null,
+  current?: Recorded,
+) => Promise<Recorded>;
+
+type OwnedTable = "projects" | "proposals";
+
+// How a kind with an owner is changed by a request.
+const changingOwned =
+  <Request extends ProjectRequest | ProposalRequest>(
+    table: OwnedTable,
+    recordOf: OwnedRecord<Request>,
+  ) =>
+  async (
+    database: Database,
+    maker: Actor,
+    id: string,
+    request: Request,
+  ): Promise<Saved<PlanRecords>> =>
+    changingPlan(database, maker, async (transaction, state) => {
+      // The table is one of the two above.
+      // eslint-disable-next-line security/detect-object-injection
+      const type = planTableRecordKinds[table];
+      const current = changeableRecord(state, type, id);
+      const ownerId = await ownerFor(
+        transaction,
+        maker,
+        request.ownerId,
+        current.ownerId,
+      );
+      const reads = await columnReads(transaction, maker, table, [request]);
+      return saveRecordDraft(
+        transaction,
+        maker,
+        state,
+        type,
+        id,
+        await recordOf(reads, request, ownerId, current),
+      );
+    });
+
+export const changeProject = changingOwned("projects", projectRecord);
+
+export const changeProposal = changingOwned("proposals", proposalRecord);
+
+// How a kind with an owner is made new from its requests.
+const newOwned =
+  <Request extends ProjectRequest | ProposalRequest>(
+    table: OwnedTable,
+    recordOf: OwnedRecord<Request>,
+  ): NewRecords<Request> =>
+  async (transaction, maker, requests) => {
+    await refuseNewOwnersUnseen(transaction, maker, requests);
+    const reads = await columnReads(transaction, maker, table, requests);
+    return (request) => recordOf(reads, request, request.ownerId);
+  };
 
 const featureReads = (
   transaction: Transaction,
@@ -568,17 +591,12 @@ const milestoneRecord = (projectId: string, request: MilestoneRequest) => ({
 const newRecords: {
   [Kind in AddedKind]: NewRecords<PlanAddingRequests[Kind]>;
 } = {
-  customer: () =>
-    Promise.resolve((request) => Promise.resolve(customerRecord(request))),
-  project: async (transaction, maker, requests) => {
-    await refuseNewOwnersUnseen(transaction, maker, requests);
-    return (request) => Promise.resolve(projectRecord(request));
+  customer: async (transaction, maker, requests) => {
+    const reads = await columnReads(transaction, maker, "customers", requests);
+    return (request) => customerRecord(reads, request);
   },
-  proposal: async (transaction, maker, requests) => {
-    await refuseNewOwnersUnseen(transaction, maker, requests);
-    const reads = await proposalReads(transaction, maker, requests);
-    return (request) => proposalRecord(reads, request, request.ownerId);
-  },
+  project: newOwned("projects", projectRecord),
+  proposal: newOwned("proposals", proposalRecord),
   feature: async (transaction, maker, requests) => {
     const reads = await featureReads(transaction, maker, requests);
     return async (request) => {

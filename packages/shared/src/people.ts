@@ -374,10 +374,18 @@ export const canBeRequired = (type: FieldType): boolean =>
 // and columns take, since their values are people's details.
 export const columnSight: Permission = "people:view";
 
-// What sets each table apart: its name, the permissions any of which reads it, any of which, with
-// columnSight, adds, changes and removes its columns, and any of which decides its columns' drafts,
-// those of its records' area, whether its added columns must be General, and whether a column may
-// draft a new General list with it, for a table whose editors don't make lists on Lists.
+// What sets apart the tables seen, edited and approved with the plan.
+const planArea = {
+  readWith: ["plan:view"],
+  editWith: ["plan:edit"],
+  approveWith: ["plan:approve"],
+  generalOnly: true,
+  newLists: true,
+} as const;
+
+// Any one permission in a list is enough. Changing a table's columns, or deciding their drafts, also
+// needs columnSight. A column may draft a new list where the table's editors don't make them on
+// Lists.
 export const columnTablePolicies: Readonly<
   Record<
     ColumnTable,
@@ -415,19 +423,14 @@ export const columnTablePolicies: Readonly<
     generalOnly: true,
     newLists: true,
   },
-  proposals: {
-    name: "Proposals",
-    readWith: ["plan:view"],
-    editWith: ["plan:edit"],
-    approveWith: ["plan:approve"],
-    generalOnly: true,
-    newLists: true,
-  },
+  proposals: { name: "Proposals", ...planArea },
+  projects: { name: "Projects", ...planArea },
+  customers: { name: "Customers", ...planArea },
 };
 
 // The table a new Record column on each table links to until another is chosen: its own, or, for
-// Activities, which no column links to, Features. Proposals have none, as their columns link to no
-// table, since each table they could link to is read with another permission than the plan's.
+// Activities, which no column links to, Features. The others have none, as their columns link to no
+// table, since each they could link to is read with another permission than the plan's.
 export const firstLinkedTables: Readonly<
   Partial<Record<ColumnTable, LinkedTable>>
 > = {
@@ -466,7 +469,7 @@ export const seesColumnOf = (
   seesClass(permissions, column.dataClass) &&
   seesLinkedTable(permissions, column.linkedTable);
 
-// Whether permissions let a role change the columns of a table any of some permissions edits.
+// Whether a role may change the columns of a table that any one of these permissions edits.
 export const editsColumnsWith = (
   permissions: readonly string[],
   editWith: readonly Permission[],

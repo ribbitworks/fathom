@@ -16,6 +16,9 @@ import {
   takenAlongRefusal,
 } from "./draft-deciders.ts";
 
+// The tables whose columns the plan's Approvers decide.
+const planAreaTables = ["proposals", "projects", "customers"] as const;
+
 describe("decidersOf", () => {
   it("decides a column by its table's Approve", () => {
     expect(decidersOf({ kind: "field", table: "people" })).toEqual([
@@ -27,9 +30,9 @@ describe("decidersOf", () => {
     expect(decidersOf({ kind: "field", table: "activities" })).toEqual([
       "features:approve",
     ]);
-    expect(decidersOf({ kind: "field", table: "proposals" })).toEqual([
-      "plan:approve",
-    ]);
+    for (const table of planAreaTables) {
+      expect(decidersOf({ kind: "field", table })).toEqual(["plan:approve"]);
+    }
   });
 
   it("decides a column recorded before columns had tables as one on People", () => {
@@ -305,11 +308,11 @@ describe("approvableKinds", () => {
   // Each starting role, and which tables' columns it decides.
   const columnDeciders = [
     ["team-member", []],
-    ["product-manager", ["features", "activities", "proposals"]],
+    ["product-manager", ["features", "activities", ...planAreaTables]],
     ["feature-lead", []],
-    ["project-manager", ["people", "features", "activities", "proposals"]],
+    ["project-manager", columnTables],
     ["engineering-manager", []],
-    ["engineering-director", ["people", "features", "activities", "proposals"]],
+    ["engineering-director", columnTables],
     ["workforce-administrator", []],
     ["executive", []],
     ["administrator", []],

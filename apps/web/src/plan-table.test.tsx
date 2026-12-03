@@ -2,19 +2,19 @@
 
 // Tests for what the plan's tables share: their records as they are live.
 
-import type { Customer, Proposal } from "@fathom/shared";
+import type { Milestone, Proposal } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   identified,
   keptMilestonesReason,
   livePlanRecords,
 } from "./plan-table.tsx";
-import { proposal } from "./test-projects-page.tsx";
+import { project, proposal } from "./test-projects-page.tsx";
 import { featureDraft, recordDraft } from "./test-support.tsx";
 
 describe("the plan's records as they are live", () => {
   const record = (more: object) =>
-    ({ id: "c1", name: "Now", ...more }) as Customer;
+    ({ id: "c1", name: "Now", ...more }) as Milestone;
 
   it("leaves out those only drafted to be added, and undoes a draft's other changes", () => {
     expect(
@@ -51,6 +51,23 @@ describe("the plan's records as they are live", () => {
     // Then both have their live values back
     expect(live).toMatchObject({ name: "Live", values: { c1: ["live"] } });
     expect(live?.draft).toBeUndefined();
+  });
+
+  it("gives a project its live fields and dates back", () => {
+    const liveDates = { first: "2030-01-01", last: null, nextDelivery: null };
+
+    const [live] = livePlanRecords([
+      project({
+        proposalIds: ["drafted"],
+        liveDates,
+        draft: recordDraft({
+          changed: ["proposalIds"],
+          live: { proposalIds: ["live"] },
+        }),
+      }),
+    ]);
+
+    expect(live).toMatchObject({ proposalIds: ["live"], dates: liveDates });
   });
 });
 

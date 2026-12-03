@@ -50,8 +50,8 @@ export interface ColumnKind {
   stored: { column: HeldColumn; value: unknown };
   // Settings a column of the type is added with beyond its name, type and visibility.
   settings?: object;
-  // Whether its columns, so set, may be added to Proposals too.
-  onProposals?: boolean;
+  // Whether its columns, so set, may be added to the Projects page's tables too.
+  onProjectsPage?: boolean;
 }
 
 // The values table's columns that hold one value for each record and column.
@@ -76,7 +76,7 @@ export interface ColumnSettings {
 }
 
 // What every type of column holding one value does with its values, beyond People: planned hires'
-// values, features', activities' and proposals' values, and each person's value kept in its own map
+// values, values of each of the plan's kinds of record, and each person's value kept in its own map
 // and row, changed by a draft, recorded in the change history, and recorded as removed when its
 // column is deleted.
 export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
@@ -292,21 +292,29 @@ export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
       expect(valuesOf(activity)).toEqual({ [fieldId]: kind.value });
     });
 
-    it.runIf(kind.onProposals ?? true)("are kept with a proposal", async () => {
-      const { id: fieldId } = await column((await editsPlan()).cookie, {
-        table: "proposals",
-      });
-      const planner = await test().signedIn("product-manager");
-      const name = unique("Fictional Proposal");
-      const { plan } = await ok<{ plan: ProjectPlan }>(
-        await send(planner.cookie, "POST", "/api/proposals", {
-          records: [{ name, ...valued({ [fieldId]: kind.value }) }],
-        }),
-        201,
-      );
-      const proposal = plan.proposals.find((one) => one.name === name);
-      expect(valuesOf(proposal)).toEqual({ [fieldId]: kind.value });
-    });
+    it
+      .runIf(kind.onProjectsPage ?? true)
+      .each(["proposals", "projects", "customers"] as const)(
+      "are kept with a record of %s",
+      async (table) => {
+        const { id: fieldId } = await column((await editsPlan()).cookie, {
+          table,
+        });
+        const planner = await test().signedIn("product-manager");
+        const name = unique("Fictional Record");
+        const { plan } = await ok<{ plan: ProjectPlan }>(
+          await send(planner.cookie, "POST", `/api/${table}`, {
+            records: [{ name, ...valued({ [fieldId]: kind.value }) }],
+          }),
+          201,
+        );
+        // The table is always one of those above.
+        // eslint-disable-next-line security/detect-object-injection
+        const records: readonly { name: string }[] = plan[table];
+        const record = records.find((one) => one.name === name);
+        expect(valuesOf(record)).toEqual({ [fieldId]: kind.value });
+      },
+    );
 
     it("are recorded as removed when their column is deleted, leaving no row", async () => {
       const { cookie } = await editor();

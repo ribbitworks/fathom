@@ -171,6 +171,8 @@ const projectRequest = (project: Project) => ({
   customerIds: project.customerIds,
   proposalIds: project.proposalIds,
   featureIds: project.featureIds,
+  values: {},
+  ...noColumnValues(),
 });
 
 const proposalRequest = (proposal: Proposal) => ({
@@ -309,7 +311,15 @@ async function draftProjects(
   });
   await data.projects.add(editor, {
     type: "customer",
-    requests: [{ name: addedCustomer, description: null, note: null }],
+    requests: [
+      {
+        name: addedCustomer,
+        description: null,
+        note: null,
+        values: {},
+        ...noColumnValues(),
+      },
+    ],
   });
   const refused = byId(plan.projects, projectId(transitDisplays.key));
   await data.projects.change(editor, refused.id, {

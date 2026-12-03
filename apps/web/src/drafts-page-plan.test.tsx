@@ -60,7 +60,9 @@ describe("the Drafts page", () => {
               name: "Fictional Customer",
               description: null,
               note: null,
-              draft: recordDraft({ action: "created" }),
+              values: {},
+              links: {},
+              draft: featureDraft({ action: "created" }),
             },
             {
               id: "c0000000-0000-4000-8000-000000000002",
@@ -68,6 +70,8 @@ describe("the Drafts page", () => {
               name: "Settled",
               description: null,
               note: null,
+              values: {},
+              links: {},
             },
           ],
           proposals: [
@@ -98,7 +102,9 @@ describe("the Drafts page", () => {
               proposalIds: [],
               featureIds: [],
               dates: { first: null, last: null, nextDelivery: null },
-              draft: recordDraft({ action: "created" }),
+              values: {},
+              links: {},
+              draft: featureDraft({ action: "created" }),
               milestones: [
                 {
                   id: "d0000000-0000-4000-8000-000000000001",
@@ -120,6 +126,8 @@ describe("the Drafts page", () => {
           canEditFeatures: false,
           featureColumns: noPlanColumns,
           activities: [],
+          customerColumns: noPlanColumns,
+          projectColumns: noPlanColumns,
           proposalColumns: noPlanColumns,
           activityColumns: noPlanColumns,
         }),
@@ -187,6 +195,8 @@ describe("the Drafts page", () => {
             lists: [],
           },
           activities: [],
+          customerColumns: noPlanColumns,
+          projectColumns: noPlanColumns,
           proposalColumns: noPlanColumns,
           activityColumns: noPlanColumns,
           canEdit: false,
@@ -220,6 +230,8 @@ describe("the Drafts page", () => {
           features: [],
           featureColumns: noPlanColumns,
           activities: [],
+          customerColumns: noPlanColumns,
+          projectColumns: noPlanColumns,
           proposalColumns: noPlanColumns,
           activityColumns: {
             fields: [
@@ -315,6 +327,8 @@ describe("the Drafts page", () => {
           canEditFeatures: false,
           featureColumns: noPlanColumns,
           activities: [],
+          customerColumns: noPlanColumns,
+          projectColumns: noPlanColumns,
           proposalColumns: noPlanColumns,
           activityColumns: noPlanColumns,
         }),

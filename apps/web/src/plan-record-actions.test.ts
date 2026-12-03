@@ -44,6 +44,8 @@ describe("approving an activity's draft", () => {
       customers: [],
       projects: [],
       proposals: [],
+      customerColumns: noPlanColumns,
+      projectColumns: noPlanColumns,
       proposalColumns: noPlanColumns,
       features: [],
       featureColumns: noPlanColumns,
