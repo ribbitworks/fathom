@@ -35,14 +35,16 @@ const merge = (data: Data, rows: RowsTouched<Item>): Data => ({
 });
 
 // The page's saving, over one client holding its data, with whether it asks to read it again.
-function saving(merges = true) {
-  const client = new QueryClient();
-  client.setQueryData<Data>(queryKey, {
-    items: [
-      { id: "a", name: "Ana" },
-      { id: "b", name: "Ben" },
-    ],
-  });
+function saving(merges = true, shared?: QueryClient) {
+  const client = shared ?? new QueryClient();
+  if (shared === undefined) {
+    client.setQueryData<Data>(queryKey, {
+      items: [
+        { id: "a", name: "Ana" },
+        { id: "b", name: "Ben" },
+      ],
+    });
+  }
   const invalidate = vi.spyOn(client, "invalidateQueries");
   const asksAgain = (key: readonly string[]) =>
     client.getQueryState(key)?.isInvalidated === true;
@@ -210,6 +212,79 @@ describe("a save answered with rows once the page's data is gone", () => {
     });
     expect(data()).toBeUndefined();
     expect(reads()).toBe(0);
+  });
+});
+
+// A read of the page's data that never finishes.
+const beginReading = (client: QueryClient) => {
+  client
+    .query({ queryKey, queryFn: () => new Promise<Data>(() => undefined) })
+    .catch(() => undefined);
+};
+
+describe("a save made while the page's data is being read", () => {
+  it("reads it again, as the save cancelled the read", async () => {
+    const { result, reads, client } = saving();
+    beginReading(client);
+    act(() => {
+      result.current.save(renaming(() => Promise.resolve(answeredRows)));
+    });
+    await waitFor(() => {
+      expect(reads()).toBe(1);
+    });
+  });
+
+  it("reads it again when the read began before the save finished", async () => {
+    const { result, reads, client } = saving();
+    let finish: ((saved: Saved<Item>) => void) | undefined;
+    act(() => {
+      result.current.save(
+        renaming(
+          () =>
+            new Promise((done) => {
+              finish = done;
+            }),
+        ),
+      );
+    });
+    await waitFor(() => {
+      expect(finish).toBeDefined();
+    });
+    beginReading(client);
+    act(() => {
+      finish?.(answeredRows);
+    });
+    await waitFor(() => {
+      expect(reads()).toBe(1);
+    });
+  });
+});
+
+describe("saves from two pages showing the same data", () => {
+  it("read it again when either was answered without rows", async () => {
+    const first = saving();
+    const second = saving(true, first.client);
+    let finish: ((saved: string) => void) | undefined;
+    act(() => {
+      first.result.current.save(
+        renaming(
+          () =>
+            new Promise((done) => {
+              finish = done;
+            }),
+        ),
+      );
+      second.result.current.save(renaming(() => Promise.resolve(answeredRows)));
+    });
+    await waitFor(() => {
+      expect(finish).toBeDefined();
+    });
+    act(() => {
+      finish?.("set-1");
+    });
+    await waitFor(() => {
+      expect(first.reads()).toBe(1);
+    });
   });
 });
 

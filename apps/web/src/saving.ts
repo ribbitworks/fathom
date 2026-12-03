@@ -3,7 +3,12 @@
 // Saving changes on a page whose data is loaded as one query, with Undo.
 
 import type { QueryKey } from "@tanstack/react-query";
-import { hashKey, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  hashKey,
+  type QueryClient,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import {
   ApiError,
@@ -117,6 +122,33 @@ export function isUndo(event: KeyboardEvent): boolean {
   );
 }
 
+// What the saves to some data leave to do once none is still saving: the rows they answered with to
+// merge in, and whether the data must be read again instead.
+interface Waiting {
+  merges: ((data: unknown) => unknown)[];
+  rereads: boolean;
+}
+
+// Kept for the data rather than the page, since a save may finish on another page showing it.
+const waitingByClient = new WeakMap<QueryClient, Map<string, Waiting>>();
+
+function waitingFor(client: QueryClient, queryKey: QueryKey): Waiting {
+  const byKey = waitingByClient.get(client) ?? new Map<string, Waiting>();
+  waitingByClient.set(client, byKey);
+  const key = hashKey(queryKey);
+  const waiting = byKey.get(key) ?? { merges: [], rereads: false };
+  byKey.set(key, waiting);
+  return waiting;
+}
+
+// Whether the data is being read, or is due to be: a read a save cancels must be made after it, and
+// one begun before the save may hold the data from before it.
+const beingRead = (client: QueryClient, queryKey: QueryKey): boolean =>
+  client
+    .getQueryCache()
+    .findAll({ queryKey, exact: true })
+    .some(({ state }) => state.isInvalidated || state.fetchStatus !== "idle");
+
 // Changes to the data under one query key. A failed change goes back to the data as it was just
 // before it, which briefly hides any later changes still waiting to save until the data is reloaded.
 // Once no change is still saving, the rows the saves answered with are merged in, where the page
@@ -148,23 +180,22 @@ export function useSaving<Data, Row = never>({
   // The count of the change saved last, as made, so only the latest change made can be undone, even
   // when an earlier one finishes saving after it.
   const savedLast = useRef(0);
-  // The rows answered since the data was last read or merged, and whether a save since gave none,
-  // or failed, so the data must be read again.
-  const answered = useRef<RowsTouched<Row>[]>([]);
-  const stale = useRef(false);
 
   const change = useMutation({
     mutationKey: changeKey,
     scope: { id: JSON.stringify(queryKey) },
     mutationFn: ({ save }: Change<Data, Row> & { made: number }) => save(),
     onMutate: async ({ next }) => {
+      if (beingRead(queryClient, queryKey)) {
+        waitingFor(queryClient, queryKey).rereads = true;
+      }
       await queryClient.cancelQueries({ queryKey });
       const before = queryClient.getQueryData(queryKey) as Data;
       queryClient.setQueryData(queryKey, next(before));
       return { before };
     },
     onError: (error, { failure, onFailed, onRefused, about }, context) => {
-      stale.current = true;
+      waitingFor(queryClient, queryKey).rereads = true;
       queryClient.setQueryData(queryKey, (context as { before: Data }).before);
       onFailed?.();
       const refusal = refusalOf(error, about);
@@ -178,20 +209,26 @@ export function useSaving<Data, Row = never>({
     onSuccess: (saved, { onSaved, made }, context) => {
       savedLast.current = made;
       const { changeSetId, rows } = answerOf(saved);
-      if (merge !== undefined && rows !== undefined)
-        answered.current.push(rows);
-      else stale.current = true;
+      const waiting = waitingFor(queryClient, queryKey);
+      if (merge !== undefined && rows !== undefined) {
+        waiting.merges.push((data) => merge(data as Data, rows));
+      } else {
+        waiting.rereads = true;
+      }
       onSaved?.(changeSetId, context.before);
     },
     onSettled: async () => {
       if (queryClient.isMutating({ mutationKey: changeKey }) > 1) return;
-      const rereads = stale.current;
-      const merging = answered.current;
-      stale.current = false;
-      answered.current = [];
-      if (!rereads && merge !== undefined) {
-        queryClient.setQueryData(queryKey, (data: Data | undefined) =>
-          data === undefined ? data : merging.reduce(merge, data),
+      const waiting = waitingFor(queryClient, queryKey);
+      const { merges } = waiting;
+      const rereads = waiting.rereads || beingRead(queryClient, queryKey);
+      waiting.merges = [];
+      waiting.rereads = false;
+      if (!rereads) {
+        queryClient.setQueryData(queryKey, (data: unknown) =>
+          data === undefined
+            ? data
+            : merges.reduce<unknown>((merged, merge) => merge(merged), data),
         );
       }
       // Every change is the user's own until they publish it, so their count of changes moves too.
