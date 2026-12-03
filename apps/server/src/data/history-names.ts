@@ -60,9 +60,17 @@ export const belonging = new Map<string, string>([
 // The fields that name a record.
 const nameFields = ["name", "label", "preferredName"];
 
-// Drafts of these are details of people, so names labelling what readers who do not see people
-// are shown come only from approved changes.
-const recordTypesOfPeople = ["person", "feature-team"];
+// The records whose drafts a reader doesn't see, so that names labelling what they are shown come
+// only from approved changes: people's details, feature teams', and the hiring plan.
+const draftsUnseenBy = (actor: Actor): string[] => {
+  const seesPeople = actor.permissions.includes("people:view");
+  const seesTeams = actor.permissions.includes("feature-teams:view");
+  return [
+    ...(seesPeople ? [] : ["person"]),
+    ...(seesPeople && seesTeams ? [] : ["feature-team"]),
+    ...(seesSensitivity(actor, "hiring-plan") ? [] : ["planned-hire"]),
+  ];
+};
 
 // Fields whose value is one record's identifier: a choice's list, a list's order, a manager, or a
 // choice in a built-in list, such as a position or a hiring state.
@@ -200,12 +208,10 @@ export async function readFacts(
           ]),
           sql`${changes.newValue} IS NOT NULL`,
           seenSets(actor),
-          actor.permissions.includes("people:view")
-            ? undefined
-            : or(
-                eq(changes.draft, false),
-                notInArray(changes.recordType, recordTypesOfPeople),
-              ),
+          or(
+            eq(changes.draft, false),
+            notInArray(changes.recordType, draftsUnseenBy(actor)),
+          ),
         ),
       )
       .orderBy(changes.recordId, changes.field, ...latestFirst);
@@ -249,7 +255,8 @@ const hireNameFields = ["name", "positionId", "requisition", "temporaryNumber"];
 // Names each planned hire given by its name, or, while it has none, by its position and ID, as the
 // history the actor may see last recorded them, such as "Software Engineer, TBD-7", or by its ID
 // alone to those who cannot see the Positions list's tier. Removing a hire records no values, so
-// the name it had stays.
+// the name it had stays. Drafts of hires are the hiring plan, so any other role is given the name as
+// approved.
 export async function nameHires(
   database: HistoryReader,
   actor: Actor,
@@ -273,6 +280,9 @@ export async function nameHires(
           inArray(changes.field, hireNameFields),
           sql`${changes.action} <> 'deleted'`,
           seenSets(actor),
+          seesSensitivity(actor, "hiring-plan")
+            ? undefined
+            : eq(changes.draft, false),
         ),
       )
       .orderBy(...madeInOrder);
