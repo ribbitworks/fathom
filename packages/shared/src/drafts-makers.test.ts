@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import {
   type DraftChange,
   draftsChangedBy,
+  draftsNeedingAnother,
   draftKey,
   inCountedOrder,
   standingChanges,
@@ -469,4 +470,134 @@ describe("the drafts a user changed, which need another approver", () => {
   });
 });
 
-// A list, a choice added to it, and a person given the choice, each using the one before.
+describe("the drafts another approver approves, where an undo may have brought changes back", () => {
+  // A change set's change to Kai, made and published at moments, undoing one made at another.
+  const set = (
+    makerId: string,
+    kind: string,
+    madeAtMicros: number,
+    {
+      published = madeAtMicros,
+      undid = null,
+      counts = true,
+    }: {
+      published?: number | null;
+      undid?: number | null;
+      counts?: boolean;
+    } = {},
+  ) => ({
+    id: madeAtMicros,
+    recordType: "person",
+    recordId: "kai",
+    field: "name",
+    takesBack: null,
+    draft: kind !== "approval",
+    kind,
+    makerId,
+    keepsDraft: false,
+    counts,
+    madeAtMicros,
+    publishedAtMicros: published,
+    undidMadeAtMicros: undid,
+  });
+  const dans = set("dan", "edit", 1);
+
+  it.each([
+    [
+      "a discard undone",
+      [dans, set("uma", "discard", 2), set("uma", "edit", 3, { undid: 2 })],
+      true,
+    ],
+    [
+      "a discard whose undo someone else hasn't published",
+      [
+        dans,
+        set("uma", "discard", 2),
+        set("uma", "edit", 3, { undid: 2, published: null, counts: false }),
+      ],
+      false,
+    ],
+    [
+      "an approval between a discard and its undo's publishing",
+      [
+        dans,
+        set("uma", "discard", 2),
+        set("eli", "approval", 4),
+        set("uma", "edit", 3, { undid: 2, published: 5 }),
+      ],
+      true,
+    ],
+    [
+      "a discard while someone else undoes theirs",
+      [
+        dans,
+        set("dan", "discard", 3, { published: 4 }),
+        set("uma", "edit", 5, { undid: 2, published: 6 }),
+      ],
+      true,
+    ],
+    [
+      "a discard made after an undo",
+      [
+        dans,
+        set("uma", "discard", 2),
+        set("uma", "edit", 3, { undid: 2 }),
+        set("uma", "discard", 4),
+        set("ann", "edit", 5),
+      ],
+      false,
+    ],
+    [
+      "an approval, then an undo of a change made since",
+      [
+        dans,
+        set("eli", "approval", 2),
+        set("ann", "edit", 3),
+        set("ann", "edit", 4, { undid: 3 }),
+      ],
+      false,
+    ],
+  ])("after %s", (_, rows, needed) => {
+    expect(draftsNeedingAnother(rows, "dan", kinds).has("kai")).toBe(needed);
+  });
+
+  it("is told among several separate undos", () => {
+    // Given undos of Ann's changes before and after a discard, none of them while it was made
+    const apart = [
+      dans,
+      set("ann", "edit", 4, { undid: 3 }),
+      set("ann", "edit", 6, { undid: 5 }),
+      set("uma", "discard", 8),
+      set("ann", "edit", 11, { undid: 10 }),
+      set("ann", "edit", 13, { undid: 12 }),
+    ];
+    expect(draftsNeedingAnother(apart, "dan", kinds).has("kai")).toBe(false);
+
+    // When one more undo takes in the discard
+    const undone = [...apart, set("uma", "edit", 9, { undid: 8 })];
+
+    // Then Dan's change counts
+    expect(draftsNeedingAnother(undone, "dan", kinds).has("kai")).toBe(true);
+  });
+
+  it("holds while the reader's own discard isn't published", () => {
+    const rows = [
+      dans,
+      set("dan", "discard", 2, { published: null }),
+      set("dan", "edit", 3, { undid: 2, published: null }),
+    ];
+
+    expect(draftsNeedingAnother(rows, "dan", kinds)).toEqual(new Set(["kai"]));
+  });
+
+  it("holds while the reader's own undo isn't published", () => {
+    const rows = [
+      dans,
+      set("uma", "discard", 2),
+      set("uma", "edit", 3, { undid: 2, published: null }),
+      set("uma", "edit", 4, { undid: 3, published: null }),
+    ];
+
+    expect(draftsNeedingAnother(rows, "dan", kinds)).toEqual(new Set(["kai"]));
+  });
+});

@@ -662,6 +662,85 @@ export const draftsChangedBy = (
       .map(({ recordId }) => recordId),
   );
 
+// A change to a draft with, when it is in an undo, when the change set it undid was made.
+export interface UndoneChange extends DraftChange, TimedChange {
+  undidMadeAtMicros: number | null;
+}
+
+interface Span {
+  from: number;
+  to: number;
+}
+
+// The times given, in order, with those that overlap joined into one.
+function joinedSpans(spans: readonly Span[]): Span[] {
+  const joined: Span[] = [];
+  for (const span of [...spans].sort((a, b) => a.from - b.from)) {
+    const last = joined.at(-1);
+    if (last !== undefined && span.from <= last.to) {
+      last.to = Math.max(last.to, span.to);
+    } else {
+      joined.push({ ...span });
+    }
+  }
+  return joined;
+}
+
+// Whether a time overlaps any of those given. Halves them each step, since a record's history can
+// hold thousands.
+function overlapping(spans: readonly Span[]): (span: Span) => boolean {
+  const joined = joinedSpans(spans);
+  const starts = joined.map(({ from }) => from);
+  const ends = joined.map(({ to }) => to);
+  return ({ from, to }) => {
+    let begun = 0;
+    let after = starts.length;
+    while (begun < after) {
+      const middle = Math.floor((begun + after) / 2);
+      if (Number(starts.at(middle)) <= to) begun = middle + 1;
+      else after = middle;
+    }
+    // The last to begin by then also ends last.
+    return begun > 0 && Number(ends.at(begun - 1)) >= from;
+  };
+}
+
+// The records whose drafts a user may have changed, so another approver approves them. An undo can
+// bring back what a decision cleared, so a decision made or published between what an undo undid and
+// the undo's publishing doesn't start again. A later one does.
+export function draftsNeedingAnother(
+  rows: readonly UndoneChange[],
+  userId: string,
+  kinds: MakerKinds,
+): Set<string> {
+  const undos = new Map<string, Span[]>();
+  for (const { recordId, counts, ...row } of rows) {
+    if (row.undidMadeAtMicros === null || !counts) continue;
+    const spans = undos.get(recordId) ?? [];
+    spans.push({
+      from: row.undidMadeAtMicros,
+      to: row.publishedAtMicros ?? Infinity,
+    });
+    undos.set(recordId, spans);
+  }
+  const undoneDuring = new Map(
+    [...undos].map(([recordId, spans]) => [recordId, overlapping(spans)]),
+  );
+  const spanned = (row: UndoneChange) =>
+    undoneDuring.get(row.recordId)?.({
+      from: row.madeAtMicros,
+      to: row.publishedAtMicros ?? Infinity,
+    }) === true;
+  return draftsChangedBy(
+    inCountedOrder(
+      rows.filter((row) => !endsDraft(row, kinds) || !spanned(row)),
+      kinds,
+    ),
+    userId,
+    kinds,
+  );
+}
+
 // A record whose draft can remove it, and can be rejected.
 export interface Removable {
   draft?: { action: string; state?: string } | undefined;

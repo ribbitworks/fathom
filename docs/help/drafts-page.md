@@ -120,11 +120,12 @@ You're done when the changes leave **Not published**. The records are back as th
 - **A dot** before a record's name marks its draft: yellow while it waits, hollow while it's your own unpublished change, and red in a ring once rejected. The rows have no other draft marks. See [Drafts](drafts.md#marks).
 - **Waits on a rejected draft**, in a grey box after the name, means the draft depends on one that was rejected. It can't be decided until that one is resubmitted.
 - **Needs another approver**, in a grey box after the name, marks a draft you changed yourself. Someone else must approve it, though you can still reject it. A role with **Approve own drafts**, such as the Engineering Director, can approve its own.
+- **Needs another approver** can also mark a draft you didn't change, after someone undoes a change to the same record. Another approver can approve it. If there isn't one, ask whoever made the draft to discard it and draft it again, or ask an administrator to give your role **Approve own drafts**.
 - **Needs another approver** also marks a draft of a list, or of a list's choices or their order, when your role can't see the list's class, such as a Personal list, and a draft of a person holding details your role can't see, such as an end date. Its details say why, and someone who sees them must decide it.
 - **Needs another approver** also marks the drafts of filling a planned hire when your role can't see all the fill holds: the start and end dates of whoever fills it, or the feature teams it moves to them, with their dates. You can't approve or reject them. Their details say why, and someone who sees them must decide them.
 - **Needs another approver** also marks a draft whose approval takes along one someone else must approve, such as a feature given a new choice made on **Lists**, when your role can't approve the choice, or filled in a column still drafted to be added that you changed yourself. It stays on **To decide**, since you can still reject it.
 - **A greyed-out tick box** on **Not published** is on a change linked to one your search or filter hides.
-- **Another approver needed** opens when you can't decide any of the drafts involved: your role doesn't decide their area, or you changed them yourself. Nothing is approved or rejected.
+- **Another approver needed** opens when you can't decide any of the drafts involved: your role doesn't decide their area, or they need another approver. Nothing is approved or rejected.
   - When you approve, the drafts involved are the ones you ticked and those they depend on.
   - When you reject, they're the ones you ticked and those that use them.
   - But if you can approve some of the drafts, you approve those, and the dialog names the ones left for someone else.

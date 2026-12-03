@@ -40,6 +40,13 @@ export const timesOf = {
   ),
 };
 
+// For a change in an undo, when the change set it undid was made, in microseconds.
+export const undidMadeAtMicros = sql<
+  number | null
+>`(SELECT (extract(epoch from undid.made_at) * 1000000)::bigint FROM fathom.change_sets AS undid WHERE undid.id = ${changeSets.undoes})`.mapWith(
+  Number,
+);
+
 // Whether a change is neither one given up on publishing, which is as if never made, nor the giving up.
 export const notGivenUp = sql`(${changes.takesBack} IS NULL AND NOT EXISTS (SELECT 1 FROM fathom.changes AS back WHERE back.takes_back = ${changes.id}))`;
 
