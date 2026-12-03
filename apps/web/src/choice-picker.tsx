@@ -17,6 +17,7 @@ import { ColouredName } from "./colour-swatch.tsx";
 import comboboxClasses from "./combobox.module.css";
 import { FilledIn } from "./status-mark.tsx";
 import { composingWord } from "./composing.ts";
+import { caretToEnd, focusAsDrawn } from "./editor-focus.ts";
 import classes from "./pages.module.css";
 
 // How editing a cell ended: Enter, Tab or Shift+Tab, or leaving the cell.
@@ -216,24 +217,24 @@ export function ChoicePicker({
   // typed highlights its first match only once the list is there.
   const [list, setList] = useState<HTMLDivElement | null>(null);
 
-  // A refused choice shown again is highlighted itself, where it may be picked, never another choice
-  // whose name holds its words, so Enter and Tab keep it.
-  const refusedAt = shownRefused
-    ? shown.findIndex(({ value }) => value === initial[0] && !turnedOff(value))
-    : -1;
-
-  // The first choice that matches what is typed is highlighted, so Enter or Tab picks it; with
-  // nothing typed, as after a choice is picked where several can be, nothing is, so Enter finishes.
+  // Where the highlight goes, so Enter or Tab picks it: the first choice that matches what is typed,
+  // or a refused choice shown again itself, where it may be picked, never another choice whose name
+  // holds its words. With nothing typed, as after a choice is picked where several can be, nothing
+  // is, so Enter finishes.
   const nothingTyped = wanted.length === 0;
+  const refusedAt = shown.findIndex(
+    ({ value }) => value === initial[0] && !turnedOff(value),
+  );
+  let expectedAt = 0;
+  if (nothingTyped || shown.length === 0) expectedAt = -1;
+  else if (shownRefused) expectedAt = refusedAt;
   useEffect(() => {
-    if (nothingTyped || (shownRefused && refusedAt === -1)) {
+    if (expectedAt === -1) {
       store.resetSelectedOption();
-    } else if (shownRefused) {
-      store.selectOption(refusedAt);
     } else {
-      store.selectFirstOption();
+      store.selectOption(expectedAt);
     }
-  }, [search, store, nothingTyped, shownRefused, refusedAt, list]);
+  }, [search, store, expectedAt, list]);
 
   const toggled = (value: string) =>
     picked.includes(value)
@@ -260,7 +261,11 @@ export function ChoicePicker({
     setSearch("");
   };
 
-  const highlighted = () => shown[store.getSelectedOptionIndex()]?.value;
+  // Keys typed fast may finish before the list is drawn and highlighted; they take what will be.
+  const highlighted = () => {
+    const at = store.getSelectedOptionIndex();
+    return shown[at === -1 ? expectedAt : at]?.value;
+  };
   const chosen = (value: string) =>
     value === noneValue ? picked.length === 0 : picked.includes(value);
 
@@ -287,10 +292,18 @@ export function ChoicePicker({
         values = multiple ? toggled(value) : [value];
       }
       onDone(values, event.shiftKey ? "previous" : "next");
-    } else if (event.key === "Enter" && highlighted() === undefined) {
-      // Nothing to pick: Enter finishes, as it does in other cells.
+    } else if (event.key === "Enter") {
+      // Enter picks what is highlighted, or what will be before the list is drawn, clearing the
+      // highlight so the combobox picks nothing again; with nothing to pick, it finishes, as in other
+      // cells. A turned-off choice stays highlighted, and the combobox's pick of it is ignored.
       event.preventDefault();
-      onDone(picked, "enter");
+      const value = highlighted();
+      if (value === undefined) {
+        onDone(picked, "enter");
+      } else if (!turnedOff(value)) {
+        store.resetSelectedOption();
+        pick(value);
+      }
     }
   };
 
@@ -325,6 +338,10 @@ export function ChoicePicker({
           value={search}
           placeholder={labels}
           autoComplete="off"
+          // Focus comes as the picker is drawn, so keys typed straight after it opens land here, in
+          // order, rather than on the cell.
+          ref={focusAsDrawn}
+          onFocus={caretToEnd}
           onChange={(event) => {
             setSearch(event.currentTarget.value);
           }}

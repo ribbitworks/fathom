@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Web links in a table's cells, for any table with a web link column. The cell shows the link's
-// text, with its address as the cell's title, and clicking it opens the address in a new tab. An
-// address Fathom does not accept, which the server never stores, is shown as plain text instead and
-// is never followed. Editing opens a small form beside the cell, with the address, checked once it
-// is left, and the text to show, which may be left empty to show the address. Enter saves, Esc
-// cancels, and Tab moves between the form's fields, then saves and moves on to the next cell, as
-// Shift+Tab does to the one before; clicking away saves what will do.
+// Web links in a table's cells: the link a cell shows, its menu item, and the small form beside the
+// cell that edits its address and the text to show.
 
 import {
   keptAddress,
@@ -22,6 +17,7 @@ import { type KeyboardEvent, type MouseEvent, useState } from "react";
 import { type Finish, useTypedBeforeFocus } from "./choice-picker.tsx";
 import { composingWord } from "./composing.ts";
 import { CountedInput } from "./counted-input.tsx";
+import { caretToEnd, focusAsDrawn } from "./editor-focus.ts";
 import classes from "./pages.module.css";
 
 // Clicking a link in a cell leaves focus on the cell, so the keys that move around the table still
@@ -174,6 +170,9 @@ export function useLinkForm({
           label="Address"
           placeholder="example.com or http://wiki/"
           data-autofocus
+          // Focus comes as the form is drawn, so keys typed straight after it opens land here.
+          inputRef={focusAsDrawn}
+          onFocus={caretToEnd}
           autoComplete="off"
           value={address}
           maximum={linkLengths.address}

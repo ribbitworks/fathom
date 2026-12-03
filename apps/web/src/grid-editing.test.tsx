@@ -464,7 +464,18 @@ describe("typing fast into a cell", () => {
     expect(onTick).not.toHaveBeenCalled();
   });
 
-  const typeFastInto = (
+  // Keys typed into a cell with no pause between them, each going where a browser sends it: to the
+  // cell, or its editor once that has focus, with its code and its default action, such as a form's
+  // submit on Enter. Keys are written as user-event writes them, such as Gizmo{Enter}.
+  const typeFastInto = async (cellId: string, keys: string) => {
+    act(() => {
+      document.getElementById(cellId)?.focus();
+    });
+    await userEvent.setup({ delay: null }).keyboard(keys);
+  };
+
+  // Keys that reach a cell itself, as they did before its editor had focus.
+  const pressInCell = (
     cellId: string,
     typed: string,
     ...finishing: readonly string[]
@@ -491,7 +502,7 @@ describe("typing fast into a cell", () => {
         given: actions({ update }),
       });
       // When a name and the finishing key are typed before the editor has focus
-      typeFastInto("cell-g1-name", "Gizmo", finishing);
+      pressInCell("cell-g1-name", "Gizmo", finishing);
       // Then the name is saved, and focus goes on as the key asks
       expect(update).toHaveBeenCalledWith(
         expect.objectContaining({ id: "g1" }),
@@ -511,7 +522,7 @@ describe("typing fast into a cell", () => {
       table: nameThen(nextColumn("text")),
     });
     // When a name and Tab are typed before the name's editor has focus
-    typeFastInto("cell-new-0-name", "Widget", "Tab");
+    pressInCell("cell-new-0-name", "Widget", "Tab");
     // Then the next cell's editor opens, and the row keeps the name
     await waitFor(() => {
       expect(document.activeElement?.id).toBe("cell-new-0-next-editor");
@@ -555,7 +566,7 @@ describe("typing fast into a cell", () => {
       given: actions({ update }),
     });
     // When that code and Enter are typed before the editor has focus
-    typeFastInto("cell-g1-code", "G2", "Enter");
+    pressInCell("cell-g1-code", "G2", "Enter");
     // Then the refusal is named, and nothing is saved
     expect(screen.getByRole("alert").textContent).toBe(
       "Another gadget has that code",
@@ -563,8 +574,8 @@ describe("typing fast into a cell", () => {
     expect(update).not.toHaveBeenCalled();
   });
 
-  it("saves nothing typed as a choice's search when Enter or Tab follows before its editor has focus", () => {
-    // Given a gadget with a choice column
+  it("saves nothing when Enter or Tab follows a search for a choice that matches nothing", async () => {
+    // Given a gadget with a choice column that offers no choices
     const update = vi.fn();
     renderGadgets({
       gadgets: [gadget("g1")],
@@ -572,10 +583,79 @@ describe("typing fast into a cell", () => {
       table: nameThen(nextColumn("choice")),
       given: actions({ update }),
     });
-    // When a search, Enter and Tab are typed before the choice's editor has focus
-    typeFastInto("cell-g1-next", "Wid", "Enter", "Tab");
+    // When a search, Enter and Tab are typed fast
+    await typeFastInto("cell-g1-next", "Wid{Enter}{Tab}");
+    // Then the editor has closed, and the search is not saved as the choice
+    await waitFor(() => {
+      expect(document.getElementById("cell-g1-next-editor")).toBeNull();
+    });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["Enter", "{Enter}", "cell-g2-f1"],
+    ["Tab", "{Tab}", "cell-g1-f1"],
+    ["Shift+Tab", "{Shift>}{Tab}{/Shift}", "cell-g1-code"],
+  ])(
+    "picks the choice a search finds when %s is typed fast after it, going on as it asks",
+    async (_, finishing, next) => {
+      // Given a gadget with a Colour column offering Teal
+      const update = vi.fn();
+      renderGadgets({
+        gadgets: [gadget("g1"), gadget("g2")],
+        given: actions({ update }),
+      });
+      // When a search for Teal and the finishing key are typed fast
+      await typeFastInto("cell-g1-f1", `Te${finishing}`);
+      // Then Teal is saved, and focus goes on as the key asks
+      await waitFor(() => {
+        expect(update).toHaveBeenCalledWith(
+          expect.objectContaining({ id: "g1" }),
+          { values: { f1: ["c1"] } },
+        );
+      });
+      await waitFor(() => {
+        expect(document.activeElement?.id).toBe(next);
+      });
+    },
+  );
+
+  it("saves nothing when Enter or Tab reaches a choice cell itself, since its editor reads the search", () => {
+    // Given a gadget with a Colour column offering Teal
+    const update = vi.fn();
+    renderGadgets({
+      gadgets: [gadget("g1")],
+      given: actions({ update }),
+    });
+    // When a search, Enter and Tab reach the cell itself, before its editor has focus
+    pressInCell("cell-g1-f1", "Te", "Enter", "Tab");
     // Then the search is not saved as the choice
     expect(update).not.toHaveBeenCalled();
+  });
+
+  it("saves the address typed fast into a link cell when Enter follows", async () => {
+    // Given a gadget with a Site column
+    const update = vi.fn();
+    renderGadgets({
+      gadgets: [gadget("g1")],
+      fields: [site],
+      given: actions({ update }),
+    });
+    // When an address and Enter are typed fast
+    await typeFastInto("cell-g1-f2", "example.com{Enter}");
+    // Then the address is saved
+    await waitFor(() => {
+      expect(update).toHaveBeenCalledWith(
+        expect.objectContaining({ id: "g1" }),
+        {
+          links: {
+            f2: expect.objectContaining({
+              address: expect.stringContaining("example.com") as string,
+            }) as object,
+          },
+        },
+      );
+    });
   });
 
   it("closes the editor, saving nothing, when Escape follows before the editor has focus", async () => {
@@ -587,7 +667,7 @@ describe("typing fast into a cell", () => {
       given: actions({ update }),
     });
     // When part of a name and Escape are typed before the editor has focus
-    typeFastInto("cell-g1-name", "Giz", "Escape");
+    pressInCell("cell-g1-name", "Giz", "Escape");
     // Then the editor closes, and the name is as it was
     await waitFor(() => {
       expect(document.getElementById("cell-g1-name-editor")).toBeNull();

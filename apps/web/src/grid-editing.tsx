@@ -8,6 +8,7 @@ import type { Typing } from "@fathom/shared";
 import { startingText } from "./cell-kinds.tsx";
 import type { Finish } from "./choice-picker.tsx";
 import { composingWord } from "./composing.ts";
+import { caretToEnd } from "./editor-focus.ts";
 import { focusSoon } from "./focus.ts";
 import { focusRecordCell } from "./grid-row.tsx";
 import { emptyValue, kindOf, readOnlyFor } from "./grid-columns.tsx";
@@ -514,10 +515,7 @@ function TypedInput({
       // Focus comes as the editor is drawn, before another key can arrive: one typed in the moment
       // between, such as straight after Tab opens the next cell, would otherwise go nowhere.
       autoFocus
-      onFocus={(event) => {
-        const { length } = event.currentTarget.value;
-        event.currentTarget.setSelectionRange(length, length);
-      }}
+      onFocus={caretToEnd}
       value={value}
       autoComplete="off"
       onChange={(event) => {
