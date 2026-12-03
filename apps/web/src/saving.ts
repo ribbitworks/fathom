@@ -3,7 +3,7 @@
 // Saving changes on a page whose data is loaded as one query, with Undo.
 
 import type { QueryKey } from "@tanstack/react-query";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { hashKey, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import {
   ApiError,
@@ -196,7 +196,12 @@ export function useSaving<Data, Row = never>({
       }
       // Every change is the user's own until they publish it, so their count of changes moves too.
       await Promise.all([
-        ...(rereads ? [queryClient.invalidateQueries({ queryKey })] : []),
+        // What is read under the data's key, such as a person's timeline, is always read again.
+        queryClient.invalidateQueries({
+          queryKey,
+          predicate: ({ queryHash }) =>
+            rereads || queryHash !== hashKey(queryKey),
+        }),
         queryClient.invalidateQueries({ queryKey: unpublishedQuery.queryKey }),
         ...refreshes.map((key) =>
           queryClient.invalidateQueries({ queryKey: key }),
