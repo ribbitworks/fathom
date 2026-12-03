@@ -3,12 +3,15 @@
 // The Releases page, with its Releases, Cycles and Schedules tabs: a table, a timeline and saved
 // views for each, a record's details beside it, and changes to releases, cycles and schedules.
 
+import { editsColumnsOf } from "@fathom/shared";
 import type {
   Asking,
   Cycle,
   DecidedKind,
+  Permission,
   Release,
   ReleaseStream,
+  ReleaseStreams,
   ViewTable,
 } from "@fathom/shared";
 import { Alert, Button, Group, Loader, Modal, Stack } from "@mantine/core";
@@ -16,10 +19,21 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type MouseEvent, type ReactNode, useMemo, useState } from "react";
 import { z } from "zod";
 import { describeProblem } from "./api.ts";
+import {
+  columnDraftActions,
+  ColumnModal,
+  columnRemover,
+  useColumnDialog,
+} from "./column-editing.tsx";
 import { DecisionModal } from "./decision-dialog.tsx";
+import { dialogFormModal } from "./dialog-form.tsx";
+import { listsQuery } from "./lists.ts";
+import type { LinkedColumn } from "./record-table.ts";
+import type { AddedToTable } from "./releases-tab-table.tsx";
+import { useSaving } from "./saving.ts";
 import { type DraftSelection } from "./drafts.ts";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
-import { notifyFailure, notifySuccess } from "./notices.tsx";
+import { changeMade, notifyFailure, notifySuccess } from "./notices.tsx";
 import { HeadingTabPanel, HeadingTabs, PageHeader } from "./page-header.tsx";
 import classes from "./pages.module.css";
 import {
@@ -42,11 +56,14 @@ import {
 } from "./activity-list.tsx";
 import { recordsAsShown } from "./live-records.ts";
 import { EndsDialog } from "./schedule-end-dialog.tsx";
-import { useDiscardQuestion } from "./discard-question.tsx";
+import { escapeLeaves, useDiscardQuestion } from "./discard-question.tsx";
 import { useActivityAdding } from "./activity-adding.tsx";
 import { leavingForms, useNoteEditing } from "./note-editing.tsx";
 import {
   columnsWithReleases,
+  saveReleaseValues,
+  withReleaseColumns,
+  withReleaseValues,
   draftsById,
   recordNodes,
   releaseStreamsQuery,
@@ -97,6 +114,7 @@ type Dialog =
 
 const tabsId = "releases-tabs";
 const newScheduleId = "releases-new-schedule";
+const newColumnId = "releases-new-column";
 // Showing a release's activities on Activities, and where one of them opens.
 export interface ReleaseActivitiesOf extends Pick<ActivitiesOf, "showAll"> {
   open: (id: string) => void;
@@ -170,12 +188,18 @@ export function ReleasesPage({
   activitiesOf,
   editsFeatureTeams = false,
   approves,
+  permissions = [],
+  linkedColumn,
   view,
   onView,
   applied,
   onApply,
   canShareViews,
 }: {
+  // The role's permissions, which decide the lists and classes a column may use.
+  permissions?: readonly Permission[];
+  // A column a link opens the menu of, if any.
+  linkedColumn?: LinkedColumn | undefined;
   tab: ReleasesTab;
   // Changes the tab, with a record's details open on it, or its rows filtered to a schedule, if
   // one is named.
@@ -236,6 +260,13 @@ export function ReleasesPage({
   const leave = (go: () => void) => {
     leavingForms([adding], notes, question.ask, go);
   };
+  const columnDialog = useColumnDialog();
+  const canEditColumns = editsColumnsOf(permissions, "releases");
+  // Every list a new column could draw on; the columns are sent only those they already do.
+  const editsColumns = canEditColumns && tab === "releases";
+  const listsToOffer = useQuery({ ...listsQuery, enabled: editsColumns });
+  const blocked =
+    dialog !== undefined || deciding || question.asking || columnDialog.opened;
   const views = useSavedViews({
     // The tab is always one of the fixed tabs.
     // eslint-disable-next-line security/detect-object-injection
@@ -245,7 +276,12 @@ export function ReleasesPage({
     applied,
     onApply,
     canShare: canShareViews,
-    blocked: dialog !== undefined || deciding || question.asking,
+    blocked,
+  });
+  const changes = useSaving<ReleaseStreams>({
+    queryKey: releaseStreamsQuery.queryKey,
+    removed: "Someone else has removed this. The releases have been refreshed.",
+    blocked: blocked || views.opened,
   });
   const refresh = async () => {
     await Promise.all([
@@ -312,7 +348,7 @@ export function ReleasesPage({
   );
 
   if (query.isPending) return <Loader role="status" aria-label="Loading" />;
-  if (query.isError) {
+  if (query.isError || listsToOffer.isError) {
     return (
       <Alert color="red" role="alert">
         <Group justify="space-between">
@@ -323,6 +359,7 @@ export function ReleasesPage({
             size="xs"
             onClick={() => {
               void query.refetch();
+              if (editsColumns) void listsToOffer.refetch();
             }}
           >
             Try again
@@ -332,7 +369,12 @@ export function ReleasesPage({
     );
   }
 
-  const { streams: all, canEditStreams, canEditReleases } = query.data;
+  const {
+    streams: all,
+    canEditStreams,
+    canEditReleases,
+    releaseColumns,
+  } = query.data;
   const day = today();
   const drafts = draftsById(all);
   const nodes = [
@@ -373,6 +415,7 @@ export function ReleasesPage({
     run: (work, done) => {
       work()
         .then(async () => {
+          changeMade();
           notifySuccess(done);
           await refresh();
         })
@@ -390,6 +433,7 @@ export function ReleasesPage({
   const saved =
     (message: string, added?: (stream: ReleaseStream) => { id: string }[]) =>
     ({ stream }: SavedStream) => {
+      changeMade();
       setDialog(undefined);
       notifySuccess(message);
       for (const record of added?.(stream) ?? []) openRecord(record);
@@ -421,6 +465,18 @@ export function ReleasesPage({
     }
   };
 
+  const columnsOnReleases: AddedToTable = {
+    added: releaseColumns,
+    canEdit: canEditColumns,
+    actions: {
+      ...columnDraftActions("releases", changes),
+      editColumn: (field) => {
+        columnDialog.open({ kind: "edit", field });
+      },
+      removeColumn: columnRemover("releases", changes, withReleaseColumns),
+    },
+    linked: linkedColumn,
+  };
   const takers = all.filter(takesReleases);
   // Nothing is made under Live only, where it would not show.
   const addsReleases = canEditReleases && show !== "live";
@@ -428,6 +484,17 @@ export function ReleasesPage({
     releases: () => (
       <ReleasesTable
         streams={all}
+        columns={columnsOnReleases}
+        onValue={(stream, release, change) => {
+          changes.save({
+            next: (data) => withReleaseValues(data, release.id, change),
+            save: async () =>
+              (await saveReleaseValues(stream.id, release.id, change))
+                .changeSetId,
+            // The server can't undo a change to a release yet, so none is offered.
+            failure: `Fathom could not change ${release.name}.`,
+          });
+        }}
         day={day}
         view={view}
         onView={onView}
@@ -538,7 +605,15 @@ export function ReleasesPage({
             tab={tab}
             addsReleases={addsReleases}
             addsSchedules={canEditStreams && show !== "live"}
+            editsColumns={canEditColumns}
             uses={{
+              column: {
+                id: newColumnId,
+                disabled: !listsToOffer.isSuccess,
+                onClick: () => {
+                  columnDialog.open({ kind: "new" });
+                },
+              },
               release: {
                 ...newRelease.control,
                 onClick: () => {
@@ -562,6 +637,7 @@ export function ReleasesPage({
             tab={value}
             addsReleases={canEditReleases}
             addsSchedules={canEditStreams}
+            editsColumns={canEditColumns}
           />
         ))}
       />
@@ -570,6 +646,16 @@ export function ReleasesPage({
         {/* eslint-disable-next-line security/detect-object-injection */}
         {tables[tab]()}
       </HeadingTabPanel>
+      <ColumnModal<ReleaseStreams>
+        state={columnDialog}
+        table="releases"
+        fields={releaseColumns.fields}
+        lists={listsToOffer.data ?? releaseColumns.lists}
+        saving={changes}
+        permissions={permissions}
+        withColumns={withReleaseColumns}
+        newColumnButton={newColumnId}
+      />
       {views.dialogs}
       {question.dialog}
       <Modal
@@ -577,7 +663,12 @@ export function ReleasesPage({
         onClose={() => {
           setDialog(undefined);
         }}
-        closeOnEscape={!busy}
+        classNames={dialogFormModal}
+        // Heard here, after a list or a link's form open in the dialog, which Esc closes first.
+        closeOnEscape={false}
+        onKeyDown={escapeLeaves(() => {
+          setDialog(undefined);
+        }, busy)}
         closeOnClickOutside={!busy}
         withCloseButton={!busy}
         title={dialog === undefined ? "" : dialogTitle(dialog)}
@@ -623,6 +714,7 @@ export function ReleasesPage({
         )}
         {dialog?.kind === "new-release" && (
           <ReleaseDialog
+            added={releaseColumns}
             streams={takers}
             onSaved={saved("Drafted the new release.", newReleases)}
             {...savingProps}
@@ -664,16 +756,27 @@ function NewButton({
   tab,
   addsReleases,
   addsSchedules,
+  editsColumns,
   uses,
 }: {
   tab: ReleasesTab;
   addsReleases: boolean;
   addsSchedules: boolean;
-  uses?: { release: ButtonUse; schedule: ButtonUse };
+  editsColumns: boolean;
+  uses?: { release: ButtonUse; schedule: ButtonUse; column: ButtonUse };
 }) {
   switch (tab) {
     case "releases":
-      return addsReleases && <Button {...uses?.release}>New release</Button>;
+      return (
+        <>
+          {editsColumns && (
+            <Button variant="default" {...uses?.column}>
+              New column
+            </Button>
+          )}
+          {addsReleases && <Button {...uses?.release}>New release</Button>}
+        </>
+      );
     // Cycles come from their schedules.
     case "cycles":
       return null;

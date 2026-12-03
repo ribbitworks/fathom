@@ -12,7 +12,14 @@ import {
   type Show,
 } from "@fathom/shared";
 import { activitiesColumn } from "./activity-list.tsx";
+import {
+  type AddedColumns,
+  addedColumnsOf,
+  heldValues,
+} from "./added-columns.ts";
+import type { CellSource } from "./cell-kinds.tsx";
 import { differingKeys, type DraftSelection, noDrafts } from "./drafts.ts";
+import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import { choice } from "./lists.ts";
 import { draftFieldsOf, removeTurnedOffBy } from "./plan-table.tsx";
 import { cycleChoiceId, cycleChoices, cycleNames } from "./projects.ts";
@@ -23,10 +30,9 @@ import {
   wordsColumn,
 } from "./grid-columns.tsx";
 import {
+  type CellRecord,
   type Column,
   type GridDraft,
-  type GridRecord,
-  generalExport,
   readOnlyTableParts,
   type RecordTable,
 } from "./record-table.ts";
@@ -67,8 +73,8 @@ interface ReleaseValues {
   note: string;
 }
 
-export interface ReleaseRow extends GridRecord, ReleaseValues {
-  draft?: (GridDraft & { live: ReleaseValues }) | undefined;
+export interface ReleaseRow extends CellRecord, ReleaseValues {
+  draft?: (GridDraft & { live: ReleaseValues & CellSource }) | undefined;
   release: Release;
   stream: ReleaseStream;
   live: boolean;
@@ -101,7 +107,7 @@ function valuesOf(
 function rowDraft(
   release: Release,
   values: ReleaseValues,
-  live: ReleaseValues,
+  live: ReleaseValues & CellSource,
 ): ReleaseRow["draft"] {
   const { draft } = release;
   if (draft === undefined) return undefined;
@@ -152,11 +158,17 @@ export function releaseRows(
       const draft = rowDraft(
         release,
         values,
-        live === undefined ? values : valuesOf(live.stream, live.release, day),
+        live === undefined
+          ? { ...values, ...heldValues(release) }
+          : {
+              ...valuesOf(live.stream, live.release, day),
+              ...heldValues(live.release),
+            },
       );
       return {
         id: release.id,
         ...values,
+        ...heldValues(release),
         ...(draft === undefined ? {} : { draft }),
         release,
         stream,
@@ -179,6 +191,7 @@ function liveRows(rows: readonly ReleaseRow[], day: string): ReleaseRow[] {
           {
             ...row,
             ...valuesOf(live.stream, live.release, day),
+            ...heldValues(live.release),
             draft: undefined,
             release: live.release,
             stream: live.stream,
@@ -224,6 +237,15 @@ const column = (
     readOnly: true,
     ...(emptyLabel === undefined ? {} : { emptyLabel }),
   });
+
+// The columns added to Releases, changed only in a release's details.
+const addedReleaseColumns = (
+  added: AddedColumns,
+): Column<ReleaseRow, never>[] =>
+  addedColumnsOf<ReleaseRow, never>(added).map((each) => ({
+    ...each,
+    readOnly: true,
+  }));
 
 const releaseColour = (row: ReleaseRow) => shownColour(row.release.colour);
 
@@ -336,10 +358,12 @@ export function releaseTable({
   menuItems,
   planned,
   activities,
+  added,
 }: {
   // Every schedule, with its drafts, whatever the view.
   streams: readonly ReleaseStream[];
   day: string;
+  added: AddedColumns;
   planned?: PlannedFeatures | undefined;
   activities?: readonly Activity[] | undefined;
   // Whether the user may change a release now.
@@ -354,6 +378,7 @@ export function releaseTable({
   const describedColumns = (row: ReleaseRow) => [
     ...releaseDetailColumns(streams, [row], planned, activities),
     releaseNoteColumn,
+    ...addedReleaseColumns(added),
   ];
   const drafts = (ids: string[]): DraftSelection => ({
     ...noDrafts(),
@@ -367,10 +392,16 @@ export function releaseTable({
   return {
     ...readOnlyTableParts,
     label: "Releases",
-    exported: generalExport,
+    // Named for recording, so no classified column escapes it.
+    exported: { recordedAs: "releases" },
     one: "release",
     noun: "releases",
-    groupings: bySchedule(streams),
+    groupings: [
+      ...bySchedule<ReleaseRow>(streams),
+      ...addedReleaseColumns(added)
+        .filter(holdsChoices)
+        .map((column) => byChoice(column)),
+    ],
     menuItems,
     newRowLabel: () => "New release",
     removeLabel: () => "Remove release",
@@ -386,8 +417,10 @@ export function releaseTable({
       onOpen(row.release);
     },
     readOnlyRecord: (row) => !changeable(row),
-    columnsFor: (_fields, _lists, _order, records) =>
-      releaseColumns(streams, records, planned, activities),
+    columnsFor: (fields, lists, order, records) => [
+      ...releaseColumns(streams, records, planned, activities),
+      ...addedReleaseColumns({ fields, lists, order }),
+    ],
     liveRecords: (rows) => liveRows(rows, day),
     draftFields: (row, draft) =>
       draftFieldsOf(describedColumns(row), row, draft),

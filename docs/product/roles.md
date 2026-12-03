@@ -146,7 +146,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
 - **Columns on Projects, Proposals, Customers and Milestones:** Everyone who edits the plan adds them, as Features' are added. Everyone who sees the plan sees them, the General lists they draw on, and their drafts and who made them. Drafts of those lists are shown only to roles that see Lists or People.
   - **Projects, Customers and Milestones so far:** their columns show on Drafts, under Used by on Lists, and in the change history, but can't be added or filled on screen yet.
 - **Columns on Releases and Schedules:** Everyone who sees releases sees Releases' columns, and everyone who sees schedules sees Schedules', with the General lists they draw on and their drafts.
-  - **So far:** their columns show on Drafts, under Used by on Lists, and in the change history, but can't be added or filled on screen yet.
+  - **Schedules so far:** its columns show on Drafts, under Used by on Lists, and in the change history, but can't be added or filled on screen yet.
 - **Filling a new column on any table but People:** Whoever edits a table's records may give one a value in a column only drafted to be added, as on People.
   - **Approving:** approving the record approves the column with it, which the same Approve decides: Approve Features and releases for a feature, an activity or a release, Approve Plan for a project, proposal, customer or milestone, and Approve Plan or Approve Configuration for a schedule.
   - **A new choice made on Lists:** a record given a choice only drafted to be added on Lists also needs Approve Configuration for it. A role holding only one, such as the Product Manager, is refused, and another approver decides both.

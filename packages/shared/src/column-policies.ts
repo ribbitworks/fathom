@@ -6,7 +6,7 @@ import { holdsAny, type Permission, type Tier } from "./access.ts";
 import type { ColumnTable } from "./column-tables.ts";
 import { seesClass } from "./data-classes.ts";
 import type { ApprovePermission } from "./drafts.ts";
-import type { LinkedTable } from "./people.ts";
+import { canBeRequired, type FieldType, type LinkedTable } from "./people.ts";
 
 // What changing or deciding any table's columns also needs: the sight of people that General lists
 // and columns take, since their values are people's details.
@@ -37,6 +37,9 @@ export const columnTablePolicies: Readonly<
       // Whether deciding its columns' drafts needs seeing the table too, where the areas that approve
       // them aren't the ones it is seen with.
       decidedIfSeen?: true;
+      // Whether its records are added only in a dialog, which takes no note, so a note column there is
+      // never required.
+      addedInDialog?: true;
     }
   >
 > = {
@@ -75,6 +78,7 @@ export const columnTablePolicies: Readonly<
     approveWith: ["features:approve"],
     generalOnly: true,
     newLists: true,
+    addedInDialog: true,
   },
   schedules: {
     name: "Schedules",
@@ -84,8 +88,16 @@ export const columnTablePolicies: Readonly<
     generalOnly: true,
     newLists: true,
     decidedIfSeen: true,
+    addedInDialog: true,
   },
 };
+
+// Whether a column of the type can be one that must be filled in on a table.
+export const canBeRequiredOn = (table: ColumnTable, type: FieldType): boolean =>
+  canBeRequired(type) &&
+  // The table is always one of the fixed tables.
+  // eslint-disable-next-line security/detect-object-injection
+  !(type === "note" && columnTablePolicies[table].addedInDialog === true);
 
 // The table a new Record column on each table links to until another is chosen: its own, or, for
 // Activities, which no column links to, Features. The others' columns link to no table.

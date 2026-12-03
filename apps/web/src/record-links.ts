@@ -25,7 +25,7 @@ type RecordAddress =
   | {
       to: "/releases/{-$streamId}";
       params: { streamId: undefined };
-      search: { tab?: "schedules"; open?: string };
+      search: { tab?: "schedules"; open?: string; column?: string };
     }
   | { to: "/people"; search: { open: string | undefined } }
   | { to: "/org-chart"; search: { teams: "feature"; featureTeam: string } }
@@ -70,8 +70,8 @@ const columnPages: Record<ColumnTable, (id: string) => RecordAddress> = {
     to: "/projects",
     search: { tab: "milestones", column: id },
   }),
-  // The page doesn't show added columns yet, so it can't show one named.
-  releases: () => ({ ...releasesAddress, search: {} }),
+  releases: (id) => ({ ...releasesAddress, search: { column: id } }),
+  // The tab doesn't show added columns yet, so it can't show one named.
   schedules: () => ({ ...releasesAddress, search: { tab: "schedules" } }),
 };
 

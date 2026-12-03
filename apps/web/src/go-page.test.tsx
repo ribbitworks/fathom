@@ -180,6 +180,8 @@ describe("a link to a record found", () => {
     "opens a column on %s on that table of Releases",
     async (table, search) => {
       const { history } = await follow("/go/column/4", {
+        "GET /api/session": () =>
+          Response.json({ ...fictionalUser, permissions: ["features:view"] }),
         "GET /api/go/column/4": found("column", { table }),
       });
       await waitFor(() => {

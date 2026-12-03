@@ -18,6 +18,7 @@ import {
   type LaterCycles,
   type Release,
   type PaletteColour,
+  type PlanColumns,
   paletteColours,
   type ReleaseStream,
   shipsBeforeStart,
@@ -37,7 +38,9 @@ import {
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Swatch } from "./colour-swatch.tsx";
+import { useAddedFields } from "./added-fields.tsx";
 import { DialogActions } from "./dialog-actions.tsx";
+import { DialogForm } from "./dialog-form.tsx";
 import { focusRefusedSoon } from "./focus.ts";
 import { DayInput } from "./day-input.tsx";
 import { CountedInput } from "./counted-input.tsx";
@@ -549,6 +552,7 @@ const colourChoices = [
 export type ReleasePart = "name" | "cycles" | "shipsOn" | "colour";
 
 const noStreams: readonly ReleaseStream[] = [];
+const noPlanColumns: PlanColumns = { fields: [], order: [], lists: [] };
 
 const scheduleChoices = (streams: readonly ReleaseStream[]) =>
   streams.map(({ id, name }) => ({ value: id, label: name }));
@@ -558,6 +562,7 @@ export function ReleaseDialog({
   streams = noStreams,
   release,
   part,
+  added: addedColumns = noPlanColumns,
   ...saving
 }: (
   | { stream: ReleaseStream; streams?: undefined }
@@ -568,6 +573,8 @@ export function ReleaseDialog({
   release?: Release | undefined;
   // The one value asked for, when only it is changed.
   part?: ReleasePart | undefined;
+  // The columns added to Releases, which a new release is given values in.
+  added?: PlanColumns;
 } & Saving) {
   const [streamId, setStreamId] = useState(given?.id ?? "");
   const stream = given ?? streams.find(({ id }) => id === streamId);
@@ -582,11 +589,23 @@ export function ReleaseDialog({
   // Whether something typed in Ships on is not yet a day.
   const [shipsUnfinished, setShipsUnfinished] = useState(false);
   const [tried, setTried] = useState(false);
+  const added = useAddedFields({
+    added: addedColumns,
+    record: undefined,
+    notesOn: "a release's details",
+  });
   const save = useSave(
     (inStream: string) =>
       saveRelease(
         inStream,
-        { name: name.trim(), firstCycle, lastCycle, shipsOn, colour },
+        {
+          name: name.trim(),
+          firstCycle,
+          lastCycle,
+          shipsOn,
+          colour,
+          ...(added.changed ? added.change() : {}),
+        },
         release?.id,
       ),
     saving,
@@ -630,126 +649,129 @@ export function ReleaseDialog({
         ? undefined
         : shipsProblem;
   return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
+    <DialogForm
+      added={added}
+      saving={save.isPending || save.isSuccess}
+      refused={wrong}
+      onTried={() => {
         setTried(true);
-        if (stream !== undefined && !wrong) save.mutate(stream.id);
-        else focusRefusedSoon(event.currentTarget);
       }}
-    >
-      <Stack gap="md">
-        {given === undefined && (
-          <Select
-            label="Schedule"
-            data-autofocus
-            data={scheduleChoices(streams)}
-            value={streamId || null}
-            searchable
-            error={
-              tried && stream === undefined ? "Choose a schedule" : undefined
-            }
-            onOptionSubmit={(value) => {
-              // The cycles chosen are another schedule's once another is chosen.
-              if (value !== streamId) {
-                setFirst("");
-                setLast("");
-              }
-              setStreamId(value);
-            }}
-          />
-        )}
-        {asks("name") && (
-          <CountedInput
-            label="Name"
-            data-autofocus={given !== undefined || undefined}
-            value={name}
-            maximum={releaseLengths.name}
-            error={tried || name !== "" ? problem : undefined}
-            onValue={setName}
-          />
-        )}
-        {asks("cycles") && (
-          <>
-            <Select
-              label="First cycle"
-              data-autofocus={part === "cycles" || undefined}
-              data={choices}
-              value={firstCycle || null}
-              searchable
-              error={tried ? firstCycleProblem : undefined}
-              onOptionSubmit={(value) => {
-                setFirst(value);
-                if (lastCycle === "" || value > lastCycle) setLast(value);
-              }}
-            />
-            <Select
-              label="Last cycle"
-              data={choices.filter(({ value }) => value >= firstCycle)}
-              value={lastCycle || null}
-              searchable
-              error={
-                tried && firstCycle !== "" && !consecutive
-                  ? "Choose cycles no other release includes"
-                  : undefined
-              }
-              onOptionSubmit={setLast}
-            />
-          </>
-        )}
-        {asks("shipsOn") && (
-          <DayInput
-            label="Ships on"
-            autoFocus={part === "shipsOn"}
-            description={
-              shipsOn !== null && consecutive && stream !== undefined
-                ? offCycleWords(shipsOffCycle(stream, { lastCycle, shipsOn }))
-                : undefined
-            }
-            {...(end === undefined || stream === undefined
-              ? {}
-              : {
-                  placeholder: `${formatDay(end)} (end of ${cycleNamed(stream, lastCycle)})`,
-                })}
-            required={false}
-            value={release?.shipsOn ?? undefined}
-            problem={shipsProblem}
-            shown={tried}
-            onChange={(day, typed) => {
-              setShipsOn(day ?? null);
-              setShipsUnfinished(typed && day === undefined);
-            }}
-          />
-        )}
-        {asks("colour") && (
-          <Select
-            {...wholeList}
-            label="Colour"
-            data-autofocus={part === "colour" || undefined}
-            data={colourChoices}
-            value={shownColour(colour)}
-            leftSection={<Swatch colour={shownColour(colour)} alone />}
-            renderOption={({ option }) => (
-              <MarkRow>
-                <Swatch colour={option.value} />
-                {option.label}
-              </MarkRow>
-            )}
-            onChange={(value) => {
-              setColour(
-                paletteColours.find((choice) => choice === value) ?? null,
-              );
-            }}
-          />
-        )}
+      onSave={() => {
+        // Refused above while none is chosen.
+        save.mutate((stream as ReleaseStream).id);
+      }}
+      actions={
         <DialogActions
           error={save.error}
           pending={save.isPending}
           label={release === undefined ? "Make release" : "Save"}
           onCancel={saving.onCancel}
         />
-      </Stack>
-    </form>
+      }
+    >
+      {given === undefined && (
+        <Select
+          label="Schedule"
+          data-autofocus
+          data={scheduleChoices(streams)}
+          value={streamId || null}
+          searchable
+          error={
+            tried && stream === undefined ? "Choose a schedule" : undefined
+          }
+          onOptionSubmit={(value) => {
+            // The cycles chosen are another schedule's once another is chosen.
+            if (value !== streamId) {
+              setFirst("");
+              setLast("");
+            }
+            setStreamId(value);
+          }}
+        />
+      )}
+      {asks("name") && (
+        <CountedInput
+          label="Name"
+          data-autofocus={given !== undefined || undefined}
+          value={name}
+          maximum={releaseLengths.name}
+          error={tried || name !== "" ? problem : undefined}
+          onValue={setName}
+        />
+      )}
+      {asks("cycles") && (
+        <>
+          <Select
+            label="First cycle"
+            data-autofocus={part === "cycles" || undefined}
+            data={choices}
+            value={firstCycle || null}
+            searchable
+            error={tried ? firstCycleProblem : undefined}
+            onOptionSubmit={(value) => {
+              setFirst(value);
+              if (lastCycle === "" || value > lastCycle) setLast(value);
+            }}
+          />
+          <Select
+            label="Last cycle"
+            data={choices.filter(({ value }) => value >= firstCycle)}
+            value={lastCycle || null}
+            searchable
+            error={
+              tried && firstCycle !== "" && !consecutive
+                ? "Choose cycles no other release includes"
+                : undefined
+            }
+            onOptionSubmit={setLast}
+          />
+        </>
+      )}
+      {asks("shipsOn") && (
+        <DayInput
+          label="Ships on"
+          autoFocus={part === "shipsOn"}
+          description={
+            shipsOn !== null && consecutive && stream !== undefined
+              ? offCycleWords(shipsOffCycle(stream, { lastCycle, shipsOn }))
+              : undefined
+          }
+          {...(end === undefined || stream === undefined
+            ? {}
+            : {
+                placeholder: `${formatDay(end)} (end of ${cycleNamed(stream, lastCycle)})`,
+              })}
+          required={false}
+          value={release?.shipsOn ?? undefined}
+          problem={shipsProblem}
+          shown={tried}
+          onChange={(day, typed) => {
+            setShipsOn(day ?? null);
+            setShipsUnfinished(typed && day === undefined);
+          }}
+        />
+      )}
+      {asks("colour") && (
+        <Select
+          {...wholeList}
+          label="Colour"
+          data-autofocus={part === "colour" || undefined}
+          data={colourChoices}
+          value={shownColour(colour)}
+          leftSection={<Swatch colour={shownColour(colour)} alone />}
+          renderOption={({ option }) => (
+            <MarkRow>
+              <Swatch colour={option.value} />
+              {option.label}
+            </MarkRow>
+          )}
+          onChange={(value) => {
+            setColour(
+              paletteColours.find((choice) => choice === value) ?? null,
+            );
+          }}
+        />
+      )}
+    </DialogForm>
   );
 }

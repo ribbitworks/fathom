@@ -64,6 +64,9 @@ import {
 } from "./allocation-draft-words.ts";
 import { columnsWithReleases, recordNodes, shownColour } from "./releases.ts";
 import { formatDay } from "./day-formats.ts";
+import { addedColumnsOf } from "./added-columns.ts";
+import { draftFieldsOf } from "./plan-table.tsx";
+import type { Column } from "./record-table.ts";
 
 interface Drafted {
   person: Person;
@@ -400,11 +403,9 @@ function personEntries(
 
 // Every draft of a release stream, a change of its cycles, or a release, as entries.
 function recordEntries(releases: ReleaseStreams): Entry[] {
-  // An added column's value isn't described, as the plan's other records' aren't.
-  const added = new Set(
-    columnsWithReleases(releases).flatMap(({ columns }) =>
-      columns.fields.map(({ id }) => id),
-    ),
+  const addedToReleases = addedColumnsOf<never, never>(releases.releaseColumns);
+  const addedToSchedules = addedColumnsOf<never, never>(
+    releases.scheduleColumns,
   );
   const of = (
     type: RecordType,
@@ -416,35 +417,49 @@ function recordEntries(releases: ReleaseStreams): Entry[] {
     name: string,
     // A stream's changes of cycles open as its schedule does.
     place: LinkedRecord,
-  ): Entry[] =>
-    record.draft === undefined
-      ? []
-      : [
-          entry(
-            `${type} ${record.id}`,
-            record.draft,
+    // The columns added to the record's table, whose values its draft may change.
+    added: readonly Column<never, never>[] = [],
+  ): Entry[] => {
+    const { draft } = record;
+    if (draft === undefined) return [];
+    const inAdded = new Set(added.map(({ key }) => key));
+    return [
+      entry(
+        `${type} ${record.id}`,
+        draft,
+        type,
+        name,
+        [
+          ...configFields(
+            {
+              ...draft,
+              changed: draft.changed.filter((field) => !inAdded.has(field)),
+            },
+            now,
             type,
-            name,
-            configFields(
-              {
-                ...record.draft,
-                changed: record.draft.changed.filter(
-                  (field) => !added.has(field),
-                ),
-              },
-              now,
-              type,
-            ),
-            { kind: "record", ref: { type, id: record.id } },
-            place,
           ),
-        ];
+          ...draftFieldsOf(added, now as never, draft as never).map(
+            ({ key, field }) => credited(describeField(field), key, draft),
+          ),
+        ],
+        { kind: "record", ref: { type, id: record.id } },
+        place,
+      ),
+    ];
+  };
   const onSchedules = (stream: ReleaseStream): LinkedRecord => ({
     kind: "schedule",
     keyNumber: stream.keyNumber,
   });
   return releases.streams.flatMap((stream) => [
-    ...of("release-stream", stream, stream, stream.name, onSchedules(stream)),
+    ...of(
+      "release-stream",
+      stream,
+      stream,
+      stream.name,
+      onSchedules(stream),
+      addedToSchedules,
+    ),
     ...stream.patterns.flatMap((pattern) =>
       of(
         "cycle-pattern",
@@ -455,10 +470,14 @@ function recordEntries(releases: ReleaseStreams): Entry[] {
       ),
     ),
     ...stream.releases.flatMap((release) =>
-      of("release", release, release, `${release.name} in ${stream.name}`, {
-        kind: "release",
-        keyNumber: release.keyNumber,
-      }).map((one) => ({ ...one, colour: shownColour(release.colour) })),
+      of(
+        "release",
+        release,
+        release,
+        `${release.name} in ${stream.name}`,
+        { kind: "release", keyNumber: release.keyNumber },
+        addedToReleases,
+      ).map((one) => ({ ...one, colour: shownColour(release.colour) })),
     ),
   ]);
 }

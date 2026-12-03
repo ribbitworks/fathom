@@ -85,8 +85,10 @@ import {
   columnEditor,
   policyOf,
   readColumnsState,
+  refuseRequiredNote,
   refuseSensitivePlanColumn,
   refuseUnseenLinkedTable,
+  seenByAll,
   seesLinksOf,
   table,
   toBeRemoved,
@@ -234,6 +236,7 @@ export async function createField(
     // A new list is General, as drafted above, and isn't in the state read before it.
     if (newList === undefined) refuseSensitivePlanColumn(state, field);
     refuseUnseenLinkedTable(actor, field);
+    refuseRequiredNote(field);
     refuseUnusableColumns(state, field);
     refuseClassGap(state, id, field, await readDataClasses(transaction));
     classifyDraft(actor, {
@@ -334,6 +337,7 @@ export async function checkColumnSettings(
   if (nameTaken(state, String(after.name), id, after.tableName)) {
     throw new ConflictError(duplicateField);
   }
+  refuseRequiredNote(after);
   const wanted = columnRow(id, after);
   // The live values are checked against the live column, so a change already drafted is checked
   // again here.
@@ -488,7 +492,7 @@ export async function moveColumnClass(
     if (from === to) return null;
     if (policyOf(row.tableName).generalOnly) {
       throw new ConflictError(
-        `Everyone who sees the plan sees columns on ${policyOf(row.tableName).name}, so they stay General`,
+        `${seenByAll(row.tableName)}, so they stay General`,
       );
     }
     refuseClassGap(

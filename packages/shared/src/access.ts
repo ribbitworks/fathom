@@ -104,12 +104,13 @@ export const permissionDescriptions: Record<
   },
   "features:edit": {
     allows:
-      "Drafts changes to features, their estimates, and the columns on Features, without changing the rest of the plan.",
-    without: "Cannot change features, estimates, or the columns on Features.",
+      "Drafts changes to features, their estimates, activities, and releases, and to their columns, without changing the rest of the plan.",
+    without:
+      "Cannot change features, estimates, activities, releases, or their columns.",
   },
   "features:approve": {
     allows:
-      "Approves or rejects drafts of features, activities, and releases, and of the columns on Features and Activities, with the lists made with them.",
+      "Approves or rejects drafts of features, activities, and releases, and of their columns, with the lists made with them.",
     without:
       "Cannot approve drafts of features, activities, releases, or their columns.",
     needs: ["features:view"],

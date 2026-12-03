@@ -47,7 +47,8 @@ The Releases page holds releases, their cycles and the schedules they belong to,
 
 - **Columns:** Release, Schedule, Ships on, Cycles, Features, Activities and Status. Features and Activities show only to those who see features; Activities names each release's activities on one line, read only, since an activity moves on [Activities](activities.md).
 - **Rows:** One list at first, or grouped by schedule; shipped releases show only with **Show shipped**.
-- **New release:** For those who change releases. It asks for the schedule first, and is turned off while no schedule takes new releases, with No schedule takes new releases now as a dimmed line above the table, so the heading stays one line.
+- **Added columns:** After the tab's own, as on Features, read only in the table. **New column**, before New release, adds one, for those [Roles](../../product/roles.md#columns-and-saved-views) sets out.
+- **New release:** For those who change releases. It asks for the schedule first, then the release's own values, then those in added columns, under Columns, and is turned off while no schedule takes new releases, with No schedule takes new releases now as a dimmed line above the table, so the heading stays one line.
 - **Make a schedule first:** Under No releases yet in the table, a link opening the Schedules tab, only while there are no schedules, for a role that may add one, and not under Live only.
 - **Remove release:** Turned off while an activity names the release, with a line naming the first, as [Projects § Layout](projects.md#layout) sets out for every record others name. Activities come with the plan, sent only to those who see features; for others the server's refusal stays.
 
@@ -57,6 +58,7 @@ The Releases page holds releases, their cycles and the schedules they belong to,
   - **Show on Activities:** whenever the release has an activity, the row's name, Activities, is a link opening Activities filtered to the release, read as "Activities, show on Activities"; the release's ⋯ menu, on its row and in its details, offers Show on Activities too, whenever the link shows.
   - **Add activity:** under the list for those who edit features, opening New activity stacked under the release's details, on Releases, with the release set, as a project's does on [Projects](projects.md#record-details); once added, the details list it, and focus goes back to Add activity; not in the Live view, on a release being removed unless its removal was rejected, or on a retired schedule's release.
 - **Pencils:** Release, Ships on, Cycles and Colour, for those who change releases, as [Releases](../../product/roles.md#releases) in Roles sets out.
+- **Columns:** Each added column's value has a pencil, and is changed in its place, as on [Projects](projects.md#record-details).
 - **No pencils:** On a release in a retired schedule, or drafted to be removed.
 - **Note:** Each release has one built-in note, and schedules have none. Those who see releases read it, and those who change releases write it.
   - **Opening:** The note opens in a panel beside the details, from the Note row's open button, or from **Add note…** in the row's menu while empty.

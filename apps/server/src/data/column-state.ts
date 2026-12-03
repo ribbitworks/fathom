@@ -13,7 +13,9 @@ import {
   columnTableOf,
   activityColumnKeys,
   columnTablePolicies,
+  canBeRequiredOn,
   editsColumnsOf,
+  fieldTypeSchema,
   firstLinkedTables,
   customerColumnKeys,
   featureColumnKeys,
@@ -302,6 +304,21 @@ export function refuseUnseenLinkedTable(editor: Actor, field: Recorded) {
   }
 }
 
+// Refuses a required note column on a table whose records are added where no note can be written.
+export function refuseRequiredNote(field: Recorded) {
+  if (
+    field.required === true &&
+    !canBeRequiredOn(
+      columnTableOf(field.tableName),
+      fieldTypeSchema.parse(field.type),
+    )
+  ) {
+    throw new BadRequestError(
+      `A note column on ${policyOf(field.tableName).name} can't be required`,
+    );
+  }
+}
+
 // Whether the actor sees a column, live or only drafted to be added, by the table it links to. A
 // column's table never changes, so its live version says, if it has one.
 export const seesLinksOf = (
@@ -323,8 +340,13 @@ export const unseenColumns = (state: ColumnsState, actor: Actor): Set<string> =>
     ),
   );
 
-// Refuses a column on a table of the plan whose values are not General, since everyone who sees
-// the plan is sent them.
+// Why a table's columns are all General, where they are.
+export const seenByAll = (tableName: unknown): string => {
+  const { name } = policyOf(tableName);
+  return `Everyone who sees ${name} sees its columns`;
+};
+
+// Refuses a column whose values are not General on a table whose readers are all sent them.
 export function refuseSensitivePlanColumn(
   state: ColumnsState,
   field: Recorded,
@@ -334,7 +356,7 @@ export function refuseSensitivePlanColumn(
     columnTier(state, field) !== "general"
   ) {
     throw new BadRequestError(
-      `Everyone who sees the plan sees columns on ${policyOf(field.tableName).name}, so choose a General list or visibility`,
+      `${seenByAll(field.tableName)}, so choose a General list or visibility`,
     );
   }
 }

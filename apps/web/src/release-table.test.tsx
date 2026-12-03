@@ -24,7 +24,7 @@ import {
   fictionalStream,
   streamId,
 } from "./test-releases.ts";
-import { recordDraft } from "./test-support.tsx";
+import { noPlanColumns, recordDraft } from "./test-support.tsx";
 import { plannedFeatures } from "./release-tabs.ts";
 
 const day = "2027-02-15";
@@ -44,6 +44,7 @@ const table = (
 ) =>
   releaseTable({
     streams,
+    added: noPlanColumns,
     day,
     changeable: () => true,
     onOpen: vi.fn(),

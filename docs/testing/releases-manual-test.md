@@ -342,6 +342,38 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 
 **Afterwards:** Run Discard the Unpublished Changes.
 
+#### REL-51: A Column Is Added to Releases and Filled In
+
+**Account:** Product Manager, `product.manager@fathom.test`, the account REL-22 ended with.
+
+**Preconditions:** Run after REL-22. **Releases** page open on the **Releases** tab, with no side panel open.
+
+- [ ] `4FEE` Select **New column**, at the right of the page's heading.
+  - **Expected:** A dialog titled "New column" opens, with the cursor in **Name**.
+  - **Notes:**
+
+- [ ] `91AB` Type `Theme` and select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - The table's last column is headed **Theme**, after a hollow yellow dot.
+  - **Notes:**
+
+- [ ] `BD86` Select the details button at the right of the first cell of the row for 'Lantern 3'.
+  - **Expected:** The side panel ends in a section headed **Columns**, with one row, **Theme**, reading "None".
+  - **Notes:**
+
+- [ ] `4EA9` Select the pencil at the right of the **Theme** row, type `Quieter alerts` and press Enter.
+  - **Expected:**
+    - The row reads "Quieter alerts", after a hollow yellow dot.
+    - In the table, the **Theme** cell of 'Lantern 3' reads the same.
+  - **Notes:**
+
+- [ ] `BE82` Select **New release**.
+  - **Expected:** The dialog ends in a section headed **Columns**, with one field, **Theme**.
+  - **Notes:**
+
+**Afterwards:** Close the dialog, then run Discard the Unpublished Changes.
+
 #### REL-27: A Release's Note Is Written Beside Its Details
 
 Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-release-is-made-with-a-note) in Project Manager Workflows, which writes a release's note from **Add note…** in its row's ⋯ menu.

@@ -340,6 +340,19 @@ describe.each(tables)(
       expect(errorOf(response)).toMatch(/ columns can't link to records$/u);
     });
 
+    it("can't be a required note, which the dialog adding a record can't take", async () => {
+      const response = await send("POST", `/api/${table}/columns`, {
+        name: unique("Fictional Notes"),
+        type: "note",
+        visibility: "general",
+        required: true,
+      });
+
+      expect(errorOf(response)).toMatch(
+        /^A note column on .+ can't be required$/u,
+      );
+    });
+
     it("are found by their links, and in the change history, only by those who see the table", async () => {
       const field = await liveColumn(table);
       const seenWith = async (permission: Permission) => {

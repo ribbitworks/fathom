@@ -11,6 +11,7 @@ import {
   withImplied,
 } from "./access.ts";
 import {
+  canBeRequiredOn,
   editsColumnsOf,
   firstLinkedTables,
   seesColumnOf,
@@ -171,5 +172,17 @@ describe("firstLinkedTables", () => {
       features: "features",
       activities: "features",
     });
+  });
+});
+
+describe("canBeRequiredOn", () => {
+  it.each([
+    ["features", "note", true],
+    ["features", "flag", false],
+    ["releases", "note", false],
+    ["schedules", "note", false],
+    ["releases", "text", true],
+  ] as const)("on %s, for a %s column, is %s", (table, type, expected) => {
+    expect(canBeRequiredOn(table, type)).toBe(expected);
   });
 });
