@@ -31,6 +31,7 @@ People lists everyone, one row each, with planned hires beside them. It sits in 
   - **Left:** A manager whose end date has passed shows a Left mark, only to readers who see Personal details.
 - **Reporting since:** The Personal date the line runs from; changing it moves the line.
 - **Reporting team:** Follows from Reports to and isn't edited, shown by the team's name, or its manager's while it has none. The team is renamed on the [Org chart](org-chart.md) or in its manager's details.
+- **Effort columns:** An added Effort column is shown in the unit its column menu's Show in chooses, as Effort is on Features, with the conversions read once People holds one. A person's details spell it out in People's unit, with its hours, and edit it with a menu of units beside the field, as New person and Fill do. Beside the Org chart, which has no column to take a unit from, the details start in hours. Metrics adds it up, and nothing counts it in capacity, as [Units](../visual-design.md#components) sets out.
 - **Feature teams:** After Reporting team, each person's feature teams on the date shown, by their live names, each after its colour's square, read only, since teams change on the [Org chart](org-chart.md#feature-teams). Sent only to those who see feature teams.
 
 ## Date Row

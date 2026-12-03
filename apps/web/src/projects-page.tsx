@@ -15,7 +15,7 @@ import type {
 import { cardPartSchema } from "@fathom/shared";
 import { Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
-import { effortConversionsQuery } from "./effort.ts";
+import { useEffortConversions } from "./effort.ts";
 import { FeatureBoard } from "./feature-board-view.tsx";
 import { useTimelineSwitch } from "./timeline-switch.tsx";
 import { focusCard } from "./feature-card.tsx";
@@ -110,6 +110,7 @@ import { afterNote, leavingForms, useNoteEditing } from "./note-editing.tsx";
 import { NewPlanRecordPanel } from "./new-plan-record-panel.tsx";
 import { focusSoon } from "./focus.ts";
 import { addingTo, useAddFromPanel } from "./add-from-panel.tsx";
+import type { FormUnits } from "./record-editing.tsx";
 import { releaseStreamsQuery } from "./releases.ts";
 import { useSavedViews } from "./saved-views.tsx";
 import { useSaving } from "./saving.ts";
@@ -151,24 +152,26 @@ export function ProjectsPage({
   const choicesQuery = useQuery(planChoicesQuery);
   const showPerson = useShowPerson();
   // New activity, which Projects stacks under a project's details, offers releases and effort's
-  // units; they don't hold up Projects' own tabs, which need neither.
+  // units; they don't hold up Projects' own tabs, which need neither, but for the Proposals tab,
+  // once the plan says Proposals has an Effort column.
   const loadsStreams = page.loadsStreams || activitiesOf !== undefined;
-  const loadsEffort = page.loadsEffort || activitiesOf !== undefined;
+  const onProposals = tab === "proposals";
   const streamsQuery = useQuery({
     ...releaseStreamsQuery,
     enabled: loadsStreams,
   });
-  const effortQuery = useQuery({
-    ...effortConversionsQuery,
-    enabled: loadsEffort,
-  });
+  const effort = useEffortConversions(
+    onProposals ? query.data?.proposalColumns.fields : undefined,
+    { always: page.loadsEffort },
+  );
+  // Read for New activity alone, into the same cache, so it never holds up or fails a tab.
+  useEffortConversions(undefined, { always: activitiesOf !== undefined });
   const mode = givenMode ?? "table";
   const onBoard = tab === "features" && mode === "board";
   const tableTimeline = useTimelineSwitch(mode);
   const [now] = useState(today);
   const settingsPending =
-    (page.loadsStreams && streamsQuery.isPending) ||
-    (page.loadsEffort && effortQuery.isPending);
+    (page.loadsStreams && streamsQuery.isPending) || effort.loading;
   const editsColumns = editsColumnsOn(tab, canEditColumns);
   // Every list a new column could draw on; the plan holds only those columns already do.
   const listsToOffer = useQuery({
@@ -188,6 +191,7 @@ export function ProjectsPage({
     // What the form started with, such as the project Activities is filtered to, which isn't
     // anything entered.
     starting?: FormValues;
+    units: FormUnits;
     saving?: boolean;
   }>();
   // Each New starts a form afresh, with none of a discarded one's fields.
@@ -243,7 +247,7 @@ export function ProjectsPage({
     plan: query.data,
     picks: choicesQuery.data,
     streams,
-    effort: effortQuery.data,
+    effort: effort.conversions,
     view,
     seesActivities: activitiesOf !== undefined,
   });
@@ -263,6 +267,7 @@ export function ProjectsPage({
     canAdd:
       query.data !== undefined && query.data.canEdit && form === undefined,
     canAddFeatures: query.data?.canEditFeatures === true,
+    units: view.units,
     actionsFor,
   });
   // Anything that would close a form asks first, while it holds something.
@@ -295,7 +300,7 @@ export function ProjectsPage({
     query.isError ||
     choicesQuery.isError ||
     (page.loadsStreams && streamsQuery.isError) ||
-    (page.loadsEffort && effortQuery.isError) ||
+    effort.failed ||
     listsToOffer.isError ||
     planShown === undefined
   ) {
@@ -306,7 +311,7 @@ export function ProjectsPage({
           void query.refetch();
           void choicesQuery.refetch();
           if (page.loadsStreams) void streamsQuery.refetch();
-          if (page.loadsEffort) void effortQuery.refetch();
+          effort.retry();
           if (editsColumns) void listsToOffer.refetch();
         }}
       />
@@ -436,7 +441,6 @@ export function ProjectsPage({
           featureEdits,
           narrow,
           notes,
-          units: view.units,
           ask: question.ask,
         });
         return [
@@ -464,7 +468,10 @@ export function ProjectsPage({
                 ? {}
                 : { added: planned.columns(plan) })}
               notes={notes}
-              units={view.units}
+              units={form.units}
+              onUnits={(units) => {
+                setBeingAdded((current) => current && { ...current, units });
+              }}
               onValue={(key, value) => {
                 setBeingAdded(
                   (current) =>
@@ -735,7 +742,12 @@ export function ProjectsPage({
                     streams,
                   )
                 : {};
-            setBeingAdded({ tab, values: starting, starting });
+            setBeingAdded({
+              tab,
+              values: starting,
+              starting,
+              units: view.units,
+            });
           });
         }}
       />

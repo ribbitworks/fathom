@@ -7,21 +7,11 @@
 import type { Locator, Page } from "@playwright/test";
 import { signedInAs } from "./test-accounts.ts";
 import { expect, test } from "./test-fixtures.ts";
-import { send } from "./test-requests.ts";
+import { openNewPage, removedAfterEach } from "./test-private-pages.ts";
 
 test.use({ storageState: signedInAs("featureLead") });
 
-// The page a run made, removed so no run leaves one behind.
-const made: { pageId?: string } = {};
-
-test.afterEach(async ({ page }) => {
-  const { pageId } = made;
-  delete made.pageId;
-  if (pageId === undefined) return;
-  const path = `/api/private-pages/${pageId}`;
-  const answer = await send(page, "DELETE", path);
-  expect.soft(answer.ok, `${path}: ${JSON.stringify(answer.body)}`).toBe(true);
-});
+const made = removedAfterEach();
 
 test("refuses a missing name and a column named twice, then makes the page and saves its rows at once", async ({
   page,
@@ -81,15 +71,8 @@ test("cuts a long page name short in the top bar before the account's, keeping i
 }) => {
   // Given a page with a long name, at 680 pixels, where the name doesn't fit
   await page.setViewportSize({ width: 680, height: 800 });
-  await page.goto("/help");
   const name = `Fictional follow-ups for the spring round ${Date.now().toString(36)}`;
-  const answer = await send(page, "POST", "/api/private-pages", {
-    name,
-    columns: [{ name: "Name", type: "text", visibility: "general" }],
-  });
-  made.pageId = (answer.body as { page: { id: string } }).page.id;
-  await page.goto(`/mine/${made.pageId}`);
-  await expect(page.getByRole("grid", { name })).toBeVisible();
+  await openNewPage(page, made, name, [{ name: "Name", type: "text" }]);
   await page.evaluate("document.fonts.ready");
   const bar = page.getByRole("banner");
   const shown = bar.getByText(name);
@@ -119,19 +102,11 @@ test("cuts a long page name short in the top bar before the account's, keeping i
 
 // A page of the Feature Lead's own with a second column, opened, made through the API.
 async function openTwoColumnPage(page: Page) {
-  await page.goto("/help");
   const name = `Fictional follow-ups ${Date.now().toString(36)}`;
-  const answer = await send(page, "POST", "/api/private-pages", {
-    name,
-    columns: [
-      { name: "Name", type: "text", visibility: "general" },
-      { name: "Notes", type: "text", visibility: "general" },
-    ],
-  });
-  const { id } = (answer.body as { page: { id: string } }).page;
-  made.pageId = id;
-  await page.goto(`/mine/${id}`);
-  await expect(page.getByRole("grid", { name })).toBeVisible();
+  await openNewPage(page, made, name, [
+    { name: "Name", type: "text" },
+    { name: "Notes", type: "text" },
+  ]);
   return name;
 }
 

@@ -29,7 +29,7 @@ import {
 } from "./duration-cells.ts";
 import { focusSoon, selectSoon } from "./focus.ts";
 import { NewFormEnter } from "./new-form-enter.ts";
-import { readOnlyFor } from "./grid-columns.tsx";
+import { inViewUnits, readOnlyFor } from "./grid-columns.tsx";
 import { valueChange } from "./grid-saving.ts";
 import { UnitField } from "./unit-field.tsx";
 import { noteOpenFor } from "./note-address.ts";
@@ -47,6 +47,7 @@ import {
   type ColumnUnit,
   emptyView,
   fieldLabel,
+  type View,
   withUnit,
 } from "./table-view.ts";
 import { typeIn } from "./type-in.ts";
@@ -200,7 +201,8 @@ function TextEditor({
   const [typed, setTyped] = useState<string>();
   const text = typed ?? opened;
   const given = (entered: string) => (entered === opened ? value : entered);
-  const choosesUnit = units !== undefined && onUnit !== undefined;
+  const choosesUnit =
+    units !== undefined && units.length > 1 && onUnit !== undefined;
   const { unit } = column;
   return (
     <TypedField
@@ -348,30 +350,43 @@ function TypedField({
   );
 }
 
-// The units a form or panel enters columns in: those its table shows, until one is chosen there,
-// which holds until the table shows another.
+// The units a details panel edits columns in: those its table shows, until one is chosen there,
+// which holds until the table shows another, and never changes the table.
 export function useChosenUnits(
   tableUnits: Readonly<Record<string, string>> | undefined,
-): {
-  units: Record<string, string> | undefined;
-  choose: (key: string, unit: string) => void;
-} {
+): UnitEntry {
   const [chosen, setChosen] = useState<{
     from: string;
     units: Record<string, string> | undefined;
   }>();
   const from = JSON.stringify(tableUnits ?? {});
   const units = chosen?.from === from ? chosen.units : tableUnits;
-  return {
-    units,
-    choose: (key, unit) => {
-      setChosen({
-        from,
-        units: withUnit({ ...emptyView, units }, key, unit).units,
-      });
-    },
-  };
+  return unitEntry(units, (next) => {
+    setChosen({ from, units: next });
+  });
 }
+
+// The units a form takes its numbers in: its table's as the form opened, and any chosen in it since.
+// The page keeps them beside the values, so the table's changing can't change what was typed.
+export type FormUnits = View["units"];
+
+interface UnitEntry {
+  inUnits: <Rec extends GridRecord, Change>(
+    column: Column<Rec, Change>,
+  ) => Column<Rec, Change>;
+  onUnit: (column: Keyed, unit: string) => void;
+}
+
+// Columns as entered in the units given, and choosing another unit for one.
+export const unitEntry = (
+  units: FormUnits,
+  onUnits: (units: FormUnits) => void,
+): UnitEntry => ({
+  inUnits: (column) => inViewUnits(column, { units }),
+  onUnit: ({ key }, unit) => {
+    onUnits(withUnit({ ...emptyView, units }, key, unit).units);
+  },
+});
 
 // How a row's value may be changed: by its editor, started from the button beside the value and
 // shown in its place while open, or, with nothing to start, by a checkbox shown as the value, which

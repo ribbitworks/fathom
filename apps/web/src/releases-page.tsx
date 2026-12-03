@@ -27,6 +27,7 @@ import {
 } from "./column-editing.tsx";
 import { DecisionModal } from "./decision-dialog.tsx";
 import { dialogFormModal } from "./dialog-form.tsx";
+import { useEffortConversions } from "./effort.ts";
 import { listsQuery } from "./lists.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import type { AddedToTable } from "./releases-tab-table.tsx";
@@ -224,6 +225,15 @@ export function ReleasesPage({
   const { show } = view;
   const queryClient = useQueryClient();
   const query = useQuery(releaseStreamsQuery);
+  const readColumns = query.data?.releaseColumns;
+  const effort = useEffortConversions(readColumns?.fields);
+  const { conversions } = effort;
+  // Kept the same while neither changes, so the table's rows aren't drawn again.
+  const addedToReleases = useMemo(
+    () =>
+      readColumns === undefined ? undefined : { ...readColumns, conversions },
+    [readColumns, conversions],
+  );
   // Drafts of features move with cycles; those who see only configuration are sent none.
   const plan = useQuery(projectPlanQuery);
   const planned: PlannedFeatures | undefined = useMemo(
@@ -254,6 +264,7 @@ export function ReleasesPage({
     streams: query.data?.streams ?? [],
     canAdd: addsActivities,
     blocked: dialog !== undefined || deciding || question.asking,
+    units: view.units,
     onDecision: showDecision,
   });
   // Anything that would close a form asks first, while it holds something.
@@ -347,8 +358,15 @@ export function ReleasesPage({
     TableReasonLine,
   );
 
-  if (query.isPending) return <Loader role="status" aria-label="Loading" />;
-  if (query.isError || listsToOffer.isError) {
+  if (query.isPending || effort.loading) {
+    return <Loader role="status" aria-label="Loading" />;
+  }
+  if (
+    query.isError ||
+    addedToReleases === undefined ||
+    listsToOffer.isError ||
+    effort.failed
+  ) {
     return (
       <Alert color="red" role="alert">
         <Group justify="space-between">
@@ -360,6 +378,7 @@ export function ReleasesPage({
             onClick={() => {
               void query.refetch();
               if (editsColumns) void listsToOffer.refetch();
+              effort.retry();
             }}
           >
             Try again
@@ -369,12 +388,8 @@ export function ReleasesPage({
     );
   }
 
-  const {
-    streams: all,
-    canEditStreams,
-    canEditReleases,
-    releaseColumns,
-  } = query.data;
+  const { streams: all, canEditStreams, canEditReleases } = query.data;
+  const releaseColumns = addedToReleases;
   const day = today();
   const drafts = draftsById(all);
   const nodes = [
@@ -520,7 +535,6 @@ export function ReleasesPage({
           featureEdits: { editsFeatureTeams },
           narrow,
           notes,
-          units: view.units,
           ask: question.ask,
         })}
         onChange={(stream, release, part) => {

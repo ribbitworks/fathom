@@ -161,11 +161,12 @@ describe("whether a hire is under a planned manager", () => {
 });
 
 describe("a new fill", () => {
-  it("starts as a new person, with nothing entered", () => {
-    expect(newFilling({ id: "h1" })).toEqual({
+  it("starts as a new person, with nothing entered, in the units given", () => {
+    expect(newFilling({ id: "h1" }, { f1: "person-days" })).toEqual({
       hireId: "h1",
       by: "new person",
       values: {},
+      units: { f1: "person-days" },
     });
   });
 });

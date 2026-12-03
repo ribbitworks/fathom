@@ -43,6 +43,7 @@ Features lists the plan's features in one table, with a board as a second way of
   - A new project or proposal names the feature as it opens; a new customer is linked once added.
 - **Added columns:** General lists only, with no class choice. A drafted one can be filled straight away, and is approved with the features filled in it, as [Drafts that use drafts](../domain-model.md#drafts-and-approval) sets out.
   - Remove column shows only to those who may also change features.
+  - An added Effort column shows and is typed in the units Effort is, as [Units](../visual-design.md#components) sets out. Metrics offers it under Measure, but opens on Effort.
 - **New list:** last in a new choice column's List picker, under a line, it shows List name and Choices, the rows a list's panel has: each choice typed in the empty row that starts with +, or several pasted one to a line, a description after a tab, and Remove in a choice's ⋯, or Delete on its row, to take it out.
   - Both are needed: Name needed under List name, Choices needed under Choices; a choice typed twice says Already in this list under Choices.
   - The list is drafted General with the column, in one change, as [Roles](../../product/roles.md#columns-and-saved-views) sets out.
