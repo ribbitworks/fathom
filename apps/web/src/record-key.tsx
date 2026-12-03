@@ -33,16 +33,31 @@ async function copy(text: string, done: string, failed: string) {
   }
 }
 
-export const copyLink = (key: RecordKeyOf): Promise<void> =>
-  copy(recordLink(key), "Link copied.", "The link couldn't be copied.");
+// Copies a link to a record, by its key, or, for a record with no key, by its page's address.
+export const copyLink = (key: RecordKeyOf | string): Promise<void> =>
+  copy(
+    typeof key === "string"
+      ? new URL(key, window.location.origin).href
+      : recordLink(key),
+    "Link copied.",
+    "The link couldn't be copied.",
+  );
 
 export const copyKey = (key: RecordKeyOf): Promise<void> =>
   copy(shownRecordKey(key), "Key copied.", "The key couldn't be copied.");
 
-// Copy link, for a row's or card's menu; nothing for a record not yet saved, or with no key.
-export function CopyLinkItem({ record }: { record: RecordKeyOf | undefined }) {
-  if (record === undefined || !isSaved(record)) return null;
-  return <Menu.Item onClick={() => void copyLink(record)}>Copy link</Menu.Item>;
+// Copy link, for a row's or card's menu, by the record's key or, for one with no key, its page's
+// address; nothing for a record not yet saved, or with neither.
+export function CopyLinkItem({
+  record,
+  address,
+}: {
+  record: RecordKeyOf | undefined;
+  address?: string | undefined;
+}) {
+  const link = record !== undefined && isSaved(record) ? record : address;
+  if (link === undefined) return null;
+  return <Menu.Item onClick={() => void copyLink(link)}>Copy link</Menu.Item>;
 }
 
 // Copy link and Copy key, for the menu of the key under a title or of a page with a key.

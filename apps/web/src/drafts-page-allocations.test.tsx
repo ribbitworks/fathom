@@ -5,6 +5,7 @@
 
 import type { Allocations } from "@fathom/shared";
 import { screen } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { seesAllocations } from "./test-capacity.tsx";
 import { bodyOf } from "./test-support.tsx";
@@ -119,6 +120,23 @@ describe("drafts of allocations on the Drafts page", () => {
     await open(approver);
     expect(await showOn("Casey Fictional on Checkout", "Capacity")).toBe(
       "/capacity?mode=allocations&open=a-1",
+    );
+  });
+
+  it("copies a link to one's details on Capacity from its row's menu, as it has no key", async () => {
+    // Set up before the page is drawn, so the simulated browser has a clipboard to copy to.
+    const user = userEvent.setup();
+    await open(approver);
+    const [more] = await screen.findAllByRole("button", {
+      name: "Actions for Casey Fictional on Checkout",
+    });
+    await user.click(more as HTMLElement);
+    await user.click(
+      await screen.findByRole("menuitem", { name: "Copy link" }),
+    );
+    expect(await screen.findByText("Link copied.")).toBeDefined();
+    expect(await navigator.clipboard.readText()).toBe(
+      `${window.location.origin}/capacity?mode=allocations&open=a-1`,
     );
   });
 

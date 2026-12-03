@@ -14,7 +14,7 @@ import {
 import { otherApproverWords, waitingWords } from "./draft-details.tsx";
 import { joined, noDrafts } from "./drafts.ts";
 import type { Entry } from "./draft-entries.ts";
-import { placeKey } from "./draft-places.ts";
+import { placeAddress, placeKey } from "./draft-places.ts";
 import { PhraseList, phraseText } from "./phrase.tsx";
 import { fieldColumn } from "./grid-columns.tsx";
 import {
@@ -322,6 +322,7 @@ export function draftsTable({
     nameOf: (row) => row.record,
     nameColumn: "record",
     keyOf: ({ entry }) => placeKey(entry.place),
+    addressOf: ({ entry }) => placeAddress(entry.place),
     columnsFor: () => columns,
     liveRecords: () => [],
     drafts: (ids) => selectionOf(ids.flatMap((id) => byId.get(id) ?? [])),

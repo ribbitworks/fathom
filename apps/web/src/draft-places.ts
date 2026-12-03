@@ -54,6 +54,15 @@ const settingsPlace: ShownPlace = {
   address: { to: "/planning-settings" },
 };
 
+// What Capacity's address holds to show an allocation's details.
+const allocationSearch = (id: string) => ({ mode: "allocations", open: id });
+
+// The address showing a record with no key, such as an allocation's details, which Copy link copies.
+export const placeAddress = (place: DraftPlace): string | undefined =>
+  place !== "planning-settings" && place.kind === "allocation"
+    ? `/capacity?${new URLSearchParams(allocationSearch(place.id)).toString()}`
+    : undefined;
+
 export function shownPlace(place: DraftPlace): ShownPlace {
   if (place === "planning-settings") return settingsPlace;
   if (place.kind === "allocation") {
@@ -62,7 +71,7 @@ export function shownPlace(place: DraftPlace): ShownPlace {
       needs: [capacityModeNeeds.allocations],
       address: {
         to: "/capacity",
-        search: { mode: "allocations", open: place.id },
+        search: allocationSearch(place.id),
       },
     };
   }
