@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A table's timeline of dates: which tables offer one, each row's span across its dates with a mark
-// for each, named by its column, the days every row covers, names that would crowd each other on a
-// lane, and what an empty timeline says. Which rows are on it, and their colours, are kept in the
-// view, as `timeline-rows.ts` in the shared package sets out.
+// A table's timeline of dates: which tables offer one, each row's span and named dates, and what an
+// empty one says. `timeline-rows.ts` in the shared package keeps which rows are on it.
 
 import { emptyTableWords } from "./empty-table.tsx";
 import { textWidth } from "./text-width.ts";
@@ -14,7 +12,6 @@ import {
   labelPadding,
   labelWidth,
   latest,
-  stepKeys,
 } from "./timeline.ts";
 import type { Kind } from "./table-view.ts";
 
@@ -166,38 +163,6 @@ export function laneLayout(
           ];
     }),
   };
-}
-
-// Where a key moves focus from a diamond, given each lane's diamonds, left to right, and where each
-// is across the timeline: Left and Right to the one before or after on its lane, Home and End to its
-// lane's first or last, and Up and Down to the nearest across on the next lane with any; none where
-// it stays.
-export function markMove<Mark>(
-  lanes: readonly (readonly Mark[])[],
-  from: Mark,
-  key: string,
-  across: (mark: Mark) => number,
-): Mark | undefined {
-  const lane = lanes.findIndex((marks) => marks.includes(from));
-  const marks = lanes.find((each) => each.includes(from));
-  if (marks === undefined) return undefined;
-  const at = marks.indexOf(from);
-  const step = stepKeys.get(key);
-  if (step !== undefined) {
-    const along = step(at, marks.length - 1);
-    return along === at ? undefined : marks.find((_, index) => index === along);
-  }
-  if (key !== "ArrowUp" && key !== "ArrowDown") return undefined;
-  const next =
-    key === "ArrowUp"
-      ? lanes.slice(0, lane).findLast((each) => each.length > 0)
-      : lanes.slice(lane + 1).find((each) => each.length > 0);
-  if (next === undefined) return undefined;
-  const x = across(from);
-  const distances = next.map((mark) => Math.abs(across(mark) - x));
-  return next.find(
-    (_, index) => distances.at(index) === Math.min(...distances),
-  );
 }
 
 // What an empty timeline says, by its table's noun: none on it yet, or none matching while the view

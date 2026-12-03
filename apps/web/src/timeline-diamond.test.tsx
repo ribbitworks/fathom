@@ -29,17 +29,4 @@ describe("a timeline's diamond", () => {
     const alone = render(<TimelineDiamond left="0px" aria-hidden />);
     expect(alone.container.firstElementChild?.tagName).toBe("SPAN");
   });
-
-  it("takes focus where it is focusable, so its tip can be read from the keyboard", () => {
-    const { container } = render(
-      <ul>
-        <TimelineDiamond as="li" left="0px" focusable data-tip="Start" />
-      </ul>,
-    );
-    expect((container.querySelector("li") as HTMLElement).tabIndex).toBe(0);
-    const plain = render(<TimelineDiamond left="0px" />);
-    expect((plain.container.firstElementChild as HTMLElement).tabIndex).toBe(
-      -1,
-    );
-  });
 });

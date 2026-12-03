@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Release Timelines and Links
@@ -325,7 +325,7 @@ Proved by automated tests in `apps/web/src/releases-page-schedules.test.tsx`.
   - **Expected:** The **Releases** tab shows, with no side panel open.
   - **Notes:**
 
-- [ ] `1EAC` Press Tab until the span of 'Harbor 3' on the timeline has focus.
+- [ ] `1EAC` Press Tab until a release on the timeline has focus, then the arrow keys until the span of 'Harbor 3' has it.
   - **Expected:** A ring shows around the span.
   - **Notes:**
 

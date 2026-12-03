@@ -59,7 +59,7 @@ The **Features** row lists the features one to a line, each a link to it on **Fe
 
 A release's **Activities** row lists its activities the same way, each a link to it on **Activities**. Select **Activities**, the row's name, or **Show on Activities** in the release's **⋯** menu, to open **Activities** showing only the release's. **Add activity** opens **New activity** under the release's details, with the release chosen; once you select **Add**, the details list it.
 
-On the timeline, each release, cycle and schedule name opens its record too. From the keyboard, press Tab to reach it, then Enter.
+On the timeline, each release, cycle and schedule name opens its record too. From the keyboard, press Tab to reach the releases and cycles. Tab comes back to the last one you were on. Move between them with the arrow keys, and press Enter to open one. Each schedule's name has its own Tab stop.
 
 You're done when the record you followed is open in its panel, on its own tab.
 

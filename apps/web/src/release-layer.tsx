@@ -1,13 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The release layer a timeline may show: a row for each release stream, labelled with its name and
-// its draft's marks and Ended once its last day has passed, holding what its form shows of its
-// cycles, drawn at their real lengths, and its releases: each a span across its cycles with its
-// Ships on diamond under it, and, beside live, a Live lane holding each release a draft moves in its
-// old place; or each its diamond alone, on its cycles. The streams are shown as the Draft view
-// around the timeline shows them, and each mark is given its record's own draft. Where the timeline
-// asks, each release, cycle, diamond and schedule's name is a button, in the tab order, named as its
-// tip reads, that opens its record.
+// The release layer a timeline may show: a row for each release stream, holding what its form shows
+// of its cycles and releases, each a button that opens its record where the timeline asks.
 
 import {
   type RecordDraft,
@@ -42,6 +36,7 @@ import { draftTip, liveWaitingWords } from "./draft-marks.ts";
 import { TableTips, tipAttribute } from "./table-tips.tsx";
 import { formatDay, formatDayRange } from "./day-formats.ts";
 import { TimelineDiamond } from "./timeline-diamond.tsx";
+import { useTimelineMark } from "./timeline-marks.ts";
 import { TimelineRowName } from "./timeline-row-name.tsx";
 import {
   charactersWidth,
@@ -64,6 +59,25 @@ export type LayerRecord =
 
 type OpenMark = ((record: LayerRecord) => void) | undefined;
 
+// The button over a mark that opens its record, one of the timeline's marks from the keyboard.
+function MarkButton({
+  onOpen,
+  children,
+}: {
+  onOpen: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <UnstyledButton
+      className={classes.timelineMark}
+      onClick={onOpen}
+      {...useTimelineMark()}
+    >
+      {children}
+    </UnstyledButton>
+  );
+}
+
 // A mark's words for assistive technology, and, where the timeline opens records, the button over
 // the mark that opens it, named by them.
 function MarkWords({
@@ -77,9 +91,7 @@ function MarkWords({
   return onOpen === undefined ? (
     hidden
   ) : (
-    <UnstyledButton className={classes.timelineMark} onClick={onOpen}>
-      {hidden}
-    </UnstyledButton>
+    <MarkButton onOpen={onOpen}>{hidden}</MarkButton>
   );
 }
 

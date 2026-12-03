@@ -409,6 +409,43 @@ export const stepKeys = new Map<
   ["End", (_, last) => last],
 ]);
 
+// The keys that move focus among a timeline's marks.
+export const moveKeys = new Set([...stepKeys.keys(), "ArrowUp", "ArrowDown"]);
+
+// Where a key moves focus from a mark, given each lane's marks and where each is across the timeline:
+// Left and Right to the one before or after on its lane, Home and End to its lane's first or last,
+// and Up and Down to the nearest across on the next lane with any; none where it stays.
+export function markMove<Mark>(
+  lanes: readonly (readonly Mark[])[],
+  from: Mark,
+  key: string,
+  across: (mark: Mark) => number,
+): Mark | undefined {
+  const lane = lanes.findIndex((marks) => marks.includes(from));
+  const marks = lanes.find((each) => each.includes(from));
+  if (marks === undefined) return undefined;
+  const nearest = (x: number, among: readonly Mark[]) =>
+    among
+      .map((mark) => ({ mark, away: Math.abs(across(mark) - x) }))
+      .reduce((least, each) => (each.away < least.away ? each : least)).mark;
+  const step = stepKeys.get(key);
+  if (step !== undefined) {
+    const inOrder = marks
+      .map((mark) => ({ mark, x: across(mark) }))
+      .toSorted((one, other) => one.x - other.x)
+      .map(({ mark }) => mark);
+    const at = inOrder.indexOf(from);
+    const to = step(at, inOrder.length - 1);
+    return to === at ? undefined : inOrder.at(to);
+  }
+  if (key !== "ArrowUp" && key !== "ArrowDown") return undefined;
+  const next =
+    key === "ArrowUp"
+      ? lanes.slice(0, lane).findLast((each) => each.length > 0)
+      : lanes.slice(lane + 1).find((each) => each.length > 0);
+  return next === undefined ? undefined : nearest(across(from), next);
+}
+
 // A row a view puts on a timeline: its label, kept in view while the tracks scroll, and its lanes,
 // drawn at the pixels a day takes, from the timeline's first day.
 export interface TimelineRow {

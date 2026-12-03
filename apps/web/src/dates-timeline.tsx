@@ -9,14 +9,7 @@ import {
   type RecordKeyOf,
 } from "@fathom/shared";
 import { Menu, VisuallyHidden } from "@mantine/core";
-import {
-  type CSSProperties,
-  type KeyboardEvent,
-  type ReactNode,
-  useLayoutEffect,
-  useMemo,
-  useState,
-} from "react";
+import { type CSSProperties, type ReactNode, useMemo } from "react";
 import { CardMenu } from "./card-menu.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import {
@@ -25,7 +18,6 @@ import {
   laneLayout,
   lanesInOrder,
   liveReach,
-  markMove,
   rangeOf,
   type RowDate,
 } from "./date-timeline.ts";
@@ -37,67 +29,21 @@ import { CopyLinkItem } from "./record-key.tsx";
 import { releaseColourStyle } from "./releases.ts";
 import { joined } from "./side-panel.tsx";
 import { MarkedItem } from "./status-mark.tsx";
-import { type TabStop, tabStop, useIsTabStop } from "./tab-stop.ts";
 import { TableTips, tipAttribute } from "./table-tips.tsx";
 import { TimelineDiamond } from "./timeline-diamond.tsx";
 import { TimelineRowName } from "./timeline-row-name.tsx";
+import { useTimelineMark } from "./timeline-marks.ts";
 import type { Px, TimelineRow } from "./timeline.ts";
 import { TimelineView } from "./timeline-view.tsx";
 
-// A diamond's identifier on the timeline: its row's, its lane's and its date's.
-const markIdOf = (row: string, live: boolean, key: string) =>
-  `${row} ${live ? "live" : "shown"} ${key}`;
-
-// Moves focus from a diamond to the one an arrow key, Home or End asks for, among the timeline's
-// lanes as drawn. Its diamonds are one Tab stop.
-function moveAmongMarks(event: KeyboardEvent<HTMLElement>) {
-  // With Alt, Ctrl or Cmd held, a key is the browser's, such as Alt+Left for Back.
-  if (event.altKey || event.ctrlKey || event.metaKey) return;
-  const from = event.currentTarget;
-  // One timeline shows at a time, so its lanes are the page's.
-  const lanes = [
-    ...from.ownerDocument.querySelectorAll("[data-dates-lane]"),
-  ].map((lane) => [
-    ...lane.querySelectorAll<HTMLElement>(":scope > [data-mark]"),
-  ]);
-  const to = markMove(
-    lanes,
-    from,
-    event.key,
-    (mark) => mark.getBoundingClientRect().left,
-  );
-  if (to === undefined) return;
-  event.preventDefault();
-  to.focus();
-}
-
-// A date's diamond, named in its tip, the one Tab reaches among the timeline's or reached by the
-// arrow keys, which move among them.
-function DatesDiamond({
-  id,
-  words,
-  at,
-  stop,
-}: {
-  id: string;
-  words: string;
-  at: number;
-  stop: TabStop;
-}) {
-  const reached = useIsTabStop(stop, id);
+// A date's diamond, one of the timeline's marks, named in its tip.
+function DatesDiamond({ words, at }: { words: string; at: number }) {
   return (
     <TimelineDiamond
       as="li"
       left={pixels(at)}
       className={classes.diamond}
-      focusable
-      tabIndex={reached ? 0 : -1}
-      data-mark={id}
-      aria-keyshortcuts="ArrowLeft ArrowRight ArrowUp ArrowDown Home End"
-      onFocus={() => {
-        stop.set(id);
-      }}
-      onKeyDown={moveAmongMarks}
+      {...useTimelineMark()}
       {...{ [tipAttribute]: words }}
     >
       <VisuallyHidden>{words}</VisuallyHidden>
@@ -138,8 +84,6 @@ function DatesLane({
   px,
   width,
   live = false,
-  markId,
-  stop,
 }: {
   name: string;
   dates: readonly RowDate[];
@@ -148,9 +92,6 @@ function DatesLane({
   // The track's width, which the names and diamonds stay inside.
   width: number;
   live?: boolean;
-  // Each diamond's identifier on the timeline, the one Tab reaches, and hearing which has focus.
-  markId: (key: string) => string;
-  stop: TabStop;
 }) {
   const { marks } = datesSpan(dates);
   const layout = laneLayout(
@@ -179,7 +120,6 @@ function DatesLane({
           } as CSSProperties
         }
         aria-label={live ? `${name} as it is live` : name}
-        data-dates-lane
       >
         {first !== undefined && last !== undefined && first.at < last.at && (
           <li
@@ -199,10 +139,8 @@ function DatesLane({
         {layout.diamonds.map((mark) => (
           <DatesDiamond
             key={mark.key}
-            id={markId(mark.key)}
             words={`${mark.name}, ${formatDay(mark.day)}`}
             at={mark.at}
-            stop={stop}
           />
         ))}
         {layout.names.map((named) => (
@@ -300,35 +238,16 @@ export function DatesTimeline({
   onShowDetails: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
-  // The diamond Tab reaches: the one last focused, or else the first.
-  const [stop] = useState(tabStop);
   const drawn = useMemo(() => {
     const spanned = rows.map((row) => ({
       row,
       span: datesSpan([...row.dates, ...(row.live ?? [])]),
     }));
-    const ordered = lanesInOrder(spanned, ({ span }) => span);
     return {
       range: rangeOf(spanned.map(({ span }) => span)),
-      ordered,
-      // Every diamond, in the order the lanes are drawn.
-      marks: ordered.flatMap(({ row }) => [
-        ...datesSpan(row.dates).marks.map(({ key }) =>
-          markIdOf(row.id, false, key),
-        ),
-        ...datesSpan(row.live ?? []).marks.map(({ key }) =>
-          markIdOf(row.id, true, key),
-        ),
-      ]),
+      ordered: lanesInOrder(spanned, ({ span }) => span),
     };
   }, [rows]);
-  // A diamond whose row has left gives Tab back to the first.
-  useLayoutEffect(() => {
-    const last = stop.get();
-    if (last === undefined || !drawn.marks.includes(last)) {
-      stop.set(drawn.marks.at(0));
-    }
-  }, [drawn, stop]);
   const { range } = drawn;
   const timelineRows = useMemo(
     () =>
@@ -350,8 +269,6 @@ export function DatesTimeline({
               from={from}
               px={px}
               width={px.of(days)}
-              markId={(key) => markIdOf(row.id, false, key)}
-              stop={stop}
             />
             {row.live !== undefined && (
               <DatesLane
@@ -361,14 +278,12 @@ export function DatesTimeline({
                 px={px}
                 width={px.of(days)}
                 live
-                markId={(key) => markIdOf(row.id, true, key)}
-                stop={stop}
               />
             )}
           </div>
         ),
       })),
-    [drawn, stop, onShowDetails, onRemove],
+    [drawn, onShowDetails, onRemove],
   );
   return (
     <TimelineView
