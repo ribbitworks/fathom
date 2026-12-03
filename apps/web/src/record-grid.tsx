@@ -50,6 +50,12 @@ const headerPadding = "0.5rem";
 
 // The table, given its page's panels apart from what it draws, so opening one draws only the
 // panels, and the table again only when what it's given changes.
+// One empty list for every empty one given, so a page giving a new one each time draws no row again.
+const noneGiven: never[] = [];
+const sameIfEmpty = <Items extends readonly unknown[]>(items: Items): Items =>
+  // An empty list is any list's empty list.
+  items.length === 0 ? (noneGiven as unknown as Items) : items;
+
 // Its actions and view are kept the same while they do and read the same, so a page drawing it
 // again with new ones made alike draws no row again; an action that names a draft's record, which
 // the rows call while drawing, is kept as given.
@@ -74,6 +80,12 @@ export function RecordGrid<Rec extends GridRecord, Change, Request>({
     <PanelsBesideContext value={panels ?? noPanels}>
       <SteadyGrid
         {...props}
+        fields={sameIfEmpty(props.fields)}
+        order={sameIfEmpty(props.order)}
+        lists={sameIfEmpty(props.lists)}
+        {...(props.approves === undefined
+          ? {}
+          : { approves: sameIfEmpty(props.approves) })}
         actions={steadyActions}
         view={useSteadyValue(view)}
         onView={changeView}
