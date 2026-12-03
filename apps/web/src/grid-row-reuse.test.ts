@@ -135,8 +135,8 @@ describe("reusing the drawn rows", () => {
 
   it("draws again only the rows of the record selected and the one before as the selection moves", () => {
     // Given rows drawn with none selected
-    // When b is selected, then c
-    const [selecting, moving] = drawnAgain(
+    // When b is selected, then c, then none
+    const [selecting, moving, clearing] = drawnAgain(
       { state: noEdit, editingRow: undefined },
       {
         state: noEdit,
@@ -148,10 +148,12 @@ describe("reusing the drawn rows", () => {
         editingRow: undefined,
         sources: { ...props, selected: "c" },
       },
+      { state: noEdit, editingRow: undefined },
     );
-    // Then each time only the rows it marks or unmarks are drawn again
+    // Then each time only the rows it marks or unmarks are drawn again, as the details close too
     expect(selecting).toEqual(["b"]);
     expect(moving).toEqual(["b", "c"]);
+    expect(clearing).toEqual(["c"]);
   });
 
   it("draws again only the rows of an edit and a menu changing together", () => {

@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Reusing the shared table's drawn rows while only what some rows show changes, an edit, an open menu
-// or the record whose details are open, so opening, typing into or closing a cell's editor, opening
-// or closing a row's menu, or a record's details, draws again only the rows it touches, not every
-// row of a long table.
+// Reusing the shared table's drawn rows while only an edit, an open menu or the record selected
+// changes, so a cell's editor, a row's menu or a record's details opening or closing draws again
+// only the rows it touches, not every row of a long table.
 
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import type { useGridState } from "./grid-selection.ts";

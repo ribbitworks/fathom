@@ -70,6 +70,22 @@ describe("steady handlers", () => {
   });
 });
 
+describe("steady handlers with an object among them", () => {
+  it("change when the object is another, though it reads the same", () => {
+    const update = vi.fn();
+    const columns = ["name"];
+    const { result, rerender } = renderHook(
+      ({ given }) => useSteadyMethods(given),
+      { initialProps: { given: { update, columns } } },
+    );
+    const kept = result.current;
+    rerender({ given: { update, columns } });
+    expect(result.current).toBe(kept);
+    rerender({ given: { update, columns: ["name"] } });
+    expect(result.current).not.toBe(kept);
+  });
+});
+
 describe("a steady value", () => {
   it("stays the same object while it reads the same, and changes when it doesn't", () => {
     const { result, rerender } = renderHook(

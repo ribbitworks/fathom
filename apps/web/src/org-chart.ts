@@ -20,7 +20,7 @@ import {
   type RecordKeyOf,
 } from "@fathom/shared";
 import { useQuery } from "@tanstack/react-query";
-import { useMemo } from "react";
+import { useCallback, useMemo } from "react";
 import { dayQuery, sendJson } from "./api.ts";
 import { isHire, personKeyOf } from "./people-rows.ts";
 import type { ViewSearch } from "./table-view.ts";
@@ -51,7 +51,8 @@ export function useTeamColours(): (personId: string) => PaletteColour | null {
       ),
     [chart.data],
   );
-  return (personId) => colours.get(personId) ?? null;
+  // The same while the colours are, so a table drawn with it is made again only when they change.
+  return useCallback((personId) => colours.get(personId) ?? null, [colours]);
 }
 
 // Fitting a small chart to the screen never enlarges its cards past their own size.

@@ -31,7 +31,7 @@ export function setWorkingDays(days: readonly Weekday[]): void {
 export const theWorkingDays = (): readonly Weekday[] => workingDays;
 
 // Today as YYYY-MM-DD, worked out once a minute, since every cell of a calculated column asks; a day
-// turns at most a minute late.
+// turns on a minute, so it is never late.
 let kept: { minute: number; zone: string; day: string } | undefined;
 
 export function today(): string {
