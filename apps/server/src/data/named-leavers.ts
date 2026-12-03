@@ -121,7 +121,6 @@ export async function hiddenLeavers(
     .select({ id: people.id })
     .from(people)
     .where(and(inArray(people.id, [...ids]), lt(people.endDate, today)));
-  if (left.length === 0) return new Set();
   const named = await readNamedLeavers(database, actor, today);
   return new Set(left.flatMap(({ id }) => (named.has(id) ? [] : [id])));
 }
