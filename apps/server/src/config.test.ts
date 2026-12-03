@@ -64,7 +64,7 @@ describe("server configuration", () => {
       proxyHost: undefined,
       tls: { cert: "fictional certificate", key: "fictional key" },
       webRoot: undefined,
-      limits: { requestsPerMinute: 300, signInsPerMinute: 5 },
+      limits: { requestsPerMinute: 1500, signInsPerMinute: 5 },
       database: {
         host: "localhost",
         port: 5432,
@@ -146,9 +146,9 @@ describe("server configuration", () => {
     ).toThrow(/ENOENT/);
   });
 
-  it("keeps production's limits of 300 requests and 5 sign-ins a minute", () => {
+  it("keeps production's limits of 1,500 requests and 5 sign-ins a minute", () => {
     expect(productionLimits).toEqual({
-      requestsPerMinute: 300,
+      requestsPerMinute: 1500,
       signInsPerMinute: 5,
     });
   });
@@ -165,7 +165,7 @@ describe("server configuration", () => {
     expect(
       loadServerConfig(environment({ FATHOM_DEV_SIGN_INS_PER_MINUTE: "100" }))
         .limits,
-    ).toEqual({ requestsPerMinute: 300, signInsPerMinute: 100 });
+    ).toEqual({ requestsPerMinute: 1500, signInsPerMinute: 100 });
   });
 
   it("refuses to start with raised limits anywhere but development mode", () => {

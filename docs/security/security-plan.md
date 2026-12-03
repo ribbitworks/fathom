@@ -1,6 +1,6 @@
 # Fathom: Security Plan
 
-**Last updated:** 2026-12-01
+**Last updated:** 2026-12-03
 
 How Fathom guards against threats as it ships: its code, its container images and its Compose configuration. The machine, network, certificates, secrets and backups around it come from whoever runs it, as [Securing Your Environment](../operations/securing-your-environment.md) sets out. [How Data Is Safeguarded](../privacy/data-protection.md) covers who sees which data, and the [Security Policy](../../SECURITY.md) how to report a vulnerability.
 
@@ -181,7 +181,7 @@ flowchart LR
 
 ### Denial of Service
 
-- **Too many requests:** The proxy limits connections in total. The server allows each client address 300 requests a minute, and limits how long a request may take.
+- **Too many requests:** The proxy limits connections in total. The server allows each client address 1,500 requests a minute, enough for tens of people behind one office address, and limits how long a request may take. Sign-in attempts have [their own, stricter limit](#spoofing).
   - **Development mode:** `pnpm dev` raises the limits to 3,000 requests and 100 sign-ins a minute, since every browser tab and UI test reaches the development server from one address, through Vite. These higher limits are for development and the UI tests only.
   - **Kept from production:** The server refuses to start with them when it serves the built front end, sits behind the proxy, or runs with `NODE_ENV` set to `production`, as the application image sets it, so a production server can't pick them up. A test proves each.
 - **Resource exhaustion:** Every container has memory and process limits. Accepted: there are no processor limits.

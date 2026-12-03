@@ -40,14 +40,15 @@ const developmentLimitsSchema = z.object({
 
 const modeSchema = z.object({ NODE_ENV: z.string().optional() });
 
-// How many requests, and how many sign-in attempts, each client address may make a minute.
+// How many requests, and how many sign-in attempts, each client address may make a minute. Everyone behind
+// one office address shares them, and opening a page takes up to about a dozen requests.
 export interface RequestLimits {
   requestsPerMinute: number;
   signInsPerMinute: number;
 }
 
 export const productionLimits: RequestLimits = {
-  requestsPerMinute: 300,
+  requestsPerMinute: 1500,
   signInsPerMinute: 5,
 };
 
