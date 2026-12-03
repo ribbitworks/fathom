@@ -10,6 +10,7 @@ import {
   type DecidedKind,
   decidedKindOf,
   type List,
+  mergeRows,
   type Permission,
   type Tier,
 } from "@fathom/shared";
@@ -66,7 +67,7 @@ import {
 import { peopleQuery } from "./people.ts";
 import { PageHeader } from "./page-header.tsx";
 import classes from "./pages.module.css";
-import { useSaving } from "./saving.ts";
+import { type Saved, useSaving } from "./saving.ts";
 import { useSteady, useSteadyValue } from "./steady.ts";
 import { besideLive } from "./status-mark.tsx";
 import {
@@ -178,8 +179,9 @@ export function ListsPage({
   // Approving or rejecting drafts, which asks first.
   const [decision, setDecision] = useState<Decision>();
   const [deciding, setDeciding] = useState(false);
-  const { save, shown, undoable, done } = useSaving<List[]>({
+  const { save, shown, undoable, done } = useSaving<List[], List>({
     queryKey: listsQuery.queryKey,
+    merge: mergeRows,
     removed: "Someone else has removed this. The lists have been refreshed.",
     blocked: opened || classMove.opened || deciding,
   });
@@ -221,7 +223,7 @@ export function ListsPage({
   const changeList = (
     list: List,
     next: (list: List) => List,
-    saveChange: () => Promise<string | null>,
+    saveChange: () => Promise<string | null | Saved<List>>,
     failure: string,
     undo: { focus?: string; message?: string } = {},
   ) => {
@@ -338,14 +340,18 @@ export function ListsPage({
     changeList(
       list,
       (current) => drafting({ ...current, name }, ["name"]),
-      async () =>
-        (
-          await updateList(list.id, {
-            name,
-            description: list.description,
-            visibility: list.visibility,
-          })
-        ).changeSetId,
+      // Answered with the list as saved, shown without reading every list again.
+      async () => {
+        const saved = await updateList(list.id, {
+          name,
+          description: list.description,
+          visibility: list.visibility,
+        });
+        return {
+          changeSetId: saved.changeSetId,
+          rows: { changed: [saved.list], gone: [] },
+        };
+      },
       `Fathom could not rename ${list.name}.`,
     );
   };

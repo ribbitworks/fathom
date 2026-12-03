@@ -30,6 +30,7 @@ import {
   removal,
   rowMenu,
   savedAs,
+  s1,
   sent,
   shownLists,
   skills,
@@ -106,6 +107,38 @@ describe("renaming a list in its row", () => {
     await waitFor(() => {
       expect(cellText("l2", "name")).toMatch(/^Talents.*, draft, live Skills$/);
     });
+  });
+
+  it("shows the list as the server answers it, reading the lists no more", async () => {
+    // Given a rename the server answers with the list as it now is
+    const talents = {
+      ...skills,
+      name: "Talents",
+      draft: {
+        ...removal,
+        action: "changed",
+        changed: ["name"],
+        live: { name: "Skills" },
+      },
+    };
+    const { fetch } = await openLists({
+      "PUT /api/lists/l2": () =>
+        Response.json({ changeSetId: s1, list: talents }),
+    });
+    const reads = () =>
+      fetch.mock.calls.filter(([url]) => url === "/api/lists").length;
+    const before = reads();
+
+    // When Skills is renamed in its row
+    const input = await editName("l2");
+    await userEvent.clear(input);
+    await userEvent.type(input, "Talents{Enter}");
+
+    // Then it shows as answered, with no read of every list
+    await waitFor(() => {
+      expect(cellText("l2", "name")).toMatch(/^Talents.*, draft, live Skills$/);
+    });
+    expect(reads()).toBe(before);
   });
 
   it("refuses a name another list has, saving nothing", async () => {

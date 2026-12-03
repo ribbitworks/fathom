@@ -139,6 +139,24 @@ describe("changing a setting", () => {
     expect(bodyOf(fetch, "PATCH", path)).toEqual([{ hoursPerDay: 7.5 }]);
   });
 
+  it("shows the settings as the save answers them, reading them no more", async () => {
+    const fetch = settingsServer(editor);
+    await openSettings();
+    const reads = () =>
+      fetch.mock.calls.filter(
+        ([url, init]) => url === path && (init?.method ?? "GET") === "GET",
+      ).length;
+    const before = reads();
+    await change("Hours a day", "7.5");
+    await waitFor(() => {
+      expect(bodyOf(fetch, "PATCH", path)).toHaveLength(1);
+    });
+    await waitFor(() => {
+      expect(detailValue("Hours a day")).toBe("7.5");
+    });
+    expect(reads()).toBe(before);
+  });
+
   it("shows a percentage as one", async () => {
     settingsServer(editor);
     await openSettings();
