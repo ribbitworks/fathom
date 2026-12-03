@@ -31,7 +31,12 @@ import { ForbiddenError } from "../errors.ts";
 import { kindsWhere, listedKinds, makerKinds } from "./change-set-kinds.ts";
 import type { Draft } from "./draft-records.ts";
 import { closedByGone } from "./gone-sets.ts";
-import { madeInOrder, timesOf, whenPublished } from "./history-order.ts";
+import {
+  madeInOrder,
+  publishedInOrder,
+  timesOf,
+  whenPublished,
+} from "./history-order.ts";
 
 const discardRefusal = "Only someone who changed this draft can discard it.";
 
@@ -378,9 +383,11 @@ export async function readDraftAuthors(
           eq(changes.recordType, recordType),
           eq(changes.draft, true),
           inArray(changes.recordId, chunk),
+          // Changes nobody else sees yet are no part of the draft decided.
+          eq(changeSets.private, false),
         ),
       )
-      .orderBy(...madeInOrder);
+      .orderBy(...publishedInOrder);
     for (const { recordId, roleId } of rows) roleOf.set(recordId, roleId);
   }
   const granted = new Map<string | null, string[]>(
