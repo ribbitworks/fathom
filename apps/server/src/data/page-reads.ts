@@ -4,7 +4,7 @@
 // interface serves them and as a link to a record finds it there. Part of the data access layer.
 
 import type { Database } from "@fathom/db";
-import type { List } from "@fathom/shared";
+import { type List, opensWith, pageNeeds, seesClass } from "@fathom/shared";
 import {
   type Actor,
   requireAnyPermission,
@@ -16,10 +16,18 @@ import * as peopleReads from "./people-table-reads.ts";
 import * as projectReads from "./project-reads.ts";
 import * as releases from "./releases.ts";
 
-// Lists' choices are also read by those who see People, whose columns draw on them.
-export function seenLists(database: Database, actor: Actor): Promise<List[]> {
+// Every list for those who open Lists. Those who see People read the lists their columns draw on, so
+// only those of a class they see.
+export async function seenLists(
+  database: Database,
+  actor: Actor,
+): Promise<List[]> {
   requireAnyPermission(actor, ["configuration:view", "people:view"]);
-  return readLists(database, actor);
+  const lists = await readLists(database, actor);
+  if (opensWith(pageNeeds.lists, actor)) return lists;
+  return lists.filter(({ visibility }) =>
+    seesClass(actor.permissions, visibility),
+  );
 }
 
 export function seenStreams(

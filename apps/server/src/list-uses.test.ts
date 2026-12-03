@@ -96,3 +96,37 @@ describe("who is sent the columns that use a list", () => {
     expect(lists.filter((one) => one.usedBy !== undefined)).toEqual([]);
   });
 });
+
+describe("who is sent a list by its class", () => {
+  it.each([
+    [["people:view"], ["general"]],
+    [
+      ["people:view", "personal:view"],
+      ["general", "personal"],
+    ],
+    [
+      ["people:view", "personal:view", "confidential:view"],
+      ["general", "personal", "confidential"],
+    ],
+    // Whoever opens Lists sees every list there.
+    [["configuration:view"], ["general", "personal", "confidential"]],
+  ] as const)("sends a role with %j the lists of %j", async (held, seen) => {
+    // Given a live list of each class
+    const ids = new Map<string, string>();
+    for (const visibility of ["general", "personal", "confidential"]) {
+      const created = await test.request(editor.cookie, "POST", "/api/lists", {
+        name: unique("Fictional List"),
+        visibility,
+      });
+      ids.set(visibility, created.json<{ list: List }>().list.id);
+    }
+    await test.approveLists();
+
+    // When the role reads the lists, then it is sent those of the classes it sees
+    const reader = await test.signedIn([...held]);
+    const sent = new Set((await readLists(reader.cookie)).map(({ id }) => id));
+    expect(
+      [...ids].filter(([, id]) => sent.has(id)).map(([name]) => name),
+    ).toEqual(seen);
+  });
+});
