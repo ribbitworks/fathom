@@ -18,17 +18,7 @@ import {
   refuseRemovingHiresPeople,
   refuseUnmarkingHireManagers,
 } from "./hire-checks.ts";
-import { refuseUnknownRecords } from "./linked-records.ts";
-import {
-  askedOfDraft,
-  checkComplete,
-  checkedValues,
-  checkState,
-  type ChoiceRow,
-  choicesAskedFor,
-  personChanges,
-  valuesOf,
-} from "./person-fields.ts";
+import { checkComplete, checkState, personChanges } from "./person-fields.ts";
 import { refuseRemovingNamed } from "./records.ts";
 import {
   checkLine,
@@ -80,33 +70,20 @@ export interface PersonChecked {
   person: Recorded | undefined;
   after: Recorded;
   today: string;
-  // The choices the change asks for, where the caller has read them already.
-  known?: readonly ChoiceRow[];
   // For several people added at once: the managers they name, read once, with their positions,
   // Employee IDs and team names checked by the caller for them all.
   batch?: { managers: ReadonlyMap<string, Manager> };
 }
 
 // Refuses a person as a change makes them, and returns the changes it makes, none when it changes
-// nothing: a position or column value not offered, a required detail or
-// column left empty, a state that doesn't fit, a class the actor may not change, a reporting line
+// nothing: a position not offered, a required detail or column left empty, a state that doesn't fit, a class the actor may not change, a reporting line
 // or loop that can't be, dates that leave their reports outside, a manager unmarked who still
 // manages, or a team name or Employee ID someone else has.
 export async function checkPersonChange(
   checked: PersonChecked,
 ): Promise<Change[]> {
-  const {
-    transaction,
-    actor,
-    columns,
-    id,
-    live,
-    person,
-    after,
-    today,
-    known,
-    batch,
-  } = checked;
+  const { transaction, actor, columns, id, live, person, after, today, batch } =
+    checked;
   const editor = actor.user.id;
   // The fields are the person's own, named here or by their columns.
   // eslint-disable-next-line security/detect-object-injection
@@ -119,15 +96,6 @@ export async function checkPersonChange(
       person?.positionId,
     );
   }
-  const asked = askedOfDraft(columns, after, person);
-  checkedValues(
-    columns,
-    known ?? (await choicesAskedFor(transaction, editor, [asked])),
-    asked.values,
-    person === undefined ? undefined : valuesOf(person),
-  );
-  // Not whether the editor sees the table linked to, since filling a planned hire carries its links.
-  await refuseUnknownRecords(transaction, columns, asked.linked);
   checkComplete(actor, columns, after);
   // A request can't take a person's state away, so only a state held is checked.
   if (typeof after.stateId === "string" && changed("stateId")) {

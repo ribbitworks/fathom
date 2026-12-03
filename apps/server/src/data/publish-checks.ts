@@ -12,7 +12,7 @@ import {
 import { type Actor } from "../access.ts";
 import { ConflictError, RequestError } from "../errors.ts";
 import { checkColumnDraft } from "./column-checks.ts";
-import { checkAllocationDraft } from "./allocations.ts";
+import { checkAllocationDraft, refuseFillingAllocated } from "./allocations.ts";
 import { type Transaction } from "./changes.ts";
 import {
   type Draft,
@@ -27,6 +27,7 @@ import {
   checkHireChange,
   checkHireRemoval,
   refuseUnfillable,
+  refuseFiller,
 } from "./hire-draft-checks.ts";
 import { refuseFeatureFieldChanges } from "./feature-field-editors.ts";
 import {
@@ -47,12 +48,8 @@ import {
   type Versions,
 } from "./private-versions.ts";
 import { checkOwnerDraft, checkProposalDraft } from "./projects.ts";
-import { askedOfDraft } from "./person-fields.ts";
-import {
-  hireDraftsNaming,
-  refuseChangingFill,
-  refuseChangingFilled,
-} from "./hire-checks.ts";
+import { askedOfDraft, checkDraftValues } from "./person-fields.ts";
+import { refuseChangingFill, refuseChangingFilled } from "./hire-checks.ts";
 import { recordMisfit } from "./record-drafting.ts";
 import { stateOf, versionOf } from "./record-state.ts";
 import { readToday } from "./settings.ts";
@@ -60,6 +57,8 @@ import { type TableColumns } from "./values.ts";
 import { isRecordType, recordKinds, refuseRemovingNamed } from "./records.ts";
 import { checkTeamDraft } from "./feature-team-checks.ts";
 import { draftingRefusals } from "./feature-team-rules.ts";
+import { refuseFillingInTeamDrafts } from "./feature-team-fills.ts";
+import { readLive } from "./people-reads.ts";
 
 interface Checking {
   transaction: Transaction;
@@ -194,10 +193,20 @@ const fieldsChanged = (before: Recorded, after: Recorded) =>
 // A person as the user's draft makes them, or their removal, against them as they were before.
 // Taking a draft back asks nothing of a person.
 async function checkPerson(checking: Checking, row: Row): Promise<void> {
-  if (wantsNoDraft(row)) return;
   const { transaction, actor, versions } = checking;
   const id = row.recordId;
   const { live, after, before } = versionsOf(versions.people, id);
+  if (after !== undefined && before !== undefined) {
+    // A fill everyone else sees, unless the user's own changes end it.
+    await refuseChangingFilled(
+      transaction,
+      id,
+      fieldsChanged(before, after),
+      actor.user.id,
+      true,
+    );
+  }
+  if (wantsNoDraft(row)) return;
   const columns = await checking.peopleColumns();
   if (after === undefined) {
     // A removal is of someone live, since removing someone only drafted takes the draft back.
@@ -211,18 +220,13 @@ async function checkPerson(checking: Checking, row: Row): Promise<void> {
     );
     return;
   }
-  // A fill everyone else sees, not one the user is publishing.
-  if (
-    before !== undefined &&
-    (await hireDraftsNaming(transaction, "filledBy", [id], undefined))
-  ) {
-    await refuseChangingFilled(
-      transaction,
-      id,
-      fieldsChanged(before, after),
-      actor.user.id,
-    );
-  }
+  // Someone a fill adds has the values of the hire they fill, retired choices and all.
+  const had =
+    before ??
+    [...versions.hires.mine.keys()]
+      .map((hireId) => versionsOf(versions.hires, hireId).after)
+      .find((hire) => hire?.filledBy === id);
+  await checkDraftValues(transaction, actor, columns, after, had);
   await checkPersonChange({
     transaction,
     actor,
@@ -238,18 +242,13 @@ async function checkPerson(checking: Checking, row: Row): Promise<void> {
 // A planned hire as the user's draft makes it, or its removal, against it as it was before, and a
 // fill of it. Taking a draft back asks nothing of a hire.
 async function checkHire(checking: Checking, row: Row): Promise<void> {
-  if (wantsNoDraft(row)) return;
   const { transaction, actor, versions } = checking;
   const { tierOf } = versions.hires;
   const id = row.recordId;
   const { live, after, before } = versionsOf(versions.hires, id);
-  if (after === undefined) {
-    // A removal is of a hire live, since removing one only drafted takes the draft back.
-    await checkHireRemoval(transaction, actor, tierOf, id, before as Recorded);
-    return;
-  }
-  // A change of who fills it is the fill's own.
-  if (before !== undefined && after.filledBy === before.filledBy) {
+  // The user's own change of who fills the hire, which its fill's other fields go with.
+  const fills = Object.hasOwn(row.startedFrom, "filledBy");
+  if (after !== undefined && before !== undefined && !fills) {
     await refuseChangingFill(
       transaction,
       actor,
@@ -258,24 +257,52 @@ async function checkHire(checking: Checking, row: Row): Promise<void> {
       fieldsChanged(before, after),
     );
   }
+  if (wantsNoDraft(row)) return;
+  if (after === undefined) {
+    // A removal is of a hire live, since removing one only drafted takes the draft back.
+    await checkHireRemoval(
+      transaction,
+      actor,
+      tierOf,
+      id,
+      live,
+      before as Recorded,
+    );
+    return;
+  }
+  const columns = await checking.peopleColumns();
+  await checkDraftValues(transaction, actor, columns, after, before);
   await checkHireChange({
     transaction,
     actor,
-    columns: await checking.peopleColumns(),
     tierOf,
     id,
     live,
     hire: before,
     after,
   });
-  if (
-    typeof after.filledBy === "string" &&
-    after.filledBy !== before?.filledBy
-  ) {
-    // Whether the hire's state still means Open is checked when it is filled and approved, since a
-    // fill's own change of state can't be told here from one made before it. A hire only drafted
-    // to be added is refused before its version is read.
-    refuseUnfillable(live, before as Recorded);
+  const filler = after.filledBy;
+  if (!fills || typeof filler !== "string") return;
+  // Whether the hire's state still means Open is checked when it is filled and approved, since a
+  // fill's own change of state can't be told here from one made before it. A fill the user's own
+  // change replaces leaves the hire as it is live; one made since is refused.
+  const { filledBy: started } = row.startedFrom;
+  const replaced = typeof started === "string" && started === before?.filledBy;
+  refuseUnfillable(live, (replaced ? live : before) as Recorded);
+  const today = await checking.today();
+  await refuseFillingAllocated(transaction, id);
+  await refuseFillingInTeamDrafts(transaction, id, today, actor.user.id);
+  const person = (
+    await readLive(transaction, columns, { ids: [filler], asOf: today })
+  ).get(filler);
+  if (person !== undefined) {
+    await refuseFiller(
+      transaction,
+      { ...person, id: filler },
+      today,
+      actor.user.id,
+      id,
+    );
   }
 }
 

@@ -340,6 +340,28 @@ export function askedOfDraft(
   };
 }
 
+// Refuses a person's or planned hire's values as a change already made has them, against those they
+// had, as a request's are refused: a choice not offered, or a link to a record gone or a table the
+// editor doesn't see.
+export async function checkDraftValues(
+  transaction: Transaction,
+  editor: Actor,
+  columns: readonly ColumnInfo[],
+  after: Recorded,
+  before: Recorded | undefined,
+): Promise<void> {
+  const asked = askedOfDraft(columns, after, before);
+  checkedValues(
+    columns,
+    await choicesAskedFor(transaction, editor.user.id, [asked]),
+    asked.values,
+    before === undefined ? undefined : valuesOf(before),
+  );
+  await checkedColumnValues(transaction, editor, columns, {
+    linked: asked.linked,
+  });
+}
+
 // A person's or planned hire's values, by column, in only the columns the reader is shown.
 export const shownValuesOf = (record: Recorded, shows: Shows) => ({
   values: Object.fromEntries(

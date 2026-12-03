@@ -61,7 +61,16 @@ export async function checkTeamDraft(
   id: string,
   { live, team }: { live: Recorded | undefined; team: Recorded | undefined },
   after: Recorded,
-  { today, dayRefusals }: { today: string; dayRefusals: DayRefusals },
+  {
+    today,
+    dayRefusals,
+    everyone: read,
+  }: {
+    today: string;
+    dayRefusals: DayRefusals;
+    // Everyone the change names, where the caller has read them already.
+    everyone?: Everyone;
+  },
 ): Promise<void> {
   if (!same(after.name, team?.name)) {
     await refuseTakenName(transaction, String(after.name), id, actor.user.id);
@@ -78,19 +87,29 @@ export async function checkTeamDraft(
     (memberId) => days[memberId] !== wereDays[memberId],
   );
   const leadId = text(after.leadId);
-  const everyone = await readMembers(
-    transaction,
-    [
-      ...new Set([
-        ...added,
-        ...removed,
-        ...dated,
-        ...(leadId === null ? [] : [leadId]),
-      ]),
-    ],
-    today,
-    actor.user.id,
+  // Those whose day the change takes away, still joining or leaving.
+  const wasLive = membersOf(live);
+  const undated = Object.keys(wereDays).filter(
+    (memberId) =>
+      days[memberId] === undefined &&
+      members.includes(memberId) !== wasLive.includes(memberId),
   );
+  const everyone =
+    read ??
+    (await readMembers(
+      transaction,
+      [
+        ...new Set([
+          ...added,
+          ...removed,
+          ...dated,
+          ...undated,
+          ...(leadId === null ? [] : [leadId]),
+        ]),
+      ],
+      today,
+      actor.user.id,
+    ));
   checkMembers(actor, added, members, leadId, everyone);
   const dayOf = (memberId: string, from: string): MemberDay => ({
     teamId: id,
@@ -100,7 +119,7 @@ export async function checkTeamDraft(
   });
   // Those joining or leaving with no day of their own do so today.
   refusePlannedHireDays(
-    [...added, ...removed]
+    [...new Set([...added, ...removed, ...undated])]
       .filter((memberId) => days[memberId] === undefined)
       .map((memberId) => dayOf(memberId, today)),
     everyone,
