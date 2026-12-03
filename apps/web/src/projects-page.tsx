@@ -70,6 +70,7 @@ import {
 import {
   planColumnTable,
   type PlanColumnTable,
+  editsColumnsOn,
   planColumnTableOn,
   planPages,
   type ProjectsPageProps,
@@ -166,7 +167,7 @@ export function ProjectsPage({
   const settingsPending =
     (page.loadsStreams && streamsQuery.isPending) ||
     (page.loadsEffort && effortQuery.isPending);
-  const editsColumns = planned !== undefined && canEditColumns;
+  const editsColumns = editsColumnsOn(tab, canEditColumns);
   // Every list a new column could draw on; the plan holds only those columns already do.
   const listsToOffer = useQuery({
     ...listsQuery,
@@ -704,7 +705,7 @@ export function ProjectsPage({
         tab={tab}
         mode={mode}
         onMode={board?.onMode}
-        editsColumns={editsColumns}
+        canEditColumns={canEditColumns}
         canEdit={canEdit}
         show={view.show}
         columnsReady={query.isSuccess && listsToOffer.isSuccess}

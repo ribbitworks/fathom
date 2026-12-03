@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of a page heading's tabs at widths where they may not fit beside the title: the heading
-// keeps one line, or the title and the actions keep one line, the title cut short beside them, with
-// the tabs on one line of their own under both.
+// UI tests of a page heading's tabs at each width: beside the title on a wide window, and where they
+// may not fit there, the title and the actions keep one line, the title cut short beside them, with
+// the tabs on one line of their own under both, coming back beside the title as the window widens.
 
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -117,3 +117,63 @@ for (const tab of ["proposals", "projects"] as const) {
     });
   }
 }
+
+const wide = 1400;
+
+const tabsBeside = async (page: Page) => {
+  const lines = await headingLines(page);
+  return Math.abs(lines.tabsMiddle - lines.titleMiddle) < 1;
+};
+
+test(`keeps the tabs beside the title at ${String(wide)} pixels`, async ({
+  page,
+}) => {
+  // Given Projects' Proposals, with the sidebar open
+  // When the page opens on a wide window
+  await openTab(page, wide, "proposals");
+
+  // Then the tabs sit on the title's line
+  expect(await tabsBeside(page)).toBe(true);
+});
+
+test("brings the tabs back beside the title as the window widens again", async ({
+  page,
+}) => {
+  // Given Projects' Proposals on a window narrowed until the tabs take a line of their own
+  await openTab(page, wide, "proposals");
+  await page.setViewportSize({ width: 768, height: 800 });
+  await expect.poll(() => tabsBeside(page)).toBe(false);
+
+  // When the window widens back
+  await page.setViewportSize({ width: wide, height: 800 });
+
+  // Then the tabs go back beside the title
+  await expect.poll(() => tabsBeside(page)).toBe(true);
+});
+
+test("keeps the heading in place on every tab where one tab's actions need the tabs' line", async ({
+  page,
+}) => {
+  // Given Projects' Projects tab, at a width where Proposals' actions leave no room beside the tabs
+  await openTab(page, 1000, "projects");
+  // Its buttons show once the plan has loaded.
+  await expect(page.getByRole("button", { name: "New project" })).toBeVisible();
+  const panelTop = async () =>
+    (await box("The tab", page.getByRole("tabpanel"))).y;
+  const top = await panelTop();
+
+  // When Proposals is chosen, and then Projects again
+  await page.getByRole("tab", { name: "Proposals", exact: true }).click();
+  await expect(
+    page.getByRole("tab", { name: "Proposals", exact: true, selected: true }),
+  ).toBeVisible();
+  const onProposals = await panelTop();
+  await page.getByRole("tab", { name: "Projects", exact: true }).click();
+  await expect(
+    page.getByRole("tab", { name: "Projects", exact: true, selected: true }),
+  ).toBeVisible();
+
+  // Then the tab's content starts at the same place each time
+  expect(onProposals).toBe(top);
+  expect(await panelTop()).toBe(top);
+});

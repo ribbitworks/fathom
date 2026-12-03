@@ -545,6 +545,11 @@ export function ReleasesPage({
         // The tab is always one of the fixed tabs.
         // eslint-disable-next-line security/detect-object-injection
         action={newButtons[tab]}
+        // Each tab's button as a role that may add schedules sees it on some view of it.
+        tabActions={[
+          addsReleases && <Button>New release</Button>,
+          canEditStreams && <Button>New schedule</Button>,
+        ]}
       />
       <HeadingTabPanel id={tabsId} tab={tab}>
         {/* The tab is always one of the fixed tabs. */}

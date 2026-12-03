@@ -10,7 +10,6 @@ import { useLayoutEffect, useRef, useState } from "react";
 // the two.
 export const oneLineSpare = 24;
 
-// The width of boxes side by side with a gap between each.
 export function rowWidth(widths: readonly number[], gap: number): number {
   if (widths.length === 0) return 0;
   return (
@@ -35,23 +34,25 @@ const widthOf = (element: Element) => element.getBoundingClientRect().width;
 const gapOf = (element: Element) =>
   Number.parseFloat(getComputedStyle(element).columnGap) || 0;
 
-// The tabs' width side by side, however they are laid out now.
-function tabsWidth(tabs: HTMLElement): number {
-  const list = tabs.querySelector('[role="tablist"]');
-  if (list === null) return widthOf(tabs);
-  return rowWidth([...list.children].map(widthOf), gapOf(list));
-}
+// The tabs' width side by side, however they are laid out now. Only tabs in a tab list count: the box
+// around the tabs spans the whole heading once they are on their own line.
+const tabsWidth = (tabs: HTMLElement) =>
+  [...tabs.querySelectorAll('[role="tablist"]')].reduce(
+    (sum, list) => sum + rowWidth([...list.children].map(widthOf), gapOf(list)),
+    0,
+  );
 
-// The width the heading needs to hold all it holds on one line, each part at its whole width.
-function oneLineWidth(parts: HeadingElements): number {
-  const { heading, words, start, tabs, actions } = parts;
+// The width the heading needs to hold all it holds on one line, each part at its whole width, with
+// its actions as wide as `actionsWidth`.
+function oneLineWidth(parts: HeadingElements, actionsWidth: number): number {
+  const { heading, words, start, tabs } = parts;
   const startWidths = [...start.children].map((part) => {
     if (part.contains(words)) return widthOf(words);
     if (part === tabs) return tabsWidth(tabs);
     return widthOf(part);
   });
   return rowWidth(
-    [rowWidth(startWidths, gapOf(start)), widthOf(actions)],
+    [rowWidth(startWidths, gapOf(start)), actionsWidth],
     gapOf(heading),
   );
 }
@@ -60,52 +61,74 @@ interface HeadingElements {
   heading: HTMLElement;
   // The title's words, whose width is the title's whole width however it is cut short.
   words: HTMLElement;
-  // Holds the title, what is beside it and the tabs, all on one line.
   start: HTMLElement;
   tabs: HTMLElement;
-  actions: HTMLElement;
 }
 
-// Measured before the heading is first painted, so it never shows a line it then leaves, and again
-// whenever the heading or a part of it changes size.
-export function useTabsOnOwnLine(tabbed: boolean) {
+// Measured before the heading is first painted, so it never shows a line it then leaves, again
+// whenever the heading or a part of it changes size, and again when the title's words change, since
+// the box around them doesn't change size while the tabs are on their own line. The actions count at
+// the widest of every tab's and of all shown since the page opened, so switching tabs, or ticking
+// rows and then switching, never moves the tabs.
+export function useTabsOnOwnLine({
+  tabbed,
+  title,
+  marked,
+}: {
+  tabbed: boolean;
+  title: string;
+  marked: boolean;
+}) {
   const [onOwnLine, setOnOwnLine] = useState(false);
   const headingRef = useRef<HTMLDivElement>(null);
   const wordsRef = useRef<HTMLSpanElement>(null);
   const startRef = useRef<HTMLDivElement>(null);
   const tabsRef = useRef<HTMLDivElement>(null);
   const actionsRef = useRef<HTMLDivElement>(null);
+  const tabActionsRef = useRef<HTMLDivElement>(null);
+  const widestActions = useRef(0);
   useLayoutEffect(() => {
-    if (!tabbed) return;
-    // A tabbed heading draws every part.
-    const elements = {
-      heading: headingRef.current,
-      words: wordsRef.current,
-      start: startRef.current,
-      tabs: tabsRef.current,
-      actions: actionsRef.current,
-    } as HeadingElements;
+    const heading = headingRef.current;
+    const words = wordsRef.current;
+    const start = startRef.current;
+    const actions = actionsRef.current;
+    const tabActions = tabActionsRef.current;
+    const tabs = tabsRef.current;
+    if (
+      heading === null ||
+      words === null ||
+      start === null ||
+      actions === null ||
+      tabActions === null ||
+      tabs === null
+    )
+      return;
+    const elements: HeadingElements = { heading, words, start, tabs };
     const measure = () => {
-      const oneLine = oneLineWidth(elements);
-      setOnOwnLine((now) =>
-        tabsOnOwnLine(widthOf(elements.heading), oneLine, now),
+      widestActions.current = Math.max(
+        widestActions.current,
+        widthOf(actions),
+        widthOf(tabActions),
       );
+      const oneLine = oneLineWidth(elements, widestActions.current);
+      setOnOwnLine((now) => tabsOnOwnLine(widthOf(heading), oneLine, now));
     };
     measure();
     const observer = new ResizeObserver(measure);
     // Every part whose size can change, each tab too, such as a count in its name.
     for (const element of [
-      elements.heading,
-      elements.actions,
-      ...elements.start.children,
-      ...elements.tabs.querySelectorAll('[role="tablist"], [role="tab"]'),
+      heading,
+      actions,
+      tabActions,
+      ...start.children,
+      ...tabs.querySelectorAll('[role="tablist"], [role="tab"]'),
     ]) {
       observer.observe(element);
     }
     return () => {
       observer.disconnect();
     };
-  }, [tabbed]);
+  }, [tabbed, title, marked]);
   return {
     tabsOnOwnLine: tabbed && onOwnLine,
     headingRef,
@@ -113,5 +136,6 @@ export function useTabsOnOwnLine(tabbed: boolean) {
     startRef,
     tabsRef,
     actionsRef,
+    tabActionsRef,
   };
 }

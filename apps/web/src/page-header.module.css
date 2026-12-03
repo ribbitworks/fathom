@@ -9,6 +9,25 @@
   white-space: nowrap;
 }
 
+.heading {
+  position: relative;
+}
+
+/* Clipped, so the actions measured here never widen the page. */
+.outOfSight {
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.tabActions {
+  width: max-content;
+}
+
 /* Never wrapped beside the title: once they don't fit there, they take a line of their own. */
 .tabs {
   flex-shrink: 0;
