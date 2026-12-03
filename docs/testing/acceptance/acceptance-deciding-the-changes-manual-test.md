@@ -144,7 +144,7 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
       - `Fictional Gauge Alerts`, with **Type** "Feature" and **Made by** "Dara Finch as Feature Lead"
       - `Fictional Lamp Schedule` and `Fictional Tide Tables`, each with **Type** "Feature" and **Made by** "Ada Quill as Engineering Manager"
       - One with **Type** "Milestone" and **Made by** "Tomas Reed as Project Manager"
-      - One with **Type** "Release" and one with **Type** "Proposal", each with **Made by** "Priya Lund as Product Manager" and a grey **Needs another approver** box in its **Record** cell
+      - One whose **Record** starts "Fictional Spring", and `Fictional Harbour Bid`, each made by "Priya Lund as Product Manager" and followed by a grey **Needs another approver** box
   - **Notes:**
 
 - [ ] `B382` Tick the tick box of the row of `Fictional Gauge Alerts`.

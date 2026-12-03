@@ -95,20 +95,22 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
   // measured too, so one shown again fits what it holds.
   const [opened] = useState(() => ({ columns: allColumns, records }));
   const [longestText, setLongestText] = useState(() =>
-    longestTexts(opened.columns, opened.records),
+    longestTexts(opened.columns, opened.records, nameColumn),
   );
   const added = allColumns.filter(
     ({ key, cellChars }) => cellChars === undefined && !longestText.has(key),
   );
   if (added.length > 0) {
-    setLongestText(new Map([...longestText, ...longestTexts(added, records)]));
+    setLongestText(
+      new Map([...longestText, ...longestTexts(added, records, nameColumn)]),
+    );
   }
   // Measured in the font standing in while the app's fonts load, so measured again once they have.
   useEffect(() => {
     void charsFontsLoading()?.then(() => {
-      setLongestText(longestTexts(opened.columns, opened.records));
+      setLongestText(longestTexts(opened.columns, opened.records, nameColumn));
     });
-  }, [opened]);
+  }, [opened, nameColumn]);
   // Whether the table has columns out of view to either side: those to its left once scrolled
   // sideways, which the frozen columns' edge shows with a shadow, or else a fade, and those to its
   // right, which a fade shows.

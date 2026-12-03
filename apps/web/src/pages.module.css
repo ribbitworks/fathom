@@ -433,6 +433,14 @@ select.cellInput {
   border-collapse: separate;
 }
 
+/* On a phone, a name with its marks starts no wider than a name by itself, so part of the next column
+   still shows. */
+@media (max-width: 35.99em) {
+  .recordTable {
+    --widest-name: 24ch;
+  }
+}
+
 .recordTable > tbody > tr:not(:last-child) > :is(td, th) {
   border-bottom: var(--record-row-line-width) solid var(--table-border-color);
 }

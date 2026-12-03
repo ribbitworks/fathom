@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-11-28"
 ---
 
 # Manual Test: Drafts of People, Lists and Columns
@@ -307,7 +307,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `7DEE` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
-    - A row's **Record** starts "Sched".
+    - A row's **Record** reads `Scheduler Service`.
     - After it, a grey box reads "Needs another approver".
     - Its **Made by** reads "Project Manager".
   - **Notes:**

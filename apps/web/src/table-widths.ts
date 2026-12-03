@@ -24,10 +24,12 @@ import { valueOrStandIn } from "./table-view.ts";
 import { textChars } from "./text-width.ts";
 
 const widestChars = 30;
-// A table's name column starts as wide as its longest name with that name's marks, but no wider than
-// most full names, so the columns after it get the room; a longer name is cut short, and the column
-// can be made wider. A short name still leaves room for a box after it, such as Built in.
+// A table's name column starts as wide as its longest name, but no wider than most full names, so the
+// columns after it get the room; a longer name is cut short, and the column can be made wider. A name
+// with marks has more room, so a box never leaves too little of it to tell it apart, but not on a
+// phone, where the styles hold it to a name's own. A short name still leaves room for a box after it.
 const widestNameChars = 24;
+const widestMarkedNameChars = 34;
 const narrowestNameChars = 12;
 
 // A row's slot before its first value: the record's marks, then the first value's dot, which hangs
@@ -80,12 +82,16 @@ function longestIn<Rec extends GridRecord>(
   column: Column<Rec>,
   records: readonly Rec[],
   measure: (text: string) => number,
+  widestWords: number,
 ): LongestText {
   const kind = kindOf(column);
   const ownWidth = kind.measured ? 0 : kind.width(column, 0);
   const longest = { first: 0, later: 0, fitting: 0 };
   for (const record of records) {
-    const words = measure(shown(column, valueOrStandIn(column, record)));
+    const words = Math.min(
+      measure(shown(column, valueOrStandIn(column, record))),
+      widestWords,
+    );
     const marked =
       words +
       colourChars(column, record) +
@@ -108,22 +114,34 @@ function longestIn<Rec extends GridRecord>(
 }
 
 // The longest each column's cells hold, among every record the table holds, so the widths never
-// depend on the search or filters a page opens with, measured as drawn. A column set in characters
-// needs none.
+// depend on the search or filters a page opens with, measured as drawn. A name counts no more than
+// its limit, so its marks alone take it further. A column set in characters needs none.
 export function longestTexts<Rec extends GridRecord>(
   columns: readonly Column<Rec>[],
   records: readonly Rec[],
+  nameColumn?: string,
   measure: (text: string) => number = textChars,
 ): Map<string, LongestText> {
   return new Map(
     columns
       .filter((column) => column.cellChars === undefined)
-      .map((column) => [column.key, longestIn(column, records, measure)]),
+      .map((column) => [
+        column.key,
+        longestIn(
+          column,
+          records,
+          measure,
+          column.key === nameColumn ? widestNameChars : Infinity,
+        ),
+      ]),
   );
 }
 
-function nameCellChars(longest: number): number {
-  return Math.max(narrowestNameChars, Math.min(longest, widestNameChars));
+function nameCellChars(column: AnyColumn, longest: number): number {
+  const widest = kindOf(column).measured
+    ? widestMarkedNameChars
+    : widestNameChars;
+  return Math.max(narrowestNameChars, Math.min(longest, widest));
 }
 
 const headerChars = (header: number) =>
@@ -144,7 +162,7 @@ export function columnWidth(
     );
   const cells =
     name && column.cellChars === undefined
-      ? nameCellChars(fits)
+      ? nameCellChars(column, fits)
       : Math.min(fits, widestChars);
   const header = Math.min(
     Math.max(
@@ -278,10 +296,15 @@ function roomBeside(
 // The width a column starts at in CSS: to fit its cells' characters and its header's, or, when set,
 // in pixels.
 function startingWidth(column: PlacedColumn, controls: number): string {
-  const { width, set } = column;
+  const { width, set, name } = column;
   if (set !== undefined) return `${String(set)}px`;
+  const cells = `${String(width.cells)}ch`;
+  const held =
+    name && width.cells > widestNameChars
+      ? `min(${cells}, var(--widest-name, ${cells}))`
+      : cells;
   return `calc(${[
-    `max(${String(width.cells)}ch, ${String(width.header)} * ${String(headerCharScale)}ch + ${String(headerMarksChars)}ch)`,
+    `max(${held}, ${String(width.header)} * ${String(headerCharScale)}ch + ${String(headerMarksChars)}ch)`,
     cellSides,
     ...roomBeside(column, controls),
   ].join(" + ")})`;

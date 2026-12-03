@@ -65,7 +65,13 @@ describe("how wide a column starts", () => {
   });
 
   it("starts a name column narrower, so the columns after it get the room", () => {
-    expect(columnWidth(text, holding(60), { name: true }).cells).toBe(24);
+    const name = nameColumn(gadgetColumns([], [], []));
+    const longest = longestTexts(
+      [name],
+      [gadget("a", { name: "N".repeat(60) })],
+      "name",
+    );
+    expect(columnWidth(name, longest, { name: true }).cells).toBe(24);
   });
 
   it("starts a name column as wide as its longest name", () => {
@@ -76,28 +82,65 @@ describe("how wide a column starts", () => {
     expect(columnWidth(text, holding(5), { name: true }).cells).toBe(12);
   });
 
-  it("starts a name column as wide as a name with its own marks up to 24 characters, the row's slot beside them", () => {
-    const name: Column<Gadget, GadgetChange> = {
-      ...nameColumn(gadgetColumns([], [], [])),
-      trailingChars: () => 6,
-    };
-    const longest = longestTexts(
-      [name],
-      [gadget("a", { name: "Backend engineer 2" })],
-    );
-    expect(
-      columnWidth(name, longest, { first: true, name: true }),
-    ).toMatchObject({ cells: 24, cutBy: 0 });
-    const widths = tableWidths(
-      placedColumns([name], {
-        longestText: longest,
+  describe("with marks of a name's own", () => {
+    const widthsFor = (name: string, marks: number) => {
+      const column: Column<Gadget, GadgetChange> = {
+        ...nameColumn(gadgetColumns([], [], [])),
+        trailingChars: () => marks,
+      };
+      const placed = placedColumns([column], {
+        longestText: longestTexts([column], [gadget("a", { name })], "name"),
         nameColumn: "name",
         liveBeside: () => undefined,
         setWidthOf: () => undefined,
-      }),
-      { actions: true, controls: 2 },
-    ).table as Record<string, string>;
-    expect(widths["--column-width-0"]).toContain(`${String(rowSlotChars)}ch`);
+      });
+      const { table } = tableWidths(placed, { actions: true, controls: 2 });
+      return {
+        cells: placed[0]?.width.cells,
+        drawn: (table as Record<string, string>)["--column-width-0"],
+      };
+    };
+
+    it("starts a name column as wide as both, the row's slot beside them", () => {
+      const { cells, drawn } = widthsFor("Backend engineer 2", 6);
+      expect(cells).toBe(24);
+      expect(drawn).toContain(`${String(rowSlotChars)}ch`);
+    });
+
+    it("gives a name and its marks more room than a name by itself, up to a limit", () => {
+      expect(widthsFor("Fictional Person Name", 8).cells).toBe(29);
+      expect(widthsFor("Fictional Person Name", 20).cells).toBe(34);
+    });
+
+    it("gives a mark its own room only, however long the name", () => {
+      expect(widthsFor("N".repeat(60), 2).cells).toBe(26);
+    });
+
+    it("keeps to the limit of a name by itself on a phone, which the styles set", () => {
+      expect(widthsFor("Fictional Person Name", 20).drawn).toContain(
+        "max(min(34ch, var(--widest-name, 34ch)),",
+      );
+      expect(widthsFor("Fictional Person Name", 0).drawn).toContain(
+        "max(21ch,",
+      );
+    });
+  });
+
+  it("starts a name column of choices no wider than a name by itself", () => {
+    const long = "A fictional choice of many words";
+    const [choice] = gadgetColumns(
+      [colour],
+      [
+        {
+          ...colours,
+          choices: [{ id: long, label: long, description: "", retired: false }],
+        },
+      ],
+      [colour.id],
+    );
+    expect(choice && columnWidth(choice, new Map(), { name: true }).cells).toBe(
+      24,
+    );
   });
 
   it("keeps a name column set in characters to them", () => {
@@ -281,6 +324,7 @@ describe("whether a column's values are cut", () => {
           longestTexts(
             [project],
             [gadget("a", { values: { [colour.id]: [long] } })],
+            undefined,
             drawnNarrower,
           ),
         ).cutBy,
