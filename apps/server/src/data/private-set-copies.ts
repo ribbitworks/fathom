@@ -38,9 +38,9 @@ export async function partOpenSets(
   userId: string,
   gone: readonly Row[],
 ): Promise<StoredChange[]> {
-  if (gone.length === 0) return [];
   const goneKeys = new Set(gone.map(changeKey));
-  // Only the change sets that changed a record gone.
+  // Only the change sets that changed a record gone; there is always one, as only a maker with a
+  // record gone is withdrawn.
   const touching = transaction
     .selectDistinct({ id: changes.changeSetId })
     .from(changes)
