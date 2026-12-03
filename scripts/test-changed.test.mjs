@@ -18,6 +18,7 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 import {
+  reachedThroughShared,
   readWorkspace,
   runTests,
   testsFor,
@@ -318,6 +319,35 @@ describe("choosing the tests a change can affect", () => {
   });
 });
 
+describe("the packages a change reaches only through what both apps use", () => {
+  const left = (...paths) => reachedThroughShared(testsFor(paths));
+  const shared = "packages/shared/src/drafts.ts";
+
+  it("are those it isn't in", () => {
+    assert.deepEqual(left(shared), [
+      "apps/server",
+      "apps/web",
+      "packages/fixtures",
+      "packages/seed",
+    ]);
+  });
+
+  it("leave out one reached another way too, as the seed data is by the server", () => {
+    assert.deepEqual(left("apps/server/src/config.ts", shared), [
+      "apps/web",
+      "packages/fixtures",
+    ]);
+  });
+
+  it("are none where different files reach each app", () => {
+    for (const other of [
+      "packages/db/src/history.ts",
+      "packages/test-utils/src/postgres.ts",
+    ])
+      assert.deepEqual(left("apps/web/src/app.tsx", other), []);
+  });
+});
+
 describe("reading the workspace", () => {
   it("names each package's dependencies within it by folder, and whether it has tests", () => {
     const manifests = [
@@ -390,6 +420,7 @@ describe("the command's arguments", () => {
         covered: ["apps/web/src/app.tsx"],
       },
       checkTypes: true,
+      unitAlone: false,
     });
     assert.deepEqual(calls, [{ uncommitted: false }]);
   });
@@ -407,6 +438,7 @@ describe("the command's arguments", () => {
           covered: [],
         },
         checkTypes: true,
+        unitAlone: false,
       },
     );
     assert.deepEqual(calls, [{ uncommitted: true }]);

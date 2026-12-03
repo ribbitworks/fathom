@@ -253,6 +253,10 @@ export function serveTestDatabases(
   prepare: (migrator: ConnectionSettings) => Promise<void>,
 ): (project: TestProject) => Promise<() => Promise<void>> {
   return async (project) => {
+    // A run leaving out the tests that use one needs no server, nor a container runtime.
+    if (process.env.FATHOM_TEST_DATABASES === "none") {
+      return () => Promise.resolve();
+    }
     const passwords: Passwords = {
       superuser: randomBytes(32).toString("hex"),
       migrator: randomBytes(32).toString("hex"),

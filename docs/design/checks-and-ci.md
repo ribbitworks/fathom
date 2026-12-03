@@ -34,6 +34,7 @@ flowchart TD
 - **Imports:** a source file's tests are those that import it, directly or through other files, in its package and every package that depends on it.
 - **A changed or removed test** counts as a change to the source file of the same name beside it. For a widely imported file, its importing tests can be most of a package's tests.
 - **A Help page** in `docs/help/`, or a diagram in `docs/help/diagrams/`, isn't documentation alone, since Help is built into the web app. It stands for `apps/web/src/help-pages.ts`, which gathers the Help pages.
+- **Tests that need a database** are left out of a package reached only through one both apps use, and everywhere with `--unit`, as [The Changed Tests](#the-changed-tests) sets out.
 - **Not by import:** tests that reach code other than by importing it, such as building the web app, run in `pnpm check`.
 - **The scripts' own code:** a change to the scripts' Node.js modules or a file in `.github/` runs the script tests alone, with no type check, since no package reads them and the type check covers the packages alone. Container tests run under `pnpm test:containers` instead.
 - **Still every test:** a shell script, since the packages' tests run some, such as `scripts/lib.sh`, and the scripts that start the package tests, such as `scripts/package-tests.mjs`.
@@ -61,7 +62,7 @@ flowchart TD
 
 ## Before a Pull Request
 
-While working, run `pnpm test:changed`, or `pnpm lint:md` for documentation alone, as [Development Setup](development-setup.md#checks-and-tests) describes. `pnpm check:push`, which adds the linters, is optional, since GitHub runs the full check. A check may wait its turn first; see [Sharing the Machine](#sharing-the-machine). This chart is part of [The Whole Path](#the-whole-path).
+Run `pnpm test:changed --unit` after each round of work, then `pnpm test:changed` before a push, or `pnpm lint:md` for documentation alone, as [Development Setup](development-setup.md#checks-and-tests) describes. `pnpm check:push`, which adds the linters, is optional, since GitHub runs the full check. A check may wait its turn first; see [Sharing the Machine](#sharing-the-machine). This chart is part of [The Whole Path](#the-whole-path).
 
 ```mermaid
 flowchart TD
@@ -86,7 +87,7 @@ flowchart TD
     Rebased -- Yes --> Push["git push, then gh pr create for a new pull request"]
 ```
 
-- **When:** these checks run before the code review, and again after each round of fixes, from a review or from the maintainer's feedback.
+- **When:** these checks run before the code review and before a push. Each round of fixes, from a review or from the maintainer's feedback, runs `pnpm test:changed --unit`.
 - **UI tests:** a change that alters a form's behaviour also runs `pnpm test:ui`. Neither `pnpm check:push` nor the Check workflow runs it, as [ADR 0013](../adr/0013-ui-tests.md) sets out.
 - **Help pages:** a change to a Help page isn't documentation alone, since Help is built into Fathom, so it runs `pnpm test:changed`, and every check on GitHub.
 
@@ -167,7 +168,7 @@ This chart is part of [The Local Check](#the-local-check), which also draws the 
 - **Waiting:** copies take their turns in the order they asked. A copy that has to wait says so straight away, naming the processes and folders that hold the turns, and how many copies asked first.
 - **A check started by a check,** such as `pnpm test:changed` within `pnpm check:push`, uses the turn its check holds.
 - **Cores:** each copy holding a turn sizes its workers for every core, as a check on GitHub does, and shares them with the other copy holding one.
-- **Workers:** each package's tests use a share of the cores, leaving two free for the development servers. Four packages have long-running tests: the web app, the server, the database and the seed data. The cores are shared among those of the four a run tests, by how much work each has, so on 18 cores the web app's tests alone get 16 workers, and when all four run the server gets 8, the web app 5, the seed data 2 and the database 1. A package that starts test databases gets at most 12, the most measured. `VITEST_MAX_WORKERS` sets the number instead.
+- **Workers:** each package's tests use a share of the cores, leaving two free for the development servers. Four packages have long-running tests: the web app, the server, the database and the seed data. The cores are shared among those of the four a run tests with their database tests, by how much work each has, so on 18 cores the web app's tests alone get 16 workers, and when all four run the server gets 8, the web app 5, the seed data 2 and the database 1. A package that starts test databases gets at most 12, the most measured. `VITEST_MAX_WORKERS` sets the number instead.
 - **Side by side:** `pnpm test:changed` runs the script tests and the type check beside the package tests, and leaves them two more cores, so the web app's tests alone get 14 workers there.
 - **Measured:**
   - **Workers:** the web app's tests took 106 seconds with 4 workers and 47 with 16. The server's took 224 seconds with 4 and 142 with 12, using about 2.5 cores at 4. The script tests took 29 seconds on about 1.3 cores, and the type check 5 on 1.7.
@@ -323,9 +324,12 @@ flowchart TD
     Whole -- No --> Imported
     WholePackages --> Imported{"Is any path a script in a package's src folder, or a Help page?"}
     Imported -- Yes --> Related["vitest related: the tests importing those files, in the packages that hold or depend on them and haven't run whole, measuring the coverage of the changed source files alone"]
+    Related --> SharedAlone{"Is a package reached only through one both apps use, or is --unit given?"}
+    SharedAlone -- Yes --> UnitAlone["Its tests that need a database are left out; with --unit, coverage is shown, not checked"]
+    SharedAlone -- No --> InTime
+    UnitAlone --> InTime
     Imported -- No --> InTime{"Did each pnpm step end within FATHOM_CHECK_JOB_SECONDS, 1,800 seconds unless set?"}
     Everything --> InTime
-    Related --> InTime
     InTime -- No --> TooLong["The step and every process it started are stopped, naming it, and it fails"]
     TooLong --> Outcome
     InTime -- Yes --> Outcome{"Did every run pass, coverage and the type check included?"}
@@ -334,6 +338,10 @@ flowchart TD
 ```
 
 - **A removed file** runs nothing of its own, since whatever imported it changed too.
+- **Tests that need a database** are told from unit tests by what they import, in `scripts/database-tests.mjs`.
+  - **With `--unit`:** they are left out, coverage is shown without being checked, and the web app's tests get the cores they'd have used.
+  - **After a change both apps use,** such as one in `packages/shared`, they are left out of each package the change isn't in, and the run says so. The change reaches nearly every test, and GitHub's check runs them all.
+  - **Measured:** every package's unit tests took 201 seconds beside other copies' checks, the server's 17 to 56 of them, where its tests with a database take 4 to 14 minutes.
 
 ### The Security Report
 

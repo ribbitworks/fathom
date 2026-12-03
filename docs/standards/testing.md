@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/code-review.md", "docs/standards/typescript.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Testing Standards
@@ -147,11 +147,17 @@ Run tests only through Fathom's own commands, never the underlying tools directl
 
 [Checks and CI](../design/checks-and-ci.md) sets out what each change runs, before its pull request and on GitHub.
 
+### The Levels
+
+- **Each round of work:** `pnpm test:changed --unit`, the unit tests a change can affect and the type check, in a few minutes at most. It shows coverage without checking it, since a file may be covered by tests that need a database.
+- **Before a push:** `pnpm test:changed`, the tests a change can affect, holding each changed file to 100% coverage. After a change to a package both apps use, the packages the change isn't in run their unit tests alone.
+- **On GitHub:** the full suite, on every push to a pull request and in the merge queue.
+
 ### The Commands
 
 - **`pnpm check`:** the full suite, side by side, then each one's result and time. It runs ESLint, the Prettier formatting check, type checking, Markdown, shell and licence linting, and the duplicate-code check. It also runs Renovate's validation of `renovate.json` when it has changed, the script tests, the unit, integration, access control and security tests, and the build-time security scans.
 - **`pnpm check:push`:** the tests and linters a change can affect, side by side, as [Checks and CI § The Local Check](../design/checks-and-ci.md#the-local-check) sets out.
-- **`pnpm test:changed`:** the tests a change can affect, and the type check, committed or not, as [Checks and CI](../design/checks-and-ci.md#what-a-change-runs) sets out. With `--uncommitted`, it counts only the work not yet committed, for small rounds of fixes after a commit on a long branch.
+- **`pnpm test:changed`:** the tests a change can affect, and the type check, committed or not, as [Checks and CI](../design/checks-and-ci.md#what-a-change-runs) sets out. With `--uncommitted`, it counts only the work not yet committed, for small rounds of fixes after a commit on a long branch. With `--unit`, it leaves out the tests that need a database.
 - **`pnpm test:containers`:** the container tests.
 - **`pnpm test:ui`:** the UI tests, in a real browser, against the copy's development server, after reseeding its fictional data. Start the server with `pnpm dev` first.
 

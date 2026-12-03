@@ -97,6 +97,69 @@ describe("running the tests chosen", () => {
     assert.equal(await runTests(tests, failingCoverage), false);
   });
 
+  describe("leaving out tests that need a database", () => {
+    const needingDatabase = (folder) =>
+      folder === "apps/server" ? ["src/people.test.ts"] : [];
+    const shared = "packages/shared/src/views.ts";
+    const ranWith = async (context, tests, more = {}) => {
+      const log = context.mock.method(console, "log", () => undefined);
+      const { steps, ...options } = recorder({ packagesPass: true });
+      await runTests(
+        { kind: "packages", whole: [], covered: [], ...tests },
+        { ...options, needingDatabase, ...more },
+      );
+      return {
+        packages: steps.filter((step) => step.startsWith("packages")),
+        said: log.mock.calls.map(({ arguments: [line] }) => line).join("\n"),
+      };
+    };
+
+    it("leaves them out of a package a change to what both apps use isn't in, and says so", async (context) => {
+      const { packages, said } = await ranWith(context, {
+        related: ["apps/server", "apps/web", "packages/shared"],
+        files: [shared],
+      });
+
+      assert.deepEqual(packages, [
+        `packages --filter ./apps/server --parallel --no-bail exec vitest related --run --passWithNoTests --exclude=src/people.test.ts ${root}/${shared} 1`,
+        `packages --filter ./apps/web --filter ./packages/shared --parallel --no-bail exec vitest related --run --passWithNoTests ${root}/${shared} 1`,
+      ]);
+      assert.match(
+        said,
+        /Leaving out the tests of apps\/server that need a database, which GitHub's check runs/u,
+      );
+    });
+
+    it("keeps them where the change is in the package, or reaches one app alone", async (context) => {
+      for (const tests of [
+        {
+          related: ["apps/server", "apps/web"],
+          files: [shared, "apps/server/src/people.ts"],
+        },
+        { related: ["apps/server"], files: ["packages/db/src/history.ts"] },
+      ]) {
+        const { packages } = await ranWith(context, tests);
+        assert.ok(packages.every((step) => !step.includes("--exclude")));
+      }
+    });
+
+    it("leaves them all out when asked for the unit tests alone, showing coverage without checking it", async (context) => {
+      const { packages } = await ranWith(
+        context,
+        {
+          related: ["apps/server"],
+          files: ["apps/server/src/people.ts"],
+          covered: ["apps/server/src/people.ts"],
+        },
+        { unitAlone: true },
+      );
+
+      assert.equal(packages.length, 1);
+      assert.match(packages[0], /--coverage\.thresholds=false/u);
+      assert.match(packages[0], /--exclude=src\/people\.test\.ts/u);
+    });
+  });
+
   it("runs only the script tests, checking no types, when no package has tests to run", async (context) => {
     context.mock.method(console, "log", () => undefined);
     const { steps, ...options } = recorder();

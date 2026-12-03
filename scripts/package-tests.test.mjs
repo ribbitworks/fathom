@@ -138,6 +138,8 @@ describe("running package tests", () => {
     assert.equal(workersFor("apps/web", 18, both), 6);
     assert.equal(workersFor("packages/shared", 18, both), 1);
     assert.equal(workersFor("packages/shared", 18, ["packages/shared"]), 16);
+    // One left out of those running long takes as little as the least.
+    assert.equal(workersFor("apps/server", 18, ["apps/web"]), 3);
   });
 
   it("gives a package starting test databases no more workers than were measured", () => {

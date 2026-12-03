@@ -2,7 +2,7 @@
 
 // Runs the tests a change can affect, checking the coverage of the source files changed, as the
 // Testing Standards' Running Tests sets out. Usage: node scripts/test-changed.mjs [--uncommitted]
-// [--without-types]
+// [--unit] [--without-types]
 
 import { existsSync } from "node:fs";
 import { availableParallelism } from "node:os";
@@ -11,6 +11,7 @@ import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { inCheckTurn } from "./check-turn.mjs";
 import { changedPaths } from "./changed-paths.mjs";
+import { databaseTests } from "./database-tests.mjs";
 import { runPackageTests, runPnpm } from "./package-tests.mjs";
 import { packageGroups, workspaceManifests } from "./workspace.mjs";
 
@@ -188,8 +189,9 @@ export function testsFor(
 }
 
 // The tests to run for the command's arguments, with --uncommitted counting only the work not yet
-// committed, and whether to check the types too, unless --without-types says another job does, as
-// the check before a push's own does. Throws on an unknown argument.
+// committed; whether to check the types too, unless --without-types says another job does, as the
+// check before a push's own does; and whether to run the unit tests alone, with --unit. Throws on an
+// unknown argument.
 export function testsForArguments(
   args,
   listChanged = changedPaths,
@@ -199,12 +201,14 @@ export function testsForArguments(
     args,
     options: {
       uncommitted: { type: "boolean", default: false },
+      unit: { type: "boolean", default: false },
       "without-types": { type: "boolean", default: false },
     },
   });
   return {
     tests: choose(listChanged({ uncommitted: values.uncommitted })),
     checkTypes: !values["without-types"],
+    unitAlone: values.unit,
   };
 }
 
@@ -228,38 +232,61 @@ function coverageArguments(folder, covered) {
     : [...coverage, ...own.map((path) => `--coverage.include=${path}`)];
 }
 
+// Vitest's option for a run whose tests are all left out.
+const passing = "--passWithNoTests";
+
 // Runs Vitest's command in the packages, side by side, on these files if any, with the coverage
 // arguments each is given: those given the same together, so each run checks its own files. Says
 // whether all passed.
 async function inPackages(
   folders,
-  { command, files = [], coverageFor, runPackages, environment, sharing },
+  {
+    command,
+    files = [],
+    coverageFor,
+    leftOutOf = () => [],
+    runPackages,
+    environment,
+    sharing,
+  },
 ) {
   const runs = new Map();
   for (const folder of folders) {
-    const given = coverageFor(folder);
+    const leftOut = leftOutOf(folder).map((path) => `--exclude=${path}`);
+    const given = [
+      ...coverageFor(folder),
+      ...(leftOut.length > 0 && !command.includes(passing) ? [passing] : []),
+      ...leftOut,
+    ];
     const key = given.join(" ");
     runs.set(key, {
+      withoutDatabases: leftOut.length > 0,
       coverage: given,
       folders: [...(runs.get(key)?.folders ?? []), folder],
     });
   }
   // Every run ends before the group does; one that threw throws for the group, once all have ended.
   const ended = await Promise.allSettled(
-    [...runs.values()].map(({ coverage: given, folders: some }) =>
-      runPackages(
-        [
-          ...filtersFor(some),
-          "--parallel",
-          "--no-bail",
-          "exec",
-          "vitest",
-          ...command,
-          ...given,
-          ...files,
-        ],
-        { environment, ...sharing },
-      ),
+    [...runs.values()].map(
+      ({ coverage: given, folders: some, withoutDatabases }) =>
+        runPackages(
+          [
+            ...filtersFor(some),
+            "--parallel",
+            "--no-bail",
+            "exec",
+            "vitest",
+            ...command,
+            ...given,
+            ...files,
+          ],
+          {
+            environment: withoutDatabases
+              ? { ...environment, FATHOM_TEST_DATABASES: "none" }
+              : environment,
+            ...sharing,
+          },
+        ),
     ),
   );
   const thrown = ended.find((result) => result.status === "rejected");
@@ -267,6 +294,30 @@ async function inPackages(
   return ended.every(
     (result) => result.status === "fulfilled" && result.value === true,
   );
+}
+
+const apps = ["apps/server", webApp];
+
+// The packages a change reaches only through packages both apps use, such as packages/shared, which
+// nearly every test imports: they run their unit tests alone, and GitHub the rest.
+export function reachedThroughShared(tests, workspace = readWorkspace()) {
+  const reachedBy = new Map(
+    tests.files
+      .map(packageOf)
+      .map((owner) => [owner, withDependents([owner], workspace)]),
+  );
+  return tests.related.filter((folder) => {
+    const through = [...reachedBy].filter(([, reached]) => reached.has(folder));
+    return (
+      through.length > 0 &&
+      through.every(
+        ([owner, reached]) =>
+          owner !== folder &&
+          !apps.includes(owner) &&
+          apps.every((app) => reached.has(app)),
+      )
+    );
+  });
 }
 
 // The cores the script tests and the type check take beside the package tests: measured at 1.3 and
@@ -281,9 +332,11 @@ export async function runTests(
   tests,
   {
     checkTypes = true,
+    unitAlone = false,
     inTurn = inCheckTurn,
     run = runPnpm,
     runPackages = runPackageTests,
+    needingDatabase = databaseTests,
     root = process.cwd(),
     cores = availableParallelism(),
   } = {},
@@ -306,23 +359,43 @@ export async function runTests(
       console.log("==> Checking the types");
       parts.push(["Types", run(["typecheck"], environment)]);
     }
+    const tested = [...tests.whole, ...tests.related];
+    const unitAloneIn = unitAlone ? tested : reachedThroughShared(tests);
+    const leftOutOf = (folder) =>
+      unitAloneIn.includes(folder) ? needingDatabase(folder, root) : [];
+    // A package without its database tests has little to run, so the rest share its cores.
     const sharing = {
-      running: [...tests.whole, ...tests.related],
+      running: tested.filter((folder) => leftOutOf(folder).length === 0),
       cores: cores - coresBeside,
     };
+    const shortened = unitAloneIn.filter(
+      (folder) => leftOutOf(folder).length > 0,
+    );
+    if (shortened.length > 0)
+      console.log(
+        `==> Leaving out the tests of ${shortened.join(", ")} that need a database, which GitHub's check runs`,
+      );
+    // Tests left out may cover a changed file alone, so its coverage is shown, not checked.
+    const coverageShown = (given) =>
+      unitAlone && given.length > 0
+        ? [...given, "--coverage.thresholds=false"]
+        : given;
     const covering = tests.covered.join(", ");
     if (covering !== "")
-      console.log(`==> Checking the coverage of ${covering}`);
+      console.log(
+        `==> ${unitAlone ? "Showing" : "Checking"} the coverage of ${covering}`,
+      );
     if (tests.whole.length > 0) {
       console.log(
-        `==> Every test of ${tests.whole.join(", ")}, with all their coverage`,
+        `==> Every ${unitAlone ? "unit " : ""}test of ${tests.whole.join(", ")}, with all their coverage`,
       );
       // Settings, dependencies or files outside the source can change any file's coverage.
       parts.push([
         `Every test of ${tests.whole.join(", ")}`,
         inPackages(tests.whole, {
           command: ["run"],
-          coverageFor: () => coverage,
+          coverageFor: () => coverageShown(coverage),
+          leftOutOf,
           runPackages,
           environment,
           sharing,
@@ -336,9 +409,11 @@ export async function runTests(
       parts.push([
         `The importing tests of ${tests.related.join(", ")}`,
         inPackages(tests.related, {
-          command: ["related", "--run", "--passWithNoTests"],
+          command: ["related", "--run", passing],
           files: tests.files.map((file) => resolve(root, file)),
-          coverageFor: (folder) => coverageArguments(folder, tests.covered),
+          coverageFor: (folder) =>
+            coverageShown(coverageArguments(folder, tests.covered)),
+          leftOutOf,
           runPackages,
           environment,
           sharing,
@@ -378,8 +453,8 @@ if (
     process.exit(2);
   }
   try {
-    const { tests, checkTypes } = chosen;
-    process.exit((await runTests(tests, { checkTypes })) ? 0 : 1);
+    const { tests, ...options } = chosen;
+    process.exit((await runTests(tests, options)) ? 0 : 1);
   } catch (error) {
     console.error(
       `error: ${error instanceof Error ? error.message : String(error)}`,
