@@ -213,12 +213,16 @@ interface OtherKind {
 }
 
 // A column goes with its table's records, so it is named to those who see them.
-const readsColumn = (actor: Actor, versions: Versions, id: string) =>
-  holds(
-    columnTablePolicies[
-      columnTableOf(versionOf(versions, "field", id)?.tableName)
-    ].viewNeeds,
-  )(actor);
+// A column is read by a role that sees its table, and, for one linking to another table, that table
+// too.
+const readsColumn = (actor: Actor, versions: Versions, id: string) => {
+  const column = versionOf(versions, "field", id);
+  return (
+    holds(columnTablePolicies[columnTableOf(column?.tableName)].viewNeeds)(
+      actor,
+    ) && seesLinksTo(actor.permissions, column?.linkedTable)
+  );
+};
 
 // Who reads each kind of draft kept outside the plan's records, and how a change to one is named to
 // a role that doesn't, since the change may have been made under another role.
@@ -268,8 +272,9 @@ export function subjectOf(versions: Versions, row: Row, actor: Actor): string {
   if (isRecordType(row.recordType)) {
     return recordSubject(versions.records, row.recordType, id, actor);
   }
-  const other = otherKindOf.get(row.recordType) ?? unknownKind;
-  if (!other.reads(actor, versions, id)) return other.unseen;
+  if (!readsChange(versions, row, actor)) {
+    return (otherKindOf.get(row.recordType) ?? unknownKind).unseen;
+  }
   if (row.recordType === "person") {
     return String(versionOf(versions, "person", id)?.preferredName);
   }
@@ -300,12 +305,7 @@ export function subjectOf(versions: Versions, row: Row, actor: Actor): string {
   if (row.recordType === "choice-order") {
     return `the new order for ${listName(id)}`;
   }
-  const column = versionOf(versions, "field", id);
-  // A column linking to a table the role doesn't see is named as one it doesn't read.
-  if (!seesLinksTo(actor.permissions, column?.linkedTable)) {
-    return other.unseen;
-  }
-  return `the column ${String(column?.name)}`;
+  return `the column ${String(versionOf(versions, "field", id)?.name)}`;
 }
 
 export const orders = new Set(["choice-order"]);

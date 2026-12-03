@@ -41,6 +41,7 @@ import { refuseFeatureFieldChanges } from "./feature-field-editors.ts";
 import { milestonesOf } from "./project-kinds.ts";
 import { text } from "./reporting.ts";
 import {
+  checkPlanColumns,
   columnReads,
   type ColumnReads,
   columnValuesAsked,
@@ -225,6 +226,23 @@ const refuseNewOwnersUnseen = (
     maker,
     requests.flatMap(({ ownerId }) => (ownerId === null ? [] : [ownerId])),
   );
+// Refuses a proposal as a draft makes it, against the proposal before it, as proposalRecord
+// refuses a request: a status not offered unless it had it, its values in Proposals' columns, or a
+// new owner who isn't one of People as the actor sees them.
+export async function checkProposalDraft(
+  transaction: Transaction,
+  reads: ColumnReads,
+  after: Recorded,
+  before: Recorded | undefined,
+): Promise<void> {
+  await reads.choices.status(
+    "proposal-statuses",
+    String(after.statusId),
+    before?.statusId,
+  );
+  await checkPlanColumns(reads, after, before);
+  await checkOwnerDraft(transaction, reads.editor, after, before);
+}
 
 // Refuses a project or proposal as a draft makes it, against the record before it, as a fresh
 // change to it is refused: a new owner who isn't one of People as the actor sees them.
@@ -324,7 +342,7 @@ async function proposalRecord(
   current?: Recorded,
 ) {
   return {
-    ...(await columnValuesAsked(reads, request, current)),
+    ...(await columnValuesAsked(reads, request, current, current)),
     name: request.name,
     externalId: request.externalId,
     link: request.link,
