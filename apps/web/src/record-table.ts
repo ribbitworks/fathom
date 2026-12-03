@@ -70,6 +70,8 @@ export interface GridRecord {
 
 export type DraftOf<Rec extends GridRecord> = NonNullable<Rec["draft"]>;
 
+// What a table's records and columns do. The table keeps each one the same while calling the latest
+// given, so only draftRef, which rows call while drawing, may be called anywhere but from an event.
 export interface RecordActions<Rec extends GridRecord, Change, Request> {
   // Adds records, all saved together, showing each at once under the identifier given until saved,
   // then gives their own identifiers; if they cannot be saved, gives back what was entered, and the
