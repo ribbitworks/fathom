@@ -219,9 +219,9 @@ function TextEditor({
           ? undefined
           : {
               unit: unit.key,
-              units: units.map(({ key, name }) => ({
+              units: units.map(({ key, label }) => ({
                 value: key,
-                label: name,
+                label,
               })),
               onUnit,
             }
