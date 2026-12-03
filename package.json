@@ -9,7 +9,7 @@
   },
   "scripts": {
     "bootstrap": "bash scripts/dev-bootstrap.sh",
-    "lint": "eslint --max-warnings 0 --cache --cache-location .tmp/eslint/ .",
+    "lint": "NODE_OPTIONS=\"$NODE_OPTIONS --max-old-space-size=6144\" eslint --max-warnings 0 --cache --cache-location .tmp/eslint/ .",
     "lint:md": "markdownlint --ignore-path .gitignore \"**/*.md\"",
     "lint:shell": "bash scripts/lint-shell.sh",
     "lint:duplicates": "node scripts/lint-duplicates.mjs",

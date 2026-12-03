@@ -247,7 +247,7 @@ The copy gets new names, and so a new, empty database.
 - **`pnpm test:ui`'s first run** downloads Chromium, so it needs the internet; `pnpm offline:prepare` doesn't fetch it.
 - **A failed UI test** keeps its trace in `.tmp/ui-tests/`, which holds a development account's session, and `.tmp/ui-accounts/` keeps each account's session for the run, so neither is shared. Neither holds the password.
 
-`pnpm lint` keeps a cache in `.tmp/eslint/`, so unchanged files aren't linted again. `pnpm check` and `pnpm check:push` lint without it, since a change to one file's types can break another file.
+`pnpm lint` keeps a cache in `.tmp/eslint/`, so unchanged files aren't linted again. `pnpm check` and `pnpm check:push` lint without it, since a change to one file's types can break another file. ESLint may use up to 6 GB of memory, since linting every file comes close to Node.js's usual limit of 4 GB.
 
 #### Security and Upkeep
 
