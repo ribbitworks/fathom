@@ -2,7 +2,7 @@
 
 // Tests for the Drafts page's drafts of feature teams.
 
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bodyOf } from "./test-support.tsx";
@@ -15,6 +15,7 @@ import {
   openDrafts,
   showOn,
   entries,
+  approveOne,
 } from "./test-drafts-page.tsx";
 
 afterEach(() => {
@@ -300,21 +301,7 @@ describe("drafts of feature teams on the Drafts page", () => {
       ],
       { "POST /api/drafts/approval": () => Response.json({ changeSetId: s1 }) },
     );
-    await userEvent.click(
-      await screen.findByRole("checkbox", {
-        name: "Select the draft of Fictional Beacon",
-      }),
-    );
-    await userEvent.click(
-      screen.getByRole("button", { name: "Approve 1 draft…" }),
-    );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Approve 1 draft?",
-    });
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Approve" }),
-    );
-    expect(await screen.findByText("Approved 1 draft.")).toBeDefined();
+    await approveOne("Fictional Beacon");
     expect(bodyOf(fetch, "POST", "/api/drafts/approval")).toEqual([
       expect.objectContaining({ featureTeams: [t1], people: [] }),
     ]);
