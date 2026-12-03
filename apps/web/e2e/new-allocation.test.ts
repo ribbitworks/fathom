@@ -58,6 +58,66 @@ test("refuses New allocation with no work, then saves a feature chosen as a draf
   await expect(form).toHaveCount(0);
 });
 
+test("allocates someone to a feature nobody is on yet, keeping the grid on screen", async ({
+  page,
+}) => {
+  // Given New allocation, from the first row's menu
+  const grid = page.getByRole("grid", { name: "Allocations by month" });
+  const row = grid.getByRole("row").nth(2);
+  await row.hover();
+  await row
+    .getByRole("button", { name: /^Actions for / })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "New allocation" }).click();
+  const form = page.getByRole("region", { name: "New allocation" });
+
+  // When a feature no one is allocated to is picked and added
+  await form
+    .getByRole("combobox", { name: "Work" })
+    .pressSequentially("Data Retention Controls");
+  await expect(page.getByRole("option")).toHaveCount(1);
+  await page.keyboard.press("Enter");
+  await form.getByRole("button", { name: "Add", exact: true }).click();
+
+  // Then the form closes and the row names it
+  await expect(form).toHaveCount(0);
+  await expect(
+    row
+      .getByRole("button", { name: "Show details of Data Retention Controls" })
+      .first(),
+  ).toBeVisible();
+});
+
+test("highlights the work whose name is typed before work of a team with that name", async ({
+  page,
+}) => {
+  // Given New allocation, from the first row's menu
+  const grid = page.getByRole("grid", { name: "Allocations by month" });
+  const row = grid.getByRole("row").nth(2);
+  await row.hover();
+  await row
+    .getByRole("button", { name: /^Actions for / })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "New allocation" }).click();
+  const work = page
+    .getByRole("region", { name: "New allocation" })
+    .getByRole("combobox", { name: "Work" });
+  await expect(work).toBeFocused();
+
+  // When a word is typed that names one feature, and the team of others listed before it
+  await work.pressSequentially("mobile");
+
+  // Then the feature it names is first and highlighted, so Enter picks it
+  await expect(page.getByRole("option").first()).toContainText(
+    "Mobile Approvals",
+  );
+  await expect(page.locator("[data-combobox-selected]")).toContainText(
+    "Mobile Approvals",
+  );
+});
+
 test("opens New allocation from a month's pencil, from that month, and Enter on the cell after", async ({
   page,
 }) => {

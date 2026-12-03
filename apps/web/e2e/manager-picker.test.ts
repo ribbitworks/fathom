@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of the Reports to picker on People: each manager offered is described under their name,
-// so two with the same name are told apart.
+// so two with the same name are told apart, and the one named is offered before their reports.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -42,5 +42,35 @@ test("describes each manager in a Reports to cell's picker by position, then who
   // And Esc leaves the manager as it was, with nothing sent to be saved
   await page.keyboard.press("Escape");
   await expect(managerCell).toContainText("Atmananda Ganaka");
+  expect(changes).toEqual([]);
+});
+
+test("offers the manager whose name is typed before those who report to them", async ({
+  page,
+}) => {
+  // Given a person's Reports to cell open
+  await page.goto("/people");
+  const changes = changesSent(page);
+  await page
+    .getByRole("textbox", { name: "Search people" })
+    .fill("Samuel Richter");
+  await page.locator('[id^="cell-"][id$="-managerId"]').first().click();
+  await page.keyboard.press("Enter");
+
+  // When the name of a manager others report to is typed
+  await page.keyboard.type("Lorenza");
+
+  // Then they come first, before Atmananda Ganaka, whose description names them
+  await expect(page.getByRole("option")).toHaveText([
+    /^Lorenza Thiel/,
+    /^Atmananda Ganaka.*reports to Lorenza Thiel$/,
+  ]);
+  // And Enter would pick them
+  await expect(page.locator("[data-combobox-selected]")).toHaveText(
+    /^Lorenza Thiel/,
+  );
+
+  // And Esc leaves the manager as it was
+  await page.keyboard.press("Escape");
   expect(changes).toEqual([]);
 });

@@ -3,7 +3,7 @@
 // Picking one or several choices from a list that drops down under a cell or a panel's value, with
 // a word for none first and a New option last where offered.
 
-import { matchesWords, searchWords } from "@fathom/shared";
+import { searchWords } from "@fathom/shared";
 import { CheckIcon, Combobox, Group, Text, useCombobox } from "@mantine/core";
 import { usePrevious } from "@mantine/hooks";
 import {
@@ -18,6 +18,7 @@ import comboboxClasses from "./combobox.module.css";
 import { FilledIn } from "./status-mark.tsx";
 import { composingWord } from "./composing.ts";
 import { caretToEnd, focusAsDrawn } from "./editor-focus.ts";
+import { matchingOptions } from "./matching-options.ts";
 import classes from "./pages.module.css";
 
 // How editing a cell ended: Enter, Tab or Shift+Tab, or leaving the cell.
@@ -192,12 +193,9 @@ export function ChoicePicker({
   const shownRefused = refusedLabel !== undefined && search === refusedLabel;
   useTypedBeforeFocus(typed, search, setSearch);
   const [picked, setPicked] = useState(initial);
-  // Every word typed, found anywhere in a choice's name or description, as a search finds rows.
   const wanted = searchWords(search);
   const noneShown = none !== undefined && !multiple && wanted.length === 0;
-  const matching = options.filter((option) =>
-    matchesWords(`${option.label} ${option.description ?? ""}`, wanted),
-  );
+  const matching = matchingOptions(options, search, (option) => option);
   const shown = [
     ...(noneShown ? [{ value: noneValue, label: none }] : []),
     ...matching,
