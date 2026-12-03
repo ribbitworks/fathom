@@ -587,6 +587,44 @@ describe("required columns and fills with a column linking to the other table", 
     }
   });
 
+  it("is required of a person's draft by whoever published a change to it last", async () => {
+    // Given a person's draft changed unpublished by an editor who sees the column, then published
+    // by one who doesn't, before the first publishes theirs
+    const editor = await test.signedIn(["people:edit"]);
+    const id = await addedPerson(editor.cookie);
+    const seeing = await cookieOf(bothEditor);
+    await ok(
+      await send(
+        seeing,
+        "PATCH",
+        `/api/people/${id}`,
+        { preferredName: unique("Fictional Person") },
+        { publish: false },
+      ),
+    );
+    await ok(
+      await send(editor.cookie, "PATCH", `/api/people/${id}`, {
+        employeeId: unique("F"),
+      }),
+    );
+    await ok(await send(seeing, "POST", "/api/unpublished/publish"));
+    await required(true);
+    try {
+      // When the draft is approved
+      const response = await send(
+        await cookieOf("engineering-director"),
+        "POST",
+        "/api/drafts/approval",
+        { people: [id] },
+      );
+
+      // Then it is refused, as its last published author sees the column, which it leaves empty
+      expect(response.statusCode).toBe(409);
+    } finally {
+      await required(false);
+    }
+  });
+
   it("fills a planned hire linking to a feature by a filler who doesn't see Features, keeping the link", async () => {
     const [state] = await test.connection
       .select({ id: listItems.id })

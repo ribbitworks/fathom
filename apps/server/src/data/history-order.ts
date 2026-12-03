@@ -14,7 +14,7 @@ export const madeInOrder = [asc(changeSets.madeAt), asc(changes.id)] as const;
 export const latestFirst = [desc(changeSets.madeAt), desc(changes.id)] as const;
 
 // When others could first see a change: when its change set was published, or saved when not
-// private.
+// private; while it is private, when it was saved, for ordering a reader's own drafts.
 export const whenPublished =
   sql<Date>`coalesce(${changeSets.publishedAt}, ${changeSets.madeAt})`.mapWith(
     changeSets.madeAt,
@@ -31,9 +31,11 @@ export const timesOf = {
     sql<number>`(extract(epoch from ${changeSets.madeAt}) * 1000000)::bigint`.mapWith(
       Number,
     ),
+  // Null while private. A change set saved before publish times were recorded counts from when it
+  // was saved.
   publishedAtMicros: sql<
     number | null
-  >`(extract(epoch from ${changeSets.publishedAt}) * 1000000)::bigint`.mapWith(
+  >`CASE WHEN ${changeSets.private} THEN NULL ELSE (extract(epoch from coalesce(${changeSets.publishedAt}, ${changeSets.madeAt})) * 1000000)::bigint END`.mapWith(
     Number,
   ),
 };

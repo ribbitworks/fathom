@@ -128,6 +128,13 @@ describe("change history", () => {
           ),
         ),
       ).toBe(raisedException);
+      expect(
+        await errorCodeOf(
+          client.query(
+            `UPDATE change_sets SET private = false, published_at = clock_timestamp() + interval '1 day' WHERE id = '${held.rows[0]?.id ?? ""}'`,
+          ),
+        ),
+      ).toBe(raisedException);
     });
     await withClient(database.migrator, async (client) => {
       const added = await client.query<{ id: string }>(
