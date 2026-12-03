@@ -28,9 +28,9 @@ const ownLineClass = `.${String(headerClasses.tabsOnOwnLine)}`;
 
 // Each part's width: the title's words `sizes.words` pixels, 120 unless given, each tab 60, the
 // actions `sizes.actions`, 40 unless given, another tab's actions `sizes.wider`, and anything beside
-// the title 50, so one line needs 280 pixels with no gaps, or 330 with
-// something beside the title, in a heading `sizes.heading` wide. Each part is found by what it shows,
-// so a wrapper in the markup changes nothing.
+// the title 50, so one line needs 280 pixels with no gaps, or 330 with something beside the title,
+// in a heading `sizes.heading` wide. Each part is found by what it shows, so a wrapper in the markup
+// changes nothing.
 function laidOut(
   sizes: { heading: number; words?: number; actions?: number; wider?: number },
   gap = "normal",
@@ -108,9 +108,12 @@ const renderHeading = (given: {
 const tabsOnOwnLine = (title: HTMLElement) =>
   title.closest(ownLineClass) !== null;
 
+const simulatedFonts = Object.getOwnPropertyDescriptor(document, "fonts") ?? {};
+
 describe("a page heading's tabs", () => {
   afterEach(() => {
     document.head.querySelector("style[data-gaps]")?.remove();
+    Object.defineProperty(document, "fonts", simulatedFonts);
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
   });
@@ -204,6 +207,57 @@ describe("a page heading's tabs", () => {
 
     // Then the tabs stay on their own line
     expect(tabsOnOwnLine(title)).toBe(true);
+  });
+
+  it("forgets actions measured wider before the web font loaded", async () => {
+    // Given tabs on a line of their own beside actions measured in the fallback font
+    let loaded = () => {};
+    const ready = new Promise<void>((resolve) => {
+      loaded = resolve;
+    });
+    Object.defineProperty(document, "fonts", {
+      value: { ready },
+      configurable: true,
+    });
+    const sizes = { heading: 300, actions: 70 };
+    laidOut(sizes);
+    const title = renderHeading({ tabs });
+    expect(tabsOnOwnLine(title)).toBe(true);
+
+    // When the web font loads, narrowing the actions and leaving room to spare
+    sizes.actions = 40;
+    sizes.heading = 320;
+    await act(async () => {
+      loaded();
+      await ready;
+    });
+
+    // Then the tabs go back beside the title
+    expect(tabsOnOwnLine(title)).toBe(false);
+  });
+
+  it("fits the tabs in a browser that can't say when its fonts load", () => {
+    Reflect.deleteProperty(document, "fonts");
+    laidOut({ heading: 280 });
+    expect(tabsOnOwnLine(renderHeading({ tabs }))).toBe(false);
+  });
+
+  it("keeps another tab's actions from assistive technology and the keyboard", () => {
+    laidOut({ heading: 400 });
+    renderHeading({
+      tabs,
+      tabActions: [
+        <button key="wider" type="button">
+          Fictional wider action
+        </button>,
+      ],
+    });
+    expect(
+      screen.queryByRole("button", { name: "Fictional wider action" }),
+    ).toBeNull();
+    expect(
+      screen.getByText("Fictional wider action").closest("[inert]"),
+    ).not.toBeNull();
   });
 
   it("leaves a heading without tabs on one line", () => {

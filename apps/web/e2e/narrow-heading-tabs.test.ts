@@ -67,19 +67,18 @@ async function headingLines(page: Page): Promise<HeadingLines> {
 
 const tabNames = { proposals: "Proposals", projects: "Projects" } as const;
 
-async function openTab(page: Page, width: number, tab: keyof typeof tabNames) {
+async function openAt(page: Page, width: number, path: string, tab: string) {
   await page.setViewportSize({ width, height: 800 });
-  await page.goto(`/projects?tab=${tab}`);
+  await page.goto(path);
   await expect(
-    page.getByRole("tab", {
-      // eslint-disable-next-line security/detect-object-injection
-      name: tabNames[tab],
-      exact: true,
-      selected: true,
-    }),
+    page.getByRole("tab", { name: tab, exact: true, selected: true }),
   ).toBeVisible();
   await page.evaluate("document.fonts.ready");
 }
+
+const openTab = (page: Page, width: number, tab: keyof typeof tabNames) =>
+  // eslint-disable-next-line security/detect-object-injection
+  openAt(page, width, `/projects?tab=${tab}`, tabNames[tab]);
 
 for (const width of [390, 768]) {
   test(`keeps the title and actions on one line with the tabs under them at ${String(width)} pixels`, async ({
@@ -151,6 +150,16 @@ test("brings the tabs back beside the title as the window widens again", async (
   await expect.poll(() => tabsBeside(page)).toBe(true);
 });
 
+const chooseTab = async (page: Page, name: string) => {
+  await page.getByRole("tab", { name, exact: true }).click();
+  await expect(
+    page.getByRole("tab", { name, exact: true, selected: true }),
+  ).toBeVisible();
+};
+
+const panelTop = async (page: Page) =>
+  (await box("The tab", page.getByRole("tabpanel"))).y;
+
 test("keeps the heading in place on every tab where one tab's actions need the tabs' line", async ({
   page,
 }) => {
@@ -158,22 +167,54 @@ test("keeps the heading in place on every tab where one tab's actions need the t
   await openTab(page, 1000, "projects");
   // Its buttons show once the plan has loaded.
   await expect(page.getByRole("button", { name: "New project" })).toBeVisible();
-  const panelTop = async () =>
-    (await box("The tab", page.getByRole("tabpanel"))).y;
-  const top = await panelTop();
+  const top = await panelTop(page);
 
   // When Proposals is chosen, and then Projects again
-  await page.getByRole("tab", { name: "Proposals", exact: true }).click();
-  await expect(
-    page.getByRole("tab", { name: "Proposals", exact: true, selected: true }),
-  ).toBeVisible();
-  const onProposals = await panelTop();
-  await page.getByRole("tab", { name: "Projects", exact: true }).click();
-  await expect(
-    page.getByRole("tab", { name: "Projects", exact: true, selected: true }),
-  ).toBeVisible();
+  await chooseTab(page, "Proposals");
+  const onProposals = await panelTop(page);
+  await chooseTab(page, "Projects");
 
   // Then the tab's content starts at the same place each time
   expect(onProposals).toBe(top);
-  expect(await panelTop()).toBe(top);
+  expect(await panelTop(page)).toBe(top);
+});
+
+test("keeps Releases' heading in place from a tab with no actions to one with New schedule", async ({
+  page,
+}) => {
+  // Given Releases' Cycles, with no actions of its own, at a width where Schedules' New schedule
+  // leaves no room beside the tabs
+  await openAt(page, 800, "/releases?tab=cycles", "Cycles");
+  const top = await panelTop(page);
+
+  // When Schedules is chosen, and then Cycles again
+  await chooseTab(page, "Schedules");
+  await expect(
+    page.getByRole("button", { name: "New schedule" }),
+  ).toBeVisible();
+  const onSchedules = await panelTop(page);
+  await chooseTab(page, "Cycles");
+
+  // Then the tab's content starts at the same place each time
+  expect(onSchedules).toBe(top);
+  expect(await panelTop(page)).toBe(top);
+});
+
+test("never announces or reaches by Tab the actions measured out of sight", async ({
+  page,
+}) => {
+  // Given Releases' Schedules, whose heading also measures New release out of sight
+  await openAt(page, wide, "/releases?tab=schedules", "Schedules");
+  const newSchedule = page.getByRole("button", { name: "New schedule" });
+  await newSchedule.focus();
+
+  // When Tab is pressed from the heading's last action
+  await page.keyboard.press("Tab");
+
+  // Then focus lands on something shown, and only the shown button is announced
+  await expect(page.locator(":focus")).toBeVisible();
+  await expect(newSchedule).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "New release" })).toHaveCount(
+    0,
+  );
 });

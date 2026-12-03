@@ -37,6 +37,7 @@ if (typeof window !== "undefined") {
       removeEventListener: () => undefined,
       ready: Promise.resolve(),
     },
+    configurable: true,
   });
   // The simulated browser lays nothing out, so its page is as wide as its window, with no scroll bar.
   Object.defineProperty(document.documentElement, "clientWidth", {
