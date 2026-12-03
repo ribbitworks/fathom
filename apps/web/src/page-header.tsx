@@ -19,22 +19,33 @@ export function PageHeader({
   beside,
   tabs,
   action,
+  tabActions,
 }: {
   title: string;
   // Before the title, such as a private page's ring.
   mark?: ReactNode;
   // The switch between the ways the page shows its records.
   beside?: ReactNode;
-  // The page's tabs, which take a line of their own under the title and actions when the heading
-  // can't hold them all on one line.
+  // The page's tabs, as `HeadingTabs`, whose tab list is what's measured. They take a line of their
+  // own under the title and actions when the heading can't hold them all on one line.
   tabs?: ReactNode;
   action?: ReactNode;
+  // The action each tab shows, drawn out of sight only to be measured, so the tabs take the same line
+  // on every tab, as the one whose action needs the most room.
+  tabActions?: readonly ReactNode[] | undefined;
 }) {
   // The heading stays one line however long the title, so the whole title goes in a tip.
   const { words, shown, target } = useCutTip();
   const tabbed = tabs !== undefined;
-  const { tabsOnOwnLine, headingRef, wordsRef, startRef, tabsRef, actionsRef } =
-    useTabsOnOwnLine(tabbed);
+  const {
+    tabsOnOwnLine,
+    headingRef,
+    wordsRef,
+    startRef,
+    tabsRef,
+    actionsRef,
+    tabActionsRef,
+  } = useTabsOnOwnLine({ tabbed, title, marked: mark !== undefined });
   return (
     <Group
       ref={headingRef}
@@ -85,6 +96,18 @@ export function PageHeader({
         <PageExportMenu />
         {action}
       </Group>
+      {tabbed && (
+        <div className={headerClasses.outOfSight} aria-hidden inert>
+          <div ref={tabActionsRef} className={headerClasses.tabActions}>
+            {tabActions?.map((one, index) => (
+              <Group key={index} gap="xs" wrap="nowrap">
+                <PageExportMenu />
+                {one}
+              </Group>
+            ))}
+          </div>
+        </div>
+      )}
     </Group>
   );
 }

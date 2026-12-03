@@ -69,6 +69,10 @@ export const planColumnTableOn = (
   return table === undefined ? undefined : planColumnTable(table);
 };
 
+// Whether a role that may edit columns adds them on a tab: only its tables with added columns.
+export const editsColumnsOn = (tab: PlanTab, canEditColumns: boolean) =>
+  canEditColumns && planColumnTableOn(tab) !== undefined;
+
 // What the plan's pages are given.
 export interface ProjectsPageProps {
   // The role's permissions, which decide the tables a new column may link to.

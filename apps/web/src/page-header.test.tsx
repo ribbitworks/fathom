@@ -26,10 +26,15 @@ const tabs = (
 
 const ownLineClass = `.${String(headerClasses.tabsOnOwnLine)}`;
 
-// Each part's width: the title's words 120 pixels, each tab 60, tabs given without a tab list 70,
-// the actions 40 and anything beside the title 50, so one line needs 280 pixels with no gaps, or 330
-// with something beside the title, in a heading `room.width` wide.
-function laidOut(room: { width: number }, gap = "normal") {
+// Each part's width: the title's words `sizes.words` pixels, 120 unless given, each tab 60, the
+// actions `sizes.actions`, 40 unless given, another tab's actions `sizes.wider`, and anything beside
+// the title 50, so one line needs 280 pixels with no gaps, or 330 with
+// something beside the title, in a heading `sizes.heading` wide. Each part is found by what it shows,
+// so a wrapper in the markup changes nothing.
+function laidOut(
+  sizes: { heading: number; words?: number; actions?: number; wider?: number },
+  gap = "normal",
+) {
   const watchers: (() => void)[] = [];
   vi.stubGlobal(
     "ResizeObserver",
@@ -41,15 +46,22 @@ function laidOut(room: { width: number }, gap = "normal") {
       disconnect() {}
     },
   );
+  const titleWords = (element: Element, title: Element) =>
+    title.contains(element) &&
+    element.textContent === title.textContent &&
+    [...element.children].every(
+      (child) => child.textContent !== title.textContent,
+    );
   const widthOf = (element: Element) => {
-    if (element.parentElement?.tagName === "H1") return 120;
+    const title = screen.getByRole("heading");
+    const action = screen.getByRole("button", { name: "Fictional action" });
+    if (titleWords(element, title)) return sizes.words ?? 120;
+    if (element.textContent === "Fictional wider action")
+      return sizes.wider ?? 0;
     if (element.getAttribute("role") === "tab") return 60;
     if (element.getAttribute("data-beside") !== null) return 50;
-    if (element.classList.contains(String(headerClasses.tabs))) return 70;
-    if (element.querySelector(":scope > * > h1") !== null) return room.width;
-    if (element.previousElementSibling?.querySelector(":scope > h1") != null)
-      return 40;
-    return 0;
+    if (!element.contains(action)) return 0;
+    return element.contains(title) ? sizes.heading : (sizes.actions ?? 40);
   };
   vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
     function (this: Element) {
@@ -69,12 +81,27 @@ function laidOut(room: { width: number }, gap = "normal") {
   };
 }
 
-const renderHeading = (given: { tabs?: ReactNode; beside?: ReactNode }) => {
-  render(
-    <MantineProvider theme={testTheme}>
-      <PageHeader title="Fictional Page" {...given} />
-    </MantineProvider>,
-  );
+const heading = (given: {
+  title?: string;
+  tabs?: ReactNode;
+  beside?: ReactNode;
+  tabActions?: readonly ReactNode[];
+}) => (
+  <MantineProvider theme={testTheme}>
+    <PageHeader
+      title="Fictional Page"
+      action={<button type="button">Fictional action</button>}
+      {...given}
+    />
+  </MantineProvider>
+);
+
+const renderHeading = (given: {
+  tabs?: ReactNode;
+  beside?: ReactNode;
+  tabActions?: readonly ReactNode[];
+}) => {
+  render(heading(given));
   return screen.getByRole("heading", { name: "Fictional Page" });
 };
 
@@ -89,7 +116,7 @@ describe("a page heading's tabs", () => {
   });
 
   it("keeps the tabs beside the title while the heading holds all on one line", () => {
-    laidOut({ width: 280 });
+    laidOut({ heading: 280 });
     const title = renderHeading({ tabs });
     expect(tabsOnOwnLine(title)).toBe(false);
     expect(
@@ -100,12 +127,12 @@ describe("a page heading's tabs", () => {
   });
 
   it("puts the tabs on a line of their own once the heading can't hold all on one line", () => {
-    laidOut({ width: 279 });
+    laidOut({ heading: 279 });
     expect(tabsOnOwnLine(renderHeading({ tabs }))).toBe(true);
   });
 
   it("counts what is beside the title", () => {
-    laidOut({ width: 329 });
+    laidOut({ heading: 329 });
     expect(
       tabsOnOwnLine(
         renderHeading({ tabs, beside: <span data-beside>Beside</span> }),
@@ -114,33 +141,73 @@ describe("a page heading's tabs", () => {
   });
 
   it("counts the gaps between the parts and between the tabs", () => {
-    laidOut({ width: 300 }, "8px");
+    laidOut({ heading: 300 }, "8px");
     expect(tabsOnOwnLine(renderHeading({ tabs }))).toBe(true);
-  });
-
-  it("counts tabs given without a tab list at their own width", () => {
-    laidOut({ width: 229 });
-    expect(tabsOnOwnLine(renderHeading({ tabs: <span>Plain</span> }))).toBe(
-      true,
-    );
   });
 
   it("follows the heading as it narrows", () => {
     // Given a heading that holds all on one line
-    const room = { width: 400 };
-    const { resized } = laidOut(room);
+    const sizes = { heading: 400 };
+    const { resized } = laidOut(sizes);
     const title = renderHeading({ tabs });
 
     // When it narrows past what one line needs
-    room.width = 200;
+    sizes.heading = 200;
     resized();
 
     // Then the tabs take a line of their own
     expect(tabsOnOwnLine(title)).toBe(true);
   });
 
+  it("brings the tabs back beside a title that becomes short enough", () => {
+    // Given tabs on a line of their own, under a title too long for one line
+    const sizes = { heading: 279, words: 120 };
+    laidOut(sizes);
+    const { rerender } = render(heading({ tabs }));
+
+    // When the title changes to one that leaves room to spare, which no box around it reports
+    sizes.words = 60;
+    rerender(heading({ tabs, title: "Fictional" }));
+
+    // Then the tabs go back beside the title
+    expect(
+      tabsOnOwnLine(screen.getByRole("heading", { name: "Fictional" })),
+    ).toBe(false);
+  });
+
+  it("keeps the tabs on the line another tab's wider actions need", () => {
+    laidOut({ heading: 300, wider: 70 });
+    expect(
+      tabsOnOwnLine(
+        renderHeading({
+          tabs,
+          tabActions: [
+            <button key="wider" type="button">
+              Fictional wider action
+            </button>,
+          ],
+        }),
+      ),
+    ).toBe(true);
+  });
+
+  it("keeps the tabs on their own line after wider actions go", () => {
+    // Given tabs on a line of their own beside actions too wide for one line
+    const sizes = { heading: 300, actions: 70 };
+    const { resized } = laidOut(sizes);
+    const title = renderHeading({ tabs });
+
+    // When the actions narrow, such as on another tab, leaving room to spare
+    sizes.actions = 40;
+    sizes.heading = 320;
+    resized();
+
+    // Then the tabs stay on their own line
+    expect(tabsOnOwnLine(title)).toBe(true);
+  });
+
   it("leaves a heading without tabs on one line", () => {
-    laidOut({ width: 100 });
+    laidOut({ heading: 100 });
     expect(tabsOnOwnLine(renderHeading({}))).toBe(false);
   });
 });
