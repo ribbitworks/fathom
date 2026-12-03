@@ -96,7 +96,7 @@ This chart is part of [The Whole Path](#the-whole-path); [The Check Workflow](#t
 
 ```mermaid
 flowchart TD
-    Push["git push, then gh pr create for a new pull request"] --> CheckWorkflow["The Check workflow on the pull request, as The Check Workflow draws, with CodeQL beside it"]
+    Push["git push, then gh pr create for a new pull request"] --> CheckWorkflow["The Check workflow on the pull request, as The Check Workflow draws, with CodeQL and the Speed workflow beside it"]
     CheckWorkflow --> Required{"Did Full check pass?"}
     Required -- No --> Fix["A round of fixes"]
     Required -- Yes --> Queue["The maintainer adds it to the merge queue"]
@@ -113,6 +113,18 @@ flowchart TD
 - **Merging:** the merge queue checks each pull request on top of the `main` it lands on, and those ahead of it, so two changes that pass alone can't break `main` together. Its settings are in [Development Setup § Rulesets](development-setup.md#rulesets).
 - **Failures:** follow the run with `gh pr checks --watch`, and read a failure or warning with `gh run view --log` (or `--log-failed`). Every warning it reports is fixed, as locally.
 - **Locally:** running the full `pnpm check` is optional, for when the workflow can't run.
+
+## The Speed Check
+
+The Speed workflow times a few main actions on a pull request's production build against its base's. It isn't a required check, and no local command runs it.
+
+- **When:** the pull request changes the web app, the server, or a package or dependency they use. Tests and documentation alone don't count.
+- **What it times:** the first paint of People, Features and Capacity's Allocations, then opening a row's ⋯ and its details, with less motion. On People and Features, it also times editing a cell until its draft's mark shows.
+- **How:** one runner builds and serves both versions, each with its own seeded database, and takes turns timing them. Each action's times are compared by their medians.
+- **Fails:** when an action is slower than the base by more than 5% or 10 ms, whichever is larger, or goes over its budget: 100 ms an action and 600 ms for a first paint. It's timed again before it fails.
+- **Already over budget:** an action the base takes over its budget on is held only to being no slower.
+- **Results:** the run's summary lists each action's times and result.
+- **Changed seed data** is timed as part of the change, since each version seeds its own.
 
 ## Offline
 
@@ -214,7 +226,7 @@ flowchart TD
     Rebased -- No --> Rebase["git fetch origin, then rebase onto origin/main"]
     Rebase --> TestChanged
     Rebased -- Yes --> Push["git push, then gh pr create for a new pull request"]
-    Push --> CheckWorkflow["The Check workflow on the pull request, as The Check Workflow draws, with CodeQL beside it"]
+    Push --> CheckWorkflow["The Check workflow on the pull request, as The Check Workflow draws, with CodeQL and the Speed workflow beside it"]
     CheckWorkflow --> Required{"Did Full check pass?"}
     Required -- No --> Fix
     Required -- Yes --> Queue["The maintainer adds it to the merge queue"]
@@ -366,7 +378,7 @@ flowchart TD
 
 ### The Check Workflow
 
-`.github/workflows/check.yml` runs on each pull request's pushes and each group in the merge queue. **Full check** is the one check a merge needs; every other job feeds it. CodeQL's code scanning runs beside it, its results shown but never blocking a merge.
+`.github/workflows/check.yml` runs on each pull request's pushes and each group in the merge queue. **Full check** is the one check a merge needs; every other job feeds it. CodeQL's code scanning and the Speed workflow run beside it, their results shown but never blocking a merge.
 
 ```mermaid
 flowchart TD

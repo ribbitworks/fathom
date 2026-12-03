@@ -34,8 +34,8 @@ deploy/
   fathom.env.example      The application's settings
   docker/                 Container image definitions and database initialization
 scripts/                  Development, check, and release scripts
-.github/actions/setup/    The setup the Check workflow's jobs that need the dependencies share: pnpm, Node.js and the dependencies
-.github/workflows/        The workflows that run the full check and the container tests, draft a release for each tag, publish a release's images, and scan images daily on GitHub
+.github/actions/setup/    The setup shared by the workflows' jobs that need the dependencies: pnpm, Node.js and the dependencies
+.github/workflows/        The workflows that run the full check and the container tests, time a change's main actions, draft a release for each tag, publish a release's images, and scan images daily on GitHub
 .github/release.yml       How a release's generated notes are grouped
 .github/ISSUE_TEMPLATE/   The forms for filing issues on GitHub, one for each kind
 docs/                     Documentation, with the Help pages in docs/help/, which the front end builds in
@@ -190,6 +190,7 @@ The copy gets new names, and so a new, empty database.
 | Command | What it does |
 | --- | --- |
 | `pnpm dev` | Start development mode: the database with migrations applied, the server and the front end, and open Fathom in the browser |
+| `pnpm dev --built` | The same, serving the front end's production build, such as to time it, without reloading when code changes |
 | `pnpm dev:stop` | Stop this clone's server and front end, leaving the database running |
 | `pnpm dev:reset` | Delete the database, create it again with the fictional data and development accounts, print their password, and start development mode |
 | `pnpm stack:up`, `pnpm stack:down`, `pnpm stack:reset`, `pnpm stack:logs` | Start, stop, delete the data of, and follow the logs of production-like mode |
@@ -244,6 +245,7 @@ The copy gets new names, and so a new, empty database.
   - **Passes:** over older copies, an edit inside one, and a renamed file that holds one, so the number of copies can only go down.
 - **`pnpm check --skip`** and a job's name, such as `--skip "Package tests"`, leaves that job out, as the Check workflow does where other runners run it.
 - **`pnpm check` without a connection to the internet** stops before starting, naming `--offline`, which leaves out the Renovate settings and the scans that need the internet, once `pnpm offline:prepare` has run, as [Working Offline](#working-offline) describes.
+- **The speed check** runs on GitHub alone, as [Checks and CI](checks-and-ci.md#the-speed-check) sets out. To run it by hand, comparing a branch with where it left `main`, run `gh workflow run speed.yml --ref <branch>`.
 - **`pnpm test:ui`'s first run** downloads Chromium, so it needs the internet; `pnpm offline:prepare` doesn't fetch it.
 - **A failed UI test** keeps its trace in `.tmp/ui-tests/`, which holds a development account's session, and `.tmp/ui-accounts/` keeps each account's session for the run, so neither is shared. Neither holds the password.
 
