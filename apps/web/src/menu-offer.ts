@@ -31,7 +31,7 @@ export interface RecordMenuFacts {
     Pick<GridDraft, "state" | "unpublished" | "discardable"> | undefined;
   // What the record's draft as shown does, if it has one, which decides whether it can be removed.
   shownAction: GridDraft["action"] | undefined;
-  // Whether the user may change the record from its table now, with nobody else holding it.
+  // Whether the user may change the record from its table now.
   changes: boolean;
   // Whether the record can ever be removed, unlike, say, a list built into Fathom.
   removable: boolean;

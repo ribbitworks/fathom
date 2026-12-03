@@ -435,20 +435,22 @@ export async function readAllocations(
 
 // The allocation a change is to: the one its person or planned hire already has to its work, as
 // the drafts make it, or a new one.
-function allocationFor(
+export function allocationFor(
   state: RecordsState,
-  change: AllocationChange,
+  wanted: Recorded,
 ): string | undefined {
-  const assignee = (record: Recorded | undefined) =>
-    change.personId === undefined
-      ? record?.plannedHireId === change.plannedHireId
-      : record?.personId === change.personId;
+  const pair = [
+    "personId",
+    "plannedHireId",
+    "featureId",
+    "activityId",
+  ] as const;
   return [...stateOf(state, type).live, ...everyVersion(state, type)].find(
     ([, record]) =>
       record !== undefined &&
-      assignee(record) &&
-      (text(record.featureId) ?? undefined) === change.featureId &&
-      (text(record.activityId) ?? undefined) === change.activityId,
+      // The field is one of the four named above.
+      // eslint-disable-next-line security/detect-object-injection
+      pair.every((field) => text(record[field]) === text(wanted[field])),
   )?.[0];
 }
 

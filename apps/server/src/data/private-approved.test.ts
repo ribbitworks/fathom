@@ -3,7 +3,7 @@
 // Unit tests for private changes once an approval makes the published draft under them live.
 
 import { describe, expect, it } from "vitest";
-import { onceAdded, oncePutBack } from "./private-approved.ts";
+import { onceAdded, onceDated, oncePutBack } from "./private-approved.ts";
 import { leeds, lisbon, porto, privateChange } from "./test-private-changes.ts";
 
 describe("a private change to a record whose addition is approved", () => {
@@ -88,5 +88,54 @@ describe("a private change putting values back as they were live", () => {
     const row = privateChange({}, { [field]: porto }, action);
 
     expect(oncePutBack(row, [approved(field, leeds)])).toBe(row);
+  });
+});
+
+describe("a private change to a team's members once a draft dating others is approved", () => {
+  const live = { name: "Fictional Team", members: ["ana"] };
+  const approved = [{ field: "members", newValue: ["ana", "later"] }];
+  const started = { members: ["ana", "later"] };
+
+  it("keeps who its maker added, with their day, over the members live", () => {
+    const row = privateChange(
+      {
+        members: ["ana", "later", "mine"],
+        memberFrom: { later: "2099-02-01", mine: "2099-03-01" },
+      },
+      { ...started, memberFrom: { later: "2099-02-01" } },
+    );
+
+    expect(onceDated(row, approved, live)).toMatchObject({
+      fields: {
+        members: ["ana", "mine"],
+        memberFrom: { mine: "2099-03-01" },
+      },
+      startedFrom: { members: ["ana"], memberFrom: null },
+    });
+  });
+
+  it("keeps who its maker removed, and no one else's day", () => {
+    const row = privateChange(
+      { members: ["later"], memberFrom: { later: "2099-02-01" } },
+      started,
+    );
+
+    expect(onceDated(row, approved, live).fields).toEqual({ members: [] });
+  });
+
+  it("changes no members where it only took out someone joining later", () => {
+    const row = privateChange({ members: ["ana"] }, started);
+
+    expect(onceDated(row, approved, live).fields).toEqual({});
+  });
+
+  it.each([
+    ["began over other members", { members: ["ana"] }, "changed", live],
+    ["removes the team", started, "deleted", live],
+    ["is to a team no longer there", started, "changed", undefined],
+  ] as const)("is as it was where it %s", (_, startedFrom, action, team) => {
+    const row = privateChange({ members: ["mine"] }, startedFrom, action);
+
+    expect(onceDated(row, approved, team)).toBe(row);
   });
 });

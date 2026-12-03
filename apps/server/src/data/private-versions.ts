@@ -92,6 +92,36 @@ export const idsOf = (rows: readonly Row[], recordType: DraftKind) =>
     .filter((row) => row.recordType === recordType)
     .map(({ recordId }) => recordId);
 
+// The kinds of record an allocation goes with, and its field naming one of each.
+export const allocationParents: ReadonlyMap<
+  string,
+  "personId" | "plannedHireId" | "featureId" | "activityId"
+> = new Map([
+  ["person", "personId"],
+  ["planned-hire", "plannedHireId"],
+  ["feature", "featureId"],
+  ["activity", "activityId"],
+]);
+
+const goesWith = new Map<string, ReadonlyMap<string, string>>([
+  ["list-item", new Map([["list", "listId"]])],
+  ["allocation", allocationParents],
+  ["milestone", new Map([["project", "projectId"]])],
+]);
+
+// The records a choice, an allocation or a milestone goes away with, each as a change to it would be.
+export const parentsOf = (row: Row): Row[] => {
+  const fields = new Map(Object.entries(row.fields));
+  return [...(goesWith.get(row.recordType) ?? [])].flatMap(
+    ([recordType, field]) => {
+      const recordId = fields.get(field);
+      return typeof recordId === "string"
+        ? [{ ...row, recordType, recordId }]
+        : [];
+    },
+  );
+};
+
 // Everything the user's unpublished drafts change, as the user sees it, and as everyone else does,
 // read together.
 export interface Versions {
@@ -130,6 +160,10 @@ export async function readVersions(
   const personIds = idsOf(rows, "person");
   const hireIds = idsOf(rows, "planned-hire");
   const teamIds = idsOf(rows, "feature-team");
+  // Everyone else's versions include whoever a new allocation goes with, so it's told when they go.
+  const withParents = [...rows, ...rows.flatMap(parentsOf)];
+  const theirPersonIds = idsOf(withParents, "person");
+  const theirHireIds = idsOf(withParents, "planned-hire");
   const columns = await columnsWithAdded(reader, userId);
   const needed = statesNeeded(rows.map(({ recordType }) => recordType));
   const listsOf = async (viewer?: string) =>
@@ -146,14 +180,14 @@ export async function readVersions(
     theirs: { lists: theirLists, columns: await columnsOf(theirLists) },
     people: {
       columns,
-      live: await readLive(reader, columns, { ids: personIds }),
+      live: await readLive(reader, columns, { ids: theirPersonIds }),
       mine: await readPersonDrafts(reader, personIds, userId),
-      theirs: await readPersonDrafts(reader, personIds),
+      theirs: await readPersonDrafts(reader, theirPersonIds),
     },
     hires: {
-      live: await readLiveHires(reader, hireIds),
+      live: await readLiveHires(reader, theirHireIds),
       mine: await readHireDrafts(reader, hireIds, userId),
-      theirs: await readHireDrafts(reader, hireIds),
+      theirs: await readHireDrafts(reader, theirHireIds),
       tierOf: await readHireTier(reader),
     },
     teams: {

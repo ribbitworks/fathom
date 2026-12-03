@@ -4,8 +4,15 @@
 // kind's own rules against the data as it is now, and refused with the reason a fresh change gets,
 // naming the record.
 
-import { featureTeams, fields, listItems, lists, people } from "@fathom/db";
-import { startingRoles } from "@fathom/shared";
+import {
+  featureTeams,
+  fields,
+  listItems,
+  lists,
+  people,
+  projects,
+} from "@fathom/db";
+import { permissionSchema, startingRoles } from "@fathom/shared";
 import { and, eq, ne } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
@@ -122,6 +129,48 @@ describe("publishing a private change to a feature", () => {
     expect(response.json<{ error: string }>().error).toBe(
       `The feature ${feature.name}: This role can't change a feature's feature team`,
     );
+  });
+});
+
+describe("a private new milestone", () => {
+  it("is discarded once its project is removed", async () => {
+    // Given a private new milestone, and the published removal of its project
+    const projectId = randomUUID();
+    await test.connection
+      .insert(projects)
+      .values({ id: projectId, name: unique("Fictional Project") });
+    const added = await test.request(
+      planner.cookie,
+      "POST",
+      "/api/milestones",
+      addingOne({ projectId, name: "Fictional Kickoff", date: "2099-01-01" }),
+      { publish: false },
+    );
+    expect(added.statusCode, added.body).toBe(201);
+    const remover = await test.signedIn([...permissionSchema.options]);
+    const removed = await test.request(
+      remover.cookie,
+      "DELETE",
+      `/api/projects/${projectId}`,
+    );
+    expect(removed.statusCode, removed.body).toBe(200);
+
+    // When the removal is approved
+    const approval = await test.request(
+      remover.cookie,
+      "POST",
+      "/api/drafts/approval",
+      { records: [{ type: "project", id: projectId }] },
+    );
+
+    // Then the milestone is gone from its maker's unpublished changes
+    expect(approval.statusCode, approval.body).toBe(200);
+    const unpublished = await test.request(
+      planner.cookie,
+      "GET",
+      "/api/unpublished",
+    );
+    expect(unpublished.json()).toMatchObject({ changes: [] });
   });
 });
 

@@ -48,6 +48,27 @@ const privately = async (
 const publishing = (who: User) => (body?: object) =>
   send(who, "POST", "/api/unpublished/publish", body);
 
+describe("publishing a private fill", () => {
+  it("is refused once the person filling it is removed", async () => {
+    // Given a private fill by someone whose removal is approved since
+    const other = await test.signedIn("workforce-administrator");
+    const transfer = await person({ isManager: false });
+    const id = await hire();
+    await ok(await fill(id, existing(transfer), other, { publish: false }));
+    await ok(await send(editor, "DELETE", `/api/people/${transfer}`));
+    await approved({ people: [transfer] });
+
+    const response = await publishing(other)();
+
+    expect(response.statusCode, response.body).toBe(409);
+    expect(errorOf(response)).toContain(
+      "The person filling this planned hire is no longer in Fathom; discard the fill",
+    );
+    await ok(await send(other, "POST", "/api/unpublished/discard"));
+    expect((await hireOf(id))?.draft).toBeUndefined();
+  });
+});
+
 describe("publishing a private change begun before a fill", () => {
   let other: User;
 

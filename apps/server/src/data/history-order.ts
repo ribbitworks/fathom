@@ -40,6 +40,9 @@ export const timesOf = {
   ),
 };
 
+// Whether a change is neither one given up on publishing, which is as if never made, nor the giving up.
+export const notGivenUp = sql`(${changes.takesBack} IS NULL AND NOT EXISTS (SELECT 1 FROM fathom.changes AS back WHERE back.takes_back = ${changes.id}))`;
+
 // Where a change stands in the order made, to compare with another's, from its change set's time and
 // its own number.
 export const placeMade = (madeAt: SQLWrapper, changeId: SQLWrapper): SQL =>
@@ -48,3 +51,12 @@ export const placeMade = (madeAt: SQLWrapper, changeId: SQLWrapper): SQL =>
 // Whether a change was made after the last change of the change set named.
 export const madeAfter = (changeSetId: string, lastChangeId: number): SQL =>
   sql`${placeMade(changeSets.madeAt, changes.id)} > ((SELECT made_at FROM fathom.change_sets WHERE id = ${changeSetId}), ${lastChangeId})`;
+
+// Whether a change is someone else's published since the published change set named was made, though
+// they may have begun it before. One given up on publishing, or undone before it was published,
+// changed nothing others see.
+export const publishedOver = (changeSetId: string): SQL =>
+  sql`(${changeSets.publishedAt} > (SELECT made_at FROM fathom.change_sets WHERE id = ${changeSetId} AND NOT private)
+    AND ${changeSets.madeBy} IS DISTINCT FROM (SELECT made_by FROM fathom.change_sets WHERE id = ${changeSetId})
+    AND ${notGivenUp}
+    AND NOT EXISTS (SELECT 1 FROM fathom.change_sets AS undo WHERE undo.published_at = ${changeSets.publishedAt} AND (undo.undoes = ${changeSets.id} OR undo.id = ${changeSets.undoes})))`;
