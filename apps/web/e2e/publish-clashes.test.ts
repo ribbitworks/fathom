@@ -119,6 +119,15 @@ test("asks which name to keep of a person someone else renamed since, and publis
     await expect(publish).toHaveAccessibleDescription(
       "Choose which Name to keep first",
     );
+    // Its reason, wider than it is, leaves Cancel beside it
+    const cancel = dialog.getByRole("button", { name: "Cancel" });
+    const [left, right] = [
+      await cancel.boundingBox(),
+      await publish.boundingBox(),
+    ];
+    expect(
+      Number(right?.x) - Number(left?.x) - Number(left?.width),
+    ).toBeLessThanOrEqual(12);
 
     // When the user's own name is kept from the keyboard
     await sides.getByRole("radio").first().focus();

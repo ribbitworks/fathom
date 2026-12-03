@@ -24,7 +24,7 @@ export function ReasonLine({
   id,
   children,
   ...placed
-}: ReasonLineProps & Pick<TextProps, "ta">) {
+}: ReasonLineProps & Pick<TextProps, "ta" | "ml">) {
   return (
     <Text id={id} size="xs" c="dimmed" {...placed}>
       {children}
@@ -42,9 +42,10 @@ export function TableReasonLine({ id, children }: ReasonLineProps) {
   );
 }
 
-// The line under a control at the right of a row, ending under it.
+// The line under a control at the right of a row, ending under it. A line wider than its control runs
+// on under those before it, rather than pushing them away.
 export function RightReasonLine(props: ReasonLineProps) {
-  return <ReasonLine {...props} ta="right" />;
+  return <ReasonLine {...props} ta="right" ml="-20rem" />;
 }
 
 // A control with its reason line under it, lined up at the start of the control.
