@@ -4,7 +4,7 @@
 // page's address. The page holds this, since it draws both panels.
 
 import { type ReactNode, useContext, useEffect, useState } from "react";
-import type { useDiscardQuestion } from "./discard-question.tsx";
+import { noteQuestion, type useDiscardQuestion } from "./discard-question.tsx";
 import { cellKinds, type EditorProps } from "./cell-kinds.tsx";
 import { focusSoon } from "./focus.ts";
 import {
@@ -246,11 +246,6 @@ export type NoteEditing = ReturnType<typeof useNoteEditing>;
 
 // What a panel needs to open its record's notes.
 export type NoteOpening = Pick<NoteEditing, "start" | "reopen" | "asking">;
-
-export const noteQuestion = {
-  title: "Discard changes to the note?",
-  keep: "Keep writing",
-};
 
 // Goes on once any note being changed has been given up, asking first.
 export function afterNote(

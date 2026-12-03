@@ -46,14 +46,14 @@ import {
   recordQuestion,
 } from "./new-person-panel.tsx";
 import { entered, newRecordId } from "./new-record-panel.tsx";
-import { afterNote, noteQuestion } from "./note-editing.tsx";
+import { afterNote } from "./note-editing.tsx";
 import {
   namedBy,
   usePersonNotes,
   useShownId,
   useTodaysPeople,
 } from "./person-editing.tsx";
-import { useDiscardQuestion } from "./discard-question.tsx";
+import { noteQuestion, useDiscardQuestion } from "./discard-question.tsx";
 import { PersonPanel, personPanelId } from "./person-panel.tsx";
 import { useNarrow } from "./side-panel.tsx";
 import classes from "./pages.module.css";
