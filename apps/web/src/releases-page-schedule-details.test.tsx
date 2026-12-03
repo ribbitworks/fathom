@@ -252,6 +252,10 @@ describe("a schedule's details", () => {
     ]);
 
     expect(detailValue("Name pattern", details())).toMatch(/\{YY\}\.\{N\}/u);
+    // Its dot says the pattern shown changed, not that one was added.
+    expect(detailValue("Name pattern", details())).toContain(
+      "Draft: changed from “{YY}.{N}”",
+    );
     expect(
       detailRow("Name pattern", details()).querySelector("[class*='dot']"),
     ).not.toBeNull();
@@ -280,6 +284,12 @@ describe("a schedule's details", () => {
       true,
       expect.stringMatching(/^\{YYYY\}\.\{N\} \(now 27\.1\).*\{YY\}\.\{N\}/),
     ]);
+    // Both patterns are in the code font, live as drafted.
+    expect(
+      [...naming.querySelectorAll("code")].map(
+        ({ textContent }) => textContent,
+      ),
+    ).toEqual(["{YYYY}.{N}", "{YY}.{N}"]);
   });
 
   it("shows an ended schedule's last cycle, with no current cycle or length", async () => {
