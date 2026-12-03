@@ -158,9 +158,11 @@ describe("keeping a page's view", () => {
   const path = `${every}/people`;
   const kept = { table: "people", definition: { sort: ["-name"] } };
   const keepsIt = () => new Response(null, { status: 204 });
+  const drawn = vi.fn();
   const keep = async (client: QueryClient, first: Shown) => {
     const hook = renderHook(
       ({ shown }: { shown: Shown }) => {
+        drawn();
         useLastView(shown);
       },
       {
@@ -252,6 +254,26 @@ describe("keeping a page's view", () => {
       { table: "people", definition: { search: "Fic" } },
       { table: "people", definition: {} },
     ]);
+  });
+
+  it("doesn't draw the page again as it keeps a view", async () => {
+    // Given a page whose view changes
+    const fetch = serverAnswers({
+      [`GET ${every}`]: () => Response.json({}),
+      [`PUT ${path}`]: keepsIt,
+    });
+    const { rerender } = await keep(new QueryClient(), peopleShown());
+    rerender({ shown: peopleShown({ view: sorted }) });
+    drawn.mockClear();
+
+    // When the view is kept
+    await act(async () => {
+      await vi.runAllTimersAsync();
+    });
+
+    // Then nothing is drawn for it
+    expect(bodyOf(fetch, "PUT", path)).toEqual([kept]);
+    expect(drawn).not.toHaveBeenCalled();
   });
 
   it("changes the copy read as it keeps a view, so the views are read only once", async () => {
