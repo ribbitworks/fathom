@@ -11,6 +11,7 @@ import {
   planningSettingsId,
   planningSettingsShownSchema,
   type RecordDraft,
+  type RowsTouched,
   savedPlanningSettingsSchema,
   type Weekday,
   weekdaySchema,
@@ -19,6 +20,7 @@ import {
 import { queryOptions } from "@tanstack/react-query";
 import { getJson, sendJsonFor } from "./api.ts";
 import { recordNode } from "./record-drafts.ts";
+import type { Saved } from "./saving.ts";
 
 const path = "/api/planning-settings";
 
@@ -27,10 +29,25 @@ export const planningSettingsQuery = queryOptions({
   queryFn: async () => getJson(path, planningSettingsShownSchema),
 });
 
-// Saves a change as a draft, returning the change set it was saved in.
-export const changePlanningSettings = async (change: PlanningSettingsChange) =>
-  (await sendJsonFor("PATCH", path, change, savedPlanningSettingsSchema))
-    .changeSetId;
+// Saves a change as a draft, returning the change set it was saved in, with the settings as they now
+// are, which the page shows without reading them again.
+export const changePlanningSettings = async (
+  change: PlanningSettingsChange,
+): Promise<Saved<PlanningSettingsShown>> => {
+  const { settings, changeSetId } = await sendJsonFor(
+    "PATCH",
+    path,
+    change,
+    savedPlanningSettingsSchema,
+  );
+  return { changeSetId, rows: { changed: [settings], gone: [] } };
+};
+
+// The settings as a save answered them, the only row it gives.
+export const withSavedSettings = (
+  data: PlanningSettingsShown,
+  { changed }: RowsTouched<PlanningSettingsShown>,
+): PlanningSettingsShown => changed[0] ?? data;
 
 export const planningSettingsRef = {
   type: "planning-settings",
