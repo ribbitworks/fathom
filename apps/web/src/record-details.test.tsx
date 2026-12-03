@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a record's details: a click anywhere on a row, its label included, opens its editor, as
-// its change button does, except a click on a control of its own; a row's colour; a record's link
-// taking its row's weight; and a section holding a body other than rows.
+// Tests for a record's details: its rows, their editors and colours, its links and sections, and its
+// panel opening each record at its top.
 
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
@@ -13,6 +12,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ColumnRows,
   RecordLink,
+  RecordPanel,
   RecordSection,
   Row,
 } from "./record-details.tsx";
@@ -283,5 +283,42 @@ describe("a value of several coloured choices in a panel", () => {
     renderTeams([]);
     const none = screen.getByText("No feature team").closest("dd");
     expect(none?.querySelector("[data-colour]")).toBeNull();
+  });
+});
+
+describe("a record's details panel", () => {
+  const panel = (recordId: string, name = recordId) => (
+    <MantineProvider theme={testTheme}>
+      <RecordPanel
+        id="panel"
+        titleId="title"
+        recordId={recordId}
+        title={name}
+        narrow={false}
+        onClose={vi.fn()}
+      >
+        <p>Details of {name}</p>
+      </RecordPanel>
+    </MantineProvider>
+  );
+  const scrolling = () =>
+    screen.getByText(/^Details of/).parentElement?.parentElement as HTMLElement;
+
+  it("opens each record at its top, however far down the last one was", () => {
+    const { rerender } = render(panel("First"));
+    scrolling().scrollTop = 120;
+
+    rerender(panel("Second"));
+
+    expect(scrolling().scrollTop).toBe(0);
+  });
+
+  it("stays where it is while its record only changes", () => {
+    const { rerender } = render(panel("First"));
+    scrolling().scrollTop = 120;
+
+    rerender(panel("First", "First renamed"));
+
+    expect(scrolling().scrollTop).toBe(120);
   });
 });
