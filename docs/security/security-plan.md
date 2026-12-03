@@ -181,6 +181,7 @@ flowchart LR
 ### Denial of Service
 
 - **Too many requests:** The proxy limits connections in total. The server allows each client address 1,500 requests a minute, enough for tens of people behind one office address, and limits how long a request may take. Sign-in attempts have [their own, stricter limit](#spoofing).
+  - **Changing a password:** each address may guess a current password 3 times in 10 seconds, and each user may have a new one checked for being easy to guess 20 times a minute, since that check takes the server a while.
   - **Development mode:** `pnpm dev` raises the limits to 3,000 requests and 100 sign-ins a minute, since every browser tab and UI test reaches the development server from one address, through Vite. These higher limits are for development and the UI tests only.
   - **Kept from production:** The server refuses to start with them when it serves the built front end, sits behind the proxy, or runs with `NODE_ENV` set to `production`, as the application image sets it, so a production server can't pick them up. A test proves each.
 - **Resource exhaustion:** Every container has memory and process limits. Accepted: there are no processor limits.
