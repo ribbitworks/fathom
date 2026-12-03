@@ -4,6 +4,7 @@
 
 import { useMemo } from "react";
 import { FillHireButton } from "./row-controls.tsx";
+import { fillHireChars } from "./theme.ts";
 import type {
   Choice,
   DataClasses,
@@ -563,6 +564,7 @@ function peopleTable(
         : { ...column, dataClass: builtInClasses.get(column.key) };
   };
   const hireIds = new Set(people.filter(isHire).map(({ id }) => id));
+  const fillable = (row: Person) => !isPending(row) && canFill(row, lists);
   const columnsShown = (
     shownFields: readonly Field[],
     shownLists: readonly List[],
@@ -647,8 +649,7 @@ function peopleTable(
             ? {
                 ...column,
                 mark: (row: Person) =>
-                  !isPending(row) &&
-                  canFill(row, lists) && (
+                  fillable(row) && (
                     <FillHireButton
                       name={rowName(row, lists)}
                       onFill={() => {
@@ -656,6 +657,8 @@ function peopleTable(
                       }}
                     />
                   ),
+                trailingChars: (row: Person) =>
+                  fillable(row) ? fillHireChars : 0,
               }
             : column,
         ),

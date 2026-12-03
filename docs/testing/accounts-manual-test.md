@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/accounts-page.tsx", "apps/web/src/accounts-table.tsx", "apps/web/src/accounts-panel.tsx", "apps/web/src/accounts.ts", "apps/web/src/turned-off.tsx", "apps/web/src/change-password.tsx", "apps/web/src/guessable.ts", "apps/web/src/password-settings.tsx", "apps/web/src/history*.ts*", "apps/web/src/layout.tsx", "apps/web/src/session.ts", "apps/web/src/names.ts", "apps/server/src/create-account.ts", "apps/server/src/create-administrator.ts", "apps/server/src/data/accounts.ts", "apps/server/src/data/settings.ts", "apps/server/src/routes/accounts.ts", "apps/server/src/routes/auth.ts", "packages/shared/src/passwords.ts", "packages/shared/src/guessable-passwords.ts", "packages/seed/src/accounts.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Accounts
@@ -18,6 +18,7 @@ Verifies what only a person can judge on the Accounts page and the screens aroun
 - An account's side panel, editing, deactivating and reactivating an account, and the greyed-out control that keeps one account able to manage accounts.
 - Switching role from the account menu with the pages following at once, and the role chosen last coming back at sign-in.
 - The password settings, and the checklist that follows them.
+- The table's room to spare going to its most cut column, and a column's edge following the pointer as it is dragged.
 
 The server's refusals, validation messages, permissions, the generated passwords' recipe, and every wording of the access history are proved by automated tests.
 
@@ -50,6 +51,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 - **Account's side panel:** the side panel that opens from the details button of an account's row, headed with the account's name. Its **Details** section lists **Name**, **Email address**, **Roles**, **Status** and **Created**. Under it are the buttons **Edit…**, **Reset password…** and **Deactivate…**, or **Reactivate…** in its place for a deactivated account.
 - **Role list:** the **Roles** tick boxes in the **New account** and **Edit** dialogs, one square box for each role, with its description under its name.
 - **Default role:** the round buttons under the role list, one for each role ticked, shown only while more than one is ticked.
+- **Column edge:** the right edge of a column's name in the table's header. A short blue line shows on it when the pointer is over it.
 
 ## Test Cases
 
@@ -438,3 +440,24 @@ Covered by [INSTALL-02](acceptance/acceptance-installing-fathom-manual-test.md#i
     - The table lists 11 accounts, with no `Test Arrival`
     - Every **Status** cell reads "Active"
   - **Notes:**
+
+### ACCT-16: Room to Spare Goes to Roles, and a Dragged Edge Follows the Pointer
+
+**Account:** Administrator, `fathom.administrator@fathom.test`, in the first browser, the same as ACCT-15.
+
+**Preconditions:** ACCT-15 run, with the **Accounts** page open. Browser window 1,440 pixels wide.
+
+- [ ] `C28C` Look at the **Email address** and **Roles** columns.
+  - **Expected:**
+    - **Email address** ends just after the shorter addresses, such as `fathom.administrator@fathom.test`, and the longest end in "…".
+    - **Roles** is the widest column, and shows "Feature Lead (default), Engineering Manager" in full.
+  - **Notes:**
+
+- [ ] `53EB` Drag the column edge of **Roles** slowly to the left, by about the width of the **Status** column.
+  - **Expected:**
+    - The column edge stays under the pointer as it moves.
+    - **Status** and **Created** move left with it.
+    - Roles that no longer fit end in "…".
+  - **Notes:**
+
+**Afterwards:** Open the **Roles** column menu and select **Reset width**.

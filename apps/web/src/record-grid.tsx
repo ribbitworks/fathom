@@ -31,6 +31,7 @@ import { gridSaving } from "./grid-saving.ts";
 import { useRowReuse } from "./grid-row-reuse.ts";
 import { gridSelection, useGridState } from "./grid-selection.ts";
 import classes from "./pages.module.css";
+import rowControls from "./row-controls.module.css";
 import type { GridRecord, RecordGridProps } from "./record-table.ts";
 import { rowMenus } from "./row-menus.tsx";
 import {
@@ -115,7 +116,10 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   const state = useGridState<Rec, Change>();
   const withState = { ...withRows, ...state, ...useRowReuse(state) };
   const withSelection = { ...withState, ...gridSelection(withState) };
-  const withLayout = { ...withSelection, ...useGridLayout(withSelection) };
+  const withLayout = {
+    ...withSelection,
+    ...useGridLayout(withSelection, withSelection.table.nameColumn),
+  };
   const withSaving = { ...withLayout, ...gridSaving(withLayout) };
   const withMenus = {
     ...withSaving,
@@ -239,6 +243,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                 aria-colcount={columns.length + Number(withActions)}
                 className={[
                   classes.recordTable,
+                  rowControls.controlsRoom,
                   ticks === undefined ? "" : classes.tickingTable,
                 ].join(" ")}
                 layout="fixed"

@@ -222,6 +222,9 @@ export interface Column<
   recordClass?: (record: Rec) => Tier;
   // Facts about a record, such as Built in, in boxes after its value and before its draft's box.
   facts?: (record: Rec) => ReactNode;
+  // How many characters a record's mark and facts take, which a column measured from its values
+  // starts wide enough for, as `factBoxes` in `status-mark.tsx` counts boxes.
+  trailingChars?: (record: Rec) => number;
   // For a column naming other records, for a role that may add one: the kind it adds, such as
   // customer, whether its new row's picker offers it too, filling the row, and what opens its form,
   // named by what was typed, with what puts focus back where the picker was once the form closes.

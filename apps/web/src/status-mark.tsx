@@ -448,7 +448,29 @@ export function FactBox({
   );
 }
 
+// A box for each fact about a record, after its value, and the characters they take, for a table's
+// column to give as its `mark` or `facts` and its `trailingChars`.
+export function factBoxes<Rec>(factsOf: (record: Rec) => readonly string[]): {
+  boxes: (record: Rec) => ReactNode;
+  trailingChars: (record: Rec) => number;
+} {
+  return {
+    boxes: (record) => {
+      const facts = factsOf(record);
+      return (
+        facts.length > 0 &&
+        facts.map((fact) => <FactBox key={fact}>{fact}</FactBox>)
+      );
+    },
+    trailingChars: (record) =>
+      factsOf(record).reduce((total, fact) => total + factBoxChars(fact), 0),
+  };
+}
+
 // A schedule's Ended, once its last day has passed.
+export const endedFacts = (stream: ScheduleEnd, day: string): string[] =>
+  hasEnded(stream, day) ? ["Ended"] : [];
+
 export function EndedBox({
   stream,
   day,
@@ -456,7 +478,9 @@ export function EndedBox({
   stream: ScheduleEnd;
   day: string;
 }) {
-  return hasEnded(stream, day) && <FactBox>Ended</FactBox>;
+  return endedFacts(stream, day).map((fact) => (
+    <FactBox key={fact}>{fact}</FactBox>
+  ));
 }
 
 // The words for a class's mark, as a header's spoken name adds them: none for General.

@@ -410,14 +410,9 @@ select.cellInput {
 /* A table of records, such as People, edited like a spreadsheet: dense, each cell on one line, with the selected cell
    outlined. */
 .recordTable {
-  /* Room beside the first column's value for the widest mark, "Draft: removed", where the column is
-     set in characters rather than measured from its values and their marks. */
+  /* Room beside the first column's value for the widest mark, "Draft: removed", where the column's
+     characters leave its marks out. */
   --record-mark-room: 7rem;
-  /* Room beside a measured first column's value for the row's two controls over it, as
-     `row-controls.module.css` places them. */
-  --record-controls-room: calc(
-    2 * var(--fathom-small-button-size) + 2 * 2px + 4px
-  );
   --record-row-line-width: calc(0.0625rem * var(--mantine-scale));
 
   /* As wide as its columns say, never as wide as what their cells hold, as a width of max-content
@@ -1036,6 +1031,8 @@ th.liveColumn {
    ellipsis beside it. */
 .recordActionsCell {
   text-overflow: clip;
+  /* At the row's end, where the column takes the table's room to spare. */
+  text-align: end;
 }
 
 /* Frozen columns stay on the left while the rest scroll sideways under them, so each frozen cell

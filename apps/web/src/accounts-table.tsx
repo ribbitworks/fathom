@@ -17,7 +17,7 @@ import {
   readOnlyTableParts,
   type RecordTable,
 } from "./record-table.ts";
-import { FactBox } from "./status-mark.tsx";
+import { factBoxes } from "./status-mark.tsx";
 import { dayOf } from "./today.ts";
 
 // Accounts have no drafts.
@@ -105,10 +105,14 @@ export function accountColumns(
       multiple,
       choices,
     });
+  const own = factBoxes<AccountRow>((row) =>
+    row.id === ownId ? ["This account"] : [],
+  );
   return [
     {
       ...column("name", headed.name.name, "text"),
-      mark: (row) => row.id === ownId && <FactBox>This account</FactBox>,
+      mark: own.boxes,
+      trailingChars: own.trailingChars,
     },
     column("email", headed.email.name, "text"),
     // An account whose roles could not be read holds none, which Fathom never makes, but which is

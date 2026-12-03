@@ -12,7 +12,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { columnsFor, PeopleGrid, peopleKeys } from "./people-grid.tsx";
-import { columnWidth } from "./grid-layout.ts";
+import { columnWidth } from "./table-widths.ts";
 import { emptyView } from "./table-view.ts";
 import { formatDay } from "./day-formats.ts";
 import { draftMarkChars, factBoxChars } from "./status-mark.tsx";

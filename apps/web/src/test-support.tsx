@@ -26,6 +26,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { expect, vi } from "vitest";
 import { App } from "./app.tsx";
+import { columnWidthVariable } from "./column-widths.ts";
 import { recordCellSelector } from "./grid-row.tsx";
 import { lastViewsPath } from "./last-views.ts";
 import type { TableChoices } from "./projects.ts";
@@ -545,8 +546,16 @@ export const noop = () => undefined;
 export function startingWidths(): string[] {
   const table = document.querySelector("table") as HTMLElement;
   return [...document.querySelectorAll("col")].map((_col, index) =>
-    table.style.getPropertyValue(`--column-width-${String(index)}`),
+    table.style.getPropertyValue(columnWidthVariable(index)),
   );
+}
+
+// Where a frozen cell sits, by the CSS variable its style names, as the table's panel sets it.
+export function frozenPlace(cell: HTMLElement | null | undefined): string {
+  const variable = /^var\((.+)\)$/.exec(cell?.style.left ?? "")?.[1];
+  if (variable === undefined) return "";
+  const panel = cell?.closest("table")?.parentElement?.parentElement;
+  return panel?.style.getPropertyValue(variable) ?? "";
 }
 
 // The built-in Positions list, with the one position the fictional people have.

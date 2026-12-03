@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The widths a table's columns are set to, which the view keeps: a step wider or narrower from the
-// keyboard or a column's menu, put back to fit what the column holds, or dragged by the edge of its
-// header. While an edge is dragged, the column, its live copy, and the frozen columns after it are
-// moved in place, without drawing the table again or measuring it, and the view takes the width
-// once the drag ends.
+// The widths people set a table's columns to, which the view keeps, from the keyboard, a column's
+// menu, or a drag of its header's edge.
 
 import { type RefObject, useRef } from "react";
 import {
@@ -29,6 +26,9 @@ interface Drag {
   start: number;
   measured: Measured;
   width?: number;
+  // The columns whose widths the drag changes in place, with their own: the column taking the room
+  // to spare, where it isn't after the one dragged, and the last column, which takes it instead.
+  held?: [HTMLTableColElement, string][];
 }
 
 export interface ColumnWidths {
@@ -92,16 +92,41 @@ export function useColumnWidths({
   const setWidth = (key: string, width: number | undefined) => {
     onView(withWidth(view, key, width));
   };
-  const showDragged = (key: string, index: number, width: number) => {
+  const showDragged = (
+    current: Drag,
+    key: string,
+    index: number,
+    width: number,
+  ) => {
     const panel = panelRef.current as HTMLDivElement;
     const table = panel.querySelector("table") as HTMLTableElement;
-    for (const [place, columnElement] of [
-      ...panel.querySelectorAll("col"),
-    ].entries()) {
+    const columnElements = [...panel.querySelectorAll("col")];
+    // The room to spare goes to the last column while the edge is dragged, so the edge stays under
+    // the pointer, the column that took it held as wide as it was.
+    if (current.held === undefined) {
+      const draggedAt = columnElements.findLastIndex(
+        (columnElement) => columnElement.dataset.column === key,
+      );
+      const taker = columnElements
+        .slice(0, draggedAt + 1)
+        .find((columnElement) => columnElement.style.width === "auto");
+      const last = columnElements.at(-1) as HTMLTableColElement;
+      current.held =
+        taker === undefined
+          ? []
+          : [
+              [taker, taker.style.width],
+              [last, last.style.width],
+            ];
+      if (taker !== undefined) {
+        taker.style.width = `${String(taker.getBoundingClientRect().width)}px`;
+        last.style.width = "auto";
+      }
+    }
+    for (const [place, columnElement] of columnElements.entries()) {
       if (columnElement.dataset.column === key) {
         const variable = columnWidthVariable(place);
         table.style.setProperty(variable, `${String(width)}px`);
-        // A column taking the table's room to spare is set too, so the drag moves it alone.
         columnElement.style.width = `var(${variable})`;
       }
     }
@@ -145,11 +170,15 @@ export function useColumnWidths({
           current.start + x - current.from,
           current.measured,
         );
-        showDragged(key, index, current.width);
+        showDragged(current, key, index, current.width);
       },
       onEnd: () => {
         const ended = drag.current as Drag;
         drag.current = undefined;
+        // The table is drawn again from the view, from the widths it last drew.
+        for (const [columnElement, own] of ended.held ?? []) {
+          columnElement.style.width = own;
+        }
         if (ended.width !== undefined) setWidth(key, ended.width);
         holdMeasuring(false);
       },
