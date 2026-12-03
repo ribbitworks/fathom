@@ -153,12 +153,18 @@ const checkedPage = new WeakMap<QueryClient, string>();
 async function sessionFor(queryClient: QueryClient, page: string) {
   const kept = queryClient.getQueryData(sessionQuery.queryKey);
   const samePage = checkedPage.get(queryClient) === page;
-  const session = await queryClient.query({
-    ...sessionQuery,
-    staleTime: kept && samePage ? Infinity : 0,
-  });
-  checkedPage.set(queryClient, page);
-  return session;
+  try {
+    const session = await queryClient.query({
+      ...sessionQuery,
+      staleTime: kept && samePage ? Infinity : 0,
+    });
+    checkedPage.set(queryClient, page);
+    return session;
+  } catch (problem) {
+    // A check that fails never takes the page away; one that finds the session ended answers with none.
+    if (kept && samePage) return kept;
+    throw problem;
+  }
 }
 
 export const signedInRoute = createRoute({
