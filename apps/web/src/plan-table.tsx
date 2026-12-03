@@ -25,10 +25,9 @@ import {
 } from "@fathom/shared";
 import { Fragment, type ReactNode } from "react";
 import {
-  addedColumn,
+  addedColumnsOf,
   type AddedColumns,
   cellRequest,
-  drawnFields,
 } from "./added-columns.ts";
 import { type CellChange, cellKinds } from "./cell-kinds.tsx";
 import type { DraftField } from "./draft-details.tsx";
@@ -50,7 +49,7 @@ import {
   DraftedPartItem,
   useDraftView,
 } from "./status-mark.tsx";
-import { fieldColumn, inOrder } from "./grid-columns.tsx";
+import { fieldColumn } from "./grid-columns.tsx";
 import { changedIn } from "./grid-drafts.ts";
 import { liveRecordsOf } from "./live-records.ts";
 import {
@@ -108,16 +107,11 @@ export function livePlanRecords<Rec extends PlanRecord>(
 export function inGroupsThenAdded<Rec extends PlanRecord>(
   builtIn: readonly Column<Rec, PlanChange>[],
   groups: readonly ColumnGroup[],
-  { fields, lists, order, linkable }: AddedColumns,
+  added: AddedColumns,
 ): Column<Rec, PlanChange>[] {
   return [
     ...inGroupOrder(builtIn, groups),
-    ...inOrder(
-      drawnFields(fields).map((added) =>
-        addedColumn<Rec, CellChange>(added, lists, fields, linkable),
-      ),
-      order,
-    ),
+    ...addedColumnsOf<Rec, CellChange>(added),
   ];
 }
 

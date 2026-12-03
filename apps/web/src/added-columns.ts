@@ -7,6 +7,8 @@
 import {
   type ColumnValue,
   type ColumnValueMap,
+  type ColumnValues,
+  eachColumnValueMap,
   columnClass,
   columnValueMaps,
   columnValueMapsOf,
@@ -20,6 +22,7 @@ import {
   noColumnValues,
   unitDays,
   optionalColumnValueMaps,
+  type RequestedColumnValues,
   requestedColumnValueMapsOf,
   type SomeColumnValues,
   type SomeRequestedColumnValues,
@@ -32,7 +35,7 @@ import {
   lengthDays,
   shownLength,
 } from "./duration-cells.ts";
-import { cellColumn } from "./grid-columns.tsx";
+import { cellColumn, inOrder } from "./grid-columns.tsx";
 import type { CellRecord, Column } from "./record-table.ts";
 import { asText } from "./table-rows.ts";
 import type { ColumnUnit, Kind } from "./table-view.ts";
@@ -133,6 +136,23 @@ export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
     ? column
     : lengthColumn(column, unit);
 };
+
+// Every column added to a table, in the order the table shows them.
+export const addedColumnsOf = <
+  Rec extends CellRecord,
+  Change extends CellChange,
+>({
+  fields,
+  lists,
+  order,
+  linkable,
+}: AddedColumns): Column<Rec, Change>[] =>
+  inOrder(
+    drawnFields(fields).map((field) =>
+      addedColumn<Rec, Change>(field, lists, fields, linkable),
+    ),
+    order,
+  );
 
 // The units a Duration column is shown in, as typed first, each with its code and words.
 const asTyped: ColumnUnit = {
@@ -285,6 +305,33 @@ export function cellRequest(parts: readonly CellChange[]) {
     ),
   };
 }
+
+// The changes of several of a record's columns as one, a value taken away included.
+export const changesTogether = (parts: readonly CellChange[]): CellChange => ({
+  values: Object.assign(
+    {},
+    ...parts.map(({ values }) => values),
+  ) as NonNullable<CellChange["values"]>,
+  ...eachColumnValueMap<RequestedColumnValues>(
+    (map) =>
+      // The map is one of each change's own.
+      // eslint-disable-next-line security/detect-object-injection
+      Object.assign({}, ...parts.map((part) => part[map])) as never,
+  ),
+});
+
+// A record's values in added columns, with every map, so one it lacks replaces another record's.
+export const heldValues = (
+  record: Pick<CellSource, "values"> & SomeColumnValues,
+) => ({
+  values: record.values,
+  ...eachColumnValueMap<ColumnValues>(
+    (map) =>
+      // The map is one of the record's own.
+      // eslint-disable-next-line security/detect-object-injection
+      (record[map] ?? {}) as never,
+  ),
+});
 
 export const columnValueFields: ReadonlySet<string> = new Set([
   "values",
