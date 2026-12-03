@@ -221,6 +221,21 @@ describe("publishing a fill", () => {
     expect(errorOf(response)).toContain("There is no such person");
   });
 
+  it("is refused where someone else filled the hire since, though the maker's fill is kept", async () => {
+    const id = await hire({ managerId: await person() });
+    const mine = await person({ isManager: false });
+    const theirs = await person({ isManager: false });
+    await ok(await fill(id, existing(mine), editor, { publish: false }));
+    const other = await test.signedIn("workforce-administrator");
+    await ok(await fill(id, existing(theirs), other));
+
+    const response = await publishKeeping(publishing(editor), "mine");
+
+    expect(response.statusCode, response.body).toBe(409);
+    expect(errorOf(response)).toContain("This planned hire is already filled");
+    await ok(await send(editor, "POST", "/api/unpublished/discard"));
+  });
+
   it("follows putting back the manager a published draft changed", async () => {
     const managerId = await person();
     const id = await hire({ managerId });
