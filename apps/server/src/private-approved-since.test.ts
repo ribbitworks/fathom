@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Integration tests for publishing a private change to a record only drafted to be added, whose
-// addition is approved meanwhile: it publishes as a change to the live record, or as its removal.
+// Integration tests for publishing private changes over a draft approved meanwhile: one to a record
+// only drafted to be added publishes as a change to the live record, or as its removal, and a value
+// put back as it was live stays put back.
 
-import { drafts } from "@fathom/db";
+import { drafts, valueField } from "@fathom/db";
 import { and, eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { unique } from "./test-app.ts";
+import { otherTestPosition, unique } from "./test-app.ts";
 import {
   alice,
   bob,
@@ -14,8 +15,12 @@ import {
   decide,
   discard,
   draftPeople,
+  livePeople,
+  north,
+  personOf,
   publish,
   saved,
+  siteColumn,
   startUnpublishedTests,
   test,
 } from "./test-unpublished.ts";
@@ -74,5 +79,54 @@ describe("a private change to a record whose addition was approved since", () =>
     expect(await publish(bob)).toBe(1);
 
     expect(await publishedOf(kai)).toEqual({ action: "deleted", fields: {} });
+  });
+
+  it("keeps only its maker's fields as their own when changed again", async () => {
+    const renamed = unique("Fictional Renamed");
+    const kai = await approvedAfter((id) =>
+      saved(bob, "PATCH", `/api/people/${id}`, { preferredName: renamed }),
+    );
+
+    await saved(bob, "PATCH", `/api/people/${kai}`, {
+      values: { [siteColumn.id]: [north.id] },
+    });
+    // Someone else's change to a field Ben never touched
+    await saved(alice, "PATCH", `/api/people/${kai}`, {
+      positionId: otherTestPosition,
+    });
+    await publish(alice);
+
+    expect(await publish(bob)).toBe(1);
+    expect((await publishedOf(kai))?.fields).toMatchObject({
+      preferredName: renamed,
+      positionId: otherTestPosition,
+      [valueField(siteColumn.id)]: [north.id],
+    });
+  });
+});
+
+describe("a value put back privately as it was live", () => {
+  it("is published as a change once the draft it was put back from is approved", async () => {
+    const [person = ""] = await livePeople(1);
+    const before = (await personOf(alice, person))?.preferredName;
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Approved"),
+      values: { [siteColumn.id]: [north.id] },
+    });
+    await publish(alice);
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      preferredName: before,
+      values: { [siteColumn.id]: [] },
+    });
+    expect((await decide("approval", { people: [person] })).statusCode).toBe(
+      200,
+    );
+
+    expect(await publish(bob)).toBe(1);
+
+    expect(await publishedOf(person)).toEqual({
+      action: "changed",
+      fields: { preferredName: before, [valueField(siteColumn.id)]: [] },
+    });
   });
 });
