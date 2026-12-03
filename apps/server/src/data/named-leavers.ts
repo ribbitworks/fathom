@@ -26,9 +26,12 @@ import {
 import type { Actor } from "../access.ts";
 import { ownFieldsSeen, publishedFieldsSeen } from "./drafts.ts";
 
-// Every identifier in a draft's fields, whichever of them holds it.
-const identifiersIn = (fields: SQL) =>
-  sql<string>`(regexp_matches(${fields}::text, '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}', 'g'))[1]::uuid`;
+// A project's or proposal's drafted owner, and the people a feature's or activity's drafted Record
+// columns link to. Only fields that hold people are read, so an identifier typed in a note names nobody.
+const draftedOwner = (fields: SQL) =>
+  sql<string>`(${fields}->>'ownerId')::uuid`;
+const draftedLinks = (fields: SQL) =>
+  sql<string>`(jsonb_path_query(${fields}, '$.*.people[*]') #>> '{}')::uuid`;
 
 // Only those the reader's own plan names, live or drafted as they see it, so a role that doesn't see
 // end dates learns of nobody else.
@@ -42,7 +45,6 @@ export async function readNamedLeavers(
   const owning = sees("plan:view") ? ["project", "proposal"] : [];
   const linking =
     sees("features:view") && sees("people:view") ? ["feature", "activity"] : [];
-  const seenKinds = [...owning, ...linking];
   // Whether the reader sees any record of these kinds, for a live read to be left out by.
   const seen = (kinds: string[]) => sql`${kinds.length > 0}`;
   const left = await database
@@ -76,27 +78,30 @@ export async function readNamedLeavers(
                 ),
               ),
           ),
-          inArray(
-            people.id,
-            database
-              .select({
-                id: identifiersIn(publishedFieldsSeen(reader.user.id)),
-              })
-              .from(drafts)
-              .where(inArray(drafts.recordType, seenKinds)),
-          ),
-          inArray(
-            people.id,
-            database
-              .select({ id: identifiersIn(ownFieldsSeen) })
-              .from(privateChanges)
-              .where(
-                and(
-                  inArray(privateChanges.recordType, seenKinds),
-                  eq(privateChanges.userId, reader.user.id),
+          ...[
+            { kinds: owning, idOf: draftedOwner },
+            { kinds: linking, idOf: draftedLinks },
+          ].flatMap(({ kinds, idOf }) => [
+            inArray(
+              people.id,
+              database
+                .select({ id: idOf(publishedFieldsSeen(reader.user.id)) })
+                .from(drafts)
+                .where(inArray(drafts.recordType, kinds)),
+            ),
+            inArray(
+              people.id,
+              database
+                .select({ id: idOf(ownFieldsSeen) })
+                .from(privateChanges)
+                .where(
+                  and(
+                    inArray(privateChanges.recordType, kinds),
+                    eq(privateChanges.userId, reader.user.id),
+                  ),
                 ),
-              ),
-          ),
+            ),
+          ]),
         ),
       ),
     );
