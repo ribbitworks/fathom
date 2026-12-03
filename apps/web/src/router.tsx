@@ -338,7 +338,7 @@ const draftsRoute = createRoute({
     const { open, ...search } = draftsRoute.useSearch();
     return (
       <DraftsPage
-        {...draftsSeen(permissions)}
+        {...draftsSeen(permissions, access)}
         canShareViews={sharesViews("drafts", permissions)}
         {...viewProps(
           search,

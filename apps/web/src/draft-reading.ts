@@ -5,11 +5,14 @@
 
 import {
   approvableKinds,
+  capacityModeNeeds,
+  type ClassAccess,
   type DecidedKind,
   draftKeysOf,
   decidedKinds,
   draftingPermissions,
   holdsAny,
+  opensWith,
   type Permission,
   type RecordKeyOf,
 } from "@fathom/shared";
@@ -74,13 +77,18 @@ export interface DraftsSeen {
   seesProjects: boolean;
   // Whether the reader sees configuration, so the planning settings.
   seesSettings: boolean;
-  // Whether the reader sees allocations, so their drafts, named by the people the org chart names.
+  // Whether the reader reads allocations, as Capacity's Allocations does, so their drafts, named by
+  // the people People names, which every such role sees.
   seesAllocations: boolean;
   // The role's permissions, which decide the lists whose drafts it may decide, by their classes.
   permissions: readonly Permission[];
 }
 
-export const draftsSeen = (permissions: readonly Permission[]): DraftsSeen => ({
+export const draftsSeen = (
+  permissions: readonly Permission[],
+  // What the role sees by class, without which it reads no allocations.
+  access?: ClassAccess,
+): DraftsSeen => ({
   approves: approvableKinds(permissions),
   makesDrafts: holdsAny(permissions, draftingPermissions),
   seesPeople: permissions.includes("people:view"),
@@ -95,7 +103,8 @@ export const draftsSeen = (permissions: readonly Permission[]): DraftsSeen => ({
     permissions.includes("people:view"),
   seesProjects: permissions.includes("plan:view"),
   seesSettings: permissions.includes("configuration:view"),
-  seesAllocations: permissions.includes("allocations:view"),
+  seesAllocations:
+    access !== undefined && opensWith([capacityModeNeeds.allocations], access),
   permissions,
 });
 
@@ -140,9 +149,7 @@ export function useDraftEntries({
   const lists = useQuery({ ...listsQuery, enabled: seesLists });
   const releases = useQuery({ ...releaseStreamsQuery, enabled: seesPlan });
   const featureTeams = useQuery({ ...featureTeamsQuery, enabled: seesTeams });
-  // The org chart names the people on feature teams, and those allocations are for.
-  const namesPeople = seesTeams || seesAllocations;
-  const chart = useQuery({ ...orgChartQuery, enabled: namesPeople });
+  const chart = useQuery({ ...orgChartQuery, enabled: seesTeams });
   const allocations = useQuery({
     ...allocationsQuery,
     enabled: seesAllocations,
@@ -173,7 +180,7 @@ export function useDraftEntries({
         choices: seesProjects ? choices.data : undefined,
         settings: seesSettings ? settings.data : undefined,
         teams: seesTeams ? featureTeams.data?.teams : undefined,
-        chartPeople: namesPeople ? chart.data?.people : undefined,
+        chartPeople: seesTeams ? chart.data?.people : undefined,
         allocations: seesAllocations ? allocations.data : undefined,
         approves: kinds,
         permissions: held,
@@ -192,7 +199,6 @@ export function useDraftEntries({
       settings.data,
       seesTeams,
       featureTeams.data,
-      namesPeople,
       chart.data,
       seesAllocations,
       allocations.data,
@@ -206,8 +212,7 @@ export function useDraftEntries({
     ...(seesPeople ? [people] : []),
     ...(seesLists ? [lists] : []),
     ...(seesPlan ? [releases] : []),
-    ...(seesTeams ? [featureTeams] : []),
-    ...(namesPeople ? [chart] : []),
+    ...(seesTeams ? [featureTeams, chart] : []),
     ...(seesAllocations ? [allocations] : []),
     ...(seesProjects ? [plan, choices] : []),
     ...(seesSettings ? [settings] : []),

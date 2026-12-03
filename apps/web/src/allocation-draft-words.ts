@@ -52,6 +52,10 @@ export const allocationSubject = (person: string | undefined, work: string) =>
 export const holderOf = (allocation: Allocation) =>
   String(allocation.personId ?? allocation.plannedHireId);
 
+// The feature or activity an allocation is to.
+export const workIdOf = (allocation: Allocation) =>
+  String(allocation.featureId ?? allocation.activityId);
+
 export type DraftedAllocation = Allocation & { draft: AllocationDraft };
 
 // Each drafted allocation, with its name and what its draft makes of it, for the Drafts page.
@@ -67,9 +71,7 @@ export function draftedAllocations(
     const { draft } = allocation;
     if (draft === undefined) return [];
     // Every allocation names work the allocations list.
-    const work = works.get(
-      String(allocation.featureId ?? allocation.activityId),
-    ) as AllocatedWork;
+    const work = works.get(workIdOf(allocation)) as AllocatedWork;
     return [
       {
         allocation: { ...allocation, draft },

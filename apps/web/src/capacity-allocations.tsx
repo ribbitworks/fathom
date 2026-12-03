@@ -18,6 +18,7 @@ import {
   type HeldAllocation,
   useAllocationDeciding,
 } from "./allocation-deciding.tsx";
+import { holderOf, workIdOf } from "./allocation-draft-words.ts";
 import { Menu } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -100,13 +101,6 @@ const newAllocation = "New allocation";
 const allocationDetailsId = "allocation-details";
 const changeAllocationId = "change-allocation";
 const endAllocationId = "end-allocation";
-
-const workIdOf = (allocation: Allocation) =>
-  String(allocation.featureId ?? allocation.activityId);
-
-// Whom an allocation is for: its person, or its planned hire.
-const holderOf = (allocation: Allocation) =>
-  String(allocation.personId ?? allocation.plannedHireId);
 
 // The allocation whose details are shown, by its ID, where focus goes once they close, and the form
 // stacked under them, with how many times one has opened, so each starts afresh.
