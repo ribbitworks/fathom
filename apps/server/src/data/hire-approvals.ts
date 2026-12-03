@@ -22,11 +22,11 @@ import {
   plannedHires,
 } from "@fathom/db";
 import { and, eq, inArray } from "drizzle-orm";
-import { draftSight } from "@fathom/shared";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { fillerGone } from "./hire-draft-checks.ts";
+import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { peoplesMeaning } from "./list-rules.ts";
 import { fieldOfValue, readColumns, valueRows } from "./values.ts";
 import { unseenColumnFields } from "./person-fields.ts";
@@ -34,7 +34,6 @@ import { type Change, type Transaction } from "./changes.ts";
 import {
   type Draft,
   drafted,
-  draftFields,
   draftTier,
   type Recorded,
   refuseRejected,
@@ -43,6 +42,8 @@ import {
   unseenDraft,
 } from "./draft-records.ts";
 import { rejectedIn, writeDraft } from "./drafts.ts";
+import { refuseLosingHidden } from "./linked-records.ts";
+import { readToday } from "./today.ts";
 import { takenEmployeeIds } from "./drafted-values.ts";
 import { reassignReports, text } from "./reporting.ts";
 import {
@@ -85,8 +86,15 @@ async function seenHires(
   const columns = await readColumns(transaction);
   const tierOf = await readHireTier(transaction, columns);
   const seen = seesHireField(actor, tierOf, unseenColumnFields(actor, columns));
-  for (const [id, draft] of found) {
-    const sight = draftSight(draftFields(live.get(id), draft), seen);
+  const shown = await readRecordsShown(
+    transaction,
+    actor,
+    { live, drafts: found },
+    "people",
+    await readToday(transaction),
+  );
+  for (const id of found.keys()) {
+    const sight = sightOfDraft(shown, id, seen);
     if (sight === "none") throw new NotFoundError(noDraft);
     if (sight === "part") throw new ForbiddenError(unseenDraft);
   }
@@ -152,7 +160,7 @@ export async function approveHiresIn(
         transaction,
         String(hire.managerId),
         (message) => new ConflictError(message),
-        { seesPositions },
+        { viewer: actor, seesPositions },
       );
     }
     if (hire === undefined) {
@@ -303,7 +311,7 @@ export async function rejectHiresIn(
 // back must still be a live person, checked as a manager while the hire is not yet filled.
 export async function undoHireDrafts(
   transaction: Transaction,
-  editor: string,
+  actor: Actor,
   records: readonly {
     id: string;
     action: Change["action"];
@@ -311,6 +319,7 @@ export async function undoHireDrafts(
   }[],
   changedSince: string,
 ): Promise<void> {
+  const editor = actor.user.id;
   const ids = records.map(({ id }) => id);
   const live = await readLiveHires(transaction, ids, true);
   const draftsNow = await readHireDrafts(transaction, ids, editor);
@@ -338,6 +347,13 @@ export async function undoHireDrafts(
     } else if (record.action === "changed") {
       // A hire changed since is refused before this, so it is still there.
       hire = { ...(now as Recorded), ...Object.fromEntries(old) };
+      await refuseLosingHidden(
+        transaction,
+        actor,
+        [{ now: now as Recorded, old }],
+        await readToday(transaction),
+        changedSince,
+      );
     }
     if (
       (hire !== undefined &&
@@ -370,7 +386,7 @@ export async function undoHireDrafts(
         transaction,
         String(hire.managerId),
         (message) => new ConflictError(message),
-        { seesPositions: false },
+        { viewer: actor, seesPositions: false },
       );
       await refuseHireLoop(transaction, editor, record.id, hire.managerId);
     }

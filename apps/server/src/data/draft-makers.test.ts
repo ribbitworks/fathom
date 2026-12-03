@@ -178,6 +178,23 @@ describe("the makers of a draft", () => {
     publishedAtMicros: id,
   });
 
+  it("leave out whoever changed only links to people the reader doesn't see", () => {
+    // Given Ana's change to a field, then Ben's linking only someone hidden in it
+    const rows = [
+      made(1, "Ana", "edit", "contact"),
+      made(2, "Ben", "edit", "contact"),
+    ];
+
+    // Then Ana alone is named
+    const viewer = { userId: "Eve", approvesOwn: false };
+    const unseen = new Set([2]);
+    const maker = makersOf(rows, new Set(), viewer, () => true, unseen).get(
+      "r1",
+    );
+    expect(maker?.editors).toEqual(["Ana"]);
+    expect(maker?.fieldEditors).toEqual(new Map([["contact", "Ana"]]));
+  });
+
   it("start again after an approval of fields the reader doesn't see", () => {
     // Given Dan's change, then an approval only of a field the reader doesn't see
     const rows = [

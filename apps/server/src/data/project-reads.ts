@@ -13,7 +13,6 @@ import {
   type ValuedDraft,
   type BuiltInList,
   type RecordTable,
-  draftSight,
   knownColour,
   unseenMark,
   type List,
@@ -34,7 +33,7 @@ import { asc } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { listChoices } from "./built-in-lists.ts";
 import type { Transaction } from "./changes.ts";
-import { type Draft, draftFields, type Recorded } from "./draft-records.ts";
+import { type Draft, type Recorded } from "./draft-records.ts";
 import { staffedWork } from "./allocations.ts";
 import { readTeamDrafts } from "./feature-team-reads.ts";
 import {
@@ -44,6 +43,7 @@ import {
   unseenColumns,
 } from "./column-state.ts";
 import { liveValuesOf } from "./column-types.ts";
+import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { readListsWithin } from "./list-reads.ts";
 import { columnValuesOf, valuesOf } from "./person-fields.ts";
 import { readOnce } from "./planning-records.ts";
@@ -66,8 +66,8 @@ import {
   recordExtras,
   recordKeyNumber,
 } from "./records.ts";
+import { hiddenPeople, notStarted } from "./listed-people.ts";
 import { readNamedLeavers } from "./named-leavers.ts";
-import { hiddenPeople, notStarted } from "./people-reads.ts";
 import { readToday } from "./settings.ts";
 
 export type PlanRecords = Omit<ProjectPlan, "canEdit" | "canEditFeatures">;
@@ -439,29 +439,40 @@ export const seenField = (hidden: ReadonlySet<string>, field: string) => {
   return column === null || !hidden.has(column);
 };
 
-// The plan's records as a reader sees them, without the values of the columns hidden from them,
-// live and in drafts. A draft holding only hidden fields is no draft to them,
-// as the shared rule for drafts seen in part sets out. One holding some is kept, named among
-// those seen in part, without its rejection's reason, which may name what they can't see.
-function withoutColumns(
+// The plan's records as a reader sees them, live and in drafts, without the people or the columns'
+// values hidden from them. A draft changing only those is no draft to them, as the shared rule for
+// drafts seen in part sets out. One changing more is kept, named among those seen in part, without
+// its rejection's reason, which may name what they can't see.
+async function seenState(
+  transaction: Transaction,
+  viewer: Actor,
   state: RecordsState,
   hidden: ReadonlySet<string>,
-): { state: RecordsState; partlySeen: ReadonlySet<string> } {
+  today: string,
+): Promise<{ state: RecordsState; partlySeen: ReadonlySet<string> }> {
   const partlySeen = new Set<string>();
-  if (hidden.size === 0) return { state, partlySeen };
   const seen = (field: string) => seenField(hidden, field);
   const kept = (record: Recorded): Recorded =>
     Object.fromEntries(Object.entries(record).filter(([field]) => seen(field)));
-  const seenOf = (type: "feature" | "activity"): KindState => {
-    const { live, drafts, ...rest } = stateOf(state, type);
-    const sightOf = (id: string, draft: Draft) =>
-      draftSight(draftFields(live.get(id), draft), seen);
+  const seenOf = async (type: "feature" | "activity"): Promise<KindState> => {
+    const kind = stateOf(state, type);
+    const shown = await readRecordsShown(
+      transaction,
+      viewer,
+      kind,
+      type === "feature" ? "features" : "activities",
+      today,
+    );
+    const { live, drafts } = shown;
+    if (hidden.size === 0 && shown.partlySeen.size === 0) {
+      return { ...kind, live, drafts };
+    }
     return {
-      ...rest,
+      ...kind,
       live: new Map([...live].map(([id, record]) => [id, kept(record)])),
       drafts: new Map(
         [...drafts].flatMap(([id, draft]): [string, Draft][] => {
-          const sight = sightOf(id, draft);
+          const sight = sightOfDraft(shown, id, seen);
           if (sight === "none") return [];
           if (sight === "all") return [[id, draft]];
           partlySeen.add(id);
@@ -473,8 +484,8 @@ function withoutColumns(
   return {
     state: {
       ...state,
-      feature: seenOf("feature"),
-      activity: seenOf("activity"),
+      feature: await seenOf("feature"),
+      activity: await seenOf("activity"),
     },
     partlySeen,
   };
@@ -498,7 +509,13 @@ export async function planOut(
 ): Promise<PlanRecords> {
   const columns = await readColumnsState(transaction, viewer.user.id);
   const unseen = unseenColumns(columns, viewer);
-  const { state, partlySeen } = withoutColumns(read, unseen);
+  const { state, partlySeen } = await seenState(
+    transaction,
+    viewer,
+    read,
+    unseen,
+    today,
+  );
   const approvesWork = viewer.permissions.includes("features:approve");
   const markOf = (id: string) =>
     unseenMark(partlySeen.has(id) ? "part" : "all", approvesWork);
@@ -509,6 +526,7 @@ export async function planOut(
     owners.flatMap(({ live, shown }) =>
       [live, shown].filter((id) => id !== null),
     ),
+    "projects",
     today,
   );
   const seenOwner = (id: string | null) =>

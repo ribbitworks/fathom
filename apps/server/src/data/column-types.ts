@@ -283,6 +283,25 @@ export const linkedRecordsOf = (
 
 export type LinkedRecords = Partial<Record<LinkedTable, string[]>>;
 
+// The people a recorded value links to, none for a value of any other kind.
+export const linkedPeopleOf = (value: unknown): string[] => {
+  const linked = linkedRecordsOf(value);
+  return linked?.table === "people" ? linked.ids : [];
+};
+
+// The people a change to a recorded value links or no longer links, leaving out those it keeps.
+export const linkedPeopleChanged = (
+  before: unknown,
+  after: unknown,
+): string[] => {
+  const was = linkedPeopleOf(before);
+  const is = linkedPeopleOf(after);
+  return [
+    ...was.filter((id) => !is.includes(id)),
+    ...is.filter((id) => !was.includes(id)),
+  ];
+};
+
 export const isLinkedRecords = (value: unknown): value is LinkedRecords =>
   linkedRecordsOf(value) !== undefined;
 

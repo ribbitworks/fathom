@@ -39,7 +39,9 @@ import {
 import type { Actor } from "../access.ts";
 import { rejectedField } from "./draft-records.ts";
 import { rulesOf } from "./change-set-kinds.ts";
-import { hiddenPeople } from "./people-reads.ts";
+import { seenSets } from "./gone-sets.ts";
+import { changesOnlyHidden } from "./linked-people.ts";
+import { hiddenPeople } from "./listed-people.ts";
 import { readToday } from "./settings.ts";
 import { personTier } from "./person-fields.ts";
 import { columnsWithAdded } from "./added-columns.ts";
@@ -52,7 +54,6 @@ import {
   readFacts,
   referencedIds,
   unseenValueName,
-  seenSets,
   shown,
 } from "./history-names.ts";
 import {
@@ -62,11 +63,11 @@ import {
   readRejected,
   draftNamesUnseen,
   namedInDraft,
-  namesOwner,
   ownersNamedBy,
   peopleNamedBy,
   teamRowShowsNoOne,
   type Unseen,
+  unseenIn,
   visibleRows,
 } from "./history-visibility.ts";
 import type { StoredChange } from "./changes.ts";
@@ -100,7 +101,7 @@ function valueNamer(
 ) {
   return (row: StoredChange) => {
     const unseen = unseenValueName(row, access);
-    const unseenHere = namesOwner(row) ? hidden.owners : hidden.people;
+    const unseenHere = unseenIn(row, hidden);
     return (id: string) =>
       unseenHere.has(id) ||
       (!seesPersonal &&
@@ -238,6 +239,7 @@ async function namedRows(
           database,
           actor,
           judged.flatMap(ownersNamedBy),
+          "projects",
           today,
         ),
       };
@@ -379,7 +381,17 @@ async function readBatch(
     page.filter(({ kind }) => kind === "given-up").map(({ id }) => id),
   );
   const bySet = new Map<string, { rows: StoredChange[]; sensitive: boolean }>();
-  for (const { row, tier } of shownGivenUp(named.visible, givenUp)) {
+  // A change linking only people hidden would tell that someone was linked.
+  const visible = named.visible.filter(
+    ({ row }) =>
+      row.action !== "changed" ||
+      !changesOnlyHidden(
+        row.oldValue,
+        row.newValue,
+        unseenIn(row, named.hidden),
+      ),
+  );
+  for (const { row, tier } of shownGivenUp(visible, givenUp)) {
     const held = bySet.get(row.changeSetId) ?? { rows: [], sensitive: false };
     held.rows.push(row);
     held.sensitive ||= tier !== "general";

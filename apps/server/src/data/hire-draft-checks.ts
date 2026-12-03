@@ -66,7 +66,7 @@ export async function checkHireChange(checked: HireChecked): Promise<Change[]> {
   const managerId = text(after.managerId);
   if (changed("managerId") && !moved) {
     await (filling && managerId !== null
-      ? checkFillManager(transaction, managerId, editor)
+      ? checkFillManager(transaction, managerId, actor)
       : checkManager(transaction, managerId, editor));
   }
   if (changed("positionId")) {
@@ -95,7 +95,10 @@ export async function checkHireChange(checked: HireChecked): Promise<Change[]> {
       transaction,
       String(after.managerId),
       (message) => new BadRequestError(message),
-      { seesPositions: seesSensitivity(actor, tierOf("positionId")) },
+      {
+        viewer: actor,
+        seesPositions: seesSensitivity(actor, tierOf("positionId")),
+      },
     );
   }
   // A hire added has nobody reporting to it yet, so can't close a loop.

@@ -17,7 +17,6 @@ import {
 } from "@fathom/db";
 import {
   type Asking,
-  draftSight,
   draftKeysOf,
   draftKeyParts,
   type DraftsRequest,
@@ -34,7 +33,6 @@ import { type Change, recordChanges, type Transaction } from "./changes.ts";
 import {
   type Draft,
   drafted,
-  draftFields,
   draftTier,
   fitsColumns,
   type Recorded,
@@ -48,6 +46,7 @@ import {
   readDraftAuthors,
   refuseOwnDrafts,
 } from "./draft-makers.ts";
+import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { refuseLinkedRemovals } from "./linked-records.ts";
 import { readDecided, refuseBeyondRole } from "./draft-deciders.ts";
 import { currentOn, readLive } from "./people-reads.ts";
@@ -144,8 +143,15 @@ async function seenAsked(
   // Those who do not see start and end dates see only people current today, as the live dates say.
   const listed = (id: string, draft: Draft) =>
     seesEmployment(actor) || currentOn(live.get(id) ?? draft.fields, today);
+  const shown = await readRecordsShown(
+    transaction,
+    actor,
+    { live, drafts: found },
+    "people",
+    today,
+  );
   for (const [id, draft] of found) {
-    const sight = draftSight(draftFields(live.get(id), draft), seen);
+    const sight = sightOfDraft(shown, id, seen);
     if (sight === "none" || !listed(id, draft)) {
       throw new NotFoundError(noDraft);
     }

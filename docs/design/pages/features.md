@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/features.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Fathom: Features Page
@@ -31,7 +31,7 @@ Features lists the plan's features in one table, with a board as a second way of
 
 - **Order:** Name, Status, Description, Notes, Customers, Projects, Proposals, Priority, Needed by, Effort, Size, Risk, Release, Target cycle, Feature team, Staffed, then added columns.
 - **Release:** read only, following from the target cycle; Later is its empty value. In the details, it links to the release's schedule on [Releases](releases.md).
-- **Record columns:** an added Record column links to features or people. In the details, a linked feature opens its details here, and a linked person opens theirs on [People](people.md). A column linking to People is left out, with its values, for roles that don't see People, as the [Domain Model](../domain-model.md#configuration-entities) sets out.
+- **Record columns:** an added Record column links to features or people. In the details, a linked feature opens its details here, and a linked person opens theirs on [People](people.md). A column linking to People is left out, with its values, for roles that don't see People, as the [Domain Model](../domain-model.md#configuration-entities) sets out. [Roles](../../product/roles.md#who-sees-which-people) sets out which linked people each role sees.
 - **Feature team:** a Planned or In progress feature with none shows No feature team, as a [warning on a value](../../standards/ui-conventions/drafts-and-values.md#values). It is changed only by those who edit feature teams, who alone see it in New feature; the server refuses others' changes and their discarding of such a change.
 - **Staffed:** read only; for Planned or In progress features, Yes when any allocation gives them a month, a planned hire's included. It is empty for other statuses, so Not staffed is a plain filter.
 - **Customers:** changed only by those who change the plan, who alone see it in New feature; the server refuses others' changes and their discarding of such a change.

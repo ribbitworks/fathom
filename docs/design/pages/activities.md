@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/pages/features.md", "docs/help/activities.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Fathom: Activities Page
@@ -19,7 +19,7 @@ Activities lists the work releases and projects need that isn't a feature, such 
 - **The table:** the shared table, edited as Features' is, with its search, Draft menu, Metrics, Group by, Views and Export.
 - **Details:** grouped under Details (Name to Notes, then Release and Project), Planning (Priority to Staffed), then Columns, the added ones. The table starts its columns in the details' order.
   - **Release and Project:** links, with their pencils, as a feature's Release and Projects: the release, named with its schedule, opens its schedule on Releases; the project, its Project ID first and dimmed, opens its details on Projects.
-  - **Record columns:** a linked feature opens its details on [Features](features.md), and a linked person opens theirs on [People](people.md). A column linking to People is left out, with its values, for roles that don't see People.
+  - **Record columns:** a linked feature opens its details on [Features](features.md), and a linked person opens theirs on [People](people.md). A column linking to People is left out, with its values, for roles that don't see People. [Roles](../../product/roles.md#who-sees-which-people) sets out which linked people each role sees.
 - **Built as Features is:** the page is Features' page with another tab of the plan, sharing its record actions, details and New form; activities come with the plan's read.
 
 ## Columns

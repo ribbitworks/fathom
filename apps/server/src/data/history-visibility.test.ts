@@ -217,6 +217,65 @@ describe("the people a change names", () => {
   });
 });
 
+describe("the people linked by a Record column", () => {
+  const linking = (recordType: string, before: string[], after: string[]) =>
+    change({
+      recordType,
+      recordId: "r-1",
+      field: "value:column-1",
+      oldValue: before.length === 0 ? null : { people: before },
+      newValue: { people: after },
+    });
+
+  it("are named by a change to it: on the plan as owners are, on People with the person changed", () => {
+    const onPlan = linking("feature", ["p-1"], ["p-2"]);
+    expect(peopleNamedBy(onPlan)).toEqual([]);
+    expect(ownersNamedBy(onPlan)).toEqual(["p-1", "p-2"]);
+    expect(peopleNamedBy(linking("planned-hire", ["p-1"], ["p-2"]))).toEqual([
+      "p-1",
+      "p-2",
+    ]);
+    expect(peopleNamedBy(linking("person", [], ["p-2"]))).toEqual([
+      "r-1",
+      "p-2",
+    ]);
+  });
+
+  it("are named by no change linking features", () => {
+    expect(
+      peopleNamedBy(
+        change({
+          recordType: "activity",
+          field: "value:column-1",
+          newValue: { features: ["f-1"] },
+        }),
+      ),
+    ).toEqual([]);
+  });
+
+  it("are named in a rejected draft that adds or removes them, not one that keeps them", () => {
+    const left = { people: new Set(["p-gone"]), owners: new Set<string>() };
+    const joining = { people: new Set<string>(), owners: new Set(["p-gone"]) };
+    const named = (kind: string, unseen: typeof left) =>
+      [
+        linking(kind, ["p-1"], ["p-1", "p-gone"]),
+        linking(kind, ["p-1", "p-gone"], ["p-1"]),
+        linking(kind, ["p-gone"], ["p-1", "p-gone"]),
+      ].map((row) => draftNamesUnseen([row], unseen));
+    expect(named("planned-hire", left)).toEqual([true, true, false]);
+    expect(named("feature", joining)).toEqual([true, true, false]);
+    // The plan names someone who has left as retired.
+    expect(named("feature", left)).toEqual([false, false, false]);
+  });
+
+  it("are named in a rejected draft of someone hidden themselves", () => {
+    const unseen = { people: new Set(["r-1"]), owners: new Set<string>() };
+    expect(
+      draftNamesUnseen([linking("person", ["p-1"], ["p-2"])], unseen),
+    ).toBe(true);
+  });
+});
+
 describe("whether a rejected draft names someone unseen", () => {
   const unseen = { people: new Set(["p-gone"]), owners: new Set(["o-new"]) };
 

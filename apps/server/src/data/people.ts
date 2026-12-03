@@ -32,6 +32,8 @@ import {
   requireRejected,
   tidy,
 } from "./draft-records.ts";
+import { peopleAsked } from "./linked-records.ts";
+import { hiddenReader } from "./listed-people.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { readToday } from "./settings.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
@@ -108,6 +110,8 @@ export async function draftNewPeople(
     );
   }
   const known = await choicesAskedFor(transaction, actor.user.id, requests);
+  const hidden = hiddenReader(transaction, actor, "people");
+  await hidden.among(peopleAsked(columns, requests));
   const added: { id: string; fields: Recorded }[] = [];
   for (const request of requests) {
     const id = randomUUID();
@@ -117,6 +121,7 @@ export async function draftNewPeople(
       actor,
       columns,
       request,
+      { hidden },
     );
     const row: PersonRow = {
       id,
@@ -290,7 +295,11 @@ export async function draftPersonChange(
           choiceIds,
         ]),
       ),
-      ...(await checkedColumnValues(transaction, actor, columns, change)),
+      ...(await checkedColumnValues(transaction, actor, columns, change, {
+        hidden: hiddenReader(transaction, actor, "people"),
+        current: person,
+        record: { kind: "person", id, live: before },
+      })),
       ...changedReporting(person, change, today),
     }),
     before,

@@ -23,6 +23,7 @@ import {
   type DraftKind,
   draftKey,
   draftKeyParts,
+  seesEmployment,
   type Tier,
   withImplied,
 } from "@fathom/shared";
@@ -30,7 +31,10 @@ import { and, eq, inArray, not, or, type SQL, sql } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
 import { kindsWhere, listedKinds, makerKinds } from "./change-set-kinds.ts";
+import { linkedPeopleOf } from "./column-types.ts";
 import type { Draft } from "./draft-records.ts";
+import { changesOnlyHidden, linkingTableOf } from "./linked-people.ts";
+import { hiddenReader } from "./listed-people.ts";
 import { closedByGone } from "./gone-sets.ts";
 import {
   madeInOrder,
@@ -110,6 +114,8 @@ export function makersOf(
   own: ReadonlySet<string>,
   viewer: { userId: string; approvesOwn: boolean },
   seen: (field: string, tier: Tier, recordId: string) => boolean,
+  // The changes linking only people the viewer doesn't see.
+  unseenLinks: ReadonlySet<number> = new Set(),
 ): Map<string, Maker> {
   const makers = new Map<string, Maker>();
   // Private changes are read only to pair the changes given up with them. Unpublished changes
@@ -127,7 +133,8 @@ export function makersOf(
       counts:
         row.counts &&
         (endsDraft(row, makerKinds) ||
-          seen(row.field, storedTier(row.tier), row.recordId)),
+          (!unseenLinks.has(row.id) &&
+            seen(row.field, storedTier(row.tier), row.recordId))),
     })),
     makerKinds,
   );
@@ -226,6 +233,43 @@ export function draftStanding(
   };
 }
 
+// The changes to the drafts given that link, or no longer link, only people the viewer doesn't see. A
+// viewer who sees everyone, and a kind that links to nobody, cost nothing to read.
+async function changesLinkingUnseen(
+  reader: Pick<Database, "select">,
+  viewer: Actor,
+  recordType: DraftKind,
+  ids: readonly string[],
+): Promise<Set<number>> {
+  const table = linkingTableOf(recordType);
+  if (table === undefined || seesEmployment(viewer)) return new Set();
+  const linking = await reader
+    .select({
+      id: changes.id,
+      oldValue: changes.oldValue,
+      newValue: changes.newValue,
+    })
+    .from(changes)
+    .where(
+      and(
+        eq(changes.recordType, recordType),
+        inArray(changes.recordId, [...ids]),
+        eq(changes.draft, true),
+        sql`(${changes.oldValue} -> 'people' IS NOT NULL OR ${changes.newValue} -> 'people' IS NOT NULL)`,
+      ),
+    );
+  const hidden = await hiddenReader(reader, viewer, table).among(
+    linking.flatMap(({ oldValue, newValue }) =>
+      [oldValue, newValue].flatMap(linkedPeopleOf),
+    ),
+  );
+  return new Set(
+    linking.flatMap(({ id, oldValue, newValue }) =>
+      changesOnlyHidden(oldValue, newValue, hidden) ? [id] : [],
+    ),
+  );
+}
+
 // Who changed each record's draft, and when, from the changes to it the reader may see, so a hidden
 // change reveals nothing: the latest, and everyone since the record's last draft was approved or
 // discarded. Rejecting a draft, or sending it for approval again unchanged, does not change it.
@@ -299,6 +343,7 @@ export async function draftMakers(
         approvesOwn,
       },
       seen,
+      await changesLinkingUnseen(reader, viewer, recordType, chunk),
     )) {
       makers.set(recordId, maker);
     }

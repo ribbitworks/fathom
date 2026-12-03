@@ -13,6 +13,7 @@ import {
   planningReads,
   type ColumnReads,
   planningRecord,
+  readsChanging,
 } from "./planning-records.ts";
 import { addingPlan, changingPlan } from "./projects.ts";
 import type { PlanRecords } from "./project-reads.ts";
@@ -77,7 +78,12 @@ export async function changeActivity(
       "activity",
       id,
       await activityRecord(
-        await activityReads(transaction, maker, [request]),
+        readsChanging(
+          await activityReads(transaction, maker, [request]),
+          state,
+          "activity",
+          id,
+        ),
         request,
         activity,
       ),

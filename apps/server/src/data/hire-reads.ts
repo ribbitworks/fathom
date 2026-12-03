@@ -12,7 +12,6 @@ import {
   type Reader,
 } from "@fathom/db";
 import {
-  draftSight,
   unseenMark,
   hireCalled,
   columnValuesIn,
@@ -48,6 +47,7 @@ import {
 } from "./draft-records.ts";
 import { draftMakers, draftStanding, fieldEditorsOf } from "./draft-makers.ts";
 import { readDrafts } from "./drafts.ts";
+import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { notStarted } from "./people-reads.ts";
 import { shownValuesOf, unseenColumnFields } from "./person-fields.ts";
@@ -177,15 +177,24 @@ export async function readHiresIn(
   const columns = withDrafts
     ? (read ?? (await columnsWithAdded(transaction, actor.user.id)))
     : await readColumns(transaction);
-  const live = await readLiveHires(
+  const records = await readRecordsShown(
     transaction,
-    undefined,
-    false,
-    columns.map(({ id }) => id),
+    actor,
+    {
+      live: await readLiveHires(
+        transaction,
+        undefined,
+        false,
+        columns.map(({ id }) => id),
+      ),
+      drafts: withDrafts
+        ? await readHireDrafts(transaction, undefined, actor.user.id)
+        : new Map<string, Draft>(),
+    },
+    "people",
+    today,
   );
-  const draftsNow = withDrafts
-    ? await readHireDrafts(transaction, undefined, actor.user.id)
-    : new Map<string, Draft>();
+  const { live, drafts: draftsNow } = records;
   const tierOf = await readHireTier(transaction, columns);
   const seesField = seesHireField(
     actor,
@@ -332,7 +341,7 @@ export async function readHiresIn(
       const fieldId = fieldOfValue(field);
       return fieldId === null ? seesField(field) : shownValue.has(fieldId);
     };
-    const sight = draftSight(drafted, seen);
+    const sight = sightOfDraft(records, id, seen);
     if (sight === "none") return {};
     // A hire's ID is one field to the reader, whichever of the two a draft changes.
     const fields = [

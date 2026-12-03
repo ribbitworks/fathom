@@ -5,7 +5,8 @@
 // layer.
 
 import { changeSets, type ChangeSetKind } from "@fathom/db";
-import { type SQL, sql } from "drizzle-orm";
+import { and, eq, not, or, type SQL, sql } from "drizzle-orm";
+import type { Actor } from "../access.ts";
 import { listedKinds } from "./change-set-kinds.ts";
 
 const goneKind: ChangeSetKind = "gone";
@@ -31,3 +32,11 @@ export const closedByGone: SQL = sql`EXISTS (SELECT 1 FROM fathom.change_sets AS
 // some of its changes but not all, was replaced then by two copies made at its time: one of the
 // changes withdrawn, never published, and one of the rest, published as any. So nobody sees it.
 export const replacedAsGone: SQL = sql`(${changeSets.private} AND ${changeSets.kind} IN (${listedKinds(({ publishedNext }) => publishedNext)}) AND EXISTS (SELECT 1 FROM fathom.change_sets AS gone WHERE ${goneLater} AND ${openUntilGone} AND ${changedTaken} AND ${changedKept}))`;
+
+// The change sets the actor may see: all but those holding other users' unpublished changes, and
+// those replaced by their copies as a record went.
+export const seenSets = (actor: Actor) =>
+  or(
+    eq(changeSets.private, false),
+    and(eq(changeSets.madeBy, actor.user.id), not(replacedAsGone)),
+  );

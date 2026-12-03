@@ -19,12 +19,15 @@ import type { Actor } from "../access.ts";
 import type { Transaction } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
 import { checkTeamsForFeatures } from "./feature-team-removals.ts";
+import { type LinksBefore, peopleAsked } from "./linked-records.ts";
+import { hiddenReader } from "./listed-people.ts";
+import { untoldPeople } from "./named-leavers.ts";
 import {
   askedColumnValues,
   askedOfDraft,
   choicesAskedFor,
 } from "./person-fields.ts";
-import { hiddenLeavers } from "./named-leavers.ts";
+import { type RecordsState, stateOf } from "./record-state.ts";
 import { keptNote } from "./records.ts";
 import { text } from "./reporting.ts";
 import type { ColumnInfo } from "./values.ts";
@@ -130,19 +133,19 @@ export async function columnReadsFor(
     table,
   );
   const requests = requestsOf(columns);
+  const hidden = hiddenReader(transaction, editor, table);
+  const asked = peopleAsked(columns, requests);
+  await hidden.among(asked);
+  const links: LinksBefore = {
+    hidden,
+    untold: await untoldPeople(transaction, editor, asked),
+  };
   return {
     reader,
     editor,
     columns,
     known: await choicesAskedFor(transaction, editor.user.id, requests),
-    // The people the requests link who have left, unknown to the editor.
-    hidden: await hiddenLeavers(
-      transaction,
-      editor,
-      requests
-        .flatMap(({ linked }) => Object.values(linked ?? {}).flat())
-        .filter((id) => id !== null),
-    ),
+    links,
     choices: choiceReads(transaction),
     // Refuses a feature team that can't be chosen, each read once however many records name it.
     team: readOnce((teamId: string | null) =>
@@ -161,11 +164,26 @@ export const columnReads = (
 
 export type ColumnReads = Awaited<ReturnType<typeof columnReads>>;
 
+// The same for a request changing a record, whose links may stand in place of someone the editor
+// doesn't see.
+export const readsChanging = (
+  reads: ColumnReads,
+  state: RecordsState,
+  type: "feature" | "activity",
+  id: string,
+): ColumnReads => ({
+  ...reads,
+  links: {
+    ...reads.links,
+    record: { kind: type, id, live: stateOf(state, type).live.get(id) },
+  },
+});
+
 // A record's values in its table's added columns, as a request makes them, from the version shown,
 // if any. Those a request names replace those it has, each checked against its column, and every
 // required column must then hold one.
 export const columnValuesAsked = (
-  { reader, editor, columns, known, hidden }: ColumnReads,
+  { reader, editor, columns, known, links }: ColumnReads,
   request: ValuesRequest,
   current: Recorded | undefined,
   before: Recorded | undefined,
@@ -178,7 +196,7 @@ export const columnValuesAsked = (
     request,
     current,
     before,
-    hidden,
+    links,
   );
 
 // What the features or activities a request makes are checked against, read once for all of them:

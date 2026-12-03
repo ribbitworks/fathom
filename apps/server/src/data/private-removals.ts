@@ -83,6 +83,7 @@ export async function readLiveSince(
         action: changes.action,
         field: changes.field,
         tier: changes.tier,
+        oldValue: changes.oldValue,
         madeAt: changeSets.madeAt,
         madeBy: users.name,
       })
@@ -112,10 +113,11 @@ export async function readLiveSince(
       );
       if (later.length > 0) {
         found.set(key, {
-          changes: later.map(({ field, tier, madeBy }) => ({
+          changes: later.map(({ field, tier, madeBy, oldValue }) => ({
             field,
             tier,
             madeBy,
+            oldValue,
           })),
         });
       }

@@ -24,7 +24,7 @@ import {
 import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { madeWithColumn } from "./new-lists.ts";
 import { rulesOf } from "./change-set-kinds.ts";
-import { seenSets } from "./history-names.ts";
+import { seenSets } from "./gone-sets.ts";
 import { madeAfter, publishedOver } from "./history-order.ts";
 import { givingUpDiscards } from "./private-give-ups.ts";
 import {
@@ -498,7 +498,7 @@ async function undoIn(
   // Hires come before people, so undoing a fill puts a planned manager's hires back under it before
   // its person's Has reports mark comes off.
   if (hireDrafts.length > 0) {
-    await undoHireDrafts(transaction, actor.user.id, hireDrafts, changedSince);
+    await undoHireDrafts(transaction, actor, hireDrafts, changedSince);
   }
   if (personDrafts.length > 0) {
     await undoPersonDrafts(

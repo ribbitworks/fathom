@@ -30,9 +30,13 @@ import {
   clashesIn,
   clashKey,
   type RecordClash,
+  type Seen,
   seenByOthers,
   type Unresolved,
+  valuesReplaced,
 } from "./private-conflicts.ts";
+import { losesHidden } from "./linked-people.ts";
+import { hiddenInClashes, withLinksMerged } from "./private-link-merges.ts";
 import { type AsShown, resolved } from "./private-resolutions.ts";
 import { giveUp } from "./private-give-ups.ts";
 import { beganAt } from "./private-removals.ts";
@@ -206,6 +210,7 @@ async function asShownTo(
   transaction: Transaction,
   actor: Actor,
   clashes: readonly Unresolved[],
+  seenOf: (row: Row) => Seen,
 ) {
   const tables = await readColumnTables(
     transaction,
@@ -247,6 +252,16 @@ async function asShownTo(
           theirs: sideSeen(shown, sideKey(each, "theirs")),
         }
       : { mine: recordSeen(each), theirs: recordSeen(each) };
+  const replaced = (each: Unresolved) => valuesReplaced(each, seenOf(each.row));
+  const hiddenIn = await hiddenInClashes(transaction, actor, clashes, seenOf);
+  // In a column taking one, keeping either side may take away, or bring back, someone hidden. A
+  // removal started over the links there when it began, so can only take away those since.
+  const changesHidden = (each: Unresolved) =>
+    replaced(each).some(
+      ({ mine, theirs }) =>
+        losesHidden(mine, theirs, hiddenIn(each)) ||
+        ("conflict" in each && losesHidden(theirs, mine, hiddenIn(each))),
+    );
   const asShown: AsShown = {
     token: await readTokens(transaction, clashes, shows),
     unseenFields: (row) =>
@@ -255,7 +270,7 @@ async function asShownTo(
           (field) => !shown.has(ownKey(row, field)),
         ),
       ),
-    blind: (each) => isBlind(sides(each)),
+    blind: (each) => isBlind(sides(each)) || changesHidden(each),
   };
   return { shows, sides, asShown };
 }
@@ -267,10 +282,16 @@ async function asShownTo(
 export async function withValuesKept(
   transaction: Transaction,
   actor: Actor,
-  versions: Versions,
-  rows: readonly Row[],
+  versionsRead: Versions,
+  going: readonly Row[],
   resolutions: readonly Resolution[],
 ): Promise<{ versions: Versions; rows: Row[]; givenUp: BlindField[] }> {
+  const { versions, rows } = await withLinksMerged(
+    transaction,
+    actor,
+    versionsRead,
+    going,
+  );
   const seenOf = (row: Row) => seenByOthers(versions, row);
   const clashes = clashesIn(rows, seenOf);
   if (clashes.length === 0) return { versions, rows: [...rows], givenUp: [] };
@@ -278,12 +299,13 @@ export async function withValuesKept(
     transaction,
     actor,
     clashes,
+    seenOf,
   );
-  const going = resolved(rows, seenOf, resolutions, asShown);
+  const settled = resolved(rows, seenOf, resolutions, asShown);
   const blind = clashes
     .filter(asShown.blind)
     .map((each) => blindField(each, subjectOf(versions, each.row, actor)));
-  if (going.unresolved.length > 0) {
+  if (settled.unresolved.length > 0) {
     // Every clash is named, those with a side kept too, so the page asks about what stands now.
     const asked = clashes.filter((each) => !asShown.blind(each));
     const makers = await publishedMakers(transaction, asked, actor, shows);
@@ -317,13 +339,13 @@ export async function withValuesKept(
       blind,
     );
   }
-  const givenUp = going.rows.filter(
+  const givenUp = settled.rows.filter(
     ({ givenUp: fields, whole }) => whole || fields.size > 0,
   );
   if (givenUp.length === 0) return { versions, rows: [...rows], givenUp: [] };
   await giveUp(transaction, actor, versions, givenUp);
   const publishing = new Set(
-    going.rows.flatMap(({ publishing: row }) =>
+    settled.rows.flatMap(({ publishing: row }) =>
       row === undefined ? [] : [changeKey(row)],
     ),
   );

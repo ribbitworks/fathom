@@ -18,7 +18,7 @@ import {
   type RemovalReasonRequest,
   removalReasonsAfter,
   withRemovalReason,
-  draftSight,
+  type DraftSight,
   type RecordRef,
   type RecordType,
 } from "@fathom/shared";
@@ -31,12 +31,7 @@ import {
   NotFoundError,
 } from "../errors.ts";
 import type { Added, Saved, Transaction } from "./changes.ts";
-import {
-  draftFields,
-  type Recorded,
-  same,
-  unseenDraft,
-} from "./draft-records.ts";
+import { type Recorded, same, unseenDraft } from "./draft-records.ts";
 import { readColumnsState, unseenColumns } from "./column-state.ts";
 import { refuseFeatureFieldChanges } from "./feature-field-editors.ts";
 import { milestonesOf } from "./project-kinds.ts";
@@ -48,6 +43,7 @@ import {
   columnValuesAsked,
   planningReads,
   planningRecord,
+  readsChanging,
 } from "./planning-records.ts";
 import {
   addedOnly,
@@ -69,8 +65,14 @@ import {
 import { withUsedRecords } from "./bound-drafts.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
 import { keptNote, noDraft, readRecordsState } from "./records.ts";
-import { hiddenLeavers } from "./named-leavers.ts";
-import { hiddenPeople, shownPeople } from "./people-reads.ts";
+import {
+  linkingTableOf,
+  readRecordsShown,
+  sightOfDraft,
+} from "./linked-people.ts";
+import { hiddenPeople } from "./listed-people.ts";
+import { untoldPeople } from "./named-leavers.ts";
+import { shownPeople } from "./people-reads.ts";
 import { readToday } from "./settings.ts";
 import {
   planOut,
@@ -160,20 +162,31 @@ export async function checkRecordsAsked(
     transaction,
     actor,
     changes.filter((id): id is string => id !== null),
+    "projects",
     today,
   );
   const unseen = unseenColumns(await readColumnsState(transaction), actor);
-  const sights = decided.flatMap(({ type, id }) => {
-    const draft = stateOf(state, type).drafts.get(id);
-    return draft === undefined
-      ? []
-      : [
-          draftSight(
-            draftFields(stateOf(state, type).live.get(id), draft),
-            (field) => seenField(unseen, field),
-          ),
-        ];
-  });
+  const sights: DraftSight[] = [];
+  for (const type of new Set(decided.map((record) => record.type))) {
+    const { live, drafts } = stateOf(state, type);
+    const ids = new Set(
+      decided.flatMap((record) => (record.type === type ? [record.id] : [])),
+    );
+    const asked = new Map([...drafts].filter(([id]) => ids.has(id)));
+    const shown = await readRecordsShown(
+      transaction,
+      actor,
+      {
+        live: new Map([...live].filter(([id]) => asked.has(id))),
+        drafts: asked,
+      },
+      linkingTableOf(type) ?? "features",
+      today,
+    );
+    for (const id of asked.keys()) {
+      sights.push(sightOfDraft(shown, id, (field) => seenField(unseen, field)));
+    }
+  }
   if (sights.includes("none")) throw new NotFoundError(noDraft);
   if (hidden.size > 0 || sights.includes("part")) {
     throw new ForbiddenError(unseenDraft);
@@ -195,6 +208,7 @@ async function ownerFor(
     transaction,
     actor,
     [requested, current].filter((id): id is string => id !== null),
+    "projects",
     today ?? (await readToday(transaction)),
   );
   const shown = current !== null && hidden.has(current) ? null : current;
@@ -213,8 +227,8 @@ async function refuseOwnersUnseen(
   if (asked.length === 0) return;
   const today = await readToday(transaction);
   const shown = await shownPeople(transaction, actor, asked, today);
-  const left = await hiddenLeavers(transaction, actor, asked);
-  if (asked.some((id) => !shown.has(id) || left.has(id))) {
+  const untold = await untoldPeople(transaction, actor, asked);
+  if (asked.some((id) => !shown.has(id) || untold.has(id))) {
     throw new BadRequestError("Choose an owner from People");
   }
 }
@@ -455,7 +469,12 @@ export async function changeFeature(
   return changingPlan(database, maker, async (transaction, state) => {
     const feature = changeableRecord(state, "feature", id);
     const record = await featureRecord(
-      await featureReads(transaction, maker, [request]),
+      readsChanging(
+        await featureReads(transaction, maker, [request]),
+        state,
+        "feature",
+        id,
+      ),
       request,
       feature,
     );
