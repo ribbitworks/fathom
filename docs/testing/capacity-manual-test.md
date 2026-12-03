@@ -22,7 +22,7 @@ Verifies the Capacity page's tabs, switching between them, and its link to the p
   - The rows kept to those over or under from the Views menu, and the rows kept to what someone is allocated to in any month.
   - Work allocated outside someone's employment, and the rows kept to it.
   - Allocating someone from a row's menu or a month's cell, and changing or ending an allocation from its details.
-  - Approving and rejecting allocation drafts from a row's menu and the Draft menu.
+  - Approving and rejecting allocation drafts from a row's menu and the Draft menu, and listing them on the Drafts page.
 - Feature teams, which has its own [Capacity's Feature Teams](capacity-feature-teams-manual-test.md) test.
 
 The seeded allocations are listed in [Development Setup](../design/development-setup.md#fictional-data).
@@ -549,4 +549,10 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `4312` Open the **Draft** menu.
   - **Expected:** **Approve** and **Reject** offer the one allocation draft still waiting.
+  - **Notes:**
+
+- [ ] `E3A0` Open **Drafts**, then **To decide**, and select the details button of the allocation draft still waiting.
+  - **Expected:**
+    - Its row names it as its person on its work, such as **Casey Fictional on Checkout**, with the months it changes under **What changes**.
+    - **Show on Capacity** opens **Capacity**, on **Allocations**, with that allocation's details open.
   - **Notes:**

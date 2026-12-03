@@ -12,7 +12,7 @@ The **Drafts** page, under **History** in the left-hand menu, lists the drafts i
   - **All drafts** holds every published draft, waiting or rejected. Everyone who opens the page has it, and nothing is decided here.
 - **Where it opens:** the page opens on the tab you last left it on, or the first time on the first tab your role has.
 - **Rows:** each row is one draft, with these columns:
-  - **Record** names what it changes.
+  - **Record** names what it changes. An allocation is named by its person and work, such as **Casey Fictional on Checkout**.
   - **Change** says whether the draft adds, changes, removes or reorders it.
   - **State** reads **Waiting**, **Rejected** or **Not published**.
   - **What changes** shows each value, such as a new site. Filling a planned hire also says which feature teams the person joins and leads once it's approved, naming the person and each team.
@@ -48,7 +48,7 @@ The details open beside the table. Under the record's name is its key. Select it
 
 The details show the draft's columns, and the other drafts approving or rejecting it takes along, each after its record's key. If you can't decide it now, a line says why, such as that it's back with whoever made it, to change and resubmit.
 
-**Show on** and the page's name, such as **Show on People**, opens the record on its own page, if your role opens that page.
+**Show on** and the page's name, such as **Show on People**, opens the record on its own page, if your role opens that page. An allocation's **Show on Capacity** opens its details on **Allocations**.
 
 To close the details, select the **×** at their top right, or press Esc.
 
