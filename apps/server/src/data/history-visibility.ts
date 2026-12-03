@@ -15,11 +15,11 @@ import {
 import {
   type ColumnTable,
   columnTableOf,
-  columnTablePolicies,
   columnTables,
   type Permission,
   recordTypeSchema,
   seesClass,
+  seesColumnTable,
   type Tier,
   tierSchema,
 } from "@fathom/shared";
@@ -548,11 +548,7 @@ interface ShownChanges {
 
 // The tables whose columns' changes the actor sees: those whose records they see.
 const seenColumnTables = (actor: Actor): ColumnTable[] =>
-  columnTables.filter((table) =>
-    // The table is always one of the fixed tables.
-    // eslint-disable-next-line security/detect-object-injection
-    actor.permissions.includes(columnTablePolicies[table].viewNeeds),
-  );
+  columnTables.filter((table) => seesColumnTable(actor.permissions, table));
 
 // The changes each area the actor sees shows. Configuration and columns are General data whether
 // or not the role sees people, so each area shows the classes the role sees.

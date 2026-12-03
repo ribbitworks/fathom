@@ -10,7 +10,7 @@ import {
   isCalculatedType,
 } from "./calculations.ts";
 import { durationUnitSchema } from "./durations.ts";
-import { type Permission, type Tier, tierSchema } from "./access.ts";
+import { holdsAny, type Permission, type Tier, tierSchema } from "./access.ts";
 import { seesClass } from "./data-classes.ts";
 import { daySchema, monthSchema } from "./days.ts";
 import { type ColumnTable, columnTableSchema } from "./column-tables.ts";
@@ -370,19 +370,22 @@ export const canBeRequired = (type: FieldType): boolean =>
   // eslint-disable-next-line security/detect-object-injection
   type === "choice" || heldAlone[type].requirable;
 
-// What sets each table apart: its name, what reading it needs, what adding, changing and removing
-// its columns needs, which is editing its records and seeing people, whose sight General lists and
-// columns take, which Approve decides its columns' drafts, that of its records' area, whether its
-// added columns must be General, and whether a column may draft a new General list with it, for a
-// table whose editors don't make lists on Lists.
+// What changing or deciding any table's columns also needs: the sight of people that General lists
+// and columns take, since their values are people's details.
+export const columnSight: Permission = "people:view";
+
+// What sets each table apart: its name, the permissions any of which reads it, any of which, with
+// columnSight, adds, changes and removes its columns, and any of which decides its columns' drafts,
+// those of its records' area, whether its added columns must be General, and whether a column may
+// draft a new General list with it, for a table whose editors don't make lists on Lists.
 export const columnTablePolicies: Readonly<
   Record<
     ColumnTable,
     {
       name: string;
-      viewNeeds: Permission;
-      editNeeds: readonly Permission[];
-      approveNeeds: ApprovePermission;
+      readWith: readonly Permission[];
+      editWith: readonly Permission[];
+      approveWith: readonly [ApprovePermission, ...ApprovePermission[]];
       generalOnly: boolean;
       newLists: boolean;
     }
@@ -390,33 +393,33 @@ export const columnTablePolicies: Readonly<
 > = {
   people: {
     name: "People",
-    viewNeeds: "people:view",
-    editNeeds: ["people:edit", "people:view"],
-    approveNeeds: "people:approve",
+    readWith: ["people:view"],
+    editWith: ["people:edit"],
+    approveWith: ["people:approve"],
     generalOnly: false,
     newLists: false,
   },
   features: {
     name: "Features",
-    viewNeeds: "features:view",
-    editNeeds: ["features:edit", "people:view"],
-    approveNeeds: "features:approve",
+    readWith: ["features:view"],
+    editWith: ["features:edit"],
+    approveWith: ["features:approve"],
     generalOnly: true,
     newLists: true,
   },
   activities: {
     name: "Activities",
-    viewNeeds: "features:view",
-    editNeeds: ["features:edit", "people:view"],
-    approveNeeds: "features:approve",
+    readWith: ["features:view"],
+    editWith: ["features:edit"],
+    approveWith: ["features:approve"],
     generalOnly: true,
     newLists: true,
   },
   proposals: {
     name: "Proposals",
-    viewNeeds: "plan:view",
-    editNeeds: ["plan:edit", "people:view"],
-    approveNeeds: "plan:approve",
+    readWith: ["plan:view"],
+    editWith: ["plan:edit"],
+    approveWith: ["plan:approve"],
     generalOnly: true,
     newLists: true,
   },
@@ -433,15 +436,20 @@ export const firstLinkedTables: Readonly<
   activities: "features",
 };
 
+// Whether permissions let a role see a table that can have columns added.
+export const seesColumnTable = (
+  permissions: readonly string[],
+  table: ColumnTable,
+): boolean =>
+  // The table is always one of the fixed tables.
+  // eslint-disable-next-line security/detect-object-injection
+  holdsAny(permissions, columnTablePolicies[table].readWith);
+
 // Whether permissions let a role see a column's links: none, or a table the role sees.
 export const seesLinkedTable = (
   permissions: readonly string[],
   linkedTable: LinkedTable | null,
-): boolean =>
-  linkedTable === null ||
-  // The table is always one of the fixed linked tables.
-  // eslint-disable-next-line security/detect-object-injection
-  permissions.includes(columnTablePolicies[linkedTable].viewNeeds);
+): boolean => linkedTable === null || seesColumnTable(permissions, linkedTable);
 
 // Whether permissions let a role see an added column and its values: its own table, its class, and
 // the table it links to, if any, so a column linking to another table is seen only by those who see
@@ -454,9 +462,16 @@ export const seesColumnOf = (
     linkedTable: LinkedTable | null;
   },
 ): boolean =>
-  permissions.includes(columnTablePolicies[column.table].viewNeeds) &&
+  seesColumnTable(permissions, column.table) &&
   seesClass(permissions, column.dataClass) &&
   seesLinkedTable(permissions, column.linkedTable);
+
+// Whether permissions let a role change the columns of a table any of some permissions edits.
+export const editsColumnsWith = (
+  permissions: readonly string[],
+  editWith: readonly Permission[],
+): boolean =>
+  holdsAny(permissions, editWith) && permissions.includes(columnSight);
 
 // Whether permissions let a role add, change and remove a table's columns.
 export const editsColumnsOf = (
@@ -465,9 +480,7 @@ export const editsColumnsOf = (
 ): boolean =>
   // The table is always one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
-  columnTablePolicies[table].editNeeds.every((need) =>
-    permissions.includes(need),
-  );
+  editsColumnsWith(permissions, columnTablePolicies[table].editWith);
 
 // A General list drafted with the column that draws on it, and its choices, in order, approved with
 // the column; offered only on the plan's tables, whose editors don't make lists on Lists.

@@ -6,7 +6,6 @@
 import { changes, changeSets, privateChanges, type Reader } from "@fathom/db";
 import {
   columnTableOf,
-  columnTablePolicies,
   type DraftKind,
   draftKeysOf,
   draftingPermissions,
@@ -14,6 +13,7 @@ import {
   hireCalled,
   type Permission,
   type RecordType,
+  seesColumnTable,
   withNeeded,
   withUsers,
 } from "@fathom/shared";
@@ -229,9 +229,8 @@ interface OtherKind {
 const readsColumn = (actor: Actor, versions: Versions, id: string) => {
   const column = versionOf(versions, "field", id);
   return (
-    holds(columnTablePolicies[columnTableOf(column?.tableName)].viewNeeds)(
-      actor,
-    ) && seesLinksTo(actor.permissions, column?.linkedTable)
+    seesColumnTable(actor.permissions, columnTableOf(column?.tableName)) &&
+    seesLinksTo(actor.permissions, column?.linkedTable)
   );
 };
 

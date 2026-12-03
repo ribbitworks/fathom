@@ -181,6 +181,7 @@ export {
   linkedTableSchema,
   firstLinkedTables,
   seesColumnOf,
+  seesColumnTable,
   seesLinkedTable,
   type Person,
   type PersonChange,
