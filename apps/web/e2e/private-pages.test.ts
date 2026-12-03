@@ -156,6 +156,7 @@ test("asks before removing a column, Esc keeping it, then Remove and Cmd+Z", asy
 
   // Then Tab then Enter takes Remove, and the column goes, a notification saying so
   await ask();
+  await expect(question.getByRole("button", { name: "Cancel" })).toBeFocused();
   await page.keyboard.press("Tab");
   await page.keyboard.press("Enter");
   await expect(heading).toBeHidden();
