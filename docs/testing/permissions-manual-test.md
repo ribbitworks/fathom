@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["packages/shared/src/access.ts", "packages/shared/src/page-access.ts", "apps/web/src/layout.tsx", "apps/web/src/router.tsx", "apps/web/src/signed-in-route.tsx", "apps/web/src/plan-routes.tsx", "apps/web/src/*-page.tsx", "apps/server/src/access.ts", "apps/server/src/data/**", "apps/server/src/routes/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/testing/roles-manual-test.md"]
-last_updated: "2026-12-01"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: What Each Permission Allows
@@ -31,7 +31,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Da
 ### Grant Team Member Only Some Permissions
 
 1. Sign in as the Administrator, `fathom.administrator@fathom.test`, and open the **Team Member** role, as Open a Role describes.
-2. Untick **View** on the **Plan**, **Features and releases**, **Allocations**, **People** and **Feature teams** rows. Confirm that no box in the grid is ticked, apart from the greyed ones on **General**, and that **Sees** reads "Nothing."
+2. Untick **View** on the **Plan**, **Features and releases**, **Allocations** and **People** rows, which unticks **Feature teams** too. Confirm that no box in the grid is ticked, apart from the greyed ones on **General**, and that every page under **Sees** is struck through, with "Nothing." under them.
 3. Tick the boxes the test case names, in the order it names them.
 4. Select **Save**, then **Save changes**, and confirm that a notification says "The role has been changed."
 5. Sign in as the Team Member, `team.member@fathom.test`. Each test case's steps then say which page to select.
@@ -100,9 +100,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - Its **Compensation band** cell reads 'Band 5'
   - **Notes:**
 
-- [ ] `98AC` In the row whose **Name** cell reads 'Max Munk', select the **Start** cell, press Enter, type `2010-01-04`, and press Enter.
+- [ ] `98AC` In the row whose **Name** cell reads 'Max Munk', select the **Start** cell, type `2010-01-04`, and press Enter.
   - **Expected:**
-    - The cell reads `2010-01-04`, with a hollow yellow dot before it
+    - The cell reads "Jan 4, 2010", with a hollow yellow dot before it
     - The Publish button reads **Publish 1 change**
   - **Notes:**
 

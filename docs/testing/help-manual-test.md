@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "docs/help/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Help
@@ -150,7 +150,7 @@ Start with Start Fathom. Record each step's result as [Manual Test Basics](manua
   - **Notes:**
 
 - [ ] `77D8` Select **Help** on the **Find Someone** row.
-  - **Expected:** The **Working as a Team Member** Help page opens, with the heading **Find Someone** at the top of the window.
+  - **Expected:** The **Working as a Team Member** Help page opens, with the heading **Find Someone** in view.
   - **Notes:**
 
 - [ ] `2F29` Go back.

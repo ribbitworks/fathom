@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: The Lists Table, Built-in Lists and Lists with Meanings
@@ -59,7 +59,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `97EB` Read the **Name** column of the **Feature priorities**, **Feature risks**, **Feature sizes**, **Hiring states**, **Positions**, **Proposal statuses** and **Statuses** rows.
   - **Expected:**
     - Each name has a grey **Built in** box after it.
-    - These seven rows are the first in the table, in this order.
+    - These seven lists are the first in the table, in this order, **Positions** with a Live row under it.
     - No other list has a **Built in** box.
   - **Notes:**
 
@@ -75,8 +75,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - The panel opens with **Hiring states** at the top.
     - A grey **Built in** box is after it.
     - No description is shown under the name.
-    - Under the choices, in grey, a line reads "Proposed: the request to hire is not yet approved."
-    - Under it, in grey, a line reads "Open: the request to hire is approved."
+    - Under the choices, in grey, the first line reads "These can be renamed, added to, or retired."
+    - Under it are lines for each meaning, the first reading "Proposed: the request to hire is not yet approved."
   - **Notes:**
 
 ### LIST-02: Each Hiring State Shows Its Meaning
@@ -89,6 +89,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - **Request to hire** shows "Proposed" at the end of its row.
     - **Approved to hire** shows "Open" at the end of its row.
+    - **Hired** shows "Hired", and **Left** shows "Left".
   - **Notes:**
 
 ### LIST-03: A New Choice Takes the Meaning Chosen
@@ -137,6 +138,10 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - Stays where it is
     - Has a hollow yellow dot in its slot
     - Has a yellow **Retired** box after its name
+  - **Notes:**
+
+- [ ] `493A` Close the notification that says "Drafted retiring Approved to hire."
+  - **Expected:** The notification is gone.
   - **Notes:**
 
 - [ ] `2F42` Select the Publish button.
@@ -333,7 +338,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `BA5B` Open the ⋯ menu of **Positions**.
-  - **Expected:** It offers **Show details** and **Copy link**, with no **Retire** or **Remove list**.
+  - **Expected:** It offers **Show details**, **Copy link**, **Resubmit** and **Discard draft**, with no **Retire** or **Remove list**.
   - **Notes:**
 
 - [ ] `D878` Press Esc.
@@ -341,7 +346,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `2ED1` Open the ⋯ menu of **Sites**.
-  - **Expected:** It offers **Show details**, **Copy link**, **Retire** and **Remove list**, the last in red.
+  - **Expected:** It offers **Show details**, **Copy link**, **Retire** and **Remove list**, the last in red, and shows the list's draft.
   - **Notes:**
 
 - [ ] `E6FB` Press Esc.

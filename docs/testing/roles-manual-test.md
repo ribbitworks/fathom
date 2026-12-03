@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/roles*.ts*", "apps/web/src/accounts-page.tsx", "apps/web/src/settings-page.tsx", "apps/server/src/data/settings.ts", "apps/server/src/data/role-administration.ts", "apps/server/src/routes/roles.ts", "packages/shared/src/access.ts", "packages/shared/src/roles.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Editing Roles
@@ -116,6 +116,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - **Confidential:** **View** ticked
     - **Classify data**, below the grid, is unticked, with "Updates data classification of details, lists, and columns." under it.
     - **Approve own drafts** is unticked, with "Approves drafts they changed themselves, in the areas they approve, which otherwise need another approver." under it.
+    - **Make private pages**, below it, is ticked, with "Makes tables only they see." under it.
   - **Notes:**
 
 - [ ] `3DFA` Read the summary.
@@ -147,8 +148,8 @@ Proved by automated tests in `apps/web/src/roles-page-permissions.test.tsx`.
 - [ ] `D477` Untick **View** on the **People** row.
   - **Expected:**
     - **Approve** on **People**, **View** and **Approve** on **Feature teams** and **Hiring plan**, **View** on **Personal** and **Confidential**, and **Classify data** are unticked and greyed.
-    - Under **Sees**, **People**, **People on other dates**, **People on future dates**, **Org chart**, **Org chart on other dates**, **Org chart on future dates**, **Feature teams**, **Feature teams grouped by manager**, **Allocations grouped by manager** and **Allocations** are struck through in red.
-    - Under **Doesn't see**, **People** and **Org chart** are in bold teal.
+    - Under **Sees**, **Capacity**, **People**, **People on other dates**, **People on future dates**, **Org chart**, **Org chart on other dates**, **Org chart on future dates**, **Feature teams**, **Feature teams grouped by manager**, **Allocations grouped by manager** and **Allocations** are struck through in red.
+    - Under **Doesn't see**, **Capacity**, **People** and **Org chart** are in bold teal.
     - Under **Doesn't see**, these lines are in bold teal:
       - one starting "Allocations: needs View Feature teams, View People"
       - one starting "Allocations grouped by manager: needs View Feature teams, View People"
@@ -158,7 +159,7 @@ Proved by automated tests in `apps/web/src/roles-page-permissions.test.tsx`.
   - **Expected:**
     - **Approve** on **People**, **View** on **Feature teams**, **Hiring plan**, **Personal** and **Confidential** can be ticked again, and are unticked.
     - **People** and **Org chart** under **Sees** are in plain text again.
-    - **People on other dates**, **People on future dates**, **Org chart on other dates**, **Org chart on future dates**, **Feature teams**, **Feature teams grouped by manager**, **Allocations grouped by manager** and **Allocations** under **Sees** are still struck through in red.
+    - **Capacity**, **People on other dates**, **People on future dates**, **Org chart on other dates**, **Org chart on future dates**, **Feature teams**, **Feature teams grouped by manager**, **Allocations grouped by manager** and **Allocations** under **Sees** are still struck through in red.
   - **Notes:**
 
 - [ ] `7C42` Select **Reset**.
@@ -203,7 +204,7 @@ Proved by automated tests in `apps/web/src/roles-page-permissions.test.tsx`.
 
 - [ ] `1D13` Select the **Access history** page in the left-hand menu.
   - **Expected:**
-    - The latest entry says "Fathom Administrator" "changed the role" **Project Manager**, granting View Administration
+    - Under two entries for signing in, an entry says "Fathom Administrator" "changed the role" **Project Manager**, granting View Administration
     - It ends in a grey **Worth checking** box
   - **Notes:**
 
@@ -370,7 +371,7 @@ Proved by automated tests in `apps/server/src/roles.test.ts` and `apps/web/src/r
     - **Save** under **Time zone** is turned off.
   - **Notes:**
 
-- [ ] `6AB9` Type `Kolkata` in **Time zone**, and choose the time zone for India from the list.
+- [ ] `6AB9` Type `Calcutta` in **Time zone**, and choose the time zone for India from the list.
   - **Expected:**
     - The line under it shows the day and time in India, matching a clock there.
     - **Save** under **Time zone** is turned on.
