@@ -58,14 +58,13 @@ import {
   wordsOf,
   workedOutColumn,
 } from "./plan-table.tsx";
-import { RecordGrid } from "./record-grid.tsx";
+import { MadeGrid, type MadeGridProps } from "./made-grid.tsx";
 import { recordMenu } from "./row-menus.tsx";
 import { ShowOnItem } from "./record-details.tsx";
 import {
   type Column,
   type ColumnGroup,
   inGroupOrder,
-  type RecordGridProps,
   type RecordTable,
   type ShowOn,
 } from "./record-table.ts";
@@ -421,14 +420,18 @@ export const noColumnActions = {
 };
 
 // One of the page's tables, with no added columns or column drafts of its own.
-export function PlanGrid<Rec extends PlanRecord, Request>(
+export function PlanGrid<
+  Rec extends PlanRecord,
+  Request,
+  Handlers extends object,
+>(
   props: Omit<
-    RecordGridProps<Rec, PlanChange, Request>,
+    MadeGridProps<Rec, PlanChange, Request, Handlers>,
     "fields" | "order" | "lists" | "canEditColumns"
   >,
 ) {
   return (
-    <RecordGrid
+    <MadeGrid
       {...props}
       fields={[]}
       order={[]}

@@ -140,7 +140,9 @@ export interface ActivityRow<Rec> {
 // A record's activities shown on Activities, filtered to it, where it has any: by its Activities
 // row's name and its menu alike.
 export const activitiesShowOn = <Rec,>(
-  row: Pick<ActivityRow<Rec>, "activities" | "owner" | "idOf" | "of">,
+  row: Pick<ActivityRow<Rec>, "activities" | "owner" | "idOf"> & {
+    of: Pick<ActivitiesOf, "showAll">;
+  },
   record: Rec,
 ): ShowOn | undefined =>
   activitiesIn(row.activities, row.owner, row.idOf(record)).length === 0

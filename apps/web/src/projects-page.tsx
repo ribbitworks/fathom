@@ -10,11 +10,11 @@ import type {
   PlanTable,
   Project,
   ProjectPlan,
+  ReleaseStream,
 } from "@fathom/shared";
 import { cardPartSchema } from "@fathom/shared";
 import { Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
-import { customerFilter } from "./customer-filter.ts";
 import { effortConversionsQuery } from "./effort.ts";
 import { FeatureBoard } from "./feature-board-view.tsx";
 import { useTimelineSwitch } from "./timeline-switch.tsx";
@@ -43,18 +43,19 @@ import { listsQuery } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { HeadingTabPanel } from "./page-header.tsx";
 import classes from "./pages.module.css";
-import { activityTable } from "./activity-table.tsx";
-import { featureTable } from "./feature-table.tsx";
 import { livePlanRecords, type PlanChange, wordsOf } from "./plan-table.tsx";
+import { PlanGrid } from "./project-grids.tsx";
+import { MadeGrid, type MakingTable } from "./made-grid.tsx";
+import { usePlanShown } from "./plan-page-shown.ts";
 import {
-  customerTable,
-  milestoneTable,
-  PlanGrid,
-  projectTable,
-  proposalTable,
-} from "./project-grids.tsx";
+  makingActivities,
+  makingCustomers,
+  makingFeatures,
+  makingMilestones,
+  makingProjects,
+  makingProposals,
+} from "./plan-page-tables.ts";
 import {
-  allMilestones,
   type FeatureNamer,
   holdsPlanRecord,
   planChoicesQuery,
@@ -65,7 +66,6 @@ import {
   projectPlanQuery,
   projectTabs,
   streamsOfRelease,
-  tableChoices,
   type ValuedRecords,
 } from "./projects.ts";
 import {
@@ -93,8 +93,6 @@ import {
 } from "./plan-page-heading.tsx";
 import { planRecordActions } from "./plan-record-actions.ts";
 import { focusRecordCell } from "./grid-row.tsx";
-import { recordsAsShown } from "./live-records.ts";
-import { RecordGrid } from "./record-grid.tsx";
 import type {
   RecordActions,
   RecordGridProps,
@@ -107,8 +105,6 @@ import {
   leavingFor,
   newActivityStart,
   addingActivity,
-  activitiesShowOn,
-  projectActivityFields,
 } from "./activity-list.tsx";
 import { afterNote, leavingForms, useNoteEditing } from "./note-editing.tsx";
 import { NewPlanRecordPanel } from "./new-plan-record-panel.tsx";
@@ -118,6 +114,8 @@ import { releaseStreamsQuery } from "./releases.ts";
 import { useSavedViews } from "./saved-views.tsx";
 import { useSaving } from "./saving.ts";
 import { type SidePanel, useNarrow } from "./side-panel.tsx";
+
+const noStreams: ReleaseStream[] = [];
 
 export const projectTabSchema = z.enum(projectTabs);
 
@@ -240,7 +238,15 @@ export function ProjectsPage({
   const canEdit = query.data !== undefined && page.mayEdit(query.data);
   const newReady = query.isSuccess && choicesSettled;
   // The release streams, which Features and Activities load, and Projects for New activity.
-  const streams = streamsQuery.data?.streams ?? [];
+  const streams = streamsQuery.data?.streams ?? noStreams;
+  const planShown = usePlanShown({
+    plan: query.data,
+    picks: choicesQuery.data,
+    streams,
+    effort: effortQuery.data,
+    view,
+    seesActivities: activitiesOf !== undefined,
+  });
 
   const { changeReason, actionsFor, milestoneMenu } = planRecordActions({
     changes,
@@ -290,7 +296,8 @@ export function ProjectsPage({
     choicesQuery.isError ||
     (page.loadsStreams && streamsQuery.isError) ||
     (page.loadsEffort && effortQuery.isError) ||
-    listsToOffer.isError
+    listsToOffer.isError ||
+    planShown === undefined
   ) {
     content = (
       <LoadProblem
@@ -306,41 +313,18 @@ export function ProjectsPage({
     );
   } else {
     const plan = query.data;
-    const asShown = <Rec extends PlanRecord>(records: readonly Rec[]) =>
-      recordsAsShown(view.show, records, livePlanRecords);
-    // A role's activities, for one that sees them, as the view shows them.
-    const projectActivities =
+    const { choices, customerLinks } = planShown;
+    // Where a project's activities are shown and added, for a role that sees them.
+    const projectActivitiesOf =
       activitiesOf === undefined
         ? undefined
-        : {
-            ...projectActivityFields,
-            activities: asShown(plan.activities),
-            of: leavingFor(
-              {
-                ...activitiesOf,
-                add: addingActivity(linked.addActivity, "projectId"),
-              },
-              leave,
-            ),
-          };
-    // Projects and proposals as the view shows them, so the features they name follow the view.
-    const choices = {
-      ...tableChoices(plan, choicesQuery.data, streams, effortQuery.data),
-      projects: asShown(plan.projects),
-      proposals: asShown(plan.proposals),
-      ...(projectActivities === undefined
-        ? {}
-        : { activities: projectActivities.activities }),
-    };
-    // The records a customer's features are worked out from, as the view shows them. Every
-    // customer follows those shown, so the pill still names one the Draft menu leaves out.
-    const customerLinks = {
-      customers: [...asShown(plan.customers), ...plan.customers],
-      projects: choices.projects,
-      proposals: choices.proposals,
-      features: asShown(plan.features),
-      drafted: choices.drafted,
-    };
+        : leavingFor(
+            {
+              ...activitiesOf,
+              add: addingActivity(linked.addActivity, "projectId"),
+            },
+            leave,
+          );
     const nodes = planNodes(plan, streams);
     const showStream = (streamId: string) => {
       onReleaseStream?.(streamId);
@@ -398,7 +382,7 @@ export function ProjectsPage({
       }),
       showMilestones: showMilestonesOf,
       showFeatures: showFeaturesOf("proposal"),
-      activitiesOf: projectActivities?.of,
+      activitiesOf: projectActivitiesOf,
       follow: {
         showRecord: (next, id) => {
           // The tab is always one of the fixed tabs.
@@ -440,7 +424,7 @@ export function ProjectsPage({
     // The form takes the panel's place while a record is being added.
     function panelsWith<Rec extends PlanRecord, Request>(
       type: PlanRecordKind,
-      table: RecordTable<Rec, PlanChange, Request>,
+      tableOf: () => RecordTable<Rec, PlanChange, Request>,
       records: readonly Rec[],
       actions: RecordActions<Rec, PlanChange, Request>,
     ): SidePanel[] {
@@ -470,7 +454,7 @@ export function ProjectsPage({
             <NewPlanRecordPanel
               key={forms}
               title={`New ${wordsOf(tab).one}`}
-              table={table}
+              table={tableOf()}
               records={records}
               values={form.values}
               saving={form.saving === true}
@@ -520,29 +504,46 @@ export function ProjectsPage({
         ...writing,
       ];
     }
-    function gridOf<Rec extends PlanRecord, Request>(
+    // A kind's table with New in the pickers that offer it, and the same made now, for its New form.
+    function withAdds<Rec extends PlanRecord, Request, Handlers extends object>(
       type: PlanRecordKind,
-      table: RecordTable<Rec, PlanChange, Request>,
+      { make, handlers, from }: MakingTable<Rec, PlanChange, Request, Handlers>,
+    ) {
+      const adds = addsFor(type);
+      const making = {
+        make: (latest: Handlers) => addingTo(make(latest), adds),
+        handlers,
+        from: [...from, [...adds.keys()].join()],
+      };
+      return { making, tableOf: () => making.make(handlers) };
+    }
+    function gridOf<Rec extends PlanRecord, Request, Handlers extends object>(
+      type: PlanRecordKind,
+      given: MakingTable<Rec, PlanChange, Request, Handlers>,
       records: Rec[],
     ): ReactElement {
       const actions = actionsFor<Rec, Request>(type);
-      const adding = addingTo(table, addsFor(type));
+      const { making, tableOf } = withAdds(type, given);
       return (
         <TableTips>
           <PlanGrid
             {...shared}
-            panels={panelsWith(type, table, records, actions)}
+            panels={panelsWith(type, tableOf, records, actions)}
             records={records}
-            table={adding}
+            making={making}
             actions={actions}
           />
         </TableTips>
       );
     }
     // A table taking added columns, with the columns added to it and the dialog that sets them up.
-    function valuedGrid<Table extends PlanTable, Request>(
+    function valuedGrid<
+      Table extends PlanTable,
+      Request,
+      Handlers extends object,
+    >(
       columnsOf: PlanColumnTable<Table>,
-      table: RecordTable<ValuedRecords[Table], PlanChange, Request>,
+      given: MakingTable<ValuedRecords[Table], PlanChange, Request, Handlers>,
       records: ValuedRecords[Table][],
       extra: Partial<
         Pick<
@@ -556,7 +557,7 @@ export function ProjectsPage({
       } = {},
     ): ReactElement {
       const type = columnsOf.kind;
-      const adding = addingTo(table, addsFor(type));
+      const { making, tableOf } = withAdds(type, given);
       const actions: RecordActions<ValuedRecords[Table], PlanChange, Request> =
         {
           ...actionsFor<ValuedRecords[Table], Request>(type),
@@ -575,14 +576,14 @@ export function ProjectsPage({
       return (
         <>
           <TableTips>
-            <RecordGrid
+            <MadeGrid
               key={key}
               {...shared}
               {...parts}
               linkedColumn={linkedColumn}
-              panels={panelsWith(type, adding, records, actions)}
+              panels={panelsWith(type, tableOf, records, actions)}
               records={rows ?? records}
-              table={adding}
+              making={making}
               actions={actions}
               fields={fields}
               order={order}
@@ -616,10 +617,8 @@ export function ProjectsPage({
         );
         return valuedGrid(
           planColumnTable("features"),
-          featureTable(choices, {
+          makingFeatures(choices, featureEdits, onBoard, {
             onOpen: openRecord,
-            ...featureEdits,
-            board: onBoard,
           }),
           plan.features,
           {
@@ -628,7 +627,7 @@ export function ProjectsPage({
             rows: onBoard ? finished.rows : undefined,
             viewChoices: onBoard ? finished.choices : undefined,
             pageParts: (shown) => boardParts(shown, streams, offeredParts),
-            pageFilter: customerFilter(view, customerLinks),
+            pageFilter: planShown.customerFilter,
             body:
               onBoard && board !== undefined
                 ? (shown) => (
@@ -651,14 +650,13 @@ export function ProjectsPage({
       activities: () =>
         valuedGrid(
           planColumnTable("activities"),
-          activityTable(choices, { onOpen: openRecord, editsFeatureTeams }),
+          makingActivities(choices, editsFeatureTeams, { onOpen: openRecord }),
           plan.activities,
         ),
       customers: () =>
         gridOf(
           "customer",
-          customerTable(customerLinks, {
-            seesFeatures,
+          makingCustomers(customerLinks, seesFeatures, {
             onOpen: openRecord,
             onFeatures: seesFeatures ? showCustomerFeatures : undefined,
           }),
@@ -667,7 +665,7 @@ export function ProjectsPage({
       proposals: () =>
         valuedGrid(
           planColumnTable("proposals"),
-          proposalTable(choices, {
+          makingProposals(choices, {
             onOpen: openRecord,
             onFeatures: showFeaturesOf("proposal"),
           }),
@@ -676,23 +674,23 @@ export function ProjectsPage({
       milestones: () =>
         gridOf(
           "milestone",
-          milestoneTable(plan.projects, filteredTo, (milestone) => {
-            leave(() => {
-              onTab?.("projects", milestone.projectId);
-            });
+          makingMilestones(plan.projects, filteredTo, {
+            onProject: (milestone) => {
+              leave(() => {
+                onTab?.("projects", milestone.projectId);
+              });
+            },
           }),
-          allMilestones(plan),
+          planShown.milestones,
         ),
       projects: () =>
         gridOf(
           "project",
-          projectTable(choices, {
+          makingProjects(choices, {
             onOpen: openRecord,
             onMilestones: showMilestonesOf,
             onFeatures: showFeaturesOf("project"),
-            showOn:
-              projectActivities &&
-              ((project) => activitiesShowOn(projectActivities, project)),
+            showAll: projectActivitiesOf?.showAll,
           }),
           plan.projects,
         ),
