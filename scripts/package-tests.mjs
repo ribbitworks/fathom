@@ -20,13 +20,14 @@ export async function runPnpm(args, environment = process.env) {
   );
 }
 
-// Chosen by measurement, as Checks and CI's Sharing the Machine records.
-const packagesRunningLong = [
-  "apps/server",
-  "apps/web",
-  "packages/db",
-  "packages/seed",
-];
+// Measured, as Checks and CI's Sharing the Machine records.
+const workOf = new Map([
+  ["apps/server", 8],
+  ["apps/web", 5],
+  ["packages/db", 1],
+  ["packages/seed", 2],
+]);
+const packagesRunningLong = [...workOf.keys()];
 const packagesWithDatabases = new Set([
   "apps/server",
   "packages/db",
@@ -35,21 +36,25 @@ const packagesWithDatabases = new Set([
 const databaseWorkersAtMost = 12;
 const coresLeftFree = 2;
 
-// How many workers each package's Vitest may run, out of this computer's cores, when these packages
-// run side by side: the cores but two, for the development servers, shared among those whose tests
-// run longest, and no more than were measured for a package starting test databases.
-export function workersPerPackage(
+// A package's workers when these run side by side, by how much work its tests are, so one with more
+// to do isn't left running alone on a few. Packages run together, with no folder to tell them apart,
+// take an equal share each.
+export function workersFor(
+  folder,
   cores = availableParallelism(),
   running = packagesRunningLong,
 ) {
-  const long = running.filter((folder) =>
-    packagesRunningLong.includes(folder),
-  ).length;
+  const long = running.filter((each) => workOf.has(each));
+  const work = long.reduce((sum, each) => sum + workOf.get(each), 0);
+  const own =
+    folder === undefined
+      ? work / Math.max(1, long.length) || 1
+      : (workOf.get(folder) ?? 1);
   const share = Math.max(
     1,
-    Math.floor((cores - coresLeftFree) / Math.max(1, long)),
+    Math.floor(((cores - coresLeftFree) * own) / Math.max(own, work)),
   );
-  return running.some((folder) => packagesWithDatabases.has(folder))
+  return folder === undefined || packagesWithDatabases.has(folder)
     ? Math.min(share, databaseWorkersAtMost)
     : share;
 }
@@ -89,45 +94,75 @@ export function selectorsFirst(args) {
   return [...selectors, ...rest];
 }
 
-// The package folders pnpm's options choose, by folder or by name. Every package whose tests run
-// longest stands in when they choose none, or choose any package this cannot name, such as by a
-// pattern, with its dependents, or by leaving one out.
-export function packagesChosen(args, manifests = workspaceManifests()) {
+// The package folders pnpm's options name, by folder or by name, or undefined when they name none, or
+// choose any this can't name, such as by a pattern, with its dependents, or by leaving one out.
+export function packagesNamed(args, manifests = workspaceManifests()) {
   const folders = new Set(manifests.map(({ folder }) => folder));
   const folderOf = new Map(
     manifests.map(({ folder, manifest }) => [manifest.name, folder]),
   );
-  const chosen = readSelectors(args).named.map((value) => {
+  const named = readSelectors(args).named.map((value) => {
     const path = value.replace(/^\.\//u, "").replace(/\/$/u, "");
     return folders.has(path) ? path : folderOf.get(value);
   });
-  return chosen.length === 0 || chosen.includes(undefined)
-    ? packagesRunningLong
-    : chosen;
+  return named.length === 0 || named.includes(undefined)
+    ? undefined
+    : [...new Set(named)];
 }
 
-// Runs pnpm with these arguments in a check's turn, as package tests use every core, with each
-// package's workers limited unless VITEST_MAX_WORKERS already says how many, and says whether it
-// passed. The workers are shared among the packages chosen, or those `running` names when other
-// packages run beside them, out of `cores`.
+// The packages to run one by one, each with workers of its own: those named, or every one for a
+// script each runs only where it has it. None where they can't all be told apart.
+function packagesApart(args) {
+  const { named, rest } = readSelectors(args);
+  const everyPackage =
+    named.length === 0 &&
+    rest.includes("--recursive") &&
+    rest.includes("--if-present");
+  return everyPackage
+    ? workspaceManifests().map(({ folder }) => folder)
+    : (packagesNamed(args) ?? []);
+}
+
+// Runs pnpm with these arguments in a check's turn, as package tests use every core, each package on
+// its own with its share of the workers, unless VITEST_MAX_WORKERS already says how many, and says
+// whether all passed. The workers are shared among the packages chosen, or those `running` names when
+// other packages run beside them, out of `cores`.
 export async function runPackageTests(
   args,
   {
     slots,
     run = runPnpm,
     environment = process.env,
-    running = packagesChosen(args),
+    running = packagesNamed(args) ?? packagesRunningLong,
     cores = availableParallelism(),
   } = {},
 ) {
-  const ordered = selectorsFirst(args);
+  const apart = packagesApart(args);
+  const { rest } = readSelectors(args);
+  const runs =
+    apart.length === 0
+      ? [{ folder: undefined, ordered: selectorsFirst(args) }]
+      : apart.map((folder) => ({
+          folder,
+          ordered: ["--filter", `./${folder}`, ...rest],
+        }));
   return inCheckTurn(
-    (given) =>
-      run(ordered, {
-        ...given,
-        VITEST_MAX_WORKERS:
-          given.VITEST_MAX_WORKERS || String(workersPerPackage(cores, running)),
-      }),
+    async (given) => {
+      // Every run ends before the turn is freed, even where one throws.
+      const ended = await Promise.allSettled(
+        runs.map(async ({ folder, ordered }) =>
+          run(ordered, {
+            ...given,
+            VITEST_MAX_WORKERS:
+              given.VITEST_MAX_WORKERS ||
+              String(workersFor(folder, cores, running)),
+          }),
+        ),
+      );
+      const thrown = ended.find(({ status }) => status === "rejected");
+      if (thrown !== undefined) throw thrown.reason;
+      return ended.every(({ value }) => value === true);
+    },
     { slots, environment },
   );
 }

@@ -12,9 +12,9 @@ import { setTimeout as delay } from "node:timers/promises";
 import { checkRuns } from "./check-turn.mjs";
 import {
   runPackageTests,
-  packagesChosen,
+  packagesNamed,
   runPnpm,
-  workersPerPackage,
+  workersFor,
 } from "./package-tests.mjs";
 
 let folder;
@@ -97,7 +97,7 @@ describe("running package tests", () => {
       ...options(),
       environment: { VITEST_MAX_WORKERS: "" },
     });
-    const perPackage = String(workersPerPackage());
+    const perPackage = String(workersFor(undefined));
     assert.deepEqual(
       runs.map(({ environment }) => environment.VITEST_MAX_WORKERS),
       [perPackage, "7", perPackage],
@@ -119,31 +119,90 @@ describe("running package tests", () => {
     assert.deepEqual(reports, []);
   });
 
-  it("shares the cores but two among the four packages that run longest, giving each at least one", () => {
-    assert.equal(workersPerPackage(18), 4);
-    assert.equal(workersPerPackage(10), 2);
-    assert.equal(workersPerPackage(4), 1);
-    assert.equal(workersPerPackage(1), 1);
+  it("shares the cores but two by how much work each package's tests are, giving each at least one", () => {
+    const shares = (cores) =>
+      everyLong.map((each) => workersFor(each, cores, everyLong));
+
+    assert.deepEqual(shares(18), [8, 5, 1, 2]);
+    assert.deepEqual(shares(10), [4, 2, 1, 1]);
+    assert.deepEqual(shares(1), [1, 1, 1, 1]);
+    // Packages run together, not told apart, take an equal share each.
+    assert.equal(workersFor(undefined, 18), 4);
   });
 
   it("shares them among fewer when fewer of those packages run, and all of them when none does", () => {
-    assert.equal(workersPerPackage(18, ["apps/web"]), 16);
-    assert.equal(workersPerPackage(18, ["apps/web", "packages/shared"]), 16);
-    assert.equal(workersPerPackage(18, ["apps/server", "apps/web"]), 8);
-    assert.equal(workersPerPackage(18, ["packages/shared"]), 16);
+    const both = ["apps/server", "apps/web"];
+
+    assert.equal(workersFor("apps/web", 18, ["apps/web"]), 16);
+    assert.equal(workersFor("apps/server", 18, both), 9);
+    assert.equal(workersFor("apps/web", 18, both), 6);
+    assert.equal(workersFor("packages/shared", 18, both), 1);
+    assert.equal(workersFor("packages/shared", 18, ["packages/shared"]), 16);
   });
 
   it("gives a package starting test databases no more workers than were measured", () => {
-    assert.equal(workersPerPackage(18, ["apps/server"]), 12);
-    assert.equal(workersPerPackage(18, ["packages/db", "packages/seed"]), 8);
+    assert.equal(workersFor("apps/server", 18, ["apps/server"]), 12);
+  });
+
+  it("runs each package chosen once on its own, with its own workers", async () => {
+    const passed = await runPackageTests(
+      [
+        ...["--filter", "./apps/server", "--filter", "./apps/web"],
+        ...["--filter", "@fathom/web", "--parallel"],
+      ],
+      { ...options(), cores: 18 },
+    );
+
+    assert.equal(passed, true);
+    assert.deepEqual(
+      runs.map(({ args, environment }) => [
+        ...args,
+        environment.VITEST_MAX_WORKERS,
+      ]),
+      [
+        ["--filter", "./apps/server", "--parallel", "9"],
+        ["--filter", "./apps/web", "--parallel", "6"],
+      ],
+    );
+  });
+
+  it("fails when any package does, once every one has ended, even where one throws", async () => {
+    const both = ["--filter", "./apps/server", "--filter", "./apps/web"];
+    const ended = [];
+    const running = (webRuns) =>
+      runPackageTests(both, {
+        ...options(),
+        run: async (args) => {
+          if (args.includes("./apps/web")) return webRuns();
+          await delay(20);
+          ended.push("server");
+          return true;
+        },
+      });
+
+    assert.equal(await running(() => false), false);
+    await assert.rejects(
+      running(() => {
+        throw new Error("no memory");
+      }),
+      new Error("no memory"),
+    );
+    assert.deepEqual(ended, ["server", "server"]);
+  });
+
+  it("runs every package on its own for a script each runs where it has it", async () => {
+    await runPackageTests(["--recursive", "--if-present", "test"], options());
+
+    assert.ok(runs.length > everyLong.length);
+    assert.ok(runs.every(({ args }) => args[0] === "--filter"));
   });
 
   it("reads the packages its options choose by folder, with or without a closing slash, or by name", () => {
-    assert.deepEqual(packagesChosen(["--filter", "./apps/web/"], manifests), [
+    assert.deepEqual(packagesNamed(["--filter", "./apps/web/"], manifests), [
       "apps/web",
     ]);
     assert.deepEqual(
-      packagesChosen(
+      packagesNamed(
         ["-F", "@fathom/server", "--filter=./apps/web", "test"],
         manifests,
       ),
@@ -151,7 +210,7 @@ describe("running package tests", () => {
     );
   });
 
-  it("counts every package whose tests run long when its options choose none, or none it can name", () => {
+  it("names none when its options choose none, or any it can't name", () => {
     for (const args of [
       ["--recursive", "test"],
       ["--filter=!@fathom/seed"],
@@ -159,11 +218,7 @@ describe("running package tests", () => {
       ["--filter", "@fathom/web..."],
       ["--filter", "./apps/server..."],
     ]) {
-      assert.deepEqual(
-        packagesChosen(args, manifests),
-        everyLong,
-        args.join(" "),
-      );
+      assert.equal(packagesNamed(args, manifests), undefined, args.join(" "));
     }
   });
 
