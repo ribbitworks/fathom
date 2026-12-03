@@ -370,17 +370,24 @@ A release is made by hand, wherever the repository is hosted, as [ADR 0011](../a
 1. Review the draft on GitHub's Releases page, edit its notes if you like, and publish it soon: the daily image scan reads the newest release tag, and fails while its images aren't published. Publishing runs the Publish release images workflow, which publishes the release's images.
 1. If a scan fails, the release isn't drafted or its images aren't published. Fix the cause, then run the Publish release images workflow by hand with the tag, or `pnpm publish:images vX.Y.Z` elsewhere. If the release can't go ahead, delete its draft, if any, and the tag, locally and with `git push origin --delete vX.Y.Z`.
 
-`pnpm release` and `pnpm release:tag` both take `--dry-run`.
+`pnpm release` and `pnpm release:tag` both take `--dry-run`. They run only on a clean checkout of the default branch that matches `origin`.
+
+**The version** follows from the commits since the last full release:
+
+- **Major:** a breaking change, marked by `!` after the commit's type or a `BREAKING CHANGE:` line. Before 1.0.0, it raises the minor instead.
+- **Minor:** a `feat` or `ui` commit.
+- **Patch:** anything else.
+- **The first release:** 0.1.0, or the version its candidates led to. Its changelog says only "First release."
 
 ### Making a Release Candidate
 
 A candidate is a release to try before the full one. It has no changelog or pull request:
 
 1. On an up-to-date, clean default branch, tag it with the version it leads to, such as `git tag -a v1.0.0-rc.1 -m "Release v1.0.0-rc.1"`.
-1. Push the tag with `git push origin v1.0.0-rc.1`, then review and publish its draft as for any release. Its images are published as `1.0.0-rc.1`.
+1. Push the tag with `git push origin v1.0.0-rc.1`, then review and publish its draft as for any release. Its images are published as `1.0.0-rc.1`. There's no hurry: the daily image scan leaves candidates out.
 1. After a fix, tag the next one, such as `v1.0.0-rc.2`.
 
-`pnpm release` then makes the version the candidate led to, such as 1.0.0, even with no change since. With no candidate, the first release is 0.1.0.
+`pnpm release` then makes the version the candidate led to, such as 1.0.0, even with no change since. Its changelog lists every change since the last full release, the candidates' included.
 
 ### Publishing the Images
 

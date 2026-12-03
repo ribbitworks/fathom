@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for making a release: the next version from the commits since the last release tag, the
-// changelog section, and the checks on the checkout; and of finding the newest full release, which
-// the daily image scan pulls. Git is a fake history, so no test touches
+// Tests for making a release and finding the newest full one. Git is a fake history, so no test touches
 // the real repository or creates a tag.
 
 import assert from "node:assert/strict";
@@ -435,7 +433,7 @@ describe("release", () => {
     assert.deepEqual(calls.at(-1), ["switch", "--quiet", "main"]);
   });
 
-  it("reads the commits since the latest release tag", () => {
+  it("reads the commits since the latest full release", () => {
     const { calls } = run({
       tags: ["v0.1.0", "v0.2.0", "other"],
       commits: [commit("feat: a")],
@@ -498,6 +496,14 @@ describe("release", () => {
       /Nothing to release: no commits since v0\.1\.0\./,
     );
     assert.throws(() => run({}), /no commits since the start/);
+    assert.throws(
+      () => run({ tags: ["v0.1.0", "v0.2.0-rc.1"] }),
+      /no commits since v0\.1\.0\./,
+    );
+    assert.throws(
+      () => run({ tags: ["v1.0.0-rc.1"] }),
+      /no commits since the start/,
+    );
   });
 
   it("stops when a merged release is not tagged yet", () => {
