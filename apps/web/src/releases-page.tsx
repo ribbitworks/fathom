@@ -56,7 +56,7 @@ import {
 } from "./activity-list.tsx";
 import { recordsAsShown } from "./live-records.ts";
 import { EndsDialog } from "./schedule-end-dialog.tsx";
-import { escapeLeaves, useDiscardQuestion } from "./discard-question.tsx";
+import { useDiscardQuestion, useEscapeLeaves } from "./discard-question.tsx";
 import { useActivityAdding } from "./activity-adding.tsx";
 import { leavingForms, useNoteEditing } from "./note-editing.tsx";
 import {
@@ -234,6 +234,14 @@ export function ReleasesPage({
   const narrow = useNarrow();
   const [dialog, setDialog] = useState<Dialog>();
   const [busy, setBusy] = useState(false);
+  const closeDialog = () => {
+    setDialog(undefined);
+  };
+  const onEscape = useEscapeLeaves({
+    leave: closeDialog,
+    busy,
+    opened: dialog !== undefined,
+  });
   const [decision, setDecision] = useState<Decision>();
   const [deciding, setDeciding] = useState(false);
   const showDecision = (shown: Decision) => {
@@ -660,15 +668,11 @@ export function ReleasesPage({
       {question.dialog}
       <Modal
         opened={dialog !== undefined}
-        onClose={() => {
-          setDialog(undefined);
-        }}
+        onClose={closeDialog}
         classNames={dialogFormModal}
         // Heard here, after a list or a link's form open in the dialog, which Esc closes first.
         closeOnEscape={false}
-        onKeyDown={escapeLeaves(() => {
-          setDialog(undefined);
-        }, busy)}
+        onKeyDown={onEscape}
         closeOnClickOutside={!busy}
         withCloseButton={!busy}
         title={dialog === undefined ? "" : dialogTitle(dialog)}

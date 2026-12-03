@@ -2,7 +2,8 @@
 
 // Asking whether to discard what is being written before leaving it.
 
-import type { KeyboardEvent } from "react";
+import { type KeyboardEvent, useEffect, useEffectEvent } from "react";
+import { composingWord } from "./composing.ts";
 import { useRemovalQuestion } from "./removal-question.tsx";
 
 export const newRecordQuestion = (thing: string) => ({
@@ -37,10 +38,41 @@ export function useDiscardQuestion() {
   return { ask, dialog: question.dialog, asking: question.asking };
 }
 
-// Esc in a dialog that asks before it's left: it leaves, asking, unless something in the dialog that
-// is open, a drop-down list or a menu, takes it to close that alone, a field has used it already, or
-// the dialog is busy saving. The dialog's own Esc is turned off, so the question it may open doesn't
-// take the same Esc as its own.
+// Esc in a dialog that asks before it's left, wherever focus is. The dialog's own Esc is turned off, so
+// the question it may open doesn't take the same Esc as its own.
+export function useEscapeLeaves({
+  leave,
+  busy,
+  opened,
+}: {
+  leave: () => void;
+  busy: boolean;
+  // Whether the dialog is open, with no question over it.
+  opened: boolean;
+}) {
+  const onPageKey = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (event.key !== "Escape" || event.target !== document.body || busy) {
+      return;
+    }
+    // The question this may open listens on the window too.
+    event.stopImmediatePropagation();
+    leave();
+  });
+  // A button turned off as it saves, or a click outside, leaves focus on the page, which the dialog
+  // hears no key from. Listened for only while open, so the Esc that closes a question isn't heard too.
+  useEffect(() => {
+    if (!opened) return undefined;
+    window.addEventListener("keydown", onPageKey, { capture: true });
+    return () => {
+      window.removeEventListener("keydown", onPageKey, { capture: true });
+    };
+  }, [opened]);
+  return escapeLeaves(leave, busy);
+}
+
+// Esc pressed in the dialog leaves it, asking, unless something in it that is open, a drop-down list or
+// a menu, takes it to close that alone, a field has used it already, a word is being composed, or the
+// dialog is busy saving.
 export const escapeLeaves =
   (leave: () => void, busy: boolean) => (event: KeyboardEvent) => {
     const inOpenList =
@@ -50,7 +82,8 @@ export const escapeLeaves =
       event.key !== "Escape" ||
       busy ||
       inOpenList ||
-      event.defaultPrevented
+      event.defaultPrevented ||
+      composingWord(event)
     ) {
       return;
     }

@@ -126,7 +126,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **The question:** The question always starts with Discard and names what is lost, such as Discard the new customer? with Keep adding and Discard, Discard changes to the note? with Keep writing and Discard, Discard changes to the column? with Keep editing and Discard, or Discard the fill of TBD-3?
   - **While saving:** A form can't be left while its record is being added, and a dialog can't be closed while a change is being saved.
   - **A dialog:** Esc, the ×, Cancel and a click outside each ask, and Esc in an open drop-down list closes only the list, as the column dialog and New page do.
-  - **Drawn by:** `useDiscardQuestion`, on the removal question's dialog, `newRecordQuestion`, `changesQuestion`, the note's `noteQuestion` and a dialog's Esc, `escapeLeaves`, in `apps/web/src/discard-question.tsx`.
+  - **Drawn by:** `useDiscardQuestion`, on the removal question's dialog, `newRecordQuestion`, `changesQuestion`, the note's `noteQuestion` and a dialog's Esc, `useEscapeLeaves`, in `apps/web/src/discard-question.tsx`.
   - **Example:** On Projects' Customers tab, select New customer, type a name, then Cancel.
 
 ## Refusals
