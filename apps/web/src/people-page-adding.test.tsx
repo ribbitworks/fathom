@@ -178,7 +178,7 @@ describe("adding people", () => {
     await waitFor(() => {
       expect(newCell("Name").textContent).toBe("Casey, New, not saved yet");
     });
-    await userEvent.keyboard("{Escape}{Enter}");
+    await userEvent.keyboard("{Escape}{Enter}{Enter}");
     // Shown at once, as a draft adding them, which cannot be changed until saved.
     const added = await screen.findByText(/^, Draft: added/);
     const row = added.closest("tr") as HTMLElement;
@@ -187,7 +187,7 @@ describe("adding people", () => {
     expect(newCell("Name").textContent).toBe("");
     // Their Employee ID is taken already.
     await userEvent.keyboard("Dee{Tab}E9{Tab}eng{Tab}har{Tab}");
-    await userEvent.keyboard("{Escape}{Enter}");
+    await userEvent.keyboard("{Escape}{Enter}{Enter}");
     expect(await screen.findByRole("alert")).toHaveProperty(
       "textContent",
       "Someone already has that ID",
@@ -230,7 +230,7 @@ describe("adding people", () => {
       newCell("Name").focus();
     });
     await userEvent.keyboard("Casey{Tab}E9{Tab}eng{Tab}har{Tab}");
-    await userEvent.keyboard("{Escape}{Enter}");
+    await userEvent.keyboard("{Escape}{Enter}{Enter}");
     expect(await screen.findByText(/^, Draft: added/)).toBeDefined();
     await userEvent.keyboard("Dee{Tab}{Escape}");
     answer(Response.json({ error: "Fictional failure" }, { status: 500 }));

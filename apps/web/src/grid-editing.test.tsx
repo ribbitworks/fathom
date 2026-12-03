@@ -404,6 +404,66 @@ describe("typing in a cell", () => {
   });
 });
 
+describe("Enter in a new row", () => {
+  it("opens the cell though the row holds something, and adds the row from the editor", async () => {
+    // Given a new row with its name typed, on its next cell
+    const add = vi.fn();
+    renderGadgets({
+      gadgets: [],
+      fields: [],
+      table: nameThen(nextColumn("text")),
+      given: actions({ add }),
+    });
+    act(() => {
+      document.getElementById("cell-new-0-name")?.focus();
+    });
+    await userEvent.keyboard("Widget{Tab}{Escape}");
+    expect(document.activeElement?.id).toBe("cell-new-0-next");
+
+    // When Enter is pressed
+    await userEvent.keyboard("{Enter}");
+
+    // Then the cell opens, and the row isn't added
+    expect(document.activeElement?.id).toBe("cell-new-0-next-editor");
+    expect(add).not.toHaveBeenCalled();
+
+    // When Enter is pressed in its editor
+    await userEvent.keyboard("{Enter}");
+
+    // Then the row is added
+    expect(add).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a pasted row back, though another cell is saved, until the value refused is given", async () => {
+    // Given a pasted row whose second value is no choice of its column
+    const add = vi.fn();
+    renderGadgets({
+      gadgets: [],
+      fields: [],
+      table: nameThen(nextColumn("choice")),
+      given: actions({ add }),
+    });
+    act(() => {
+      document.getElementById("cell-new-0-name")?.focus();
+    });
+    await userEvent.paste("Widget\tNowhere");
+    const refusal = screen.getByRole("alert").textContent;
+
+    // When its name is opened and saved as it is
+    await userEvent.keyboard("{Enter}{Enter}");
+
+    // Then the row isn't added, and still names the value
+    expect(add).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe(refusal);
+
+    // When the value is left empty instead
+    await userEvent.keyboard("{ArrowRight}{Delete}{Enter}{Enter}");
+
+    // Then the row is added
+    expect(add).toHaveBeenCalledOnce();
+  });
+});
+
 describe("typing fast into a cell", () => {
   it.each([
     ["name", "text", "Wid", "Wid"],

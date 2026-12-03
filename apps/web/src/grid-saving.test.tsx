@@ -43,7 +43,7 @@ describe("the empty row", () => {
 
     // Then the starting value shows, and is added with the record
     expect(next()?.textContent).toBe("Starter");
-    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{Enter}{Enter}");
     expect(add.mock.calls.at(0)?.[0].map(({ request }) => request)).toEqual([
       { name: "Widget", next: "Starter" },
     ]);
