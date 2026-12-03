@@ -152,14 +152,13 @@ export function withOwnFields(
   row: UnpublishedRow,
 ): Draft | undefined {
   const own = Object.keys(row.startedFrom);
+  // With no published draft, as once it's discarded, a change stands over the live record.
   const whole =
-    own.length === 0 ||
-    published === undefined ||
-    published.action !== row.action;
+    own.length === 0 || row.action !== (published?.action ?? "changed");
   const fields = whole
     ? row.fields
     : Object.fromEntries([
-        ...Object.entries(published.fields).filter(
+        ...Object.entries(published?.fields ?? {}).filter(
           ([field]) => !own.includes(field),
         ),
         ...Object.entries(row.fields).filter(([field]) => own.includes(field)),
