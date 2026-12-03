@@ -172,11 +172,22 @@ export const draftActions = <Row, Draft>(
   }),
 });
 
+// How each kind's own draft is named, made once, as rows call it while drawing.
+const ownRefOf = {
+  release: ({ id }: { id: string }): RecordRef => ({ type: "release", id }),
+  "release-stream": ({ id }: { id: string }): RecordRef => ({
+    type: "release-stream",
+    id,
+  }),
+};
+
 // A row's menu's discarding and resubmitting of the record's own draft, never its parts'.
 export const ownDraftActions = (
-  type: RecordRef["type"],
+  type: keyof typeof ownRefOf,
   run: (work: () => Promise<unknown>, done: string) => void,
-) => draftActions((row: { id: string }) => ({ type, id: row.id }), run);
+  // The type is always one of the kinds above.
+  // eslint-disable-next-line security/detect-object-injection
+) => draftActions(ownRefOf[type], run);
 
 // A record's rows for its details, by its ID, if its rows hold it: as the Draft view shows it, with
 // its draft whatever the view, which its marks are worked out from, and as it is live, or, while it

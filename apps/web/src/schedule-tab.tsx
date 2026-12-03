@@ -10,6 +10,7 @@ import type {
   ReleaseStream,
 } from "@fathom/shared";
 import { Button, Group, Menu } from "@mantine/core";
+import { useMemo } from "react";
 import type { DraftSelection } from "./drafts.ts";
 import { RecordPanel } from "./record-details.tsx";
 import { noRecordActions } from "./record-table.ts";
@@ -49,6 +50,7 @@ import {
 } from "./stream-table.tsx";
 import type { ChangeView, SavedViews } from "./table-controls.tsx";
 import type { View } from "./table-view.ts";
+import { useMade, useSteadyValue } from "./steady.ts";
 
 const panelId = "release-stream-panel";
 
@@ -188,7 +190,7 @@ function StreamPanel({
 export function SchedulesTable({
   streams: all,
   day,
-  view,
+  view: asked,
   onView,
   approves,
   saved,
@@ -222,16 +224,20 @@ export function SchedulesTable({
   actions: ScheduleActions;
   decide: (asking: Asking, selection: DraftSelection, all?: boolean) => void;
 }) {
+  const view = useSteadyValue(asked);
   const { show } = view;
-  const { rows: kept, choices } = hiddenUnlessShown({
-    rows: all,
-    hidden: (stream) => !shownUnlessRetired(stream),
-    choice: retiredChoice,
-    label: "Show retired",
-    records: "Retired schedules",
-    view,
-  });
-  const rows = streamRows(kept, show, day);
+  // Kept while the schedules and the view are the same, so drawing the page again draws no row.
+  const { kept, choices, rows } = useMemo(() => {
+    const { rows: kept, choices } = hiddenUnlessShown({
+      rows: all,
+      hidden: (stream) => !shownUnlessRetired(stream),
+      choice: retiredChoice,
+      label: "Show retired",
+      records: "Retired schedules",
+      view,
+    });
+    return { kept, choices, rows: streamRows(kept, view.show, day) };
+  }, [all, view, day]);
   // A stream named in the address opens even while retired streams are hidden, such as from a
   // release's link on Features.
   const open =
@@ -242,16 +248,22 @@ export function SchedulesTable({
     .filter(({ id }) => id === open?.id)
     .map((stream) => scheduleRows(stream, show, day))
     .at(0);
-  const table = streamTable({
-    streams: kept,
-    day,
-    onOpen,
-    planned,
-    menuItems: (row) =>
-      !row.live &&
-      actions.changeable({ ...row.stream, retired: false }) && (
-        <RetireItem stream={row.stream} run={actions.run} />
-      ),
+  const table = useMade({
+    make: ({ run, ...handlers }) =>
+      streamTable({
+        streams: kept,
+        day,
+        ...handlers,
+        planned,
+        menuItems: (row) =>
+          !row.live &&
+          actions.changeable({ ...row.stream, retired: false }) && (
+            <RetireItem stream={row.stream} run={run} />
+          ),
+      }),
+    handlers: { onOpen, run: actions.run },
+    // What may be changed follows from whether schedules may be.
+    from: [kept, day, planned, actions.canEditStreams],
   });
   const panels =
     open && openRows

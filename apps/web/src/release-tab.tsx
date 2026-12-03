@@ -10,7 +10,13 @@ import type {
   ReleaseStream,
 } from "@fathom/shared";
 import { Anchor, Menu } from "@mantine/core";
-import { type ReactNode, useEffect, useEffectEvent, useRef } from "react";
+import {
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+} from "react";
 import {
   type ActivityRow,
   activitiesShowOn,
@@ -67,6 +73,7 @@ import type { SidePanel } from "./side-panel.tsx";
 import type { ChangeView, SavedViews } from "./table-controls.tsx";
 import type { View } from "./table-view.ts";
 import { hiddenUnlessShown, namedChoice } from "./view-choices.ts";
+import { useMade, useSteadyValue } from "./steady.ts";
 
 const panelId = "release-panel";
 export const releasePanelTitleId = "release-panel-title";
@@ -260,7 +267,7 @@ function ReleasePanel({
 export function ReleasesTable({
   streams,
   day,
-  view,
+  view: asked,
   onView,
   approves,
   saved,
@@ -319,16 +326,23 @@ export function ReleasesTable({
   reason?: ReactNode;
   onMakeSchedule?: (() => void) | undefined;
 }) {
+  const view = useSteadyValue(asked);
   const { show } = view;
-  const everyRow = releaseRows(streams, show, day);
-  const { rows, choices } = hiddenUnlessShown({
-    rows: everyRow,
-    hidden: ({ status }) => status !== "",
-    choice: namedChoice("shipped"),
-    label: "Show shipped",
-    records: "Shipped releases",
-    view,
-  });
+  // Kept while the schedules and the view are the same, so drawing the page again draws no row.
+  const { everyRow, rows, choices } = useMemo(() => {
+    const everyRow = releaseRows(streams, view.show, day);
+    return {
+      everyRow,
+      ...hiddenUnlessShown({
+        rows: everyRow,
+        hidden: ({ status }) => status !== "",
+        choice: namedChoice("shipped"),
+        label: "Show shipped",
+        records: "Shipped releases",
+        view,
+      }),
+    };
+  }, [streams, view, day]);
   const changeable = (stream: ReleaseStream, release: Release) =>
     canEdit && release.draft?.action !== "deleted" && !stream.retired;
   // What writing a release's note needs: its note as shown, and, for those who may change the
@@ -358,48 +372,63 @@ export function ReleasesTable({
   });
   // A note asked for from a row's menu, opened once its release's details are.
   const noteAsked = useRef<string>(undefined);
-  const table = releaseTable({
-    streams,
-    day,
-    planned,
-    activities: activities?.activities,
-    changeable: (row) => !row.live && changeable(row.stream, row.release),
-    onOpen: (release) => {
-      onOpen(release.id);
-    },
-    menuItems: (row) => {
-      const addsNote =
-        !row.live &&
-        changeable(row.stream, row.release) &&
-        row.release.note === null;
-      const activityRow = releaseActivityRow(activities);
-      const showOn = activityRow && activitiesShowOn(activityRow, row);
-      return (
-        (addsNote || showOn !== undefined) && (
-          <>
-            {addsNote && (
-              <Menu.Item
-                onClick={() => {
-                  if (open === row.id) {
-                    notes.start(
-                      noteContextOf(row.stream, row.release, ""),
-                      releaseNoteColumn,
-                    );
-                  } else {
-                    onOpen(row.id, () => {
-                      noteAsked.current = row.id;
-                    });
-                  }
-                }}
-              >
-                Add note…
-              </Menu.Item>
-            )}
-            <ShowOnItem showOn={showOn} />
-          </>
-        )
+  const addNote = (row: ReleaseRow) => {
+    if (open === row.id) {
+      notes.start(
+        noteContextOf(row.stream, row.release, ""),
+        releaseNoteColumn,
       );
+    } else {
+      onOpen(row.id, () => {
+        noteAsked.current = row.id;
+      });
+    }
+  };
+  const table = useMade({
+    make: ({ onOpen, addNote, showAll }) =>
+      releaseTable({
+        streams,
+        day,
+        planned,
+        activities: activities?.activities,
+        changeable: (row) => !row.live && changeable(row.stream, row.release),
+        onOpen,
+        menuItems: (row) => {
+          const addsNote =
+            !row.live &&
+            changeable(row.stream, row.release) &&
+            row.release.note === null;
+          const activityRow = releaseActivityRow(activities);
+          const showOn =
+            activityRow &&
+            showAll &&
+            activitiesShowOn({ ...activityRow, of: { showAll } }, row);
+          return (
+            (addsNote || showOn !== undefined) && (
+              <>
+                {addsNote && (
+                  <Menu.Item
+                    onClick={() => {
+                      addNote(row);
+                    }}
+                  >
+                    Add note…
+                  </Menu.Item>
+                )}
+                <ShowOnItem showOn={showOn} />
+              </>
+            )
+          );
+        },
+      }),
+    handlers: {
+      onOpen: (release: Release) => {
+        onOpen(release.id);
+      },
+      addNote,
+      showAll: activities?.of.showAll,
     },
+    from: [streams, day, planned, activities?.activities, canEdit],
   });
   const gridActions = {
     ...noRecordActions<ReleaseRow, never, undefined>(decide),

@@ -43,6 +43,8 @@ import { recordMark } from "./draft-marks.ts";
 import type { ChangeView, SavedViews } from "./table-controls.tsx";
 import type { View } from "./table-view.ts";
 import { hiddenUnlessShown, namedChoice } from "./view-choices.ts";
+import { useMade, useSteadyValue } from "./steady.ts";
+import { useMemo } from "react";
 
 const panelId = "cycle-panel";
 const panelTitleId = "cycle-panel-title";
@@ -162,10 +164,13 @@ function cyclesTimeline(
   });
 }
 
+// Made once, as rows call it while drawing.
+const draftRefOf = (_row: CycleRow, draft: CycleDraft) => draft.ref;
+
 export function CyclesTable({
   streams,
   day,
-  view,
+  view: asked,
   onView,
   approves,
   saved,
@@ -200,34 +205,46 @@ export function CyclesTable({
   actions: ScheduleActions;
   decide: (asking: Asking, selection: DraftSelection, all?: boolean) => void;
 }) {
+  const view = useSteadyValue(asked);
   const { show } = view;
-  const everyRow = cycleRows(streams, show, day);
-  const past = hiddenUnlessShown({
-    rows: everyRow,
-    hidden: ({ endsOn }) => endsOn < day,
-    choice: namedChoice("past"),
-    label: "Show past cycles",
-    records: "Past cycles",
-    view,
-  });
-  const laterFrom = laterCyclesFrom(day);
-  const later = hiddenUnlessShown({
-    rows: past.rows,
-    hidden: ({ startsOn }) => startsOn >= laterFrom,
-    choice: namedChoice("later"),
-    label: "Show later cycles",
-    records: "Later cycles",
-    view,
-  });
-  const { rows } = later;
-  const choices = [...past.choices, ...later.choices];
-  const table = cycleTable({
-    streams,
-    rows: everyRow,
-    day,
-    onOpen,
-    planned,
-    approves,
+  // Kept while the schedules and the view are the same, so drawing the page again draws no row.
+  const { everyRow, rows, choices } = useMemo(() => {
+    const everyRow = cycleRows(streams, view.show, day);
+    const past = hiddenUnlessShown({
+      rows: everyRow,
+      hidden: ({ endsOn }) => endsOn < day,
+      choice: namedChoice("past"),
+      label: "Show past cycles",
+      records: "Past cycles",
+      view,
+    });
+    const laterFrom = laterCyclesFrom(day);
+    const later = hiddenUnlessShown({
+      rows: past.rows,
+      hidden: ({ startsOn }) => startsOn >= laterFrom,
+      choice: namedChoice("later"),
+      label: "Show later cycles",
+      records: "Later cycles",
+      view,
+    });
+    return {
+      everyRow,
+      rows: later.rows,
+      choices: [...past.choices, ...later.choices],
+    };
+  }, [streams, view, day]);
+  const table = useMade({
+    make: (handlers) =>
+      cycleTable({
+        streams,
+        rows: everyRow,
+        day,
+        ...handlers,
+        planned,
+        approves,
+      }),
+    handlers: { onOpen },
+    from: [streams, everyRow, day, planned, approves],
   });
   // A cycle named in the address opens even while past cycles are hidden, while its schedule shows.
   const opened = streams
@@ -301,10 +318,7 @@ export function CyclesTable({
       canEditColumns={false}
       actions={{
         ...noRecordActions<CycleRow, never, undefined>(decide),
-        ...draftActions(
-          (_row: CycleRow, draft: CycleDraft) => draft.ref,
-          actions.run,
-        ),
+        ...draftActions(draftRefOf, actions.run),
       }}
       view={view}
       onView={onView}
