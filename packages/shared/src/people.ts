@@ -423,6 +423,7 @@ export const columnTablePolicies: Readonly<
   proposals: { name: "Proposals", ...planArea },
   projects: { name: "Projects", ...planArea },
   customers: { name: "Customers", ...planArea },
+  milestones: { name: "Milestones", ...planArea },
 };
 
 // The table a new Record column on each table links to until another is chosen: its own, or, for

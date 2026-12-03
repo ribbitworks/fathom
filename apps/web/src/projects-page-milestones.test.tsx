@@ -3,7 +3,7 @@
 // Tests for a project's milestones on the Projects page: adding, changing and removing one from its
 // project's panel, each change to its draft there, and its menu.
 
-import { projectLengths } from "@fathom/shared";
+import { noColumnValues, projectLengths } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -12,7 +12,6 @@ import {
   addingAnswer,
   projectId,
   milestoneId,
-  type Milestone,
   milestone,
   project,
   plan,
@@ -30,7 +29,7 @@ afterEach(() => {
 });
 
 describe("a project's milestones in its panel", () => {
-  const withMilestone = (more: Partial<Milestone> = {}) =>
+  const withMilestone = (more: Parameters<typeof milestone>[0] = {}) =>
     plan({ projects: [project({ milestones: [milestone(more)] })] });
   const atProject = `/projects?open=${projectId}`;
   const path = `/api/projects/${projectId}/milestones`;
@@ -76,6 +75,8 @@ describe("a project's milestones in its panel", () => {
             name: "Pilot",
             date: "2030-03-15",
             customerDelivery: true,
+            values: {},
+            ...noColumnValues(),
             projectId,
           },
         ],
@@ -181,6 +182,8 @@ describe("a project's milestones in its panel", () => {
         name: "Fictional Kickoff",
         date: "2030-03-15",
         customerDelivery: true,
+        values: {},
+        ...noColumnValues(),
       },
     ]);
   });

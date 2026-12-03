@@ -41,6 +41,7 @@ export async function startDeciderTests() {
     proposals: planEditor,
     projects: planEditor,
     customers: planEditor,
+    milestones: planEditor,
   };
 
   // A web link column drafted on a table by one who edits its records.

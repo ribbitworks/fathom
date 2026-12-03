@@ -17,7 +17,12 @@ import {
 } from "./draft-deciders.ts";
 
 // The tables whose columns the plan's Approvers decide.
-const planAreaTables = ["proposals", "projects", "customers"] as const;
+const planAreaTables = [
+  "proposals",
+  "projects",
+  "customers",
+  "milestones",
+] as const;
 
 describe("decidersOf", () => {
   it("decides a column by its table's Approve", () => {

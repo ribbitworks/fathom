@@ -141,6 +141,8 @@ describe("requests", () => {
       name: "Fictional",
       date: "2027-01-04",
       customerDelivery: false,
+      values: {},
+      ...noColumnValues(),
     });
     expect(
       milestoneRequestSchema.safeParse({ name: "Fictional", date: "soon" })
@@ -583,12 +585,20 @@ describe("the columns added to each table of the plan", () => {
     proposalColumns: columns(["proposal"]),
     projectColumns: columns(["project"]),
     customerColumns: columns(["customer"]),
+    milestoneColumns: columns(["milestone"]),
   };
 
   it("are read for each table from where the plan holds them", () => {
     expect(
       planTables.flatMap((table) => planColumnsIn(held, table).order),
-    ).toEqual(["feature", "activity", "proposal", "project", "customer"]);
+    ).toEqual([
+      "feature",
+      "activity",
+      "proposal",
+      "project",
+      "customer",
+      "milestone",
+    ]);
   });
 
   it("are replaced for one table, leaving the others", () => {

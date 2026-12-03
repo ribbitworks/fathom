@@ -42,16 +42,6 @@ export type Plan = ProjectPlan;
 export type Project = Plan["projects"][number];
 export type Milestone = Project["milestones"][number];
 
-export const milestone = (more: Partial<Milestone> = {}): Milestone => ({
-  id: milestoneId,
-  keyNumber: 1,
-  projectId,
-  name: "Fictional Kickoff",
-  date: "2030-03-15",
-  customerDelivery: true,
-  ...more,
-});
-
 // A record of a table taking added columns, changed as a test needs, with a draft of any kind.
 type Changed<Rec> = Omit<Partial<Rec>, "draft"> & {
   draft?: RecordDraft | undefined;
@@ -60,6 +50,18 @@ type Changed<Rec> = Omit<Partial<Rec>, "draft"> & {
 const changedWith = <Rec,>({ draft, ...more }: Changed<Rec>) => ({
   ...more,
   ...(draft === undefined ? {} : { draft: featureDraft(draft) }),
+});
+
+export const milestone = (more: Changed<Milestone> = {}): Milestone => ({
+  id: milestoneId,
+  keyNumber: 1,
+  projectId,
+  name: "Fictional Kickoff",
+  date: "2030-03-15",
+  customerDelivery: true,
+  values: {},
+  links: {},
+  ...changedWith(more),
 });
 
 export const project = (more: Changed<Project> = {}): Project => ({
@@ -113,6 +115,7 @@ export const plan = (more: Partial<Plan> = {}): Plan => ({
   proposals: [proposal()],
   customerColumns: noPlanColumns,
   projectColumns: noPlanColumns,
+  milestoneColumns: noPlanColumns,
   proposalColumns: noPlanColumns,
   features: [],
   featureColumns: noPlanColumns,

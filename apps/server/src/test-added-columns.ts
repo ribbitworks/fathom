@@ -6,7 +6,6 @@
 
 import { accessHistory, fieldValues } from "@fathom/db";
 import {
-  type Activity,
   type ChangeHistory,
   type ColumnValueMap,
   columnValueMaps,
@@ -264,9 +263,12 @@ export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
       expect(valuesOf(feature.draft?.live)).toEqual({});
     });
 
-    it("are kept with an activity", async () => {
+    it.each([
+      "activities",
+      ...(kind.onProjectsPage === false ? [] : (["milestones"] as const)),
+    ] as const)("are kept with a project's record of %s", async (table) => {
       const { id: fieldId } = await column((await editsPlan()).cookie, {
-        table: "activities",
+        table,
       });
       const planner = await test().signedIn("product-manager");
       const project = unique("Fictional Project");
@@ -279,17 +281,27 @@ export function describeColumnValues(test: () => TestApp, kind: ColumnKind) {
       const projectId = made.plan.projects.find(
         (one) => one.name === project,
       )?.id;
-      const name = unique("Fictional Activity");
+      const name = unique("Fictional Record");
       const { plan } = await ok<{ plan: ProjectPlan }>(
-        await send(planner.cookie, "POST", "/api/activities", {
-          records: [{ name, projectId, ...valued({ [fieldId]: kind.value }) }],
+        await send(planner.cookie, "POST", `/api/${table}`, {
+          records: [
+            {
+              name,
+              projectId,
+              date: "2030-01-01",
+              ...valued({ [fieldId]: kind.value }),
+            },
+          ],
         }),
         201,
       );
-      const activity = plan.activities.find(
-        (one) => one.name === name,
-      ) as Activity;
-      expect(valuesOf(activity)).toEqual({ [fieldId]: kind.value });
+      const records: readonly { name: string }[] =
+        table === "activities"
+          ? plan.activities
+          : plan.projects.flatMap(({ milestones }) => milestones);
+      expect(valuesOf(records.find((one) => one.name === name))).toEqual({
+        [fieldId]: kind.value,
+      });
     });
 
     it

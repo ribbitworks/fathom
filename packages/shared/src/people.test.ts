@@ -63,6 +63,7 @@ describe("seesColumnTable", () => {
     ["proposals", "plan:view"],
     ["projects", "plan:view"],
     ["customers", "plan:view"],
+    ["milestones", "plan:view"],
   ] as const)("shows %s with %s and no other permission", (table, shows) => {
     expect(
       permissionSchema.options.filter((permission) =>
@@ -106,6 +107,7 @@ describe("editsColumnsOf", () => {
     ["proposals", ["features:edit", "people:view"], false],
     ["projects", ["plan:edit", "people:view"], true],
     ["customers", ["plan:edit", "people:view"], true],
+    ["milestones", ["plan:edit", "people:view"], true],
   ] as const)("on %s, with %j, is %s", (table, permissions, expected) => {
     expect(editsColumnsOf(permissions, table)).toBe(expected);
   });

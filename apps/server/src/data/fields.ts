@@ -10,6 +10,7 @@ import {
   fields,
   fieldValues,
   lists,
+  milestones,
   people,
   plannedHires,
   projects,
@@ -122,6 +123,8 @@ const activitiesHave = (total: number) => have(total, "activity", "activities");
 const proposalsHave = (total: number) => have(total, "proposal", "proposals");
 const projectsHave = (total: number) => have(total, "project", "projects");
 const customersHave = (total: number) => have(total, "customer", "customers");
+const milestonesHave = (total: number) =>
+  have(total, "milestone", "milestones");
 const rowsHave = (total: number) => have(total, "row", "rows");
 
 // The record of a table other than People a value row is held by.
@@ -142,7 +145,8 @@ const recordsOf: Readonly<
         | typeof activities
         | typeof proposals
         | typeof projects
-        | typeof customers;
+        | typeof customers
+        | typeof milestones;
       have: (total: number) => string;
     }
   >
@@ -153,6 +157,7 @@ const recordsOf: Readonly<
   proposals: { records: proposals, have: proposalsHave },
   projects: { records: projects, have: projectsHave },
   customers: { records: customers, have: customersHave },
+  milestones: { records: milestones, have: milestonesHave },
 };
 
 // Refuses settings that the people and planned hires already in Fathom, live or in drafts, do not

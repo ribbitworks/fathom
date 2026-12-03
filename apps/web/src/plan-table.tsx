@@ -7,6 +7,7 @@ import {
   type Customer,
   activityColumnKeys,
   customerColumnKeys,
+  milestoneColumnKeys,
   draftRemoves,
   featureColumnKeys,
   type Meaning,
@@ -34,13 +35,11 @@ import type { DraftField } from "./draft-details.tsx";
 import { noDrafts } from "./drafts.ts";
 import { choice, offered } from "./lists.ts";
 import {
-  holdsValues,
   isPlanned,
   type PlanRecord,
   type PlanRecordKind,
   type PlanTab,
   identifiedLabel,
-  type Valued,
 } from "./projects.ts";
 import type { Identified, IdentifiedChoice } from "./identified.ts";
 import { RecordName } from "./record-details.tsx";
@@ -53,11 +52,7 @@ import {
 } from "./status-mark.tsx";
 import { fieldColumn, inOrder } from "./grid-columns.tsx";
 import { changedIn } from "./grid-drafts.ts";
-import {
-  liveRecordsBy,
-  withLiveFields,
-  liveRecordsOf,
-} from "./live-records.ts";
+import { liveRecordsOf } from "./live-records.ts";
 import {
   type Column,
   type ColumnGroup,
@@ -80,14 +75,14 @@ const withLiveDates = <Rec extends PlanRecord>(record: Rec): Rec =>
     ? { ...record, dates: record.liveDates }
     : record;
 
-// What a draft of a record holding added columns' values names that is its own, rather than an added
-// column's.
+// What a record's draft names that is its own, rather than an added column's.
 const ownDetailKeys: readonly string[] = [
   ...new Set([
     ...featureColumnKeys,
     ...activityColumnKeys,
     "targetStreamId",
     ...customerColumnKeys,
+    ...milestoneColumnKeys,
     ...projectColumnKeys,
     ...proposalColumnKeys,
     "removalReasons",
@@ -103,20 +98,14 @@ const withLiveStaffing = <Rec extends PlanRecord>(record: Rec): Rec =>
 export function livePlanRecords<Rec extends PlanRecord>(
   records: readonly Rec[],
 ): Rec[] {
-  return records
-    .map(withLiveDates)
-    .flatMap((record) =>
-      holdsValues(record)
-        ? (liveRecordsOf([record], ownDetailKeys) as Rec[]).map(
-            withLiveStaffing,
-          )
-        : liveRecordsBy([record], withLiveFields),
-    );
+  return liveRecordsOf(records.map(withLiveDates), ownDetailKeys).map(
+    withLiveStaffing,
+  );
 }
 
 // A table's columns: its own in its details' groups' order, then those added to it in the order the
 // server keeps.
-export function inGroupsThenAdded<Rec extends Valued>(
+export function inGroupsThenAdded<Rec extends PlanRecord>(
   builtIn: readonly Column<Rec, PlanChange>[],
   groups: readonly ColumnGroup[],
   { fields, lists, order, linkable }: AddedColumns,

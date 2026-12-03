@@ -82,10 +82,13 @@ export const proposalRequest = (proposal: Proposal): ProposalRequest => ({
   ...columnValuesChanged(),
 });
 
-export const milestoneRequest = (milestone: Milestone): MilestoneRequest => ({
+export const milestoneRequest = (
+  milestone: Pick<Milestone, "name" | "date" | "customerDelivery">,
+): MilestoneRequest => ({
   name: milestone.name,
   date: milestone.date,
   customerDelivery: milestone.customerDelivery,
+  ...columnValuesChanged(),
 });
 
 // The planning fields a feature's or an activity's table edits, as the server shows them.
@@ -306,7 +309,14 @@ const planRecordOperations: Readonly<
     ...savedAs("proposal", proposalRequest),
   },
   milestone: {
-    blank: { name: "", projectId: "", date: "", customerDelivery: false },
+    blank: {
+      name: "",
+      projectId: "",
+      date: "",
+      customerDelivery: false,
+      values: {},
+      links: {},
+    },
     all: allMilestones,
     withAll: (plan, records) => ({
       ...plan,
@@ -320,10 +330,13 @@ const planRecordOperations: Readonly<
     add: (requests) =>
       addRecords("milestone", requests as readonly MilestoneAdding[]),
     change: (record, change) =>
-      changeMilestone(record as Milestone, {
-        ...milestoneRequest(record as Milestone),
-        ...change,
-      }),
+      changeMilestone(
+        record as Milestone,
+        {
+          ...milestoneRequest(record as Milestone),
+          ...change,
+        } as MilestoneRequest,
+      ),
     remove: (record) => removeMilestone(record as Milestone),
   },
   feature: {

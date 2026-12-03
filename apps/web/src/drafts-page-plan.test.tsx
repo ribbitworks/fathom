@@ -113,7 +113,9 @@ describe("the Drafts page", () => {
                   name: "Fictional Kickoff",
                   date: "2030-03-15",
                   customerDelivery: false,
-                  draft: recordDraft({
+                  values: {},
+                  links: {},
+                  draft: featureDraft({
                     changed: ["name"],
                     live: { name: "Before" },
                   }),
@@ -128,6 +130,7 @@ describe("the Drafts page", () => {
           activities: [],
           customerColumns: noPlanColumns,
           projectColumns: noPlanColumns,
+          milestoneColumns: noPlanColumns,
           proposalColumns: noPlanColumns,
           activityColumns: noPlanColumns,
         }),
@@ -197,6 +200,7 @@ describe("the Drafts page", () => {
           activities: [],
           customerColumns: noPlanColumns,
           projectColumns: noPlanColumns,
+          milestoneColumns: noPlanColumns,
           proposalColumns: noPlanColumns,
           activityColumns: noPlanColumns,
           canEdit: false,
@@ -232,6 +236,7 @@ describe("the Drafts page", () => {
           activities: [],
           customerColumns: noPlanColumns,
           projectColumns: noPlanColumns,
+          milestoneColumns: noPlanColumns,
           proposalColumns: noPlanColumns,
           activityColumns: {
             fields: [
@@ -329,6 +334,7 @@ describe("the Drafts page", () => {
           activities: [],
           customerColumns: noPlanColumns,
           projectColumns: noPlanColumns,
+          milestoneColumns: noPlanColumns,
           proposalColumns: noPlanColumns,
           activityColumns: noPlanColumns,
         }),

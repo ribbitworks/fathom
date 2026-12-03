@@ -158,6 +158,7 @@ describe("a link to a record found", () => {
   it.each([
     ["proposals", "?tab=proposals"],
     ["customers", "?tab=customers"],
+    ["milestones", "?tab=milestones"],
     ["projects", ""],
   ] as const)(
     "opens a column on %s on that table of Projects",

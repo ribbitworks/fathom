@@ -186,7 +186,7 @@ function milestoneOut(
     name: String(milestone.name),
     date: String(milestone.date),
     customerDelivery: milestone.customerDelivery === true,
-    ...recordExtras(state, makers, "milestone", id),
+    ...valuedOut(state, makers, "milestone", id),
   };
 }
 
@@ -360,6 +360,7 @@ export function seenRecords(reader: Actor, records: PlanRecords): PlanRecords {
     customerColumns: seesPlan ? records.customerColumns : noColumns,
     projects: seesPlan ? records.projects : [],
     projectColumns: seesPlan ? records.projectColumns : noColumns,
+    milestoneColumns: seesPlan ? records.milestoneColumns : noColumns,
     proposals: seesPlan ? records.proposals : [],
     proposalColumns: seesPlan ? records.proposalColumns : noColumns,
     features: seesFeatures ? records.features : [],
@@ -509,6 +510,7 @@ export async function planOut(
     ),
     customerColumns: await columnsOf("customers"),
     projectColumns: await columnsOf("projects"),
+    milestoneColumns: await columnsOf("milestones"),
     proposalColumns: await columnsOf("proposals"),
     activityColumns: await columnsOf("activities"),
     featureColumns: await columnsOf("features"),

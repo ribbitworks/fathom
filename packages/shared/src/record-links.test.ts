@@ -34,7 +34,7 @@ describe("the page a record opens on", () => {
     expect(recordPage({ kind: "column", table: "people" })).toBe("people");
   });
 
-  it.each(["proposals", "projects", "customers"] as const)(
+  it.each(["proposals", "projects", "customers", "milestones"] as const)(
     "opens a column on %s on Projects, whose table it is",
     (table) => {
       expect(recordPage({ kind: "column", table })).toBe("projects");

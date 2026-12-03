@@ -73,6 +73,7 @@ const plan = (): ProjectPlan => ({
   ],
   customerColumns: noPlanColumns,
   projectColumns: noPlanColumns,
+  milestoneColumns: noPlanColumns,
   proposalColumns: noPlanColumns,
   features: [],
   featureColumns: noPlanColumns,

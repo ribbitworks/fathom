@@ -124,6 +124,7 @@ export const noPlanRecords = {
   activities: [],
   customerColumns: noPlanColumns,
   projectColumns: noPlanColumns,
+  milestoneColumns: noPlanColumns,
   proposalColumns: noPlanColumns,
   activityColumns: noPlanColumns,
 };

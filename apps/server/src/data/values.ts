@@ -59,6 +59,7 @@ const ownerColumns = {
   proposal: { column: fieldValues.proposalId, key: "proposalId" },
   project: { column: fieldValues.projectId, key: "projectId" },
   customer: { column: fieldValues.customerId, key: "customerId" },
+  milestone: { column: fieldValues.milestoneId, key: "milestoneId" },
   "private-row": { column: fieldValues.privateRowId, key: "privateRowId" },
 } as const;
 
@@ -83,6 +84,7 @@ export const valueOwnersOf: Readonly<
   proposals: [planTableRecordKinds.proposals],
   projects: [planTableRecordKinds.projects],
   customers: [planTableRecordKinds.customers],
+  milestones: [planTableRecordKinds.milestones],
 };
 
 // The tables other than People, by the one kind of record that alone holds their values.

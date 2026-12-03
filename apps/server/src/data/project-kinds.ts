@@ -169,6 +169,7 @@ export const milestoneKind: RecordKind = {
   table: milestones,
   fields: ["projectId", "name", "date", "customerDelivery"],
   links: { projectId: "project" },
+  addedColumns: { owner: "milestone", table: "milestones" },
   belongsTo: "projectId",
   readWith: ["plan:view"],
   unseenSubject: "a milestone",
