@@ -18,7 +18,8 @@ The acceptance tests install Fathom, set it up, and follow work as it passes bet
 | 10 | [Staffing the Work](acceptance-staffing-the-work-manual-test.md) | What Reviewing the Plan leaves | 10 | 35 minutes |
 | 11 | [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) | What Staffing the Work leaves | 5 | 30 minutes |
 | 12 | [Reading the Plan](acceptance-reading-the-plan-manual-test.md) | What Deciding the Changes leaves | 9 | 30 minutes |
-| | **Total** | | **75** | **About 5 hours 55 minutes, plus the images' download** |
+| 13 | [Backing Up Fathom](acceptance-backing-up-fathom-manual-test.md) | What Reading the Plan leaves | 4 | 20 minutes |
+| | **Total** | | **79** | **About 6 hours 15 minutes, plus the images' download** |
 
 Installing Fathom installs a release's published images, with their own secrets, containers and database, in a folder of their own. Every later test runs on that installation, straight after the one before, using only what the run has made: no seed data and no development accounts.
 

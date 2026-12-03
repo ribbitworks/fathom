@@ -32,6 +32,8 @@ deploy/
   compose.dev.yaml        The development database
   compose.env.example     The host settings compose.yaml reads
   fathom.env.example      The application's settings
+  backup.sh               Backs up, restores and tests backups on a server
+  backup.env.example      The settings backup.sh reads
   docker/                 Container image definitions and database initialization
 scripts/                  Development, check, and release scripts
 .github/actions/setup/    The setup shared by the workflows' jobs that need the dependencies: pnpm, Node.js and the dependencies
