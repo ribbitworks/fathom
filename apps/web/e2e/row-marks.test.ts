@@ -100,6 +100,8 @@ test("tints a drafted row and its Live row alike in every cell, the drafted colu
   // Given People in the dark scheme, where the seeded drafted person's rows cross drafted columns
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/people");
+  // Found by searching, as only the rows in view are drawn
+  await page.getByRole("textbox", { name: "Search people" }).fill("西尾 亮");
   const draftRow = page
     .locator("tr[class*='draftRow']")
     .filter({ hasText: "西尾 亮" });

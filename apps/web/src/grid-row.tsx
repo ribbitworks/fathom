@@ -281,7 +281,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     const ariaStart = ariaStarts.at(rowIndex) as number;
     // The block's first line, which the rows in view are measured from.
     const block = (line: number) =>
-      line === 0 && table.drawsInView === true
+      line === 0 && table.drawsInView !== false
         ? { [blockAttribute]: rowIndex }
         : {};
     return [
