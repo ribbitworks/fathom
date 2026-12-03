@@ -200,6 +200,7 @@ function DatesLabel({
     >
       {({ onContextMenu, onMenuKey }) => (
         <TimelineRowName
+          record={row.id}
           name={row.name}
           draft={row.draft}
           onOpen={() => {

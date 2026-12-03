@@ -8,6 +8,7 @@ import type { FocusEvent } from "react";
 import { ColouredName } from "./colour-swatch.tsx";
 import { focusFoundSoon } from "./focus.ts";
 import { pageHeadingId } from "./page-header.tsx";
+import { timelineNameSelector } from "./timeline-row-name.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import {
   cellContent,
@@ -72,15 +73,16 @@ export const recordCellSelector = (id: string, columnKey: string) =>
 
 const activeCellSelector = '[role="gridcell"][tabindex="0"]';
 
-// The table's active cell, or the page's heading over a table with no rows.
-const activeCell = () =>
+// Where focus goes for a record with no cell: its name on the table's timeline, or else the table's
+// active cell, or the page's heading where there is no cell.
+const insteadOfCell = (id: string) => () =>
+  document.querySelector<HTMLElement>(timelineNameSelector(id)) ??
   document.querySelector<HTMLElement>(activeCellSelector) ??
   document.getElementById(pageHeadingId) ??
   undefined;
 
 // Puts focus on a record's cell in a column, such as once its details close: in the row with the
 // table's active cell, where the record has a row under each of several groups, or else its first.
-// For a record the table doesn't show, it focuses the table's active cell.
 export function focusRecordCell(id: string, columnKey: string): void {
   focusFoundSoon(() => {
     const cells = [
@@ -93,7 +95,7 @@ export function focusRecordCell(id: string, columnKey: string): void {
         (cell) => cell.closest("tr")?.querySelector(activeCellSelector) != null,
       ) ?? cells[0]
     );
-  }, activeCell);
+  }, insteadOfCell(id));
 }
 
 // The first row index assistive technology hears below the header row.

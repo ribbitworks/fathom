@@ -4,11 +4,18 @@
 // with no dates last, crowded names, a draft's Live lane, each row's menu, and the empty timeline.
 
 import { MantineProvider } from "@mantine/core";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type DatesRow, DatesTimeline } from "./dates-timeline.tsx";
 import { EmptyLine } from "./empty-table.tsx";
+import { focusRecordCell } from "./grid-row.tsx";
 import { testTheme, waitingDraft } from "./test-support.tsx";
 
 const zoomKey = "fathom-test-dates-timeline-zoom";
@@ -293,6 +300,20 @@ describe("a row's menu from the keyboard", () => {
       }),
     );
     expect(onShowDetails).toHaveBeenCalledWith("p1");
+  });
+});
+
+describe("closing a row's details", () => {
+  it("puts focus back on its name", async () => {
+    showDates([avery]);
+
+    focusRecordCell("p1", "preferredName");
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Avery Fictional" }),
+      );
+    });
   });
 });
 

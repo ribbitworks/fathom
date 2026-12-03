@@ -5,7 +5,7 @@
 import { MantineProvider } from "@mantine/core";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { focusRecordCell } from "./grid-row.tsx";
 import { pageHeadingId } from "./page-header.tsx";
 import { RecordGrid } from "./record-grid.tsx";
@@ -228,18 +228,20 @@ describe("a record under several groups", () => {
     });
   });
 
-  it("puts focus on the page's heading for a record of a table with no rows", async () => {
+  it("puts focus on the page's heading when there is no cell to focus", async () => {
     const heading = document.createElement("h1");
     heading.id = pageHeadingId;
     heading.tabIndex = -1;
     document.body.append(heading);
+    onTestFinished(() => {
+      heading.remove();
+    });
 
     focusRecordCell("hidden", "name");
 
     await waitFor(() => {
       expect(document.activeElement).toBe(heading);
     });
-    heading.remove();
   });
 });
 

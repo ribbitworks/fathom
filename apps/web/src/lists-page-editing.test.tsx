@@ -41,6 +41,18 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+const draftedList = {
+  action: "created",
+  changed: ["name", "description", "visibility", "retired"],
+  live: {},
+  state: "waiting",
+  madeBy: "Fictional Editor",
+  madeAt: "2026-11-01T10:00:00.000Z",
+};
+
+// As many frames as focusing a control waits for it to be drawn.
+const framesWaited = 10;
+
 describe("creating and editing lists", () => {
   const createdList = {
     ...empty,
@@ -296,17 +308,7 @@ describe("creating and editing lists", () => {
   });
 
   it("discards a list only drafted to be added, closing its panel, and undoes it, opening it again", async () => {
-    const drafted = {
-      ...regions,
-      draft: {
-        action: "created",
-        changed: ["name", "description", "visibility", "retired"],
-        live: {},
-        state: "waiting",
-        madeBy: "Fictional Editor",
-        madeAt: "2026-11-01T10:00:00.000Z",
-      },
-    };
+    const drafted = { ...regions, draft: draftedList };
     let lists = [locations, skills, empty, drafted];
     const fetch = serverAnswers({
       "GET /api/session": editor,
@@ -339,6 +341,38 @@ describe("creating and editing lists", () => {
       expect(history.location.pathname).toBe("/lists/l4");
     });
     expect(undone(fetch)).toEqual([s1]);
+  });
+
+  it("keeps focus on New list after removing a drafted list a search hides", async () => {
+    // Given a list only drafted to be added, hidden by a search, its panel open
+    let lists = [locations, { ...regions, draft: draftedList }];
+    serverAnswers({
+      "GET /api/session": editor,
+      "GET /api/lists": () => Response.json({ lists }),
+      "DELETE /api/lists/l4": () => {
+        lists = [locations];
+        return savedAs()();
+      },
+    });
+    renderApp("/lists/l4?search=Locations");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Edit list…" }),
+    );
+
+    // When it's removed
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Remove list" }),
+    );
+
+    // Then focus goes to New list, and stays there once closing the panel stops looking for its row
+    const newList = await screen.findByRole("button", { name: "New list" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(newList);
+    });
+    for (let frame = 0; frame <= framesWaited; frame++) {
+      await new Promise(requestAnimationFrame);
+    }
+    expect(document.activeElement).toBe(newList);
   });
 
   it("offers no undo when a change saved nothing", async () => {

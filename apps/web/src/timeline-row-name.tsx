@@ -10,7 +10,14 @@ import classes from "./pages.module.css";
 import { DraftedItem } from "./status-mark.tsx";
 import { Tipped } from "./table-tips.tsx";
 
+const rowRecordAttribute = "data-timeline-record";
+
+// The name that opens a record's details on a table's timeline.
+export const timelineNameSelector = (id: string) =>
+  `[${rowRecordAttribute}="${CSS.escape(id)}"]`;
+
 export function TimelineRowName({
+  record,
   name,
   draft,
   onOpen,
@@ -18,6 +25,8 @@ export function TimelineRowName({
   onKeyDown,
   children = name,
 }: {
+  // The record's identifier, for focus to go back to its name.
+  record?: string | undefined;
   name: string;
   draft: DraftLike | undefined;
   onOpen?: (() => void) | undefined;
@@ -34,6 +43,7 @@ export function TimelineRowName({
         ) : (
           <UnstyledButton
             className={classes.timelineLabelButton}
+            {...{ [rowRecordAttribute]: record }}
             onClick={onOpen}
             onContextMenu={onContextMenu}
             onKeyDown={onKeyDown}
