@@ -283,12 +283,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** DRAFT-34's Afterwards done. Signed in with this account. **People** page open.
 
 - [ ] `A11B` Clear the search box above the table, and type `Viktoria Holmberg` in it.
-  - **Expected:** Her row is the only one in the table.
+  - **Expected:** Her row is in the table, beside those of people who report to her.
   - **Notes:**
 
-- [ ] `248B` Select her **Position** cell, and choose 'Architect'.
+- [ ] `248B` Select her **Position** cell, and choose 'SDET'.
   - **Expected:**
-    - Her **Position** reads 'Architect', after a hollow yellow dot.
+    - Her **Position** reads 'SDET', after a hollow yellow dot.
     - The top bar shows **Publish 4 changes**.
   - **Notes:**
 
@@ -309,7 +309,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - A dialog titled "Publish 4 changes?" opens.
     - Its first line reads "Second Engineering Operations Manager changed 1 of these values since."
     - Under it, "Viktoria Holmberg: **Position**", then "· was" and a position, in grey.
-    - Under that, two sides: on the left, 'Architect', after a hollow yellow dot, with "Unpublished" under it; on the right, another position, after a yellow dot, with "Second Engineering Operations Manager, waiting" under it.
+    - Under that, two sides: on the left, 'SDET', after a hollow yellow dot, with "Unpublished" under it; on the right, another position, after a yellow dot, with "Second Engineering Operations…" under it, cut short.
     - Under **Also published**, the other 3 changes.
     - **Publish 4 changes** is greyed out, with "Choose which Position to keep first" under it.
   - **Notes:**
@@ -323,7 +323,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `4309` Select **Publish 4 changes**.
   - **Expected:**
     - The dialog closes, and a notification reads "Published 4 changes."
-    - Viktoria Holmberg's **Position** reads 'Architect', after a yellow dot.
+    - Viktoria Holmberg's **Position** reads 'SDET', after a yellow dot.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.

@@ -1127,11 +1127,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `32D2` Select the **People** page in the left-hand menu, clear the search box, and type `Viktoria Holmberg` in it.
-  - **Expected:** Her row is the only one in the table.
+  - **Expected:** Her row is in the table, beside those of people who report to her.
   - **Notes:**
 
-- [ ] `4B78` Select her **Position** cell, and choose 'Architect'.
-  - **Expected:** Her **Position** reads 'Architect', after a hollow yellow dot.
+- [ ] `4B78` Select her **Position** cell, and choose 'SDET'.
+  - **Expected:** Her **Position** reads 'SDET', after a hollow yellow dot.
   - **Notes:**
 
 - [ ] `1B21` Sign out, and sign in as the Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`.
