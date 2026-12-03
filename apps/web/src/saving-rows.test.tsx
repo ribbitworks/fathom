@@ -34,7 +34,7 @@ const merge = (data: Data, rows: RowsTouched<Item>): Data => ({
   items: mergeRows(data.items, rows),
 });
 
-// The page's saving, over one client holding its data, with each read again it asks for counted.
+// The page's saving, over one client holding its data, with whether it asks to read it again.
 function saving(merges = true) {
   const client = new QueryClient();
   client.setQueryData<Data>(queryKey, {
@@ -44,10 +44,9 @@ function saving(merges = true) {
     ],
   });
   const invalidate = vi.spyOn(client, "invalidateQueries");
-  const reads = () =>
-    invalidate.mock.calls.filter(
-      ([filters]) => filters?.queryKey?.[0] === queryKey[0],
-    ).length;
+  const asksAgain = (key: readonly string[]) =>
+    client.getQueryState(key)?.isInvalidated === true;
+  const reads = () => Number(asksAgain(queryKey));
   const { result } = renderHook(
     () =>
       useSaving<Data, Item>({
@@ -63,7 +62,7 @@ function saving(merges = true) {
     },
   );
   const data = () => client.getQueryData<Data>(queryKey);
-  return { result, reads, data, invalidate, client };
+  return { result, reads, asksAgain, data, invalidate, client };
 }
 
 // A change renaming Ben, shown at once, which saves when let go, answering as given.
@@ -108,6 +107,19 @@ describe("a save answered with the rows it touched", () => {
         ([filters]) => filters?.queryKey?.[0] === "unpublished",
       ),
     ).toBe(true);
+  });
+
+  it("reads again what is kept under the data's key, such as a person's timeline", async () => {
+    const { result, reads, asksAgain, client } = saving();
+    const timeline = [...queryKey, "b", "timeline"];
+    client.setQueryData(timeline, []);
+    act(() => {
+      result.current.save(renaming(() => Promise.resolve(answeredRows)));
+    });
+    await waitFor(() => {
+      expect(asksAgain(timeline)).toBe(true);
+    });
+    expect(reads()).toBe(0);
   });
 
   it("merges them only once no change is still saving, showing the changes made until then", async () => {
