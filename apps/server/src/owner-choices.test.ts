@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for owners not yet started, against a PostgreSQL server of their own: offered, named and
-// kept as People shows them to a role that doesn't see start and end dates.
+// Tests for owners not yet started or who have left, against a PostgreSQL server of their own: offered,
+// named and kept as People shows them to a role that doesn't see start and end dates.
 
-import { people, projects, proposals, recordChanges } from "@fathom/db";
+import { drafts, people, projects, proposals, recordChanges } from "@fathom/db";
 import type { PlanChoices } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -305,6 +305,46 @@ describe("an owner not yet started", () => {
 });
 
 describe("an owner who has left", () => {
+  async function leaver(): Promise<string> {
+    const id = await addPerson();
+    await test.connection
+      .update(people)
+      .set({ endDate: "2021-01-31" })
+      .where(eq(people.id, id));
+    return id;
+  }
+
+  it("is listed to a role that doesn't see start and end dates only while they own something", async () => {
+    const [idle, live, drafted] = [
+      await leaver(),
+      await leaver(),
+      await leaver(),
+    ];
+    const project = await addProject();
+    const proposal = await addProposal();
+    await approve([
+      { type: "project", id: project.id },
+      { type: "proposal", id: proposal.id },
+    ]);
+    await test.connection
+      .update(projects)
+      .set({ ownerId: live })
+      .where(eq(projects.id, project.id));
+    await test.connection.insert(drafts).values({
+      recordType: "proposal",
+      recordId: proposal.id,
+      action: "changed",
+      fields: { ownerId: drafted },
+    });
+
+    expect(await ownersFor(approver)).toEqual(
+      expect.arrayContaining([idle, live, drafted]),
+    );
+    const listed = await ownersFor(viewer);
+    expect(listed).toEqual(expect.arrayContaining([live, drafted]));
+    expect(listed).not.toContain(idle);
+  });
+
   it("leaves a rejection naming them shown to a role that doesn't see start and end dates, as the plan names them retired", async () => {
     // Given a project's draft giving it an owner, rejected
     const ownerId = await addPerson();

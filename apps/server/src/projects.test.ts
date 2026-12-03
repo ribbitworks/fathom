@@ -96,7 +96,7 @@ describe("choices", () => {
       .set({ startDate: "2001-01-01", endDate: "2001-12-31" })
       .where(eq(people.id, left));
     const response = await test.request(
-      viewer.cookie,
+      approver.cookie,
       "GET",
       "/api/projects/choices",
     );
