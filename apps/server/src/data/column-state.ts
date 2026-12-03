@@ -15,7 +15,9 @@ import {
   columnTablePolicies,
   editsColumnsOf,
   firstLinkedTables,
+  customerColumnKeys,
   featureColumnKeys,
+  projectColumnKeys,
   proposalColumnKeys,
   type Field,
   type FieldDraft,
@@ -64,6 +66,8 @@ const planColumnKeys: Readonly<Record<PlanTable, readonly string[]>> = {
   features: featureColumnKeys,
   activities: activityColumnKeys,
   proposals: proposalColumnKeys,
+  projects: projectColumnKeys,
+  customers: customerColumnKeys,
 };
 
 // What differs between the tables that can have columns added, for a column by its recorded table.

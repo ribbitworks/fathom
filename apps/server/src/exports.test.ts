@@ -254,6 +254,8 @@ describe("recording an export", () => {
     ["features", ["features:view"]],
     ["activities", ["features:view"]],
     ["proposals", ["plan:view"]],
+    ["projects", ["plan:view"]],
+    ["customers", ["plan:view"]],
   ] as const)(
     "records nothing for %s, whose columns are all General",
     async (table, permissions) => {
@@ -299,6 +301,8 @@ describe("who may record an export", () => {
     ["features", ["plan:view"]],
     ["activities", ["plan:view"]],
     ["proposals", ["features:view"]],
+    ["projects", ["features:view"]],
+    ["customers", ["features:view"]],
   ] as const)(
     "refuses an export of %s to a role that doesn't see it",
     async (table, permissions) => {

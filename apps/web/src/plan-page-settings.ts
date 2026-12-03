@@ -10,7 +10,6 @@ import {
   type PlanMode,
   type PlanTable,
   planTableRecordKinds,
-  planTables,
   type Project,
   type ProjectPlan,
 } from "@fathom/shared";
@@ -62,10 +61,17 @@ export type PlanColumnTable<Table extends PlanTable = PlanTable> = ReturnType<
   typeof planColumnTable<Table>
 >;
 
+// The tables whose screens show added columns; Projects and Customers don't yet.
+const shownColumnTables = [
+  "features",
+  "activities",
+  "proposals",
+] as const satisfies readonly PlanTable[];
+
 export const planColumnTableOn = (
   tab: PlanTab,
 ): PlanColumnTable | undefined => {
-  const table = planTables.find((one) => one === tab);
+  const table = shownColumnTables.find((one) => one === tab);
   return table === undefined ? undefined : planColumnTable(table);
 };
 

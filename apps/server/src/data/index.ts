@@ -201,6 +201,8 @@ export interface DataAccess {
   // Customers, projects with their milestones, proposals, and features, which everyone who sees the
   // plan may read.
   projects: ProjectAccess;
+  customerColumns: ColumnAccess;
+  projectColumns: ColumnAccess;
   proposalColumns: ColumnAccess;
   featureColumns: ColumnAccess;
   activities: ActivityAccess;
@@ -317,6 +319,8 @@ export function createDataAccess(database: Database): DataAccess {
     lists: createListAccess(database),
     releases: createReleaseAccess(database),
     projects: createProjectAccess(database),
+    customerColumns: createColumnAccess(database, "customers"),
+    projectColumns: createColumnAccess(database, "projects"),
     proposalColumns: createColumnAccess(database, "proposals"),
     featureColumns: createColumnAccess(database, "features"),
     activities: createActivityAccess(database),

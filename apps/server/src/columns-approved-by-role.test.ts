@@ -27,6 +27,8 @@ const decidersOf: Readonly<Record<ColumnTable, readonly Role[]>> = {
   features: ["product-manager", "project-manager", "engineering-director"],
   activities: ["product-manager", "project-manager", "engineering-director"],
   proposals: ["product-manager", "project-manager", "engineering-director"],
+  projects: ["product-manager", "project-manager", "engineering-director"],
+  customers: ["product-manager", "project-manager", "engineering-director"],
 };
 
 const roles: readonly Role[] = [

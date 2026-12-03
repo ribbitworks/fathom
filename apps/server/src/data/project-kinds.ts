@@ -71,6 +71,7 @@ export const customerKind: RecordKind = {
   table: customers,
   fields: ["name", "description", "note"],
   links: {},
+  addedColumns: { owner: "customer", table: "customers" },
   unique: [{ field: "name", message: "Another customer has that name" }],
   readWith: ["plan:view"],
   unseenSubject: "a customer",
@@ -144,6 +145,7 @@ export const projectKind: RecordKind = {
     featureIds: "feature",
   },
   refers: { ownerId: "person" },
+  addedColumns: { owner: "project", table: "projects" },
   unique: [
     { field: "name", message: "Another project has that name" },
     {

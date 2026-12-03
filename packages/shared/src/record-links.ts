@@ -77,12 +77,15 @@ const recordPages = {
   role: "roles",
 } as const satisfies Record<Exclude<RecordKeyKind, "column">, GuardedPage>;
 
-// The page showing each table an added column is on; Proposals is a table of the Projects page.
+// The page showing each table an added column is on; Proposals and Customers are tables of the
+// Projects page.
 const columnPages = {
   people: "people",
   features: "features",
   activities: "activities",
   proposals: "projects",
+  projects: "projects",
+  customers: "projects",
 } as const satisfies Record<ColumnTable, GuardedPage>;
 
 export type RecordPage =

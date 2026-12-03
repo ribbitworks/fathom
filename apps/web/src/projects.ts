@@ -447,6 +447,8 @@ export interface ValuedRecords {
   features: Feature;
   activities: Activity;
   proposals: Proposal;
+  projects: Project;
+  customers: Customer;
 }
 
 // A record of a table taking added columns.

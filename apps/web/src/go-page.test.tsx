@@ -155,15 +155,22 @@ describe("a link to a record found", () => {
     },
   );
 
-  it("opens a column on Proposals on Projects' Proposals table", async () => {
-    const { history } = await follow("/go/column/4", {
-      "GET /api/go/column/4": found("column", { table: "proposals" }),
-    });
-    await waitFor(() => {
-      expect(history.location.pathname).toBe("/projects");
-      expect(history.location.search).toBe("?tab=proposals");
-    });
-  });
+  it.each([
+    ["proposals", "?tab=proposals"],
+    ["customers", "?tab=customers"],
+    ["projects", ""],
+  ] as const)(
+    "opens a column on %s on that table of Projects",
+    async (table, search) => {
+      const { history } = await follow("/go/column/4", {
+        "GET /api/go/column/4": found("column", { table }),
+      });
+      await waitFor(() => {
+        expect(history.location.pathname).toBe("/projects");
+        expect(history.location.search).toBe(search);
+      });
+    },
+  );
 
   it("opens an added column that names no table on People", async () => {
     const { history } = await follow("/go/column/4", {

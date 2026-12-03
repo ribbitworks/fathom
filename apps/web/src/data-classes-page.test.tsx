@@ -382,7 +382,7 @@ describe("changing a class", () => {
     ).toBe(true);
     expect(
       within(dialog).getAllByText(
-        "A column on Features, Activities or Proposals uses this list, so it stays General",
+        "A column on one of the plan's tables uses this list, so it stays General",
       ),
     ).toHaveLength(1);
   });

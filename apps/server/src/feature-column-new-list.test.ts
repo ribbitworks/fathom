@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a new list drafted with a column on Features or Activities, against a PostgreSQL server
+// Tests for a new list drafted with a column on a table of the plan, against a PostgreSQL server
 // of their own: who drafts one, approving the list with the column, undoing and discarding them
 // together, and People's columns, whose lists are made on Lists.
 
@@ -12,8 +12,8 @@ import {
   lists,
   privateChanges,
 } from "@fathom/db";
-import type { ColumnTable, Field, Role } from "@fathom/shared";
-import { startingRoles } from "@fathom/shared";
+import type { Field, PlanTable, Role } from "@fathom/shared";
+import { planTables, startingRoles } from "@fathom/shared";
 import { desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { errorOf, startTestApp, type TestApp, unique } from "./test-app.ts";
@@ -38,14 +38,11 @@ const tierChoices = [
   { label: "Fictional Silver" },
 ];
 
-// The tables whose columns may make a new list: all but People, whose lists are made on Lists.
-type ListMaking = Exclude<ColumnTable, "people">;
-
 const addColumn = (
   cookie: string,
   more: object = {},
   options?: { publish: boolean },
-  table: ListMaking = "features",
+  table: PlanTable = "features",
 ) =>
   test.request(
     cookie,
@@ -64,7 +61,7 @@ const addColumn = (
 async function addedColumn({
   publish,
   table = "features",
-}: { publish?: boolean; table?: ListMaking } = {}) {
+}: { publish?: boolean; table?: PlanTable } = {}) {
   const response = await addColumn(
     planner.cookie,
     {},
@@ -538,7 +535,7 @@ describe("a new list drafted with a column on Features", () => {
   });
 });
 
-describe.each(["activities", "proposals"] as const)(
+describe.each(planTables.filter((table) => table !== "features"))(
   "a new list drafted with a column on %s, as on Features",
   (table) => {
     it("is drafted General with its choices, and the column draws on it", async () => {
@@ -623,17 +620,19 @@ const setsUpFeatures: Readonly<Record<Role, boolean>> = {
   administrator: false,
 };
 
-const setsUp: Readonly<Record<ListMaking, Readonly<Record<Role, boolean>>>> = {
+const setsUpPlan = { ...setsUpFeatures, "feature-lead": false };
+
+const setsUp: Readonly<Record<PlanTable, Readonly<Record<Role, boolean>>>> = {
   features: setsUpFeatures,
   activities: setsUpFeatures,
-  proposals: { ...setsUpFeatures, "feature-lead": false },
+  proposals: setsUpPlan,
+  projects: setsUpPlan,
+  customers: setsUpPlan,
 };
 
 describe("each starting role adding a column with a new list", () => {
   const cases = (Object.keys(startingRoles) as Role[]).flatMap((role) =>
-    (["features", "activities", "proposals"] as const).map(
-      (table) => [table, role] as const,
-    ),
+    planTables.map((table) => [table, role] as const),
   );
   it.each(cases)("on %s, as %s", async (table, role) => {
     const signedIn = await test.signedIn(role);

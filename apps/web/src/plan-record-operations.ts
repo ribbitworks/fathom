@@ -42,22 +42,6 @@ import {
   type SavedPlan,
 } from "./projects.ts";
 
-// What changing a record sends: the whole record, as the server takes it.
-export const customerRequest = (customer: Customer): CustomerRequest => ({
-  name: customer.name,
-  description: customer.description,
-  note: customer.note,
-});
-
-export const projectRequest = (project: Project): ProjectRequest => ({
-  name: project.name,
-  externalId: project.externalId,
-  ownerId: project.ownerId,
-  customerIds: project.customerIds,
-  proposalIds: project.proposalIds,
-  featureIds: project.featureIds,
-});
-
 // The added columns' values a save sends: only those the change names, since the server keeps those
 // not named.
 const columnValuesChanged = (change: CellChange = {}) => ({
@@ -67,6 +51,24 @@ const columnValuesChanged = (change: CellChange = {}) => ({
     // eslint-disable-next-line security/detect-object-injection
     (map) => change[map] ?? {},
   ),
+});
+
+// What changing a record sends: the whole record, as the server takes it.
+export const customerRequest = (customer: Customer): CustomerRequest => ({
+  name: customer.name,
+  description: customer.description,
+  note: customer.note,
+  ...columnValuesChanged(),
+});
+
+export const projectRequest = (project: Project): ProjectRequest => ({
+  name: project.name,
+  externalId: project.externalId,
+  ownerId: project.ownerId,
+  customerIds: project.customerIds,
+  proposalIds: project.proposalIds,
+  featureIds: project.featureIds,
+  ...columnValuesChanged(),
 });
 
 export const proposalRequest = (proposal: Proposal): ProposalRequest => ({
@@ -258,7 +260,7 @@ const planRecordOperations: Readonly<
   Record<PlanRecordKind, PlanRecordOperations>
 > = {
   customer: {
-    blank: { name: "", description: null, note: null },
+    blank: { name: "", description: null, note: null, values: {}, links: {} },
     all: (plan) => plan.customers,
     withAll: (plan, records) => ({
       ...plan,
@@ -276,6 +278,8 @@ const planRecordOperations: Readonly<
       featureIds: [],
       milestones: [],
       dates: noDates,
+      values: {},
+      links: {},
     },
     all: (plan) => plan.projects,
     withAll: (plan, records) => ({ ...plan, projects: records as Project[] }),

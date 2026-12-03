@@ -1,6 +1,6 @@
 # Fathom: Roles
 
-**Last updated:** 2026-12-02
+**Last updated:** 2026-12-03
 
 What each role can see, change and approve. The [Administration Pages](../design/pages/administration.md#roles) describe the Roles page.
 
@@ -26,7 +26,7 @@ Personas are defined in the [Product Brief](brief.md#users). A person with two p
 
 | Area | Team Member | Product Manager | Feature Lead | Project Manager | Engineering Manager | Engineering Director | Workforce Administrator | Executive | Administrator |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Plan: projects, proposals, milestones and customers, and the columns added to Proposals | View | Edit, Approve | View | Edit, Approve | Edit | Edit, Approve | View | View | None |
+| Plan: projects, proposals, milestones and customers, and the columns added to Projects, Proposals and Customers | View | Edit, Approve | View | Edit, Approve | Edit | Edit, Approve | View | View | None |
 | Features, activities and releases, with estimates, the cycles each release includes, and the columns added to Features and Activities | View | Edit, Approve | Edit | Edit, Approve | Edit | Edit, Approve | View | View | None |
 | Schedules and their cycles | View | Edit, Approve | View | Edit, Approve | Edit | Edit, Approve | Edit | View | None |
 | Allocations | View | View | None | View, Approve | Edit | Edit, Approve | View | View | None |
@@ -48,7 +48,7 @@ Personas are defined in the [Product Brief](brief.md#users). A person with two p
 - **A feature's customers and commitments:** Which customers a feature is for, and which projects and proposals name it, are changed with Edit Plan, not Edit Features and releases, since they are the plan's call. So the Feature Lead sees them and doesn't change them.
 - **A feature's feature team:** Which feature team a feature has is changed with Edit Feature teams, not Edit Features and releases alone, since those who edit feature teams decide who builds what. So the Product Manager and the Project Manager see it and don't change it.
 - **Choices:** Everyone who sees data drawn from a list sees the list's choices, without needing the Lists page.
-- **Lists made with a column:** Whoever sets up Features', Activities' or Proposals' columns also drafts a new General list with a column, without Edit Configuration, as [A new list with a column](#columns-and-saved-views) sets out.
+- **Lists made with a column:** Whoever sets up Features', Activities', Projects', Proposals' or Customers' columns also drafts a new General list with a column, without Edit Configuration, as [A new list with a column](#columns-and-saved-views) sets out.
 - **Team colours:** Edit People sets each reporting team's colour, and Edit Feature teams sets each feature team's.
 - **Private pages:** Make private pages lets a person make pages of their own, each a table only they read; nobody else reads them, an Administrator included. Losing the permission hides a person's pages until it comes back.
 - **Exports:** Exporting needs no permission of its own: whoever opens a page exports what its table shows, so Product Managers export Features, and the [Plan](domain.md#planning-terms) once it is built.
@@ -94,7 +94,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
   - **General versions:** Demand, the Plan, and On track or Late will have a General version for roles without Personal data, such as Product Managers and Team Members. It shows totals, with no names and no Personal details. Not built yet ([#209](https://github.com/ribbitworks/fathom/issues/209), [#204](https://github.com/ribbitworks/fathom/issues/204)).
 - **Classify data:** Moves built-in details, lists and columns between classes, the hiring plan included. It is one permission across every class, and a move needs View on both the class left and the class entered.
 - **Lists and columns:** Making or changing a list or column, a list's choices and their order included, and approving or rejecting their drafts, need sight of its class besides the permission that changes or approves it.
-  - **The permission that changes or approves:** Edit or Approve Configuration for a list; for a column, Edit or Approve on its table's area. A new list drafted with a Features, Activities or Proposals column takes only what the column takes, as [A new list with a column](#columns-and-saved-views) sets out.
+  - **The permission that changes or approves:** Edit or Approve Configuration for a list; for a column, Edit or Approve on its table's area. A new list drafted with a Features, Activities, Projects, Proposals or Customers column takes only what the column takes, as [A new list with a column](#columns-and-saved-views) sets out.
   - **Sight of the class:** View People for General (General values are people's details), View Personal details for Personal, and View Confidential data for Confidential.
 - **New lists and columns:** They start General; giving one another class needs Classify data.
 - **Columns linking to another table:** A Record column linking to a table other than its own, such as People to Features, needs View on both tables, besides its class: to see it and its values, and to add it or give it values. None of the starting roles sees one table without the other, so this matters only for roles an organization makes.
@@ -139,14 +139,15 @@ The classes, and each built-in detail's default class, are set out in the [Domai
 
 ## Columns and Saved Views
 
-- **A table's columns go with its records:** Whoever edits a table's records, and sees people, adds, changes and removes its columns: Edit Features and releases for Features' and Activities' columns, Edit Plan for Proposals', Edit People for People's. Seeing people is what General lists and columns take, as Lists and columns sets out.
-- **A table's columns are approved in its area:** Approve Features and releases approves Features' and Activities' columns, Approve Plan approves Proposals', and Approve People approves People's. Approve Configuration approves none.
+- **A table's columns go with its records:** Whoever edits a table's records, and sees people, adds, changes and removes its columns: Edit Features and releases for Features' and Activities' columns, Edit Plan for Projects', Proposals' and Customers', Edit People for People's. Seeing people is what General lists and columns take, as Lists and columns sets out.
+- **A table's columns are approved in its area:** Approve Features and releases approves Features' and Activities' columns, Approve Plan approves Projects', Proposals' and Customers', and Approve People approves People's. Approve Configuration approves none.
 - **Columns on Features and Activities:** Everyone who edits features adds them, the Product Manager included. Everyone who sees the plan gets the General lists these columns draw on, and sees drafts of the columns and who made them. Drafts of those lists are shown only to roles that see Lists or People.
-- **Columns on Proposals:** Everyone who edits the plan adds them, as Features' are added. Everyone who sees the plan sees them, the General lists they draw on, and their drafts and who made them. Drafts of those lists are shown only to roles that see Lists or People.
-- **Filling a new column on Features, Activities or Proposals:** Whoever edits a table's records may give one a value in a column only drafted to be added, as on People.
-  - **Approving:** approving the record approves the column with it, which the same Approve decides: Approve Features and releases for a feature or an activity, Approve Plan for a proposal.
+- **Columns on Projects, Proposals and Customers:** Everyone who edits the plan adds them, as Features' are added. Everyone who sees the plan sees them, the General lists they draw on, and their drafts and who made them. Drafts of those lists are shown only to roles that see Lists or People.
+  - **Projects and Customers so far:** their columns show on Drafts, under Used by on Lists, and in the change history, but can't be added or filled on screen yet.
+- **Filling a new column on Features, Activities, Projects, Proposals or Customers:** Whoever edits a table's records may give one a value in a column only drafted to be added, as on People.
+  - **Approving:** approving the record approves the column with it, which the same Approve decides: Approve Features and releases for a feature or an activity, Approve Plan for a project, proposal or customer.
   - **A new choice made on Lists:** a record given a choice only drafted to be added on Lists also needs Approve Configuration for it. A role holding only one, such as the Product Manager, is refused, and another approver decides both.
-- **A new list with a column:** New list, in a Features, Activities or Proposals column's dialog, drafts a General list and its choices with the column, so whoever sets up those columns makes the lists they need, without Edit Configuration.
+- **A new list with a column:** New list, in a Features, Activities, Projects, Proposals or Customers column's dialog, drafts a General list and its choices with the column, so whoever sets up those columns makes the lists they need, without Edit Configuration.
   - **Deciding:** whoever decides the column decides the list and its choices, alone or with it, while the list is only drafted to be added. A choice added to it on Lists, or a change to it there, is decided the same way, so one list has one Approver.
   - **Undoing and discarding:** the list is undone with the column, and discarded with the last column drawing on it, whether the one it was made with or another since, unless anything changed it since it was made. Rejecting the column alone leaves the list waiting; discarding the rejected column discards the list with it.
   - **Lists made on Lists:** Lists for People's columns are made on Lists. A list made on Lists stays with Approve Configuration, even when a Features column draws on it.

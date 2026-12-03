@@ -47,7 +47,7 @@ const mentor: ColumnKind = {
     return { column: "linkedPersonId" as const, value: linked.ids[0] };
   },
   settings: { linkedTable: "people" },
-  onProposals: false,
+  onProjectsPage: false,
 };
 
 const { send, editor, column, addedId, approve, readPerson } = addedColumnTests(

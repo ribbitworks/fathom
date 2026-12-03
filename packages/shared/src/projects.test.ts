@@ -6,6 +6,8 @@
 // added to each table of the plan.
 
 import { describe, expect, it } from "vitest";
+import { planTables } from "./column-tables.ts";
+import { noColumnValues } from "./column-values.ts";
 import { draftsAtOnce } from "./drafts.ts";
 import {
   activityOwnerSubject,
@@ -92,6 +94,8 @@ describe("requests", () => {
       name: "Fictional",
       description: null,
       note: null,
+      values: {},
+      ...noColumnValues(),
     });
     expect(customerRequestSchema.safeParse({ name: " " }).success).toBe(false);
   });
@@ -121,6 +125,8 @@ describe("requests", () => {
       customerIds: [first, second],
       proposalIds: [],
       featureIds: [],
+      values: {},
+      ...noColumnValues(),
     });
     expect(
       projectRequestSchema.parse({ name: "Fictional", externalId: " P-1 " })
@@ -575,14 +581,14 @@ describe("the columns added to each table of the plan", () => {
     featureColumns: columns(["feature"]),
     activityColumns: columns(["activity"]),
     proposalColumns: columns(["proposal"]),
+    projectColumns: columns(["project"]),
+    customerColumns: columns(["customer"]),
   };
 
   it("are read for each table from where the plan holds them", () => {
     expect(
-      (["features", "activities", "proposals"] as const).map(
-        (table) => planColumnsIn(held, table).order,
-      ),
-    ).toEqual([["feature"], ["activity"], ["proposal"]]);
+      planTables.flatMap((table) => planColumnsIn(held, table).order),
+    ).toEqual(["feature", "activity", "proposal", "project", "customer"]);
   });
 
   it("are replaced for one table, leaving the others", () => {

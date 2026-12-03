@@ -47,6 +47,7 @@ import {
 import { liveValuesOf } from "./column-types.ts";
 import { readListsWithin } from "./list-reads.ts";
 import { columnValuesOf, valuesOf } from "./person-fields.ts";
+import { readOnce } from "./planning-records.ts";
 import { milestoneDays, milestonesOf } from "./project-kinds.ts";
 import { text } from "./reporting.ts";
 import { fieldOfValue } from "./values.ts";
@@ -138,6 +139,7 @@ export async function planColumnsOut(
   viewer: Actor,
   table: PlanTable,
   state: ColumnsState,
+  readLists: () => Promise<readonly List[]>,
 ): Promise<PlanColumns> {
   const { fields, order } = await readColumnsOut(
     transaction,
@@ -146,12 +148,17 @@ export async function planColumnsOut(
     state,
   );
   const drawnOn = new Set(
-    fields.flatMap((field) => [field.listId, field.draft?.live.listId]),
+    fields.flatMap((field) =>
+      [field.listId, field.draft?.live.listId].filter(
+        (id) => typeof id === "string",
+      ),
+    ),
   );
+  const lists = drawnOn.size === 0 ? [] : await readLists();
   return {
     fields,
     order,
-    lists: (await readListsWithin(transaction, viewer))
+    lists: lists
       .filter((list) => drawnOn.has(list.id) && list.visibility === "general")
       .map((list) =>
         withoutUses(seesListDrafts(viewer) ? list : withoutDrafts(list)),
@@ -216,18 +223,19 @@ function projectOut(
       ),
     dates,
     ...(sameDates(dates, liveDates) ? {} : { liveDates }),
-    ...recordExtras(state, makers, "project", id),
+    ...valuedOut(state, makers, "project", id),
   };
 }
 
 // A record's values in its table's added columns, and its draft naming them by column, as the
-// viewer sees them, with the mark its draft carries if the viewer sees only part of it.
+// viewer sees them, with the mark its draft carries if the viewer sees only part of it, which they
+// may only where the table's columns link to others.
 function valuedOut(
   state: RecordsState,
   makers: Makers,
   type: RecordType,
   id: string,
-  mark: { holdsUnseen?: true },
+  mark: { holdsUnseen?: true } = {},
 ) {
   const record = shownVersion(state, type, id) as Recorded;
   const { draft, ...heldBy } = recordExtras(state, makers, type, id);
@@ -263,8 +271,23 @@ function proposalOut(
     statusId: String(proposal.statusId),
     featureIds: linkedIds(proposal, "featureIds"),
     removalReasons: reasonsOf(proposal),
-    // Proposals' columns link to no table, so none of a proposal's draft is hidden.
-    ...valuedOut(state, makers, "proposal", id, {}),
+    ...valuedOut(state, makers, "proposal", id),
+  };
+}
+
+function customerOut(
+  state: RecordsState,
+  makers: Makers,
+  id: string,
+): Customer {
+  const customer = shownVersion(state, "customer", id) as Recorded;
+  return {
+    id,
+    keyNumber: recordKeyNumber(state, "customer", id),
+    name: String(customer.name),
+    description: text(customer.description),
+    note: text(customer.note),
+    ...valuedOut(state, makers, "customer", id),
   };
 }
 
@@ -332,14 +355,16 @@ function activityOut(
 const noColumns: PlanColumns = { fields: [], order: [], lists: [] };
 
 // The plan's records a reader may see: features, activities and their columns with features, and
-// the rest, with Proposals' columns, with the plan. Every read and every change's answer goes
+// the rest, with their columns, with the plan. Every read and every change's answer goes
 // through it.
 export function seenRecords(reader: Actor, records: PlanRecords): PlanRecords {
   const seesPlan = reader.permissions.includes("plan:view");
   const seesFeatures = reader.permissions.includes("features:view");
   return {
     customers: seesPlan ? records.customers : [],
+    customerColumns: seesPlan ? records.customerColumns : noColumns,
     projects: seesPlan ? records.projects : [],
+    projectColumns: seesPlan ? records.projectColumns : noColumns,
     proposals: seesPlan ? records.proposals : [],
     proposalColumns: seesPlan ? records.proposalColumns : noColumns,
     features: seesFeatures ? records.features : [],
@@ -473,15 +498,13 @@ export async function planOut(
     ),
     today,
   );
+  const readLists = readOnce(() => readListsWithin(transaction, viewer));
+  const columnsOf = (table: PlanTable) =>
+    planColumnsOut(transaction, viewer, table, columns, readLists);
   return seenRecords(viewer, {
-    customers: inOrder(state, "customer").map((id): Customer => ({
-      id,
-      keyNumber: recordKeyNumber(state, "customer", id),
-      name: String(shownVersion(state, "customer", id)?.name),
-      description: text(shownVersion(state, "customer", id)?.description),
-      note: text(shownVersion(state, "customer", id)?.note),
-      ...recordExtras(state, makers, "customer", id),
-    })),
+    customers: inOrder(state, "customer").map((id) =>
+      customerOut(state, makers, id),
+    ),
     projects: projects.map((project) => ownerShown(project, hidden)),
     proposals: proposals.map((proposal) => ownerShown(proposal, hidden)),
     features: inOrder(state, "feature").map((id) =>
@@ -490,24 +513,11 @@ export async function planOut(
     activities: inOrder(state, "activity").map((id) =>
       activityOut(state, makers, staffed, id, markOf),
     ),
-    proposalColumns: await planColumnsOut(
-      transaction,
-      viewer,
-      "proposals",
-      columns,
-    ),
-    activityColumns: await planColumnsOut(
-      transaction,
-      viewer,
-      "activities",
-      columns,
-    ),
-    featureColumns: await planColumnsOut(
-      transaction,
-      viewer,
-      "features",
-      columns,
-    ),
+    customerColumns: await columnsOf("customers"),
+    projectColumns: await columnsOf("projects"),
+    proposalColumns: await columnsOf("proposals"),
+    activityColumns: await columnsOf("activities"),
+    featureColumns: await columnsOf("features"),
   });
 }
 

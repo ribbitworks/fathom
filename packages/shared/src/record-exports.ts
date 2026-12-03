@@ -112,6 +112,8 @@ export {
   planTableRecordKinds,
   projectSubjects,
   type Proposal,
+  customerColumnKeys,
+  projectColumnKeys,
   proposalColumnKeys,
   proposalKeptBy,
   releaseKeptBy,

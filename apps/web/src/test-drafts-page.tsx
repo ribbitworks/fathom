@@ -122,6 +122,8 @@ export const noPlanRecords = {
   canEditFeatures: false,
   featureColumns: noPlanColumns,
   activities: [],
+  customerColumns: noPlanColumns,
+  projectColumns: noPlanColumns,
   proposalColumns: noPlanColumns,
   activityColumns: noPlanColumns,
 };

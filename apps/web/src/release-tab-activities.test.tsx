@@ -50,6 +50,8 @@ const plan = (activities: readonly Activity[], canEditFeatures = true) => ({
       features: [],
       featureColumns: noPlanColumns,
       activities,
+      customerColumns: noPlanColumns,
+      projectColumns: noPlanColumns,
       proposalColumns: noPlanColumns,
       activityColumns: noPlanColumns,
       canEdit: false,

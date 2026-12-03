@@ -7,6 +7,7 @@ import {
   capitalized,
   type DraftKind,
   type PlanTable,
+  planTableRecordKinds,
   type RecordType,
 } from "@fathom/shared";
 import { type Actor } from "../access.ts";
@@ -38,6 +39,7 @@ import {
   type ListDraft,
 } from "./list-checks.ts";
 import {
+  checkPlanColumns,
   checkPlanningDraft,
   columnReadsFor,
   type ColumnReads,
@@ -49,7 +51,7 @@ import {
   type Versions,
   idsOf,
 } from "./private-versions.ts";
-import { checkOwnerDraft, checkProposalDraft } from "./projects.ts";
+import { checkOwnedDraft, checkProposalDraft } from "./projects.ts";
 import { askedOfDraft, checkDraftValues } from "./person-fields.ts";
 import { refuseChangingFill, refuseChangingFilled } from "./hire-checks.ts";
 import { recordMisfit } from "./record-drafting.ts";
@@ -114,7 +116,9 @@ const recordChecks: Record<RecordType, RecordCheck> = {
     refuseFeatureFieldChanges(draft.checking.actor, draft.before, draft.after);
     await planningCheck("features")(draft);
   },
-  customer: noCheck,
+  customer: whenKept(async ({ checking, after, before }) =>
+    checkPlanColumns(await checking.readsOf("customers"), after, before),
+  ),
   proposal: whenKept(async ({ checking, after, before }) =>
     checkProposalDraft(
       checking.transaction,
@@ -125,9 +129,9 @@ const recordChecks: Record<RecordType, RecordCheck> = {
     ),
   ),
   project: whenKept(async ({ checking, after, before }) =>
-    checkOwnerDraft(
+    checkOwnedDraft(
       checking.transaction,
-      checking.actor,
+      await checking.readsOf("projects"),
       after,
       before,
       await checking.today(),
@@ -410,13 +414,6 @@ const kindOrder = [
 // A kind Fathom no longer has comes first, which is no matter, since nothing checks it.
 const placeOf = (row: Row) => kindOrder.indexOf(row.recordType);
 
-// The kind of record each table of the plan holds.
-const kindOfTable: Record<PlanTable, RecordType> = {
-  features: "feature",
-  activities: "activity",
-  proposals: "proposal",
-};
-
 // The records of a table of the plan the changes given keep, as the user's drafts make them and as
 // everyone else has them.
 const draftsOn = (
@@ -426,7 +423,7 @@ const draftsOn = (
 ): { after: Recorded; before: Recorded | undefined }[] => {
   // The table is always one of the plan's.
   // eslint-disable-next-line security/detect-object-injection
-  const kind = kindOfTable[table];
+  const kind = planTableRecordKinds[table];
   const { mine, theirs } = versions.records;
   return rows
     .filter((row) => row.recordType === kind)

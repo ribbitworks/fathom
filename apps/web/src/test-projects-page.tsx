@@ -3,7 +3,12 @@
 // Helpers for the plan pages' tests: a fictional plan, features and release streams, the server's
 // answers, and ways to open a page, read what was sent and find its panel and menus.
 
-import type { Activity, ProjectPlan, Release } from "@fathom/shared";
+import type {
+  Activity,
+  ProjectPlan,
+  RecordDraft,
+  Release,
+} from "@fathom/shared";
 import { startingEffortConversions } from "@fathom/shared";
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -15,6 +20,7 @@ import {
 } from "./test-releases.ts";
 import {
   bodyOf,
+  featureDraft,
   fictionalUser,
   findRowActions,
   noPlanColumns,
@@ -46,7 +52,17 @@ export const milestone = (more: Partial<Milestone> = {}): Milestone => ({
   ...more,
 });
 
-export const project = (more: Partial<Project> = {}): Project => ({
+// A record of a table taking added columns, changed as a test needs, with a draft of any kind.
+type Changed<Rec> = Omit<Partial<Rec>, "draft"> & {
+  draft?: RecordDraft | undefined;
+};
+
+const changedWith = <Rec,>({ draft, ...more }: Changed<Rec>) => ({
+  ...more,
+  ...(draft === undefined ? {} : { draft: featureDraft(draft) }),
+});
+
+export const project = (more: Changed<Project> = {}): Project => ({
   id: projectId,
   keyNumber: 1,
   name: "Fictional Project",
@@ -57,7 +73,9 @@ export const project = (more: Partial<Project> = {}): Project => ({
   featureIds: [],
   milestones: [],
   dates: { first: null, last: null, nextDelivery: null },
-  ...more,
+  values: {},
+  links: {},
+  ...changedWith(more),
 });
 
 export const proposal = (more: Partial<Plan["proposals"][number]> = {}) => ({
@@ -77,20 +95,24 @@ export const proposal = (more: Partial<Plan["proposals"][number]> = {}) => ({
 });
 
 export const customer = (
-  more: Partial<Plan["customers"][number]> = {},
+  more: Changed<Plan["customers"][number]> = {},
 ): Plan["customers"][number] => ({
   id: customerId,
   keyNumber: 1,
   name: "Fictional Customer",
   description: null,
   note: null,
-  ...more,
+  values: {},
+  links: {},
+  ...changedWith(more),
 });
 
 export const plan = (more: Partial<Plan> = {}): Plan => ({
   customers: [customer()],
   projects: [project()],
   proposals: [proposal()],
+  customerColumns: noPlanColumns,
+  projectColumns: noPlanColumns,
   proposalColumns: noPlanColumns,
   features: [],
   featureColumns: noPlanColumns,

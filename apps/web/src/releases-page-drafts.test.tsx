@@ -261,6 +261,8 @@ describe("a schedule's draft in its row's menu", () => {
             canEditFeatures: false,
             featureColumns: noPlanColumns,
             activities: [],
+            customerColumns: noPlanColumns,
+            projectColumns: noPlanColumns,
             proposalColumns: noPlanColumns,
             activityColumns: noPlanColumns,
           }),

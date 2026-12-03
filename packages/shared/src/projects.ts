@@ -138,8 +138,11 @@ export const sameDates = (first: ProjectDates, second: ProjectDates) =>
   first.last === second.last &&
   first.nextDelivery === second.nextDelivery;
 
+// The keys of a customer's own fields, in the order its table shows them.
+export const customerColumnKeys = ["name", "description", "note"] as const;
+
 export const customerSchema = z.object({
-  ...recordShape,
+  ...valuedRecordShape,
   name: z.string(),
   description: z.string().nullable(),
   note: z.string().nullable(),
@@ -157,10 +160,20 @@ export const milestoneSchema = z.object({
 
 export type Milestone = z.infer<typeof milestoneSchema>;
 
+// The keys of a project's own fields, in the order its table shows them.
+export const projectColumnKeys = [
+  "name",
+  "externalId",
+  "ownerId",
+  "customerIds",
+  "proposalIds",
+  "featureIds",
+] as const;
+
 // A project as its draft makes it, with its milestones, by day, each as its draft makes it, and its
 // dates from them; where drafts of its milestones change its dates, its live dates beside.
 export const projectSchema = z.object({
-  ...recordShape,
+  ...valuedRecordShape,
   name: z.string(),
   // The Project ID, or null when it has none.
   externalId: z.string().nullable(),
@@ -223,7 +236,9 @@ export type PlanColumns = z.infer<typeof planColumnsSchema>;
 // permission of its own.
 export const projectPlanSchema = z.object({
   customers: z.array(customerSchema),
+  customerColumns: planColumnsSchema,
   projects: z.array(projectSchema),
+  projectColumns: planColumnsSchema,
   proposals: z.array(proposalSchema),
   proposalColumns: planColumnsSchema,
   features: z.array(featureSchema),
@@ -241,6 +256,8 @@ export const planColumnsOf = {
   features: "featureColumns",
   activities: "activityColumns",
   proposals: "proposalColumns",
+  projects: "projectColumns",
+  customers: "customerColumns",
 } as const satisfies Record<PlanTable, keyof ProjectPlan>;
 
 // The kind of record each of the plan's tables holds, which alone holds its added columns' values.
@@ -248,6 +265,8 @@ export const planTableRecordKinds = {
   features: "feature",
   activities: "activity",
   proposals: "proposal",
+  projects: "project",
+  customers: "customer",
 } as const satisfies Record<PlanTable, keyof PlanAddingRequests>;
 
 // The part of the plan holding the columns added to its tables.
@@ -317,6 +336,7 @@ export const customerRequestSchema = z.object({
   name: recordName,
   description: optionalText(projectLengths.customerDescription),
   note: z.string().nullable().default(null),
+  ...plannedColumnValues,
 });
 
 export type CustomerRequest = z.infer<typeof customerRequestSchema>;
@@ -328,6 +348,7 @@ export const projectRequestSchema = z.object({
   customerIds: picked,
   proposalIds: picked,
   featureIds: picked,
+  ...plannedColumnValues,
 });
 
 export type ProjectRequest = z.infer<typeof projectRequestSchema>;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Shared setup for the integration tests of the columns added to Features and Proposals: a test app
+// Shared setup for the integration tests of the columns added to the plan's tables: a test app
 // with the users they act as, and helpers that add and approve columns and features through the
 // routes.
 

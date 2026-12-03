@@ -61,6 +61,8 @@ describe("seesColumnTable", () => {
     ["features", "features:view"],
     ["activities", "features:view"],
     ["proposals", "plan:view"],
+    ["projects", "plan:view"],
+    ["customers", "plan:view"],
   ] as const)("shows %s with %s and no other permission", (table, shows) => {
     expect(
       permissionSchema.options.filter((permission) =>
@@ -102,6 +104,8 @@ describe("editsColumnsOf", () => {
     ["proposals", ["plan:edit", "people:view"], true],
     ["proposals", ["plan:edit"], false],
     ["proposals", ["features:edit", "people:view"], false],
+    ["projects", ["plan:edit", "people:view"], true],
+    ["customers", ["plan:edit", "people:view"], true],
   ] as const)("on %s, with %j, is %s", (table, permissions, expected) => {
     expect(editsColumnsOf(permissions, table)).toBe(expected);
   });
@@ -591,16 +595,12 @@ describe("link columns", () => {
     ).toBe(false);
   });
 
-  it("start on their own table's records, or on Features on Activities", () => {
+  it("start on their own table's records, or on Features on Activities, and link to none on the plan's other tables", () => {
     expect(firstLinkedTables).toEqual({
       people: "people",
       features: "features",
       activities: "features",
     });
-  });
-
-  it("on Proposals link to no table", () => {
-    expect(firstLinkedTables).not.toHaveProperty("proposals");
   });
 
   it("are the only columns naming a table", () => {

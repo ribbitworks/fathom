@@ -6,6 +6,7 @@ import {
   type Choice,
   type Customer,
   activityColumnKeys,
+  customerColumnKeys,
   draftRemoves,
   featureColumnKeys,
   type Meaning,
@@ -14,6 +15,7 @@ import {
   type Project,
   projectLengths,
   type Proposal,
+  projectColumnKeys,
   proposalColumnKeys,
   type RecordKeyOf,
   removalRejected,
@@ -85,6 +87,8 @@ const ownDetailKeys: readonly string[] = [
     ...featureColumnKeys,
     ...activityColumnKeys,
     "targetStreamId",
+    ...customerColumnKeys,
+    ...projectColumnKeys,
     ...proposalColumnKeys,
     "removalReasons",
   ]),
@@ -99,11 +103,15 @@ const withLiveStaffing = <Rec extends PlanRecord>(record: Rec): Rec =>
 export function livePlanRecords<Rec extends PlanRecord>(
   records: readonly Rec[],
 ): Rec[] {
-  return records.flatMap((record) =>
-    holdsValues(record)
-      ? (liveRecordsOf([record], ownDetailKeys) as Rec[]).map(withLiveStaffing)
-      : liveRecordsBy([withLiveDates(record)], withLiveFields),
-  );
+  return records
+    .map(withLiveDates)
+    .flatMap((record) =>
+      holdsValues(record)
+        ? (liveRecordsOf([record], ownDetailKeys) as Rec[]).map(
+            withLiveStaffing,
+          )
+        : liveRecordsBy([record], withLiveFields),
+    );
 }
 
 // A table's columns: its own in its details' groups' order, then those added to it in the order the
@@ -242,7 +250,7 @@ export function draftFieldsOf<Rec extends GridRecord, Change>(
     }));
 }
 
-// What an export of each kind's table is recorded as: those taking added columns, so their added
+// What an export of each kind's table is recorded as: those showing added columns, so their added
 // columns' classes are checked; the plan's other tables are General and record nothing.
 const exportedAs: Readonly<Record<PlanRecordKind, { recordedAs?: PlanTable }>> =
   {

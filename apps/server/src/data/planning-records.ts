@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The planning fields features and activities share, the values in added columns that they and
-// proposals hold, and the status every record of the plan with one is given, as requests make them.
-// Part of the data access layer.
+// The planning fields features and activities share, the values the plan's records hold in added
+// columns, and the status every record of the plan with one is given, as requests make them. Part of
+// the data access layer.
 
 import type {
   ActivityRequest,
