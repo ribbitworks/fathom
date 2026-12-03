@@ -26,6 +26,7 @@ import {
   useState,
 } from "react";
 import classes from "./pages.module.css";
+import { Marks, markStops } from "./timeline-marks.ts";
 import { NearRow, timelineView } from "./near-row.tsx";
 import { formatDay } from "./day-formats.ts";
 import { Icon } from "./icons.tsx";
@@ -170,6 +171,10 @@ export function TimelineView({
 }) {
   const titleId = useId();
   const scroller = useRef<HTMLDivElement>(null);
+  const [marks] = useState(markStops);
+  useLayoutEffect(() => {
+    if (scroller.current !== null) marks.settle(scroller.current);
+  });
   const [kept, setZoom] = useLocalStorage<Zoom>({
     key: zoomKey,
     defaultValue: defaultZoom,
@@ -375,13 +380,15 @@ export function TimelineView({
           }
         >
           {placed && (
-            <Tracks
-              frame={frame}
-              groups={groups}
-              scale={presetOf(zoom)?.scale ?? axisScale(placed.px.day)}
-              px={placed.px}
-              today={today}
-            />
+            <Marks value={marks}>
+              <Tracks
+                frame={frame}
+                groups={groups}
+                scale={presetOf(zoom)?.scale ?? axisScale(placed.px.day)}
+                px={placed.px}
+                today={today}
+              />
+            </Marks>
           )}
         </div>
       </Paper>

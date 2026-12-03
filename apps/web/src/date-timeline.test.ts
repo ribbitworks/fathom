@@ -12,7 +12,6 @@ import {
   nameRoom,
   lanesInOrder,
   liveReach,
-  markMove,
   offersTimeline,
   placeNames,
   rangeOf,
@@ -229,42 +228,5 @@ describe("an empty timeline", () => {
       "No people on the timeline yet",
     );
     expect(emptyTimelineWords("people", true)).toBe("No matching people");
-  });
-});
-
-describe("moving among the diamonds by keys", () => {
-  // Three lanes, each diamond named by where it is across: two diamonds, none, then three.
-  const lanes = [[10, 200], [], [0, 190, 400]];
-  const move = (from: number, key: string) =>
-    markMove(lanes, from, key, (mark) => mark);
-
-  it("moves along a lane with Left and Right, and to its ends with Home and End, staying put at an end", () => {
-    expect([
-      move(10, "ArrowRight"),
-      move(200, "ArrowLeft"),
-      move(0, "End"),
-      move(400, "Home"),
-    ]).toEqual([200, 10, 400, 0]);
-    expect([
-      move(200, "ArrowRight"),
-      move(10, "ArrowLeft"),
-      move(10, "Home"),
-    ]).toEqual([undefined, undefined, undefined]);
-  });
-
-  it("moves to the nearest diamond across on the next lane with any, up or down", () => {
-    expect([move(200, "ArrowDown"), move(0, "ArrowUp")]).toEqual([190, 10]);
-    expect([move(10, "ArrowUp"), move(0, "ArrowDown")]).toEqual([
-      undefined,
-      undefined,
-    ]);
-  });
-
-  it("leaves other keys, and a diamond on no lane, where they are", () => {
-    expect([
-      move(10, "Enter"),
-      move(999, "ArrowRight"),
-      move(999, "ArrowUp"),
-    ]).toEqual([undefined, undefined, undefined]);
   });
 });
