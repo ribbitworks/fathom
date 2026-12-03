@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Times a few main actions on a pull request's production build against its base's, and fails when
+# one is slower or over its budget. Not a required check.
+
+name: Speed
+
+on:
+  pull_request:
+    paths:
+      - apps/web/**
+      - apps/server/**
+      - packages/db/**
+      - packages/shared/**
+      - pnpm-lock.yaml
+      - scripts/speed*
+      - .github/workflows/speed.yml
+      - "!**/*.test.*"
+      - "!**/test-*"
+      - "!apps/web/e2e/**"
+      - "!**/*.md"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: speed-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  speed:
+    name: Speed
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      # A pull request is checked out merged into its base, which is then the commit before it.
+      - name: Check out with the base
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+          persist-credentials: false
+
+      - name: Set up Node.js and the dependencies
+        uses: ./.github/actions/setup
+
+      - name: Install mkcert
+        run: |
+          sudo apt-get update --quiet
+          sudo apt-get install --yes --no-install-recommends mkcert
+
+      # Started by hand, the base is where the branch left main.
+      - name: Time the change against its base
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          base="HEAD^1"
+          if [ "$EVENT" = workflow_dispatch ]; then
+            base="$(git merge-base origin/main HEAD)"
+          fi
+          bash scripts/speed.sh "$base"

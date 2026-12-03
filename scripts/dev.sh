@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 
-# Starts development mode: the development database, with migrations applied, Fathom's server, and
-# Vite's development server for the front end, which opens Fathom at https://localhost:8443, or the
-# port of this copy's clone number, in the browser. Vite forwards API requests to the server over
-# HTTPS, and both reload when their code changes. It first stops this copy's development servers
-# that are still running, so it also restarts them. Run 'pnpm dev:setup' first. Set FATHOM_DEV_PORT
-# and FATHOM_DEV_API_PORT to use other ports, and FATHOM_DEV_OPEN=false to not open the browser.
+# Starts development mode, as docs/design/development-setup.md describes: the database, Fathom's
+# server and Vite's. Usage: scripts/dev.sh [--built], to serve the front end's production build
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=scripts/lib.sh
 source scripts/lib.sh
+
+built=false
+case "${1:-}" in
+  '') ;;
+  --built) built=true ;;
+  *) fail "Usage: scripts/dev.sh [--built]" ;;
+esac
 
 for file in .dev/certs/localhost.pem .dev/certs/localhost-key.pem .dev/secrets/fathom_auth_secret; do
   [ -s "$file" ] || fail "The development certificate or secrets are missing; run 'pnpm dev:setup' first"
@@ -34,9 +37,7 @@ info "Starting Fathom at https://localhost:$port"
 # FATHOM_DEV_PORT with the same certificate, forwarding to the server. NODE_EXTRA_CA_CERTS lets
 # Vite check the server's certificate. Every tab and UI test reaches the server from one address
 # through Vite, so the server allows more requests and sign-ins than production does.
-FATHOM_DEV_PORT="$port" \
-  FATHOM_DEV_CLONE="$FATHOM_CLONE" \
-  FATHOM_DEV_BRANCH="$branch" \
+export FATHOM_DEV_PORT="$port" \
   FATHOM_HOST=127.0.0.1 \
   FATHOM_PORT="$FATHOM_DEV_API_PORT" \
   FATHOM_PUBLIC_URL="https://localhost:$port" \
@@ -50,5 +51,14 @@ FATHOM_DEV_PORT="$port" \
   FATHOM_DB_NAME=fathom \
   FATHOM_DB_USER=fathom_app \
   FATHOM_DB_PASSWORD_FILE="$PWD/.dev/secrets/fathom_app_password" \
-  NODE_EXTRA_CA_CERTS="$ca_file" \
-  pnpm --parallel --filter @fathom/server --filter @fathom/web dev
+  NODE_EXTRA_CA_CERTS="$ca_file"
+if "$built"; then
+  # Built as production is, so without the development label.
+  pnpm build
+  pnpm --filter @fathom/server start &
+  trap 'kill "$!" 2>/dev/null || true' EXIT
+  pnpm --filter @fathom/web exec vite preview --port "$port"
+else
+  FATHOM_DEV_CLONE="$FATHOM_CLONE" FATHOM_DEV_BRANCH="$branch" \
+    pnpm --parallel --filter @fathom/server --filter @fathom/web dev
+fi

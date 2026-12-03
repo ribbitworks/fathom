@@ -74,6 +74,7 @@ Duplicated code isn't allowed: a new component, helper or rule first looks for o
 Besides the full check and the container tests, GitHub runs:
 
 - CodeQL's code scanning
+- the Speed workflow, which times a change's main actions against its base's
 - the daily scan of the container images
 - a build and scan of each release tag's images, before its release is drafted
 - the scan and publishing of a release's images, when the maintainer publishes it
