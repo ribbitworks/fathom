@@ -26,9 +26,11 @@ import { isRecordType } from "./records.ts";
 import { type RecordsState, stateOf } from "./record-state.ts";
 import { changeKey } from "./unpublished-uses.ts";
 import {
+  allocationParents,
   type OpenDraftChange,
   openDraftChanges,
   ownRows,
+  parentsOf,
   readVersions,
   type Row,
   type Versions,
@@ -79,31 +81,25 @@ const changesToListsOf = (reader: Transaction, ids: string[]) => [
   ),
 ];
 
-const assignees = new Map<
-  string,
-  {
-    column: typeof allocations.personId | typeof allocations.plannedHireId;
-    field: "personId" | "plannedHireId";
-  }
->([
-  ["person", { column: allocations.personId, field: "personId" }],
-  [
-    "planned-hire",
-    { column: allocations.plannedHireId, field: "plannedHireId" },
-  ],
-]);
-
 // The private changes to records that go away with records of a kind, without a draft of their
-// own: a list's order and choices, and the allocations of a person or planned hire, including those
-// only their maker adds.
+// own: a list's order and choices, a project's new milestones, and the allocations of a person or planned hire, or to a feature
+// or activity, including those only their maker adds.
 function changesGoingWith(
   reader: Transaction,
   recordType: string,
   ids: string[],
 ): (SQL | undefined)[] {
   if (recordType === "list") return changesToListsOf(reader, ids);
-  const assignee = assignees.get(recordType);
-  return assignee === undefined
+  if (recordType === "project") {
+    return [
+      and(
+        eq(privateChanges.recordType, "milestone"),
+        inArray(sql`${privateChanges.fields}->>'projectId'`, ids),
+      ),
+    ];
+  }
+  const field = allocationParents.get(recordType);
+  return field === undefined
     ? []
     : [
         and(
@@ -114,9 +110,11 @@ function changesGoingWith(
               reader
                 .select({ id: sql`${allocations.id}::text` })
                 .from(allocations)
-                .where(inArray(assignee.column, ids)),
+                // The field is one of the four an allocation's parents are in.
+                // eslint-disable-next-line security/detect-object-injection
+                .where(inArray(allocations[field], ids)),
             ),
-            inArray(sql`${privateChanges.fields}->>${assignee.field}`, ids),
+            inArray(sql`${privateChanges.fields}->>${field}`, ids),
           ),
         ),
       ];
@@ -157,31 +155,12 @@ export function existsFor(versions: Versions, row: Row): boolean {
   return existsOf.get(row.recordType)?.(versions, id) ?? false;
 }
 
-// The record a row's record goes away with, for a choice or an allocation: its list, or its person
-// or planned hire.
-function parentOf(row: Row): Row | undefined {
-  const named = (id: unknown) => (typeof id === "string" ? id : undefined);
-  const { listId, personId, plannedHireId } = row.fields;
-  const parent =
-    row.recordType === "list-item"
-      ? { recordType: "list", recordId: named(listId) }
-      : row.recordType === "allocation"
-        ? named(personId) === undefined
-          ? { recordType: "planned-hire", recordId: named(plannedHireId) }
-          : { recordType: "person", recordId: named(personId) }
-        : undefined;
-  return parent?.recordId === undefined
-    ? undefined
-    : { ...row, recordType: parent.recordType, recordId: parent.recordId };
-}
-
 // Whether a row's record went between the versions before and now: it was there for everyone else
-// and isn't, or only its maker adds it and the record it goes with went.
+// and isn't, or only its maker adds it and a record it goes with went.
 export function wentAway(before: Versions, now: Versions, row: Row): boolean {
   if (existsFor(before, row)) return !existsFor(now, row);
-  const parent = parentOf(row);
-  return (
-    parent !== undefined && existsFor(before, parent) && !existsFor(now, parent)
+  return parentsOf(row).some(
+    (parent) => existsFor(before, parent) && !existsFor(now, parent),
   );
 }
 

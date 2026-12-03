@@ -26,6 +26,7 @@ import { draftSight } from "@fathom/shared";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import { columnsWithAdded } from "./added-columns.ts";
+import { fillerGone } from "./hire-draft-checks.ts";
 import { peoplesMeaning } from "./list-rules.ts";
 import { fieldOfValue, readColumns, valueRows } from "./values.ts";
 import { unseenColumnFields } from "./person-fields.ts";
@@ -173,9 +174,7 @@ export async function approveHiresIn(
         .from(people)
         .where(eq(people.id, hire.filledBy));
       if (filler === undefined) {
-        throw new ConflictError(
-          "The person filling this planned hire is no longer in Fathom; discard the fill",
-        );
+        throw new ConflictError(fillerGone);
       }
       if (typeof filler.endDate === "string" && filler.endDate < today) {
         throw new ConflictError(

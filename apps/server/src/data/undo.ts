@@ -25,7 +25,7 @@ import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { madeWithColumn } from "./new-lists.ts";
 import { rulesOf } from "./change-set-kinds.ts";
 import { seenSets } from "./history-names.ts";
-import { madeAfter } from "./history-order.ts";
+import { madeAfter, publishedOver } from "./history-order.ts";
 import { givingUpDiscards } from "./private-give-ups.ts";
 import {
   type Actor,
@@ -385,7 +385,10 @@ async function undoIn(
     .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
     .where(
       and(
-        madeAfter(changeSetId, Math.max(...rows.map(({ id }) => id))),
+        or(
+          madeAfter(changeSetId, Math.max(...rows.map(({ id }) => id))),
+          publishedOver(changeSetId),
+        ),
         seenSets(actor),
         or(
           ...records.map((record) =>

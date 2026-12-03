@@ -26,7 +26,7 @@ import {
   type Tier,
   withImplied,
 } from "@fathom/shared";
-import { and, eq, inArray, isNull, not, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, not, or, type SQL, sql } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
 import { kindsWhere, listedKinds, makerKinds } from "./change-set-kinds.ts";
@@ -34,6 +34,7 @@ import type { Draft } from "./draft-records.ts";
 import { closedByGone } from "./gone-sets.ts";
 import {
   madeInOrder,
+  notGivenUp,
   publishedInOrder,
   timesOf,
   whenPublished,
@@ -438,8 +439,7 @@ export async function readDraftAuthors(
           // Changes nobody else sees yet are no part of the draft decided, nor those given up on
           // publishing, which are as if never made.
           eq(changeSets.private, false),
-          isNull(changes.takesBack),
-          sql`NOT EXISTS (SELECT 1 FROM fathom.changes AS back WHERE back.takes_back = ${changes.id})`,
+          notGivenUp,
         ),
       )
       .orderBy(...publishedInOrder);

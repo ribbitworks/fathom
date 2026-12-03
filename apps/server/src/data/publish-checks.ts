@@ -13,7 +13,11 @@ import {
 import { type Actor } from "../access.ts";
 import { ConflictError, RequestError } from "../errors.ts";
 import { checkColumnDraft } from "./column-checks.ts";
-import { checkAllocationDraft, refuseFillingAllocated } from "./allocations.ts";
+import {
+  allocationFor,
+  checkAllocationDraft,
+  refuseFillingAllocated,
+} from "./allocations.ts";
 import { type Transaction } from "./changes.ts";
 import {
   type Draft,
@@ -30,6 +34,7 @@ import {
   checkHireRemoval,
   refuseUnfillable,
   refuseFiller,
+  fillerGone,
 } from "./hire-draft-checks.ts";
 import { refuseFeatureFieldChanges } from "./feature-field-editors.ts";
 import {
@@ -77,6 +82,13 @@ interface Checking {
   // What a table of the plan's records are checked against, read once for each table, for all the
   // records of it published.
   readsOf: (table: RecordTable) => Promise<ColumnReads>;
+}
+
+// A refusal with no reason a fresh change gets.
+class NoLongerFits extends ConflictError {
+  constructor() {
+    super("No longer fits the data");
+  }
 }
 
 // A record of the plan as the user's draft makes it, or undefined for its removal, against the
@@ -143,15 +155,20 @@ const recordChecks: Record<RecordType, RecordCheck> = {
   ),
   milestone: columnsCheck("milestones"),
   activity: planningCheck("activities"),
-  allocation: whenKept(async ({ checking, after, before }) =>
-    checkAllocationDraft(
+  allocation: whenKept(async ({ checking, after, before }) => {
+    const { mine, theirs } = checking.versions.records;
+    await checkAllocationDraft(
       checking.transaction,
-      checking.versions.records.mine,
+      mine,
       after,
       before,
       await checking.today(),
-    ),
-  ),
+    );
+    // Someone else has allocated them to the same work since.
+    if (before === undefined && allocationFor(theirs, after) !== undefined) {
+      throw new NoLongerFits();
+    }
+  }),
   "planning-settings": noCheck,
 };
 
@@ -340,7 +357,12 @@ async function checkHire(checking: Checking, row: Row): Promise<void> {
   const person = (
     await readLive(transaction, columns, { ids: [filler], asOf: today })
   ).get(filler);
-  if (person !== undefined) {
+  if (person === undefined) {
+    // Someone the fill itself adds isn't live yet.
+    if (versions.people.mine.get(filler)?.action !== "created") {
+      throw new ConflictError(fillerGone);
+    }
+  } else {
     // Published fills of the person, but for those the changes being published replace.
     await refuseFiller(transaction, actor, { ...person, id: filler }, today, {
       editor: undefined,
@@ -492,7 +514,10 @@ export async function refuseMisfits(
     } catch (error) {
       if (!(error instanceof RequestError)) throw error;
       const subject = subjectOf(versions, row, actor);
-      if (readsChange(versions, row, actor)) {
+      if (
+        readsChange(versions, row, actor) &&
+        !(error instanceof NoLongerFits)
+      ) {
         const named = capitalized(subject);
         // A reason that names the record already says what it is to.
         throw new ConflictError(
