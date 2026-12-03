@@ -1,6 +1,6 @@
 # Lists
 
-**Lists** holds the lists of choices that columns offer, such as **Sites** or **Levels**. A column on **People**, **Features**, **Activities** or **Proposals** picks its values from one list, so everyone's values are spelled the same way. One list can feed several columns.
+**Lists** holds the lists of choices that columns offer, such as **Sites** or **Levels**. A column on **People**, **Features**, **Activities** or **Projects** picks its values from one list, so everyone's values are spelled the same way. One list can feed several columns.
 
 ## What to Know First
 

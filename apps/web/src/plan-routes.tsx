@@ -36,7 +36,6 @@ import { lastViewsQuery } from "./last-views.ts";
 import { customerChoiceKey } from "./customer-filter.ts";
 import { ProjectsPage, projectTabSchema } from "./projects-page.tsx";
 import type { ActivitiesOf, ActivityOwner } from "./activity-list.tsx";
-import { planColumnTableOn } from "./plan-page-settings.ts";
 import { featureNamers, planAddress } from "./projects.ts";
 import { streamAddress } from "./record-links.ts";
 import {
@@ -143,7 +142,7 @@ export const releasesRoute = createRoute({
       column,
       ...search
     } = releasesRoute.useSearch();
-    const linkedColumn = useLinkedColumn(column, navigate, tab !== "cycles");
+    const linkedColumn = useLinkedColumn(column, navigate, tab);
     const notes = { note, tableNote };
     const kept = { tab: tab === "releases" ? undefined : tab, open };
     return (
@@ -320,7 +319,7 @@ const planRecordSearch = viewSearchSchema.extend({
   open: z.uuid().optional().catch(undefined),
 });
 
-// The Projects page's address adds its tab, and a column on Proposals a link opens. Changing the tab
+// The Projects page's address adds its tab, and a column a link opens on it. Changing the tab
 // starts its view afresh.
 const projectsSearch = planRecordSearch.extend({
   tab: projectTabSchema.optional().catch(undefined),
@@ -528,17 +527,13 @@ export const projectsRoute = createRoute({
     const { tab, open, note, tableNote, column, mode, ...search } =
       projectsRoute.useSearch();
     const notes = { note, tableNote };
-    const linkedColumn = useLinkedColumn(
-      column,
-      navigate,
-      planColumnTableOn(tab ?? "projects") !== undefined,
-    );
+    const linkedColumn = useLinkedColumn(column, navigate, tab);
     return (
       <ProjectsPage
         linkedColumn={linkedColumn}
         tab={tab ?? "projects"}
         permissions={permissions}
-        canEditColumns={editsColumnsOf(permissions, "proposals")}
+        canEditColumns={editsColumnsOf(permissions, tab ?? "projects")}
         canShareViews={sharesViews(tab ?? "projects", permissions)}
         editsFeatureTeams={editsFeatureTeams(permissions)}
         onTab={(next, record) => {

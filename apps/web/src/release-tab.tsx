@@ -26,7 +26,6 @@ import {
 } from "./activity-list.tsx";
 import { type CellChange, noteOf } from "./cell-kinds.tsx";
 import type { DraftSelection } from "./drafts.ts";
-import { noOthers } from "./new-plan-record-panel.tsx";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
 import {
   ColumnRows,
@@ -38,7 +37,7 @@ import {
   ShowOnItem,
 } from "./record-details.tsx";
 import { useRecordEditing } from "./record-editing.tsx";
-import { noRecordActions } from "./record-table.ts";
+import { noOthers, noRecordActions } from "./record-table.ts";
 import { AddedValues } from "./release-added-values.tsx";
 import type { AddedToTable } from "./releases-tab-table.tsx";
 import { RecordKey } from "./record-key.tsx";

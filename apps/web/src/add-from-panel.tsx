@@ -4,8 +4,13 @@
 // records, linked to the record the picker was for, or an activity of a project or release, with it
 // set.
 
-import type { AddedColumns } from "./added-columns.ts";
-import type { Feature, Project, ProjectPlan, Proposal } from "@fathom/shared";
+import {
+  type Feature,
+  planColumnsIn,
+  type Project,
+  type ProjectPlan,
+  type Proposal,
+} from "@fathom/shared";
 import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import type { ActivityOwner } from "./activity-list.tsx";
@@ -321,7 +326,6 @@ export function useAddFromPanel({
     function form<Rec extends PlanRecord, Request>(
       table: RecordTable<Rec, PlanChange, Request>,
       records: readonly Rec[],
-      added?: AddedColumns,
     ) {
       const actions = actionsFor<Rec, Request>(current.kind);
       return (
@@ -330,7 +334,7 @@ export function useAddFromPanel({
           title={`New ${one}`}
           table={table}
           records={records}
-          {...(added === undefined ? {} : { added })}
+          added={planColumnsIn(plan, tabOf[current.kind])}
           values={current.values}
           saving={current.saving}
           narrow={narrow}
@@ -382,14 +386,8 @@ export function useAddFromPanel({
             editsFeatureTeams: featureEdits.editsFeatureTeams === true,
           }),
           plan.activities,
-          plan.activityColumns,
         ),
-      feature: () =>
-        form(
-          featureTable(choices, featureEdits),
-          plan.features,
-          plan.featureColumns,
-        ),
+      feature: () => form(featureTable(choices, featureEdits), plan.features),
     };
     return {
       key: "linked",
