@@ -364,7 +364,11 @@ export function ReleasesPage({
       stream.draft?.action !== "deleted" &&
       !stream.retired,
     onChange: (stream, change) => {
-      setDialog(dialogFor(stream, change));
+      // With the rejected patterns Drafts applied leaves out, since the server counts their days.
+      const patterns = all
+        .filter(({ id }) => id === stream.id)
+        .flatMap((whole) => whole.patterns);
+      setDialog(dialogFor({ ...stream, patterns }, change));
     },
     run: (work, done) => {
       work()

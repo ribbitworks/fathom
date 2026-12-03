@@ -94,6 +94,8 @@ export function ScheduleDetails({
       : []),
   ]);
   const pattern = patternOn(shown.stream, day);
+  const { cycles } = shown.stream;
+  const from = cycles[startingCycle(cycles, day)]?.startsOn;
   const draftedNaming = patternOn(drafted.stream, day)?.naming ?? "";
   const liveNaming = patternOn(live.stream, day)?.naming ?? "";
   return (
@@ -158,7 +160,7 @@ export function ScheduleDetails({
         }
         action={pencil(namePattern.label, {
           kind: "pattern",
-          ...(shown.cycleStarts === "" ? {} : { from: shown.cycleStarts }),
+          ...(from === undefined ? {} : { from }),
         })}
       >
         {pattern === undefined ? undefined : (
