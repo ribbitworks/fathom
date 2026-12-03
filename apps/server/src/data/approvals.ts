@@ -115,6 +115,7 @@ import {
   publishedDraftsOf,
   readPrivateBefore,
 } from "./private-gone.ts";
+import { keepTeamsUpToDate } from "./feature-team-scheduled.ts";
 import { keepOverApproved } from "./private-approved.ts";
 
 const noDraft = "One of these people has no draft; refresh to see the latest";
@@ -462,6 +463,7 @@ export async function approveDrafts(
           }),
         ),
       );
+      await keepTeamsUpToDate(transaction);
       const { made, values: unwritten } = await approveRecordDrafts(
         transaction,
         actor,

@@ -147,6 +147,7 @@ export async function keepOverApproved(
             action: now.action,
             fields: now.fields,
             startedFrom: now.startedFrom,
+            writtenAt: new Date(),
           })
           .where(
             and(

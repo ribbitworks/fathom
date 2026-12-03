@@ -25,9 +25,9 @@ import { isNull } from "drizzle-orm";
 import { type Actor, requirePermission, requireView } from "../access.ts";
 import {
   type DraftedTeam,
-  memberColumn,
   readDraftedMemberships,
 } from "./feature-team-reads.ts";
+import { memberColumn } from "./feature-team-records.ts";
 import { expectedMonth } from "./hire-fields.ts";
 import { currentOn, employedMonths, type Employment } from "./people-reads.ts";
 import { type LineRow, readLines } from "./reporting.ts";
