@@ -203,6 +203,17 @@ describe("the Features page", () => {
       expect((field as HTMLInputElement).value).toBe("2.5");
 
       // When hours are chosen beside it, the editor stays open, and 28 is typed
+      expect(
+        within(screen.getByRole("combobox", { name: "Effort unit" }))
+          .getAllByRole("option")
+          .map(({ textContent }) => textContent),
+      ).toEqual([
+        "Hours",
+        "Person-days",
+        "Person-weeks",
+        "Person-months",
+        "Person-quarters",
+      ]);
       await userEvent.selectOptions(
         screen.getByRole("combobox", { name: "Effort unit" }),
         "hours",
