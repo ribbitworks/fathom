@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/core-principles.md", "docs/standards/testing.md", "docs/standards/documentation.md", "docs/standards/markdown-style-guidelines.md", "docs/standards/typescript.md", "docs/standards/shell.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 # Code Review Standards
@@ -144,7 +144,11 @@ Every source code file, in any language, starts with a header, after any line th
 
 ### Performance and Concurrency
 
-- No repeated queries inside loops; related data is fetched in batches.
+- No repeated queries inside loops; related data is fetched in batches, with no request for each row.
+- **Drawing tables:** a table draws thousands of cells, so a small cost in each is a slow page. These are findings, HIGH in the shared table or a page's first drawing:
+  - **Repeated work:** work done for each cell or row on every draw that could be done once, such as building an `Intl` formatter or searching a list.
+  - **New values:** an object, array or function made on every draw and given to a memoised component or a hook's dependencies, which undoes the memoising.
+  - **Whole redraws:** a whole table drawn again for a change to one row, a menu or a panel.
 - Long-running work does not block the user interface, and shows progress.
 - Concurrency and isolation are explicit; do not assume an isolation the language or framework does not guarantee.
 
