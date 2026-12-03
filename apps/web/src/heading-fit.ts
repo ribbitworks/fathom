@@ -3,7 +3,7 @@
 // Whether a tabbed page heading fits on one line, or its tabs take a line of their own, followed as
 // the heading's width and what it holds change.
 
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 // Taking the tabs onto their own line can bring a scroll bar, which takes back the room the heading
 // had; so it goes back to one line only with this much room to spare, rather than flipping between
@@ -65,11 +65,7 @@ interface HeadingElements {
   tabs: HTMLElement;
 }
 
-// Measured before the heading is first painted, so it never shows a line it then leaves, again
-// whenever the heading or a part of it changes size, and again when the title's words change, since
-// the box around them doesn't change size while the tabs are on their own line. The actions count at
-// the widest of every tab's and of all shown since the page opened, so switching tabs, or ticking
-// rows and then switching, never moves the tabs.
+// Measured before first paint, and again on a title change, which no observed box reports.
 export function useTabsOnOwnLine({
   tabbed,
   title,
@@ -87,6 +83,15 @@ export function useTabsOnOwnLine({
   const actionsRef = useRef<HTMLDivElement>(null);
   const tabActionsRef = useRef<HTMLDivElement>(null);
   const widestActions = useRef(0);
+  const [fontsLoaded, setFontsLoaded] = useState(false);
+  useEffect(() => {
+    if (!("fonts" in document)) return;
+    void document.fonts.ready.then(() => {
+      // Widths taken in the fallback font, before the web font loaded, are not kept.
+      widestActions.current = 0;
+      setFontsLoaded(true);
+    });
+  }, []);
   useLayoutEffect(() => {
     const heading = headingRef.current;
     const words = wordsRef.current;
@@ -128,7 +133,7 @@ export function useTabsOnOwnLine({
     return () => {
       observer.disconnect();
     };
-  }, [tabbed, title, marked]);
+  }, [tabbed, title, marked, fontsLoaded]);
   return {
     tabsOnOwnLine: tabbed && onOwnLine,
     headingRef,

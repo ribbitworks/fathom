@@ -75,7 +75,11 @@ import {
 } from "./release-adding.ts";
 import type { ScheduleChange } from "./schedule-panel.tsx";
 import { focusSoon } from "./focus.ts";
-import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
+import {
+  TableReasonLine,
+  type TurnedOffControl,
+  useTurnedOff,
+} from "./turned-off.tsx";
 
 type Dialog =
   | { kind: "stream"; stream?: ReleaseStream }
@@ -408,31 +412,8 @@ export function ReleasesPage({
   };
 
   const takers = all.filter(takesReleases);
-  // Nothing is made under Live only, where it would not show. Cycles come from their schedules.
+  // Nothing is made under Live only, where it would not show.
   const addsReleases = canEditReleases && show !== "live";
-  const newButtons: Record<ReleasesTab, ReactNode> = {
-    releases: addsReleases && (
-      <Button
-        {...newRelease.control}
-        onClick={() => {
-          setDialog({ kind: "new-release" });
-        }}
-      >
-        New release
-      </Button>
-    ),
-    cycles: undefined,
-    schedules: canEditStreams && show !== "live" && (
-      <Button
-        id={newScheduleId}
-        onClick={() => {
-          setDialog({ kind: "stream" });
-        }}
-      >
-        New schedule
-      </Button>
-    ),
-  };
   const tables: Record<ReleasesTab, () => ReactNode> = {
     releases: () => (
       <ReleasesTable
@@ -542,14 +523,37 @@ export function ReleasesPage({
             }}
           />
         }
-        // The tab is always one of the fixed tabs.
-        // eslint-disable-next-line security/detect-object-injection
-        action={newButtons[tab]}
-        // Each tab's button as a role that may add schedules sees it on some view of it.
-        tabActions={[
-          addsReleases && <Button>New release</Button>,
-          canEditStreams && <Button>New schedule</Button>,
-        ]}
+        action={
+          <NewButton
+            tab={tab}
+            addsReleases={addsReleases}
+            addsSchedules={canEditStreams && show !== "live"}
+            uses={{
+              release: {
+                ...newRelease.control,
+                onClick: () => {
+                  setDialog({ kind: "new-release" });
+                },
+              },
+              schedule: {
+                id: newScheduleId,
+                disabled: false,
+                onClick: () => {
+                  setDialog({ kind: "stream" });
+                },
+              },
+            }}
+          />
+        }
+        // Each tab's button as the role sees it on any view.
+        tabActions={releasesTabs.map(({ value }) => (
+          <NewButton
+            key={value}
+            tab={value}
+            addsReleases={canEditReleases}
+            addsSchedules={canEditStreams}
+          />
+        ))}
       />
       <HeadingTabPanel id={tabsId} tab={tab}>
         {/* The tab is always one of the fixed tabs. */}
@@ -637,4 +641,33 @@ export function ReleasesPage({
       />
     </Stack>
   );
+}
+
+interface ButtonUse extends TurnedOffControl {
+  id?: string;
+  onClick: () => void;
+}
+
+// The button that adds a record on a tab, given with no id, reason or handler where it is only
+// measured.
+function NewButton({
+  tab,
+  addsReleases,
+  addsSchedules,
+  uses,
+}: {
+  tab: ReleasesTab;
+  addsReleases: boolean;
+  addsSchedules: boolean;
+  uses?: { release: ButtonUse; schedule: ButtonUse };
+}) {
+  switch (tab) {
+    case "releases":
+      return addsReleases && <Button {...uses?.release}>New release</Button>;
+    // Cycles come from their schedules.
+    case "cycles":
+      return null;
+    case "schedules":
+      return addsSchedules && <Button {...uses?.schedule}>New schedule</Button>;
+  }
 }
