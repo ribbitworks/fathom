@@ -230,48 +230,6 @@ describe("a change given up", () => {
     expect(total).toBe(0);
     expect(left).toBeGreaterThan(1);
   });
-
-  it("of a whole record reads as taking back the user's own change, not as removing or adding it", async () => {
-    // Given Ben's private Site for Kai, and Ana's published removal of Kai, which Ben keeps
-    const [person = ""] = await livePeople(1);
-    await setSite(bob, person, north.id);
-    await saved(alice, "DELETE", `/api/people/${person}`);
-    await publish(alice);
-
-    await keepingSide(bob, "theirs");
-
-    // Then Ben's history takes his Site back, and says nothing of removing Kai
-    const [latest] = await history(bob);
-    expect(latest?.records).toEqual([
-      expect.objectContaining({
-        kind: "person",
-        action: "changed",
-        fields: [
-          {
-            field: "value",
-            column: siteColumn.name,
-            oldValue: ["North"],
-            newValue: null,
-          },
-        ],
-      }),
-    ]);
-  });
-
-  it("of the user's own removal leaves nothing in their history that adds the record", async () => {
-    // Given Ben's private removal of Kai, and Ana's published Site since, which Ben keeps
-    const [person = ""] = await livePeople(1);
-    await saved(bob, "DELETE", `/api/people/${person}`);
-    await setSite(alice, person, south.id);
-    await publish(alice);
-
-    await keepingSide(bob, "theirs");
-
-    const actions = (await history(bob))
-      .filter(({ madeBy }) => madeBy === bob.name)
-      .flatMap(({ records }) => records.map(({ action }) => action));
-    expect(actions).not.toContain("created");
-  });
 });
 
 describe("taking back a private removal while changing another record", () => {

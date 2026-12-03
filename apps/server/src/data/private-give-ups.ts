@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Giving up, on publishing, what a user's private changes kept for someone else's: taking it out of
-// their private changes, and recording one change given up for each private change it takes back,
-// in their own history alone. Part of the data access layer.
+// Giving up, on publishing, what a user's private changes kept for someone else's. Part of the data
+// access layer.
 
 import { changes, changeSets, privateChanges } from "@fathom/db";
 import { type DataClasses, type DraftKind, isDraftKind } from "@fathom/shared";

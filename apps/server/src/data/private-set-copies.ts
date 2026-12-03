@@ -9,7 +9,7 @@ import {
   type ChangeRecord,
   recordChanges,
 } from "@fathom/db";
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { type StoredChange, type Transaction } from "./changes.ts";
 import { storedKind } from "./change-set-kinds.ts";
 import { openChangeSets } from "./draft-makers.ts";
@@ -59,10 +59,20 @@ export async function partOpenSets(
       change: changes,
       kind: changeSets.kind,
       roleId: changeSets.madeAsRoleId,
+      undoes: changeSets.undoes,
     })
     .from(changes)
     .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-    .where(and(openChangeSets(userId), inArray(changes.changeSetId, touching)))
+    .where(
+      and(
+        openChangeSets(userId),
+        inArray(changes.changeSetId, touching),
+        // A change given up on publishing, and the change it takes back, are as if never made, so
+        // neither is copied, which would make it count again under a new id.
+        isNull(changes.takesBack),
+        sql`NOT EXISTS (SELECT 1 FROM fathom.changes AS back WHERE back.takes_back = ${changes.id})`,
+      ),
+    )
     .orderBy(...madeInOrder);
   const sets = new Map<
     string,
@@ -98,6 +108,7 @@ export async function partOpenSets(
         storedKind(set.kind),
         true,
         sql`(SELECT made_at FROM fathom.change_sets WHERE id = ${setId})`,
+        set.undoes ?? undefined,
       );
     }
   }

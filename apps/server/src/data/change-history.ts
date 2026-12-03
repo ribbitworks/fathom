@@ -295,7 +295,7 @@ export async function shownChanges(
 // The changes shown, with those given up on publishing as the user's change to the draft: each
 // field once, from the user's value to the one kept, and a whole record given up left out, since
 // taking back its addition or removal didn't add or remove it.
-function shownGivenUp(
+export function shownGivenUp(
   visible: readonly { row: StoredChange; tier: Tier }[],
   givenUp: ReadonlySet<string>,
 ): { row: StoredChange; tier: Tier }[] {
