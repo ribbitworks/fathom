@@ -343,8 +343,10 @@ export {
   type RowsTouched,
   rowsTouched,
   type SavedFeatureTeams,
+  savedFeatureTeamsAnswerSchema,
   savedFeatureTeamsSchema,
   type SavedPeople,
+  savedPeopleAnswerSchema,
   savedPeopleSchema,
   savedRowsSchema,
 } from "./saved-rows.ts";
