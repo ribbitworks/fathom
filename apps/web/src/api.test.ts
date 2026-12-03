@@ -5,7 +5,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { ApiError, getJson, refusalOf } from "./api.ts";
+import { ApiError, getJson, refusalOf, sendJsonFor } from "./api.ts";
 
 const answerSchema = z.object({ answer: z.string() });
 
@@ -17,6 +17,25 @@ function serverAnswers(response: Response) {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe("sending JSON that outlives the page", () => {
+  it.each([
+    ["sends on a short body", 10, true],
+    ["leaves out one longer than browsers send on", 70_000, false],
+  ])("%s", async (_case, length, keepalive) => {
+    const fetch = serverAnswers(Response.json({ answer: "Fictional" }));
+    await sendJsonFor(
+      "POST",
+      "/api/fictional",
+      { text: "a".repeat(length) },
+      answerSchema,
+      { outlivesPage: true },
+    );
+    expect(JSON.stringify(fetch.mock.calls).includes("keepalive")).toBe(
+      keepalive,
+    );
+  });
 });
 
 describe("reading JSON from the API", () => {
