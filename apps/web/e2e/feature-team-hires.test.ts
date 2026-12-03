@@ -7,7 +7,12 @@
 import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { send, settleChangesSince, unpublishedKeys } from "./test-requests.ts";
+import {
+  publishButton,
+  send,
+  settleChangesSince,
+  unpublishedKeys,
+} from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("featureLead") });
 
@@ -47,9 +52,6 @@ const choose = async (page: Page, label: string, option: RegExp) => {
   await page.getByRole("option", { name: option }).click();
 };
 
-const publish = (page: Page) =>
-  page.getByRole("button", { name: /^Publish \d+ changes?$/u });
-
 test("adds a planned hire to a team as a member, then makes it the lead, as one draft", async ({
   page,
 }) => {
@@ -71,7 +73,7 @@ test("adds a planned hire to a team as a member, then makes it the lead, as one 
 
   // Then Feature lead names it, and the change waits to be published
   await expect(row(panel, "Feature lead")).toContainText(/SDET, TBD-\d+/u);
-  await expect(publish(page)).toHaveText("Publish 1 change");
+  await expect(publishButton(page)).toHaveText("Publish 1 change");
 });
 
 test("makes a planned hire not on a team its lead straight away", async ({
@@ -90,7 +92,7 @@ test("makes a planned hire not on a team its lead straight away", async ({
   await expect(row(panel, "Planned hires")).toContainText(
     /Engineering Manager, TBD-\d+/u,
   );
-  await expect(publish(page)).toHaveText("Publish 1 change");
+  await expect(publishButton(page)).toHaveText("Publish 1 change");
 });
 
 test("opens Feature lead again on a refused change, with the reason under it, saving nothing", async ({
@@ -131,7 +133,7 @@ test("opens Feature lead again on a refused change, with the reason under it, sa
   await expect(
     page.getByRole("option", { name: /^SDET, TBD-/u }),
   ).toHaveAttribute("aria-selected", "true");
-  await expect(publish(page)).toHaveText("Publish 1 change");
+  await expect(publishButton(page)).toHaveText("Publish 1 change");
 
   // And Esc puts the row back
   await page.keyboard.press("Escape");
