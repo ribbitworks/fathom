@@ -153,7 +153,8 @@ function settingsProblem(
   const held = new Map(Object.entries(values));
   // Every setting is held as text, as a number cell's value is.
   const number = (key: string) => typedNumber(held.get(key) as string);
-  const checked = typedSettingsSchema.safeParse({
+  // One left empty is for its row to ask for.
+  const checked = typedSettingsSchema.partial().safeParse({
     hoursPerDay: number("hoursPerDay"),
     daysPerMonth: number("daysPerMonth"),
     focusPercent: number("focusPercent"),

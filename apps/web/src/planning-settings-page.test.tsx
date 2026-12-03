@@ -266,6 +266,19 @@ describe("the working week", () => {
     ]);
   });
 
+  it.each([
+    "Hours a day",
+    "Working days a month",
+    "Default focus",
+    "Default buffer",
+  ])("refuses %s left empty, and saves nothing", async (label) => {
+    const fetch = settingsServer(editor);
+    await openSettings();
+    await change(label, "");
+    expect(screen.getByText(`${label} needed`)).toBeDefined();
+    expect(bodyOf(fetch, "PATCH", path)).toEqual([]);
+  });
+
   it("refuses no working day, keeping the boxes open, and saves nothing", async () => {
     // Given
     const fetch = settingsServer(editor);
