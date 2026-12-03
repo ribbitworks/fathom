@@ -124,6 +124,20 @@ describe("what a column's cells hold", () => {
     ).toEqual({ first: 19, later: 12 });
   });
 
+  it("counts the dot of a draft of a cell's own, in its column alone", () => {
+    const longest = longestTexts(gadgetColumns([], [], []), [
+      gadget("a", {
+        name: "Twelve chars",
+        code: "Code",
+        cellDrafts: new Map([
+          ["code", { ...waiting, action: "changed", changed: ["code"] }],
+        ]),
+      }),
+    ]);
+    expect(longest.get("code")?.later).toBe("Code".length + draftMarkChars);
+    expect(longest.get("name")?.later).toBe("Twelve chars".length);
+  });
+
   it("counts the boxes and lock a name draws, for the row that has them alone", () => {
     const name: Column<Gadget, GadgetChange> = {
       ...nameColumn(gadgetColumns([], [], [])),

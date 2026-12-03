@@ -143,8 +143,8 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
     - Six rows are shown, each with a tick box:
       - `Fictional Gauge Alerts`, with **Type** "Feature" and **Made by** "Dara Finch as Feature Lead"
       - `Fictional Lamp Schedule` and `Fictional Tide Tables`, each with **Type** "Feature" and **Made by** "Ada Quill as Engineering Manager"
-      - "Keepers trained of FLR-1 Fictional Lamp Room", with **Type** "Milestone" and **Made by** "Tomas Reed as Project Manager"
-      - "Fictional Spring in Fictional Mainline" and `Fictional Harbour Bid`, each made by "Priya Lund as Product Manager" and followed by a grey **Needs another approver** box
+      - One with **Type** "Milestone" and **Made by** "Tomas Reed as Project Manager"
+      - One with **Type** "Release" and one with **Type** "Proposal", each with **Made by** "Priya Lund as Product Manager" and a grey **Needs another approver** box in its **Record** cell
   - **Notes:**
 
 - [ ] `B382` Tick the tick box of the row of `Fictional Gauge Alerts`.
@@ -159,7 +159,7 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
   - **Expected:** The button reads **Approve 3 drafts…**.
   - **Notes:**
 
-- [ ] `7E6D` Tick the tick box of the row of "Keepers trained of FLR-1 Fictional Lamp Room".
+- [ ] `7E6D` Tick the tick box of the row whose **Type** is "Milestone".
   - **Expected:** The button reads **Approve 4 drafts…**.
   - **Notes:**
 
@@ -189,7 +189,7 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
     - Four rows are shown, each with a tick box:
       - `Harbour team`, with **Type** "Feature team" and **Made by** "Dara Finch as Feature Lead"
       - `Tide team`, with **Type** "Feature team" and **Made by** "Ada Quill as Engineering Manager"
-      - "Fictional Spring in Fictional Mainline", with **Type** "Release", and `Fictional Harbour Bid`, with **Type** "Proposal", each with **Made by** "Priya Lund as Product Manager"
+      - One whose **Record** starts "Fictional Spring in", with **Type** "Release", and `Fictional Harbour Bid`, with **Type** "Proposal", each with **Made by** "Priya Lund as Product Manager"
   - **Notes:**
 
 - [ ] `5F2E` Tick the tick box before **Record** in the table's header.

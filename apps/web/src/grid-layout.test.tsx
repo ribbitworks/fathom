@@ -10,7 +10,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { RecordGrid } from "./record-grid.tsx";
 import { type View, emptyView } from "./table-view.ts";
-import { frozenPlace, noop, testTheme } from "./test-support.tsx";
+import { frozenPlace, noop, testTheme, waiting } from "./test-support.tsx";
 import {
   type Gadget,
   actions,
@@ -229,12 +229,27 @@ describe("frozen columns", () => {
     expect([controls(true), controls(false)]).toEqual(["2", "1"]);
   });
 
-  it("draws every row to the table's edge on a table with no ⋯ column, by a cell not read aloud", () => {
+  it("draws every row, its live and total rows included, to the table's edge on a table with no ⋯ column, by a cell not read aloud", () => {
+    const drafted = gadget("g1", {
+      draft: {
+        ...waiting,
+        action: "changed",
+        changed: ["name"],
+        live: { ...waiting.live, name: "Live name" },
+      },
+    });
     render(
       <MantineProvider theme={testTheme}>
         <RecordGrid
-          records={[gadget("g1")]}
-          table={gadgetTable()}
+          records={[drafted]}
+          table={{
+            ...gadgetTable(),
+            totals: {
+              label: "Total",
+              overall: "All",
+              cell: (summed) => summed.length,
+            },
+          }}
           fields={[colour]}
           order={[]}
           lists={[colours]}
@@ -248,7 +263,12 @@ describe("frozen columns", () => {
     );
     const columns = document.querySelectorAll("col").length;
     const rows = [...document.querySelectorAll("tr")];
-    expect(rows.length).toBeGreaterThan(1);
+    expect(rows.map((row) => row.firstElementChild?.textContent)).toEqual([
+      expect.stringContaining("Name"),
+      expect.stringContaining("Gadget g1"),
+      expect.stringContaining("Live name"),
+      "All",
+    ]);
     for (const row of rows) {
       expect(row.children).toHaveLength(columns);
       expect(row.lastElementChild?.getAttribute("aria-hidden")).toBe("true");

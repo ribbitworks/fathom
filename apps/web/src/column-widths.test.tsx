@@ -5,7 +5,7 @@
 
 import type { Field, List } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -219,7 +219,10 @@ describe("column widths", () => {
     expect(lastWidth()).toBe("auto");
     fireEvent.pointerMove(edge, { pointerId: 1, clientX: 150 });
     fireEvent.pointerUp(edge, { pointerId: 1 });
-    expect(lastWidth()).toBe("var(--column-width-3)");
+    expect([codeWidth(), lastWidth()]).toEqual([
+      "var(--column-width-1)",
+      "auto",
+    ]);
     rerender(table({ ...emptyView, widths: { code: 150 } }));
     expect(codeWidth()).toBe("var(--column-width-1)");
     expect(lastWidth()).toBe("auto");
@@ -245,34 +248,36 @@ describe("column widths", () => {
     fireEvent.pointerDown(edge, { pointerId: 1, clientX: 100 });
     fireEvent.pointerMove(edge, { pointerId: 1, clientX: 80 });
 
-    // Then Code keeps its width, and the last column takes the room while the edge moves
-    expect([widthOf(1), widthOf(2), widthOf(-1)]).toEqual([
-      "100px",
-      "var(--column-width-2)",
-      "auto",
-    ]);
+    // Then Code keeps its width, and the last column takes the room, until the view takes the width
+    const held = ["100px", "var(--column-width-2)", "auto"];
+    expect([widthOf(1), widthOf(2), widthOf(-1)]).toEqual(held);
     fireEvent.pointerUp(edge, { pointerId: 1 });
-    expect([widthOf(1), widthOf(-1)]).toEqual([
-      "auto",
-      "var(--column-width-3)",
-    ]);
+    expect([widthOf(1), widthOf(2), widthOf(-1)]).toEqual(held);
   });
 
   describe("a column that took the room to spare, once a column after it is set", () => {
     // Wider than a width set in a view may be; every other column is 100 pixels.
     const takerWidth = 1700.4;
     const latest: { view: View } = { view: emptyView };
+    const onTheirWay: (() => void)[] = [];
+    // Gives the table each view it asked for, in order, as the page's address does, a moment later.
+    const viewArrives = () => {
+      for (const arrive of onTheirWay.splice(0)) act(arrive);
+    };
 
-    // A code too long for its column, which takes the room to spare, before Colour, in a table that
-    // keeps its own view.
+    // A code too long for its column, which takes the room to spare, before Colour, in a table whose
+    // view arrives late.
     function Table({
       record = gadget("g1", { code: "C".repeat(40) }),
       fields = [colour],
       list = colours,
+      shown,
     }: {
       record?: Gadget;
       fields?: Field[];
       list?: List;
+      // A view shown in place of the table's own, such as a saved one.
+      shown?: View;
     }) {
       const [view, setView] = useState<View>(emptyView);
       return (
@@ -285,10 +290,12 @@ describe("column widths", () => {
             lists={[list]}
             canEdit
             canEditColumns={false}
-            view={view}
+            view={shown ?? view}
             onView={(next) => {
               latest.view = next;
-              setView(next);
+              onTheirWay.push(() => {
+                setView(next);
+              });
             }}
             actions={actions()}
           />
@@ -304,9 +311,25 @@ describe("column widths", () => {
       fireEvent.pointerMove(edge, { pointerId: 1, clientX: 100 + by });
       fireEvent.pointerUp(edge, { pointerId: 1 });
     };
+    const widen = async (label: string) => {
+      headerOf(label).focus();
+      await userEvent.keyboard("{Shift>}{Alt>}{ArrowRight}{/Alt}{/Shift}");
+    };
+    const kept = `${String(takerWidth)}px`;
+    // Two choices cut when shown together.
+    const twoLong: List = {
+      ...colours,
+      choices: ["c1", "c2"].map((id) => ({
+        id,
+        label: "A colour with a long name",
+        description: "",
+        retired: false,
+      })),
+    };
 
     beforeEach(() => {
       latest.view = emptyView;
+      onTheirWay.length = 0;
       measuredAs(10_000);
       vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
         function (this: Element) {
@@ -322,17 +345,17 @@ describe("column widths", () => {
       render(<Table />);
       expect(columnOf("code")).toBe("auto");
       drag("Colour", -20);
+      expect(columnOf("code")).toBe(kept);
+      viewArrives();
 
-      // Then Code keeps its width, which the view doesn't hold, through a further step too
-      expect(startingWidths()[1]).toBe(`${String(takerWidth)}px`);
+      // Then Code keeps its width, which the view doesn't hold
+      expect(startingWidths()[1]).toBe(kept);
       expect(latest.view.widths).toEqual({ f1: 80 });
-      headerOf("Colour").focus();
-      await userEvent.keyboard("{Shift>}{Alt>}{ArrowRight}{/Alt}{/Shift}");
-      expect(latest.view.widths).toEqual({ f1: 96 });
-      expect(startingWidths()[1]).toBe(`${String(takerWidth)}px`);
 
       // And resetting Colour alone gives Code the room again, with nothing left changed
       await userEvent.click(await menuItem("Colour", "Reset width"));
+      expect(startingWidths()[1]).toBe(kept);
+      viewArrives();
       expect(columnOf("code")).toBe("auto");
       expect(screen.queryByRole("button", { name: "Clear all" })).toBeNull();
       expect(screen.queryByRole("button", { name: "Views, changed" })).toBe(
@@ -340,10 +363,72 @@ describe("column widths", () => {
       );
     });
 
+    it("keeps it through one more step or drag, before and after the view takes each", async () => {
+      render(<Table />);
+      drag("Colour", -20);
+      viewArrives();
+      const keptThroughout = () => {
+        expect(startingWidths()[1]).toBe(kept);
+        viewArrives();
+        expect(startingWidths()[1]).toBe(kept);
+      };
+      await widen("Colour");
+      keptThroughout();
+      drag("Colour", 30);
+      keptThroughout();
+      expect(latest.view.widths).toEqual({ f1: 130 });
+    });
+
+    it.each([
+      ["from its start", false],
+      ["once set", true],
+    ])(
+      "keeps it through two quick steps %s, the view taking neither until both are made",
+      async (_when, set) => {
+        render(<Table />);
+        if (set) {
+          drag("Colour", -20);
+          viewArrives();
+        }
+        await widen("Colour");
+        await widen("Colour");
+        viewArrives();
+        expect(columnOf("code")).toBe("var(--column-width-1)");
+        expect(startingWidths()[1]).toBe(kept);
+      },
+    );
+
+    it.each([
+      ["hidden", { hidden: ["f1"] }],
+      ["moved before it", { order: ["name", "f1", "code"] }],
+      ["set by another view", { widths: { f1: 200 } }],
+    ])(
+      "lets it go for good once that column is %s, even when a later view sets the same width",
+      (_how, change) => {
+        // Given Code keeping its width beside Colour
+        const { rerender } = render(<Table />);
+        const start = startingWidths()[1];
+        drag("Colour", -20);
+        viewArrives();
+        const dragged = latest.view;
+        expect(startingWidths()[1]).toBe(kept);
+
+        // When Colour is changed, then the view as dragged is shown again
+        rerender(<Table shown={{ ...dragged, ...change }} />);
+        expect(startingWidths()).not.toContain(kept);
+        rerender(<Table shown={dragged} />);
+
+        // Then Code has its start
+        expect(startingWidths()[1]).toBe(start);
+      },
+    );
+
     it("gives it the room again once Clear all puts the widths back", async () => {
       render(<Table />);
       drag("Colour", -20);
+      viewArrives();
       await userEvent.click(screen.getByRole("button", { name: "Clear all" }));
+      viewArrives();
       expect(columnOf("code")).toBe("auto");
     });
 
@@ -351,15 +436,59 @@ describe("column widths", () => {
       render(<Table />);
       const start = startingWidths()[1];
       drag("Colour", -20);
+      viewArrives();
       drag("Code", 40);
+      viewArrives();
       expect(latest.view.widths).toEqual({ f1: 80, code: 140 });
       await userEvent.click(await menuItem("Code", "Reset width"));
+      viewArrives();
       expect(startingWidths()[1]).toBe(start);
+    });
+
+    it("goes back to its start once its own edge is double-clicked", () => {
+      render(<Table />);
+      const start = startingWidths()[1];
+      drag("Colour", -20);
+      viewArrives();
+      fireEvent.doubleClick(edgeOf("Code"));
+      expect(startingWidths()[1]).toBe(start);
+    });
+
+    it("keeps its own while another kept its width for a column further on, through a step of either", async () => {
+      // Given Colour dragged, after Code, then Finish, after Shade, which is cut less than Code
+      render(
+        <Table
+          record={gadget("g1", {
+            code: "C".repeat(80),
+            values: { f8: ["c1", "c2"] },
+          })}
+          fields={[
+            colour,
+            { ...colour, id: "f8", name: "Shade", multiple: true },
+            { ...colour, id: "f9", name: "Finish" },
+          ]}
+          list={twoLong}
+        />,
+      );
+      drag("Colour", -20);
+      viewArrives();
+      expect(columnOf("f8")).toBe("auto");
+      drag("Finish", -20);
+      viewArrives();
+
+      // When each is widened a step
+      for (const label of ["Colour", "Finish"]) {
+        await widen(label);
+        viewArrives();
+
+        // Then Code and Shade keep their widths
+        expect(startingWidths()[1]).toBe(kept);
+        expect(startingWidths()[3]).toBe(kept);
+      }
     });
 
     it("leaves a live copy beside it as wide as it was", () => {
       // Given Colour, its choices cut, with its live copy beside it, before Shade
-      const label = "A colour with a long name";
       render(
         <Table
           record={gadget("g1", { values: { f1: ["c1", "c2"] } })}
@@ -367,15 +496,7 @@ describe("column widths", () => {
             { ...colour, multiple: true, draft: renamed },
             { ...colour, id: "f9", name: "Shade" },
           ]}
-          list={{
-            ...colours,
-            choices: ["c1", "c2"].map((id) => ({
-              id,
-              label,
-              description: "",
-              retired: false,
-            })),
-          }}
+          list={twoLong}
         />,
       );
       expect(columnOf("f1")).toBe("auto");
@@ -383,6 +504,7 @@ describe("column widths", () => {
 
       // When Shade is dragged
       drag("Shade", -20);
+      viewArrives();
 
       // Then Colour alone keeps the width it had
       expect(startingWidths().slice(2, 5)).toEqual([

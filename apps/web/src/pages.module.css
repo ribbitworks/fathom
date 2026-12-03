@@ -332,13 +332,19 @@ select.cellInput {
 }
 
 /* The last row's outer cells are rounded as the panel's corners are, so a focused cell's ring there
-   follows the corner rather than being cut off by it. */
+   follows the corner rather than being cut off by it. Before an empty column, the last column's cell
+   is at the corner only where that column has no room: another takes it, or the table scrolls. */
 .tableScroll tbody tr:last-child > td:first-child {
   border-end-start-radius: var(--paper-radius);
 }
 
 .tableScroll tbody tr:last-child > td:last-child,
-.endsEmpty tbody tr:last-child > td:nth-last-child(2) {
+.endsEmpty:not(.roomAtEnd) tbody tr:last-child > td:nth-last-child(2),
+.tableScrollPanel:has(> [data-scrolled], > [data-side="before"])
+  .endsEmpty
+  tbody
+  tr:last-child
+  > td:nth-last-child(2) {
   border-end-end-radius: var(--paper-radius);
 }
 

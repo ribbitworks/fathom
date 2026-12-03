@@ -26,9 +26,6 @@ interface Drag {
   start: number;
   measured: Measured;
   width?: number;
-  // The columns whose widths the drag changes in place, with their own: the column taking the room
-  // to spare, where it isn't after the one dragged, and the last column, which takes it instead.
-  held?: [HTMLTableColElement, string][];
   // The column before the one dragged that took the room to spare, as wide as it was.
   taker?: Taker | undefined;
 }
@@ -40,12 +37,12 @@ interface Taker {
   width: number;
 }
 
-// A width a column that took the room to spare keeps, so no edge moves once a column after it is
-// set: for as long as that column, `by`, stays as wide as it was set, `at`. It is the window's own,
-// so the table keeps it, never the view.
+// A width a column that took the room to spare keeps, so no edge moves once a column after it, `by`,
+// is set. It is the window's own, so the table keeps it, never the view. The view takes each width
+// asked for a moment later, so `asked` holds the width `by` has in the view, then those on their way.
 export interface KeptWidth extends Taker {
   by: string;
-  at: number;
+  asked: readonly (number | undefined)[];
 }
 
 export interface ColumnWidths {
@@ -74,6 +71,7 @@ export interface ColumnWidths {
 
 export function useColumnWidths({
   panelRef,
+  columns,
   view,
   onView,
   measured,
@@ -84,6 +82,7 @@ export function useColumnWidths({
 }: {
   // The table's panel, holding its columns and where its frozen columns sit, as CSS variables.
   panelRef: RefObject<HTMLDivElement | null>;
+  columns: readonly { key: string }[];
   view: View;
   onView: (view: View) => void;
   measured: Measured;
@@ -99,7 +98,21 @@ export function useColumnWidths({
   const setWidths = new Map(Object.entries(view.widths ?? {}));
   const setWidthOf = (key: string) => setWidths.get(key);
   const [everKept, setKept] = useState<readonly KeptWidth[]>([]);
-  const kept = everKept.filter(({ by, at }) => setWidthOf(by) === at);
+  const placeOf = (wanted: string) =>
+    columns.findIndex(({ key }) => key === wanted);
+  const stillKept = everKept.flatMap((one) => {
+    const reached = one.asked.indexOf(setWidthOf(one.by));
+    const released =
+      reached === -1 ||
+      setWidthOf(one.key) !== undefined ||
+      placeOf(one.by) < placeOf(one.key);
+    if (released) return [];
+    return [reached === 0 ? one : { ...one, asked: one.asked.slice(reached) }];
+  });
+  // Let go for good, so a later view setting the same width doesn't bring one back.
+  if (everKept.some((one, index) => one !== stillKept.at(index))) {
+    setKept(stillKept);
+  }
   // A width the column may take: a frozen column only as wide as keeps the frozen columns within
   // their share of the table, as last drawn, or as it is now while it is being changed.
   const widthFor = (index: number, wanted: number, measure = measured) =>
@@ -113,17 +126,21 @@ export function useColumnWidths({
   const columnElements = () => [
     ...(panelRef.current as HTMLDivElement).querySelectorAll("col"),
   ];
+  // The column taking the room to spare, unless it is after this one.
+  const takerUpTo = (key: string) => {
+    const elements = columnElements();
+    return elements
+      .slice(
+        0,
+        elements.findLastIndex((element) => element.dataset.column === key) + 1,
+      )
+      .find((element) => element.style.width === "auto");
+  };
   // The column before this one taking the room to spare, as wide as it is, which keeps that width
   // once this one's is set, so no edge before this one's moves.
   const takerBefore = (key: string): Taker | undefined => {
-    const elements = columnElements();
-    const taker = elements
-      .slice(
-        0,
-        elements.findIndex((element) => element.dataset.column === key),
-      )
-      .find((element) => element.style.width === "auto");
-    return taker === undefined
+    const taker = takerUpTo(key);
+    return taker === undefined || taker.dataset.column === key
       ? undefined
       : {
           id: taker.dataset.placed as string,
@@ -132,51 +149,36 @@ export function useColumnWidths({
         };
   };
   const setWidth = (key: string, width: number, taker: Taker | undefined) => {
-    setKept([
-      ...kept
-        .filter((one) => one.key !== key)
-        .map((one) => (one.by === key ? { ...one, at: width } : one)),
-      ...(taker === undefined ? [] : [{ ...taker, by: key, at: width }]),
-    ]);
+    setKept(
+      stillKept.some(({ by }) => by === key)
+        ? stillKept.map((one) =>
+            one.by === key ? { ...one, asked: [...one.asked, width] } : one,
+          )
+        : [
+            ...stillKept,
+            ...(taker === undefined
+              ? []
+              : [{ ...taker, by: key, asked: [undefined, width] }]),
+          ],
+    );
     onView(withWidth(view, key, width));
   };
   const reset = (key: string) => {
-    setKept(kept.filter((one) => one.key !== key && one.by !== key));
+    setKept(stillKept.filter((one) => one.key !== key));
     onView(withWidth(view, key, undefined));
   };
-  const showDragged = (
-    current: Drag,
-    key: string,
-    index: number,
-    width: number,
-  ) => {
+  // The room to spare goes to the last column while an edge is dragged, so the edge stays under the
+  // pointer, the column that took it held as wide as it was.
+  const holdTaker = (key: string) => {
+    const taker = takerUpTo(key);
+    if (taker === undefined) return;
+    taker.style.width = `${String(taker.getBoundingClientRect().width)}px`;
+    (columnElements().at(-1) as HTMLTableColElement).style.width = "auto";
+  };
+  const showDragged = (key: string, index: number, width: number) => {
     const panel = panelRef.current as HTMLDivElement;
     const table = panel.querySelector("table") as HTMLTableElement;
-    const elements = columnElements();
-    // The room to spare goes to the last column while the edge is dragged, so the edge stays under
-    // the pointer, the column that took it held as wide as it was.
-    if (current.held === undefined) {
-      current.taker = takerBefore(key);
-      const draggedAt = elements.findLastIndex(
-        (columnElement) => columnElement.dataset.column === key,
-      );
-      const taker = elements
-        .slice(0, draggedAt + 1)
-        .find((columnElement) => columnElement.style.width === "auto");
-      const last = elements.at(-1) as HTMLTableColElement;
-      current.held =
-        taker === undefined
-          ? []
-          : [
-              [taker, taker.style.width],
-              [last, last.style.width],
-            ];
-      if (taker !== undefined) {
-        taker.style.width = `${String(taker.getBoundingClientRect().width)}px`;
-        last.style.width = "auto";
-      }
-    }
-    for (const [place, columnElement] of elements.entries()) {
+    for (const [place, columnElement] of columnElements().entries()) {
       if (columnElement.dataset.column === key) {
         const variable = columnWidthVariable(place);
         table.style.setProperty(variable, `${String(width)}px`);
@@ -192,7 +194,7 @@ export function useColumnWidths({
   };
   return {
     setWidthOf,
-    kept,
+    kept: stillKept.filter(({ by }) => setWidthOf(by) !== undefined),
     canWiden: (key, index) => widthOf(key, index) < widthFor(index, Infinity),
     canNarrow: (key, index) => widthOf(key, index) > widthWithin(0),
     step: (key, index, step) => {
@@ -218,21 +220,20 @@ export function useColumnWidths({
       onDrag: ({ x }) => {
         // A drag moves only once it has started.
         const current = drag.current as Drag;
+        if (current.width === undefined) {
+          current.taker = takerBefore(key);
+          holdTaker(key);
+        }
         current.width = widthFor(
           index,
           current.start + x - current.from,
           current.measured,
         );
-        showDragged(current, key, index, current.width);
+        showDragged(key, index, current.width);
       },
       onEnd: () => {
         const ended = drag.current as Drag;
         drag.current = undefined;
-        // React writes only the styles whose values it last drew have changed, so the columns the
-        // drag changed in place go back to those first.
-        for (const [columnElement, own] of ended.held ?? []) {
-          columnElement.style.width = own;
-        }
         if (ended.width !== undefined) setWidth(key, ended.width, ended.taker);
         holdMeasuring(false);
       },
