@@ -4,7 +4,15 @@
 // them, and the choices they draw on. Part of the data access layer; the caller checks the actor's
 // permissions.
 
-import { type Database, featureTeams, people } from "@fathom/db";
+import {
+  type Database,
+  drafts,
+  featureTeams,
+  people,
+  privateChanges,
+  projects as projectRows,
+  proposals as proposalRows,
+} from "@fathom/db";
 import {
   type Activity,
   type Customer,
@@ -30,7 +38,7 @@ import {
   sameDates,
   seesEmployment,
 } from "@fathom/shared";
-import { asc } from "drizzle-orm";
+import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { listChoices } from "./built-in-lists.ts";
 import type { Transaction } from "./changes.ts";
@@ -576,8 +584,45 @@ export async function readPlanRecords(
   );
 }
 
-// People as owners, by name alone, those whose end date has passed retired, and those not yet
-// started only to a reader who sees start and end dates, as People lists them; the proposal and
+// The people owning a project or proposal, live or in a draft the reader sees.
+async function readOwnerIds(
+  database: Database,
+  reader: Actor,
+): Promise<Set<string | null>> {
+  const owned = ["project", "proposal"];
+  const ownerId = (table: typeof drafts | typeof privateChanges) =>
+    sql<string | null>`${table.fields}->>'ownerId'`;
+  const rows = await database
+    .select({ ownerId: sql<string | null>`${projectRows.ownerId}::text` })
+    .from(projectRows)
+    .unionAll(
+      database
+        .select({ ownerId: sql<string | null>`${proposalRows.ownerId}::text` })
+        .from(proposalRows),
+    )
+    .unionAll(
+      database
+        .select({ ownerId: ownerId(drafts) })
+        .from(drafts)
+        .where(inArray(drafts.recordType, owned)),
+    )
+    .unionAll(
+      database
+        .select({ ownerId: ownerId(privateChanges) })
+        .from(privateChanges)
+        .where(
+          and(
+            inArray(privateChanges.recordType, owned),
+            eq(privateChanges.userId, reader.user.id),
+          ),
+        ),
+    );
+  return new Set(rows.map((row) => row.ownerId));
+}
+
+// People as owners, by name alone, those whose end date has passed retired. A reader who doesn't see
+// start and end dates is sent neither those not yet started nor those who have left, as People
+// lists them, but for those the plan still names as an owner; the proposal and
 // feature statuses and features' priorities, sizes, with their weights, and risks, in their lists'
 // order, and the live feature teams by name, with their colours, those drafted to be removed
 // retired.
@@ -595,6 +640,12 @@ export async function readPlanChoices(
     })
     .from(people)
     .orderBy(asc(people.preferredName), asc(people.id));
+  const seesAll = seesEmployment(reader);
+  const ownerIds = seesAll
+    ? new Set<string | null>()
+    : await readOwnerIds(database, reader);
+  const left = ({ endDate }: { endDate: string | null }) =>
+    endDate !== null && endDate < today;
   const featureStatuses = await listChoices(database, "feature-statuses");
   const offered = async (key: BuiltInList) =>
     (await listChoices(database, key)).map(({ id, name, retired }) => ({
@@ -613,11 +664,16 @@ export async function readPlanChoices(
   const teamDrafts = await readTeamDrafts(database);
   return {
     owners: owners
-      .filter((person) => seesEmployment(reader) || !notStarted(person, today))
-      .map(({ id, name, endDate }) => ({
-        id,
-        name,
-        retired: endDate !== null && endDate < today,
+      .filter(
+        (person) =>
+          seesAll ||
+          (!notStarted(person, today) &&
+            (!left(person) || ownerIds.has(person.id))),
+      )
+      .map((person) => ({
+        id: person.id,
+        name: person.name,
+        retired: left(person),
       })),
     statuses: await offered("proposal-statuses"),
     featureStatuses: featureStatuses.map((status) => ({
