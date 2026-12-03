@@ -18,6 +18,7 @@ on:
       - "!**/*.test.*"
       - "!**/test-*"
       - "!apps/web/e2e/**"
+      - apps/web/e2e/sign-in.ts
       - "!**/*.md"
   workflow_dispatch:
 
