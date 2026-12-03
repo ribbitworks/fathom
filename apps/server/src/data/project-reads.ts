@@ -384,7 +384,7 @@ export function seenRecords(reader: Actor, records: PlanRecords): PlanRecords {
 // A project or proposal with an owner the reader doesn't see named by none, live and drafted, as a
 // feature team's lead is. A draft whose owner then reads the same before and after, such as one
 // adding a record with such an owner, changes no owner to the reader, and a changed record's draft
-// changing nothing else is no draft.
+// changing nothing else is no draft. A rejection's reason may name them too, so it is left out.
 export function ownerShown<Rec extends Project | Proposal>(
   record: Rec,
   hidden: ReadonlySet<string>,
@@ -392,10 +392,17 @@ export function ownerShown<Rec extends Project | Proposal>(
   const shown = (owner: unknown) =>
     typeof owner === "string" && !hidden.has(owner) ? owner : null;
   const ownerId = shown(record.ownerId);
-  const { draft } = record;
-  if (draft === undefined || !draft.changed.includes("ownerId")) {
+  if (record.draft?.changed.includes("ownerId") !== true) {
     return { ...record, ownerId };
   }
+  const { reason, ...unexplained } = record.draft;
+  const namesHidden = [record.ownerId, record.draft.live.ownerId].some(
+    (owner) => typeof owner === "string" && hidden.has(owner),
+  );
+  const draft = {
+    ...unexplained,
+    ...(reason === undefined || namesHidden ? {} : { reason }),
+  };
   const before = shown(draft.live.ownerId);
   if (before !== ownerId) {
     const live =
@@ -472,6 +479,16 @@ function withoutColumns(
   };
 }
 
+// The owners of the projects and proposals, live and as their drafts make them, by record.
+const ownersOf = (state: RecordsState) =>
+  (["project", "proposal"] as const).flatMap((type) =>
+    shownIds(state, type).map((id) => ({
+      id,
+      live: text(stateOf(state, type).live.get(id)?.ownerId),
+      shown: text(shownVersion(state, type, id)?.ownerId),
+    })),
+  );
+
 export async function planOut(
   transaction: Transaction,
   viewer: Actor,
@@ -484,8 +501,34 @@ export async function planOut(
   const approvesWork = viewer.permissions.includes("features:approve");
   const markOf = (id: string) =>
     unseenMark(partlySeen.has(id) ? "part" : "all", approvesWork);
-  const makers = await readRecordMakers(transaction, state, viewer, (field) =>
-    seenField(unseen, field),
+  const owners = ownersOf(state);
+  const hidden = await hiddenPeople(
+    transaction,
+    viewer,
+    owners.flatMap(({ live, shown }) =>
+      [live, shown].filter((id) => id !== null),
+    ),
+    today,
+  );
+  const seenOwner = (id: string | null) =>
+    id === null || hidden.has(id) ? null : id;
+  // Someone hidden may have been the owner between the two, so a role that hides anyone isn't told who
+  // changed an owner that reads the same to it.
+  const ownerUnchanged = new Set(
+    owners
+      .filter(
+        ({ live, shown }) =>
+          !seesEmployment(viewer) && seenOwner(live) === seenOwner(shown),
+      )
+      .map(({ id }) => id),
+  );
+  const makers = await readRecordMakers(
+    transaction,
+    state,
+    viewer,
+    (field, id) =>
+      seenField(unseen, field) &&
+      !(field === "ownerId" && ownerUnchanged.has(id)),
   );
   const staffed = staffedWork(state);
   const projects = inOrder(state, "project").map((id) =>
@@ -493,16 +536,6 @@ export async function planOut(
   );
   const proposals = inOrder(state, "proposal").map((id) =>
     proposalOut(state, makers, id),
-  );
-  const hidden = await hiddenPeople(
-    transaction,
-    viewer,
-    [...projects, ...proposals].flatMap((record) =>
-      [record.ownerId, record.draft?.live.ownerId].filter(
-        (owner): owner is string => typeof owner === "string",
-      ),
-    ),
-    today,
   );
   const columnsOf = columnsOutOf(transaction, viewer, columns);
   return seenRecords(viewer, {

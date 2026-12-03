@@ -182,6 +182,23 @@ describe("an owner not yet started", () => {
     expect(seen?.ownerId).toBeNull();
   });
 
+  it("names to such a role no one who only gave them the project", async () => {
+    // Given a draft giving them the project, then changing its name under another user
+    const id = await draftedToJoining();
+    const renamed = await send("PUT", `/api/projects/${id}`, {
+      name: "Fictional Renamed Project",
+      ownerId: null,
+    });
+    expect(renamed.statusCode, renamed.body).toBe(200);
+
+    // When the role reads it, then only who renamed it is named
+    const editorsFor = async (cookie: string) =>
+      (await readPlan(cookie)).projects.find((one) => one.id === id)?.draft
+        ?.editors;
+    expect(await editorsFor(approver.cookie)).toHaveLength(2);
+    expect(await editorsFor(viewer.cookie)).toHaveLength(1);
+  });
+
   it("can't be approved or rejected by such a role", async () => {
     const id = await draftedToJoining();
     const decider = await test.signedIn(["plan:view", "plan:approve"]);
