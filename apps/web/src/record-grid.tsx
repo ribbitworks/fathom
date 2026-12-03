@@ -125,7 +125,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   const withSelection = { ...withState, ...gridSelection(withState) };
   const withLayout = {
     ...withSelection,
-    ...useGridLayout(withSelection, withSelection.table.nameColumn),
+    ...useGridLayout(withSelection),
   };
   const withSaving = { ...withLayout, ...gridSaving(withLayout) };
   const withMenus = {

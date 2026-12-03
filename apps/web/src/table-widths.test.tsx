@@ -3,7 +3,7 @@
 // Tests for how wide a table's columns start and which take the room it has to spare, with a made-up
 // kind of record, gadgets.
 
-import type { Field } from "@fathom/shared";
+import type { Field, List } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
 import { render } from "@testing-library/react";
 import type { CSSProperties } from "react";
@@ -19,7 +19,9 @@ import {
   columnWidth,
   longestTexts,
   placedColumns,
+  rowSlotChars,
   tableWidths,
+  widthsKey,
 } from "./table-widths.ts";
 import { noop, startingWidths, testTheme, waiting } from "./test-support.tsx";
 import {
@@ -73,6 +75,30 @@ describe("how wide a column starts", () => {
     expect(columnWidth(text, holding(5), { name: true }).cells).toBe(12);
   });
 
+  it("starts a name column as wide as a name with its own marks up to 24 characters, the row's slot beside them", () => {
+    const name: Column<Gadget, GadgetChange> = {
+      ...nameColumn(gadgetColumns([], [], [])),
+      trailingChars: () => 6,
+    };
+    const longest = longestTexts(
+      [name],
+      [gadget("a", { name: "Backend engineer 2" })],
+    );
+    expect(
+      columnWidth(name, longest, { first: true, name: true }),
+    ).toMatchObject({ cells: 24, cutBy: 0 });
+    const widths = tableWidths(
+      placedColumns([name], {
+        longestText: longest,
+        nameColumn: "name",
+        liveBeside: () => undefined,
+        setWidthOf: () => undefined,
+      }),
+      { actions: true, controls: 2 },
+    ).table as Record<string, string>;
+    expect(widths["--column-width-0"]).toContain(`${String(rowSlotChars)}ch`);
+  });
+
   it("keeps a name column set in characters to them", () => {
     expect(
       columnWidth({ ...text, cellChars: 8 }, new Map(), { name: true }).cells,
@@ -87,14 +113,14 @@ describe("how wide a column starts", () => {
 });
 
 describe("what a column's cells hold", () => {
-  it("measures the first column with the row's slot and the box saying what a record's draft does", () => {
+  it("measures the first column with the box saying what a record's draft does", () => {
     const moved = gadget("a", {
       name: "Twelve chars",
       draft: { ...waiting, action: "changed", changed: [], moved: true },
     });
     expect(
       longestTexts(gadgetColumns([], [], []), [moved]).get("name"),
-    ).toEqual({ first: 23, later: 12 });
+    ).toEqual({ first: 19, later: 12 });
   });
 
   it("counts the boxes and lock a name draws, for the row that has them alone", () => {
@@ -120,7 +146,7 @@ describe("what a column's cells hold", () => {
           gadget("plain", { name: "Short" }),
         ],
       ).get("name")?.later,
-    ).toBe(25);
+    ).toBe(15 + factBoxChars("Built in"));
   });
 
   it("measures every record the table holds, whatever its search shows", () => {
@@ -188,6 +214,49 @@ describe("whether a column's values are cut", () => {
     ).toBe(0);
   });
 
+  it("leaves a list column uncut whose longest choice has more characters than its widest, but is drawn within it", () => {
+    const long = "P-1984 Transit Displays Phase 22";
+    const projects: List = {
+      ...colours,
+      choices: [{ id: long, label: long, description: "", retired: false }],
+    };
+    const [project] = gadgetColumns([colour], [projects], [colour.id]);
+    const drawnNarrower = (shown: string) => shown.length * 0.85;
+    expect(
+      project &&
+        columnWidth(
+          project,
+          longestTexts(
+            [project],
+            [gadget("a", { values: { [colour.id]: [long] } })],
+            drawnNarrower,
+          ),
+        ).cutBy,
+    ).toBe(0);
+  });
+
+  it("leaves a column uncut whose values fit under its header", () => {
+    const short: List = {
+      ...colours,
+      choices: ["A", "B"].map((label) => ({
+        id: label,
+        label,
+        description: "",
+        retired: false,
+      })),
+    };
+    const heading: Field = {
+      ...colour,
+      multiple: true,
+      name: "A heading far longer than its values",
+    };
+    const [headed] = gadgetColumns([heading], [short], [colour.id]);
+    expect(
+      headed &&
+        cutIn(headed, [gadget("a", { values: { [colour.id]: ["A", "B"] } })]),
+    ).toBe(0);
+  });
+
   it("cuts a note column whose note shows more than its width", () => {
     const notes: Field = {
       ...colour,
@@ -230,7 +299,7 @@ describe("where the columns are placed", () => {
         set,
       })),
     ).toEqual([
-      { key: "code", first: true, name: false, cells: 6, set: 90 },
+      { key: "code", first: true, name: false, cells: 2, set: 90 },
       { key: "name", first: false, name: true, cells: 12, set: undefined },
       { key: colour.id, first: false, name: false, cells: 4, set: undefined },
     ]);
@@ -249,12 +318,10 @@ describe("where the columns are placed", () => {
   });
 
   it("leaves room for the row's controls in the name column's width, not the first column's", () => {
-    const widths = tableWidths(placedIn(), true).table as Record<
-      string,
-      string
-    >;
+    const widths = tableWidths(placedIn(), { actions: true, controls: 2 })
+      .table as Record<string, string>;
     expect(widths["--column-width-0"]).toBe("90px");
-    expect(widths["--column-width-1"]).toContain("var(--row-controls-room)");
+    expect(widths["--column-width-1"]).toContain("var(--name-controls-room)");
     expect(widths["--column-width-2"]).not.toContain("room");
   });
 });
@@ -271,8 +338,10 @@ describe("sharing the room to spare", () => {
     name: false,
     ...more,
   });
-  const widthsOf = (columns: PlacedColumn[], withActions = true) =>
-    tableWidths(columns, withActions).columns.map(({ style }) => style.width);
+  const widthsOf = (columns: PlacedColumn[], actions = true) =>
+    tableWidths(columns, { actions, controls: 2 }).columns.map(
+      ({ style }) => style.width,
+    );
 
   it("gives it to the column whose values are cut the most, never the name column", () => {
     expect(
@@ -299,16 +368,7 @@ describe("sharing the room to spare", () => {
     ).toEqual(["var(--column-width-0)", "var(--column-width-1)", "auto"]);
   });
 
-  it("gives it to the last column of a table with no ⋯ column", () => {
-    expect(
-      widthsOf(
-        [placed("name", { name: true, first: true }), placed("count")],
-        false,
-      ),
-    ).toEqual(["var(--column-width-0)", "auto"]);
-  });
-
-  it("gives none to a last column whose width a person set, on a table with no ⋯ column", () => {
+  it("gives it to an empty column after the last on a table with no ⋯ column, so no width is ever spread", () => {
     expect(
       widthsOf(
         [
@@ -317,14 +377,33 @@ describe("sharing the room to spare", () => {
         ],
         false,
       ),
-    ).toEqual(["var(--column-width-0)", "var(--column-width-1)"]);
-  });
-
-  it("gives none to a table with no ⋯ column whose last column names its records, or with no columns", () => {
+    ).toEqual(["var(--column-width-0)", "var(--column-width-1)", "auto"]);
     expect(
       widthsOf([placed("name", { name: true, first: true })], false),
-    ).toEqual(["var(--column-width-0)"]);
-    expect(widthsOf([], false)).toEqual([]);
+    ).toEqual(["var(--column-width-0)", "auto"]);
+    expect(
+      tableWidths([placed("count")], {
+        actions: false,
+        controls: 0,
+      }).columns.at(-1),
+    ).toMatchObject({ id: "filler", key: undefined });
+  });
+
+  it("gives it to the ⋯ column once the column cut the most is set narrower, though one before it is cut", () => {
+    expect(
+      widthsOf([
+        placed("name", { name: true, first: true }),
+        placed("email", { cutBy: 12 }),
+        placed("roles", { cutBy: 40, set: 120 }),
+        placed("status"),
+      ]),
+    ).toEqual([
+      "var(--column-width-0)",
+      "var(--column-width-1)",
+      "var(--column-width-2)",
+      "var(--column-width-3)",
+      "auto",
+    ]);
   });
 
   it("gives it to a cut column after every column whose width a person set, so their edges stay put", () => {
@@ -347,7 +426,7 @@ describe("sharing the room to spare", () => {
   it("keeps the width a person set, even for a column whose values are cut", () => {
     const widths = tableWidths(
       [placed("name", { name: true }), placed("notes", { cutBy: 20, set: 90 })],
-      true,
+      { actions: true, controls: 2 },
     );
     expect(widths.columns.map(({ style }) => style.width)).toEqual([
       "var(--column-width-0)",
@@ -359,8 +438,10 @@ describe("sharing the room to spare", () => {
 
   it("keeps the table at least as wide as its columns start", () => {
     expect(
-      tableWidths([placed("name", { name: true }), placed("count")], true).table
-        .minWidth,
+      tableWidths([placed("name", { name: true }), placed("count")], {
+        actions: true,
+        controls: 2,
+      }).table.minWidth,
     ).toBe(
       "max(100%, calc(var(--column-width-0) + var(--column-width-1) + var(--column-width-2)))",
     );
@@ -377,17 +458,109 @@ describe("sharing the room to spare", () => {
               width: { cells: 12, header: 4, countsMarks, cutBy: 0 },
             }),
           ],
-          false,
+          { actions: true, controls: 2 },
         ).table["--column-width-0" as keyof CSSProperties],
       );
-    expect(firstOf(true)).toContain("var(--row-controls-room)");
+    expect(firstOf(true)).toContain("var(--name-controls-room)");
     expect(firstOf(true)).not.toContain("var(--record-mark-room)");
     expect(firstOf(false)).toContain("var(--record-mark-room)");
-    expect(firstOf(false)).not.toContain("var(--row-controls-room)");
+    expect(firstOf(false)).not.toContain("var(--name-controls-room)");
+  });
+
+  it("leaves room in the name column for as many controls as a row draws, and none on a table drawing none", () => {
+    const tableOf = (controls: number) =>
+      tableWidths([placed("name", { name: true })], {
+        actions: controls > 0,
+        controls,
+      }).table as Record<string, string>;
+    expect(tableOf(1)).toMatchObject({ "--row-controls-count": "1" });
+    expect(tableOf(1)["--column-width-0"]).toContain(
+      "var(--name-controls-room)",
+    );
+    expect(tableOf(0)["--column-width-0"]).not.toContain("controls");
   });
 });
 
 describe("when the widths are worked out", () => {
+  it("keys a list column on its longest choice alone, which is all its width reads", () => {
+    const keyOf = (labels: string[]) =>
+      widthsKey(
+        gadgetColumns(
+          [colour],
+          [
+            {
+              ...colours,
+              choices: labels.map((label) => ({
+                id: label,
+                label,
+                description: "",
+                retired: false,
+              })),
+            },
+          ],
+          [],
+        ),
+        () => undefined,
+        undefined,
+        { actions: true, controls: 2 },
+      );
+    expect(keyOf(["Red", "Blue"])).toBe(keyOf(["Teal", "Red"]));
+    expect(keyOf(["Red", "Blue"])).not.toBe(keyOf(["Red", "Purple"]));
+  });
+
+  it("measures the values again once the app's fonts have loaded, if they hadn't as the table opened", async () => {
+    // Given a table opened while the app's fonts load
+    const simulated = Object.getOwnPropertyDescriptor(document, "fonts") ?? {};
+    let loaded = () => {};
+    const loading = new Promise<void>((resolve) => {
+      loaded = resolve;
+    });
+    Object.defineProperty(document, "fonts", {
+      value: { check: () => false, load: () => loading },
+      configurable: true,
+    });
+    renderGadgets({ gadgets: [gadget("a")] });
+    vi.mocked(longestTexts).mockClear();
+
+    // When they load
+    loaded();
+
+    // Then the values are measured again
+    await vi.waitFor(() => {
+      expect(vi.mocked(longestTexts)).toHaveBeenCalledTimes(1);
+    });
+    Object.defineProperty(document, "fonts", simulated);
+  });
+
+  it("works them out again once a column is moved or hidden", () => {
+    // Given a table drawn once
+    const grid = (view: View) => (
+      <MantineProvider theme={testTheme}>
+        <RecordGrid
+          records={[gadget("a")]}
+          table={gadgetTable()}
+          fields={[colour]}
+          order={[]}
+          lists={[colours]}
+          canEdit
+          canEditColumns={false}
+          view={view}
+          onView={noop}
+          actions={actions()}
+        />
+      </MantineProvider>
+    );
+    const { rerender } = render(grid(emptyView));
+    vi.mocked(tableWidths).mockClear();
+
+    // When a column is moved, then hidden
+    rerender(grid({ ...emptyView, order: ["name", colour.id, "code"] }));
+    rerender(grid({ ...emptyView, hidden: ["code"] }));
+
+    // Then the widths are worked out for each
+    expect(vi.mocked(tableWidths)).toHaveBeenCalledTimes(2);
+  });
+
   it("works them out once for a table drawn again unchanged, and again only once a width is set", () => {
     // Given a table drawn once
     const records = [gadget("a", { name: "Short" }), gadget("b")];

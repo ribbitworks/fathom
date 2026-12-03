@@ -136,14 +136,14 @@ describe("how wide each column is", () => {
     const { rerender } = render(
       grid([person("p1", "Hana Fictional"), person("p2", "Ian")]),
     );
-    expect(nameWidth()).toContain("max(18ch,");
+    expect(nameWidth()).toContain("max(14ch,");
     rerender(
       grid([
         person("p1", "Hana Fictional With A Much Longer Name"),
         person("p2", "Ian"),
       ]),
     );
-    expect(nameWidth()).toContain("max(18ch,");
+    expect(nameWidth()).toContain("max(14ch,");
   });
 
   it("fits a column drawing on a list to its longest choice, retired ones included, however many a cell may hold", () => {

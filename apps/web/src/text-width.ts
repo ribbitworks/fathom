@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// How wide text is drawn at the extra-small size, which timeline labels are fitted by.
+// How wide text is drawn: at the extra-small size, which timeline labels are fitted by, and in a
+// table's characters, which its columns are.
 
 import { theme } from "./theme.ts";
 
@@ -37,17 +38,58 @@ export const fontOf = (weight: Weight, size: number): string =>
 let measuring: Measuring | undefined | null = null;
 const widths = new Map<string, number>();
 
-// Measured as the browser draws it, so names in wide scripts, such as Korean, fit. Each is kept once
-// the page's fonts have loaded, since one measured before would be in the font standing in.
-export function textWidth(text: string, weight: Weight = 400): number {
-  if (measuring === null) measuring = measuringContext();
-  if (measuring === undefined) return widthOf(text, undefined);
-  const font = fontOf(weight, extraSmall());
+// Each kept once the page's fonts have loaded, since one measured before would be in the font
+// standing in.
+function measuredIn(font: string, text: string, context: Measuring): number {
   const key = `${font}\n${text}`;
   const known = widths.get(key);
   if (known !== undefined) return known;
-  measuring.font = font;
-  const width = widthOf(text, measuring);
+  context.font = font;
+  const width = widthOf(text, context);
   if (document.fonts.status === "loaded") widths.set(key, width);
   return width;
+}
+
+const canvas = (): Measuring | undefined => {
+  if (measuring === null) measuring = measuringContext();
+  return measuring;
+};
+
+// Measured as the browser draws it, so names in wide scripts, such as Korean, fit.
+export function textWidth(text: string, weight: Weight = 400): number {
+  const context = canvas();
+  if (context === undefined) return widthOf(text, undefined);
+  return measuredIn(fontOf(weight, extraSmall()), text, context);
+}
+
+// Any size gives the same share of a character, and a large one gives it finely.
+const charsSize = 100;
+
+// How many of the app's characters, as CSS's ch counts them, text is as wide as, so a table's column
+// fits what its cells draw rather than their count of characters, most narrower than a 0. Its
+// count of characters where nothing can measure it.
+export function textChars(text: string, weight: Weight = 400): number {
+  const context = canvas();
+  if (context === undefined) return text.length;
+  return (
+    measuredIn(fontOf(weight, charsSize), text, context) /
+    measuredIn(fontOf(400, charsSize), "0", context)
+  );
+}
+
+// The app's fonts a table's characters are measured in, at a cell's weight and a box's, loading,
+// while any has yet to: a canvas measures in the font standing in until then, and asks for none.
+// None where the browser can't say.
+export function charsFontsLoading(): Promise<unknown> | undefined {
+  const { fonts } = document;
+  const wanted = ([400, 500] as const).map((weight) =>
+    fontOf(weight, charsSize),
+  );
+  if (
+    typeof fonts.check !== "function" ||
+    wanted.every((font) => fonts.check(font))
+  ) {
+    return undefined;
+  }
+  return Promise.all(wanted.map((font) => fonts.load(font)));
 }

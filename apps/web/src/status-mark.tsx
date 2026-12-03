@@ -16,6 +16,7 @@ import classes from "./pages.module.css";
 import marks from "./status-mark.module.css";
 import { Icon, type IconName } from "./icons.tsx";
 import { Tipped } from "./table-tips.tsx";
+import { textChars } from "./text-width.ts";
 import {
   type Change,
   type DraftLike,
@@ -32,9 +33,13 @@ export const draftMarkChars = 2;
 // it.
 const kindBoxChars = 2;
 
-// How many characters a box after an item takes in a table, such as Moved or Expected.
+// A box's words are drawn at the extra-small size, 12 pixels to a table's 14, and medium weight.
+const boxWordsScale = 12 / 14;
+const boxWordsWeight = 500;
+
+// How many characters a box after an item takes in a table, such as Moved or Expected, as drawn.
 export const factBoxChars = (words: string): number =>
-  words.length + kindBoxChars;
+  Math.ceil(textChars(words, boxWordsWeight) * boxWordsScale) + kindBoxChars;
 
 export type Tone = "draft" | "rejected" | "live" | "unpublished" | "private";
 
@@ -342,8 +347,13 @@ export function draftedItemChars(
   const dots = [shown !== undefined, live, heldBy !== undefined].filter(
     Boolean,
   ).length;
-  const kind = shown === undefined ? undefined : draftKind(shown);
-  return dots * draftMarkChars + (kind === undefined ? 0 : factBoxChars(kind));
+  return dots * draftMarkChars + draftBoxChars(shown);
+}
+
+// How many characters the box after a draft's dot takes, saying what a dot cannot, such as Moved.
+export function draftBoxChars(draft: DraftLike | undefined): number {
+  const kind = draft === undefined ? undefined : draftKind(draft);
+  return kind === undefined ? 0 : factBoxChars(kind);
 }
 
 const partActions = {
@@ -471,16 +481,13 @@ export function factBoxes<Rec>(factsOf: (record: Rec) => readonly string[]): {
 export const endedFacts = (stream: ScheduleEnd, day: string): string[] =>
   hasEnded(stream, day) ? ["Ended"] : [];
 
-export function EndedBox({
-  stream,
-  day,
-}: {
-  stream: ScheduleEnd;
-  day: string;
-}) {
-  return endedFacts(stream, day).map((fact) => (
-    <FactBox key={fact}>{fact}</FactBox>
-  ));
+const endedBoxes = factBoxes(
+  ({ stream, day }: { stream: ScheduleEnd; day: string }) =>
+    endedFacts(stream, day),
+);
+
+export function EndedBox(ended: { stream: ScheduleEnd; day: string }) {
+  return endedBoxes.boxes(ended);
 }
 
 // The words for a class's mark, as a header's spoken name adds them: none for General.

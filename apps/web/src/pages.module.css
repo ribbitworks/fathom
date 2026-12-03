@@ -977,9 +977,6 @@ th.liveColumn {
   display: inline-block;
 }
 
-/* A column fits its cells' characters or its header's, whichever is wider, unless its width is set.
-   A header's label is smaller than a cell's text, so each of its characters is 0.9 of one, and has
-   room beside it for its sort and filter marks. */
 /* A table whose rows are ticked has room for the tick before the first column's slot. */
 .tickingTable {
   --row-tick-room: 1.5rem;

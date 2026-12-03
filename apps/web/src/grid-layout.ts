@@ -32,6 +32,7 @@ import {
   tableWidths,
   widthsKey,
 } from "./table-widths.ts";
+import { charsFontsLoading } from "./text-width.ts";
 import { valueStore } from "./value-store.ts";
 
 // The table's sideways scrolling, for what a page shows above it that follows it, such as a strip:
@@ -68,8 +69,8 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
     | "records"
     | "liveBeside"
     | "withActions"
+    | "table"
   >,
-  nameColumn: string,
 ) {
   const {
     onView,
@@ -81,10 +82,26 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
     records,
     liveBeside,
     withActions,
+    table,
   } = grid;
+  const { nameColumn } = table;
+  // A row's name cell shows its details button, where the table has details, and its ⋯.
+  const rowActions = {
+    actions: withActions,
+    controls: Number(table.showDetails !== undefined) + Number(withActions),
+  };
   // No width follows what is typed, so editing never moves the table. Hidden columns are measured
   // too, so one shown again fits what it holds.
-  const [longestText] = useState(() => longestTexts(allColumns, records));
+  const [opened] = useState(() => ({ columns: allColumns, records }));
+  const [longestText, setLongestText] = useState(() =>
+    longestTexts(opened.columns, opened.records),
+  );
+  // Measured in the font standing in while the app's fonts load, so measured again once they have.
+  useEffect(() => {
+    void charsFontsLoading()?.then(() => {
+      setLongestText(longestTexts(opened.columns, opened.records));
+    });
+  }, [opened]);
   // Whether the table has columns out of view to either side: those to its left once scrolled
   // sideways, which the frozen columns' edge shows with a shadow, or else a fade, and those to its
   // right, which a fade shows.
@@ -179,7 +196,7 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
   });
   // Worked out again only when what they read changes, never for a drawing that changes none of
   // it, such as one for a row pointed at or a panel opened.
-  const startingKey = widthsKey(columns, liveBeside, view.widths, withActions);
+  const startingKey = widthsKey(columns, liveBeside, view.widths, rowActions);
   const sizes = useMemo(
     () =>
       tableWidths(
@@ -189,9 +206,9 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
           liveBeside,
           setWidthOf: widths.setWidthOf,
         }),
-        withActions,
+        rowActions,
       ),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key holds all the widths read from the columns, the view and the ⋯ column, which are made again on each drawing
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the key holds all the widths read from the columns, the view and the row's actions, which are made again on each drawing
     [startingKey, longestText, nameColumn],
   );
   return {

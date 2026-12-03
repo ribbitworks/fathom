@@ -33,9 +33,9 @@ describe("column widths", () => {
 
   // Every header cell 100 pixels wide, starting at the page's left edge, in a table with `room`
   // pixels to show them.
-  function measuredAs(room: number) {
+  function measuredAs(room: number, width = 100) {
     vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
-      width: 100,
+      width,
       left: 0,
     } as DOMRect);
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(room);
@@ -256,6 +256,68 @@ describe("column widths", () => {
       "auto",
       "var(--column-width-3)",
     ]);
+  });
+
+  it("keeps a column taking the room to spare as wide as it was once a column after it is let go, or set a step wider, so no edge moves", async () => {
+    // Given a code too long for its column, which takes the room to spare, drawn a fraction of a
+    // pixel wider than a whole width
+    measuredAs(1000, 100.4);
+    const onView = vi.fn();
+    renderGadgets({
+      gadgets: [gadget("g1", { code: "C".repeat(40) })],
+      onView,
+    });
+
+    // When the edge of Colour, after it, is dragged and let go
+    const edge = grabbable(edgeOf("Colour"));
+    fireEvent.pointerDown(edge, { pointerId: 1, clientX: 100 });
+    fireEvent.pointerMove(edge, { pointerId: 1, clientX: 80 });
+    fireEvent.pointerUp(edge, { pointerId: 1 });
+
+    // Then Code keeps the width it had, in whole pixels as a view keeps it, as Colour takes its own
+    expect(onView).toHaveBeenLastCalledWith(
+      expect.objectContaining({ widths: { code: 100, f1: 80 } }),
+    );
+
+    // And so it does for Colour set a step wider
+    headerOf("Colour").focus();
+    await userEvent.keyboard("{Shift>}{Alt>}{ArrowRight}{/Alt}{/Shift}");
+    expect(onView).toHaveBeenLastCalledWith(
+      expect.objectContaining({ widths: { code: 100, f1: 116 } }),
+    );
+  });
+
+  it("keeps a dragged last column under the pointer on a table with no ⋯ column, an empty column after it taking the room", () => {
+    // Given a table a reader can't change, with no ⋯ column
+    measuredAs(1000);
+    render(
+      <MantineProvider theme={testTheme}>
+        <RecordGrid
+          records={[gadget("g1")]}
+          table={gadgetTable()}
+          fields={[colour]}
+          order={[]}
+          lists={[colours]}
+          canEdit={false}
+          canEditColumns={false}
+          view={{ ...emptyView, widths: { f1: 120 } }}
+          onView={vi.fn()}
+          actions={actions()}
+        />
+      </MantineProvider>,
+    );
+    const widths = () =>
+      [...document.querySelectorAll("col")].map(({ style }) => style.width);
+    expect(widths().at(-1)).toBe("auto");
+
+    // When its last column's edge is dragged
+    const edge = grabbable(edgeOf("Colour"));
+    fireEvent.pointerDown(edge, { pointerId: 1, clientX: 100 });
+    fireEvent.pointerMove(edge, { pointerId: 1, clientX: 140 });
+
+    // Then the column is as wide as dragged, and the empty column after it takes the room
+    expect(widths().slice(-2)).toEqual(["var(--column-width-2)", "auto"]);
+    expect(startingWidths()[2]).toBe("140px");
   });
 
   it("keeps the width reached when the browser cancels a drag", () => {
