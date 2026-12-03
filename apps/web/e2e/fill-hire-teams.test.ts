@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of filling a planned hire on a feature team from its details on People: the form names
-// the team its person joins, from the start date entered, and saves the fill, and a team's draft
-// refuses it, keeping what was entered. Each test leaves no change behind.
+// UI tests of filling a planned hire on a feature team from its details on People: the team its
+// person joins, a required amount of work saved in the unit chosen, and a team's draft refusing the
+// fill, keeping what was entered. Each test leaves no change behind.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -76,6 +76,58 @@ test("names the team the hire's person joins, from the start entered, and saves 
   // Then the form closes on the person, drafted
   await expect(form).toHaveCount(0);
   await expect(publishButton(page)).toBeVisible();
+});
+
+test("asks for a required amount of work, saving it in the unit chosen beside it", async ({
+  page,
+}) => {
+  // Given a required Effort column the hire has no value in, marked required only as the page reads
+  // it, since the server refuses one while anyone has no value
+  await page.goto("/people");
+  const name = `Fictional Handover ${String(Date.now())}`;
+  const column = await send(page, "POST", "/api/people/columns", {
+    name,
+    type: "effort",
+    visibility: "general",
+    required: false,
+  });
+  expect(column.ok, JSON.stringify(column.body)).toBe(true);
+  await page.route(
+    ({ pathname }) => pathname === "/api/people",
+    async (route) => {
+      if (route.request().method() !== "GET") return route.fallback();
+      const response = await route.fetch();
+      const people = (await response.json()) as { fields: { name: string }[] };
+      return route.fulfill({
+        response,
+        json: {
+          ...people,
+          fields: people.fields.map((field) =>
+            field.name === name ? { ...field, required: true } : field,
+          ),
+        },
+      });
+    },
+  );
+  const form = await openFill(page);
+
+  // When 2 is typed once person-days are chosen beside it, and the hire filled
+  await form
+    .getByRole("combobox", { name: `${name} unit` })
+    .selectOption("person-days");
+  await form.getByRole("textbox", { name: `${name} in person-days` }).fill("2");
+  await form
+    .getByRole("textbox", { name: "Name", exact: true })
+    .fill("Fictional Joiner");
+  await form.getByRole("textbox", { name: "ID", exact: true }).fill("EMP-9303");
+  await form.getByRole("button", { name: "Fill", exact: true }).click();
+
+  // Then the new person's details give 16 hours
+  await expect(
+    page
+      .getByRole("region", { name: "Fictional Joiner" })
+      .getByText("16 hours", { exact: true }),
+  ).toBeVisible();
 });
 
 test("refuses the fill while a draft changes the hire's team, keeping what was entered", async ({

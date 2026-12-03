@@ -35,6 +35,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 - **New:** a form in the side panel; Project starts as the one the table is filtered to.
 - **Proposals' added columns:** Proposals' own, after its built-in columns, added with New column at the right of the heading, for those who edit the plan and see people, in the shared column dialog, with New list last in a choice column's List picker.
   - **Like Features' and Activities':** searched, sorted, filtered, broken down by Metrics, exported and drafted as any added column, and filled in New proposal.
+  - **Effort columns:** shown in the units Effort is, as [Units](../visual-design.md#components) sets out. Projects reads the conversions only once Proposals has one.
   - **Approval:** by those who approve the plan, with any list made with New list; approving a proposal with a value in a column only drafted to be added approves the column too.
   - **Links:** a column's link opens the Proposals tab with the column's menu open.
 

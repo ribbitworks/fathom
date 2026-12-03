@@ -17,7 +17,7 @@ import {
 import { positions } from "./test-support.tsx";
 
 // An editor who sees no Personal details, so a new person is sent with only what the test gives.
-const columnEditor = session([
+export const columnEditor = session([
   "configuration:edit",
   "configuration:view",
   "people:edit",

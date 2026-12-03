@@ -14,21 +14,28 @@ import {
 } from "@fathom/shared";
 import { isHire, stateMeaning } from "./people-rows.ts";
 import { heldBack } from "./grid-drafts.ts";
+import type { FormUnits } from "./record-editing.tsx";
 import type { CellValue } from "./table-view.ts";
 
 // A fill being entered in a planned hire's details panel: the hire, whether a new or an existing
-// person fills it, the values entered by column, and whether it is being saved.
+// person fills it, the values entered by column, the units its numbers are in, and whether it is
+// being saved.
 export interface HireFilling {
   hireId: string;
   by: HireFill["by"];
   values: Record<string, CellValue>;
+  units: FormUnits;
   saving?: boolean;
 }
 
-export const newFilling = (hire: Pick<Person, "id">): HireFilling => ({
+export const newFilling = (
+  hire: Pick<Person, "id">,
+  units: FormUnits,
+): HireFilling => ({
   hireId: hire.id,
   by: "new person",
   values: {},
+  units,
 });
 
 export const fillQuestion = {

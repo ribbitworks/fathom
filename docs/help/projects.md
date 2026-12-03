@@ -69,7 +69,7 @@ You can add your own columns to **Proposals** if your role edits the plan and se
 1. Select the **Proposals** tab.
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Calculated date** or **Calculated duration**. The calculated types work out each proposal's value from its other columns.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Calculated date** or **Calculated duration**. The calculated types work out each proposal's value from its other columns.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees the plan sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead.

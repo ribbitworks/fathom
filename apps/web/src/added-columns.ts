@@ -12,7 +12,9 @@ import {
   columnClass,
   columnValueMaps,
   columnValueMapsOf,
+  type ChangeValue,
   type Choice,
+  type EffortConversions,
   type Field,
   type FieldType,
   type LinkedTable,
@@ -35,6 +37,7 @@ import {
   lengthDays,
   shownLength,
 } from "./duration-cells.ts";
+import { effortColumn } from "./effort-column.tsx";
 import { cellColumn, inOrder } from "./grid-columns.tsx";
 import type { CellRecord, Column } from "./record-table.ts";
 import { asText } from "./table-rows.ts";
@@ -50,12 +53,19 @@ export type LinkableRecords = Readonly<
 // What a filter calls the records or people it no longer offers, though some still hold them.
 export const noLongerOffered = "No longer offered";
 
+// What an added column draws on beyond its table's columns and lists: the records a Record column
+// offers, and the conversions an Effort column is shown in other units by, without which it is
+// shown in hours alone.
+export interface AddedColumnSources {
+  linkable?: LinkableRecords | undefined;
+  conversions?: EffortConversions | undefined;
+}
+
 // The added columns a table shows, in the order and as the Draft menu's choice makes them.
-export interface AddedColumns {
+export interface AddedColumns extends AddedColumnSources {
   fields: readonly Field[];
   lists: readonly List[];
   order: readonly string[];
-  linkable?: LinkableRecords;
 }
 
 // Values asked for, by column, without those removed.
@@ -68,20 +78,16 @@ export const kept = <Value>(
     ),
   );
 
-// A column the tables draw, of a type with a kind of cell. Effort's cells come later, so no table
-// shows an Effort column yet.
-export type DrawnField = Field & { type: Exclude<FieldType, "effort"> };
-
-export const drawnFields = (fields: readonly Field[]): DrawnField[] =>
-  fields.filter((field): field is DrawnField => field.type !== "effort");
-
-// The kind of a column's cells: its type's, or, for a calculated type, that of what it works out.
-export const kindOf = (type: DrawnField["type"]): Kind => {
+// The kind of a column's cells: its type's, or, for a calculated type, that of what it works out; an
+// effort is a number of the unit shown.
+export const kindOf = (type: FieldType): Kind => {
   switch (type) {
     case "calculated_date":
       return "date";
     case "calculated_duration":
       return "duration";
+    case "effort":
+      return "number";
     case "text":
     case "number":
     case "date":
@@ -99,10 +105,10 @@ export const kindOf = (type: DrawnField["type"]): Kind => {
 // draws on, unless it has a class of its own; a Record column's choices are the records of the
 // table it links to. A calculated column names the table's other columns it works out from.
 export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
-  field: DrawnField,
+  field: Field,
   lists: readonly List[],
   fields: readonly Field[],
-  linkable: LinkableRecords = {},
+  { linkable = {}, conversions }: AddedColumnSources = {},
 ): Column<Rec, Change> => {
   const list = lists.find(({ id }) => id === field.listId);
   const linksTo = field.linkedTable ?? undefined;
@@ -126,6 +132,8 @@ export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
     ...ownSettings<Rec>(field),
   };
   const { calculation, unit } = field;
+  if (field.type === "effort")
+    return addedEffort(column, field.id, conversions);
   if (calculation !== null && calculation !== undefined) {
     const calculated = calculatedColumn(column, calculation, fields);
     return calculated.spanShown === undefined
@@ -145,14 +153,39 @@ export const addedColumnsOf = <
   fields,
   lists,
   order,
-  linkable,
+  ...sources
 }: AddedColumns): Column<Rec, Change>[] =>
   inOrder(
-    drawnFields(fields).map((field) =>
-      addedColumn<Rec, Change>(field, lists, fields, linkable),
+    fields.map((field) =>
+      addedColumn<Rec, Change>(field, lists, fields, sources),
     ),
     order,
   );
+
+// An Effort column, its hours held in a record's efforts by the column's identifier.
+function addedEffort<Rec extends CellRecord, Change extends CellChange>(
+  column: Column<Rec, Change>,
+  key: string,
+  conversions: EffortConversions | undefined,
+): Column<Rec, Change> {
+  return effortColumn<Rec, Change>(
+    column,
+    {
+      // The key is the column's own.
+      // eslint-disable-next-line security/detect-object-injection
+      hoursIn: (holder) => (holder as CellSource).efforts?.[key],
+      saved: (hours) => ({ efforts: { [key]: hours } }) as Change,
+    },
+    conversions,
+  );
+}
+
+// An Effort column's value as a draft's details give it: in hours, as the built-in Effort's draft
+// gives its own.
+export function effortInDetail(field: Field, holder: CellSource): ChangeValue {
+  const column = addedColumn<CellRecord, CellChange>(field, [], []);
+  return cellKinds.number.inDetail(column, column.value(holder as CellRecord));
+}
 
 // The units a Duration column is shown in, as typed first, each with its code and words.
 const asTyped: ColumnUnit = {
@@ -226,7 +259,7 @@ function lengthColumn<Rec extends CellRecord, Change extends CellChange>(
 // The settings a column takes from its field's type beyond its cells' kind's, which the built-in
 // columns sharing the kind don't take.
 function ownSettings<Rec extends CellRecord>(
-  field: DrawnField,
+  field: Field,
 ): Partial<Column<Rec, never>> {
   switch (field.type) {
     case "number":
@@ -244,6 +277,7 @@ function ownSettings<Rec extends CellRecord>(
     case "note":
     case "flag":
     case "duration":
+    case "effort":
     case "record":
     case "calculated_duration":
       return {};

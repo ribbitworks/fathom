@@ -262,7 +262,7 @@ describe("a release's activities on Releases", () => {
     });
   });
 
-  it("sends the new activity with the release, then lists it in the details, focus back on Add activity", async () => {
+  it("sends the new activity with the release and its effort in the unit chosen, then lists it in the details, focus back on Add activity", async () => {
     const user = userEvent.setup();
     const added = releaseActivity(4, "Fictional Rehearsal");
     let activities: readonly Activity[] = twoAndAnother;
@@ -298,6 +298,14 @@ describe("a release's activities on Releases", () => {
       within(form).getByRole("textbox", { name: "Name" }),
       "Fictional Rehearsal",
     );
+    await user.selectOptions(
+      within(form).getByRole("combobox", { name: "Effort unit" }),
+      "person-days",
+    );
+    await user.type(
+      within(form).getByRole("textbox", { name: "Effort in person-days" }),
+      "2",
+    );
     await user.click(within(form).getByRole("button", { name: "Add" }));
 
     await waitFor(() => {
@@ -309,6 +317,7 @@ describe("a release's activities on Releases", () => {
           expect.objectContaining({
             name: "Fictional Rehearsal",
             releaseId: release.id,
+            estimateHours: 16,
           }),
         ],
       },

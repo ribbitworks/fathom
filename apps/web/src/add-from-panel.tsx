@@ -36,8 +36,8 @@ import type {
   RecordActions,
   RecordTable,
 } from "./record-table.ts";
+import type { FormUnits } from "./record-editing.tsx";
 import type { SidePanel } from "./side-panel.tsx";
-import type { View } from "./table-view.ts";
 
 // The kinds of record a picker, or Add activity in a record's details, may add.
 type LinkedKind = "customer" | "project" | "proposal" | "activity" | "feature";
@@ -157,6 +157,7 @@ interface Linking {
   // The form as it opens with nothing typed: a name typed into the picker counts as entered, what
   // the picker fills in itself does not.
   blank: FormValues;
+  units: FormUnits;
   saving: boolean;
   // The kind of record the picker was for, and the record or new row it was in, or the activity's
   // own kind when it was opened from a record's details.
@@ -184,12 +185,15 @@ const oneOf = (kind: LinkedKind): string =>
 export function useAddFromPanel({
   canAdd,
   canAddFeatures,
+  units,
   actionsFor,
 }: {
   // Whether the role may add the plan's records here, and a picker may offer New now.
   canAdd: boolean;
   // Whether it may add features too, which their own role gives.
   canAddFeatures: boolean;
+  // The units the page's table shows its columns in, which a form opens on.
+  units: FormUnits;
   actionsFor: <Rec extends PlanRecord, Request>(
     type: PlanRecordKind,
   ) => RecordActions<Rec, PlanChange, Request>;
@@ -213,6 +217,7 @@ export function useAddFromPanel({
         linkedBy,
         values: opening(typed, to),
         blank: opening("", to),
+        units,
         saving: false,
         type,
         to,
@@ -247,6 +252,7 @@ export function useAddFromPanel({
       linkedBy: "within",
       values: blank,
       blank,
+      units,
       saving: false,
       type: "activity",
       to: { id },
@@ -295,7 +301,6 @@ export function useAddFromPanel({
     featureEdits,
     narrow,
     notes,
-    units,
     ask,
   }: {
     plan: ProjectPlan;
@@ -304,7 +309,6 @@ export function useAddFromPanel({
     featureEdits: FeatureEdits;
     narrow: boolean;
     notes: NoteOpening;
-    units: View["units"];
     ask: (
       question: { title: string; keep: string } | undefined,
       go: () => void,
@@ -332,9 +336,12 @@ export function useAddFromPanel({
           narrow={narrow}
           panelId={panelId}
           notes={notes}
-          units={units}
-          onValue={(key, value) => {
+          units={current.units}
+          onUnits={(units) => {
             // The form shows only while a record is being added.
+            setLinking((shown) => ({ ...(shown as Linking), units }));
+          }}
+          onValue={(key, value) => {
             setLinking((shown) => {
               const now = shown as Linking;
               return { ...now, values: { ...now.values, [key]: value } };

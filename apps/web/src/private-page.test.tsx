@@ -3,7 +3,7 @@
 // Tests for a page under Mine, with the server's responses simulated: Mine in the sidebar, the
 // page's table typed in and saved at once with Undo, and a page nobody may read not found.
 
-import type { PrivateRow } from "@fathom/shared";
+import { type PrivateRow, startingEffortConversions } from "@fathom/shared";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -144,6 +144,30 @@ describe("Mine in the collapsed rail", () => {
 });
 
 describe("a page under Mine", () => {
+  const effortField = "30000000-0000-4000-8000-000000000003";
+  const withEffort = (hours?: number) => {
+    const page = followUps([
+      {
+        ...row("r1", "Check offline conflicts"),
+        efforts: hours === undefined ? {} : { [effortField]: hours },
+      },
+    ]);
+    return {
+      ...page,
+      columns: [
+        ...page.columns,
+        {
+          id: effortField,
+          name: "Work",
+          type: "effort" as const,
+          listId: null,
+          visibility: "general" as const,
+          multiple: false,
+        },
+      ],
+    };
+  };
+
   it("shows its name after the private ring, in the heading and the top bar", async () => {
     serverAnswers(
       pageAnswers(followUps([row("r1", "Check offline conflicts")])),
@@ -195,6 +219,66 @@ describe("a page under Mine", () => {
         {},
       ]);
     });
+  });
+
+  it("shows an Effort column in the unit chosen, saving an amount typed in it as hours", async () => {
+    // Given a page with an Effort column, shown in person-days
+    const fetch = serverAnswers({
+      ...pageAnswers(withEffort(20)),
+      "GET /api/effort-conversions": () =>
+        Response.json(startingEffortConversions),
+      [`PATCH ${pagePath}/rows/r1`]: savedPage(withEffort(24)),
+    });
+    renderApp(
+      `/mine/${pageId}?units=${encodeURIComponent(
+        JSON.stringify({ [effortField]: "person-days" }),
+      )}`,
+    );
+    await screen.findByRole("grid", { name: "Follow-ups" });
+    expect(recordCell("r1", effortField)?.textContent).toContain("2.5 PD");
+
+    // When 3 person-days are typed in
+    act(() => {
+      recordCell("r1", effortField)?.focus();
+    });
+    await userEvent.keyboard("3{Enter}");
+
+    // Then 24 hours are saved at once
+    await waitFor(() => {
+      expect(changesSent(fetch)).toEqual([
+        [`${pagePath}/rows/r1`, { efforts: { [effortField]: 24 } }],
+      ]);
+    });
+  });
+
+  it("says the page couldn't load when the conversions fail to be read, reading them again on Try again", async () => {
+    let failing = true;
+    serverAnswers({
+      ...pageAnswers(withEffort(20)),
+      "GET /api/effort-conversions": () =>
+        failing
+          ? Response.json({ error: "Down" }, { status: 500 })
+          : Response.json(startingEffortConversions),
+    });
+    renderApp(`/mine/${pageId}`);
+    expect(await screen.findByText(/could not load the page/u)).toBeDefined();
+    failing = false;
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+    await screen.findByRole("grid", { name: "Follow-ups" });
+    expect(recordCell("r1", effortField)?.textContent).toContain("20 h");
+  });
+
+  it("reads no conversions for a page with no Effort column", async () => {
+    const fetch = serverAnswers({
+      ...pageAnswers(followUps([row("r1", "Check offline conflicts")])),
+      "GET /api/effort-conversions": () =>
+        Response.json(startingEffortConversions),
+    });
+    renderApp(`/mine/${pageId}`);
+    await screen.findByRole("grid", { name: "Follow-ups" });
+    expect(
+      fetch.mock.calls.some(([url]) => url.endsWith("/api/effort-conversions")),
+    ).toBe(false);
   });
 
   it("adds a row typed in the empty row, by its first column", async () => {

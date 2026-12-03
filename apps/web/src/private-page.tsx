@@ -2,10 +2,11 @@
 
 // A page under Mine: its maker's private table.
 
-import type { List, PrivatePage } from "@fathom/shared";
+import type { EffortConversions, List, PrivatePage } from "@fathom/shared";
 import { useMemo } from "react";
 import { Loader, Stack } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
+import { useEffortConversions } from "./effort.ts";
 import { listsQuery, liveLists } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { PageHeader } from "./page-header.tsx";
@@ -31,8 +32,9 @@ import type { ChangeView } from "./table-controls.tsx";
 const tableOf = (
   page: Pick<PrivatePage, "name" | "key" | "columns" | "firstFieldId">,
   lists: readonly List[],
+  conversions: EffortConversions | undefined,
 ) => ({
-  table: privateTable({ page, lists }),
+  table: privateTable({ page, lists, conversions }),
   fields: privateFields(page),
   order: page.columns.map(({ id }) => id),
   lists: [...lists],
@@ -65,12 +67,13 @@ export function PrivatePageScreen({
       firstFieldId,
     }),
   });
+  const effort = useEffortConversions(head.data?.columns);
   const shown = useMemo(
     () =>
-      head.data === undefined || lists.data === undefined
+      head.data === undefined || lists.data === undefined || effort.loading
         ? undefined
-        : tableOf(head.data, liveLists(lists.data)),
-    [head.data, lists.data],
+        : tableOf(head.data, liveLists(lists.data), effort.conversions),
+    [head.data, lists.data, effort.loading, effort.conversions],
   );
   const changes = useSaving<PrivatePage>({
     queryKey: query.queryKey,
@@ -80,12 +83,13 @@ export function PrivatePageScreen({
   const removal = useRemovalQuestion();
   const tableTimeline = useTimelineSwitch(mode);
   const rows = page.data?.rows;
-  if (rows === undefined || shown === undefined) {
-    return lists.isError ? (
+  if (rows === undefined || shown === undefined || effort.failed) {
+    return lists.isError || effort.failed ? (
       <LoadProblem
         what="the page"
         onRetry={() => {
           void lists.refetch();
+          effort.retry();
         }}
       />
     ) : (

@@ -336,7 +336,10 @@ export function proposalColumns(
       showOn: (proposal: Proposal) => featuresShowOn(onFeatures, proposal),
     },
   ];
-  return inGroupsThenAdded(builtIn, proposalColumnGroups, shown);
+  return inGroupsThenAdded(builtIn, proposalColumnGroups, {
+    ...shown,
+    conversions: choices.effortConversions,
+  });
 }
 
 export function proposalTable(

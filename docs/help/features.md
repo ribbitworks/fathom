@@ -107,7 +107,7 @@ You can add your own columns to Features if your role edits features and sees pe
 
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Calculated date** or **Calculated duration**. A **Text** column holds plain text, a **Date** column a day, a **Duration** column a length, such as 2 wk, and a **Checkbox** column a tick box, for each feature. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, [People](people.md#tick-a-box) for ticking a box, and [People](people.md#work-out-a-date-or-length) for the calculated types, which work out each feature's value from its other columns.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Calculated date** or **Calculated duration**. A **Text** column holds plain text, a **Date** column a day, a **Duration** column a length, such as 2 wk, an **Effort** column an amount of work, such as 2.5 PD, and a **Checkbox** column a tick box, for each feature. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, [People](people.md#type-an-amount-of-work) for typing an amount of work, [People](people.md#tick-a-box) for ticking a box, and [People](people.md#work-out-a-date-or-length) for the calculated types, which work out each feature's value from its other columns.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees features sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead. Give the list a name, then type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. To take one out, select **Remove** in its **⋯** menu. The new list is approved with the column.
@@ -129,7 +129,7 @@ You can fill the new column's cells straight away, before it's approved. Approvi
 1. Select **Metrics**. The **Metrics** panel opens beside the table.
 1. Under **Break down by**, choose the column to count by, such as **Status**.
 1. To count by two columns at once, choose the second under **and by**.
-1. To add up a number column, choose it under **Measure**, which shows once you've chosen a column to count by. It starts on **Effort**; choose **Nothing** to leave it out.
+1. To add up a **Number** or **Effort** column, choose it under **Measure**, which shows once you've chosen a column to count by. It starts on **Effort**; choose **Nothing** to leave it out.
 
 The counts include every row the table shows, but not a feature drafted to be removed. So a search or a filter changes them. **Needed by** counts by each month, in date order. A **Record** column counts a row for each record linked, then **Empty**. A feature with several projects or proposals adds its effort to each of them, so their totals can add up to more than the **All** row. If the panel opens under a feature's details, select **Maximize** to give it the whole height.
 

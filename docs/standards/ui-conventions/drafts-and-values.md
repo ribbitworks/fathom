@@ -122,7 +122,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Drawn by:** `MarkedItem` with the `warning` tone, in `apps/web/src/status-mark.tsx`, with `empty` for a warning in an empty value's place.
   - **Example:** No feature team, in Scheduler API's Feature team cell.
 - **Values in units:** An amount shows its unit's code in a table, such as 2.5 PD, and spells the unit out in a panel, such as 2.5 person-days (20 hours). Totals of one unit, such as the capacity totals on Capacity's Allocations, name it once in their heading, spelled out, such as Total, person-months, while their cells keep the numbers alone.
-  - **Drawn by:** `EffortCell` in `apps/web/src/effort-cell.tsx`, and `inUnitsWords` in `apps/web/src/record-details.tsx`; the capacity totals by `CapacityTotal` in `apps/web/src/allocation-months.tsx`, with the units' words from `unitWords` in `apps/web/src/effort.ts`.
+  - **Drawn by:** `EffortCell` in `apps/web/src/effort-cell.tsx`, given by `effortColumn` in `apps/web/src/effort-column.tsx` to Effort and every added Effort column, and `inUnitsWords` in `apps/web/src/record-details.tsx`; the capacity totals by `CapacityTotal` in `apps/web/src/allocation-months.tsx`, with the units' words from `unitWords` in `apps/web/src/effort.ts`.
   - **Example:** Audit Export's Effort.
 - **Entering an amount with a unit:** A table's cell is typed, such as 3 mo, and a number typed alone takes the column's unit. A dialog or panel has a field for the number and a menu of units beside it. A length's unit can also be typed in the field, and the menu follows it. A filter's At least and At most are typed as a cell is.
   - **Drawn by:** `UnitField` in `apps/web/src/unit-field.tsx`.

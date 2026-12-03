@@ -17,13 +17,13 @@ import type { PlanChange } from "./plan-table.tsx";
 import classes from "./record-details.module.css";
 import { RecordSection, Row } from "./record-details.tsx";
 import {
+  type FormUnits,
   type SaveChange,
-  useChosenUnits,
+  unitEntry,
   useRecordEditing,
 } from "./record-editing.tsx";
-import { inViewUnits } from "./grid-columns.tsx";
 import type { GridRecord, RecordTable } from "./record-table.ts";
-import type { CellValue, View } from "./table-view.ts";
+import type { CellValue } from "./table-view.ts";
 
 // The plan's records are checked on their own, not beside each other.
 export const noOthers = () => [];
@@ -38,7 +38,8 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
   panelId,
   added = { fields: [], lists: [], order: [] },
   notes,
-  units: tableUnits,
+  units,
+  onUnits,
   onValue,
   onAdd,
   onCancel,
@@ -53,9 +54,8 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
   // The columns added to the table, for a table that has them.
   added?: AddedColumns;
   notes: NoteOpening;
-  // The units the table shows its columns in, which a column that offers units is entered in at
-  // first; the form may change them without changing the table.
-  units?: View["units"];
+  units: FormUnits;
+  onUnits: (units: FormUnits) => void;
   // Takes one value, on top of whatever else has been entered, since a note's panel saves long after
   // the form was drawn.
   onValue: (key: string, value: CellValue) => void;
@@ -63,7 +63,7 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
   onCancel: () => void;
 }) {
   const kind = table.kinds?.[0] ?? "";
-  const units = useChosenUnits(tableUnits);
+  const { inUnits, onUnit } = unitEntry(units, onUnits);
   const {
     columns,
     valueOf,
@@ -71,7 +71,7 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
   } = newRecordFields(
     table
       .columnsFor(added.fields, added.lists, added.order, records)
-      .map((column) => inViewUnits(column, { units: units.units })),
+      .map((column) => inUnits(column)),
     kind,
     values,
   );
@@ -89,9 +89,7 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
     others: noOthers,
     recordProblem: table.recordProblem,
     save,
-    onUnit: (column, unit) => {
-      units.choose(column.key, unit);
-    },
+    onUnit,
   });
   const rowOf = (column: (typeof columns)[number]) => (
     <Row

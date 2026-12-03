@@ -240,6 +240,7 @@ describe("New page's columns", () => {
       "Text",
       "Number",
       "Date",
+      "Effort",
       "Checkbox",
       "Choice from a list",
       "Web link",
