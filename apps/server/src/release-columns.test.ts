@@ -71,7 +71,8 @@ interface Table {
   add: (
     stream: ReleaseStream,
     values: object,
-    ...as: [as?: { cookie: string }, publish?: boolean]
+    maker?: { cookie: string },
+    publish?: boolean,
   ) => ReturnType<typeof send>;
   records: (streams: ReleaseStreams) => readonly Valued[];
   urlOf: (stream: ReleaseStream, id: string) => string;
@@ -85,12 +86,13 @@ const tables: readonly Table[] = [
     kind: "release",
     keys: releaseColumnKeys,
     holder: fieldValues.releaseId,
-    add: (stream, values, ...as) =>
+    add: (stream, values, maker, publish) =>
       send(
         "POST",
         `/api/release-streams/${stream.id}/releases`,
         { name: unique("Fictional Release"), ...firstHalf, ...values },
-        ...as,
+        maker,
+        publish,
       ),
     records: ({ streams }) => streams.flatMap(({ releases }) => releases),
     urlOf: (stream, id) => `/api/release-streams/${stream.id}/releases/${id}`,
@@ -104,12 +106,13 @@ const tables: readonly Table[] = [
     kind: "release-stream",
     keys: scheduleColumnKeys,
     holder: fieldValues.releaseStreamId,
-    add: (_stream, values, ...as) =>
+    add: (_stream, values, maker, publish) =>
       send(
         "POST",
         "/api/release-streams",
         { name: unique("Fictional Stream"), ...values },
-        ...as,
+        maker,
+        publish,
       ),
     records: ({ streams }) => streams,
     urlOf: (_stream, id) => `/api/release-streams/${id}`,
