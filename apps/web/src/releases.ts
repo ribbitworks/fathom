@@ -20,7 +20,9 @@ import {
   planSubjects,
   type RecordRef,
   type Release,
-  type ReleaseRequest,
+  type ColumnValuesRequest,
+  type PlanColumns,
+  type ReleaseAdding,
   type ReleaseStream,
   type ReleaseStreams,
   releaseStreamSchema,
@@ -45,7 +47,10 @@ import {
   recordNode,
 } from "./record-drafts.ts";
 import { withRetiring } from "./lists.ts";
-import { undoDrafts } from "./live-records.ts";
+import { liveRecordsOf, undoDrafts, withDraftsUndone } from "./live-records.ts";
+import type { CellRecord } from "./record-table.ts";
+import { withCellChange } from "./added-columns.ts";
+import type { CellChange } from "./cell-kinds.tsx";
 import { recordMark } from "./draft-marks.ts";
 
 export const releaseStreamsQuery = queryOptions({
@@ -101,7 +106,7 @@ export function savePattern(
 
 export function saveRelease(
   streamId: string,
-  request: ReleaseRequest,
+  request: ReleaseAdding,
   id?: string,
 ): Promise<SavedStream> {
   return sendJsonFor(
@@ -122,6 +127,19 @@ export const saveReleaseNote = (
     "PUT",
     `${memberPath(streamId, "releases", id)}/note`,
     { note: note === "" ? null : note },
+    streamResponse,
+  );
+
+// Drafts a release's values in added columns, each column named replaced.
+export const saveReleaseValues = (
+  streamId: string,
+  id: string,
+  change: ColumnValuesRequest,
+): Promise<SavedStream> =>
+  sendJsonFor(
+    "PUT",
+    `${memberPath(streamId, "releases", id)}/values`,
+    change,
     streamResponse,
   );
 
@@ -335,15 +353,35 @@ export function slotDraft(
 const everyDraft = () => true;
 const rejected = ({ state }: { state: string }) => state === "rejected";
 
+// Schedules or releases with the drafts chosen undone, by their own fields' keys, their values in
+// added columns put back too.
+const undoing =
+  (ownKeys: readonly string[]) =>
+  <Rec extends CellRecord>(
+    records: readonly Rec[],
+    undone: (draft: NonNullable<Rec["draft"]>) => boolean,
+  ): Rec[] =>
+    withDraftsUndone(records, undone, (each) => liveRecordsOf(each, ownKeys));
+
+const undoStreams = undoing(["name", "retired", "endsOn"]);
+const undoReleases = undoing([
+  "name",
+  "firstCycle",
+  "lastCycle",
+  "shipsOn",
+  "colour",
+  "note",
+]);
+
 // Every stream as it is live, without drafts, as Live only shows them.
 export const liveStreams = (
   streams: readonly ReleaseStream[],
 ): ReleaseStream[] =>
-  undoDrafts(streams, everyDraft).map((stream) => ({
+  undoStreams(streams, everyDraft).map((stream) => ({
     ...stream,
     patterns: undoDrafts(stream.patterns, everyDraft),
     cycles: stream.liveCycles ?? stream.cycles,
-    releases: undoDrafts(stream.releases, everyDraft),
+    releases: undoReleases(stream.releases, everyDraft),
   }));
 
 // The streams as their drafts will make them once approved, as Drafts applied shows them: rejected
@@ -351,11 +389,37 @@ export const liveStreams = (
 export const draftedStreams = (
   streams: readonly ReleaseStream[],
 ): ReleaseStream[] =>
-  withoutRemovals(undoDrafts(streams, rejected)).map((stream) => ({
+  withoutRemovals(undoStreams(streams, rejected)).map((stream) => ({
     ...stream,
     patterns: withoutRemovals(undoDrafts(stream.patterns, rejected)),
-    releases: withoutRemovals(undoDrafts(stream.releases, rejected)),
+    releases: withoutRemovals(undoReleases(stream.releases, rejected)),
   }));
+
+// The schedules' data with the columns added to Releases changed.
+export const withReleaseColumns = (
+  data: ReleaseStreams,
+  change: (columns: PlanColumns) => Partial<PlanColumns>,
+): ReleaseStreams => ({
+  ...data,
+  releaseColumns: { ...data.releaseColumns, ...change(data.releaseColumns) },
+});
+
+// The schedules' data with a release's values in added columns changed, as shown before it's saved.
+export const withReleaseValues = (
+  data: ReleaseStreams,
+  id: string,
+  change: CellChange,
+): ReleaseStreams => ({
+  ...data,
+  streams: data.streams.map((stream) => ({
+    ...stream,
+    releases: stream.releases.map((release) =>
+      release.id === id
+        ? { ...release, ...withCellChange(release, change) }
+        : release,
+    ),
+  })),
+});
 
 // The columns added to the two tables sent with the schedules.
 export const columnsWithReleases = ({

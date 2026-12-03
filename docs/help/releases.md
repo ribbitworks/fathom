@@ -80,6 +80,25 @@ A release's and a schedule's panel shows its key under its name, such as **#RELE
 
 You're done when the release's panel opens, with a dot before its name until its draft is approved.
 
+If your organization added columns to **Releases**, fill them in under **Columns**. Those that are required must have a value.
+
+### Add a Column to Releases
+
+You can add your own columns to **Releases** if your role edits features and releases, and sees people, such as the Product Manager's. Everyone who sees releases sees them.
+
+1. Select the **Releases** tab.
+1. Select **New column**, at the right of the page's heading.
+1. Type the column's **Name**.
+1. Choose its **Type**, and whatever else it asks for. See [Features](features.md#add-a-column) for each.
+1. To make sure every release has a value in it, tick **Required**. A **Note** or **Checkbox** column can't be required.
+1. Select **Add column**.
+
+To fill in the new column, open a release, then select the pencil beside the column's name, under **Columns**. You can do that straight away, before the column is approved. Approving a release with a value in the column approves the column too.
+
+To change or remove a column later, select its heading, then **Edit column…**. The same menu has **Copy link**, which copies a link that opens the column on **Releases**.
+
+You're done when the new column shows in the table, with a hollow dot until you publish it.
+
 ### Change or Remove a Release
 
 To change a release:
@@ -88,6 +107,8 @@ To change a release:
 1. Select the pencil beside **Release**, **Ships on**, **Cycles** or **Colour**.
 1. Make the change.
 1. Select **Save**.
+
+To change a value under **Columns**, select its pencil, make the change in its place, and press Enter.
 
 To remove a release:
 

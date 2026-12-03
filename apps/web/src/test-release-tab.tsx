@@ -51,7 +51,7 @@ export async function openPage(
     answers = {},
   }: {
     path?: string;
-    can?: { canEditReleases?: boolean };
+    can?: Parameters<typeof streamsAnswer>[1];
     answers?: Answers;
   } = {},
 ) {
@@ -70,7 +70,7 @@ export async function openRelease(
   shown: ReleaseStream[],
   options: {
     path?: string;
-    can?: { canEditReleases?: boolean };
+    can?: Parameters<typeof streamsAnswer>[1];
     answers?: Answers;
   } = {},
 ) {

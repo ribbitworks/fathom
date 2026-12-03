@@ -3,11 +3,15 @@
 // What each tab of the Releases page draws around its table: the shared table, with the timeline of
 // the schedules its rows show above it.
 
-import type { ReleaseStream } from "@fathom/shared";
+import type { PlanColumns, ReleaseStream } from "@fathom/shared";
 import type { ReactNode } from "react";
 import classes from "./pages.module.css";
 import { RecordGrid } from "./record-grid.tsx";
-import type { GridRecord } from "./record-table.ts";
+import type {
+  GridRecord,
+  LinkedColumn,
+  RecordActions,
+} from "./record-table.ts";
 import type { LayerRecord, ReleaseLayerForm } from "./release-layer.tsx";
 import { TableTips } from "./table-tips.tsx";
 import { releaseLayerRange } from "./timeline.ts";
@@ -19,6 +23,18 @@ export const releasesTimelineZoomKey = "fathom-releases-timeline-zoom";
 type GridProps<Rec extends GridRecord> = Parameters<
   typeof RecordGrid<Rec, never, undefined>
 >[0];
+
+// The columns added to a tab's table, and what those who may set them up do to them.
+export interface AddedToTable {
+  added: PlanColumns;
+  canEdit: boolean;
+  actions: Pick<
+    RecordActions<GridRecord, never, undefined>,
+    "editColumn" | "removeColumn" | "discardColumn" | "resubmitColumn"
+  >;
+  // One a link opens the menu of, if any.
+  linked: LinkedColumn | undefined;
+}
 
 export function ReleasesTabTable<Rec extends GridRecord>({
   empty,

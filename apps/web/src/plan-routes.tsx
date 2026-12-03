@@ -75,6 +75,7 @@ const cycleIdLength =
 const releasesSearch = viewSearchSchema.extend({
   tab: releasesTabSchema.optional().catch(undefined),
   open: z.string().max(cycleIdLength).optional().catch(undefined),
+  column: linkedColumnSearch,
   shipped: shownChoiceSchema.optional().catch(undefined),
   past: shownChoiceSchema.optional().catch(undefined),
   later: shownChoiceSchema.optional().catch(undefined),
@@ -139,8 +140,10 @@ export const releasesRoute = createRoute({
       open,
       note,
       tableNote,
+      column,
       ...search
     } = releasesRoute.useSearch();
+    const linkedColumn = useLinkedColumn(column, navigate, tab === "releases");
     const notes = { note, tableNote };
     const kept = { tab: tab === "releases" ? undefined : tab, open };
     return (
@@ -192,6 +195,8 @@ export const releasesRoute = createRoute({
             }
           : {})}
         approves={approvableKinds(permissions)}
+        permissions={permissions}
+        linkedColumn={linkedColumn}
         // The tab is always one of the fixed tabs.
         // eslint-disable-next-line security/detect-object-injection
         canShareViews={sharesViews(releasesTabTables[tab], permissions)}

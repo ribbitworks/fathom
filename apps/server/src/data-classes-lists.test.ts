@@ -513,7 +513,7 @@ describe("a column's class", () => {
     const response = await move(`/api/columns/${id}/class`, "personal");
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(
-      "Everyone who sees the plan sees columns on Features, so they stay General",
+      "Everyone who sees Features sees its columns, so they stay General",
     );
   });
 

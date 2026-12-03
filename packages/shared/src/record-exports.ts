@@ -180,7 +180,6 @@ export {
   type FieldRequest,
   type NewList,
   newListSchema,
-  canBeRequired,
   type ColumnTable,
   columnTables,
   type PlanTable,
@@ -317,6 +316,7 @@ export {
   viewPageSchema,
 } from "./last-views.ts";
 export {
+  canBeRequiredOn,
   columnTablePolicies,
   editsColumnsOf,
   firstLinkedTables,

@@ -384,7 +384,7 @@ describe("a column on Activities", () => {
 
     expect(response.statusCode).toBe(400);
     expect(errorOf(response)).toBe(
-      "Everyone who sees the plan sees columns on Activities, so choose a General list or visibility",
+      "Everyone who sees Activities sees its columns, so choose a General list or visibility",
     );
   });
 

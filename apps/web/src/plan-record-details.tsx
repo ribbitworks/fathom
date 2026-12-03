@@ -29,11 +29,7 @@ import {
   projectDateColumn,
   projectDateColumns,
 } from "./project-grids.tsx";
-import {
-  type PlanRecord,
-  type PlanTab,
-  streamOfReleaseGroup,
-} from "./projects.ts";
+import { type PlanTab, streamOfReleaseGroup } from "./projects.ts";
 import {
   inUnitsWords,
   RecordLinkList,
@@ -45,7 +41,7 @@ import {
 } from "./record-details.tsx";
 import { inViewUnits } from "./grid-columns.tsx";
 import { heldBack } from "./grid-drafts.ts";
-import type { Column, ColumnGroup } from "./record-table.ts";
+import type { Column, ColumnGroup, GridRecord } from "./record-table.ts";
 import {
   changeId,
   type Editing,
@@ -127,6 +123,9 @@ const linkedPages = new Map<string, (follow: Follow, id: string) => void>([
   ],
 ]);
 
+// A record as its details need it, whatever its kind.
+type NamedRecord = GridRecord & { name: string };
+
 // A record's values, as its table shows them, each changed in place as in its cell by those who may.
 export function PlanRecordDetails({
   columns,
@@ -141,11 +140,12 @@ export function PlanRecordDetails({
 }: {
   columns: readonly Column<never, PlanChange>[];
   units: Pick<View, "units" | "places">;
-  record: PlanRecord;
+  record: NamedRecord;
   // The record's draft, whatever the Draft view, which decides how its marks show.
-  ownDraft: PlanRecord["draft"] | undefined;
+  ownDraft: GridRecord["draft"];
   canEdit: boolean;
-  follow: Follow;
+  // Absent where no column names other records.
+  follow?: Follow | undefined;
   onChange: (change: PlanChange) => void;
   // The parts its details are shown in, any column none names in a last part of its own; or one
   // list of its columns, in the table's order.
@@ -240,11 +240,11 @@ function DetailRow({
   column: Column<never, PlanChange>;
   // The units and decimal places the table shows its columns in.
   units: Pick<View, "units" | "places">;
-  record: PlanRecord;
+  record: NamedRecord;
   value: CellValue;
-  ownDraft: PlanRecord["draft"] | undefined;
+  ownDraft: GridRecord["draft"];
   editing: Editing | undefined;
-  follow: Follow;
+  follow: Follow | undefined;
 }) {
   const draft =
     ownDraft?.action === "changed" &&
@@ -252,11 +252,17 @@ function DetailRow({
     column.marksParts !== true
       ? ownDraft
       : undefined;
-  const linkedPage =
+  const page =
     linkedPages.get(column.key) ??
     (column.linksTo === undefined
       ? undefined
       : linkedTablePages[column.linksTo]);
+  const linkedPage =
+    follow &&
+    page &&
+    ((id: string) => {
+      page(follow, id);
+    });
   const also = inUnitsWords(column, units, record);
   const show = useDraftView();
   // A list of records, those naming this one or those its own field names, shows as the Draft
@@ -276,7 +282,7 @@ function DetailRow({
             id: part.record.id,
             name: <RecordName record={part.record} />,
             onShow: () => {
-              linkedPage(follow, part.record.id);
+              linkedPage(part.record.id);
             },
             around: (link) => (
               <NamerName part={part} live={show === "live"}>
@@ -291,7 +297,7 @@ function DetailRow({
         column={column}
         ids={value}
         onShow={(id) => {
-          linkedPage(follow, id);
+          linkedPage(id);
         }}
       />
     ) : also !== undefined ? (

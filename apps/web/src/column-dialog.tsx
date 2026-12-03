@@ -4,7 +4,7 @@
 
 import {
   calculationProblem,
-  canBeRequired,
+  canBeRequiredOn,
   classNames,
   type ColumnTable,
   columnTablePolicies,
@@ -284,7 +284,7 @@ export function ColumnDialog({
                 ...(type === "record"
                   ? { linkedTable, multiple }
                   : { multiple: false }),
-                required: canBeRequired(type) && required,
+                required: canBeRequiredOn(table, type) && required,
                 ...(type === "duration" ? { unit } : {}),
                 ...(calculation === undefined ? {} : { calculation }),
               }
@@ -464,7 +464,7 @@ export function ColumnDialog({
             />
           </>
         )}
-        {canBeRequired(type) && (
+        {canBeRequiredOn(table, type) && (
           <Checkbox
             label="Required"
             checked={required}

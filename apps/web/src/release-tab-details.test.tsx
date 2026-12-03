@@ -16,6 +16,7 @@ import {
   streamId,
 } from "./test-releases.ts";
 import {
+  noPlanColumns,
   bodyOf,
   detailRow,
   detailValue,
@@ -42,6 +43,7 @@ import {
   searchOf,
   chooseRowAction,
 } from "./test-release-tab.tsx";
+import { noRecordActions } from "./record-table.ts";
 
 setUpEachTest();
 
@@ -252,6 +254,13 @@ describe("a release's note", () => {
       const shown = (open: string) => (
         <MantineProvider theme={testTheme}>
           <ReleasesTable
+            columns={{
+              added: noPlanColumns,
+              canEdit: false,
+              actions: noRecordActions(),
+              linked: undefined,
+            }}
+            onValue={vi.fn()}
             streams={inStream(release, two)}
             day="2027-02-15"
             view={emptyView}

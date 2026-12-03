@@ -282,7 +282,7 @@ describe("the Drafts page", () => {
     ).toContain("| Features and releases |");
   });
 
-  it("lists drafts of columns on Releases and Schedules, and of values in them without naming the values", async () => {
+  it("lists drafts of columns on Releases and Schedules, and of values in them", async () => {
     serverAnswers({
       "GET /api/session": session(["configuration:view", "people:view"]),
       "GET /api/people": peopleWith([]),
@@ -292,9 +292,10 @@ describe("the Drafts page", () => {
       "GET /api/release-streams": streamsAnswer(
         [
           fictionalStream({
-            draft: recordDraft({
+            numbers: { f8: 12 },
+            draft: featureDraft({
               changed: ["name", "f8"],
-              live: { name: "Majors" },
+              live: { name: "Majors", numbers: { f8: 10 } },
             }),
           }),
         ],
@@ -312,7 +313,7 @@ describe("the Drafts page", () => {
     });
     renderApp("/drafts?tab=all");
     expect(await entries()).toEqual([
-      "Fictional Majors, Draft | Changed | Waiting | Name from Majors to Fictional Majors | Schedule | The plan or configuration | Fictional Editor | Oct 30, 2026 | ",
+      "Fictional Majors, Draft | Changed | Waiting | Name from Majors to Fictional Majors; Fictional Budget from 10 to 12 | Schedule | The plan or configuration | Fictional Editor | Oct 30, 2026 | ",
       "Fictional Risk on Releases, Draft: added | Added | Waiting |  | Column | Features and releases | Fictional Editor | Oct 30, 2026 | ",
       "Fictional Budget on Schedules, Draft: added | Added | Waiting |  | Column | The plan or configuration | Fictional Editor | Oct 30, 2026 | ",
     ]);
