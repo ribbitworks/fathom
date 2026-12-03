@@ -8,11 +8,13 @@ import {
   canBeRequired,
   columnTableOf,
   editsColumnsOf,
+  editsColumnsWith,
   fieldRequestSchema,
   firstLinkedTables,
   type LinkedTable,
   linkedTableSchema,
   seesColumnOf,
+  seesColumnTable,
   seesLinkedTable,
   fieldTypeSchema,
   newListSchema,
@@ -22,6 +24,7 @@ import {
 } from "./people.ts";
 import {
   type Permission,
+  permissionSchema,
   roleSchema,
   startingRoles,
   withImplied,
@@ -52,13 +55,50 @@ describe("columnTableOf", () => {
   );
 });
 
+describe("seesColumnTable", () => {
+  it.each([
+    ["people", "people:view"],
+    ["features", "features:view"],
+    ["activities", "features:view"],
+    ["proposals", "plan:view"],
+  ] as const)("shows %s with %s and no other permission", (table, shows) => {
+    expect(
+      permissionSchema.options.filter((permission) =>
+        seesColumnTable([permission], table),
+      ),
+    ).toEqual([shows]);
+  });
+});
+
+describe("editsColumnsWith", () => {
+  const either = ["plan:edit", "configuration:edit"] as const;
+
+  it.each([
+    [["plan:edit", "people:view"], true],
+    [["configuration:edit", "people:view"], true],
+    [["plan:edit", "configuration:edit"], false],
+    [["people:view"], false],
+    [["features:edit", "people:view"], false],
+  ] as const)(
+    "where either of two permissions edits, with %j, is %s",
+    (permissions, expected) => {
+      expect(editsColumnsWith(permissions, either)).toBe(expected);
+    },
+  );
+});
+
 describe("editsColumnsOf", () => {
   it.each([
     ["people", ["people:edit", "people:view"], true],
+    ["people", ["people:edit"], false],
+    ["people", ["people:view"], false],
     ["people", ["configuration:edit", "people:view"], false],
     ["features", ["features:edit", "people:view"], true],
     ["features", ["features:edit"], false],
     ["features", ["configuration:edit", "people:view"], false],
+    ["activities", ["features:edit", "people:view"], true],
+    ["activities", ["features:edit"], false],
+    ["activities", ["plan:edit", "people:view"], false],
     ["proposals", ["plan:edit", "people:view"], true],
     ["proposals", ["plan:edit"], false],
     ["proposals", ["features:edit", "people:view"], false],

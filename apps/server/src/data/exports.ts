@@ -17,7 +17,12 @@ import {
   isFixedClassTable,
   seesEmployment,
 } from "@fathom/shared";
-import { type Actor, requirePermission, seesSensitivity } from "../access.ts";
+import {
+  type Actor,
+  requireAnyPermission,
+  requirePermission,
+  seesSensitivity,
+} from "../access.ts";
 import { BadRequestError, ConflictError, ForbiddenError } from "../errors.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { seesLinksTo } from "./column-types.ts";
@@ -97,7 +102,7 @@ export async function recordExport(
   // The table is one of the typed tables, each a key of the policies.
   // eslint-disable-next-line security/detect-object-injection
   const policy = columnTablePolicies[table];
-  requirePermission(actor, policy.viewNeeds);
+  requireAnyPermission(actor, policy.readWith);
   // A table whose data is all General holds nothing to record.
   if (policy.generalOnly) return { recorded: false };
   // The columns drafted to be added that the actor sees are exported too, and every class is read

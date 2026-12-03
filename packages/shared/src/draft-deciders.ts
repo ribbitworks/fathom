@@ -26,7 +26,7 @@ import {
   type DraftKind,
   draftKinds,
 } from "./drafts.ts";
-import { columnTablePolicies } from "./people.ts";
+import { columnSight, columnTablePolicies } from "./people.ts";
 import { eitherOf } from "./words.ts";
 
 // The kinds a column's table decides: a column, and a list or choice made with one.
@@ -36,10 +36,6 @@ type TableKind = (typeof tableKinds)[number];
 
 const byTable = (kind: DraftKind): kind is TableKind =>
   (tableKinds as readonly DraftKind[]).includes(kind);
-
-// What deciding a column, list or choice also needs: the sight of people that General lists and
-// columns take, since their values are people's details.
-const tableSight: Permission = "people:view";
 
 // A draft as deciding it needs: its kind, with, for a column, its table, absent for one recorded
 // before columns had tables, and, for a list or choice made with a column, that column's table, and
@@ -51,7 +47,7 @@ export interface Decided {
 }
 
 const sightOf = ({ kind, sight = [] }: Decided): Permission[] => [
-  ...(byTable(kind) ? [tableSight] : []),
+  ...(byTable(kind) ? [columnSight] : []),
   ...sight,
 ];
 
@@ -97,12 +93,12 @@ export const decidersOf = ({
   table,
 }: Decided): readonly [ApprovePermission, ...ApprovePermission[]] => {
   if (kind === "field") {
-    return [columnTablePolicies[columnTableOf(table)].approveNeeds];
+    return columnTablePolicies[columnTableOf(table)].approveWith;
   }
   return table !== undefined && byTable(kind)
     ? // The table is always one of the fixed tables.
       // eslint-disable-next-line security/detect-object-injection
-      [columnTablePolicies[table].approveNeeds]
+      columnTablePolicies[table].approveWith
     : // The kind is always one of the fixed list.
       // eslint-disable-next-line security/detect-object-injection
       approvePermissions[kind];
