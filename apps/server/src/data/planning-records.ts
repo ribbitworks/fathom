@@ -21,14 +21,13 @@ import { type Recorded, same } from "./draft-records.ts";
 import { checkTeamsForFeatures } from "./feature-team-removals.ts";
 import {
   askedColumnValues,
-  checkedValues,
   choicesAskedFor,
-  refuseUnfilled,
+  columnValuesOf,
   valuesOf,
 } from "./person-fields.ts";
 import { keptNote } from "./records.ts";
 import { text } from "./reporting.ts";
-import { valueField } from "./values.ts";
+import { type ColumnInfo, valueField } from "./values.ts";
 
 type PlanningRequest = FeatureRequest | ActivityRequest;
 
@@ -112,25 +111,48 @@ async function optionalChoice(
   return asked;
 }
 
-// What the values a request gives records of a table of the plan are checked against, read once for
+// What the values requests give records of a table of the plan are checked against, read once for
 // all of them: the table's columns, live or drafted to be added as the editor sees them, and the
-// choices they name, with the transaction that checks the records they link to, the editor, who may
-// link only to tables they see, and the built-in choices the records name.
-export async function columnReads(
+// choices the requests name, worked out from the columns, with the transaction that checks the
+// records they link to, the editor, who may link only to tables they see, and the built-in choices
+// the records name.
+export async function columnReadsFor(
+  transaction: Transaction,
+  editor: Actor,
+  table: PlanTable,
+  requestsOf: (columns: readonly ColumnInfo[]) => readonly ValuesRequest[],
+) {
+  const reader: Reader = transaction;
+  const columns = await columnsWithAdded(
+    transaction,
+    editor.user.id,
+    true,
+    table,
+  );
+  return {
+    reader,
+    editor,
+    columns,
+    known: await choicesAskedFor(
+      transaction,
+      editor.user.id,
+      requestsOf(columns),
+    ),
+    choices: choiceReads(transaction),
+    // Refuses a feature team that can't be chosen, each read once however many records name it.
+    team: readOnce((teamId: string | null) =>
+      checkTeamsForFeatures(transaction, [teamId], editor.user.id),
+    ),
+  };
+}
+
+// The same for the requests given.
+export const columnReads = (
   transaction: Transaction,
   editor: Actor,
   table: PlanTable,
   requests: readonly ValuesRequest[],
-) {
-  const reader: Reader = transaction;
-  return {
-    reader,
-    editor,
-    columns: await columnsWithAdded(transaction, editor.user.id, true, table),
-    known: await choicesAskedFor(transaction, editor.user.id, requests),
-    choices: choiceReads(transaction),
-  };
-}
+) => columnReadsFor(transaction, editor, table, () => requests);
 
 export type ColumnReads = Awaited<ReturnType<typeof columnReads>>;
 
@@ -140,9 +162,10 @@ export type ColumnReads = Awaited<ReturnType<typeof columnReads>>;
 export const columnValuesAsked = (
   { reader, editor, columns, known }: ColumnReads,
   request: ValuesRequest,
-  current?: Recorded,
+  current: Recorded | undefined,
+  before: Recorded | undefined,
 ): Promise<Recorded> =>
-  askedColumnValues(reader, editor, columns, known, request, current);
+  askedColumnValues(reader, editor, columns, known, request, current, before);
 
 // What the features or activities a request makes are checked against, read once for all of them:
 // their feature teams, and what their values are checked against.
@@ -150,7 +173,7 @@ export async function planningReads(
   transaction: Transaction,
   editor: Actor,
   table: "features" | "activities",
-  requests: readonly PlanningRequest[],
+  requests: readonly (ValuesRequest & Pick<PlanningRequest, "featureTeamId">)[],
 ): Promise<ColumnReads> {
   await checkTeamsForFeatures(
     transaction,
@@ -167,30 +190,10 @@ export async function planningRecord(
   request: PlanningRequest,
   current?: Recorded,
 ): Promise<Recorded> {
-  const { choices } = reads;
   return {
-    ...(await columnValuesAsked(reads, request, current)),
+    ...(await columnValuesAsked(reads, request, current, current)),
     name: request.name,
-    statusId: await choices.status(
-      "feature-statuses",
-      request.statusId,
-      current?.statusId,
-    ),
-    priorityId: await choices.optional(
-      "feature-priorities",
-      request.priorityId,
-      current?.priorityId,
-    ),
-    sizeId: await choices.optional(
-      "feature-sizes",
-      request.sizeId,
-      current?.sizeId,
-    ),
-    riskId: await choices.optional(
-      "feature-risks",
-      request.riskId,
-      current?.riskId,
-    ),
+    ...(await planningChoices(reads, request, current)),
     neededBy: request.neededBy,
     estimateHours: request.estimateHours,
     featureTeamId: request.featureTeamId,
@@ -199,58 +202,91 @@ export async function planningRecord(
   };
 }
 
-// The built-in list each planning field chooses from.
-const planningChoices = {
-  statusId: "feature-statuses",
-  priorityId: "feature-priorities",
-  sizeId: "feature-sizes",
-  riskId: "feature-risks",
-} as const satisfies Readonly<Record<string, BuiltInList>>;
+// A feature's or an activity's built-in choices, as asked: each offered, or the one it had; a
+// status not asked for is the one it had, or the first it can start in.
+async function planningChoices(
+  { choices }: ColumnReads,
+  asked: {
+    statusId?: string | undefined;
+    priorityId: string | null;
+    sizeId: string | null;
+    riskId: string | null;
+  },
+  had: Recorded | undefined,
+) {
+  return {
+    statusId: await choices.status(
+      "feature-statuses",
+      asked.statusId,
+      had?.statusId,
+    ),
+    priorityId: await choices.optional(
+      "feature-priorities",
+      asked.priorityId,
+      had?.priorityId,
+    ),
+    sizeId: await choices.optional("feature-sizes", asked.sizeId, had?.sizeId),
+    riskId: await choices.optional("feature-risks", asked.riskId, had?.riskId),
+  };
+}
 
-// Refuses a record of a table of the plan as a draft makes it, against the record before it, as a
-// fresh change to it is refused: a feature team that can't be chosen, a choice not offered unless
-// the record had it, or a column it must fill left empty.
-export async function checkPlanningDraft(
-  transaction: Transaction,
-  editor: Actor,
-  table: PlanTable,
+// The values a change to a record asks for, as a request would name them: the choices and linked
+// records of each column it changes, those whose checks read the data. The rest it keeps.
+export function askedOfDraft(
+  columns: readonly ColumnInfo[],
+  after: Recorded,
+  before: Recorded | undefined,
+): ValuesRequest {
+  const changed = (type: string) =>
+    columns.filter(
+      (column) =>
+        column.type === type &&
+        !same(after[valueField(column.id)], before?.[valueField(column.id)]),
+    );
+  const values = valuesOf(after);
+  const linked = new Map(Object.entries(columnValuesOf(after).linked));
+  return {
+    values: Object.fromEntries(
+      changed("choice").map(({ id }) => [id, values.get(id) ?? []]),
+    ),
+    linked: Object.fromEntries(
+      changed("record").map(({ id }) => [id, linked.get(id) ?? []]),
+    ),
+  };
+}
+
+// Refuses a record of a table of the plan's values in its added columns as a change makes them,
+// against the record before it, as columnValuesAsked refuses a request's.
+export async function checkPlanColumns(
+  reads: ColumnReads,
   after: Recorded,
   before: Recorded | undefined,
 ): Promise<void> {
-  // The fields are the record's own, named here or by its columns.
-  /* eslint-disable security/detect-object-injection */
-  const changed = (field: string) => !same(after[field], before?.[field]);
-  if (changed("featureTeamId")) {
-    await checkTeamsForFeatures(
-      transaction,
-      [text(after.featureTeamId)],
-      editor.user.id,
-    );
-  }
-  for (const [field, list] of Object.entries(planningChoices)) {
-    const chosen = after[field];
-    if (typeof chosen === "string" && changed(field)) {
-      await checkBuiltInChoice(transaction, list, chosen, before?.[field]);
-    }
-  }
-  const columns = await columnsWithAdded(
-    transaction,
-    editor.user.id,
-    true,
-    table,
+  await columnValuesAsked(
+    reads,
+    askedOfDraft(reads.columns, after, before),
+    after,
+    before,
   );
-  const values = valuesOf(after);
-  const asked = Object.fromEntries(
-    columns
-      .filter(({ id, type }) => type === "choice" && changed(valueField(id)))
-      .map(({ id }) => [id, values.get(id) ?? []]),
+}
+
+// Refuses a feature or an activity as a change makes it, against the record before it, as
+// planningReads and planningRecord refuse a request: its feature team, built-in choices and values.
+export async function checkPlanningDraft(
+  reads: ColumnReads,
+  after: Recorded,
+  before: Recorded | undefined,
+): Promise<void> {
+  await reads.team(text(after.featureTeamId));
+  await planningChoices(
+    reads,
+    {
+      statusId: String(after.statusId),
+      priorityId: text(after.priorityId),
+      sizeId: text(after.sizeId),
+      riskId: text(after.riskId),
+    },
+    before,
   );
-  /* eslint-enable security/detect-object-injection */
-  checkedValues(
-    columns,
-    await choicesAskedFor(transaction, editor.user.id, [{ values: asked }]),
-    asked,
-    before === undefined ? undefined : valuesOf(before),
-  );
-  refuseUnfilled(editor, columns, after);
+  await checkPlanColumns(reads, after, before);
 }

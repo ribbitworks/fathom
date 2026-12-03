@@ -476,6 +476,8 @@ const checkedNumbers = (
 
 // A record's values in the columns given: those a request names replace those it has, each checked
 // against its column, given the choices asked for, and every required column must then hold one.
+// A choice is offered unless the record before the change had it, as given apart from the version
+// its other values are kept from.
 export async function askedColumnValues(
   reader: Reader,
   editor: Pick<Actor, "permissions">,
@@ -485,8 +487,9 @@ export async function askedColumnValues(
     values?: Readonly<Record<string, readonly string[]>> | undefined;
   },
   current: Recorded | undefined,
+  before: Recorded | undefined,
 ): Promise<Recorded> {
-  const had = current === undefined ? undefined : valuesOf(current);
+  const had = before === undefined ? undefined : valuesOf(before);
   const chosen = checkedValues(columns, known, request.values ?? {}, had);
   const kept = Object.fromEntries(
     Object.entries(current ?? {}).filter(
@@ -505,7 +508,7 @@ export async function askedColumnValues(
 }
 
 // Refuses a record with no value in a column that must be filled in, of those the editor sees.
-export function refuseUnfilled(
+function refuseUnfilled(
   editor: Pick<Actor, "permissions">,
   columns: readonly ColumnInfo[],
   record: Recorded,
