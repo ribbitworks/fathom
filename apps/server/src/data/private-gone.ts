@@ -3,25 +3,24 @@
 // Discarding everyone's private changes to records that go away, by an approval, a publish or an
 // undo, each as its maker's own withdrawal. Part of the data access layer.
 
-import { type DataClasses, draftKey } from "@fathom/shared";
+import {
+  type DataClasses,
+  type DraftKind,
+  draftKey,
+  type RecordType,
+} from "@fathom/shared";
 import {
   allocations,
-  changes,
-  changeSets,
   drafts,
   inChunks,
   listItems,
   privateChanges,
-  type ChangeRecord,
-  recordChanges,
 } from "@fathom/db";
 import { and, eq, inArray, ne, or, type SQL, sql } from "drizzle-orm";
-import { type StoredChange, type Transaction } from "./changes.ts";
-import { storedKind } from "./change-set-kinds.ts";
+import { type Transaction } from "./changes.ts";
 import { fieldExists } from "./column-state.ts";
 import { type Draft } from "./draft-records.ts";
-import { chunksByKind, openChangeSets } from "./draft-makers.ts";
-import { madeInOrder } from "./history-order.ts";
+import { chunksByKind } from "./draft-makers.ts";
 import { choiceExists, listExists } from "./list-state.ts";
 import { isRecordType } from "./records.ts";
 import { type RecordsState, stateOf } from "./record-state.ts";
@@ -34,15 +33,22 @@ import {
   type Row,
   type Versions,
 } from "./private-versions.ts";
-import { undone, withdraw } from "./private-withdrawals.ts";
+import { withdraw } from "./private-withdrawals.ts";
+import { partOpenSets } from "./private-set-copies.ts";
+import { reversed } from "./undo-records.ts";
 
 export interface RecordRef {
   recordType: string;
   recordId: string;
 }
 
-// The private changes to a list's order and choices, live or drafted to be added.
+// The private changes to a list's order and choices, live, drafted to be added, or only in a
+// maker's own changes.
 const changesToListsOf = (reader: Transaction, ids: string[]) => [
+  and(
+    eq(privateChanges.recordType, "list-item"),
+    inArray(sql`${privateChanges.fields}->>'listId'`, ids),
+  ),
   and(
     eq(privateChanges.recordType, "choice-order"),
     inArray(privateChanges.recordId, ids),
@@ -75,14 +81,21 @@ const changesToListsOf = (reader: Transaction, ids: string[]) => [
 
 const assignees = new Map<
   string,
-  typeof allocations.personId | typeof allocations.plannedHireId
+  {
+    column: typeof allocations.personId | typeof allocations.plannedHireId;
+    field: "personId" | "plannedHireId";
+  }
 >([
-  ["person", allocations.personId],
-  ["planned-hire", allocations.plannedHireId],
+  ["person", { column: allocations.personId, field: "personId" }],
+  [
+    "planned-hire",
+    { column: allocations.plannedHireId, field: "plannedHireId" },
+  ],
 ]);
 
 // The private changes to records that go away with records of a kind, without a draft of their
-// own: a list's order and choices, and the allocations of a person or planned hire.
+// own: a list's order and choices, and the allocations of a person or planned hire, including those
+// only their maker adds.
 function changesGoingWith(
   reader: Transaction,
   recordType: string,
@@ -95,12 +108,15 @@ function changesGoingWith(
     : [
         and(
           eq(privateChanges.recordType, "allocation"),
-          inArray(
-            privateChanges.recordId,
-            reader
-              .select({ id: sql`${allocations.id}::text` })
-              .from(allocations)
-              .where(inArray(assignee, ids)),
+          or(
+            inArray(
+              privateChanges.recordId,
+              reader
+                .select({ id: sql`${allocations.id}::text` })
+                .from(allocations)
+                .where(inArray(assignee.column, ids)),
+            ),
+            inArray(sql`${privateChanges.fields}->>${assignee.field}`, ids),
           ),
         ),
       ];
@@ -108,31 +124,65 @@ function changesGoingWith(
 
 const added = (draft: Draft | undefined) => draft?.action === "created";
 
+// Whether a record of each kind but the plan's records is there for everyone else, by its id.
+const existsOfKind: Record<
+  Exclude<DraftKind, RecordType>,
+  (versions: Versions, id: string) => boolean
+> = {
+  person: ({ people }, id) =>
+    people.live.has(id) || added(people.theirs.get(id)),
+  "planned-hire": ({ hires }, id) =>
+    hires.live.has(id) || added(hires.theirs.get(id)),
+  "feature-team": ({ teams }, id) =>
+    teams.live.has(id) || added(teams.theirs.get(id)),
+  list: ({ theirs }, id) => listExists(theirs.lists, id),
+  "choice-order": ({ theirs }, id) => listExists(theirs.lists, id),
+  "list-item": ({ theirs }, id) => choiceExists(theirs.lists, id),
+  field: ({ theirs }, id) => fieldExists(theirs.columns, id),
+};
+
+const existsOf = new Map<string, (versions: Versions, id: string) => boolean>(
+  Object.entries(existsOfKind),
+);
+
 // Whether the record a private change is to is there for everyone else: live, or added by a
-// published draft, even while a published draft waits to remove it.
+// published draft, even while a published draft waits to remove it. A row of a kind Fathom no
+// longer has is there for nobody.
 export function existsFor(versions: Versions, row: Row): boolean {
   const id = row.recordId;
-  const { lists, columns } = versions.theirs;
   if (isRecordType(row.recordType)) {
     const kind = stateOf(versions.records.theirs, row.recordType);
     return kind.live.has(id) || added(kind.drafts.get(id));
   }
-  if (row.recordType === "person") {
-    return (
-      versions.people.live.has(id) || added(versions.people.theirs.get(id))
-    );
-  }
-  if (row.recordType === "planned-hire") {
-    return versions.hires.live.has(id) || added(versions.hires.theirs.get(id));
-  }
-  if (row.recordType === "feature-team") {
-    return versions.teams.live.has(id) || added(versions.teams.theirs.get(id));
-  }
-  if (row.recordType === "list" || row.recordType === "choice-order") {
-    return listExists(lists, id);
-  }
-  if (row.recordType === "list-item") return choiceExists(lists, id);
-  return fieldExists(columns, id);
+  return existsOf.get(row.recordType)?.(versions, id) ?? false;
+}
+
+// The record a row's record goes away with, for a choice or an allocation: its list, or its person
+// or planned hire.
+function parentOf(row: Row): Row | undefined {
+  const named = (id: unknown) => (typeof id === "string" ? id : undefined);
+  const { listId, personId, plannedHireId } = row.fields;
+  const parent =
+    row.recordType === "list-item"
+      ? { recordType: "list", recordId: named(listId) }
+      : row.recordType === "allocation"
+        ? named(personId) === undefined
+          ? { recordType: "planned-hire", recordId: named(plannedHireId) }
+          : { recordType: "person", recordId: named(personId) }
+        : undefined;
+  return parent?.recordId === undefined
+    ? undefined
+    : { ...row, recordType: parent.recordType, recordId: parent.recordId };
+}
+
+// Whether a row's record went between the versions before and now: it was there for everyone else
+// and isn't, or only its maker adds it and the record it goes with went.
+export function wentAway(before: Versions, now: Versions, row: Row): boolean {
+  if (existsFor(before, row)) return !existsFor(now, row);
+  const parent = parentOf(row);
+  return (
+    parent !== undefined && existsFor(before, parent) && !existsFor(now, parent)
+  );
 }
 
 // The versions everyone else saw, with no published draft removing the records given, so taking
@@ -232,8 +282,8 @@ export type PrivateBefore = ReadonlyMap<
   { all: Row[]; versions: Versions }
 >;
 
-// Reads, before the records given go, the private changes of everyone but except who changes any
-// of them, or any record that may go with them.
+// Reads, before the records given go, the private changes of everyone, but the user excepted, who
+// changes any of them, or any record that may go with them.
 export async function readPrivateBefore(
   transaction: Transaction,
   going: readonly RecordRef[],
@@ -275,92 +325,6 @@ export async function readPrivateBefore(
   return makers;
 }
 
-// A change as the history stores it, to record again: as a copy, or undone.
-const asRecorded = (change: StoredChange): ChangeRecord => ({
-  recordType: change.recordType,
-  recordId: change.recordId,
-  action: change.action,
-  field: change.field,
-  tier: change.tier,
-  oldValue: change.oldValue,
-  newValue: change.newValue,
-  draft: change.draft,
-});
-
-// Copies, at its time and role, each of the user's open change sets that changed both a record gone
-// and another: its changes to records gone, which the withdrawal closes, and the rest, published as
-// they would have been. The history can't be changed to part the change set, which, open when the
-// withdrawal is made, is then never published nor shown, so nobody else sees what went.
-async function partOpenSets(
-  transaction: Transaction,
-  userId: string,
-  gone: readonly Row[],
-): Promise<StoredChange[]> {
-  const goneKeys = new Set(gone.map(changeKey));
-  // Only the change sets that changed a record gone, none when nothing went.
-  const touching = transaction
-    .selectDistinct({ id: changes.changeSetId })
-    .from(changes)
-    .where(
-      or(
-        ...gone.map(({ recordType, recordId }) =>
-          and(
-            eq(changes.recordType, recordType),
-            eq(changes.recordId, recordId),
-          ),
-        ),
-      ),
-    );
-  const rows = await transaction
-    .select({
-      change: changes,
-      kind: changeSets.kind,
-      roleId: changeSets.madeAsRoleId,
-    })
-    .from(changes)
-    .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-    .where(and(openChangeSets(userId), inArray(changes.changeSetId, touching)))
-    .orderBy(...madeInOrder);
-  const sets = new Map<
-    string,
-    {
-      set: (typeof rows)[number];
-      withdrawn: StoredChange[];
-      kept: StoredChange[];
-    }
-  >();
-  const ofGone: StoredChange[] = [];
-  for (const row of rows) {
-    const held = sets.get(row.change.changeSetId) ?? {
-      set: row,
-      withdrawn: [],
-      kept: [],
-    };
-    const key = changeKey(row.change);
-    if (goneKeys.has(key)) {
-      held.withdrawn.push(row.change);
-      ofGone.push(row.change);
-    } else {
-      held.kept.push(row.change);
-    }
-    sets.set(row.change.changeSetId, held);
-  }
-  for (const [setId, { set, withdrawn, kept }] of sets) {
-    if (withdrawn.length === 0 || kept.length === 0) continue;
-    for (const part of [withdrawn, kept]) {
-      await recordChanges(
-        transaction,
-        { userId, roleId: set.roleId },
-        part.map(asRecorded),
-        storedKind(set.kind),
-        true,
-        sql`(SELECT made_at FROM fathom.change_sets WHERE id = ${setId})`,
-      );
-    }
-  }
-  return ofGone;
-}
-
 // Discards each maker's private changes, read before, to records there before and gone now, as
 // their own withdrawal, seen only by them, as the role they last changed one of those records as.
 // A maker is read only for a change to a record going, and withdrawing nothing writes nothing.
@@ -375,9 +339,7 @@ export async function discardPrivateOfGone(
     withdrawing.push({
       userId,
       versions,
-      gone: all.filter(
-        (row) => existsFor(versions, row) && !existsFor(now, row),
-      ),
+      gone: all.filter((row) => wentAway(versions, now, row)),
     });
   }
   // A maker with nothing gone has nothing to withdraw.
@@ -400,10 +362,9 @@ export async function discardPrivateOfGone(
           kind: "gone",
           rows: gone,
           otherwise: (row) =>
-            ofGone
-              .filter((change) => changeKey(change) === changeKey(row))
-              .map((change) => undone({ ...asRecorded(change), draft: true }))
-              .reverse(),
+            reversed(
+              ofGone.filter((change) => changeKey(change) === changeKey(row)),
+            ).map((change) => ({ ...change, draft: true })),
         },
       ],
       classes,

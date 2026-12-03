@@ -1,0 +1,105 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Parting a user's open change sets that changed both a record gone and another into copies, since
+// the change history can only be added to. Part of the data access layer.
+
+import {
+  changes,
+  changeSets,
+  type ChangeRecord,
+  recordChanges,
+} from "@fathom/db";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { type StoredChange, type Transaction } from "./changes.ts";
+import { storedKind } from "./change-set-kinds.ts";
+import { openChangeSets } from "./draft-makers.ts";
+import { madeInOrder } from "./history-order.ts";
+import { changeKey } from "./unpublished-uses.ts";
+import { type Row } from "./private-versions.ts";
+
+// A change as the history stores it, to record again: as a copy, or undone.
+const asRecorded = (change: StoredChange): ChangeRecord => ({
+  recordType: change.recordType,
+  recordId: change.recordId,
+  action: change.action,
+  field: change.field,
+  tier: change.tier,
+  oldValue: change.oldValue,
+  newValue: change.newValue,
+  draft: change.draft,
+});
+
+// Copies, at its time and role, each of the user's open change sets that changed both a record gone
+// and another: its changes to records gone, which the withdrawal closes, and the rest, published as
+// they would have been. The history can't be changed to part the change set, which, open when the
+// withdrawal is made, is then never published nor shown, so nobody else sees what went.
+export async function partOpenSets(
+  transaction: Transaction,
+  userId: string,
+  gone: readonly Row[],
+): Promise<StoredChange[]> {
+  if (gone.length === 0) return [];
+  const goneKeys = new Set(gone.map(changeKey));
+  // Only the change sets that changed a record gone.
+  const touching = transaction
+    .selectDistinct({ id: changes.changeSetId })
+    .from(changes)
+    .where(
+      or(
+        ...gone.map(({ recordType, recordId }) =>
+          and(
+            eq(changes.recordType, recordType),
+            eq(changes.recordId, recordId),
+          ),
+        ),
+      ),
+    );
+  const rows = await transaction
+    .select({
+      change: changes,
+      kind: changeSets.kind,
+      roleId: changeSets.madeAsRoleId,
+    })
+    .from(changes)
+    .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
+    .where(and(openChangeSets(userId), inArray(changes.changeSetId, touching)))
+    .orderBy(...madeInOrder);
+  const sets = new Map<
+    string,
+    {
+      set: (typeof rows)[number];
+      withdrawn: StoredChange[];
+      kept: StoredChange[];
+    }
+  >();
+  const ofGone: StoredChange[] = [];
+  for (const row of rows) {
+    const held = sets.get(row.change.changeSetId) ?? {
+      set: row,
+      withdrawn: [],
+      kept: [],
+    };
+    const key = changeKey(row.change);
+    if (goneKeys.has(key)) {
+      held.withdrawn.push(row.change);
+      ofGone.push(row.change);
+    } else {
+      held.kept.push(row.change);
+    }
+    sets.set(row.change.changeSetId, held);
+  }
+  for (const [setId, { set, withdrawn, kept }] of sets) {
+    if (withdrawn.length === 0 || kept.length === 0) continue;
+    for (const part of [withdrawn, kept]) {
+      await recordChanges(
+        transaction,
+        { userId, roleId: set.roleId },
+        part.map(asRecorded),
+        storedKind(set.kind),
+        true,
+        sql`(SELECT made_at FROM fathom.change_sets WHERE id = ${setId})`,
+      );
+    }
+  }
+  return ofGone;
+}
