@@ -7,6 +7,7 @@
 
 import { drafts, rolePermissions, userRoles, valueField } from "@fathom/db";
 import {
+  draftKey,
   type Field,
   type Permission,
   type PrivateConflicts,
@@ -211,6 +212,39 @@ describe("a conflict's values", () => {
       .from(drafts)
       .where(and(eq(drafts.recordType, "list"), eq(drafts.recordId, list.id)));
     expect(removal?.action).toBe("deleted");
+  });
+
+  it("are left out of the changes going, when asked about another, where given up whole", async () => {
+    // Given a role that renamed a list Ana then removed, and a person Ana also renamed
+    const configuration: Permission[] = [
+      "configuration:view",
+      "configuration:edit",
+    ];
+    const gus = await user(["people:view", "people:edit", ...configuration]);
+    const { list } = await liveList([]);
+    const [person = ""] = await livePeople(1);
+    const renamePerson = (who: User) =>
+      saved(who, "PATCH", `/api/people/${person}`, {
+        preferredName: unique("Fictional Renamed"),
+      });
+    await rename(gus, list.id, unique("Fictional Mine"));
+    await renamePerson(gus);
+    await renamePerson(alice);
+    await saved(alice, "DELETE", `/api/lists/${list.id}`);
+    await publish(alice);
+    await withdrawn(gus, configuration);
+
+    // When it publishes
+    const response = await send(gus, "POST", "/api/unpublished/publish");
+
+    // Then it is asked about the person, the one change going
+    expect(response.statusCode, response.body).toBe(409);
+    expect(response.json<PrivateConflicts>()).toMatchObject({
+      conflicts: [{ recordId: person, field: "preferredName" }],
+      going: [draftKey("person", person)],
+      givenUp: [{ recordType: "list", recordId: list.id }],
+    });
+    await discard(gus);
   });
 });
 

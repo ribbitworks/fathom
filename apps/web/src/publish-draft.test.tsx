@@ -139,6 +139,7 @@ describe("publishing a draft from its record's menu", () => {
         Response.json(
           {
             error: "Someone else changed some of these since",
+            going: ["list g1", "list g2"],
             conflicts: [
               {
                 recordType: "list",

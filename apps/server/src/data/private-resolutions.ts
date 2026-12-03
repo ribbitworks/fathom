@@ -3,12 +3,11 @@
 // The side a user keeps of each clash on publishing their private changes, and their changes as
 // they publish once those sides are applied. Part of the data access layer.
 
-import { type Resolution } from "@fathom/shared";
+import { type Resolution, resolutionKey } from "@fathom/shared";
 import {
   clashesIn,
   clashKey,
   givenUp,
-  keyOf,
   type Seen,
   type Unresolved,
 } from "./private-conflicts.ts";
@@ -45,9 +44,9 @@ export function resolved(
   shown: AsShown,
 ): { rows: Resolved[]; unresolved: Unresolved[] } {
   const keep = new Map(
-    resolutions.map(({ recordType, recordId, field, keep: kept, token }) => [
-      keyOf(recordType, recordId, field),
-      { kept, token },
+    resolutions.map((resolution) => [
+      resolutionKey(resolution),
+      { kept: resolution.keep, token: resolution.token },
     ]),
   );
   const clashes = clashesIn(rows, seenOf);

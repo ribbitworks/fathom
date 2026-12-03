@@ -463,6 +463,17 @@ export const resolutionSchema = z.object({
 
 export type Resolution = z.infer<typeof resolutionSchema>;
 
+// The place of a value kept among the others: its record, and its field, if any.
+export const resolutionKey = ({
+  recordType,
+  recordId,
+  field,
+}: {
+  recordType: string;
+  recordId: string;
+  field?: string | undefined;
+}): string => JSON.stringify([recordType, recordId, field ?? null]);
+
 // The user's own changes to publish or discard, by the drafts they make; every change when the
 // request has no drafts at all.
 export const unpublishedChosenSchema = z.object({
@@ -511,10 +522,11 @@ export const privateConflictSchema = z.object({
 export type PrivateConflict = z.infer<typeof privateConflictSchema>;
 
 // Publishing refused for fields someone else changed meanwhile, until a value is kept for each, with
-// the fields it would give up.
+// the keys of the changes it would publish, and the fields it would give up.
 export const privateConflictsSchema = z.object({
   error: z.string(),
   conflicts: z.array(privateConflictSchema),
+  going: z.array(z.string()),
   givenUp: z.array(blindFieldSchema).optional(),
 });
 

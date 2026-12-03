@@ -7,6 +7,8 @@ import { count } from "./numbers.ts";
 import type { Phrase } from "./phrase.tsx";
 import { givenUpSentence } from "./publish-conflicts.ts";
 
+export const couldNotPublish = "Fathom could not publish the changes.";
+
 export const changeCount = (total: number) =>
   total === 1 ? "1 change" : `${count(total)} changes`;
 

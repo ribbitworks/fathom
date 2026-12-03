@@ -6,7 +6,7 @@
 // without asking.
 
 import { changes, changeSets, drafts, listItems, valueField } from "@fathom/db";
-import { type PrivateConflicts } from "@fathom/shared";
+import { draftKey, type PrivateConflicts } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { testPosition, unique } from "./test-app.ts";
@@ -110,6 +110,7 @@ describe("publishing a field someone else changed since", () => {
           token: expect.any(String) as string,
         },
       ],
+      going: [draftKey("person", person)],
     });
     expect(await publishedOf(person)).toEqual({ [siteField()]: [south.id] });
     expect((await personOf(bob, person))?.values[siteColumn.id]).toEqual([

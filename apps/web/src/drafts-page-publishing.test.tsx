@@ -258,11 +258,12 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     const { fetch } = await openOwn(["Laptop"], {
       "POST /api/unpublished/publish": () => {
         sent += 1;
-        return sent > 1
+        return sent > 2
           ? Response.json({ total: 2, left: 0 })
           : Response.json(
               {
                 error: "Someone else changed some of these since",
+                going: ["list l9", "list-item c90"],
                 conflicts: [
                   {
                     recordType: "list",
@@ -295,10 +296,18 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
       }),
     );
 
-    // When Publish is chosen, and the list's own name kept
+    // When Publish is chosen and the question cancelled, then focus is back on Publish
+    const publish = screen.getByRole("button", { name: "Publish 2 changes" });
+    await userEvent.click(publish);
     await userEvent.click(
-      screen.getByRole("button", { name: "Publish 2 changes" }),
+      await screen.findByRole("button", { name: "Cancel" }),
     );
+    await waitFor(() => {
+      expect(document.activeElement).toBe(publish);
+    });
+
+    // When Publish is chosen again, and the list's own name kept
+    await userEvent.click(publish);
     const dialog = await screen.findByRole("dialog", {
       name: "Publish 2 changes?",
     });

@@ -3,7 +3,12 @@
 // The check on publishing private changes: the fields someone else changed since a user's private
 // change began, or the whole record one of them removed. Part of the data access layer.
 
-import { type DraftKind, isDraftKind, type RecordType } from "@fathom/shared";
+import {
+  type DraftKind,
+  isDraftKind,
+  type RecordType,
+  resolutionKey,
+} from "@fathom/shared";
 import {
   emptied,
   type Draft,
@@ -275,10 +280,6 @@ export function recordClash(row: Row, seen: Seen): RecordClash | undefined {
     : undefined;
 }
 
-// A field, or with none the whole record, of a private change: the key a value kept names it by.
-export const keyOf = (recordType: string, recordId: string, field?: string) =>
-  JSON.stringify([recordType, recordId, field ?? null]);
-
 // A field, or a whole record, someone else changed that no value is kept for yet, of a kind of record
 // Fathom has.
 export type Unresolved = { row: Row; kind: DraftKind } & (
@@ -309,4 +310,8 @@ export const fieldOf = (each: Unresolved) =>
 
 // A clash's key, as a side kept for it names it.
 export const clashKey = (each: Unresolved) =>
-  keyOf(each.kind, each.row.recordId, fieldOf(each));
+  resolutionKey({
+    recordType: each.kind,
+    recordId: each.row.recordId,
+    field: fieldOf(each),
+  });

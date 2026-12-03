@@ -3,7 +3,7 @@
 // The orders the change history's changes are read in. Part of the data access layer.
 
 import { changes, changeSets } from "@fathom/db";
-import { asc, desc, type SQL, sql } from "drizzle-orm";
+import { asc, desc, type SQL, sql, type SQLWrapper } from "drizzle-orm";
 
 // By their change set's time, then as saved, for every reader that takes a latest change or
 // compares when changes were made, such as the history's names, undo and the unpublished list. A
@@ -40,6 +40,11 @@ export const timesOf = {
   ),
 };
 
+// Where a change stands in the order made, to compare with another's, from its change set's time and
+// its own number.
+export const placeMade = (madeAt: SQLWrapper, changeId: SQLWrapper): SQL =>
+  sql`(${madeAt}, ${changeId})`;
+
 // Whether a change was made after the last change of the change set named.
 export const madeAfter = (changeSetId: string, lastChangeId: number): SQL =>
-  sql`(${changeSets.madeAt}, ${changes.id}) > ((SELECT made_at FROM fathom.change_sets WHERE id = ${changeSetId}), ${lastChangeId})`;
+  sql`${placeMade(changeSets.madeAt, changes.id)} > ((SELECT made_at FROM fathom.change_sets WHERE id = ${changeSetId}), ${lastChangeId})`;

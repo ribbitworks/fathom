@@ -3,17 +3,16 @@
 // Unit tests for the question publishing asks about values someone else changed since: what each
 // side is called, who changed them, which sides are sent and kept, and why Publish waits.
 
-import type { PrivateConflict } from "@fathom/shared";
+import { type PrivateConflict, resolutionKey } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   alsoPublished,
+  askedAgain,
   changedSince,
-  clashKey,
   clashName,
   clashWas,
   givenUpLines,
   givenUpSentence,
-  keptAgain,
   resolutionsOf,
   sideAction,
   sideValue,
@@ -136,7 +135,7 @@ describe("who changed them since", () => {
 describe("the sides kept", () => {
   it("sends a resolution for each clash chosen, with the token shown", () => {
     const clashes = [site(), removal("theirs")];
-    const kept = new Map([[clashKey(site()), "theirs" as const]]);
+    const kept = new Map([[resolutionKey(site()), "theirs" as const]]);
     expect(resolutionsOf(clashes, kept)).toEqual([
       {
         recordType: "person",
@@ -147,23 +146,35 @@ describe("the sides kept", () => {
       },
     ]);
     expect(
-      resolutionsOf(clashes, new Map([[clashKey(removal("theirs")), "mine"]])),
+      resolutionsOf(
+        clashes,
+        new Map([[resolutionKey(removal("theirs")), "mine"]]),
+      ),
     ).toEqual([
       { recordType: "person", recordId: "mo", keep: "mine", token: "t2" },
     ]);
   });
 
-  it("keeps a side when asked again only while the other side is as it was shown", () => {
-    const shown = [site(), removal("theirs")];
+  it("keeps the clashes answered, with their sides, when asked again about another", () => {
     const kept = new Map([
-      [clashKey(site()), "mine" as const],
-      [clashKey(removal("theirs")), "theirs" as const],
+      [resolutionKey(site()), "mine" as const],
+      [resolutionKey(removal("theirs")), "theirs" as const],
     ]);
-    const again = keptAgain(kept, shown, [
-      site(),
-      removal("theirs", { token: "changed again" }),
-    ]);
-    expect([...again]).toEqual([[clashKey(site()), "mine"]]);
+    const changed = removal("theirs", { token: "changed again" });
+    const added = site({ recordId: "noor" });
+    expect(
+      askedAgain(kept, [site(), removal("theirs")], [added, changed]),
+    ).toEqual({
+      clashes: [site(), changed, added],
+      kept: new Map([[resolutionKey(site()), "mine"]]),
+    });
+  });
+
+  it("asks only what the server asks where none is answered", () => {
+    expect(askedAgain(new Map(), [site()], [removal("mine")])).toEqual({
+      clashes: [removal("mine")],
+      kept: new Map(),
+    });
   });
 });
 
@@ -194,7 +205,7 @@ describe("why Publish waits", () => {
 
   it("waits for nothing once every clash has a side kept", () => {
     expect(
-      stillToChoose([site()], new Map([[clashKey(site()), "theirs"]])),
+      stillToChoose([site()], new Map([[resolutionKey(site()), "theirs"]])),
     ).toBeUndefined();
   });
 });
