@@ -33,6 +33,7 @@ import { gridSelection, useGridState } from "./grid-selection.ts";
 import classes from "./pages.module.css";
 import type { GridRecord, RecordGridProps } from "./record-table.ts";
 import { rowMenus } from "./row-menus.tsx";
+import { useSteady, useSteadyGiven } from "./steady.ts";
 import { RowsInView } from "./rows-in-view.tsx";
 import { DraftView, MarkedItem } from "./status-mark.tsx";
 import type { ValueStore } from "./value-store.ts";
@@ -43,14 +44,19 @@ const headerLineHeight = "1.125rem";
 const headerPadding = "0.5rem";
 
 // The table, given its page's panels apart from what it draws, so opening one draws only the
-// panels, and the table again only when what it's given changes.
+// panels, and the table again only when what it's given changes. Changing the view and closing the
+// details are kept the same handlers, so a page that makes them as it draws changes nothing.
 export function RecordGrid<Rec extends GridRecord, Change, Request>({
   panels,
+  onView,
+  closeSelected,
   ...props
 }: RecordGridProps<Rec, Change, Request>) {
+  const changeView = useSteady(onView);
+  const close = useSteadyGiven(closeSelected);
   return (
     <PanelsBesideContext value={panels ?? noPanels}>
-      <SteadyGrid {...props} />
+      <SteadyGrid {...props} onView={changeView} closeSelected={close} />
     </PanelsBesideContext>
   );
 }
