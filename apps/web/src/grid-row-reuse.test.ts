@@ -53,13 +53,15 @@ function drawnAgain(first: Drawing, ...next: Drawing[]) {
     ({ given }: { given: object }) => useRowReuse(given).rowReuse,
     { initialProps: { given: first.state } },
   );
+  // Each row stands for the record of its own name.
   result.current.draw(
-    props,
+    first.sources ?? props,
     rows,
     String,
     always,
     first.editingRow,
     drawing().draw,
+    { idOf: String },
   );
   return next.map(
     ({ state, editingRow, sources = props, reusable = always }) => {
@@ -72,6 +74,7 @@ function drawnAgain(first: Drawing, ...next: Drawing[]) {
         reusable,
         editingRow,
         again.draw,
+        { idOf: String },
       );
       return again.drawn;
     },
@@ -128,6 +131,27 @@ describe("reusing the drawn rows", () => {
     // Then each time only that row is drawn again
     expect(opening).toEqual(["b"]);
     expect(closing).toEqual(["b"]);
+  });
+
+  it("draws again only the rows of the record selected and the one before as the selection moves", () => {
+    // Given rows drawn with none selected
+    // When b is selected, then c
+    const [selecting, moving] = drawnAgain(
+      { state: noEdit, editingRow: undefined },
+      {
+        state: noEdit,
+        editingRow: undefined,
+        sources: { ...props, selected: "b" },
+      },
+      {
+        state: noEdit,
+        editingRow: undefined,
+        sources: { ...props, selected: "c" },
+      },
+    );
+    // Then each time only the rows it marks or unmarks are drawn again
+    expect(selecting).toEqual(["b"]);
+    expect(moving).toEqual(["b", "c"]);
   });
 
   it("draws again only the rows of an edit and a menu changing together", () => {

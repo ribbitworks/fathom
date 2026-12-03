@@ -64,7 +64,7 @@ import {
   startOf,
 } from "./people-rows.ts";
 import type { CellValue } from "./table-view.ts";
-import { useSteady, useSteadyValue } from "./steady.ts";
+import { useSteady, useSteadyGiven, useSteadyValue } from "./steady.ts";
 import { today } from "./today.ts";
 import { type ChangesFrom, managerChangesFrom } from "./person-change.ts";
 import { managersNamed, livePeople } from "./people-live.ts";
@@ -708,8 +708,6 @@ type PeopleGridProps = Omit<
   linkedFeatures?: readonly Choice[];
 };
 
-const noOpen = () => undefined;
-
 export function PeopleGrid({
   people,
   showDates,
@@ -726,16 +724,14 @@ export function PeopleGrid({
   ...props
 }: PeopleGridProps) {
   // Its handlers the same while given, so the table is made again only when what it shows changes.
-  const opens = useSteady(onOpen ?? noOpen);
-  const fills = useSteady(onFill ?? noOpen);
+  const opens = useSteadyGiven(onOpen);
+  const fills = useSteadyGiven(onFill);
   const colourOf = useSteady(teamColourOf);
   const show = props.withDrafts === false ? "live" : props.view.show;
   const { fields, lists } = props;
   const shownDay = day ?? today();
   // Given anew with each change of address, so kept while they read the same.
   const classes = useSteadyValue(dataClasses);
-  const opensDetails = onOpen !== undefined;
-  const fillsHires = onFill !== undefined;
   const table = useMemo(
     () =>
       peopleTable(
@@ -746,8 +742,8 @@ export function PeopleGrid({
         people,
         lists,
         canEditHires,
-        opensDetails ? opens : undefined,
-        fillsHires ? fills : undefined,
+        opens,
+        fills,
         classes,
         changesFrom,
         colourOf,
@@ -763,9 +759,7 @@ export function PeopleGrid({
       showPosition,
       people,
       canEditHires,
-      opensDetails,
       opens,
-      fillsHires,
       fills,
       classes,
       changesFrom,

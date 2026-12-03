@@ -17,6 +17,16 @@ export function useSteady<Args extends unknown[], Result>(
   return useCallback((...args: Args) => kept.current(...args), []);
 }
 
+// A handler that may not be given, steady while it is, and none while it isn't.
+export function useSteadyGiven<Args extends unknown[], Result>(
+  latest: ((...args: Args) => Result) | undefined,
+): ((...args: Args) => Result) | undefined {
+  const steady = useSteady((...args: Args) =>
+    (latest as (...args: Args) => Result)(...args),
+  );
+  return latest === undefined ? undefined : steady;
+}
+
 // An object of handlers, such as a table's actions, the same while it has the same members and its
 // other values are the same, each handler calling the latest one given. Only for handlers events
 // call, as useSteady.

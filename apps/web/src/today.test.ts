@@ -3,7 +3,7 @@
 // Tests for the day a page reads as of: today, or another day the reader's role sees.
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { shownDay } from "./today.ts";
+import { shownDay, today } from "./today.ts";
 
 const now = "2027-03-10";
 
@@ -43,5 +43,15 @@ describe("shownDay", () => {
     ],
   ])("%s", (_, asked, sees, expected) => {
     expect(shownDay(asked, sees)).toBe(expected);
+  });
+});
+
+describe("today", () => {
+  it("moves on to the next day once it comes, though kept for a minute meanwhile", () => {
+    expect(today()).toBe(now);
+    vi.setSystemTime(new Date(`${now}T12:00:30Z`));
+    expect(today()).toBe(now);
+    vi.setSystemTime(new Date("2027-03-11T12:00:00Z"));
+    expect(today()).toBe("2027-03-11");
   });
 });
