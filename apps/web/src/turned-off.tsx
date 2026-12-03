@@ -12,7 +12,7 @@ import {
 import { type ComponentType, type ReactNode, useId } from "react";
 
 // The room between a control and its reason line, so the line reads as the control's.
-const reasonGap = 2;
+export const reasonGap = 2;
 
 export interface ReasonLineProps {
   id: string;
@@ -47,19 +47,10 @@ export function RightReasonLine(props: ReasonLineProps) {
   return <ReasonLine {...props} ta="right" />;
 }
 
-// A control with its reason line under it, lined up at the start or the end of the control.
-function WithReason({
-  align,
-  children,
-}: {
-  align: "start" | "end";
-  children: ReactNode;
-}) {
+// A control with its reason line under it, lined up at the start of the control.
+function WithReason({ children }: { children: ReactNode }) {
   return (
-    <Stack
-      gap={reasonGap}
-      align={align === "start" ? "flex-start" : "flex-end"}
-    >
+    <Stack gap={reasonGap} align="flex-start">
       {children}
     </Stack>
   );
@@ -87,24 +78,20 @@ export function useTurnedOff(
 // A button turned off while it has a reason, with the reason in a line under it.
 export function ReasonedButton({
   reason,
-  align = "start",
-  Line = ReasonLine,
   id,
   onClick,
   children,
   ...button
 }: {
   reason: string | undefined;
-  align?: "start" | "end";
-  Line?: ComponentType<ReasonLineProps>;
   id?: string;
   type?: "button" | "submit";
   onClick?: () => void;
   children: ReactNode;
 } & Omit<ButtonProps, "children" | "disabled">) {
-  const { control, line } = useTurnedOff(reason, Line);
+  const { control, line } = useTurnedOff(reason);
   return (
-    <WithReason align={align}>
+    <WithReason>
       <Button id={id} {...button} {...control} onClick={onClick}>
         {children}
       </Button>

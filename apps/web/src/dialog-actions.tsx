@@ -3,10 +3,10 @@
 // The buttons at the foot of a dialog that changes something, and what a dialog is open for, kept
 // while its modal closes.
 
-import { Alert, Button, Group } from "@mantine/core";
+import { Alert, Button, Group, Stack } from "@mantine/core";
 import { type ReactNode, useState } from "react";
 import { describeProblem } from "./api.ts";
-import { ReasonedButton, RightReasonLine } from "./turned-off.tsx";
+import { reasonGap, RightReasonLine, useTurnedOff } from "./turned-off.tsx";
 
 export function DialogActions({
   error,
@@ -40,6 +40,7 @@ export function DialogActions({
   // Why the change can't be made yet, under its button, which is turned off until it can.
   turnedOff?: string | undefined;
 }) {
+  const { control, line } = useTurnedOff(turnedOff, RightReasonLine);
   return (
     <>
       {error && (
@@ -47,33 +48,34 @@ export function DialogActions({
           {describeProblem(error, failure)}
         </Alert>
       )}
-      <Group justify="space-between" align="flex-start" wrap="nowrap">
-        <Group gap="xs">{others}</Group>
-        {/* Buttons line up by their tops, so a reason line under one leaves the rest in place. */}
-        <Group gap="xs" align="flex-start">
-          {beforeCancel}
-          <Button
-            variant="default"
-            disabled={pending}
-            {...(cancelFocused ? { "data-autofocus": true } : {})}
-            onClick={() => {
-              onCancel();
-            }}
-          >
-            {cancel}
-          </Button>
-          <ReasonedButton
-            type="submit"
-            reason={turnedOff}
-            align="end"
-            Line={RightReasonLine}
-            loading={pending}
-            {...(removes ? { color: "red" } : {})}
-          >
-            {label}
-          </ReasonedButton>
+      <Stack gap={reasonGap}>
+        <Group justify="space-between" align="flex-start" wrap="nowrap">
+          <Group gap="xs">{others}</Group>
+          <Group gap="xs">
+            {beforeCancel}
+            <Button
+              variant="default"
+              disabled={pending}
+              {...(cancelFocused ? { "data-autofocus": true } : {})}
+              onClick={() => {
+                onCancel();
+              }}
+            >
+              {cancel}
+            </Button>
+            <Button
+              type="submit"
+              loading={pending}
+              {...(removes ? { color: "red" } : {})}
+              {...control}
+            >
+              {label}
+            </Button>
+          </Group>
         </Group>
-      </Group>
+        {/* Under all the buttons, so however long it is, they keep their places. */}
+        {line}
+      </Stack>
     </>
   );
 }
