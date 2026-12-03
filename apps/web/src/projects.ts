@@ -27,7 +27,6 @@ import {
   type PlanChoices,
   planChoicesSchema,
   type PlanColumnsHeld,
-  type PlanTable,
   planColumnsIn,
   planTables,
   type Project,
@@ -449,13 +448,8 @@ export interface ValuedRecords {
   proposals: Proposal;
   projects: Project;
   customers: Customer;
+  milestones: Milestone;
 }
-
-// A record of a table taking added columns.
-export type Valued = ValuedRecords[PlanTable];
-
-export const holdsValues = (record: PlanRecord): record is Valued =>
-  "values" in record;
 
 export type PlanRecordKind = keyof PlanAddingRequests;
 

@@ -61,7 +61,8 @@ export type PlanColumnTable<Table extends PlanTable = PlanTable> = ReturnType<
   typeof planColumnTable<Table>
 >;
 
-// The tables whose screens show added columns; Projects and Customers don't yet.
+// The tables whose screens show added columns; Projects, Customers and Milestones
+// don't yet.
 const shownColumnTables = [
   "features",
   "activities",

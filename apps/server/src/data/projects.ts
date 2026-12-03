@@ -580,7 +580,14 @@ function projectMilestone(
   return milestone;
 }
 
-const milestoneRecord = (projectId: string, request: MilestoneRequest) => ({
+// A project's milestone as a request makes it, from the version shown, if any.
+const milestoneRecord = async (
+  reads: ColumnReads,
+  projectId: string,
+  request: MilestoneRequest,
+  current?: Recorded,
+) => ({
+  ...(await columnValuesAsked(reads, request, current, current)),
   projectId,
   name: request.name,
   date: request.date,
@@ -605,10 +612,11 @@ const newRecords: {
       return record;
     };
   },
-  milestone: () =>
-    Promise.resolve(({ projectId, ...request }) =>
-      Promise.resolve(milestoneRecord(projectId, request)),
-    ),
+  milestone: async (transaction, maker, requests) => {
+    const reads = await columnReads(transaction, maker, "milestones", requests);
+    return ({ projectId, ...request }) =>
+      milestoneRecord(reads, projectId, request);
+  },
 };
 
 export const addRecords = <Kind extends AddedKind>(
@@ -626,15 +634,20 @@ export async function changeMilestone(
   id: string,
   request: MilestoneRequest,
 ): Promise<Saved<PlanRecords>> {
-  return changingPlan(database, maker, (transaction, state) => {
-    projectMilestone(state, projectId, id);
+  return changingPlan(database, maker, async (transaction, state) => {
+    const milestone = projectMilestone(state, projectId, id);
     return saveRecordDraft(
       transaction,
       maker,
       state,
       "milestone",
       id,
-      milestoneRecord(projectId, request),
+      await milestoneRecord(
+        await columnReads(transaction, maker, "milestones", [request]),
+        projectId,
+        request,
+        milestone,
+      ),
     );
   });
 }

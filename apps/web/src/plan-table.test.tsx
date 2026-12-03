@@ -2,19 +2,19 @@
 
 // Tests for what the plan's tables share: their records as they are live.
 
-import type { Milestone, Proposal } from "@fathom/shared";
+import type { Proposal } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   identified,
   keptMilestonesReason,
   livePlanRecords,
 } from "./plan-table.tsx";
-import { project, proposal } from "./test-projects-page.tsx";
+import { milestone, project, proposal } from "./test-projects-page.tsx";
 import { featureDraft, recordDraft } from "./test-support.tsx";
 
 describe("the plan's records as they are live", () => {
-  const record = (more: object) =>
-    ({ id: "c1", name: "Now", ...more }) as Milestone;
+  const record = (more: Parameters<typeof milestone>[0]) =>
+    milestone({ id: "c1", name: "Now", ...more });
 
   it("leaves out those only drafted to be added, and undoes a draft's other changes", () => {
     expect(
@@ -72,7 +72,7 @@ describe("the plan's records as they are live", () => {
 });
 
 describe("why a project's milestones keep it", () => {
-  const milestone = (name: string, state: "waiting" | "rejected") => ({
+  const removed = (name: string, state: "waiting" | "rejected") => ({
     id: name,
     name,
     draft: recordDraft({ action: "deleted", state }),
@@ -81,12 +81,12 @@ describe("why a project's milestones keep it", () => {
   it("names the first milestone whose removal was rejected, counting the rest", () => {
     expect(
       keptMilestonesReason([
-        milestone("Fictional Kickoff", "rejected"),
-        milestone("Fictional Launch", "rejected"),
+        removed("Fictional Kickoff", "rejected"),
+        removed("Fictional Launch", "rejected"),
       ]),
     ).toBe("An Approver kept the milestone Fictional Kickoff and 1 other.");
     expect(
-      keptMilestonesReason([milestone("Fictional Kickoff", "rejected")]),
+      keptMilestonesReason([removed("Fictional Kickoff", "rejected")]),
     ).toBe("An Approver kept the milestone Fictional Kickoff.");
   });
 
@@ -94,7 +94,7 @@ describe("why a project's milestones keep it", () => {
     expect(
       keptMilestonesReason([
         { id: "own", name: "Fictional Kickoff" },
-        milestone("Fictional Launch", "waiting"),
+        removed("Fictional Launch", "waiting"),
       ]),
     ).toBeUndefined();
   });

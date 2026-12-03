@@ -16,7 +16,12 @@ import {
 import { planNodes } from "./projects.ts";
 import { usedRecords } from "./record-drafts.ts";
 import { size, sizes } from "./test-feature-columns.tsx";
-import { customer, project, proposal } from "./test-projects-page.tsx";
+import {
+  customer,
+  milestone,
+  project,
+  proposal,
+} from "./test-projects-page.tsx";
 import {
   choices,
   feature,
@@ -170,28 +175,18 @@ describe("the columns' values", () => {
 
   it("reads a milestone's delivery as a tick and its live project", () => {
     expect(
-      milestoneColumn("customerDelivery").value({
-        id: "m1",
-        keyNumber: 1,
-        projectId: "p1",
-        name: "One",
-        date: "2030-01-01",
-        customerDelivery: true,
-      }),
+      milestoneColumn("customerDelivery").value(
+        milestone({ customerDelivery: true }),
+      ),
     ).toEqual([flagChoice]);
     expect(
-      milestoneColumn("customerDelivery").value({
-        id: "m1",
-        keyNumber: 1,
-        projectId: "p1",
-        name: "One",
-        date: "2030-01-01",
-        customerDelivery: false,
-      }),
+      milestoneColumn("customerDelivery").value(
+        milestone({ customerDelivery: false }),
+      ),
     ).toEqual([]);
     expect(
       milestoneColumn("projectId").live(
-        recordDraft({ live: { projectId: "p1" } }),
+        featureDraft({ live: { projectId: "p1" } }),
       ),
     ).toEqual(["p1"]);
   });
@@ -282,15 +277,10 @@ describe("what a draft changes, in words", () => {
     expect(
       planDraftFields(
         "milestone",
-        {
-          id: "m1",
-          keyNumber: 1,
-          projectId: "p1",
-          name: "One",
-          date: "2030-01-01",
+        milestone({
           customerDelivery: true,
           draft: draft(["customerDelivery"], { customerDelivery: false }),
-        },
+        }),
         given,
       ),
     ).toEqual([
@@ -391,15 +381,10 @@ describe("what a draft changes, in words", () => {
     expect(
       planDraftFields(
         "milestone",
-        {
-          id: "m1",
-          keyNumber: 1,
-          projectId: "p1",
-          name: "One",
-          date: "2030-01-01",
+        milestone({
           customerDelivery: false,
           draft: draft(["date"], { date: "2029-01-01" }),
-        },
+        }),
         given,
       ).map(({ key }) => key),
     ).toEqual(["date"]);

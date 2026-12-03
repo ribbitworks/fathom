@@ -635,6 +635,7 @@ const setsUp: Readonly<Record<PlanTable, Readonly<Record<Role, boolean>>>> = {
   proposals: setsUpPlan,
   projects: setsUpPlan,
   customers: setsUpPlan,
+  milestones: setsUpPlan,
 };
 
 describe("each starting role adding a column with a new list", () => {

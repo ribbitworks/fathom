@@ -34,6 +34,7 @@ import {
   proposalColumnGroups,
   proposalColumns,
 } from "./project-grids.tsx";
+import { milestoneRequest } from "./plan-record-operations.ts";
 import {
   addRecords,
   changeMilestone,
@@ -161,11 +162,13 @@ export function MilestoneForm({
       focusRefusedSoon(event.currentTarget);
       return;
     }
-    mutation.mutate({
-      name: values.name as string,
-      date: values.date as string,
-      customerDelivery: (values.customerDelivery as string[]).length > 0,
-    });
+    mutation.mutate(
+      milestoneRequest({
+        name: values.name as string,
+        date: values.date as string,
+        customerDelivery: (values.customerDelivery as string[]).length > 0,
+      }),
+    );
   };
   return (
     <form onSubmit={submit} noValidate>

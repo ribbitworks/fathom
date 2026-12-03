@@ -379,6 +379,7 @@ export const routes: Route[] = [
       ["proposals", "plan:edit"],
       ["projects", "plan:edit"],
       ["customers", "plan:edit"],
+      ["milestones", "plan:edit"],
     ] as const
   ).flatMap(([table, edits]): Route[] => [
     {

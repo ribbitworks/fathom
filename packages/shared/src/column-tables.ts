@@ -11,6 +11,7 @@ export const columnTables = [
   "proposals",
   "projects",
   "customers",
+  "milestones",
 ] as const;
 
 export type ColumnTable = (typeof columnTables)[number];

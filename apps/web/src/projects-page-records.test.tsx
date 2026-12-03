@@ -421,7 +421,15 @@ describe("changing a record from its row", () => {
     await waitFor(() => {
       expect(
         sent(fetch, `PUT /api/projects/${projectId}/milestones/${milestoneId}`),
-      ).toEqual([{ name: "D", date: "2030-03-15", customerDelivery: true }]);
+      ).toEqual([
+        {
+          name: "D",
+          date: "2030-03-15",
+          customerDelivery: true,
+          values: {},
+          ...noColumnValues(),
+        },
+      ]);
     });
   });
 

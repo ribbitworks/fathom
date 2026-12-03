@@ -12,8 +12,8 @@ import {
   privateChanges,
 } from "@fathom/db";
 import {
-  type AddedPlan,
   customerColumnKeys,
+  milestoneColumnKeys,
   type Field,
   planColumnsIn,
   projectColumnKeys,
@@ -25,8 +25,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   addList,
   closePlanColumnTests,
+  draftRecordOn,
   planApprover as approver,
   planner,
+  type ProjectsPageRecord,
+  recordsOn,
+  recordUrl,
   startPlanColumnTests,
   test,
 } from "./test-plan-columns.ts";
@@ -75,11 +79,15 @@ const tables = [
     kind: "customer",
     holder: fieldValues.customerId,
   },
+  {
+    table: "milestones",
+    kind: "milestone",
+    keys: milestoneColumnKeys,
+    holder: fieldValues.milestoneId,
+  },
 ] as const;
 
 describe.each(tables)("columns on $table", ({ table, kind, keys, holder }) => {
-  type Rec = ProjectPlan[typeof table][number];
-
   async function addColumn(body: object): Promise<Field> {
     const response = await test.request(
       planner.cookie,
@@ -99,26 +107,19 @@ describe.each(tables)("columns on $table", ({ table, kind, keys, holder }) => {
 
   const linkColumn = () => liveColumn({ type: "link", visibility: "general" });
 
-  const recordsIn = (plan: ProjectPlan): readonly Rec[] =>
-    // The table is always one of the fixed tables above.
-    // eslint-disable-next-line security/detect-object-injection
-    plan[table];
-  const recordIn = (plan: ProjectPlan, id: string | undefined) =>
-    recordsIn(plan).find((record) => record.id === id) as Rec;
+  const recordIn = (plan: ProjectPlan, id: string) =>
+    recordsOn(plan, table).find(
+      (record) => record.id === id,
+    ) as ProjectsPageRecord;
 
-  async function draftRecord(body: object = {}): Promise<Rec> {
-    const response = await test.request(
-      planner.cookie,
-      "POST",
-      `/api/${table}`,
-      { records: [{ name: unique("Fictional Record"), ...body }] },
-    );
-    expect(response.statusCode, response.body).toBe(201);
-    const { plan, ids } = response.json<AddedPlan>();
-    return recordIn(plan, ids[0]);
-  }
+  const draftRecord = async (body?: Record<string, unknown>) => {
+    const id = await draftRecordOn(table, body);
+    return recordIn(await readPlan(), id);
+  };
 
-  async function liveRecord(body: object = {}): Promise<Rec> {
+  async function liveRecord(
+    body?: Record<string, unknown>,
+  ): Promise<ProjectsPageRecord> {
     const record = await draftRecord(body);
     await approve({ records: [{ type: kind, id: record.id }] });
     return record;
@@ -159,8 +160,12 @@ describe.each(tables)("columns on $table", ({ table, kind, keys, holder }) => {
       const response = await test.request(
         planner.cookie,
         "PUT",
-        `/api/${table}/${record.id}`,
-        { name: record.name, links: { [field.id]: changed } },
+        recordUrl(table, record),
+        {
+          name: record.name,
+          date: "2030-01-01",
+          links: { [field.id]: changed },
+        },
       );
 
       expect(response.statusCode, response.body).toBe(200);
@@ -242,7 +247,7 @@ describe.each(tables)("columns on $table", ({ table, kind, keys, holder }) => {
             (await test.request(cookie, "GET", url)).body;
           return {
             columns: planColumnsIn(await readPlan(cookie), table),
-            records: recordsIn(await readPlan(cookie)).length > 0,
+            records: recordsOn(await readPlan(cookie), table).length > 0,
             inHistory: (await read("/api/changes")).includes(field.name),
             byLink: await read(`/api/go/column/${String(field.keyNumber)}`),
           };

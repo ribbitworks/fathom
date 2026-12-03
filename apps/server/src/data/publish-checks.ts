@@ -106,6 +106,11 @@ const planningCheck = (table: "features" | "activities") =>
     await checkPlanningDraft(await checking.readsOf(table), after, before);
   });
 
+const columnsCheck = (table: "customers" | "milestones") =>
+  whenKept(async ({ checking, after, before }) =>
+    checkPlanColumns(await checking.readsOf(table), after, before),
+  );
+
 // Each kind of the plan's records, by its own rules; every kind must be listed, which the compiler
 // checks.
 const recordChecks: Record<RecordType, RecordCheck> = {
@@ -116,9 +121,7 @@ const recordChecks: Record<RecordType, RecordCheck> = {
     refuseFeatureFieldChanges(draft.checking.actor, draft.before, draft.after);
     await planningCheck("features")(draft);
   },
-  customer: whenKept(async ({ checking, after, before }) =>
-    checkPlanColumns(await checking.readsOf("customers"), after, before),
-  ),
+  customer: columnsCheck("customers"),
   proposal: whenKept(async ({ checking, after, before }) =>
     checkProposalDraft(
       checking.transaction,
@@ -137,7 +140,7 @@ const recordChecks: Record<RecordType, RecordCheck> = {
       await checking.today(),
     ),
   ),
-  milestone: noCheck,
+  milestone: columnsCheck("milestones"),
   activity: planningCheck("activities"),
   allocation: whenKept(async ({ checking, after, before }) =>
     checkAllocationDraft(

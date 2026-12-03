@@ -17,7 +17,6 @@ import type { CellChange, CellSource } from "./cell-kinds.tsx";
 import { pendingDraft, unsavedKeyNumber } from "./drafts.ts";
 import { livePlanRecords, type PlanChange } from "./plan-table.tsx";
 import {
-  holdsValues,
   namersIn,
   type PlanRecord,
   type PlanRecordKind,
@@ -36,14 +35,8 @@ export const withPlanColumns =
     return withPlanColumnsIn(plan, table, { ...columns, ...change(columns) });
   };
 
-// A draft waiting for the server to save it, holding no live values; one of a record holding added
-// columns' values holds none of those either.
+// A draft waiting for the server to save it, holding no live values.
 const pending = (action: "created" | "deleted") => ({
-  ...pendingDraft(action, {}),
-  uses: [],
-});
-
-const pendingWithValues = (action: "created" | "deleted") => ({
   ...pendingDraft(action, { values: {}, ...noColumnValues() }),
   uses: [],
 });
@@ -63,15 +56,12 @@ export function adding(
   id: string,
   request: CellChange,
 ): PlanRecord {
-  const blank = operationsOf(kind).blank;
-  const shown = { id, keyNumber: unsavedKeyNumber };
-  return "values" in blank
-    ? {
-        ...withValuesChanged(blank, request),
-        ...shown,
-        draft: pendingWithValues("created"),
-      }
-    : { ...blank, ...request, ...shown, draft: pending("created") };
+  return {
+    ...withValuesChanged(operationsOf(kind).blank, request),
+    id,
+    keyNumber: unsavedKeyNumber,
+    draft: pending("created"),
+  };
 }
 
 // The plan with a record of a kind changed, or taken out when the change gives none.
@@ -105,7 +95,7 @@ export function withAdded(
 const withChange = (record: PlanRecord, change: PlanChange): PlanRecord => ({
   ...record,
   ...change,
-  ...(holdsValues(record) ? withCellChange(record, change) : {}),
+  ...withCellChange(record, change),
 });
 
 // The plan with a change to a record applied, as the table shows it before it is saved: the
@@ -124,10 +114,10 @@ export function withRecordChange(
   );
 }
 
-export const removing = (record: PlanRecord): PlanRecord =>
-  holdsValues(record)
-    ? { ...record, draft: pendingWithValues("deleted") }
-    : { ...record, draft: pending("deleted") };
+export const removing = (record: PlanRecord): PlanRecord => ({
+  ...record,
+  draft: pending("deleted"),
+});
 
 export const discarded = (record: PlanRecord): PlanRecord | undefined =>
   record.draft?.action === "created"

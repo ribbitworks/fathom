@@ -24,7 +24,6 @@ import {
   pickedIfNamed,
   recordName,
   recordNameLength,
-  recordShape,
 } from "./record-fields.ts";
 
 export const projectLengths = {
@@ -150,8 +149,16 @@ export const customerSchema = z.object({
 
 export type Customer = z.infer<typeof customerSchema>;
 
+// The keys of a milestone's own fields, in the order its table shows them.
+export const milestoneColumnKeys = [
+  "name",
+  "projectId",
+  "date",
+  "customerDelivery",
+] as const;
+
 export const milestoneSchema = z.object({
-  ...recordShape,
+  ...valuedRecordShape,
   projectId: z.string(),
   name: z.string(),
   date: z.string(),
@@ -239,6 +246,7 @@ export const projectPlanSchema = z.object({
   customerColumns: planColumnsSchema,
   projects: z.array(projectSchema),
   projectColumns: planColumnsSchema,
+  milestoneColumns: planColumnsSchema,
   proposals: z.array(proposalSchema),
   proposalColumns: planColumnsSchema,
   features: z.array(featureSchema),
@@ -258,6 +266,7 @@ export const planColumnsOf = {
   proposals: "proposalColumns",
   projects: "projectColumns",
   customers: "customerColumns",
+  milestones: "milestoneColumns",
 } as const satisfies Record<PlanTable, keyof ProjectPlan>;
 
 // The kind of record each of the plan's tables holds, which alone holds its added columns' values.
@@ -267,6 +276,7 @@ export const planTableRecordKinds = {
   proposals: "proposal",
   projects: "project",
   customers: "customer",
+  milestones: "milestone",
 } as const satisfies Record<PlanTable, keyof PlanAddingRequests>;
 
 // The part of the plan holding the columns added to its tables.
@@ -357,6 +367,7 @@ export const milestoneRequestSchema = z.object({
   name: recordName,
   date: daySchema,
   customerDelivery: z.boolean().default(false),
+  ...plannedColumnValues,
 });
 
 export type MilestoneRequest = z.infer<typeof milestoneRequestSchema>;

@@ -246,6 +246,7 @@ describe("a schedule's draft in its row's menu", () => {
             activities: [],
             customerColumns: noPlanColumns,
             projectColumns: noPlanColumns,
+            milestoneColumns: noPlanColumns,
             proposalColumns: noPlanColumns,
             activityColumns: noPlanColumns,
           }),

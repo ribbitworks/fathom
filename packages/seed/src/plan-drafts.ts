@@ -291,6 +291,8 @@ async function draftProjects(
         name: addedMilestone,
         date: addDays(today, addedMilestoneDays),
         customerDelivery: true,
+        values: {},
+        ...noColumnValues(),
       },
     ],
   });
@@ -303,6 +305,8 @@ async function draftProjects(
     name: `Final ${last.name.toLowerCase()}`,
     date: addDays(last.date, movedMilestoneDays),
     customerDelivery: last.customerDelivery,
+    values: {},
+    ...noColumnValues(),
   });
   const proposal = byId(plan.proposals, proposalId(openProposal.key));
   await data.projects.change(editor, proposal.id, {

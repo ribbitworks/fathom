@@ -203,6 +203,7 @@ export interface DataAccess {
   projects: ProjectAccess;
   customerColumns: ColumnAccess;
   projectColumns: ColumnAccess;
+  milestoneColumns: ColumnAccess;
   proposalColumns: ColumnAccess;
   featureColumns: ColumnAccess;
   activities: ActivityAccess;
@@ -321,6 +322,7 @@ export function createDataAccess(database: Database): DataAccess {
     projects: createProjectAccess(database),
     customerColumns: createColumnAccess(database, "customers"),
     projectColumns: createColumnAccess(database, "projects"),
+    milestoneColumns: createColumnAccess(database, "milestones"),
     proposalColumns: createColumnAccess(database, "proposals"),
     featureColumns: createColumnAccess(database, "features"),
     activities: createActivityAccess(database),

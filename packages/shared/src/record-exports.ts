@@ -113,6 +113,7 @@ export {
   projectSubjects,
   type Proposal,
   customerColumnKeys,
+  milestoneColumnKeys,
   projectColumnKeys,
   proposalColumnKeys,
   proposalKeptBy,

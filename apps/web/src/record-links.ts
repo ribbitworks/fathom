@@ -33,7 +33,10 @@ type RecordAddress =
   | { to: "/features" | "/activities" | "/people"; search: { column: string } }
   | {
       to: "/projects";
-      search: { tab?: "proposals" | "customers"; column: string };
+      search: {
+        tab?: "proposals" | "customers" | "milestones";
+        column: string;
+      };
     }
   | { to: "/accounts" | "/roles"; search: { open: string } };
 
@@ -57,6 +60,10 @@ const columnPages: Record<ColumnTable, (id: string) => RecordAddress> = {
   customers: (id) => ({
     to: "/projects",
     search: { tab: "customers", column: id },
+  }),
+  milestones: (id) => ({
+    to: "/projects",
+    search: { tab: "milestones", column: id },
   }),
 };
 

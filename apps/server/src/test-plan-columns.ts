@@ -124,3 +124,67 @@ export const change = (feature: Feature, body: FieldBody) =>
 export const columns = async (cookie = planner.cookie) =>
   (await test.request(cookie, "GET", "/api/projects")).json<ProjectPlan>()
     .featureColumns;
+
+// The tables of the Projects page, each taking added columns.
+export type ProjectsPageTable =
+  "proposals" | "projects" | "customers" | "milestones";
+
+export type ProjectsPageRecord =
+  | ProjectPlan["projects"][number]
+  | ProjectPlan["projects"][number]["milestones"][number]
+  | ProjectPlan["proposals"][number]
+  | ProjectPlan["customers"][number];
+
+// A table's records, milestones being sent within their projects.
+export const recordsOn = (
+  plan: ProjectPlan,
+  table: ProjectsPageTable,
+): readonly ProjectsPageRecord[] =>
+  table === "milestones"
+    ? plan.projects.flatMap(({ milestones }) => milestones)
+    : // The table is always one of those above.
+      // eslint-disable-next-line security/detect-object-injection
+      plan[table];
+
+// Where a record is changed and removed, a milestone within its project.
+export const recordUrl = (
+  table: ProjectsPageTable,
+  record: ProjectsPageRecord,
+) =>
+  "projectId" in record
+    ? `/api/projects/${record.projectId}/milestones/${record.id}`
+    : `/api/${table}/${record.id}`;
+
+// The body adding a record of a table with a name and what else is given, a milestone to a live
+// project of its own.
+export async function newRecordOn(
+  table: ProjectsPageTable,
+  body: FieldBody = {},
+) {
+  const named = { name: unique("Fictional Record"), ...body };
+  if (table !== "milestones") return addingOne(named);
+  const projectId = await draftRecordOn("projects");
+  const approved = await test.request(
+    planApprover.cookie,
+    "POST",
+    "/api/drafts/approval",
+    { records: [{ type: "project", id: projectId }] },
+  );
+  expect(approved.statusCode, approved.body).toBe(200);
+  return addingOne({ projectId, date: "2030-01-01", ...named });
+}
+
+// Drafts a record of a table, and answers with its identifier.
+export async function draftRecordOn(
+  table: ProjectsPageTable,
+  body?: FieldBody,
+): Promise<string> {
+  const response = await test.request(
+    planner.cookie,
+    "POST",
+    `/api/${table}`,
+    await newRecordOn(table, body),
+  );
+  expect(response.statusCode, response.body).toBe(201);
+  return String(response.json<AddedPlan>().ids[0]);
+}

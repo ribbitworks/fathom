@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Integration tests that a project or customer keeps its values in added columns through every way
+// Integration tests that a project, customer or milestone keeps its values in added columns through every way
 // it is written, and that required columns hold in each, against a PostgreSQL server of their own.
 
-import { customers, drafts, fields, fieldValues, projects } from "@fathom/db";
-import { type AddedPlan, type Field, type ProjectPlan } from "@fathom/shared";
+import {
+  customers,
+  drafts,
+  fields,
+  fieldValues,
+  milestones,
+  projects,
+} from "@fathom/db";
+import { type Field, type ProjectPlan } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import {
   afterAll,
@@ -17,14 +24,19 @@ import {
 import {
   closePlanColumnTests,
   draftFeature,
+  draftRecordOn,
+  newRecordOn,
   planApprover,
   planner,
+  type ProjectsPageRecord as Rec,
+  recordsOn,
+  recordUrl,
   startPlanColumnTests,
   test,
 } from "./test-plan-columns.ts";
 import {
-  addingOne,
   errorOf,
+  type InjectedResponse,
   type Method,
   ok,
   publishKeeping,
@@ -52,6 +64,48 @@ const approve = async (body: object) =>
 const publishAs = (as: { cookie: string }, body: object = {}) =>
   test.request(as.cookie, "POST", "/api/unpublished/publish", body);
 
+const projectIdOf = (record: Rec) =>
+  "projectId" in record ? record.projectId : record.id;
+const projectOf = (record: Rec) => `/api/projects/${projectIdOf(record)}`;
+
+// The ways a milestone is changed but for its values that another record isn't: its date, and
+// changes to its project, each followed by a new name, so there is a change of its own to approve.
+const milestoneWays = (
+  rename: (record: Rec) => Promise<InjectedResponse>,
+): [string, (record: Rec) => Promise<unknown>][] => [
+  [
+    "moved to another date",
+    async (record) =>
+      ok(
+        await send("PUT", recordUrl("milestones", record), {
+          name: record.name,
+          date: "2031-01-01",
+        }),
+      ),
+  ],
+  [
+    "renamed after its project",
+    async (record) => {
+      const name = unique("Fictional Project");
+      await ok(await send("PUT", projectOf(record), { name }));
+      await ok(await rename(record));
+    },
+  ],
+  [
+    "renamed once the draft removing its project is discarded",
+    async (record) => {
+      await ok(await send("DELETE", projectOf(record)));
+      await ok(
+        await send(
+          "DELETE",
+          `/api/records/project/${projectIdOf(record)}/draft`,
+        ),
+      );
+      await ok(await rename(record));
+    },
+  ],
+];
+
 describe.each([
   {
     table: "projects",
@@ -65,9 +119,14 @@ describe.each([
     live: customers,
     holder: fieldValues.customerId,
   },
+  {
+    table: "milestones",
+    kind: "milestone",
+    live: milestones,
+    holder: fieldValues.milestoneId,
+  },
 ] as const)("a record of $table", ({ table, kind, live, holder }) => {
-  type Rec = ProjectPlan[typeof table][number];
-  const urlOf = ({ id }: Rec) => `/api/${table}/${id}`;
+  const urlOf = (record: Rec) => recordUrl(table, record);
   const draftOf = ({ id }: Rec) => `/api/records/${kind}/${id}/draft`;
 
   async function column(body: object = {}): Promise<Field> {
@@ -88,24 +147,10 @@ describe.each([
     const plan = await ok<ProjectPlan>(
       await send("GET", "/api/projects", undefined, as),
     );
-    // The table is always one of the two above.
-    // eslint-disable-next-line security/detect-object-injection
-    const records: readonly Rec[] = plan[table];
-    return records.find((record) => record.id === id) as Rec;
+    return recordsOn(plan, table).find((record) => record.id === id) as Rec;
   }
 
-  // A record drafted to be added with links in some columns.
-  async function draft(links: object): Promise<string> {
-    const { ids } = await ok<AddedPlan>(
-      await send(
-        "POST",
-        `/api/${table}`,
-        addingOne({ name: unique("Fictional Record"), links }),
-      ),
-      201,
-    );
-    return String(ids[0]);
-  }
+  const draft = (links: object) => draftRecordOn(table, { links });
 
   // A live record with a value in each of two columns.
   async function valued() {
@@ -127,7 +172,7 @@ describe.each([
     send(
       "PUT",
       urlOf(record),
-      { name: unique("Fictional Record"), ...also },
+      { name: unique("Fictional Record"), date: "2030-01-01", ...also },
       as,
       publish,
     );
@@ -178,6 +223,7 @@ describe.each([
           ] as [string, (record: Rec) => Promise<unknown>],
         ]
       : []),
+    ...(table === "milestones" ? milestoneWays(rename) : []),
   ];
 
   it.each(ways)("keeps its values when %s", async (_way, write) => {
@@ -232,6 +278,56 @@ describe.each([
     },
   );
 
+  it.runIf(table === "milestones")(
+    "keeps a milestone's value changed while its project is privately renamed, then removed",
+    async () => {
+      // Given a project renamed privately, and someone else's change to its milestone's value since
+      const { first, second, record } = await valued();
+      const project = projectOf(record);
+      const maker = await test.signedIn("product-manager");
+      const name = unique("Fictional Project");
+      await ok(await send("PUT", project, { name }, maker, false));
+      await ok(
+        await rename(record, planner, true, {
+          name: record.name,
+          links: { [second.id]: changed },
+        }),
+      );
+
+      // When the new name is published, then the project's removal is drafted privately and discarded
+      await ok(await publishAs(maker));
+      const published = await read(record.id);
+      await ok(await send("DELETE", project, undefined, maker, false));
+      await ok(await send("POST", "/api/unpublished/discard", {}, maker));
+
+      // Then the milestone has both its values, each time
+      const values = { [first.id]: runbook, [second.id]: changed };
+      expect(published.links).toEqual(values);
+      expect((await read(record.id)).links).toEqual(values);
+    },
+  );
+
+  it.runIf(table === "milestones")(
+    "gives up a milestone's values, recorded, once its project's removal is approved",
+    async () => {
+      const { first, record } = await valued();
+
+      await ok(await send("DELETE", projectOf(record)));
+      await approve({
+        records: [{ type: "project", id: projectIdOf(record) }],
+      });
+
+      expect(await stored(record)).toEqual([]);
+      expect(await test.historyOf(record.id)).toContainEqual(
+        expect.objectContaining({
+          action: "deleted",
+          field: `value:${first.id}`,
+          oldValue: runbook,
+        }),
+      );
+    },
+  );
+
   it("gives up its values, recorded, once its removal is approved", async () => {
     const { first, record } = await valued();
 
@@ -251,7 +347,7 @@ describe.each([
   it("keeps a value changed in its draft when renamed", async () => {
     const { first, second, record } = await valued();
     await ok(
-      await send("PUT", urlOf(record), {
+      await rename(record, planner, true, {
         name: record.name,
         links: { [second.id]: changed },
       }),
@@ -279,11 +375,12 @@ describe.each([
 
   it("must fill a required column when added, changed and published", async () => {
     // Given no records, one added privately, and then a required column
+    await test.connection.delete(milestones);
     await test.connection.delete(live);
     await test.connection.delete(drafts).where(eq(drafts.recordType, kind));
     const maker = await test.signedIn("product-manager");
-    const without = () => addingOne({ name: unique("Fictional Record") });
-    await ok(await send("POST", `/api/${table}`, without(), maker, false), 201);
+    const empty = await newRecordOn(table);
+    await ok(await send("POST", `/api/${table}`, empty, maker, false), 201);
     const field = await column({ required: true });
     onTestFinished(async () => {
       await test.connection.delete(fields).where(eq(fields.id, field.id));
@@ -291,10 +388,9 @@ describe.each([
 
     // When each way leaves it empty
     const published = await publishAs(maker);
-    const added = await send("POST", `/api/${table}`, without());
-    const filled = await draft({ [field.id]: runbook });
-    const emptied = await send("PUT", `/api/${table}/${filled}`, {
-      name: unique("Fictional Record"),
+    const added = await send("POST", `/api/${table}`, await newRecordOn(table));
+    const filled = await read(await draft({ [field.id]: runbook }));
+    const emptied = await rename(filled, planner, true, {
       links: { [field.id]: null },
     });
 
