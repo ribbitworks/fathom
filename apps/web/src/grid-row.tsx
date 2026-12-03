@@ -281,9 +281,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     const ariaStart = ariaStarts.at(rowIndex) as number;
     // The block's first line, which the rows in view are measured from.
     const block = (line: number) =>
-      line === 0 && table.drawsInView !== false
-        ? { [blockAttribute]: rowIndex }
-        : {};
+      line === 0 ? { [blockAttribute]: rowIndex } : {};
     return [
       ...rowHeadings.map((heading, line) => (
         <Table.Tr
@@ -700,7 +698,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     blockRows.reduce((sum, count) => sum + count, 0) +
     Number(table.totals !== undefined) -
     1;
-  const drawRows = (items?: readonly number[]) =>
+  const drawRows = (items: readonly number[]) =>
     rowReuse.draw(
       { ...givenProps, measured, added, shownAs },
       rows,
@@ -711,7 +709,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
       {
         ariaStarts,
         idOf: (row) => row.record?.id,
-        ...(items === undefined ? {} : { items }),
+        items,
       },
     );
   return {
