@@ -133,6 +133,22 @@ export const shownOn = <Search extends ViewSearch>(
   mode,
 });
 
+// The page each client last checked the session for.
+const checkedPage = new WeakMap<QueryClient, string>();
+
+// The session, checked afresh on every change of page, so one that has ended is noticed, and kept while
+// the page stays, since typing in a search changes its address at every key.
+async function sessionFor(queryClient: QueryClient, page: string) {
+  const kept = queryClient.getQueryData(sessionQuery.queryKey);
+  const samePage = checkedPage.get(queryClient) === page;
+  const session = await queryClient.query({
+    ...sessionQuery,
+    staleTime: kept && samePage ? Infinity : 0,
+  });
+  checkedPage.set(queryClient, page);
+  return session;
+}
+
 export const signedInRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "signed-in",
@@ -142,8 +158,7 @@ export const signedInRoute = createRoute({
     // Read before the first page shows, so it opens on its last view at once; without them, every
     // page opens on its default.
     const lastViewsRead = lastViewsAhead(context.queryClient);
-    // Checked afresh on every change of page, so an expired session is noticed.
-    const session = await context.queryClient.query(sessionQuery);
+    const session = await sessionFor(context.queryClient, location.pathname);
     if (session === null) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's way to redirect
       throw redirect({ to: "/sign-in", search: { redirect: location.href } });
