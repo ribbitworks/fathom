@@ -107,7 +107,7 @@ export function useColumnWidths({
       setWidthOf(one.key) !== undefined ||
       placeOf(one.by) < placeOf(one.key);
     if (released) return [];
-    // Once set, a column with no width has been reset.
+    // Once set, a column with no width has been reset, or the view is back to before the drag.
     return [
       reached > 0 && one.asked[0] === undefined
         ? { ...one, asked: one.asked.slice(1) }
