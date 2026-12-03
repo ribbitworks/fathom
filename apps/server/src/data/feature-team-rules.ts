@@ -13,7 +13,7 @@ import {
   seesEmployment,
   seesHiringPlan,
 } from "@fathom/shared";
-import { type Recorded, tidy } from "./draft-records.ts";
+import { type Recorded, tidy, same } from "./draft-records.ts";
 import { currentOn, notStarted } from "./people-reads.ts";
 import { text } from "./reporting.ts";
 
@@ -374,14 +374,9 @@ export function leadOffTeamRefusal(
   return onTeam ? undefined : "Choose a day when the new lead is on this team";
 }
 
-// A team's draft once a change is made to it, with what drafting must check before keeping it.
+// A team's draft once a change is made to it.
 export interface NextTeamDraft {
   after: Recorded;
-  added: string[];
-  members: string[];
-  leadId: string | null;
-  // Those whose change the draft makes, moves to another day, or takes back.
-  dayPeople: string[];
   // Whether the days the change gives are planned hires' alone, as datesOnlyHires sets out.
   datesOnlyHires: boolean;
 }
@@ -469,10 +464,80 @@ export function nextTeamDraft(
         ? {}
         : dayFields([], [String(leadId ?? wasLead), leadDay], leadByHires)),
     }),
-    added,
-    members,
-    leadId,
-    dayPeople,
     datesOnlyHires: onlyHires,
+  };
+}
+
+// What a change to a team asks of its members and lead, from the team as it is live and before the
+// change.
+export interface TeamChanged {
+  added: string[];
+  // The days members join or leave on: those the change gives, and today for those with no day of
+  // their own. Someone put back as they are live joins and leaves on none.
+  dated: MemberChange[];
+  today: MemberChange[];
+  // The lead it changes to, when it does, with the day, and the day they join when they aren't on
+  // the live team.
+  lead?: { id: string | null; day?: string; joinsOn?: string };
+}
+
+interface MemberChange {
+  memberId: string;
+  from: string;
+  leaves?: true;
+}
+
+export function teamChanged(
+  live: Recorded | undefined,
+  team: Recorded | undefined,
+  after: Recorded,
+  today: string,
+): TeamChanged {
+  const members = membersOf(after);
+  const were = membersOf(team);
+  const wasLive = membersOf(live);
+  const days = new Map(Object.entries(datesOf(after)));
+  const wereDays = new Map(Object.entries(datesOf(team)));
+  const on = (memberId: string, from: string): MemberChange => ({
+    memberId,
+    from,
+    ...(members.includes(memberId) ? {} : { leaves: true }),
+  });
+  const added = members.filter((one) => !were.includes(one));
+  const touched = [
+    ...added,
+    ...were.filter((one) => !members.includes(one)),
+    ...wereDays.keys(),
+  ];
+  const leadId = text(after.leadId);
+  const [day] = Object.values(leadDatesOf(after));
+  // A lead the team has live is no change; one the draft already had is a change only where this one
+  // gives it another day.
+  const leadKept =
+    leadId === text(live?.leadId) ||
+    (leadId === text(team?.leadId) &&
+      same(leadDatesOf(after), leadDatesOf(team)));
+  return {
+    added,
+    dated: [...days].flatMap(([memberId, from]) =>
+      from === wereDays.get(memberId) ? [] : [on(memberId, from)],
+    ),
+    today: [...new Set(touched)]
+      .filter(
+        (one) =>
+          !days.has(one) && members.includes(one) !== wasLive.includes(one),
+      )
+      .map((one) => on(one, today)),
+    ...(leadKept
+      ? {}
+      : {
+          lead: {
+            id: leadId,
+            ...(day === undefined ? {} : { day }),
+            ...(leadId === null || wasLive.includes(leadId)
+              ? {}
+              : { joinsOn: days.get(leadId) ?? today }),
+          },
+        }),
   };
 }

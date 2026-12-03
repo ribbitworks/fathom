@@ -17,14 +17,13 @@ import {
 } from "./feature-team-days.ts";
 import { readMembers, readTeamNames } from "./feature-team-reads.ts";
 import {
-  datesOf,
   type DayRefusals,
   type Everyone,
-  leadDatesOf,
   type MemberDay,
   membersOf,
   membersRefusal,
   nameIsTaken,
+  teamChanged,
 } from "./feature-team-rules.ts";
 import { text } from "./reporting.ts";
 
@@ -75,84 +74,46 @@ export async function checkTeamDraft(
   if (!same(after.name, team?.name)) {
     await refuseTakenName(transaction, String(after.name), id, actor.user.id);
   }
-  const members = membersOf(after);
-  const were = membersOf(team);
-  const added = members.filter((one) => !were.includes(one));
-  const removed = were.filter((one) => !members.includes(one));
-  const days = datesOf(after);
-  const wereDays = datesOf(team);
-  // The days are the team's own, by the members they name.
-  /* eslint-disable security/detect-object-injection */
-  const dated = Object.keys(days).filter(
-    (memberId) => days[memberId] !== wereDays[memberId],
-  );
+  const changed = teamChanged(live, team, after, today);
+  const { added, lead } = changed;
   const leadId = text(after.leadId);
-  // Those whose day the change takes away, still joining or leaving.
-  const wasLive = membersOf(live);
-  const undated = Object.keys(wereDays).filter(
-    (memberId) =>
-      days[memberId] === undefined &&
-      members.includes(memberId) !== wasLive.includes(memberId),
-  );
   const everyone =
     read ??
     (await readMembers(
       transaction,
       [
-        ...new Set([
-          ...added,
-          ...removed,
-          ...dated,
-          ...undated,
-          ...(leadId === null ? [] : [leadId]),
-        ]),
+        ...added,
+        ...[...changed.dated, ...changed.today].map(({ memberId }) => memberId),
+        ...(leadId === null ? [] : [leadId]),
       ],
       today,
       actor.user.id,
     ));
-  checkMembers(actor, added, members, leadId, everyone);
-  const dayOf = (memberId: string, from: string): MemberDay => ({
-    teamId: id,
-    memberId,
-    from,
-    ...(members.includes(memberId) ? {} : { leaves: true as const }),
-  });
-  // Those joining or leaving with no day of their own do so today.
-  refusePlannedHireDays(
-    [...new Set([...added, ...removed, ...undated])]
-      .filter((memberId) => days[memberId] === undefined)
-      .map((memberId) => dayOf(memberId, today)),
-    everyone,
-    dayRefusals,
-  );
+  checkMembers(actor, added, membersOf(after), leadId, everyone);
+  const onTeam = (days: readonly Omit<MemberDay, "teamId">[]): MemberDay[] =>
+    days.map((day) => ({ teamId: id, ...day }));
+  refusePlannedHireDays(onTeam(changed.today), everyone, dayRefusals);
   await refuseDaysOutOfOrder(
     transaction,
-    dated.map((memberId) => dayOf(memberId, days[memberId] as string)),
+    onTeam(changed.dated),
     everyone,
     dayRefusals,
   );
-  /* eslint-enable security/detect-object-injection */
-  // A lead the team has live is no change; one the draft already had is checked again only where
-  // the change gives it another day.
-  const leadKept =
-    leadId === text(team?.leadId) &&
-    same(leadDatesOf(after), leadDatesOf(team));
-  if (leadKept || leadId === text(live?.leadId)) return;
-  const [leadDay] = Object.values(leadDatesOf(after));
-  if (leadDay !== undefined) {
-    await refuseLeadDayOutOfOrder(transaction, id, leadDay);
+  if (lead === undefined) return;
+  if (lead.day !== undefined) {
+    await refuseLeadDayOutOfOrder(transaction, id, lead.day);
   }
-  if (leadId === null) return;
-  // A lead not on the team live joins it on their day in the draft, or today.
-  const joinsOn = membersOf(live).includes(leadId)
-    ? undefined
-    : // The lead is one of the team's members, by whom its days are kept.
-      // eslint-disable-next-line security/detect-object-injection
-      (days[leadId] ?? today);
-  await refuseLeadOffTeam(transaction, id, leadId, leadDay ?? today, joinsOn);
-  if (leadDay !== undefined) {
+  if (lead.id === null) return;
+  await refuseLeadOffTeam(
+    transaction,
+    id,
+    lead.id,
+    lead.day ?? today,
+    lead.joinsOn,
+  );
+  if (lead.day !== undefined) {
     refuseOutsideEmployment(
-      { teamId: id, memberId: leadId, from: leadDay },
+      { teamId: id, memberId: lead.id, from: lead.day },
       everyone,
       dayRefusals,
     );

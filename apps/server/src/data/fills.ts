@@ -14,7 +14,6 @@ import {
   type HireFill,
   holdsAny,
   type Permission,
-  seesEmployment,
   seesField,
 } from "@fathom/shared";
 import {
@@ -68,10 +67,10 @@ import {
   recordSensitiveChanges,
   valueFieldsOf,
 } from "./person-fields.ts";
-import { currentOn, readLive } from "./people-reads.ts";
+import { readLive } from "./people-reads.ts";
 import { text } from "./reporting.ts";
 import { readToday } from "./settings.ts";
-import { refuseFiller } from "./hire-draft-checks.ts";
+import { refuseFiller, seesFiller } from "./hire-draft-checks.ts";
 
 // The drafts of one fill: the hire filled, its person when the fill drafts them, with the fields it
 // drafts on someone already in Fathom, and the hires moved to them from a planned manager.
@@ -316,10 +315,7 @@ async function fillingPerson(
   const draft = (
     await readPersonDrafts(transaction, [personId], actor.user.id)
   ).get(personId);
-  if (
-    live === undefined ||
-    (!seesEmployment(actor) && !currentOn(live, today))
-  ) {
+  if (live === undefined || !seesFiller(actor, live, today)) {
     throw new NotFoundError(noPerson);
   }
   const name = String(live.preferredName);
@@ -328,13 +324,10 @@ async function fillingPerson(
       `${name} has a draft; approve or discard it before they fill a planned hire`,
     );
   }
-  await refuseFiller(
-    transaction,
-    { ...live, id: personId },
-    today,
-    actor.user.id,
-    hireId,
-  );
+  await refuseFiller(transaction, actor, { ...live, id: personId }, today, {
+    editor: actor.user.id,
+    except: [hireId],
+  });
   return live;
 }
 

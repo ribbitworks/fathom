@@ -4,7 +4,7 @@
 // drafting them and by publishing a private change. Part of the data access layer.
 
 import { type Actor, seesSensitivity } from "../access.ts";
-import { BadRequestError, ConflictError } from "../errors.ts";
+import { BadRequestError, ConflictError, NotFoundError } from "../errors.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { type Recorded, same } from "./draft-records.ts";
@@ -29,9 +29,11 @@ import {
   refuseRemovingOnTeams,
   onTeamsRefusals,
 } from "./feature-team-removals.ts";
-import { notStarted } from "./people-reads.ts";
+import { notStarted, currentOn } from "./people-reads.ts";
 import { plannedHires } from "@fathom/db";
 import { eq } from "drizzle-orm";
+import { seesEmployment } from "@fathom/shared";
+import { noPerson } from "./person-fields.ts";
 
 // A planned hire as a change makes it, from how it was before, if anyone had it.
 export interface HireChecked {
@@ -44,10 +46,10 @@ export interface HireChecked {
   after: Recorded;
 }
 
-// Refuses a planned hire as a change makes it, and returns the changes it makes: a column not
-// offered on planned hires, a value, position or state not offered, a state meaning Hired, a
-// manager or requisition that can't be, a manager marked who can't manage, a reporting loop, a
-// manager unmarked who still has hires reporting to it, or a class the actor may not change.
+// Refuses a planned hire as a change makes it, and returns the changes it makes: a position or state
+// not offered, a state meaning Hired, a manager or requisition that can't be, a manager marked who
+// can't manage, a reporting loop, a manager unmarked who still has hires reporting to it, or a class
+// the actor may not change.
 export async function checkHireChange(checked: HireChecked): Promise<Change[]> {
   const { transaction, actor, tierOf, id, live, hire, after } = checked;
   const editor = actor.user.id;
@@ -122,7 +124,8 @@ export async function checkHireChange(checked: HireChecked): Promise<Change[]> {
 }
 
 // Refuses removing a planned hire that is filled, that a fill moves, that leads or is drafted onto a
-// feature team, or that hires report to, or holding a class the actor may not change; returns the changes the removal makes.
+// feature team, or that hires report to, or holding a class the actor may not change; returns the
+// changes the removal makes.
 export async function checkHireRemoval(
   transaction: Transaction,
   actor: Actor,
@@ -179,22 +182,28 @@ export function refuseUnfillable(
   }
 }
 
-// Refuses someone already in Fathom filling a planned hire who has left, or who fills another, other
-// than the hire given, in a draft as the editor sees the drafts, or live without having started it.
+// Whether the actor sees a live person, who may have left or not yet started.
+export const seesFiller = (actor: Actor, person: Recorded, today: string) =>
+  seesEmployment(actor) || currentOn(person, today);
+
+// Refuses someone already in Fathom filling a planned hire whom the actor doesn't see, who has left,
+// or who fills another, other than the hires given, in a draft as the editor, when given, sees the
+// drafts, or live without having started it.
 export async function refuseFiller(
   transaction: Transaction,
+  actor: Actor,
   person: Recorded & { id: string },
   today: string,
-  editor: string,
-  hireId: string,
+  { editor, except }: { editor: string | undefined; except: readonly string[] },
 ): Promise<void> {
+  if (!seesFiller(actor, person, today)) throw new NotFoundError(noPerson);
   const name = String(person.preferredName);
   if (typeof person.endDate === "string" && person.endDate < today) {
     throw new ConflictError(`${name} has left, so can't fill a planned hire`);
   }
   if (
     await hireDraftsNaming(transaction, "filledBy", [person.id], editor, {
-      except: [hireId],
+      except,
     })
   ) {
     throw new ConflictError(

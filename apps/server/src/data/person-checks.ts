@@ -76,9 +76,10 @@ export interface PersonChecked {
 }
 
 // Refuses a person as a change makes them, and returns the changes it makes, none when it changes
-// nothing: a position not offered, a required detail or column left empty, a state that doesn't fit, a class the actor may not change, a reporting line
-// or loop that can't be, dates that leave their reports outside, a manager unmarked who still
-// manages, or a team name or Employee ID someone else has.
+// nothing: a position not offered, a required detail or column left empty, a state that doesn't fit,
+// a class the actor may not change, a reporting line or loop that can't be, dates that leave their
+// reports outside, a manager unmarked who still manages, or a team name or Employee ID someone else
+// has.
 export async function checkPersonChange(
   checked: PersonChecked,
 ): Promise<Change[]> {
