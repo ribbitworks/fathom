@@ -10,7 +10,7 @@ const framesToWait = 10;
 function soon(
   find: () => HTMLElement | undefined,
   act: (element: HTMLElement) => void,
-  otherwise?: () => HTMLElement | undefined,
+  otherwise?: () => HTMLElement | null,
 ) {
   let framesLeft = framesToWait;
   const from = document.activeElement;
@@ -45,7 +45,7 @@ function soon(
       // Focus put elsewhere since stays there.
       const left = [from, document.body].includes(document.activeElement);
       const instead = movedOn || !left ? undefined : otherwise?.();
-      if (instead !== undefined) act(instead);
+      if (instead != null) act(instead);
     }
   };
   setTimeout(attempt, 0);
@@ -69,7 +69,7 @@ export function focusSoon(...ids: string[]): void {
 // drawn in time, it focuses the one found otherwise.
 export function focusFoundSoon(
   find: () => HTMLElement | undefined,
-  otherwise?: () => HTMLElement | undefined,
+  otherwise?: () => HTMLElement | null,
 ): void {
   soon(find, focus, otherwise);
 }
