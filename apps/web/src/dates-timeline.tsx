@@ -157,6 +157,7 @@ function DatesLabel({
             Show details
           </Menu.Item>
           <CopyLinkItem record={row.link} />
+          <Menu.Divider />
           <Menu.Item
             onClick={() => {
               onRemove(row.id);

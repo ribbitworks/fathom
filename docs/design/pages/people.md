@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-12-01"
+last_updated: "2026-12-02"
 ---
 
 # Fathom: People Page
@@ -12,6 +12,10 @@ last_updated: "2026-12-01"
 People lists everyone, one row each, with planned hires beside them. It sits in the sidebar's People section, for roles that see people. Its table follows [Tables](../../standards/ui-conventions/tables.md#tables); this document covers its columns, the date row, Person details and Group by.
 
 [People help](../../help/people.md) describes it for the people who use it, and [Visual Design](../visual-design.md) covers what every page shares.
+
+## Heading
+
+- **Table | Timeline:** beside the title, kept in the address, for People's [timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines); then New column and New person at the right.
 
 ## Columns
 
@@ -31,7 +35,7 @@ People lists everyone, one row each, with planned hires beside them. It sits in 
 
 ## Date Row
 
-The date row sits above the table here and above the [Org chart](org-chart.md), only for a role that sees other dates.
+The date row sits above the table here and above the [Org chart](org-chart.md), only for a role that sees other dates. People's timeline hides it; it shows again on the table.
 
 - **Parts, in order:** a Date box, a back arrow, a timeline of 24 months either side of today, a forward arrow, and Today.
   - **The timeline's names:** It names each year's January, or the January of every few years where it's narrow, so the handle on a month shown never sits beside another month's name, such as Nov 2026 beside Feb 2027.

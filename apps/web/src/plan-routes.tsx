@@ -57,7 +57,12 @@ import {
   signedInRoute,
   useLinkedColumn,
 } from "./signed-in-route.tsx";
-import { viewProps, viewSearchSchema } from "./table-view.ts";
+import {
+  modeProps,
+  tableModeSearch,
+  viewProps,
+  viewSearchSchema,
+} from "./table-view.ts";
 
 // A cycle's own identifier: its schedule's, a space, and its first day, then, for a cycle a draft
 // removes, its mark.
@@ -315,6 +320,7 @@ const planRecordSearch = viewSearchSchema.extend({
 const projectsSearch = planRecordSearch.extend({
   tab: projectTabSchema.optional().catch(undefined),
   column: linkedColumnSearch,
+  mode: tableModeSearch,
 });
 
 // Features' address adds whether it shows a board, and the board's stream, the cycle it starts from,
@@ -393,19 +399,19 @@ export const featuresRoute = createRoute({
             search: { ...search, mode, from, open: next, ...notes },
           });
         }}
+        mode={mode}
+        onMode={(next) => {
+          void navigate({
+            search: {
+              ...search,
+              from,
+              open,
+              ...notes,
+              mode: next === "table" ? undefined : next,
+            },
+          });
+        }}
         board={{
-          mode,
-          onMode: (next) => {
-            void navigate({
-              search: {
-                ...search,
-                from,
-                open,
-                ...notes,
-                mode: next === "board" ? next : undefined,
-              },
-            });
-          },
           place: { stream, schedule, from, hide },
           onPlace: (place) => {
             void navigate({
@@ -421,6 +427,7 @@ export const featuresRoute = createRoute({
 // Activities' address adds a column a link opens.
 const activitiesSearch = planRecordSearch.extend({
   column: linkedColumnSearch,
+  mode: tableModeSearch,
 });
 
 // Activities filtered to a project's or a release's.
@@ -446,12 +453,15 @@ export const activitiesRoute = createRoute({
   validateSearch: activitiesSearch,
   beforeLoad: (match) => {
     reaching("activities")(match);
-    openOnLastView(match, shownOn("activities", match.search));
+    openOnLastView(
+      match,
+      shownOn("activities", match.search, [], match.search.mode),
+    );
   },
   component: function Activities() {
     const { permissions } = signedIn.useRouteContext();
     const navigate = activitiesRoute.useNavigate();
-    const { open, note, tableNote, column, ...search } =
+    const { open, note, tableNote, column, mode, ...search } =
       activitiesRoute.useSearch();
     const notes = { note, tableNote };
     const linkedColumn = useLinkedColumn(column, navigate);
@@ -464,12 +474,17 @@ export const activitiesRoute = createRoute({
         canShareViews={sharesViews("activities", permissions)}
         approves={approvableKinds(permissions)}
         {...viewProps(search, (next, replace) => {
-          void navigate({ search: { ...next, open, ...notes }, replace });
+          void navigate({ search: { ...next, open, ...notes, mode }, replace });
         })}
         open={open}
         onOpen={(next) => {
-          void navigate({ search: { ...search, open: next, ...notes } });
+          void navigate({ search: { ...search, open: next, ...notes, mode } });
         }}
+        {...modeProps(mode, (next) => {
+          void navigate({
+            search: { ...search, open, ...notes, mode: next },
+          });
+        })}
         onTab={(next, record) => {
           void navigate(planAddress(next, record));
         }}
@@ -489,7 +504,12 @@ export const projectsRoute = createRoute({
     reaching("projects")(match);
     openOnLastView(
       match,
-      shownOn(match.search.tab ?? "projects", match.search),
+      shownOn(
+        match.search.tab ?? "projects",
+        match.search,
+        [],
+        match.search.mode,
+      ),
       (address, table) => ({
         ...address,
         tab: table === "projects" ? undefined : table,
@@ -500,7 +520,7 @@ export const projectsRoute = createRoute({
     const { permissions, access } = signedIn.useRouteContext();
     const navigate = projectsRoute.useNavigate();
     const opensActivities = opensWith(pageNeeds.activities, access);
-    const { tab, open, note, tableNote, column, ...search } =
+    const { tab, open, note, tableNote, column, mode, ...search } =
       projectsRoute.useSearch();
     const notes = { note, tableNote };
     const linkedColumn = useLinkedColumn(
@@ -521,12 +541,22 @@ export const projectsRoute = createRoute({
         }}
         approves={approvableKinds(permissions)}
         {...viewProps(search, (next, replace) => {
-          void navigate({ search: { ...next, tab, open, ...notes }, replace });
+          void navigate({
+            search: { ...next, tab, open, ...notes, mode },
+            replace,
+          });
         })}
         open={open}
         onOpen={(next) => {
-          void navigate({ search: { ...search, tab, open: next, ...notes } });
+          void navigate({
+            search: { ...search, tab, open: next, ...notes, mode },
+          });
         }}
+        {...modeProps(mode, (next) => {
+          void navigate({
+            search: { ...search, tab, open, ...notes, mode: next },
+          });
+        })}
         onMilestonesOf={(project) => {
           void navigate({
             search: {

@@ -14,6 +14,8 @@ import {
   type ViewSettings,
   inPlacesOf,
   viewDefinitionSchema,
+  type TableMode,
+  tableModeSchema,
 } from "@fathom/shared";
 import { z } from "zod";
 import { frozenByDefault } from "./frozen-columns.ts";
@@ -185,6 +187,25 @@ export type { Filter } from "@fathom/shared";
 // if any. Anything that does not fit is dropped, keeping the rest.
 export const viewSearchSchema = viewDefinitionSchema.extend({
   view: z.uuid().optional().catch(undefined),
+});
+
+// Whether a page shows its table or the table's timeline, as its address keeps it: none for the
+// table, which every page starts on.
+export const tableModeSearch = tableModeSchema.optional().catch(undefined);
+
+const shownMode = (mode: string): TableMode | undefined =>
+  mode === "timeline" ? mode : undefined;
+
+// A page's mode as its address has it, and switching it, for a page offering its table's timeline;
+// the switch's mode is the page's, so one the page doesn't have goes back to the table.
+export const modeProps = (
+  mode: TableMode | undefined,
+  go: (mode: TableMode | undefined) => void,
+) => ({
+  mode,
+  onMode: (next: string) => {
+    go(shownMode(next));
+  },
 });
 
 // The view as read from the address, and as written to it.

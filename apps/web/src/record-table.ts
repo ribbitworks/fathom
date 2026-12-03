@@ -43,6 +43,7 @@ import type {
   View,
 } from "./table-view.ts";
 import type { GroupingChoice, RowGroups } from "./row-groups.ts";
+import type { TableTimeline } from "./table-timeline.ts";
 
 // A record's draft, as the table shows it: what it does, the columns it changes, by key, and who
 // made it.
@@ -382,6 +383,9 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   // For a record with no key, the address that shows it, such as an allocation's on Capacity, which
   // its menu's Copy link copies.
   addressOf?: (record: Rec) => string | undefined;
+  // How a row is named on the table's timeline, for a table whose rows aren't records of their own,
+  // such as Drafts', where several drafts share their record's key; else by its key or identifier.
+  timelineRef?: (record: Rec) => string;
   // For a row that stands for its parts' drafts as well as its record's own: the record's own draft,
   // which its menu discards or resubmits; the row's otherwise.
   ownDraft?: (record: Rec) => DraftOf<Rec> | undefined;
@@ -542,6 +546,8 @@ export interface RecordGridProps<Rec extends GridRecord, Change, Request> {
   noneBelow?: ReactNode;
   // Draws the rows the view shows in place of the table, such as a board, under the same bar.
   body?: ((shown: ShownRows<Rec>) => ReactNode) | undefined;
+  // The table's timeline of dates, for a page that can show it in place of the table.
+  timeline?: TableTimeline | undefined;
   // Ticks for choosing rows to act on together, with the bar above the table that acts on them.
   ticks?: RowTicks<Rec> | undefined;
   // The record whose details are open beside the table, whose row is marked as selected, and how

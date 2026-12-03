@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-01"
+last_updated: "2026-12-02"
 ---
 
 # Fathom: Administration Pages
@@ -15,7 +15,7 @@ The Administration pages hold accounts, roles, settings, lists, the planning set
 
 ## Accounts
 
-- **Table:** The shared table, read only: Name, Email address, Roles (the default first), Status and Created.
+- **Table:** The shared table, read only: Name, Email address, Roles (the default first), Status and Created. Created gives it Table | Timeline beside the title ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)).
   - Status is filtered as any choice column is, rather than chosen in the Views menu.
 - **New account:** Shown only to those who may edit administration.
 - **Export:** As [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out. Name and Email address are Personal, since they say who holds an account, so exporting asks first and is recorded in the access history. It is never refused for their class: everyone who sees accounts sees them.

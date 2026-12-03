@@ -52,6 +52,7 @@ describe("an account's row menu", () => {
       "Edit…",
       "Reset password…",
       "Deactivate…",
+      "Add to timeline",
     ]);
   });
 
@@ -62,6 +63,7 @@ describe("an account's row menu", () => {
       "Copy link",
       "Edit…",
       "Deactivate…",
+      "Add to timeline",
     ]);
   });
 
@@ -85,6 +87,7 @@ describe("an account's row menu", () => {
     expect(itemNames(await rowMenu("Fictional Planner"))).toEqual([
       "Show details",
       "Copy link",
+      "Add to timeline",
     ]);
   });
 

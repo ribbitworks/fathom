@@ -184,7 +184,13 @@ describe("drafts", () => {
       (await screen.findAllByRole("menuitem")).map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["Show details", "Copy link", "Resubmit", "Discard draft"]);
+    ).toEqual([
+      "Show details",
+      "Copy link",
+      "Add to timeline",
+      "Resubmit",
+      "Discard draft",
+    ]);
     await userEvent.click(screen.getByRole("menuitem", { name: "Resubmit" }));
     await waitFor(() => {
       expect(
@@ -246,7 +252,7 @@ describe("drafts", () => {
     expect(await screen.findByText("Reason: Fictional reason")).toBeDefined();
     expect(
       screen.queryAllByRole("menuitem").map(({ textContent }) => textContent),
-    ).toEqual(["Show details", "Copy link"]);
+    ).toEqual(["Show details", "Copy link", "Add to timeline"]);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();
@@ -256,7 +262,13 @@ describe("drafts", () => {
       (await screen.findAllByRole("menuitem")).map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["Show details", "Copy link", "Approve draft…", "Reject draft…"]);
+    ).toEqual([
+      "Show details",
+      "Copy link",
+      "Add to timeline",
+      "Approve draft…",
+      "Reject draft…",
+    ]);
     await userEvent.click(
       screen.getByRole("menuitem", { name: "Approve draft…" }),
     );
@@ -439,7 +451,12 @@ describe("drafts", () => {
       (await screen.findAllByRole("menuitem")).map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["Show details", "Copy link", "Discard draft"]);
+    ).toEqual([
+      "Show details",
+      "Copy link",
+      "Add to timeline",
+      "Discard draft",
+    ]);
     await userEvent.click(
       screen.getByRole("menuitem", { name: "Discard draft" }),
     );
@@ -691,6 +708,7 @@ describe("a person's draft from their details and their row", () => {
     expect(itemsIn(await screen.findByRole("menu"))).toEqual([
       "Show details",
       "Copy link",
+      "Add to timeline",
       "Publish draft…",
       "Discard draft",
       "Remove person",

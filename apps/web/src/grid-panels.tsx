@@ -86,6 +86,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     | "liveBeside"
     | "nests"
     | "laysOutColumns"
+    | "addAll"
     | "countedOnce"
     | "viewed"
     | "shownRecords"
@@ -135,6 +136,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
     liveBeside,
     nests,
     laysOutColumns,
+    addAll,
     countedOnce,
     viewed,
     shownRecords,
@@ -328,6 +330,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
       choices={viewChoices}
       pageParts={pageParts}
       pageFilter={pageFilter}
+      timelineItems={addAll?.(shownRecords)}
       draftItems={
         <>
           {waitingTotal > 0 && (

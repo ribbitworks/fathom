@@ -33,6 +33,11 @@ import { listsQuery } from "./lists.ts";
 import { focusSoon } from "./focus.ts";
 import { DateControl } from "./date-control.tsx";
 import { PageHeader } from "./page-header.tsx";
+import {
+  TableModeSwitch,
+  type TableModeProps,
+  useTimelineSwitch,
+} from "./timeline-switch.tsx";
 import { useTeamColours } from "./org-chart.ts";
 import {
   type NewRecord,
@@ -119,8 +124,10 @@ export function PeoplePage({
   access = { permissions: [], dataClasses: defaultClasses },
   dates,
   timeline,
+  mode,
+  onMode,
   linkedColumn,
-}: {
+}: TableModeProps & {
   // Whether the shown person's timeline is open under their details, and opening or closing it.
   timeline?: { opened: boolean; onShow: (shown: boolean) => void } | undefined;
   // An added column a link opens, whose menu the table opens with open.
@@ -206,6 +213,7 @@ export function PeoplePage({
     within: peopleQuery.queryKey,
     view,
     applied,
+    mode,
     onApply,
     canShare: sharesViews("people", access.permissions),
     blocked: columnDialog.opened || decisionDialog.opened,
@@ -371,7 +379,9 @@ export function PeoplePage({
     });
   };
 
-  const dateRow = dates !== undefined && (
+  const tableTimeline = useTimelineSwitch(mode);
+  // The day People is shown as of is chosen on the table alone; the timeline spans many days.
+  const dateRow = dates !== undefined && !tableTimeline.shows && (
     <DateControl
       day={day}
       laterDays={dates.laterDays}
@@ -606,6 +616,7 @@ export function PeoplePage({
           actions={actions}
           view={view}
           onView={onView}
+          timeline={onMode && tableTimeline.timeline}
           above={
             dateRow !== false || (changesRows && positionHidden)
               ? () => (
@@ -645,6 +656,15 @@ export function PeoplePage({
     <Stack gap="md" className={classes.tablePage}>
       <PageHeader
         title="People"
+        beside={
+          onMode && (
+            <TableModeSwitch
+              offered={tableTimeline.offered}
+              mode={mode}
+              onMode={onMode}
+            />
+          )
+        }
         action={
           // Changing People's columns takes changing people, so needs these rows too.
           changesRows && (

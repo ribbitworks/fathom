@@ -1213,6 +1213,17 @@ th.liveColumn {
   overflow-wrap: anywhere;
 }
 
+/* An empty timeline's words, centred in their box, which doesn't scroll as a table does. */
+.timelineEmpty {
+  padding: var(--mantine-spacing-lg) var(--mantine-spacing-sm);
+  text-align: center;
+}
+
+.timelineEmpty .recordNoneWords {
+  position: static;
+  transform: none;
+}
+
 /* The shared timeline: a sticky column of row labels, as wide as the timeline's style sets, beside
    tracks that scroll sideways, a day being the same width everywhere at each zoom, under an axis
    that stays in view, with today's line under the labels. */

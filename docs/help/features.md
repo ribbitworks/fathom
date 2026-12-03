@@ -193,6 +193,15 @@ On the board, **Views** doesn't offer the sort, units, or hidden, frozen, moved 
 
 You're done when the board shows the months or cycles you want.
 
+### See Features on a Timeline
+
+Features has a timeline once it has a **Date** column you can see, such as one added with **New column**.
+
+1. Open a feature's menu with **⋯** at the end of its row, and select **Add to timeline**.
+1. Select **Timeline** beside the **Features** heading.
+
+You're done when the feature shows on the timeline, spanning its dates. See [A table's timeline](timelines.md).
+
 ### Export Features
 
 Exporting saves the table as a file you can open in a spreadsheet.

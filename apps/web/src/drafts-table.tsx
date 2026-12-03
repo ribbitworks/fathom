@@ -323,6 +323,9 @@ export function draftsTable({
     nameColumn: "record",
     keyOf: ({ entry }) => placeKey(entry.place),
     addressOf: ({ entry }) => placeAddress(entry.place),
+    // A row's own key, such as "choice" and the choice's identifier, joined as the address keeps
+    // refs.
+    timelineRef: (row) => row.id.replaceAll(" ", "_"),
     columnsFor: () => columns,
     liveRecords: () => [],
     drafts: (ids) => selectionOf(ids.flatMap((id) => byId.get(id) ?? [])),

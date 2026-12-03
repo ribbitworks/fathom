@@ -109,10 +109,12 @@ export interface ProjectsPageProps {
   onReleaseStream?: (streamId: string) => void;
   // Set for a role that sees activities: shows a project's on Activities.
   activitiesOf?: Pick<ActivitiesOf, "showAll"> | undefined;
-  // How Features shows its features, as a table or a board, and where the board is.
+  // Whether the page shows its table, Features' board or the table's timeline, and switching
+  // between them.
+  mode?: PlanMode | undefined;
+  onMode?: ((mode: PlanMode) => void) | undefined;
+  // Where Features' board is.
   board?: {
-    mode: PlanMode | undefined;
-    onMode: (mode: PlanMode) => void;
     place: BoardPlace;
     onPlace: (place: BoardPlace) => void;
   };

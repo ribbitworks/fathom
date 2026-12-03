@@ -105,6 +105,15 @@ On a day someone isn't employed, such as after they've left, their details say s
 
 You're done when the timeline shows the person's days.
 
+### See People on a Timeline
+
+People's timeline shows the people you choose, each spanning their dates, such as **Start** to **End**. It's different from one person's timeline in their details.
+
+1. Open a person's menu with **⋯** at the end of their row, and select **Add to timeline**.
+1. Select **Timeline** beside the **People** heading. The date row isn't shown there.
+
+You're done when the person shows on the timeline. See [A table's timeline](timelines.md).
+
 ### Fill a Planned Hire
 
 When you hire someone for a planned job, you fill the planned hire with them. **Fill** shows only:

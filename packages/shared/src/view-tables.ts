@@ -32,7 +32,13 @@ export const viewTableSchema = z.enum([
 
 export type ViewTable = z.infer<typeof viewTableSchema>;
 
-export const planModeSchema = z.enum(["table", "board"]);
+// The ways a page shows its table: as a table, or as a timeline of the rows put on it, where the
+// table has dates; Features shows a board too.
+export const tableModeSchema = z.enum(["table", "timeline"]);
+
+export type TableMode = z.infer<typeof tableModeSchema>;
+
+export const planModeSchema = z.enum(["table", "board", "timeline"]);
 
 export type PlanMode = z.infer<typeof planModeSchema>;
 

@@ -323,6 +323,19 @@ describe("the keys of the drafts' records", () => {
     expect(rows.map((row) => column?.value(row))).toEqual(["12", ""]);
   });
 
+  it("name each row on the timeline by the row, which the address keeps, so drafts of one record stay apart", () => {
+    const own = draftRows(
+      [
+        entry("list l1", { place: { kind: "list", keyNumber: 3 } }),
+        entry("order l1", { place: { kind: "list", keyNumber: 3 } }),
+      ],
+      reading,
+    );
+    const { timelineRef } = draftsTable({ rows: own, decidable: () => true });
+    const refs = own.map((row) => timelineRef?.(row) ?? "");
+    expect(refs).toEqual(["list_l1", "order_l1"]);
+  });
+
   it("find a record's drafts by its key", () => {
     expect(
       applyView(

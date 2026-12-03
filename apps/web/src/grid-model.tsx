@@ -43,6 +43,7 @@ import type {
   GridRecord,
   RecordGridProps,
 } from "./record-table.ts";
+import { type GridTimeline, useTimelineAdding } from "./grid-timeline.tsx";
 import { besideLive } from "./status-mark.tsx";
 import { recordMark } from "./draft-marks.ts";
 import {
@@ -91,6 +92,7 @@ export function gridProps<Rec extends GridRecord, Change, Request>({
   above,
   noneBelow,
   body,
+  timeline,
   ticks,
   selected,
   closeSelected,
@@ -125,6 +127,7 @@ export function gridProps<Rec extends GridRecord, Change, Request>({
     above,
     noneBelow,
     body,
+    timeline,
     ticks,
     selected,
     closeSelected,
@@ -153,6 +156,8 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     | "givenDecidedBy"
     | "given"
     | "withDrafts"
+    | "onView"
+    | "timeline"
   >,
 ) {
   const {
@@ -168,6 +173,8 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     givenDecidedBy,
     given,
     withDrafts,
+    onView,
+    timeline,
   } = grid;
   // An address may ask for drafts of a table that has none.
   const asked = withDrafts
@@ -225,6 +232,13 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   const known = alwaysShowing(knownAsked, table.nameColumn);
   // A hidden column still filters, sorts and breaks down the rows.
   const columns = shownColumnsOf(known, allColumns);
+  const { offers: offersTimeline, addItems } = useTimelineAdding({
+    timeline,
+    columns,
+    view: given,
+    onView,
+    table,
+  });
   // The live records alone are read only, since every change makes a draft they do not show, and
   // have no drafts to filter by.
   const liveOnly = known.show === "live";
@@ -418,7 +432,8 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     canEditDrafts ||
     approves.length > 0 ||
     table.menuItems !== undefined ||
-    table.showDetails !== undefined;
+    table.showDetails !== undefined ||
+    offersTimeline;
   // Whether the user may change a record, as they may the table's others, unless it is one they
   // may only view.
   const mayChange = (record: Rec) =>
@@ -452,8 +467,8 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     record: Rec,
     place: MenuPlace = "row",
     focusBack?: () => void,
-  ): ReactNode[] =>
-    [
+  ): ReactNode[] => {
+    const tables = [
       menuPlace(place).showsDetails &&
         table.showDetails !== undefined &&
         !isPending(record) && (
@@ -475,6 +490,17 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
       ),
       tableItems(record, focusBack, place),
     ].filter(Boolean);
+    // Adding a row to the timeline is set apart from what acts on the record.
+    const adding =
+      place === "row" && !isPending(record) ? addItems(record) : [];
+    return [
+      ...tables,
+      ...(tables.length > 0 && adding.length > 0
+        ? [<Menu.Divider key="timeline-divider" />]
+        : []),
+      ...adding,
+    ];
+  };
   // Whether a record's cells cannot be changed: by those who may only view it, while it is drafted
   // to be removed, until the draft is discarded, or while it is being added.
   const locked = (record: Rec) => !mayChange(record) || heldBack(record);
@@ -493,6 +519,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     liveOnly,
     view,
     records,
+    offersTimeline,
     recordDraft,
     marksRows,
     liveById,
@@ -530,4 +557,5 @@ export type ModelGrid<Rec extends GridRecord, Change, Request> = GridProps<
   Change,
   Request
 > &
-  ReturnType<typeof useGridModel<Rec, Change, Request>>;
+  ReturnType<typeof useGridModel<Rec, Change, Request>> &
+  Pick<GridTimeline<Rec>, "addAll">;
