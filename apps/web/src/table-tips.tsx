@@ -23,7 +23,12 @@ const InTableTips = createContext(false);
 
 const withTip = `[${tipAttribute}]`;
 
+// Inside another, such as a timeline in its table, it leaves the tips to that one, so each shows once.
 export function TableTips({ children }: { children: ReactNode }) {
+  return useContext(InTableTips) ? children : <OneTip>{children}</OneTip>;
+}
+
+function OneTip({ children }: { children: ReactNode }) {
   const [tip, setTip] = useState<{ element: HTMLElement; text: string }>();
   const showTipOf = (element: HTMLElement | null) => {
     setTip((current) =>
