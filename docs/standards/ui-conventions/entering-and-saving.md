@@ -176,6 +176,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
 - **Private until published:** A person's changes are theirs alone until they publish them. Others may change the same record meanwhile, and publishing asks which value to keep where two changed the same one.
   - **The top bar:** While they have any, the top bar shows Publish with how many, such as Publish 3 changes, beside a menu listing them. The menu offers Discard all…, which asks first.
   - **Publish:** Publish publishes them all and confirms it in a notification without Undo, such as Published 3 changes.
+    - **At once:** Its button goes as soon as it is selected. It comes back if publishing fails or asks which value to keep, or, showing that it is busy, once publishing has taken a second.
   - **Changes needing another role:** Changes made under another of the user's roles that the role in use can't make stay unpublished, with those that go with them.
     - **The notification:** The notification says how many, such as Published 3 changes. 1 needs another role., or, when none was published, Nothing was published. 2 changes need another role., which stays until closed.
   - **On the Drafts page:** From the Drafts page's Not published tab, some changes can be published or discarded on their own, with the changes they must go with ticked alongside ([ADR 0008](../../adr/0008-unpublished-drafts.md)). Publishing there confirms it in a notification without Undo, and discarding asks first.

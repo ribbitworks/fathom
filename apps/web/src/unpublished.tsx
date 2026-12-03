@@ -15,15 +15,17 @@ import { Button, Group, Menu, Modal, Stack, Text } from "@mantine/core";
 import {
   queryOptions,
   useMutation,
+  useMutationState,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useEffect, useId, useState } from "react";
 import {
   ApiError,
   describeProblem,
   getJson,
   isConflict,
+  mayHaveBeenDone,
   sendJsonFor,
 } from "./api.ts";
 import { AppMenu } from "./app-menu.tsx";
@@ -35,6 +37,7 @@ import { count } from "./numbers.ts";
 import { PhraseText } from "./phrase.tsx";
 import { usePublishQuestion } from "./publish-conflicts-dialog.tsx";
 import { MoreButton } from "./row-controls.tsx";
+import { askedAmong, publishedAlong } from "./unpublished-links.ts";
 import {
   changeCount,
   changeWords,
@@ -55,8 +58,42 @@ const named = 10;
 interface Publishing {
   drafts: DraftsAsked | undefined;
   resolutions: Resolution[];
+  // The keys of the changes it publishes, as the page last read them.
+  going: readonly string[];
   // Where focus goes once a question about those values is cancelled, or where it was.
   focusBack?: (() => void) | undefined;
+}
+
+const publishingKey = ["publish-changes"];
+
+// How long publishing takes before its button comes back, busy.
+const longAfter = 1000;
+
+// How often, and how many times, the page reads its changes to find out what a publish did whose
+// answer was lost, since the server may still be publishing.
+const findOutEvery = 1000;
+const findOutTimes = 10;
+
+// The keys of the changes being published, from anywhere on the page, and whether that is taking
+// long.
+function useGoing() {
+  const going = useMutationState({
+    filters: { mutationKey: publishingKey, status: "pending" },
+    select: ({ state }) => (state.variables as Publishing).going,
+  }).flat();
+  const publishes = going.length > 0;
+  const [long, setLong] = useState(false);
+  useEffect(() => {
+    if (!publishes) return undefined;
+    const timer = setTimeout(() => {
+      setLong(true);
+    }, longAfter);
+    return () => {
+      clearTimeout(timer);
+      setLong(false);
+    };
+  }, [publishes]);
+  return { going: new Set(going), long };
 }
 
 // The values someone else changed since that a refusal to publish names, or nothing for any other
@@ -85,29 +122,82 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
   };
   const asked = (drafts?: DraftsAsked) =>
     drafts === undefined ? {} : { drafts };
+  const goingOf = (drafts?: DraftsAsked): string[] => {
+    const changes =
+      queryClient.getQueryData(unpublishedQuery.queryKey)?.changes ?? [];
+    return (
+      drafts === undefined
+        ? changes
+        : [...askedAmong(changes, drafts), ...publishedAlong(changes, drafts)]
+    ).map(({ key }) => key);
+  };
+  // What publishing did when its answer was lost on the way, from which changes are still listed, so
+  // what was published isn't offered again.
+  const foundOut = async (going: readonly string[], error: unknown) => {
+    for (let time = 0; time < findOutTimes; time += 1) {
+      // The connection may still be down, so a failed read is tried again too.
+      const read = await queryClient
+        .query({ ...unpublishedQuery, retry: false })
+        .catch(() => undefined);
+      const listed = new Set(read?.changes.map(({ key }) => key) ?? going);
+      const total = going.filter((key) => !listed.has(key)).length;
+      // Those still listed may have been changed again, so none is said to need another role.
+      if (total > 0) return { total, left: 0 };
+      await new Promise((resolve) => setTimeout(resolve, findOutEvery));
+    }
+    throw error;
+  };
   const publishing = useMutation({
-    mutationFn: ({ drafts, resolutions }: Publishing) =>
-      sendJsonFor(
-        "POST",
-        "/api/unpublished/publish",
-        {
-          ...asked(drafts),
-          ...(resolutions.length === 0 ? {} : { resolutions }),
-        },
-        unpublishedPublishedSchema,
-      ),
-    onSuccess: (result) =>
-      finished(() => {
+    mutationKey: publishingKey,
+    mutationFn: async ({ drafts, resolutions, going }: Publishing) => {
+      try {
+        return await sendJsonFor(
+          "POST",
+          "/api/unpublished/publish",
+          {
+            ...asked(drafts),
+            ...(resolutions.length === 0 ? {} : { resolutions }),
+          },
+          unpublishedPublishedSchema,
+          { outlivesPage: true },
+        );
+      } catch (error: unknown) {
+        if (!mayHaveBeenDone(error)) throw error;
+        return foundOut(going, error);
+      }
+    },
+    onSuccess: (result, { going }) => {
+      if (result.left === 0) {
+        // Gone from the list before it is read again, so the button doesn't come back meanwhile.
+        queryClient.setQueryData(
+          unpublishedQuery.queryKey,
+          (shown) =>
+            shown && {
+              changes: shown.changes.filter(({ key }) => !going.includes(key)),
+            },
+        );
+      }
+      return finished(() => {
         // Nothing published is a refusal, kept in view until closed.
         (result.total === 0 && result.left > 0 ? notifyFailure : notifySuccess)(
           publishedWords(result),
         );
-      }),
+      });
+    },
     onError: async (error, { drafts, focusBack }) => {
       const clashing = clashesIn(error);
       if (clashing === undefined) {
         // A failure while asking shows in the question, which stays open.
-        if (!clashQuestion.opened) notPublished(error);
+        if (!clashQuestion.opened) {
+          notPublished(error);
+          // The button went as it was selected, so focus had nowhere to stay, unless a dialog is open.
+          if (
+            document.activeElement === document.body &&
+            document.querySelector('[aria-modal="true"]') === null
+          ) {
+            focusBack?.();
+          }
+        }
         return;
       }
       try {
@@ -129,7 +219,12 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
   });
   const publish = {
     mutate: (drafts?: DraftsAsked, focusBack?: () => void) => {
-      publishing.mutate({ drafts, resolutions: [], focusBack });
+      publishing.mutate({
+        drafts,
+        resolutions: [],
+        going: goingOf(drafts),
+        focusBack,
+      });
     },
     isPending: publishing.isPending,
   };
@@ -163,7 +258,7 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
           ? null
           : publishing.error,
       onPublish: (drafts, resolutions) => {
-        publishing.mutate({ drafts, resolutions });
+        publishing.mutate({ drafts, resolutions, going: goingOf(drafts) });
       },
       onCancel: () => {
         publishing.reset();
@@ -226,79 +321,88 @@ export function UnpublishedControl() {
   const { publish, discard, busy, question } = useUnpublishedActions(
     discarding.finish,
   );
-  const changes = unpublished.data?.changes ?? [];
-  if (changes.length === 0) return null;
+  const { going, long } = useGoing();
+  // Those being published go at once, and come back if publishing fails.
+  const changes = (unpublished.data?.changes ?? []).filter(
+    ({ key }) => long || !going.has(key),
+  );
   const total = changeCount(changes.length);
+  // The question stays as it is while the rest goes, since it publishes too.
   return (
-    <Group gap={4} wrap="nowrap">
-      <Button
-        id={publishId}
-        size="compact-sm"
-        loading={publish.isPending}
-        disabled={discard.isPending}
-        onClick={() => {
-          publish.mutate(undefined, () => {
-            focusSoon(publishId);
-          });
-        }}
-      >
-        Publish {total}
-      </Button>
-      {/* Mantine names a menu's button from the menu's identifier, overriding the button's own. */}
-      <AppMenu
-        id={menuId}
-        position="bottom-end"
-        width={280}
-        hideDetached={false}
-      >
-        <AppMenu.Target>
-          <MoreButton disabled={busy} label="Unpublished changes" />
-        </AppMenu.Target>
-        <AppMenu.Dropdown>
-          <MenuTitle>Unpublished changes</MenuTitle>
-          <UnpublishedNote />
-          {changes.slice(0, named).map((change, index) => (
-            // Two records can share a name, so their place names them.
-            <Text
-              key={`${String(index)} ${change.subject}`}
-              fz="xs"
-              px="sm"
-              pb={4}
-            >
-              <PhraseText phrase={changeWords(change)} />
-            </Text>
-          ))}
-          {changes.length > named && (
-            <Text fz="xs" px="sm" pb={4} c="dimmed">
-              and {count(changes.length - named)} more
-            </Text>
-          )}
-          <Menu.Divider />
-          <Menu.Item
-            color="red"
+    <>
+      {changes.length > 0 && (
+        <Group gap={4} wrap="nowrap">
+          <Button
+            id={publishId}
+            size="compact-sm"
+            loading={long}
+            disabled={discard.isPending}
             onClick={() => {
-              discarding.open(true, () => {
-                focusSoon(menuId);
+              publish.mutate(undefined, () => {
+                focusSoon(publishId);
               });
             }}
           >
-            Discard all…
-          </Menu.Item>
-        </AppMenu.Dropdown>
-      </AppMenu>
-      <DiscardChangesModal
-        opened={discarding.opened}
-        returnFocus={discarding.returnFocus}
-        total={total}
-        pending={discard.isPending}
-        onCancel={discarding.close}
-        onDiscard={() => {
-          discard.mutate(undefined);
-        }}
-      >
-        The unpublished changes are discarded. This cannot be undone.
-      </DiscardChangesModal>
+            Publish {total}
+          </Button>
+          {/* Mantine names a menu's button from the menu's identifier, overriding the button's own. */}
+          <AppMenu
+            id={menuId}
+            position="bottom-end"
+            width={280}
+            hideDetached={false}
+          >
+            <AppMenu.Target>
+              <MoreButton disabled={busy || long} label="Unpublished changes" />
+            </AppMenu.Target>
+            <AppMenu.Dropdown>
+              <MenuTitle>Unpublished changes</MenuTitle>
+              <UnpublishedNote />
+              {changes.slice(0, named).map((change, index) => (
+                // Two records can share a name, so their place names them.
+                <Text
+                  key={`${String(index)} ${change.subject}`}
+                  fz="xs"
+                  px="sm"
+                  pb={4}
+                >
+                  <PhraseText phrase={changeWords(change)} />
+                </Text>
+              ))}
+              {changes.length > named && (
+                <Text fz="xs" px="sm" pb={4} c="dimmed">
+                  and {count(changes.length - named)} more
+                </Text>
+              )}
+              <Menu.Divider />
+              <Menu.Item
+                color="red"
+                onClick={() => {
+                  discarding.open(true, () => {
+                    focusSoon(menuId);
+                  });
+                }}
+              >
+                Discard all…
+              </Menu.Item>
+            </AppMenu.Dropdown>
+          </AppMenu>
+          <DiscardChangesModal
+            opened={discarding.opened}
+            returnFocus={discarding.returnFocus}
+            total={total}
+            // It discards every change, those being published too, should that be refused.
+            pending={discard.isPending || going.size > 0}
+            onCancel={discarding.close}
+            onDiscard={() => {
+              discard.mutate(undefined);
+            }}
+          >
+            The unpublished changes are discarded. This cannot be undone.
+          </DiscardChangesModal>
+        </Group>
+      )}
       {question}
-    </Group>
+    </>
   );
 }

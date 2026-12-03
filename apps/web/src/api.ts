@@ -58,6 +58,11 @@ export function isSignedOut(error: unknown): boolean {
   return error instanceof ApiError && error.status === unauthorized;
 }
 
+// Whether the server may have done what a failed request asked: its answer was lost on the way, or a
+// proxy gave up waiting for it.
+export const mayHaveBeenDone = (error: unknown): boolean =>
+  !(error instanceof ApiError) || error.status > firstServerError;
+
 // Server errors and lost connections may pass, so are tried again; the server's refusals will not.
 export function shouldRetry(failureCount: number, error: unknown): boolean {
   if (error instanceof ApiError && error.status < firstServerError)
@@ -79,18 +84,31 @@ export async function getJson<Schema extends z.ZodType>(
 
 type Method = "POST" | "PUT" | "PATCH";
 
+interface Sending {
+  // Whether the browser still sends it once the page closes.
+  outlivesPage?: boolean;
+}
+
+// The longest body sent on after the page closes: browsers refuse more than 64 KiB at a time.
+const longestOutliving = 60_000;
+
 async function send(
   method: Method,
   path: string,
   body: object,
+  { outlivesPage = false }: Sending = {},
 ): Promise<Response> {
+  const text = JSON.stringify(body);
   const response = await fetch(path, {
     method,
     headers: {
       accept: "application/json",
       "content-type": "application/json",
     },
-    body: JSON.stringify(body),
+    body: text,
+    ...(outlivesPage && text.length <= longestOutliving
+      ? { keepalive: true }
+      : {}),
   });
   if (!response.ok) throw await failure(response);
   return response;
@@ -112,8 +130,9 @@ export async function sendJsonFor<Schema extends z.ZodType>(
   path: string,
   body: object,
   schema: Schema,
+  sending?: Sending,
 ): Promise<z.infer<Schema>> {
-  return schema.parse(await (await send(method, path, body)).json());
+  return schema.parse(await (await send(method, path, body, sending)).json());
 }
 
 async function remove(path: string): Promise<Response> {

@@ -167,6 +167,25 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     ...more,
   });
 
+  it("publishes what is ticked though the reader's changes couldn't be listed", async () => {
+    const { fetch } = await openOwn([], {
+      "GET /api/unpublished": () => Response.json({}, { status: 400 }),
+      "POST /api/unpublished/publish": () =>
+        Response.json({ total: 1, left: 0 }),
+    });
+    await screen.findByRole("checkbox", {
+      name: "Select the change to Blake Fictional",
+    });
+    await userEvent.click(box("Blake Fictional"));
+    await userEvent.click(
+      screen.getByRole("button", { name: "Publish 1 change" }),
+    );
+    expect(await screen.findByText("Published 1 change.")).toBeDefined();
+    expect(bodyOf(fetch, "POST", "/api/unpublished/publish")).toEqual([
+      { drafts: selection({ people: [added.id] }) },
+    ]);
+  });
+
   it("ticks a change with every change linked to it, both ways, and unticks them together", async () => {
     // Given a list only drafted to be added, a choice added to it, and an unrelated change
     await openOwn();

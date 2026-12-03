@@ -234,6 +234,29 @@ describe("publishing a draft from its record's menu", () => {
     });
   });
 
+  it("leaves focus off the table behind its question when the server refuses", async () => {
+    serverAnswers({
+      "GET /api/unpublished": () =>
+        Response.json({ changes: [change("g1", ["list g2"]), change("g2")] }),
+      "POST /api/unpublished/publish": () => {
+        // A browser takes focus off a button once it is busy.
+        (document.activeElement as HTMLElement).blur();
+        return Response.json({ error: "No longer fits" }, { status: 409 });
+      },
+    });
+    renderPublishing([gadget("g1", { draft: unpublished })]);
+    await publishFromMenu();
+    const dialog = await screen.findByRole("dialog", {
+      name: "Publish 2 changes?",
+    });
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Publish" }),
+    );
+    expect(await screen.findByText("No longer fits")).toBeDefined();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(document.activeElement?.id).not.toMatch(/^cell-g1-/);
+  });
+
   it("puts focus back on the row's cell once it publishes at once", async () => {
     serverAnswers({
       "GET /api/unpublished": () => Response.json({ changes: [change("g1")] }),
