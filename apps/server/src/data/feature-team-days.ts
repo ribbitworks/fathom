@@ -15,8 +15,7 @@ import { and, eq, inArray, or } from "drizzle-orm";
 import { type Actor, requireView } from "../access.ts";
 import { BadRequestError, ForbiddenError } from "../errors.ts";
 import type { Change } from "./changes.ts";
-import { memberColumn } from "./feature-team-reads.ts";
-import { recordType } from "./feature-team-records.ts";
+import { memberColumn, recordType } from "./feature-team-records.ts";
 import {
   type DayRefusals,
   daysIn,

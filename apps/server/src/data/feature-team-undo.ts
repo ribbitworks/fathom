@@ -20,6 +20,7 @@ import {
   readTeamDrafts,
 } from "./feature-team-reads.ts";
 import { recordType } from "./feature-team-records.ts";
+import { broughtUpToDate } from "./feature-team-scheduled.ts";
 import {
   daysIn,
   membersOf,
@@ -63,8 +64,9 @@ function refuseDaysPutBack(
 
 // Puts back the drafts of the teams a change set changed in their drafts: the team it drafted
 // adding taken out, the one it drafted removing put back as it was, and the fields it changed put
-// back. A team's name must still be one no other has; a member who has left since is left out, and
-// a lead who has left leaves it with no lead. Removing a team, or putting back the removal of a live
+// back. A team's name must still be one no other has; a member who has left since is left out,
+// whoever has joined since on a day already approved stays, and a lead who has left leaves it with
+// no lead. Removing a team, or putting back the removal of a live
 // team, needs the right to edit teams, not only to propose; putting back a name, or bringing back a
 // discarded draft adding a team, needs only the right to propose, as renaming and adding one do.
 export async function undoTeamDrafts(
@@ -76,6 +78,7 @@ export async function undoTeamDrafts(
     old: ReadonlyMap<string, unknown>;
   }[],
   changedSince: string,
+  madeAt: Date,
 ): Promise<void> {
   requireChanging(actor);
   const today = await readToday(transaction);
@@ -91,8 +94,19 @@ export async function undoTeamDrafts(
   ) {
     requirePermission(actor, "feature-teams:edit");
   }
-  const undone = records.map((record) => {
-    const old = new Map(record.old);
+  const putBack = await broughtUpToDate(
+    transaction,
+    records.map((record) => ({
+      ...record,
+      recordType,
+      recordId: record.id,
+      fields: {},
+      startedFrom: Object.fromEntries(record.old),
+      writtenAt: madeAt,
+    })),
+  );
+  const undone = putBack.map((record) => {
+    const old = new Map(Object.entries(record.startedFrom));
     old.delete(rejectedField);
     const now = drafted(live.get(record.id), draftsNow.get(record.id));
     let team: Recorded | undefined;

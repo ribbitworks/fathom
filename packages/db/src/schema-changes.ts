@@ -134,6 +134,11 @@ export const drafts = fathomSchema.table(
     // "waiting" or "rejected", checked by the server.
     state: text("state").notNull().default("waiting"),
     reason: text("reason"),
+    // When its fields were last written, so days that come while it waits can be told from those
+    // before.
+    writtenAt: timestamp("written_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
     // Rises with each draft made, and is kept as the draft changes, so records drafted to be added,
     // such as choices pasted at once, keep the order they were drafted in.
     sequence: bigint("sequence", { mode: "number" })
@@ -193,6 +198,11 @@ export const privateChanges = fathomSchema.table(
     // When the user began the changes a give-up may take back: when they first changed the record
     // since they last published, discarded or reverted their changes to it.
     since: timestamp("since", { withTimezone: true }).notNull().defaultNow(),
+    // When its fields were last written, so days that come while it waits can be told from those
+    // before.
+    writtenAt: timestamp("written_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
     // Rises with each private change made, so records the user drafts to be added keep the order
     // they were drafted in when published.
     sequence: bigint("sequence", { mode: "number" })

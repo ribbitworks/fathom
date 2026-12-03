@@ -229,6 +229,7 @@ export async function publishUnpublished(
         fields: row.fields,
         state: "waiting",
         reason: null,
+        writtenAt: new Date(),
       };
       await transaction
         .insert(drafts)

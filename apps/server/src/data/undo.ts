@@ -220,6 +220,7 @@ async function undoIn(
     .select({
       kind: changeSets.kind,
       madeBy: changeSets.madeBy,
+      madeAt: changeSets.madeAt,
     })
     .from(changeSets)
     .where(and(eq(changeSets.id, changeSetId), seenSets(actor)));
@@ -451,7 +452,13 @@ async function undoIn(
     ({ recordType }) => recordType === "feature-team",
   );
   if (teamDrafts.length > 0) {
-    await undoTeamDrafts(transaction, actor, teamDrafts, changedSince);
+    await undoTeamDrafts(
+      transaction,
+      actor,
+      teamDrafts,
+      changedSince,
+      changeSet.madeAt,
+    );
   }
   const columnDrafts = draftRecords.filter(
     ({ recordType }) => recordType === "field",

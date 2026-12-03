@@ -14,6 +14,7 @@ import {
 import { type DraftKind } from "@fathom/shared";
 import { and, eq, inArray, ne, type SQL, sql } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
+import { broughtUpToDate } from "./feature-team-scheduled.ts";
 import {
   type Draft,
   draftBetween,
@@ -65,33 +66,39 @@ async function readDraftRows(
   ids: readonly string[] | undefined,
   viewer: Viewer,
 ): Promise<{ published: DraftRow[]; own: PrivateRow[] }> {
-  const published = await readRows(ids, (chunk) =>
-    reader
-      .select()
-      .from(drafts)
-      .where(
-        and(
-          inArray(drafts.recordType, [...recordTypes]),
-          chunk === undefined
-            ? undefined
-            : inArray(drafts.recordId, [...chunk]),
+  const published = await broughtUpToDate(
+    reader,
+    await readRows(ids, (chunk) =>
+      reader
+        .select()
+        .from(drafts)
+        .where(
+          and(
+            inArray(drafts.recordType, [...recordTypes]),
+            chunk === undefined
+              ? undefined
+              : inArray(drafts.recordId, [...chunk]),
+          ),
         ),
-      ),
+    ),
   );
   if (viewer === undefined) return { published, own: [] };
-  const own = await readRows(ids, (chunk) =>
-    reader
-      .select()
-      .from(privateChanges)
-      .where(
-        and(
-          inArray(privateChanges.recordType, [...recordTypes]),
-          eq(privateChanges.userId, viewer),
-          chunk === undefined
-            ? undefined
-            : inArray(privateChanges.recordId, [...chunk]),
+  const own = await broughtUpToDate(
+    reader,
+    await readRows(ids, (chunk) =>
+      reader
+        .select()
+        .from(privateChanges)
+        .where(
+          and(
+            inArray(privateChanges.recordType, [...recordTypes]),
+            eq(privateChanges.userId, viewer),
+            chunk === undefined
+              ? undefined
+              : inArray(privateChanges.recordId, [...chunk]),
+          ),
         ),
-      ),
+    ),
   );
   return { published, own };
 }
@@ -167,7 +174,8 @@ export async function readKindsDrafts(
 // maker changed over the published draft's others, or wants no draft when that leaves none.
 export async function overPublished<
   Row extends typeof privateChanges.$inferSelect,
->(reader: Reader, rows: readonly Row[]): Promise<Row[]> {
+>(reader: Reader, written: readonly Row[]): Promise<Row[]> {
+  const rows = await broughtUpToDate(reader, written);
   const published = new Map<string, Draft>();
   for (const recordType of new Set(rows.map((row) => row.recordType))) {
     const ids = rows
@@ -371,7 +379,10 @@ async function keepUnpublished(
     return;
   }
   const row = draft ?? noDraft;
-  const [kept] = await transaction.select().from(privateChanges).where(editors);
+  const [kept] = await broughtUpToDate(
+    transaction,
+    await transaction.select().from(privateChanges).where(editors),
+  );
   // A change kept from before own fields were recorded holds its whole draft, so what its maker saw
   // is taken as the published draft, and every field they changed from it becomes theirs.
   const seen =
@@ -381,6 +392,7 @@ async function keepUnpublished(
   const values = {
     action: row.action,
     fields: row.fields,
+    writtenAt: new Date(),
     startedFrom: startedFrom(
       kept?.startedFrom ?? {},
       row,

@@ -160,7 +160,11 @@ export async function giveUp(
     } else {
       await transaction
         .update(privateChanges)
-        .set({ fields: publishing.fields, startedFrom: publishing.startedFrom })
+        .set({
+          fields: publishing.fields,
+          startedFrom: publishing.startedFrom,
+          writtenAt: new Date(),
+        })
         .where(kept);
     }
   }

@@ -21,6 +21,7 @@ const published = (
   fields,
   state: "waiting",
   reason: null,
+  writtenAt: new Date("2026-01-01T00:00:00Z"),
   sequence,
 });
 
@@ -41,6 +42,7 @@ const unpublished = (
   fields,
   startedFrom: {},
   since: new Date("2026-01-01T00:00:00Z"),
+  writtenAt: new Date("2026-01-01T00:00:00Z"),
   sequence,
 });
 

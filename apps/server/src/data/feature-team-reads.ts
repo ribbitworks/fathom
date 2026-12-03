@@ -64,10 +64,7 @@ import { notStarted } from "./people-reads.ts";
 import { type KeyNumbers, keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { readToday } from "./settings.ts";
 import { builtInTier } from "./values.ts";
-import { recordType } from "./feature-team-records.ts";
-
-// Whom a membership record is of: its person or its planned hire, since it names exactly one.
-export const memberColumn = sql<string>`coalesce(${featureTeamMemberships.personId}, ${featureTeamMemberships.plannedHireId})`;
+import { memberColumn, recordType } from "./feature-team-records.ts";
 
 // Whom a lead record names: its person or its planned hire, or null for no lead.
 export const leadColumn = sql<
