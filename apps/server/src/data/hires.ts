@@ -41,6 +41,7 @@ import {
   type Recorded,
   requireRejected,
   tidy,
+  fieldsAsked,
 } from "./draft-records.ts";
 import {
   checkedColumnValues,
@@ -238,7 +239,13 @@ export async function updateHire(
       id,
     );
     if (hire === undefined) throw new ConflictError(toBeRemoved);
-    await refuseChangingFill(transaction, actor, before, hire, change);
+    await refuseChangingFill(
+      transaction,
+      actor,
+      before,
+      hire,
+      fieldsAsked(change),
+    );
     const columns = await columnsWithAdded(transaction, actor.user.id, true);
     const known = await choicesAskedFor(transaction, actor.user.id, [change]);
     const changedValues = checkedValues(

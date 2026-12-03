@@ -19,6 +19,7 @@ import {
   drafted,
   type Recorded,
   wantsNoDraft,
+  draftBetween,
 } from "./draft-records.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { checkPersonChange, checkPersonRemoval } from "./person-checks.ts";
@@ -47,6 +48,11 @@ import {
 } from "./private-versions.ts";
 import { checkOwnerDraft, checkProposalDraft } from "./projects.ts";
 import { askedOfDraft } from "./person-fields.ts";
+import {
+  hireDraftsNaming,
+  refuseChangingFill,
+  refuseChangingFilled,
+} from "./hire-checks.ts";
 import { recordMisfit } from "./record-drafting.ts";
 import { stateOf, versionOf } from "./record-state.ts";
 import { readToday } from "./settings.ts";
@@ -181,6 +187,10 @@ function versionsOf(
   };
 }
 
+// The fields a change makes differ from the record before it.
+const fieldsChanged = (before: Recorded, after: Recorded) =>
+  new Set(Object.keys(draftBetween(before, after)?.fields ?? {}));
+
 // A person as the user's draft makes them, or their removal, against them as they were before.
 // Taking a draft back asks nothing of a person.
 async function checkPerson(checking: Checking, row: Row): Promise<void> {
@@ -200,6 +210,18 @@ async function checkPerson(checking: Checking, row: Row): Promise<void> {
       before as Recorded,
     );
     return;
+  }
+  // A fill everyone else sees, not one the user is publishing.
+  if (
+    before !== undefined &&
+    (await hireDraftsNaming(transaction, "filledBy", [id], undefined))
+  ) {
+    await refuseChangingFilled(
+      transaction,
+      id,
+      fieldsChanged(before, after),
+      actor.user.id,
+    );
   }
   await checkPersonChange({
     transaction,
@@ -225,6 +247,16 @@ async function checkHire(checking: Checking, row: Row): Promise<void> {
     // A removal is of a hire live, since removing one only drafted takes the draft back.
     await checkHireRemoval(transaction, actor, tierOf, id, before as Recorded);
     return;
+  }
+  // A change of who fills it is the fill's own.
+  if (before !== undefined && after.filledBy === before.filledBy) {
+    await refuseChangingFill(
+      transaction,
+      actor,
+      live,
+      before,
+      fieldsChanged(before, after),
+    );
   }
   await checkHireChange({
     transaction,
