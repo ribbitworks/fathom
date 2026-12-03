@@ -9,8 +9,6 @@ import { and, eq, inArray, isNull, notInArray, or } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
 import { linkedValueColumns, seesColumn } from "./column-types.ts";
-import { hiddenLeavers } from "./named-leavers.ts";
-import { readToday } from "./settings.ts";
 import type { ColumnInfo } from "./values.ts";
 
 // Each table a column links to, with the values table's column its records hold values in.
@@ -20,14 +18,13 @@ const linkedTables = {
 } as const satisfies Record<LinkedTable, object>;
 
 // Refuses records asked for in link columns that their tables don't hold, such as one removed since
-// the page was read, reading each table once. A plan record's column takes no one who has left whom
-// the editor isn't told of, refused at the same point as someone who doesn't exist, so neither the
-// words nor their order tells the two apart.
+// the page was read, reading each table once. Those hidden from the editor, who have left, are refused at
+// the same point as someone who doesn't exist, so neither the words nor their order tells the two apart.
 export async function refuseUnknownRecords(
   reader: Reader,
-  editor: Actor,
   columns: readonly ColumnInfo[],
   requested: Readonly<Record<string, readonly string[] | null>> | undefined,
+  hidden: ReadonlySet<string>,
 ): Promise<void> {
   const asked = Object.entries(requested ?? {}).flatMap(([columnId, ids]) => {
     const column = columns.find(({ id }) => id === columnId);
@@ -52,18 +49,10 @@ export async function refuseUnknownRecords(
           .where(inArray(id, [...new Set(ids)]))
       ).map((row) => row.id),
     );
-    const left =
-      tableName === "people"
-        ? await hiddenLeavers(reader, editor, ids, await readToday(reader))
-        : new Set<string>();
     const unknown = asked.find(
       (one) =>
         one.table === tableName &&
-        one.ids.some(
-          (linked) =>
-            !held.has(linked) ||
-            (one.column.tableName !== "people" && left.has(linked)),
-        ),
+        one.ids.some((linked) => !held.has(linked) || hidden.has(linked)),
     );
     if (unknown !== undefined) {
       throw new BadRequestError(
