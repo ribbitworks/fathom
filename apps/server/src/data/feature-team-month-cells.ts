@@ -77,7 +77,6 @@ export async function changeMemberTeams(
             teamChange,
             {
               from: change.from,
-              today,
               isHire: (memberId) => isPlannedHire(everyone, memberId),
             },
           ),

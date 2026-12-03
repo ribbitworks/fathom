@@ -64,13 +64,14 @@ describe("publishing a private change to a feature", () => {
       .where(eq(listItems.id, planned));
 
     // When the planner publishes
-    const response = await publishing();
+    const response = await publishing().finally(() =>
+      test.connection
+        .update(listItems)
+        .set({ retired: false })
+        .where(eq(listItems.id, planned)),
+    );
 
     // Then it is refused with the reason a fresh change gets
-    await test.connection
-      .update(listItems)
-      .set({ retired: false })
-      .where(eq(listItems.id, planned));
     expect(response.statusCode, response.body).toBe(409);
     expect(response.json<{ error: string }>().error).toBe(
       `The feature ${feature.name}: Choose a status that is offered`,

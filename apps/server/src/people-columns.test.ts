@@ -4,7 +4,7 @@
 // adding, changing, ordering and deleting them, settings the data does not fit, and lists and
 // choices in use.
 
-import { type Field } from "@fathom/shared";
+import { type Field, startingRoles } from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { hiresHave, peopleHave } from "./data/fields.ts";
@@ -332,5 +332,50 @@ describe("lists and choices in use", () => {
     expect(response.json()).toEqual({
       error: `This list cannot be deleted while a column draws on it: ${field.name}`,
     });
+  });
+});
+
+describe("removing a person whose rejected draft cleared a Confidential value", () => {
+  it("is refused to a role that can't change Confidential details", async () => {
+    // Given a live person whose Confidential value a rejected draft clears
+    const { cookie } = await test.signedIn([
+      ...new Set([
+        ...startingRoles["workforce-administrator"].permissions,
+        "confidential:view" as const,
+        "confidential:edit" as const,
+      ]),
+    ]);
+    const { field, choices } = await columnWith(cookie, ["Fictional Band"], {
+      visibility: "confidential",
+    });
+    const { id } = await addLivePerson(cookie, {
+      values: { [field.id]: [String(choices[0]?.id)] },
+    });
+    const cleared = await send(cookie, "PATCH", `/api/people/${id}`, {
+      values: { [field.id]: [] },
+    });
+    expect(cleared.statusCode, cleared.body).toBe(200);
+    const approver = await test.signedIn("engineering-director");
+    const rejected = await send(
+      approver.cookie,
+      "POST",
+      "/api/drafts/rejection",
+      { people: [id], reason: "Fictional reason" },
+    );
+    expect(rejected.statusCode, rejected.body).toBe(200);
+
+    // When a role that can't change Confidential details removes them
+    const limited = await test.signedIn([
+      ...new Set([
+        ...generalReader,
+        "people:edit" as const,
+        "personal:view" as const,
+        "personal:edit" as const,
+      ]),
+    ]);
+    const response = await send(limited.cookie, "DELETE", `/api/people/${id}`);
+
+    // Then it is refused
+    expect(response.statusCode, response.body).toBe(403);
   });
 });

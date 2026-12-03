@@ -20,31 +20,28 @@ import {
   refuseHireLoop,
   refuseUnmarked,
   unfilled,
+  partOfFill,
+  hireDraftsNaming,
 } from "./hire-checks.ts";
 import { type HireTier, hireChanges, requireHireEdits } from "./hire-fields.ts";
-import { refuseUnknownRecords } from "./linked-records.ts";
-import {
-  askedOfDraft,
-  type ChoiceRow,
-  checkedValues,
-  choicesAskedFor,
-  valuesOf,
-} from "./person-fields.ts";
 import { reassignReports, text } from "./reporting.ts";
-import { type TableColumns } from "./values.ts";
+import {
+  refuseRemovingOnTeams,
+  onTeamsRefusals,
+} from "./feature-team-removals.ts";
+import { notStarted } from "./people-reads.ts";
+import { plannedHires } from "@fathom/db";
+import { eq } from "drizzle-orm";
 
 // A planned hire as a change makes it, from how it was before, if anyone had it.
 export interface HireChecked {
   transaction: Transaction;
   actor: Actor;
-  columns: TableColumns;
   tierOf: HireTier;
   id: string;
   live: Recorded | undefined;
   hire: Recorded | undefined;
   after: Recorded;
-  // The choices the change asks for, where the caller has read them already.
-  known?: readonly ChoiceRow[];
 }
 
 // Refuses a planned hire as a change makes it, and returns the changes it makes: a column not
@@ -52,20 +49,11 @@ export interface HireChecked {
 // manager or requisition that can't be, a manager marked who can't manage, a reporting loop, a
 // manager unmarked who still has hires reporting to it, or a class the actor may not change.
 export async function checkHireChange(checked: HireChecked): Promise<Change[]> {
-  const { transaction, actor, columns, tierOf, id, live, hire, after, known } =
-    checked;
+  const { transaction, actor, tierOf, id, live, hire, after } = checked;
   const editor = actor.user.id;
   // The fields are the hire's own, named here or by its columns.
   // eslint-disable-next-line security/detect-object-injection
   const changed = (field: string) => !same(after[field], hire?.[field]);
-  const asked = askedOfDraft(columns, after, hire);
-  checkedValues(
-    columns,
-    known ?? (await choicesAskedFor(transaction, editor, [asked])),
-    asked.values,
-    hire === undefined ? undefined : valuesOf(hire),
-  );
-  await refuseUnknownRecords(transaction, columns, asked.linked);
   // A fill gives the hire its person's manager, who must be a person who manages, and moves the
   // hires reporting to it to its person, whose own checks cover them: either way the manager is the
   // fill's, not one chosen.
@@ -133,13 +121,14 @@ export async function checkHireChange(checked: HireChecked): Promise<Change[]> {
   return made;
 }
 
-// Refuses removing a planned hire that is filled, or that hires report to, or holding a class the
-// actor may not change; returns the changes the removal makes.
+// Refuses removing a planned hire that is filled, that a fill moves, that leads or is drafted onto a
+// feature team, or that hires report to, or holding a class the actor may not change; returns the changes the removal makes.
 export async function checkHireRemoval(
   transaction: Transaction,
   actor: Actor,
   tierOf: HireTier,
   id: string,
+  live: Recorded | undefined,
   hire: Recorded,
 ): Promise<Change[]> {
   if (typeof hire.filledBy === "string") {
@@ -147,6 +136,15 @@ export async function checkHireRemoval(
       "A filled hire is kept; give its person an end date instead",
     );
   }
+  if (await movedByFill(transaction, actor, live, hire)) {
+    throw new ConflictError(partOfFill);
+  }
+  await refuseRemovingOnTeams(
+    transaction,
+    [id],
+    onTeamsRefusals.plannedHire,
+    actor.user.id,
+  );
   if (
     await hiresReportTo(transaction, [id], {
       drafted: true,
@@ -177,6 +175,41 @@ export function refuseUnfillable(
   if (hire.managerId !== live.managerId) {
     throw new ConflictError(
       "This planned hire's draft changes its manager; approve or discard that draft before filling it",
+    );
+  }
+}
+
+// Refuses someone already in Fathom filling a planned hire who has left, or who fills another, other
+// than the hire given, in a draft as the editor sees the drafts, or live without having started it.
+export async function refuseFiller(
+  transaction: Transaction,
+  person: Recorded & { id: string },
+  today: string,
+  editor: string,
+  hireId: string,
+): Promise<void> {
+  const name = String(person.preferredName);
+  if (typeof person.endDate === "string" && person.endDate < today) {
+    throw new ConflictError(`${name} has left, so can't fill a planned hire`);
+  }
+  if (
+    await hireDraftsNaming(transaction, "filledBy", [person.id], editor, {
+      except: [hireId],
+    })
+  ) {
+    throw new ConflictError(
+      `${name} is already filling a planned hire in a draft`,
+    );
+  }
+  if (!notStarted(person, today)) return;
+  const [filled] = await transaction
+    .select({ id: plannedHires.id })
+    .from(plannedHires)
+    .where(eq(plannedHires.filledBy, person.id))
+    .limit(1);
+  if (filled !== undefined) {
+    throw new ConflictError(
+      `${name} is already filling a planned hire and hasn't started it yet`,
     );
   }
 }

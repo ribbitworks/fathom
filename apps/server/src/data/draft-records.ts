@@ -189,14 +189,6 @@ export function drafted(
   return tidy({ ...live, ...draft.fields });
 }
 
-// The fields a request names.
-export const fieldsAsked = (request: object): Set<string> =>
-  new Set(
-    Object.entries(request).flatMap(([field, value]) =>
-      value === undefined ? [] : [field],
-    ),
-  );
-
 // The draft that makes a live person, or no one, into the person wanted: undefined when nothing
 // differs. A column cleared in a draft holds no choices, so it is not taken for unchanged.
 export function draftBetween(

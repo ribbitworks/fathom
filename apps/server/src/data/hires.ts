@@ -17,10 +17,6 @@ import {
   seesSensitivity,
 } from "../access.ts";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
-import {
-  onTeamsRefusals,
-  refuseRemovingOnTeams,
-} from "./feature-team-removals.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { firstChoiceMeaning } from "./built-in-lists.ts";
 import { valueField, recordedValues } from "./values.ts";
@@ -36,7 +32,6 @@ import {
   type Recorded,
   requireRejected,
   tidy,
-  fieldsAsked,
 } from "./draft-records.ts";
 import {
   checkedColumnValues,
@@ -62,8 +57,6 @@ import {
   refuseUnfillable,
 } from "./hire-draft-checks.ts";
 import {
-  movedByFill,
-  partOfFill,
   refuseChangingFill,
   requireHiringEdit,
   unfilled,
@@ -164,13 +157,11 @@ export async function createHires(
           await checkHireChange({
             transaction,
             actor,
-            columns,
             tierOf,
             id,
             live: undefined,
             hire: undefined,
             after,
-            known,
           }),
         ),
       );
@@ -225,7 +216,7 @@ export async function updateHire(
       actor,
       before,
       hire,
-      fieldsAsked(change),
+      new Set(Object.keys(change)),
     );
     const columns = await columnsWithAdded(transaction, actor.user.id, true);
     const known = await choicesAskedFor(transaction, actor.user.id, [change]);
@@ -267,13 +258,11 @@ export async function updateHire(
     const made = await checkHireChange({
       transaction,
       actor,
-      columns,
       tierOf,
       id,
       live: before,
       hire,
       after,
-      known,
     });
     if (made.length === 0) return null;
     const all = [
@@ -432,23 +421,15 @@ export async function deleteHire(
     if (before === undefined) {
       await refuseDiscardingOthers(transaction, actor, recordType, id);
     }
-    if (
-      typeof hire.filledBy !== "string" &&
-      (await movedByFill(transaction, actor, before, hire))
-    ) {
-      throw new ConflictError(partOfFill);
-    }
-    await refuseRemovingOnTeams(
-      transaction,
-      [id],
-      onTeamsRefusals.plannedHire,
-      actor.user.id,
-    );
     const tierOf = await readHireTier(transaction);
     const made = [
-      ...asDraft(await checkHireRemoval(transaction, actor, tierOf, id, hire)),
+      ...asDraft(
+        await checkHireRemoval(transaction, actor, tierOf, id, before, hire),
+      ),
       ...clearedRejection(id, rejectionTier(tierOf), before, draft, recordType),
     ];
+    // The rejection cleared may hold a class the removal's own changes don't.
+    requireHireEdits(actor, made);
     await writeDraft(
       transaction,
       actor.user.id,

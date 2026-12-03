@@ -4,7 +4,7 @@
 // that report to it. Part of the data access layer.
 
 import { refuseFillingAllocated } from "./allocations.ts";
-import { type Database, plannedHires, type Reader } from "@fathom/db";
+import { type Database, type Reader } from "@fathom/db";
 import {
   decidersOf,
   decides,
@@ -17,7 +17,6 @@ import {
   seesEmployment,
   seesField,
 } from "@fathom/shared";
-import { eq } from "drizzle-orm";
 import {
   type Actor,
   requirePermission,
@@ -48,7 +47,6 @@ import {
   editsHires,
   requireHiringEdit,
   requirePersonManager,
-  hireDraftsNaming,
 } from "./hire-checks.ts";
 import {
   discardHireDraftIn,
@@ -70,9 +68,10 @@ import {
   recordSensitiveChanges,
   valueFieldsOf,
 } from "./person-fields.ts";
-import { notStarted, currentOn, readLive } from "./people-reads.ts";
+import { currentOn, readLive } from "./people-reads.ts";
 import { text } from "./reporting.ts";
 import { readToday } from "./settings.ts";
+import { refuseFiller } from "./hire-draft-checks.ts";
 
 // The drafts of one fill: the hire filled, its person when the fill drafts them, with the fields it
 // drafts on someone already in Fathom, and the hires moved to them from a planned manager.
@@ -298,10 +297,6 @@ export async function teamsBeforeFills(
   return asked.featureTeams.filter((id) => waitedOn.has(id));
 }
 
-// Whether any hire's draft, as the editor sees the drafts, fills it with the person given.
-const inAnyFill = (reader: Reader, personId: string, editor: string) =>
-  hireDraftsNaming(reader, "filledBy", [personId], editor);
-
 // The person asked to fill a hire, as the actor's drafts make them, refusing someone with a draft of
 // their own, so the fill's draft of them holds only the fill, someone who has left, and someone who
 // fills another hire, in a published draft, or live without having started. With no draft, they are as
@@ -311,6 +306,7 @@ async function fillingPerson(
   transaction: Transaction,
   actor: Actor,
   personId: string,
+  hireId: string,
   today: string,
 ): Promise<Recorded> {
   const columns = await columnsWithAdded(transaction, actor.user.id, true);
@@ -332,26 +328,13 @@ async function fillingPerson(
       `${name} has a draft; approve or discard it before they fill a planned hire`,
     );
   }
-  if (typeof live.endDate === "string" && live.endDate < today) {
-    throw new ConflictError(`${name} has left, so can't fill a planned hire`);
-  }
-  if (await inAnyFill(transaction, personId, actor.user.id)) {
-    throw new ConflictError(
-      `${name} is already filling a planned hire in a draft`,
-    );
-  }
-  if (notStarted(live, today)) {
-    const [filled] = await transaction
-      .select({ id: plannedHires.id })
-      .from(plannedHires)
-      .where(eq(plannedHires.filledBy, personId))
-      .limit(1);
-    if (filled !== undefined) {
-      throw new ConflictError(
-        `${name} is already filling a planned hire and hasn't started it yet`,
-      );
-    }
-  }
+  await refuseFiller(
+    transaction,
+    { ...live, id: personId },
+    today,
+    actor.user.id,
+    hireId,
+  );
   return live;
 }
 
@@ -409,7 +392,13 @@ export async function fillHire(
       made.push(...added.made);
     } else {
       personId = fill.personId;
-      const person = await fillingPerson(transaction, actor, personId, today);
+      const person = await fillingPerson(
+        transaction,
+        actor,
+        personId,
+        hireId,
+        today,
+      );
       // The refusal would tell when the person leaves, so a drafter who doesn't see end dates leaves
       // it to the Approver, who must.
       if (seesField(actor, "endDate")) {
