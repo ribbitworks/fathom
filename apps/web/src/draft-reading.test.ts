@@ -3,6 +3,7 @@
 // Tests for which drafts a role sees, by its permissions, which of them the reader may decide now,
 // and how the drafts deciding one takes along are named.
 
+import { defaultClasses, type Permission } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import type { Entry } from "./draft-entries.ts";
 import { targetSelection } from "./draft-targets.ts";
@@ -46,8 +47,21 @@ describe("the drafts a role sees", () => {
     });
   });
 
-  it("sees allocations, so their drafts, with allocations' View", () => {
-    expect(draftsSeen(["allocations:view"]).seesAllocations).toBe(true);
+  it("sees allocations, so their drafts, where it opens Capacity's Allocations, with the Personal details they need", () => {
+    const access = (permissions: Permission[]) => ({
+      permissions,
+      dataClasses: defaultClasses,
+    });
+    const opens: Permission[] = [
+      "allocations:view",
+      "feature-teams:view",
+      "people:view",
+      "personal:view",
+    ];
+    expect(draftsSeen(opens, access(opens)).seesAllocations).toBe(true);
+    const short: Permission[] = ["allocations:view", "people:view"];
+    expect(draftsSeen(short, access(short)).seesAllocations).toBe(false);
+    expect(draftsSeen(opens).seesAllocations).toBe(false);
   });
 
   it("sees people, their lists and, with feature teams, the teams", () => {

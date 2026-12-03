@@ -11,8 +11,11 @@ import { bodyOf } from "./test-support.tsx";
 import {
   approveOne,
   entries,
+  noPlan,
+  noPlanChoices,
   openDrafts,
   peopleWith,
+  person,
   s1,
   session,
   showOn,
@@ -40,6 +43,21 @@ const allocations: Allocations = {
       },
     },
     {
+      id: "a-3",
+      personId: null,
+      plannedHireId: "h-tester",
+      featureId: "f-checkout",
+      activityId: null,
+      months: {},
+      draft: {
+        action: "created",
+        months: { "2027-04": 100 },
+        state: "waiting",
+        madeBy: "Fictional Manager",
+        madeAt: "2026-10-29T15:00:00.000Z",
+      },
+    },
+    {
       id: "a-2",
       personId: "p-casey",
       plannedHireId: null,
@@ -59,28 +77,18 @@ const allocations: Allocations = {
   activities: [],
 };
 
-const chart = {
-  people: [
-    {
-      id: "p-casey",
-      preferredName: "Casey Fictional",
-      keyNumber: 1,
-      employeeId: "E-1",
-      position: "Fictional Engineer",
-      teamName: null,
-      teamColour: null,
-      managerId: null,
-    },
-  ],
-  drafted: [],
-};
+// Casey has left, and the org chart wouldn't name them; People does, and names the planned hire.
+const people = peopleWith([
+  person("p-casey", "Casey Fictional", { endDate: "2026-01-30" }),
+  person("h-tester", "Payments tester", { kind: "planned-hire" }),
+]);
 
 const open = (permissions: readonly string[]) =>
   openDrafts({
     "GET /api/session": session([...permissions]),
-    "GET /api/people": peopleWith([]),
+    "GET /api/people": people,
     "GET /api/allocations": () => Response.json(allocations),
-    "GET /api/org-chart": () => Response.json(chart),
+    "GET /api/org-chart": () => Response.json({ people: [], drafted: [] }),
     "GET /api/feature-teams": () => Response.json({ teams: [] }),
     "POST /api/drafts/approval": () => Response.json({ changeSetId: s1 }),
   });
@@ -89,10 +97,11 @@ const open = (permissions: readonly string[]) =>
 const approver = [...seesAllocations, "allocations:approve"];
 
 describe("drafts of allocations on the Drafts page", () => {
-  it("lists each as its person on its work, with the months it changes", async () => {
+  it("lists each as its person or planned hire on its work, with the months it changes, though they've left", async () => {
     await open(approver);
     expect(await entries()).toEqual([
       "Casey Fictional on Checkout, Draft | Changed | Waiting | Checkout 25% from Mar 2027 to Apr 2027; 0% from May 2027 | Allocation | Allocations | Fictional Manager | Oct 30, 2026 | ",
+      "Payments tester on Checkout, Draft: added | Added | Waiting | Checkout 100% from Apr 2027 | Allocation | Allocations | Fictional Manager | Oct 29, 2026 | ",
     ]);
   });
 
@@ -115,6 +124,23 @@ describe("drafts of allocations on the Drafts page", () => {
 
   it("lists none for a role that doesn't see allocations", async () => {
     await open(["people:view"]);
+    expect(screen.queryByText("Casey Fictional on Checkout")).toBeNull();
+  });
+
+  it("reads none for a role whose allocations' View lacks the Personal details they need, which the server refuses", async () => {
+    await openDrafts({
+      "GET /api/session": session([
+        "allocations:view",
+        "people:view",
+        "plan:view",
+      ]),
+      "GET /api/people": people,
+      "GET /api/allocations": () =>
+        Response.json({ error: "Forbidden" }, { status: 403 }),
+      "GET /api/projects": noPlan,
+      "GET /api/projects/choices": noPlanChoices,
+    });
+    expect(await screen.findByRole("grid", { name: "Drafts" })).toBeTruthy();
     expect(screen.queryByText("Casey Fictional on Checkout")).toBeNull();
   });
 });

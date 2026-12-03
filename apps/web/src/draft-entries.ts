@@ -459,43 +459,36 @@ function recordEntries(streams: readonly ReleaseStream[]): Entry[] {
   ]);
 }
 
-// Each allocation's draft, named as its person on its work, opening its details on Capacity.
-function allocationEntries(
+// Each drafted allocation, named as its person on its work, by People's names, which hold those
+// who have left or are still to start, and planned hires.
+const namedAllocations = (
   allocations: Allocations,
-  people: readonly OrgChartPerson[],
-): Entry[] {
-  const names = new Map(
-    people.map(({ id, preferredName }) => [id, preferredName]),
-  );
-  return draftedAllocations(allocations, (holder) => names.get(holder)).map(
-    ({ allocation, name, details }) =>
-      entry(
-        `allocation ${allocation.id}`,
-        allocation.draft,
-        "allocation",
-        name,
-        [details],
-        { kind: "record", ref: { type: "allocation", id: allocation.id } },
-        { kind: "allocation", id: allocation.id },
-        allocation.heldBy,
-      ),
-  );
-}
-
-// Each allocation as deciding its draft names it.
-const allocationNodes = (
-  allocations: Allocations | undefined,
-  people: readonly OrgChartPerson[] | undefined,
+  people: PeopleData,
+  lists: readonly List[],
 ) => {
   const names = new Map(
-    (people ?? []).map(({ id, preferredName }) => [id, preferredName]),
+    people.people.map((person) => [person.id, rowName(person, lists)]),
   );
-  return (
-    allocations === undefined
-      ? []
-      : draftedAllocations(allocations, (holder) => names.get(holder))
-  ).map(({ allocation, name }) => allocationNode(allocation, name));
+  return draftedAllocations(allocations, (holder) => names.get(holder));
 };
+
+// Each allocation's draft, opening its details on Capacity.
+function allocationEntries(
+  named: ReturnType<typeof namedAllocations>,
+): Entry[] {
+  return named.map(({ allocation, name, details }) =>
+    entry(
+      `allocation ${allocation.id}`,
+      allocation.draft,
+      "allocation",
+      name,
+      [details],
+      { kind: "record", ref: { type: "allocation", id: allocation.id } },
+      { kind: "allocation", id: allocation.id },
+      allocation.heldBy,
+    ),
+  );
+}
 
 const planningSettingsName = "Planning settings";
 
@@ -697,7 +690,9 @@ export function entriesOf(read: DraftReads): Entry[] {
     ...(settingsData === undefined ? [] : settingsEntries(settingsData)),
     ...(read.allocations === undefined
       ? []
-      : allocationEntries(read.allocations, read.chartPeople ?? [])),
+      : allocationEntries(
+          namedAllocations(read.allocations, peopleData, listsData),
+        )),
   ].sort((a, b) => (b.madeAt ?? "").localeCompare(a.madeAt ?? ""));
 }
 
@@ -706,8 +701,9 @@ export function draftedOf(read: DraftReads): DraftedData {
   const peopleData = read.people ?? noPeople;
   const streams = read.streams ?? [];
   const planData = read.plan;
+  const lists = read.lists ?? [];
   return {
-    lists: read.lists ?? [],
+    lists,
     columns: {
       fields: [
         ...peopleData.fields,
@@ -718,7 +714,11 @@ export function draftedOf(read: DraftReads): DraftedData {
         ...recordNodes(streams),
         ...(planData === undefined ? [] : planNodes(planData, streams)),
         ...settingsNodes(read.settings),
-        ...allocationNodes(read.allocations, read.chartPeople),
+        ...(read.allocations === undefined
+          ? []
+          : namedAllocations(read.allocations, peopleData, lists).map(
+              ({ allocation, name }) => allocationNode(allocation, name),
+            )),
       ],
       featureTeams: read.teams,
     },
