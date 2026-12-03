@@ -3,11 +3,21 @@
 // Tests for owners not yet started or who have left, against a PostgreSQL server of their own: offered,
 // named and kept as People shows them to a role that doesn't see start and end dates.
 
-import { drafts, people, projects, proposals, recordChanges } from "@fathom/db";
+import {
+  drafts,
+  fields,
+  fieldValues,
+  people,
+  projects,
+  proposals,
+  recordChanges,
+} from "@fathom/db";
 import type { PlanChoices } from "@fathom/shared";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
+import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  addFeature,
   addPerson,
   addProject,
   addProposal,
@@ -21,6 +31,7 @@ import {
   test,
   viewer,
 } from "./test-projects.ts";
+import { unique } from "./test-app.ts";
 
 beforeAll(startProjectTests);
 afterAll(closeProjectTests);
@@ -322,6 +333,7 @@ describe("an owner not yet started", () => {
 });
 
 describe("an owner who has left", () => {
+  // Each person's end date has passed, so only what names them puts them in the choices.
   async function leaver(): Promise<string> {
     const id = await addPerson();
     await test.connection
@@ -331,35 +343,103 @@ describe("an owner who has left", () => {
     return id;
   }
 
-  it("is listed to a role that doesn't see start and end dates only while they own something", async () => {
-    const [idle, live, drafted] = [
-      await leaver(),
-      await leaver(),
-      await leaver(),
-    ];
-    const project = await addProject();
-    const proposal = await addProposal();
+  const draftOf = (
+    recordType: string,
+    recordId: string,
+    changed: Record<string, unknown>,
+  ) => ({ recordType, recordId, action: "changed" as const, fields: changed });
+
+  it("is listed to a role that doesn't see start and end dates only while its plan names them", async () => {
+    const [idle, ofProject, ofProposal, inProjectDraft, inProposalDraft] =
+      await Promise.all([leaver(), leaver(), leaver(), leaver(), leaver()]);
+    const [owned, drafted] = [await addProject(), await addProject()];
+    const [bid, draftedBid] = [await addProposal(), await addProposal()];
     await approve([
-      { type: "project", id: project.id },
-      { type: "proposal", id: proposal.id },
+      { type: "project", id: owned.id },
+      { type: "project", id: drafted.id },
+      { type: "proposal", id: bid.id },
+      { type: "proposal", id: draftedBid.id },
     ]);
     await test.connection
       .update(projects)
-      .set({ ownerId: live })
-      .where(eq(projects.id, project.id));
-    await test.connection.insert(drafts).values({
-      recordType: "proposal",
-      recordId: proposal.id,
-      action: "changed",
-      fields: { ownerId: drafted },
-    });
+      .set({ ownerId: ofProject })
+      .where(eq(projects.id, owned.id));
+    await test.connection
+      .update(proposals)
+      .set({ ownerId: ofProposal })
+      .where(eq(proposals.id, bid.id));
+    await test.connection
+      .insert(drafts)
+      .values([
+        draftOf("project", drafted.id, { ownerId: inProjectDraft }),
+        draftOf("proposal", draftedBid.id, { ownerId: inProposalDraft }),
+      ]);
+    const naming = [ofProject, ofProposal, inProjectDraft, inProposalDraft];
 
     expect(await ownersFor(approver)).toEqual(
-      expect.arrayContaining([idle, live, drafted]),
+      expect.arrayContaining([idle, ...naming]),
     );
     const listed = await ownersFor(viewer);
-    expect(listed).toEqual(expect.arrayContaining([live, drafted]));
+    expect(listed).toEqual(expect.arrayContaining(naming));
     expect(listed).not.toContain(idle);
+
+    // A role that sees features but not the plan is sent no owner's name.
+    const featuresOnly = await ownersFor(
+      await test.signedIn(["features:view"]),
+    );
+    for (const id of [idle, ...naming]) expect(featuresOnly).not.toContain(id);
+  });
+
+  it("is listed for a user's own unpublished change, and not for anyone else's", async () => {
+    const editing = async () => {
+      const editor = await test.signedIn(["plan:view", "plan:edit"]);
+      const ownerId = await addPerson();
+      const project = await addProject();
+      await approve([{ type: "project", id: project.id }]);
+      const saved = await test.request(
+        editor.cookie,
+        "PUT",
+        `/api/projects/${project.id}`,
+        { name: project.name, ownerId },
+        { publish: false },
+      );
+      expect(saved.statusCode, saved.body).toBe(200);
+      return { editor, ownerId };
+    };
+    const [mine, theirs] = [await editing(), await editing()];
+    await test.connection
+      .update(people)
+      .set({ endDate: "2021-01-31" })
+      .where(inArray(people.id, [mine.ownerId, theirs.ownerId]));
+
+    const listed = await ownersFor(mine.editor);
+    expect(listed).toContain(mine.ownerId);
+    expect(listed).not.toContain(theirs.ownerId);
+  });
+
+  it("is listed while a feature's Record column links to them, to a role that sees people", async () => {
+    const linked = await leaver();
+    const feature = await addFeature();
+    await approve([{ type: "feature", id: feature.id }]);
+    const fieldId = randomUUID();
+    await test.connection.insert(fields).values({
+      id: fieldId,
+      tableName: "features",
+      name: unique("Fictional Reviewer"),
+      type: "record",
+      visibility: "general",
+      linkedTable: "people",
+    });
+    await test.connection
+      .insert(fieldValues)
+      .values({ fieldId, featureId: feature.id, linkedPersonId: linked });
+
+    expect(
+      await ownersFor(await test.signedIn(["features:view", "people:view"])),
+    ).toContain(linked);
+    expect(
+      await ownersFor(await test.signedIn(["features:view"])),
+    ).not.toContain(linked);
   });
 
   it("leaves a rejection naming them shown to a role that doesn't see start and end dates, as the plan names them retired", async () => {

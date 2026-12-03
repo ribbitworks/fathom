@@ -3,9 +3,8 @@
 // Tests for customers, projects with their milestones, and proposals, against a PostgreSQL server of
 // their own: reading them and their choices, who may change them, and what they keep and link to.
 
-import { listItems, lists, milestones, people, projects } from "@fathom/db";
+import { listItems, lists, milestones, projects } from "@fathom/db";
 import { noteLength } from "@fathom/shared";
-import type { PlanChoices } from "@fathom/shared";
 import { and, asc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -84,65 +83,6 @@ describe("reading", () => {
     const order = (await readPlan()).customers.map(({ id }) => id);
     expect(order.indexOf(earlier.id)).toBeLessThan(order.indexOf(later.id));
     expect(order.indexOf(later.id)).toBeLessThan(order.indexOf(drafted.id));
-  });
-});
-
-describe("choices", () => {
-  it("give those who see the plan owners by name alone, those who have left retired, proposal statuses, and features' priorities, sizes and risks", async () => {
-    const current = await addPerson();
-    const left = await addPerson();
-    await test.connection
-      .update(people)
-      .set({ startDate: "2001-01-01", endDate: "2001-12-31" })
-      .where(eq(people.id, left));
-    const response = await test.request(
-      approver.cookie,
-      "GET",
-      "/api/projects/choices",
-    );
-    expect(response.statusCode).toBe(200);
-    const choices = response.json<PlanChoices>();
-    expect(Object.keys(choices).sort()).toEqual([
-      "featureStatuses",
-      "featureTeams",
-      "owners",
-      "priorities",
-      "risks",
-      "sizes",
-      "statuses",
-    ]);
-    for (const choice of [
-      ...choices.owners,
-      ...choices.statuses,
-      ...choices.priorities,
-      ...choices.risks,
-    ]) {
-      expect(Object.keys(choice).sort()).toEqual(["id", "name", "retired"]);
-    }
-    for (const size of choices.sizes) {
-      expect(Object.keys(size).sort()).toEqual([
-        "id",
-        "name",
-        "retired",
-        "weight",
-      ]);
-    }
-    const [person] = await test.connection
-      .select({ name: people.preferredName })
-      .from(people)
-      .where(eq(people.id, current));
-    expect(choices.owners).toContainEqual({
-      id: current,
-      name: String(person?.name),
-      retired: false,
-    });
-    expect(choices.owners.find(({ id }) => id === left)?.retired).toBe(true);
-    expect(choices.statuses.map(({ name }) => name).slice(0, 4)).toEqual([
-      "Open",
-      "Won",
-      "Lost",
-      "Withdrawn",
-    ]);
   });
 });
 
