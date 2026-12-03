@@ -6,6 +6,7 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  useMade,
   useSteady,
   useSteadyGiven,
   useSteadyMethods,
@@ -97,5 +98,25 @@ describe("a steady value", () => {
     expect(result.current).toBe(kept);
     rerender({ given: { show: "live" } });
     expect(result.current).toEqual({ show: "live" });
+  });
+});
+
+describe("what a page makes from its data", () => {
+  it("is kept while that's the same, its handlers calling the latest, and made again once it isn't", () => {
+    const make = vi.fn((handlers: { open: () => void }) => ({ ...handlers }));
+    const first = vi.fn();
+    const latest = vi.fn();
+    const { result, rerender } = renderHook(
+      ({ open, from }) => useMade({ make, handlers: { open }, from }),
+      { initialProps: { open: first, from: ["a", 1] as unknown[] } },
+    );
+    const kept = result.current;
+    rerender({ open: latest, from: ["a", 1] });
+    expect(result.current).toBe(kept);
+    result.current.open();
+    expect(latest).toHaveBeenCalled();
+    expect(first).not.toHaveBeenCalled();
+    rerender({ open: latest, from: ["b", 1] });
+    expect(result.current).not.toBe(kept);
   });
 });

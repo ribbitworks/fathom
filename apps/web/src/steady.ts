@@ -86,6 +86,31 @@ export function useSteadyMethods<Methods extends object>(
   );
 }
 
+// What a page makes from its data, such as its table, the same while what it's made from is, its
+// handlers calling the latest ones given. Anything else it reads must be in what it's made from.
+export interface Making<Made, Handlers extends object> {
+  make: (handlers: Handlers) => Made;
+  handlers: Handlers;
+  from: readonly unknown[];
+}
+
+export function useMade<Made, Handlers extends object>({
+  make,
+  handlers,
+  from,
+}: Making<Made, Handlers>): Made {
+  const steady = useSteadyMethods(handlers);
+  const [kept, setKept] = useState(from);
+  const same =
+    kept.length === from.length &&
+    kept.every((one, index) => Object.is(one, from.at(index)));
+  if (!same) setKept(from);
+  const madeFrom = same ? kept : from;
+  // What it's made from stands for all that making it reads.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useMemo(() => make(steady), [steady, madeFrom]);
+}
+
 // A value, such as a view kept in the address, the same object while it reads the same, though
 // given anew, as a change of address gives it.
 export function useSteadyValue<Value>(given: Value): Value {

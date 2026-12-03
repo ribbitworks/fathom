@@ -226,6 +226,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 
 - **Tables of records:** `RecordGrid` in `record-grid.tsx`, given its records, columns and actions as `record-table.ts` sets out, with each kind of cell, its display and its editor, in `cellKinds` in `cell-kinds.tsx`.
 - **Every table drawing only the rows in view:** `RecordGrid` draws them with `RowsInView` in `rows-in-view.tsx` and `drawn-range.ts`.
+- **A table its page makes as it draws:** `MadeGrid` in `made-grid.tsx`, given what the table is made from, so it's made again, and its rows drawn, only when that changes, as the plan pages' tables are.
 - **A number with a menu of units beside it:** `UnitField` in `unit-field.tsx`, in forms, panels and dialogs.
 - **A table whose records never have drafts:** `liveTableParts` in `live-table.ts`, its records as they are and no drafts to decide, given to `RecordGrid` with `withDrafts={false}`, as Accounts', Roles' and a private page's tables are. Accounts, Roles and Data classes, changed only in their dialogs, draw it with `LiveRecordGrid` in `live-record-grid.tsx`, with one record's details beside it.
   - **Their details:** Accounts', Roles' and Data classes' are `LiveRecordPanel` in `record-details.tsx`: the key, then the table's columns under Details, read only, then any sections of the record's own.
