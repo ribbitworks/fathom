@@ -85,13 +85,17 @@ describe("frozen columns", () => {
   });
 
   it("freezes no more than half the room the table has, and fewer once it has less", async () => {
-    let resized: (() => void) | undefined;
+    // Every observer made, the table's and its rows', each told of a resize.
+    const observers: (() => void)[] = [];
+    const resized = () => {
+      for (const observer of observers) observer();
+    };
     const disconnect = vi.fn();
     vi.stubGlobal(
       "ResizeObserver",
       class {
         constructor(callback: () => void) {
-          resized = callback;
+          observers.push(callback);
         }
         observe = noop;
         disconnect = disconnect;
@@ -106,7 +110,7 @@ describe("frozen columns", () => {
     expect(leftOf("Colour")).toBe("200px");
     room.width = 250;
     act(() => {
-      resized?.();
+      resized();
     });
     expect(leftOf("Name")).toBe("0px");
     expect(leftOf("Code")).toBe("");
@@ -121,12 +125,16 @@ describe("frozen columns", () => {
 
   it("draws nothing of the table again on a resize that changes only its faded edges", () => {
     // Given a table whose code column counts each value it reads, frozen up to Colour
-    let resized: (() => void) | undefined;
+    // Every observer made, the table's and its rows', each told of a resize.
+    const observers: (() => void)[] = [];
+    const resized = () => {
+      for (const observer of observers) observer();
+    };
     vi.stubGlobal(
       "ResizeObserver",
       class {
         constructor(callback: () => void) {
-          resized = callback;
+          observers.push(callback);
         }
         observe = noop;
         disconnect = noop;
@@ -155,7 +163,7 @@ describe("frozen columns", () => {
     // When the table narrows, as a side panel beside it widens, with every column still fitting
     room.width = 980;
     act(() => {
-      resized?.();
+      resized();
     });
 
     // Then nothing was drawn again
@@ -168,7 +176,7 @@ describe("frozen columns", () => {
       configurable: true,
     });
     act(() => {
-      resized?.();
+      resized();
     });
 
     // Then that edge fades, with the table not drawn again
@@ -214,12 +222,16 @@ describe("frozen columns", () => {
 
     it("fades the right edge again once a resize leaves columns beyond it, after scrolling to the end", () => {
       // Given a table measured while scrolled to the middle, then scrolled to its right end
-      let resized: (() => void) | undefined;
+      // Every observer made, the table's and its rows', each told of a resize.
+      const observers: (() => void)[] = [];
+      const resized = () => {
+        for (const observer of observers) observer();
+      };
       vi.stubGlobal(
         "ResizeObserver",
         class {
           constructor(callback: () => void) {
-            resized = callback;
+            observers.push(callback);
           }
           observe = noop;
           disconnect = noop;
@@ -232,7 +244,7 @@ describe("frozen columns", () => {
       const scroll = screen.getByRole("grid").parentElement as HTMLElement;
       scrolledTo(scroll, 300);
       act(() => {
-        resized?.();
+        resized();
       });
       scrolledTo(scroll, 600);
       expect(fade("after")).toBeNull();
@@ -243,7 +255,7 @@ describe("frozen columns", () => {
         configurable: true,
       });
       act(() => {
-        resized?.();
+        resized();
       });
 
       // Then the right edge fades again

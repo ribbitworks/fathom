@@ -191,7 +191,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                     : 1,
                 )} * ${headerLineHeight} + ${headerPadding})`,
                 // Rows drawn as they come into view keep the one at the top in place themselves.
-                ...(table.drawsInView === true
+                ...(table.drawsInView !== false
                   ? { overflowAnchor: "none" as const }
                   : {}),
               }}
@@ -294,7 +294,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                       ariaSpan={columns.length + Number(withActions)}
                     />
                   )}
-                  {table.drawsInView === true ? (
+                  {table.drawsInView !== false ? (
                     <RowsInView
                       scrollRef={scrollRef}
                       box={box}
