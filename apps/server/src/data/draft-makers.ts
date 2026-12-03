@@ -26,7 +26,7 @@ import {
   type Tier,
   withImplied,
 } from "@fathom/shared";
-import { and, eq, inArray, not, or, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, not, or, type SQL, sql } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
 import { kindsWhere, listedKinds, makerKinds } from "./change-set-kinds.ts";
@@ -269,7 +269,8 @@ export async function draftMakers(
         kind: changeSets.kind,
         keepsDraft: changes.keepsDraft,
         unpublished: changeSets.private,
-        open: sql<boolean>`${openChangeSets(viewer.user.id)}`,
+        // Only a private set can be open, so a published one reads nothing more.
+        open: sql<boolean>`CASE WHEN ${changeSets.private} THEN ${openChangeSets(viewer.user.id)} ELSE false END`,
         madeBy: users.name,
         madeAs: roles.name,
         makerId: changeSets.madeBy,
@@ -434,8 +435,11 @@ export async function readDraftAuthors(
           eq(changes.recordType, recordType),
           eq(changes.draft, true),
           inArray(changes.recordId, chunk),
-          // Changes nobody else sees yet are no part of the draft decided.
+          // Changes nobody else sees yet are no part of the draft decided, nor those given up on
+          // publishing, which are as if never made.
           eq(changeSets.private, false),
+          isNull(changes.takesBack),
+          sql`NOT EXISTS (SELECT 1 FROM fathom.changes AS back WHERE back.takes_back = ${changes.id})`,
         ),
       )
       .orderBy(...publishedInOrder);

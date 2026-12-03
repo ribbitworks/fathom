@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Publishing private changes over fields and records someone else changed meanwhile: refusing until
-// the user keeps a side of each, answering each with both sides as the change history shows them
-// and who made the other, and giving up what the user's role no longer sees. Part of the data
-// access layer.
+// Publishing private changes over fields and records someone else changed meanwhile, with the
+// clashes and the user's answers to them. Part of the data access layer.
 
 import {
   type BlindField,
