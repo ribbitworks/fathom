@@ -438,8 +438,8 @@ export async function historyShowsRemoval(
     .orderBy(...latestFirst)
     .limit(1);
   if (latest?.action !== "deleted") return false;
-  const [shown] = await database
-    .select({ id: changes.id })
+  const removals = await database
+    .select({ row: changes })
     .from(changes)
     .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
     .where(
@@ -450,9 +450,14 @@ export async function historyShowsRemoval(
         mayShow,
         seenSets(actor),
       ),
-    )
-    .limit(1);
-  return shown !== undefined;
+    );
+  const { visible } = await namedRows(
+    database,
+    actor,
+    removals.map(({ row }) => row),
+    personTier(await columnsWithAdded(database, undefined)),
+  );
+  return visible.length > 0;
 }
 
 // The change sets saved before the one named, or the latest, holding a change the actor may see,
