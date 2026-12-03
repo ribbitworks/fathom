@@ -100,6 +100,23 @@ describe("a private change's own fields", () => {
     });
   });
 
+  it("publish without the fields of a published draft discarded since", async () => {
+    const [person = ""] = await livePeople(1);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Discarded"),
+    });
+    await publish(alice);
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      values: { [siteColumn.id]: [north.id] },
+    });
+
+    await saved(alice, "DELETE", `/api/people/${person}/draft`);
+    await publish(alice);
+
+    expect(await publish(bob)).toBe(1);
+    expect(await publishedOf(person)).toEqual({ [siteField()]: [north.id] });
+  });
+
   it("take a published draft with a cleared field away whole, once its maker wants none", async () => {
     const [person = ""] = await livePeople(1);
     await saved(alice, "PATCH", `/api/people/${person}`, {

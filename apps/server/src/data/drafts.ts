@@ -242,6 +242,10 @@ export const anyonesDrafts = (editor: string | undefined): AnyonesDrafts => ({
 // Who the drafts are read for: an editor, nobody for the published drafts alone, or anyone.
 export type DraftsSeenBy = string | undefined | AnyonesDrafts;
 
+// The action of the published draft a private change stands over: a change where there is none, as
+// once it's discarded, since the private one then stands over the live record.
+const publishedAction = sql`coalesce((SELECT ${drafts.action} FROM ${drafts} WHERE ${drafts.recordType} = ${privateChanges.recordType} AND ${drafts.recordId} = ${privateChanges.recordId}), 'changed')`;
+
 // Rows of either table as an editor sees them in the field given, or in the whole record without
 // one, as reads put a private change over the published draft: a published draft unless the
 // editor's own change holds that field or the whole draft, and the editor's own changes where they
@@ -260,10 +264,7 @@ export function asSeenBy(
     if (editor === undefined) return sql`false`;
     return and(
       eq(privateChanges.userId, editor),
-      whole(
-        privateChanges,
-        sql`(SELECT ${drafts.action} FROM ${drafts} WHERE ${drafts.recordType} = ${privateChanges.recordType} AND ${drafts.recordId} = ${privateChanges.recordId})`,
-      ),
+      whole(privateChanges, publishedAction),
     );
   }
   if (editor === undefined) return undefined;
@@ -282,7 +283,7 @@ const anyonesRows = (
 // The fields a private change holds as its maker sees them: all of them where it holds the whole
 // draft, with no own fields or another action than the published draft's, otherwise its own alone,
 // since the rest are copies of the published draft taken when it was made.
-export const ownFieldsSeen: SQL = sql`CASE WHEN ${privateChanges.startedFrom} = '{}'::jsonb OR ${privateChanges.action} IS DISTINCT FROM (SELECT ${drafts.action} FROM ${drafts} WHERE ${drafts.recordType} = ${privateChanges.recordType} AND ${drafts.recordId} = ${privateChanges.recordId}) THEN ${privateChanges.fields} ELSE (SELECT coalesce(jsonb_object_agg(own.key, own.value), '{}'::jsonb) FROM jsonb_each(${privateChanges.fields}) AS own WHERE ${privateChanges.startedFrom} ? own.key) END`;
+export const ownFieldsSeen: SQL = sql`CASE WHEN ${privateChanges.startedFrom} = '{}'::jsonb OR ${privateChanges.action} IS DISTINCT FROM ${publishedAction} THEN ${privateChanges.fields} ELSE (SELECT coalesce(jsonb_object_agg(own.key, own.value), '{}'::jsonb) FROM jsonb_each(${privateChanges.fields}) AS own WHERE ${privateChanges.startedFrom} ? own.key) END`;
 
 // The fields of a published draft an editor still sees: none where their own private change holds
 // the whole draft, otherwise those their change doesn't hold; every field with no editor.
