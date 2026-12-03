@@ -2,6 +2,7 @@
 
 // The People table: the shared table with what is particular to people and planned hires.
 
+import { useMemo } from "react";
 import { FillHireButton } from "./row-controls.tsx";
 import type {
   Choice,
@@ -63,6 +64,7 @@ import {
   startOf,
 } from "./people-rows.ts";
 import type { CellValue } from "./table-view.ts";
+import { useSteady, useSteadyValue } from "./steady.ts";
 import { today } from "./today.ts";
 import { type ChangesFrom, managerChangesFrom } from "./person-change.ts";
 import { managersNamed, livePeople } from "./people-live.ts";
@@ -706,6 +708,8 @@ type PeopleGridProps = Omit<
   linkedFeatures?: readonly Choice[];
 };
 
+const noOpen = () => undefined;
+
 export function PeopleGrid({
   people,
   showDates,
@@ -721,29 +725,59 @@ export function PeopleGrid({
   linkedFeatures = [],
   ...props
 }: PeopleGridProps) {
-  return (
-    <RecordGrid
-      records={people}
-      table={peopleTable(
-        shownSchema(
-          props.withDrafts === false ? "live" : props.view.show,
-          props.fields,
-          props.lists,
-        ),
+  // Its handlers the same while given, so the table is made again only when what it shows changes.
+  const opens = useSteady(onOpen ?? noOpen);
+  const fills = useSteady(onFill ?? noOpen);
+  const colourOf = useSteady(teamColourOf);
+  const show = props.withDrafts === false ? "live" : props.view.show;
+  const { fields, lists } = props;
+  const shownDay = day ?? today();
+  // Given anew with each change of address, so kept while they read the same.
+  const classes = useSteadyValue(dataClasses);
+  const opensDetails = onOpen !== undefined;
+  const fillsHires = onFill !== undefined;
+  const table = useMemo(
+    () =>
+      peopleTable(
+        shownSchema(show, fields, lists),
         showDates,
         seesHiringPlan,
         showPosition,
         people,
-        props.lists,
+        lists,
         canEditHires,
-        onOpen,
-        onFill,
-        dataClasses,
+        opensDetails ? opens : undefined,
+        fillsHires ? fills : undefined,
+        classes,
         changesFrom,
-        teamColourOf,
-        day ?? today(),
+        colourOf,
+        shownDay,
         linkedFeatures,
-      )}
+      ),
+    [
+      show,
+      fields,
+      lists,
+      showDates,
+      seesHiringPlan,
+      showPosition,
+      people,
+      canEditHires,
+      opensDetails,
+      opens,
+      fillsHires,
+      fills,
+      classes,
+      changesFrom,
+      colourOf,
+      shownDay,
+      linkedFeatures,
+    ],
+  );
+  return (
+    <RecordGrid
+      records={people}
+      table={table}
       canAdd={showPosition && changesFrom === undefined}
       rowActions={changesFrom === undefined}
       {...props}

@@ -708,7 +708,11 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
       (row) => row.newRow === undefined,
       editing?.row,
       drawRow,
-      { ariaStarts, ...(items === undefined ? {} : { items }) },
+      {
+        ariaStarts,
+        idOf: (row) => row.record?.id,
+        ...(items === undefined ? {} : { items }),
+      },
     );
   return {
     totalRow,

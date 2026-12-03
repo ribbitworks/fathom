@@ -54,15 +54,27 @@ export const timeZoneSchema = z.string().transform((text, context) => {
   return z.NEVER;
 });
 
-// The day a moment falls on in a time zone, such as 2026-11-05, put together from its parts, since
-// no language's own way of writing days is sure to stay in this form.
-export function dayIn(timeZone: string, moment: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en", {
+// Each time zone's way of writing a day's parts, made once, since making one is slow and a page
+// asks for the day of many moments.
+const dayFormats = new Map<string, Intl.DateTimeFormat>();
+
+function dayFormat(timeZone: string): Intl.DateTimeFormat {
+  const kept = dayFormats.get(timeZone);
+  if (kept !== undefined) return kept;
+  const made = new Intl.DateTimeFormat("en", {
     timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts(moment);
+  });
+  dayFormats.set(timeZone, made);
+  return made;
+}
+
+// The day a moment falls on in a time zone, such as 2026-11-05, put together from its parts, since
+// no language's own way of writing days is sure to stay in this form.
+export function dayIn(timeZone: string, moment: Date = new Date()): string {
+  const parts = dayFormat(timeZone).formatToParts(moment);
   return (["year", "month", "day"] as const)
     .flatMap((type) =>
       parts.filter((part) => part.type === type).map(({ value }) => value),
