@@ -97,7 +97,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - **Status** reads "Open".
   - **Notes:**
 
-- [ ] `0B36` In the table, select the **Status** cell of `Testing Proposal`, press Enter, choose **Won** and press Enter.
+- [ ] `0B36` In the table, select the **Status** cell of `Testing Proposal`, press Enter, and choose **Won**.
   - **Expected:**
     - The cell reads "Won".
     - The row's slot still has its hollow yellow dot.

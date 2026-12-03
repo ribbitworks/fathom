@@ -117,13 +117,13 @@ Run the test cases in order, in about 30 minutes, straight after [Hiring and Who
 
 - [ ] `11BF` Paste.
   - **Expected:**
-    - Three rows are shown, one for each line, none of them with a dot.
+    - Three rows are shown, one for each line. All but `Fictional Pier Lights` have a hollow yellow dot in their slot.
     - `Fictional Lamp Room` reads `FLR-1` in **Project ID** and `Ada Quill` in **Owner**.
     - `Fictional Tide Gauge` reads `FTG-1` in **Project ID** and `Dara Finch` in **Owner**.
     - Under the row of `Fictional Pier Lights`, red text reads "No Owner called Odile Brant", and its **Owner** cell is empty.
   - **Notes:**
 
-- [ ] `0A67` Select the **Owner** cell of `Fictional Pier Lights`, type `Odile`, choose `Odile Brandt`, and press Enter.
+- [ ] `0A67` Select the **Owner** cell of `Fictional Pier Lights`, type `Odile`, and choose `Odile Brandt`.
   - **Expected:**
     - No red text shows.
     - The **Owner** cell of `Fictional Pier Lights` reads `Odile Brandt`.

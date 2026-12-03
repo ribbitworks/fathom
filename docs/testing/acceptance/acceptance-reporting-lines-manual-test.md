@@ -122,31 +122,31 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
 
 **Preconditions:** LINES-02 done. **People** page open.
 
-- [ ] `B58B` Select the **Site** cell of `Odile Brandt`, press Enter, choose `Harbourside`, and press Enter.
+- [ ] `B58B` Select the **Site** cell of `Odile Brandt`, press Enter, and choose `Harbourside`.
   - **Expected:** The cell reads `Harbourside`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `A1B3` Select the **Site** cell of `Ada Quill`, press Enter, choose `Northmere`, and press Enter.
+- [ ] `A1B3` Select the **Site** cell of `Ada Quill`, press Enter, and choose `Northmere`.
   - **Expected:** The cell reads `Northmere`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `AB90` Select the **Site** cell of `Bram Oakes`, press Enter, choose `Harbourside`, and press Enter.
+- [ ] `AB90` Select the **Site** cell of `Bram Oakes`, press Enter, and choose `Harbourside`.
   - **Expected:** The cell reads `Harbourside`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `C20B` Select the **Site** cell of `Cleo Marsh`, press Enter, choose `Northmere`, and press Enter.
+- [ ] `C20B` Select the **Site** cell of `Cleo Marsh`, press Enter, and choose `Northmere`.
   - **Expected:** The cell reads `Northmere`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `2E88` Select the **Site** cell of `Dara Finch`, press Enter, choose `Harbourside`, and press Enter.
+- [ ] `2E88` Select the **Site** cell of `Dara Finch`, press Enter, and choose `Harbourside`.
   - **Expected:** The cell reads `Harbourside`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `B4C7` Select the **Site** cell of `Emil Stone`, press Enter, choose `Harbourside`, and press Enter.
+- [ ] `B4C7` Select the **Site** cell of `Emil Stone`, press Enter, and choose `Harbourside`.
   - **Expected:** The cell reads `Harbourside`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `93E7` Select the **Site** cell of `Freya Holt`, press Enter, choose `Northmere`, and press Enter.
+- [ ] `93E7` Select the **Site** cell of `Freya Holt`, press Enter, and choose `Northmere`.
   - **Expected:** Each of the seven rows reads its site, with a hollow yellow dot before it.
   - **Notes:**
 

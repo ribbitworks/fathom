@@ -297,7 +297,7 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
 
 **Preconditions:** Signed in with this account, acting as **Feature Lead**. **Features** page open.
 
-- [ ] `189B` In the row 'Partner Portal', select the **Status** cell, press Enter, choose **Planned**, and press Enter.
+- [ ] `189B` In the row 'Partner Portal', select the **Status** cell, press Enter, and choose **Planned**.
   - **Expected:**
     - The cell reads "Planned", with a hollow yellow dot before it.
     - The row is faintly yellow.

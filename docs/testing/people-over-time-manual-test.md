@@ -170,7 +170,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** Nothing opens to type in.
   - **Notes:**
 
-- [ ] `94A2` Select her **Reports to** cell, press Enter, choose 'Max Munk', and press Enter.
+- [ ] `94A2` Select her **Reports to** cell, press Enter, and choose 'Max Munk'.
   - **Expected:**
     - Her **Reports to** reads 'Max Munk'.
     - A hollow yellow dot is before it.

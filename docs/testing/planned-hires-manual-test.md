@@ -538,7 +538,7 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
   - **Expected:** A row's **Name** reads "Engineering Manager, TBD-" and a number, with **State** "Request to hire".
   - **Notes:**
 
-- [ ] `F1D6` Select that row's **State** cell, press Enter, choose **Approved to hire**, and press Enter.
+- [ ] `F1D6` Select that row's **State** cell, press Enter, and choose **Approved to hire**.
   - **Expected:** A **Fill** button shows in that row's **Name** cell.
   - **Notes:**
 

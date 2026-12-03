@@ -1076,7 +1076,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The row of 'Mariana Metz' shows.
   - **Notes:**
 
-- [ ] `A4B2` Select the **Site** cell in her row, press Enter, choose 'Dark Harbour', and press Enter.
+- [ ] `A4B2` Select the **Site** cell in her row, press Enter, and choose 'Dark Harbour'.
   - **Expected:** Her **Site** reads 'Dark Harbour', after a hollow yellow dot.
   - **Notes:**
 

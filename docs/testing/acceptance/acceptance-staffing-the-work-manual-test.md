@@ -79,11 +79,11 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
   - **Expected:** `Fictional Gauge Alerts` reads "Planned" in **Status**, with no dot, and its **Feature team** cell shows **No feature team** in red.
   - **Notes:**
 
-- [ ] `6B1E` Select the **Feature team** cell of `Fictional Gauge Alerts`, press Enter, choose `Harbour team`, and press Enter.
+- [ ] `6B1E` Select the **Feature team** cell of `Fictional Gauge Alerts`, press Enter, and choose `Harbour team`.
   - **Expected:** The cell reads `Harbour team`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `085F` Select the **Status** cell of `Fictional Gauge Alerts`, press Enter, choose **In progress**, and press Enter.
+- [ ] `085F` Select the **Status** cell of `Fictional Gauge Alerts`, press Enter, and choose **In progress**.
   - **Expected:**
     - The cell reads "In progress", with a hollow yellow dot before it.
     - A Live row under it reads "Planned".
@@ -221,11 +221,11 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
     - A Live row under it reads "Planned".
   - **Notes:**
 
-- [ ] `5F2A` Select the **Feature team** cell of `Fictional Tide Tables`, press Enter, choose `Tide team`, and press Enter.
+- [ ] `5F2A` Select the **Feature team** cell of `Fictional Tide Tables`, press Enter, and choose `Tide team`.
   - **Expected:** The cell reads `Tide team`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `C3D8` Select the **Feature team** cell of `Fictional Lamp Schedule`, press Enter, choose `Tide team`, and press Enter.
+- [ ] `C3D8` Select the **Feature team** cell of `Fictional Lamp Schedule`, press Enter, and choose `Tide team`.
   - **Expected:**
     - The cell reads `Tide team`, with a hollow yellow dot before it.
     - No **Feature team** cell shows **No feature team**.

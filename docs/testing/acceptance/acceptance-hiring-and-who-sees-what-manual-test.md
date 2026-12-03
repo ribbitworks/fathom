@@ -50,7 +50,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Teams]
   - **Expected:** The row of `Fictional tide engineer` reads "Request to hire" in **State**.
   - **Notes:**
 
-- [ ] `42AD` Select the **State** cell of `Fictional tide engineer`, press Enter, choose **Approved to hire**, and press Enter.
+- [ ] `42AD` Select the **State** cell of `Fictional tide engineer`, press Enter, and choose **Approved to hire**.
   - **Expected:** The cell reads "Approved to hire", with a hollow yellow dot before it.
   - **Notes:**
 

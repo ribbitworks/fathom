@@ -367,7 +367,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 
 - [ ] `30FC` Paste.
   - **Expected:**
-    - Six rows are shown under `Odile Brandt`, one for each line, none of them with a dot.
+    - Six rows are shown under `Odile Brandt`, one for each line. All but `Ada Quill` and `Dara Finch` have a hollow yellow dot in their slot.
     - Under the row of `Ada Quill`, red text reads "Choose Yes or No for Has reports", and her **Has reports** box is clear.
     - Under the row of `Dara Finch`, red text reads "No Position called Sofware Engineer", and her **Position** cell is empty.
     - `Bram Oakes` reads "Software Engineer" in **Position**, with capitals.
@@ -386,7 +386,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
     - The count still reads "1 person".
   - **Notes:**
 
-- [ ] `C9F0` Select the **Position** cell of `Dara Finch`, type `Soft`, choose **Software Engineer**, and press Enter.
+- [ ] `C9F0` Select the **Position** cell of `Dara Finch`, type `Soft`, and choose **Software Engineer**.
   - **Expected:**
     - No red text shows.
     - Each of the six rows has a hollow yellow dot in its slot.

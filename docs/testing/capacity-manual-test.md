@@ -270,8 +270,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-08-the-change
     - Each of those rows is followed by a total row.
     - The total row under 'Mobile apps' has figures only in the months the person was on 'Mobile apps', up to the month noted.
     - The other total row has figures only in the months before and after those.
-    - In the months before the person's allocation starts, each figure reads "0 of 1" and "0%".
-    - From that month on, each figure reads "1 of 1" and "100%".
+    - Each figure reads "0 of 1" and "0%".
   - **Notes:**
 
 ### CAP-13: Someone Has a Row Under Each Manager They Reported To
@@ -344,7 +343,9 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
   - **Notes:**
 
 - [ ] `7A62` Select **Under**.
-  - **Expected:** Neither is ticked, and every row is listed again.
+  - **Expected:**
+    - Only **Over** is ticked.
+    - The table lists only rows with a cell reading "Over" in the current month or a later one.
   - **Notes:**
 
 ### CAP-18: Allocations Kept to What Someone Is Allocated To in Any Month
