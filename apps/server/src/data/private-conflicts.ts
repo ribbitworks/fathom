@@ -172,7 +172,8 @@ export function fieldConflicts(row: Row, seen: Seen): FieldConflict[] {
 
 // A private change with the fields given up for the values others see: no longer its own,
 // each takes the published draft's value, or the live one where the draft doesn't change it.
-// Undefined once no field of its own is left, when it changes nothing over what is there.
+// Undefined once no field of its own is left, when it changes nothing over what is there; one that
+// names none, such as a record its maker adds, keeps the rest of its draft.
 export function givenUp(
   row: Row,
   seen: Seen,
@@ -182,7 +183,8 @@ export function givenUp(
   const startedFrom = Object.fromEntries(
     Object.entries(row.startedFrom).filter(([field]) => !fields.has(field)),
   );
-  if (Object.keys(startedFrom).length === 0) return undefined;
+  const named = Object.keys(row.startedFrom).length > 0;
+  if (named && Object.keys(startedFrom).length === 0) return undefined;
   const published = seen.published?.fields ?? {};
   const kept = Object.entries(row.fields).filter(
     ([field]) => !fields.has(field),

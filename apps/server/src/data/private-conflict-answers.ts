@@ -285,6 +285,8 @@ export async function withValuesKept(
   versionsRead: Versions,
   going: readonly Row[],
   resolutions: readonly Resolution[],
+  // What was given up before this, which the answer names too.
+  before: readonly BlindField[],
 ): Promise<{ versions: Versions; rows: Row[]; givenUp: BlindField[] }> {
   const { versions, rows } = await withLinksMerged(
     transaction,
@@ -294,7 +296,9 @@ export async function withValuesKept(
   );
   const seenOf = (row: Row) => seenByOthers(versions, row);
   const clashes = clashesIn(rows, seenOf);
-  if (clashes.length === 0) return { versions, rows: [...rows], givenUp: [] };
+  if (clashes.length === 0) {
+    return { versions, rows: [...rows], givenUp: [...before] };
+  }
   const { shows, sides, asShown } = await asShownTo(
     transaction,
     actor,
@@ -302,9 +306,12 @@ export async function withValuesKept(
     seenOf,
   );
   const settled = resolved(rows, seenOf, resolutions, asShown);
-  const blind = clashes
-    .filter(asShown.blind)
-    .map((each) => blindField(each, subjectOf(versions, each.row, actor)));
+  const blind = [
+    ...before,
+    ...clashes
+      .filter(asShown.blind)
+      .map((each) => blindField(each, subjectOf(versions, each.row, actor))),
+  ];
   if (settled.unresolved.length > 0) {
     // Every clash is named, those with a side kept too, so the page asks about what stands now.
     const asked = clashes.filter((each) => !asShown.blind(each));
@@ -342,7 +349,9 @@ export async function withValuesKept(
   const givenUp = settled.rows.filter(
     ({ givenUp: fields, whole }) => whole || fields.size > 0,
   );
-  if (givenUp.length === 0) return { versions, rows: [...rows], givenUp: [] };
+  if (givenUp.length === 0) {
+    return { versions, rows: [...rows], givenUp: blind };
+  }
   await giveUp(transaction, actor, versions, givenUp);
   const publishing = new Set(
     settled.rows.flatMap(({ publishing: row }) =>

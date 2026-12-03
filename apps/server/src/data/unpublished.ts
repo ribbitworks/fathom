@@ -54,6 +54,7 @@ import {
   publishedDraftsOf,
   readPrivateBefore,
 } from "./private-gone.ts";
+import { withoutRemovedColumns } from "./private-removed-columns.ts";
 
 // The user's unpublished changes, newest first: by the last change made to each record.
 export async function readUnpublished(
@@ -199,12 +200,19 @@ export async function publishUnpublished(
       going.rows,
     );
     if (rows.length === 0) return { total: 0, left };
-    const kept = await withValuesKept(
+    const current = await withoutRemovedColumns(
       transaction,
       actor,
       going.versions,
       rows,
+    );
+    const kept = await withValuesKept(
+      transaction,
+      actor,
+      current.versions,
+      current.rows,
       chosen?.resolutions ?? [],
+      current.givenUp,
     );
     await refuseMisfits(transaction, actor, kept.versions, kept.rows);
     const privateBefore = await readPrivateBefore(

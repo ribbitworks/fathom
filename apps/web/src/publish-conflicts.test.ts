@@ -235,6 +235,24 @@ describe("changes given up", () => {
     ]);
   });
 
+  it("says so where the column was removed, beside those the role can't see", () => {
+    const gone = (recordId: string) => ({
+      ...blind(recordId, "value:band"),
+      columnRemoved: true as const,
+    });
+    expect(givenUpLines([gone("kai")])).toEqual([
+      "Fictional kai: a value was given up, since its column was removed.",
+    ]);
+    expect(givenUpSentence([gone("kai")])).toBe(
+      " 1 value was given up, since its column was removed.",
+    );
+    expect(
+      givenUpSentence([blind("kai", "a"), gone("kai"), gone("noor")]),
+    ).toBe(
+      " 1 value was given up, since someone else changed it and this role can't see it. 2 values were given up, since their columns were removed.",
+    );
+  });
+
   it("counts values in the notification, and says nothing for none", () => {
     expect(givenUpSentence([])).toBe("");
     expect(givenUpSentence([blind("kai", "a")])).toBe(

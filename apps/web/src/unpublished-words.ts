@@ -20,7 +20,11 @@ export function publishedWords({
   givenUp = [],
 }: UnpublishedPublished): string {
   const gaveUp = givenUpSentence(givenUp);
-  if (left === 0) return `Published ${changeCount(total)}.${gaveUp}`;
+  if (left === 0) {
+    return total === 0
+      ? `Nothing was published.${gaveUp}`
+      : `Published ${changeCount(total)}.${gaveUp}`;
+  }
   if (total === 0) {
     return `Nothing was published. ${left === 1 ? "1 change needs" : `${count(left)} changes need`} another role.${gaveUp}`;
   }
