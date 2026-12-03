@@ -3,28 +3,35 @@
 // An allocation's draft in words, the same in a row's menu on Capacity's Allocations and on the
 // Drafts page: whose it is and on what work, and what it makes of the allocation's months.
 
-import type {
-  Allocation,
-  AllocationDraft,
-  Allocations,
-  PaletteColour,
+import {
+  type Allocation,
+  type AllocationDraft,
+  type AllocationMonths,
+  type Allocations,
+  changedSpans,
+  type PaletteColour,
 } from "@fathom/shared";
-import { allocationRuns, runPhrase } from "./allocation-details.tsx";
+import { runPhrase } from "./allocation-details.tsx";
 import { type AllocatedWork, allocatedWork } from "./allocation-rows.ts";
 import type { Phrase } from "./phrase.tsx";
+import { recordNode } from "./record-drafts.ts";
 
-// What an allocation's draft makes of it: its work, after its colour, then its months as drafted,
-// such as "Checkout 25% from Mar 2027 to Apr 2027", or "taken off".
+// What an allocation's draft makes of it: its work, after its colour, then the months it changes,
+// such as "Checkout 25% from Mar 2027 to Apr 2027", or "taken off". Approved months it keeps go
+// unsaid, and a month it stops reads 0%.
 export function draftedWorkPhrase({
   name,
   colour,
+  live,
   draft,
 }: {
   name: string;
   colour: PaletteColour | null;
+  live: AllocationMonths;
   draft: Pick<AllocationDraft, "action" | "months">;
 }): Phrase {
-  const runs = draft.action === "deleted" ? [] : allocationRuns(draft.months);
+  const runs =
+    draft.action === "deleted" ? [] : changedSpans(live, draft.months);
   return [
     { strong: name, colour },
     ...(runs.length === 0
@@ -67,8 +74,25 @@ export function draftedAllocations(
       {
         allocation: { ...allocation, draft },
         name: allocationSubject(nameOf(holderOf(allocation)), work.name),
-        details: draftedWorkPhrase({ ...work, draft }),
+        details: draftedWorkPhrase({ ...work, live: allocation.months, draft }),
       },
     ];
   });
 }
+
+// An allocation as deciding drafts names it. Its draft changes its months alone, and uses no other
+// draft, since work only drafted to be added can't be allocated.
+export const allocationNode = (allocation: Allocation, subject: string) =>
+  recordNode(
+    "allocation",
+    {
+      ...allocation,
+      draft: allocation.draft && {
+        ...allocation.draft,
+        changed: ["months"],
+        uses: [],
+        live: {},
+      },
+    },
+    subject,
+  );

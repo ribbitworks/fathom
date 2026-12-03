@@ -22,6 +22,7 @@ import {
   type LinkedRecord,
   notePlainText,
   type OrgChartPerson,
+  type Allocations,
   type Permission,
   type Person,
   type PersonDraft,
@@ -58,6 +59,10 @@ import {
   tableChoices,
 } from "./projects.ts";
 import { recordKey } from "./record-drafts.ts";
+import {
+  allocationNode,
+  draftedAllocations,
+} from "./allocation-draft-words.ts";
 import { recordNodes, shownColour } from "./releases.ts";
 import { formatDay } from "./day-formats.ts";
 
@@ -454,6 +459,44 @@ function recordEntries(streams: readonly ReleaseStream[]): Entry[] {
   ]);
 }
 
+// Each allocation's draft, named as its person on its work, opening its details on Capacity.
+function allocationEntries(
+  allocations: Allocations,
+  people: readonly OrgChartPerson[],
+): Entry[] {
+  const names = new Map(
+    people.map(({ id, preferredName }) => [id, preferredName]),
+  );
+  return draftedAllocations(allocations, (holder) => names.get(holder)).map(
+    ({ allocation, name, details }) =>
+      entry(
+        `allocation ${allocation.id}`,
+        allocation.draft,
+        "allocation",
+        name,
+        [details],
+        { kind: "record", ref: { type: "allocation", id: allocation.id } },
+        { kind: "allocation", id: allocation.id },
+        allocation.heldBy,
+      ),
+  );
+}
+
+// Each allocation as deciding its draft names it.
+const allocationNodes = (
+  allocations: Allocations | undefined,
+  people: readonly OrgChartPerson[] | undefined,
+) => {
+  const names = new Map(
+    (people ?? []).map(({ id, preferredName }) => [id, preferredName]),
+  );
+  return (
+    allocations === undefined
+      ? []
+      : draftedAllocations(allocations, (holder) => names.get(holder))
+  ).map(({ allocation, name }) => allocationNode(allocation, name));
+};
+
 const planningSettingsName = "Planning settings";
 
 // The draft of the planning settings, as an entry, with each setting it changes.
@@ -604,6 +647,7 @@ export interface DraftReads {
   settings: PlanningSettingsShown | undefined;
   teams: FeatureTeam[] | undefined;
   chartPeople: OrgChartPerson[] | undefined;
+  allocations: Allocations | undefined;
   approves: readonly DecidedKind[];
   permissions: readonly Permission[];
 }
@@ -651,6 +695,9 @@ export function entriesOf(read: DraftReads): Entry[] {
       ? []
       : planEntries(planData, read.choices, streams)),
     ...(settingsData === undefined ? [] : settingsEntries(settingsData)),
+    ...(read.allocations === undefined
+      ? []
+      : allocationEntries(read.allocations, read.chartPeople ?? [])),
   ].sort((a, b) => (b.madeAt ?? "").localeCompare(a.madeAt ?? ""));
 }
 
@@ -671,6 +718,7 @@ export function draftedOf(read: DraftReads): DraftedData {
         ...recordNodes(streams),
         ...(planData === undefined ? [] : planNodes(planData, streams)),
         ...settingsNodes(read.settings),
+        ...allocationNodes(read.allocations, read.chartPeople),
       ],
       featureTeams: read.teams,
     },

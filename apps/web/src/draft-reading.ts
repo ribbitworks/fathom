@@ -74,6 +74,8 @@ export interface DraftsSeen {
   seesProjects: boolean;
   // Whether the reader sees configuration, so the planning settings.
   seesSettings: boolean;
+  // Whether the reader sees allocations, so their drafts, named by the people the org chart names.
+  seesAllocations: boolean;
   // The role's permissions, which decide the lists whose drafts it may decide, by their classes.
   permissions: readonly Permission[];
 }
@@ -93,6 +95,7 @@ export const draftsSeen = (permissions: readonly Permission[]): DraftsSeen => ({
     permissions.includes("people:view"),
   seesProjects: permissions.includes("plan:view"),
   seesSettings: permissions.includes("configuration:view"),
+  seesAllocations: permissions.includes("allocations:view"),
   permissions,
 });
 
@@ -130,13 +133,20 @@ export function useDraftEntries({
   seesTeams,
   seesProjects,
   seesSettings,
+  seesAllocations,
   permissions,
 }: Omit<DraftsSeen, "makesDrafts">): DraftEntries {
   const people = useQuery({ ...peopleQuery, enabled: seesPeople });
   const lists = useQuery({ ...listsQuery, enabled: seesLists });
   const releases = useQuery({ ...releaseStreamsQuery, enabled: seesPlan });
   const featureTeams = useQuery({ ...featureTeamsQuery, enabled: seesTeams });
-  const chart = useQuery({ ...orgChartQuery, enabled: seesTeams });
+  // The org chart names the people on feature teams, and those allocations are for.
+  const namesPeople = seesTeams || seesAllocations;
+  const chart = useQuery({ ...orgChartQuery, enabled: namesPeople });
+  const allocations = useQuery({
+    ...allocationsQuery,
+    enabled: seesAllocations,
+  });
   const plan = useQuery({ ...projectPlanQuery, enabled: seesProjects });
   const choices = useQuery({ ...planChoicesQuery, enabled: seesProjects });
   const settings = useQuery({
@@ -163,7 +173,8 @@ export function useDraftEntries({
         choices: seesProjects ? choices.data : undefined,
         settings: seesSettings ? settings.data : undefined,
         teams: seesTeams ? featureTeams.data?.teams : undefined,
-        chartPeople: seesTeams ? chart.data?.people : undefined,
+        chartPeople: namesPeople ? chart.data?.people : undefined,
+        allocations: seesAllocations ? allocations.data : undefined,
         approves: kinds,
         permissions: held,
       }),
@@ -181,7 +192,10 @@ export function useDraftEntries({
       settings.data,
       seesTeams,
       featureTeams.data,
+      namesPeople,
       chart.data,
+      seesAllocations,
+      allocations.data,
       kinds,
       held,
     ],
@@ -192,7 +206,9 @@ export function useDraftEntries({
     ...(seesPeople ? [people] : []),
     ...(seesLists ? [lists] : []),
     ...(seesPlan ? [releases] : []),
-    ...(seesTeams ? [featureTeams, chart] : []),
+    ...(seesTeams ? [featureTeams] : []),
+    ...(namesPeople ? [chart] : []),
+    ...(seesAllocations ? [allocations] : []),
     ...(seesProjects ? [plan, choices] : []),
     ...(seesSettings ? [settings] : []),
   ];

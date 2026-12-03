@@ -9,7 +9,6 @@ import {
   type Capacity,
   allocationsSchema,
   byName,
-  changedSpans,
   loadMark,
   type LoadMark,
   monthCapacity,
@@ -46,7 +45,7 @@ import type { CellChange } from "./cell-kinds.tsx";
 import pages from "./pages.module.css";
 import type { RecordTable, RowGrouping, RowTotals } from "./record-table.ts";
 import { rankOfNone } from "./row-groups.ts";
-import { runPhrase } from "./allocation-details.tsx";
+import { draftedWorkPhrase } from "./allocation-draft-words.ts";
 import { allocatedHours, countedTo, WorkFacts } from "./allocated-work.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
 import { formatMonth } from "./day-formats.ts";
@@ -428,29 +427,14 @@ export function allocationMonthsTable({
           : []),
       ],
     }),
-    // Each allocation the row's draft changes: its work, after its colour, and the months it changes.
+    // Each allocation the row's draft changes, in the words the Drafts page says it in.
     draftFields: (row) =>
       // Only a drafted row has a draft to say.
-      (row.draftedWork as readonly DraftedWork[]).map(
-        ({ workId, name, colour, live, draft }) => {
-          // Only the months the draft changes, as approved months it keeps go unsaid.
-          const runs =
-            draft.action === "deleted" ? [] : changedSpans(live, draft.months);
-          return {
-            key: workId,
-            field: { field: workId, oldValue: null, newValue: null },
-            phrase: [
-              { strong: name, colour },
-              ...(runs.length === 0
-                ? [" taken off"]
-                : runs.flatMap((run, index) => [
-                    index === 0 ? " " : "; ",
-                    ...runPhrase(run),
-                  ])),
-            ],
-          };
-        },
-      ),
+      (row.draftedWork as readonly DraftedWork[]).map((drafted) => ({
+        key: drafted.workId,
+        field: { field: drafted.workId, oldValue: null, newValue: null },
+        phrase: draftedWorkPhrase(drafted),
+      })),
     totals: byWork ? workTotals(show) : capacityTotals(show),
   };
 }
