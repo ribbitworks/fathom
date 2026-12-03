@@ -85,7 +85,8 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
 - [ ] `ECBC` Select **Save**.
   - **Expected:**
     - The dialog closes.
-    - **Cycles** lists next year's first two cycles, with a hollow yellow dot.
+    - The panel's heading has a hollow yellow dot before it.
+    - **Cycles** lists next year's first two cycles.
     - **Ships on** reads June 30 of next year.
   - **Notes:**
 
@@ -112,7 +113,7 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
   - **Notes:**
 
 - [ ] `DA9C` Press Enter again.
-  - **Expected:** The **Features** cell names `Fictional Tide Tables` alone.
+  - **Expected:** The **Features** cell names `Fictional Gauge Alerts`, struck through after a hollow yellow dot, then `Fictional Tide Tables`.
   - **Notes:**
 
 - [ ] `F142` Select **Show details** in the ⋯ menu of `Fictional Harbour Bid`.

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/projects.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Projects, Proposals, Customers and Milestones
@@ -89,7 +89,7 @@ To run the test again, run Restore the Seed Data first.
     - The side panel opens, headed 'Crane Control'.
     - It lists **Name**, **Project ID**, **Owner**, **Customers**, **Proposals**, **Features**, **Activities**, **First milestone**, **Last milestone** and **Next delivery**, then **Milestones** with each of the project's milestones and its date.
     - There is no **Add milestone** button.
-    - No milestone has a ⋯ button.
+    - Only a milestone with a draft has a ⋯ button.
     - **Activities**, the row's name, is a link, and there is no **Add activity**.
   - **Notes:**
 

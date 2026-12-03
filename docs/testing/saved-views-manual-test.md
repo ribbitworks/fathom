@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Saved Views
@@ -67,14 +67,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - No choice about sharing.
   - **Notes:**
 
-- [ ] `4DD1` Type `Fictional planner view` in **Name**.
+- [ ] `4DD1` Type `Fictional planner` in **Name**.
   - **Expected:** The name shows in **Name**, with no message under it.
   - **Notes:**
 
 - [ ] `D243` Select **Save view** in the dialog.
   - **Expected:**
     - The dialog closes.
-    - The Views menu's button reads `Fictional planner view`.
+    - The Views menu's button reads `Fictional planner`.
   - **Notes:**
 
 - [ ] `0AEE` In the second window, sign in as Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`.
@@ -86,7 +86,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `F318` In the second window, open the Views menu.
-  - **Expected:** `Fictional planner view` is not listed.
+  - **Expected:** `Fictional planner` is not listed.
   - **Notes:**
 
 - [ ] `56CA` In the main window, open the Views menu and select **Delete view**.

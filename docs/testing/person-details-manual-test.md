@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/person-panel*", "apps/web/src/person-change.ts", "apps/web/src/people-grid.tsx", "apps/web/src/org-chart-page.tsx", "apps/web/src/org-chart-cards.tsx", "apps/web/src/org-chart-canvas.tsx", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Person Details
@@ -226,10 +226,14 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
     - Lorenza's details stay open.
   - **Notes:**
 
+- [ ] `9AC8` Select **Metrics** above the table.
+  - **Expected:** The **Metrics** panel closes.
+  - **Notes:**
+
 - [ ] `7B5D` Make the browser window as narrow as it goes.
   - **Expected:**
     - The panel covers the whole window.
-    - Each label is above its value.
+    - Each label is beside its value.
     - Nothing is cut off or overlapping.
   - **Notes:**
 
@@ -281,7 +285,7 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
     - Under it, a green dot, then "None" in grey.
   - **Notes:**
 
-- [ ] `B042` Press Tab until the change button beside **Position** has focus.
+- [ ] `B042` Press Shift+Tab until the change button beside **Position** has focus.
   - **Expected:** The change button beside **Position** shows the focus outline.
   - **Notes:**
 
@@ -447,8 +451,8 @@ Covered by [DETAILS-02](#details-02-a-drafted-value-shows-beside-the-live-one).
   - **Expected:** **Position** reads 'Software Engineer'.
   - **Notes:**
 
-- [ ] `162B` Select the change button beside **Level**, and choose 'P2' in the list that opens.
-  - **Expected:** **Level** reads 'P2'.
+- [ ] `162B` Select the change button beside **Grade**, and choose 'P2' in the list that opens.
+  - **Expected:** **Grade** reads 'P2'.
   - **Notes:**
 
 - [ ] `6D1F` Select **Add**.

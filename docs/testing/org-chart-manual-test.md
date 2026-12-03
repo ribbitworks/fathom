@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/server/src/data/org-chart.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Org Chart
@@ -57,7 +57,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The page's heading reads **Org chart**, followed by the teams switch, with **Reporting teams** chosen.
     - The top bar reads "People / Org chart".
-    - Above the chart, on the left: the finder, the **Draft** button reading **Drafts & Live**, and **Views**.
+    - Above the chart, on the left: the finder, and the **Draft** button reading **Drafts & Live**.
     - On the right: **Show levels**, **+**, **−** and **Fit to screen**.
     - The date row is between them and the chart.
   - **Notes:**
@@ -116,7 +116,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The whole chart fits in the panel.
     - Its cards are too small to read.
-    - It reaches down further than across.
+    - It reaches across further than down.
   - **Notes:**
 
 ### ORG-04: Finding a Person Brings Them to the Centre

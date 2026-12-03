@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Managers and Teams on People
@@ -303,7 +303,7 @@ Proved by automated tests in `apps/web/src/people-grid-managers.test.tsx` and `a
     - The last heading is **No manager**.
   - **Notes:**
 
-- [ ] `D80E` Type `Max Munk` in the search box above the table.
+- [ ] `D80E` Type `E10055` in the search box above the table.
   - **Expected:**
     - One heading shows, naming the manager the 'Max Munk' row's **Reports to** cell names.
     - The 'Max Munk' row is under it.

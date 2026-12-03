@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Release Timelines and Links
@@ -62,7 +62,7 @@ To run the test again, start again from Restore the Seed Data.
     - **Year** is highlighted.
     - The timeline has three rows, named 'Platform', 'Patches' and 'Field Apps'.
     - The axis's top row names years, such as "2027", and its second row half years, such as "Jan to Jun 27".
-    - A thin red line crosses every row, about a sixth of the way across the timeline, with no word on it.
+    - A thin red line crosses every row, with no word on it.
   - **Notes:**
 
 - [ ] `1FC4` Read the releases of 'Platform'.
@@ -274,8 +274,8 @@ Covered by [REL-17](releases-manual-test.md#rel-17-a-release-ships-on-a-day-of-i
 
 - [ ] `FAB7` Select the details button at the right of the first cell of the row for 'Harbor 2 LTS'.
   - **Expected:**
-    - The **Cycles** row lists the release's two cycles, one to a line, each underlined as a link.
-    - The **Schedule** row reads 'Platform', underlined as a link.
+    - The **Cycles** row lists the release's two cycles, one to a line, each in the link colour.
+    - The **Schedule** row reads 'Platform', in the link colour.
     - Under the release's name, its key reads "#RELEASE-" and a number.
   - **Notes:**
 

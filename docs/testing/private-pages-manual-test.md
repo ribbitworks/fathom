@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-actions.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/pages/mine.md", "docs/help/private-pages.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Private Pages
@@ -58,7 +58,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `07FD` Sign in as the Feature Lead, `feature.lead@fathom.test`.
   - **Expected:**
-    - The left-hand menu has a section headed **Mine**, after **People** and before **Administration**.
+    - The left-hand menu has a section headed **Mine**, before **History**.
     - Under **Mine**, the only item is **New page**, after a **+**.
   - **Notes:**
 
@@ -82,7 +82,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `181B` Type `Follow-ups` and press Enter.
   - **Expected:**
-    - A table with the headings **Name**, **Type** and **List**.
+    - A table with the headings **Name** and **Type**.
     - Its first row reads `Name` and **Text**, with no **×** at its end.
     - Under it, an empty row with **Text**, whose name box has focus.
   - **Notes:**
@@ -167,7 +167,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The cell reads "Dec 4, 2026".
   - **Notes:**
 
-- [ ] `58B8` Select the **Done** cell of 'Check offline conflicts', and press Space.
+- [ ] `58B8` Select the **Done** cell of 'Check offline conflicts'.
   - **Expected:** The **Done** box of 'Check offline conflicts' is ticked.
   - **Notes:**
 
@@ -188,7 +188,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** The **Follow-ups** page open, as PRIV-03 ends.
 
 - [ ] `6E7E` Point at the row of 'Ask about bulk edits', and select the **⋯** over its **Name** cell.
-  - **Expected:** A menu opens with **Copy link** and **Remove row**.
+  - **Expected:** A menu opens with **Copy link**, **Add to timeline** and **Remove row**.
   - **Notes:**
 
 - [ ] `7784` Select **Remove row**.

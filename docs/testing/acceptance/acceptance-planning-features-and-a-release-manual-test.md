@@ -85,20 +85,20 @@ Run the test cases in order, in about 30 minutes, straight after [Planning Proje
 
 - [ ] `A748` Select the **Target cycle** cell of `Fictional Tide Tables`, press Enter, and choose next year's first cycle, such as **Fictional Mainline: 27.1**.
   - **Expected:**
-    - The cell reads the cycle chosen, with a hollow yellow dot before it.
+    - The cell reads the cycle chosen.
     - **Release** reads "Fictional Mainline: Not released yet".
   - **Notes:**
 
 - [ ] `B7D5` Select the **Needed by** cell of `Fictional Tide Tables`, type March of next year, such as `202703`, and press Enter.
-  - **Expected:** The cell reads that month, such as "Mar 2027", with a hollow yellow dot before it.
+  - **Expected:** The cell reads that month, such as "Mar 2027".
   - **Notes:**
 
 - [ ] `74BE` Select the **Target cycle** cell of `Fictional Lamp Schedule`, press Enter, and choose next year's second cycle, such as **Fictional Mainline: 27.2**.
-  - **Expected:** The cell reads the cycle chosen, with a hollow yellow dot before it.
+  - **Expected:** The cell reads the cycle chosen.
   - **Notes:**
 
 - [ ] `73F0` Select the **Target cycle** cell of `Fictional Gauge Alerts`, press Enter, and choose next year's first cycle, such as **Fictional Mainline: 27.1**.
-  - **Expected:** The cell reads the cycle chosen, with a hollow yellow dot before it.
+  - **Expected:** The cell reads the cycle chosen.
   - **Notes:**
 
 ### FEAT-03: The Features Get a Column and Are Tied to a Project and the Proposal

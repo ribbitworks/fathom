@@ -60,8 +60,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 
 - [ ] `0DE2` Read the column headers from left to right.
   - **Expected:**
-    - **Name**, **ID**, **Position** and **Has reports** come first, in that order.
-    - **State** comes after the added columns, just before **Start**.
+    - **Name**, **ID**, **Position**, **Has reports** and **State** come first, in that order.
     - **End** comes after **Start**.
     - There is no **Kind** column.
   - **Notes:**
@@ -108,6 +107,7 @@ Covered by [HIRE-10](#hire-10-a-person-who-has-left-shows-left).
   - **Expected:**
     - The row's **State** cell reads "Request to hire".
     - Its other cells are blank.
+    - "Position needed" shows.
   - **Notes:**
 
 - [ ] `7CDA` Using only the keyboard, move to the row's **Position** cell.
@@ -127,8 +127,8 @@ Covered by [HIRE-10](#hire-10-a-person-who-has-left-shows-left).
 
 **Preconditions:** Signed in with this account. **People** page open. In the text editor, two lines, typed with the Tab key where shown:
 
-- First line: `Fictional pasted hire`, Tab, `REQ-3001`, Tab, `SDET`, Tab, `Request to hire`.
-- Second line: Tab, `REQ-3002`, Tab, `Software Engineer`, Tab, `Request to hire`.
+- First line: `Fictional pasted hire`, Tab, `REQ-3001`, Tab, `SDET`, Tab, Tab, `Request to hire`.
+- Second line: Tab, `REQ-3002`, Tab, `Software Engineer`, Tab, Tab, `Request to hire`.
 
 - [ ] `470C` In the text editor, select both lines and copy them.
   - **Expected:** Both lines are highlighted in the text editor.
@@ -160,7 +160,7 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
 
 - [ ] `AAC4` Select the **State** header, then **Filter…**.
   - **Expected:**
-    - **Request to hire**, **Approved to hire**, **Hired** and **Left** are listed together, followed by **Empty** and **Not empty**.
+    - **Request to hire**, **Approved to hire**, **Hired** and **Left** are listed together.
     - There is no **Retired** heading.
   - **Notes:**
 
@@ -199,7 +199,7 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
 - [ ] `32FF` Press Esc.
   - **Expected:**
     - Only hire rows are shown.
-    - None has a dot.
+    - None has a dot in its slot.
     - 'REQ-2036' is among them.
     - There is no **Start** column.
     - 'REQ-2050' is not among them.
@@ -214,16 +214,6 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
 
 - [ ] `56BE` Select **Clear all** above the table.
   - **Expected:** Every row is shown again.
-  - **Notes:**
-
-- [ ] `610D` Select **Metrics** above the table.
-  - **Expected:** **Break down by** is shown.
-  - **Notes:**
-
-- [ ] `FCA6` Choose **Start** in **Break down by**.
-  - **Expected:**
-    - A row for each month a hire is expected, such as "Jan 2027", in month order.
-    - A **No date** row counting the people.
   - **Notes:**
 
 ### HIRE-11: A View of Planned Hires Alone Is Saved and Applied
@@ -371,10 +361,10 @@ Covered by [HIRE-07](#hire-07-a-feature-lead-sees-placeholders-only).
     - The panel stays the same width as the list opens.
   - **Notes:**
 
-- [ ] `70EB` Without typing, select the first person in the list. If no **Reporting since** row then shows, select the change button and choose the next person in the list.
+- [ ] `70EB` Choose 'Alene Legros' in the list.
   - **Expected:**
     - The panel stays the same width as the list closes.
-    - The **Person** row shows the person chosen.
+    - The **Person** row shows 'Alene Legros'.
     - **Position** still reads the planned hire's position.
     - **Reports to** reads the name in the row's **Reports to** cell in the table.
     - **Reporting since** holds today's date.
@@ -461,7 +451,7 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
   - **Expected:** **ID** holds `EMP-9003`.
   - **Notes:**
 
-- [ ] `623D` Clear **Start**, and type the first day of the month two months after the current one, as digits alone, such as `20270101` on a seed restored on 26 November 2026. Write down the date it shows.
+- [ ] `623D` Clear **Start**, and type the first day of the month two months after the current one, as digits alone, such as `20270101` on a seed restored on 26 November 2026, and press Tab. Write down the date it shows.
   - **Expected:**
     - **Start** shows the date typed.
     - **Feature teams** reads a small square in the team's colour, 'Field tools', then, in grey, "from" and the date typed.

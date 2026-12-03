@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Features
@@ -340,7 +340,7 @@ Proved by automated tests in `apps/web/src/projects-page-feature-columns.test.ts
 - [ ] `70BA` Using only the keyboard, choose **person-weeks** in the menu.
   - **Expected:**
     - The menu reads "person-weeks".
-    - The field holds "0.5".
+    - The field holds "0.6".
   - **Notes:**
 
 - [ ] `6D53` Press Shift+Tab twice.
