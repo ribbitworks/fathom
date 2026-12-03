@@ -95,11 +95,9 @@ function MarkWords({
   );
 }
 
-// A bar's mark: its release's own draft, and who is changing it, or Live's, on a live copy of a
+// A bar's mark: its release's own draft, or Live's, on a live copy of a
 // release a draft moves.
-type BarMark =
-  | { live: false; draft: RecordDraft | undefined; heldBy: string | undefined }
-  | { live: true };
+type BarMark = { live: false; draft: RecordDraft | undefined } | { live: true };
 
 // A release's bar across its cycles, named inside when the name fits, with its Ships on diamond
 // under the bar: at the bar's end, or on the day it ships, joined to the bar's end by a dashed line.
@@ -124,7 +122,7 @@ function ReleaseBar({
   const removed = removedWhenApplied(viewed);
   const markRoom = mark.live
     ? charactersWidth(draftMarkChars)
-    : draftedItemWidth(draft, show, mark.heldBy);
+    : draftedItemWidth(draft, show);
   // Drawn at medium weight, with no frame of its own.
   const name = fits(
     release.name,
@@ -144,9 +142,6 @@ function ReleaseBar({
     ...(mark.live ? ["Live"] : []),
     ...(viewed.draft === undefined ? [] : [draftTip(viewed.draft)]),
     ...(draft !== undefined && viewed.live ? [liveWaitingWords(draft)] : []),
-    ...(mark.live || mark.heldBy === undefined
-      ? []
-      : [`Being changed by ${mark.heldBy}`]),
   ];
   const words = sentences
     .map((sentence) => `${sentence.replace(/\.$/, "")}.`)
@@ -177,9 +172,7 @@ function ReleaseBar({
             {mark.live ? (
               <MarkedItem tone="live">{label}</MarkedItem>
             ) : (
-              <DraftedItem draft={draft} heldBy={mark.heldBy}>
-                {label}
-              </DraftedItem>
+              <DraftedItem draft={draft}>{label}</DraftedItem>
             )}
           </span>
         )}
@@ -486,18 +479,12 @@ export function useReleaseLayer(
   const rows = useCallback(
     (from: string): TimelineRow[] => {
       const drafts = draftsById(releaseStreams);
-      const records = releaseStreams.flatMap((stream) => [
-        stream,
-        ...stream.releases,
-      ]);
-      const heldBy = new Map(records.map(({ id, heldBy }) => [id, heldBy]));
       const retired = new Map(
         releaseStreams.map((stream) => [stream.id, stream.retired]),
       );
       const markOf = (id: string): BarMark => ({
         live: false,
         draft: drafts.get(id),
-        heldBy: heldBy.get(id),
       });
       return releaseLayer(shown, from, live).map((row) => ({
         id: row.stream.id,
@@ -510,7 +497,6 @@ export function useReleaseLayer(
                 drafts.get(row.stream.id),
                 retired.get(row.stream.id),
               )}
-              heldBy={heldBy.get(row.stream.id)}
               onOpen={
                 onOpen &&
                 (() => {

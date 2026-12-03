@@ -557,8 +557,7 @@ export function ListsPage({
         menuItems: (row) =>
           !row.live &&
           canEdit &&
-          !unchangeable.has(row.id) &&
-          row.list.heldBy === undefined && (
+          !unchangeable.has(row.id) && (
             <ListItems list={row.list} onRetire={retires} />
           ),
       }),

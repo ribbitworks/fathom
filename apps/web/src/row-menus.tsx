@@ -15,7 +15,6 @@ import {
 import {
   approveTurnedOff,
   draftLines,
-  HeldNote,
   MenuDraftLines,
   MenuTitle,
   ReasonedItem,
@@ -38,10 +37,6 @@ import type { DraftOf, GridRecord } from "./record-table.ts";
 import { MoreButton, RowControls, actionsFor } from "./row-controls.tsx";
 import { focusSoon } from "./focus.ts";
 import { panelMenuId } from "./panel-menu.tsx";
-
-// The line at the top of a record's row menu saying who is changing it. A table's own item that
-// waits for them gives this line as its reason.
-export const rowHeldNoteId = (recordId: string) => `${recordId}-held`;
 
 // A table's own item in a record's menu, by its words and what it does to the record, given where
 // focus goes once it has acted, or left out where it does nothing; turned off, with why under it,
@@ -141,7 +136,6 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     | "columns"
     | "ownDraftOf"
     | "ownSelectionOf"
-    | "approvesInMenu"
     | "decidedInMenu"
     | "mayChange"
     | "hasMenu"
@@ -175,7 +169,6 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     columns,
     ownDraftOf,
     ownSelectionOf,
-    approvesInMenu,
     decidedInMenu,
     mayChange,
     hasMenu,
@@ -207,7 +200,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     recordMenuOffer({
       ownDraft: ownDraftOf(record),
       shownAction: record.draft?.action,
-      changes: rowActions && mayChange(record) && record.heldBy === undefined,
+      changes: rowActions && mayChange(record),
       removable: table.removable?.(record) ?? true,
       editsOwnDraft: decidesOwnDraft(record),
       decides: decidedInMenu(record) !== undefined,
@@ -360,20 +353,13 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     );
   };
 
-  // A record's row menu: whose it is, who holds it, and its draft in words, then what it offers.
+  // A record's row menu: whose it is, and its draft in words, then what it offers.
   const recordMenuItems = (record: Rec) => {
     const draft = record.draft as DraftOf<Rec> | undefined;
     return (
       <>
         {/* Names whose menu it is, and gives every menu somewhere to click that closes it. */}
         <MenuTitle>{table.nameOf(record)}</MenuTitle>
-        {/* Who holds the record matters only to those who may change or decide it. */}
-        {record.heldBy !== undefined &&
-          (mayChange(record) ||
-            approvesInMenu(record) ||
-            table.heldTurnsOffItems === true) && (
-            <HeldNote by={record.heldBy} id={rowHeldNoteId(record.id)} />
-          )}
         {draft?.unpublished === true && <UnpublishedNote />}
         {draft && (
           <MenuDraftLines
@@ -389,7 +375,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
             ]}
             // Set apart from the items after it, when any are offered.
             divider={
-              (mayChange(record) && record.heldBy === undefined) ||
+              mayChange(record) ||
               decidesOwnDraft(record) ||
               decidedInMenu(record) !== undefined ||
               ownItemsOf(record).length > 0

@@ -5,11 +5,7 @@
 import { areaWords } from "@fathom/shared";
 import { Button, Stack, Text } from "@mantine/core";
 import { useEffect } from "react";
-import {
-  heldWords,
-  unpublishedWords,
-  waitingSentence,
-} from "./draft-details.tsx";
+import { unpublishedWords, waitingSentence } from "./draft-details.tsx";
 import type { ReactNode } from "react";
 import type { NamedDraft } from "./draft-reading.ts";
 import { placeKey } from "./draft-places.ts";
@@ -71,7 +67,6 @@ function whyNot(
   const { entry } = row;
   if (decides) return undefined;
   if (entry.unpublished) return unpublishedWords;
-  if (entry.heldBy !== undefined) return heldWords(entry.heldBy);
   if (entry.state === "rejected") {
     return `Back with ${entry.who} to change and resubmit.`;
   }
@@ -135,9 +130,7 @@ export function DraftPanel({
       titleId={titleId}
       title={
         <span>
-          <DraftedItem draft={row.draft} heldBy={row.heldBy}>
-            {row.record}
-          </DraftedItem>
+          <DraftedItem draft={row.draft}>{row.record}</DraftedItem>
           {row.facts.map((fact) => (
             <span key={fact}>
               {" "}

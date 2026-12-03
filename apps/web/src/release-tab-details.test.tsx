@@ -207,12 +207,6 @@ describe("changing a release from its details", () => {
       "",
     ],
     [
-      "being changed by someone else",
-      inStream(fictionalRelease({ heldBy: "Fictional Editor" })),
-      editsReleases,
-      "",
-    ],
-    [
       "drafted to be removed",
       inStream(fictionalRelease({ draft: recordDraft({ action: "deleted" }) })),
       editsReleases,

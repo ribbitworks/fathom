@@ -434,10 +434,7 @@ export function ProjectExtras({
             >
               <div>
                 <MarkRow>
-                  <DraftedItem
-                    draft={milestone.draft}
-                    heldBy={milestone.heldBy}
-                  >
+                  <DraftedItem draft={milestone.draft}>
                     <Text
                       fz="sm"
                       td={
@@ -477,9 +474,7 @@ export function ProjectExtras({
                     }),
                 }}
               >
-                {canEdit &&
-                milestone.heldBy === undefined &&
-                milestone.draft?.action !== "deleted" ? (
+                {canEdit && milestone.draft?.action !== "deleted" ? (
                   <>
                     <Menu.Item
                       onClick={() => {

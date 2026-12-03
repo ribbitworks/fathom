@@ -644,20 +644,6 @@ describe("a person's details", () => {
     expect(await panel("Fictional Hire")).toBeDefined();
   });
 
-  it("does not tell those who only view People who holds a record", async () => {
-    answers([robin, { ...sasha, heldBy: "Fictional Editor" }, uma]);
-    renderApp("/people");
-    await screen.findByRole("grid", { name: "People" });
-    act(() => {
-      (document.getElementById("cell-2-preferredName") as HTMLElement).focus();
-    });
-    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
-    expect(
-      await screen.findByRole("menuitem", { name: "Show details" }),
-    ).toBeDefined();
-    expect(screen.queryByText(/Being changed by/)).toBeNull();
-  });
-
   it("closes beside the org chart onto finding someone, when nobody has the ID", async () => {
     answers();
     const history = renderApp("/org-chart?open=E9");

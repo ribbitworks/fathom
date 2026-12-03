@@ -8,7 +8,6 @@ import type { DragEvent } from "react";
 import { AppMenu } from "./app-menu.tsx";
 import {
   approveTurnedOff,
-  HeldNote,
   MenuDraftLines,
   MenuTitle,
   ReasonedItem,
@@ -43,8 +42,6 @@ import {
 import { type View, orderAfterMove, withHidden } from "./table-view.ts";
 
 const headerId = (column: { key: string }) => `${column.key}-heading`;
-// The line saying who holds a column, which describes the items it turns off.
-const heldNoteId = (fieldId: string) => `${fieldId}-held`;
 
 const shortcuts = shortcutsFor(navigator.userAgent);
 
@@ -198,8 +195,6 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
     const { field } = column;
     const ownClass = field?.visibility ?? null;
     const ownWaiting = field !== undefined && decidable(field);
-    // Someone else's unpublished changes to the column hold it.
-    const changesColumn = canEditColumns && field?.heldBy === undefined;
     // The column naming each row stays, so it's never offered for removal.
     const removesColumn =
       actions.removeColumn !== undefined && column.key !== table.nameColumn;
@@ -212,7 +207,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
       hasDraft: field?.draft !== undefined,
       rejected: field?.draft?.state === "rejected",
       unpublished: field?.draft?.unpublished === true,
-      editsDraft: changesColumn,
+      editsDraft: canEditColumns,
       discardable: field?.draft?.discardable === true,
       decides: ownWaiting && mayDecide(approves, deciding, decidedBy),
       publishes: false,
@@ -291,7 +286,6 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                     draft={
                       draftedFields.find(({ id }) => id === field?.id)?.draft
                     }
-                    heldBy={field?.heldBy}
                     dataClass={column.dataClass}
                   >
                     <span className={classes.headerLabel}>{column.label}</span>
@@ -313,9 +307,6 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                 />
                 <Menu.Divider />
               </>
-            )}
-            {field?.heldBy !== undefined && !liveOnly && (
-              <HeldNote by={field.heldBy} id={heldNoteId(field.id)} />
             )}
             {field?.draft?.unpublished === true && !liveOnly && (
               <UnpublishedNote />
@@ -453,7 +444,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                 Hide column
               </Menu.Item>
             )}
-            {changesColumn &&
+            {canEditColumns &&
               field &&
               field.draft?.action !== "deleted" &&
               (actions.editColumn !== undefined || removesColumn) && (
@@ -492,7 +483,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
               )}
             {field &&
               actions.moveColumnClass &&
-              (changesColumn || field.draft?.action !== "created") &&
+              (canEditColumns || field.draft?.action !== "created") &&
               field.draft?.action !== "deleted" && (
                 <>
                   <Menu.Divider />
@@ -502,11 +493,6 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                     </ReasonedItem>
                   ) : (
                     <ReasonedItem
-                      describedBy={
-                        field.heldBy === undefined
-                          ? undefined
-                          : heldNoteId(field.id)
-                      }
                       onClick={() => {
                         actions.moveColumnClass?.(field, ownClass);
                       }}

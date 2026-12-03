@@ -544,6 +544,64 @@ describe("a reporting line", () => {
     await test.request(other.cookie, "POST", "/api/unpublished/discard");
   });
 
+  it("clears Has reports while only another user's unpublished draft names the manager, refusing to publish it", async () => {
+    // Given another user's unpublished draft naming a manager
+    const manager = await person();
+    const report = await person();
+    const other = await test.signedIn("workforce-administrator");
+    const unpublished = await test.request(
+      other.cookie,
+      "PATCH",
+      `/api/people/${report}`,
+      { managerId: manager },
+      { publish: false },
+    );
+    expect(unpublished.statusCode, unpublished.body).toBe(200);
+
+    // When the manager's Has reports is cleared and approved
+    await changed(manager, { isManager: false });
+    await approved([manager]);
+    const published = await test.request(
+      other.cookie,
+      "POST",
+      "/api/unpublished/publish",
+    );
+    await test.request(other.cookie, "POST", "/api/unpublished/discard");
+
+    // Then the draft naming them can't be published
+    expect(published.statusCode, published.body).toBe(409);
+  });
+
+  it("keeps Has reports while a published draft names the manager, though the user's own change moves the report", async () => {
+    // Given a published draft naming a manager, and the user's own unpublished move to another
+    const manager = await person();
+    const another = await person();
+    const report = await person();
+    await changed(report, { managerId: manager });
+    const other = await test.signedIn("workforce-administrator");
+    const moved = await test.request(
+      other.cookie,
+      "PATCH",
+      `/api/people/${report}`,
+      { managerId: another },
+      { publish: false },
+    );
+    expect(moved.statusCode, moved.body).toBe(200);
+
+    // When they clear the first manager's Has reports, which could be published without the move
+    const cleared = await test.request(
+      other.cookie,
+      "PATCH",
+      `/api/people/${manager}`,
+      { isManager: false },
+      { publish: false },
+    );
+    await test.request(other.cookie, "POST", "/api/unpublished/discard");
+
+    // Then it is refused
+    expect(cleared.statusCode, cleared.body).toBe(409);
+  });
+
   it("takes a manager whose removal was rejected, as they stay", async () => {
     // Given someone whose removal an Approver rejected
     const kept = await person();

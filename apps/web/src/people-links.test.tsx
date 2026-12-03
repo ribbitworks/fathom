@@ -23,8 +23,6 @@ import {
   serverAnswers,
   undoWithKeys,
 } from "./test-support.tsx";
-import { turnedOffItem } from "./test-menus.tsx";
-import { heldWords } from "./draft-details.tsx";
 
 const s1 = "00000000-0000-4000-8000-000000000001";
 
@@ -548,30 +546,6 @@ describe("a web link column", () => {
     expect(screen.queryByRole("menuitem", { name: "Change class…" })).toBe(
       null,
     );
-  });
-
-  it("turns off changing the class of a column someone else is changing", async () => {
-    await openPeople(
-      {
-        "GET /api/people": () =>
-          Response.json({
-            people: [avery, blake],
-            fields: [{ ...profile, heldBy: "Fictional Editor" }],
-            order: ["preferredName", "employeeId", "f1"],
-          }),
-      },
-      classifier,
-    );
-    await userEvent.click(
-      await screen.findByRole("button", { name: /^Profile column/ }),
-    );
-    expect(
-      turnedOffItem(
-        await screen.findByRole("menu"),
-        "Change class…",
-        heldWords("Fictional Editor"),
-      ),
-    ).toBeDefined();
   });
 
   it("changes the class of a column only drafted to be added in its draft, from its dialog or its menu", async () => {

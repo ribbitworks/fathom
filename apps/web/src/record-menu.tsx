@@ -8,7 +8,6 @@ import type { Asking, DecidedKind, RecordRef } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import type { ReactNode } from "react";
 import {
-  HeldNote,
   MenuDraftLines,
   MenuTitle,
   UnpublishedNote,
@@ -50,7 +49,7 @@ export function RecordMenu({
   actions: RecordMenuActions;
   children?: ReactNode;
 }) {
-  const { draft, heldBy, ref } = node;
+  const { draft, ref } = node;
   const { publish } = actions;
   const waits =
     draft?.state === "waiting" &&
@@ -71,10 +70,9 @@ export function RecordMenu({
             lines={lines ?? [[`${madeVerb(draft.action)} by ${makers(draft)}`]]}
             divider={false}
           />
-          {heldBy !== undefined && <HeldNote by={heldBy} />}
           {draft.unpublished === true && <UnpublishedNote />}
           <DraftItems
-            canEdit={canEditDraft && heldBy === undefined}
+            canEdit={canEditDraft}
             canApprove={actions.approves.includes(ref.type) && decidable(node)}
             othersApprove={draft.needsOtherApprover === true}
             rejected={draft.state === "rejected"}

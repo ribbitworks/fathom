@@ -24,8 +24,8 @@ const record = (id: string, more: Partial<GridRecord> = {}): GridRecord => ({
   draft: { ...waiting, action: "changed", changed: ["name"] },
   ...more,
 });
-const field = (id: string, draft?: Field["draft"], heldBy?: string) =>
-  ({ id, draft, heldBy }) as unknown as Field;
+const field = (id: string, draft?: Field["draft"]) =>
+  ({ id, draft }) as unknown as Field;
 const columnDraft: NonNullable<Field["draft"]> = {
   ...waiting,
   madeAt: null,
@@ -65,7 +65,6 @@ describe("the waiting drafts a table offers to decide", () => {
   });
 
   it.each([
-    ["held by someone else", { heldBy: "Fictional Holder" }],
     [
       "not yet published",
       {
@@ -103,16 +102,6 @@ describe("the waiting drafts a table offers to decide", () => {
         deciding({ approves: false, approvesColumns: false }),
       ),
     ).toEqual(noDrafts());
-  });
-
-  it("leaves out a column's draft that someone else holds", () => {
-    expect(
-      waitingDrafts(
-        [],
-        [field("f1", columnDraft, "Fictional Holder")],
-        deciding(),
-      ).columns,
-    ).toEqual([]);
   });
 });
 

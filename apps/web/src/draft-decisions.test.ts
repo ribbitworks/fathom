@@ -128,7 +128,6 @@ describe("drafts the approver changed", () => {
             live: {},
             uses: [],
           },
-          heldBy: undefined,
         },
       ],
     };
@@ -333,7 +332,6 @@ describe("approving all the drafts waiting", () => {
       changed: ["name"],
       live: {},
     },
-    heldBy: undefined,
   });
   const people = [person("p1", true), person("p2"), person("p3")];
   const columns: Columns = { fields: [], people };
@@ -459,7 +457,6 @@ describe("approving all the drafts waiting", () => {
         live: {},
         uses: uses.map(ref),
       },
-      heldBy: undefined,
     });
     const decision = decisionFor(
       "approve",

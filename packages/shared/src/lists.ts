@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { tierSchema } from "./access.ts";
 import { columnTableSchema } from "./column-tables.ts";
-import { draftActionSchema, draftShape, heldBySchema } from "./drafts.ts";
+import { draftActionSchema, draftShape } from "./drafts.ts";
 import { numberProblem, numberProblemWords } from "./numbers.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 
@@ -97,7 +97,6 @@ export const choiceSchema = z.object({
   // Its weight, in feature sizes; absent in any other list.
   weight: z.number().optional(),
   draft: choiceDraftSchema.optional(),
-  heldBy: heldBySchema,
 });
 
 export type Choice = z.infer<typeof choiceSchema>;
@@ -259,10 +258,7 @@ export const listSchema = z.object({
   // be added after the rest, in the order they were drafted.
   choices: z.array(choiceSchema),
   draft: listDraftSchema.optional(),
-  heldBy: heldBySchema,
   orderDraft: orderDraftSchema.optional(),
-  // Who holds the order of the list's choices, as heldBy does the list.
-  orderHeldBy: heldBySchema,
 });
 
 export type List = z.infer<typeof listSchema>;

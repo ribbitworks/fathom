@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Marks on records: a draft's dot, the boxes for what a dot can't say and for facts, the lock,
+// Marks on records: a draft's dot, the boxes for what a dot can't say and for facts,
 // Live's dot and data classes' symbols, drawn the same on every page.
 
 import {
@@ -143,23 +143,6 @@ export function MarkedFigure({
   );
 }
 
-// The lock's size, as its mark's --mark-size in status-mark.module.css gives it too, so it is
-// centred as every mark is.
-const lockSize = 12;
-
-// The grey lock of a record someone else has unpublished changes to, naming them in its tip, since
-// until they publish or discard them, the user cannot change, approve or reject it.
-function HeldDot({ heldBy }: { heldBy: string }) {
-  return (
-    <Tipped
-      tip={`Being changed by ${heldBy}`}
-      className={[marks.held, marks.dotPlace].join(" ")}
-    >
-      <Icon name="lock" size={lockSize} />
-    </Tipped>
-  );
-}
-
 // What a draft does to a part of a record, such as a feature team or feature in a month's cell.
 export type DraftedPart = "added" | "removed" | "changed";
 
@@ -224,10 +207,9 @@ export function marksIn(draft: DraftLike | undefined, show: Show): boolean {
 }
 
 // A record, value or part as its marks show it, in the Draft view around it: the draft's dot first,
-// or a hollow one for the user's own unpublished changes where no draft says so, and a grey lock
-// when someone else is changing it; then the item; then its facts; then, where a dot cannot say it,
-// the kind of change in a box, and the day it takes effect in grey; and the marks' words, read aloud
-// after the item. A part says what the draft does to it, added, removed or changed, in place of the
+// or a hollow one for the user's own unpublished changes where no draft says so; then the
+// item; then its facts; then, where a dot cannot say it, the kind of change in a box, and the day it
+// takes effect in grey; and the marks' words, read aloud after the item. A part says what the draft does to it, added, removed or changed, in place of the
 // draft's own words. A record's row puts its marks in a slot of their own before the row's first
 // value, kept even when empty, so every row's marks line up.
 export function DraftedItem({
@@ -236,7 +218,6 @@ export function DraftedItem({
   by,
   was,
   emptied,
-  heldBy,
   unpublished = false,
   privately = false,
   part,
@@ -254,7 +235,6 @@ export function DraftedItem({
   was?: Was | undefined;
   // Whether the draft leaves the value empty.
   emptied?: boolean | undefined;
-  heldBy?: string | undefined;
   // The user's own unpublished changes, where no draft is given to say so, or their words, such as
   // a new row's that is not saved yet.
   unpublished?: boolean | string | undefined;
@@ -299,7 +279,6 @@ export function DraftedItem({
           tip={ownUnpublished}
         />
       )}
-      {heldBy !== undefined && <HeldDot heldBy={heldBy} />}
     </>
   );
   const spoken = [
@@ -314,7 +293,6 @@ export function DraftedItem({
           : []),
     ...(live && draft !== undefined ? [liveWaitingWords(draft)] : []),
     ...(ownUnpublished === undefined ? [] : [ownUnpublished]),
-    ...(heldBy === undefined ? [] : [`being changed by ${heldBy}`]),
   ];
   return (
     <>
@@ -337,16 +315,13 @@ export function DraftedItem({
 }
 
 // How many pixels the marks DraftedItem draws around an item take on a timeline, in a Draft view: a
-// dot for the draft or Live, one for a lock, and the box a dot cannot say, such as Moved.
+// dot for the draft or Live, and the box a dot cannot say, such as Moved.
 export function draftedItemWidth(
   draft: DraftLike | undefined,
   show: Show,
-  heldBy: string | undefined,
 ): number {
   const { draft: shown, live } = viewedDraft(draft, show);
-  const dots = [shown !== undefined, live, heldBy !== undefined].filter(
-    Boolean,
-  ).length;
+  const dots = [shown !== undefined, live].filter(Boolean).length;
   const kind = shown === undefined ? undefined : draftKind(shown);
   return (
     dots * draftMarkChars * characterWidth +
@@ -504,6 +479,10 @@ export const classWords = (dataClass: Tier | undefined): string[] =>
       // eslint-disable-next-line security/detect-object-injection
       [classNames[dataClass]];
 
+// A class's symbol's size, as its mark's --mark-size in status-mark.module.css gives it too, so it is
+// centred as every mark is.
+const symbolSize = 12;
+
 const classSymbols: Record<Tier, IconName> = {
   general: "generalData",
   personal: "personalData",
@@ -519,7 +498,7 @@ function ClassSymbol({ dataClass }: { dataClass: Tier }) {
   return (
     // The class is always one of the fixed classes.
     // eslint-disable-next-line security/detect-object-injection
-    <Icon name={classSymbols[dataClass]} size={lockSize} />
+    <Icon name={classSymbols[dataClass]} size={symbolSize} />
   );
 }
 
@@ -732,11 +711,10 @@ export function LiveLine({
 }
 
 // A record's own marks, in its row's slot before its first value, in the Draft view around it: its
-// draft's dot, or, live only, Live's while it waits; the lock of someone else's changes; or the user's
+// draft's dot, or, live only, Live's while it waits; or the user's
 // own unpublished changes where no draft says so; then its facts, after the first value.
 export function RowMarks({
   mark,
-  heldBy,
   unpublished,
   facts,
   children,
@@ -744,19 +722,12 @@ export function RowMarks({
   // The record's draft, whatever the view, where it changes what the row does not show, as
   // recordMark gives it.
   mark: DraftLike | undefined;
-  heldBy?: string | undefined;
   unpublished?: boolean | undefined;
   facts?: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <DraftedItem
-      slot
-      draft={mark}
-      heldBy={heldBy}
-      unpublished={unpublished}
-      facts={facts}
-    >
+    <DraftedItem slot draft={mark} unpublished={unpublished} facts={facts}>
       {children}
     </DraftedItem>
   );

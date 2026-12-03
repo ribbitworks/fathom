@@ -84,7 +84,6 @@ describe("the rows of lists", () => {
       description: "Offices.",
       choices: ["Kestrel Bay"],
       usedBy: ["People: Office"],
-      heldBy: undefined,
       draft: undefined,
       list: one,
       original: one,

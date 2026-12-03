@@ -459,18 +459,6 @@ describe("feature teams on the chart", () => {
     expect(lead?.renamed).toBeUndefined();
   });
 
-  it("names who holds a team on its card", () => {
-    const [lead, member] = featureTeamPeople(
-      [team({ heldBy: "Fictional Editor" })],
-      everyone,
-      "both",
-    );
-    expect([lead?.teamHeldBy, member?.teamHeldBy]).toEqual([
-      "Fictional Editor",
-      undefined,
-    ]);
-  });
-
   it("draws the drafts applied, marking who the draft adds, with no Live copies", () => {
     expect(
       cards(

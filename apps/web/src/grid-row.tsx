@@ -466,7 +466,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 (row.record && table.readOnlyRecord?.(row.record)) ||
                 readOnlyWhy !== undefined ||
                 draft?.action === "deleted" ||
-                row.record?.heldBy !== undefined ||
                 (row.record && isPending(row.record))
                   ? true
                   : undefined
@@ -525,11 +524,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                     draft={
                       columnIndex === 0 && !editingHere
                         ? recordDraft(marked)
-                        : undefined
-                    }
-                    heldBy={
-                      columnIndex === 0 && !editingHere
-                        ? row.record?.heldBy
                         : undefined
                     }
                     privately={!withDrafts}

@@ -187,7 +187,6 @@ describe("the drafts that change a schedule's cycles", () => {
   const rejected = recordDraft({ state: "rejected" });
   const stream = fictionalStream({
     draft: recordDraft({ changed: ["endsOn"] }),
-    heldBy: "Fictional Colleague",
     patterns: [
       fictionalPattern({ id: "p1", draft: waiting }),
       fictionalPattern({ id: "p2", startsOn: "2027-07-01" }),
@@ -198,22 +197,21 @@ describe("the drafts that change a schedule's cycles", () => {
   it("are the schedule's own, where it changes its end, then each pattern's, rejected ones left out where asked", () => {
     expect(
       [true, false].map((leaveOut) =>
-        cycleChanges(stream, leaveOut).map(({ ref, startsOn, record }) => [
+        cycleChanges(stream, leaveOut).map(({ ref, startsOn }) => [
           ref.type,
           ref.id,
           startsOn,
-          record.heldBy,
         ]),
       ),
     ).toEqual([
       [
-        ["release-stream", streamId, undefined, "Fictional Colleague"],
-        ["cycle-pattern", "p1", "2027-01-01", undefined],
+        ["release-stream", streamId, undefined],
+        ["cycle-pattern", "p1", "2027-01-01"],
       ],
       [
-        ["release-stream", streamId, undefined, "Fictional Colleague"],
-        ["cycle-pattern", "p1", "2027-01-01", undefined],
-        ["cycle-pattern", "p3", "2027-10-01", undefined],
+        ["release-stream", streamId, undefined],
+        ["cycle-pattern", "p1", "2027-01-01"],
+        ["cycle-pattern", "p3", "2027-10-01"],
       ],
     ]);
   });

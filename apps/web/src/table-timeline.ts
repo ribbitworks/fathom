@@ -157,9 +157,7 @@ const datesOf = <Rec>(
 
 // Each row on the timeline the view shows, in the order added, with its dates, its draft, and its
 // dates as they are live where the draft moves them.
-export function timelineRows<
-  Rec extends Keyed & { heldBy?: string | undefined },
->({
+export function timelineRows<Rec extends Keyed>({
   view,
   records,
   columns,
@@ -190,7 +188,6 @@ export function timelineRows<
       dates,
       live: moved === true ? liveDates : undefined,
       draft: draftOf(record),
-      heldBy: record.heldBy,
       link: table.keyOf?.(record),
     };
   });

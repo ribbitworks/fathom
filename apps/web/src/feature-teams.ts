@@ -335,7 +335,7 @@ export function featureTeamPeople(
             teamKeyNumber: team.keyNumber,
           };
     // A draft renaming the team, in any Draft view, which decides how it shows, with the live name
-    // drawn under it beside live, and who holds the team, all marked on its root card's team name.
+    // drawn under it beside live, all marked on its root card's team name.
     const renaming =
       team.draft?.action === "changed" && team.draft.changed.includes("name")
         ? team.draft
@@ -353,7 +353,6 @@ export function featureTeamPeople(
               },
             },
           }),
-      ...(team.heldBy === undefined ? {} : { teamHeldBy: team.heldBy }),
     };
     const root: ChartPerson = { ...card, ...teamMarks };
     const wasMember = new Set(live?.members ?? []);

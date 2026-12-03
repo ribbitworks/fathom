@@ -155,6 +155,7 @@ export async function checkPersonChange(
   if (person?.isManager === true && after.isManager === false) {
     await refuseUnmarkingManagers(transaction, [id], today, {
       drafted: true,
+      editor,
     });
     await refuseUnmarkingHireManagers(transaction, [id], {
       drafted: true,

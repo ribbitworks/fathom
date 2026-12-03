@@ -61,16 +61,10 @@ describe("drafts of lists and choices, until published", () => {
         { id: first.id, draft: { unpublished: true } },
       ],
     });
-    expect(mine).not.toHaveProperty("heldBy");
     const theirs = await listOf(bob, list.id);
     expect(theirs).toMatchObject({
       name: list.name,
-      heldBy: alice.name,
-      orderHeldBy: alice.name,
-      choices: [
-        { id: first.id, label: "First", heldBy: alice.name },
-        { id: second.id },
-      ],
+      choices: [{ id: first.id, label: "First" }, { id: second.id }],
     });
     expect(theirs).not.toHaveProperty("draft");
     expect(theirs).not.toHaveProperty("orderDraft");
@@ -221,10 +215,8 @@ describe("drafts of People's columns, until published", () => {
     });
     const theirs = await readPeople(bob);
     const theirColumn = theirs.fields.find(({ id }) => id === column.id);
-    expect(theirColumn).toMatchObject({
-      name: column.name,
-      heldBy: alice.name,
-    });
+    expect(theirColumn).toMatchObject({ name: column.name });
+    expect(theirColumn).not.toHaveProperty("draft");
     expect(theirs.fields.some(({ id }) => id === hidden.id)).toBe(false);
     expect(await unpublished(alice)).toEqual([
       { subject: `the column ${hidden.name}`, action: "created" },

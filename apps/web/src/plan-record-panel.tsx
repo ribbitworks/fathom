@@ -393,7 +393,6 @@ export function recordPanel({
         title={shown.name}
         narrow={narrow}
         draft={ownDraft}
-        heldBy={shown.heldBy}
         onClose={onClose}
         subtitle={
           <RecordKey record={{ kind: type, keyNumber: shown.keyNumber }} />

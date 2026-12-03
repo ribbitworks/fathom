@@ -1,15 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for drafts on the Lists page: their marks, menus and live rows, discarding and
-// resubmitting them, and unpublished changes and those someone else holds.
+// resubmitting them, and unpublished changes.
 
-import {
-  act,
-  fireEvent,
-  screen,
-  waitFor,
-  within,
-} from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -599,9 +593,7 @@ describe("drafts on the Lists page", () => {
   });
 });
 
-describe("unpublished and held changes on the Lists page", () => {
-  const holder = "Second Fictional Editor";
-  const held = `Being changed by ${holder}. It can be changed once they publish or discard their changes.`;
+describe("unpublished changes on the Lists page", () => {
   const mine = "Nobody else sees these changes until they're published.";
   const draftOf = (more: object = {}) => ({
     action: "changed",
@@ -635,60 +627,6 @@ describe("unpublished and held changes on the Lists page", () => {
     renderApp("/lists/l1");
     await screen.findByRole("heading", { name: "Locations", level: 2 });
   };
-
-  it("holds a list someone else is changing, with its choices and order", async () => {
-    await open([
-      {
-        ...locations,
-        heldBy: holder,
-        draft: draftOf(),
-        orderDraft: orderOf(),
-        orderHeldBy: holder,
-        choices: locations.choices.map((one) =>
-          one.id === "c2" ? { ...one, heldBy: holder, draft: draftOf() } : one,
-        ),
-      },
-    ]);
-    const table = await listsGrid();
-    expect(within(table).getByText(/being changed by/)).toBeDefined();
-    expect(
-      within(panel()).getAllByText(/being changed by/).length,
-    ).toBeGreaterThan(1);
-    expect(screen.queryByRole("button", { name: "Edit list…" })).toBeNull();
-    let menu = await menuOf("Drafts of Locations");
-    expect(within(menu).getAllByText(held)).toHaveLength(2);
-    for (const item of [
-      "Approve…",
-      "Reject…",
-      "Discard draft",
-      "Discard new order",
-    ]) {
-      expect(within(menu).queryByRole("menuitem", { name: item })).toBeNull();
-    }
-    await userEvent.keyboard("{Escape}");
-    menu = await menuOf("Actions for Northmere");
-    expect(within(menu).getByText(held)).toBeDefined();
-    for (const item of [/^Edit/, /^Move up/, /^Discard draft/, /^Approve…/]) {
-      expect(within(menu).queryByRole("menuitem", { name: item })).toBeNull();
-    }
-  });
-
-  it("stops choices moving while someone else is changing the order", async () => {
-    await open([{ ...locations, orderDraft: orderOf(), orderHeldBy: holder }]);
-    const menu = await menuOf("Actions for Northmere");
-    expect(within(menu).getByRole("menuitem", { name: /^Edit/ })).toBeDefined();
-    expect(
-      within(menu).queryByRole("menuitem", { name: /^Move up/ }),
-    ).toBeNull();
-    await userEvent.keyboard("{Escape}");
-    act(() => {
-      row("c2").focus();
-    });
-    fireEvent.keyDown(row("c2"), { key: "ArrowUp", altKey: true });
-    expect(
-      within(await menuOf("Drafts of Locations")).getByText(held),
-    ).toBeDefined();
-  });
 
   it("keeps one's own unpublished drafts of a list, a choice, and an order from Approvers", async () => {
     await open([

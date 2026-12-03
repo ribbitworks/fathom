@@ -70,11 +70,6 @@ export function draftSight(
   return fields.some(seen) ? "part" : "none";
 }
 
-// Who holds a record by having unpublished changes to it, by name, when it is someone other than
-// the user: until they publish or discard them, the user sees the record as published and cannot
-// change, approve, or reject it.
-export const heldBySchema = z.string().optional();
-
 export const draftActionSchema = z.enum(["created", "changed", "deleted"]);
 
 // The kinds of the plan's records that have drafts through one set of rules for all of them, each

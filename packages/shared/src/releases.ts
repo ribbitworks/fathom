@@ -13,7 +13,7 @@ import {
   type ScheduleEnd,
 } from "./cycles.ts";
 import { daySchema } from "./days.ts";
-import { heldBySchema, recordDraftSchema } from "./drafts.ts";
+import { recordDraftSchema } from "./drafts.ts";
 import { paletteColourSchema } from "./palette.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 
@@ -58,7 +58,6 @@ export const cyclePatternSchema = z.object({
   unit: cycleUnitSchema,
   naming: z.string(),
   draft: recordDraftSchema.optional(),
-  heldBy: heldBySchema,
 });
 
 export type CyclePattern = z.infer<typeof cyclePatternSchema>;
@@ -77,7 +76,6 @@ export const releaseSchema = z.object({
   // The release's note, as Markdown, or null when it has none.
   note: z.string().nullable(),
   draft: recordDraftSchema.optional(),
-  heldBy: heldBySchema,
 });
 
 export type Release = z.infer<typeof releaseSchema>;
@@ -100,7 +98,6 @@ export const releaseStreamSchema = z.object({
   liveCycles: z.array(cycleSchema).optional(),
   releases: z.array(releaseSchema),
   draft: recordDraftSchema.optional(),
-  heldBy: heldBySchema,
 });
 
 export type ReleaseStream = z.infer<typeof releaseStreamSchema>;

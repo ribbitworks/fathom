@@ -189,14 +189,13 @@ function releaseChange(
         record: {
           id: release.id,
           draft: release.draft,
-          heldBy: release.heldBy,
         },
         startsOn: undefined,
         name: release.name,
       };
 }
 
-// A row's draft, who holds the record it is the draft of, and what it is: the change behind the
+// A row's draft, and what it is: the change behind the
 // cycle, where it adds or removes the cycle, or changes a value of it; or, where it changes only
 // what the cycle shows of its release, that release's draft. Where both change the cycle and it
 // stays in the same release, the row carries the change behind it, crediting the Release to the
@@ -208,7 +207,7 @@ function marksOf(
   values: CycleValues,
   live: CycleValues,
   ofRelease?: CycleChange & { name: string },
-): Pick<CycleRow, "draft" | "heldBy" | "subject" | "cellDrafts"> {
+): Pick<CycleRow, "draft" | "subject" | "cellDrafts"> {
   const differing =
     action === "changed" ? differingKeys(values, live, shownKeys) : [];
   // The Release column shows the release's name, so a new name changes it.
@@ -267,7 +266,6 @@ function marksOf(
                 : undefined,
           }),
     },
-    heldBy: behind.record.heldBy,
     // The Release, which the release's own draft changes, is marked by that draft alone.
     ...(alsoRelease === undefined
       ? {}
@@ -308,10 +306,7 @@ function subjectFor(
 }
 
 // A row's waiting drafts, the change behind it first, each counted though the other was rejected.
-const waitingOf = ({
-  draft,
-  heldBy,
-}: CycleRow): (Waiting & { own: boolean })[] =>
+const waitingOf = ({ draft }: CycleRow): (Waiting & { own: boolean })[] =>
   draft === undefined
     ? []
     : [
@@ -319,7 +314,7 @@ const waitingOf = ({
           ? [
               {
                 ref: draft.ref,
-                decidable: decidable({ draft, heldBy }),
+                decidable: decidable({ draft }),
                 needsOtherApprover: draft.needsOtherApprover === true,
                 own: true,
               },

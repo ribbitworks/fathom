@@ -553,7 +553,6 @@ describe("the records of release streams", () => {
     const nodes = recordNodes([
       fictionalStream({
         draft,
-        heldBy: "Fictional Colleague",
         releases: [fictionalRelease()],
       }),
     ]);
@@ -562,19 +561,16 @@ describe("the records of release streams", () => {
         ref: { type: "release-stream", id: streamId },
         subject: "the schedule Fictional Majors",
         draft,
-        heldBy: "Fictional Colleague",
       },
       {
         ref: { type: "cycle-pattern", id: patternId },
         subject: "the cycles of Fictional Majors from 2027-01-01",
         draft: undefined,
-        heldBy: undefined,
       },
       {
         ref: { type: "release", id: releaseId },
         subject: "the release Fictional One in Fictional Majors",
         draft: undefined,
-        heldBy: undefined,
       },
     ]);
   });

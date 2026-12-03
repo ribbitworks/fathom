@@ -133,7 +133,6 @@ describe("the rows drawn", () => {
         dates: [{ key: "start", name: "Start", day: "2027-03-01" }],
         live: undefined,
         draft: undefined,
-        heldBy: undefined,
         link: { kind: "person", keyNumber: 3 },
       },
       expect.objectContaining({ id: "p1", name: "Ann" }),

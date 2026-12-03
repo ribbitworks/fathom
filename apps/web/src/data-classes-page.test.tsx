@@ -5,7 +5,6 @@
 // from either, which every page then follows.
 
 import { defaultClasses } from "@fathom/shared";
-import { heldWords } from "./draft-details.tsx";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -272,32 +271,6 @@ describe("an item's menu", () => {
     await userEvent.click(item);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
-
-  it("locks a list someone else is changing, and turns its Change class… off, saying who once", async () => {
-    openPage({
-      "GET /api/lists": () =>
-        Response.json({ lists: [{ ...sites, heldBy: "Fictional Editor" }] }),
-    });
-    await table();
-    await waitFor(() => {
-      expect(
-        recordCell(sites.id, "name")?.querySelector(
-          "[data-tip='Being changed by Fictional Editor']",
-        ) ?? null,
-      ).not.toBeNull();
-    });
-    const menu = await menuOf("Sites");
-    const item = within(menu).getByRole("menuitem", { name: "Change class…" });
-    expect(item.getAttribute("aria-disabled")).toBe("true");
-    // The menu says who holds it once, and Change class… gives that line as its reason.
-    expect(
-      within(menu).getAllByText(/^Being changed by Fictional Editor/u),
-    ).toHaveLength(1);
-    expect(
-      document.getElementById(item.getAttribute("aria-describedby") ?? "")
-        ?.textContent,
-    ).toMatch(/^Being changed by Fictional Editor/u);
-  });
 });
 
 describe("changing a class", () => {
@@ -463,20 +436,6 @@ describe("an item's details", () => {
     expect(
       within(panel).queryByRole("button", { name: "Change class…" }),
     ).toBeNull();
-  });
-
-  it("turn Change class… at their foot off, saying who, while someone else is changing the item", async () => {
-    openPage({
-      "GET /api/lists": () =>
-        Response.json({ lists: [{ ...sites, heldBy: "Fictional Editor" }] }),
-    });
-    await table();
-    const panel = await openDetails("Sites");
-    const button = within(panel).getByRole<HTMLButtonElement>("button", {
-      name: "Change class…",
-      description: heldWords("Fictional Editor"),
-    });
-    expect(button.disabled).toBe(true);
   });
 
   it("shows a list's key, its columns' values, its uses one to a line, and a link to it on Lists", async () => {

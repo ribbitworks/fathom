@@ -521,7 +521,6 @@ describe("the table of schedules", () => {
             id: "p4",
             draft: recordDraft({ unpublished: true }),
           }),
-          fictionalPattern({ id: "p5", draft: drafted, heldBy: "Someone" }),
         ],
         releases: [fictionalRelease({ draft: drafted })],
       }),
@@ -628,7 +627,7 @@ describe("the table of schedules", () => {
     });
     const row = rowOf(fictionalStream());
     expect([
-      withMenu.menuItems?.(row, () => undefined, "row"),
+      withMenu.menuItems?.(row, () => undefined),
       table().menuItems,
     ]).toEqual(["Retire", undefined]);
   });

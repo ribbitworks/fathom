@@ -20,12 +20,7 @@ import { choiceLabels } from "./values.ts";
 import { type Transaction } from "./changes.ts";
 import { drafted, type Recorded } from "./draft-records.ts";
 import { takenEmployeeIds } from "./drafted-values.ts";
-import {
-  anyonesDrafts,
-  asSeenBy,
-  type DraftsSeenBy,
-  removedByDrafts,
-} from "./drafts.ts";
+import { asSeenBy, removedByDrafts, seenByEither } from "./drafts.ts";
 import { notMarked, readManagers, reassignReports } from "./reporting.ts";
 import {
   type HireRow,
@@ -400,7 +395,7 @@ export async function refuseUnmarked(
 export async function hiresReportTo(
   reader: Reader,
   ids: readonly string[],
-  { drafted, editor }: { drafted: boolean; editor: DraftsSeenBy },
+  { drafted, editor }: { drafted: boolean; editor: string | undefined },
 ): Promise<boolean> {
   for (const chunk of inChunks([...ids])) {
     const [live] = await reader
@@ -414,22 +409,29 @@ export async function hiresReportTo(
       )
       .limit(1);
     if (live !== undefined) return true;
-    for (const table of drafted ? [drafts, privateChanges] : []) {
-      const [found] = await reader
-        .select({ id: table.recordId })
-        .from(table)
-        .where(
-          and(
-            eq(table.recordType, recordType),
-            inArray(sql`${table.fields}->>'managerId'`, chunk),
-            asSeenBy(table, editor, "managerId"),
-          ),
-        )
-        .limit(1);
-      if (found !== undefined) return true;
+    if (
+      drafted &&
+      (await hireDraftsNaming(reader, "managerId", chunk, editor))
+    ) {
+      return true;
     }
   }
   return false;
+}
+
+// Refuses clearing a planned manager's Has reports mark while a hire reports to it, live, in a
+// published draft, or in the editor's own private changes.
+export async function refuseUnmarkingPlanned(
+  reader: Reader,
+  id: string,
+  editor: string | undefined,
+  message: string,
+): Promise<void> {
+  for (const viewer of seenByEither(editor)) {
+    if (await hiresReportTo(reader, [id], { drafted: true, editor: viewer })) {
+      throw new ConflictError(message);
+    }
+  }
 }
 
 const chooseManager = "Choose a manager from People";
@@ -465,8 +467,7 @@ export async function refuseRemovingHiresPeople(
 }
 
 // Refuses clearing the Has reports mark of people a hire not yet filled names as its manager, live
-// or, when drafting, in a hire's draft, published or not, by anyone, with the editor's own changes
-// over the published drafts they replace.
+// or, when drafting, in a hire's draft as the editor sees the drafts.
 export async function refuseUnmarkingHireManagers(
   reader: Reader,
   ids: readonly string[],
@@ -485,13 +486,7 @@ export async function refuseUnmarkingHireManagers(
       .limit(1);
     if (
       live !== undefined ||
-      (drafted &&
-        (await hireDraftsNaming(
-          reader,
-          "managerId",
-          chunk,
-          anyonesDrafts(editor),
-        )))
+      (drafted && (await hireDraftsNaming(reader, "managerId", chunk, editor)))
     ) {
       throw new ConflictError(reassignReports);
     }
@@ -506,7 +501,7 @@ export async function hireDraftsNaming(
   reader: Reader,
   field: "managerId" | "filledBy",
   ids: readonly string[],
-  editor: DraftsSeenBy,
+  editor: string | undefined,
   {
     byRecord = false,
     except = [],

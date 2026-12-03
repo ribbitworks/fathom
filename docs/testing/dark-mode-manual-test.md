@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Dark Mode
@@ -26,6 +26,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 - **Superuser:** `superuser@fathom.test`
 - **Workforce Administrator:** `engineering.operations.manager@fathom.test`, shown in Fathom as "Engineering Operations Manager"
+- **Second Workforce Administrator:** `engineering.operations.manager.2@fathom.test`, shown in Fathom as "Second Engineering Operations Manager"
 - **Feature Lead:** `feature.lead@fathom.test`
 
 ## Common Procedures
@@ -140,10 +141,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `E2C9` Clear the search box, and type `우아현`.
   - **Expected:** The red **Left** box and its word are easy to read.
-  - **Notes:**
-
-- [ ] `8A53` Clear the search box, and type `Viktoria Holmberg`.
-  - **Expected:** The grey lock is easy to see.
   - **Notes:**
 
 - [ ] `95C2` Clear the search box.
@@ -708,7 +705,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `36A8` Select the details button at the right of the first cell of the row for 'Platform'.
   - **Expected:**
     - The panel of 'Platform' opens.
-    - The grey lock before 'Platform' in the panel's heading is easy to see.
     - The **Details** rows and the **Cycles** table are easy to read.
   - **Notes:**
 
@@ -797,14 +793,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `4D57` Clear the search box, and type `Viktoria Holmberg`.
-  - **Expected:** The yellow dot and the grey lock before her name are easy to see.
+  - **Expected:** The yellow dot before her name is easy to see.
   - **Notes:**
 
 - [ ] `F7EB` Select the details button at the right of her **Record** cell.
   - **Expected:**
-    - The side panel opens, headed by the yellow dot, the grey lock and her name, each easy to see.
+    - The side panel opens, headed by the yellow dot and her name, each easy to see.
     - Every label and value under **Details** is easy to read.
-    - The dimmed line saying who is changing her, and **Show on People**, are easy to read.
+    - **Show on People** is easy to read.
   - **Notes:**
 
 - [ ] `102D` Close the side panel with the **×** at its top right.
@@ -1048,7 +1044,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 ### DARK-08: Other Accounts' Marks and Menus
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from DARK-07. Step `6A94` signs in as another account.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from DARK-07. Step `1B21` signs in as another account, step `88FB` as this one again, and step `6A94` as another.
 
 **Preconditions:** Signed out on the **Sign in** page, as DARK-07 ends; the first step signs in as this account. **Dark** chosen in the Appearance menu.
 
@@ -1128,6 +1124,40 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `CD99` Select **Cancel**.
   - **Expected:** The dialog closes, and nothing is discarded.
+  - **Notes:**
+
+- [ ] `32D2` Select the **People** page in the left-hand menu, clear the search box, and type `Viktoria Holmberg` in it.
+  - **Expected:** Her row is the only one in the table.
+  - **Notes:**
+
+- [ ] `4B78` Select her **Position** cell, and choose 'Architect'.
+  - **Expected:** Her **Position** reads 'Architect', after a hollow yellow dot.
+  - **Notes:**
+
+- [ ] `1B21` Sign out, and sign in as the Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`.
+  - **Expected:** The page is dark.
+  - **Notes:**
+
+- [ ] `8C18` Select **Publish** in the top bar.
+  - **Expected:** A notification starting "Published" shows, easy to read.
+  - **Notes:**
+
+- [ ] `88FB` Sign out, and sign in as the Workforce Administrator, `engineering.operations.manager@fathom.test`.
+  - **Expected:** The page is dark.
+  - **Notes:**
+
+- [ ] `7315` Select **Publish** in the top bar.
+  - **Expected:**
+    - A dialog titled with "Publish" and how many changes opens.
+    - Its words, the two sides under "Viktoria Holmberg: **Position**", their dots, and the greyed **Publish** button with the line under it, are easy to read.
+  - **Notes:**
+
+- [ ] `CCA1` Select the left side under **Position**.
+  - **Expected:** The side chosen is filled in blue, its words easy to read, and **Publish** no longer greyed out.
+  - **Notes:**
+
+- [ ] `678A` Select **Cancel**.
+  - **Expected:** The dialog closes.
   - **Notes:**
 
 - [ ] `6A94` Sign out, and sign in as the Feature Lead, `feature.lead@fathom.test`.

@@ -37,7 +37,6 @@ const entry = (key: string, more: Partial<Entry> = {}): Entry => ({
   details: [[{ strong: "Start" }, " filled in: ", { value: "Nov 2, 2026" }]],
   reason: undefined,
   unpublished: false,
-  heldBy: undefined,
   needsOtherApprover: false,
   discardable: false,
   target: { kind: "person", id: key },

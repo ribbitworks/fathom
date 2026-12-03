@@ -20,7 +20,7 @@ import {
   weekdaySchema,
   workingDaysWords,
 } from "@fathom/shared";
-import { Group, Loader, Stack, Text } from "@mantine/core";
+import { Loader, Stack, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { DecisionModal } from "./decision-dialog.tsx";
@@ -56,7 +56,7 @@ import classes from "./planning-settings-page.module.css";
 import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
 import { useSaving } from "./saving.ts";
 import { settingsPageWidth } from "./settings-page.tsx";
-import { DraftedItem, DraftView } from "./status-mark.tsx";
+import { DraftView } from "./status-mark.tsx";
 import { DraftMenu } from "./table-controls.tsx";
 import type { CellValue } from "./table-view.ts";
 import { useWorkingDaysEditing } from "./working-days-field.tsx";
@@ -237,13 +237,13 @@ export function PlanningSettingsPage({
     );
   }
   const original: Settings = { ...settings.data, id: planningSettingsId };
-  const { draft, heldBy } = original;
+  const { draft } = original;
   const current = shownSettings(original, show);
   const live = liveSettings(original);
   // The draft, where it changes a setting.
   const draftOf = (key: keyof PlanningSettings) =>
     draft?.changed.includes(key) === true ? draft : undefined;
-  const editable = canEdit && show !== "live" && heldBy === undefined;
+  const editable = canEdit && show !== "live";
 
   // Saves a change at once, as a draft, then offers Undo, with focus going back where the change
   // was made.
@@ -402,16 +402,9 @@ export function PlanningSettingsPage({
         maw={settingsPageWidth}
         className={classes.settings}
       >
-        <Group gap="sm">
+        <div>
           <DraftMenu show={show} onShow={onShow} />
-          {heldBy !== undefined && (
-            <DraftedItem heldBy={heldBy}>
-              <Text size="sm" c="dimmed">
-                Being changed by {heldBy}
-              </Text>
-            </DraftedItem>
-          )}
-        </Group>
+        </div>
         <RecordSection id="planning-working-time" title="Working time">
           {settingRow("hoursPerDay")}
           {weekRow(

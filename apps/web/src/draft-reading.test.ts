@@ -21,7 +21,6 @@ const entry = (key: string, more: Partial<Entry> = {}): Entry => ({
   details: [],
   reason: undefined,
   unpublished: false,
-  heldBy: undefined,
   needsOtherApprover: false,
   discardable: false,
   target: { kind: "person", id: key },
@@ -127,7 +126,6 @@ describe("the drafts to decide now", () => {
     ["waiting on a rejected draft", entry("waits")],
     ["rejected", entry("rejected", { state: "rejected" })],
     ["not published", entry("unpublished", { unpublished: true })],
-    ["held by someone else", entry("held", { heldBy: "Fictional Other" })],
   ])("leaves out a draft %s", (_case, one) => {
     expect(toDecide([one], decides)).toEqual([]);
   });

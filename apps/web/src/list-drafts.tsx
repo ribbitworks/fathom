@@ -7,7 +7,6 @@ import { allOf } from "@fathom/shared";
 import type { Choice, List } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import {
-  HeldNote,
   MenuDraftLines,
   MenuTitle,
   UnpublishedNote,
@@ -224,10 +223,9 @@ export function ListDraftMenu({
             lines={[[`${madeVerb(draft.action)} by ${makers(draft)}`]]}
             divider={false}
           />
-          {list.heldBy !== undefined && <HeldNote by={list.heldBy} />}
           {draft.unpublished === true && <UnpublishedNote />}
           <DraftItems
-            canEdit={canEdit && list.heldBy === undefined}
+            canEdit={canEdit}
             canApprove={canApprove && decidable(list)}
             othersApprove={draft.needsOtherApprover === true}
             rejected={draft.state === "rejected"}
@@ -255,14 +253,10 @@ export function ListDraftMenu({
             lines={[[`Reordered by ${makers(orderDraft)}`]]}
             divider={false}
           />
-          {list.orderHeldBy !== undefined && <HeldNote by={list.orderHeldBy} />}
           {orderDraft.unpublished === true && <UnpublishedNote />}
           <DraftItems
-            canEdit={canEdit && list.orderHeldBy === undefined}
-            canApprove={
-              canApproveOrder &&
-              decidable({ draft: orderDraft, heldBy: list.orderHeldBy })
-            }
+            canEdit={canEdit}
+            canApprove={canApproveOrder && decidable({ draft: orderDraft })}
             othersApprove={orderDraft.needsOtherApprover === true}
             rejected={orderDraft.state === "rejected"}
             discardable={orderDraft.discardable === true}

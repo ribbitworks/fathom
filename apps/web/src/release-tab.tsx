@@ -238,7 +238,6 @@ function ReleasePanel({
       narrow={narrow}
       draft={slotDraft(release.draft, releaseRowFields)}
       nameDraft={release.draft}
-      heldBy={release.heldBy}
       onClose={onClose}
     >
       <ReleaseDetails
@@ -331,10 +330,7 @@ export function ReleasesTable({
     view,
   });
   const changeable = (stream: ReleaseStream, release: Release) =>
-    canEdit &&
-    release.heldBy === undefined &&
-    release.draft?.action !== "deleted" &&
-    !stream.retired;
+    canEdit && release.draft?.action !== "deleted" && !stream.retired;
   // What writing a release's note needs: its note as shown, and, for those who may change the
   // release, saving it as a draft.
   const noteContextOf = (

@@ -153,19 +153,13 @@ describe("the Cycles tab's rows", () => {
       },
     );
 
-    it.each([
-      ["was rejected", rejectedPattern],
-      ["is held by someone else", { heldBy: "Fictional Holder" }],
-    ])(
-      "decides the release's draft alone, named, where the new length %s",
-      (_case, fields) => {
-        expect(decided(changedBoth({}, fields), both)).toEqual({
-          records: [release],
-          decidable: true,
-          menu: { approved: [release], ...harbours },
-        });
-      },
-    );
+    it("decides the release's draft alone, named, where the new length was rejected", () => {
+      expect(decided(changedBoth({}, rejectedPattern), both)).toEqual({
+        records: [release],
+        decidable: true,
+        menu: { approved: [release], ...harbours },
+      });
+    });
 
     it("marks the Release by the release's own draft, waiting, though the new length was rejected", () => {
       const row = rowOf(changedBoth({}, rejectedPattern));
@@ -255,33 +249,23 @@ describe("the Cycles tab's rows", () => {
       });
     });
 
-    it.each([
-      ["rejected", rejectedRelease],
-      ["held by someone else", { heldBy: "Fictional Holder" }],
-    ])(
-      "decides nothing where the new length was rejected and the release's draft is %s",
-      (_case, fields) => {
-        expect(decided(changedBoth(fields, rejectedPattern), both)).toEqual({
-          records: [],
-          decidable: false,
-          menu: { approved: [], ...unnamed },
-        });
-      },
-    );
+    it("decides nothing where the new length was rejected and the release's draft is too", () => {
+      expect(
+        decided(changedBoth(rejectedRelease, rejectedPattern), both),
+      ).toEqual({
+        records: [],
+        decidable: false,
+        menu: { approved: [], ...unnamed },
+      });
+    });
 
-    it.each([
-      ["rejected", rejectedRelease],
-      ["held by someone else", { heldBy: "Fictional Holder" }],
-    ])(
-      "decides the new length alone where the release's draft is %s",
-      (_case, fields) => {
-        expect(decided(changedBoth(fields), both)).toEqual({
-          records: [pattern],
-          decidable: true,
-          menu: { approved: [pattern], ...unnamed },
-        });
-      },
-    );
+    it("decides the new length alone where the release's draft was rejected", () => {
+      expect(decided(changedBoth(rejectedRelease), both)).toEqual({
+        records: [pattern],
+        decidable: true,
+        menu: { approved: [pattern], ...unnamed },
+      });
+    });
 
     it("credits a cycle moved into another release to the new length alone", () => {
       // Given a new length that moves 27.2 into the next release, which has a draft of its own

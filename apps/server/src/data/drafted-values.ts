@@ -24,12 +24,7 @@ import {
 import { columnTableOf } from "@fathom/shared";
 import { typeHolding } from "./column-types.ts";
 import { soleOwners, valueOwnersOf } from "./values.ts";
-import {
-  asSeenBy,
-  type DraftsSeenBy,
-  ownFieldsSeen,
-  publishedFieldsSeen,
-} from "./drafts.ts";
+import { asSeenBy, ownFieldsSeen, publishedFieldsSeen } from "./drafts.ts";
 
 // The IDs asked for that another row of the ID column already has, ignoring letter case: a person's
 // Employee ID or a planned hire's requisition, live or as a published draft makes it. A live ID
@@ -98,7 +93,7 @@ export const draftedPersonValues = (
   field: string,
   lowered: readonly string[],
   except: readonly string[],
-  editor: DraftsSeenBy,
+  editor: string | undefined,
 ) => draftedTexts(reader, "person", field, lowered, except, editor);
 
 // The values of a text field that drafts of records of the type given, other than those excepted,
@@ -109,7 +104,7 @@ async function draftedTexts(
   field: string,
   lowered: readonly string[],
   except: readonly string[],
-  editor: DraftsSeenBy,
+  editor: string | undefined,
 ): Promise<{ value: string }[]> {
   const found = [];
   for (const table of editor === undefined

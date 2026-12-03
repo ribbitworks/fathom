@@ -748,26 +748,6 @@ describe("the timeline", () => {
       ).not.toContainEqual(expect.stringMatching(/struck/));
     });
 
-    it("says who is changing a stream or a release", async () => {
-      const timeline = await showTimeline(
-        [
-          fictionalStream({
-            heldBy: "Fictional Editor",
-            releases: [fictionalRelease({ heldBy: "Fictional Editor" })],
-          }),
-        ],
-        "2027-02-15",
-        "",
-        "releases",
-      );
-      expect(names(timeline, "Releases of Fictional Majors")).toEqual([
-        "Fictional One: 27.1, ships 2027-03-31. Being changed by Fictional Editor.",
-      ]);
-      expect(items(timeline, "Schedules")[0]?.textContent).toContain(
-        "being changed by Fictional Editor",
-      );
-    });
-
     it("takes rejected drafts back with drafts applied", async () => {
       const timeline = await showTimeline(
         [judged()],

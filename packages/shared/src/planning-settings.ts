@@ -4,7 +4,7 @@
 // their schema, starting values and names, and a change made to them.
 
 import { z } from "zod";
-import { heldBySchema, recordDraftSchema } from "./drafts.ts";
+import { recordDraftSchema } from "./drafts.ts";
 import {
   type EffortConversions,
   effortConversionNames,
@@ -132,10 +132,9 @@ export const effortConversionsOf = ({
 });
 
 // The settings as the reader sees them, with their draft, waiting for approval, in place, and what
-// it changes from the live settings, and who holds them, when someone else has unpublished changes.
+// it changes from the live settings.
 export const planningSettingsShownSchema = planningSettingsSchema.extend({
   draft: recordDraftSchema.optional(),
-  heldBy: heldBySchema,
 });
 
 export type PlanningSettingsShown = z.infer<typeof planningSettingsShownSchema>;

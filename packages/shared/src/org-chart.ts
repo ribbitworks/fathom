@@ -13,7 +13,7 @@
 
 import { z } from "zod";
 import { daySchema, monthSchema } from "./days.ts";
-import { draftStateSchema, heldBySchema } from "./drafts.ts";
+import { draftStateSchema } from "./drafts.ts";
 import { paletteColourSchema } from "./palette.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 
@@ -64,9 +64,6 @@ export const orgChartPersonSchema = z.object({
     })
     .optional(),
   draft: orgChartDraftSchema.optional(),
-  // Who holds the person by having unpublished changes to them, when it is someone other than the
-  // reader, to readers who are sent drafts.
-  heldBy: heldBySchema,
 });
 
 export type OrgChartPerson = z.infer<typeof orgChartPersonSchema>;

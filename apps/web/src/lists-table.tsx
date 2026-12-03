@@ -156,7 +156,6 @@ export function listRows(lists: readonly List[], show: Show): ListRow[] {
     return {
       id: original.id,
       ...values,
-      heldBy: original.heldBy,
       ...rowDraft(
         original,
         live === undefined ? values : valuesOf(live),

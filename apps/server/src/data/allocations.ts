@@ -53,7 +53,6 @@ import {
   readRecordsState,
   recordDraftOut,
   recordDraftStanding,
-  recordHeldBy,
 } from "./records.ts";
 import {
   addedOnly,
@@ -380,7 +379,6 @@ export async function readAllocations(
                     ...recordDraftStanding(allocationKind, makers, id, draft),
                   },
                 }),
-            ...recordHeldBy(state, type, id),
           };
         }),
         // A feature or activity the reader can't read is told by no team's colour either, nor its

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for one's own and held drafts on the Drafts page: listing unpublished and held drafts,
-// and publishing and discarding one's own changes.
+// Tests for one's own drafts on the Drafts page: listing unpublished drafts, and publishing
+// and discarding one's own changes.
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -23,12 +23,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("unpublished and held drafts on the Drafts page", () => {
-  it("lists drafts someone is changing under All drafts, not To decide, and one's own unpublished drafts under Not published", async () => {
+describe("unpublished drafts on the Drafts page", () => {
+  it("lists one's own unpublished drafts under Not published alone", async () => {
     await openDrafts(
       {
         "GET /api/people": peopleWith([
-          { ...changed, heldBy: "Second Fictional Editor" },
+          changed,
           {
             ...added,
             draft: draft({
@@ -45,14 +45,17 @@ describe("unpublished and held drafts on the Drafts page", () => {
     const records = async () =>
       (await entries()).map((text) => text.split(" | ")[0]);
     expect(await records()).toEqual([
-      "Avery Fictional, Draft, being changed by Second Fictional Editor",
+      "Avery Fictional, Draft",
       "Casey Fictional, Draft: removed",
     ]);
 
-    // And To decide holds only the draft nobody is changing
+    // And To decide holds the same two
     await userEvent.click(screen.getByRole("tab", { name: /^To decide/u }));
     await waitFor(async () => {
-      expect(await records()).toEqual(["Casey Fictional, Draft: removed"]);
+      expect(await records()).toEqual([
+        "Avery Fictional, Draft",
+        "Casey Fictional, Draft: removed",
+      ]);
     });
 
     // And one's own unpublished draft is under Not published, with no Made by

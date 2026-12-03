@@ -203,7 +203,7 @@ export function useChoiceEditing({
   };
 
   const moveBy = (choice: Choice, step: -1 | 1) => {
-    if (!canMove || removed(choice) || choice.heldBy !== undefined) return;
+    if (!canMove || removed(choice)) return;
     const index = offered.indexOf(choice);
     const to = index + step;
     if (isRetired(choice) || to < 0 || to >= offered.length) return;

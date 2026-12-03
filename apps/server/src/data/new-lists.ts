@@ -12,11 +12,7 @@ import { ConflictError } from "../errors.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { asDraft } from "./draft-records.ts";
 import { addDrafts, writeDraft } from "./drafts.ts";
-import {
-  columnsDrawingOn,
-  listNameTaken,
-  othersPrivateColumnsOn,
-} from "./list-rules.ts";
+import { columnsDrawingOn, listNameTaken } from "./list-rules.ts";
 import {
   addedChoices,
   choiceChanges,
@@ -135,9 +131,8 @@ export async function choicesMadeWithColumn(
 
 // Discards a list made with a column, and its choices, with the last column drawing on it, whether
 // the one it was made with or another since, returning the changes to record with the column's. The
-// list stays while another column draws on it, when anything changed it, its choices or their order
-// since it was made, or when someone else is changing it or one of its choices, or has a private
-// column drawing on it.
+// list stays while another column draws on it, or when anything changed it, its choices or their order
+// since it was made.
 export async function discardingNewList(
   transaction: Transaction,
   maker: Actor,
@@ -150,13 +145,6 @@ export async function discardingNewList(
   ) {
     return [];
   }
-  const heldByOthers =
-    state.held.lists.has(listId) ||
-    state.held.orders.has(listId) ||
-    [...state.held.choices.values()].some(
-      ({ draft }) => draft.fields.listId === listId,
-    );
-  if (heldByOthers) return [];
   const listSets = await changeSetsOf(transaction, [
     { recordType: "list", ids: [listId] },
     { recordType: "choice-order", ids: [listId] },
@@ -173,13 +161,7 @@ export async function discardingNewList(
     listId,
     maker.user.id,
   );
-  if (
-    named.length > 0 ||
-    onPrivatePages > 0 ||
-    (await othersPrivateColumnsOn(transaction, listId, maker.user.id))
-  ) {
-    return [];
-  }
+  if (named.length > 0 || onPrivatePages > 0) return [];
   const made = discardingList(state, listId);
   await removeDiscarded(transaction, maker.user.id, made);
   return made;

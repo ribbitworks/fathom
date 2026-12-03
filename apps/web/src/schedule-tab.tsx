@@ -60,8 +60,8 @@ export interface ScheduleActions {
   // decides how they show.
   draftOf: (id: string) => RecordDraft | undefined;
   canEditStreams: boolean;
-  // Whether the user may change a schedule now: not while someone else is changing it, it is drafted
-  // to be removed, or it is retired or drafted to be, when it is only restored.
+  // Whether the user may change a schedule now: not while it is drafted to be removed,
+  // or it is retired or drafted to be, when it is only restored.
   changeable: (stream: ReleaseStream) => boolean;
   // Asks for a change from a schedule's details.
   onChange: (stream: ReleaseStream, change: ScheduleChange) => void;
@@ -135,7 +135,6 @@ function StreamPanel({
         stream.retired,
       )}
       nameDraft={actions.draftOf(stream.id)}
-      heldBy={stream.heldBy}
       facts={
         <>
           {/* A draft retiring the schedule says so in its own box. */}

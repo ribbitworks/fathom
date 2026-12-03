@@ -43,6 +43,18 @@ The menu also offers **Resubmit** once your draft is rejected, and **Approve dra
 
 You're done when the record's hollow dot turns yellow, once published, or is gone, once discarded.
 
+## When Someone Else Changed It Too
+
+Others can change a record while you change it. If someone else changed the same value, and published it, after you made your change, publishing asks which to keep before it publishes anything. It shows each value someone else changed since: yours on the left, marked **Unpublished**, and theirs on the right, with who changed it.
+
+1. Select **Publish**, from the top bar, a record's **⋯** menu or the **Drafts** page.
+1. For each value, select the one to keep. If someone removed the record, choose between their removal and your change.
+1. Select **Publish** again. Your other changes go with it, without asking.
+
+If someone changed a value your role can't see, your change to that value is given up, and Fathom says so. You can't overwrite what you can't see. The rest of your change still goes.
+
+You're done when the notification says your changes were published.
+
 ## Marks
 
 - **A hollow dot** marks a change you haven't published yet. Nobody else sees it.
@@ -50,7 +62,6 @@ You're done when the record's hollow dot turns yellow, once published, or is gon
 - **A name struck through**, after its dot, is removed once the draft is approved.
 - **In a list of records**, such as a project's customers, each record is marked on its own: one the draft adds has a dot before it, one it takes away has a dot and is struck through, and the rest have no mark.
 - **A red dot in a ring** means the draft was rejected. Point at it to see what was rejected and why. The reason is in the menu of its row too.
-- **A grey lock** means someone else has unpublished changes to this. Point at it to see who. You can't change it until they publish or discard their changes.
 - **Moved**, **Reordered**, **Retired** or **Restored**, in a yellow box after the name of a draft waiting for approval, says what a dot can't.
 - **A grey or red box** after a name is a fact about it, not a draft. It can be **Built in**, **Planned, expected** and a month or **Planned, no target date**, or a warning such as **Left**.
 - **Red words** where a value would be, such as **No feature team** or **Not staffed**, are a warning too. They're not a draft either.

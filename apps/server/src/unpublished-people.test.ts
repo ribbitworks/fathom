@@ -59,12 +59,10 @@ describe("drafts of people, until published", () => {
       preferredName: renamed,
       draft: { action: "changed", unpublished: true, editors: [alice.name] },
     });
-    expect(await personOf(alice, changed)).not.toHaveProperty("heldBy");
     for (const other of [bob, approver]) {
       expect(await personOf(other, added)).toBeUndefined();
       const seen = await personOf(other, changed);
       expect(seen).not.toHaveProperty("draft");
-      expect(seen).toMatchObject({ heldBy: alice.name });
       expect(seen?.preferredName).not.toBe(renamed);
     }
     expect(await unpublished(alice)).toEqual([
@@ -83,7 +81,6 @@ describe("drafts of people, until published", () => {
       draft: { action: "changed", state: "waiting", editors: [alice.name] },
     });
     expect(seen?.draft).not.toHaveProperty("unpublished");
-    expect(seen).not.toHaveProperty("heldBy");
     expect(await personOf(bob, added)).toMatchObject({
       draft: { action: "created" },
     });
@@ -134,7 +131,6 @@ describe("drafts of people, until published", () => {
     });
     const forAlice = await personOf(alice, person);
     expect(forAlice).toMatchObject({
-      heldBy: bob.name,
       draft: { editors: [alice.name], changed: ["preferredName"] },
     });
     expect(await publish(bob)).toBe(1);
@@ -158,7 +154,6 @@ describe("drafts of people, until published", () => {
       preferredName: published,
       draft: { editors: [alice.name] },
     });
-    expect(await personOf(alice, person)).not.toHaveProperty("heldBy");
     const mine = await history(bob);
     const withdrawal = mine.find(
       (entry) =>
@@ -208,7 +203,6 @@ describe("drafts of people, until published", () => {
     });
     expect((await personOf(bob, person))?.draft).not.toHaveProperty("reason");
     expect(await personOf(alice, person)).toMatchObject({
-      heldBy: bob.name,
       draft: { state: "rejected", reason: "Fictional reason" },
     });
     await publish(bob);
@@ -232,7 +226,6 @@ describe("drafts of people, until published", () => {
       { subject: original, discarded: true },
     ]);
     expect(await personOf(bob, person)).toMatchObject({
-      heldBy: alice.name,
       draft: { action: "changed" },
     });
     expect(await publish(alice)).toBe(1);
@@ -256,7 +249,6 @@ describe("drafts of people, until published", () => {
       preferredName: name,
     });
     expect(await unpublished(bob)).toEqual([]);
-    expect(await personOf(alice, person)).not.toHaveProperty("heldBy");
   });
 
   it("are undone only by their maker, who gets back the draft as it was", async () => {
@@ -270,7 +262,6 @@ describe("drafts of people, until published", () => {
     expect((await undo(bob, changeSetId)).statusCode).toBe(404);
     expect((await undo(alice, changeSetId)).statusCode).toBe(200);
     expect(await unpublished(alice)).toEqual([]);
-    expect(await personOf(bob, person)).not.toHaveProperty("heldBy");
   });
 
   it("are undone while someone else has unpublished changes to the record", async () => {

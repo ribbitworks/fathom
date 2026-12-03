@@ -3,7 +3,6 @@
 // What a page gives the shared table: its records and their drafts, its columns, what it does
 // with them, and the props the table takes.
 
-import type { MenuPlace } from "./menu-offer.ts";
 import type { Refusal } from "./api.ts";
 import type { Adding } from "./choice-picker.tsx";
 import type {
@@ -55,12 +54,10 @@ export interface GridDraft extends DraftLike, Credited {
   discardable?: boolean | undefined;
 }
 
-// A record the table shows: as its draft, if any, makes it, with the draft beside, and who else
-// holds it by having unpublished changes to it.
+// A record the table shows: as its draft, if any, makes it, with the draft beside.
 export interface GridRecord {
   id: string;
   draft?: GridDraft | undefined;
-  heldBy?: string | undefined;
   // The drafts other than the row's own that change a value the row shows, such as another
   // record's or the record's parts', by its column's key, each marking its own cell in place of the
   // row's draft.
@@ -327,9 +324,6 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   showDetails?: (record: Rec) => void;
   // Whether a record cannot be changed by this user, though others of the table can.
   readOnlyRecord?: (record: Rec) => boolean;
-  // Set where the table's own items in a record's menu wait while someone else holds the record, so
-  // the menu says who holds it to everyone, as it does to those who may change or decide it.
-  heldTurnsOffItems?: boolean;
   // The table's columns, from its added columns and their lists, and the records, live or as
   // drafted, for columns whose choices are records. A table may start them in its own order rather
   // than the one given by their keys, so the grid places them in the view's order itself.
@@ -376,12 +370,8 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   };
   // What else a record's menu offers, after its columns' own items, such as showing its details,
   // given where focus goes once an item has acted (back to the row, or to the panel's ⋯), or none
-  // where the menu's items are only counted, and where the menu is.
-  menuItems?: (
-    record: Rec,
-    focusBack: (() => void) | undefined,
-    place: MenuPlace,
-  ) => ReactNode;
+  // where the menu's items are only counted.
+  menuItems?: (record: Rec, focusBack: (() => void) | undefined) => ReactNode;
   // Each record's key, for a table whose records have keys, or none for a row with no key: its
   // menu offers Copy link, and typing the key in the search finds the record.
   keyOf?: (record: Rec) => RecordKeyOf | undefined;

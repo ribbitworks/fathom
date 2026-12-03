@@ -8,8 +8,7 @@ import { type ChartPerson, changeOf } from "./org-chart.ts";
 import { DraftedItem } from "./status-mark.tsx";
 
 // A person's name as the chart marks it, on their card and in the finder alike: a draft's dot when
-// a draft moves them, or, shown live only, Live's while a draft waits, and the lock while someone
-// else's unpublished changes hold them. A feature team's own card, while it has no lead, is named
+// a draft moves them, or, shown live only, Live's while a draft waits. A feature team's own card, while it has no lead, is named
 // for the team, so it is marked as the team is.
 export function PersonMarks({
   person,
@@ -30,7 +29,6 @@ export function PersonMarks({
             ? { action: "created", ...person.added }
             : person.leaving && { action: "deleted", ...person.leaving }
       }
-      heldBy={person.heldBy}
     >
       {children}
     </DraftedItem>
@@ -38,8 +36,7 @@ export function PersonMarks({
 }
 
 // A team's name as the chart marks it: a draft's dot when a draft renames it, or, shown live only,
-// Live's while a draft to rename it waits, and, for a feature team, the lock while someone else's
-// unpublished changes hold it.
+// Live's while a draft to rename it waits.
 export function TeamMarks({
   person,
   plain = false,
@@ -58,7 +55,6 @@ export function TeamMarks({
           ? undefined
           : changeOf(person.renamed.draft)
       }
-      heldBy={person.teamHeldBy}
     >
       {children}
     </DraftedItem>

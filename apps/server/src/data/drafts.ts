@@ -10,23 +10,19 @@ import {
   privateChanges,
   privateSetOf,
   type Reader,
-  users,
 } from "@fathom/db";
-import { type DraftKind, draftSight } from "@fathom/shared";
+import { type DraftKind } from "@fathom/shared";
 import { and, eq, inArray, ne, type SQL, sql } from "drizzle-orm";
-import { ConflictError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import {
   type Draft,
   draftBetween,
-  draftFields,
   noDraft,
   type Recorded,
   same,
   startedFrom,
   tidy,
   toDraft,
-  toUnpublished,
   type Viewer,
   withOwnFields,
 } from "./draft-records.ts";
@@ -203,7 +199,7 @@ export async function removedByDrafts(
   reader: Reader,
   recordType: string,
   ids: readonly string[],
-  editor: DraftsSeenBy,
+  editor: string | undefined,
 ): Promise<Set<string>> {
   const removing = new Set<string>();
   const removals = [
@@ -229,18 +225,12 @@ export async function removedByDrafts(
   return removing;
 }
 
-// Every draft, published or not, by anyone, but for published drafts the editor, when given, has a
-// private change to. Only the few rules still waiting on others' private changes read drafts so.
-export interface AnyonesDrafts {
-  anyoneOver: string | undefined;
-}
-
-export const anyonesDrafts = (editor: string | undefined): AnyonesDrafts => ({
-  anyoneOver: editor,
-});
-
-// Who the drafts are read for: an editor, nobody for the published drafts alone, or anyone.
-export type DraftsSeenBy = string | undefined | AnyonesDrafts;
+// Whose view of the drafts a check reads where every published draft counts, though the editor's own
+// changes would replace it, since they may publish one change without the rest.
+export const seenByEither = (
+  editor: string | undefined,
+): (string | undefined)[] =>
+  editor === undefined ? [undefined] : [undefined, editor];
 
 // Whether a private change holds its whole draft over a published one, or none, as withOwnFields
 // has it.
@@ -256,10 +246,9 @@ const hidesPublished = sql`(${privateChanges.startedFrom} = '{}'::jsonb OR ${pri
 // do. Nobody else's private changes count for anyone; with no editor, the published drafts alone.
 export function asSeenBy(
   table: typeof drafts | typeof privateChanges,
-  editor: DraftsSeenBy,
+  editor: string | undefined,
   field?: string,
 ): SQL | undefined {
-  if (typeof editor === "object") return anyonesRows(table, editor.anyoneOver);
   const holding = (whole: SQL) =>
     field === undefined
       ? sql`true`
@@ -271,15 +260,6 @@ export function asSeenBy(
   if (editor === undefined) return undefined;
   return sql`NOT EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId} AND ${holding(hidesPublished)})`;
 }
-
-// Rows of either table as AnyonesDrafts reads them.
-const anyonesRows = (
-  table: typeof drafts | typeof privateChanges,
-  editor: string | undefined,
-): SQL | undefined =>
-  table === privateChanges || editor === undefined
-    ? undefined
-    : sql`NOT EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId})`;
 
 // The fields a private change holds as its maker sees them: all of them where it holds the whole
 // draft, otherwise its own alone, since the rest are copies of the published draft taken when it was made.
@@ -298,108 +278,6 @@ export const readPersonDrafts = (
   ids?: readonly string[],
   viewer?: Viewer,
 ) => readDrafts(reader, "person", ids, viewer);
-
-// A record someone holds by having unpublished changes to it: who, and the draft they intend, which
-// wants no draft at all when it changes nothing.
-export interface Held {
-  holderId: string;
-  holder: string;
-  draft: Draft;
-}
-
-// Who holds a record, to add to it, when someone does.
-// The records others hold, but for those whose held draft holds nothing the reader sees, as the
-// shared rule for drafts seen in part has it, so who is changing them isn't named either.
-export const seenHolds = (
-  held: ReadonlyMap<string, Held>,
-  live: ReadonlyMap<string, Recorded>,
-  seen: (field: string) => boolean,
-): Map<string, Held> =>
-  new Map(
-    [...held].filter(
-      ([id, { draft }]) =>
-        draftSight(draftFields(live.get(id), draft), seen) !== "none",
-    ),
-  );
-
-export const heldByOf = (
-  held: ReadonlyMap<string, Held>,
-  id: string,
-): { heldBy?: string } => {
-  const holder = held.get(id)?.holder;
-  return holder === undefined ? {} : { heldBy: holder };
-};
-
-interface HeldRow {
-  row: PrivateRow;
-  holder: string;
-}
-
-// The unpublished changes to every record of the kinds given, of users other than the viewer, or of
-// anyone when there is no viewer, with who made them.
-const readHeldRows = (
-  reader: Reader,
-  recordTypes: readonly DraftKind[],
-  viewer: Viewer,
-): Promise<HeldRow[]> =>
-  reader
-    .select({ row: privateChanges, holder: users.name })
-    .from(privateChanges)
-    .innerJoin(users, eq(users.id, privateChanges.userId))
-    .where(
-      and(
-        inArray(privateChanges.recordType, [...recordTypes]),
-        viewer === undefined ? undefined : ne(privateChanges.userId, viewer),
-      ),
-    );
-
-// The records of one kind someone holds, by record, from the held rows of any kinds.
-export function heldOfKind(
-  recordType: DraftKind,
-  rows: readonly HeldRow[],
-): Map<string, Held> {
-  return new Map(
-    rows
-      .filter((each) => each.row.recordType === recordType)
-      .sort((first, second) => bySequence(first.row, second.row))
-      .map(({ row, holder }) => [
-        row.recordId,
-        { holderId: row.userId, holder, draft: toUnpublished(row) },
-      ]),
-  );
-}
-
-// The records of one kind that users other than the viewer hold, or that anyone holds when there is
-// no viewer, by record.
-export async function readHeld(
-  reader: Reader,
-  recordType: DraftKind,
-  viewer: Viewer,
-): Promise<Map<string, Held>> {
-  return heldOfKind(
-    recordType,
-    await readHeldRows(reader, [recordType], viewer),
-  );
-}
-
-// The records of each kind given that others hold, read at once rather than kind by kind; then each
-// kind's, as heldOfKind gives them.
-export async function readKindsHeld(
-  reader: Reader,
-  recordTypes: readonly DraftKind[],
-  viewer: Viewer,
-): Promise<(recordType: DraftKind) => Map<string, Held>> {
-  const rows = await readHeldRows(reader, recordTypes, viewer);
-  return byKindRead(recordTypes, (recordType) => heldOfKind(recordType, rows));
-}
-
-export const heldMessage = (holder: string) =>
-  `${holder} is changing this; it can be changed once they publish or discard their changes`;
-
-// Refuses moving the class of a list or column someone else is changing.
-export function refuseClassMoveWhileHeld(held: Held | undefined): void {
-  if (held !== undefined) throw new ConflictError(heldMessage(held.holder));
-}
 
 // Rejects drafts for a reason.
 export const rejectedIn = (

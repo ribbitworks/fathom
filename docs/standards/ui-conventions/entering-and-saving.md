@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Entering and Saving Data
@@ -155,7 +155,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **Drawn by:** Each page decides which controls are turned off, and why.
     - **The control:** `useTurnedOff` in `apps/web/src/turned-off.tsx` turns it off and draws its line; its `disabled` replaces the control's own. `WithReason` there sets the control over its line, `ReasonedButton` there is a button with both, and `TableReasonLine` draws the line above a table. A dialog's main button takes its reason through `DialogActions`' `turnedOff` in `apps/web/src/dialog-actions.tsx`. The Export icon's hidden line is `HiddenReason` in `apps/web/src/page-export.tsx`.
     - **A table row's Remove:** turned off by its table's `removeTurnedOff` in `apps/web/src/record-table.ts`. For a record others name, `removeTurnedOffBy` in `apps/web/src/plan-table.tsx` words it from what keeps it, as `customerKeptBy`, `proposalKeptBy`, `featureKeptBy`, `projectKeptBy` and `releaseKeptBy` in `packages/shared/src/projects.ts` give it.
-    - **A menu's item:** `ReasonedItem` in `apps/web/src/draft-details.tsx`, which passes `MenuNote` as the hook's second argument, or takes `describedBy` for a line the menu shows elsewhere, such as who holds the record. It marks the item `aria-disabled` rather than disabled, since the menu's arrow keys skip a disabled item, and a screen reader would never hear why.
+    - **A menu's item:** `ReasonedItem` in `apps/web/src/draft-details.tsx`, which passes `MenuNote` as the hook's second argument, or takes `describedBy` for a line the menu shows elsewhere, such as why a choice is kept. It marks the item `aria-disabled` rather than disabled, since the menu's arrow keys skip a disabled item, and a screen reader would never hear why.
     - **A tick box:** passes the reason as its description instead.
     - **A picker's choice:** a column's `choiceTurnedOff` in `apps/web/src/record-table.ts`, drawn by `ChoicePicker` in `apps/web/src/choice-picker.tsx`, greyed with the reason in place of the choice's description. Like a menu's item, it is `aria-disabled` rather than disabled, so the arrow keys reach it and a screen reader hears why; it can't be picked. As on a feature team's Members and Feature lead.
     - **A table's cell:** a column's `readOnlyIn` in `apps/web/src/record-table.ts` gives why one record's cell can't change, shown as the cell's tip on pointing or focus, as on Capacity's shaded months.
@@ -171,7 +171,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
 
 ## Publishing
 
-- **Private until published:** A person's changes are theirs alone until they publish them. A record someone else is changing is held, as [Drafts](drafts-and-values.md#drafts) sets out.
+- **Private until published:** A person's changes are theirs alone until they publish them. Others may change the same record meanwhile, and publishing asks which value to keep where two changed the same one.
   - **The top bar:** While they have any, the top bar shows Publish with how many, such as Publish 3 changes, beside a menu listing them. The menu offers Discard all…, which asks first.
   - **Publish:** Publish publishes them all and confirms it in a notification without Undo, such as Published 3 changes.
   - **Changes needing another role:** Changes made under another of the user's roles that the role in use can't make stay unpublished, with those that go with them.

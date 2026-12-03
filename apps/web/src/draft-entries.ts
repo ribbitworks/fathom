@@ -102,8 +102,6 @@ export interface Entry {
   reason: string | undefined;
   // The user's own changes, which nobody may decide until they publish them.
   unpublished: boolean;
-  // Who else has unpublished changes to the record, which hold it.
-  heldBy: string | undefined;
   // Changed by this user, whose role does not let them approve their own drafts.
   needsOtherApprover: boolean;
   // Whether the user may discard it, as the server says.
@@ -133,7 +131,6 @@ function entry(
   details: Phrase[],
   target: DraftTarget,
   place: DraftPlace,
-  heldBy?: string,
 ): Entry {
   return {
     key,
@@ -154,7 +151,6 @@ function entry(
     details,
     reason: draft.state === "rejected" ? draft.reason : undefined,
     unpublished: draft.unpublished === true,
-    heldBy,
     needsOtherApprover: draft.needsOtherApprover === true,
     discardable: draft.discardable === true,
     target,
@@ -256,7 +252,6 @@ function listEntries(lists: readonly List[]): Entry[] {
                 ),
             { kind: "list", listId: list.id },
             { kind: "list", keyNumber: list.keyNumber },
-            list.heldBy,
           ),
         ]
       : []),
@@ -271,7 +266,6 @@ function listEntries(lists: readonly List[]): Entry[] {
               configFields(choice.draft, choice),
               { kind: "choice", listId: list.id, choiceId: choice.id },
               { kind: "list", keyNumber: list.keyNumber },
-              choice.heldBy,
             ),
           ]
         : [],
@@ -293,7 +287,6 @@ function listEntries(lists: readonly List[]): Entry[] {
             ],
             { kind: "order", listId: list.id },
             { kind: "list", keyNumber: list.keyNumber },
-            list.orderHeldBy,
           ),
         ]
       : []),
@@ -361,7 +354,6 @@ function columnEntries(
                 keyNumber: field.keyNumber,
                 table: field.table ?? table,
               },
-              field.heldBy,
             ),
           ]
         : [],
@@ -402,7 +394,6 @@ function personEntries(
         kind: isHire(drafted.person) ? "hire" : "person",
         keyNumber: drafted.person.keyNumber,
       },
-      drafted.person.heldBy,
     ),
   );
 }
@@ -414,7 +405,6 @@ function recordEntries(streams: readonly ReleaseStream[]): Entry[] {
     record: {
       id: string;
       draft?: RecordDraft | undefined;
-      heldBy?: string | undefined;
     },
     now: Record<string, unknown>,
     name: string,
@@ -432,7 +422,6 @@ function recordEntries(streams: readonly ReleaseStream[]): Entry[] {
             configFields(record.draft, now, type),
             { kind: "record", ref: { type, id: record.id } },
             place,
-            record.heldBy,
           ),
         ];
   const onSchedules = (stream: ReleaseStream): LinkedRecord => ({
@@ -485,7 +474,6 @@ function allocationEntries(
       [details],
       { kind: "record", ref: { type: "allocation", id: allocation.id } },
       { kind: "allocation", id: allocation.id },
-      allocation.heldBy,
     ),
   );
 }
@@ -505,7 +493,6 @@ function settingsEntries(settings: PlanningSettingsShown): Entry[] {
       configFields(...settingsDraftWords(draft, settings), "planning-settings"),
       { kind: "record", ref: planningSettingsRef },
       "planning-settings",
-      settings.heldBy,
     ),
   ];
 }
@@ -594,7 +581,6 @@ function teamEntries(
           details,
           { kind: "feature-team", id: team.id },
           { kind: "team", keyNumber: team.keyNumber },
-          team.heldBy,
         ),
         colour: team.colour,
       },
@@ -610,7 +596,7 @@ function planEntries(
 ): Entry[] {
   const offered = tableChoices(plan, picks, streams);
   return listedPlanRecords(plan, streams).flatMap(({ kind, record, name }) => {
-    const { draft, heldBy } = record;
+    const { draft } = record;
     if (draft === undefined) return [];
     const ref = { type: kind, id: record.id };
     return [
@@ -624,7 +610,6 @@ function planEntries(
         ),
         { kind: "record", ref },
         { kind, keyNumber: record.keyNumber },
-        heldBy,
       ),
     ];
   });

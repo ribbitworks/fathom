@@ -344,17 +344,16 @@ describe("changing streams, patterns, and releases", () => {
     );
   });
 
-  it("changes a record someone else has unpublished changes to, marked as being changed", async () => {
+  it("changes a record someone else has unpublished changes to", async () => {
     const stream = await liveStream();
     await rename(stream.id, `${stream.name} Theirs`, other.cookie);
-    expect((await readStream(stream.id))?.heldBy).toMatch(/^Fictional User/);
     const response = await rename(stream.id, `${stream.name} Mine`);
     expect(response.statusCode, response.body).toBe(200);
     expect((await readStream(stream.id))?.name).toBe(`${stream.name} Mine`);
     await test.request(other.cookie, "POST", "/api/unpublished/discard");
   });
 
-  it("shows each record's own draft and holder when several kinds have them at once", async () => {
+  it("shows each record's own draft when several kinds have them at once", async () => {
     // Given a live stream someone else is renaming, and a release drafted in it
     const stream = await liveStream();
     await rename(stream.id, `${stream.name} Held`, other.cookie);
@@ -364,16 +363,8 @@ describe("changing streams, patterns, and releases", () => {
     const seen = await readStream(stream.id);
     const theirs = await readStream(stream.id, other.cookie);
 
-    // Then the stream is held for one and drafted for the other, and the release is drafted for both
-    expect([
-      seen?.heldBy,
-      seen?.draft,
-      theirs?.heldBy,
-      theirs?.draft?.state,
-      theirs?.name,
-    ]).toEqual([
-      expect.stringMatching(/^Fictional User/) as unknown,
-      undefined,
+    // Then the stream is drafted for its maker alone, and the release for both
+    expect([seen?.draft, theirs?.draft?.state, theirs?.name]).toEqual([
       undefined,
       "waiting",
       `${stream.name} Held`,

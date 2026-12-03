@@ -447,7 +447,7 @@ describe("changing a hire", () => {
     expect(response.statusCode).toBe(409);
   });
 
-  it("is saved while someone else has unpublished changes to the hire, marked as being changed", async () => {
+  it("is saved while someone else has unpublished changes to the hire", async () => {
     const id = await liveHire();
     const other = await test.signedIn("workforce-administrator");
     await ok(
@@ -459,7 +459,6 @@ describe("changing a hire", () => {
         { publish: false },
       ),
     );
-    expect((await hireSeen(id))?.heldBy).toEqual(expect.any(String));
     await ok(await change(id, { stateId: open }));
     expect((await hireSeen(id))?.stateId).toBe(open);
     await ok(await send(other, "POST", "/api/unpublished/discard"));

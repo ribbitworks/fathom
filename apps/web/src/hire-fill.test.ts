@@ -61,7 +61,6 @@ describe("whether a planned hire can be filled", () => {
     ["a person", person("p1", { stateId: "open" })],
     ["one already being filled", hire({ filler: "p1" })],
     ["one being filled, not said by whom", hire({ filler: null })],
-    ["one someone else is changing", hire({ heldBy: "Fictional Editor" })],
     [
       "one drafted to be removed",
       hire({ draft: draft({ action: "deleted" }) }),
@@ -102,7 +101,6 @@ describe("who can fill a planned hire", () => {
           hire(),
           person("left", { endDate: "2026-01-01" }),
           person("drafted", { draft: draft({}) }),
-          person("held", { heldBy: "Fictional Editor" }),
           person("filling"),
           hire({ id: "h2", filler: "filling" }),
           person("manager"),

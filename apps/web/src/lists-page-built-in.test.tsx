@@ -304,26 +304,6 @@ describe("built-in lists and lists with meanings", () => {
     expect(screen.queryByRole("button", { name: "Change class…" })).toBe(null);
   });
 
-  it("turns off changing the class of a list someone else is changing", async () => {
-    serverAnswers({
-      "GET /api/session": classifier,
-      "GET /api/lists": () =>
-        Response.json({
-          lists: [{ ...empty, heldBy: "Fictional Editor" }],
-        }),
-    });
-    renderApp("/lists/l3");
-    await screen.findByRole("heading", { name: "Empty List", level: 2 });
-    const button = screen.getByRole<HTMLButtonElement>("button", {
-      name: "Change class…",
-    });
-    expect(button.disabled).toBe(true);
-    expect(
-      document.getElementById(String(button.getAttribute("aria-describedby")))
-        ?.textContent,
-    ).toBe("Fictional Editor is changing this list");
-  });
-
   it("keeps a list a column on Features draws on General, saying why", async () => {
     serverAnswers({
       "GET /api/session": classifier,

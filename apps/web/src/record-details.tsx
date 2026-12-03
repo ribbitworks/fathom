@@ -213,7 +213,7 @@ export function inUnitsWords(
 }
 
 // A record's details beside its table: its name as the panel's heading, marked with the draft of the
-// record as a whole, who holds it and its facts, and with its name's draft, then the ⋯ of the
+// record as a whole and its facts, and with its name's draft, then the ⋯ of the
 // record's menu, where the table beside offers one; focus goes to the name as each record opens.
 // Its sections scroll under the heading.
 export function RecordPanel({
@@ -224,7 +224,6 @@ export function RecordPanel({
   narrow,
   draft,
   nameDraft,
-  heldBy,
   facts,
   subtitle,
   onClose,
@@ -240,7 +239,6 @@ export function RecordPanel({
   draft?: DraftLike | undefined;
   // The record's draft, whatever the view, which marks its name where it changes it.
   nameDraft?: Parameters<typeof DraftedValue>[0]["draft"];
-  heldBy?: string | undefined;
   facts?: ReactNode;
   onClose: () => void;
   children: ReactNode;
@@ -257,7 +255,7 @@ export function RecordPanel({
       title={title}
       actions={menu}
       marked={(heading) => (
-        <DraftedItem draft={draft} heldBy={heldBy} facts={facts}>
+        <DraftedItem draft={draft} facts={facts}>
           <DraftedValue draft={nameDraft} fields={["name"]} named="Name">
             {heading}
           </DraftedValue>
@@ -713,7 +711,6 @@ export function LiveRecordPanel<Rec extends GridRecord & { name: string }>({
       recordId={record.id}
       title={record.name}
       subtitle={recordKey && <RecordKey record={recordKey} />}
-      heldBy={record.heldBy}
       facts={facts}
       narrow={narrow}
       onClose={onClose}

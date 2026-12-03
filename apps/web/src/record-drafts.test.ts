@@ -38,7 +38,7 @@ const node = (
   ref: RecordRef,
   subject: string,
   draft?: RecordNode["draft"],
-): RecordNode => ({ ref, subject, draft, heldBy: undefined });
+): RecordNode => ({ ref, subject, draft });
 
 // A stream drafted to be added, a change of its cycles that uses it, and a release that uses the
 // change of cycles, so uses the stream through it. Another release has no draft.

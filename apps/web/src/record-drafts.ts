@@ -14,7 +14,6 @@ export interface RecordNode {
   // The record as the Drafts page names it, such as "the schedule Platform".
   subject: string;
   draft: NodeDraft | undefined;
-  heldBy: string | undefined;
   // The choices in the columns added to its table, by column, for a kind that has them, such as a
   // feature.
   values?: Readonly<Record<string, readonly string[]>> | undefined;
@@ -25,7 +24,6 @@ export const recordNode = (
   record: {
     id: string;
     draft?: NodeDraft | undefined;
-    heldBy?: string | undefined;
     values?: Readonly<Record<string, readonly string[]>> | undefined;
   },
   subject: string,
@@ -33,7 +31,6 @@ export const recordNode = (
   ref: { type, id: record.id },
   subject,
   draft: record.draft,
-  heldBy: record.heldBy,
   ...(record.values === undefined ? {} : { values: record.values }),
 });
 

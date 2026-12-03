@@ -216,21 +216,6 @@ describe("drafts holding values in a column linking to the other table", () => {
     expect(await draftAs(featuresOnly)).toBeUndefined();
   });
 
-  it("show no one holding a record whose unpublished changes are only to those values to a role that doesn't see the table", async () => {
-    const feature = await addedFeature();
-    await send(
-      await cookieOf("product-manager"),
-      "PUT",
-      `/api/features/${feature.id}`,
-      { name: feature.name, linked: { [onFeatures().id]: [lead(1)] } },
-      { publish: false },
-    );
-    const heldAs = async (role: Role | Permission[]) =>
-      (await plan(role)).features.find(({ id }) => id === feature.id)?.heldBy;
-    expect(await heldAs("team-member")).toBeDefined();
-    expect(await heldAs(featuresOnly)).toBeUndefined();
-  });
-
   it("answer a person's draft changing only those values as no draft to an approver who doesn't see them", async () => {
     const cookie = await cookieOf(bothEditor);
     const id = await addedPerson(cookie);

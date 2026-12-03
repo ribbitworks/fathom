@@ -321,7 +321,7 @@ describe("keeping columns on Features General", () => {
     expect(errorOf(response)).toBe(planListGeneral);
   });
 
-  it("refuses raising a list while only someone else's unpublished column on Features draws on it", async () => {
+  it("raises a list someone else's unpublished column on Features draws on, refusing to publish that column", async () => {
     // Given a column on Features drawing on a list, in another user's unpublished changes
     const { listId } = await addList();
     const drafted = await test.request(
@@ -334,19 +334,75 @@ describe("keeping columns on Features General", () => {
     expect(drafted.statusCode, drafted.body).toBe(201);
 
     // When the list is given a class above General
+    const classifier = await test.signedIn("engineering-director");
     const response = await test.request(
-      editor.cookie,
+      classifier.cookie,
       "PUT",
-      `/api/lists/${listId}`,
-      {
-        name: unique("Fictional Raised"),
-        visibility: "personal",
-      },
+      `/api/lists/${listId}/class`,
+      { dataClass: "personal" },
+    );
+    const published = await test.request(
+      planner.cookie,
+      "POST",
+      "/api/unpublished/publish",
     );
     await test.request(planner.cookie, "POST", "/api/unpublished/discard");
 
-    // Then it is refused
-    expect(response.statusCode).toBe(409);
+    // Then it is, and the column can't be published on it
+    expect(response.statusCode, response.body).toBe(200);
+    expect(published.statusCode, published.body).toBe(409);
+  });
+
+  it("refuses raising a list a published column on Features draws on, though the user privately moves that column off it", async () => {
+    // Given
+    const { listId } = await addList();
+    const added = await addColumn({ listId });
+    const { field } = added.json<{ field: { id: string } }>();
+    const classifier = await test.signedIn("engineering-director");
+    const { listId: another } = await addList();
+    const moved = await test.request(
+      classifier.cookie,
+      "PUT",
+      `/api/features/columns/${field.id}`,
+      { name: unique("Fictional Column"), listId: another },
+      { publish: false },
+    );
+    expect(moved.statusCode, moved.body).toBe(200);
+    // When
+    const response = await test.request(
+      classifier.cookie,
+      "PUT",
+      `/api/lists/${listId}/class`,
+      { dataClass: "personal" },
+      { publish: false },
+    );
+    await test.request(classifier.cookie, "POST", "/api/unpublished/discard");
+    // Then
+    expect(response.statusCode, response.body).toBe(409);
+    expect(errorOf(response)).toBe(planListGeneral);
+  });
+
+  it("refuses raising a list a draft moves a live column on Features onto", async () => {
+    // Given
+    const { field } = await liveColumn();
+    const { listId } = await addList();
+    const moved = await test.request(
+      planner.cookie,
+      "PUT",
+      `/api/features/columns/${field.id}`,
+      { name: unique("Fictional Column"), listId },
+    );
+    expect(moved.statusCode, moved.body).toBe(200);
+    // When
+    const classifier = await test.signedIn("engineering-director");
+    const response = await test.request(
+      classifier.cookie,
+      "PUT",
+      `/api/lists/${listId}/class`,
+      { dataClass: "personal" },
+    );
+    // Then
+    expect(response.statusCode, response.body).toBe(409);
     expect(errorOf(response)).toBe(planListGeneral);
   });
 

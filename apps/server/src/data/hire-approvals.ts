@@ -41,7 +41,7 @@ import {
   rejectionChange,
   unseenDraft,
 } from "./draft-records.ts";
-import { anyonesDrafts, rejectedIn, writeDraft } from "./drafts.ts";
+import { rejectedIn, writeDraft } from "./drafts.ts";
 import { takenEmployeeIds } from "./drafted-values.ts";
 import { reassignReports, text } from "./reporting.ts";
 import {
@@ -57,6 +57,7 @@ import {
   hiredState,
   hiresAmong,
   hiresReportTo,
+  refuseUnmarkingPlanned,
   managerAllowed,
   newlyManaged,
   refuseHireLoop,
@@ -357,15 +358,13 @@ export async function undoHireDrafts(
     }
     // Undoing can take a planned manager's mark away, or the manager itself, as clearing or
     // removing it can.
-    if (
-      now?.isManager === true &&
-      hire?.isManager !== true &&
-      (await hiresReportTo(transaction, [record.id], {
-        drafted: true,
-        editor: anyonesDrafts(undefined),
-      }))
-    ) {
-      throw new ConflictError(changedSince);
+    if (now?.isManager === true && hire?.isManager !== true) {
+      await refuseUnmarkingPlanned(
+        transaction,
+        record.id,
+        editor,
+        changedSince,
+      );
     }
     if (hire !== undefined && newlyManaged(now, hire)) {
       await refuseUnmarked(

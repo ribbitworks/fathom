@@ -18,7 +18,6 @@ import {
   type ApprovePermission,
   draftActionSchema,
   draftShape,
-  heldBySchema,
 } from "./drafts.ts";
 import {
   changedColumnValues,
@@ -126,7 +125,6 @@ export const fieldSchema = z.object({
   // The table it is on, whose Approvers decide its drafts; one read without it is on People.
   table: columnTableSchema.optional(),
   draft: fieldDraftSchema.optional(),
-  heldBy: heldBySchema,
 });
 
 export type Field = z.infer<typeof fieldSchema>;
@@ -242,7 +240,6 @@ export const personSchema = z.object({
   // For a planned hire, who its draft fills it with, as a planned hire has it.
   filler: z.string().nullable().optional(),
   draft: personDraftSchema.optional(),
-  heldBy: heldBySchema,
 });
 
 export type Person = z.infer<typeof personSchema>;

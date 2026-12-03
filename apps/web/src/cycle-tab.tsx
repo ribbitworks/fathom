@@ -115,8 +115,6 @@ function CyclePanel({
       narrow={narrow}
       draft={recordMark(draft, new Set(columns.map(({ key }) => key)))}
       nameDraft={draft}
-      // A cycle of a schedule someone else is changing is locked with it.
-      heldBy={drafted.heldBy ?? stream.heldBy}
       onClose={onClose}
     >
       <RecordSection id="cycle-details" title="Details">

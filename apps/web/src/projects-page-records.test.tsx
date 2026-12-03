@@ -124,7 +124,6 @@ describe("changing a record in its panel", () => {
   it.each([
     ["those who only see the plan", atProposal, { canEdit: false }, {}],
     ["Live only", `${atProposal}&show=live`, {}, {}],
-    ["a record held by another's changes", atProposal, {}, { heldBy: "Rae" }],
     [
       "a record drafted to be removed",
       atProposal,

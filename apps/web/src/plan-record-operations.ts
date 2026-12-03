@@ -179,7 +179,7 @@ export const movedActivity = (
 // What each kind of the plan's records has in common: what a new one holds until the server has
 // saved it, where they are in the plan, and how each is saved. Requests are built from the kind's
 // own columns, and the server parses them.
-type Blank<Rec> = Omit<Rec, "id" | "keyNumber" | "draft" | "heldBy">;
+type Blank<Rec> = Omit<Rec, "id" | "keyNumber" | "draft">;
 
 interface PlanRecordOperations {
   blank:

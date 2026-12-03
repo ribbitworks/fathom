@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-24"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Unpublished Changes
@@ -14,10 +14,10 @@ last_updated: "2026-11-24"
 Verifies:
 
 - That changes are seen only by the person who made them until they're published.
-- That a record someone else is changing is held.
 - That publishing and Discard all… in the top bar work.
 - That publishing leaves the changes the role in use can't make.
 - That one record's change is published from its row's menu and discarded from the menu in its details.
+- That publishing asks which value to keep when someone else changed it since, and publishes the one kept.
 
 [Drafts](drafts-manual-test.md) verifies drafts on the People and Lists pages, and [Drafts Page](drafts-page-manual-test.md) publishing and discarding chosen changes on the Drafts page.
 
@@ -30,6 +30,7 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out.
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
 - **Workforce Administrator:** `engineering.operations.manager@fathom.test`, shown in Fathom as "Engineering Operations Manager"
+- **Second Workforce Administrator:** `engineering.operations.manager.2@fathom.test`, shown in Fathom as "Second Engineering Operations Manager"
 - **Engineering Director:** `engineering.director@fathom.test`
 - **Feature Lead:** `feature.lead@fathom.test`
 
@@ -88,33 +89,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `40D2` Type `Mariana Metz` in the search box.
   - **Expected:**
-    - Her row has the grey lock in its slot.
     - Her **Site** has no dot before it.
     - Her **Site** cell is not yellow.
     - The top bar shows no **Publish** button.
   - **Notes:**
 
-### DRAFT-16: A Record Someone Else Is Changing Is Held
-
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from DRAFT-15.
-
-**Preconditions:** Signed in with this account. **People** page open.
-
-- [ ] `E97E` Clear the search box above the table, and type `Viktoria Holmberg` in it.
-  - **Expected:** In her row:
-    - The grey lock in the slot
-    - A yellow dot before each value her published draft changes
-  - **Notes:**
-
-- [ ] `B5C4` Select the **⋯** button at the end of her row.
-  - **Expected:**
-    - The menu says "Being changed by Second Engineering Operations Manager. It can be changed once they publish or discard their changes."
-    - It has no **Discard draft** or **Remove person**.
-  - **Notes:**
-
 ### DRAFT-17: Changing a Published Draft Keeps Others Seeing It as Published
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DRAFT-16. Step `A1FC` signs in as another account.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from DRAFT-15. Step `A1FC` signs in as another account.
 
 **Preconditions:** Signed in with this account. **People** page open.
 
@@ -142,7 +124,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The row still reads `E10002`.
     - No dot before `E10002`.
-    - The grey lock is in the row's slot.
   - **Notes:**
 
 ### DRAFT-18: Publishing Shows the Changes to Everyone
@@ -291,6 +272,58 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The side panel stays open.
     - Her **Site** has no dot before it, in the table and in the side panel.
     - The top bar shows **Publish 2 changes**.
+  - **Notes:**
+
+**Afterwards:** Run Restore the Seed Data.
+
+### DRAFT-35: Publishing Asks Which Value to Keep
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DRAFT-34. Step `5887` signs in as another account, and step `3C00` as this one again.
+
+**Preconditions:** DRAFT-34's Afterwards done. Signed in with this account. **People** page open.
+
+- [ ] `A11B` Clear the search box above the table, and type `Viktoria Holmberg` in it.
+  - **Expected:** Her row is the only one in the table.
+  - **Notes:**
+
+- [ ] `248B` Select her **Position** cell, and choose 'Architect'.
+  - **Expected:**
+    - Her **Position** reads 'Architect', after a hollow yellow dot.
+    - The top bar shows **Publish 4 changes**.
+  - **Notes:**
+
+- [ ] `5887` Sign out, and sign in as the Second Workforce Administrator, `engineering.operations.manager.2@fathom.test`.
+  - **Expected:** The top bar's right end reads "Second Engineering Operations Manager".
+  - **Notes:**
+
+- [ ] `957C` Select **Publish** in the top bar.
+  - **Expected:** A notification starting "Published" shows, and **Publish** is gone from the top bar.
+  - **Notes:**
+
+- [ ] `3C00` Sign out, and sign in as the Workforce Administrator, `engineering.operations.manager@fathom.test`.
+  - **Expected:** The top bar shows **Publish 4 changes**.
+  - **Notes:**
+
+- [ ] `D063` Select **Publish 4 changes** in the top bar.
+  - **Expected:**
+    - A dialog titled "Publish 4 changes?" opens.
+    - Its first line reads "Second Engineering Operations Manager changed 1 of these values since."
+    - Under it, "Viktoria Holmberg: **Position**", then "· was" and a position, in grey.
+    - Under that, two sides: on the left, 'Architect', after a hollow yellow dot, with "Unpublished" under it; on the right, another position, after a yellow dot, with "Second Engineering Operations Manager, waiting" under it.
+    - Under **Also published**, the other 3 changes.
+    - **Publish 4 changes** is greyed out, with "Choose which Position to keep first" under it.
+  - **Notes:**
+
+- [ ] `460B` Select the left side.
+  - **Expected:**
+    - The left side is filled in blue.
+    - **Publish 4 changes** is no longer greyed out, and the line under it is gone.
+  - **Notes:**
+
+- [ ] `4309` Select **Publish 4 changes**.
+  - **Expected:**
+    - The dialog closes, and a notification reads "Published 4 changes."
+    - Viktoria Holmberg's **Position** reads 'Architect', after a yellow dot.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.

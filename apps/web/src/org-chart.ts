@@ -89,8 +89,6 @@ export interface ChartPerson extends OrgChartPerson {
   // chart, taking them off the team.
   added?: OrgChartDraft;
   leaving?: OrgChartDraft;
-  // On the feature team chart: who holds the team by unpublished changes, other than the reader.
-  teamHeldBy?: string;
   // The draft naming the team otherwise, with the live name, drawn under it beside live.
   renamed?: { live: string | null; draft: OrgChartDraft };
   // The team's approved name, which only a team with one can be coloured by, as the chart shows the

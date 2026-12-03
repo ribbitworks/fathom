@@ -121,9 +121,7 @@ export function ScopeHistory({
     ...(approved ?? []),
   ];
   const changeable =
-    onChangeReason !== undefined &&
-    record.heldBy === undefined &&
-    record.draft?.action !== "deleted";
+    onChangeReason !== undefined && record.draft?.action !== "deleted";
   const changeId = (featureId: string) => `scope-reason-change-${featureId}`;
   // A drafted row carries no name of its own, so a feature gone from the plan reads as removed.
   const removalOf = (row: ScopeRow) =>
