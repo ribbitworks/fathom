@@ -198,6 +198,7 @@ The copy gets new names, and so a new, empty database.
 
 - `pnpm dev` first stops this clone's server and front end if they're running, so running it again restarts them.
 - If another program or clone holds one of its ports, `pnpm dev` fails, naming that process, and stops nothing.
+- Set `FATHOM_DEV_PORT` and `FATHOM_DEV_API_PORT` to use other ports, and `FATHOM_DEV_OPEN=false` to not open the browser.
 - Ctrl+C stops the server and front end. The database keeps running until `pnpm db:down`.
 
 #### The Database
