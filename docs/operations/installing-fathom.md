@@ -1,6 +1,6 @@
 # Fathom: Installing Fathom
 
-**Last updated:** 2026-11-26
+**Last updated:** 2026-12-03
 
 How to install Fathom on a host, through to the first Administrator's sign-in, from a release's published images. The host builds nothing: it runs the images the release scanned and published. [Supported Platforms](supported-platforms.md) says which hosts Fathom runs on, and [Securing Your Environment](securing-your-environment.md) what whoever runs it must secure.
 
@@ -14,7 +14,7 @@ How to install Fathom on a host, through to the first Administrator's sign-in, f
 
 ## Steps
 
-The host holds only the release's two settings files, never Fathom's source, so it can't build an image: it runs only the release's published images.
+The host holds only the release's two settings files, and its backup script once [backups are set up](backing-up-fathom.md), never Fathom's source, so it can't build an image: it runs only the release's published images.
 
 1. Make a folder for Fathom, and one in it for the secrets, that only this account can open, such as `/srv/fathom` and `/srv/fathom/secrets`. Making a folder under `/srv` needs `sudo`, so give it to this account as it is made:
 
@@ -90,4 +90,4 @@ The host holds only the release's two settings files, never Fathom's source, so 
 
 - **Stopping:** `docker compose down` stops Fathom and keeps its data in the `fathom_postgres-data` volume. `docker compose up --detach --no-build --wait` starts it again.
 - **Updating:** download the new release's `compose.yaml` as above, and its settings to a new file, such as `compose.env.example`, to compare with `.env` for any new setting. Set `FATHOM_IMAGE_TAG` in `.env` to the same release, then pull and start as above; migrations run before the application starts.
-- **After installing:** secure the host, the network, backups and accounts as [Securing Your Environment](securing-your-environment.md) sets out, starting with giving the Administrator role to a named person.
+- **After installing:** secure the host, the network, backups and accounts as [Securing Your Environment](securing-your-environment.md) sets out, starting with giving the Administrator role to a named person. Set up [encrypted backups](backing-up-fathom.md) before real data goes in.

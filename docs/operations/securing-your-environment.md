@@ -1,6 +1,6 @@
 # Fathom: Securing Your Environment
 
-**Last updated:** 2026-11-26
+**Last updated:** 2026-12-03
 
 What Fathom can't secure for itself, and recommendations for securing it. The [Security Plan](../security/security-plan.md) covers what it does; everything below is up to whoever runs it. Settings named here are in `deploy/compose.env.example`, and [Installing Fathom](installing-fathom.md) sets out the installation itself.
 
@@ -25,9 +25,9 @@ What Fathom can't secure for itself, and recommendations for securing it. The [S
 
 ## Backups
 
-- **Make them:** Fathom doesn't make backups. Back up the database regularly, such as with `pg_dump`.
+- **Make them:** Fathom doesn't make backups by itself. Back up the database every night, as [Backing Up Fathom](backing-up-fathom.md) sets out.
 - **Encrypt them:** Encrypt every backup, and keep its key apart from the people who run the backups.
-- **Test them:** Restore a backup now and then, to know it works.
+- **Test them:** Restore a backup each month, to know it works, as [Backing Up Fathom](backing-up-fathom.md#testing-that-backups-restore) automates.
 
 ## Accounts
 

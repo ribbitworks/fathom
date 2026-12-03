@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/markdown-style-guidelines.md", "docs/standards/help-pages.md", "docs/standards/testing.md"]
-last_updated: "2026-11-25"
+last_updated: "2026-12-03"
 ---
 
 # Documentation Standards
@@ -63,6 +63,7 @@ Each fact lives in the one document that owns it. The documents marked as summar
 | --- | --- |
 | [Security Plan](../security/security-plan.md) | Threats and their mitigations, vulnerability scanning, and source code assurance |
 | [Installing Fathom](../operations/installing-fathom.md) | How to install Fathom on a host, through to the first Administrator's sign-in |
+| [Backing Up Fathom](../operations/backing-up-fathom.md) | How to make encrypted backups of Fathom, test them and restore them |
 | [Securing Your Environment](../operations/securing-your-environment.md) | What whoever runs Fathom must secure, since Fathom can't |
 | [Supported Platforms](../operations/supported-platforms.md) | The platforms Fathom is tested and supported on, and their setup needs |
 

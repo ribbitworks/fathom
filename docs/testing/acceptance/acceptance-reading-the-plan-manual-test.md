@@ -16,8 +16,6 @@ Verifies that those who read the plan find what the team built, without changing
 - The Team Member finds someone on the org chart, sees what each cycle and release holds and what a feature depends on, looks at a project's milestones on a timeline, and applies the view of People the Engineering Director shared, as [Working as a Team Member](../../help/working-as-a-team-member.md) describes, without seeing the Personal sites.
 - The Executive reads the plan by release, the feature teams and an allocation in a later month, and the access history of the whole run, and sees the accounts without changing them, as [Working as an Executive](../../help/working-as-an-executive.md) describes.
 
-It is the last acceptance test.
-
 ## Test Environment
 
 What [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) left, run straight after it:
@@ -279,4 +277,4 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
     - There is no **New account** button.
   - **Notes:**
 
-**Afterwards:** Run [Start Again](../manual-test-basics.md#start-again) to end the run.
+**Afterwards:** Run [Backing Up Fathom](acceptance-backing-up-fathom-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
