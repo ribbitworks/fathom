@@ -12,6 +12,8 @@ import {
   send,
   settleChangesSince,
   unpublishedChanges,
+  publishButton,
+  publishNamed,
   unpublishedKeys,
 } from "./test-requests.ts";
 
@@ -83,6 +85,12 @@ async function renamed(page: Page): Promise<string> {
   expect(answer.ok()).toBe(true);
   renamedId = new URL(answer.url()).pathname.split("/").at(-1);
   await expect(nameCell(page, name)).toBeVisible();
+  // The rename is a new change, so the count below moves only once the page's load is done.
+  expect(noted.has(draftKey("person", String(renamedId)))).toBe(false);
+  // Publishing takes the changes from a load already under way rather than loading them again, so
+  // the page's load after the save must be done before a test answers the next load itself.
+  const total = (await unpublishedChanges(page)).length;
+  await expect(publishButton(page)).toHaveText(publishNamed(total));
   return name;
 }
 

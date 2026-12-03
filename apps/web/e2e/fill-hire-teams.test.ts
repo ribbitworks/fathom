@@ -7,7 +7,12 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
-import { send, settleChangesSince, unpublishedKeys } from "./test-requests.ts";
+import {
+  publishButton,
+  send,
+  settleChangesSince,
+  unpublishedKeys,
+} from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
@@ -70,9 +75,7 @@ test("names the team the hire's person joins, from the start entered, and saves 
 
   // Then the form closes on the person, drafted
   await expect(form).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: /^Publish \d+ changes?$/u }),
-  ).toBeVisible();
+  await expect(publishButton(page)).toBeVisible();
 });
 
 test("refuses the fill while a draft changes the hire's team, keeping what was entered", async ({

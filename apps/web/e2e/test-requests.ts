@@ -82,3 +82,10 @@ export async function settleChangesSince(
       unpublishedPublishedSchema.parse(answer.body).left === 0)
   );
 }
+
+// The top bar's Publish button, which names how many changes the account has, and that name for a
+// count.
+export const publishButton = (page: Page) =>
+  page.getByRole("button", { name: /^Publish \d+ changes?$/u });
+export const publishNamed = (count: number) =>
+  `Publish ${String(count)} change${count === 1 ? "" : "s"}`;
