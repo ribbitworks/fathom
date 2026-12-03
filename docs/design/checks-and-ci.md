@@ -65,7 +65,7 @@ While working, run `pnpm test:changed`, or `pnpm lint:md` for documentation alon
 
 ```mermaid
 flowchart TD
-    TestChanged["pnpm test:changed, or pnpm lint:md for documentation alone"]
+    TestChanged["pnpm test:changed, as The Changed Tests draws, or pnpm lint:md for documentation alone"]
     TestChanged --> AffectsContainers{"Does it change the containers?"}
     AffectsContainers -- Yes --> TestContainers["pnpm test:containers"]
     AffectsContainers -- No --> FormChange{"Does it change a form's behaviour?"}
@@ -88,7 +88,7 @@ flowchart TD
 
 - **When:** these checks run before the code review, and again after each round of fixes, from a review or from the maintainer's feedback.
 - **UI tests:** a change that alters a form's behaviour also runs `pnpm test:ui`. Neither `pnpm check:push` nor the Check workflow runs it, as [ADR 0013](../adr/0013-ui-tests.md) sets out.
-- **Help pages:** a change to a Help page isn't documentation alone, since Help is built into Fathom, so it runs every check.
+- **Help pages:** a change to a Help page isn't documentation alone, since Help is built into Fathom, so it runs `pnpm test:changed`, and every check on GitHub.
 
 ## The Check on GitHub
 
@@ -195,7 +195,7 @@ Other documents own what the charts only name:
 
 ```mermaid
 flowchart TD
-    Change["A change on its branch"] --> TestChanged["pnpm test:changed, or pnpm lint:md for documentation alone"]
+    Change["A change on its branch"] --> TestChanged["pnpm test:changed, as The Changed Tests draws, or pnpm lint:md for documentation alone"]
     TestChanged --> AffectsContainers{"Does it change the containers?"}
     AffectsContainers -- Yes --> TestContainers["pnpm test:containers"]
     AffectsContainers -- No --> FormChange{"Does it change a form's behaviour?"}

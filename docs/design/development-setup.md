@@ -305,7 +305,7 @@ See [Releases](#releases) for the steps.
   - After pulling changes that update one of those images or the database image's Dockerfile, which offline can't fetch or build.
   - Before a long time offline, since offline scans find only what was known on the day they were prepared.
 - **What `--offline` leaves out:** `pnpm check --offline` leaves out the Renovate settings, and runs `pnpm security --offline`, which skips the dependency audit and the image scans and runs every other scanner without network access. Its summary names what it skipped. `pnpm check:push --offline` leaves no job out, since none needs the internet.
-- **Other commands:** without the internet, the database tests can't fetch the day's security fixes for their image. `pnpm check --offline` and `pnpm check:push --offline` build it with the fixes `pnpm offline:prepare` fetched; for other commands, such as `pnpm test` or `pnpm dev`, set `FATHOM_OFFLINE=1`, which does the same once that copy has been prepared.
+- **Other commands:** without the internet, the database tests can't fetch the day's security fixes for their image. `pnpm check --offline` and `pnpm check:push --offline` build it with the fixes `pnpm offline:prepare` fetched; for other commands, such as `pnpm test:changed`, `pnpm test` or `pnpm dev`, set `FATHOM_OFFLINE=1`, which does the same once that copy has been prepared.
 - **Before a merge:** a branch checked offline still needs the Check workflow's full check, which refuses `--offline`, to pass on its pull request, as [Rulesets](#rulesets) sets out.
 
 ## Fictional Data

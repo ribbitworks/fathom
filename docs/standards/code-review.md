@@ -147,7 +147,7 @@ Every source code file, in any language, starts with a header, after any line th
 - No repeated queries inside loops; related data is fetched in batches, with no request for each row.
 - **Drawing tables:** a table draws thousands of cells, so a small cost in each is a slow page. These are findings, HIGH in the shared table or a page's first drawing:
   - **Repeated work:** work done for each cell or row on every draw that could be done once, such as building an `Intl` formatter or searching a list.
-  - **New values:** an object, array or function made on every draw and given to a memoised component or a hook's dependencies, which undoes the memoising.
+  - **New values:** an object, array or function made on every draw and given to a memoized component or a hook's dependencies, which undoes the memoizing.
   - **Whole redraws:** a whole table drawn again for a change to one row, a menu or a panel.
 - Long-running work does not block the user interface, and shows progress.
 - Concurrency and isolation are explicit; do not assume an isolation the language or framework does not guarantee.
