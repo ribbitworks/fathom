@@ -189,7 +189,7 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
     - Four rows are shown, each with a tick box:
       - `Harbour team`, with **Type** "Feature team" and **Made by** "Dara Finch as Feature Lead"
       - `Tide team`, with **Type** "Feature team" and **Made by** "Ada Quill as Engineering Manager"
-      - One whose **Record** starts "Fictional Spring in", with **Type** "Release", and `Fictional Harbour Bid`, with **Type** "Proposal", each with **Made by** "Priya Lund as Product Manager"
+      - "Fictional Spring in Fictional Mainline", with **Type** "Release", and `Fictional Harbour Bid`, with **Type** "Proposal", each with **Made by** "Priya Lund as Product Manager"
   - **Notes:**
 
 - [ ] `5F2E` Tick the tick box before **Record** in the table's header.
