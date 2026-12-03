@@ -3,12 +3,13 @@
 // The question publishing asks when someone else changed some of the changes since: both sides of
 // each, to keep one, the changes given up, and those published with them.
 
-import type {
-  BlindField,
-  DraftsAsked,
-  PrivateConflict,
-  Resolution,
-  Unpublished,
+import {
+  type BlindField,
+  type DraftsAsked,
+  type PrivateConflict,
+  type Resolution,
+  resolutionKey,
+  type Unpublished,
 } from "@fathom/shared";
 import { Modal, SegmentedControl, Stack, Text } from "@mantine/core";
 import { useState } from "react";
@@ -19,12 +20,11 @@ import { PhraseText } from "./phrase.tsx";
 import {
   alsoPublished,
   changedSince,
-  clashKey,
   clashName,
   clashWas,
   givenUpLines,
   type Kept,
-  keptAgain,
+  askedAgain,
   resolutionsOf,
   type Side,
   sideAction,
@@ -33,7 +33,11 @@ import {
   stillToChoose,
 } from "./publish-conflicts.ts";
 import { DraftedItem, MarkedItem } from "./status-mark.tsx";
-import { changeCount, changeWords } from "./unpublished-words.ts";
+import {
+  changeCount,
+  changeWords,
+  couldNotPublish,
+} from "./unpublished-words.ts";
 
 // What publishing was refused for: the changes asked for, or every one, those going, those someone
 // else changed since, and those it gives up.
@@ -183,9 +187,9 @@ function PublishConflictsModal({
             <Text fz="sm">{changedSince(clashing.clashes)}</Text>
             {clashing.clashes.map((clash) => (
               <ClashChoice
-                key={clashKey(clash)}
+                key={resolutionKey(clash)}
                 clash={clash}
-                kept={kept.get(clashKey(clash))}
+                kept={kept.get(resolutionKey(clash))}
                 onKeep={(side) => {
                   onKeep(clash, side);
                 }}
@@ -215,7 +219,7 @@ function PublishConflictsModal({
               pending={pending}
               label={`Publish ${total}`}
               onCancel={onCancel}
-              failure="Fathom could not publish the changes."
+              failure={couldNotPublish}
               turnedOff={stillToChoose(clashing.clashes, kept)}
             />
           </Stack>
@@ -227,15 +231,9 @@ function PublishConflictsModal({
 
 // The question's own state: what it asks about and the sides kept so far. Asking again keeps the
 // sides still standing. Where the question opens from another, such as a record's Publish draft…,
-// that one closes. Focus goes back where the caller says once it is cancelled, since it opens after
+// onAsk closes that one. Focus goes back where the caller says once it is cancelled, since it opens after
 // the request, by when the button that sent it was busy and lost focus.
-export function usePublishQuestion({
-  onAsk,
-  focusBack,
-}: {
-  onAsk?: (() => void) | undefined;
-  focusBack?: (() => void) | undefined;
-} = {}) {
+export function usePublishQuestion(onAsk?: () => void) {
   const asking = useDialogState<Clashing>();
   const [kept, setKept] = useState<Kept>(new Map());
   const forgetKept = () => {
@@ -243,9 +241,17 @@ export function usePublishQuestion({
   };
   return {
     opened: asking.opened,
-    ask: (clashing: Clashing) => {
-      setKept(keptAgain(kept, asking.dialog?.clashes ?? [], clashing.clashes));
-      asking.open(clashing, focusBack);
+    ask: (clashing: Clashing, focusBack?: () => void) => {
+      const again = askedAgain(
+        kept,
+        asking.dialog?.clashes ?? [],
+        clashing.clashes,
+      );
+      const next = { ...clashing, clashes: again.clashes };
+      setKept(again.kept);
+      // Asked again, it stays open, keeping where focus goes back to.
+      if (asking.opened) asking.next(next);
+      else asking.open(next, focusBack);
       onAsk?.();
     },
     // Closes the question once its changes are published, leaving focus to what they changed.
@@ -272,7 +278,7 @@ export function usePublishQuestion({
         clashing={asking.dialog}
         kept={kept}
         onKeep={(clash, side) => {
-          setKept(new Map(kept).set(clashKey(clash), side));
+          setKept(new Map(kept).set(resolutionKey(clash), side));
         }}
         pending={pending}
         error={error}

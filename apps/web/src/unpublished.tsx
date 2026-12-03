@@ -7,7 +7,6 @@ import {
   type DraftsAsked,
   privateConflictsSchema,
   type Resolution,
-  type Unpublished,
   unpublishedDoneSchema,
   unpublishedPublishedSchema,
   unpublishedSchema,
@@ -28,17 +27,18 @@ import {
   sendJsonFor,
 } from "./api.ts";
 import { AppMenu } from "./app-menu.tsx";
-import { focusOn, useDialogState } from "./dialog-actions.tsx";
+import { useDialogState } from "./dialog-actions.tsx";
+import { focusSoon } from "./focus.ts";
 import { MenuTitle, UnpublishedNote } from "./draft-details.tsx";
 import { notifyFailure, notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
 import { PhraseText } from "./phrase.tsx";
 import { usePublishQuestion } from "./publish-conflicts-dialog.tsx";
 import { MoreButton } from "./row-controls.tsx";
-import { askedAmong, publishedAlong } from "./unpublished-links.ts";
 import {
   changeCount,
   changeWords,
+  couldNotPublish,
   publishedWords,
 } from "./unpublished-words.ts";
 
@@ -55,6 +55,8 @@ const named = 10;
 interface Publishing {
   drafts: DraftsAsked | undefined;
   resolutions: Resolution[];
+  // Where focus goes once a question about those values is cancelled, or where it was.
+  focusBack?: (() => void) | undefined;
 }
 
 // The values someone else changed since that a refusal to publish names, or nothing for any other
@@ -65,35 +67,21 @@ function clashesIn(error: Error) {
   return refusal.success ? refusal.data : undefined;
 }
 
-// The changes a publish takes: those asked for, with those that go with them, or every one.
-const goingWith = (
-  changes: Unpublished["changes"],
-  drafts: DraftsAsked | undefined,
-) =>
-  drafts === undefined
-    ? changes
-    : [...askedAmong(changes, drafts), ...publishedAlong(changes, drafts)];
-
 // Publishing and discarding the user's changes: every one, or those chosen, with those that go with
 // them, which the server adds. Each says how many it took in a notification, and publishing how
 // many it left for another role. Where someone else changed some of them since, publishing asks
 // which value to keep of each, in a question the caller shows.
-export function useUnpublishedActions(
-  onDone: () => void,
-  asking: Parameters<typeof usePublishQuestion>[0] = {},
-) {
+export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
   const queryClient = useQueryClient();
-  const clashQuestion = usePublishQuestion(asking);
+  const clashQuestion = usePublishQuestion(onAsk);
   const finished = async (notify: () => void) => {
     clashQuestion.finish();
     onDone();
     notify();
     await queryClient.invalidateQueries();
   };
-  const couldNotPublish = (error: unknown) => {
-    notifyFailure(
-      describeProblem(error, "Fathom could not publish the changes."),
-    );
+  const notPublished = (error: unknown) => {
+    notifyFailure(describeProblem(error, couldNotPublish));
   };
   const asked = (drafts?: DraftsAsked) =>
     drafts === undefined ? {} : { drafts };
@@ -115,29 +103,33 @@ export function useUnpublishedActions(
           publishedWords(result),
         );
       }),
-    onError: async (error, { drafts }) => {
+    onError: async (error, { drafts, focusBack }) => {
       const clashing = clashesIn(error);
       if (clashing === undefined) {
         // A failure while asking shows in the question, which stays open.
-        if (!clashQuestion.opened) couldNotPublish(error);
+        if (!clashQuestion.opened) notPublished(error);
         return;
       }
       try {
         const { changes } = await queryClient.query(unpublishedQuery);
-        clashQuestion.ask({
-          drafts,
-          going: goingWith(changes, drafts),
-          clashes: clashing.conflicts,
-          givenUp: clashing.givenUp ?? [],
-        });
+        const going = new Set(clashing.going);
+        clashQuestion.ask(
+          {
+            drafts,
+            going: changes.filter(({ key }) => going.has(key)),
+            clashes: clashing.conflicts,
+            givenUp: clashing.givenUp ?? [],
+          },
+          focusBack,
+        );
       } catch (failure: unknown) {
-        couldNotPublish(failure);
+        notPublished(failure);
       }
     },
   });
   const publish = {
-    mutate: (drafts?: DraftsAsked) => {
-      publishing.mutate({ drafts, resolutions: [] });
+    mutate: (drafts?: DraftsAsked, focusBack?: () => void) => {
+      publishing.mutate({ drafts, resolutions: [], focusBack });
     },
     isPending: publishing.isPending,
   };
@@ -233,7 +225,6 @@ export function UnpublishedControl() {
   const menuId = useId();
   const { publish, discard, busy, question } = useUnpublishedActions(
     discarding.finish,
-    { focusBack: focusOn(publishId) },
   );
   const changes = unpublished.data?.changes ?? [];
   if (changes.length === 0) return null;
@@ -246,7 +237,9 @@ export function UnpublishedControl() {
         loading={publish.isPending}
         disabled={discard.isPending}
         onClick={() => {
-          publish.mutate(undefined);
+          publish.mutate(undefined, () => {
+            focusSoon(publishId);
+          });
         }}
       >
         Publish {total}
@@ -284,7 +277,9 @@ export function UnpublishedControl() {
           <Menu.Item
             color="red"
             onClick={() => {
-              discarding.open(true, focusOn(menuId));
+              discarding.open(true, () => {
+                focusSoon(menuId);
+              });
             }}
           >
             Discard all…

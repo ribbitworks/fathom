@@ -45,15 +45,23 @@ import {
 } from "./private-versions.ts";
 import { changeKey } from "./unpublished-uses.ts";
 
-// The refusal answers each clash with no side kept, so the page can show both and ask, and what it
-// would give up.
+// The refusal answers each clash with no side kept, so the page can show both and ask, the changes
+// that would publish, and what they would give up.
 class PrivateConflictsError extends RequestError {
-  constructor(conflicts: PrivateConflict[], givenUp: BlindField[]) {
+  constructor(
+    conflicts: PrivateConflict[],
+    going: string[],
+    givenUp: BlindField[],
+  ) {
     super(
       409,
       "Someone else changed some of these since they were made; choose which to keep, then publish again",
       {
-        details: { conflicts, ...(givenUp.length > 0 ? { givenUp } : {}) },
+        details: {
+          conflicts,
+          going,
+          ...(givenUp.length > 0 ? { givenUp } : {}),
+        },
       },
     );
   }
@@ -276,6 +284,9 @@ export async function withValuesKept(
     .filter(asShown.blind)
     .map((each) => blindField(each, subjectOf(versions, each.row, actor)));
   if (going.unresolved.length > 0) {
+    const wholeGivenUp = new Set(
+      blind.filter(({ field }) => field === undefined).map(changeKey),
+    );
     const { unresolved } = going;
     const makers = await publishedMakers(transaction, unresolved, actor, shows);
     const began = await beganAt(
@@ -302,6 +313,7 @@ export async function withValuesKept(
           asShown.token(each),
         );
       }),
+      rows.map(changeKey).filter((key) => !wholeGivenUp.has(key)),
       blind,
     );
   }

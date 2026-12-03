@@ -10,6 +10,7 @@ import {
   draftKey,
   type PrivateConflict,
   type Resolution,
+  resolutionKey,
   type Unpublished,
 } from "@fathom/shared";
 import { fieldName, valueText } from "./changes.ts";
@@ -17,34 +18,26 @@ import { count } from "./numbers.ts";
 
 export type Side = "mine" | "theirs";
 
-// Which side is kept of each clash chosen so far, by clashKey.
+// Which side is kept of each clash chosen so far, by resolutionKey.
 export type Kept = ReadonlyMap<string, Side>;
 
-// A clash's place among the others: its record, and its field, if any.
-export const clashKey = ({
-  recordType,
-  recordId,
-  field,
-}: Pick<PrivateConflict, "recordType" | "recordId" | "field">): string =>
-  JSON.stringify([recordType, recordId, field ?? null]);
-
-// The sides kept that still stand when the server asks again: those of clashes whose other side is
-// as it was shown, since one changed again is chosen again.
-export function keptAgain(
+// What to ask once the server asks again, which it does only about clashes with no side kept that
+// still holds: those, chosen again, with the clashes answered before, whose sides are sent again.
+export function askedAgain(
   kept: Kept,
   shown: readonly PrivateConflict[],
   asked: readonly PrivateConflict[],
-): Map<string, Side> {
-  const tokens = new Map(shown.map((clash) => [clashKey(clash), clash.token]));
-  return new Map(
-    asked.flatMap((clash): [string, Side][] => {
-      const key = clashKey(clash);
-      const side = kept.get(key);
-      return side !== undefined && tokens.get(key) === clash.token
-        ? [[key, side]]
-        : [];
-    }),
-  );
+): { clashes: PrivateConflict[]; kept: Kept } {
+  const again = new Map(asked.map((clash) => [resolutionKey(clash), clash]));
+  const before = shown.filter((clash) => kept.has(resolutionKey(clash)));
+  const stillShown = new Set(before.map(resolutionKey));
+  return {
+    clashes: [
+      ...before.map((clash) => again.get(resolutionKey(clash)) ?? clash),
+      ...asked.filter((clash) => !stillShown.has(resolutionKey(clash))),
+    ],
+    kept: new Map([...kept].filter(([key]) => !again.has(key))),
+  };
 }
 
 // What publishing sends for the sides kept.
@@ -53,7 +46,7 @@ export const resolutionsOf = (
   kept: Kept,
 ): Resolution[] =>
   clashes.flatMap((clash) => {
-    const keep = kept.get(clashKey(clash));
+    const keep = kept.get(resolutionKey(clash));
     return keep === undefined
       ? []
       : [
@@ -155,7 +148,7 @@ export function stillToChoose(
   clashes: readonly PrivateConflict[],
   kept: Kept,
 ): string | undefined {
-  const open = clashes.filter((clash) => !kept.has(clashKey(clash)));
+  const open = clashes.filter((clash) => !kept.has(resolutionKey(clash)));
   const [only] = open;
   if (only === undefined) return undefined;
   const name = clashName(only);

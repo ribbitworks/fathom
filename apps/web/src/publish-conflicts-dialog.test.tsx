@@ -70,6 +70,7 @@ const refused = (details: object) => () =>
     {
       error:
         "Someone else changed some of these since they were made; choose which to keep, then publish again",
+      going: ["person kai", "person noor"],
       ...details,
     },
     { status: 409 },
@@ -175,9 +176,11 @@ describe("publishing over a value someone else changed since", () => {
       subject: "Lee Park",
       token: "t3",
     };
-    const { dialog } = await publishing([
+    const { fetch, dialog } = await publishing([
       refused({ conflicts: [clash, other] }),
-      refused({ conflicts: [{ ...clash, token: "t2" }, other] }),
+      // The server asks only about what has no side kept that still holds
+      refused({ conflicts: [{ ...clash, token: "t2" }] }),
+      published,
     ]);
     await userEvent.click(
       within(
@@ -202,6 +205,27 @@ describe("publishing over a value someone else changed since", () => {
         within(dialog).getByRole("radiogroup", { name: "Site of Lee Park" }),
       ).getByRole("radio", { name: /Porto/u }),
     ).toHaveProperty("checked", true);
+
+    // Then both sides are sent once the changed one is chosen again
+    await userEvent.click(
+      within(
+        within(dialog).getByRole("radiogroup", {
+          name: "Site of Kai Lindqvist",
+        }),
+      ).getByText("Lisbon"),
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Publish 2 changes" }),
+    );
+    expect(await screen.findByText("Published 2 changes.")).toBeDefined();
+    expect(
+      bodyOf(fetch, "POST", "/api/unpublished/publish").at(-1),
+    ).toMatchObject({
+      resolutions: [
+        { recordId: "kai", keep: "mine", token: "t2" },
+        { recordId: "lee", keep: "theirs", token: "t3" },
+      ],
+    });
   });
 
   it("names the changes given up, and cancels keeping everything", async () => {

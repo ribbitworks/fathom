@@ -6,7 +6,7 @@
 import type { DraftsAsked, Unpublished } from "@fathom/shared";
 import { Modal, Stack, Text } from "@mantine/core";
 import { useQueryClient } from "@tanstack/react-query";
-import { type ReactNode, createContext, useContext, useRef } from "react";
+import { type ReactNode, createContext, useContext } from "react";
 import { useSteady } from "./steady.ts";
 import { describeProblem } from "./api.ts";
 import { CountedList } from "./counted-list.tsx";
@@ -14,7 +14,11 @@ import { DialogActions, useDialogState } from "./dialog-actions.tsx";
 import { notifyFailure } from "./notices.tsx";
 import { PhraseText } from "./phrase.tsx";
 import { unpublishedQuery, useUnpublishedActions } from "./unpublished.tsx";
-import { changeCount, changeWords } from "./unpublished-words.ts";
+import {
+  changeCount,
+  changeWords,
+  couldNotPublish,
+} from "./unpublished-words.ts";
 import { askedAmong, publishedAlong } from "./unpublished-links.ts";
 
 // Publishes the draft asked for, with those that go with it. Where it asks first, focus goes back
@@ -26,12 +30,11 @@ const PublishDraftContext = createContext<PublishDraft | undefined>(undefined);
 // How the user's own draft is published from a record's menu, or none where it can't be.
 export const usePublishDraft = () => useContext(PublishDraftContext);
 
-const couldNotPublish = "Fathom could not publish the changes.";
-
 interface Asking {
   asked: DraftsAsked;
   chosen: Unpublished["changes"];
   along: Unpublished["changes"];
+  focusBack: (() => void) | undefined;
 }
 
 const named = (changes: Unpublished["changes"]) =>
@@ -50,22 +53,18 @@ export function PublishDraftProvider({
 }) {
   const queryClient = useQueryClient();
   const question = useDialogState<Asking>();
-  // Where focus goes once a question about values someone else changed since is cancelled, as for
-  // the question naming the changes that go along.
-  const focusAfter = useRef<(() => void) | undefined>(undefined);
   const { publish, question: clashQuestion } = useUnpublishedActions(
     question.close,
-    { onAsk: question.finish, focusBack: () => focusAfter.current?.() },
+    question.finish,
   );
   const publishing: PublishDraft = (asked, focusBack) => {
-    focusAfter.current = focusBack;
     queryClient.query(unpublishedQuery).then(
       ({ changes }) => {
         const along = publishedAlong(changes, asked);
-        if (along.length === 0) publish.mutate(asked);
+        if (along.length === 0) publish.mutate(asked, focusBack);
         else
           question.open(
-            { asked, chosen: askedAmong(changes, asked), along },
+            { asked, chosen: askedAmong(changes, asked), along, focusBack },
             focusBack,
           );
       },
@@ -97,7 +96,7 @@ export function PublishDraftProvider({
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
-              publish.mutate(asking.asked);
+              publish.mutate(asking.asked, asking.focusBack);
             }}
           >
             <Stack gap="md">
