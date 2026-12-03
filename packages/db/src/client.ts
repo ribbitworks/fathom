@@ -15,6 +15,12 @@ function logIdleConnectionError(error: Error): void {
   );
 }
 
+// Pages are mostly opened now and then, and a new connection slows each one noticeably.
+const idleTimeoutMillis = 10 * 60_000;
+
+// Finds a connection lost without notice before a page uses it.
+const keepAliveInitialDelayMillis = 10_000;
+
 // An idle connection can fail, for example when the database restarts. Without a handler for that,
 // the error would end the process.
 export function createPool(
@@ -27,6 +33,9 @@ export function createPool(
     database: config.database,
     user: config.user,
     password: config.password,
+    idleTimeoutMillis,
+    keepAlive: true,
+    keepAliveInitialDelayMillis,
   });
   pool.on("error", onIdleConnectionError);
   return pool;
