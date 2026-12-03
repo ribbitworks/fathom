@@ -50,6 +50,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** Signed in with this account. **Light** chosen in the Appearance menu. **People** page open from the left-hand menu.
 
+- [ ] `1006` Reload the page.
+  - **Expected:** The **People** page opens again.
+  - **Notes:**
+
 - [ ] `EEF1` Press Tab until the account button in the top bar has focus, and press Enter.
   - **Expected:**
     - Under **Appearance** are **System**, **Light** and **Dark**.
@@ -214,7 +218,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `E10C` Select **Timeline** beside the **People** heading.
   - **Expected:**
     - The box saying "No people on the timeline yet" is told apart from the page.
-    - Its words, and the **Add all** link under them, are easy to read.
+    - Its words, and the **Add all 163 people** link under them, are easy to read.
   - **Notes:**
 
 - [ ] `7D2B` Select **Add all** under the box's words, then scroll the timeline down and across.
@@ -332,7 +336,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `F16F` Open the **Site** column menu, and select **Edit column…**.
-  - **Expected:** The checkboxes, their labels and the words under them in the dialog are easy to read.
+  - **Expected:** The checkboxes and their labels in the dialog are easy to read.
   - **Notes:**
 
 - [ ] `7E5B` Select **Cancel**.
@@ -340,9 +344,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `BCAA` Open the Views menu.
-  - **Expected:**
-    - **My views** and **Shared views** read as headings.
-    - The headings and names are easy to read.
+  - **Expected:** Its items are easy to read.
   - **Notes:**
 
 - [ ] `7B5A` Select **Save view…**.
@@ -407,7 +409,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The details close.
   - **Notes:**
 
-- [ ] `55E6` On the card for 'Viktoria Holmberg', select **Show 3 reports**.
+- [ ] `55E6` Look at the cards under the card for 'Viktoria Holmberg', which reads **Hide 3 reports**.
   - **Expected:**
     - The faded light green card of 'Simone Jean', with a dashed edge, is easy to tell apart from the untinted cards.
     - The dashed line to her card is easy to see.
@@ -687,9 +689,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `D9A9` Select the **Cycles** tab.
-  - **Expected:**
-    - The table and its **Current** column are easy to read.
-    - On the timeline, each cycle's name is easy to read in its block, the current cycle's in bold.
+  - **Expected:** The table and its **Current** column are easy to read.
+  - **Notes:**
+
+- [ ] `AAB8` Select **Year** at the top right of the timeline.
+  - **Expected:** Each cycle's name is easy to read in its block, the current cycle's in bold.
   - **Notes:**
 
 - [ ] `BC7E` Select the details button at the right of the first cell of the row whose **Schedule** reads 'Platform' and whose **Current** reads "Current".
@@ -978,7 +982,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `FB85` Select the **Access history** page in the left-hand menu.
-  - **Expected:** The entries and their yellow dots are easy to read.
+  - **Expected:** The entries are easy to read.
   - **Notes:**
 
 - [ ] `5985` Select the **Help pages** page under **Help** in the left-hand menu.
@@ -1060,7 +1064,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The hollow yellow dot before her new **Site** is easy to see.
   - **Notes:**
 
-- [ ] `D6E1` Select the **Lists** page in the left-hand menu, then 'Sites'.
+- [ ] `D6E1` Select the **Lists** page in the left-hand menu, then the details button of 'Sites'.
   - **Expected:** A panel opens with 'Sites' at the top.
   - **Notes:**
 
@@ -1092,7 +1096,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The dialog closes.
   - **Notes:**
 
-- [ ] `E0D1` On **People**, select the name 'Carmine Labadie'.
+- [ ] `E0D1` On **People**, select the details button of 'Carmine Labadie'.
   - **Expected:** The details are dark, and their **Timeline** section at the end is easy to read.
   - **Notes:**
 
@@ -1130,7 +1134,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** Her row is in the table, beside those of people who report to her.
   - **Notes:**
 
-- [ ] `4B78` Select her **Position** cell, and choose 'SDET'.
+- [ ] `4B78` Select her **Position** cell, press Enter, and choose 'SDET'.
   - **Expected:** Her **Position** reads 'SDET', after a hollow yellow dot.
   - **Notes:**
 

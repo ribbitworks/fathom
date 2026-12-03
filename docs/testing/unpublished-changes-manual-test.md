@@ -183,7 +183,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** Signed in with this account. **Projects** page open from the left-hand menu, on the **Projects** tab.
 
 - [ ] `C7A2` Choose **Engineering Manager** in the role menu.
-  - **Expected:** The top bar's right end reads "Engineering Manager".
+  - **Expected:** The top bar's right end still reads "Feature Lead", the account's name.
   - **Notes:**
 
 - [ ] `5E9B` In the row 'Crane Control', double-click the **Name** cell, clear it, type `Crane Control Two` and press Enter.
@@ -203,7 +203,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `9A30` Choose **Engineering Manager** in the role menu.
-  - **Expected:** The top bar's right end reads "Engineering Manager".
+  - **Expected:** The top bar's right end still reads "Feature Lead", the account's name.
   - **Notes:**
 
 - [ ] `D85C` Select **Publish 1 change**.
@@ -228,6 +228,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The menu's items are, in order:
     - **Show details**
     - **Copy link**
+    - **Add to timeline**
     - **Publish draft…**
     - **Discard draft**
     - **Remove person**

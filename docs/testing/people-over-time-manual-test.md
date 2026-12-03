@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/people-page.tsx", "apps/web/src/people-actions.ts", "apps/web/src/people-grid.tsx", "apps/web/src/person-panel.tsx", "apps/web/src/date-control.tsx", "apps/server/src/data/people.ts", "apps/server/src/data/people-reads.ts", "apps/server/src/data/people-table-reads.ts", "apps/server/src/data/person-fields.ts", "packages/seed/src/**", "packages/fixtures/src/**", "apps/web/src/person-timeline.tsx", "apps/web/src/record-timeline.tsx", "apps/server/src/data/person-timeline.ts"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/org-chart-manual-test.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: People Over Time
@@ -65,7 +65,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The table shows without a loading spinner taking its place.
   - **Notes:**
 
-- [ ] `E8A0` Type `Holmberg` in the search box.
+- [ ] `E8A0` Type `E10001` in the search box.
   - **Expected:** One row shows, 'Viktoria Holmberg', whose **State** reads **Hired**.
   - **Notes:**
 
@@ -119,7 +119,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **People** page open, showing today.
 
-- [ ] `4566` Type `Holmberg` in the search box.
+- [ ] `4566` Type `E10001` in the search box.
   - **Expected:** One row shows, 'Viktoria Holmberg', whose **State** reads **Left**.
   - **Notes:**
 
@@ -212,7 +212,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** One row shows, 'Carmine Labadie'.
   - **Notes:**
 
-- [ ] `D9D4` Select the name 'Carmine Labadie'.
+- [ ] `D9D4` Select the details button of 'Carmine Labadie'.
   - **Expected:** The details open beside the table.
   - **Notes:**
 
@@ -248,11 +248,11 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The **Date** box shows the first day of last month.
   - **Notes:**
 
-- [ ] `0055` Clear the search box, and type `Holmberg`.
+- [ ] `0055` Clear the search box, and type `E10001`.
   - **Expected:** One row shows, 'Viktoria Holmberg'.
   - **Notes:**
 
-- [ ] `51A7` Select the name 'Viktoria Holmberg'.
+- [ ] `51A7` Select the details button of 'Viktoria Holmberg'.
   - **Expected:** The details open beside the table.
   - **Notes:**
 

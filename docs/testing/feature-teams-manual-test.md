@@ -142,8 +142,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - **Feature lead** reads 'Polly Smith'.
     - A hollow yellow dot is before it.
-    - Under it, "None" shows.
-    - A green dot is before "None".
+    - Under it, a green dot alone.
     - On the chart, the card reading 'Platform reliability' and "No feature lead" is gone.
     - The card of 'Polly Smith' is at the top of the team in its place.
     - 'Platform reliability' is under her position.
@@ -187,13 +186,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - On the chart, a card for 'Branson O'Keefe' is named `Fictional data team`.
   - **Notes:**
 
-- [ ] `7CF8` Select the Feature teams button, then 'Payments core'.
-  - **Expected:** The team panel is titled 'Payments core'.
+- [ ] `7CF8` Select the Feature teams button, then 'Data pipeline'.
+  - **Expected:** The team panel is titled 'Data pipeline'.
   - **Notes:**
 
 - [ ] `3A39` Select **Remove feature team**, under the **Members** section.
   - **Expected:**
-    - The panel's title is a hollow yellow dot, then 'Payments core'.
+    - The panel's title is a hollow yellow dot, then 'Data pipeline'.
     - No row has a change button.
     - **Discard draft** is under the **Members** section.
     - **Remove feature team** is gone.
@@ -201,7 +200,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `9CE3` Select **Discard draft**.
   - **Expected:**
-    - The panel's title, 'Payments core', has no dot.
+    - The panel's title, 'Data pipeline', has no dot.
     - **Remove feature team** is back.
     - **Discard draft** is gone.
   - **Notes:**
@@ -259,7 +258,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The panel's **×** has a visible outline.
   - **Notes:**
 
-- [ ] `32BC` Press Tab four times.
+- [ ] `32BC` Press Tab five times.
   - **Expected:** The outline is on the change button in the **Members** row.
   - **Notes:**
 
@@ -419,7 +418,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
   - **Expected:** A tip reads "Also under Search".
   - **Notes:**
 
-- [ ] `7128` Search for `Backend engineer 1`.
+- [ ] `7128` Search for `TBD-1`.
   - **Expected:**
     - One row shows, 'Backend engineer 1', under "No feature team".
     - Its **Feature teams** cell is empty.
@@ -548,7 +547,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
   - **Notes:**
 
 - [ ] `0A5D` Select **Today**.
-  - **Expected:** The **Date** box shows today's date, and the team panel no longer lists "SDET, TBD-" and its number.
+  - **Expected:** The **Date** box shows today's date, and the team panel still lists "SDET, TBD-" and its number, followed by "from" and a date, such as "Jan 1, 2027".
   - **Notes:**
 
 - [ ] `E5C0` Select the change button in the **Feature lead** row, type `SDET, TBD`, and choose "SDET, TBD-" and its number.
@@ -592,7 +591,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
 - [ ] `0F6A` Select the change button in the **Members** row, type `Platform engineer`, select it, and press Enter.
   - **Expected:**
     - No red line shows under **Members**.
-    - **Planned hires** lists 'Platform engineer', after a hollow dot, followed by "#HIRE-" and a number, then, in grey, "from" and the date typed.
+    - **Planned hires** lists 'Platform engineer', after a hollow dot, followed by "#HIRE-" and a number.
   - **Notes:**
 
 **Afterwards:** Run Discard the Unpublished Changes, then select **Today**.

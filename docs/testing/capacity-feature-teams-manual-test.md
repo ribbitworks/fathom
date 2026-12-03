@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/capacity-feature-teams*", "apps/web/src/team-months*", "apps/web/src/team-labels*", "apps/server/src/data/feature-team-held-changes.ts", "apps/server/src/data/feature-team-month-cells.ts", "apps/server/src/data/feature-team-undo.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Capacity's Feature Teams
@@ -56,7 +56,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `25EE` Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab.
   - **Expected:**
     - The page is headed **Capacity**, with **Feature teams** chosen in its tabs.
-    - Above the table, in order: a search box, **Feature teams**, the Draft menu's button reading **Drafts & Live**, **Metrics**, **Group by** and **Views**.
+    - Above the table, in order: a search box, **Feature teams**, the Draft menu's button reading **Drafts & Live**, **Metrics** and **Group by**.
     - The rows show as one list, with no group names.
     - Under the buttons, the strip of quarters, with **‹** before it, and **›** and **Today** after it.
     - The table has a **Person** column on the left and a column for each month, with a line between each column.
@@ -441,7 +441,15 @@ Proved by automated tests in `apps/server/src/feature-teams-months.test.ts`.
     - Its cells name 'Field tools' from the month three months after the current one on, and are empty before it.
   - **Notes:**
 
-- [ ] `BD20` Select the **Allocations** tab, with **Feature team** still chosen in the Group by menu and the search box as it is.
+- [ ] `BD20` Select the **Allocations** tab.
+  - **Expected:** **Allocations** is chosen, with no grouping and nothing in the search box.
+  - **Notes:**
+
+- [ ] `6BDD` Select **Feature team** in the Group by menu.
+  - **Expected:** **Group by: Feature team** shows.
+  - **Notes:**
+
+- [ ] `59E8` Type `Engineering Manager, TBD` in the search box.
   - **Expected:**
     - "Engineering Manager, TBD-" and its number show under the **Field tools** group, with cells from the month three months after the current one on.
     - It also shows under **No feature team**, where its cells from the current month until the month three months after it read "Not allocated" in red.

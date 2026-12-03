@@ -284,6 +284,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The side panel opens, headed with that card's name.
   - **Notes:**
 
+- [ ] `8D08` Press Esc.
+  - **Expected:** The side panel closes.
+  - **Notes:**
+
 - [ ] `7C54` Press Tab.
   - **Expected:** The focus leaves the board, on to the browser's own controls, such as its address bar.
   - **Notes:**

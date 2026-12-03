@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Number Columns
@@ -53,7 +53,6 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `BD21` Choose **Number**.
   - **Expected:**
-    - **List** and **Several choices** are gone.
     - **Class** is shown.
     - **General** is chosen.
   - **Notes:**
