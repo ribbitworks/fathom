@@ -134,6 +134,7 @@ async function askedValues(
     known,
     request,
     current,
+    current,
   );
 }
 

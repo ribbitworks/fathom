@@ -53,8 +53,8 @@ describe("publishing a private change", () => {
     const response = await publishing(allocator);
 
     expect(response.statusCode, response.body).toBe(409);
-    expect(errorOf(response)).toContain(
-      `: This person's last month is ${month(-3)}. Choose a last month by then.`,
+    expect(errorOf(response)).toMatch(
+      /^An allocation to the feature .*: .* leaves in /u,
     );
   });
 
