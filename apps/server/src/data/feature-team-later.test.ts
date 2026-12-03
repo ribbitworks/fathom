@@ -6,6 +6,7 @@
 import { describe, expect, it } from "vitest";
 import {
   changeAsToday,
+  datedPart,
   overDated,
   peopleDaysOf,
   withOwnDays,
@@ -166,6 +167,51 @@ describe("a change to a team as it stands today", () => {
     };
 
     expect(changeAsToday(change, today)).toBe(change);
+  });
+});
+
+describe("what a discard leaves, by someone not told of people's days", () => {
+  const live = { name: "Team", members: ["ana", "ben"], leadId: "ana" };
+
+  it("is who the draft moves from a day, and nothing else it changes", () => {
+    const team = {
+      name: "Renamed",
+      members: ["ana", "cal", "today"],
+      leadId: "today",
+      memberFrom: { cal: "2027-02-01", ben: "2027-03-01" },
+    };
+
+    expect(datedPart(live, team)).toEqual({
+      ...live,
+      members: ["ana", "cal"],
+      memberFrom: team.memberFrom,
+    });
+  });
+
+  it.each([
+    ["a lead from a day", "ben", { ben: "2027-02-01" }],
+    ["no lead from a day", null, { ana: "2027-02-01" }],
+  ])("is %s", (_, leadId, leadFrom) => {
+    expect(datedPart(live, { ...live, leadId, leadFrom })).toEqual({
+      ...live,
+      leadId,
+      leadFrom,
+    });
+  });
+
+  it("is no lead who would be on the team only by what is discarded", () => {
+    const team = {
+      ...live,
+      members: ["ana", "ben", "today"],
+      leadId: "today",
+      leadFrom: { today: "2027-02-01" },
+    };
+
+    expect(datedPart(live, team)).toEqual(live);
+  });
+
+  it("is the live team where the draft gives no days", () => {
+    expect(datedPart(live, { ...live, name: "Renamed" })).toEqual(live);
   });
 });
 
