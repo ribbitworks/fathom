@@ -279,6 +279,8 @@ export {
   chartLevelsSchema,
   type PlanMode,
   planModeSchema,
+  type TableMode,
+  tableModeSchema,
   sharesViews,
   allocationsViewChoices,
   cyclesViewChoices,

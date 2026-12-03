@@ -183,7 +183,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
     - **Drafts applied:** Everything as it will be once the waiting drafts are approved, without live rows or removed records, and with rejected drafts taken back, so the Rejected filter is unavailable.
     - **Live only:** Everything as it is now, read only, with the filter unavailable.
     - **Kept:** The filter and what to show are kept in the page address and in saved views.
-  - **Drafts page:** First in the sidebar's History section. The shared table, read only, a row for each draft the user sees, newest first, with its search, Metrics counting drafts, Group by with Then by, and Views with saved views, sharing as any table's do.
+  - **Drafts page:** First in the sidebar's History section. The shared table, read only, a row for each draft the user sees, newest first, with its search, Metrics counting drafts, Group by with Then by, and Views with saved views, sharing as any table's do. Table | Timeline follows its tabs, for its Date columns.
     - **Tabs:** Beside the heading, drawn as [The Page Heading](../standards/ui-conventions/pages-and-panels.md#the-page-heading) sets out and kept in the address and in saved views, each followed by how many drafts it holds, dimmed.
       - **To decide:** The drafts the role may decide now, for roles that approve.
       - **Not published:** The user's own changes, for roles that make drafts.
@@ -253,7 +253,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **A record's menu outside a table:** `RecordMenu` in `record-menu.tsx`, such as a milestone's in a project's details, offering Publish draft… where `usePublishDraft` in `publish-draft.tsx` gives it.
 - **An empty table's line:** `EmptyTableRow` in `empty-table.tsx`, with its words from `emptyTableWords`, in the shared table; its words and link alone, as an empty timeline shows them, are `EmptyLine` there.
 - **A diamond on a timeline:** `TimelineDiamond` in `timeline-diamond.tsx`, marking a single day, as a release's Ships on does.
-- **A table's timeline of dates:** `DatesTimeline` in `dates-timeline.tsx`, on the shared timeline: a row for each record put on it, its lane spanning its dates with a named diamond for each, crowded names lifted a line, a Live lane where a draft moves its dates, and each row's menu.
+- **A table's timeline of dates:** `DatesTimeline` in `dates-timeline.tsx`, on the shared timeline: a row for each record put on it, its lane spanning its dates with a named diamond for each, crowded names lifted a line, a Live lane where a draft moves its dates, and each row's menu. Every table page with a Date column the reader sees offers it through Table | Timeline on the title's line, as [A table's timeline](../standards/ui-conventions/dates-timelines-and-boards.md#timelines) sets out.
 - **A timeline row's name:** `TimelineRowName` in `timeline-row-name.tsx`, with its draft's marks, cut short with its whole name in its tip, as the schedules' and a table's timeline rows show it.
 - **Something that could not be loaded:** `LoadProblem` in `load-problem.tsx`.
 - **The buttons over a Name cell:** `RowControls` in `row-controls.tsx`, placed by `nameCellControls` in `row-menus.tsx` in the column its table names.

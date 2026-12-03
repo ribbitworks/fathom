@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-actions.ts", "apps/web/src/private-pages.ts"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/domain-model.md", "docs/help/private-pages.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 # Fathom: Mine and Private Pages
@@ -38,7 +38,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
 ## The Page
 
 - **Address:** `/mine/<page>`, keeping the table's view as every table's address does. An address naming no page the reader may read shows There is no page at this address, as a key's link to it reads Nothing found.
-- **Heading:** the private ring, then the page's name, with the Export icon and the page's ⋯ at the right. The ring's tip is read aloud before the name.
+- **Heading:** the private ring, then the page's name, Table | Timeline while the page has a Date column ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)), with the Export icon and the page's ⋯ at the right. The ring's tip is read aloud before the name.
 - **The page's ⋯:** Actions for and the page's name, holding Rename page…, Copy link, Copy key, then Remove page… in red, as [A page's ⋯](../../standards/ui-conventions/pages-and-panels.md#the-page-heading) sets out.
   - **Rename page…:** a dialog with the page's Name, refused as New page refuses one, and Rename. It saves at once; Cmd+Z or Ctrl+Z undoes it.
   - **Copy link and Copy key:** the page's key, such as #PAGE-4X9T, and its link, which opens the page for its maker alone. The key never shows on the page itself, even when a view shows the Key column, which is about its rows.

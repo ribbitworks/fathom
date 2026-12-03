@@ -12,6 +12,7 @@ import {
 } from "./record-table.ts";
 import type { SidePanel } from "./side-panel.tsx";
 import type { SavedViews } from "./table-controls.tsx";
+import type { TableTimeline } from "./table-timeline.ts";
 import { TableTips } from "./table-tips.tsx";
 import type { View } from "./table-view.ts";
 
@@ -25,6 +26,7 @@ export function LiveRecordGrid<Rec extends GridRecord>({
   open,
   onOpen,
   details,
+  timeline,
 }: {
   records: Rec[];
   table: RecordTable<Rec, never, undefined>;
@@ -37,6 +39,7 @@ export function LiveRecordGrid<Rec extends GridRecord>({
   onOpen: (id: string | undefined) => void;
   // The details of the record shown, given what closes them.
   details: (record: Rec, onClose: () => void) => SidePanel;
+  timeline?: TableTimeline | undefined;
 }) {
   const shown = records.find(({ id }) => id === open);
   // Closing a record's details puts focus back on its name.
@@ -72,6 +75,7 @@ export function LiveRecordGrid<Rec extends GridRecord>({
         selected={open}
         closeSelected={close}
         withDrafts={false}
+        timeline={timeline}
       />
     </TableTips>
   );

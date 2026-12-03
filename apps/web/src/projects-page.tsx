@@ -17,6 +17,7 @@ import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { customerFilter } from "./customer-filter.ts";
 import { effortConversionsQuery } from "./effort.ts";
 import { FeatureBoard } from "./feature-board-view.tsx";
+import { useTimelineSwitch } from "./timeline-switch.tsx";
 import { focusCard } from "./feature-card.tsx";
 import { boardFeatures, boardParts } from "./feature-board.ts";
 import { today } from "./today.ts";
@@ -140,6 +141,8 @@ export function ProjectsPage({
   seesFeatures = true,
   onReleaseStream,
   activitiesOf,
+  mode: givenMode,
+  onMode,
   board,
   linkedColumn,
 }: ProjectsPageProps) {
@@ -161,8 +164,9 @@ export function ProjectsPage({
     ...effortConversionsQuery,
     enabled: loadsEffort,
   });
-  const mode = board?.mode ?? "table";
+  const mode = givenMode ?? "table";
   const onBoard = tab === "features" && mode === "board";
+  const tableTimeline = useTimelineSwitch(mode);
   const [now] = useState(today);
   const settingsPending =
     (page.loadsStreams && streamsQuery.isPending) ||
@@ -222,7 +226,7 @@ export function ProjectsPage({
     within: projectPlanQuery.queryKey,
     view,
     applied,
-    mode: board?.mode,
+    mode: givenMode,
     onApply,
     canShare: canShareViews,
     blocked: deciding || dialogOpened || columnDialog.opened,
@@ -429,6 +433,7 @@ export function ProjectsPage({
       saved: views.saved,
       selected: open,
       closeSelected: closeOpen,
+      timeline: onMode && tableTimeline.timeline,
     };
     // What the role may change on a feature beyond its own fields, here and in a New feature form.
     const featureEdits = { editsCommitments: plan.canEdit, editsFeatureTeams };
@@ -704,7 +709,8 @@ export function ProjectsPage({
         tabbed={page.tabbed}
         tab={tab}
         mode={mode}
-        onMode={board?.onMode}
+        onMode={onMode}
+        timeline={tableTimeline}
         canEditColumns={canEditColumns}
         canEdit={canEdit}
         show={view.show}

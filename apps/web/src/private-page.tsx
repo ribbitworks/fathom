@@ -9,6 +9,11 @@ import { useQuery } from "@tanstack/react-query";
 import { listsQuery, liveLists } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { PageHeader } from "./page-header.tsx";
+import {
+  TableModeSwitch,
+  type TableModeProps,
+  useTimelineSwitch,
+} from "./timeline-switch.tsx";
 import { PageMenu } from "./page-menu.tsx";
 import classes from "./pages.module.css";
 import { privatePageQuery } from "./private-pages.ts";
@@ -39,7 +44,9 @@ export function PrivatePageScreen({
   pageId,
   view,
   onView,
-}: {
+  mode,
+  onMode,
+}: TableModeProps & {
   pageId: string;
   view: View;
   onView: ChangeView;
@@ -71,6 +78,7 @@ export function PrivatePageScreen({
     blocked: false,
   });
   const removal = useRemovalQuestion();
+  const tableTimeline = useTimelineSwitch(mode);
   const rows = page.data?.rows;
   if (rows === undefined || shown === undefined) {
     return lists.isError ? (
@@ -90,6 +98,15 @@ export function PrivatePageScreen({
       <PageHeader
         title={name}
         mark={<PrivateRing spoken />}
+        beside={
+          onMode && (
+            <TableModeSwitch
+              offered={tableTimeline.offered}
+              mode={mode}
+              onMode={onMode}
+            />
+          )
+        }
         action={<PageMenu page={{ id: pageId, name, key }} />}
       />
       <TableTips>
@@ -110,6 +127,7 @@ export function PrivatePageScreen({
           view={view}
           onView={onView}
           withDrafts={false}
+          timeline={onMode && tableTimeline.timeline}
         />
       </TableTips>
       {removal.dialog}

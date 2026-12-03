@@ -12,6 +12,7 @@ import {
   scrollEdges,
 } from "./frozen-columns.ts";
 import { EmptyTableRow, leavesOutRecords } from "./empty-table.tsx";
+import { useGridTimeline } from "./grid-timeline.tsx";
 import { gridEditing } from "./grid-editing.tsx";
 import { useShownRows } from "./grid-groups.tsx";
 import { columnWidth, useGridLayout, widthStyle } from "./grid-layout.ts";
@@ -60,7 +61,22 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   // Each part takes what the parts before it give. Those named use… call hooks, so all run before
   // the board's early return; gridRows, after it, calls none.
   const withProps = gridProps(props);
-  const withModel = { ...withProps, ...useGridModel(withProps) };
+  const model = { ...withProps, ...useGridModel(withProps) };
+  const timeline = useGridTimeline({
+    ...model,
+    view: model.given,
+    offers: model.offersTimeline,
+    // Rows on the timeline the view leaves out, rather than none on it yet.
+    leavesOut:
+      model.given.onTimeline !== undefined &&
+      leavesOutRecords(model.view, model.pageFilter, model.viewChoices),
+  });
+  // The timeline, while the page shows it, is drawn in place of the table, as a board is.
+  const withModel = {
+    ...model,
+    body: timeline.body ?? model.body,
+    addAll: timeline.addAll,
+  };
   const withRows = { ...withModel, ...useShownRows(withModel) };
   const state = useGridState<Rec, Change>();
   const withState = { ...withRows, ...state, ...useRowReuse(state) };

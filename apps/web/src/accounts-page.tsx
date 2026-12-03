@@ -46,6 +46,11 @@ import { DialogActions, useDialogState } from "./dialog-actions.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { rolesQuery } from "./roles.ts";
 import { PageHeader } from "./page-header.tsx";
+import {
+  TableModeSwitch,
+  type TableModeProps,
+  useTimelineSwitch,
+} from "./timeline-switch.tsx";
 import classes from "./pages.module.css";
 import { type SignedInUser, sessionQuery } from "./session.ts";
 import {
@@ -592,7 +597,9 @@ export function AccountsPage({
   canShareViews,
   open: openId,
   onOpen,
-}: {
+  mode,
+  onMode,
+}: TableModeProps & {
   user: SignedInUser;
   canManage: boolean;
   view: View;
@@ -625,10 +632,12 @@ export function AccountsPage({
     within: accountsQuery.queryKey,
     view,
     applied,
+    mode,
     onApply,
     canShare: canShareViews,
     blocked: opened,
   });
+  const tableTimeline = useTimelineSwitch(mode);
 
   const close = (done?: string) => {
     if (done !== undefined) notifySuccess(done);
@@ -723,6 +732,15 @@ export function AccountsPage({
     <Stack gap="md" className={classes.tablePage}>
       <PageHeader
         title="Accounts"
+        beside={
+          onMode && (
+            <TableModeSwitch
+              offered={tableTimeline.offered}
+              mode={mode}
+              onMode={onMode}
+            />
+          )
+        }
         action={
           canManage && (
             <Button
@@ -752,6 +770,7 @@ export function AccountsPage({
           open={openId}
           onOpen={onOpen}
           details={details}
+          timeline={onMode && tableTimeline.timeline}
         />
       )}
       {views.dialogs}

@@ -72,6 +72,23 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - A diamond with a tip that opens nothing, such as a date on a table's timeline, takes focus too, so its tip shows from the keyboard as from the pointer, with the same ring.
   - **Drawn by:** `useReleaseLayer` in `apps/web/src/release-layer.tsx` shows every schedule's releases, each drawn by `ReleaseBar` in the form its `ReleaseLayerForm` names. It opens a mark's record through its optional `onOpen`.
   - **Example:** Platform's releases on the Releases timeline.
+- **A table's timeline:** Every table with a Date column the reader sees, after hidden columns and classes, offers Table | Timeline on its title's line, through the shared `ModeSwitch` (Features: Table | Board | Timeline). Timelines that show every row by design, such as the Releases timeline, have no switch.
+  - **Which mode:** kept in the address as `mode` and in the last view, as Features' Board is, not in the view, so Clear view leaves the page on Timeline, empty.
+  - **Adding a row:** Add to timeline in a row's ⋯ and right-click menu adds it at once, offered only while it isn't on. It follows Show details, Copy link and the table's own items, set apart, before deciding and removing.
+  - **Saying so:** a notification says "Added Kwame Mensah-Boateng to the timeline." with Undo, since the table doesn't change.
+  - **Adding all:** Add all, under the empty timeline's line (Add all 9 people) and in the Views menu as Add all to the timeline, adds every row the view shows, search and filters applied. It adds up to 200 and says so when the limit cuts it short.
+  - **Taking a row off:** Remove from timeline in the row's menu (⋯, right-click, Shift+F10) acts at once with no notification, since the row leaves before the reader's eyes.
+    - Cmd+Z or Ctrl+Z puts it back in its place and colour while that is the page's latest change and the view is otherwise unchanged.
+  - **A row:** It spans its earliest date to its latest across every Date column the view shows, with a diamond for each date, named by its column. One date is one diamond; none is an empty lane, last.
+    - Its name is the view's first column. Its colour is picked in the order rows were added and kept with the row.
+    - The timeline is read only, with drafts marked as on other timelines, and opens on All.
+  - **Empty:** a box of the empty table's words, No people on the timeline yet, with the Add all link under it, or No matching people while the search or filters leave out every row on it.
+  - **Which rows show:** The search and filters narrow it, as they narrow a board; a row they leave out stays on it. A row whose record is gone or unseen drops off with nothing said.
+    - Which rows are on it is part of the view, as hidden columns are, saved and shared with it.
+  - **Drawn by:** `DatesTimeline` in `apps/web/src/dates-timeline.tsx`, drawn in place of the table by `useGridTimeline` in `apps/web/src/grid-timeline.tsx` through `RecordGrid`'s `timeline`, with the row menu's item from `useTimelineAdding` there.
+    - The rules are in `apps/web/src/table-timeline.ts` and `apps/web/src/date-timeline.ts`; a table whose rows aren't records names them by `RecordTable`'s `timelineRef`, as Drafts does.
+    - The page's switch is `useTimelineSwitch` and `TableModeSwitch` in `apps/web/src/timeline-switch.tsx`, its mode in the address `modeProps` in `apps/web/src/table-view.ts`.
+  - **Example:** On People, Add to timeline in a person's menu, then Timeline beside the heading.
 - **The strip:** One strip sits above every timeline, the Features Board and the month grids. It shows the whole range as quarters, or as cycles on the board when it shows a schedule's, each as wide as its share. ‹ comes before the strip; › and Today come after it.
   - Periods in view are tinted, the chosen one is filled with the accent colour, and the current one is underlined in today's red.
   - **A rail when narrow:** A period is never narrower than its name. When the names don't all fit, the strip scrolls sideways, with the [shared scroll bar](tables.md#tables).

@@ -269,12 +269,15 @@ export function TimelineView({
   );
   if (frame === undefined) {
     const noRows = rows === undefined || rows.rows.length === 0;
+    // An empty timeline is a box of its words alone, as an empty table is, its title read out.
     return empty === undefined || !noRows ? null : (
-      <section aria-labelledby={titleId} className={classes.timelineSection}>
-        <Text component="h2" id={titleId} fz="md" fw={600} mt={0} mb="xs">
+      <section aria-labelledby={titleId}>
+        <VisuallyHidden component="h2" id={titleId}>
           {title}
-        </Text>
-        {empty}
+        </VisuallyHidden>
+        <Paper withBorder className={classes.timelineEmpty}>
+          {empty}
+        </Paper>
       </section>
     );
   }

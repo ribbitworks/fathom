@@ -612,6 +612,7 @@ export function ViewsMenu({
   pageFilter,
   groupings = [],
   laysOutColumns = true,
+  timelineItems,
 }: {
   saved?: SavedViews | undefined;
   columns: readonly AnyColumn[];
@@ -629,6 +630,8 @@ export function ViewsMenu({
   // units and frozen, moved, hidden and widened columns the view keeps for its table aren't offered
   // there.
   laysOutColumns?: boolean;
+  // What it offers for the rows on the table's timeline, while it shows, such as adding them all.
+  timelineItems?: ReactNode;
 }) {
   const views = saved?.views ?? [];
   const unusable = saved?.unusable ?? [];
@@ -770,6 +773,11 @@ export function ViewsMenu({
       ),
     },
   ].filter(({ items }) => laysOutColumns && items !== false);
+  // Which rows are on the timeline is part of the view, so what adds them is offered with its parts.
+  const addsToTimeline = timelineItems !== undefined && timelineItems !== false;
+  if (addsToTimeline) {
+    sections.unshift({ key: "timeline", items: <>{timelineItems}</> });
+  }
   const actions = !empty || current?.canChange === true;
   const hasChoices = choices.length > 0;
   const listed = views.length + unusable.length > 0;
@@ -778,6 +786,7 @@ export function ViewsMenu({
     !listed &&
     empty &&
     !hasChoices &&
+    !addsToTimeline &&
     (hidden.length === 0 || !laysOutColumns)
   ) {
     return null;
@@ -1242,6 +1251,7 @@ export function ViewBar({
   draftItems,
   choices,
   pageParts,
+  timelineItems,
   groupings,
   nests = false,
   laysOutColumns = true,
@@ -1278,6 +1288,8 @@ export function ViewBar({
   draftItems?: ReactNode;
   choices?: readonly ViewChoice[] | undefined;
   pageParts?: PageParts | undefined;
+  // What the Views menu offers for the rows on the table's timeline, while it shows.
+  timelineItems?: ReactNode;
   // False for a table whose records never have drafts.
   withDrafts?: boolean;
   // Filters across the whole table, each with its button after the search field.
@@ -1356,6 +1368,7 @@ export function ViewBar({
           onView(emptyView);
         }}
         laysOutColumns={laysOutColumns}
+        timelineItems={timelineItems}
         {...(choices === undefined ? {} : { choices })}
         {...(pageParts === undefined ? {} : { pageParts })}
         pageFilter={pageFilter}

@@ -214,6 +214,16 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** **Site** is back in the table.
   - **Notes:**
 
+- [ ] `E10C` Select **Timeline** beside the **People** heading.
+  - **Expected:**
+    - The box saying "No people on the timeline yet" is told apart from the page.
+    - Its words, and the **Add all** link under them, are easy to read.
+  - **Notes:**
+
+- [ ] `6745` Select **Table** beside the **People** heading.
+  - **Expected:** The table is back.
+  - **Notes:**
+
 ### DARK-03: People's Panels, Dialogs and Menus
 
 **Account:** Superuser, `superuser@fathom.test`, the same as DARK-02.

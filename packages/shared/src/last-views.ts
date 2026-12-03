@@ -7,6 +7,7 @@ import { z } from "zod";
 import type { GuardedPage } from "./page-access.ts";
 import {
   planModeSchema,
+  tableModeSchema,
   type ViewTable,
   viewTableSchema,
 } from "./view-tables.ts";
@@ -72,7 +73,12 @@ export const firstTables: Record<ViewPage, ViewTable> = {
 
 // The modes a page shows its table in.
 export const lastViewModes: Partial<Record<ViewPage, z.ZodType<string>>> = {
+  people: tableModeSchema,
   features: planModeSchema,
+  activities: tableModeSchema,
+  projects: tableModeSchema,
+  accounts: tableModeSchema,
+  drafts: tableModeSchema,
 };
 
 // The longest mode any page has, checked against the page's own modes by the server.

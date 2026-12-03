@@ -86,7 +86,12 @@ import {
   useLinkedColumn,
 } from "./signed-in-route.tsx";
 import { SignIn } from "./sign-in.tsx";
-import { viewProps, viewSearchSchema } from "./table-view.ts";
+import {
+  modeProps,
+  tableModeSearch,
+  viewProps,
+  viewSearchSchema,
+} from "./table-view.ts";
 
 const people = getRouteApi("/signed-in/people");
 
@@ -140,35 +145,47 @@ const homeRoute = createRoute({
 });
 
 // A table's view, and the record whose details are shown beside it, or a row a link opens, by its
-// identifier: the address of Accounts, Roles and a page under Mine.
+// identifier: the address of Roles, and with a mode, of Accounts and a page under Mine.
 const viewAndRecordSearch = viewSearchSchema.extend({
   open: z.uuid().optional().catch(undefined),
+});
+
+// The same, with whether the page shows its table or the table's timeline: the address of Accounts
+// and a page under Mine, whose tables have dates.
+const viewModeAndRecordSearch = viewAndRecordSearch.extend({
+  mode: tableModeSearch,
 });
 
 const accountsRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/accounts",
-  validateSearch: viewAndRecordSearch,
+  validateSearch: viewModeAndRecordSearch,
   beforeLoad: (match) => {
     reaching("accounts")(match);
-    openOnLastView(match, shownOn("accounts", match.search));
+    openOnLastView(
+      match,
+      shownOn("accounts", match.search, [], match.search.mode),
+    );
   },
   component: function Accounts() {
     const { user, permissions } = signedIn.useRouteContext();
     const navigate = accountsRoute.useNavigate();
-    const { open, ...search } = accountsRoute.useSearch();
+    const { open, mode, ...search } = accountsRoute.useSearch();
     return (
       <AccountsPage
         user={user}
         canManage={permissions.includes("administration:edit")}
         canShareViews={sharesViews("accounts", permissions)}
         {...viewProps(search, (next, replace) => {
-          void navigate({ search: { ...next, open }, replace });
+          void navigate({ search: { ...next, open, mode }, replace });
         })}
         open={open}
         onOpen={(next) => {
-          void navigate({ search: { ...search, open: next } });
+          void navigate({ search: { ...search, open: next, mode } });
         }}
+        {...modeProps(mode, (next) => {
+          void navigate({ search: { ...search, open, mode: next } });
+        })}
       />
     );
   },
@@ -179,7 +196,7 @@ const accountsRoute = createRoute({
 const privatePageRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/mine/$pageId",
-  validateSearch: viewAndRecordSearch,
+  validateSearch: viewModeAndRecordSearch,
   beforeLoad: reaching("mine"),
   loader: async ({ context, params }) => {
     const missing = notFound();
@@ -198,13 +215,16 @@ const privatePageRoute = createRoute({
   component: function PrivatePage() {
     const { pageId } = privatePageRoute.useParams();
     const navigate = privatePageRoute.useNavigate();
-    const { open, ...search } = privatePageRoute.useSearch();
+    const { open, mode, ...search } = privatePageRoute.useSearch();
     return (
       <PrivatePageScreen
         key={pageId}
         pageId={pageId}
         {...viewProps(search, (next, replace) => {
-          void navigate({ search: { ...next, open }, replace });
+          void navigate({ search: { ...next, open, mode }, replace });
+        })}
+        {...modeProps(mode, (next) => {
+          void navigate({ search: { ...search, open, mode: next } });
         })}
       />
     );
@@ -322,6 +342,7 @@ const draftRowLength = 100;
 const draftsSearch = viewSearchSchema.extend({
   tab: draftsTabSchema.optional().catch(undefined),
   open: z.string().max(draftRowLength).optional().catch(undefined),
+  mode: tableModeSearch,
 });
 
 const draftsRoute = createRoute({
@@ -330,12 +351,15 @@ const draftsRoute = createRoute({
   validateSearch: draftsSearch,
   beforeLoad: (match) => {
     reaching("drafts")(match);
-    openOnLastView(match, shownOn("drafts", match.search, ["tab"]));
+    openOnLastView(
+      match,
+      shownOn("drafts", match.search, ["tab"], match.search.mode),
+    );
   },
   component: function Drafts() {
     const { permissions, access } = signedIn.useRouteContext();
     const navigate = draftsRoute.useNavigate();
-    const { open, ...search } = draftsRoute.useSearch();
+    const { open, mode, ...search } = draftsRoute.useSearch();
     return (
       <DraftsPage
         {...draftsSeen(permissions, access)}
@@ -345,14 +369,17 @@ const draftsRoute = createRoute({
           (next, replace) => {
             // A draft's details stay open while its tab does.
             const kept = next.tab === search.tab ? open : undefined;
-            void navigate({ search: { ...next, open: kept }, replace });
+            void navigate({ search: { ...next, open: kept, mode }, replace });
           },
           ["tab"],
         )}
         open={open}
         onOpen={(next, replace = false) => {
-          void navigate({ search: { ...search, open: next }, replace });
+          void navigate({ search: { ...search, open: next, mode }, replace });
         }}
+        {...modeProps(mode, (next) => {
+          void navigate({ search: { ...search, open, mode: next } });
+        })}
         recordLink={(place) => <ShowOnLink place={place} access={access} />}
       />
     );
@@ -449,6 +476,7 @@ const peopleSearch = viewSearchSchema.extend({
   day: daySchema.optional().catch(undefined),
   // Whether the shown person's timeline is open under their details.
   timeline: z.literal(true).optional().catch(undefined),
+  mode: tableModeSearch,
 });
 
 const peopleRoute = createRoute({
@@ -457,7 +485,10 @@ const peopleRoute = createRoute({
   validateSearch: peopleSearch,
   beforeLoad: (match) => {
     reaching("people")(match);
-    openOnLastView(match, shownOn("people", match.search));
+    openOnLastView(
+      match,
+      shownOn("people", match.search, [], match.search.mode),
+    );
   },
   component: function People() {
     const { permissions, access } = signedIn.useRouteContext();
@@ -469,6 +500,7 @@ const peopleRoute = createRoute({
       day: asked,
       column,
       timeline,
+      mode,
       ...search
     } = people.useSearch();
     const notes = { note, tableNote };
@@ -499,7 +531,7 @@ const peopleRoute = createRoute({
                   day !== undefined && changesLinesOn(access, day, today()),
                 onDay: (next) => {
                   void navigate({
-                    search: { ...search, open, day: next, timeline },
+                    search: { ...search, open, day: next, timeline, mode },
                   });
                 },
               }
@@ -509,11 +541,23 @@ const peopleRoute = createRoute({
         seesHiringPlan={seesHiringPlan(access)}
         {...viewProps(search, (next, replace) => {
           void navigate({
-            search: { ...next, open, ...notes, day, timeline },
+            search: { ...next, open, ...notes, day, timeline, mode },
             replace,
           });
         })}
         open={open}
+        {...modeProps(mode, (next) => {
+          void navigate({
+            search: {
+              ...search,
+              open,
+              ...notes,
+              day,
+              timeline,
+              mode: next,
+            },
+          });
+        })}
         timeline={{
           opened: timeline === true,
           onShow: (shown) => {
@@ -523,6 +567,7 @@ const peopleRoute = createRoute({
                 open,
                 ...notes,
                 day,
+                mode,
                 timeline: shown ? true : undefined,
               },
             });
@@ -532,7 +577,7 @@ const peopleRoute = createRoute({
         access={access}
         onOpen={(next, replace = false) => {
           void navigate({
-            search: { ...search, day, open: next, ...notes },
+            search: { ...search, day, open: next, ...notes, mode },
             replace,
           });
         }}

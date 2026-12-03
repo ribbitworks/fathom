@@ -123,14 +123,14 @@ describe("the last view of a page", () => {
     ],
     [
       "a mode the page doesn't have",
-      "features",
-      { table: "features", definition: {}, mode: "timeline" },
+      "people",
+      { table: "people", definition: {}, mode: "board" },
       "Choose a mode this page has",
     ],
     [
       "a mode on a page with none",
-      "people",
-      { table: "people", definition: {}, mode: "board" },
+      "releases",
+      { table: "releases", definition: {}, mode: "timeline" },
       "Choose a mode this page has",
     ],
     [

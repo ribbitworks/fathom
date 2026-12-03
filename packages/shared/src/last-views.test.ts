@@ -23,9 +23,19 @@ describe("the pages a last view is kept for", () => {
     ).toEqual([]);
   });
 
-  it("offer a mode only on Features", () => {
-    expect(Object.keys(lastViewModes)).toEqual(["features"]);
+  it("offer a mode on the pages whose tables have dates", () => {
+    expect(Object.keys(lastViewModes)).toEqual([
+      "people",
+      "features",
+      "activities",
+      "projects",
+      "accounts",
+      "drafts",
+    ]);
     expect(lastViewModes.features?.safeParse("board").success).toBe(true);
+    expect(lastViewModes.features?.safeParse("timeline").success).toBe(true);
+    expect(lastViewModes.people?.safeParse("timeline").success).toBe(true);
+    expect(lastViewModes.people?.safeParse("board").success).toBe(false);
   });
 });
 
