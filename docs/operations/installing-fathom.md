@@ -62,7 +62,7 @@ The host holds only the release's two settings files, and its backup script once
    docker compose pull
    ```
 
-   If it says access is denied, check `FATHOM_IMAGE_TAG` has no `v`, and that the release is published. Never build the images on the host instead.
+   If it says "manifest unknown" or "denied", check `FATHOM_IMAGE_TAG` has no `v`, and that the release is published. Never build the images on the host instead.
 
 1. Start Fathom, building nothing, and wait until it's ready:
 
