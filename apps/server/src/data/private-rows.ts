@@ -21,6 +21,7 @@ import {
   type Transaction,
 } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
+import { hiddenReader } from "./listed-people.ts";
 import { askedColumnValues } from "./person-fields.ts";
 import { makeRandomKey } from "./private-keys.ts";
 import { changingPage } from "./private-page-changes.ts";
@@ -135,6 +136,7 @@ async function askedValues(
     request,
     current,
     current,
+    { hidden: hiddenReader(transaction, actor, "people") },
   );
 }
 

@@ -13,6 +13,7 @@ import {
   recordClash,
   type Seen,
   seenByOthers,
+  valuesReplaced,
 } from "./private-conflicts.ts";
 import { type Versions } from "./private-versions.ts";
 import {
@@ -314,7 +315,12 @@ describe("a clash on a whole record", () => {
   });
 
   const liveSince = (...fields: string[]) => ({
-    changes: fields.map((field) => ({ field, tier: "general", madeBy: "Dee" })),
+    changes: fields.map((field) => ({
+      field,
+      tier: "general",
+      madeBy: "Dee",
+      oldValue: null,
+    })),
   });
 
   it("is a private removal of a record with a field made live since that it never started from", () => {
@@ -339,6 +345,42 @@ describe("a clash on a whole record", () => {
         liveSince: liveSince("site"),
       }),
     ).toBeUndefined();
+  });
+});
+
+describe("what keeping the user's side of a clash replaces", () => {
+  const kind = "person";
+
+  it("is a field's other value, with the user's own", () => {
+    const row = privateChange({ site: lisbon }, { site: leeds });
+    const seen = { live, published: published({ site: porto }) };
+    const [conflict] = fieldConflicts(row, seen);
+    expect(
+      conflict && valuesReplaced({ row, kind, conflict }, seen),
+    ).toMatchObject([{ mine: lisbon, theirs: porto }]);
+  });
+
+  it("is, for the user's removal, each field changed since, with what it held when it began", () => {
+    const row = privateChange({}, {}, "deleted");
+    const clash = {
+      removedBy: "mine" as const,
+      state: "live" as const,
+      fields: ["site", "desk"],
+    };
+    const seen = {
+      live: { site: porto, desk: "Fictional Desk" },
+      published: published({ desk: "Fictional Window" }),
+      liveSince: {
+        changes: [
+          { field: "site", tier: "general", madeBy: "Dee", oldValue: leeds },
+          { field: "site", tier: "general", madeBy: "Dee", oldValue: lisbon },
+        ],
+      },
+    };
+    expect(valuesReplaced({ row, kind, clash }, seen)).toEqual([
+      { mine: leeds, theirs: porto },
+      { mine: "Fictional Desk", theirs: "Fictional Window" },
+    ]);
   });
 });
 

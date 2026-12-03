@@ -28,10 +28,10 @@ import {
   type ClassAccess,
   temporaryId,
 } from "@fathom/shared";
-import { and, eq, inArray, not, notInArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { builtInTier } from "./values.ts";
-import { replacedAsGone } from "./gone-sets.ts";
+import { seenSets } from "./gone-sets.ts";
 import { type RecordKind, readsKind } from "./record-state.ts";
 import { recordKinds } from "./records.ts";
 import type { StoredChange } from "./changes.ts";
@@ -166,14 +166,6 @@ export interface Facts {
   // The table each Record column links to, as recorded when it was added.
   linkedTables: Map<string, unknown>;
 }
-
-// The change sets the actor may see: all but those holding other users' unpublished changes, and
-// those replaced by their copies as a record went.
-export const seenSets = (actor: Actor) =>
-  or(
-    eq(changeSets.private, false),
-    and(eq(changeSets.madeBy, actor.user.id), not(replacedAsGone)),
-  );
 
 // What the history the actor may see last recorded about each record: its name, its list, a list's
 // visibility, and the table a column links to.

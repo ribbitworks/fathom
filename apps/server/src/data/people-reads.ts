@@ -7,10 +7,13 @@ import { monthOf, seesEmployment } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import type { Recorded } from "./draft-records.ts";
+import { notStarted } from "./listed-people.ts";
 import { readToday } from "./settings.ts";
 import { readLines, readTeams, reportingOf } from "./reporting.ts";
 import { type ColumnInfo, readValues } from "./values.ts";
 import { recorded, type PersonRow } from "./person-fields.ts";
+
+export { currentOn, notStarted } from "./listed-people.ts";
 
 // The live people given, or everyone, as recorded, by person, with their current reporting lines as
 // of today, locked for a change when asked.
@@ -73,20 +76,6 @@ export const employedMonths = ({
   ...(endDate === null ? {} : { last: monthOf(endDate) }),
 });
 
-// Whether a person has a start date still to come on a day.
-export const notStarted = (person: Recorded, today: string): boolean =>
-  typeof person.startDate === "string" && person.startDate > today;
-
-// Whether a person is current on a day: from their start date until their end date passes, or with
-// no start date at all.
-export function currentOn(person: Recorded, today: string): boolean {
-  const { startDate, endDate } = person;
-  return (
-    (typeof startDate !== "string" || startDate <= today) &&
-    (typeof endDate !== "string" || endDate >= today)
-  );
-}
-
 // The people a reader sees among those given, as People shows them: each who exists, unless hidden
 // as below.
 export async function shownPeople(
@@ -106,25 +95,4 @@ export async function shownPeople(
     }
   }
   return shown;
-}
-
-// The people a reader doesn't see among those given, as People hides them: those not yet started,
-// to a reader who doesn't see start and end dates. Those who have left stay named, retired.
-export async function hiddenPeople(
-  transaction: Reader,
-  reader: Actor,
-  ids: readonly string[],
-  today: string,
-): Promise<Set<string>> {
-  const hidden = new Set<string>();
-  if (seesEmployment(reader)) return hidden;
-  for (const chunk of inChunks([...new Set(ids)])) {
-    for (const person of await transaction
-      .select({ id: people.id, startDate: people.startDate })
-      .from(people)
-      .where(inArray(people.id, chunk))) {
-      if (notStarted(person, today)) hidden.add(person.id);
-    }
-  }
-  return hidden;
 }

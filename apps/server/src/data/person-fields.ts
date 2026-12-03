@@ -6,6 +6,7 @@
 import { type Database, fieldOfValue, people, type Reader } from "@fathom/db";
 import {
   askedColumnIds,
+  type ClassAccess,
   type ColumnValueMap,
   type ColumnValues,
   columnValueMaps,
@@ -49,7 +50,8 @@ import {
   typeOf,
 } from "./column-types.ts";
 import { recordEvents } from "./history.ts";
-import { refuseUnknownRecords } from "./linked-records.ts";
+import { type LinksBefore, linksAsked } from "./linked-records.ts";
+import type { HiddenReader } from "./listed-people.ts";
 import { keptNote } from "./records.ts";
 import { reportingFields } from "./reporting.ts";
 import {
@@ -112,7 +114,7 @@ export function personTier(columns: TableColumns) {
 // shared rule, or any of a private page, whose maker's own sight is checked as the page is saved. A
 // column the editor can't see holds nothing they can give, so it is never named to them.
 export const requiredOf = (
-  editor: Pick<Actor, "permissions">,
+  editor: Pick<ClassAccess, "permissions">,
   columns: readonly ColumnInfo[],
 ): ColumnInfo[] =>
   columns.filter(
@@ -349,6 +351,7 @@ export async function checkDraftValues(
   columns: readonly ColumnInfo[],
   after: Recorded,
   before: Recorded | undefined,
+  hidden: HiddenReader,
 ): Promise<void> {
   const asked = askedOfDraft(columns, after, before);
   checkedValues(
@@ -357,9 +360,14 @@ export async function checkDraftValues(
     asked.values,
     before === undefined ? undefined : valuesOf(before),
   );
-  await checkedColumnValues(transaction, editor, columns, {
-    linked: asked.linked,
-  });
+  await checkedColumnValues(
+    transaction,
+    editor,
+    columns,
+    { linked: asked.linked },
+    // Links as the change made them, the hidden ones kept included, are its own.
+    { hidden, current: after },
+  );
 }
 
 // A person's or planned hire's values, by column, in only the columns the reader is shown.
@@ -530,7 +538,7 @@ const checkedNumbers = (
 // its other values are kept from.
 export async function askedColumnValues(
   reader: Reader,
-  editor: Pick<Actor, "permissions">,
+  editor: Pick<ClassAccess, "permissions">,
   columns: readonly ColumnInfo[],
   known: readonly ChoiceRow[],
   request: SomeRequestedColumnValues & {
@@ -538,7 +546,7 @@ export async function askedColumnValues(
   },
   current: Recorded | undefined,
   before: Recorded | undefined,
-  hidden: ReadonlySet<string> = new Set(),
+  links: LinksBefore,
 ): Promise<Recorded> {
   const had = before === undefined ? undefined : valuesOf(before);
   const chosen = checkedValues(columns, known, request.values ?? {}, had);
@@ -552,7 +560,10 @@ export async function askedColumnValues(
     ...Object.fromEntries(
       [...chosen].map(([fieldId, ids]) => [valueField(fieldId), ids]),
     ),
-    ...(await checkedColumnValues(reader, editor, columns, request, hidden)),
+    ...(await checkedColumnValues(reader, editor, columns, request, {
+      ...links,
+      current,
+    })),
   };
   refuseUnfilled(editor, columns, values);
   return tidy(values);
@@ -560,7 +571,7 @@ export async function askedColumnValues(
 
 // Refuses a record with no value in a column that must be filled in, of those the editor sees.
 function refuseUnfilled(
-  editor: Pick<Actor, "permissions">,
+  editor: Pick<ClassAccess, "permissions">,
   columns: readonly ColumnInfo[],
   record: Recorded,
 ): void {
@@ -653,17 +664,17 @@ const columnValueCheckers: {
   efforts: checkedEfforts,
 };
 
-// The values asked for in each map, as recorded, checked in turn. A column linking to a table the
-// editor doesn't see is not there for them.
+// The values asked for in each map, as recorded, checked in turn, given what their links replace. A
+// column linking to a table the editor doesn't see is not there for them.
 export async function checkedColumnValues(
   reader: Reader,
-  editor: Pick<Actor, "permissions">,
+  editor: Pick<ClassAccess, "permissions">,
   columns: readonly ColumnInfo[],
-  requested: SomeRequestedColumnValues,
-  hidden: ReadonlySet<string> = new Set(),
+  asked: SomeRequestedColumnValues,
+  links: LinksBefore,
 ): Promise<Recorded> {
   if (
-    Object.keys(requested.linked ?? {}).some(
+    Object.keys(asked.linked ?? {}).some(
       (id) =>
         !seesLinksTo(
           editor.permissions,
@@ -673,7 +684,10 @@ export async function checkedColumnValues(
   ) {
     throw new BadRequestError(noColumn);
   }
-  await refuseUnknownRecords(reader, columns, requested.linked, hidden);
+  const requested: SomeRequestedColumnValues = {
+    ...asked,
+    linked: await linksAsked(reader, columns, asked.linked ?? {}, links),
+  };
   // Only a type parameter lets the compiler match each map's checker to the values asked for in it.
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
   const checkedIn = <Kind extends ColumnValueMap>(map: Kind) =>
@@ -729,7 +743,7 @@ export async function peopleFitColumns(
 
 // Refuses a person missing a required column's value, or with dates out of order.
 export function checkComplete(
-  editor: Pick<Actor, "permissions">,
+  editor: Pick<ClassAccess, "permissions">,
   columns: readonly ColumnInfo[],
   person: Recorded,
 ): void {

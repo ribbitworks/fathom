@@ -67,6 +67,9 @@ import { isRecordType, recordKinds, refuseRemovingNamed } from "./records.ts";
 import { checkTeamDraft } from "./feature-team-checks.ts";
 import { draftingRefusals } from "./feature-team-rules.ts";
 import { refuseFillingInTeamDrafts } from "./feature-team-fills.ts";
+import { linkedPeopleOf } from "./column-types.ts";
+import { linkingTableOf } from "./linked-people.ts";
+import { type HiddenReader, hiddenReader } from "./listed-people.ts";
 import { readLive } from "./people-reads.ts";
 
 interface Checking {
@@ -75,6 +78,8 @@ interface Checking {
   versions: Versions;
   // The People table's columns, which planned hires share, as the user sees them, read once.
   peopleColumns: () => Promise<TableColumns>;
+  // Who People hides from the user's role.
+  hidden: HiddenReader;
   // The planned hires whose fill the changes being published change.
   fills: string[];
   // Today, read once, when a check first needs it.
@@ -281,7 +286,14 @@ async function checkPerson(checking: Checking, row: Row): Promise<void> {
     [...versions.hires.mine.keys()]
       .map((hireId) => versionsOf(versions.hires, hireId).after)
       .find((hire) => hire?.filledBy === id);
-  await checkDraftValues(transaction, actor, columns, after, had);
+  await checkDraftValues(
+    transaction,
+    actor,
+    columns,
+    after,
+    had,
+    checking.hidden,
+  );
   await checkPersonChange({
     transaction,
     actor,
@@ -328,7 +340,14 @@ async function checkHire(checking: Checking, row: Row): Promise<void> {
     return;
   }
   const columns = await checking.peopleColumns();
-  await checkDraftValues(transaction, actor, columns, after, before);
+  await checkDraftValues(
+    transaction,
+    actor,
+    columns,
+    after,
+    before,
+    checking.hidden,
+  );
   await checkHireChange({
     transaction,
     actor,
@@ -474,10 +493,19 @@ export async function refuseMisfits(
   const reads = new Map<RecordTable, Promise<ColumnReads>>();
   let today: Promise<string> | undefined;
   let people: Promise<TableColumns> | undefined;
+  const hidden = hiddenReader(transaction, actor, "people");
+  await hidden.among(
+    rows.flatMap((row) =>
+      linkingTableOf(row.recordType) === "people"
+        ? Object.values(row.fields).flatMap(linkedPeopleOf)
+        : [],
+    ),
+  );
   const checking: Checking = {
     transaction,
     actor,
     versions,
+    hidden,
     fills: idsOf(rows.filter(changesFill), "planned-hire"),
     peopleColumns: () => {
       people ??= columnsWithAdded(transaction, actor.user.id, true);

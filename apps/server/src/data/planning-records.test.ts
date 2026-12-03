@@ -105,6 +105,7 @@ describe("checking a record's values as a change makes them", () => {
     editor: { permissions: [] },
     columns: [column("band", "choice")],
     known: [{ id: "low", listId: "list-1", retired: true }],
+    links: { hidden: { hides: false } },
   } as unknown as ColumnReads;
   const record = { [valueField("band")]: ["low"] };
 

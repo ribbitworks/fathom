@@ -45,6 +45,7 @@ import {
   writeOrderDraft,
 } from "./list-state.ts";
 import { refuseUnseenList, unseenDetails } from "./lists.ts";
+import { refuseLosingHidden } from "./linked-records.ts";
 import { requiredOf, withMark } from "./person-fields.ts";
 import { readLive } from "./people-reads.ts";
 import {
@@ -106,6 +107,7 @@ export async function undoPersonDrafts(
   const draftsNow = await readPersonDrafts(transaction, ids, editor);
   const undone = (id: string) =>
     new Set(records.find((record) => record.id === id)?.old.keys());
+  const replaced: { now: Recorded; old: ReadonlyMap<string, unknown> }[] = [];
   const wanted = records.map((record) => {
     const draft = draftsNow.get(record.id);
     const old = withoutRejection(record.old);
@@ -117,6 +119,7 @@ export async function undoPersonDrafts(
     } else if (record.action === "changed") {
       const now = drafted(live.get(record.id), draft);
       if (now === undefined) throw new ConflictError(changedSince);
+      replaced.push({ now, old });
       // Columns left with nothing chosen are left out.
       person = withMark(
         tidy({ ...now, ...Object.fromEntries(old) }),
@@ -125,6 +128,7 @@ export async function undoPersonDrafts(
     }
     return { id: record.id, person };
   });
+  await refuseLosingHidden(transaction, undoer, replaced, today, changedSince);
   const chosen = wanted.flatMap(({ person }) =>
     Object.entries(person ?? {}).flatMap(([field, value]) =>
       fieldOfValue(field) !== null && Array.isArray(value)

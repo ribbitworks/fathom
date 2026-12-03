@@ -21,6 +21,7 @@ import { type Transaction } from "./changes.ts";
 import { drafted, type Recorded } from "./draft-records.ts";
 import { takenEmployeeIds } from "./drafted-values.ts";
 import { asSeenBy, removedByDrafts, seenByEither } from "./drafts.ts";
+import { hiddenReader } from "./listed-people.ts";
 import { notMarked, readManagers, reassignReports } from "./reporting.ts";
 import {
   type HireRow,
@@ -311,13 +312,22 @@ export async function requirePersonManager(
   if (!managers.has(managerId)) throw new ConflictError(chooseManager);
 }
 
+// Whether People hides someone from a reader, so a refusal answers as for no one there.
+const isHidden = async (
+  reader: Reader,
+  viewer: Actor,
+  id: string,
+): Promise<boolean> =>
+  (await hiddenReader(reader, viewer, "people").among([id])).has(id);
+
 // Refuses a manager given for a fill's person who is not a live person, since people report only to
 // people.
 export async function checkFillManager(
   transaction: Transaction,
   managerId: string,
-  editor: string,
+  actor: Actor,
 ): Promise<void> {
+  const editor = actor.user.id;
   await refuseHireBeingFilled(transaction, managerId, editor);
   const manager = (await readManagers(transaction, [managerId], editor)).get(
     managerId,
@@ -325,7 +335,10 @@ export async function checkFillManager(
   if (manager === undefined || manager.removing) {
     throw new BadRequestError(chooseManager);
   }
-  if (!manager.isManager) throw new ConflictError(notMarked(manager));
+  if (manager.isManager) return;
+  throw (await isHidden(transaction, actor, managerId))
+    ? new BadRequestError(chooseManager)
+    : new ConflictError(notMarked(manager));
 }
 
 // Refuses a requisition that a person's Employee ID or another hire's requisition already is, live
@@ -356,12 +369,12 @@ export const newlyManaged = (before: Recorded | undefined, after: Recorded) =>
 
 // Refuses a manager, a person or a planned hire, who is not marked as a manager for a hire not yet
 // filled, as people's managers are. A planned hire is named by its position only to those who see
-// positions.
+// positions, and a person the viewer doesn't see on People is answered as no one there.
 export async function refuseUnmarked(
   reader: Reader,
   managerId: string,
   refused: (message: string) => Error,
-  { seesPositions }: { seesPositions: boolean },
+  { viewer, seesPositions }: { viewer: Actor; seesPositions: boolean },
 ): Promise<void> {
   const [manager] = await reader
     .select({
@@ -371,7 +384,11 @@ export async function refuseUnmarked(
     .from(people)
     .where(eq(people.id, managerId));
   if (manager !== undefined && !manager.isManager) {
-    throw refused(notMarked(manager));
+    throw refused(
+      (await isHidden(reader, viewer, managerId))
+        ? chooseManager
+        : notMarked(manager),
+    );
   }
   const [row] = await reader
     .select()

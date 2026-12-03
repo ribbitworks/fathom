@@ -7,7 +7,6 @@ import { type Database, fieldOfValue, type Reader } from "@fathom/db";
 import {
   changesLinesOn,
   draftKey,
-  draftSight,
   unseenMark,
   seesBuiltInColumn,
   seesEmployment,
@@ -39,6 +38,7 @@ import {
   seesColumn,
   typeOf,
 } from "./column-types.ts";
+import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { readToday } from "./settings.ts";
 import { readTeamsCarried } from "./feature-team-fills.ts";
 import { readTeamsOfMembers } from "./feature-team-reads.ts";
@@ -215,15 +215,25 @@ async function readPeopleIn(
     ),
     ...columns.map(({ id }) => valueField(id)),
   ]);
-  const live = await readLive(database, allColumns, { asOf: day });
   const withDrafts = on === undefined || changesLinesOn(actor, on, today);
   const draftsRead = withDrafts
     ? await readPersonDrafts(database, undefined, actor.user.id)
     : new Map<string, Draft>();
-  const draftsNow =
-    on === undefined
-      ? draftsRead
-      : await draftsOn(database, draftsRead, live, { today, day });
+  const liveRead = await readLive(database, allColumns, { asOf: day });
+  const records = await readRecordsShown(
+    database,
+    { ...actor, dataClasses: access.dataClasses },
+    {
+      live: liveRead,
+      drafts:
+        on === undefined
+          ? draftsRead
+          : await draftsOn(database, draftsRead, liveRead, { today, day }),
+    },
+    "people",
+    day,
+  );
+  const { live, drafts: draftsNow } = records;
   const makers = await draftMakers(
     database,
     "person",
@@ -347,7 +357,7 @@ async function readPeopleIn(
       action: draft.action,
       changed: fields.map((field) => fieldOfValue(field) ?? field),
       live: liveValues,
-      ...unseenMark(draftSight(held, seesDraftField), approvesPeople),
+      ...unseenMark(sightOfDraft(records, id, seesDraftField), approvesPeople),
       ...draftStanding(draft, maker, {
         reasonShown: () =>
           held.every(

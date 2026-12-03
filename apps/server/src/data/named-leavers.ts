@@ -25,6 +25,7 @@ import {
 } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { ownFieldsSeen, publishedFieldsSeen } from "./drafts.ts";
+import { hiddenPeople } from "./listed-people.ts";
 import { readToday } from "./settings.ts";
 
 // A project's or proposal's drafted owner, and the people a feature's or activity's drafted Record
@@ -109,19 +110,17 @@ export async function readNamedLeavers(
   return new Set(left.map(({ id }) => id));
 }
 
-// Those among the people given who have left, whom the actor isn't told of: to them, no one in People. A
-// save that named one would otherwise bring back their name.
-export async function hiddenLeavers(
+// Those among the people given whom the actor isn't told of, on People or by its own plan: to them, no one
+// in People. A save that named one would otherwise bring back their name.
+export async function untoldPeople(
   database: Reader,
   actor: Actor,
   ids: readonly string[],
 ): Promise<ReadonlySet<string>> {
   if (ids.length === 0 || seesEmployment(actor)) return new Set();
   const today = await readToday(database);
-  const left = await database
-    .select({ id: people.id })
-    .from(people)
-    .where(and(inArray(people.id, [...ids]), lt(people.endDate, today)));
+  const hidden = await hiddenPeople(database, actor, ids, "people", today);
+  if (hidden.size === 0) return hidden;
   const named = await readNamedLeavers(database, actor, today);
-  return new Set(left.flatMap(({ id }) => (named.has(id) ? [] : [id])));
+  return new Set([...hidden].filter((id) => !named.has(id)));
 }

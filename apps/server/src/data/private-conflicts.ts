@@ -27,6 +27,8 @@ export interface LiveChange {
   field: string;
   tier: string;
   madeBy: string | null;
+  // What the field held before it.
+  oldValue: unknown;
 }
 
 // What others made live of a record since the user's removal of it, or their taking back its
@@ -138,7 +140,7 @@ function valueIn(
 }
 
 // Values alike as stored, an empty list as nothing, as a person's cleared column is.
-const alike = (first: unknown, second: unknown) => {
+export const alike = (first: unknown, second: unknown) => {
   const orNothing = (value: unknown) =>
     Array.isArray(value) && value.length === 0 ? null : value;
   return same(orNothing(first), orNothing(second));
@@ -279,6 +281,25 @@ export const clashesIn = (
     const kind = row.recordType;
     return isDraftKind(kind) ? clashesOf(row, kind, seenOf(row)) : [];
   });
+
+// What keeping the user's side of a clash replaces, each value with the one it is kept over: for
+// their own removal, each field changed since it began, with what it held then.
+export const valuesReplaced = (
+  each: Unresolved,
+  { live, published, liveSince }: Seen,
+): { mine: unknown; theirs: unknown }[] =>
+  "conflict" in each
+    ? [each.conflict]
+    : each.clash.fields.map((field) => {
+        const first = liveSince?.changes.find(
+          (change) => change.field === field,
+        );
+        const before = first === undefined ? live : { [field]: first.oldValue };
+        return {
+          mine: valueIn(each.row.startedFrom, before, field),
+          theirs: valueIn(published?.fields, live, field),
+        };
+      });
 
 export const fieldOf = (each: Unresolved) =>
   "conflict" in each ? each.conflict.field : undefined;

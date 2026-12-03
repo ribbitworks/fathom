@@ -17,6 +17,8 @@ import {
   seesSensitivity,
 } from "../access.ts";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
+import { peopleAsked } from "./linked-records.ts";
+import { hiddenReader } from "./listed-people.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { firstChoiceMeaning } from "./built-in-lists.ts";
 import { valueField, recordedValues } from "./values.ts";
@@ -120,6 +122,8 @@ export async function createHires(
     }
     await lockDrafts(transaction);
     const known = await choicesAskedFor(transaction, actor.user.id, requests);
+    const hidden = hiddenReader(transaction, actor, "people");
+    await hidden.among(peopleAsked(columns, requests));
     const ids: string[] = [];
     const made: Change[] = [];
     for (const request of requests) {
@@ -144,7 +148,9 @@ export async function createHires(
         ...recordedValues(
           checkedValues(columns, known, request.values, undefined),
         ),
-        ...(await checkedColumnValues(transaction, actor, columns, request)),
+        ...(await checkedColumnValues(transaction, actor, columns, request, {
+          hidden,
+        })),
       });
       // Each hire is drafted before it is checked, and before the next, so two asked for can't
       // share an ID.
@@ -252,7 +258,11 @@ export async function updateHire(
           choiceIds,
         ]),
       ),
-      ...(await checkedColumnValues(transaction, actor, columns, change)),
+      ...(await checkedColumnValues(transaction, actor, columns, change, {
+        hidden: hiddenReader(transaction, actor, "people"),
+        current: hire,
+        record: { kind: recordType, id, live: before },
+      })),
     });
     const tierOf = await readHireTier(transaction, columns);
     const made = await checkHireChange({

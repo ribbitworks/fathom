@@ -5,7 +5,7 @@
 // refusal.
 
 import { describe, expect, it } from "vitest";
-import { type Actor } from "../access.ts";
+import { type Actor, actorWith } from "../access.ts";
 import { type Transaction } from "./changes.ts";
 import { checkColumnDraft } from "./column-checks.ts";
 import { type ColumnsState } from "./column-state.ts";
@@ -14,6 +14,12 @@ import { emptyLists, type ListsState } from "./list-state.ts";
 import { type Versions } from "./private-versions.ts";
 import { refuseMisfits } from "./publish-checks.ts";
 import { privateChange, published } from "./test-private-changes.ts";
+
+const actorOf = (permissions: readonly string[]): Actor =>
+  actorWith(
+    { id: "user-ben", name: "Fictional Ben", email: "ben@example.test" },
+    permissions,
+  );
 
 describe("checking private changes on publishing", () => {
   it("passes on an error that is no refusal, as it is", async () => {
@@ -45,9 +51,7 @@ describe("checking private changes on publishing", () => {
 
     // When it is checked, then the failure isn't taken for a refusal
     await expect(
-      refuseMisfits(failing, { user: { id: "user-ben" } } as Actor, versions, [
-        takenBack,
-      ]),
+      refuseMisfits(failing, actorOf([]), versions, [takenBack]),
     ).rejects.toThrow("Fictional failure");
   });
 
@@ -68,7 +72,7 @@ describe("checking private changes on publishing", () => {
       mine: { lists },
       theirs: { lists },
     } as unknown as Versions;
-    const actor = { user: { id: "user-ben" }, permissions } as unknown as Actor;
+    const actor = actorOf(permissions);
     const refused = await refuseMisfits(
       {} as unknown as Transaction,
       actor,
@@ -109,10 +113,7 @@ describe("checking private changes on publishing", () => {
       mine: { columns },
       theirs: { columns: { ...columns, fieldDrafts: new Map() } },
     } as unknown as Versions;
-    const actor = {
-      user: { id: "user-ben" },
-      permissions: ["people:view"],
-    } as unknown as Actor;
+    const actor = actorOf(["people:view"]);
     const row = {
       ...privateChange({ name: "Fictional Pay" }, { name: salary.name }),
       recordType: "field",

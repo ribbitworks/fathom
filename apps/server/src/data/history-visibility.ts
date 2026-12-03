@@ -3,15 +3,7 @@
 // Which changes in the change history each reader may see, by the kinds and classes of data their
 // roles cover. Part of the data access layer.
 
-import {
-  changes,
-  changeSets,
-  drafts,
-  fieldOfValue,
-  inChunks,
-  lists,
-  people,
-} from "@fathom/db";
+import { changes, changeSets, fieldOfValue, inChunks, lists } from "@fathom/db";
 import {
   type ColumnTable,
   columnTableOf,
@@ -47,7 +39,12 @@ import {
   type RecordType,
   type StoredChange,
 } from "./changes.ts";
-import { linkedRecordsOf, seesLinksTo } from "./column-types.ts";
+import {
+  linkedPeopleChanged,
+  linkedPeopleOf,
+  linkedRecordsOf,
+  seesLinksTo,
+} from "./column-types.ts";
 import { rejectedField } from "./draft-records.ts";
 import { featureTeamTier } from "./feature-team-sight.ts";
 import {
@@ -55,7 +52,8 @@ import {
   hiringPlanFields,
   readHireTier,
 } from "./hire-fields.ts";
-import { currentOn } from "./people-reads.ts";
+import { linkingTableOf } from "./linked-people.ts";
+import { currentOn, datesOf } from "./listed-people.ts";
 import { readsKind } from "./record-state.ts";
 import { recordKinds } from "./records.ts";
 import {
@@ -69,7 +67,6 @@ import {
   type Facts,
   namesMembers,
   type HistoryReader,
-  seenSets,
   strings,
 } from "./history-names.ts";
 import { madeInOrder, placeMade } from "./history-order.ts";
@@ -376,70 +373,14 @@ export async function visibleRows(
 }
 
 // Which of the people and planned hires given are people not current today, who have not started
-// or have left: by their dates when live, by the draft adding them when only drafted, and otherwise
-// by the last dates recorded for them that the actor may see, such as for someone removed, never
-// another user's private change. Planned hires are never among them.
+// or have left. Planned hires are never among them.
 export async function notCurrentAmong(
   database: HistoryReader,
   actor: Actor,
   ids: readonly string[],
   today: string,
 ): Promise<Set<string>> {
-  const dates = new Map<string, { startDate?: unknown; endDate?: unknown }>();
-  for (const chunk of inChunks([...ids])) {
-    for (const { id, startDate, endDate } of await database
-      .select({
-        id: people.id,
-        startDate: people.startDate,
-        endDate: people.endDate,
-      })
-      .from(people)
-      .where(inArray(people.id, chunk))) {
-      dates.set(id, { startDate, endDate });
-    }
-  }
-  const unknown = () => ids.filter((id) => !dates.has(id));
-  for (const chunk of inChunks(unknown())) {
-    for (const { recordId, fields } of await database
-      .select({ recordId: drafts.recordId, fields: drafts.fields })
-      .from(drafts)
-      .where(
-        and(
-          eq(drafts.recordType, "person"),
-          eq(drafts.action, "created"),
-          inArray(drafts.recordId, chunk),
-        ),
-      )) {
-      dates.set(recordId, fields);
-    }
-  }
-  for (const chunk of inChunks(unknown())) {
-    for (const { recordId, action, field, oldValue, newValue } of await database
-      .select({
-        recordId: changes.recordId,
-        action: changes.action,
-        field: changes.field,
-        oldValue: changes.oldValue,
-        newValue: changes.newValue,
-      })
-      .from(changes)
-      .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
-      .where(
-        and(
-          eq(changes.recordType, "person"),
-          inArray(changes.field, ["startDate", "endDate"]),
-          inArray(changes.recordId, chunk),
-          seenSets(actor),
-        ),
-      )
-      .orderBy(...madeInOrder)) {
-      // Removing someone records the dates they had; any other change records the dates it set.
-      dates.set(recordId, {
-        ...dates.get(recordId),
-        [field]: action === "deleted" ? oldValue : newValue,
-      });
-    }
-  }
+  const dates = await datesOf(database, actor, ids);
   return new Set(
     [...dates].flatMap(([id, recorded]) =>
       currentOn(recorded, today) ? [] : [id],
@@ -448,10 +389,13 @@ export async function notCurrentAmong(
 }
 
 // The people a change names, whom a reader who doesn't see start and end dates may not see while
-// they haven't started or once they have left: the person changed, a team's members and lead, and a
-// hire's manager or filler. Planned hires among a team's members and lead are never hidden.
+// they haven't started or once they have left: the person changed, a team's members and lead, a
+// hire's manager or filler, and the people a Record column of People links to. Planned hires among a
+// team's members and lead are never hidden.
 export function peopleNamedBy(row: StoredChange): string[] {
-  if (row.recordType === "person") return [row.recordId];
+  const linked = linksOnPlan(row) ? [] : linkedBy(row);
+  if (row.recordType === "person") return [row.recordId, ...linked];
+  if (linked.length > 0) return linked;
   if (namesMembers(row)) return [row.oldValue, row.newValue].flatMap(strings);
   return (row.recordType === "planned-hire" &&
     (row.field === "managerId" || row.field === "filledBy")) ||
@@ -460,13 +404,30 @@ export function peopleNamedBy(row: StoredChange): string[] {
     : [];
 }
 
-// The owners a change names, whom the plan hides only while they haven't started, naming those who
-// have left as retired.
-export const ownersNamedBy = (row: StoredChange): string[] =>
-  namesOwner(row) ? valuesNamed(row) : [];
+// The people a change links or no longer links, or keeps.
+const linkedBy = (row: StoredChange): string[] =>
+  [row.oldValue, row.newValue].flatMap(linkedPeopleOf);
+
+// Whether a change is to a Record column of the plan's links to people.
+const linksOnPlan = (row: StoredChange): boolean =>
+  linkingTableOf(row.recordType) !== "people" && linkedBy(row).length > 0;
+
+// The owners a change names, and the people a Record column of the plan links to, whom the plan hides
+// only while they haven't started, naming those who have left as retired.
+export const ownersNamedBy = (row: StoredChange): string[] => {
+  if (linksOnPlan(row)) return linkedBy(row);
+  return namesOwner(row) ? valuesNamed(row) : [];
+};
+
+// Those a change names whom a reader doesn't see, as the table it is to hides them.
+export const unseenIn = (
+  row: StoredChange,
+  { people, owners }: Unseen,
+): ReadonlySet<string> =>
+  namesOwner(row) || linksOnPlan(row) ? owners : people;
 
 // Whether a change is to a project's or proposal's owner.
-export const namesOwner = (row: { recordType: string; field: string }) =>
+const namesOwner = (row: { recordType: string; field: string }) =>
   (row.recordType === "project" || row.recordType === "proposal") &&
   row.field === "ownerId";
 
@@ -482,8 +443,9 @@ export interface Unseen {
   owners: ReadonlySet<string>;
 }
 
-// The people a change to a draft names, as a reason rejecting it may: for a team's members, those it
-// adds or removes; for a member's or lead's day, those it dates; otherwise as the change names them.
+// The people a change to a draft names, as a reason rejecting it may: for a team's members, and those
+// a Record column of People links to, those it adds or removes; for a member's or lead's day, those it
+// dates; otherwise as the change names them.
 export function namedInDraft(change: StoredChange): string[] {
   if (namesMembers(change)) {
     const before = strings(change.oldValue);
@@ -491,6 +453,12 @@ export function namedInDraft(change: StoredChange): string[] {
     return [
       ...before.filter((id) => !after.includes(id)),
       ...after.filter((id) => !before.includes(id)),
+    ];
+  }
+  if (!linksOnPlan(change) && linkedBy(change).length > 0) {
+    return [
+      ...(change.recordType === "person" ? [change.recordId] : []),
+      ...linkedPeopleChanged(change.oldValue, change.newValue),
     ];
   }
   if (
@@ -504,6 +472,12 @@ export function namedInDraft(change: StoredChange): string[] {
   return peopleNamedBy(change);
 }
 
+// The owners a change to a draft names, with the people a Record column of the plan adds or removes.
+const ownersInDraft = (change: StoredChange): string[] =>
+  linksOnPlan(change)
+    ? linkedPeopleChanged(change.oldValue, change.newValue)
+    : ownersNamedBy(change);
+
 // Whether a rejected draft names someone the reader doesn't see, whom its reason may name too.
 export const draftNamesUnseen = (
   draft: readonly StoredChange[],
@@ -512,7 +486,7 @@ export const draftNamesUnseen = (
   draft.some(
     (change) =>
       namedInDraft(change).some((id) => people.has(id)) ||
-      ownersNamedBy(change).some((id) => owners.has(id)),
+      ownersInDraft(change).some((id) => owners.has(id)),
   );
 
 // Whether a change to a team's members or lead changes no one the reader sees, once those hidden

@@ -357,7 +357,7 @@ export async function fillHire(
       await requirePersonManager(transaction, hire.managerId, actor.user.id);
     }
     if (typeof fill.managerId === "string") {
-      await checkFillManager(transaction, fill.managerId, actor.user.id);
+      await checkFillManager(transaction, fill.managerId, actor);
     }
     const hireManager =
       typeof hire.managerId === "string" ? hire.managerId : null;
