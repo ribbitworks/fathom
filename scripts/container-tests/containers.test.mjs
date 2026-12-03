@@ -24,13 +24,13 @@ import { cloneName } from "../../packages/test-utils/src/clone.ts";
 
 const repositoryRoot = fileURLToPath(new URL("../..", import.meta.url));
 
-// The release, commit and commit date, read through scripts/lib.sh as the scripts read them, so these
-// images are the same as those 'pnpm stack:up' builds and share their tag.
-const [version, commit, commitDate] = execFileSync(
+// The release, commit and commit date, and the platform, read through scripts/lib.sh as the scripts
+// read them, so these images are the same as those 'pnpm stack:up' builds and share their tag.
+const [version, commit, commitDate, platform] = execFileSync(
   "bash",
   [
     "-c",
-    'source scripts/lib.sh && printf "%s\\n" "$FATHOM_VERSION" "$FATHOM_COMMIT" "$FATHOM_COMMIT_DATE"',
+    'source scripts/lib.sh && printf "%s\\n" "$FATHOM_VERSION" "$FATHOM_COMMIT" "$FATHOM_COMMIT_DATE" "$(own_platform)"',
   ],
   { cwd: repositoryRoot, encoding: "utf8" },
 ).split("\n");
@@ -76,6 +76,7 @@ function compose(...args) {
         FATHOM_VERSION: version,
         FATHOM_COMMIT: commit,
         FATHOM_COMMIT_DATE: commitDate,
+        FATHOM_PLATFORM: platform,
       },
     },
   );

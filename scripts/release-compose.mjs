@@ -2,7 +2,7 @@
 
 // Turns a release tag's Compose configuration, as 'docker compose config --format json' prints it,
 // into the one scripts/publish-images.sh builds: each built image named for the registry and the
-// version, labelled with its source, licence, version, commit and date, and dated by the commit.
+// version, built for linux/amd64, labelled with its source, licence, version, commit and date, and dated by the commit.
 // With --images, prints only the names of the images a release publishes, one a line, as the daily
 // image scan pulls them.
 // Usage: docker compose config --format json | node scripts/release-compose.mjs --registry <registry>
@@ -64,6 +64,8 @@ export function releaseCompose(config, release) {
         {
           ...service,
           image: releaseImage(registry, service, name, release.version),
+          // Whatever the platform of the machine that builds it.
+          platform: "linux/amd64",
           build: {
             ...service.build,
             args: { ...service.build.args, SOURCE_DATE_EPOCH: release.epoch },

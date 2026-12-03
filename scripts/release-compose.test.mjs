@@ -46,6 +46,12 @@ describe("releaseCompose", () => {
     assert.deepEqual(services.other, config.services.other);
   });
 
+  it("builds each image for linux/amd64, whatever platform the file was read with", () => {
+    const arm = { build: { context: "/src" }, platform: "linux/arm64" };
+    const { services } = releaseCompose({ services: { app: arm } }, release);
+    assert.equal(services.app.platform, "linux/amd64");
+  });
+
   it("renames images already named for a registry, with a port or without, as the release's", () => {
     const named = {
       services: {

@@ -381,7 +381,8 @@ scan_image() {
 # commit date Help's About box shows, which change nothing a scan finds, so an image whose sources
 # have not changed is built the same, and its scan can be reused.
 compose_for_scan() {
-  DOCKER_DEFAULT_PLATFORM=linux/amd64 FATHOM_REGISTRY="" FATHOM_IMAGE_TAG="$(clone_name security-scan)" \
+  DOCKER_DEFAULT_PLATFORM=linux/amd64 FATHOM_PLATFORM=linux/amd64 \
+    FATHOM_REGISTRY="" FATHOM_IMAGE_TAG="$(clone_name security-scan)" \
     FATHOM_VERSION="" FATHOM_COMMIT="" FATHOM_COMMIT_DATE="" docker compose "$@"
 }
 
@@ -491,6 +492,12 @@ fathom_https_url() {
 require_container_runtime() {
   command -v docker >/dev/null 2>&1 || fail "A container runtime is required; see docs/operations/supported-platforms.md"
   docker info >/dev/null 2>&1 || fail "The container runtime is installed but not running"
+}
+
+# Prints the platform of this machine's own processor, as the container runtime names it, such as
+# linux/arm64, whose images run at full speed.
+own_platform() {
+  docker version --format '{{.Server.Os}}/{{.Server.Arch}}' || fail "Docker doesn't say which processor it runs on"
 }
 
 # The Check workflow must run every scan, so working offline is refused where CI is set.
