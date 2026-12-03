@@ -41,8 +41,13 @@ describe("the drafts a role sees", () => {
       seesTeams: false,
       seesProjects: false,
       seesSettings: false,
+      seesAllocations: false,
       permissions: [],
     });
+  });
+
+  it("sees allocations, so their drafts, with allocations' View", () => {
+    expect(draftsSeen(["allocations:view"]).seesAllocations).toBe(true);
   });
 
   it("sees people, their lists and, with feature teams, the teams", () => {

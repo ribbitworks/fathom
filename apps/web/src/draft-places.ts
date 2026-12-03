@@ -3,6 +3,7 @@
 // Where a draft's record is shown, and its key.
 
 import {
+  capacityModeNeeds,
   type LinkedRecord,
   type PageNeeds,
   pageNeeds,
@@ -12,11 +13,17 @@ import {
 } from "@fathom/shared";
 import type { LinkOptions } from "@tanstack/react-router";
 
-export type DraftPlace = LinkedRecord | "planning-settings";
+// An allocation, which has no key, is shown in its details on Capacity's Allocations.
+export interface AllocationPlace {
+  kind: "allocation";
+  id: string;
+}
 
-// The key of a draft's record, or none for the planning settings, which have no key.
+export type DraftPlace = LinkedRecord | AllocationPlace | "planning-settings";
+
+// The key of a draft's record, or none for the planning settings or an allocation, which have none.
 export const placeKey = (place: DraftPlace): RecordKeyOf | undefined =>
-  place === "planning-settings"
+  place === "planning-settings" || place.kind === "allocation"
     ? undefined
     : { kind: place.kind, keyNumber: place.keyNumber };
 
@@ -49,6 +56,16 @@ const settingsPlace: ShownPlace = {
 
 export function shownPlace(place: DraftPlace): ShownPlace {
   if (place === "planning-settings") return settingsPlace;
+  if (place.kind === "allocation") {
+    return {
+      pageName: "Capacity",
+      needs: [capacityModeNeeds.allocations],
+      address: {
+        to: "/capacity",
+        search: { mode: "allocations", open: place.id },
+      },
+    };
+  }
   const page = recordPage(place);
   return {
     // The page is always one of the fixed pages.

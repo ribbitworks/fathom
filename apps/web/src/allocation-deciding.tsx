@@ -11,12 +11,12 @@ import type {
   DecidedKind,
 } from "@fathom/shared";
 import { useMemo } from "react";
+import { allocationNode, allocationSubject } from "./allocation-draft-words.ts";
 import type { AllocationRow } from "./allocation-rows.ts";
 import { useDecisionDialog } from "./decision-dialog.tsx";
 import { decisionFor } from "./draft-decisions.ts";
 import { decidable, type DraftSelection, noDrafts } from "./drafts.ts";
 import type { PanelMenus } from "./panel-menu.tsx";
-import { recordNode } from "./record-drafts.ts";
 import { DecideItems, draftItemLabel } from "./row-menus.tsx";
 import { readOnlyMonthActions } from "./team-months.tsx";
 
@@ -77,21 +77,7 @@ export function useAllocationDeciding<Table extends object>({
     return [...(allocatedBy ?? [])].flatMap(([holder, held]) =>
       held.map(({ allocation, name }) => {
         const who = names.get(holder);
-        return recordNode(
-          "allocation",
-          {
-            ...allocation,
-            // An allocation's draft changes its months alone, and uses no other draft, since work
-            // only drafted to be added can't be allocated.
-            draft: allocation.draft && {
-              ...allocation.draft,
-              changed: ["months"],
-              uses: [],
-              live: {},
-            },
-          },
-          who === undefined ? name : `${who} on ${name}`,
-        );
+        return allocationNode(allocation, allocationSubject(who, name));
       }),
     );
   }, [allocatedBy, records]);

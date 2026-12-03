@@ -63,19 +63,20 @@ const allocations: Allocations = {
 };
 
 describe("an allocation's draft in words", () => {
-  it("names its work and its months as drafted, a month alone as one", () => {
+  it("names its work and only the months it changes, a month it stops as 0%", () => {
     expect(
       phraseText(
         draftedWorkPhrase({
           name: "Checkout",
           colour: "teal",
+          live: { "2027-03": 25, "2027-04": 75 },
           draft: {
             action: "changed",
             months: { "2027-03": 25, "2027-04": 50, "2027-06": null },
           },
         }),
       ),
-    ).toBe("Checkout 25% in Mar 2027; 50% from Apr 2027 to May 2027");
+    ).toBe("Checkout 50% from Apr 2027 to May 2027; 0% from Jun 2027");
   });
 
   it("says work taken off", () => {
@@ -84,6 +85,7 @@ describe("an allocation's draft in words", () => {
         draftedWorkPhrase({
           name: "Checkout",
           colour: null,
+          live: { "2027-03": 25 },
           draft: { action: "deleted", months: {} },
         }),
       ),
@@ -111,7 +113,7 @@ describe("an allocation's draft in words", () => {
       [
         "a-1",
         "Casey Fictional on Checkout",
-        "Checkout 25% from Mar 2027 to Apr 2027",
+        "Checkout 25% from Mar 2027 to Apr 2027; 0% from May 2027",
       ],
       ["a-3", "Checkout", "Checkout taken off"],
     ]);
