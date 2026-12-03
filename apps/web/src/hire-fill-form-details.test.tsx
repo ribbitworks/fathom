@@ -1,12 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for a planned hire's details around filling it: who is offered Fill, how a fill waiting for
-// approval shows, and the new person once People has them.
+// approval shows, the new person once People has them, and the room Fill takes in the table.
 
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { fictionalUser, renderApp, serverAnswers } from "./test-support.tsx";
+import { fillHireChars } from "./theme.ts";
+import {
+  fictionalUser,
+  renderApp,
+  serverAnswers,
+  startingWidths,
+} from "./test-support.tsx";
 import {
   setUpEachTest,
   person,
@@ -152,5 +158,18 @@ describe("after filling", () => {
     expect(
       await screen.findByRole("region", { name: "Fictional Starter" }),
     ).toBeDefined();
+  });
+});
+
+describe("in the table", () => {
+  it("starts the Name column wide enough for a planned hire's name and its Fill button", async () => {
+    answers([robin, hire()]);
+    renderApp("/people");
+    await screen.findByRole("button", { name: "Fill Fictional Hire" });
+
+    // The row's slot, the name and the button.
+    expect(startingWidths()[0]).toContain(
+      `max(${String(4 + "Fictional Hire".length + fillHireChars)}ch,`,
+    );
   });
 });

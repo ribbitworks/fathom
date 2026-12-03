@@ -35,13 +35,18 @@ td:has(> [role="alert"]) :is(.rowControls, .fillHire) {
   opacity: 0;
 }
 
-td:has(> .rowControls) {
-  /* The buttons' own size, which the cell does not inherit from them, and a little room beside
-     them. */
+/* The buttons' own size, which the cell does not inherit from them, each with its gap, and a little
+   room beside them. A table of records holds the room for as many as a row shows, which its name
+   column leaves beside its names. */
+td:has(> .rowControls),
+.controlsRoom {
   --row-controls-room: calc(
-    var(--row-controls-count) * var(--fathom-small-button-size) +
-      var(--row-controls-count) * 2px + 4px
+    var(--row-controls-count) * (var(--fathom-small-button-size) + 2px) + 4px
   );
+}
+
+.controlsRoom {
+  --row-controls-count: 2;
 }
 
 td:has(> .rowControls > :nth-child(1)) {
@@ -80,7 +85,7 @@ td:has(.fillHire) {
 }
 
 td:has(.fillHire) {
-  --fill-hire-room: 3rem;
+  --fill-hire-room: var(--fathom-fill-hire-room);
 }
 
 /* The pencil over a cell that opens a form, at its right, in the one cell pointed at, or with focus

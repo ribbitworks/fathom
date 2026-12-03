@@ -25,7 +25,7 @@ import {
   type RecordTable,
 } from "./record-table.ts";
 import { byChoice } from "./choice-grouping.ts";
-import { FactBox } from "./status-mark.tsx";
+import { factBoxes } from "./status-mark.tsx";
 import type { View } from "./table-view.ts";
 import { streamNames } from "./releases.ts";
 import { dayOf } from "./today.ts";
@@ -177,14 +177,14 @@ export function draftColumns(
   );
   const kindsShown = (pick: (entry: Entry) => string) =>
     inOrderSeen(entriesShown.map(pick));
+  const recordFacts = factBoxes<DraftRow>(({ facts }) => facts);
   return [
     {
       ...column("record", "Record", "text"),
       required: true,
       colour: ({ entry }) => entry.colour ?? null,
-      mark: ({ facts }) =>
-        facts.length > 0 &&
-        facts.map((fact) => <FactBox key={fact}>{fact}</FactBox>),
+      mark: recordFacts.boxes,
+      trailingChars: recordFacts.trailingChars,
     },
     column("change", "Change", "choice", Object.values(changeNames)),
     column("state", "State", "choice", Object.values(stateNames)),

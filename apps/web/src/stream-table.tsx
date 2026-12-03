@@ -47,7 +47,7 @@ import {
   lengthNow,
   nextRelease,
 } from "./schedules.ts";
-import { EndedBox } from "./status-mark.tsx";
+import { endedFacts, factBoxes } from "./status-mark.tsx";
 import type { DraftLike } from "./draft-marks.ts";
 
 // What a row shows of its schedule, by column key, as a draft's live values hold it too.
@@ -324,12 +324,14 @@ export function streamColumns(
     ...wordsColumn<StreamRow, never>(key, label, records),
     breaksDown: false,
   });
+  const ended = factBoxes<StreamRow>((row) => endedFacts(row.stream, day));
   return [
     {
       ...wordsColumn<StreamRow, never>("name", "Schedule", records, {
         required: true,
       }),
-      mark: (row) => <EndedBox stream={row.stream} day={day} />,
+      mark: ended.boxes,
+      trailingChars: ended.trailingChars,
     },
     listColumn("currentCycle", "Current cycle"),
     valueColumn("cycleStarts", "Cycle starts", "date"),

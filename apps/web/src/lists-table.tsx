@@ -52,7 +52,7 @@ import {
   type RowGrouping,
 } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
-import { FactBox } from "./status-mark.tsx";
+import { factBoxes } from "./status-mark.tsx";
 import { LiveParts, Parts } from "./summary-row.tsx";
 
 // What a row shows of its list, by column key, as a draft's live values hold it too.
@@ -230,6 +230,7 @@ export const listColumnOrder = [
 export function listColumns(
   records: readonly ListRow[],
 ): Column<ListRow, ListChange>[] {
+  const builtIn = factBoxes<ListRow>((row) => listFacts(row.original));
   return [
     {
       ...fieldColumn<ListRow, ListChange>("name", "text", {
@@ -240,10 +241,8 @@ export function listColumns(
         maxLength: listLengths.name,
       }),
       recordClass: (row) => row.visibility,
-      facts: (row) =>
-        listFacts(row.original).map((fact) => (
-          <FactBox key={fact}>{fact}</FactBox>
-        )),
+      facts: builtIn.boxes,
+      trailingChars: builtIn.trailingChars,
       change: (value) => ({ name: textOf(value) }),
       breaksDown: false,
     },
