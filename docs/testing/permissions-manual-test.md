@@ -106,7 +106,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - The Publish button reads **Publish 1 change**
   - **Notes:**
 
-- [ ] `4B7E` In the row whose **Name** cell reads 'Max Munk' and whose **Start** has a hollow yellow dot before it, select the **Compensation band** cell, press Enter, choose 'Band 6', and press Enter.
+- [ ] `4B7E` In the row whose **Name** cell reads 'Max Munk' and whose **Start** has a hollow yellow dot before it, select the **Compensation band** cell, press Enter, and choose 'Band 6'.
   - **Expected:** The cell reads 'Band 6', with a hollow yellow dot before it.
   - **Notes:**
 

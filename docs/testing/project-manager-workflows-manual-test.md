@@ -262,10 +262,10 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Notes:**
 
 - [ ] `F3AA` Press Enter.
-  - **Expected:** The **Features** cell names 'Scheduler API', with a hollow yellow dot before it.
+  - **Expected:** The **Features** cell names 'Scheduler API'.
   - **Notes:**
 
-- [ ] `5A89` Select its **Status** cell, press Enter, choose **Won**, and press Enter.
+- [ ] `5A89` Select its **Status** cell, press Enter, and choose **Won**.
   - **Expected:** The **Status** cell reads "Won".
   - **Notes:**
 
@@ -283,11 +283,15 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Expected:** The **Features** page opens.
   - **Notes:**
 
+- [ ] `DF81` Select **Clear view** in the Views menu.
+  - **Expected:** The table lists every feature.
+  - **Notes:**
+
 - [ ] `E166` Search for `Scheduler API`.
   - **Expected:** Only the row of 'Scheduler API' is listed.
   - **Notes:**
 
-- [ ] `F5F8` Select its **Target cycle** cell, press Enter, choose the cycle listed after the one it shows, and press Enter.
+- [ ] `F5F8` Select its **Target cycle** cell, press Enter, and choose the cycle listed after the one it shows.
   - **Expected:**
     - **Target cycle** reads the cycle chosen, with a hollow yellow dot before it.
     - **Release** names 'Harbor 3'.

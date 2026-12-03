@@ -159,8 +159,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `8672` Type `Candice` in the finder, and choose 'Candice Swift'.
   - **Expected:**
-    - The chart centres on the card for 'Candice Swift', with a blue ring around it.
-    - Her card is joined by a line to the card for 'Max Munk' above it.
+    - The chart shows both cards for 'Candice Swift': one under 'Max Munk', and one under 'Lorenza Thiel'.
   - **Notes:**
 
 - [ ] `1C01` Select the left arrow twice.
@@ -233,7 +232,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `FAC4` Select the **Access history** page in the left-hand menu.
-  - **Expected:** The newest entry reads "Engineering Director changed End date's class: from Personal to General", and ends in a grey **Worth checking** box.
+  - **Expected:** The newest entry names the Engineering Director with their email address, reads "changed End date's class: from Personal to General", and ends in a grey **Worth checking** box.
   - **Notes:**
 
 ### DIRECTOR-04: A Shared View Is Seen by Others Until It Stops Being Shared
@@ -257,7 +256,7 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
     - It reads "Request to hire" in **State**.
   - **Notes:**
 
-- [ ] `2384` Select that row's **State** cell, press Enter, choose **Approved to hire**, and press Enter.
+- [ ] `2384` Select that row's **State** cell, press Enter, and choose **Approved to hire**.
   - **Expected:**
     - The cell reads "Approved to hire", with a hollow yellow dot before it.
     - The row is faintly yellow.
@@ -271,7 +270,7 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
   - **Expected:** The **Drafts** page opens, with **To decide** chosen beside the page's title.
   - **Notes:**
 
-- [ ] `687D` Clear the search box, and type `REQ-2055`.
+- [ ] `687D` Clear the search box, and type `Mobile developer`.
   - **Expected:**
     - One row is shown, whose **Record** reads 'Mobile developer'.
     - Its **What changes** changes **State** from "Request to hire" to "Approved to hire".

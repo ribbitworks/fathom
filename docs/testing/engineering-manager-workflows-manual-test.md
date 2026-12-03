@@ -228,7 +228,7 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
     - The **Feature team** cell of 'Scheduler API' shows **No feature team** in red.
   - **Notes:**
 
-- [ ] `4D8E` Select the **Feature team** cell of 'Scheduler API', press Enter, choose 'Mobile apps', and press Enter.
+- [ ] `4D8E` Select the **Feature team** cell of 'Scheduler API', press Enter, and choose 'Mobile apps'.
   - **Expected:** The cell reads 'Mobile apps', with a hollow yellow dot before it.
   - **Notes:**
 

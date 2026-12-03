@@ -105,7 +105,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **Activities** page open, with **Drafts & Live** chosen in the Draft menu.
 
-- [ ] `E450` Select the **Release** cell of 'Operator training', press Enter, choose 'Platform: Harbor 1' and press Enter.
+- [ ] `E450` Select the **Release** cell of 'Operator training', press Enter, and choose 'Platform: Harbor 1'.
   - **Expected:**
     - **Release** reads 'Platform: Harbor 1' after a hollow yellow dot.
     - **Project** shows a hollow yellow dot and nothing after it.
@@ -178,7 +178,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The **Activities** page shows again.
   - **Notes:**
 
-- [ ] `6A1E` Select the **Release** cell of 'Operator training', press Enter, choose 'Platform: Harbor 1' and press Enter.
+- [ ] `6A1E` Select the **Release** cell of 'Operator training', press Enter, and choose 'Platform: Harbor 1'.
   - **Expected:** **Release** reads 'Platform: Harbor 1' after a hollow yellow dot.
   - **Notes:**
 

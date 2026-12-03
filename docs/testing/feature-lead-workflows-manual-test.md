@@ -164,7 +164,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** Only the row of 'Data Retention Controls' is listed, reading "Planned" in **Status**.
   - **Notes:**
 
-- [ ] `7E95` Select the row's **Status** cell, press Enter, choose **In progress**, and press Enter.
+- [ ] `7E95` Select the row's **Status** cell, press Enter, and choose **In progress**.
   - **Expected:**
     - The cell reads "In progress", with a hollow yellow dot before it.
     - The row is faintly yellow.
@@ -185,7 +185,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** The **Effort** cell of the row above the Live row reads "40 h" again.
   - **Notes:**
 
-- [ ] `7C31` Select the row's **Feature team** cell, press Enter, choose 'Platform reliability', and press Enter.
+- [ ] `7C31` Select the row's **Feature team** cell, press Enter, and choose 'Platform reliability'.
   - **Expected:** The cell reads 'Platform reliability', with a hollow yellow dot before it.
   - **Notes:**
 
@@ -262,7 +262,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:**
     - The board shows, with the button **Columns: Months**.
     - Its columns are months, this month second, then **No date**.
-    - Each feature has a card in the month it's needed by.
+    - Each feature that isn't done or cancelled has a card in the month it's needed by.
   - **Notes:**
 
 - [ ] `F853` Select **Columns: Months**, then **Platform** under **A schedule's cycles**.

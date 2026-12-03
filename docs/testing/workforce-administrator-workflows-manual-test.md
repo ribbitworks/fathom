@@ -106,7 +106,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - It reads "Request to hire" in **State**.
   - **Notes:**
 
-- [ ] `28CF` Select that row's **State** cell, press Enter, choose **Approved to hire**, and press Enter.
+- [ ] `28CF` Select that row's **State** cell, press Enter, and choose **Approved to hire**.
   - **Expected:** A **Fill** button shows in that row's **Name** cell.
   - **Notes:**
 
@@ -186,7 +186,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `18A5` Search for `Samuel Richter`.
   - **Expected:**
-    - The row has no dot.
+    - The row has no dot but the yellow one in its **Site** cell.
     - It reads 'Max Munk' in **Reports to**.
     - It reads 'Mobile team' in **Reporting team**.
   - **Notes:**

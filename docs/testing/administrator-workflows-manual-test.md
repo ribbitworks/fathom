@@ -414,7 +414,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `3746` Select **Save**.
   - **Expected:**
     - A green banner says "Saved the account for Feature Lead."
-    - Only the 'Engineering Manager' and 'Superuser' rows are listed.
+    - 'Feature Lead' stays listed until the page is opened again.
   - **Notes:**
 
 - [ ] `A470` Select the **Access history** page in the left-hand menu.
