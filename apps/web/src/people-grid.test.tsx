@@ -343,7 +343,7 @@ describe("adding someone with an Employee ID already taken", () => {
     act(() => {
       document.getElementById("cell-new-0-employeeId")?.focus();
     });
-    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard("{Enter}{Enter}");
     expect(screen.getByRole("alert").textContent).toBe(
       "Someone already has that ID",
     );

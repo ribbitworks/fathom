@@ -18,7 +18,7 @@ import {
 } from "./grid-columns.tsx";
 import { pendingId } from "./grid-drafts.ts";
 import type { LayoutGrid } from "./grid-layout.ts";
-import type { Cell, NewRow, Row } from "./grid-places.ts";
+import type { Cell, NewRow, Row, UnreadValue } from "./grid-places.ts";
 import type {
   AnyColumn,
   Column,
@@ -120,6 +120,16 @@ export function newRecordProblems<Rec extends GridRecord, Change>(
     : [{ message: whole.message, column }, ...inColumns];
 }
 
+// A new row's problem while it has pasted values that couldn't be read: the first of them.
+const stillUnread = (
+  unread: readonly UnreadValue[],
+): Pick<NewRow, "problem" | "problemAt" | "unread"> => {
+  const [first] = unread;
+  return first === undefined
+    ? {}
+    : { problem: first.message, problemAt: first.column, unread };
+};
+
 // The new rows pasted text makes, from the given column across: one for each row, with each cell's
 // text matched to the column's choices by name, or taken as a web link's address, and any problem
 // found.
@@ -134,7 +144,7 @@ export function pastedRows(
     .filter((cells) => cells.some((cell) => cell.trim() !== ""))
     .map((cells, index) => {
       const values: Record<string, CellValue> = {};
-      let problem: string | undefined;
+      const unread: UnreadValue[] = [];
       for (const [offset, cell] of cells.entries()) {
         const column = columns[from + offset];
         const content = cell.trim();
@@ -150,13 +160,14 @@ export function pastedRows(
           onRow<never, AnyColumn>(column, undefined, kind),
           content,
         );
-        if ("problem" in read) problem ??= read.problem;
+        if ("problem" in read)
+          unread.push({ message: read.problem, column: column.key });
         else values[column.key] = read.value;
       }
       return {
         key: firstKey + index,
         values,
-        ...(problem === undefined ? {} : { problem }),
+        ...stillUnread(unread),
       };
     });
 }
@@ -327,7 +338,13 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
       rowKey({ newRow }),
       made.kind ?? defaultKind,
     );
-    return { ...made, ...(soFar ? { soFar } : {}) };
+    return {
+      ...made,
+      ...(soFar ? { soFar } : {}),
+      ...stillUnread(
+        (newRow.unread ?? []).filter((one) => one.column !== column.key),
+      ),
+    };
   };
 
   // Puts a value in a new row's cell, from its editor or from outside it, such as a record just added
@@ -537,6 +554,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     putBack,
     save,
     saveTo,
+    withValue,
     fillNewRow,
     emptyNewRow,
     kindKept,

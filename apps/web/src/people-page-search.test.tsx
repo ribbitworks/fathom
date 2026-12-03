@@ -175,7 +175,7 @@ describe("searching and sorting", () => {
       cell("new-0", "preferredName").focus();
     });
     await userEvent.keyboard("Casey{Tab}E9{Tab}eng{Tab}north{Tab}");
-    await userEvent.keyboard("{Escape}{Enter}");
+    await userEvent.keyboard("{Escape}{Enter}{Enter}");
     await waitFor(() => {
       expect(shownNames()).toEqual(["Avery Fictional", "Casey Fictional"]);
     });

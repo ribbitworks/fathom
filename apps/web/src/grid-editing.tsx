@@ -52,9 +52,8 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     | "putBack"
     | "save"
     | "fillNewRow"
+    | "withValue"
     | "emptyNewRow"
-    | "kindKept"
-    | "followingKind"
     | "submitNewRows"
     | "hasRowMenu"
     | "withDrafts"
@@ -88,9 +87,8 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     putBack,
     save,
     fillNewRow,
+    withValue,
     emptyNewRow,
-    kindKept,
-    followingKind,
     submitNewRows,
     withDrafts,
     hasRowMenu,
@@ -183,7 +181,6 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       return;
     }
     const { row, column } = at(cell);
-    const key = column.key;
     // Where records have no drafts, Tab past a new row's last cell adds it, as Enter does, since
     // every value there saves at once.
     const addsRow =
@@ -194,11 +191,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       submitNewRows(
         newRows.map((newRow) =>
           newRow.key === row.newRow.key
-            ? followingKind({
-                key: newRow.key,
-                ...kindKept(newRow),
-                values: { ...newRow.values, [key]: value },
-              })
+            ? withValue(newRow, column, value)
             : newRow,
         ),
       );
@@ -335,7 +328,14 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       }
       return;
     }
-    if (event.key === "Enter" && row.newRow && !emptyNewRow(row.newRow)) {
+    // A new row's cell with nothing to open, such as a checkbox, has no editor for Enter to add the
+    // row from.
+    if (
+      event.key === "Enter" &&
+      row.newRow &&
+      !emptyNewRow(row.newRow) &&
+      !opensEditor(cell)
+    ) {
       event.preventDefault();
       submitNewRows();
     } else if (

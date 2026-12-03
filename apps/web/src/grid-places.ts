@@ -13,6 +13,12 @@ export interface ShownProblem extends RowProblem {
   row: string;
 }
 
+// A pasted value a column couldn't read, and why.
+export interface UnreadValue {
+  message: string;
+  column: string;
+}
+
 export interface NewRow {
   key: number;
   // The kind of record it adds, when not the table's first.
@@ -21,6 +27,9 @@ export interface NewRow {
   problem?: string;
   // The column the problem is in, when it is in one.
   problemAt?: string;
+  // Pasted values that couldn't be read, so the row doesn't hold them: the first is its problem until
+  // its column is given a value.
+  unread?: readonly UnreadValue[];
   // What is wrong with the row so far, besides what it still needs, found when a value is put in
   // it, so its mark names it before it is added.
   soFar?: RowProblem | undefined;
