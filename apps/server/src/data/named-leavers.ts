@@ -25,6 +25,7 @@ import {
 } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { ownFieldsSeen, publishedFieldsSeen } from "./drafts.ts";
+import { readToday } from "./settings.ts";
 
 // A project's or proposal's drafted owner, and the people a feature's or activity's drafted Record
 // columns link to. Only fields that hold people are read, so an identifier typed in a note names nobody.
@@ -114,9 +115,9 @@ export async function hiddenLeavers(
   database: Reader,
   actor: Actor,
   ids: readonly string[],
-  today: string,
-): Promise<Set<string>> {
+): Promise<ReadonlySet<string>> {
   if (ids.length === 0 || seesEmployment(actor)) return new Set();
+  const today = await readToday(database);
   const left = await database
     .select({ id: people.id })
     .from(people)

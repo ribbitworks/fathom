@@ -213,7 +213,7 @@ async function refuseOwnersUnseen(
   if (asked.length === 0) return;
   const today = await readToday(transaction);
   const shown = await shownPeople(transaction, actor, asked, today);
-  const left = await hiddenLeavers(transaction, actor, asked, today);
+  const left = await hiddenLeavers(transaction, actor, asked);
   if (asked.some((id) => !shown.has(id) || left.has(id))) {
     throw new BadRequestError("Choose an owner from People");
   }

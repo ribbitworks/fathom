@@ -24,6 +24,7 @@ import {
   askedOfDraft,
   choicesAskedFor,
 } from "./person-fields.ts";
+import { hiddenLeavers } from "./named-leavers.ts";
 import { keptNote } from "./records.ts";
 import { text } from "./reporting.ts";
 import type { ColumnInfo } from "./values.ts";
@@ -128,14 +129,19 @@ export async function columnReadsFor(
     true,
     table,
   );
+  const requests = requestsOf(columns);
   return {
     reader,
     editor,
     columns,
-    known: await choicesAskedFor(
+    known: await choicesAskedFor(transaction, editor.user.id, requests),
+    // The people the requests link who have left, unknown to the editor.
+    hidden: await hiddenLeavers(
       transaction,
-      editor.user.id,
-      requestsOf(columns),
+      editor,
+      requests
+        .flatMap(({ linked }) => Object.values(linked ?? {}).flat())
+        .filter((id) => id !== null),
     ),
     choices: choiceReads(transaction),
     // Refuses a feature team that can't be chosen, each read once however many records name it.
@@ -159,12 +165,21 @@ export type ColumnReads = Awaited<ReturnType<typeof columnReads>>;
 // if any. Those a request names replace those it has, each checked against its column, and every
 // required column must then hold one.
 export const columnValuesAsked = (
-  { reader, editor, columns, known }: ColumnReads,
+  { reader, editor, columns, known, hidden }: ColumnReads,
   request: ValuesRequest,
   current: Recorded | undefined,
   before: Recorded | undefined,
 ): Promise<Recorded> =>
-  askedColumnValues(reader, editor, columns, known, request, current, before);
+  askedColumnValues(
+    reader,
+    editor,
+    columns,
+    known,
+    request,
+    current,
+    before,
+    hidden,
+  );
 
 // What the features or activities a request makes are checked against, read once for all of them:
 // their feature teams, and what their values are checked against.
