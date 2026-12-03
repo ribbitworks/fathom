@@ -418,9 +418,9 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
   - **Expected:** A tip reads "Also under Search".
   - **Notes:**
 
-- [ ] `7128` Search for `TBD-1`.
+- [ ] `7128` Search for `Backend engineer 1`.
   - **Expected:**
-    - One row shows, 'Backend engineer 1', under "No feature team".
+    - 'Backend engineer 1' shows under "No feature team".
     - Its **Feature teams** cell is empty.
   - **Notes:**
 
