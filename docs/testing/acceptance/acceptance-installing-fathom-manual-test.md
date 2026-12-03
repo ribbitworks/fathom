@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["deploy/**", "apps/server/src/create-administrator.ts", "apps/web/src/change-password.tsx"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/operations/installing-fathom.md", "docs/operations/securing-your-environment.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-11-26"
 ---
 
 # Manual Test: Acceptance, Installing Fathom
@@ -167,7 +167,7 @@ Run the test cases in order, in about 30 minutes, plus the time the images take 
   - **Notes:**
 
 - [ ] `C2D0` Select the **Accounts** page in the left-hand menu.
-  - **Expected:** The table lists one account, `install.administrator@fathom.test`, with **Status** "Active".
+  - **Expected:** The table lists one account, "Fathom Administrator", with the email address `install.administrator@fathom.test` and **Status** "Active".
   - **Notes:**
 
 ### INSTALL-04: The Data Stays When Fathom Stops and Starts
@@ -187,7 +187,7 @@ Run the test cases in order, in about 30 minutes, plus the time the images take 
 - [ ] `5F51` Reload the browser page.
   - **Expected:**
     - The **Accounts** page shows, still signed in, with no **Sign in** page.
-    - The table lists one account, `install.administrator@fathom.test`.
+    - The table lists "Fathom Administrator", as before.
   - **Notes:**
 
 **Afterwards:** Run [The Team's Accounts](acceptance-team-accounts-manual-test.md) next, on this installation, staying signed in. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

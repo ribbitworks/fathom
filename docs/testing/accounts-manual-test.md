@@ -88,7 +88,7 @@ Covered by [ROLE-01](roles-manual-test.md#role-01-only-those-who-may-see-roles-s
     - Each **Created** cell shows a date
   - **Notes:**
 
-- [ ] `1CB3` Look at the row whose **Email address** is `fathom.administrator@fathom.test`.
+- [ ] `1CB3` Look at the "Fathom Administrator" row.
   - **Expected:**
     - The name is followed by a grey "This account" box
     - The role is **Administrator**
@@ -288,7 +288,7 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
   - **Expected:** A notification says "Deactivated the account for Superuser."
   - **Notes:**
 
-- [ ] `916F` Select the details button at the right of the **Name** cell in the row whose **Email address** is `fathom.administrator@fathom.test`.
+- [ ] `916F` Select the details button at the right of the **Name** cell of "Fathom Administrator".
   - **Expected:**
     - The account's side panel opens, headed "Fathom Administrator", followed by a grey "This account" box
     - Under the **Details** section, the buttons are **Edit…** and **Deactivate…**, with no **Reset password…**
@@ -445,7 +445,7 @@ Covered by [INSTALL-02](acceptance/acceptance-installing-fathom-manual-test.md#i
 
 **Account:** Administrator, `fathom.administrator@fathom.test`, in the first browser, the same as ACCT-15.
 
-**Preconditions:** ACCT-15 run, with the **Accounts** page open. Browser window 1,500 pixels wide.
+**Preconditions:** ACCT-15 run, with the **Accounts** page open. Browser window 1,600 pixels wide.
 
 - [ ] `C28C` Look at the **Email address** and **Roles** columns.
   - **Expected:**
