@@ -556,6 +556,37 @@ describe("required columns and fills with a column linking to the other table", 
     }
   });
 
+  it("is required of a person's draft by its published author, not someone changing it unpublished", async () => {
+    // Given a published change to a person by an editor who doesn't see the column, and an
+    // unpublished change to them by one who does
+    const editor = await test.signedIn(["people:edit"]);
+    const id = await addedPerson(editor.cookie);
+    await required(true);
+    try {
+      await ok(
+        await send(editor.cookie, "PATCH", `/api/people/${id}`, {
+          preferredName: unique("Fictional Person"),
+        }),
+      );
+      const other = await cookieOf(bothEditor);
+      await ok(
+        await send(
+          other,
+          "PATCH",
+          `/api/people/${id}`,
+          { linked: { [onPeople().id]: [setUp.feature] } },
+          { publish: false },
+        ),
+      );
+
+      // When the published draft is approved, then it is, as its author doesn't see the column
+      await approve({ people: [id] });
+      await ok(await send(other, "POST", "/api/unpublished/discard"));
+    } finally {
+      await required(false);
+    }
+  });
+
   it("fills a planned hire linking to a feature by a filler who doesn't see Features, keeping the link", async () => {
     const [state] = await test.connection
       .select({ id: listItems.id })
