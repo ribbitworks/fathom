@@ -146,6 +146,47 @@ describe("drawing the shared table again", () => {
     expect(drawnIds()).toEqual([]);
   });
 
+  it("closes the record's details as the page now asks, from a row it didn't draw again", async () => {
+    // Given a record's details open, its row drawn once
+    const { drawnIds, drawn, table } = countingTable();
+    const opening = { ...table, showDetails: noop };
+    const given = actions();
+    const shown = (close: (id: string) => void) => (
+      <MantineProvider theme={testTheme}>
+        <RecordGrid
+          records={gadgets}
+          table={opening}
+          fields={fields}
+          order={noOrder}
+          lists={lists}
+          canEdit
+          approves={noApprovals}
+          canEditColumns={false}
+          view={emptyView}
+          onView={noop}
+          actions={given}
+          selected="g1"
+          closeSelected={close}
+        />
+      </MantineProvider>
+    );
+    const before = vi.fn();
+    const now = vi.fn();
+    const { rerender } = render(shown(before));
+    drawn.mockClear();
+
+    // When the page gives another way to close them, such as one that asks first, and they're closed
+    rerender(shown(now));
+    expect(drawnIds()).toEqual([]);
+    await userEvent.click(
+      screen.getByRole("button", { name: "Show details of Gadget g1" }),
+    );
+
+    // Then that's the way they close
+    expect(now).toHaveBeenCalledWith("g1");
+    expect(before).not.toHaveBeenCalled();
+  });
+
   it("draws no row again when a page offering Publish draft is drawn again", () => {
     // Given a long table under the offer to publish drafts, drawn once
     const { drawn, drawnIds, table } = countingTable();

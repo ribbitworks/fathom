@@ -87,7 +87,7 @@ import {
 } from "./people.ts";
 import { peopleRecordActions } from "./people-actions.ts";
 import { useSaving } from "./saving.ts";
-import { useSteadyMethods, useSteadyValue } from "./steady.ts";
+import { useSteady, useSteadyMethods, useSteadyValue } from "./steady.ts";
 import type { ChangeView } from "./table-controls.tsx";
 import { TableReasonLine } from "./turned-off.tsx";
 import { useSavedViews } from "./saved-views.tsx";
@@ -388,16 +388,36 @@ export function PeoplePage({
     });
   };
 
-  const dateRow = dates !== undefined && !tableTimeline.shows && (
-    <DateControl
-      day={day}
-      laterDays={dates.laterDays}
-      onDay={(next) => {
-        leave(() => {
-          dates.onDay(next);
-        });
-      }}
-    />
+  const choosesDay = useSteady((next: string | undefined) => {
+    leave(() => {
+      dates?.onDay(next);
+    });
+  });
+  // The timeline shows People as they are today, so offers no other day.
+  const laterDays = tableTimeline.shows ? undefined : dates?.laterDays;
+  const cannotAdd = changesRows && positionHidden;
+  // Kept while what it draws is the same, as the table draws its rows again when it isn't.
+  const above = useMemo(
+    () =>
+      laterDays === undefined && !cannotAdd
+        ? undefined
+        : () => (
+            <>
+              {laterDays !== undefined && (
+                <DateControl
+                  day={day}
+                  laterDays={laterDays}
+                  onDay={choosesDay}
+                />
+              )}
+              {cannotAdd && (
+                <TableReasonLine id={cannotAddId}>
+                  This role can't add people, since it can't see positions.
+                </TableReasonLine>
+              )}
+            </>
+          ),
+    [day, laterDays, choosesDay, cannotAdd],
   );
   let content: ReactNode;
   if (query.isPending || lists.isPending) {
@@ -624,21 +644,7 @@ export function PeoplePage({
           view={shownView}
           onView={onView}
           timeline={onMode && tableTimeline.timeline}
-          above={
-            dateRow !== false || (changesRows && positionHidden)
-              ? () => (
-                  <>
-                    {dateRow}
-                    {changesRows && positionHidden && (
-                      <TableReasonLine id={cannotAddId}>
-                        This role can't add people, since it can't see
-                        positions.
-                      </TableReasonLine>
-                    )}
-                  </>
-                )
-              : undefined
-          }
+          above={above}
           saved={views.saved}
         />
         {question.dialog}
