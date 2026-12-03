@@ -15,7 +15,7 @@ import { firstTypedInto, useFocusOnOpen } from "./record-editing.tsx";
 import { columnsOn, onRow, readOnlyFor } from "./grid-columns.tsx";
 import { newRecordProblems } from "./grid-saving.ts";
 import type { Column, GridRecord, RecordTable } from "./record-table.ts";
-import { NewFormEnter, useAfterUpdate } from "./new-form-enter.ts";
+import { checkTyped, NewFormEnter, useAfterUpdate } from "./new-form-enter.ts";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import type { CellValue } from "./table-view.ts";
 
@@ -152,13 +152,7 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
   });
   const leavingFor =
     (chosen: "add" | "cancel") => (event: MouseEvent<HTMLButtonElement>) => {
-      // Leaving the field checks it; focus then goes back to it, where the question Cancel may ask
-      // returns it, and where Add's refusal, if any, puts it.
-      const typing = document.activeElement;
-      if (typing instanceof HTMLElement && typing !== event.currentTarget) {
-        typing.blur();
-        typing.focus();
-      }
+      checkTyped(event.currentTarget);
       press(chosen);
     };
   const keepFocus = (event: MouseEvent) => {

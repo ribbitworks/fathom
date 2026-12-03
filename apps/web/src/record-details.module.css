@@ -171,3 +171,17 @@
 .pastRow {
   color: var(--mantine-color-dimmed);
 }
+
+/* In a dialog, each row is a field as the dialog's own are: its label over it, as theirs read, with no
+   line under it. */
+.inDialog .row {
+  grid-template-columns: 1fr;
+  gap: 2px;
+  border-bottom: 0;
+}
+
+.inDialog .label {
+  color: inherit;
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+}
