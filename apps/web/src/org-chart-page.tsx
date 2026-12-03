@@ -8,6 +8,7 @@ import {
   type FeatureTeams,
   mayDateLineChange,
   mayDateChange,
+  type Person,
 } from "@fathom/shared";
 import { Alert, Anchor, Box, Button, Group, Loader, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
@@ -56,7 +57,7 @@ import { noteQuestion } from "./note-editing.tsx";
 import { usePersonNotes, useShownId } from "./person-editing.tsx";
 import { useDiscardQuestion } from "./discard-question.tsx";
 import { PersonPanel, personPanelId } from "./person-panel.tsx";
-import { type PeopleData, peopleQuery } from "./people.ts";
+import { type PeopleData, peopleQuery, withSavedPeople } from "./people.ts";
 import { useSaving } from "./saving.ts";
 import { useNarrow, WithSidePanel } from "./side-panel.tsx";
 import { DraftView } from "./status-mark.tsx";
@@ -225,8 +226,9 @@ export function OrgChartPage({
     onApply,
     canShare: canShareViews,
   });
-  const { save, undoable } = useSaving<PeopleData>({
+  const { save, undoable } = useSaving<PeopleData, Person>({
     queryKey: peopleQuery.queryKey,
+    merge: withSavedPeople,
     removed: "Someone else has removed this. The people have been refreshed.",
     blocked: views.opened,
     refreshes: [orgChartQuery.queryKey],

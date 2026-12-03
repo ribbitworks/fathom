@@ -5,12 +5,15 @@
 // undoing it names, or null when nothing changed.
 
 import {
-  changeSetIdSchema,
   type Field,
   type PersonChange,
   type PersonRequest,
   peopleColumnsSchema,
+  mergeRows,
+  type Person,
   peopleSchema,
+  type RowsTouched,
+  savedPeopleSchema,
   savedSchema,
 } from "@fathom/shared";
 import { queryOptions, useQuery } from "@tanstack/react-query";
@@ -19,6 +22,7 @@ import { linkableRecords } from "./linkable-records.ts";
 import { projectPlanQuery } from "./projects.ts";
 import { z } from "zod";
 import { dayQuery, getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
+import type { Saved } from "./saving.ts";
 
 export type PeopleData = z.infer<typeof peopleSchema>;
 
@@ -39,24 +43,28 @@ export const peopleColumnsQuery = queryOptions({
 
 const personPath = (id: string) => `/api/people/${encodeURIComponent(id)}`;
 
-// Adds people, all saved together, and gives their identifiers and the change set they were saved in.
+// A save's answer about people, read again in full where it gives no rows.
+export const savedPeopleAnswer = savedPeopleSchema.partial({ rows: true });
+
+// Adds people, all saved together, and gives their identifiers, the change set they were saved in
+// and the rows they touched.
 export async function createPeople(
   people: PersonRequest[],
-): Promise<{ ids: string[]; changeSetId: string | null }> {
+): Promise<Saved<Person> & { ids: string[] }> {
   return sendJsonFor(
     "POST",
     "/api/people",
     { people },
-    z.object({ ids: z.array(z.string()), changeSetId: changeSetIdSchema }),
+    savedPeopleAnswer.extend({ ids: z.array(z.string()) }),
   );
 }
 
+// Each save but removing someone answers with the rows it touched, as People now shows them.
 export async function updatePerson(
   id: string,
   change: PersonChange,
-): Promise<string | null> {
-  return (await sendJsonFor("PATCH", personPath(id), change, savedSchema))
-    .changeSetId;
+): Promise<Saved<Person>> {
+  return sendJsonFor("PATCH", personPath(id), change, savedPeopleAnswer);
 }
 
 // Drafts removing a person, or discards the draft of someone only drafted to be added.
@@ -64,16 +72,20 @@ export async function deletePerson(id: string): Promise<string | null> {
   return (await sendDeleteFor(personPath(id), savedSchema)).changeSetId;
 }
 
-export async function discardDraft(id: string): Promise<string | null> {
-  return (await sendDeleteFor(`${personPath(id)}/draft`, savedSchema))
-    .changeSetId;
+export async function discardDraft(id: string): Promise<Saved<Person>> {
+  return sendDeleteFor(`${personPath(id)}/draft`, savedPeopleAnswer);
 }
 
 // Sends a rejected draft for approval again, unchanged.
-export async function resubmitDraft(id: string): Promise<string | null> {
-  return (await sendDeleteFor(`${personPath(id)}/draft/rejection`, savedSchema))
-    .changeSetId;
+export async function resubmitDraft(id: string): Promise<Saved<Person>> {
+  return sendDeleteFor(`${personPath(id)}/draft/rejection`, savedPeopleAnswer);
 }
+
+// People's data with the rows a save touched merged in.
+export const withSavedPeople = (
+  data: PeopleData,
+  rows: RowsTouched<Person>,
+): PeopleData => ({ ...data, people: mergeRows(data.people, rows) });
 
 const noFeatures: IdentifiedChoice[] = [];
 

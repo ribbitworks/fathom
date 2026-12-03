@@ -23,7 +23,7 @@ import {
   notifyUndoable,
 } from "./notices.tsx";
 import { unpublishedQuery } from "./unpublished.tsx";
-import { savedSchema } from "@fathom/shared";
+import { savedSchema, type RowsTouched } from "@fathom/shared";
 
 export const undoFailure =
   "Fathom could not undo the change. Try again in a moment.";
@@ -40,11 +40,22 @@ export async function undoChange(changeSetId: string): Promise<string | null> {
   ).changeSetId;
 }
 
+// A save's answer: the change set it was saved in, with the rows it touched where the server sends
+// them, so the page can show them without reading its whole table again.
+export interface Saved<Row> {
+  changeSetId: string | null;
+  rows?: RowsTouched<Row> | undefined;
+}
+
+const answerOf = <Row>(saved: string | null | Saved<Row>): Saved<Row> =>
+  typeof saved === "object" && saved !== null ? saved : { changeSetId: saved };
+
 // A change that shows at once and saves in the background: how the data will look, how to save it,
-// returning the change set it was saved in, what to do once saved, and what to do if it fails.
-export interface Change<Data> {
+// returning the change set it was saved in, with the rows it touched where it has them, what to do
+// once saved, and what to do if it fails.
+export interface Change<Data, Row = never> {
   next: (data: Data) => Data;
-  save: () => Promise<string | null>;
+  save: () => Promise<string | null | Saved<Row>>;
   failure: string;
   // Given the change set, and the data as it was just before the change.
   onSaved?: (changeSetId: string | null, before: Data) => void;
@@ -103,15 +114,20 @@ export function isUndo(event: KeyboardEvent): boolean {
 
 // Changes to the data under one query key. A failed change goes back to the data as it was just
 // before it, which briefly hides any later changes still waiting to save until the data is reloaded.
-// The data is reloaded once no change is still saving, so rows do not flicker. Undo is offered for
-// the latest saved change, from anywhere on the page but not while it is blocked, as behind a dialog.
-export function useSaving<Data>({
+// Once no change is still saving, the rows the saves answered with are merged in, where the page
+// can merge them and every save answered with its rows; otherwise the data is reloaded. Either way
+// rows do not flicker. Undo is offered for the latest saved change, from anywhere on the page but
+// not while it is blocked, as behind a dialog.
+export function useSaving<Data, Row = never>({
   queryKey,
   removed,
   blocked,
   refreshes = [],
+  merge,
 }: {
   queryKey: QueryKey;
+  // Merges the rows a save touched into the data, for a page whose saves answer with them.
+  merge?: ((data: Data, rows: RowsTouched<Row>) => Data) | undefined;
   // Other data the changes alter, reloaded with it, such as the org chart drawn from the people.
   refreshes?: readonly QueryKey[];
   // What to say when something changed has been removed by someone else.
@@ -127,11 +143,15 @@ export function useSaving<Data>({
   // The count of the change saved last, as made, so only the latest change made can be undone, even
   // when an earlier one finishes saving after it.
   const savedLast = useRef(0);
+  // The rows answered since the data was last read or merged, and whether a save since gave none,
+  // or failed, so the data must be read again.
+  const answered = useRef<RowsTouched<Row>[]>([]);
+  const stale = useRef(false);
 
   const change = useMutation({
     mutationKey: changeKey,
     scope: { id: JSON.stringify(queryKey) },
-    mutationFn: ({ save }: Change<Data> & { made: number }) => save(),
+    mutationFn: ({ save }: Change<Data, Row> & { made: number }) => save(),
     onMutate: async ({ next }) => {
       await queryClient.cancelQueries({ queryKey });
       const before = queryClient.getQueryData(queryKey) as Data;
@@ -139,6 +159,7 @@ export function useSaving<Data>({
       return { before };
     },
     onError: (error, { failure, onFailed, onRefused, about }, context) => {
+      stale.current = true;
       queryClient.setQueryData(queryKey, (context as { before: Data }).before);
       onFailed?.();
       const refusal = refusalOf(error, about);
@@ -149,15 +170,28 @@ export function useSaving<Data>({
           : describeProblem(error, failure),
       );
     },
-    onSuccess: (changeSetId, { onSaved, made }, context) => {
+    onSuccess: (saved, { onSaved, made }, context) => {
       savedLast.current = made;
+      const { changeSetId, rows } = answerOf(saved);
+      if (merge !== undefined && rows !== undefined)
+        answered.current.push(rows);
+      else stale.current = true;
       onSaved?.(changeSetId, context.before);
     },
     onSettled: async () => {
       if (queryClient.isMutating({ mutationKey: changeKey }) > 1) return;
+      const rereads = stale.current;
+      const merging = answered.current;
+      stale.current = false;
+      answered.current = [];
+      if (!rereads && merge !== undefined) {
+        queryClient.setQueryData(queryKey, (data: Data | undefined) =>
+          data === undefined ? data : merging.reduce(merge, data),
+        );
+      }
       // Every change is the user's own until they publish it, so their count of changes moves too.
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey }),
+        ...(rereads ? [queryClient.invalidateQueries({ queryKey })] : []),
         queryClient.invalidateQueries({ queryKey: unpublishedQuery.queryKey }),
         ...refreshes.map((key) =>
           queryClient.invalidateQueries({ queryKey: key }),
@@ -248,15 +282,15 @@ export function useSaving<Data>({
   };
 
   return {
-    save: (next: Change<Data>) => {
+    save: (next: Change<Data, Row>) => {
       change.mutate({ ...next, made: changeMade() });
     },
     // A change a dialog already saved, in the change set given, if any: shown at once, then
     // reloaded once no other change is saving.
     shown: (
-      next: Change<Data>["next"],
+      next: Change<Data, Row>["next"],
       changeSetId: string | null = null,
-      onSaved?: Change<Data>["onSaved"],
+      onSaved?: Change<Data, Row>["onSaved"],
     ) => {
       change.mutate({
         next,
@@ -271,8 +305,9 @@ export function useSaving<Data>({
   };
 }
 
-// What a page's saving gives the actions on its records.
-export type RecordSaving<Data> = Pick<
-  ReturnType<typeof useSaving<Data>>,
+// What a page's saving gives the actions on its records, for a page whose saves answer with rows of
+// the type given.
+export type RecordSaving<Data, Row = never> = Pick<
+  ReturnType<typeof useSaving<Data, Row>>,
   "save" | "undoable" | "done"
 >;

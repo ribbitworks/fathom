@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Unit tests for the rows a save answers with: those saved, those showing one of them, and those
-// saved that the table no longer shows.
+// saved that the table no longer shows; and merging them into the table a page shows.
 
 import { describe, expect, it } from "vitest";
-import { rowsTouched } from "./saved-rows.ts";
+import { mergeRows, rowsTouched } from "./saved-rows.ts";
 
 interface Row {
   id: string;
@@ -58,5 +58,56 @@ describe("the rows a save touched", () => {
       changed: [],
       gone: [],
     });
+  });
+});
+
+describe("merging the rows a save touched into the table shown", () => {
+  const shown = [
+    { id: "ana", name: "Ana" },
+    { id: "ben", name: "Ben" },
+    { id: "cal", name: "Cal" },
+  ];
+
+  it("replaces each row changed where it stands, keeping the rest and their order", () => {
+    expect(
+      mergeRows(shown, {
+        changed: [{ id: "ben", name: "Benedict" }],
+        gone: [],
+      }),
+    ).toEqual([
+      { id: "ana", name: "Ana" },
+      { id: "ben", name: "Benedict" },
+      { id: "cal", name: "Cal" },
+    ]);
+  });
+
+  it("adds a row the table didn't show at its end", () => {
+    expect(
+      mergeRows(shown, { changed: [{ id: "dee", name: "Dee" }], gone: [] }),
+    ).toEqual([...shown, { id: "dee", name: "Dee" }]);
+  });
+
+  it("takes off each row gone", () => {
+    expect(mergeRows(shown, { changed: [], gone: ["ana", "cal"] })).toEqual([
+      { id: "ben", name: "Ben" },
+    ]);
+  });
+
+  it("does all three at once, and leaves the table given alone", () => {
+    const before = [...shown];
+    expect(
+      mergeRows(shown, {
+        changed: [
+          { id: "dee", name: "Dee" },
+          { id: "cal", name: "Callum" },
+        ],
+        gone: ["ana"],
+      }),
+    ).toEqual([
+      { id: "ben", name: "Ben" },
+      { id: "cal", name: "Callum" },
+      { id: "dee", name: "Dee" },
+    ]);
+    expect(shown).toEqual(before);
   });
 });

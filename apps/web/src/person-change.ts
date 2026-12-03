@@ -30,7 +30,7 @@ export const personUpdate = (
   person: Person,
   change: RowChange,
   name: string,
-): Change<PeopleData> => ({
+): Change<PeopleData, Person> => ({
   next: (data) => ({
     ...data,
     people: data.people.map((other) =>

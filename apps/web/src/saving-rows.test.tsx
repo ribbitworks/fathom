@@ -1,0 +1,206 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Tests for saving changes on a page whose saves answer with the rows they touched: merged in once no
+// change is still saving, without reading the page's data again; read again for a save without rows,
+// a failure, or a page that can't merge them.
+
+import { mergeRows, type RowsTouched } from "@fathom/shared";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { type Saved, useSaving } from "./saving.ts";
+
+// Semgrep can't parse typeof import() as a type argument.
+type Notices = typeof import("./notices.tsx");
+
+vi.mock("./notices.tsx", async (actual) => ({
+  ...(await actual<Notices>()),
+  notifyFailure: vi.fn(),
+}));
+
+interface Item {
+  id: string;
+  name: string;
+}
+
+interface Data {
+  items: Item[];
+}
+
+const queryKey = ["saving-rows-test"];
+
+const merge = (data: Data, rows: RowsTouched<Item>): Data => ({
+  items: mergeRows(data.items, rows),
+});
+
+// The page's saving, over one client holding its data, with each read again it asks for counted.
+function saving(merges = true) {
+  const client = new QueryClient();
+  client.setQueryData<Data>(queryKey, {
+    items: [
+      { id: "a", name: "Ana" },
+      { id: "b", name: "Ben" },
+    ],
+  });
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  const reads = () =>
+    invalidate.mock.calls.filter(
+      ([filters]) => filters?.queryKey?.[0] === queryKey[0],
+    ).length;
+  const { result } = renderHook(
+    () =>
+      useSaving<Data, Item>({
+        queryKey,
+        removed: "Removed elsewhere.",
+        blocked: false,
+        merge: merges ? merge : undefined,
+      }),
+    {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+      ),
+    },
+  );
+  const data = () => client.getQueryData<Data>(queryKey);
+  return { result, reads, data, invalidate };
+}
+
+// A change renaming Ben, shown at once, which saves when let go, answering as given.
+function renaming(answer: () => Promise<string | null | Saved<Item>>) {
+  return {
+    next: (data: Data) => ({
+      items: data.items.map((item) =>
+        item.id === "b" ? { ...item, name: "Benedict" } : item,
+      ),
+    }),
+    save: answer,
+    failure: "Could not save.",
+  };
+}
+
+const answeredRows: Saved<Item> = {
+  changeSetId: "set-1",
+  rows: {
+    changed: [
+      { id: "b", name: "Benedict (draft)" },
+      { id: "c", name: "Cal" },
+    ],
+    gone: ["a"],
+  },
+};
+
+describe("a save answered with the rows it touched", () => {
+  it("merges them in, reading the page's data no more, though the count of changes still moves", async () => {
+    const { result, reads, data, invalidate } = saving();
+    act(() => {
+      result.current.save(renaming(() => Promise.resolve(answeredRows)));
+    });
+    await waitFor(() => {
+      expect(data()?.items).toEqual([
+        { id: "b", name: "Benedict (draft)" },
+        { id: "c", name: "Cal" },
+      ]);
+    });
+    expect(reads()).toBe(0);
+    expect(
+      invalidate.mock.calls.some(
+        ([filters]) => filters?.queryKey?.[0] === "unpublished",
+      ),
+    ).toBe(true);
+  });
+
+  it("merges them only once no change is still saving, showing the changes made until then", async () => {
+    const { result, reads, data } = saving();
+    let first: ((saved: Saved<Item>) => void) | undefined;
+    let second: ((saved: Saved<Item>) => void) | undefined;
+    act(() => {
+      result.current.save(
+        renaming(
+          () =>
+            new Promise((done) => {
+              first = done;
+            }),
+        ),
+      );
+      result.current.save({
+        next: (shown: Data) => ({
+          items: [...shown.items, { id: "d", name: "Dee" }],
+        }),
+        save: () =>
+          new Promise<Saved<Item>>((done) => {
+            second = done;
+          }),
+        failure: "Could not add.",
+      });
+    });
+    await waitFor(() => {
+      expect(first).toBeDefined();
+    });
+    act(() => {
+      first?.({
+        changeSetId: "set-1",
+        rows: { changed: [{ id: "b", name: "Benedict (draft)" }], gone: [] },
+      });
+    });
+    await waitFor(() => {
+      expect(second).toBeDefined();
+    });
+    // The first save's rows wait while the second still saves
+    expect(data()?.items.map(({ name }) => name)).toEqual([
+      "Ana",
+      "Benedict",
+      "Dee",
+    ]);
+    act(() => {
+      second?.({
+        changeSetId: "set-2",
+        rows: { changed: [{ id: "d", name: "Dee (draft)" }], gone: [] },
+      });
+    });
+    await waitFor(() => {
+      expect(data()?.items.map(({ name }) => name)).toEqual([
+        "Ana",
+        "Benedict (draft)",
+        "Dee (draft)",
+      ]);
+    });
+    expect(reads()).toBe(0);
+  });
+});
+
+describe("a save that can't be merged", () => {
+  it("reads the page's data again when answered without rows", async () => {
+    const { result, reads } = saving();
+    act(() => {
+      result.current.save(renaming(() => Promise.resolve("set-1")));
+    });
+    await waitFor(() => {
+      expect(reads()).toBe(1);
+    });
+  });
+
+  it("reads it again when the page can't merge rows", async () => {
+    const { result, reads, data } = saving(false);
+    act(() => {
+      result.current.save(renaming(() => Promise.resolve(answeredRows)));
+    });
+    await waitFor(() => {
+      expect(reads()).toBe(1);
+    });
+    expect(data()?.items.map(({ name }) => name)).toEqual(["Ana", "Benedict"]);
+  });
+
+  it("goes back to the data before, and reads it again, when the save fails", async () => {
+    const { result, reads, data } = saving();
+    act(() => {
+      result.current.save(
+        renaming(() => Promise.reject(new Error("Network down"))),
+      );
+    });
+    await waitFor(() => {
+      expect(reads()).toBe(1);
+    });
+    expect(data()?.items.map(({ name }) => name)).toEqual(["Ana", "Ben"]);
+  });
+});

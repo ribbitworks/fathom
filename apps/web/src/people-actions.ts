@@ -47,7 +47,7 @@ import {
   type ChangesFrom,
   personUpdate,
 } from "./person-change.ts";
-import type { RecordSaving } from "./saving.ts";
+import type { RecordSaving, Saved } from "./saving.ts";
 
 // Someone or a planned hire being added, as the table shows them before they are saved: a draft
 // adding them.
@@ -114,7 +114,7 @@ export function peopleRecordActions({
   onDecision,
   from,
 }: {
-  changes: RecordSaving<PeopleData>;
+  changes: RecordSaving<PeopleData, Person>;
   // The people and lists as last read, which each action reads only once the page has them.
   data: PeopleData | undefined;
   lists: List[] | undefined;
@@ -157,13 +157,17 @@ export function peopleRecordActions({
           const requests = added.map(({ request }) => request);
           const people = requests.filter((request) => !isHire(request));
           const hires = requests.filter(isHire);
+          const none: Saved<Person> & { ids: string[] } = {
+            ids: [],
+            changeSetId: null,
+          };
           const savedPeople =
             people.length === 0
-              ? { ids: [], changeSetId: null }
+              ? none
               : await createPeople(people.map(personOnly));
           const savedHires =
             hires.length === 0
-              ? { ids: [], changeSetId: null }
+              ? none
               : await createHires(hires.map(hireRequest));
           const ids = new Map([
             ...people.map(
@@ -173,9 +177,23 @@ export function peopleRecordActions({
               (request, index) => [request, savedHires.ids.at(index)] as const,
             ),
           ]);
-          const changeSetId = savedHires.changeSetId ?? savedPeople.changeSetId;
           onAdded(requests.map((request) => String(ids.get(request))));
-          return changeSetId;
+          const changeSetId = savedHires.changeSetId ?? savedPeople.changeSetId;
+          // Both answers' rows, where every request made answered with them; otherwise the table is
+          // read again.
+          const answered = [
+            ...(people.length === 0 ? [] : [savedPeople.rows]),
+            ...(hires.length === 0 ? [] : [savedHires.rows]),
+          ];
+          return answered.every((rows) => rows !== undefined)
+            ? {
+                changeSetId,
+                rows: {
+                  changed: answered.flatMap((rows) => rows.changed),
+                  gone: answered.flatMap((rows) => rows.gone),
+                },
+              }
+            : changeSetId;
         },
         failure: `Fathom could not add ${addedNames(added.map(({ request }) => request))}. Try again in a moment.`,
         onFailed,

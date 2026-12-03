@@ -84,6 +84,7 @@ import {
   peopleQuery,
   peopleQueryOn,
   useLinkedFeatures,
+  withSavedPeople,
 } from "./people.ts";
 import { peopleRecordActions } from "./people-actions.ts";
 import { useSaving } from "./saving.ts";
@@ -319,8 +320,10 @@ export function PeoplePage({
     justAdded.current = undefined;
     onOpen?.(added.employeeId, true);
   }, [query.data, onOpen]);
-  const changes = useSaving<PeopleData>({
+  const changes = useSaving<PeopleData, Person>({
     queryKey: peopleQueryOn(day).queryKey,
+    // The rows a save answers with are today's, so another day's table is read again instead.
+    merge: day === undefined ? withSavedPeople : undefined,
     refreshes: day === undefined ? [] : [peopleQuery.queryKey],
     removed: "Someone else has removed this. The people have been refreshed.",
     blocked: columnDialog.opened || views.opened || decisionDialog.opened,
