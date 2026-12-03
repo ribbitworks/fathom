@@ -145,22 +145,21 @@ export function startedFrom(
 
 // A user's private change over the published draft it started from, or none when it leaves the
 // record as it is live. The fields its maker changed are the keys of what they started from; a
-// change that names none, such as a record its maker adds, holds the whole draft, as does a change
-// of action, such as a removal, and so stands in for the published draft.
+// change that names none, such as a record its maker adds, holds the whole draft, as does an
+// addition or removal in place of a draft of another action. A change stands over the live record
+// where no published draft changes it, as once that is discarded or replaced by a removal.
 export function withOwnFields(
   published: Draft | undefined,
   row: UnpublishedRow,
 ): Draft | undefined {
   const own = Object.keys(row.startedFrom);
-  // With no published draft, as once it's discarded, a change stands over the live record.
+  const over = published?.action === row.action ? published.fields : undefined;
   const whole =
-    own.length === 0 || row.action !== (published?.action ?? "changed");
+    own.length === 0 || (over === undefined && row.action !== "changed");
   const fields = whole
     ? row.fields
     : Object.fromEntries([
-        ...Object.entries(published?.fields ?? {}).filter(
-          ([field]) => !own.includes(field),
-        ),
+        ...Object.entries(over ?? {}).filter(([field]) => !own.includes(field)),
         ...Object.entries(row.fields).filter(([field]) => own.includes(field)),
       ]);
   const draft = { action: row.action, fields };
@@ -188,6 +187,11 @@ export function drafted(
   return tidy({ ...live, ...draft.fields });
 }
 
+// What a draft holds for a field it empties: no choices for a column's, so it is not taken for
+// unchanged.
+export const emptied = (field: string): [] | null =>
+  fieldOfValue(field) === null ? null : [];
+
 // The draft that makes a live person, or no one, into the person wanted: undefined when nothing
 // differs. A column cleared in a draft holds no choices, so it is not taken for unchanged.
 export function draftBetween(
@@ -203,8 +207,7 @@ export function draftBetween(
     // The fields are the person's own, read just above.
     /* eslint-disable security/detect-object-injection */
     if (!same(live[field], wanted[field])) {
-      fields[field] =
-        wanted[field] ?? (fieldOfValue(field) === null ? null : []);
+      fields[field] = wanted[field] ?? emptied(field);
     }
     /* eslint-enable security/detect-object-injection */
   }
