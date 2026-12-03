@@ -417,6 +417,9 @@ export function Row({
         warning?: { words: string; spoken?: string } | undefined;
         // Facts about the live value, in boxes after it, as the drafted value's are after it.
         liveFacts?: ReactNode;
+        // What the live value shows in place of its value in words, where the row's children draw
+        // the drafted value their own way, such as a pattern in the code font.
+        liveContent?: ReactNode;
       }
     | undefined;
   editing?: Editing | undefined;
@@ -590,7 +593,9 @@ export function Row({
                   {liveEmpty ? (
                     <EmptySide />
                   ) : (
-                    <Value column={column} value={liveUnder.live} drafted />
+                    (liveUnder.liveContent ?? (
+                      <Value column={column} value={liveUnder.live} drafted />
+                    ))
                   )}
                 </ColouredName>
               </MarkedItem>

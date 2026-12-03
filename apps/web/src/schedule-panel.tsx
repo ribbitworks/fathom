@@ -149,7 +149,15 @@ export function ScheduleDetails({
         changed={
           draftedNaming === liveNaming
             ? undefined
-            : { live: liveNaming, draft: cyclesDraft }
+            : {
+                live: liveNaming,
+                liveContent: <code>{liveNaming}</code>,
+                // Whether a pattern is added or removed, the name pattern shown is changed.
+                draft: cyclesDraft && {
+                  ...cyclesDraft,
+                  action: "changed" as const,
+                },
+              }
         }
         action={pencil(namePattern.label, {
           kind: "pattern",

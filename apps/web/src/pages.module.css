@@ -1218,6 +1218,10 @@ th.liveColumn {
    that stays in view, with today's line under the labels. */
 /* The timeline takes the height its rows need, and, given less, scrolls its rows under its axis. */
 .timelineSection {
+  /* A line of the timeline's small text, which its axis and its rows' names sit in: 16px at the
+     usual size, taller as a larger browser font sets the text. */
+  --timeline-text-line: calc(var(--mantine-font-size-xs) * 4 / 3);
+
   display: flex;
   flex: 0 1 auto;
   flex-direction: column;
@@ -1328,7 +1332,7 @@ th.liveColumn {
 /* One tier of the axis, such as the years above the months: a line of its names with the ticks'
    padding above and below, 24px at the usual size, taller as a larger browser font sets the text. */
 .timelineTier {
-  --timeline-tick-line: calc(var(--mantine-font-size-xs) * 4 / 3);
+  --timeline-tick-line: var(--timeline-text-line);
   --timeline-tick-padding: 4px;
 
   position: relative;
@@ -1382,8 +1386,13 @@ th.liveColumn {
 /* A lane of releases: each release's bar, with a row under it for its Ships on diamond, so a
    diamond never sits on the next release's bar. */
 .timelineReleaseLane {
-  --release-bar: 24px;
+  /* The bar holds the name's line, with a gap keeping its descenders clear of the span at any text
+     size: 24 pixels at the usual one. */
   --release-span: 6px;
+  --release-gap: 2px;
+  --release-bar: calc(
+    var(--timeline-text-line) + var(--release-gap) + var(--release-span)
+  );
   --release-ships-row: 14px;
 
   height: calc(var(--release-bar) + var(--release-ships-row));

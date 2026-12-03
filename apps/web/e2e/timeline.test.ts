@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of the shared timeline: its row labels drawn at the size of the table's text.
+// UI tests of the shared timeline: its row labels drawn at the size of the table's text, and release
+// names kept clear of their spans at a large text size.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -32,4 +33,35 @@ test("draws a timeline's row names at the table's text size", async ({
     ),
   );
   await expect(name).toHaveCSS("font-size", tableSize);
+});
+
+test("keeps release names clear of their spans at a large text size", async ({
+  page,
+}) => {
+  // Given the Engineering Director on Releases, their browser's text at 24 pixels
+  await page.goto("/releases");
+  await page.addStyleTag({ content: "html { font-size: 24px; }" });
+  await expect(page.getByRole("tab", { name: "Releases" })).toBeVisible();
+  await page.locator("[class*=timelineReleaseLabel]").first().waitFor();
+
+  // Then each release's name ends above the span of its colour along its bar's foot
+  // The UI tests compile without the browser's types, so the boxes are read by an expression.
+  const overlaps = await page.evaluate<{
+    labels: number;
+    touching: number;
+  }>(`(() => {
+    const labels = [...document.querySelectorAll("[class*=timelineReleaseLabel]")];
+    return {
+      labels: labels.length,
+      touching: labels.filter((label) => {
+        const bar = label.parentElement.getBoundingClientRect();
+        const span = parseFloat(getComputedStyle(label.parentElement).getPropertyValue("--release-span"));
+        const range = document.createRange();
+        range.selectNodeContents(label);
+        return range.getBoundingClientRect().bottom > bar.bottom - span;
+      }).length,
+    };
+  })()`);
+  expect(overlaps.touching).toBe(0);
+  expect(overlaps.labels).toBeGreaterThan(0);
 });
