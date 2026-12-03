@@ -8,7 +8,8 @@ import type { ProjectPlan, ReleaseStream } from "@fathom/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useAddFromPanel } from "./add-from-panel.tsx";
 import type { Decision } from "./draft-decisions.ts";
-import { effortConversionsQuery } from "./effort.ts";
+import { useEffortConversions } from "./effort.ts";
+import type { FormUnits } from "./record-editing.tsx";
 import { planRecordActions } from "./plan-record-actions.ts";
 import {
   planChoicesQuery,
@@ -22,6 +23,7 @@ export function useActivityAdding({
   streams,
   canAdd,
   blocked,
+  units,
   onDecision,
 }: {
   plan: ProjectPlan | undefined;
@@ -30,11 +32,13 @@ export function useActivityAdding({
   canAdd: boolean;
   // Whether the page has a dialog or question open, which an undo must not reach behind.
   blocked: boolean;
+  // The units the page's table shows its columns in, which the form opens on.
+  units: FormUnits;
   // Shows a decision on a draft of the plan's records, as the page shows its own.
   onDecision: (decision: Decision) => void;
 }) {
   const choicesQuery = useQuery({ ...planChoicesQuery, enabled: canAdd });
-  const effortQuery = useQuery({ ...effortConversionsQuery, enabled: canAdd });
+  const effort = useEffortConversions(undefined, { always: canAdd });
   const changes = useSaving<ProjectPlan>({
     queryKey: projectPlanQuery.queryKey,
     removed: "Someone else has removed this. The plan has been refreshed.",
@@ -52,12 +56,13 @@ export function useActivityAdding({
   const linked = useAddFromPanel({
     canAdd: false,
     canAddFeatures: false,
+    units,
     actionsFor,
   });
   const choices =
     plan === undefined || choicesQuery.data === undefined
       ? undefined
-      : tableChoices(plan, choicesQuery.data, streams, effortQuery.data);
+      : tableChoices(plan, choicesQuery.data, streams, effort.conversions);
   return {
     // Whether New activity can open yet, its fields' choices read.
     ready: choices !== undefined,

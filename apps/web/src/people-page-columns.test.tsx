@@ -184,6 +184,7 @@ describe("columns", () => {
       "Number",
       "Date",
       "Duration",
+      "Effort",
       "Checkbox",
       "Choice from a list",
       "Record",

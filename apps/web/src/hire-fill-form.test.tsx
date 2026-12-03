@@ -3,6 +3,7 @@
 // Tests for filling a planned hire in its details panel on People, with the server's responses
 // simulated: the form for a new or an existing person, what it sends and asks for, and leaving it.
 
+import { startingEffortConversions } from "@fathom/shared";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -17,6 +18,7 @@ import {
   fillNow,
   type,
 } from "./test-hire-fill-form.tsx";
+import { choose } from "./test-people-page.tsx";
 
 setUpEachTest();
 
@@ -335,6 +337,48 @@ describe("filling a planned hire with a new person", () => {
     await fillNow();
 
     expect(await sent(fetch)).toMatchObject({ values: { grade: ["p1"] } });
+  });
+
+  it("asks for a required amount of work in People's unit, or another chosen beside it", async () => {
+    // Given the Fill form beside People shown in person-days
+    const fetch = answers([robin, hire()], {
+      fields: [
+        {
+          ...grade,
+          id: "rework",
+          name: "Rework",
+          type: "effort",
+          listId: null,
+        },
+      ],
+      more: {
+        "GET /api/effort-conversions": () =>
+          Response.json(startingEffortConversions),
+      },
+    });
+    renderApp(
+      `/people?units=${encodeURIComponent(JSON.stringify({ rework: "person-days" }))}`,
+    );
+    await openForm();
+    await type("Name", "Fictional Starter");
+    await type("ID", "E9");
+    expect(
+      screen.getByRole("textbox", { name: "Rework in person-days" }),
+    ).toBeDefined();
+
+    // When person-weeks are chosen, and 2 typed
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Rework unit" }),
+      "person-weeks",
+    );
+    await type("Rework in person-weeks", "2");
+
+    // And People is shown in hours before the hire is filled
+    await choose("Rework", "Hours");
+    await fillNow();
+
+    // Then the 2 person-weeks typed are sent, as 80 hours
+    expect(await sent(fetch)).toMatchObject({ efforts: { rework: 80 } });
   });
 
   it("does not ask for a required value the hire already has", async () => {

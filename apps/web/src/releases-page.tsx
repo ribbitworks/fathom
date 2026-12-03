@@ -28,6 +28,7 @@ import {
 } from "./column-editing.tsx";
 import { DecisionModal } from "./decision-dialog.tsx";
 import { dialogFormModal } from "./dialog-form.tsx";
+import { useEffortConversions } from "./effort.ts";
 import { listsQuery } from "./lists.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import type { AddedToTable } from "./releases-tab-table.tsx";
@@ -229,6 +230,24 @@ export function ReleasesPage({
   const { show } = view;
   const queryClient = useQueryClient();
   const query = useQuery(releaseStreamsQuery);
+  const releasesRead = query.data?.releaseColumns;
+  const schedulesRead = query.data?.scheduleColumns;
+  const effort = useEffortConversions(
+    releasesRead &&
+      schedulesRead && [...releasesRead.fields, ...schedulesRead.fields],
+  );
+  const { conversions } = effort;
+  // Kept the same while none of them changes, so the tables' rows aren't drawn again.
+  const withConversions = useMemo(
+    () =>
+      releasesRead === undefined || schedulesRead === undefined
+        ? undefined
+        : {
+            releases: { ...releasesRead, conversions },
+            schedules: { ...schedulesRead, conversions },
+          },
+    [releasesRead, schedulesRead, conversions],
+  );
   // Drafts of features move with cycles; those who see only configuration are sent none.
   const plan = useQuery(projectPlanQuery);
   const planned: PlannedFeatures | undefined = useMemo(
@@ -269,6 +288,7 @@ export function ReleasesPage({
     streams: query.data?.streams ?? [],
     canAdd: addsActivities,
     blocked: dialog !== undefined || deciding || question.asking,
+    units: view.units,
     onDecision: showDecision,
   });
   // Anything that would close a form asks first, while it holds something.
@@ -366,8 +386,15 @@ export function ReleasesPage({
     TableReasonLine,
   );
 
-  if (query.isPending) return <Loader role="status" aria-label="Loading" />;
-  if (query.isError || listsToOffer.isError) {
+  if (query.isPending || effort.loading) {
+    return <Loader role="status" aria-label="Loading" />;
+  }
+  if (
+    query.isError ||
+    withConversions === undefined ||
+    listsToOffer.isError ||
+    effort.failed
+  ) {
     return (
       <Alert color="red" role="alert">
         <Group justify="space-between">
@@ -379,6 +406,7 @@ export function ReleasesPage({
             onClick={() => {
               void query.refetch();
               if (editsColumns) void listsToOffer.refetch();
+              effort.retry();
             }}
           >
             Try again
@@ -388,13 +416,9 @@ export function ReleasesPage({
     );
   }
 
-  const {
-    streams: all,
-    canEditStreams,
-    canEditReleases,
-    releaseColumns,
-    scheduleColumns,
-  } = query.data;
+  const { streams: all, canEditStreams, canEditReleases } = query.data;
+  const { releases: releaseColumns, schedules: scheduleColumns } =
+    withConversions;
   const day = today();
   const drafts = draftsById(all);
   const nodes = [
@@ -547,7 +571,6 @@ export function ReleasesPage({
           featureEdits: { editsFeatureTeams },
           narrow,
           notes,
-          units: view.units,
           ask: question.ask,
         })}
         onChange={(stream, release, part) => {

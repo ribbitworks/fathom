@@ -1,27 +1,74 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Effort on screen: the conversions between units of effort, as the server keeps them for the whole
-// of Fathom, each unit as a column offers it, named in full in the column's menu with the
-// conversions behind it and by a short code in its cells, and the hours behind an amount shown, in
-// words.
+// Effort on screen: the conversions between its units, as the server keeps them for all of Fathom,
+// each unit as a column offers it, and the hours behind an amount shown, in words.
 
 import {
   type EffortConversions,
   type EffortUnit,
   effortConversionsSchema,
   effortUnits,
+  type Field,
   monthsInQuarter,
 } from "@fathom/shared";
-import { queryOptions } from "@tanstack/react-query";
-import { getJson } from "./api.ts";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { ApiError, forbidden, getJson } from "./api.ts";
 import { decimal } from "./numbers.ts";
 import { type ColumnUnit, unitAmountWords } from "./table-view.ts";
 
 export const effortConversionsQuery = queryOptions({
   queryKey: ["effort-conversions"],
-  queryFn: async () =>
-    getJson("/api/effort-conversions", effortConversionsSchema),
+  queryFn: async (): Promise<EffortConversions | null> => {
+    try {
+      return await getJson("/api/effort-conversions", effortConversionsSchema);
+    } catch (error) {
+      // Held as an answer, since a query with no data loads afresh for each new reader, which would
+      // replace what the page shows.
+      if (error instanceof ApiError && error.status === forbidden) return null;
+      throw error;
+    }
+  },
 });
+
+// Whether any of the columns given is an Effort column, which needs the conversions to be shown in
+// units other than hours.
+export const holdsEffort = (
+  fields: readonly Pick<Field, "type">[] | undefined,
+): boolean => fields?.some(({ type }) => type === "effort") === true;
+
+// The conversions the Effort columns among those given are shown in other units by, read only where
+// there is one, or always where a page shows effort of its own. A role the server refuses them is
+// shown effort in hours alone; any other failure is one the page says it couldn't load. A table
+// already drawn never waits or fails, so gaining its first Effort column, which shows in hours until
+// the conversions are read, loses nothing being typed.
+export function useEffortConversions(
+  fields: readonly Pick<Field, "type">[] | undefined,
+  { always = false }: { always?: boolean } = {},
+): {
+  conversions: EffortConversions | undefined;
+  loading: boolean;
+  failed: boolean;
+  retry: () => void;
+} {
+  const needed = always || holdsEffort(fields);
+  const query = useQuery({ ...effortConversionsQuery, enabled: needed });
+  // The query is shared, so another reader's load or failure counts here only where needed.
+  const missing = needed && query.data === undefined;
+  const [drawnBefore, setDrawnBefore] = useState(false);
+  const drawn = fields !== undefined && (drawnBefore || !missing);
+  if (drawn !== drawnBefore) setDrawnBefore(drawn);
+  const holdsUp = missing && !drawn;
+  return {
+    conversions: query.data ?? undefined,
+    loading: holdsUp && query.isPending,
+    failed: holdsUp && query.isError,
+    // Only a failed read is read again, since a refetch reads even where nothing needs them.
+    retry: () => {
+      if (query.isError) void query.refetch();
+    },
+  };
+}
 
 export const unitWords: Readonly<Record<EffortUnit, Omit<ColumnUnit, "key">>> =
   {

@@ -6,7 +6,7 @@
 import type { DecidedKind, Field, List } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
 import { type RenderResult, render } from "@testing-library/react";
-import { drawnFields, kindOf } from "./added-columns.ts";
+import { kindOf } from "./added-columns.ts";
 import { noDrafts } from "./drafts.ts";
 import { cellColumn, fieldColumn, inOrder } from "./grid-columns.tsx";
 import { liveRecordsOf } from "./live-records.ts";
@@ -84,7 +84,7 @@ export const gadgetColumns = (
         choices: [],
         multiple: false,
       }),
-      ...drawnFields(fields).map((field) =>
+      ...fields.map((field) =>
         cellColumn<Gadget, GadgetChange>(field.id, kindOf(field.type), {
           label: field.name,
           required: field.required,

@@ -431,7 +431,7 @@ export function streamTable({
     keyOf: streamKeyOf,
     columnsFor: (fields, lists, order, records) => [
       ...streamColumns(day, records, planned),
-      ...readOnlyAdded<StreamRow>({ fields, lists, order }),
+      ...readOnlyAdded<StreamRow>({ ...added, fields, lists, order }),
     ],
     liveRecords: (rows) => liveRows(rows, streams, day),
     draftFields: (row, draft) =>

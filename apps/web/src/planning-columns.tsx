@@ -6,27 +6,16 @@
 import {
   type Activity,
   type EffortConversions,
-  effortUnitSchema,
-  enteredHours,
-  exactEffort,
   type Feature,
   featureLengths,
   isCommitted,
-  largestEffortHours,
-  largestIn,
   type Meaning,
   needsFeatureTeam,
   planColumnNames,
-  roundedUpTo,
-  shownEffort,
-  startingEffortConversions,
-  typedNumber,
 } from "@fathom/shared";
 import { formatMonth } from "./day-formats.ts";
-import { EffortCell } from "./effort-cell.tsx";
-import { effortColumnUnits, hoursWords, unitLabel } from "./effort.ts";
+import { effortColumn } from "./effort-column.tsx";
 import { choice } from "./lists.ts";
-import { decimalUpTo } from "./numbers.ts";
 import {
   field,
   firstStatus,
@@ -36,98 +25,24 @@ import {
 import type { TableChoices } from "./projects.ts";
 import { type Column, type RowGrouping } from "./record-table.ts";
 import { rankOfNone } from "./row-groups.ts";
-import type { ColumnUnit } from "./table-view.ts";
 
 // The planned work whose rows these columns draw.
 export type Planned = Feature | Activity;
 
-// Estimates are rough, so their amounts show no more than two decimal places, rounded up.
-const effortPlaces = [0, 1, 2];
-const effortPlacesAtFirst = 2;
-// What floating point leaves of an amount that was not rounded, far below any place shown.
-const roundingLeft = 1e-9;
-
-const labelled = (
-  unit: (typeof effortColumnUnits)[number],
-  conversions: EffortConversions,
-) => ({ ...unit, label: unitLabel(unit, conversions) });
-
-// The estimate of a feature or an activity, kept in hours and shown in the unit the view names, in
-// which it is typed. Without the conversions, as for a draft's details, it is offered in hours alone,
-// which need none.
-export function effortColumn<Rec extends Planned>(
+// The estimate of a feature or an activity, kept in hours and shown in the unit the view names. A
+// record's effort is what its rows are most often added up by.
+export const estimateColumn = <Rec extends Planned>(
   conversions: EffortConversions | undefined,
-): Column<Rec, PlanChange> {
-  const [hours, ...others] = effortColumnUnits;
-  const converting = conversions ?? startingEffortConversions;
-  const shownIn = (
-    unit: ColumnUnit,
-    places: number,
-  ): Column<Rec, PlanChange> => {
-    const effortUnit = effortUnitSchema.catch(hours.key).parse(unit.key);
-    const amountOf = (estimate: number) =>
-      shownEffort(estimate, effortUnit, converting);
-    const inUnit = (estimate: unknown) =>
-      typeof estimate === "number" ? String(amountOf(estimate)) : "";
-    return {
-      ...field<Rec>("estimateHours", planColumnNames.estimateHours, "number"),
-      unit,
-      least: 0,
-      most: largestIn(largestEffortHours, effortUnit, converting),
-      // Hours add up, shown in the unit the column is, rounded up as its cells are. A record's
-      // effort is what its rows are most often added up by.
-      sum: {
-        amount: (record) => record.estimateHours,
-        shown: (hours) =>
-          decimalUpTo(roundedUpTo(amountOf(hours), places), places),
-        atFirst: true,
-      },
-      value: (record) => inUnit(record.estimateHours),
-      live: (draft) => inUnit((draft.live as Partial<Planned>).estimateHours),
-      change: (value) => {
-        const typed = typedNumber(value as string);
-        return {
-          estimateHours:
-            typed === undefined
-              ? null
-              : enteredHours(typed, effortUnit, converting),
-        };
-      },
-      content: ({ estimateHours }) => {
-        if (estimateHours === null) return null;
-        const amount = roundedUpTo(amountOf(estimateHours), places);
-        const exact = exactEffort(estimateHours, effortUnit, converting);
-        return (
-          <EffortCell
-            shown={decimalUpTo(amount, places)}
-            amount={amount}
-            unit={unit}
-            hours={hoursWords(
-              estimateHours,
-              Math.abs(amount - exact) > roundingLeft,
-            )}
-          />
-        );
-      },
-    };
-  };
-  return {
-    ...shownIn(hours, effortPlacesAtFirst),
-    // Breaking down by effort counts only whether records have an estimate, which says little.
-    breaksDown: false,
-    units: {
-      offered:
-        conversions === undefined
-          ? [hours]
-          : [
-              labelled(hours, conversions),
-              ...others.map((unit) => labelled(unit, conversions)),
-            ],
-      places: { offered: effortPlaces, starting: effortPlacesAtFirst },
-      shownIn,
+): Column<Rec, PlanChange> =>
+  effortColumn<Rec, PlanChange>(
+    field<Rec>("estimateHours", planColumnNames.estimateHours, "number"),
+    {
+      hoursIn: (holder) => (holder as Partial<Planned>).estimateHours,
+      saved: (estimateHours) => ({ estimateHours }),
     },
-  };
-}
+    conversions,
+    { addedUpAtFirst: true },
+  );
 
 export const staffedColumnKey = "staffed";
 
@@ -222,7 +137,7 @@ export function planningColumns<Rec extends Planned>(
       maxLength: featureLengths.description,
     }),
     field<Rec>("note", planColumnNames.note, "note"),
-    effortColumn<Rec>(choices.effortConversions),
+    estimateColumn<Rec>(choices.effortConversions),
     staffedColumn<Rec>(meaningOf),
     {
       ...field<Rec>("featureTeamId", planColumnNames.featureTeamId, "choice", {

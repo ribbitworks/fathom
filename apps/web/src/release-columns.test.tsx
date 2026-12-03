@@ -117,6 +117,33 @@ describe("a column added to Releases", () => {
     });
   });
 
+  it("shows an effort in the unit chosen, once its conversions can be read", async () => {
+    // Given an Effort column shown in person-days, its conversions failing to load
+    let fails = true;
+    const effort: Field = { ...theme, type: "effort" };
+    serverAnswers({
+      ...as("features:view", "plan:view"),
+      "GET /api/release-streams": streamsAnswer(
+        inStream(fictionalRelease({ efforts: { [effort.id]: 20 } })),
+        columned(effort),
+      ),
+      "GET /api/effort-conversions": () =>
+        fails
+          ? Response.json({ error: "Fictional failure" }, { status: 400 })
+          : Response.json({ hoursPerDay: 8, daysPerWeek: 5, daysPerMonth: 20 }),
+    });
+    const units = JSON.stringify({ [effort.id]: "person-days" });
+    renderApp(`/releases?units=${encodeURIComponent(units)}`);
+    const again = await screen.findByRole("button", { name: "Try again" });
+
+    // When they are read again, then the amount is in person-days
+    fails = false;
+    await userEvent.click(again);
+    expect(
+      await screen.findByRole("gridcell", { name: /2\.5 person-days/u }),
+    ).toBeDefined();
+  });
+
   it("is asked for in New release, which refuses a required one left empty", async () => {
     const { fetch } = await openPage(inStream(), {
       can: columned({ ...theme, required: true }),

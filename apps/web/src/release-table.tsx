@@ -405,7 +405,7 @@ export function releaseTable({
     readOnlyRecord: (row) => !changeable(row),
     columnsFor: (fields, lists, order, records) => [
       ...releaseColumns(streams, records, planned, activities),
-      ...readOnlyAdded<ReleaseRow>({ fields, lists, order }),
+      ...readOnlyAdded<ReleaseRow>({ ...added, fields, lists, order }),
     ],
     liveRecords: (rows) => liveRows(rows, day),
     draftFields: (row, draft) =>

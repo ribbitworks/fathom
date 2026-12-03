@@ -157,9 +157,12 @@ describe("the Features page", () => {
         {},
         `${inUnit("person-days")}&open=${first.id}`,
       );
+      // Inheriting its row's weight, so an amount a draft changes is semibold
       expect(
-        await screen.findByText("2.5 person-days (20 hours)"),
-      ).not.toBeNull();
+        (await screen.findByText("2.5 person-days (20 hours)")).hasAttribute(
+          "data-inherit",
+        ),
+      ).toBe(true);
     });
 
     it("gives only the hours in the details when the table shows hours", async () => {
@@ -346,7 +349,9 @@ describe("the Features page", () => {
       expect(sent(fetch, featurePath)).toEqual([]);
     });
 
-    it("enters a new feature's estimate in a unit chosen in its form, saving hours", async () => {
+    // Adds a feature with 2 person-weeks typed in its form, beside the table in person-weeks, once the
+    // unit is changed, and gives what was sent.
+    async function addedInUnit(changeUnit: () => Promise<unknown>) {
       const path = "POST /api/features";
       const { fetch } = await open(
         featurePlan(),
@@ -364,16 +369,31 @@ describe("the Features page", () => {
         screen.getByRole("textbox", { name: "Effort in person-weeks" }),
         "2",
       );
-      await userEvent.selectOptions(
-        screen.getByRole("combobox", { name: "Effort unit" }),
-        "person-days",
-      );
+      await changeUnit();
       await userEvent.click(screen.getByRole("button", { name: "Add" }));
       await waitFor(() => {
-        expect(sent(fetch, path)).toMatchObject([
-          { records: [{ name: "Fictional Estimated", estimateHours: 16 }] },
-        ]);
+        expect(sent(fetch, path)).toHaveLength(1);
       });
+      return sent(fetch, path);
+    }
+
+    it("keeps a new feature's estimate in the unit typed when the table shows another", async () => {
+      expect(await addedInUnit(() => choose("Person-days"))).toMatchObject([
+        { records: [{ name: "Fictional Estimated", estimateHours: 80 }] },
+      ]);
+    });
+
+    it("enters a new feature's estimate in a unit chosen in its form, saving hours", async () => {
+      expect(
+        await addedInUnit(() =>
+          userEvent.selectOptions(
+            screen.getByRole("combobox", { name: "Effort unit" }),
+            "person-days",
+          ),
+        ),
+      ).toMatchObject([
+        { records: [{ name: "Fictional Estimated", estimateHours: 16 }] },
+      ]);
     });
   });
 });

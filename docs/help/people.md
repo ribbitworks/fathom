@@ -139,7 +139,7 @@ You're done once the fill is approved. The person then takes the hire's place.
 
 1. Select **New column**.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Calculated date** or **Calculated duration**.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Calculated date** or **Calculated duration**.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose a calculated type, choose what it works out from, as **Work Out a Date or Length**, below, sets out.
 1. If you chose **Choice from a list**, choose the list. The column takes the list's class.
@@ -223,6 +223,24 @@ To filter by a length, type it in **At least** or **At most** as you would in a 
 To see every length in one unit, open the column's menu and choose a unit under **Show in**. **As typed** shows each as it was typed. Sorting, filters and **Metrics** compare lengths by size, with a week of 7 days, a month of 30.4 days and a working day of 7/5 of a day.
 
 You're done when the cell shows the length, with a hollow dot until you publish it.
+
+### Type an Amount of Work
+
+An **Effort** column holds an amount of work for each person, such as the hours of a handover they owe. Fathom keeps it in hours and shows it in the unit you choose: hours (h), person-days (PD), person-weeks (PW), person-months (PM) or person-quarters (PQ). A person-day is the hours of a working day set in [Planning settings](planning-settings.md#marks-and-terms), not a day on the calendar.
+
+1. Select the person's cell in the column.
+1. Type a number in the unit the column shows, such as `12` for 12 hours.
+1. Press Enter to save.
+
+A number below 0, more than 999,999 hours, or anything that isn't a number is refused under the row, naming the column, such as **Use 0 or more for Handover**.
+
+Fathom rounds an amount up to whole hours, half person-days, or whole person-days for the larger units. Point at a cell to see its hours.
+
+To see every amount in another unit, open the column's menu and choose one under **Show in**, then the **Decimal places**. A number you type is then taken in that unit. **Metrics** can add the column up: choose it under **Measure**. It isn't counted in anyone's capacity.
+
+A person's details spell the amount out in the unit the table shows, with its hours, such as 2.5 person-days (20 hours). When you change it there, a menu of units beside the box starts on the table's unit; choose another to type in it, without changing the table. **New person** and filling a planned hire have the same menu.
+
+You're done when the cell shows the amount, with a hollow dot until you publish it.
 
 ### Work Out a Date or Length
 
