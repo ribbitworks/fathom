@@ -28,6 +28,7 @@ import {
 } from "./changes.ts";
 import { readPageColumnOrder, writePageColumnOrder } from "./column-order.ts";
 import { columnRow, duplicateField, noField } from "./column-state.ts";
+import { seesLinksTo } from "./column-types.ts";
 import { checkLiveLists, checkValuesFit } from "./fields.ts";
 import { changingPage } from "./private-page-changes.ts";
 import {
@@ -46,6 +47,8 @@ import {
 } from "./values.ts";
 
 const sameType = "A column's type cannot change";
+const sameTable = "A Record column's table cannot change";
+const unseenTable = "Choose a table this role can see";
 const firstStays = "The first column names each row, so it can't be removed";
 const unseenTier =
   "Choose a list, or a visibility, whose details this role can see";
@@ -56,8 +59,10 @@ const columnFields = [
   "type",
   "listId",
   "visibility",
+  "linkedTable",
   "multiple",
   "required",
+  "unit",
 ] as const;
 
 const columnChanges = (
@@ -90,6 +95,7 @@ const requestedRow = (
     type: request.type,
     listId: request.listId ?? null,
     visibility: request.visibility ?? null,
+    linkedTable: request.linkedTable ?? null,
     multiple: request.multiple,
     required,
     unit: request.unit ?? null,
@@ -98,7 +104,7 @@ const requestedRow = (
 });
 
 // The columns given that still exist, read back with their classes as they are now, refusing any
-// of a class the actor's role does not see.
+// of a class, or linking to a table, the actor's role does not see.
 export async function checkedColumns(
   transaction: Transaction,
   actor: Actor,
@@ -107,6 +113,13 @@ export async function checkedColumns(
   const columns = await readColumnsById(transaction, ids);
   if (columns.some(({ tier }) => !seesClass(actor.permissions, tier))) {
     throw new ForbiddenError(unseenTier);
+  }
+  if (
+    columns.some(
+      ({ linkedTable }) => !seesLinksTo(actor.permissions, linkedTable),
+    )
+  ) {
+    throw new ForbiddenError(unseenTable);
   }
   return columns;
 }
@@ -209,6 +222,9 @@ export async function changeColumn(
     const before = await seenColumn(transaction, actor, page, id);
     if (request.type !== before.type) throw new BadRequestError(sameType);
     const after = requestedRow(id, page.id, request, before.required);
+    if (after.linkedTable !== before.linkedTable) {
+      throw new BadRequestError(sameTable);
+    }
     if (after.listId !== null && after.listId !== before.listId) {
       await checkLiveLists(transaction, [after.listId]);
     }
@@ -220,6 +236,7 @@ export async function changeColumn(
         listId: after.listId,
         visibility: after.visibility,
         multiple: after.multiple,
+        unit: after.unit,
       })
       .where(eq(fields.id, id));
     const [changed] = await checkedColumns(transaction, actor, [after.id]);

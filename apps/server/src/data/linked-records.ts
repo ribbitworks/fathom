@@ -10,13 +10,16 @@ import {
   fieldValues,
   people,
   type Reader,
+  removePrivateLinks,
 } from "@fathom/db";
 import { type LinkedTable, linkedTableSchema } from "@fathom/shared";
-import { and, eq, inArray, isNull, notInArray, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, notInArray, or } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
+import type { Transaction } from "./changes.ts";
 import {
   linkedPeopleOf,
+  linkedRecordsOf,
   linkedValueColumns,
   seesColumn,
 } from "./column-types.ts";
@@ -31,20 +34,24 @@ const linkedTables = {
   features: { table: features, id: features.id, owns: fieldValues.featureId },
 } as const satisfies Record<LinkedTable, object>;
 
-// The records of a linked table among those given that still exist.
+// The records of a linked table among those given that still exist, kept from being removed until the
+// transaction ends if asked, as a link saved to one at once needs.
 export async function existingAmong(
   reader: Reader,
   tableName: LinkedTable,
   ids: readonly string[],
+  keeping = false,
 ): Promise<Set<string>> {
   if (ids.length === 0) return new Set();
   // The table is one of the fixed linked tables.
   // eslint-disable-next-line security/detect-object-injection
   const { table, id } = linkedTables[tableName];
-  const rows = await reader
+  const query = reader
     .select({ id })
     .from(table)
-    .where(inArray(id, [...new Set(ids)]));
+    .where(inArray(id, [...new Set(ids)]))
+    .orderBy(asc(id));
+  const rows = await (keeping ? query.for("key share") : query);
   return new Set(rows.map((row) => row.id));
 }
 
@@ -86,6 +93,29 @@ async function refuseUnknownRecords(
         `${unknown.column.name} links to a record that no longer exists`,
       );
     }
+  }
+}
+
+// Keeps the records asked for from being removed until the transaction ends, for links saved at once,
+// with those the columns asked for link to now, since a save keeps the ones the role can't see.
+export async function keepLinkedRecords(
+  reader: Reader,
+  columns: readonly ColumnInfo[],
+  requested: RequestedLinks,
+  current: Recorded | undefined,
+): Promise<void> {
+  const asked = new Map(Object.entries(requested));
+  const held = new Map(Object.entries(current ?? {}));
+  for (const tableName of linkedTableSchema.options) {
+    const ids = columns
+      .filter(
+        ({ id, linkedTable }) => linkedTable === tableName && asked.has(id),
+      )
+      .flatMap(({ id }) => [
+        ...(asked.get(id) ?? []),
+        ...(linkedRecordsOf(held.get(valueField(id)))?.ids ?? []),
+      ]);
+    await existingAmong(reader, tableName, ids, true);
   }
 }
 
@@ -231,10 +261,46 @@ export async function linksAsked(
 // Said of a record still linked to from a column the approver can't see, which isn't named.
 const linkedFromUnseen = "A column this role can't see still links to this";
 
-// Refuses removing records of a table while a value links to one, as a choice in use can't be
-// removed, unless the record holding the value is removed with them. The column is named only to an
-// approver who sees it, by the shared rule.
-export async function refuseLinkedRemovals(
+// Changes with the links they would put back to records since removed left out, as removing a record
+// takes private pages' links to it for good.
+export async function withoutGoneLinks<Row extends { oldValue: unknown }>(
+  reader: Reader,
+  rows: readonly Row[],
+): Promise<Row[]> {
+  const asked = rows.flatMap(({ oldValue }) => linkedRecordsOf(oldValue) ?? []);
+  const held = new Set<string>();
+  for (const tableName of linkedTableSchema.options) {
+    const ids = asked
+      .filter(({ table }) => table === tableName)
+      .flatMap((one) => one.ids);
+    for (const id of await existingAmong(reader, tableName, ids, true))
+      held.add(id);
+  }
+  return rows.map((row) => {
+    const linked = linkedRecordsOf(row.oldValue);
+    if (linked === undefined) return row;
+    const ids = linked.ids.filter((id) => held.has(id));
+    return {
+      ...row,
+      oldValue: ids.length === 0 ? null : { [linked.table]: ids },
+    };
+  });
+}
+
+// Frees records being removed of the links to them: refused while another record's value links to
+// one, as a choice in use can't be removed, unless that record is removed with them, and private
+// pages' links are removed. The column is named only to an approver who sees it, by the shared rule.
+export async function unlinkRemovals(
+  transaction: Transaction,
+  tableName: LinkedTable,
+  removed: readonly string[],
+  approver: Actor,
+): Promise<void> {
+  await removePrivateLinks(transaction, tableName, removed);
+  await refuseLinkedRemovals(transaction, tableName, removed, approver);
+}
+
+async function refuseLinkedRemovals(
   reader: Reader,
   tableName: LinkedTable,
   removed: readonly string[],
@@ -258,6 +324,7 @@ export async function refuseLinkedRemovals(
     .where(
       and(
         inArray(linked, [...removed]),
+        isNull(fieldValues.privateRowId),
         or(isNull(owns), notInArray(owns, [...removed])),
       ),
     )

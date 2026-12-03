@@ -102,7 +102,7 @@ export function stableJson(value: unknown): string {
   );
 }
 
-function sameValue(first: unknown, second: unknown): boolean {
+export function sameValue(first: unknown, second: unknown): boolean {
   return stableJson(first) === stableJson(second);
 }
 

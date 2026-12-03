@@ -7,15 +7,18 @@ import {
   type ListedPrivatePage,
   fieldTypeSchema,
   isCalculatedType,
+  type LinkedTable,
+  linkedTableSchema,
+  type Permission,
   personLengths,
   privatePageLengths,
-  pageColumnTypes,
   rowNamingTypes,
   sameName,
 } from "@fathom/shared";
 import {
   ActionIcon,
   Button,
+  Checkbox,
   Group,
   Modal,
   Select,
@@ -33,7 +36,11 @@ import {
   useState,
 } from "react";
 import { ApiError, describeProblem } from "./api.ts";
-import { typesOffered } from "./column-dialog.tsx";
+import {
+  linkableTables,
+  tablesOffered,
+  typesOffered,
+} from "./column-dialog.tsx";
 import { Count } from "./counted-input.tsx";
 import {
   useEscapeLeaves,
@@ -59,6 +66,9 @@ interface TypedColumn {
   name: string;
   type: FieldType;
   listId: string | null;
+  // For a Record column: the table it links to, and whether it takes several records.
+  linkedTable?: LinkedTable | undefined;
+  multiple?: boolean;
 }
 
 type Step = "name" | "columns";
@@ -71,10 +81,7 @@ const namingTypes = typesOffered.filter(({ value }) =>
 
 // A Duration column needs a unit, which a page's columns don't offer yet.
 const pageTypes = typesOffered.filter(
-  ({ value }) =>
-    value !== "duration" &&
-    pageColumnTypes.includes(value) &&
-    !isCalculatedType(value),
+  ({ value }) => value !== "duration" && !isCalculatedType(value),
 );
 
 const isTyped = (column: TypedColumn) => column.name.trim() !== "";
@@ -108,20 +115,28 @@ export function columnProblems(
 export const columnRequests = (columns: readonly TypedColumn[]) =>
   columns
     .filter((column, index) => index === 0 || isTyped(column))
-    .map(({ name, type, listId }) =>
+    .map(({ name, type, listId, linkedTable, multiple }) =>
       type === "choice"
         ? { name, type, listId: listId ?? undefined }
-        : { name, type, visibility: "general" as const },
+        : {
+            name,
+            type,
+            visibility: "general" as const,
+            ...(type === "record" ? { linkedTable, multiple } : {}),
+          },
     );
 
 export function NewPageDialog({
   opened,
   pages,
+  permissions,
   onClose,
 }: {
   opened: boolean;
   // The maker's pages, whose names a new page can't take.
   pages: readonly ListedPrivatePage[];
+  // The role's permissions, which decide the tables a Record column may link to.
+  permissions: readonly Permission[];
   onClose: () => void;
 }) {
   const question = useDiscardQuestion();
@@ -161,6 +176,7 @@ export function NewPageDialog({
           onTyped={setTyped}
           onBusy={setBusy}
           pages={pages}
+          permissions={permissions}
           onCancel={leave}
           onMade={close}
         />
@@ -172,12 +188,14 @@ export function NewPageDialog({
 
 function NewPageSteps({
   pages,
+  permissions,
   onTyped,
   onBusy,
   onCancel,
   onMade,
 }: {
   pages: readonly ListedPrivatePage[];
+  permissions: readonly Permission[];
   onTyped: (typed: boolean) => void;
   onBusy: (busy: boolean) => void;
   onCancel: () => void;
@@ -243,8 +261,12 @@ function NewPageSteps({
     { key: String(nextKey), name: "", type: "text", listId: null },
   ];
   const problems = columnProblems(shown.slice(0, -1));
-  // The List column shows only while a column draws on a list.
-  const asksList = shown.some(({ type }) => type === "choice");
+  const tables = linkableTables(permissions);
+  // Its heading shows only while a column draws on a list or links to a table.
+  const asked = [
+    ...(shown.some(({ type }) => type === "choice") ? ["List"] : []),
+    ...(shown.some(({ type }) => type === "record") ? ["Table"] : []),
+  ];
   const offeredLists = liveLists(lists.data ?? [])
     .filter((list) => !list.retired)
     .map(({ id, name: listName }) => ({ value: id, label: listName }));
@@ -342,11 +364,12 @@ function NewPageSteps({
               <Table.Tr>
                 <Table.Th>Name</Table.Th>
                 <Table.Th>Type</Table.Th>
-                {asksList && <Table.Th>List</Table.Th>}
+                {asked.length > 0 && <Table.Th>{asked.join(" or ")}</Table.Th>}
                 <Table.Th w={40} aria-label="Remove" />
               </Table.Tr>
             </Table.Thead>
-            <Table.Tbody>
+            {/* A row's boxes line up, whatever shows under one of them. */}
+            <Table.Tbody style={{ verticalAlign: "top" }}>
               {shown.map((column, index) => {
                 const problem = tried.columns ? problems.at(index) : undefined;
                 const last = index === columns.length;
@@ -370,18 +393,55 @@ function NewPageSteps({
                       <Select
                         {...wholeList}
                         aria-label="Type"
-                        data={index === 0 ? namingTypes : pageTypes}
+                        data={
+                          index === 0
+                            ? namingTypes
+                            : pageTypes.filter(
+                                ({ value }) =>
+                                  value !== "record" || tables.length > 0,
+                              )
+                        }
                         value={column.type}
                         allowDeselect={false}
                         onChange={(value) => {
+                          const type = fieldTypeSchema.parse(value);
                           changeColumn(index, {
-                            type: fieldTypeSchema.parse(value),
+                            type,
+                            linkedTable:
+                              type === "record" ? tables[0] : undefined,
+                            multiple: false,
                           });
                         }}
                       />
                     </Table.Td>
-                    {asksList && (
+                    {asked.length > 0 && (
                       <Table.Td>
+                        {column.linkedTable !== undefined && (
+                          <Stack gap={6}>
+                            <Select
+                              {...wholeList}
+                              aria-label="Table"
+                              data={tablesOffered(tables)}
+                              value={column.linkedTable}
+                              allowDeselect={false}
+                              onChange={(value) => {
+                                changeColumn(index, {
+                                  linkedTable: linkedTableSchema.parse(value),
+                                });
+                              }}
+                            />
+                            <Checkbox
+                              label="Several records"
+                              checked={column.multiple === true}
+                              onKeyDown={nextRowOnEnter(index)}
+                              onChange={(event) => {
+                                changeColumn(index, {
+                                  multiple: event.currentTarget.checked,
+                                });
+                              }}
+                            />
+                          </Stack>
+                        )}
                         {column.type === "choice" && (
                           <Select
                             {...wholeList}
@@ -402,6 +462,8 @@ function NewPageSteps({
                         <ActionIcon
                           variant="subtle"
                           color="gray"
+                          // As tall as the boxes it's beside.
+                          size="input-sm"
                           aria-label={`Remove ${column.name}`}
                           onClick={() => {
                             removeColumn(index);

@@ -20,6 +20,7 @@ import {
   reportingLines,
   teams,
   valueField,
+  removePrivateLinks,
 } from "@fathom/db";
 import type { FictionalOrganization } from "@fathom/fixtures";
 import { and, count, eq, inArray, sql } from "drizzle-orm";
@@ -203,6 +204,7 @@ export async function unseed(
     await transaction
       .delete(reportingLines)
       .where(inArray(reportingLines.personId, presentIds));
+    await removePrivateLinks(transaction, "people", presentIds);
     await transaction.delete(people).where(inArray(people.id, presentIds));
     for (const column of organization.columns) {
       const [row] = await transaction

@@ -70,7 +70,13 @@ function PageItem({ page, rail }: { page: ListedPrivatePage; rail: boolean }) {
   );
 }
 
-export function MineSection({ rail }: { rail: boolean }) {
+export function MineSection({
+  rail,
+  permissions,
+}: {
+  rail: boolean;
+  permissions: readonly Permission[];
+}) {
   const pages = useQuery(privatePagesQuery);
   const listed = pages.data ?? [];
   const [making, { open, close }] = useDisclosure(false);
@@ -90,7 +96,12 @@ export function MineSection({ rail }: { rail: boolean }) {
           )}
         </UnstyledButton>
       </RailTip>
-      <NewPageDialog opened={making} pages={listed} onClose={close} />
+      <NewPageDialog
+        opened={making}
+        pages={listed}
+        permissions={permissions}
+        onClose={close}
+      />
     </SidebarGroup>
   );
 }

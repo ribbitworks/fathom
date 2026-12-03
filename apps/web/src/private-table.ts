@@ -4,7 +4,6 @@
 // page's own columns, the first of which names each row.
 
 import type {
-  EffortConversions,
   Field,
   List,
   PrivateColumn,
@@ -12,7 +11,11 @@ import type {
   PrivateRow,
   RecordKeyOf,
 } from "@fathom/shared";
-import { addedColumn, cellRequest } from "./added-columns.ts";
+import {
+  addedColumn,
+  type AddedColumnSources,
+  cellRequest,
+} from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import { unsavedKeyNumber } from "./drafts.ts";
@@ -49,17 +52,14 @@ const rowKeyOf = (row: PrivateRecord): RecordKeyOf | undefined =>
 export function privateTable({
   page,
   lists,
-  conversions,
+  ...sources
 }: {
   page: Pick<PrivatePage, "name" | "columns" | "firstFieldId">;
   lists: readonly List[];
-  conversions?: EffortConversions | undefined;
-}): PrivateTable {
+} & AddedColumnSources): PrivateTable {
   const fields = privateFields(page);
   const columns = fields.map((field) =>
-    addedColumn<PrivateRecord, CellChange>(field, lists, fields, {
-      conversions,
-    }),
+    addedColumn<PrivateRecord, CellChange>(field, lists, fields, sources),
   );
   const [first] = columns;
   const groupings = columns

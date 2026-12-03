@@ -306,7 +306,9 @@ export async function visibleRows(
   // table it links to, as recorded with the column or, failing that, as the values name it.
   const linksSeen = (row: StoredChange): boolean => {
     const columnId =
-      row.recordType === "field" ? row.recordId : fieldOfValue(row.field);
+      row.recordType === "field" || row.recordType === "private-column"
+        ? row.recordId
+        : fieldOfValue(row.field);
     if (columnId === null) return true;
     const linkedTable =
       facts.linkedTables.get(columnId) ??
@@ -390,8 +392,8 @@ export async function notCurrentAmong(
 
 // The people a change names, whom a reader who doesn't see start and end dates may not see while
 // they haven't started or once they have left: the person changed, a team's members and lead, a
-// hire's manager or filler, and the people a Record column of People links to. Planned hires among a
-// team's members and lead are never hidden.
+// hire's manager or filler, and the people a Record column of People or a private page links to. Planned
+// hires among a team's members and lead are never hidden.
 export function peopleNamedBy(row: StoredChange): string[] {
   const linked = linksOnPlan(row) ? [] : linkedBy(row);
   if (row.recordType === "person") return [row.recordId, ...linked];

@@ -87,6 +87,7 @@ describe("reading a page", () => {
         type: "note",
         listId: null,
         visibility: "general",
+        linkedTable: null,
         multiple: false,
         unit: null,
       },

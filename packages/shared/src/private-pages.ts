@@ -17,6 +17,7 @@ import {
   type FieldType,
   fieldRequestSchema,
   fieldTypeSchema,
+  linkedTableSchema,
 } from "./people.ts";
 
 export const privatePageLengths = { name: 60 } as const;
@@ -25,11 +26,6 @@ export const privatePageLengths = { name: 60 } as const;
 export const mostColumnsAtOnce = 50;
 
 export const makesPrivatePages: Permission = "private-pages:make";
-
-// The types a page's columns may be: every type but Record, which pages don't offer
-// yet.
-export const pageColumnTypes: readonly FieldType[] =
-  fieldTypeSchema.options.filter((type) => type !== "record");
 
 // The types a page's first column may be, since its value names each row.
 export const rowNamingTypes: readonly FieldType[] = ["number", "text", "date"];
@@ -55,6 +51,8 @@ export const privateColumnSchema = z.object({
   listId: z.string().nullable(),
   visibility: tierSchema.nullable(),
   multiple: z.boolean(),
+  // The table a Record column links to; none for every other type.
+  linkedTable: linkedTableSchema.nullish(),
   // A Duration column's unit; none for every other type.
   unit: durationUnitSchema.nullish(),
 });
@@ -103,10 +101,6 @@ export const savedPrivatePageSchema = z.object({
 // on Lists, never on a new one, and a page's columns are never offered on planned hires.
 export const privateColumnRequestSchema = fieldRequestSchema
   .refine(({ newList }) => newList === undefined, "Choose a list from Lists")
-  .refine(
-    ({ type }) => pageColumnTypes.includes(type),
-    "A page can't link to a table",
-  )
   .refine(
     ({ type }) => !isCalculatedType(type),
     "A page's columns can't be calculated",

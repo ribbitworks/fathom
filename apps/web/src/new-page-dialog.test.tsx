@@ -7,7 +7,12 @@ import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { columnProblems, columnRequests } from "./new-page-dialog.tsx";
-import { followUps, nameField, pageAnswers } from "./test-private-pages.ts";
+import {
+  followUps,
+  maker,
+  nameField,
+  pageAnswers,
+} from "./test-private-pages.ts";
 import {
   bodyOf,
   positions,
@@ -59,6 +64,11 @@ describe("the columns typed in", () => {
   });
 });
 
+const linkingMaker = {
+  ...maker,
+  permissions: [...maker.permissions, "people:view", "features:view"],
+};
+
 const openNewPage = async () => {
   await userEvent.click(
     await screen.findByRole("button", { name: "New page" }),
@@ -83,6 +93,63 @@ describe("New page", () => {
     // Then each is refused under Name, staying on the first step
     expect(dialog.getByText("Another page has that name")).toBeDefined();
     expect(dialog.queryByRole("textbox", { name: "Column name" })).toBeNull();
+  });
+
+  it("adds a Record column with its table and several records", async () => {
+    const made = followUps([]);
+    const fetch = serverAnswers({
+      ...pageAnswers(made),
+      "GET /api/session": () => Response.json(linkingMaker),
+      "POST /api/private-pages": () =>
+        Response.json({ page: made, changeSetId: null }, { status: 201 }),
+    });
+    renderApp("/help");
+    const dialog = within(await openNewPage());
+    await userEvent.type(
+      dialog.getByRole("textbox", { name: "Name" }),
+      "Mentoring{Enter}",
+    );
+    await userEvent.type(
+      await dialog.findByRole("textbox", { name: "New column name" }),
+      "Owns",
+    );
+    const types = dialog.getAllByRole("combobox", { name: "Type" });
+    await userEvent.click(types[1] as HTMLElement);
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Record" }),
+    );
+    expect(dialog.getByRole("columnheader", { name: "Table" })).toBeDefined();
+    await userEvent.click(dialog.getByRole("combobox", { name: "Table" }));
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Features" }),
+    );
+    const several = dialog.getByRole("checkbox", { name: "Several records" });
+    await userEvent.click(several);
+    // Enter goes on to the next row, making no page
+    await userEvent.type(several, "{Enter}", { skipClick: true });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        dialog.getByRole("textbox", { name: "New column name" }),
+      );
+    });
+    expect(bodyOf(fetch, "POST", "/api/private-pages")).toEqual([]);
+    await userEvent.click(dialog.getByRole("button", { name: "Add page" }));
+    await waitFor(() => {
+      expect(bodyOf(fetch, "POST", "/api/private-pages")).toMatchObject([
+        {
+          columns: [
+            { name: "Name" },
+            {
+              name: "Owns",
+              type: "record",
+              visibility: "general",
+              linkedTable: "features",
+              multiple: true,
+            },
+          ],
+        },
+      ]);
+    });
   });
 
   it("makes the page with its columns and opens it", async () => {
@@ -178,8 +245,12 @@ describe("New page", () => {
     return dialog;
   }
 
-  it("offers a later column every type but Record", async () => {
-    serverAnswers(pageAnswers(followUps([])));
+  it("offers no Record to a role that sees no table it could link to", async () => {
+    serverAnswers({
+      ...pageAnswers(followUps([])),
+      "GET /api/session": () =>
+        Response.json({ ...maker, permissions: ["private-pages:make"] }),
+    });
     await secondColumnTypes();
     expect(
       await screen.findByRole("option", { name: "Choice from a list" }),
@@ -243,6 +314,7 @@ describe("New page's columns", () => {
       "Effort",
       "Checkbox",
       "Choice from a list",
+      "Record",
       "Web link",
       "Note",
     ]);

@@ -23,6 +23,7 @@ A private page is a table of your own, under **Mine** in the left-hand menu. You
 1. Type a new column's name in the empty row at the end. Another empty row shows under it.
 1. Choose the column's **Type**.
 1. If you chose **Choice from a list**, choose the list under **List**, which shows once a column needs one.
+1. If you chose **Record**, choose **People** or **Features** under **Table**. Select **Several records** if a row may name more than one. If a person or feature is later removed from Fathom, it's taken off the page too.
 1. Press Enter to go to the next row, and add the next column the same way.
 1. Select **Add page**.
 

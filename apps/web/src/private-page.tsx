@@ -2,11 +2,13 @@
 
 // A page under Mine: its maker's private table.
 
-import type { EffortConversions, List, PrivatePage } from "@fathom/shared";
+import type { List, PrivatePage } from "@fathom/shared";
 import { useMemo } from "react";
 import { Loader, Stack } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
+import type { AddedColumnSources } from "./added-columns.ts";
 import { useEffortConversions } from "./effort.ts";
+import { linkablePeople } from "./linkable-records.ts";
 import { listsQuery, liveLists } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { PageHeader } from "./page-header.tsx";
@@ -17,6 +19,7 @@ import {
 } from "./timeline-switch.tsx";
 import { PageMenu } from "./page-menu.tsx";
 import classes from "./pages.module.css";
+import { peopleQuery, useLinkedFeatures } from "./people.ts";
 import { privatePageQuery } from "./private-pages.ts";
 import { privateRowActions } from "./private-row-actions.ts";
 import { privateFields, privateTable } from "./private-table.ts";
@@ -25,6 +28,7 @@ import { useRemovalQuestion } from "./removal-question.tsx";
 import { useSaving } from "./saving.ts";
 import { PrivateRing } from "./status-mark.tsx";
 import { TableTips } from "./table-tips.tsx";
+import { today } from "./today.ts";
 import type { View } from "./table-view.ts";
 import type { ChangeView } from "./table-controls.tsx";
 
@@ -32,9 +36,9 @@ import type { ChangeView } from "./table-controls.tsx";
 const tableOf = (
   page: Pick<PrivatePage, "name" | "key" | "columns" | "firstFieldId">,
   lists: readonly List[],
-  conversions: EffortConversions | undefined,
+  sources: AddedColumnSources,
 ) => ({
-  table: privateTable({ page, lists, conversions }),
+  table: privateTable({ page, lists, ...sources }),
   fields: privateFields(page),
   order: page.columns.map(({ id }) => id),
   lists: [...lists],
@@ -68,13 +72,37 @@ export function PrivatePageScreen({
     }),
   });
   const effort = useEffortConversions(head.data?.columns);
-  const shown = useMemo(
-    () =>
-      head.data === undefined || lists.data === undefined || effort.loading
-        ? undefined
-        : tableOf(head.data, liveLists(lists.data), effort.conversions),
-    [head.data, lists.data, effort.loading, effort.conversions],
+  // The tables the page's Record columns link to.
+  const linked = new Set(
+    head.data?.columns.map(({ linkedTable }) => linkedTable),
   );
+  const features = useLinkedFeatures(
+    Array.from(linked, (linkedTable) => ({ linkedTable })),
+  );
+  const people = useQuery({
+    ...peopleQuery,
+    enabled: linked.has("people"),
+  }).data?.people;
+  const shown = useMemo(() => {
+    if (head.data === undefined || lists.data === undefined || effort.loading) {
+      return undefined;
+    }
+    const live = liveLists(lists.data);
+    return tableOf(head.data, live, {
+      linkable: {
+        features,
+        people: linkablePeople(people ?? [], live, today()),
+      },
+      conversions: effort.conversions,
+    });
+  }, [
+    head.data,
+    lists.data,
+    features,
+    people,
+    effort.loading,
+    effort.conversions,
+  ]);
   const changes = useSaving<PrivatePage>({
     queryKey: query.queryKey,
     removed: "Something on this page was removed.",

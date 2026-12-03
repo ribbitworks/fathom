@@ -18,17 +18,18 @@ import {
   type PrivateColumn,
   type PrivatePage,
   type RandomKeyKind,
-  seesClass,
 } from "@fathom/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { type Actor, requirePermission } from "../access.ts";
 import { NotFoundError } from "../errors.ts";
 import { readPageColumnOrder } from "./column-order.ts";
-import { typeOf } from "./column-types.ts";
+import { seesPrivateColumn, typeOf } from "./column-types.ts";
 import type { Recorded } from "./draft-records.ts";
 import { recordPersonalView } from "./history.ts";
+import { readRecordsShown } from "./linked-people.ts";
 import { shownValuesOf } from "./person-fields.ts";
 import { readTimeZone } from "./settings.ts";
+import { readToday } from "./today.ts";
 import {
   type ColumnInfo,
   readPageColumns,
@@ -102,14 +103,14 @@ export async function checkedPage(
   return page;
 }
 
-// The columns of a page whose class the actor sees, in the page's order.
+// The columns of a page the actor sees, in the page's order.
 export async function seenColumns(
   reader: Reader,
   actor: Actor,
   pageId: string,
 ): Promise<ColumnInfo[]> {
-  const seen = (await readPageColumns(reader, pageId)).filter(({ tier }) =>
-    seesClass(actor.permissions, tier),
+  const seen = (await readPageColumns(reader, pageId)).filter((column) =>
+    seesPrivateColumn(actor.permissions, column),
   );
   const order = await readPageColumnOrder(
     reader,
@@ -123,15 +124,16 @@ export async function seenColumns(
 }
 
 const columnOut = (column: ColumnInfo): PrivateColumn => {
-  const { type, listId, visibility, multiple, unit } = typeOf(column).settings({
-    ...column,
-  });
+  const { type, listId, visibility, linkedTable, multiple, unit } = typeOf(
+    column,
+  ).settings({ ...column });
   return {
     id: column.id,
     name: column.name,
     type,
     listId,
     visibility,
+    linkedTable,
     multiple,
     unit,
   };
@@ -193,10 +195,19 @@ export async function pageOut(
 ): Promise<PageOut> {
   const columns = await seenColumns(reader, actor, page.id);
   const rows = await pageRows(reader, page.id);
-  const values = await rowValues(
+  const { live: values } = await readRecordsShown(
     reader,
-    rows.map(({ id }) => id),
-    columns,
+    actor,
+    {
+      live: await rowValues(
+        reader,
+        rows.map(({ id }) => id),
+        columns,
+      ),
+      drafts: new Map(),
+    },
+    "people",
+    await readToday(reader),
   );
   const pageKeys = await readRandomKeys(reader, "page", [page.id]);
   const rowKeys = await readRandomKeys(
