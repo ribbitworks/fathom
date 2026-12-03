@@ -16,7 +16,8 @@
 // - Otherwise a `feat` or `ui` commit raises the minor, and anything else the patch.
 // - The first release, with no release tag yet, is 0.1.0, and its changelog says only
 //   "First release." rather than listing every commit since the start.
-// - After a pre-release tag such as v0.2.0-rc.1, the next release is the version it led to, 0.2.0.
+// - After a pre-release tag such as v0.2.0-rc.1, the next release is the version it led to, 0.2.0,
+//   with every change since the last full release.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
@@ -259,10 +260,11 @@ export function release({
 
   const tags = git(["tag", "--list", "v*", "--merged", "HEAD"]).split("\n");
   const last = latestRelease(tags);
-  const commits = commitsSince(git, last);
+  const lastFull = latestFullRelease(tags);
+  const commits = commitsSince(git, lastFull);
   if (!commits.length)
     throw new Error(
-      `Nothing to release: no commits since ${last?.tag ?? "the start"}.`,
+      `Nothing to release: no commits since ${lastFull?.tag ?? "the start"}.`,
     );
 
   const version = formatVersion(nextVersion(last, commits));
@@ -279,7 +281,7 @@ export function release({
         `Cannot release: the branch ${releaseBranch} already exists.`,
       );
   // The first release says only that, rather than listing every commit since the start.
-  const section = last
+  const section = lastFull
     ? changelogSection(version, localDate(now), commits)
     : `## v${version} (${localDate(now)})\n\nFirst release.\n`;
 

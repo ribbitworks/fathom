@@ -372,6 +372,16 @@ A release is made by hand, wherever the repository is hosted, as [ADR 0011](../a
 
 `pnpm release` and `pnpm release:tag` both take `--dry-run`.
 
+### Making a Release Candidate
+
+A candidate is a release to try before the full one. It has no changelog or pull request:
+
+1. On an up-to-date, clean default branch, tag it with the version it leads to, such as `git tag -a v1.0.0-rc.1 -m "Release v1.0.0-rc.1"`.
+1. Push the tag with `git push origin v1.0.0-rc.1`, then review and publish its draft as for any release. Its images are published as `1.0.0-rc.1`.
+1. After a fix, tag the next one, such as `v1.0.0-rc.2`.
+
+`pnpm release` then makes the version the candidate led to, such as 1.0.0, even with no change since. With no candidate, the first release is 0.1.0.
+
 ### Publishing the Images
 
 - `pnpm publish:images` builds the application, database and proxy images for linux/amd64, from a clean copy of exactly the tag.

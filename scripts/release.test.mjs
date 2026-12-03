@@ -463,6 +463,35 @@ describe("release", () => {
     assert.doesNotMatch(text, /###|- a|- b/);
   });
 
+  it("lists a release's changes since the last full release, its candidates' among them", () => {
+    const { version, calls } = run({
+      tags: ["v0.1.0", "v0.2.0-rc.1"],
+      commits: [commit("feat: a"), commit("fix: b")],
+    });
+    assert.equal(version, "0.2.0");
+    assert.equal(
+      calls.find((args) => args[0] === "log").at(-1),
+      "v0.1.0..HEAD",
+    );
+    assert.match(
+      readFileSync(join(root, "CHANGELOG.md"), "utf8"),
+      /### Features\n\n- a\n\n### Fixes\n\n- b\n/,
+    );
+  });
+
+  it("writes only First release. for the first full release, after its candidates", () => {
+    const { version } = run({
+      tags: ["v1.0.0-rc.1"],
+      commits: [commit("feat: a")],
+    });
+    assert.equal(version, "1.0.0");
+    assert.ok(
+      readFileSync(join(root, "CHANGELOG.md"), "utf8").endsWith(
+        "## v1.0.0 (2026-11-07)\n\nFirst release.\n",
+      ),
+    );
+  });
+
   it("stops when there is nothing to release", () => {
     assert.throws(
       () => run({ tags: ["v0.1.0"] }),
