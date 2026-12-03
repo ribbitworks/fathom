@@ -13,14 +13,20 @@ import {
 } from "@fathom/shared";
 import { noDrafts } from "./drafts.ts";
 import type { ReactNode } from "react";
-import { byChoice } from "./choice-grouping.ts";
+import { type AddedColumns, addedColumnsOf } from "./added-columns.ts";
+import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import type { LayerRecord } from "./release-layer.tsx";
 import { columnOf } from "./feature-board.ts";
 import { releaseColumnKey } from "./feature-table.tsx";
 import { livePlanRecords, recordsColumn } from "./plan-table.tsx";
 import { choice } from "./lists.ts";
 import { fieldColumn } from "./grid-columns.tsx";
-import type { Column, GridRecord, RowGrouping } from "./record-table.ts";
+import type {
+  CellRecord,
+  Column,
+  GridRecord,
+  RowGrouping,
+} from "./record-table.ts";
 import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
 
 // Each row's schedule, a choice of every schedule, by its ID in the row's schedule field, which
@@ -50,6 +56,23 @@ export const bySchedule = <
 >(
   streams: readonly ReleaseStream[],
 ): RowGrouping<Rec>[] => [byChoice(scheduleColumn<Rec>(streams))];
+
+// The columns added to a tab's table, changed only in a record's details.
+export const readOnlyAdded = <Rec extends CellRecord>(
+  added: AddedColumns,
+): Column<Rec, never>[] =>
+  addedColumnsOf<Rec, never>(added).map((column) => ({
+    ...column,
+    readOnly: true,
+  }));
+
+// The rows grouped by each added column that holds choices.
+export const addedGroupings = <Rec extends CellRecord>(
+  added: AddedColumns,
+): RowGrouping<Rec>[] =>
+  readOnlyAdded<Rec>(added)
+    .filter(holdsChoices)
+    .map((column) => byChoice(column));
 
 // The plan's features as the tabs show them: every one, and those targeting any of the cycles
 // given, by their choices, as drafts make them, leaving out those drafted to be removed, or as they

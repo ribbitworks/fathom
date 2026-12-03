@@ -47,7 +47,7 @@ Columns on People, planned hires, features, activities, proposals, projects, cus
   - **Built types:** a link column for choices, a typed address column and text column for web links, a text column for a note's Markdown, which is never empty, a numeric column for numbers, which also holds an Effort field's hours, a boolean column for a checkbox, which holds only a ticked box, since an unticked one has no row, a text column, never empty, for Text, and a date column for Date.
   - **Record:** a link column each to people, planned hires, features, projects, proposals, customers, releases, feature teams and activities. Record fields use those to people and features; the others wait for their tables to be offered. Each table that becomes linkable later, such as private tables, adds its link column in its own migration.
   - **Its settings:** field definitions also hold the table a Record field links to, with its one-or-several kept as a choice field's is.
-  - **Projects, Customers, Milestones and Schedules so far:** their columns show on Drafts, under Used by on Lists, and in the change history, but can't be added or filled on screen yet.
+  - **Projects, Customers and Milestones so far:** their columns show on Drafts, under Used by on Lists, and in the change history, but can't be added or filled on screen yet.
   - **Cycles:** they have no owner column, since they are worked out rather than stored.
 - **Checks:**
   - **One owner:** exactly one owner column is set.

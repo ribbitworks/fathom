@@ -99,21 +99,34 @@ const same = (first: string, second: string) =>
 const releaseNameProblem = (name: string, taken: boolean) =>
   nameProblem(name, releaseLengths.name, taken, "Already used");
 
+const noPlanColumns: PlanColumns = { fields: [], order: [], lists: [] };
+
 export function StreamDialog({
   stream,
   streams,
+  added: addedColumns = noPlanColumns,
   ...saving
 }: {
   // The stream being renamed; absent when adding one.
   stream?: ReleaseStream | undefined;
   streams: readonly ReleaseStream[];
+  // The columns added to Schedules, which a new schedule is given values in.
+  added?: PlanColumns;
 } & Saving) {
   const [name, setName] = useState(stream?.name ?? "");
   const [tried, setTried] = useState(false);
+  const added = useAddedFields({
+    added: addedColumns,
+    record: undefined,
+    notesOn: "a schedule's details",
+  });
   const save = useSave(
     (wanted: string) =>
       stream === undefined
-        ? createStream(wanted)
+        ? createStream({
+            name: wanted,
+            ...(added.changed ? added.change() : {}),
+          })
         : renameStream(stream.id, wanted),
     saving,
   );
@@ -122,32 +135,34 @@ export function StreamDialog({
     streams.some((other) => other.id !== stream?.id && same(other.name, name)),
   );
   return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
+    <DialogForm
+      added={added}
+      saving={save.isPending || save.isSuccess}
+      refused={problem !== undefined}
+      onTried={() => {
         setTried(true);
-        if (problem === undefined) save.mutate(name.trim());
-        else focusRefusedSoon(event.currentTarget);
       }}
-    >
-      <Stack gap="md">
-        <CountedInput
-          label="Name"
-          data-autofocus
-          value={name}
-          maximum={releaseLengths.name}
-          error={tried || name !== "" ? problem : undefined}
-          onValue={setName}
-        />
+      onSave={() => {
+        save.mutate(name.trim());
+      }}
+      actions={
         <DialogActions
           error={save.error}
           pending={save.isPending}
           label={stream === undefined ? "Add schedule" : "Save"}
           onCancel={saving.onCancel}
         />
-      </Stack>
-    </form>
+      }
+    >
+      <CountedInput
+        label="Name"
+        data-autofocus
+        value={name}
+        maximum={releaseLengths.name}
+        error={tried || name !== "" ? problem : undefined}
+        onValue={setName}
+      />
+    </DialogForm>
   );
 }
 
@@ -552,7 +567,6 @@ const colourChoices = [
 export type ReleasePart = "name" | "cycles" | "shipsOn" | "colour";
 
 const noStreams: readonly ReleaseStream[] = [];
-const noPlanColumns: PlanColumns = { fields: [], order: [], lists: [] };
 
 const scheduleChoices = (streams: readonly ReleaseStream[]) =>
   streams.map(({ id, name }) => ({ value: id, label: name }));

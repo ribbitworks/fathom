@@ -126,3 +126,70 @@ test("keeps New release open as a link's form closes, and makes one release howe
   await expect(dialog).toHaveCount(0);
   expect(sent).toHaveLength(1);
 });
+
+test("adds a column to Schedules, and takes a value in it in a schedule's details", async ({
+  page,
+}) => {
+  // Given the Product Manager on Schedules
+  await page.goto("/releases?tab=schedules");
+  const grid = page.getByRole("grid", { name: "Schedules" });
+  await expect(grid).toBeVisible();
+  const name = `Fictional Audience ${String(Date.now()).slice(-5)}`;
+
+  // When a column is added through New column
+  await page.getByRole("button", { name: "New column" }).click();
+  const dialog = page.getByRole("dialog", { name: "New column" });
+  await dialog.getByLabel("Name").fill(name);
+  const added = page.waitForResponse("**/api/schedules/columns");
+  await dialog.getByRole("button", { name: "Add column" }).click();
+  const { field } = (await (await added).json()) as { field: { id: string } };
+  drafted.push(`/api/schedules/columns/${field.id}/draft`);
+  await expect(grid.getByRole("columnheader", { name })).toBeVisible();
+
+  // And a schedule is given a value in it, in its details
+  await page.getByRole("gridcell", { name: "Field Apps" }).first().hover();
+  await page
+    .getByRole("button", { name: "Show details of Field Apps" })
+    .first()
+    .click();
+  const panel = page.getByRole("region", { name: "Field Apps" });
+  await panel.getByRole("button", { name: `Change ${name}` }).click();
+  const saved = page.waitForResponse("**/release-streams/*/values");
+  await panel.getByRole("textbox", { name }).fill("Site crews");
+  await page.keyboard.press("Enter");
+  const { stream } = (await (await saved).json()) as { stream: { id: string } };
+  drafted.push(`/api/records/release-stream/${stream.id}/draft`);
+
+  // Then its details and the table show it
+  await expect(panel).toContainText("Site crews");
+  await expect(grid).toContainText("Site crews");
+
+  // And New schedule refuses no name, with focus there, then adds one with its value by Enter
+  await page.getByRole("button", { name: "New schedule" }).click();
+  const form = page.getByRole("dialog", { name: "New schedule" });
+  await form.getByRole("button", { name: "Add schedule" }).click();
+  const box = form.getByRole("textbox", { name: "Name" });
+  await expect(box).toBeFocused();
+  const schedule = `Fictional ${name.slice(-5)}`;
+  await box.fill(schedule);
+  const made = page.waitForResponse("**/api/release-streams");
+  await form.getByRole("textbox", { name }).fill("Office staff");
+  await page.keyboard.press("Enter");
+  const answer = (await (await made).json()) as {
+    stream: { id: string; texts: Record<string, string> };
+  };
+  drafted.push(`/api/records/release-stream/${answer.stream.id}/draft`);
+  expect(answer.stream.texts).toEqual({ [field.id]: "Office staff" });
+  await expect(form).toHaveCount(0);
+
+  // And Enter in its name renames it
+  const renamed = page.getByRole("region", { name: schedule });
+  await renamed.getByRole("button", { name: "Change Schedule" }).click();
+  const rename = page.getByRole("dialog", { name: `Rename ${schedule}` });
+  await rename.getByRole("textbox", { name: "Name" }).fill(`${schedule} B`);
+  await page.keyboard.press("Enter");
+  await expect(rename).toHaveCount(0);
+  await expect(
+    page.getByRole("region", { name: `${schedule} B` }),
+  ).toBeVisible();
+});

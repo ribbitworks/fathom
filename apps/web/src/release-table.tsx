@@ -12,14 +12,9 @@ import {
   type Show,
 } from "@fathom/shared";
 import { activitiesColumn } from "./activity-list.tsx";
-import {
-  type AddedColumns,
-  addedColumnsOf,
-  heldValues,
-} from "./added-columns.ts";
+import { type AddedColumns, heldValues } from "./added-columns.ts";
 import type { CellSource } from "./cell-kinds.tsx";
 import { differingKeys, type DraftSelection, noDrafts } from "./drafts.ts";
-import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import { choice } from "./lists.ts";
 import { draftFieldsOf, removeTurnedOffBy } from "./plan-table.tsx";
 import { cycleChoiceId, cycleChoices, cycleNames } from "./projects.ts";
@@ -50,7 +45,9 @@ import {
 } from "./releases.ts";
 import { decidableRefs } from "./stream-table.tsx";
 import {
+  addedGroupings,
   bySchedule,
+  readOnlyAdded,
   type DetailRows,
   detailRows,
   featuresColumn,
@@ -238,15 +235,6 @@ const column = (
     ...(emptyLabel === undefined ? {} : { emptyLabel }),
   });
 
-// The columns added to Releases, changed only in a release's details.
-const addedReleaseColumns = (
-  added: AddedColumns,
-): Column<ReleaseRow, never>[] =>
-  addedColumnsOf<ReleaseRow, never>(added).map((each) => ({
-    ...each,
-    readOnly: true,
-  }));
-
 const releaseColour = (row: ReleaseRow) => shownColour(row.release.colour);
 
 // The table's columns, in its order, which a release's details show first too, given every schedule
@@ -378,7 +366,7 @@ export function releaseTable({
   const describedColumns = (row: ReleaseRow) => [
     ...releaseDetailColumns(streams, [row], planned, activities),
     releaseNoteColumn,
-    ...addedReleaseColumns(added),
+    ...readOnlyAdded<ReleaseRow>(added),
   ];
   const drafts = (ids: string[]): DraftSelection => ({
     ...noDrafts(),
@@ -398,9 +386,7 @@ export function releaseTable({
     noun: "releases",
     groupings: [
       ...bySchedule<ReleaseRow>(streams),
-      ...addedReleaseColumns(added)
-        .filter(holdsChoices)
-        .map((column) => byChoice(column)),
+      ...addedGroupings<ReleaseRow>(added),
     ],
     menuItems,
     newRowLabel: () => "New release",
@@ -419,7 +405,7 @@ export function releaseTable({
     readOnlyRecord: (row) => !changeable(row),
     columnsFor: (fields, lists, order, records) => [
       ...releaseColumns(streams, records, planned, activities),
-      ...addedReleaseColumns({ fields, lists, order }),
+      ...readOnlyAdded<ReleaseRow>({ fields, lists, order }),
     ],
     liveRecords: (rows) => liveRows(rows, day),
     draftFields: (row, draft) =>
