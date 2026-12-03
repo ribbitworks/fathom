@@ -530,7 +530,7 @@ const checkedNumbers = (
 // its other values are kept from.
 export async function askedColumnValues(
   reader: Reader,
-  editor: Pick<Actor, "permissions">,
+  editor: Actor,
   columns: readonly ColumnInfo[],
   known: readonly ChoiceRow[],
   request: SomeRequestedColumnValues & {
@@ -656,7 +656,7 @@ const columnValueCheckers: {
 // editor doesn't see is not there for them.
 export async function checkedColumnValues(
   reader: Reader,
-  editor: Pick<Actor, "permissions">,
+  editor: Actor,
   columns: readonly ColumnInfo[],
   requested: SomeRequestedColumnValues,
 ): Promise<Recorded> {
@@ -671,7 +671,7 @@ export async function checkedColumnValues(
   ) {
     throw new BadRequestError(noColumn);
   }
-  await refuseUnknownRecords(reader, columns, requested.linked);
+  await refuseUnknownRecords(reader, editor, columns, requested.linked);
   // Only a type parameter lets the compiler match each map's checker to the values asked for in it.
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters
   const checkedIn = <Kind extends ColumnValueMap>(map: Kind) =>

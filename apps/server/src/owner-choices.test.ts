@@ -330,6 +330,20 @@ describe("an owner who has left", () => {
     return id;
   }
 
+  // A column on Features, as an approval would leave it.
+  async function featuresColumn(settings: object): Promise<string> {
+    const id = randomUUID();
+    await test.connection.insert(fields).values({
+      id,
+      tableName: "features",
+      name: unique("Fictional Column"),
+      visibility: "general",
+      ...settings,
+    });
+    return id;
+  }
+  const linkingPeople = { type: "record", linkedTable: "people" };
+
   const draftOf = (
     recordType: string,
     recordId: string,
@@ -475,16 +489,8 @@ describe("an owner who has left", () => {
 
   it("can't be named by a role that doesn't see start and end dates, as an owner or in a Record column, as if they didn't exist", async () => {
     const [gone, current] = [await leaver(), await addPerson()];
-    const column = randomUUID();
     const columnName = unique("Fictional Mentor");
-    await test.connection.insert(fields).values({
-      id: column,
-      tableName: "features",
-      name: columnName,
-      type: "record",
-      visibility: "general",
-      linkedTable: "people",
-    });
+    const column = await featuresColumn({ ...linkingPeople, name: columnName });
     const owning = (ownerId: string) =>
       send("POST", "/api/projects", {
         records: [{ name: unique("Fictional Project"), ownerId }],
@@ -509,6 +515,66 @@ describe("an owner who has left", () => {
     expect((await owning(current)).statusCode).toBe(201);
     expect((await linking(current)).statusCode).toBe(201);
     expect(await ownersFor(planner)).not.toContain(gone);
+  });
+
+  it("gets the answer someone who doesn't exist gets, whatever else a request has wrong", async () => {
+    const gone = await leaver();
+    const column = await featuresColumn(linkingPeople);
+    const textColumn = await featuresColumn({ type: "text" });
+    const answer = async (person: string, body: object) => {
+      const response = await send("POST", "/api/features", {
+        records: [{ name: "Fictional Probe", ...body }],
+      });
+      return [response.statusCode, response.body.replaceAll(person, "")];
+    };
+    for (const bodyOf of [
+      (person: string) => ({ linked: { [textColumn]: [person] } }),
+      (person: string) => ({ linked: { [randomUUID()]: [person] } }),
+      (person: string) => ({
+        linked: { [column]: [person] },
+        values: { [column]: [randomUUID()] },
+      }),
+    ]) {
+      const nobody = randomUUID();
+      const refused = await answer(gone, bodyOf(gone));
+      expect(refused[0]).toBe(400);
+      expect(refused).toEqual(await answer(nobody, bodyOf(nobody)));
+    }
+  });
+
+  it("stays on a record that names them when a role that isn't told of them saves it", async () => {
+    const gone = await leaver();
+    const column = await featuresColumn(linkingPeople);
+    const [feature, project, other] = [
+      await addFeature(),
+      await addProject(),
+      await addProject(),
+    ];
+    await approve([
+      { type: "feature", id: feature.id },
+      { type: "project", id: project.id },
+      { type: "project", id: other.id },
+    ]);
+    await test.connection
+      .insert(fieldValues)
+      .values({ fieldId: column, featureId: feature.id, linkedPersonId: gone });
+    await test.connection
+      .update(projects)
+      .set({ ownerId: gone })
+      .where(eq(projects.id, project.id));
+
+    const saved = await send("PUT", `/api/features/${feature.id}`, {
+      name: feature.name,
+      description: "Fictional description",
+      linked: { [column]: [gone] },
+    });
+    expect(saved.statusCode, saved.body).toBe(200);
+    // Their plan names them already, so choosing them again tells the role nothing.
+    const chosen = await send("PUT", `/api/projects/${other.id}`, {
+      name: other.name,
+      ownerId: gone,
+    });
+    expect(chosen.statusCode, chosen.body).toBe(200);
   });
 
   it("leaves a rejection naming them shown to a role that doesn't see start and end dates", async () => {

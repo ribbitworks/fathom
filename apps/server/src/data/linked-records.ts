@@ -19,38 +19,13 @@ const linkedTables = {
   features: { table: features, id: features.id, owns: fieldValues.featureId },
 } as const satisfies Record<LinkedTable, object>;
 
-const goneRecord = (column: string) =>
-  `${column} links to a record that no longer exists`;
-
-// Refuses people asked for in link columns who have left, to an editor who isn't told so, as it
-// refuses a record that no longer exists.
-export async function refuseHiddenLeavers(
-  reader: Reader,
-  editor: Actor,
-  columns: readonly ColumnInfo[],
-  requested: Readonly<Record<string, readonly string[] | null>> | undefined,
-): Promise<void> {
-  const asked = new Map(Object.entries(requested ?? {}));
-  const links = columns.flatMap(({ id, name }) =>
-    (asked.get(id) ?? []).map((person) => ({ name, person })),
-  );
-  if (links.length === 0) return;
-  const hidden = await hiddenLeavers(
-    reader,
-    editor,
-    links.map(({ person }) => person),
-    await readToday(reader),
-  );
-  const refused = links.find(({ person }) => hidden.has(person));
-  if (refused !== undefined) {
-    throw new BadRequestError(goneRecord(refused.name));
-  }
-}
-
 // Refuses records asked for in link columns that their tables don't hold, such as one removed since
-// the page was read, reading each table once.
+// the page was read, reading each table once. A plan record's column takes no one who has left whom
+// the editor isn't told of, refused at the same point as someone who doesn't exist, so neither the
+// words nor their order tells the two apart.
 export async function refuseUnknownRecords(
   reader: Reader,
+  editor: Actor,
   columns: readonly ColumnInfo[],
   requested: Readonly<Record<string, readonly string[] | null>> | undefined,
 ): Promise<void> {
@@ -77,12 +52,23 @@ export async function refuseUnknownRecords(
           .where(inArray(id, [...new Set(ids)]))
       ).map((row) => row.id),
     );
+    const left =
+      tableName === "people"
+        ? await hiddenLeavers(reader, editor, ids, await readToday(reader))
+        : new Set<string>();
     const unknown = asked.find(
       (one) =>
-        one.table === tableName && one.ids.some((linked) => !held.has(linked)),
+        one.table === tableName &&
+        one.ids.some(
+          (linked) =>
+            !held.has(linked) ||
+            (one.column.tableName !== "people" && left.has(linked)),
+        ),
     );
     if (unknown !== undefined) {
-      throw new BadRequestError(goneRecord(unknown.column.name));
+      throw new BadRequestError(
+        `${unknown.column.name} links to a record that no longer exists`,
+      );
     }
   }
 }
