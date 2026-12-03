@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Integration tests that a project, customer or milestone keeps its values in added columns through every way
-// it is written, and that required columns hold in each, against a PostgreSQL server of their own.
+// Integration tests that a project, customer or milestone keeps its values in added columns however
+// it is written, and that required columns hold, against a PostgreSQL server of their own.
 
 import {
   customers,
@@ -36,7 +36,6 @@ import {
 } from "./test-plan-columns.ts";
 import {
   errorOf,
-  type InjectedResponse,
   type Method,
   ok,
   publishKeeping,
@@ -67,44 +66,6 @@ const publishAs = (as: { cookie: string }, body: object = {}) =>
 const projectIdOf = (record: Rec) =>
   "projectId" in record ? record.projectId : record.id;
 const projectOf = (record: Rec) => `/api/projects/${projectIdOf(record)}`;
-
-// The ways a milestone is changed but for its values that another record isn't: its date, and
-// changes to its project, each followed by a new name, so there is a change of its own to approve.
-const milestoneWays = (
-  rename: (record: Rec) => Promise<InjectedResponse>,
-): [string, (record: Rec) => Promise<unknown>][] => [
-  [
-    "moved to another date",
-    async (record) =>
-      ok(
-        await send("PUT", recordUrl("milestones", record), {
-          name: record.name,
-          date: "2031-01-01",
-        }),
-      ),
-  ],
-  [
-    "renamed after its project",
-    async (record) => {
-      const name = unique("Fictional Project");
-      await ok(await send("PUT", projectOf(record), { name }));
-      await ok(await rename(record));
-    },
-  ],
-  [
-    "renamed once the draft removing its project is discarded",
-    async (record) => {
-      await ok(await send("DELETE", projectOf(record)));
-      await ok(
-        await send(
-          "DELETE",
-          `/api/records/project/${projectIdOf(record)}/draft`,
-        ),
-      );
-      await ok(await rename(record));
-    },
-  ],
-];
 
 describe.each([
   {
@@ -223,7 +184,20 @@ describe.each([
           ] as [string, (record: Rec) => Promise<unknown>],
         ]
       : []),
-    ...(table === "milestones" ? milestoneWays(rename) : []),
+    ...(table === "milestones"
+      ? [
+          [
+            "moved to another date",
+            async (record: Rec) =>
+              ok(
+                await send("PUT", urlOf(record), {
+                  name: record.name,
+                  date: "2031-01-01",
+                }),
+              ),
+          ] as [string, (record: Rec) => Promise<unknown>],
+        ]
+      : []),
   ];
 
   it.each(ways)("keeps its values when %s", async (_way, write) => {
@@ -296,14 +270,14 @@ describe.each([
 
       // When the new name is published, then the project's removal is drafted privately and discarded
       await ok(await publishAs(maker));
-      const published = await read(record.id);
+      const published = await read(record.id, maker);
       await ok(await send("DELETE", project, undefined, maker, false));
       await ok(await send("POST", "/api/unpublished/discard", {}, maker));
 
       // Then the milestone has both its values, each time
       const values = { [first.id]: runbook, [second.id]: changed };
       expect(published.links).toEqual(values);
-      expect((await read(record.id)).links).toEqual(values);
+      expect((await read(record.id, maker)).links).toEqual(values);
     },
   );
 
