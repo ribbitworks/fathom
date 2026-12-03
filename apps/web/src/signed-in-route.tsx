@@ -82,6 +82,14 @@ export function reaching(page: GuardedPage) {
   };
 }
 
+// What an address can name to open on its tab: a record, a column, or a note in a record's cell.
+const itemKeys = new Set(["open", "column", "tableNote"]);
+
+const namesItem = (search: object): boolean =>
+  Object.entries(search).some(
+    ([key, value]) => itemKeys.has(key) && value !== undefined,
+  );
+
 // Opens a page on its last view when its address names no view, before the page is drawn, so it
 // isn't drawn first as it opens by default. The address keeps the view's choices, and a page's tab,
 // under names of its own, which `addressOf` gives. The menu's mark is always taken out of the
@@ -107,7 +115,11 @@ export function openOnLastView(
   const fromMenu = menuChoiceSchema.safeParse(location.state).success;
   if (!opensLastView(cause, fromMenu)) return;
   const views = context.queryClient.getQueryData(lastViewsQuery.queryKey);
-  const restored = lastViewAddress(shown, views?.[viewPageOf[shown.table]]);
+  const restored = lastViewAddress(
+    shown,
+    views?.[viewPageOf[shown.table]],
+    namesItem(search),
+  );
   if (restored === undefined && !fromMenu) return;
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's way to redirect
   throw redirect({

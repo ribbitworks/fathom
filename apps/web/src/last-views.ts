@@ -109,11 +109,12 @@ export function isKept(shown: Shown, last: LastView | undefined): boolean {
 }
 
 // The address to open a page on, by the names it gives a view, and the table the last view was on:
-// none when the address names a view, already shows the last view, or names a tab other than the
-// page's first and the last view's.
+// none when the address names a view, already shows the last view, names a tab other than the
+// page's first and the last view's, or names something on the tab shown, as a link to a record does.
 export function lastViewAddress(
   shown: Shown,
   last: LastView | undefined,
+  namesItem = false,
 ): { table: ViewTable; address: Record<string, unknown> } | undefined {
   if (last === undefined || !namesNoView(shown) || isKept(shown, last)) {
     return undefined;
@@ -121,7 +122,8 @@ export function lastViewAddress(
   const page = viewPageOf[shown.table];
   // The page is always one of the fixed pages.
   // eslint-disable-next-line security/detect-object-injection
-  if (last.table !== shown.table && shown.table !== firstTables[page]) {
+  const onFirstTab = shown.table === firstTables[page];
+  if (last.table !== shown.table && (!onFirstTab || namesItem)) {
     return undefined;
   }
   const { choices, ...definition } = last.definition;
