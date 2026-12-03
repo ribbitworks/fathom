@@ -8,23 +8,27 @@ import { type ReactNode, useState } from "react";
 import {
   type AddedColumns,
   addedColumnsOf,
+  addedColumnsTitle,
   changesTogether,
 } from "./added-columns.ts";
 import { type CellChange, cellKinds } from "./cell-kinds.tsx";
-import { addedColumnsTitle } from "./feature-table.tsx";
 import { isEmpty } from "./grid-columns.tsx";
 import { newRecordProblems } from "./grid-saving.ts";
-import { noOthers } from "./new-plan-record-panel.tsx";
+import { useNewRecordEditing } from "./new-record-editing.ts";
 import {
   type FormValues,
   newRecordFields,
   newRecordId,
 } from "./new-record-panel.tsx";
-import { noRecordProblem } from "./plan-table.tsx";
 import { RecordSection, Row } from "./record-details.tsx";
 import classes from "./record-details.module.css";
-import { useRecordEditing } from "./record-editing.tsx";
-import type { CellRecord, Column } from "./record-table.ts";
+import type { FormUnits } from "./record-editing.tsx";
+import {
+  type CellRecord,
+  type Column,
+  noOthers,
+  noRecordProblem,
+} from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
 
 // The added columns don't differ by the record's kind.
@@ -44,7 +48,8 @@ export interface AddedFields {
   section: ReactNode;
   // Why the record can't be saved here, for the dialog's main button: a note it needs is missing.
   turnedOff: string | undefined;
-  // Whether any value differs from how the dialog opened, so leaving it may ask first.
+  // Whether any value differs from how the dialog opened, or was refused or is still being entered, so
+  // leaving it may ask first.
   changed: boolean;
   // Whether an editor stays open, holding a value it won't give up, so saving waits.
   unfinished: () => boolean;
@@ -61,7 +66,7 @@ export function useAddedFields({
   record,
   notesOn,
 }: {
-  // The columns added to the record's table.
+  // The columns added to the record's table, with the conversions its effort is shown by.
   added: AddedColumns;
   // The record being changed; none for a new one.
   record: CellRecord | undefined;
@@ -69,18 +74,40 @@ export function useAddedFields({
   notesOn: string;
 }): AddedFields {
   const [entered, setEntered] = useState<FormValues>({});
-  const all = addedColumnsOf<CellRecord, CellChange>(added);
-  const starting: FormValues =
+  const [units, setUnits] = useState<FormUnits>();
+  const startingIn = (all: readonly Column<CellRecord, CellChange>[]) =>
     record === undefined
       ? {}
       : Object.fromEntries(
           all.map((column) => [column.key, column.value(record)]),
         );
-  const opening = newRecordFields(all, anyKind, starting).values;
-  const { columns, values } = newRecordFields(all, anyKind, {
-    ...starting,
-    ...entered,
+  const {
+    columns,
+    values,
+    inTheirUnits,
+    editing,
+    refuse,
+    refuseEntered,
+    withRefused,
+    unfinished,
+    holdsUnsaved,
+  } = useNewRecordEditing<CellRecord, CellChange>({
+    kind: anyKind,
+    offered: addedColumnsOf(added),
+    given: (all) => ({ ...startingIn(all), ...entered }),
+    recordProblem: noRecordProblem,
+    leavesRefused: true,
+    units,
+    onUnits: setUnits,
+    onValue: (key, value) => {
+      setEntered((current) => ({ ...current, [key]: value }));
+    },
   });
+  const opening = newRecordFields(
+    inTheirUnits,
+    anyKind,
+    startingIn(inTheirUnits),
+  ).values;
   const shown = columns.filter(takenHere);
   const changedColumns = shown.filter(
     (column) =>
@@ -91,19 +118,6 @@ export function useAddedFields({
     (column) =>
       !takenHere(column) && column.required && isEmpty(valueIn(values, column)),
   );
-  const { editingOf, refuse, refuseEntered, withRefused, unfinished } =
-    useRecordEditing<CellRecord, CellChange>();
-  const editing = editingOf({
-    id: newRecordId,
-    kind: anyKind,
-    values,
-    adding: true,
-    others: noOthers,
-    recordProblem: noRecordProblem,
-    save: (_change, column, value) => {
-      setEntered((current) => ({ ...current, [column.key]: value }));
-    },
-  });
   return {
     section: shown.length > 0 && (
       <Box fz="sm" className={classes.inDialog}>
@@ -122,7 +136,7 @@ export function useAddedFields({
     turnedOff:
       noteNeeded &&
       `${noteNeeded.label} is needed. Notes are added on ${notesOn}.`,
-    changed: changedColumns.length > 0,
+    changed: changedColumns.length > 0 || holdsUnsaved(newRecordId),
     unfinished: () => unfinished(newRecordId),
     refuses: (focus) => {
       const found = withRefused(

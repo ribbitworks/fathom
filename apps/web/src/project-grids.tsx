@@ -3,7 +3,7 @@
 // The Projects page's tables, customers, projects, proposals and milestones, each on the shared
 // table.
 
-import { activitiesColumn } from "./activity-list.tsx";
+import { activitiesColumn, activitiesColumnKey } from "./activity-list.tsx";
 import { activityColumns } from "./activity-table.tsx";
 import {
   type Activity,
@@ -12,12 +12,14 @@ import {
   customerKeptBy,
   projectKeptBy,
   proposalKeptBy,
+  customerColumnKeys,
   type CustomerRequest,
   type Feature,
   type Milestone,
   planColumnNames,
   planIdNames,
   type Project,
+  projectColumnKeys,
   type ProjectRequest,
   projectLengths,
   type Proposal,
@@ -42,7 +44,6 @@ import {
   firstStatus,
   idColumn,
   inGroupsThenAdded,
-  merged,
   nameColumn,
   namersColumn,
   newKind,
@@ -58,24 +59,34 @@ import {
   wordsOf,
   workedOutColumn,
 } from "./plan-table.tsx";
-import { MadeGrid, type MadeGridProps } from "./made-grid.tsx";
 import { recordMenu } from "./row-menus.tsx";
 import { ShowOnItem } from "./record-details.tsx";
 import {
   type Column,
   type ColumnGroup,
-  inGroupOrder,
   type RecordTable,
   type ShowOn,
 } from "./record-table.ts";
 
+// A table's own columns in its details' groups' order, then those added to it.
+const thenAdded = <Rec extends PlanRecord>(
+  builtIn: readonly Column<Rec, PlanChange>[],
+  groups: readonly ColumnGroup[],
+  shown: AddedColumns,
+  { effortConversions }: Pick<TableChoices, "effortConversions">,
+) =>
+  inGroupsThenAdded(builtIn, groups, {
+    ...shown,
+    conversions: effortConversions,
+  });
+
 // A customer's columns in the headed groups its details show them in, as a feature's are.
 export const customerColumnGroups: readonly ColumnGroup[] = [
-  { title: "Details", keys: ["name", "description", "note"] },
+  { title: "Details", keys: customerColumnKeys },
   { title: "Commitments", keys: ["projectIds", "proposalIds", "featureIds"] },
 ];
 
-export const customerOwnColumns = (): Column<Customer, PlanChange>[] => [
+const customerOwnColumns = (): Column<Customer, PlanChange>[] => [
   nameColumn(),
   field<Customer>("description", planColumnNames.description, "text", {
     maxLength: projectLengths.customerDescription,
@@ -86,7 +97,12 @@ export const customerOwnColumns = (): Column<Customer, PlanChange>[] => [
 // The plan's records as a customer's columns read them.
 type CustomerChoices = Pick<
   TableChoices,
-  "projects" | "proposals" | "features" | "drafted"
+  | "projects"
+  | "proposals"
+  | "features"
+  | "drafted"
+  | "customerColumns"
+  | "effortConversions"
 >;
 
 // The features each customer gets, worked out once for each customer while the table's columns
@@ -103,14 +119,15 @@ function customerFeaturesOf(choices: CustomerChoices) {
 }
 
 // A customer's columns: its own, then the projects and proposals naming it, each marked with its own
-// draft, and the features it gets, worked out from their links, in its details' order. Features
-// shows only to those who see features.
+// draft, and the features it gets, worked out from their links, in its details' order, then those
+// added to Customers. Features shows only to those who see features.
 export function customerColumns(
   choices: CustomerChoices,
   seesFeatures: boolean,
+  shown: AddedColumns = choices.customerColumns,
 ): Column<Customer, PlanChange>[] {
   const featuresOf = customerFeaturesOf(choices);
-  return inGroupOrder(
+  return thenAdded(
     [
       ...customerOwnColumns(),
       {
@@ -145,6 +162,8 @@ export function customerColumns(
         : []),
     ],
     customerColumnGroups,
+    shown,
+    choices,
   );
 }
 
@@ -164,8 +183,8 @@ export function customerTable(
   return planTable<Customer, CustomerRequest>({
     type: "customer",
     ...wordsOf("customers"),
-    columns: () => customerColumns(choices, seesFeatures),
-    request: (changes) => merged(changes) as CustomerRequest,
+    columns: (shown) => customerColumns(choices, seesFeatures, shown),
+    request: (changes) => valuedRequest(changes) as CustomerRequest,
     showDetails: onOpen,
     menuItems: recordMenu<Customer>([["Show all features", onFeatures]]),
     removeTurnedOff: (customer) =>
@@ -194,10 +213,24 @@ export const projectDateColumn = (
   change: () => ({}),
 });
 
+// A project's own columns, in the one group its details show them in, before those added to it.
+export const projectColumnGroups: readonly ColumnGroup[] = [
+  {
+    title: "Details",
+    keys: [
+      ...projectColumnKeys,
+      activitiesColumnKey,
+      ...projectDateColumns.map(([key]) => key),
+    ],
+  },
+];
+
+// A project's columns, then those added to Projects.
 export function projectColumns(
   choices: TableChoices,
+  shown: AddedColumns = choices.projectColumns,
 ): Column<Project, PlanChange>[] {
-  return [
+  const builtIn: Column<Project, PlanChange>[] = [
     nameColumn(),
     idColumn<Project>(planIdNames.project),
     ownerColumn<Project>(choices.people),
@@ -217,6 +250,7 @@ export function projectColumns(
     ...projectActivitiesColumn(choices.activities),
     ...projectDateColumns.map(([key, label]) => projectDateColumn(key, label)),
   ];
+  return thenAdded(builtIn, projectColumnGroups, shown, choices);
 }
 
 // A project's activities, for a role that sees them.
@@ -259,8 +293,8 @@ export function projectTable(
   return planTable<Project, ProjectRequest>({
     type: "project",
     ...wordsOf("projects"),
-    columns: () => projectColumns(choices),
-    request: (changes) => merged(changes) as ProjectRequest,
+    columns: (shown) => projectColumns(choices, shown),
+    request: (changes) => valuedRequest(changes) as ProjectRequest,
     showDetails: onOpen,
     removeTurnedOff: (project) =>
       removeTurnedOffBy(
@@ -329,10 +363,7 @@ export function proposalColumns(
       showOn: (proposal: Proposal) => featuresShowOn(onFeatures, proposal),
     },
   ];
-  return inGroupsThenAdded(builtIn, proposalColumnGroups, {
-    ...shown,
-    conversions: choices.effortConversions,
-  });
+  return thenAdded(builtIn, proposalColumnGroups, shown, choices);
 }
 
 export function proposalTable(
@@ -354,17 +385,25 @@ export function proposalTable(
   });
 }
 
+// What a milestone's columns are made from.
+export type MilestoneChoices = Pick<
+  TableChoices,
+  "projects" | "milestoneColumns" | "effortConversions"
+>;
+
+// A milestone's columns, then those added to Milestones.
 export function milestoneColumns(
-  projects: readonly Project[],
+  choices: MilestoneChoices,
   filteredTo?: string,
+  shown: AddedColumns = choices.milestoneColumns,
 ): Column<Milestone, PlanChange>[] {
-  return [
+  const builtIn: Column<Milestone, PlanChange>[] = [
     field<Milestone>("name", planColumnNames.name, "text", {
       required: true,
       maxLength: projectLengths.name,
     }),
     {
-      ...projectColumn<Milestone>(projects, { required: true }),
+      ...projectColumn<Milestone>(choices.projects, { required: true }),
       readOnlyOn: (kind) => kind === savedKind,
       ...(filteredTo === undefined ? {} : { newRowValue: () => [filteredTo] }),
     },
@@ -381,10 +420,11 @@ export function milestoneColumns(
       "flag",
     ),
   ];
+  return thenAdded(builtIn, [], shown, choices);
 }
 
 export function milestoneTable(
-  projects: readonly Project[],
+  choices: MilestoneChoices,
   filteredTo?: string,
   onProject?: (milestone: Milestone) => void,
 ): RecordTable<Milestone, PlanChange, MilestoneAdding> {
@@ -392,14 +432,12 @@ export function milestoneTable(
     type: "milestone",
     ...wordsOf("milestones"),
     kinds: [newKind, savedKind],
-    columns: () => milestoneColumns(projects, filteredTo),
-    request: (changes) => {
-      const { customerDelivery, ...rest } = merged(changes);
-      return {
-        ...rest,
-        customerDelivery: customerDelivery === true,
-      } as MilestoneAdding;
-    },
+    columns: (shown) => milestoneColumns(choices, filteredTo, shown),
+    request: (changes) =>
+      valuedRequest([
+        { customerDelivery: false },
+        ...changes,
+      ]) as MilestoneAdding,
     menuItems: (milestone) =>
       onProject !== undefined &&
       !isPending(milestone) && (
@@ -414,35 +452,13 @@ export function milestoneTable(
   });
 }
 
-// The plan's tables have no columns that can be edited.
+// What a record's actions do to columns where no table shows them, such as from its details.
 const ignoreColumn = () => undefined;
 export const noColumnActions = {
   editColumn: ignoreColumn,
   discardColumn: ignoreColumn,
   resubmitColumn: ignoreColumn,
 };
-
-// One of the page's tables, with no added columns or column drafts of its own.
-export function PlanGrid<
-  Rec extends PlanRecord,
-  Request,
-  Handlers extends object,
->(
-  props: Omit<
-    MadeGridProps<Rec, PlanChange, Request, Handlers>,
-    "fields" | "order" | "lists" | "canEditColumns"
-  >,
-) {
-  return (
-    <MadeGrid
-      {...props}
-      fields={[]}
-      order={[]}
-      lists={[]}
-      canEditColumns={false}
-    />
-  );
-}
 
 // What a plan record's draft changes, field by field, named and worded as its table shows them.
 const draftColumns: Readonly<
@@ -451,10 +467,10 @@ const draftColumns: Readonly<
     (choices: TableChoices) => readonly Column<never, PlanChange>[]
   >
 > = {
-  customer: customerOwnColumns,
-  project: projectColumns,
-  proposal: proposalColumns,
-  milestone: (choices) => milestoneColumns(choices.projects),
+  customer: (choices) => customerColumns(choices, false),
+  project: (choices) => projectColumns(choices),
+  proposal: (choices) => proposalColumns(choices),
+  milestone: (choices) => milestoneColumns(choices),
   feature: (choices) => featureColumns(choices),
   activity: (choices) => activityColumns(choices),
 };

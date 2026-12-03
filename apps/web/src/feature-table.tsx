@@ -124,9 +124,6 @@ export const featureColumnGroups: readonly ColumnGroup[] = [
   },
 ];
 
-// The title of the group of columns an organization added, after the others, as on a person.
-export const addedColumnsTitle = "Columns";
-
 // The fields of a feature that another kind's editors decide, and whether they can be changed here.
 export interface FeatureEdits {
   // A feature's customers, and the projects and proposals that name it: by those who edit the plan.

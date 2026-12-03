@@ -85,11 +85,12 @@ export const proposalRequest = (proposal: Proposal): ProposalRequest => ({
 
 export const milestoneRequest = (
   milestone: Pick<Milestone, "name" | "date" | "customerDelivery">,
+  change: CellChange = {},
 ): MilestoneRequest => ({
   name: milestone.name,
   date: milestone.date,
   customerDelivery: milestone.customerDelivery,
-  ...columnValuesChanged(),
+  ...columnValuesChanged(change),
 });
 
 // The planning fields a feature's or an activity's table edits, as the server shows them.

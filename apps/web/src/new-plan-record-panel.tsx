@@ -5,28 +5,20 @@
 // any problem Add finds named under its row.
 
 import type { Refusal } from "./api.ts";
+import { useNewRecordEditing } from "./new-record-editing.ts";
 import {
   type FormValues,
-  newRecordFields,
   newRecordId,
   NewRecordPanel,
 } from "./new-record-panel.tsx";
-import type { NoteContext, NoteOpening } from "./note-editing.tsx";
-import type { AddedColumns } from "./added-columns.ts";
+import type { NoteOpening } from "./note-editing.tsx";
+import { type AddedColumns, addedColumnsTitle } from "./added-columns.ts";
 import type { PlanChange } from "./plan-table.tsx";
 import classes from "./record-details.module.css";
 import { RecordSection, Row } from "./record-details.tsx";
-import {
-  type FormUnits,
-  type SaveChange,
-  unitEntry,
-  useRecordEditing,
-} from "./record-editing.tsx";
-import type { GridRecord, RecordTable } from "./record-table.ts";
+import type { FormUnits } from "./record-editing.tsx";
+import { type GridRecord, noOthers, type RecordTable } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
-
-// The plan's records are checked on their own, not beside each other.
-export const noOthers = () => [];
 
 export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
   title,
@@ -63,33 +55,24 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
   onCancel: () => void;
 }) {
   const kind = table.kinds?.[0] ?? "";
-  const { inUnits, onUnit } = unitEntry(units, onUnits);
   const {
     columns,
     valueOf,
     values: shown,
-  } = newRecordFields(
-    table
-      .columnsFor(added.fields, added.lists, added.order, records)
-      .map((column) => inUnits(column)),
-    kind,
-    values,
-  );
-  const { editingOf, refuseEntered, withRefused, unfinished } =
-    useRecordEditing<Rec, PlanChange, NoteContext<Rec, PlanChange>>(notes);
-  const save: SaveChange<Rec, PlanChange> = (_change, column, value) => {
-    onValue(column.key, value);
-  };
-  const editing = editingOf({
-    id: newRecordId,
-    kind,
+    editing,
+    refuseEntered,
+    withRefused,
+    unfinished,
+  } = useNewRecordEditing<Rec, PlanChange>({
     name: title,
-    values: shown,
-    adding: true,
-    others: noOthers,
+    kind,
+    offered: table.columnsFor(added.fields, added.lists, added.order, records),
+    given: () => values,
     recordProblem: table.recordProblem,
-    save,
-    onUnit,
+    notes,
+    units,
+    onUnits,
+    onValue,
   });
   const rowOf = (column: (typeof columns)[number]) => (
     <Row
@@ -126,7 +109,7 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
           <RecordSection id="new-record-details" title="Details">
             {details.map(rowOf)}
           </RecordSection>
-          <RecordSection id="new-record-columns" title="Columns">
+          <RecordSection id="new-record-columns" title={addedColumnsTitle}>
             {addedColumns.map(rowOf)}
           </RecordSection>
         </>

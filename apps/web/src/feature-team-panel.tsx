@@ -30,9 +30,7 @@ import {
   teamPersonOf,
 } from "./feature-teams.ts";
 import { draftOffer } from "./menu-offer.ts";
-import { noOthers } from "./new-plan-record-panel.tsx";
 import { NewRecordPanel, newRecordId } from "./new-record-panel.tsx";
-import { noRecordProblem } from "./plan-table.tsx";
 import { aboutPerson, reportingWords } from "./people-rows.ts";
 import classes from "./record-details.module.css";
 import { RecordSection, Row, DetailSections } from "./record-details.tsx";
@@ -41,7 +39,7 @@ import {
   useRecordEditing,
 } from "./record-editing.tsx";
 import { fieldColumn } from "./grid-columns.tsx";
-import type { Column } from "./record-table.ts";
+import { type Column, noOthers, noRecordProblem } from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
 import { KeyAfter, RecordKey } from "./record-key.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";

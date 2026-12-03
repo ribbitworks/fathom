@@ -250,7 +250,7 @@ export const listSchema = z.object({
   retired: z.boolean(),
   // Which built-in list it is, which cannot be removed or retired; null or absent for any other.
   builtIn: builtInListSchema.nullable().optional(),
-  // Set when a column on Features draws on the list, which then stays General as columns there do.
+  // Set when a column in the plan draws on the list, which then stays General as columns there do.
   onFeatures: z.literal(true).optional(),
   // The columns that offer its choices, by page then column.
   usedBy: z.array(listUseSchema).optional(),
@@ -265,7 +265,7 @@ export type List = z.infer<typeof listSchema>;
 
 // Why a list drawn on by a column on a table whose columns are all General keeps General.
 export const planListGeneral =
-  "A column on Features, Activities or Proposals uses this list, so it stays General";
+  "A column in the plan uses this list, so it stays General";
 
 // Every list, by name.
 export const listsSchema = z.object({ lists: z.array(listSchema) });

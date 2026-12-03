@@ -7,7 +7,6 @@ import type { PlanMode, Show } from "@fathom/shared";
 import { Button } from "@mantine/core";
 import { planModes } from "./feature-board.ts";
 import { HeadingTabs, ModeSwitch, PageHeader } from "./page-header.tsx";
-import { editsColumnsOn } from "./plan-page-settings.ts";
 import { wordsOf } from "./plan-table.tsx";
 import { type PlanTab, projectTabs } from "./projects.ts";
 import {
@@ -90,7 +89,7 @@ export function PlanPageHeading({
       action={
         <PlanActions
           tab={tab}
-          editsColumns={editsColumnsOn(tab, canEditColumns)}
+          editsColumns={canEditColumns}
           canEdit={canEdit}
           // The live records alone are read only.
           addsRecords={canEdit && show !== "live"}
@@ -109,7 +108,7 @@ export function PlanPageHeading({
               <PlanActions
                 key={one}
                 tab={one}
-                editsColumns={editsColumnsOn(one, canEditColumns)}
+                editsColumns={canEditColumns}
                 canEdit={canEdit}
                 addsRecords={canEdit}
               />

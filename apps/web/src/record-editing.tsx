@@ -183,10 +183,12 @@ function TextEditor({
   onDone,
   onCancel,
   alwaysOpen = false,
+  refusedValue,
 }: EditorProps & {
   // A New form's field, open from the start, with no earlier value for Esc to put back, so Esc
   // closes the form instead, and Enter, once the value is saved, does the form's own action.
   alwaysOpen?: boolean;
+  refusedValue?: CellValue | undefined;
   hint?: string | undefined;
   asTyped?: ((typing: Typing) => Typing) | undefined;
   // In a form or panel, for a column that offers units: the units, and how to enter it in one.
@@ -230,6 +232,7 @@ function TextEditor({
       onDone={onDone}
       onCancel={onCancel}
       alwaysOpen={alwaysOpen}
+      refusedValue={refusedValue}
     />
   );
 }
@@ -273,6 +276,8 @@ type TypedFieldProps = Pick<
   hint?: string | undefined;
   asTyped?: ((typing: Typing) => Typing) | undefined;
   alwaysOpen?: boolean;
+  // The value last refused, where Esc may leave the form with it.
+  refusedValue?: CellValue | undefined;
   text: string;
   // The value what is typed gives, and whether that differs from the one the field opened with.
   value: CellValue;
@@ -298,6 +303,7 @@ function TypedField({
   onDone,
   onCancel,
   alwaysOpen = false,
+  refusedValue,
 }: TypedFieldProps) {
   const formAction = useContext(NewFormEnter);
   const leave = () => {
@@ -305,7 +311,8 @@ function TypedField({
   };
   // In a New form, with nothing typed to keep, Esc goes to the form, which closes; with something
   // typed, Esc first keeps it in the form, so closing it asks before discarding it.
-  const cancel = alwaysOpen ? (changed ? leave : undefined) : onCancel;
+  const keeps = changed && value !== refusedValue;
+  const cancel = alwaysOpen ? (keeps ? leave : undefined) : onCancel;
   const field = (
     <ValueField
       id={id}
@@ -415,6 +422,9 @@ export interface RecordEditingContext<Rec extends GridRecord, Change> {
   recordProblem: RecordTable<Rec, Change, unknown>["recordProblem"];
   // Whether the record is being added, so its text and dates are fields always open.
   adding?: boolean;
+  // Whether what holds the fields asks before it loses a refused value, so a second Esc may leave with
+  // one.
+  leavesRefused?: boolean;
   // What an empty text field shows in grey, if anything, such as the name a record goes by while it
   // has none of its own.
   hint?: (column: Column<Rec, Change>) => string | undefined;
@@ -444,12 +454,12 @@ interface ValueProblem {
   message: string;
 }
 
-// A list of what is wrong with values, with one value's message set, or, with none, taken away.
+// A list of what is wrong with values, with one value's problem set, or, with none, taken away.
 const withProblem =
-  (id: string, key: string, message?: string) =>
-  (current: readonly ValueProblem[]): readonly ValueProblem[] => [
+  <Problem extends ValueProblem>(id: string, key: string, problem?: Problem) =>
+  (current: readonly Problem[]): readonly Problem[] => [
     ...current.filter((one) => one.id !== id || one.key !== key),
-    ...(message === undefined ? [] : [{ id, key, message }]),
+    ...(problem === undefined ? [] : [problem]),
   ];
 
 // What putting a value in a record's column comes to, as its cell would find: nothing, when it is
@@ -477,12 +487,12 @@ export function useRecordEditing<
   // The value whose editor is open, by the record's own ID and the column's key, and what is wrong
   // with the values last given, each named under its own row.
   const [open, setOpen] = useState<{ id: string; key: string }>();
-  const [problems, setProblems] = useState<
-    readonly { id: string; key: string; message: string }[]
-  >([]);
+  const [problems, setProblems] = useState<readonly ValueProblem[]>([]);
   // Values being entered that were refused, so never saved: Add names them rather than taking them
   // as empty.
-  const [refused, setRefused] = useState<readonly ValueProblem[]>([]);
+  const [refused, setRefused] = useState<
+    readonly (ValueProblem & { value: CellValue })[]
+  >([]);
   // Whether what uses these is still shown, since the server may answer after it has gone, and the
   // editor open as it last drew, which a late refusal leaves alone.
   const stillShown = useRef(false);
@@ -505,7 +515,13 @@ export function useRecordEditing<
   }>();
   // Names what is wrong with one value, or, with no message, takes back what was.
   const setProblem = (id: string, key: string, message?: string) => {
-    setProblems(withProblem(id, key, message));
+    setProblems(
+      withProblem(
+        id,
+        key,
+        message === undefined ? undefined : { id, key, message },
+      ),
+    );
   };
   const clearProblems = () => {
     setProblems([]);
@@ -520,8 +536,12 @@ export function useRecordEditing<
   ): boolean => {
     const made = checked(context, column, value);
     if (made !== undefined && "problem" in made) {
-      setProblem(context.id, column.key, made.problem);
-      setRefused(withProblem(context.id, column.key, made.problem));
+      const { id } = context;
+      const { key } = column;
+      setProblem(id, key, made.problem);
+      setRefused(
+        withProblem(id, key, { id, key, message: made.problem, value }),
+      );
       return false;
     }
     setProblem(context.id, column.key);
@@ -664,6 +684,12 @@ export function useRecordEditing<
               {...(ownField
                 ? {
                     alwaysOpen: context.adding === true,
+                    refusedValue:
+                      context.leavesRefused === true
+                        ? refused.find(
+                            (one) => one.id === id && one.key === column.key,
+                          )?.value
+                        : undefined,
                     hint: context.hint?.(column),
                     asTyped: kind.asTyped,
                     // A length's editor offers its own units, as part of its value.
@@ -783,6 +809,11 @@ export function useRecordEditing<
   // Whether an editor stays open for the record, as one holding a value it will not give up does.
   const unfinished = (id: string) => open?.id === id;
 
+  // Whether the record's fields hold a value not saved, which leaving them would lose: one refused, or
+  // in an editor still open.
+  const holdsUnsaved = (id: string) =>
+    unfinished(id) || refused.some((one) => one.id === id);
+
   return {
     closeStale,
     editingOf,
@@ -791,6 +822,7 @@ export function useRecordEditing<
     refuseEntered,
     withRefused,
     unfinished,
+    holdsUnsaved,
   };
 }
 

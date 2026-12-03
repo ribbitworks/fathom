@@ -21,6 +21,7 @@ import { type FeatureEdits, featureTable } from "./feature-table.tsx";
 import type { PlanShown } from "./plan-page-shown.ts";
 import {
   customerTable,
+  type MilestoneChoices,
   milestoneTable,
   projectTable,
   proposalTable,
@@ -82,14 +83,14 @@ export const makingProposals = (
 });
 
 export const makingMilestones = (
-  projects: readonly Project[],
+  choices: MilestoneChoices,
   filteredTo: string | undefined,
   handlers: { onProject: Opens<Milestone> },
 ) => ({
   make: ({ onProject }: typeof handlers) =>
-    milestoneTable(projects, filteredTo, onProject),
+    milestoneTable(choices, filteredTo, onProject),
   handlers,
-  from: [projects, filteredTo],
+  from: [choices, filteredTo],
 });
 
 export const makingProjects = (

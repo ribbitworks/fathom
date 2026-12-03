@@ -27,7 +27,6 @@ import {
 import { addedColumnsOf } from "./added-columns.ts";
 import { type CellChange, noteOf } from "./cell-kinds.tsx";
 import type { DraftSelection } from "./drafts.ts";
-import { noOthers } from "./new-plan-record-panel.tsx";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
 import {
   ColumnRows,
@@ -40,7 +39,7 @@ import {
 } from "./record-details.tsx";
 import { useRecordEditing } from "./record-editing.tsx";
 import { shownSchema } from "./live-records.ts";
-import { noRecordActions } from "./record-table.ts";
+import { noOthers, noRecordActions } from "./record-table.ts";
 import { PlanRecordDetails } from "./plan-record-details.tsx";
 import type { AddedToTable } from "./releases-tab-table.tsx";
 import { RecordKey } from "./record-key.tsx";

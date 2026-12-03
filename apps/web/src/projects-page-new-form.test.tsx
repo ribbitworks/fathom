@@ -115,7 +115,17 @@ describe("a value refused in a page's New form", () => {
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
     await waitFor(() => {
       expect(sent(fetch, "POST /api/customers")).toEqual([
-        { records: [{ name: "Zeta Depot", description: "", note: null }] },
+        {
+          records: [
+            {
+              name: "Zeta Depot",
+              description: "",
+              note: null,
+              values: {},
+              links: {},
+            },
+          ],
+        },
       ]);
     });
   });
@@ -128,7 +138,17 @@ describe("a value refused in a page's New form", () => {
     await userEvent.keyboard("{Enter}");
     await waitFor(() => {
       expect(sent(fetch, "POST /api/customers")).toEqual([
-        { records: [{ name: "Zeta Depot", description: "", note: null }] },
+        {
+          records: [
+            {
+              name: "Zeta Depot",
+              description: "",
+              note: null,
+              values: {},
+              links: {},
+            },
+          ],
+        },
       ]);
     });
   });

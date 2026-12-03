@@ -64,7 +64,17 @@ describe("adding a record in the side panel", () => {
       expect(document.activeElement?.id).toBe("project-record-panel-title");
     });
     expect(sent(fetch, "POST /api/customers")).toEqual([
-      { records: [{ name: "Added Customer", description: "", note: null }] },
+      {
+        records: [
+          {
+            name: "Added Customer",
+            description: "",
+            note: null,
+            values: {},
+            links: {},
+          },
+        ],
+      },
     ]);
   });
 
@@ -128,6 +138,8 @@ describe("adding a record in the side panel", () => {
               customerIds: [],
               proposalIds: [],
               featureIds: [],
+              values: {},
+              links: {},
             },
           ],
         },
@@ -170,6 +182,8 @@ describe("adding a record in the side panel", () => {
             date: "2030-09-01",
             customerDelivery: false,
             projectId,
+            values: {},
+            links: {},
           },
         ],
       },

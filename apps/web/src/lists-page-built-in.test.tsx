@@ -323,7 +323,7 @@ describe("built-in lists and lists with meanings", () => {
     ).toBe(true);
     expect(
       within(dialog).getByText(
-        "A column on Features, Activities or Proposals uses this list, so it stays General",
+        "A column in the plan uses this list, so it stays General",
       ),
     ).toBeTruthy();
   });
