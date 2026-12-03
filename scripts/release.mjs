@@ -1,23 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Makes a release in two steps, so the default branch only changes through a pull request:
-// - `pnpm release` works out the next version from the commits since the last release tag, adds
-//   their subjects to CHANGELOG.md, commits it as "chore: release vX.Y.Z" on a release/vX.Y.Z
-//   branch and pushes that branch, to be merged by pull request on whichever host keeps the code.
-// - `pnpm release:tag`, after the merge, puts an annotated tag vX.Y.Z on the default branch's
-//   commit that added that changelog section. It never pushes the tag.
-// Both run only on a clean checkout of the default branch that matches origin, and --dry-run only
-// prints what they would do.
-//
-// The version follows semantic versioning from the commit subjects, which follow the Commit
-// Message Rules (`type: subject`):
-// - A breaking change, marked by `!` after the type (`feat!: subject`) or a line starting
-//   `BREAKING CHANGE:` in the body, raises the major, or the minor before 1.0.0.
-// - Otherwise a `feat` or `ui` commit raises the minor, and anything else the patch.
-// - The first release, with no release tag yet, is 0.1.0, and its changelog says only
-//   "First release." rather than listing every commit since the start.
-// - After a pre-release tag such as v0.2.0-rc.1, the next release is the version it led to, 0.2.0,
-//   with every change since the last full release.
+// Makes a release in two steps, as Development Setup's Making a Release sets out: `pnpm release`
+// pushes a branch with the changelog, and `pnpm release:tag` tags the merge. Neither changes the
+// default branch or pushes a tag.
 
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
