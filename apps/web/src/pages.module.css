@@ -1264,6 +1264,18 @@ th.liveColumn {
   display: flex;
 }
 
+/* A row not yet near the view: its lanes the height a row of dates usually takes, and its name in
+   words, at the size and place a row's label draws it. */
+.timelineAhead {
+  height: 44px;
+}
+
+.timelineAheadName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .timelineHead {
   position: sticky;
   top: 0;
@@ -1343,11 +1355,12 @@ th.liveColumn {
 /* One tier of the axis, such as the years above the months: a line of its names with the ticks'
    padding above and below, 24px at the usual size, taller as a larger browser font sets the text. */
 .timelineTier {
-  --timeline-tick-line: var(--timeline-text-line);
   --timeline-tick-padding: 4px;
 
   position: relative;
-  height: calc(var(--timeline-tick-line) + 2 * var(--timeline-tick-padding));
+  height: calc(var(--timeline-text-line) + 2 * var(--timeline-tick-padding));
+  /* A tick narrower than its padding, such as the last few days, ends with the timeline. */
+  overflow: clip;
 }
 
 .timelineTier + .timelineTier {
@@ -1363,7 +1376,7 @@ th.liveColumn {
   border-left: 1px solid var(--mantine-color-default-border);
   color: var(--mantine-color-dimmed);
   font-size: var(--mantine-font-size-xs);
-  line-height: var(--timeline-tick-line);
+  line-height: var(--timeline-text-line);
   white-space: nowrap;
 }
 

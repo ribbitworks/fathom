@@ -7,12 +7,17 @@ import { describe, expect, it } from "vitest";
 import {
   datesSpan,
   emptyTimelineWords,
+  diamondReach,
   laneLayout,
+  nameRoom,
   lanesInOrder,
+  liveReach,
+  markMove,
   offersTimeline,
   placeNames,
   rangeOf,
 } from "./date-timeline.ts";
+import { textWidth } from "./text-width.ts";
 import { labelPadding, labelWidth } from "./timeline.ts";
 
 describe("which tables offer a timeline", () => {
@@ -124,14 +129,33 @@ describe("a lane's layout", () => {
   const start = { key: "start", name: "Start", day: "2027-01-04" };
   const end = { key: "end", name: "End date", day: "2027-06-30" };
   const middleOf = (day: string) => (day === start.day ? 40 : 400);
+  const wide = 1000;
 
-  it("puts each name a little before its diamond's middle, on the top line while one line holds them all, and the diamonds at the foot", () => {
-    expect(laneLayout([start, end], middleOf)).toEqual({
-      foot: 24,
-      height: 32,
+  it("puts each name a little before its diamond's middle, on one line while it holds them all, and each diamond at its day", () => {
+    expect(laneLayout([start, end], middleOf, wide)).toEqual({
+      lines: 1,
+      dated: true,
+      diamonds: [
+        { ...start, at: 40 },
+        { ...end, at: 400 },
+      ],
       names: [
-        { key: "start", name: "Start", left: 35, top: 0, lifted: false },
-        { key: "end", name: "End date", left: 395, top: 0, lifted: false },
+        {
+          key: "start",
+          name: "Start",
+          left: 35,
+          line: 0,
+          lifted: false,
+          leader: 5,
+        },
+        {
+          key: "end",
+          name: "End date",
+          left: 395,
+          line: 0,
+          lifted: false,
+          leader: 5,
+        },
       ],
     });
   });
@@ -149,18 +173,51 @@ describe("a lane's layout", () => {
         sameDay("c", "Staffed"),
       ],
       () => 40,
+      wide,
     );
-    expect([layout.foot, layout.height]).toEqual([40, 48]);
+    expect(layout.lines).toBe(2);
     expect(layout.names).toEqual([
-      { key: "a", name: "Signed", left: 35, top: 16, lifted: false },
-      { key: "b", name: "Started", left: 35, top: 0, lifted: true },
+      { key: "a", name: "Signed", left: 35, line: 1, lifted: false, leader: 5 },
+      { key: "b", name: "Started", left: 35, line: 0, lifted: true, leader: 5 },
     ]);
   });
 
+  it("keeps diamonds and names inside the track at either end, each lifted name's line dropping to its own diamond", () => {
+    const layout = laneLayout(
+      [start, end],
+      (day) => (day === start.day ? 1 : 299),
+      300,
+    );
+    expect(layout.diamonds).toEqual([
+      { ...start, at: diamondReach },
+      { ...end, at: 300 - diamondReach },
+    ]);
+    const endLeft = 300 - nameRoom - textWidth("End date", 500);
+    expect(layout.names).toEqual([
+      expect.objectContaining({
+        key: "start",
+        left: 3,
+        leader: diamondReach - 3,
+      }),
+      expect.objectContaining({
+        key: "end",
+        left: endLeft,
+        leader: 300 - diamondReach - endLeft,
+      }),
+    ]);
+  });
+
+  it("keeps a Live lane's first diamond in far enough for Live's dot before it", () => {
+    expect(
+      laneLayout([start], () => 0, 300, liveReach).diamonds.map(({ at }) => at),
+    ).toEqual([liveReach]);
+  });
+
   it("keeps a lane with no dates at the lane's own height", () => {
-    expect(laneLayout([], middleOf)).toEqual({
-      foot: 24,
-      height: undefined,
+    expect(laneLayout([], middleOf, wide)).toEqual({
+      lines: 1,
+      dated: false,
+      diamonds: [],
       names: [],
     });
   });
@@ -172,5 +229,42 @@ describe("an empty timeline", () => {
       "No people on the timeline yet",
     );
     expect(emptyTimelineWords("people", true)).toBe("No matching people");
+  });
+});
+
+describe("moving among the diamonds by keys", () => {
+  // Three lanes, each diamond named by where it is across: two diamonds, none, then three.
+  const lanes = [[10, 200], [], [0, 190, 400]];
+  const move = (from: number, key: string) =>
+    markMove(lanes, from, key, (mark) => mark);
+
+  it("moves along a lane with Left and Right, and to its ends with Home and End, staying put at an end", () => {
+    expect([
+      move(10, "ArrowRight"),
+      move(200, "ArrowLeft"),
+      move(0, "End"),
+      move(400, "Home"),
+    ]).toEqual([200, 10, 400, 0]);
+    expect([
+      move(200, "ArrowRight"),
+      move(10, "ArrowLeft"),
+      move(10, "Home"),
+    ]).toEqual([undefined, undefined, undefined]);
+  });
+
+  it("moves to the nearest diamond across on the next lane with any, up or down", () => {
+    expect([move(200, "ArrowDown"), move(0, "ArrowUp")]).toEqual([190, 10]);
+    expect([move(10, "ArrowUp"), move(0, "ArrowDown")]).toEqual([
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it("leaves other keys, and a diamond on no lane, where they are", () => {
+    expect([
+      move(10, "Enter"),
+      move(999, "ArrowRight"),
+      move(999, "ArrowUp"),
+    ]).toEqual([undefined, undefined, undefined]);
   });
 });

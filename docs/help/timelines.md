@@ -2,10 +2,10 @@
 
 A table with dates can show the rows you choose on a timeline, each spanning its dates. Every table with a **Date** column you can see has one:
 
-- **From the start:** **People**, the **Projects** and **Milestones** tabs of **Projects**, **Accounts** and **Drafts**.
+- **From the start:** **People**, the **Projects** and **Milestones** tabs of **Projects**, and **Accounts**.
 - **Once a Date column is added:** **Features**, **Activities**, the **Proposals** tab of **Projects**, and your private pages.
 
-The **Releases** timeline is its own, and always shows every schedule.
+The **Releases** timeline is its own, and always shows every schedule. **Drafts** has no timeline.
 
 ## What to Know First
 
@@ -39,13 +39,13 @@ You're done when the rows show on the timeline.
 ### Read the Timeline
 
 1. Select **Timeline** beside the page's heading.
-1. To see a date's column and day, point at its diamond, or Tab to it. Where names would crowd each other, a name moves up a line, or shows only when you point at its diamond.
+1. To see a date's column and day, point at its diamond. From the keyboard, Tab to the diamonds, which come back to the last one you were on, then move between them with the arrow keys: left and right along a row, up and down to the next row, and **Home** and **End** to a row's first and last. Where names would crowd each other, a name moves up a line, or shows only when you point at its diamond.
 1. To see a row's details, select its name.
 1. To see more or less time, use the zoom, which opens on **All**, so every row's dates show.
 
 The search and filters narrow the timeline, as they narrow the table. A row they leave out stays on the timeline, and shows again once they change.
 
-On **People**, the date row isn't shown on the timeline; it comes back on the table.
+On **People**, the timeline shows people as they are today. The date row isn't shown on the timeline; it comes back on the table, with the day you chose.
 
 You're done when the timeline shows the rows and dates you want.
 

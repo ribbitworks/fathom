@@ -383,9 +383,6 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   // For a record with no key, the address that shows it, such as an allocation's on Capacity, which
   // its menu's Copy link copies.
   addressOf?: (record: Rec) => string | undefined;
-  // How a row is named on the table's timeline, for a table whose rows aren't records of their own,
-  // such as Drafts', where several drafts share their record's key; else by its key or identifier.
-  timelineRef?: (record: Rec) => string;
   // For a row that stands for its parts' drafts as well as its record's own: the record's own draft,
   // which its menu discards or resubmits; the row's otherwise.
   ownDraft?: (record: Rec) => DraftOf<Rec> | undefined;

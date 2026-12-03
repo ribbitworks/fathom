@@ -35,14 +35,6 @@ describe("the ref a row is kept under", () => {
     expect(timelineRefOf(ann, keyed)).toBe("PERSON-1");
     expect(timelineRefOf(ann)).toBe("p1");
   });
-
-  it("is the table's own ref, where its rows aren't records, so rows of one record stay apart", () => {
-    const own = { ...keyed, timelineRef: (row: Row) => `row_${row.id}` };
-    expect(timelineRefOf(ann, own)).toBe("row_p1");
-    const on = viewWithRow(view({}), timelineRefOf(ann, own));
-    expect(isOnTimeline(on, ann, own)).toBe(true);
-    expect(isOnTimeline(on, ann, keyed)).toBe(false);
-  });
 });
 
 describe("adding and removing rows", () => {

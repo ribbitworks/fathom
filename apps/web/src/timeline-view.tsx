@@ -26,6 +26,7 @@ import {
   useState,
 } from "react";
 import classes from "./pages.module.css";
+import { NearRow, timelineView } from "./near-row.tsx";
 import { formatDay } from "./day-formats.ts";
 import { Icon } from "./icons.tsx";
 import {
@@ -49,7 +50,6 @@ import {
   timelineQuarters,
   type TimelineRow,
 } from "./timeline.ts";
-import { MarkRow } from "./status-mark.tsx";
 import {
   edgeTolerance,
   quarterWords,
@@ -360,6 +360,7 @@ export function TimelineView({
       <Paper withBorder className={classes.timelinePanel}>
         <div
           ref={scroller}
+          {...timelineView}
           className={[classes.timelineScroll, classes.scrollBars].join(" ")}
           // Focusable, so the keyboard scrolls it in every browser.
           tabIndex={0}
@@ -560,17 +561,14 @@ function Tracks({
       <div className={classes.timelineBody}>
         {groups.map(({ name, rows }) => (
           <ul key={name} className={classes.timelineRows} aria-label={name}>
-            {rows.map(({ id, label, lanes }) => (
-              <li key={id} className={classes.timelineRow}>
-                <div className={classes.timelineLabel}>
-                  <MarkRow className={classes.timelineLabelLine}>
-                    {label}
-                  </MarkRow>
-                </div>
-                <div className={classes.timelineTrack} style={width}>
-                  {lanes(px, frame.from)}
-                </div>
-              </li>
+            {rows.map(({ id, name, label, lanes }) => (
+              <NearRow
+                key={id}
+                name={name}
+                label={label}
+                lanes={() => lanes(px, frame.from, frame.days)}
+                trackStyle={width}
+              />
             ))}
           </ul>
         ))}

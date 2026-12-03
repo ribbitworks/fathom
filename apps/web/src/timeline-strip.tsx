@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import classes from "./pages.module.css";
+import { stepKeys } from "./timeline.ts";
 
 // The strip's name and its arrows' names, such as Quarters and Previous quarter.
 export interface StripWords {
@@ -102,12 +103,6 @@ export function roomAtEnd(rail: HTMLElement): void {
 }
 
 // Where each key moves focus among the periods, from the one focused and the last one's place.
-const keyMoves = new Map<string, (focused: number, last: number) => number>([
-  ["ArrowLeft", (focused) => Math.max(0, focused - 1)],
-  ["ArrowRight", (focused, last) => Math.min(last, focused + 1)],
-  ["Home", () => 0],
-  ["End", (_, last) => last],
-]);
 
 export function TimelineStrip({
   words,
@@ -163,7 +158,7 @@ export function TimelineStrip({
   }, []);
   const tabStop = focusedAt === -1 ? firstInView : focusedAt;
   const move = (event: KeyboardEvent, from: number) => {
-    const moved = keyMoves.get(event.key);
+    const moved = stepKeys.get(event.key);
     // With Alt, Ctrl or Cmd held, a key is the browser's, such as Alt+Left for Back.
     if (moved === undefined || event.altKey || event.ctrlKey || event.metaKey)
       return;

@@ -35,7 +35,7 @@ People lists everyone, one row each, with planned hires beside them. It sits in 
 
 ## Date Row
 
-The date row sits above the table here and above the [Org chart](org-chart.md), only for a role that sees other dates. People's timeline hides it; it shows again on the table.
+The date row sits above the table here and above the [Org chart](org-chart.md), only for a role that sees other dates. People's timeline hides it and shows people as they are today; the table shows the day chosen again.
 
 - **Parts, in order:** a Date box, a back arrow, a timeline of 24 months either side of today, a forward arrow, and Today.
   - **The timeline's names:** It names each year's January, or the January of every few years where it's narrow, so the handle on a month shown never sits beside another month's name, such as Nov 2026 beside Feb 2027.

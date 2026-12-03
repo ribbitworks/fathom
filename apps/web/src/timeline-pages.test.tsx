@@ -5,7 +5,7 @@
 // timeline when its last view showed it.
 
 import { type Field, startingEffortConversions } from "@fathom/shared";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { accountList, manager, roleList } from "./test-accounts-page.tsx";
@@ -43,23 +43,25 @@ const keptViews = (page: string, last: object = {}): Answers => ({
   [`PUT /api/last-views/${page}`]: () => new Response(null, { status: 204 }),
 });
 
+const peopleList = () =>
+  Response.json({
+    people: [
+      {
+        id: "p1",
+        keyNumber: 1,
+        preferredName: "Uma Fictional",
+        employeeId: "FX-p1",
+        positionId: "position-1",
+        values: {},
+      },
+    ],
+    fields: [reviewOn],
+    order: [],
+  });
+
 const people: Answers = {
   "GET /api/session": session(["people:view"]),
-  "GET /api/people": () =>
-    Response.json({
-      people: [
-        {
-          id: "p1",
-          keyNumber: 1,
-          preferredName: "Uma Fictional",
-          employeeId: "FX-p1",
-          positionId: "position-1",
-          values: {},
-        },
-      ],
-      fields: [reviewOn],
-      order: [],
-    }),
+  "GET /api/people": peopleList,
   "GET /api/lists": () => Response.json({ lists: [] }),
 };
 
@@ -97,18 +99,6 @@ const pages: [string, string, string, Answers][] = [
       "GET /api/session": manager,
       "GET /api/roles": roleList,
       "GET /api/accounts": accountList,
-    },
-  ],
-  [
-    "Drafts",
-    "/drafts?search=Fictional",
-    "drafts",
-    {
-      "GET /api/session": approver,
-      "GET /api/people": () =>
-        Response.json({ people: [], fields: [], order: [] }),
-      "GET /api/release-streams": streamsAnswer([]),
-      "GET /api/lists": () => Response.json({ lists: [] }),
     },
   ],
   [
@@ -181,20 +171,41 @@ describe("the Table | Timeline switch on a page whose table has dates", () => {
     expect(screen.queryByRole("radio", { name: "Timeline" })).toBeNull();
   });
 
-  it("hides People's date row on the timeline", async () => {
+  it("isn't offered on Drafts, though its table has dates", async () => {
     serverAnswers({
+      ...keptViews("drafts"),
+      "GET /api/session": approver,
+      "GET /api/people": () =>
+        Response.json({ people: [], fields: [], order: [] }),
+      "GET /api/release-streams": streamsAnswer([]),
+      "GET /api/lists": () => Response.json({ lists: [] }),
+    });
+    renderApp("/drafts");
+    await screen.findByRole("grid", { name: "Drafts" });
+    expect(screen.queryByRole("radio", { name: "Timeline" })).toBeNull();
+  });
+
+  it("shows People's timeline as of today, hiding the date row, whatever day the table shows", async () => {
+    const fetch = serverAnswers({
       ...keptViews("people"),
       ...people,
+      "GET /api/people?on=2025-03-01": peopleList,
       "GET /api/session": session(["people:view", "personal:view"]),
     });
-    renderApp("/people");
+    renderApp("/people?day=2025-03-01");
     expect(
       await screen.findByRole("button", { name: "Previous month" }),
     ).toBeDefined();
+    const today = () =>
+      fetch.mock.calls.filter(([url]) => url === "/api/people").length;
+    const before = today();
 
     await userEvent.click(screen.getByRole("radio", { name: "Timeline" }));
 
     expect(screen.queryByRole("button", { name: "Previous month" })).toBeNull();
+    await waitFor(() => {
+      expect(today()).toBeGreaterThan(before);
+    });
   });
 });
 

@@ -78,7 +78,6 @@ export const lastViewModes: Partial<Record<ViewPage, z.ZodType<string>>> = {
   activities: tableModeSchema,
   projects: tableModeSchema,
   accounts: tableModeSchema,
-  drafts: tableModeSchema,
 };
 
 // The longest mode any page has, checked against the page's own modes by the server.

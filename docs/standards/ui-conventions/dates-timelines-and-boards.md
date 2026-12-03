@@ -60,7 +60,8 @@ Every view with time across it (the Releases timeline, the Plan and the project 
     - **− and +:** − and + show half as much again, or a third less, from two weeks to the whole timeline.
   - **Axis:** Two rows of dates, each period named above the next smaller one: years over half years, half years over quarters, quarters over months, months over weeks (each named by its Monday), or months over days. A name too long for its period is shortened, such as to Jan or Q1, or left out.
   - **Scrolling:** The timeline opens with today a sixth of the way across, and Today goes back there. Changing the zoom or the window's width keeps today there. Once the reader has scrolled, it keeps the day in the middle of the view instead.
-  - **Drawn by:** `TimelineView` in `apps/web/src/timeline-view.tsx`, with positions from `apps/web/src/timeline.ts`.
+  - **Many rows:** A row is drawn whole once it nears the view, and stays drawn; until then it stands as its name in words over an empty track of a row's usual height, so every row is read out and found by the browser's Find, and a timeline of many rows opens as fast as one of a screenful.
+  - **Drawn by:** `TimelineView` in `apps/web/src/timeline-view.tsx`, with positions from `apps/web/src/timeline.ts`, each row drawn as it nears the view by `NearRow` in `apps/web/src/near-row.tsx`.
   - **Example:** The timeline on the Releases page.
 - **The release layer:** A Releases picker shows every schedule's releases (the default), one schedule's, or none.
   - Each release has a diamond drawn under its bar, so it never sits on the next release. The diamond is at the bar's end. When the Ships on day was moved from the last cycle's end, it is at that day, joined to the bar's end by a dashed line.
@@ -72,7 +73,7 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - A diamond with a tip that opens nothing, such as a date on a table's timeline, takes focus too, so its tip shows from the keyboard as from the pointer, with the same ring.
   - **Drawn by:** `useReleaseLayer` in `apps/web/src/release-layer.tsx` shows every schedule's releases, each drawn by `ReleaseBar` in the form its `ReleaseLayerForm` names. It opens a mark's record through its optional `onOpen`.
   - **Example:** Platform's releases on the Releases timeline.
-- **A table's timeline:** Every table with a Date column the reader sees, after hidden columns and classes, offers Table | Timeline on its title's line, through the shared `ModeSwitch` (Features: Table | Board | Timeline). Timelines that show every row by design, such as the Releases timeline, have no switch.
+- **A table's timeline:** Every table with a Date column the reader sees, after hidden columns and classes, offers Table | Timeline on its title's line, through the shared `ModeSwitch` (Features: Table | Board | Timeline). Timelines that show every row by design, such as the Releases timeline, have no switch, and nor does Drafts.
   - **Which mode:** kept in the address as `mode` and in the last view, as Features' Board is, not in the view, so Clear view leaves the page on Timeline, empty.
   - **Adding a row:** Add to timeline in a row's ⋯ and right-click menu adds it at once, offered only while it isn't on. It follows Show details, Copy link and the table's own items, set apart, before deciding and removing.
   - **Saying so:** a notification says "Added Kwame Mensah-Boateng to the timeline." with Undo, since the table doesn't change.
@@ -82,11 +83,14 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - **A row:** It spans its earliest date to its latest across every Date column the view shows, with a diamond for each date, named by its column. One date is one diamond; none is an empty lane, last.
     - Its name is the view's first column. Its colour is picked in the order rows were added and kept with the row.
     - The timeline is read only, with drafts marked as on other timelines, and opens on All.
+    - Names and diamonds stay inside the timeline: a date at either end has its diamond and name moved in, never cut.
+  - **From the keyboard:** its diamonds are one Tab stop: the one last focused, kept after focus leaves the timeline, or else the first. The left and right arrows move along a row's lane, up and down to the nearest diamond on the next lane, and Home and End to a lane's ends.
+  - **People:** the timeline shows people as they are today; the date row and the day it chose are for the table alone.
   - **Empty:** a box of the empty table's words, No people on the timeline yet, with the Add all link under it, or No matching people while the search or filters leave out every row on it.
   - **Which rows show:** The search and filters narrow it, as they narrow a board; a row they leave out stays on it. A row whose record is gone or unseen drops off with nothing said.
     - Which rows are on it is part of the view, as hidden columns are, saved and shared with it.
   - **Drawn by:** `DatesTimeline` in `apps/web/src/dates-timeline.tsx`, drawn in place of the table by `useGridTimeline` in `apps/web/src/grid-timeline.tsx` through `RecordGrid`'s `timeline`, with the row menu's item from `useTimelineAdding` there.
-    - The rules are in `apps/web/src/table-timeline.ts` and `apps/web/src/date-timeline.ts`; a table whose rows aren't records names them by `RecordTable`'s `timelineRef`, as Drafts does.
+    - The rules are in `apps/web/src/table-timeline.ts` and `apps/web/src/date-timeline.ts`, the keys' moves in `markMove` there.
     - The page's switch is `useTimelineSwitch` and `TableModeSwitch` in `apps/web/src/timeline-switch.tsx`, its mode in the address `modeProps` in `apps/web/src/table-view.ts`.
   - **Example:** On People, Add to timeline in a person's menu, then Timeline beside the heading.
 - **The strip:** One strip sits above every timeline, the Features Board and the month grids. It shows the whole range as quarters, or as cycles on the board when it shows a schedule's, each as wide as its share. ‹ comes before the strip; › and Today come after it.

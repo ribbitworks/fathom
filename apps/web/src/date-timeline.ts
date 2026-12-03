@@ -6,6 +6,7 @@
 // view, as `timeline-rows.ts` in the shared package sets out.
 
 import { emptyTableWords } from "./empty-table.tsx";
+import { textWidth } from "./text-width.ts";
 import {
   type DayRange,
   dayRange,
@@ -13,6 +14,7 @@ import {
   labelPadding,
   labelWidth,
   latest,
+  stepKeys,
 } from "./timeline.ts";
 import type { Kind } from "./table-view.ts";
 
@@ -94,44 +96,62 @@ export function placeNames(
     });
 }
 
-// The height of a line of names over a lane, and the room under the diamonds.
-const nameLine = 16;
-const lanePadding = 8;
 // A name starts a little before its diamond's middle, as a release's name sits on its bar.
 const nameInset = 5;
+// Half a diamond's width, turned a quarter, which stays inside the track at either end, and the room
+// a name keeps from the track's end.
+export const diamondReach = 8;
+// The room a Live lane's first diamond keeps from the start for Live's dot before it, which sits
+// 9 pixels before the diamond's middle and is 8 pixels wide.
+export const liveReach = 9 + 8 + 1;
+export const nameRoom = 4;
 
-// Where a lane's names go, given the middle of each date's day in pixels: each a little before its
-// diamond, on the line placeNames gives it, the lower line at the bottom, with the diamonds at the
-// lane's foot under every line; a name with no line is left to its diamond's tip. A lane with no
-// dates keeps the lane's own height.
+const within = (at: number, least: number, most: number) =>
+  Math.max(least, Math.min(most, at));
+
+// A lane's layout, in lines of names, which its drawing sizes by the text: each date's diamond, kept
+// inside the track; each name a little before its diamond, kept inside the track too, on the line
+// placeNames gives it, counted from the top, with how far its diamond is from its start, which a
+// lifted name's line drops to; a name with no line is left to its diamond's tip. A lane with no dates
+// keeps the lane's own height.
 export function laneLayout(
   dates: readonly RowDate[],
   middleOf: (day: string) => number,
+  width: number,
+  // How far in the first diamond stays from the start: more on a Live lane, for Live's dot.
+  start = diamondReach,
 ): {
-  foot: number;
-  height: number | undefined;
+  lines: 1 | 2;
+  dated: boolean;
+  diamonds: (RowDate & { at: number })[];
   names: {
     key: string;
     name: string;
     left: number;
-    top: number;
+    line: number;
     lifted: boolean;
+    leader: number;
   }[];
 } {
-  const named = dates.map(({ key, name, day }) => ({
+  const diamonds = dates.map((date) => ({
+    ...date,
+    at: within(middleOf(date.day), start, width - diamondReach),
+  }));
+  const named = diamonds.map(({ key, name, at }) => ({
     key,
     name,
-    x: middleOf(day) - nameInset,
+    at,
+    x: within(at - nameInset, 0, width - nameRoom - textWidth(name, 500)),
   }));
   const placed = placeNames(named);
   const lines = placed.some(({ line }) => line === 1) ? 2 : 1;
-  const foot = lines * nameLine + lanePadding;
-  const at = new Map(named.map((name) => [name.key, name]));
+  const byKey = new Map(named.map((name) => [name.key, name]));
   return {
-    foot,
-    height: dates.length === 0 ? undefined : foot + lanePadding,
+    lines,
+    dated: dates.length > 0,
+    diamonds,
     names: placed.flatMap(({ key, line }) => {
-      const name = at.get(key);
+      const name = byKey.get(key);
       return line === undefined || name === undefined
         ? []
         : [
@@ -139,12 +159,45 @@ export function laneLayout(
               key,
               name: name.name,
               left: name.x,
-              top: (lines - 1 - line) * nameLine,
+              line: lines - 1 - line,
               lifted: line === 1,
+              leader: name.at - name.x,
             },
           ];
     }),
   };
+}
+
+// Where a key moves focus from a diamond, given each lane's diamonds, left to right, and where each
+// is across the timeline: Left and Right to the one before or after on its lane, Home and End to its
+// lane's first or last, and Up and Down to the nearest across on the next lane with any; none where
+// it stays.
+export function markMove<Mark>(
+  lanes: readonly (readonly Mark[])[],
+  from: Mark,
+  key: string,
+  across: (mark: Mark) => number,
+): Mark | undefined {
+  const lane = lanes.findIndex((marks) => marks.includes(from));
+  const marks = lanes.find((each) => each.includes(from));
+  if (marks === undefined) return undefined;
+  const at = marks.indexOf(from);
+  const step = stepKeys.get(key);
+  if (step !== undefined) {
+    const along = step(at, marks.length - 1);
+    return along === at ? undefined : marks.find((_, index) => index === along);
+  }
+  if (key !== "ArrowUp" && key !== "ArrowDown") return undefined;
+  const next =
+    key === "ArrowUp"
+      ? lanes.slice(0, lane).findLast((each) => each.length > 0)
+      : lanes.slice(lane + 1).find((each) => each.length > 0);
+  if (next === undefined) return undefined;
+  const x = across(from);
+  const distances = next.map((mark) => Math.abs(across(mark) - x));
+  return next.find(
+    (_, index) => distances.at(index) === Math.min(...distances),
+  );
 }
 
 // What an empty timeline says, by its table's noun: none on it yet, or none matching while the view

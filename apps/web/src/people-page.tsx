@@ -168,7 +168,10 @@ export function PeoplePage({
   // holding them and decide the classes a column may be moved to.
   access?: ClassAccess;
 }) {
-  const day = dates?.day;
+  const tableTimeline = useTimelineSwitch(mode);
+  // The timeline shows people as they are today; a day chosen on the table is for the table alone,
+  // and its date row is hidden there.
+  const day = tableTimeline.shows ? undefined : dates?.day;
   // Today as the page opened, which People shows until another day is chosen.
   const [opened] = useState(today);
   const countOn = useCallback(
@@ -379,8 +382,6 @@ export function PeoplePage({
     });
   };
 
-  const tableTimeline = useTimelineSwitch(mode);
-  // The day People is shown as of is chosen on the table alone; the timeline spans many days.
   const dateRow = dates !== undefined && !tableTimeline.shows && (
     <DateControl
       day={day}
