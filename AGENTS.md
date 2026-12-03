@@ -132,13 +132,13 @@ cannot say. Never narrate names, UI, tickets, use-case numbers or history; see
   - **Clone that already has `.dev/`:** needs nothing more to run the app.
   - **Clone without `.dev/`:** ask the owner whether to copy `.dev/` from another clone, so the development accounts keep one password everywhere, and which clone number to give it with `pnpm dev:setup <number>`, run straight after copying, since `.dev/` holds the other clone's number.
   - **Clone numbers:** each clone number has its own database and ports, as [Development Setup](docs/design/development-setup.md#ways-to-run-fathom) describes.
-- **Workflow test step:** as [Checks and CI](docs/design/checks-and-ci.md#before-a-pull-request) sets out, `pnpm check:push`, for documentation alone too. When a change affects the containers, the test step also runs `pnpm test:containers`, and when it changes a form's behaviour, `pnpm test:ui`, with `pnpm dev` running.
+- **Workflow test step:** as [Checks and CI](docs/design/checks-and-ci.md#before-a-pull-request) sets out, `pnpm test:changed`, or `pnpm lint:md` for documentation alone. When a change affects the containers, the test step also runs `pnpm test:containers`, and when it changes a form's behaviour, `pnpm test:ui`, with `pnpm dev` running.
 - **Full suite:** the Check workflow runs the full `pnpm check` on the pull request on GitHub, all but the package tests for documentation alone, as [Checks and CI](docs/design/checks-and-ci.md#the-check-on-github) sets out.
-  - **Push:** push once the review's findings are fixed and `pnpm check:push` passes on the code rebased onto `main`, without waiting for the owner's approval.
+  - **Push:** push once the review's findings are fixed and the workflow test step passes on the code rebased onto `main`, without waiting for the owner's approval.
   - **Follow the run:** then follow the run with `gh pr checks --watch` and fix any failure or warning as a later commit. The owner merges only on green.
   - **Locally:** running `pnpm check` locally is optional, for when the workflow can't run.
 - **Tests only:** `pnpm test`
-- **Checks while working and after each round of fixes:** `pnpm check:push`, as [Checks and CI](docs/design/checks-and-ci.md#before-a-pull-request) describes; without the internet, `pnpm check:push --offline`, as [Development Setup](docs/design/development-setup.md#working-offline) describes
+- **Checks while working and after each round of fixes:** the workflow test step. `pnpm check:push`, which adds the linters, is optional; without the internet, `pnpm check:push --offline`, as [Development Setup](docs/design/development-setup.md#working-offline) describes
 - **Container tests:** `pnpm test:containers`
 - **UI tests:** `pnpm test:ui`
 - **Markdown lint:** `pnpm lint:md`

@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/**"]
 dependencies: ["docs/design/architecture.md", "docs/standards/testing.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-01"
+last_updated: "2026-12-02"
 ---
 
 # Fathom: Development Setup
@@ -228,7 +228,7 @@ The copy gets new names, and so a new, empty database.
 | Command | What it does |
 | --- | --- |
 | `pnpm check` | Every linter, every test and the security report: the full check from the [Testing Standards](../standards/testing.md#running-tests), which the Check workflow runs on every pull request, as [Checks and CI](checks-and-ci.md#the-check-on-github) sets out; its `--skip` and `--offline` options are described below the table |
-| `pnpm check:push` | The tests and linters a change needs, side by side, before a push, as [Checks and CI § The Local Check](checks-and-ci.md#the-local-check) draws. It lists each one's result and time, and names any that failed. `--skip` and `--offline` work as for `pnpm check` |
+| `pnpm check:push` | The tests and linters a change needs, side by side, optional before a push, as [Checks and CI § The Local Check](checks-and-ci.md#the-local-check) draws. It lists each one's result and time, and names any that failed. `--skip` and `--offline` work as for `pnpm check` |
 | `pnpm test` | Every test: the script tests, then every package's |
 | `pnpm test:changed` | The tests a change can affect, and the type check, failing when a changed source file, or a package running every test, falls short of its coverage, as on GitHub; with `--uncommitted`, only the work not yet committed; with `--without-types`, no type check, as `pnpm check:push` runs its own |
 | `pnpm test:scripts` | The script tests alone |
