@@ -25,8 +25,8 @@ import {
 } from "@fathom/shared";
 import { Fragment, type ReactNode } from "react";
 import {
-  addedColumn,
   type AddedColumns,
+  addedColumnsOf,
   cellRequest,
 } from "./added-columns.ts";
 import { type CellChange, cellKinds } from "./cell-kinds.tsx";
@@ -49,16 +49,16 @@ import {
   DraftedPartItem,
   useDraftView,
 } from "./status-mark.tsx";
-import { fieldColumn, inOrder } from "./grid-columns.tsx";
+import { fieldColumn } from "./grid-columns.tsx";
 import { changedIn } from "./grid-drafts.ts";
 import { liveRecordsOf } from "./live-records.ts";
 import {
   type Column,
   type ColumnGroup,
-  generalExport,
   type GridRecord,
   inGroupOrder,
   type NamingPart,
+  noRecordProblem,
   type RecordTable,
   type RowGrouping,
 } from "./record-table.ts";
@@ -107,16 +107,11 @@ export function livePlanRecords<Rec extends PlanRecord>(
 export function inGroupsThenAdded<Rec extends PlanRecord>(
   builtIn: readonly Column<Rec, PlanChange>[],
   groups: readonly ColumnGroup[],
-  { fields, lists, order, ...sources }: AddedColumns,
+  added: AddedColumns,
 ): Column<Rec, PlanChange>[] {
   return [
     ...inGroupOrder(builtIn, groups),
-    ...inOrder(
-      fields.map((added) =>
-        addedColumn<Rec, CellChange>(added, lists, fields, sources),
-      ),
-      order,
-    ),
+    ...addedColumnsOf<Rec, CellChange>(added),
   ];
 }
 
@@ -238,14 +233,13 @@ export function draftFieldsOf<Rec extends GridRecord, Change>(
     }));
 }
 
-// What an export of each kind's table is recorded as: those showing added columns, so their added
-// columns' classes are checked; the plan's other tables are General and record nothing.
-const exportedAs: Readonly<Record<PlanRecordKind, { recordedAs?: PlanTable }>> =
+// What an export of each kind's table is recorded as, so its added columns' classes are checked.
+const exportedAs: Readonly<Record<PlanRecordKind, { recordedAs: PlanTable }>> =
   {
-    customer: generalExport,
-    project: generalExport,
+    customer: { recordedAs: "customers" },
+    project: { recordedAs: "projects" },
     proposal: { recordedAs: "proposals" },
-    milestone: generalExport,
+    milestone: { recordedAs: "milestones" },
     feature: { recordedAs: "features" },
     activity: { recordedAs: "activities" },
   };
@@ -254,10 +248,6 @@ const drafts = (type: PlanRecordKind) => (ids: string[]) => ({
   ...noDrafts(),
   records: ids.map((id) => ({ type, id })),
 });
-
-// What a kind of record's table needs besides its columns.
-// The plan's records have no rule that takes their values together.
-export const noRecordProblem = () => undefined;
 
 // Made once for each kind, so a table's Key column is made again only when its records change.
 const planKeyOf: Readonly<
@@ -303,8 +293,8 @@ export function planTable<Rec extends PlanRecord, Request>({
     one,
     noun,
     // The plan's records are General, and so are the columns added to its tables, so exporting them
-    // asks nothing; a table taking added columns is named for recording all the same, so no
-    // classified column escapes it.
+    // asks nothing; each table is named for recording all the same, so no classified column escapes
+    // it.
     // The kind is always one of the fixed kinds above.
     // eslint-disable-next-line security/detect-object-injection
     exported: exportedAs[type],

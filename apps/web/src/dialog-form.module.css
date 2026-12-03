@@ -1,0 +1,41 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* A dialog that can be taller than the window: its form's fields scroll between its title and its
+   buttons, which stay in view. A dialog shown in the same modal with a form of its own scrolls in the
+   body instead. */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.body,
+.form {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.body {
+  overflow-y: auto;
+}
+
+.form {
+  gap: var(--mantine-spacing-sm);
+}
+
+/* Reaching the dialog's sides, so its scroll bar sits at the edge and a field's focus ring and a row's
+   hover aren't clipped. */
+.fields {
+  min-height: 0;
+  overflow-y: auto;
+  margin-inline: calc(-1 * var(--mantine-spacing-md));
+  padding-inline: var(--mantine-spacing-md);
+  padding-bottom: 4px;
+}
+
+/* They scroll rather than shrink. */
+.fields > * {
+  flex-shrink: 0;
+}

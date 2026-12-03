@@ -468,6 +468,9 @@ export interface TableChoices {
   featureColumns: PlanColumns;
   activityColumns: PlanColumns;
   proposalColumns: PlanColumns;
+  projectColumns: PlanColumns;
+  customerColumns: PlanColumns;
+  milestoneColumns: PlanColumns;
   // The records with their drafts, whatever the view, which mark the records each lists, or the
   // features a project or proposal names, as each draft adds or takes them away.
   drafted: {
@@ -646,6 +649,9 @@ export const tableChoices = (
   featureColumns: plan.featureColumns,
   activityColumns: plan.activityColumns,
   proposalColumns: plan.proposalColumns,
+  projectColumns: plan.projectColumns,
+  customerColumns: plan.customerColumns,
+  milestoneColumns: plan.milestoneColumns,
   drafted: {
     projects: plan.projects,
     proposals: plan.proposals,

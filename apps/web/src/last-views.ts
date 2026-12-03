@@ -108,12 +108,19 @@ export function isKept(shown: Shown, last: LastView | undefined): boolean {
   );
 }
 
+// Whether an address names a record whose details it opens, or a column a link opens, which only its
+// own tab shows. A route's search holds undefined for what its address leaves out.
+const namesRecordOrColumn = (search: object): boolean =>
+  ("open" in search && search.open !== undefined) ||
+  ("column" in search && search.column !== undefined);
+
 // The address to open a page on, by the names it gives a view, and the table the last view was on:
 // none when the address names a view, already shows the last view, or names a tab other than the
-// page's first and the last view's.
+// page's first and the last view's, or a record or column on a tab other than the last view's.
 export function lastViewAddress(
   shown: Shown,
   last: LastView | undefined,
+  search: object = {},
 ): { table: ViewTable; address: Record<string, unknown> } | undefined {
   if (last === undefined || !namesNoView(shown) || isKept(shown, last)) {
     return undefined;
@@ -121,7 +128,11 @@ export function lastViewAddress(
   const page = viewPageOf[shown.table];
   // The page is always one of the fixed pages.
   // eslint-disable-next-line security/detect-object-injection
-  if (last.table !== shown.table && shown.table !== firstTables[page]) {
+  const onFirstTab = shown.table === firstTables[page];
+  if (
+    last.table !== shown.table &&
+    (!onFirstTab || namesRecordOrColumn(search))
+  ) {
     return undefined;
   }
   const { choices, ...definition } = last.definition;

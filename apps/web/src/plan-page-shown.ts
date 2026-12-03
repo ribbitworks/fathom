@@ -56,10 +56,15 @@ export function usePlanShown({
       proposals: choices.proposals,
       features: asShown(plan.features),
       drafted: choices.drafted,
+      customerColumns: choices.customerColumns,
+      effortConversions: effort,
     };
+    // Every project, whatever the view, as each names its milestones.
+    const milestoneLinks = { ...choices, projects: plan.projects };
     return {
       choices,
       customerLinks,
+      milestoneLinks,
       customerFilter: customerFilter(steadyView, customerLinks),
       milestones: allMilestones(plan),
     };

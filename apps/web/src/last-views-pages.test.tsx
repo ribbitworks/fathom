@@ -165,6 +165,28 @@ describe("Projects opening on the view it last showed", () => {
     await screen.findByRole("grid", { name: grid });
     expect([address().get("tab"), address().get("search")]).toEqual(shown);
   });
+
+  it.each([
+    ["record", "open"],
+    ["column", "column"],
+  ])(
+    "opens on Projects for a link to a %s there, though Customers was last shown",
+    async (_, names) => {
+      const { address } = openOn(
+        `/projects?${names}=${roleId}`,
+        "projects",
+        { table: "customers", definition: { search: "Fictional" } },
+        ["plan:view", "features:view"],
+        plan,
+      );
+
+      await screen.findByRole("grid", { name: "Projects" });
+      expect([address().get("tab"), address().get("search")]).toEqual([
+        null,
+        null,
+      ]);
+    },
+  );
 });
 
 describe("Releases opening on the view it last showed", () => {

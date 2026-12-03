@@ -29,10 +29,10 @@ import type { Refusal } from "./api.ts";
 import { OptionWords } from "./choice-picker.tsx";
 import { MonthInput, monthNeeded, monthProblem } from "./day-input.tsx";
 import { focusSoon } from "./focus.ts";
-import { noOthers } from "./new-plan-record-panel.tsx";
 import { NewRecordPanel } from "./new-record-panel.tsx";
 import { Row, textRow } from "./record-details.tsx";
 import classes from "./record-details.module.css";
+import { noOthers } from "./record-table.ts";
 import { type Editing, labelId } from "./record-editing.tsx";
 import type { EmploymentAhead } from "./allocation-rows.ts";
 

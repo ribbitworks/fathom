@@ -130,7 +130,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
     - **Other pages:** each of Projects' tabs has views of its own, while a view on Drafts keeps its tab.
   - **The last view:** A page opened from the menu shows its last view (see [Kept in the address](#the-address)), even when it is the page already open. The server keeps it for each account and page, so it follows the account to another browser.
     - **What it holds:** The tab, the view, the saved view it started from, and whether the page shows its table, its timeline or Features' Board. It never holds the record shown, an open form, a note's panel or the time shown, such as People's date, the Board's first cycle or a month grid's quarter.
-    - **Addresses:** An address naming a view, as a link does, wins and becomes the last view. An address naming a tab other than the page's first shows the last view only if it was on that tab.
+    - **Addresses:** An address naming a view, as a link does, wins and becomes the last view. An address naming a tab other than the page's first, a record or a column shows the last view only if it was on that tab.
     - **Clear view and history:** Clear view makes the default the last view. A last view isn't a draft and has no history.
     - **Keeping it:** A filter, sort, breakdown, sum or grouping on a column the table no longer has is left out of it, so the rest is still kept. A drafted column the person sees, their own or one published for approval, is kept.
     - **Reading it:** Reading it leaves out what the role can no longer see, as a saved view does.

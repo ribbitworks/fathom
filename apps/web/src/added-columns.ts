@@ -12,6 +12,7 @@ import {
   columnValueMapsOf,
   type ChangeValue,
   type Choice,
+  eachColumnValueMap,
   type EffortConversions,
   type Field,
   type FieldType,
@@ -21,6 +22,7 @@ import {
   durationUnitSchema,
   unitDays,
   optionalColumnValueMaps,
+  type RequestedColumnValues,
   requestedColumnValueMapsOf,
   type SomeColumnValues,
   type SomeRequestedColumnValues,
@@ -34,7 +36,7 @@ import {
   shownLength,
 } from "./duration-cells.ts";
 import { effortColumn } from "./effort-column.tsx";
-import { cellColumn } from "./grid-columns.tsx";
+import { cellColumn, inOrder } from "./grid-columns.tsx";
 import type { CellRecord, Column } from "./record-table.ts";
 import { asText } from "./table-rows.ts";
 import type { ColumnUnit, Kind } from "./table-view.ts";
@@ -45,6 +47,9 @@ import { decimalTo } from "./numbers.ts";
 export type LinkableRecords = Readonly<
   Partial<Record<LinkedTable, readonly Choice[]>>
 >;
+
+// What a record's details and forms head the columns added to its table.
+export const addedColumnsTitle = "Columns";
 
 // What a filter calls the records or people it no longer offers, though some still hold them.
 export const noLongerOffered = "No longer offered";
@@ -140,6 +145,23 @@ export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
     ? column
     : lengthColumn(column, unit);
 };
+
+// The columns added to a table, in the order the server keeps.
+export const addedColumnsOf = <
+  Rec extends CellRecord,
+  Change extends CellChange,
+>({
+  fields,
+  lists,
+  order,
+  ...sources
+}: AddedColumns): Column<Rec, Change>[] =>
+  inOrder(
+    fields.map((field) =>
+      addedColumn<Rec, Change>(field, lists, fields, sources),
+    ),
+    order,
+  );
 
 // An Effort column, its hours held in a record's efforts by the column's identifier.
 function addedEffort<Rec extends CellRecord, Change extends CellChange>(
@@ -318,6 +340,20 @@ export function cellRequest(parts: readonly CellChange[]) {
     ),
   };
 }
+
+// The changes of several of a record's columns as one, a value taken away included.
+export const changesTogether = (parts: readonly CellChange[]): CellChange => ({
+  values: Object.assign(
+    {},
+    ...parts.map(({ values }) => values),
+  ) as NonNullable<CellChange["values"]>,
+  ...eachColumnValueMap<RequestedColumnValues>(
+    (map) =>
+      // The map is one of each change's own.
+      // eslint-disable-next-line security/detect-object-injection
+      Object.assign({}, ...parts.map((part) => part[map])) as never,
+  ),
+});
 
 const columnValueFields = new Set<string>(["values", ...columnValueMaps]);
 

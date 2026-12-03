@@ -122,6 +122,18 @@ describe("the address a page opens on", () => {
     ]).toEqual([undefined, undefined, undefined]);
   });
 
+  it("is the last view's for a record on its own tab, or where the address leaves one out", () => {
+    const named = { open: savedId };
+    expect([
+      lastViewAddress({ ...peopleShown(), table: "proposals" }, last, named),
+      lastViewAddress({ ...peopleShown(), table: "projects" }, last, {
+        open: undefined,
+        column: undefined,
+      }),
+      lastViewAddress({ ...peopleShown(), table: "projects" }, last, named),
+    ]).toEqual([proposals, proposals, undefined]);
+  });
+
   it("is the tab alone of a cleared view on another tab, and none once that tab is shown", () => {
     const cleared: LastView = { table: "proposals", definition: {} };
     expect([

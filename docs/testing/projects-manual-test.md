@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/projects.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Projects, Proposals, Customers and Milestones
@@ -22,6 +22,7 @@ Verifies the Projects page:
 - A project's activities, and adding one from its details.
 - Adding a customer, a project and a feature from a record's pickers and details.
 - A column added to Proposals, filled in, and approved with the proposal.
+- Columns added to Projects and Milestones, as a project's details and a new milestone show them.
 
 [Drafts of Projects, Proposals, Customers and Milestones](project-drafts-manual-test.md) verifies adding a customer, a proposal and a project with milestones, and approving, changing and removing them.
 
@@ -567,3 +568,25 @@ Covered by [PROJ-01](#proj-01-a-team-member-sees-the-projects-read-only).
 ### PROJ-23: Metrics Count Dates by Month
 
 Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/web/src/metrics.test.ts`.
+
+### PROJ-24: A Project's Added Column, and a New Milestone's
+
+**Account:** Product Manager, `product.manager@fathom.test`, changed from PROJ-22.
+
+**Preconditions:** Restore the Seed Data run, then signed in with this account. Two **Text** columns added through **New column** on the **Projects** page: `Fictional Region` on its **Projects** tab, and `Fictional Gate` on its **Milestones** tab. **Projects** tab chosen.
+
+- [ ] `B8D1` Point at 'Crane Control' and select the details button at the right of its **Name** cell.
+  - **Expected:**
+    - The side panel opens, headed 'Crane Control'.
+    - Its sections are headed **Details**, **Columns**, **Milestones** and **Scope history**, in that order.
+    - **Details** runs from **Name** to **Next delivery**.
+    - Under **Columns**, **Fictional Region** reads "None".
+  - **Notes:**
+
+- [ ] `4F6A` Select **Add milestone**.
+  - **Expected:**
+    - The **New milestone** dialog opens, with the cursor in **Name**.
+    - Under **Customer delivery** is a **Columns** heading, with a **Fictional Gate** field under it.
+  - **Notes:**
+
+**Afterwards:** Run Discard the Unpublished Changes.

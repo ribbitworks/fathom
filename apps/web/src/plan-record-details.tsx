@@ -13,14 +13,15 @@ import {
   type Show,
 } from "@fathom/shared";
 import { Button, Group, Menu, Stack, Text } from "@mantine/core";
+import type { ReactNode } from "react";
 import { Icon } from "./icons.tsx";
 import details from "./record-details.module.css";
-import { addedColumnsTitle, releaseColumnKey } from "./feature-table.tsx";
-import { undoDrafts, withOwnDrafts } from "./live-records.ts";
+import { addedColumnsTitle } from "./added-columns.ts";
+import { releaseColumnKey } from "./feature-table.tsx";
+import { withDraftsUndone, withOwnDrafts } from "./live-records.ts";
 import {
   livePlanRecords,
   NamerName,
-  noRecordProblem,
   partsShown,
   type PlanChange,
 } from "./plan-table.tsx";
@@ -44,7 +45,12 @@ import {
   DetailSections,
 } from "./record-details.tsx";
 import { heldBack } from "./grid-drafts.ts";
-import type { Column, ColumnGroup } from "./record-table.ts";
+import {
+  type Column,
+  type ColumnGroup,
+  noOthers,
+  noRecordProblem,
+} from "./record-table.ts";
 import {
   changeId,
   type Editing,
@@ -52,7 +58,6 @@ import {
   useRecordEditing,
 } from "./record-editing.tsx";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
-import { noOthers } from "./new-plan-record-panel.tsx";
 import { type RecordNode, recordNode } from "./record-drafts.ts";
 import { noDrafts } from "./drafts.ts";
 import { usePublishDraft } from "./publish-draft.tsx";
@@ -136,6 +141,7 @@ export function PlanRecordDetails({
   follow,
   onChange,
   sections,
+  ownRows,
   notes,
 }: {
   columns: readonly Column<never, PlanChange>[];
@@ -146,9 +152,10 @@ export function PlanRecordDetails({
   canEdit: boolean;
   follow: Follow;
   onChange: (change: PlanChange) => void;
-  // The parts its details are shown in, any column none names in a last part of its own; or one
-  // list of its columns, in the table's order.
-  sections?: readonly ColumnGroup[] | undefined;
+  // The parts its details are shown in, any column none names in a last part of its own.
+  sections: readonly ColumnGroup[];
+  // Rows of its own worked out from elsewhere, such as a project's dates, after its last own part's.
+  ownRows?: ReactNode;
   // Opens a note, which the page holds, since a note is written in a panel of its own.
   notes: NoteOpening;
 }) {
@@ -196,9 +203,6 @@ export function PlanRecordDetails({
       follow={follow}
     />
   );
-  if (sections === undefined) {
-    return <dl className={details.list}>{rows.map(rowOf)}</dl>;
-  }
   const named = new Set(sections.flatMap(({ keys }) => keys));
   const others = {
     title: addedColumnsTitle,
@@ -218,6 +222,7 @@ export function PlanRecordDetails({
             title={section.title}
           >
             {shown.map(rowOf)}
+            {index === sections.length - 1 && ownRows}
           </RecordSection>
         );
       })}
@@ -347,8 +352,40 @@ function DetailRow({
 }
 
 // A project's dates, from its milestones, with the live ones under any its milestones' drafts
-// change, and its milestones, each with its menu.
-export function ProjectExtras({
+// change.
+export function ProjectDates({
+  project,
+  show,
+}: {
+  project: Project;
+  show: Show;
+}) {
+  return projectDateColumns.map(([key, label]) => {
+    const column = projectDateColumn(key, label);
+    const live =
+      besideLive(show) && project.draft?.action !== "created"
+        ? // The key is always one of the fixed dates.
+          // eslint-disable-next-line security/detect-object-injection
+          project.liveDates?.[key]
+        : undefined;
+    return (
+      <Row
+        key={key}
+        column={column}
+        value={column.value(project)}
+        changed={
+          // eslint-disable-next-line security/detect-object-injection
+          live === undefined || live === project.dates[key]
+            ? undefined
+            : { live: dayOrEmpty(live) }
+        }
+      />
+    );
+  });
+}
+
+// A project's milestones, each with its menu.
+export function ProjectMilestones({
   project,
   show,
   canEdit,
@@ -373,143 +410,121 @@ export function ProjectExtras({
       ? livePlanRecords(project.milestones)
       : show === "drafts"
         ? withOwnDrafts(
-            undoDrafts(project.milestones, ({ state }) => state === "rejected"),
+            withDraftsUndone(
+              project.milestones,
+              ({ state }) => state === "rejected",
+              livePlanRecords,
+            ),
             project.milestones,
           )
         : project.milestones;
   return (
-    <>
-      <dl className={details.list}>
-        {projectDateColumns.map(([key, label]) => {
-          const column = projectDateColumn(key, label);
-          const live =
-            besideLive(show) && project.draft?.action !== "created"
-              ? // The key is always one of the fixed dates.
-                // eslint-disable-next-line security/detect-object-injection
-                project.liveDates?.[key]
-              : undefined;
-          return (
-            <Row
-              key={key}
-              column={column}
-              value={column.value(project)}
-              changed={
-                // eslint-disable-next-line security/detect-object-injection
-                live === undefined || live === project.dates[key]
-                  ? undefined
-                  : { live: dayOrEmpty(live) }
-              }
-            />
-          );
-        })}
-      </dl>
-      <section aria-labelledby="project-milestones">
-        <Group justify="space-between" mb={4}>
-          <Text component="h3" id="project-milestones" fz="sm" fw={600} m={0}>
-            Milestones
-          </Text>
-          <Button
-            variant="subtle"
-            size="compact-sm"
-            onClick={() => {
-              showMilestones(project);
-            }}
+    <section aria-labelledby="project-milestones">
+      <Group justify="space-between" mb={4}>
+        <Text component="h3" id="project-milestones" fz="sm" fw={600} m={0}>
+          Milestones
+        </Text>
+        <Button
+          variant="subtle"
+          size="compact-sm"
+          onClick={() => {
+            showMilestones(project);
+          }}
+        >
+          Show milestones
+        </Button>
+      </Group>
+      {milestones.length === 0 && (
+        <Text fz="sm" c="dimmed">
+          None
+        </Text>
+      )}
+      <Stack gap={0}>
+        {milestones.map((milestone) => (
+          <div
+            key={milestone.id}
+            className={[details.row, details.itemRow].join(" ")}
           >
-            Show milestones
-          </Button>
-        </Group>
-        {milestones.length === 0 && (
-          <Text fz="sm" c="dimmed">
-            None
-          </Text>
-        )}
-        <Stack gap={0}>
-          {milestones.map((milestone) => (
-            <div
-              key={milestone.id}
-              className={[details.row, details.itemRow].join(" ")}
+            <div>
+              <MarkRow>
+                <DraftedItem draft={milestone.draft}>
+                  <Text
+                    fz="sm"
+                    td={
+                      viewedDraft(milestone.draft, show).draft?.action ===
+                      "deleted"
+                        ? "line-through"
+                        : undefined
+                    }
+                  >
+                    {milestone.name}
+                  </Text>
+                </DraftedItem>
+              </MarkRow>
+              <Text fz="xs" c="dimmed">
+                {formatDay(milestone.date)}
+                {milestone.customerDelivery && ", customer delivery"}
+              </Text>
+            </div>
+            <RecordMenu
+              title={milestone.name}
+              node={recordNode("milestone", milestone, "")}
+              canEditDraft={canEdit}
+              actions={{
+                approves,
+                nodes,
+                decide: menu.decide,
+                resubmit: () => {
+                  menu.resubmit(milestone);
+                },
+                discard: () => {
+                  menu.discard(milestone);
+                },
+                publish:
+                  publishDraft &&
+                  ((ref) => {
+                    publishDraft({ ...noDrafts(), records: [ref] });
+                  }),
+              }}
             >
-              <div>
-                <MarkRow>
-                  <DraftedItem draft={milestone.draft}>
-                    <Text
-                      fz="sm"
-                      td={
-                        viewedDraft(milestone.draft, show).draft?.action ===
-                        "deleted"
-                          ? "line-through"
-                          : undefined
-                      }
-                    >
-                      {milestone.name}
-                    </Text>
-                  </DraftedItem>
-                </MarkRow>
-                <Text fz="xs" c="dimmed">
-                  {formatDay(milestone.date)}
-                  {milestone.customerDelivery && ", customer delivery"}
-                </Text>
-              </div>
-              <RecordMenu
-                title={milestone.name}
-                node={recordNode("milestone", milestone, "")}
-                canEditDraft={canEdit}
-                actions={{
-                  approves,
-                  nodes,
-                  decide: menu.decide,
-                  resubmit: () => {
-                    menu.resubmit(milestone);
-                  },
-                  discard: () => {
-                    menu.discard(milestone);
-                  },
-                  publish:
-                    publishDraft &&
-                    ((ref) => {
-                      publishDraft({ ...noDrafts(), records: [ref] });
-                    }),
-                }}
-              >
-                {canEdit && milestone.draft?.action !== "deleted" ? (
-                  <>
+              {canEdit && milestone.draft?.action !== "deleted" ? (
+                <>
+                  <Menu.Item
+                    onClick={() => {
+                      menu.edit(project, milestone);
+                    }}
+                  >
+                    Edit…
+                  </Menu.Item>
+                  {milestone.draft?.action !== "created" && (
                     <Menu.Item
+                      color="red"
                       onClick={() => {
-                        menu.edit(project, milestone);
+                        menu.remove(milestone);
                       }}
                     >
-                      Edit…
+                      Remove milestone
                     </Menu.Item>
-                    {milestone.draft?.action !== "created" && (
-                      <Menu.Item
-                        color="red"
-                        onClick={() => {
-                          menu.remove(milestone);
-                        }}
-                      >
-                        Remove milestone
-                      </Menu.Item>
-                    )}
-                  </>
-                ) : undefined}
-              </RecordMenu>
-            </div>
-          ))}
-        </Stack>
-        {editable && (
-          <Button
-            variant="default"
-            size="compact-sm"
-            mt={4}
-            leftSection={<Icon name="plus" size={14} />}
-            onClick={() => {
-              menu.edit(project);
-            }}
-          >
-            Add milestone
-          </Button>
-        )}
-      </section>
-    </>
+                  )}
+                </>
+              ) : undefined}
+            </RecordMenu>
+          </div>
+        ))}
+      </Stack>
+      {editable && (
+        <Button
+          variant="default"
+          size="compact-sm"
+          mt={4}
+          leftSection={<Icon name="plus" size={14} />}
+          onClick={() => {
+            menu.edit(project);
+          }}
+        >
+          Add milestone
+        </Button>
+      )}
+    </section>
   );
 }
