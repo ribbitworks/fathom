@@ -5,11 +5,11 @@
 // naming the record.
 
 import { featureTeams, fields, listItems, lists, people } from "@fathom/db";
-import { type PrivateConflicts, startingRoles } from "@fathom/shared";
+import { startingRoles } from "@fathom/shared";
 import { and, eq, ne } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
-import { addingOne, testPosition, unique } from "./test-app.ts";
+import { addingOne, testPosition, unique, publishKeeping } from "./test-app.ts";
 import {
   approver,
   closeFeatureTests,
@@ -318,22 +318,15 @@ describe("publishing a change kept over someone else's removal", () => {
 
     try {
       // When the planner keeps their change over the removal
-      const asked = await publishing();
-      expect(asked.statusCode, asked.body).toBe(409);
-      const response = await test.request(
-        planner.cookie,
-        "POST",
-        "/api/unpublished/publish",
-        {
-          resolutions: asked
-            .json<PrivateConflicts>()
-            .conflicts.map(({ recordType, recordId, token }) => ({
-              recordType,
-              recordId,
-              keep: "mine",
-              token,
-            })),
-        },
+      const response = await publishKeeping(
+        (body) =>
+          test.request(
+            planner.cookie,
+            "POST",
+            "/api/unpublished/publish",
+            body,
+          ),
+        "mine",
       );
 
       // Then it publishes, since the feature keeps the status it already has

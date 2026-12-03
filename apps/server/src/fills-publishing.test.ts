@@ -4,6 +4,7 @@
 // server: changes begun before it, and the fill itself.
 
 import { fields, listItems, lists } from "@fathom/db";
+import { startingRoles } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
@@ -16,6 +17,7 @@ import {
   type User,
 } from "./test-app.ts";
 import {
+  approved,
   closeFillTests,
   editor,
   existing,
@@ -113,14 +115,13 @@ describe("publishing a fill", () => {
     // Given a published fill its maker discards and makes again with someone else, unpublished
     const id = await hire({ managerId: await person() });
     await filled(id, existing(await person({ isManager: false })));
-    const preferredName = unique("Fictional Second");
-    const second = await person({ isManager: false, preferredName });
+    const second = await person({ isManager: false });
     await privately(editor, "DELETE", `/api/planned-hires/${id}/draft`);
     await ok(await fill(id, existing(second), editor, { publish: false }));
 
     await ok(await publishing(editor)());
 
-    expect((await hireOf(id))?.filler).toBe(preferredName);
+    expect((await hireOf(id))?.filler).toBe(second);
   });
 
   it("carries a choice of the hire's retired since to the person it adds", async () => {
@@ -156,6 +157,84 @@ describe("publishing a fill", () => {
     const response = await publishing(editor)();
 
     // Then it is published
+    expect(response.statusCode, response.body).toBe(200);
+  });
+
+  it("publishes when kept over someone else's removal of the hire, published since", async () => {
+    // Given the editor's private fill of a hire, and another editor's removal of it, published
+    const id = await hire();
+    await ok(
+      await fill(id, existing(await person()), editor, { publish: false }),
+    );
+    const other = await test.signedIn("workforce-administrator");
+    await ok(await send(other, "DELETE", `/api/planned-hires/${id}`));
+
+    // When the editor keeps the fill over the removal, then it publishes
+    await ok(await publishKeeping(publishing(editor), "mine"));
+  });
+
+  it("gives its person another day, once the maker's published fill is discarded", async () => {
+    const id = await hire({ managerId: await person() });
+    const transfer = await person({ isManager: false });
+    await filled(id, existing(transfer, { managerFrom: "2026-01-05" }));
+    await privately(editor, "DELETE", `/api/planned-hires/${id}/draft`);
+    await ok(
+      await fill(
+        id,
+        existing(transfer, { managerFrom: "2026-01-06" }),
+        editor,
+        { publish: false },
+      ),
+    );
+
+    const response = await publishing(editor)();
+
+    expect(response.statusCode, response.body).toBe(200);
+  });
+
+  it("is refused once its person has left, unnamed to a maker who doesn't see Personal details", async () => {
+    // Given a private fill by someone who sees no dates
+    const maker = await test.signedIn(
+      startingRoles["workforce-administrator"].permissions.filter(
+        (permission) => !permission.startsWith("personal:"),
+      ),
+    );
+    const id = await hire();
+    const transfer = await person();
+    await ok(
+      await fill(id, existing(transfer, { managerFrom: "2026-01-05" }), maker, {
+        publish: false,
+      }),
+    );
+
+    // When its person leaves, and the fill is then published
+    await ok(
+      await send(editor, "PATCH", `/api/people/${transfer}`, {
+        endDate: "2026-01-20",
+      }),
+    );
+    await approved({ people: [transfer] });
+    const response = await publishing(maker)();
+
+    // Then it is refused as if there were no such person
+    expect(response.statusCode, response.body).toBe(409);
+    expect(errorOf(response)).toContain("There is no such person");
+  });
+
+  it("follows putting back the manager a published draft changed", async () => {
+    const managerId = await person();
+    const id = await hire({ managerId });
+    await ok(
+      await send(editor, "PATCH", `/api/planned-hires/${id}`, {
+        managerId: await person(),
+      }),
+    );
+    await privately(editor, "PATCH", `/api/planned-hires/${id}`, { managerId });
+    const transfer = await person({ isManager: false });
+    await ok(await fill(id, existing(transfer), editor, { publish: false }));
+
+    const response = await publishing(editor)();
+
     expect(response.statusCode, response.body).toBe(200);
   });
 });
