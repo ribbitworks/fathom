@@ -19,6 +19,7 @@ import type { Actor } from "../access.ts";
 import type { Transaction } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
 import { checkTeamsForFeatures } from "./feature-team-removals.ts";
+import { refuseHiddenLeavers } from "./linked-records.ts";
 import {
   askedColumnValues,
   askedOfDraft,
@@ -158,13 +159,23 @@ export type ColumnReads = Awaited<ReturnType<typeof columnReads>>;
 // A record's values in its table's added columns, as a request makes them, from the version shown,
 // if any. Those a request names replace those it has, each checked against its column, and every
 // required column must then hold one.
-export const columnValuesAsked = (
+export async function columnValuesAsked(
   { reader, editor, columns, known }: ColumnReads,
   request: ValuesRequest,
   current: Recorded | undefined,
   before: Recorded | undefined,
-): Promise<Recorded> =>
-  askedColumnValues(reader, editor, columns, known, request, current, before);
+): Promise<Recorded> {
+  await refuseHiddenLeavers(reader, editor, columns, request.linked);
+  return askedColumnValues(
+    reader,
+    editor,
+    columns,
+    known,
+    request,
+    current,
+    before,
+  );
+}
 
 // What the features or activities a request makes are checked against, read once for all of them:
 // their feature teams, and what their values are checked against.

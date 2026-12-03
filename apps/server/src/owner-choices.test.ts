@@ -27,6 +27,7 @@ import {
   approver,
   byName,
   closeProjectTests,
+  planner,
   projectNamed,
   readPlan,
   send,
@@ -470,6 +471,44 @@ describe("an owner who has left", () => {
     );
     for (const id of [onFeature, onActivity, drafted])
       expect(withoutPeople).not.toContain(id);
+  });
+
+  it("can't be named by a role that doesn't see start and end dates, as an owner or in a Record column, as if they didn't exist", async () => {
+    const [gone, current] = [await leaver(), await addPerson()];
+    const column = randomUUID();
+    const columnName = unique("Fictional Mentor");
+    await test.connection.insert(fields).values({
+      id: column,
+      tableName: "features",
+      name: columnName,
+      type: "record",
+      visibility: "general",
+      linkedTable: "people",
+    });
+    const owning = (ownerId: string) =>
+      send("POST", "/api/projects", {
+        records: [{ name: unique("Fictional Project"), ownerId }],
+      });
+    const linking = (person: string) =>
+      send("POST", "/api/features", {
+        records: [
+          { name: unique("Fictional Feature"), linked: { [column]: [person] } },
+        ],
+      });
+
+    for (const refused of [await owning(gone), await owning(randomUUID())]) {
+      expect(refused.statusCode).toBe(400);
+      expect(refused.body).toContain("Choose an owner from People");
+    }
+    for (const refused of [await linking(gone), await linking(randomUUID())]) {
+      expect(refused.statusCode).toBe(400);
+      expect(refused.body).toContain(
+        `${columnName} links to a record that no longer exists`,
+      );
+    }
+    expect((await owning(current)).statusCode).toBe(201);
+    expect((await linking(current)).statusCode).toBe(201);
+    expect(await ownersFor(planner)).not.toContain(gone);
   });
 
   it("leaves a rejection naming them shown to a role that doesn't see start and end dates", async () => {
