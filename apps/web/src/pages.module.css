@@ -437,7 +437,7 @@ select.cellInput {
    still shows. */
 @media (max-width: 35.99em) {
   .recordTable {
-    --widest-name: 24ch;
+    --widest-name: var(--fathom-widest-name);
   }
 }
 

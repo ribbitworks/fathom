@@ -188,6 +188,10 @@ export const theme = createTheme({
 // column measured in them makes room for it.
 export const fillHireChars = 6;
 
+// The widest a table's name column starts for a name by itself: no wider than most full names, so the
+// columns after it get the room.
+export const widestNameChars = 24;
+
 // Panels use Mantine's body colour; the canvas behind them is Fathom's own. The sidebar stays deep
 // water in both modes. Dimmed text is darker than Mantine's default in light mode, so it stays
 // readable on white.
@@ -209,6 +213,7 @@ export const cssVariables: CSSVariablesResolver = (mantine) => ({
     // Mantine sets the size of its small icon buttons on each button only, out of a cell's reach.
     "--fathom-small-button-size": "calc(1.375rem * var(--mantine-scale))",
     "--fathom-fill-hire-room": `${String(fillHireChars)}ch`,
+    "--fathom-widest-name": `${String(widestNameChars)}ch`,
     // Room for a focus ring, which Mantine draws 2px out with a 2px outline, inside an edge that clips.
     "--fathom-focus-room": "4px",
     "--fathom-selected-bar-width": "3px",

@@ -39,7 +39,7 @@ interface Taker {
 
 // A width a column that took the room to spare keeps, so no edge moves once a column after it, `by`,
 // is set. It is the window's own, so the table keeps it, never the view. The view takes each width
-// asked for a moment later, so `asked` holds the width `by` has in the view, then those on their way.
+// asked for a moment later, and Back returns to an earlier one, so `asked` holds every one.
 export interface KeptWidth extends Taker {
   by: string;
   asked: readonly (number | undefined)[];
@@ -107,7 +107,12 @@ export function useColumnWidths({
       setWidthOf(one.key) !== undefined ||
       placeOf(one.by) < placeOf(one.key);
     if (released) return [];
-    return [reached === 0 ? one : { ...one, asked: one.asked.slice(reached) }];
+    // Once set, a column with no width has been reset.
+    return [
+      reached > 0 && one.asked[0] === undefined
+        ? { ...one, asked: one.asked.slice(1) }
+        : one,
+    ];
   });
   // Let go for good, so a later view setting the same width doesn't bring one back.
   if (everKept.some((one, index) => one !== stillKept.at(index))) {
