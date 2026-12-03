@@ -4,6 +4,7 @@
 // no work, then saving a feature chosen as a draft and closing; and opened from a month's pencil or
 // Enter on its cell; and an allocation's details, from a click on its line, changing and ending it.
 
+import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { changedShare } from "./test-allocations.ts";
@@ -23,10 +24,8 @@ test.afterEach(async ({ page }) => {
   expect(await settleChangesSince(page, noted, "discard")).toBe(true);
 });
 
-test("refuses New allocation with no work, then saves a feature chosen as a draft", async ({
-  page,
-}) => {
-  // Given the Engineering Director's New allocation, from the first row's menu
+// Opens New allocation from the first row's menu, with focus in Work.
+async function openNewAllocation(page: Page) {
   const grid = page.getByRole("grid", { name: "Allocations by month" });
   await expect(grid).toBeVisible();
   const row = grid.getByRole("row").nth(2);
@@ -37,7 +36,16 @@ test("refuses New allocation with no work, then saves a feature chosen as a draf
     .click();
   await page.getByRole("menuitem", { name: "New allocation" }).click();
   const form = page.getByRole("region", { name: "New allocation" });
-  await expect(form.getByRole("combobox", { name: "Work" })).toBeFocused();
+  const work = form.getByRole("combobox", { name: "Work" });
+  await expect(work).toBeFocused();
+  return { row, form, work };
+}
+
+test("refuses New allocation with no work, then saves a feature chosen as a draft", async ({
+  page,
+}) => {
+  // Given the Engineering Director's New allocation, from the first row's menu
+  const { form, work } = await openNewAllocation(page);
 
   // When it's added with no work
   await form.getByRole("button", { name: "Add", exact: true }).click();
@@ -46,7 +54,7 @@ test("refuses New allocation with no work, then saves a feature chosen as a draf
   await expect(form.getByText("Work needed")).toBeVisible();
 
   // And once a feature is chosen and it's added, the change is saved and the form closes
-  await form.getByRole("combobox", { name: "Work" }).click();
+  await work.click();
   await page.getByRole("option").first().click();
   const saved = page.waitForResponse(
     (response) =>
@@ -62,22 +70,11 @@ test("allocates someone to a feature nobody is on yet, keeping the grid on scree
   page,
 }) => {
   // Given New allocation, from the first row's menu
-  const grid = page.getByRole("grid", { name: "Allocations by month" });
-  const row = grid.getByRole("row").nth(2);
-  await row.hover();
-  await row
-    .getByRole("button", { name: /^Actions for / })
-    .first()
-    .click();
-  await page.getByRole("menuitem", { name: "New allocation" }).click();
-  const form = page.getByRole("region", { name: "New allocation" });
+  const { row, form, work } = await openNewAllocation(page);
 
   // When a feature no one is allocated to is picked and added
-  await form
-    .getByRole("combobox", { name: "Work" })
-    .pressSequentially("Data Retention Controls");
-  await expect(page.getByRole("option")).toHaveCount(1);
-  await page.keyboard.press("Enter");
+  await work.fill("Data Retention Controls");
+  await page.getByRole("option", { name: /^Data Retention Controls/ }).click();
   await form.getByRole("button", { name: "Add", exact: true }).click();
 
   // Then the form closes and the row names it
@@ -93,18 +90,7 @@ test("highlights the work whose name is typed before work of a team with that na
   page,
 }) => {
   // Given New allocation, from the first row's menu
-  const grid = page.getByRole("grid", { name: "Allocations by month" });
-  const row = grid.getByRole("row").nth(2);
-  await row.hover();
-  await row
-    .getByRole("button", { name: /^Actions for / })
-    .first()
-    .click();
-  await page.getByRole("menuitem", { name: "New allocation" }).click();
-  const work = page
-    .getByRole("region", { name: "New allocation" })
-    .getByRole("combobox", { name: "Work" });
-  await expect(work).toBeFocused();
+  const { work } = await openNewAllocation(page);
 
   // When a word is typed that names one feature, and the team of others listed before it
   await work.pressSequentially("mobile");
