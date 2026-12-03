@@ -53,6 +53,18 @@ describe("the plan's records as they are live", () => {
     expect(live?.draft).toBeUndefined();
   });
 
+  it("gives a milestone its live date and customer delivery back", () => {
+    const live = { date: "2030-01-01", customerDelivery: false };
+
+    const [shown] = livePlanRecords([
+      record({
+        draft: recordDraft({ changed: ["date", "customerDelivery"], live }),
+      }),
+    ]);
+
+    expect(shown).toMatchObject(live);
+  });
+
   it("gives a project its live fields and dates back", () => {
     const liveDates = { first: "2030-01-01", last: null, nextDelivery: null };
 
