@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Exports
@@ -94,7 +94,7 @@ Run EXP-01 in Chrome or Edge, and EXP-02 in Safari or Firefox where one is at ha
 - [ ] `55F5` Select the **Access history** page in the left-hand menu.
   - **Expected:**
     - The newest entry starts "Fathom Administrator (`fathom.administrator@fathom.test`) signed in".
-    - The entry under it starts "Engineering Director (`engineering.director@fathom.test`) exported People", then names the Confidential and Personal data exported.
+    - The entry under it starts "Engineering Director (`engineering.director@fathom.test`) exported: People", then names the Confidential and Personal data exported.
   - **Notes:**
 
 ### EXP-02: Exporting General Data Saves at Once

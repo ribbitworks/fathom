@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/pages/administration.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Planning Settings
@@ -96,7 +96,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - Under it, "8" follows a green dot.
     - The change button of **Hours a day** has focus.
     - No notification shows.
-    - The Publish button reads **Publish 1 change**.
+    - The Publish button reads **Publish 4 changes**.
   - **Notes:**
 
 - [ ] `B912` Press Cmd+Z on a Mac, or Ctrl+Z elsewhere.
@@ -248,9 +248,7 @@ Proved by automated tests in `apps/web/src/planning-settings-page.test.tsx`.
   - **Notes:**
 
 - [ ] `D295` Select the **Change history** page in the left-hand menu.
-  - **Expected:**
-    - The newest entry reads "Engineering Operations Manager drafted changes to the planning settings".
-    - Its details read "Default buffer from 0% to 10%".
+  - **Expected:** The newest entry reads "Engineering Operations Manager as Workforce Administrator drafted changes to the planning settings: Default buffer from 0% to 10%".
   - **Notes:**
 
 **Afterwards:** Run Reset the Database, to leave the planning settings as Fathom starts them.
@@ -322,8 +320,12 @@ Proved by automated tests in `apps/web/src/planning-settings-page.test.tsx`.
 
 - [ ] `3F90` Select the **Features** page in the left-hand menu, then open the column menu of **Effort**.
   - **Expected:**
-    - Under **Show in**, **Person-days (4 hours)** is ticked.
-    - 'Audit Export' reads "79 PD".
+    - Under **Show in**, **Hours** is ticked.
+    - 'Audit Export' reads "316 h".
+  - **Notes:**
+
+- [ ] `3BBD` Select **Person-days (4 hours)**.
+  - **Expected:** 'Audit Export' reads "79 PD".
   - **Notes:**
 
 **Afterwards:** Run Reset the Database, to leave the planning settings as Fathom starts them.

@@ -154,20 +154,36 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 
 Covered by [REL-39](releases-manual-test.md#rel-39-a-release-is-added-to-a-schedule-chosen), which makes a release in a schedule chosen.
 
-#### REL-05: Approving a New Schedule Approves Its Cycles With It
+#### REL-05: A New Schedule and Its Cycles Are Approved
 
 **Account:** Project Manager, `project.manager@fathom.test`, changed from REL-03.
 
 **Preconditions:** Run after REL-03. Signed in with this account. **Releases** page open from the left-hand menu, then the **Schedules** tab.
 
 - [ ] `1115` Select the **⋯** at the right of the first cell of the row for `Testing Schedule`, then **Approve draft…**.
-  - **Expected:** A dialog titled "Approve 2 drafts?" opens.
+  - **Expected:** A dialog titled "Approve 1 draft?" opens.
   - **Notes:**
 
 - [ ] `A9B9` Select **Approve**.
   - **Expected:**
-    - A notification says "Approved 2 drafts."
+    - A notification says "Approved 1 draft."
     - `Testing Schedule` no longer has a dot in the table.
+  - **Notes:**
+
+- [ ] `6323` Select the **Cycles** tab.
+  - **Expected:** The cycles of `Testing Schedule` have a yellow dot.
+  - **Notes:**
+
+- [ ] `D308` Select the **⋯** at the right of the first cell of a cycle of `Testing Schedule`, then **Approve draft…**.
+  - **Expected:** A dialog asks whether to approve.
+  - **Notes:**
+
+- [ ] `32BA` Select **Approve**.
+  - **Expected:** The cycles of `Testing Schedule` have no dot.
+  - **Notes:**
+
+- [ ] `4862` Select the **Schedules** tab.
+  - **Expected:** The table of schedules shows.
   - **Notes:**
 
 ### Part 2: With the Seed Data

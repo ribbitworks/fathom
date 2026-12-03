@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/projects.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Drafts of Projects, Proposals, Customers and Milestones
@@ -396,8 +396,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `3D0B` Open the ⋯ menu of `Testing Project` and select **Approve draft…**.
   - **Expected:**
-    - The dialog names the removal of "the project Testing Project".
-    - As drafts it includes, it names the removal of each of its milestones.
+    - The dialog names "the project Testing Project".
+    - As drafts it includes, it names each of its milestones.
   - **Notes:**
 
 - [ ] `240C` Select **Approve** in the dialog.

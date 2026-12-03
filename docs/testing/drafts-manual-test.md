@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Drafts of People, Lists and Columns
@@ -77,7 +77,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Grade**
     - **Copy link**
     - A divider
-    - A yellow dot and **Draft**
+    - A yellow dot and "Waiting for approval"
     - "Name from Level to Grade, by Engineering Operations Manager"
     - "Required from No to Yes, by Second Engineering Operations Manager"
   - **Notes:**
@@ -189,7 +189,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `C680` Open the Draft menu, and under **Filter** select **Rejected**.
   - **Expected:**
-    - Two people are shown.
+    - Two people and a planned hire are shown.
+    - 'Payments tester' (ID 'REQ-2041'), with a red dot in a ring before its empty **Start**
     - '우아현' (Employee ID 'E10004'), with a red dot in a ring before her **Position**
     - A light green Live row under the row of '우아현'
     - 'Ophélie Roussel' (Employee ID 'E10152'), with a red dot in a ring in her row's slot
@@ -287,10 +288,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `5C1A` In the row 'Scheduler API', select the **Name** cell, replace its text with `Scheduler Service`, then press Enter.
   - **Expected:**
     - The cell reads `Scheduler Service`, with a hollow yellow dot before it.
-    - The top bar shows **Publish 1 change**.
+    - The top bar shows **Publish 2 changes**.
   - **Notes:**
 
-- [ ] `6E2B` Select **Publish 1 change** in the top bar.
+- [ ] `6E2B` Select **Publish 2 changes** in the top bar.
   - **Expected:** The top bar no longer offers to publish.
   - **Notes:**
 

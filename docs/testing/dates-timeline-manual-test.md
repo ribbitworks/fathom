@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: A Table's Timeline
@@ -51,7 +51,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `3ADE` Select **⋯** at the end of 'Anahi Bins''s row.
-  - **Expected:** The menu offers **Show details** and **Copy link**, then, after a line, **Add to timeline**.
+  - **Expected:** The menu offers **Show details** and **Copy link**, then, after a line, **Add to timeline**, with **Remove person** last.
   - **Notes:**
 
 - [ ] `C956` Select **Add to timeline**, then open 'Anahi Bins''s row menu again.

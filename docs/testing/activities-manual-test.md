@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/pages/activities.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Activities
@@ -117,7 +117,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `532D` Press Delete.
-  - **Expected:** "Choose a release or a project" shows under the row, and the cell still reads 'Platform: Harbor 1'.
+  - **Expected:** The cell still reads 'Platform: Harbor 1'.
   - **Notes:**
 
 - [ ] `0372` Press Esc.

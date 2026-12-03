@@ -59,18 +59,30 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
   - **Expected:** The **Releases** tab is chosen.
   - **Notes:**
 
-- [ ] `1C47` Select the **Schedules** tab.
-  - **Expected:** The table of schedules shows.
-  - **Notes:**
-
-- [ ] `39A5` Select the **⋯** at the right of the first cell of the row for 'Platform', then **Approve draft…**.
-  - **Expected:** A dialog titled "Approve 3 drafts?" opens.
+- [ ] `39A5` Select the **⋯** at the right of the first cell of the row for 'Harbor 2 LTS', then **Approve draft…**.
+  - **Expected:** A dialog titled "Approve 1 draft?" opens.
   - **Notes:**
 
 - [ ] `A102` Select **Approve**.
   - **Expected:**
-    - A notification says "Approved 3 drafts."
-    - 'Platform' has no dot in the table.
+    - A notification says "Approved 1 draft."
+    - 'Harbor 2 LTS' has no dot in the table.
+  - **Notes:**
+
+- [ ] `68AF` Select the **⋯** at the right of the first cell of the row for 'Harbor 3', then **Approve draft…**.
+  - **Expected:** A dialog titled "Approve 1 draft?" opens.
+  - **Notes:**
+
+- [ ] `161C` Select **Approve**.
+  - **Expected:** A notification says "Approved 1 draft."
+  - **Notes:**
+
+- [ ] `4782` Select the **⋯** at the right of the first cell of the row for 'Harbor 4', then **Approve draft…**.
+  - **Expected:** A dialog titled "Approve 1 draft?" opens.
+  - **Notes:**
+
+- [ ] `AB99` Select **Approve**.
+  - **Expected:** A notification says "Approved 1 draft."
   - **Notes:**
 
 - [ ] `B6FF` Sign in as the Workforce Administrator, `engineering.operations.manager@fathom.test`.
@@ -134,13 +146,13 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 
 - [ ] `1913` Select the **⋯** at the right of the first cell of the row under 'Platform' for the cycle REL-23 changed, such as '27.1', then **Approve draft…**.
   - **Expected:**
-    - A dialog titled "Approve 7 drafts?" opens.
-    - It says "Also approves the drafts these depend on:", then lists six drafts, among them the releases 'Harbor 3' and 'Harbor 4', and the features 'Data Retention Controls' and 'Report Builder'.
+    - A dialog titled "Approve 8 drafts?" opens.
+    - It says "Also approves the drafts these depend on:", then lists seven drafts, among them Platform's cycles from three later days, the releases 'Harbor 3' and 'Harbor 4', and the features 'Data Retention Controls' and 'Report Builder'.
   - **Notes:**
 
 - [ ] `3A60` Select **Approve**.
   - **Expected:**
-    - A notification says "Approved 7 drafts."
+    - A notification says "Approved 8 drafts."
     - No row under 'Platform' has a dot.
     - The changed cycle's **Ends** is still its new last day, such as "Feb 28, 2027".
   - **Notes:**

@@ -45,6 +45,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `866B` Type `Vianney Rousseau` in the search box.
   - **Expected:** In the row of 'Vianney Rousseau':
     - A yellow dot in the row's slot
+    - A yellow dot before **Site**
     - No dot before the name or any other value
     - The row faintly yellow
   - **Notes:**
@@ -110,7 +111,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `1EE3` Type `Viktoria Holmberg` in the search box.
-  - **Expected:** Only the row of 'Viktoria Holmberg' shows.
+  - **Expected:** The row of 'Viktoria Holmberg' shows, with those of the people who report to her.
   - **Notes:**
 
 - [ ] `DFF0` Select the details button in the row of 'Viktoria Holmberg'.
@@ -142,7 +143,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `2B1C` Choose **Feature teams** in the teams switch.
   - **Expected:**
-    - The card titled 'Search and discovery': a yellow dot before the title
+    - On the card of 'Search and discovery', a yellow dot before the team's name, under its lead's
     - Under 'Mobile apps', a yellow dot before 'Atmananda Ganaka'
     - Under 'Mobile apps', a yellow dot before 'Priscille Adam'
     - 'Priscille Adam' struck through
