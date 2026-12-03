@@ -39,7 +39,6 @@ const drawingInView = (
   more: Partial<RecordTable<Gadget, GadgetChange, GadgetChange>> = {},
 ): RecordTable<Gadget, GadgetChange, GadgetChange> => ({
   ...gadgetTable(),
-  drawsInView: true,
   ...more,
 });
 

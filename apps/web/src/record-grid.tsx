@@ -192,9 +192,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                     : 1,
                 )} * ${headerLineHeight} + ${headerPadding})`,
                 // Rows drawn as they come into view keep the one at the top in place themselves.
-                ...(table.drawsInView !== false
-                  ? { overflowAnchor: "none" as const }
-                  : {}),
+                overflowAnchor: "none",
               }}
               onScroll={(event) => {
                 edges.set(scrollEdges(event.currentTarget));
@@ -295,34 +293,28 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                       ariaSpan={columns.length + Number(withActions)}
                     />
                   )}
-                  {table.drawsInView !== false ? (
-                    <RowsInView
-                      scrollRef={scrollRef}
-                      box={box}
-                      keys={rows.map(rowKey)}
-                      columns={span}
-                      activeAt={activeAt}
-                      activeRow={(place) => activeOf(place).row}
-                      // The rows of the record whose details are open stay drawn too,
-                      // so focus can go back to them as the details close.
-                      held={[
-                        editing?.row,
-                        menuFor === undefined
-                          ? undefined
-                          : rows.findIndex(
-                              (row) => rowKey(row) === menuFor.key,
-                            ),
-                        ...(selected === undefined
-                          ? []
-                          : rows.flatMap((row, index) =>
-                              row.record?.id === selected ? [index] : [],
-                            )),
-                      ]}
-                      draw={drawRows}
-                    />
-                  ) : (
-                    drawRows()
-                  )}
+                  <RowsInView
+                    scrollRef={scrollRef}
+                    box={box}
+                    keys={rows.map(rowKey)}
+                    columns={span}
+                    activeAt={activeAt}
+                    activeRow={(place) => activeOf(place).row}
+                    // The rows of the record whose details are open stay drawn too,
+                    // so focus can go back to them as the details close.
+                    held={[
+                      editing?.row,
+                      menuFor === undefined
+                        ? undefined
+                        : rows.findIndex((row) => rowKey(row) === menuFor.key),
+                      ...(selected === undefined
+                        ? []
+                        : rows.flatMap((row, index) =>
+                            row.record?.id === selected ? [index] : [],
+                          )),
+                    ]}
+                    draw={drawRows}
+                  />
                 </Table.Tbody>
                 {opensCells && (
                   <CellOpener
