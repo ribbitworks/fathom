@@ -9,6 +9,7 @@ import type {
   Cycle,
   DecidedKind,
   Permission,
+  PlanColumns,
   Release,
   ReleaseStream,
   ReleaseStreams,
@@ -62,7 +63,10 @@ import { leavingForms, useNoteEditing } from "./note-editing.tsx";
 import {
   columnsWithReleases,
   saveReleaseValues,
-  withReleaseColumns,
+  saveScheduleValues,
+  type StreamColumnTable,
+  withScheduleValues,
+  withStreamColumns,
   withReleaseValues,
   draftsById,
   recordNodes,
@@ -76,7 +80,11 @@ import { today } from "./today.ts";
 import type { ChangeView } from "./table-controls.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import type { View } from "./table-view.ts";
-import { type ScheduleActions, SchedulesTable } from "./schedule-tab.tsx";
+import {
+  type ScheduleActions,
+  schedulePanelTitleId,
+  SchedulesTable,
+} from "./schedule-tab.tsx";
 import { CyclesTable } from "./cycle-tab.tsx";
 import { livePlanRecords } from "./plan-table.tsx";
 import { allPlanColumns, planNodes, projectPlanQuery } from "./projects.ts";
@@ -93,11 +101,8 @@ import {
 } from "./release-adding.ts";
 import type { ScheduleChange } from "./schedule-panel.tsx";
 import { focusSoon } from "./focus.ts";
-import {
-  TableReasonLine,
-  type TurnedOffControl,
-  useTurnedOff,
-} from "./turned-off.tsx";
+import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
+import { NewButtons } from "./release-new-buttons.tsx";
 
 type Dialog =
   | { kind: "stream"; stream?: ReleaseStream }
@@ -250,7 +255,9 @@ export function ReleasesPage({
   };
   // A release's note, written in a panel of its own beside its details, which closes once the
   // release is no longer shown; anything that would close it while it is changed asks first.
-  const notes = useNoteEditing(releasePanelTitleId);
+  const notes = useNoteEditing(
+    tab === "schedules" ? schedulePanelTitleId : releasePanelTitleId,
+  );
   const notePanel = notes.note(openId);
   const question = useDiscardQuestion();
   const addsActivities =
@@ -269,9 +276,13 @@ export function ReleasesPage({
     leavingForms([adding], notes, question.ask, go);
   };
   const columnDialog = useColumnDialog();
-  const canEditColumns = editsColumnsOf(permissions, "releases");
+  // The tab's table, where it takes added columns.
+  const columnTable = tab === "cycles" ? undefined : tab;
+  // The table the column dialog was opened for, which going to another tab doesn't change.
+  const [dialogTable, setDialogTable] = useState<StreamColumnTable>("releases");
   // Every list a new column could draw on; the columns are sent only those they already do.
-  const editsColumns = canEditColumns && tab === "releases";
+  const editsColumns =
+    columnTable !== undefined && editsColumnsOf(permissions, columnTable);
   const listsToOffer = useQuery({ ...listsQuery, enabled: editsColumns });
   const blocked =
     dialog !== undefined || deciding || question.asking || columnDialog.opened;
@@ -382,6 +393,7 @@ export function ReleasesPage({
     canEditStreams,
     canEditReleases,
     releaseColumns,
+    scheduleColumns,
   } = query.data;
   const day = today();
   const drafts = draftsById(all);
@@ -473,18 +485,25 @@ export function ReleasesPage({
     }
   };
 
-  const columnsOnReleases: AddedToTable = {
-    added: releaseColumns,
-    canEdit: canEditColumns,
+  const addedTo = {
+    releases: releaseColumns,
+    schedules: scheduleColumns,
+  } as const satisfies Record<StreamColumnTable, PlanColumns>;
+  const columnsOn = (table: StreamColumnTable): AddedToTable => ({
+    // The table is always one of the two with added columns.
+    // eslint-disable-next-line security/detect-object-injection
+    added: addedTo[table],
+    canEdit: editsColumns,
     actions: {
-      ...columnDraftActions("releases", changes),
+      ...columnDraftActions(table, changes),
       editColumn: (field) => {
+        setDialogTable(table);
         columnDialog.open({ kind: "edit", field });
       },
-      removeColumn: columnRemover("releases", changes, withReleaseColumns),
+      removeColumn: columnRemover(table, changes, withStreamColumns(table)),
     },
     linked: linkedColumn,
-  };
+  });
   const takers = all.filter(takesReleases);
   // Nothing is made under Live only, where it would not show.
   const addsReleases = canEditReleases && show !== "live";
@@ -492,7 +511,7 @@ export function ReleasesPage({
     releases: () => (
       <ReleasesTable
         streams={all}
-        columns={columnsOnReleases}
+        columns={columnsOn("releases")}
         onValue={(stream, release, change) => {
           changes.save({
             next: (data) => withReleaseValues(data, release.id, change),
@@ -572,6 +591,17 @@ export function ReleasesPage({
     schedules: () => (
       <SchedulesTable
         streams={all}
+        columns={columnsOn("schedules")}
+        onValue={(stream, change) => {
+          changes.save({
+            next: (data) => withScheduleValues(data, stream.id, change),
+            save: async () =>
+              (await saveScheduleValues(stream.id, change)).changeSetId,
+            failure: `Fathom could not change ${stream.name}.`,
+          });
+        }}
+        notes={notes}
+        notePanel={notePanel}
         day={day}
         view={view}
         onView={onView}
@@ -609,16 +639,18 @@ export function ReleasesPage({
           />
         }
         action={
-          <NewButton
+          <NewButtons
             tab={tab}
             addsReleases={addsReleases}
             addsSchedules={canEditStreams && show !== "live"}
-            editsColumns={canEditColumns}
+            permissions={permissions}
             uses={{
               column: {
                 id: newColumnId,
                 disabled: !listsToOffer.isSuccess,
                 onClick: () => {
+                  // The button shows only where the tab's table takes columns.
+                  setDialogTable(columnTable as StreamColumnTable);
                   columnDialog.open({ kind: "new" });
                 },
               },
@@ -640,12 +672,12 @@ export function ReleasesPage({
         }
         // Each tab's button as the role sees it on any view.
         tabActions={releasesTabs.map(({ value }) => (
-          <NewButton
+          <NewButtons
             key={value}
             tab={value}
             addsReleases={canEditReleases}
             addsSchedules={canEditStreams}
-            editsColumns={canEditColumns}
+            permissions={permissions}
           />
         ))}
       />
@@ -656,12 +688,15 @@ export function ReleasesPage({
       </HeadingTabPanel>
       <ColumnModal<ReleaseStreams>
         state={columnDialog}
-        table="releases"
-        fields={releaseColumns.fields}
-        lists={listsToOffer.data ?? releaseColumns.lists}
+        table={dialogTable}
+        // The table is always one of the two with added columns.
+        // eslint-disable-next-line security/detect-object-injection
+        fields={addedTo[dialogTable].fields}
+        // eslint-disable-next-line security/detect-object-injection
+        lists={listsToOffer.data ?? addedTo[dialogTable].lists}
         saving={changes}
         permissions={permissions}
-        withColumns={withReleaseColumns}
+        withColumns={withStreamColumns(dialogTable)}
         newColumnButton={newColumnId}
       />
       {views.dialogs}
@@ -679,6 +714,7 @@ export function ReleasesPage({
       >
         {dialog?.kind === "stream" && (
           <StreamDialog
+            {...(dialog.stream === undefined ? { added: scheduleColumns } : {})}
             stream={dialog.stream}
             streams={all}
             onSaved={
@@ -747,44 +783,4 @@ export function ReleasesPage({
       />
     </Stack>
   );
-}
-
-interface ButtonUse extends TurnedOffControl {
-  id?: string;
-  onClick: () => void;
-}
-
-// The button that adds a record on a tab, given with no id, reason or handler where it is only
-// measured.
-function NewButton({
-  tab,
-  addsReleases,
-  addsSchedules,
-  editsColumns,
-  uses,
-}: {
-  tab: ReleasesTab;
-  addsReleases: boolean;
-  addsSchedules: boolean;
-  editsColumns: boolean;
-  uses?: { release: ButtonUse; schedule: ButtonUse; column: ButtonUse };
-}) {
-  switch (tab) {
-    case "releases":
-      return (
-        <>
-          {editsColumns && (
-            <Button variant="default" {...uses?.column}>
-              New column
-            </Button>
-          )}
-          {addsReleases && <Button {...uses?.release}>New release</Button>}
-        </>
-      );
-    // Cycles come from their schedules.
-    case "cycles":
-      return null;
-    case "schedules":
-      return addsSchedules && <Button {...uses?.schedule}>New schedule</Button>;
-  }
 }

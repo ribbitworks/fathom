@@ -71,8 +71,10 @@ const columnPages: Record<ColumnTable, (id: string) => RecordAddress> = {
     search: { tab: "milestones", column: id },
   }),
   releases: (id) => ({ ...releasesAddress, search: { column: id } }),
-  // The tab doesn't show added columns yet, so it can't show one named.
-  schedules: () => ({ ...releasesAddress, search: { tab: "schedules" } }),
+  schedules: (id) => ({
+    ...releasesAddress,
+    search: { tab: "schedules", column: id },
+  }),
 };
 
 // A release stream's details on Releases.

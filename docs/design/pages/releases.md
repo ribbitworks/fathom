@@ -79,6 +79,7 @@ The Releases page holds releases, their cycles and the schedules they belong to,
 
 - **New schedule:** At the heading's right, for those who change schedules, as [Releases](../../product/roles.md#releases) in Roles sets out.
 - **Columns:** Schedule, Current cycle, Cycle starts, Cycle ends, Features this cycle, Next release, Release date, Cycle length and Schedule ends. Features this cycle shows only to those who see features.
+- **Added columns:** After the tab's own, as on the Releases tab, with **New column** before New schedule, which asks for their values too.
 - **Row menu:** Only **Retire** or **Restore** and draft actions; all else is in the panel.
 - **Ended:** A schedule past its last day has an **Ended** box.
 - **Retired:** Hidden until **Show retired**.
@@ -88,6 +89,7 @@ The Releases page holds releases, their cycles and the schedules they belong to,
 
 - **Name pattern:** The pattern as typed, such as {YY}.{N}, then the current cycle's name, dimmed. Its pencil changes cycles from the current one, or from the first to come when none is current.
 - **Schedule ends:** Its pencil opens the [End dialog](#end-dialog).
+- **Columns:** Each added column's value has a pencil, as in a release's details.
 - **No pencils:** Under Live only, or while retired; **Restore** is a retired schedule's only change.
 
 ### Schedule Cycles

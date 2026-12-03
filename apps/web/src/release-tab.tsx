@@ -24,7 +24,6 @@ import {
   listingActivities,
   releaseTakesNoActivity,
 } from "./activity-list.tsx";
-import { addedColumnsOf } from "./added-columns.ts";
 import { type CellChange, noteOf } from "./cell-kinds.tsx";
 import type { DraftSelection } from "./drafts.ts";
 import { noOthers } from "./new-plan-record-panel.tsx";
@@ -39,9 +38,8 @@ import {
   ShowOnItem,
 } from "./record-details.tsx";
 import { useRecordEditing } from "./record-editing.tsx";
-import { shownSchema } from "./live-records.ts";
 import { noRecordActions } from "./record-table.ts";
-import { PlanRecordDetails } from "./plan-record-details.tsx";
+import { AddedValues } from "./release-added-values.tsx";
 import type { AddedToTable } from "./releases-tab-table.tsx";
 import { RecordKey } from "./record-key.tsx";
 import type { ReleasePart } from "./release-dialogs.tsx";
@@ -223,12 +221,12 @@ function ReleasePanel({
   onFeatures,
   showIn,
   added,
-  units,
+  view,
   onValue,
 }: {
-  // The columns added to Releases, the units the table shows them in, and changing a value in one.
+  // The columns added to Releases, the view the table shows them in, and changing a value in one.
   added: PlanColumns;
-  units: Pick<View, "units" | "places">;
+  view: Pick<View, "show" | "units" | "places">;
   onValue: (change: CellChange) => void;
   streams: readonly ReleaseStream[];
   release: Release;
@@ -244,7 +242,6 @@ function ReleasePanel({
   notes: NoteOpening;
   onClose: () => void;
 }) {
-  const addedColumns = addedColumnsOf<never, CellChange>(added);
   return (
     <RecordPanel
       id={panelId}
@@ -257,7 +254,7 @@ function ReleasePanel({
       narrow={narrow}
       draft={slotDraft(
         release.draft,
-        new Set([...releaseRowFields, ...addedColumns.map(({ key }) => key)]),
+        new Set([...releaseRowFields, ...added.fields.map(({ id }) => id)]),
       )}
       nameDraft={release.draft}
       onClose={onClose}
@@ -275,19 +272,16 @@ function ReleasePanel({
         onFeatures={onFeatures}
         showIn={showIn}
       />
-      {addedColumns.length > 0 && (
-        <PlanRecordDetails
-          key={`${release.id} columns`}
-          columns={addedColumns}
-          units={units}
-          record={rows.shown}
-          ownDraft={rows.drafted.draft}
-          canEdit={canEdit}
-          onChange={onValue}
-          sections={[]}
-          notes={notes}
-        />
-      )}
+      <AddedValues
+        key={`${release.id} columns`}
+        added={added}
+        view={view}
+        record={rows.shown}
+        ownDraft={rows.drafted.draft}
+        canEdit={canEdit}
+        onChange={onValue}
+        notes={notes}
+      />
     </RecordPanel>
   );
 }
@@ -539,11 +533,8 @@ export function ReleasesTable({
                 activities={activities}
                 onFeatures={onFeatures}
                 showIn={showIn}
-                added={{
-                  ...added,
-                  ...shownSchema(show, added.fields, added.lists),
-                }}
-                units={view}
+                added={added}
+                view={view}
                 onValue={(change) => {
                   onValue(opened.stream, opened.release, change);
                 }}

@@ -76,7 +76,7 @@ describe("changes to release streams sent to the server", () => {
   it("adds a stream by its name", async () => {
     expect(
       await sent("POST /api/release-streams", () =>
-        createStream("Fictional Minors"),
+        createStream({ name: "Fictional Minors" }),
       ),
     ).toEqual({
       answer: { stream, changeSetId },

@@ -5,6 +5,7 @@
 // names, how rows are grouped, the next release's colour, and Ended after a schedule's name.
 
 import {
+  noColumnValues,
   scheduleColumnKeys,
   type ReleaseStream,
   type Show,
@@ -25,7 +26,11 @@ import {
   quarters,
   streamId,
 } from "./test-releases.ts";
-import { recordDraft, fictionalFeature } from "./test-support.tsx";
+import {
+  fictionalFeature,
+  noPlanColumns,
+  recordDraft,
+} from "./test-support.tsx";
 import { plannedFeatures } from "./release-tabs.ts";
 
 const day = "2027-02-15";
@@ -36,7 +41,7 @@ const rowOf = (stream: ReleaseStream, show: Show = "both") => {
   return row as NonNullable<typeof row>;
 };
 const table = (streams: ReleaseStream[] = []) =>
-  streamTable({ streams, day, onOpen: vi.fn() });
+  streamTable({ added: noPlanColumns, streams, day, onOpen: vi.fn() });
 const columnOf = (key: string) =>
   table()
     .columnsFor([], [], [], [])
@@ -210,6 +215,8 @@ describe("a schedule's row", () => {
         releaseDate: "2027-03-31",
         lengthNow: "",
         endsOn: "",
+        values: {},
+        ...noColumnValues(),
       },
     });
   });
@@ -623,6 +630,7 @@ describe("the table of schedules", () => {
   it("offers what a schedule's menu adds", () => {
     const retire = vi.fn(() => "Retire");
     const withMenu = streamTable({
+      added: noPlanColumns,
       streams: [],
       day,
       onOpen: vi.fn(),
@@ -658,6 +666,7 @@ describe("the table of schedules", () => {
       inCycle("60000000-0000-4000-8000-000000000002", "2027-02-01"),
     ]);
     const schedules = streamTable({
+      added: noPlanColumns,
       streams: [stream],
       day,
       onOpen: vi.fn(),
@@ -682,6 +691,7 @@ describe("the table of schedules", () => {
 
   it("has its columns in its own order, and names each stream", () => {
     const streams = streamTable({
+      added: noPlanColumns,
       streams: [],
       day,
       onOpen: vi.fn(),

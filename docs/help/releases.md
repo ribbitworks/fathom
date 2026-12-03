@@ -82,20 +82,20 @@ You're done when the release's panel opens, with a dot before its name until its
 
 If your organization added columns to **Releases**, fill them in under **Columns**. Those that are required must have a value.
 
-### Add a Column to Releases
+### Add a Column
 
-You can add your own columns to **Releases** if your role edits features and releases, and sees people, such as the Product Manager's. Everyone who sees releases sees them.
+You can add your own columns to **Releases** and **Schedules** if your role changes what they list and sees people, such as the Product Manager's. Everyone who sees releases sees Releases' columns, and everyone who sees schedules sees Schedules'.
 
-1. Select the **Releases** tab.
+1. Select the **Releases** or **Schedules** tab.
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**.
 1. Choose its **Type**, and whatever else it asks for. See [Features](features.md#add-a-column) for each.
-1. To make sure every release has a value in it, tick **Required**. A **Note** or **Checkbox** column can't be required.
+1. To make sure every record has a value in it, tick **Required**. A **Note** or **Checkbox** column can't be required.
 1. Select **Add column**.
 
-To fill in the new column, open a release, then select the pencil beside the column's name, under **Columns**. You can do that straight away, before the column is approved. Approving a release with a value in the column approves the column too.
+To fill in the new column, open a release or schedule, then select the pencil beside the column's name, under **Columns**. You can do that straight away, before the column is approved. Approving a record with a value in the column approves the column too.
 
-To change or remove a column later, select its heading, then **Edit column…**. The same menu has **Copy link**, which copies a link that opens the column on **Releases**.
+To change or remove a column later, select its heading, then **Edit column…**. The same menu has **Copy link**, which copies a link that opens the column on its tab.
 
 You're done when the new column shows in the table, with a hollow dot until you publish it.
 
@@ -140,6 +140,7 @@ Adding a schedule takes two parts: you add it, then you set up its cycles.
 
 1. On the **Schedules** tab, select **New schedule**.
 1. Type its name in **Name**.
+1. Fill in any of your organization's own columns, under **Columns**.
 1. Select **Add schedule**. The new schedule opens in its panel.
 1. Select the pencil beside **Name pattern**.
 1. In **First cycle starts**, type the day the first cycle starts.

@@ -26,9 +26,8 @@ import { featuresColumn, type PlannedFeatures } from "./release-tabs.ts";
 import { fieldColumn, withLiveCopies, wordsColumn } from "./grid-columns.tsx";
 import {
   type Column,
+  type CellRecord,
   type GridDraft,
-  type GridRecord,
-  generalExport,
   readOnlyTableParts,
   type RecordTable,
   type RowGrouping,
@@ -49,6 +48,9 @@ import {
 import { endedFacts, factBoxes } from "./status-mark.tsx";
 import type { DraftLike } from "./draft-marks.ts";
 import type { AnyRecordDraft } from "./record-drafts.ts";
+import { type AddedColumns, heldValues } from "./added-columns.ts";
+import type { CellSource } from "./cell-kinds.tsx";
+import { addedGroupings, readOnlyAdded } from "./release-tabs.ts";
 
 // What a row shows of its schedule, by column key, as a draft's live values hold it too.
 interface StreamValues {
@@ -68,13 +70,16 @@ interface StreamValues {
   endsOn: string;
 }
 
-export interface StreamRow extends GridRecord, StreamValues {
-  draft?: (GridDraft & { live: StreamValues }) | undefined;
+// A row's values with those its schedule holds in added columns.
+type LiveValues = StreamValues & CellSource;
+
+export interface StreamRow extends CellRecord, StreamValues {
+  draft?: (GridDraft & { live: LiveValues }) | undefined;
   stream: ReleaseStream;
   live: boolean;
 }
 
-function valuesOf(stream: ReleaseStream, day: string): StreamValues {
+function valuesOf(stream: ReleaseStream, day: string): LiveValues {
   const now = currentCycle(stream, day);
   const next = nextRelease(stream, day);
   return {
@@ -90,6 +95,7 @@ function valuesOf(stream: ReleaseStream, day: string): StreamValues {
     releaseDate: next?.ships ?? "",
     lengthNow: lengthNow(stream, day),
     endsOn: stream.endsOn ?? "",
+    ...heldValues(stream),
   };
 }
 
@@ -114,8 +120,8 @@ const waitingIn = (drafts: readonly DraftLike[]) =>
 function partsDraft(
   parts: readonly [AnyRecordDraft, ...AnyRecordDraft[]],
   changedParts: readonly { key: string; drafts: readonly AnyRecordDraft[] }[],
-  live: StreamValues,
-): GridDraft & { live: StreamValues } {
+  live: LiveValues,
+): GridDraft & { live: LiveValues } {
   return {
     action: "changed",
     state: waitingIn(parts) ? "waiting" : "rejected",
@@ -137,8 +143,8 @@ function partsDraft(
 // Each value its parts' drafts change is marked by those drafts alone.
 function rowDraft(
   stream: ReleaseStream,
-  values: StreamValues,
-  live: StreamValues,
+  values: LiveValues,
+  live: LiveValues,
   leaveOutRejected: boolean,
 ): Pick<StreamRow, "draft" | "cellDrafts"> {
   const patterns = draftsOf(stream.patterns, leaveOutRejected);
@@ -381,18 +387,22 @@ export function streamTable({
   onOpen,
   menuItems,
   planned,
+  added,
 }: {
   // Every stream, with its drafts, whatever the view.
   streams: readonly ReleaseStream[];
   day: string;
+  added: AddedColumns;
   planned?: PlannedFeatures | undefined;
   onOpen: (stream: ReleaseStream) => void;
   // What else a schedule's menu offers, such as retiring it.
   menuItems?: RecordTable<StreamRow, never, undefined>["menuItems"];
 }): RecordTable<StreamRow, never, undefined> {
   // A draft's menu words a schedule's values as drafted and as they are live.
-  const describedColumns = (row: StreamRow) =>
-    streamColumns(day, withLiveCopies([row]), planned);
+  const describedColumns = (row: StreamRow) => [
+    ...streamColumns(day, withLiveCopies([row]), planned),
+    ...readOnlyAdded<StreamRow>(added),
+  ];
   const drafts = (ids: string[]): DraftSelection => ({
     ...noDrafts(),
     records: streams
@@ -406,10 +416,11 @@ export function streamTable({
   return {
     ...readOnlyTableParts,
     label: capitalized(streamNames.noun),
-    exported: generalExport,
+    // Named for recording, so no classified column escapes it.
+    exported: { recordedAs: "schedules" },
     one: streamNames.one,
     noun: streamNames.noun,
-    groupings: groupings(day),
+    groupings: [...groupings(day), ...addedGroupings<StreamRow>(added)],
     ownDraft: (row) => (row.stream.draft === undefined ? undefined : row.draft),
     ...(menuItems === undefined ? {} : { menuItems }),
     nameOf: (row) => row.name,
@@ -418,8 +429,10 @@ export function streamTable({
       onOpen(row.stream);
     },
     keyOf: streamKeyOf,
-    columnsFor: (_fields, _lists, _order, records) =>
-      streamColumns(day, records, planned),
+    columnsFor: (fields, lists, order, records) => [
+      ...streamColumns(day, records, planned),
+      ...readOnlyAdded<StreamRow>({ fields, lists, order }),
+    ],
     liveRecords: (rows) => liveRows(rows, streams, day),
     draftFields: (row, draft) =>
       draftFieldsOf(describedColumns(row), row, draft),

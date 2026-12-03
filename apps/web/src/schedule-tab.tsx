@@ -4,14 +4,18 @@
 // selected schedule's details beside it.
 
 import {
-  scheduleColumnKeys,
   type Asking,
   type DecidedKind,
+  type PlanColumns,
   type ReleaseStream,
 } from "@fathom/shared";
 import { Button, Group, Menu } from "@mantine/core";
 import { useMemo } from "react";
 import type { DraftSelection } from "./drafts.ts";
+import type { CellChange } from "./cell-kinds.tsx";
+import type { NoteOpening } from "./note-editing.tsx";
+import { AddedValues } from "./release-added-values.tsx";
+import type { SidePanel } from "./side-panel.tsx";
 import { RecordPanel } from "./record-details.tsx";
 import { noRecordActions } from "./record-table.ts";
 import { RecordKey } from "./record-key.tsx";
@@ -23,7 +27,7 @@ import {
   streamsShown,
   inShownOrder,
 } from "./releases.ts";
-import { ReleasesTabTable } from "./releases-tab-table.tsx";
+import { type AddedToTable, ReleasesTabTable } from "./releases-tab-table.tsx";
 import { hiddenUnlessShown, retiredChoice } from "./view-choices.ts";
 import {
   ownDraftActions,
@@ -54,7 +58,7 @@ import { useMade, useSteadyValue } from "./steady.ts";
 
 const panelId = "release-stream-panel";
 
-const panelTitleId = "release-stream-panel-title";
+export const schedulePanelTitleId = "release-stream-panel-title";
 
 // What can be done on the tab, for its panel and row menus.
 export interface ScheduleActions {
@@ -104,7 +108,17 @@ function StreamPanel({
   onFeatures,
   showIn,
   showScheduleIn,
+  added,
+  view,
+  onValue,
+  notes,
 }: {
+  // The columns added to Schedules, the view the table shows them in, and changing a value in one.
+  added: PlanColumns;
+  view: Pick<View, "show" | "units" | "places">;
+  onValue: (change: CellChange) => void;
+  // Opens a note in one, which the page holds.
+  notes: NoteOpening;
   stream: ReleaseStream;
   rows: ScheduleRows;
   planned: PlannedFeatures | undefined;
@@ -124,7 +138,7 @@ function StreamPanel({
   return (
     <RecordPanel
       id={panelId}
-      titleId={panelTitleId}
+      titleId={schedulePanelTitleId}
       recordId={stream.id}
       title={stream.name}
       subtitle={
@@ -133,7 +147,7 @@ function StreamPanel({
       narrow={narrow}
       draft={slotDraft(
         actions.draftOf(stream.id),
-        streamRowFields,
+        new Set([...streamRowFields, ...added.fields.map(({ id }) => id)]),
         stream.retired,
       )}
       nameDraft={actions.draftOf(stream.id)}
@@ -157,6 +171,16 @@ function StreamPanel({
         planned={planned}
         onFeatures={onFeatures}
         showIn={showIn}
+      />
+      <AddedValues
+        key={`columns-${stream.id}`}
+        added={added}
+        view={view}
+        record={rows.shown}
+        ownDraft={rows.drafted.draft}
+        canEdit={editable}
+        onChange={onValue}
+        notes={notes}
       />
       <ScheduleCycles
         key={`cycles-${stream.id}`}
@@ -204,7 +228,17 @@ export function SchedulesTable({
   onFeatures,
   showIn,
   showScheduleIn,
+  columns,
+  onValue,
+  notes,
+  notePanel,
 }: {
+  // The columns added to Schedules, and what those who may do to them.
+  columns: AddedToTable;
+  onValue: (stream: ReleaseStream, change: CellChange) => void;
+  // Opens a schedule's note, which the page holds, and its panel while one is open.
+  notes: NoteOpening;
+  notePanel: SidePanel | undefined;
   // Every schedule, with its drafts, whatever the view.
   streams: readonly ReleaseStream[];
   day: string;
@@ -248,9 +282,11 @@ export function SchedulesTable({
     .filter(({ id }) => id === open?.id)
     .map((stream) => scheduleRows(stream, show, day))
     .at(0);
+  const { added } = columns;
   const table = useMade({
     make: ({ run, ...handlers }) =>
       streamTable({
+        added,
         streams: kept,
         day,
         ...handlers,
@@ -263,7 +299,7 @@ export function SchedulesTable({
       }),
     handlers: { onOpen, run: actions.run },
     // What may be changed follows from whether schedules may be.
-    from: [kept, day, planned, actions.canEditStreams],
+    from: [added, kept, day, planned, actions.canEditStreams],
   });
   const panels =
     open && openRows
@@ -287,9 +323,16 @@ export function SchedulesTable({
                 onFeatures={onFeatures}
                 showIn={showIn}
                 showScheduleIn={showScheduleIn}
+                added={added}
+                view={view}
+                onValue={(change) => {
+                  onValue(open, change);
+                }}
+                notes={notes}
               />
             ),
           },
+          ...(notePanel === undefined ? [] : [notePanel]),
         ]
       : [];
   return (
@@ -313,18 +356,20 @@ export function SchedulesTable({
       }
       records={rows}
       table={table}
-      fields={[]}
-      order={scheduleColumnKeys}
-      lists={[]}
+      fields={added.fields}
+      order={added.order}
+      lists={added.lists}
+      linkedColumn={columns.linked}
       canEdit={false}
       canAdd={false}
       rowActions={false}
       canEditDrafts={actions.canEditStreams}
       approves={approves}
-      canEditColumns={false}
+      canEditColumns={columns.canEdit}
       actions={{
         ...noRecordActions<StreamRow, never, undefined>(decide),
         ...ownDraftActions("release-stream", actions.run),
+        ...columns.actions,
       }}
       view={view}
       onView={onView}

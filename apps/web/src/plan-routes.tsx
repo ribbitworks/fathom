@@ -143,7 +143,7 @@ export const releasesRoute = createRoute({
       column,
       ...search
     } = releasesRoute.useSearch();
-    const linkedColumn = useLinkedColumn(column, navigate, tab === "releases");
+    const linkedColumn = useLinkedColumn(column, navigate, tab !== "cycles");
     const notes = { note, tableNote };
     const kept = { tab: tab === "releases" ? undefined : tab, open };
     return (

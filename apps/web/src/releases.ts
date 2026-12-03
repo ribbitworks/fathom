@@ -23,6 +23,7 @@ import {
   type ColumnValuesRequest,
   type PlanColumns,
   type ReleaseAdding,
+  type ReleaseStreamAdding,
   type ReleaseStream,
   type ReleaseStreams,
   releaseStreamSchema,
@@ -67,8 +68,17 @@ const streamResponse = z.object({
 
 export type SavedStream = z.infer<typeof streamResponse>;
 
-export const createStream = (name: string): Promise<SavedStream> =>
-  sendJsonFor("POST", "/api/release-streams", { name }, streamResponse);
+export const createStream = (
+  request: ReleaseStreamAdding,
+): Promise<SavedStream> =>
+  sendJsonFor("POST", "/api/release-streams", request, streamResponse);
+
+// Drafts a schedule's values in added columns, each column named replaced.
+export const saveScheduleValues = (
+  id: string,
+  change: ColumnValuesRequest,
+): Promise<SavedStream> =>
+  sendJsonFor("PUT", `${streamPath(id)}/values`, change, streamResponse);
 
 export const renameStream = (id: string, name: string): Promise<SavedStream> =>
   sendJsonFor("PUT", streamPath(id), { name }, streamResponse);
@@ -395,13 +405,43 @@ export const draftedStreams = (
     releases: withoutRemovals(undoReleases(stream.releases, rejected)),
   }));
 
-// The schedules' data with the columns added to Releases changed.
-export const withReleaseColumns = (
+// The tables sent with the schedules that take added columns, by where the data holds them.
+const columnsHeldAs = {
+  releases: "releaseColumns",
+  schedules: "scheduleColumns",
+} as const;
+
+export type StreamColumnTable = keyof typeof columnsHeldAs;
+
+// The schedules' data with the columns added to one of its tables changed.
+export const withStreamColumns =
+  (table: StreamColumnTable) =>
+  (
+    data: ReleaseStreams,
+    change: (columns: PlanColumns) => Partial<PlanColumns>,
+  ): ReleaseStreams => {
+    // The table is always one of the two above.
+    // eslint-disable-next-line security/detect-object-injection
+    const held = columnsHeldAs[table];
+    return {
+      ...data,
+      // eslint-disable-next-line security/detect-object-injection
+      [held]: { ...data[held], ...change(data[held]) },
+    };
+  };
+
+// The schedules' data with a schedule's values in added columns changed, as shown before it's saved.
+export const withScheduleValues = (
   data: ReleaseStreams,
-  change: (columns: PlanColumns) => Partial<PlanColumns>,
+  id: string,
+  change: CellChange,
 ): ReleaseStreams => ({
   ...data,
-  releaseColumns: { ...data.releaseColumns, ...change(data.releaseColumns) },
+  streams: data.streams.map((stream) =>
+    stream.id === id
+      ? { ...stream, ...withCellChange(stream, change) }
+      : stream,
+  ),
 });
 
 // The schedules' data with a release's values in added columns changed, as shown before it's saved.
