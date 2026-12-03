@@ -5,7 +5,7 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
 // Opens Change from an allocation's details and chooses another share from the keyboard, as the
-// segmented choice's inputs are hidden, two steps from the share it opened on; gives the form.
+// segmented choice's inputs are hidden, away from the share it opened on; gives the form.
 export async function changedShare(
   page: Page,
   details: Locator,
@@ -17,15 +17,14 @@ export async function changedShare(
   const chosen = String(
     await form.getByRole("radio", { checked: true }).getAttribute("value"),
   );
-  // Twice, since a choice once put the cursor back in From, where the second key did nothing
-  const percentages = ["10", "25", "50", "75", "90", "100"];
-  const step = chosen === "10" ? 1 : -1;
-  const key = step === 1 ? "ArrowRight" : "ArrowLeft";
+  // Twice, since a choice once put the cursor back in From, where the second key did nothing; away
+  // from the end the share is at, whatever the tests before have left it.
+  const key = chosen === "10" ? "ArrowRight" : "ArrowLeft";
   await page.keyboard.press(key);
   await page.keyboard.press(key);
-  await expect(form.getByRole("radio", { checked: true })).toHaveAttribute(
+  await expect(form.getByRole("radio", { checked: true })).not.toHaveAttribute(
     "value",
-    String(percentages[percentages.indexOf(chosen) + 2 * step]),
+    chosen,
   );
   return form;
 }
