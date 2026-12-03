@@ -4,7 +4,7 @@
 // while the table offers a timeline, as the Date columns it shows say.
 
 import type { TableMode } from "@fathom/shared";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { ModeSwitch } from "./page-header.tsx";
 import type { TableTimeline } from "./table-timeline.ts";
 
@@ -32,12 +32,13 @@ export interface TimelineSwitch {
 
 export function useTimelineSwitch(mode: string | undefined): TimelineSwitch {
   const [offered, setOffered] = useState(false);
-  const shows = offered && mode === "timeline";
-  return {
-    offered,
-    shows,
-    timeline: { shows: mode === "timeline", onOffered: setOffered },
-  };
+  const asked = mode === "timeline";
+  // The same while the mode is, as the table draws its rows again when it isn't.
+  const timeline = useMemo(
+    () => ({ shows: asked, onOffered: setOffered }),
+    [asked],
+  );
+  return { offered, shows: offered && asked, timeline };
 }
 
 // The switch between Table and Timeline, for a page's title line, while the table offers a timeline.
