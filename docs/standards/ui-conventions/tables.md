@@ -31,7 +31,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Example:** On Features, type a word no feature holds in the search box.
 - **Drafts in a table changed elsewhere:** A table whose records are changed outside it, such as in their details panel (every tab on Releases), still offers Publish draft…, Discard draft and Resubmit in a row's menu, as [The menu](#tables) sets out, for a draft the user may change.
   - **A row for its parts too:** A row that stands for its parts' drafts as well as its own publishes, discards or resubmits the record's own draft.
-  - **Drawn by:** `RecordGrid`'s `canEditDrafts`, one answer for the table or one for each row, such as a cycle's row carrying its release's draft on Releases' Cycles tab, with a table's `ownDraft`, in `apps/web/src/record-table.ts`, and the actions' `draftRef` naming the record each draft is of.
+  - **Drawn by:** `RecordGrid`'s `canEditDrafts`, one answer for the table or one for each row, such as a cycle's row carrying its release's draft on Releases' Cycles tab, with a table's `ownDraft`, in `apps/web/src/record-table.ts`, and the actions' `publishes` naming the draft publishing it sends.
   - **Example:** On Releases' Schedules tab, a schedule drafted to be retired.
 - **A row's controls:** While a row is pointed at, or its Name cell has focus, two buttons show at the right of the Name cell.
   - **The details button:** On a table whose records have details, a box with its right side marked, since the details open beside the table. Selecting it while the row's details are open closes them; a screen reader hears it as expanded while they are.

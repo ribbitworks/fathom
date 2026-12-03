@@ -678,6 +678,8 @@ export function ListsPage({
             resubmit: (row) => {
               draftActions.resubmit({ kind: "list", list: row.original });
             },
+            publishes: (row) =>
+              selectionOf({ kind: "list", list: row.original }),
           }}
           view={steadyView}
           onView={onView}
