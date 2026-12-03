@@ -458,19 +458,19 @@ describe("undo", () => {
     });
   });
 
-  it("adds and undoes a thousand people with many columns at once", async () => {
+  it("adds and undoes more changes at once than one statement takes", async () => {
+    // Given 30 columns, so 300 people make 10,500 changes of 9 values, past PostgreSQL's 65,535.
     const { cookie } = await editor();
-    const columns = [];
-    for (let index = 0; index < 5; index += 1) {
-      columns.push(await columnWith(cookie, ["A"]));
+    const { list, choices } = await listWith(cookie, ["A"]);
+    const values: Record<string, string[]> = {};
+    for (let index = 0; index < 30; index += 1) {
+      const { field } = await addColumn(cookie, list.id);
+      values[field.id] = [String(choices[0]?.id)];
     }
-    const values = Object.fromEntries(
-      columns.map(({ field, choices }) => [field.id, [String(choices[0]?.id)]]),
-    );
     const prefix = unique("Bulk");
     const { ids, changeSetId } = await addPeople(
       cookie,
-      Array.from({ length: 1000 }, (_, index) => ({
+      Array.from({ length: 300 }, (_, index) => ({
         preferredName: `Fictional Bulk ${String(index)}`,
         employeeId: `${prefix}-${String(index)}`,
         startDate: "2020-01-01",
@@ -478,7 +478,7 @@ describe("undo", () => {
         values,
       })),
     );
-    expect(ids).toHaveLength(1000);
+    expect(ids).toHaveLength(300);
     expect((await undo(cookie, changeSetId)).statusCode).toBe(200);
     const left = (await readPeople(cookie)).people.filter(({ id }) =>
       ids.includes(id),
