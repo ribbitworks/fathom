@@ -61,23 +61,79 @@ describe("focusing a control a change draws", () => {
     expect(document.activeElement).toBe(change);
   });
 
-  it("gives way to a click elsewhere while it waits", () => {
+  it.each(["pointerdown", "keydown"])(
+    "gives way to a %s elsewhere even when the control is drawn by the next frame",
+    (moving) => {
+      vi.useFakeTimers();
+      const elsewhere = document.createElement("input");
+      document.body.append(elsewhere);
+      focusSoon("change");
+      vi.advanceTimersByTime(0);
+
+      elsewhere.dispatchEvent(new Event(moving, { bubbles: true }));
+      elsewhere.focus();
+      const change = document.createElement("button");
+      change.id = "change";
+      document.body.append(change);
+      vi.runAllTimers();
+
+      expect(document.activeElement).toBe(elsewhere);
+    },
+  );
+
+  // A busy page may take a click or a key before it first looks for the control.
+  it.each([
+    ["gives way to a click", "pointerdown", "elsewhere"],
+    [
+      "still focuses it after a key, often typing meant for it",
+      "keydown",
+      "change",
+    ],
+  ])("%s made before it first looks", (_, moving, focused) => {
     vi.useFakeTimers();
     const elsewhere = document.createElement("input");
-    document.body.append(elsewhere);
-    focusSoon("panel-title");
-    vi.advanceTimersByTime(0);
+    elsewhere.id = "elsewhere";
+    const change = document.createElement("button");
+    change.id = "change";
+    document.body.append(elsewhere, change);
+    focusSoon("change");
 
-    elsewhere.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+    elsewhere.dispatchEvent(new Event(moving, { bubbles: true }));
     elsewhere.focus();
-    vi.advanceTimersByTime(framesTime);
-    const title = document.createElement("h2");
-    title.id = "panel-title";
-    title.tabIndex = -1;
-    document.body.append(title);
     vi.runAllTimers();
 
-    expect(document.activeElement).toBe(elsewhere);
+    expect(document.activeElement?.id).toBe(focused);
+  });
+
+  it("gives way to the press that made it, such as on another value's pencil, leaving an editor open", () => {
+    vi.useFakeTimers();
+    const pencil = document.createElement("button");
+    pencil.id = "pencil";
+    const other = document.createElement("button");
+    document.body.append(pencil, other);
+    other.dispatchEvent(new Event("pointerdown", { bubbles: true }));
+
+    // The editor is left, so focus goes back to its pencil, as the press goes on.
+    focusSoon("pencil");
+    other.focus();
+    other.dispatchEvent(new Event("pointerup", { bubbles: true }));
+    vi.runAllTimers();
+
+    expect(document.activeElement).toBe(other);
+  });
+
+  it("keeps waiting after a key pressed before it first looks, for a control drawn later", () => {
+    vi.useFakeTimers();
+    focusSoon("change");
+    document.dispatchEvent(new Event("keydown"));
+    vi.advanceTimersByTime(framesTime);
+
+    const change = document.createElement("button");
+    change.id = "change";
+    document.body.append(change);
+    vi.runAllTimers();
+
+    expect(document.activeElement).toBe(change);
   });
 
   it("keeps waiting while focus moves by itself, such as back to a menu's button", () => {
