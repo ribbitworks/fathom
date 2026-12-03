@@ -157,6 +157,26 @@ describe("publishing a private change to a feature's links", () => {
   });
 });
 
+describe("publishing a feature's private removal", () => {
+  it("publishes with a change to another feature", async () => {
+    const removed = await liveFeature();
+    const renamed = await liveFeature();
+    const removal = await test.request(
+      planner.cookie,
+      "DELETE",
+      `/api/features/${removed.id}`,
+      undefined,
+      { publish: false },
+    );
+    expect(removal.statusCode, removal.body).toBe(200);
+    await changedPrivately(renamed.id, { name: unique("Fictional Renamed") });
+
+    const response = await publishing();
+
+    expect(response.statusCode, response.body).toBe(200);
+  });
+});
+
 describe("publishing a private proposal", () => {
   it("publishes a new one, its status from Proposals' list", async () => {
     const created = await test.request(
