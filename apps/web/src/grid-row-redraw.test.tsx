@@ -57,6 +57,8 @@ const tableOf = (
   table: RecordTable<Gadget, GadgetChange, GadgetChange>,
   given: ReturnType<typeof actions>,
   panels: readonly SidePanel[] = [],
+  // Given as a page drawing again gives them: new, but alike.
+  alike = false,
 ) => (
   // Drawn as the app draws, each change made twice in development.
   <StrictMode>
@@ -65,12 +67,12 @@ const tableOf = (
         records={records}
         table={table}
         fields={fields}
-        order={noOrder}
+        order={alike ? [] : noOrder}
         lists={lists}
         canEdit
-        approves={noApprovals}
+        approves={alike ? [] : noApprovals}
         canEditColumns={false}
-        view={emptyView}
+        view={alike ? { ...emptyView } : emptyView}
         onView={noop}
         actions={given}
         panels={panels}
@@ -208,5 +210,39 @@ describe("drawing the shared table again", () => {
 
     // Then no row is drawn again
     expect(drawnIds()).toEqual([]);
+  });
+
+  it("draws no row again when the page gives new but alike actions, view and empty lists", () => {
+    // Given a long table, drawn once
+    const { drawn, drawnIds, table } = countingTable();
+    const { rerender } = render(tableOf(gadgets, table, actions()));
+    expect(drawn).toHaveBeenCalled();
+    drawn.mockClear();
+
+    // When the page draws it again, making each of them anew
+    rerender(tableOf(gadgets, table, actions(), [], true));
+
+    // Then no row is drawn again
+    expect(drawnIds()).toEqual([]);
+  });
+
+  it("has a row kept from before call the page's latest handler", async () => {
+    // Given a long table, drawn again with a new handler for saving a change
+    const { drawn, table } = countingTable();
+    const first = vi.fn();
+    const latest = vi.fn();
+    const { rerender } = render(
+      tableOf(gadgets, table, actions({ update: first })),
+    );
+    rerender(tableOf(gadgets, table, actions({ update: latest }), [], true));
+    drawn.mockClear();
+
+    // When a name is typed into a row kept from before, and saved
+    focusCell("cell-g3-name");
+    await userEvent.keyboard("Gizmo{Enter}");
+
+    // Then the latest handler saves it
+    expect(latest).toHaveBeenCalled();
+    expect(first).not.toHaveBeenCalled();
   });
 });

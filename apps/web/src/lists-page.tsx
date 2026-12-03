@@ -108,8 +108,6 @@ const kindOptionId = (kind: ListKind) => `${kindName}-${kind}`;
 
 // Kept from one drawing to the next, so the table can tell it is unchanged.
 const noFields: [] = [];
-const noLists: [] = [];
-const noApprovals: readonly DecidedKind[] = [];
 const noneRead: List[] = [];
 
 export function ListsPage({
@@ -639,13 +637,13 @@ export function ListsPage({
         <RecordGrid
           records={rows}
           table={table}
-          fields={noFields}
+          fields={[]}
           order={listColumnOrder}
-          lists={noLists}
+          lists={[]}
           canEdit={canEdit}
           canAdd={false}
           canEditDrafts={(row) => canEdit && !unchangeable.has(row.id)}
-          approves={canApprove ? approves : noApprovals}
+          approves={canApprove ? approves : []}
           decidedBy={decidedBy}
           canEditColumns={false}
           actions={{
@@ -675,7 +673,7 @@ export function ListsPage({
               draftActions.resubmit({ kind: "list", list: row.original });
             },
           }}
-          view={view}
+          view={steadyView}
           onView={onView}
           saved={views.saved}
           panels={panels}

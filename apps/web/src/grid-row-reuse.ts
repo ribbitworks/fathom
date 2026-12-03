@@ -59,7 +59,8 @@ function inputsOf(
       .filter(([key]) => key !== selectedKey)
       .map(([key, value]): [string, unknown] => [`sources.${key}`, value]),
     ...Object.entries(state).filter(([key]) => key !== menuKey),
-  ].filter(([, value]) => typeof value !== "function");
+    // Neither a handler nor a prop not given, which a handler given in its place doesn't change.
+  ].filter(([, value]) => typeof value !== "function" && value !== undefined);
   return {
     others: new Map(entries.filter(([key]) => !editKeys.has(key))),
     edit: new Map(entries.filter(([key]) => editKeys.has(key))),
