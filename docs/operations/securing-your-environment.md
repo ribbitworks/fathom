@@ -58,7 +58,7 @@ On Windows Server, run Fathom in a Linux virtual machine instead, and secure it 
 
 ## Updates
 
-- **Run the latest release:** Each release's images are scanned before they're published, and a server runs only those, never images built on it. Update to each new release as it comes out, as [Installing Fathom § Stopping and Updating](installing-fathom.md#stopping-and-updating) sets out.
+- **Run the latest release:** Each release's images are scanned before they're published, and a server runs only those, never images built on it, unless you choose [pgBackRest](backing-up-fathom.md#setting-up-pgbackrest) for backups. Update to each new release as it comes out, as [Installing Fathom § Stopping and Updating](installing-fathom.md#stopping-and-updating) sets out.
 
 ## What Leaves Fathom
 

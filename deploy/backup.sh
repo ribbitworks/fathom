@@ -152,10 +152,10 @@ back_up_to_pgbackrest() {
   info "Backed up Fathom, and copied the repository to $FATHOM_BACKUP_REMOTE/pgbackrest"
 }
 
-# What the host no longer holds is moved aside, so a host with a new or empty repository can't delete
-# the storage's backups.
+# What a copy replaces or removes is moved aside, to a folder of its own, so a host with a new or empty
+# repository can't destroy the storage's backups, or the file holding their key.
 copy_pgbackrest() {
-  rclone sync --backup-dir "$FATHOM_BACKUP_REMOTE/pgbackrest-removed" pgbackrest/repo \
+  rclone sync --backup-dir "$FATHOM_BACKUP_REMOTE/pgbackrest-removed/$(date -u +%Y%m%dT%H%M%SZ)" pgbackrest/repo \
     "$FATHOM_BACKUP_REMOTE/pgbackrest"
 }
 

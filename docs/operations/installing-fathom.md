@@ -14,7 +14,7 @@ How to install Fathom on a host, through to the first Administrator's sign-in, f
 
 ## Steps
 
-The host holds only the release's two settings files, and its backup script once [backups are set up](backing-up-fathom.md), never Fathom's source, so it can't build an image: it runs only the release's published images.
+The host holds only the release's two settings files, and its backup script once [backups are set up](backing-up-fathom.md), never Fathom's source, so it can't build an image: it runs only the release's published images, unless you choose [pgBackRest](backing-up-fathom.md#setting-up-pgbackrest) for backups.
 
 1. Make a folder for Fathom, and one in it for the secrets, that only this account can open, such as `/srv/fathom` and `/srv/fathom/secrets`. Making a folder under `/srv` needs `sudo`, so give it to this account as it is made:
 
