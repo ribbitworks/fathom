@@ -13,6 +13,7 @@ import {
 } from "@fathom/db";
 import {
   draftKey,
+  seesField,
   type Unpublished,
   type UnpublishedPublish,
   type UnpublishedPublished,
@@ -25,6 +26,7 @@ import { keepOverTeamsPublished } from "./feature-team-dropped.ts";
 import { openChangeSets } from "./draft-makers.ts";
 import { latestFirst } from "./history-order.ts";
 import { lockDrafts } from "./drafts.ts";
+import { carryDated } from "./feature-team-later.ts";
 import { removeEmptyOrders } from "./lists.ts";
 import { editsDraft } from "./draft-editors.ts";
 import {
@@ -49,6 +51,7 @@ import {
 } from "./private-versions.ts";
 import { withValuesKept } from "./private-conflict-answers.ts";
 import { refuseMisfits } from "./publish-checks.ts";
+import { readToday } from "./settings.ts";
 import {
   discardPrivateOfGone,
   publishedDraftsOf,
@@ -187,12 +190,20 @@ export async function publishUnpublished(
   return database.transaction(async (transaction) => {
     await lockDrafts(transaction);
     const userId = actor.user.id;
-    const going = await readGoing(
-      transaction,
-      userId,
-      chosen?.drafts,
-      "publish",
-    );
+    const readingGoing = () =>
+      readGoing(transaction, userId, chosen?.drafts, "publish");
+    let going = await readingGoing();
+    if (!seesField(actor, "featureTeamDates")) {
+      await carryDated(
+        transaction,
+        userId,
+        going.rows
+          .filter(({ recordType }) => recordType === "feature-team")
+          .map(({ recordId }) => recordId),
+        await readToday(transaction),
+      );
+      going = await readingGoing();
+    }
     const { rows, left } = await publishableBy(
       transaction,
       actor,

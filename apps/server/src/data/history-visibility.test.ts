@@ -122,6 +122,7 @@ const saved = (field: string, draft: boolean): StoredChange => ({
   draft,
   keepsDraft: false,
   takesBack: null,
+  peopleDays: null,
 });
 
 const fieldsOf = (changes: readonly StoredChange[]) =>

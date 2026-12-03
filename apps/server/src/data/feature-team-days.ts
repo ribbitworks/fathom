@@ -10,7 +10,7 @@ import {
   inChunks,
   type Reader,
 } from "@fathom/db";
-import { editsField, mayDateChange } from "@fathom/shared";
+import { editsField, mayDateChange, seesField } from "@fathom/shared";
 import { and, eq, inArray, or } from "drizzle-orm";
 import { type Actor, requireView } from "../access.ts";
 import { BadRequestError, ForbiddenError } from "../errors.ts";
@@ -60,11 +60,13 @@ export function fromDay(
   return from;
 }
 
-// Refuses a day for a change of a team's lead unless it is after the team's latest such change.
+// Refuses a day for a change of a team's lead unless it is after the team's latest such change, of
+// those the actor is told of: those still to come only where they see people's days.
 export async function refuseLeadDayOutOfOrder(
   reader: Reader,
+  actor: Actor,
   teamId: string,
-  from: string,
+  { from, today }: { from: string; today: string },
 ): Promise<void> {
   const records = await reader
     .select({ fromDate: featureTeamLeads.fromDate })
@@ -73,7 +75,9 @@ export async function refuseLeadDayOutOfOrder(
   refuseWith(
     leadDayRefusal(
       from,
-      records.map(({ fromDate }) => fromDate),
+      records
+        .map(({ fromDate }) => fromDate)
+        .filter((day) => seesField(actor, "featureTeamDates") || day <= today),
     ),
   );
 }

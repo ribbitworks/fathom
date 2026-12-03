@@ -12,6 +12,7 @@ import {
   type Database,
   databaseCodes,
   hasDatabaseCode,
+  type PeopleDays,
   recordChanges as recordChangeSet,
 } from "@fathom/db";
 import type {
@@ -68,6 +69,8 @@ export interface Change {
   keepsDraft?: boolean;
   // The change this one takes back, for a private change given up.
   takesBack?: number;
+  // The days a change to a feature team's members or lead gives people.
+  peopleDays?: PeopleDays | null;
 }
 
 // The change set a change was saved in, which undoing it names; null when nothing changed.

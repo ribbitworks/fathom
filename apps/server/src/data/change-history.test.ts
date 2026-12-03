@@ -30,6 +30,7 @@ const change = (
     draft: true,
     keepsDraft: false,
     takesBack: null,
+    peopleDays: null,
   },
   tier: "general",
 });

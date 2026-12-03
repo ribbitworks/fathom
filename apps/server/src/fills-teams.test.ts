@@ -268,7 +268,7 @@ describe("filling a planned hire on feature teams", () => {
     }
   });
 
-  it("shows a reader without Personal details no day and no person not yet started in the history", async () => {
+  it("tells a reader without Personal details nothing in the history of a fill from a later day", async () => {
     const hire = await openHire();
     await hireOnLedTeam(hire);
     await filledByNewPerson(hire);
@@ -277,15 +277,8 @@ describe("filling a planned hire on feature teams", () => {
       await decide("approval", hire),
     );
 
-    const record = await teamRecord(changeSetId, planner);
-    expect(record).toBeDefined();
-    expect(
-      String(record?.fields.find(({ field }) => field === "members")?.oldValue),
-    ).toContain("Fictional Planned Hire");
-    expect(record?.fields.map(({ field }) => field)).not.toContain(
-      "memberFrom",
-    );
-    expect(JSON.stringify(record)).not.toContain("Fictional Starter");
+    expect(await teamRecord(changeSetId)).toBeDefined();
+    expect(await teamRecord(changeSetId, planner)).toBeUndefined();
   });
 
   it("refuses approval while a draft of one of the hire's teams waits, adding no person and no records", async () => {

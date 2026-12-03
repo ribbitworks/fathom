@@ -21,6 +21,15 @@ import { sql } from "drizzle-orm";
 import { users, roles } from "./schema-accounts.ts";
 import { fathomSchema } from "./schema-core.ts";
 
+// The days a change to who is on a feature team, or leads it, gives people in its old and new values,
+// by person, where either gives any.
+export interface PeopleDays {
+  old: Record<string, string>;
+  new: Record<string, string>;
+  // For a change of lead, who leads until the day comes, where the change knows.
+  leadUntil?: string | null;
+}
+
 // The change history: every change made to Fathom's data, with its old and new values, grouped into
 // the change sets that were saved together. Who created and last changed a record is read from it.
 // Like the access history, it can only be added to. Changes to drafts are recorded as they are saved,
@@ -96,6 +105,9 @@ export const changes = fathomSchema.table(
     takesBack: bigint("takes_back", { mode: "number" }).references(
       (): AnyPgColumn => changes.id,
     ),
+    // The days a change to a feature team's members or lead gives people, so readers who don't see
+    // the days are told of each person only once theirs comes; null otherwise.
+    peopleDays: jsonb("people_days").$type<PeopleDays>(),
   },
   (table) => [
     index("changes_record_index").on(table.recordType, table.recordId),

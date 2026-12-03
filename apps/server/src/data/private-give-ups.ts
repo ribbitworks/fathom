@@ -48,6 +48,7 @@ async function heldChanges(
         tier: changes.tier,
         oldValue: changes.oldValue,
         newValue: changes.newValue,
+        peopleDays: changes.peopleDays,
       },
       // What decides whether a give-up takes it back.
       facts: {

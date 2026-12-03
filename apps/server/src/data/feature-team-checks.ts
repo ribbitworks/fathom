@@ -101,7 +101,10 @@ export async function checkTeamDraft(
   );
   if (lead === undefined) return;
   if (lead.day !== undefined) {
-    await refuseLeadDayOutOfOrder(transaction, id, lead.day);
+    await refuseLeadDayOutOfOrder(transaction, actor, id, {
+      from: lead.day,
+      today,
+    });
   }
   if (lead.id === null) return;
   await refuseLeadOffTeam(

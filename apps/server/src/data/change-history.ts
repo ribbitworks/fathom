@@ -22,6 +22,7 @@ import {
   recordSearchText,
   searchWords,
   seesEmployment,
+  seesField,
   opensWith,
   pageNeeds,
   type Tier,
@@ -42,6 +43,7 @@ import { rulesOf } from "./change-set-kinds.ts";
 import { seenSets } from "./gone-sets.ts";
 import { changesOnlyHidden } from "./linked-people.ts";
 import { hiddenPeople } from "./listed-people.ts";
+import { changeAsToday } from "./feature-team-later.ts";
 import { readToday } from "./settings.ts";
 import { personTier } from "./person-fields.ts";
 import { columnsWithAdded } from "./added-columns.ts";
@@ -177,12 +179,32 @@ interface Named {
   seesPersonal: boolean;
 }
 
-async function namedRows(
+// Each change given as the actor is told of it, left out where they are told of nothing: to those who
+// don't see feature team dates, nobody joins, leaves or leads a team before their day.
+async function asToldTo(
   database: HistoryReader,
   actor: Actor,
   rows: readonly StoredChange[],
+): Promise<Map<StoredChange, StoredChange>> {
+  if (seesField(actor, "featureTeamDates")) {
+    return new Map(rows.map((row) => [row, row]));
+  }
+  const today = await readToday(database);
+  return new Map(
+    rows.flatMap((row) => {
+      const told = changeAsToday(row, today);
+      return told === undefined ? [] : [[row, told] as const];
+    }),
+  );
+}
+
+async function namedRows(
+  database: HistoryReader,
+  actor: Actor,
+  made: readonly StoredChange[],
   tierNow: (field: string) => Tier,
 ): Promise<Named> {
+  const rows = [...(await asToldTo(database, actor, made)).values()];
   const rejected = await readRejected(database, rows);
   const judged = [...rows, ...[...rejected.values()].flat()];
   const facts = await readFacts(database, actor, [
@@ -274,23 +296,26 @@ export async function shownChanges(
   tables: ReadonlyMap<string, ColumnTable>,
 ): Promise<Map<StoredChange, ChangedField | undefined>> {
   const tierNow = personTier(await columnsWithAdded(database, undefined));
-  const named = await namedRows(
+  const told = await asToldTo(
     database,
     actor,
     rows.filter(showsChange(actor, tables)),
-    tierNow,
   );
+  const named = await namedRows(database, actor, [...told.values()], tierNow);
   const valueName = valueNamer(
     named.names,
     named.hidden,
     named.seesPersonal,
     actor,
   );
+  const visible = new Set(named.visible.map(({ row }) => row));
   return new Map(
-    named.visible.map(({ row }) => [
-      row,
-      changedField(row, named.names, valueName(row)),
-    ]),
+    [...told]
+      .filter(([, row]) => visible.has(row))
+      .map(([change, row]) => [
+        change,
+        changedField(row, named.names, valueName(row)),
+      ]),
   );
 }
 
