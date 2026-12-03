@@ -6,14 +6,16 @@
 
 import type { RecordDraft, RecordRef } from "@fathom/shared";
 
-// What decisions need of a record's draft, whatever its live values hold.
-type NodeDraft = Omit<RecordDraft, "live"> & { live: object };
+// A record's draft, whatever its live values hold.
+export type AnyRecordDraft = Omit<RecordDraft, "live"> & {
+  live: Readonly<Record<string, unknown>>;
+};
 
 export interface RecordNode {
   ref: RecordRef;
   // The record as the Drafts page names it, such as "the schedule Platform".
   subject: string;
-  draft: NodeDraft | undefined;
+  draft: AnyRecordDraft | undefined;
   // The choices in the columns added to its table, by column, for a kind that has them, such as a
   // feature.
   values?: Readonly<Record<string, readonly string[]>> | undefined;
@@ -23,7 +25,7 @@ export const recordNode = (
   type: RecordRef["type"],
   record: {
     id: string;
-    draft?: NodeDraft | undefined;
+    draft?: AnyRecordDraft | undefined;
     values?: Readonly<Record<string, readonly string[]>> | undefined;
   },
   subject: string,

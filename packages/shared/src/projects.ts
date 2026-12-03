@@ -13,10 +13,15 @@ import {
 } from "./features.ts";
 import { plannedColumnValues } from "./column-values.ts";
 import { listSchema, meaningSchema } from "./lists.ts";
-import { draftsAtOnce, type Removable, withoutRemovals } from "./drafts.ts";
+import {
+  draftsAtOnce,
+  type RecordType,
+  type Removable,
+  withoutRemovals,
+} from "./drafts.ts";
 import { addressProblem, linkLengths, webAddress } from "./links.ts";
 import { paletteColourSchema } from "./palette.ts";
-import type { PlanTable } from "./column-tables.ts";
+import type { PlanTable, RecordTable } from "./column-tables.ts";
 import { changeSetIdSchema, fieldSchema } from "./people.ts";
 import {
   optionalText,
@@ -269,15 +274,17 @@ export const planColumnsOf = {
   milestones: "milestoneColumns",
 } as const satisfies Record<PlanTable, keyof ProjectPlan>;
 
-// The kind of record each of the plan's tables holds, which alone holds its added columns' values.
-export const planTableRecordKinds = {
+// The kind of record each table other than People holds, which alone holds its added columns' values.
+export const tableRecordKinds = {
   features: "feature",
   activities: "activity",
   proposals: "proposal",
   projects: "project",
   customers: "customer",
   milestones: "milestone",
-} as const satisfies Record<PlanTable, keyof PlanAddingRequests>;
+  releases: "release",
+  schedules: "release-stream",
+} as const satisfies Record<RecordTable, RecordType>;
 
 // The part of the plan holding the columns added to its tables.
 export type PlanColumnsHeld = Pick<

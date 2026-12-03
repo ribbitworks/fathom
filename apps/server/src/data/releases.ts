@@ -7,16 +7,21 @@
 import type { Database, Reader } from "@fathom/db";
 import type {
   CycleLengthRequest,
+  ColumnValuesRequest,
   CyclePatternRequest,
+  ReleaseAdding,
   ReleaseRequest,
   ReleaseStream,
-  ReleaseStreamRequest,
+  ReleaseStreamAdding,
+  ReleaseStreams,
   RecordType,
 } from "@fathom/shared";
+import { seesColumnTable } from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import type { Actor } from "../access.ts";
 import { ConflictError, NotFoundError } from "../errors.ts";
-import type { Saved } from "./changes.ts";
+import type { Saved, Transaction } from "./changes.ts";
+import { readColumnsState } from "./column-state.ts";
 import { cycleLengthChange } from "./cycle-length-change.ts";
 import type { Recorded } from "./draft-records.ts";
 import { addedOnly, type RecordsState } from "./record-state.ts";
@@ -28,30 +33,50 @@ import {
 } from "./record-drafting.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
 import { everything } from "./draft-makers.ts";
+import { columnReads, columnValuesAsked } from "./planning-records.ts";
+import { columnsOutOf, noColumns } from "./project-reads.ts";
 import { readRecordMakers } from "./record-makers.ts";
 import { releaseKinds } from "./release-kinds.ts";
 import { keptNote, readRecordsState } from "./records.ts";
 import { streamAsSeen, streamOut, streamsOut } from "./release-stream-view.ts";
 import { readToday } from "./settings.ts";
+import { fieldOfValue } from "./values.ts";
 
 // The makers of the drafts of streams, patterns and releases, the only records a stream shows.
 const streamMakers = (reader: Reader, state: RecordsState, viewer: Actor) =>
   readRecordMakers(reader, state, viewer, everything, releaseKinds);
 
-// Every stream as the viewer sees it, with its patterns, cycles, and releases.
+export type StreamRecords = Omit<
+  ReleaseStreams,
+  "canEditStreams" | "canEditReleases"
+>;
+
+// Every stream as the viewer sees it, with its patterns, cycles, and releases, and the columns added
+// to Schedules, and to Releases for those who see releases.
 export async function readReleaseStreams(
   database: Database,
   viewer: Actor,
-): Promise<ReleaseStream[]> {
+): Promise<StreamRecords> {
   // Read as of one moment, so an approval saved meanwhile is seen whole or not at all.
   return database.transaction(
     async (transaction) => {
       const state = await readRecordsState(transaction, viewer.user.id);
-      return streamsOut(
-        state,
-        await streamMakers(transaction, state, viewer),
-        await readToday(transaction),
-      ).map(streamAsSeen(viewer));
+      const columnsOf = columnsOutOf(
+        transaction,
+        viewer,
+        await readColumnsState(transaction, viewer.user.id),
+      );
+      return {
+        streams: streamsOut(
+          state,
+          await streamMakers(transaction, state, viewer),
+          await readToday(transaction),
+        ).map(streamAsSeen(viewer)),
+        releaseColumns: seesColumnTable(viewer.permissions, "releases")
+          ? await columnsOf("releases")
+          : noColumns,
+        scheduleColumns: await columnsOf("schedules"),
+      };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
@@ -64,7 +89,7 @@ async function changingStream(
   editor: Actor,
   streamId: string,
   change: (
-    transaction: Parameters<Parameters<typeof drafting>[2]>[0],
+    transaction: Transaction,
     state: RecordsState,
   ) => Promise<string | null>,
 ): Promise<Saved<ReleaseStream>> {
@@ -85,15 +110,40 @@ async function changingStream(
   });
 }
 
+// A schedule's or release's values in added columns, as a request makes them, from the version shown,
+// if any.
+const valuesAsked = async (
+  transaction: Transaction,
+  maker: Actor,
+  table: "releases" | "schedules",
+  request: ColumnValuesRequest,
+  current?: Recorded,
+): Promise<Recorded> =>
+  columnValuesAsked(
+    await columnReads(transaction, maker, table, [request]),
+    request,
+    current,
+    current,
+  );
+
+// A record with its values in added columns replaced by those given, kept as it is otherwise.
+export const withValues = (record: Recorded, values: Recorded): Recorded => ({
+  ...Object.fromEntries(
+    Object.entries(record).filter(([field]) => fieldOfValue(field) === null),
+  ),
+  ...values,
+});
+
 // Drafts a schedule, which keeps going until given a last day.
 export async function createStream(
   database: Database,
   maker: Actor,
-  request: ReleaseStreamRequest,
+  request: ReleaseStreamAdding,
 ): Promise<Saved<ReleaseStream>> {
   const id = randomUUID();
-  return changingStream(database, maker, id, (transaction, state) =>
+  return changingStream(database, maker, id, async (transaction, state) =>
     saveRecordDraft(transaction, maker, state, "release-stream", id, {
+      ...(await valuesAsked(transaction, maker, "schedules", request)),
       name: request.name,
       retired: false,
       endsOn: null,
@@ -113,6 +163,29 @@ export async function updateStream(
       ...stream,
       ...change,
     });
+  });
+}
+
+// Drafts a schedule's values in added columns, each column named replaced.
+export async function changeStreamValues(
+  database: Database,
+  maker: Actor,
+  id: string,
+  request: ColumnValuesRequest,
+): Promise<Saved<ReleaseStream>> {
+  return changingStream(database, maker, id, async (transaction, state) => {
+    const stream = changeableRecord(state, "release-stream", id);
+    return saveRecordDraft(
+      transaction,
+      maker,
+      state,
+      "release-stream",
+      id,
+      withValues(
+        stream,
+        await valuesAsked(transaction, maker, "schedules", request, stream),
+      ),
+    );
   });
 }
 
@@ -178,23 +251,36 @@ export async function addToStream(
   streamId: string,
   added:
     | { type: "cycle-pattern"; request: CyclePatternRequest }
-    | { type: "release"; request: ReleaseRequest },
+    | { type: "release"; request: ReleaseAdding },
 ): Promise<Saved<ReleaseStream>> {
   // Saving refuses a stream that does not exist, as it does any link to a record.
-  return changingStream(database, maker, streamId, (transaction, state) => {
-    const record =
-      added.type === "cycle-pattern"
-        ? patternRecord(streamId, added.request)
-        : releaseRecord(streamId, added.request);
-    return saveRecordDraft(
-      transaction,
-      maker,
-      state,
-      added.type,
-      randomUUID(),
-      record,
-    );
-  });
+  return changingStream(
+    database,
+    maker,
+    streamId,
+    async (transaction, state) => {
+      const record =
+        added.type === "cycle-pattern"
+          ? patternRecord(streamId, added.request)
+          : {
+              ...(await valuesAsked(
+                transaction,
+                maker,
+                "releases",
+                added.request,
+              )),
+              ...releaseRecord(streamId, added.request),
+            };
+      return saveRecordDraft(
+        transaction,
+        maker,
+        state,
+        added.type,
+        randomUUID(),
+        record,
+      );
+    },
+  );
 }
 
 // Drafts a change to a pattern or release of a stream, keeping what the request does not hold, such
@@ -246,6 +332,35 @@ export async function changeReleaseNote(
       notedRelease(release, kept),
     );
   });
+}
+
+// Drafts a release's values in added columns, each column named replaced.
+export async function changeReleaseValues(
+  database: Database,
+  maker: Actor,
+  streamId: string,
+  id: string,
+  request: ColumnValuesRequest,
+): Promise<Saved<ReleaseStream>> {
+  return changingStream(
+    database,
+    maker,
+    streamId,
+    async (transaction, state) => {
+      const release = inStreamRecord(state, "release", streamId, id);
+      return saveRecordDraft(
+        transaction,
+        maker,
+        state,
+        "release",
+        id,
+        withValues(
+          release,
+          await valuesAsked(transaction, maker, "releases", request, release),
+        ),
+      );
+    },
+  );
 }
 
 // Drafts removing a pattern or release of a stream; removing one only drafted to be added discards

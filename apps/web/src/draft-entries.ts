@@ -29,9 +29,9 @@ import {
   type PlanChoices,
   type PlanningSettingsShown,
   type ProjectPlan,
-  type RecordDraft,
   type RecordType,
   type ReleaseStream,
+  type ReleaseStreams,
 } from "@fathom/shared";
 import { addedClass, describeField, describeValue } from "./changes.ts";
 import { fieldPhrase, personDraftFields } from "./draft-details.tsx";
@@ -52,18 +52,17 @@ import {
 } from "./planning-settings.ts";
 import { planDraftFields } from "./project-grids.tsx";
 import {
-  allPlanColumns,
   listedPlanRecords,
   planColumnsByTable,
   planNodes,
   tableChoices,
 } from "./projects.ts";
-import { recordKey } from "./record-drafts.ts";
+import { type AnyRecordDraft, recordKey } from "./record-drafts.ts";
 import {
   allocationNode,
   draftedAllocations,
 } from "./allocation-draft-words.ts";
-import { recordNodes, shownColour } from "./releases.ts";
+import { columnsWithReleases, recordNodes, shownColour } from "./releases.ts";
 import { formatDay } from "./day-formats.ts";
 
 interface Drafted {
@@ -399,12 +398,18 @@ function personEntries(
 }
 
 // Every draft of a release stream, a change of its cycles, or a release, as entries.
-function recordEntries(streams: readonly ReleaseStream[]): Entry[] {
+function recordEntries(releases: ReleaseStreams): Entry[] {
+  // An added column's value isn't described, as the plan's other records' aren't.
+  const added = new Set(
+    columnsWithReleases(releases).flatMap(({ columns }) =>
+      columns.fields.map(({ id }) => id),
+    ),
+  );
   const of = (
     type: RecordType,
     record: {
       id: string;
-      draft?: RecordDraft | undefined;
+      draft?: AnyRecordDraft | undefined;
     },
     now: Record<string, unknown>,
     name: string,
@@ -419,7 +424,16 @@ function recordEntries(streams: readonly ReleaseStream[]): Entry[] {
             record.draft,
             type,
             name,
-            configFields(record.draft, now, type),
+            configFields(
+              {
+                ...record.draft,
+                changed: record.draft.changed.filter(
+                  (field) => !added.has(field),
+                ),
+              },
+              now,
+              type,
+            ),
             { kind: "record", ref: { type, id: record.id } },
             place,
           ),
@@ -428,7 +442,7 @@ function recordEntries(streams: readonly ReleaseStream[]): Entry[] {
     kind: "schedule",
     keyNumber: stream.keyNumber,
   });
-  return streams.flatMap((stream) => [
+  return releases.streams.flatMap((stream) => [
     ...of("release-stream", stream, stream, stream.name, onSchedules(stream)),
     ...stream.patterns.flatMap((pattern) =>
       of(
@@ -619,7 +633,7 @@ function planEntries(
 export interface DraftReads {
   people: PeopleData | undefined;
   lists: List[] | undefined;
-  streams: ReleaseStream[] | undefined;
+  releases: ReleaseStreams | undefined;
   plan: ProjectPlan | undefined;
   choices: PlanChoices | undefined;
   settings: PlanningSettingsShown | undefined;
@@ -639,12 +653,18 @@ export interface DraftedData {
 
 const noPeople: PeopleData = { people: [], fields: [], order: [] };
 
+// The columns added to every table other than People that was read.
+const columnsRead = ({ plan, releases }: DraftReads) => [
+  ...(plan === undefined ? [] : planColumnsByTable(plan)),
+  ...(releases === undefined ? [] : columnsWithReleases(releases)),
+];
+
 // Every draft read, newest first.
 export function entriesOf(read: DraftReads): Entry[] {
   const peopleData = read.people ?? noPeople;
   const listsData = read.lists ?? [];
-  const streams = read.streams ?? [];
-  const { plan: planData, settings: settingsData } = read;
+  const { plan: planData, settings: settingsData, releases } = read;
+  const streams = releases?.streams ?? [];
   return [
     ...personEntries(
       peopleData,
@@ -653,22 +673,20 @@ export function entriesOf(read: DraftReads): Entry[] {
     ),
     ...columnEntries(peopleData, listsData),
     ...listEntries(listsData),
-    ...recordEntries(streams),
+    ...(releases === undefined ? [] : recordEntries(releases)),
     ...(read.teams === undefined || read.chartPeople === undefined
       ? []
       : teamEntries(read.teams, read.chartPeople)),
-    ...(planData === undefined
-      ? []
-      : planColumnsByTable(planData).flatMap(({ table, columns }) =>
-          columnEntries(
-            columns,
-            columns.lists,
-            // The table is always one of the fixed tables.
-            // eslint-disable-next-line security/detect-object-injection
-            (name) => `${name} on ${columnTablePolicies[table].name}`,
-            table,
-          ),
-        )),
+    ...columnsRead(read).flatMap(({ table, columns }) =>
+      columnEntries(
+        columns,
+        columns.lists,
+        // The table is always one of the fixed tables.
+        // eslint-disable-next-line security/detect-object-injection
+        (name) => `${name} on ${columnTablePolicies[table].name}`,
+        table,
+      ),
+    ),
     ...(planData === undefined || read.choices === undefined
       ? []
       : planEntries(planData, read.choices, streams)),
@@ -684,7 +702,7 @@ export function entriesOf(read: DraftReads): Entry[] {
 // What deciding the drafts read checks them against.
 export function draftedOf(read: DraftReads): DraftedData {
   const peopleData = read.people ?? noPeople;
-  const streams = read.streams ?? [];
+  const streams = read.releases?.streams ?? [];
   const planData = read.plan;
   const lists = read.lists ?? [];
   return {
@@ -692,7 +710,7 @@ export function draftedOf(read: DraftReads): DraftedData {
     columns: {
       fields: [
         ...peopleData.fields,
-        ...(planData === undefined ? [] : allPlanColumns(planData).fields),
+        ...columnsRead(read).flatMap(({ columns }) => columns.fields),
       ],
       people: peopleData.people,
       records: [

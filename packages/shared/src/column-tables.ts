@@ -12,14 +12,22 @@ export const columnTables = [
   "projects",
   "customers",
   "milestones",
+  "releases",
+  "schedules",
 ] as const;
 
 export type ColumnTable = (typeof columnTables)[number];
 
-export type PlanTable = Exclude<ColumnTable, "people">;
+// The tables whose columns only their own kind of record holds values in: every one but People.
+export type RecordTable = Exclude<ColumnTable, "people">;
+
+// Those of them the plan is sent with, unlike Releases and Schedules, which are sent with each other.
+export type PlanTable = Exclude<RecordTable, "releases" | "schedules">;
+
+const sentApart: readonly ColumnTable[] = ["people", "releases", "schedules"];
 
 export const planTables = columnTables.filter(
-  (table): table is PlanTable => table !== "people",
+  (table): table is PlanTable => !sentApart.includes(table),
 );
 
 export const columnTableSchema = z.enum(columnTables);

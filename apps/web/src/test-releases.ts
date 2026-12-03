@@ -10,6 +10,7 @@ import type {
   ReleaseStream,
   ReleaseStreams,
 } from "@fathom/shared";
+import { noPlanColumns } from "./test-support.tsx";
 
 export const streamId = "10000000-0000-4000-8000-000000000001";
 export const minorsId = "10000000-0000-4000-8000-000000000002";
@@ -34,6 +35,8 @@ export const fictionalRelease = (fields: Partial<Release> = {}): Release => ({
   shipsOn: null,
   colour: null,
   note: null,
+  values: {},
+  links: {},
   ...fields,
 });
 
@@ -74,6 +77,8 @@ export const fictionalStream = (
   patterns: [fictionalPattern()],
   cycles: quarters(4),
   releases: [],
+  values: {},
+  links: {},
   ...fields,
 });
 
@@ -85,14 +90,14 @@ export const fictionalMinors = (
 export const streamsAnswer =
   (
     streams: ReleaseStream[],
-    can: Partial<
-      Pick<ReleaseStreams, "canEditStreams" | "canEditReleases">
-    > = {},
+    rest: Partial<Omit<ReleaseStreams, "streams">> = {},
   ) =>
   () =>
     Response.json({
       streams,
+      releaseColumns: noPlanColumns,
+      scheduleColumns: noPlanColumns,
       canEditStreams: false,
       canEditReleases: false,
-      ...can,
+      ...rest,
     } satisfies ReleaseStreams);

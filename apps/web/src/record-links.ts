@@ -25,7 +25,7 @@ type RecordAddress =
   | {
       to: "/releases/{-$streamId}";
       params: { streamId: undefined };
-      search: { tab?: "schedules"; open: string };
+      search: { tab?: "schedules"; open?: string };
     }
   | { to: "/people"; search: { open: string | undefined } }
   | { to: "/org-chart"; search: { teams: "feature"; featureTeam: string } }
@@ -46,6 +46,11 @@ export const privatePagePath = ({ kind, id, pageId }: FoundPrivateRecord) =>
     ? `/mine/${pageId}`
     : `/mine/${pageId}?${new URLSearchParams({ open: id }).toString()}`;
 
+const releasesAddress = {
+  to: "/releases/{-$streamId}",
+  params: { streamId: undefined },
+} as const;
+
 // The page each table's added columns open on, the column shown, on the table's tab of Projects where
 // it has one.
 const columnPages: Record<ColumnTable, (id: string) => RecordAddress> = {
@@ -65,6 +70,9 @@ const columnPages: Record<ColumnTable, (id: string) => RecordAddress> = {
     to: "/projects",
     search: { tab: "milestones", column: id },
   }),
+  // The page doesn't show added columns yet, so it can't show one named.
+  releases: () => ({ ...releasesAddress, search: {} }),
+  schedules: () => ({ ...releasesAddress, search: { tab: "schedules" } }),
 };
 
 // A release stream's details on Releases.

@@ -6,8 +6,8 @@
 import {
   capitalized,
   type DraftKind,
-  type PlanTable,
-  planTableRecordKinds,
+  type RecordTable,
+  tableRecordKinds,
   type RecordType,
 } from "@fathom/shared";
 import { type Actor } from "../access.ts";
@@ -76,7 +76,7 @@ interface Checking {
   today: () => Promise<string>;
   // What a table of the plan's records are checked against, read once for each table, for all the
   // records of it published.
-  readsOf: (table: PlanTable) => Promise<ColumnReads>;
+  readsOf: (table: RecordTable) => Promise<ColumnReads>;
 }
 
 // A record of the plan as the user's draft makes it, or undefined for its removal, against the
@@ -106,7 +106,8 @@ const planningCheck = (table: "features" | "activities") =>
     await checkPlanningDraft(await checking.readsOf(table), after, before);
   });
 
-const columnsCheck = (table: "customers" | "milestones") =>
+// A record whose only rules are its table's added columns'.
+const columnsCheck = (table: RecordTable) =>
   whenKept(async ({ checking, after, before }) =>
     checkPlanColumns(await checking.readsOf(table), after, before),
   );
@@ -114,9 +115,9 @@ const columnsCheck = (table: "customers" | "milestones") =>
 // Each kind of the plan's records, by its own rules; every kind must be listed, which the compiler
 // checks.
 const recordChecks: Record<RecordType, RecordCheck> = {
-  "release-stream": noCheck,
+  "release-stream": columnsCheck("schedules"),
   "cycle-pattern": noCheck,
-  release: noCheck,
+  release: columnsCheck("releases"),
   feature: async (draft) => {
     refuseFeatureFieldChanges(draft.checking.actor, draft.before, draft.after);
     await planningCheck("features")(draft);
@@ -422,11 +423,11 @@ const placeOf = (row: Row) => kindOrder.indexOf(row.recordType);
 const draftsOn = (
   versions: Versions,
   rows: readonly Row[],
-  table: PlanTable,
+  table: RecordTable,
 ): { after: Recorded; before: Recorded | undefined }[] => {
   // The table is always one of the plan's.
   // eslint-disable-next-line security/detect-object-injection
-  const kind = planTableRecordKinds[table];
+  const kind = tableRecordKinds[table];
   const { mine, theirs } = versions.records;
   return rows
     .filter((row) => row.recordType === kind)
@@ -448,7 +449,7 @@ export async function refuseMisfits(
   versions: Versions,
   rows: readonly Row[],
 ): Promise<void> {
-  const reads = new Map<PlanTable, Promise<ColumnReads>>();
+  const reads = new Map<RecordTable, Promise<ColumnReads>>();
   let today: Promise<string> | undefined;
   let people: Promise<TableColumns> | undefined;
   const checking: Checking = {

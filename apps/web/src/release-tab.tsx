@@ -3,11 +3,12 @@
 // The Releases page's Releases tab: the table of releases, with a timeline above it, the selected
 // release's details beside it, and its note in a panel of its own.
 
-import type {
-  Asking,
-  DecidedKind,
-  Release,
-  ReleaseStream,
+import {
+  releaseColumnKeys,
+  type Asking,
+  type DecidedKind,
+  type Release,
+  type ReleaseStream,
 } from "@fathom/shared";
 import { Anchor, Menu } from "@mantine/core";
 import {
@@ -41,7 +42,6 @@ import { noRecordActions } from "./record-table.ts";
 import { RecordKey } from "./record-key.tsx";
 import type { ReleasePart } from "./release-dialogs.tsx";
 import {
-  releaseColumnOrder,
   releaseDetailColumns,
   type ReleaseDetailRows,
   releaseDetailRows,
@@ -546,7 +546,7 @@ export function ReleasesTable({
       records={rows}
       table={table}
       fields={[]}
-      order={releaseColumnOrder}
+      order={releaseColumnKeys}
       lists={[]}
       canEdit={canEdit}
       canAdd={false}

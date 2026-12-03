@@ -12,7 +12,7 @@ import {
   type FeatureRequest,
   type MilestoneRequest,
   type PlanAddingRequests,
-  planTableRecordKinds,
+  tableRecordKinds,
   type ProjectRequest,
   type ProposalRequest,
   type RemovalReasonRequest,
@@ -389,7 +389,7 @@ const changingOwned =
     changingPlan(database, maker, async (transaction, state) => {
       // The table is one of the two above.
       // eslint-disable-next-line security/detect-object-injection
-      const type = planTableRecordKinds[table];
+      const type = tableRecordKinds[table];
       const current = changeableRecord(state, type, id);
       const ownerId = await ownerFor(
         transaction,

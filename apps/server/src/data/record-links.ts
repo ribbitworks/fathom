@@ -8,11 +8,14 @@ import {
   type FoundRecord,
   opensWith,
   pageNeeds,
+  type PlanColumns,
   planColumnsIn,
   planTables,
   type RecordKeyKind,
   type RecordLookup,
   recordPage,
+  type RecordTable,
+  type ReleaseStream,
 } from "@fathom/shared";
 import type { Actor } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
@@ -71,12 +74,10 @@ export function createRecordFinders(database: Database): Finders {
   const inStreams =
     (
       kind: RecordKeyKind,
-      recordsOf: (
-        streams: Awaited<ReturnType<typeof seenStreams>>,
-      ) => readonly { id: string }[],
+      recordsOf: (streams: ReleaseStream[]) => readonly { id: string }[],
     ): Finder =>
     async (actor, id) =>
-      among(recordsOf(await seenStreams(database, actor)), id)
+      among(recordsOf((await seenStreams(database, actor)).streams), id)
         ? { kind, id }
         : undefined;
   // People's rows hold planned hires beside people.
@@ -122,11 +123,24 @@ export function createRecordFinders(database: Database): Finders {
         : undefined,
     column: async (actor, id) => {
       const plan = await unlessRefused(async () => seenPlan(database, actor));
-      const onPlan = planTables.find(
-        (table) =>
-          plan !== undefined && among(planColumnsIn(plan, table).fields, id),
+      const schedules = await unlessRefused(async () =>
+        seenStreams(database, actor),
       );
-      if (onPlan !== undefined) return { kind: "column", id, table: onPlan };
+      const held: (readonly [RecordTable, PlanColumns])[] = [
+        ...(plan === undefined
+          ? []
+          : planTables.map(
+              (table) => [table, planColumnsIn(plan, table)] as const,
+            )),
+        ...(schedules === undefined
+          ? []
+          : ([
+              ["releases", schedules.releaseColumns],
+              ["schedules", schedules.scheduleColumns],
+            ] as const)),
+      ];
+      const on = held.find(([, { fields }]) => among(fields, id));
+      if (on !== undefined) return { kind: "column", id, table: on[0] };
       const people = await seenPeopleColumns(database, actor);
       return among(people.fields, id)
         ? { kind: "column", id, table: "people" }

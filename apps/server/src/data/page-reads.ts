@@ -4,7 +4,7 @@
 // interface serves them and as a link to a record finds it there. Part of the data access layer.
 
 import type { Database } from "@fathom/db";
-import type { List, ReleaseStream } from "@fathom/shared";
+import type { List } from "@fathom/shared";
 import {
   type Actor,
   requireAnyPermission,
@@ -25,7 +25,7 @@ export function seenLists(database: Database, actor: Actor): Promise<List[]> {
 export function seenStreams(
   database: Database,
   actor: Actor,
-): Promise<ReleaseStream[]> {
+): Promise<releases.StreamRecords> {
   requireAnyPermission(actor, ["features:view", "configuration:view"]);
   return releases.readReleaseStreams(database, actor);
 }

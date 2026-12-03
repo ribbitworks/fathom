@@ -41,6 +41,13 @@ describe("the page a record opens on", () => {
     },
   );
 
+  it.each(["releases", "schedules"] as const)(
+    "opens a column on %s on Releases, whose table it is",
+    (table) => {
+      expect(recordPage({ kind: "column", table })).toBe("releases");
+    },
+  );
+
   it("opens an added column named without its table on People", () => {
     expect(recordPage({ kind: "column" })).toBe("people");
   });
@@ -62,7 +69,7 @@ describe("a link's answer", () => {
         result: "found",
         kind: "column",
         id: "c1",
-        table: "releases",
+        table: "private",
       }).success,
     ).toBe(false);
   });

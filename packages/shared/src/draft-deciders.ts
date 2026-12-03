@@ -26,7 +26,11 @@ import {
   type DraftKind,
   draftKinds,
 } from "./drafts.ts";
-import { columnSight, columnTablePolicies } from "./column-policies.ts";
+import {
+  columnSight,
+  columnTablePolicies,
+  seesColumnTable,
+} from "./column-policies.ts";
 import { eitherOf } from "./words.ts";
 
 // The kinds a column's table decides: a column, and a list or choice made with one.
@@ -57,6 +61,21 @@ const lackedSight = (
 ): Permission[] => {
   const held = withImplied(permissions);
   return sightOf(decided).filter((permission) => !held.includes(permission));
+};
+
+// What seeing the table of a draft a column's table decides needs, any one being enough, where
+// deciding the draft needs it and the role lacks it.
+const lackedTableSight = (
+  permissions: readonly string[],
+  { kind, table }: Decided,
+): readonly Permission[] => {
+  if (table === undefined || !byTable(kind)) return [];
+  // The table is always one of the fixed tables.
+  // eslint-disable-next-line security/detect-object-injection
+  const { decidedIfSeen = false, readWith } = columnTablePolicies[table];
+  return decidedIfSeen && !seesColumnTable(withImplied(permissions), table)
+    ? readWith
+    : [];
 };
 
 // What deciding a fill's drafts needs besides their kinds': sight of start and end dates when it
@@ -109,7 +128,8 @@ export const decides = (
   decided: Decided,
 ): boolean =>
   holdsAny(permissions, decidersOf(decided)) &&
-  lackedSight(permissions, decided).length === 0;
+  lackedSight(permissions, decided).length === 0 &&
+  lackedTableSight(permissions, decided).length === 0;
 
 // The areas whose Approvers decide a draft, either being enough, such as "features and releases",
 // or "the plan or configuration".
@@ -123,19 +143,19 @@ export const areaWords = (decided: Decided): string =>
 // Why a role may not approve a draft that takes along another it does not decide, such as a column
 // only drafted to be added that a feature is given a value in, naming that one, since approving one
 // approves both; undefined when it may.
-export const takenAlongRefusal = (
+export function takenAlongRefusal(
   permissions: readonly string[],
   decided: Decided,
   name: string,
-): string | undefined =>
-  decides(permissions, decided)
-    ? undefined
-    : `Approving this also approves ${name}, which needs ${eitherOf(
-        (holdsAny(permissions, decidersOf(decided))
-          ? lackedSight(permissions, decided)
-          : decidersOf(decided)
-        ).map(permissionLabel),
-      )}.`;
+): string | undefined {
+  if (decides(permissions, decided)) return undefined;
+  const lacked = [
+    holdsAny(permissions, decidersOf(decided)) ? [] : decidersOf(decided),
+    lackedSight(permissions, decided),
+    lackedTableSight(permissions, decided),
+  ].find((needed) => needed.length > 0) as readonly Permission[];
+  return `Approving this also approves ${name}, which needs ${eitherOf(lacked.map(permissionLabel))}.`;
+}
 
 // A kind of draft as a role decides it: a column's, and a list's or choice's made with a column, by
 // the column's table.

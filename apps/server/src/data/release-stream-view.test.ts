@@ -6,6 +6,7 @@
 
 import {
   defaultClasses,
+  noColumnValues,
   type Permission,
   type ReleaseStream,
 } from "@fathom/shared";
@@ -155,6 +156,8 @@ describe("a stream as shown", () => {
         shipsOn: "2027-07-31",
         colour: "grape",
         note: "Fictional note",
+        values: {},
+        ...noColumnValues(),
       },
       expect.objectContaining({ id: "later" }),
     ]);

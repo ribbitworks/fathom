@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Schedules, their cycle patterns, and their releases: reading every schedule, with its cycles laid
-// out two years ahead; drafting schedules added, renamed, retired, restored, and given a last day,
-// patterns and releases added, changed, and removed, a release's note, and one cycle given a new
-// length; and discarding the drafts of the plan's records, of any kind, or sending rejected ones
-// for approval again. Every change answers with the change set it was saved in. The data access
-// layer checks the actor's permissions.
+// Schedules, with their cycle patterns and releases: reading and drafting changes to them, and
+// discarding or resending the drafts of any of the plan's records. Each change answers with the
+// change set it was saved in. The data access layer checks the actor's permissions.
 
 import {
   changeSetIdSchema,
+  columnValuesRequestSchema,
   cycleLengthRequestSchema,
   cyclePatternRequestSchema,
   daySchema,
   recordRefIdSchema,
   recordTypeSchema,
   releaseNoteRequestSchema,
+  releaseAddingSchema,
   releaseRequestSchema,
+  releaseStreamAddingSchema,
   releaseStreamRequestSchema,
   releaseStreamSchema,
   type ReleaseStream,
@@ -60,7 +60,7 @@ export function releaseRoutes(
       "/api/release-streams",
       {
         schema: {
-          body: releaseStreamRequestSchema,
+          body: releaseStreamAddingSchema,
           response: { [created]: streamResponse },
         },
       },
@@ -84,6 +84,25 @@ export function releaseRoutes(
       },
       async (request) => {
         const { result, changeSetId } = await releases.updateStream(
+          request.actor,
+          request.params.streamId,
+          request.body,
+        );
+        return { stream: result, changeSetId };
+      },
+    );
+
+    app.put(
+      "/api/release-streams/:streamId/values",
+      {
+        schema: {
+          params: streamParams,
+          body: columnValuesRequestSchema,
+          response: { 200: streamResponse },
+        },
+      },
+      async (request) => {
+        const { result, changeSetId } = await releases.updateStreamValues(
           request.actor,
           request.params.streamId,
           request.body,
@@ -153,7 +172,7 @@ export function releaseRoutes(
     // Adding, changing, and removing a stream's patterns and releases.
     const memberRoutes = (
       path: string,
-      body: z.ZodType,
+      body: { added: z.ZodType; changed: z.ZodType },
       add: (
         actor: Actor,
         streamId: string,
@@ -176,7 +195,7 @@ export function releaseRoutes(
         {
           schema: {
             params: streamParams,
-            body,
+            body: body.added,
             response: { [created]: streamResponse },
           },
         },
@@ -194,7 +213,7 @@ export function releaseRoutes(
         {
           schema: {
             params: memberParams,
-            body,
+            body: body.changed,
             response: { 200: streamResponse },
           },
         },
@@ -222,7 +241,7 @@ export function releaseRoutes(
     };
     memberRoutes(
       "patterns",
-      cyclePatternRequestSchema,
+      { added: cyclePatternRequestSchema, changed: cyclePatternRequestSchema },
       async (actor, streamId, body) =>
         releases.addPattern(actor, streamId, body as never),
       async (actor, streamId, id, body) =>
@@ -232,13 +251,33 @@ export function releaseRoutes(
     );
     memberRoutes(
       "releases",
-      releaseRequestSchema,
+      { added: releaseAddingSchema, changed: releaseRequestSchema },
       async (actor, streamId, body) =>
         releases.addRelease(actor, streamId, body as never),
       async (actor, streamId, id, body) =>
         releases.updateRelease(actor, streamId, id, body as never),
       async (actor, streamId, id) =>
         releases.deleteRelease(actor, streamId, id),
+    );
+
+    app.put(
+      "/api/release-streams/:streamId/releases/:id/values",
+      {
+        schema: {
+          params: memberParams,
+          body: columnValuesRequestSchema,
+          response: { 200: streamResponse },
+        },
+      },
+      async (request) => {
+        const { result, changeSetId } = await releases.updateReleaseValues(
+          request.actor,
+          request.params.streamId,
+          request.params.id,
+          request.body,
+        );
+        return { stream: result, changeSetId };
+      },
     );
 
     app.put(

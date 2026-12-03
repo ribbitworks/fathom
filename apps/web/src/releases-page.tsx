@@ -46,6 +46,7 @@ import { useDiscardQuestion } from "./discard-question.tsx";
 import { useActivityAdding } from "./activity-adding.tsx";
 import { leavingForms, useNoteEditing } from "./note-editing.tsx";
 import {
+  columnsWithReleases,
   draftsById,
   recordNodes,
   releaseStreamsQuery,
@@ -61,7 +62,7 @@ import type { View } from "./table-view.ts";
 import { type ScheduleActions, SchedulesTable } from "./schedule-tab.tsx";
 import { CyclesTable } from "./cycle-tab.tsx";
 import { livePlanRecords } from "./plan-table.tsx";
-import { planNodes, projectPlanQuery } from "./projects.ts";
+import { allPlanColumns, planNodes, projectPlanQuery } from "./projects.ts";
 import {
   type FeaturesAt,
   type PlannedFeatures,
@@ -338,14 +339,19 @@ export function ReleasesPage({
     ...recordNodes(all),
     ...(plan.data === undefined ? [] : planNodes(plan.data, all)),
   ];
+  // A record may hold a value in a column only drafted to be added, decided with it.
+  const added = [
+    ...columnsWithReleases(query.data).map(({ columns }) => columns),
+    ...(plan.data === undefined ? [] : [allPlanColumns(plan.data)]),
+  ];
   const decide = (asking: Asking, selection: DraftSelection, all?: boolean) => {
     showDecision(
       decisionFor(
         asking,
         selection,
         approves,
-        [],
-        { fields: [], records: nodes },
+        added.flatMap(({ lists }) => lists),
+        { fields: added.flatMap(({ fields }) => fields), records: nodes },
         all,
       ),
     );

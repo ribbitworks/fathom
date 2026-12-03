@@ -14,7 +14,6 @@ import {
   monthsInQuarter,
   addToMonth,
   quarterStart,
-  type RecordDraft,
   type RecordRef,
   type ReleaseStream,
   daysBetween,
@@ -28,6 +27,7 @@ import {
   nameCounts,
   releaseDate,
 } from "./releases.ts";
+import type { AnyRecordDraft } from "./record-drafts.ts";
 
 // The pattern in force on a day, or the first, when none has started yet.
 export function patternOn(
@@ -129,7 +129,7 @@ export function startingCycle(cycles: readonly Cycle[], day: string): number {
 // it, and, for a pattern's, the day the pattern starts.
 export interface CycleChange {
   ref: RecordRef;
-  record: { id: string; draft: RecordDraft };
+  record: { id: string; draft: AnyRecordDraft };
   startsOn: string | undefined;
 }
 
@@ -139,7 +139,7 @@ export function cycleChanges(
   stream: ReleaseStream,
   leaveOutRejected: boolean,
 ): CycleChange[] {
-  const kept = (draft: RecordDraft | undefined): draft is RecordDraft =>
+  const kept = (draft: AnyRecordDraft | undefined): draft is AnyRecordDraft =>
     draft !== undefined && !(leaveOutRejected && draft.state === "rejected");
   const { draft } = stream;
   const ownEnd: CycleChange[] =

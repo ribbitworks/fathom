@@ -4,13 +4,16 @@
 // with, from the schedule's own and its parts', the schedules as they are live, the drafts a row
 // names, how rows are grouped, the next release's colour, and Ended after a schedule's name.
 
-import type { ReleaseStream, Show } from "@fathom/shared";
+import {
+  scheduleColumnKeys,
+  type ReleaseStream,
+  type Show,
+} from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
 import { cleanup, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   shownUnlessRetired,
-  streamColumnOrder,
   streamRows,
   streamTable,
 } from "./stream-table.tsx";
@@ -687,7 +690,7 @@ describe("the table of schedules", () => {
     expect([
       streams.columnsFor([], [], [], []).map(({ key }) => key),
       streams.nameOf(rowOf(fictionalStream())),
-    ]).toEqual([streamColumnOrder, "Fictional Majors"]);
+    ]).toEqual([scheduleColumnKeys, "Fictional Majors"]);
   });
 });
 

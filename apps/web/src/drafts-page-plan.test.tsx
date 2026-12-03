@@ -4,6 +4,7 @@
 // features, activities, release streams, cycles and releases, each put in words, linked and
 // approved.
 
+import { startingPlanningSettings } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -18,6 +19,7 @@ import {
   bodyOf,
   featureDraft,
   noPlanColumns,
+  numberColumnDraft,
   recordDraft,
   renderApp,
   serverAnswers,
@@ -278,6 +280,42 @@ describe("the Drafts page", () => {
         row.startsWith("Fictional Effort on Activities"),
       ),
     ).toContain("| Features and releases |");
+  });
+
+  it("lists drafts of columns on Releases and Schedules, and of values in them without naming the values", async () => {
+    serverAnswers({
+      "GET /api/session": session(["configuration:view", "people:view"]),
+      "GET /api/people": peopleWith([]),
+      "GET /api/lists": () => Response.json({ lists: [] }),
+      "GET /api/planning-settings": () =>
+        Response.json(startingPlanningSettings),
+      "GET /api/release-streams": streamsAnswer(
+        [
+          fictionalStream({
+            draft: recordDraft({
+              changed: ["name", "f8"],
+              live: { name: "Majors" },
+            }),
+          }),
+        ],
+        {
+          releaseColumns: {
+            ...noPlanColumns,
+            fields: [numberColumnDraft("releases", "f7", "Fictional Risk")],
+          },
+          scheduleColumns: {
+            ...noPlanColumns,
+            fields: [numberColumnDraft("schedules", "f8", "Fictional Budget")],
+          },
+        },
+      ),
+    });
+    renderApp("/drafts?tab=all");
+    expect(await entries()).toEqual([
+      "Fictional Majors, Draft | Changed | Waiting | Name from Majors to Fictional Majors | Schedule | The plan or configuration | Fictional Editor | Oct 30, 2026 | ",
+      "Fictional Risk on Releases, Draft: added | Added | Waiting |  | Column | Features and releases | Fictional Editor | Oct 30, 2026 | ",
+      "Fictional Budget on Schedules, Draft: added | Added | Waiting |  | Column | The plan or configuration | Fictional Editor | Oct 30, 2026 | ",
+    ]);
   });
 
   it("lists a feature's draft, naming the cycle in words", async () => {

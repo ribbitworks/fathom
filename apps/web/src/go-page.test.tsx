@@ -173,6 +173,22 @@ describe("a link to a record found", () => {
     },
   );
 
+  it.each([
+    ["releases", ""],
+    ["schedules", "?tab=schedules"],
+  ] as const)(
+    "opens a column on %s on that table of Releases",
+    async (table, search) => {
+      const { history } = await follow("/go/column/4", {
+        "GET /api/go/column/4": found("column", { table }),
+      });
+      await waitFor(() => {
+        expect(history.location.pathname).toBe("/releases");
+        expect(history.location.search).toBe(search);
+      });
+    },
+  );
+
   it("opens an added column that names no table on People", async () => {
     const { history } = await follow("/go/column/4", {
       "GET /api/go/column/4": found("column", {}),

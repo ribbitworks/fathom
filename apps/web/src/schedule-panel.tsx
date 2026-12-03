@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A schedule's details on the Schedules tab: the table's columns first, in its order, with its
-// labels, values and draft marks, then its Name pattern, shown as typed since this is where it is
-// set, each value a row with its own pencil for those who may change it; then its Cycles, from the
-// current one, marked, and the next five, with Show more for more and Earlier cycles unfolding those
-// before, each a draft changes marked. A cycle's Duration pencil asks whether the change is for that
-// cycle only, or for it and every later cycle.
+// A schedule's details on the Schedules tab: the table's columns, its Name pattern, then its Cycles.
+// A cycle's Duration pencil asks whether the change is for that cycle only, or for later ones too.
 
-import type { Cycle, RecordDraft, ReleaseStream } from "@fathom/shared";
+import type { Cycle, ReleaseStream } from "@fathom/shared";
 import { ActionIcon, Group, Menu, Table, Text } from "@mantine/core";
 import { FoldedList } from "./folded-list.tsx";
 import classes from "./pages.module.css";
@@ -46,6 +42,7 @@ import {
   type ShowIn,
 } from "./release-tabs.ts";
 import { formatDay } from "./day-formats.ts";
+import type { AnyRecordDraft } from "./record-drafts.ts";
 
 // What a schedule's details open to change it.
 export type ScheduleChange =
@@ -236,7 +233,7 @@ function CycleRow({
   stream: ReleaseStream;
   // The schedule the cycle is compared with: as it is live, or, under Live only, with its drafts.
   other: ReleaseStream;
-  draft: RecordDraft | undefined;
+  draft: AnyRecordDraft | undefined;
   day: string;
   current: boolean;
   canEdit: boolean;

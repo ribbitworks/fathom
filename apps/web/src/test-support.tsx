@@ -7,6 +7,8 @@
 import type {
   Choice,
   Feature,
+  ColumnTable,
+  Field,
   ValuedDraft,
   List,
   RecordDraft,
@@ -244,22 +246,47 @@ export const wholeText =
     );
   };
 
-// A fictional draft of a record, for each test to override what it needs.
-export const recordDraft = (
-  fields: Partial<RecordDraft> = {},
-): RecordDraft => ({
-  action: "changed",
-  changed: [],
-  live: {},
-  uses: [],
-  state: "waiting",
-  madeBy: "Fictional Editor",
-  madeAt: "2026-10-30T15:00:00.000Z",
-  discardable: true,
-  ...fields,
-});
+// A fictional draft of a record, for each test to override what it needs, fitting a record with or
+// without added columns.
+export const recordDraft = (fields: Partial<RecordDraft> = {}) =>
+  ({
+    action: "changed",
+    changed: [],
+    uses: [],
+    state: "waiting",
+    madeBy: "Fictional Editor",
+    madeAt: "2026-10-30T15:00:00.000Z",
+    discardable: true,
+    ...fields,
+    live: { values: {}, ...noColumnValues(), ...fields.live },
+  }) as RecordDraft & ValuedDraft;
 
 export const noPlanColumns = { fields: [], order: [], lists: [] };
+
+// A number column drafted to be added to a table.
+export const numberColumnDraft = (
+  table: ColumnTable,
+  id: string,
+  name: string,
+): Field => ({
+  table,
+  id,
+  keyNumber: 7,
+  name,
+  type: "number",
+  listId: null,
+  visibility: "general",
+  multiple: false,
+  required: false,
+  draft: {
+    action: "created",
+    changed: [],
+    live: {},
+    state: "waiting",
+    madeBy: "Fictional Editor",
+    madeAt: "2026-10-30T15:00:00.000Z",
+  },
+});
 
 // A draft of a feature, whose added columns' live values are held by type.
 export const featureDraft = ({
@@ -269,7 +296,7 @@ export const featureDraft = ({
   live?: Record<string, unknown>;
 } = {}): ValuedDraft => ({
   ...recordDraft(fields),
-  live: { values: {}, ...noColumnValues(), ...live },
+  live: { ...recordDraft().live, ...live },
 });
 
 export const fictionalFeature = (fields: Partial<Feature> = {}): Feature => ({

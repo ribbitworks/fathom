@@ -12,7 +12,7 @@ import {
   type PlanColumns,
   type ValuedDraft,
   type BuiltInList,
-  type PlanTable,
+  type RecordTable,
   draftSight,
   knownColour,
   unseenMark,
@@ -130,10 +130,10 @@ function withoutDrafts(list: List): List {
 // The columns added to a table of the plan as the viewer sees them, and the lists they draw on.
 // Those lists' choices go to everyone who sees the table, so only General ones are sent, as a column
 // there may draw only on those.
-export async function planColumnsOut(
+async function planColumnsOut(
   transaction: Transaction,
   viewer: Actor,
-  table: PlanTable,
+  table: RecordTable,
   state: ColumnsState,
   readLists: () => Promise<readonly List[]>,
 ): Promise<PlanColumns> {
@@ -160,6 +160,17 @@ export async function planColumnsOut(
         withoutUses(seesListDrafts(viewer) ? list : withoutDrafts(list)),
       ),
   };
+}
+
+// The same for each table asked for, the lists read once for all of them.
+export function columnsOutOf(
+  transaction: Transaction,
+  viewer: Actor,
+  state: ColumnsState,
+): (table: RecordTable) => Promise<PlanColumns> {
+  const readLists = readOnce(() => readListsWithin(transaction, viewer));
+  return (table) =>
+    planColumnsOut(transaction, viewer, table, state, readLists);
 }
 
 // The records of a kind shown: the live ones by name, then those drafted to be added, in the order
@@ -226,7 +237,7 @@ function projectOut(
 // A record's values in its table's added columns, and its draft naming them by column, as the
 // viewer sees them, with the mark its draft carries if the viewer sees only part of it, which they
 // may only where the table's columns link to others.
-function valuedOut(
+export function valuedOut(
   state: RecordsState,
   makers: Makers,
   type: RecordType,
@@ -347,7 +358,7 @@ function activityOut(
   };
 }
 
-const noColumns: PlanColumns = { fields: [], order: [], lists: [] };
+export const noColumns: PlanColumns = { fields: [], order: [], lists: [] };
 
 // The plan's records a reader may see: features, activities and their columns with features, and
 // the rest, with their columns, with the plan. Every read and every change's answer goes
@@ -493,9 +504,7 @@ export async function planOut(
     ),
     today,
   );
-  const readLists = readOnce(() => readListsWithin(transaction, viewer));
-  const columnsOf = (table: PlanTable) =>
-    planColumnsOut(transaction, viewer, table, columns, readLists);
+  const columnsOf = columnsOutOf(transaction, viewer, columns);
   return seenRecords(viewer, {
     customers: inOrder(state, "customer").map((id) =>
       customerOut(state, makers, id),
