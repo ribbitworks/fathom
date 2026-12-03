@@ -466,8 +466,12 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
             Show details
           </Menu.Item>
         ),
-      table.keyOf !== undefined && (
-        <CopyLinkItem key="copy-link" record={table.keyOf(record)} />
+      (table.keyOf !== undefined || table.addressOf !== undefined) && (
+        <CopyLinkItem
+          key="copy-link"
+          record={table.keyOf?.(record)}
+          address={table.addressOf?.(record)}
+        />
       ),
       tableItems(record, focusBack, place),
     ].filter(Boolean);

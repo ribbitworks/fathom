@@ -379,6 +379,9 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   // Each record's key, for a table whose records have keys, or none for a row with no key: its
   // menu offers Copy link, and typing the key in the search finds the record.
   keyOf?: (record: Rec) => RecordKeyOf | undefined;
+  // For a record with no key, the address that shows it, such as an allocation's on Capacity, which
+  // its menu's Copy link copies.
+  addressOf?: (record: Rec) => string | undefined;
   // For a row that stands for its parts' drafts as well as its record's own: the record's own draft,
   // which its menu discards or resubmits; the row's otherwise.
   ownDraft?: (record: Rec) => DraftOf<Rec> | undefined;
