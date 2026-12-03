@@ -161,6 +161,7 @@ describe("the makers of a draft", () => {
   ): MakerRow => ({
     id,
     takesBack: null,
+    undidMadeAtMicros: null,
     recordType: "person",
     recordId: "r1",
     field,

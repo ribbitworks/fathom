@@ -17,6 +17,7 @@ import {
 } from "@fathom/db";
 import {
   draftsChangedBy,
+  draftsNeedingAnother,
   endsDraft,
   inCountedOrder,
   standingChanges,
@@ -41,6 +42,7 @@ import {
   notGivenUp,
   publishedInOrder,
   timesOf,
+  undidMadeAtMicros,
   whenPublished,
 } from "./history-order.ts";
 
@@ -105,6 +107,7 @@ export interface MakerRow {
   madeAt: Date;
   madeAtMicros: number;
   publishedAtMicros: number | null;
+  undidMadeAtMicros: number | null;
 }
 
 // Who changed each record's draft, from the rows of its history read for a viewer, as draftMakers
@@ -126,6 +129,7 @@ export function makersOf(
   }));
   // The viewer's changes count whatever their tier, since they made them.
   const mine = draftsChangedBy(marked, viewer.userId, makerKinds);
+  const another = draftsNeedingAnother(marked, viewer.userId, makerKinds);
   const made = standingChanges(
     marked.map((row) => ({
       ...row,
@@ -155,7 +159,7 @@ export function makersOf(
           change.field,
           change.madeBy,
         ),
-        needsOtherApprover: !viewer.approvesOwn && mine.has(change.recordId),
+        needsOtherApprover: !viewer.approvesOwn && another.has(change.recordId),
         changedByUser: mine.has(change.recordId),
       });
     }
@@ -322,6 +326,7 @@ export async function draftMakers(
         // When others could first see it, as the order counts it.
         madeAt: whenPublished,
         ...timesOf,
+        undidMadeAtMicros,
       })
       .from(changes)
       .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
@@ -423,6 +428,7 @@ export async function refuseOwnDrafts(
           keepsDraft: changes.keepsDraft,
           makerId: changeSets.madeBy,
           ...timesOf,
+          undidMadeAtMicros,
           counts: sql<boolean>`NOT ${changeSets.private}`,
         })
         .from(changes)
@@ -435,13 +441,7 @@ export async function refuseOwnDrafts(
             or(eq(changes.draft, true), inArray(changeSets.kind, resetting)),
           ),
         );
-      if (
-        draftsChangedBy(
-          inCountedOrder(rows, makerKinds),
-          actor.user.id,
-          makerKinds,
-        ).size > 0
-      ) {
+      if (draftsNeedingAnother(rows, actor.user.id, makerKinds).size > 0) {
         throw new ForbiddenError(
           "Drafts changed by the approver need another approver",
         );
