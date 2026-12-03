@@ -69,8 +69,14 @@ test("adds a Duration column in working days, refuses part of a unit, keeps a ba
   await page
     .getByRole("combobox", { name: `${name} unit` })
     .selectOption("Months");
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "PATCH" &&
+      response.url().includes("/api/people/"),
+  );
   await amount.press("Enter");
   await expect(cell).toHaveText("43.5 wk");
+  expect((await saved).ok()).toBe(true);
 });
 
 test("refuses a Duration column with no unit, sending nothing it can't keep", async ({
