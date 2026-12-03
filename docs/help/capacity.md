@@ -149,7 +149,7 @@ If your role approves allocations, such as the Engineering Director:
 
 You're done when an approved draft's dot goes, and a rejected one's turns to a red dot in a ring.
 
-Allocation drafts aren't listed on the Drafts page yet; decide them here.
+You can also decide allocation drafts on the [Drafts page](drafts-page.md), where each is named by its person and work.
 
 ### Change Several Members or a Team's Lead
 
