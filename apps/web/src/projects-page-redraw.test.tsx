@@ -6,20 +6,12 @@
 import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { countingRows, drawnRows, forgetDrawnRows } from "./test-drawn-rows.ts";
+import { recordsRedrawn } from "./test-redrawn-rows.ts";
 import { openPage, plan, project } from "./test-projects-page.tsx";
 
-// Semgrep can't parse typeof import() as a type argument.
-type Grids = typeof import("./project-grids.tsx");
-
-vi.mock("./project-grids.tsx", async (actual) => {
-  const grids = await actual<Grids>();
-  return {
-    ...grids,
-    projectTable: (...given: Parameters<Grids["projectTable"]>) =>
-      countingRows(grids.projectTable(...given)),
-  };
-});
+vi.mock("./grid-row.tsx", async (actual) =>
+  (await import("./test-redrawn-rows.ts")).countingRows(await actual()),
+);
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -38,13 +30,14 @@ describe("opening a project's details", () => {
         ],
       }),
     );
-    forgetDrawnRows();
-    await userEvent.click(
-      screen.getByRole("button", { name: "Show details of Fictional Other" }),
-    );
-    await waitFor(() => {
-      expect(document.getElementById("project-record-panel")).not.toBeNull();
+    const drawn = await recordsRedrawn(async () => {
+      await userEvent.click(
+        screen.getByRole("button", { name: "Show details of Fictional Other" }),
+      );
+      await waitFor(() => {
+        expect(document.getElementById("project-record-panel")).not.toBeNull();
+      });
     });
-    expect(drawnRows()).toEqual(new Set([other]));
+    expect(drawn).toEqual([other]);
   });
 });
