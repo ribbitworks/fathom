@@ -141,10 +141,13 @@ export function lastViewAddress(
 export function useLastView(shown: Shown, keys?: TableKeys): void {
   const page = viewPageOf[shown.table];
   const queryClient = useQueryClient();
-  const last = useQuery(lastViewsQuery);
+  const { isFetched } = useQuery(lastViewsQuery);
+  // Read from the cache, since reading more of the query than isFetched would draw the page again as
+  // each view is kept.
+  const views = queryClient.getQueryData(lastViewsQuery.queryKey);
   // The page is always one of the fixed pages.
   // eslint-disable-next-line security/detect-object-injection
-  const stored = last.data?.[page];
+  const stored = views?.[page];
   // A page that opened on its default, on its first tab, with nothing kept, has nothing to keep
   // either; another tab is kept, so the page opens on it again.
   const unchanged =
@@ -165,7 +168,7 @@ export function useLastView(shown: Shown, keys?: TableKeys): void {
   );
   useEffect(() => {
     pending.current = undefined;
-    if (!last.isFetched) return;
+    if (!isFetched) return;
     if (unchanged) return;
     const keep = () => {
       pending.current = undefined;
@@ -186,5 +189,5 @@ export function useLastView(shown: Shown, keys?: TableKeys): void {
     return () => {
       clearTimeout(timer);
     };
-  }, [last.isFetched, unchanged, key, page, queryClient]);
+  }, [isFetched, unchanged, key, page, queryClient]);
 }
