@@ -1,6 +1,6 @@
 # Fathom: Installing Fathom
 
-**Last updated:** 2026-11-26
+**Last updated:** 2026-12-03
 
 How to install Fathom on a host, through to the first Administrator's sign-in, from a release's published images. The host builds nothing: it runs the images the release scanned and published. [Supported Platforms](supported-platforms.md) says which hosts Fathom runs on, and [Securing Your Environment](securing-your-environment.md) what whoever runs it must secure.
 
@@ -62,7 +62,7 @@ The host holds only the release's two settings files, never Fathom's source, so 
    docker compose pull
    ```
 
-   If it says access is denied, check `FATHOM_IMAGE_TAG` has no `v`, and that the release is published. Never build the images on the host instead.
+   If it says "manifest unknown" or "denied", check `FATHOM_IMAGE_TAG` has no `v`, and that the release is published. Never build the images on the host instead.
 
 1. Start Fathom, building nothing, and wait until it's ready:
 
