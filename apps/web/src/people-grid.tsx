@@ -64,7 +64,7 @@ import {
   startOf,
 } from "./people-rows.ts";
 import type { CellValue } from "./table-view.ts";
-import { useSteady, useSteadyGiven, useSteadyValue } from "./steady.ts";
+import { useSteadyGiven, useSteadyValue } from "./steady.ts";
 import { today } from "./today.ts";
 import { type ChangesFrom, managerChangesFrom } from "./person-change.ts";
 import { managersNamed, livePeople } from "./people-live.ts";
@@ -726,7 +726,6 @@ export function PeopleGrid({
   // Its handlers the same while given, so the table is made again only when what it shows changes.
   const opens = useSteadyGiven(onOpen);
   const fills = useSteadyGiven(onFill);
-  const colourOf = useSteady(teamColourOf);
   const show = props.withDrafts === false ? "live" : props.view.show;
   const { fields, lists } = props;
   const shownDay = day ?? today();
@@ -746,7 +745,7 @@ export function PeopleGrid({
         fills,
         classes,
         changesFrom,
-        colourOf,
+        teamColourOf,
         shownDay,
         linkedFeatures,
       ),
@@ -763,7 +762,7 @@ export function PeopleGrid({
       fills,
       classes,
       changesFrom,
-      colourOf,
+      teamColourOf,
       shownDay,
       linkedFeatures,
     ],

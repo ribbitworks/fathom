@@ -27,6 +27,20 @@ export function useSteadyGiven<Args extends unknown[], Result>(
   return latest === undefined ? undefined : steady;
 }
 
+// Each object given, by a number of its own, so objects that read the same still differ.
+const identities = new WeakMap<object, number>();
+let identitiesGiven = 0;
+
+const identityOf = (value: unknown): unknown => {
+  if (typeof value !== "object" || value === null) return value;
+  const known = identities.get(value);
+  if (known !== undefined) return { object: known };
+  identitiesGiven += 1;
+  const made = identitiesGiven;
+  identities.set(value, made);
+  return { object: made };
+};
+
 // An object of handlers, such as a table's actions, the same while it has the same members and its
 // other values are the same, each handler calling the latest one given. Only for handlers events
 // call, as useSteady.
@@ -47,11 +61,12 @@ export function useSteadyMethods<Methods extends object>(
       )(...args),
     [],
   );
-  // The members it has, by name, with each value that isn't a handler, which change what it is.
+  // The members it has, by name, with each value that isn't a handler, which change what it is:
+  // a simple value as it is, and any other by its identity.
   const entries = Object.entries(given) as [string, unknown][];
   const shapeKey = JSON.stringify(
     entries.map(([key, value]) =>
-      typeof value === "function" ? key : [key, value],
+      typeof value === "function" ? key : [key, identityOf(value)],
     ),
   );
   return useMemo(
