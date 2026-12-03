@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Who sees, changes and decides the columns added to each table.
+
+import { holdsAny, type Permission, type Tier } from "./access.ts";
+import type { ColumnTable } from "./column-tables.ts";
+import { seesClass } from "./data-classes.ts";
+import type { ApprovePermission } from "./drafts.ts";
+import type { LinkedTable } from "./people.ts";
+
+// What changing or deciding any table's columns also needs: the sight of people that General lists
+// and columns take, since their values are people's details.
+export const columnSight: Permission = "people:view";
+
+// What sets apart the tables seen, edited and approved with the plan.
+const planArea = {
+  readWith: ["plan:view"],
+  editWith: ["plan:edit"],
+  approveWith: ["plan:approve"],
+  generalOnly: true,
+  newLists: true,
+} as const;
+
+// Any one permission in a list is enough. Changing a table's columns, or deciding their drafts, also
+// needs columnSight. A column may draft a new list where the table's editors don't make them on
+// Lists.
+export const columnTablePolicies: Readonly<
+  Record<
+    ColumnTable,
+    {
+      name: string;
+      readWith: readonly Permission[];
+      editWith: readonly Permission[];
+      approveWith: readonly [ApprovePermission, ...ApprovePermission[]];
+      generalOnly: boolean;
+      newLists: boolean;
+    }
+  >
+> = {
+  people: {
+    name: "People",
+    readWith: ["people:view"],
+    editWith: ["people:edit"],
+    approveWith: ["people:approve"],
+    generalOnly: false,
+    newLists: false,
+  },
+  features: {
+    name: "Features",
+    readWith: ["features:view"],
+    editWith: ["features:edit"],
+    approveWith: ["features:approve"],
+    generalOnly: true,
+    newLists: true,
+  },
+  activities: {
+    name: "Activities",
+    readWith: ["features:view"],
+    editWith: ["features:edit"],
+    approveWith: ["features:approve"],
+    generalOnly: true,
+    newLists: true,
+  },
+  proposals: { name: "Proposals", ...planArea },
+  projects: { name: "Projects", ...planArea },
+  customers: { name: "Customers", ...planArea },
+  milestones: { name: "Milestones", ...planArea },
+};
+
+// The table a new Record column on each table links to until another is chosen: its own, or, for
+// Activities, which no column links to, Features. The others have none, as their columns link to no
+// table, since each they could link to is read with another permission than the plan's.
+export const firstLinkedTables: Readonly<
+  Partial<Record<ColumnTable, LinkedTable>>
+> = {
+  people: "people",
+  features: "features",
+  activities: "features",
+};
+
+// Whether permissions let a role see a table that can have columns added.
+export const seesColumnTable = (
+  permissions: readonly string[],
+  table: ColumnTable,
+): boolean =>
+  // The table is always one of the fixed tables.
+  // eslint-disable-next-line security/detect-object-injection
+  holdsAny(permissions, columnTablePolicies[table].readWith);
+
+// Whether permissions let a role see a column's links: none, or a table the role sees.
+export const seesLinkedTable = (
+  permissions: readonly string[],
+  linkedTable: LinkedTable | null,
+): boolean => linkedTable === null || seesColumnTable(permissions, linkedTable);
+
+// Whether permissions let a role see an added column and its values: its own table, its class, and
+// the table it links to, if any, so a column linking to another table is seen only by those who see
+// both.
+export const seesColumnOf = (
+  permissions: readonly Permission[],
+  column: {
+    table: ColumnTable;
+    dataClass: Tier;
+    linkedTable: LinkedTable | null;
+  },
+): boolean =>
+  seesColumnTable(permissions, column.table) &&
+  seesClass(permissions, column.dataClass) &&
+  seesLinkedTable(permissions, column.linkedTable);
+
+// Whether permissions let a role add, change and remove a table's columns: those that edit the table,
+// which need not grant seeing it.
+export const editsColumnsOf = (
+  permissions: readonly string[],
+  table: ColumnTable,
+): boolean =>
+  // The table is always one of the fixed tables.
+  // eslint-disable-next-line security/detect-object-injection
+  holdsAny(permissions, columnTablePolicies[table].editWith) &&
+  seesColumnTable(permissions, table) &&
+  permissions.includes(columnSight);
