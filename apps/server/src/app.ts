@@ -236,6 +236,12 @@ export async function buildApp(options: AppOptions) {
   );
   await app.register(projectRoutes(options.data.projects));
   await app.register(
+    tableColumnRoutes("releases", options.data.releaseColumns),
+  );
+  await app.register(
+    tableColumnRoutes("schedules", options.data.scheduleColumns),
+  );
+  await app.register(
     tableColumnRoutes("customers", options.data.customerColumns),
   );
   await app.register(

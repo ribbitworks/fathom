@@ -371,33 +371,35 @@ export const routes: Route[] = [
     needs: allOf("people:edit", "people:view"),
   })),
 
-  // The plan's tables' columns, set up by those who edit their records and see people.
+  // Every other table's columns, set up by those who edit their records and see people.
   ...(
     [
-      ["features", "features:edit"],
-      ["activities", "features:edit"],
-      ["proposals", "plan:edit"],
-      ["projects", "plan:edit"],
-      ["customers", "plan:edit"],
-      ["milestones", "plan:edit"],
+      ["features", allOf("features:edit", "people:view")],
+      ["activities", allOf("features:edit", "people:view")],
+      ["proposals", allOf("plan:edit", "people:view")],
+      ["projects", allOf("plan:edit", "people:view")],
+      ["customers", allOf("plan:edit", "people:view")],
+      ["milestones", allOf("plan:edit", "people:view")],
+      ["releases", allOf("features:edit", "people:view")],
+      ["schedules", { ...changingSchedules, all: ["people:view"] }],
     ] as const
-  ).flatMap(([table, edits]): Route[] => [
+  ).flatMap(([table, needs]): Route[] => [
     {
       method: "POST",
       pattern: `/api/${table}/columns`,
-      needs: allOf(edits, "people:view"),
+      needs,
       body: () => ({ ...named(), type: "link", visibility: "general" }),
     },
     {
       method: "PUT",
       pattern: `/api/${table}/columns/:fieldId`,
-      needs: allOf(edits, "people:view"),
+      needs,
       body: () => ({ ...named(), type: "link", visibility: "general" }),
     },
     ...["", "/draft", "/draft/rejection"].map((end): Route => ({
       method: "DELETE",
       pattern: `/api/${table}/columns/:fieldId${end}`,
-      needs: allOf(edits, "people:view"),
+      needs,
     })),
   ]),
 
@@ -556,6 +558,12 @@ export const routes: Route[] = [
   },
   {
     method: "PUT",
+    pattern: "/api/release-streams/:streamId/values",
+    needs: changingSchedules,
+    body: () => ({ links: {} }),
+  },
+  {
+    method: "PUT",
     pattern: "/api/release-streams/:streamId/retired",
     needs: changingSchedules,
     body: retired,
@@ -607,6 +615,12 @@ export const routes: Route[] = [
     method: "DELETE",
     pattern: "/api/release-streams/:streamId/releases/:id",
     needs: allOf("features:edit"),
+  },
+  {
+    method: "PUT",
+    pattern: "/api/release-streams/:streamId/releases/:id/values",
+    needs: allOf("features:edit"),
+    body: () => ({ links: {} }),
   },
   {
     method: "PUT",

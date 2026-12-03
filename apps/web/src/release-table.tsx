@@ -11,7 +11,7 @@ import {
   type ReleaseStream,
   type Show,
 } from "@fathom/shared";
-import { activitiesColumn, activitiesColumnKey } from "./activity-list.tsx";
+import { activitiesColumn } from "./activity-list.tsx";
 import { differingKeys, type DraftSelection, noDrafts } from "./drafts.ts";
 import { choice } from "./lists.ts";
 import { draftFieldsOf, removeTurnedOffBy } from "./plan-table.tsx";
@@ -297,16 +297,6 @@ export function releaseColumns(
     },
   ];
 }
-
-export const releaseColumnOrder = [
-  "name",
-  "schedule",
-  "shipsOn",
-  "cycles",
-  "features",
-  activitiesColumnKey,
-  "status",
-];
 
 // What a release's details show: the table's columns, its name in words, with its name as it is
 // live under a drafted one, which a choice of one release can't give, then its colour.

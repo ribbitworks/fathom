@@ -38,6 +38,13 @@ describe("decidersOf", () => {
     for (const table of planAreaTables) {
       expect(decidersOf({ kind: "field", table })).toEqual(["plan:approve"]);
     }
+    expect(decidersOf({ kind: "field", table: "releases" })).toEqual([
+      "features:approve",
+    ]);
+    expect(decidersOf({ kind: "field", table: "schedules" })).toEqual([
+      "plan:approve",
+      "configuration:approve",
+    ]);
   });
 
   it("decides a column recorded before columns had tables as one on People", () => {
@@ -134,6 +141,23 @@ describe("decides", () => {
     expect(decides([], { kind: "release-stream" })).toBe(false);
   });
 
+  it.each([
+    [["plan:approve", "people:view"], false],
+    [["plan:approve", "people:view", "features:view"], true],
+    [["configuration:approve", "people:view", "configuration:view"], true],
+    [["configuration:approve", "people:view", "configuration:edit"], true],
+    [["features:approve", "people:view", "features:view"], false],
+  ] as const)(
+    "with %j, decides a column on Schedules and a list made with it only where the role sees schedules: %s",
+    (permissions, expected) => {
+      for (const kind of ["field", "list"] as const) {
+        expect(decides(permissions, { kind, table: "schedules" })).toBe(
+          expected,
+        );
+      }
+    },
+  );
+
   it("needs the sight a draft asks for besides its Approve, granted or implied", () => {
     const hire = { kind: "planned-hire", sight: ["personal:view"] } as const;
     expect(decides(["hiring-plan:approve"], hire)).toBe(false);
@@ -229,6 +253,18 @@ describe("takenAlongRefusal", () => {
     );
   });
 
+  it("names what seeing schedules needs when the role can't see them", () => {
+    expect(
+      takenAlongRefusal(
+        ["plan:approve", "people:view"],
+        { kind: "field", table: "schedules" },
+        "the new column Fictional Score",
+      ),
+    ).toBe(
+      "Approving this also approves the new column Fictional Score, which needs View Features and releases or View Configuration.",
+    );
+  });
+
   it("names only the sight the role lacks of what a draft asks for", () => {
     expect(
       takenAlongRefusal(
@@ -293,6 +329,9 @@ describe("approvableKinds", () => {
       "field on activities",
       "list on activities",
       "list-item on activities",
+      "field on releases",
+      "list on releases",
+      "list-item on releases",
     ]);
     expect(approvableKinds(["features:approve"])).toEqual([
       "release",
@@ -313,7 +352,7 @@ describe("approvableKinds", () => {
   // Each starting role, and which tables' columns it decides.
   const columnDeciders = [
     ["team-member", []],
-    ["product-manager", ["features", "activities", ...planAreaTables]],
+    ["product-manager", columnTables.filter((table) => table !== "people")],
     ["feature-lead", []],
     ["project-manager", columnTables],
     ["engineering-manager", []],

@@ -175,7 +175,7 @@ export function useDraftEntries({
       loadedEntries({
         people: seesPeople ? people.data : undefined,
         lists: seesLists ? lists.data : undefined,
-        streams: seesPlan ? releases.data?.streams : undefined,
+        releases: seesPlan ? releases.data : undefined,
         plan: seesProjects ? plan.data : undefined,
         choices: seesProjects ? choices.data : undefined,
         settings: seesSettings ? settings.data : undefined,

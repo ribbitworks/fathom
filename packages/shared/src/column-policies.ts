@@ -34,6 +34,9 @@ export const columnTablePolicies: Readonly<
       approveWith: readonly [ApprovePermission, ...ApprovePermission[]];
       generalOnly: boolean;
       newLists: boolean;
+      // Whether deciding its columns' drafts needs seeing the table too, where the areas that approve
+      // them aren't the ones it is seen with.
+      decidedIfSeen?: true;
     }
   >
 > = {
@@ -65,11 +68,27 @@ export const columnTablePolicies: Readonly<
   projects: { name: "Projects", ...planArea },
   customers: { name: "Customers", ...planArea },
   milestones: { name: "Milestones", ...planArea },
+  releases: {
+    name: "Releases",
+    readWith: ["features:view"],
+    editWith: ["features:edit"],
+    approveWith: ["features:approve"],
+    generalOnly: true,
+    newLists: true,
+  },
+  schedules: {
+    name: "Schedules",
+    readWith: ["features:view", "configuration:view"],
+    editWith: ["plan:edit", "configuration:edit"],
+    approveWith: ["plan:approve", "configuration:approve"],
+    generalOnly: true,
+    newLists: true,
+    decidedIfSeen: true,
+  },
 };
 
 // The table a new Record column on each table links to until another is chosen: its own, or, for
-// Activities, which no column links to, Features. The others have none, as their columns link to no
-// table, since each they could link to is read with another permission than the plan's.
+// Activities, which no column links to, Features. The others' columns link to no table.
 export const firstLinkedTables: Readonly<
   Partial<Record<ColumnTable, LinkedTable>>
 > = {

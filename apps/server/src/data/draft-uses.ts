@@ -11,6 +11,7 @@ import {
   type DraftKind,
   type DraftsRequest,
   type RecordRef,
+  seesColumnTable,
   takenAlongRefusal,
 } from "@fathom/shared";
 import type { Actor } from "../access.ts";
@@ -133,7 +134,8 @@ export async function withUsedAcross(
 
 // Refuses approving drafts that take along a column, list or choice only drafted to be added that the
 // approver's role does not decide, by the waiting drafts as deciding each needs, read before any is
-// approved, naming the first, since approving one approves both.
+// approved, naming the first, since approving one approves both; one of a table the role can't see
+// is told only by its kind.
 export async function refuseTakenAlongBeyondRole(
   transaction: Transaction,
   actor: Actor,
@@ -155,10 +157,14 @@ export async function refuseTakenAlongBeyondRole(
   const [key, one] = refused;
   const id = key.slice(one.kind.length + 1);
   const { lists, fieldDrafts } = await readColumnsState(transaction);
+  const sees =
+    one.table === undefined || seesColumnTable(actor.permissions, one.table);
+  const called = (noun: string, name: unknown) =>
+    sees ? `the new ${noun} ${String(name)}` : `a new ${noun}`;
   const named: Partial<Record<DraftKind, string>> = {
-    field: `the new column ${String(fieldDrafts.get(id)?.fields.name)}`,
-    list: `the new list ${String(lists.listDrafts.get(id)?.fields.name)}`,
-    "list-item": `the new choice ${String(lists.choiceDrafts.get(id)?.fields.label)}`,
+    field: called("column", fieldDrafts.get(id)?.fields.name),
+    list: called("list", lists.listDrafts.get(id)?.fields.name),
+    "list-item": called("choice", lists.choiceDrafts.get(id)?.fields.label),
   };
   throw new ForbiddenError(
     String(takenAlongRefusal(actor.permissions, one, String(named[one.kind]))),

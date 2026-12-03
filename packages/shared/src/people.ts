@@ -35,6 +35,7 @@ export {
   columnTableSchema,
   type PlanTable,
   planTables,
+  type RecordTable,
 } from "./column-tables.ts";
 
 export const personLengths = {

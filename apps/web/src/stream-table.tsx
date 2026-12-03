@@ -5,7 +5,6 @@
 import {
   capitalized,
   hasEnded,
-  type RecordDraft,
   type RecordKeyOf,
   type RecordRef,
   type ReleaseStream,
@@ -49,6 +48,7 @@ import {
 } from "./schedules.ts";
 import { endedFacts, factBoxes } from "./status-mark.tsx";
 import type { DraftLike } from "./draft-marks.ts";
+import type { AnyRecordDraft } from "./record-drafts.ts";
 
 // What a row shows of its schedule, by column key, as a draft's live values hold it too.
 interface StreamValues {
@@ -97,7 +97,7 @@ const isRejected = ({ state }: { state: string }) => state === "rejected";
 
 // The drafts of records, leaving out rejected ones where the view does.
 const draftsOf = (
-  records: readonly { draft?: RecordDraft | undefined }[],
+  records: readonly { draft?: AnyRecordDraft | undefined }[],
   leaveOutRejected: boolean,
 ) =>
   records.flatMap(({ draft }) =>
@@ -112,8 +112,8 @@ const waitingIn = (drafts: readonly DraftLike[]) =>
 // One draft standing for several parts' drafts that change the values given: waiting while any
 // waits, credited to whoever changed them last.
 function partsDraft(
-  parts: readonly [RecordDraft, ...RecordDraft[]],
-  changedParts: readonly { key: string; drafts: readonly RecordDraft[] }[],
+  parts: readonly [AnyRecordDraft, ...AnyRecordDraft[]],
+  changedParts: readonly { key: string; drafts: readonly AnyRecordDraft[] }[],
   live: StreamValues,
 ): GridDraft & { live: StreamValues } {
   return {
@@ -248,7 +248,7 @@ export interface ScheduleRows {
   shown: StreamRow;
   drafted: StreamRow;
   live: StreamRow;
-  cyclesDraft: RecordDraft | undefined;
+  cyclesDraft: AnyRecordDraft | undefined;
 }
 
 export function scheduleRows(
@@ -359,24 +359,12 @@ export function streamColumns(
   ];
 }
 
-export const streamColumnOrder = [
-  "name",
-  "currentCycle",
-  "cycleStarts",
-  "cycleEnds",
-  "features",
-  "nextRelease",
-  "releaseDate",
-  "lengthNow",
-  "endsOn",
-];
-
 // The records whose drafts can be decided now, as decisions name them.
 export const decidableRefs = (
   type: RecordRef["type"],
   records: readonly {
     id: string;
-    draft?: RecordDraft | undefined;
+    draft?: AnyRecordDraft | undefined;
   }[],
 ): RecordRef[] => records.filter(decidable).map(({ id }) => ({ type, id }));
 

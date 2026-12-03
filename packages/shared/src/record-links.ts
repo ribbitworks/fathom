@@ -87,6 +87,8 @@ const columnPages = {
   projects: "projects",
   customers: "projects",
   milestones: "projects",
+  releases: "releases",
+  schedules: "releases",
 } as const satisfies Record<ColumnTable, GuardedPage>;
 
 export type RecordPage =

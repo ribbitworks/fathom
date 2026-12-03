@@ -6,6 +6,9 @@
 import type { Database } from "@fathom/db";
 import type {
   ActivityRequest,
+  ColumnValuesRequest,
+  ReleaseAdding,
+  ReleaseStreamAdding,
   CycleLengthRequest,
   CyclePatternRequest,
   FeatureProjectsRequest,
@@ -44,12 +47,17 @@ export interface ReleaseAccess {
   read(actor: Actor): Promise<ReleaseStreams>;
   createStream(
     actor: Actor,
-    request: ReleaseStreamRequest,
+    request: ReleaseStreamAdding,
   ): Promise<Saved<ReleaseStream>>;
   updateStream(
     actor: Actor,
     id: string,
     change: Partial<ReleaseStreamRequest & RetiredRequest>,
+  ): Promise<Saved<ReleaseStream>>;
+  updateStreamValues(
+    actor: Actor,
+    id: string,
+    request: ColumnValuesRequest,
   ): Promise<Saved<ReleaseStream>>;
   setStreamEnd(
     actor: Actor,
@@ -75,7 +83,7 @@ export interface ReleaseAccess {
   addRelease(
     actor: Actor,
     streamId: string,
-    request: ReleaseRequest,
+    request: ReleaseAdding,
   ): Promise<Saved<ReleaseStream>>;
   updateRelease(
     actor: Actor,
@@ -93,6 +101,12 @@ export interface ReleaseAccess {
     streamId: string,
     id: string,
     request: ReleaseNoteRequest,
+  ): Promise<Saved<ReleaseStream>>;
+  updateReleaseValues(
+    actor: Actor,
+    streamId: string,
+    id: string,
+    request: ColumnValuesRequest,
   ): Promise<Saved<ReleaseStream>>;
   // Changing one cycle's length changes the stream's patterns, and moves the releases on cycles
   // that move, which those who change cycles may do.
@@ -165,7 +179,7 @@ export function createReleaseAccess(database: Database): ReleaseAccess {
   return {
     read: async (actor) => {
       return {
-        streams: await seenStreams(database, actor),
+        ...(await seenStreams(database, actor)),
         canEditStreams: editsKind(actor, "release-stream"),
         canEditReleases: editsKind(actor, "release"),
       };
@@ -174,6 +188,8 @@ export function createReleaseAccess(database: Database): ReleaseAccess {
       releases.createStream(database, streams(actor), request),
     updateStream: async (actor, id, change) =>
       releases.updateStream(database, streams(actor), id, change),
+    updateStreamValues: async (actor, id, request) =>
+      releases.changeStreamValues(database, streams(actor), id, request),
     setStreamEnd: async (actor, id, endsOn) =>
       releases.setStreamEnd(database, streams(actor), id, endsOn),
     addPattern: async (actor, streamId, request) =>
@@ -213,6 +229,14 @@ export function createReleaseAccess(database: Database): ReleaseAccess {
         streamId,
         id,
         request.note,
+      ),
+    updateReleaseValues: async (actor, streamId, id, request) =>
+      releases.changeReleaseValues(
+        database,
+        plan(actor),
+        streamId,
+        id,
+        request,
       ),
     changeCycleLength: async (actor, streamId, startsOn, request) =>
       releases.changeCycleLength(

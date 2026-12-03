@@ -3,11 +3,11 @@
 // The Releases page's Schedules tab: the table of schedules, with a timeline above it and the
 // selected schedule's details beside it.
 
-import type {
-  Asking,
-  DecidedKind,
-  RecordDraft,
-  ReleaseStream,
+import {
+  scheduleColumnKeys,
+  type Asking,
+  type DecidedKind,
+  type ReleaseStream,
 } from "@fathom/shared";
 import { Button, Group, Menu } from "@mantine/core";
 import { useMemo } from "react";
@@ -43,13 +43,13 @@ import {
   type ScheduleRows,
   scheduleRows,
   shownUnlessRetired,
-  streamColumnOrder,
   type StreamRow,
   streamRows,
   streamTable,
 } from "./stream-table.tsx";
 import type { ChangeView, SavedViews } from "./table-controls.tsx";
 import type { View } from "./table-view.ts";
+import type { AnyRecordDraft } from "./record-drafts.ts";
 import { useMade, useSteadyValue } from "./steady.ts";
 
 const panelId = "release-stream-panel";
@@ -60,7 +60,7 @@ const panelTitleId = "release-stream-panel-title";
 export interface ScheduleActions {
   // A record's draft, whatever the view, which its marks are worked out from, so the Draft view
   // decides how they show.
-  draftOf: (id: string) => RecordDraft | undefined;
+  draftOf: (id: string) => AnyRecordDraft | undefined;
   canEditStreams: boolean;
   // Whether the user may change a schedule now: not while it is drafted to be removed,
   // or it is retired or drafted to be, when it is only restored.
@@ -314,7 +314,7 @@ export function SchedulesTable({
       records={rows}
       table={table}
       fields={[]}
-      order={streamColumnOrder}
+      order={scheduleColumnKeys}
       lists={[]}
       canEdit={false}
       canAdd={false}

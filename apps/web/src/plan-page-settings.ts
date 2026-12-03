@@ -9,7 +9,7 @@ import {
   planColumnsIn,
   type PlanMode,
   type PlanTable,
-  planTableRecordKinds,
+  tableRecordKinds,
   type Project,
   type ProjectPlan,
 } from "@fathom/shared";
@@ -52,7 +52,7 @@ export const planColumnTable = <Table extends PlanTable>(table: Table) => ({
   table,
   // The table is typed as one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
-  kind: planTableRecordKinds[table],
+  kind: tableRecordKinds[table],
   columns: (plan: ProjectPlan) => planColumnsIn(plan, table),
   withColumns: withPlanColumns(table),
 });

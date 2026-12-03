@@ -31,8 +31,8 @@ import {
   durationUnitSchema,
   type Link,
   type LinkedTable,
-  type PlanTable,
-  planTableRecordKinds,
+  type RecordTable,
+  tableRecordKinds,
   type Tier,
 } from "@fathom/shared";
 import {
@@ -60,6 +60,11 @@ const ownerColumns = {
   project: { column: fieldValues.projectId, key: "projectId" },
   customer: { column: fieldValues.customerId, key: "customerId" },
   milestone: { column: fieldValues.milestoneId, key: "milestoneId" },
+  release: { column: fieldValues.releaseId, key: "releaseId" },
+  "release-stream": {
+    column: fieldValues.releaseStreamId,
+    key: "releaseStreamId",
+  },
   "private-row": { column: fieldValues.privateRowId, key: "privateRowId" },
 } as const;
 
@@ -79,19 +84,21 @@ export const valueOwnersOf: Readonly<
   Record<ColumnTable, readonly [ValueOwner, ...ValueOwner[]]>
 > = {
   people: ["person", "planned-hire"],
-  features: [planTableRecordKinds.features],
-  activities: [planTableRecordKinds.activities],
-  proposals: [planTableRecordKinds.proposals],
-  projects: [planTableRecordKinds.projects],
-  customers: [planTableRecordKinds.customers],
-  milestones: [planTableRecordKinds.milestones],
+  features: [tableRecordKinds.features],
+  activities: [tableRecordKinds.activities],
+  proposals: [tableRecordKinds.proposals],
+  projects: [tableRecordKinds.projects],
+  customers: [tableRecordKinds.customers],
+  milestones: [tableRecordKinds.milestones],
+  releases: [tableRecordKinds.releases],
+  schedules: [tableRecordKinds.schedules],
 };
 
 // The tables other than People, by the one kind of record that alone holds their values.
 export const soleOwnerTableOf = Object.fromEntries(
-  Object.entries(planTableRecordKinds).map(([table, kind]) => [kind, table]),
+  Object.entries(tableRecordKinds).map(([table, kind]) => [kind, table]),
 ) as {
-  [Table in PlanTable as (typeof planTableRecordKinds)[Table]]: Table;
+  [Table in RecordTable as (typeof tableRecordKinds)[Table]]: Table;
 } satisfies Partial<Record<ValueOwner, ColumnTable>>;
 
 export type SoleOwner = keyof typeof soleOwnerTableOf;

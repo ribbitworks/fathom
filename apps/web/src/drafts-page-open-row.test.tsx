@@ -10,6 +10,7 @@ import { afterEach, describe, it, vi } from "vitest";
 import { added, noPeople } from "./test-lists-page.tsx";
 import { fictionalUser, renderApp, serverAnswers } from "./test-support.tsx";
 import { markedUntilClosed } from "./test-open-row.tsx";
+import { streamsAnswer } from "./test-releases.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -30,12 +31,7 @@ describe("a draft's row", () => {
         }),
       "GET /api/people": noPeople,
       "GET /api/lists": () => Response.json({ lists: [added] }),
-      "GET /api/release-streams": () =>
-        Response.json({
-          streams: [],
-          canEditStreams: false,
-          canEditReleases: false,
-        }),
+      "GET /api/release-streams": streamsAnswer([]),
       "GET /api/planning-settings": () =>
         Response.json(startingPlanningSettings),
     });

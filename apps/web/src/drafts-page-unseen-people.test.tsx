@@ -14,6 +14,7 @@ import {
   featurePlan,
   later,
 } from "./test-projects-page.tsx";
+import { streamsAnswer } from "./test-releases.ts";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -95,12 +96,7 @@ const openDrafts = (
   serverAnswers({
     "GET /api/session": () => Response.json({ ...fictionalUser, permissions }),
     "GET /api/lists": () => Response.json({ lists: [] }),
-    "GET /api/release-streams": () =>
-      Response.json({
-        streams: [],
-        canEditStreams: false,
-        canEditReleases: false,
-      }),
+    "GET /api/release-streams": streamsAnswer([]),
     "GET /api/planning-settings": () => Response.json(startingPlanningSettings),
     ...answers,
   });

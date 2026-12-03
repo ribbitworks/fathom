@@ -18,11 +18,11 @@ import {
   type Permission,
   type PlannedWork,
   planSubjects,
-  type RecordDraft,
   type RecordRef,
   type Release,
   type ReleaseRequest,
   type ReleaseStream,
+  type ReleaseStreams,
   releaseStreamSchema,
   releaseStreamsSchema,
   removedWhenApplied,
@@ -39,7 +39,11 @@ import type { CSSProperties } from "react";
 import { z } from "zod";
 import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
 import { colourVariable, colourWords } from "./colours.ts";
-import { type RecordNode, recordNode } from "./record-drafts.ts";
+import {
+  type AnyRecordDraft,
+  type RecordNode,
+  recordNode,
+} from "./record-drafts.ts";
 import { withRetiring } from "./lists.ts";
 import { undoDrafts } from "./live-records.ts";
 import { recordMark } from "./draft-marks.ts";
@@ -305,9 +309,9 @@ const movedFields = ["firstCycle", "lastCycle"];
 // A record's draft as its marks show it: saying when it retires or restores a stream, as a list's
 // does, or, when it changes only a release's first and last cycles, that it moves the release.
 export function markedDraft(
-  draft: RecordDraft | undefined,
+  draft: AnyRecordDraft | undefined,
   retired?: boolean,
-): (RecordDraft & { retiring?: boolean; moved?: boolean }) | undefined {
+): (AnyRecordDraft & { retiring?: boolean; moved?: boolean }) | undefined {
   if (draft === undefined) return undefined;
   const moves =
     draft.action === "changed" &&
@@ -320,7 +324,7 @@ export function markedDraft(
 // A record's own mark, in its row's slot: its draft, unless the draft only changes values the row
 // shows, other than a release's move, which its Moved box says.
 export function slotDraft(
-  draft: RecordDraft | undefined,
+  draft: AnyRecordDraft | undefined,
   shown: ReadonlySet<string>,
   retired?: boolean,
 ) {
@@ -353,14 +357,23 @@ export const draftedStreams = (
     releases: withoutRemovals(undoDrafts(stream.releases, rejected)),
   }));
 
+// The columns added to the two tables sent with the schedules.
+export const columnsWithReleases = ({
+  releaseColumns,
+  scheduleColumns,
+}: Pick<ReleaseStreams, "releaseColumns" | "scheduleColumns">) => [
+  { table: "releases" as const, columns: releaseColumns },
+  { table: "schedules" as const, columns: scheduleColumns },
+];
+
 // Each stream's, pattern's and release's draft, whatever the view, by its record, for its marks.
 export const draftsById = (
   streams: readonly ReleaseStream[],
-): ReadonlyMap<string, RecordDraft> =>
+): ReadonlyMap<string, AnyRecordDraft> =>
   new Map(
     streams.flatMap((stream) =>
       [stream, ...stream.patterns, ...stream.releases].flatMap(
-        ({ id, draft }): [string, RecordDraft][] =>
+        ({ id, draft }): [string, AnyRecordDraft][] =>
           draft === undefined ? [] : [[id, draft]],
       ),
     ),

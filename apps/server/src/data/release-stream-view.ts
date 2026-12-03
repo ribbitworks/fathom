@@ -21,6 +21,7 @@ import {
   stateOf,
 } from "./record-state.ts";
 import { type Makers, recordExtras, recordKeyNumber } from "./records.ts";
+import { valuedOut } from "./project-reads.ts";
 import { releaseKind } from "./release-kinds.ts";
 import {
   endsOnIn,
@@ -77,7 +78,7 @@ export function streamOut(
       shipsOn: typeof record.shipsOn === "string" ? record.shipsOn : null,
       colour: knownColour(record.colour),
       note: typeof record.note === "string" ? record.note : null,
-      ...recordExtras(state, makers, "release", releaseId),
+      ...valuedOut(state, makers, "release", releaseId),
     }),
   );
   const cyclesUntil = laidOutUntil(state, id, today);
@@ -105,7 +106,7 @@ export function streamOut(
       ? {}
       : { liveCycles }),
     releases,
-    ...recordExtras(state, makers, "release-stream", id),
+    ...valuedOut(state, makers, "release-stream", id),
   };
 }
 

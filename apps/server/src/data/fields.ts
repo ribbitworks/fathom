@@ -14,6 +14,8 @@ import {
   people,
   plannedHires,
   projects,
+  releases,
+  releaseStreams,
   proposals,
 } from "@fathom/db";
 import {
@@ -125,6 +127,8 @@ const projectsHave = (total: number) => have(total, "project", "projects");
 const customersHave = (total: number) => have(total, "customer", "customers");
 const milestonesHave = (total: number) =>
   have(total, "milestone", "milestones");
+const releasesHave = (total: number) => have(total, "release", "releases");
+const schedulesHave = (total: number) => have(total, "schedule", "schedules");
 const rowsHave = (total: number) => have(total, "row", "rows");
 
 // The record of a table other than People a value row is held by.
@@ -146,7 +150,9 @@ const recordsOf: Readonly<
         | typeof proposals
         | typeof projects
         | typeof customers
-        | typeof milestones;
+        | typeof milestones
+        | typeof releases
+        | typeof releaseStreams;
       have: (total: number) => string;
     }
   >
@@ -158,6 +164,8 @@ const recordsOf: Readonly<
   projects: { records: projects, have: projectsHave },
   customers: { records: customers, have: customersHave },
   milestones: { records: milestones, have: milestonesHave },
+  releases: { records: releases, have: releasesHave },
+  schedules: { records: releaseStreams, have: schedulesHave },
 };
 
 // Refuses settings that the people and planned hires already in Fathom, live or in drafts, do not

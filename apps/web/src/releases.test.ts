@@ -561,6 +561,7 @@ describe("the records of release streams", () => {
         ref: { type: "release-stream", id: streamId },
         subject: "the schedule Fictional Majors",
         draft,
+        values: {},
       },
       {
         ref: { type: "cycle-pattern", id: patternId },
@@ -571,6 +572,7 @@ describe("the records of release streams", () => {
         ref: { type: "release", id: releaseId },
         subject: "the release Fictional One in Fictional Majors",
         draft: undefined,
+        values: {},
       },
     ]);
   });

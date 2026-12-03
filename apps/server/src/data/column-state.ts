@@ -9,7 +9,7 @@ import {
   builtInColumnTiers,
   seesBuiltInColumn,
   type ColumnTable,
-  type PlanTable,
+  type RecordTable,
   columnTableOf,
   activityColumnKeys,
   columnTablePolicies,
@@ -19,6 +19,8 @@ import {
   featureColumnKeys,
   milestoneColumnKeys,
   projectColumnKeys,
+  releaseColumnKeys,
+  scheduleColumnKeys,
   proposalColumnKeys,
   type Field,
   type FieldDraft,
@@ -62,14 +64,16 @@ import { type FieldRow, readBuiltInTiers } from "./values.ts";
 export const table = "people";
 export const noField = "There is no such column";
 
-// The built-in columns of the plan's tables, in the order the tables show them.
-const planColumnKeys: Readonly<Record<PlanTable, readonly string[]>> = {
+// The built-in columns of each table other than People, in the order the tables show them.
+const ownColumnKeys: Readonly<Record<RecordTable, readonly string[]>> = {
   features: featureColumnKeys,
   activities: activityColumnKeys,
   proposals: proposalColumnKeys,
   projects: projectColumnKeys,
   customers: customerColumnKeys,
   milestones: milestoneColumnKeys,
+  releases: releaseColumnKeys,
+  schedules: scheduleColumnKeys,
 };
 
 // What differs between the tables that can have columns added, for a column by its recorded table.
@@ -440,7 +444,7 @@ export async function readColumnsOut(
       order: [
         // The table is always one of the fixed tables.
         // eslint-disable-next-line security/detect-object-injection
-        ...planColumnKeys[tableName],
+        ...ownColumnKeys[tableName],
         ...(await columnsAsAdded(reader, [...shownIds])),
       ],
     };

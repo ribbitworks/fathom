@@ -12,10 +12,12 @@ import {
   longestCycleIn,
   type ScheduleEnd,
 } from "./cycles.ts";
+import { changedColumnValues } from "./column-values.ts";
 import { daySchema } from "./days.ts";
 import { recordDraftSchema } from "./drafts.ts";
+import { valuedRecordShape } from "./features.ts";
 import { paletteColourSchema } from "./palette.ts";
-import { keyNumberSchema } from "./record-keys.ts";
+import { planColumnsSchema } from "./projects.ts";
 
 export const releaseLengths = {
   name: 40,
@@ -62,9 +64,19 @@ export const cyclePatternSchema = z.object({
 
 export type CyclePattern = z.infer<typeof cyclePatternSchema>;
 
+// The keys of the Releases table's own columns, in its order.
+export const releaseColumnKeys = [
+  "name",
+  "schedule",
+  "shipsOn",
+  "cycles",
+  "features",
+  "activityIds",
+  "status",
+] as const;
+
 export const releaseSchema = z.object({
-  id: z.string(),
-  keyNumber: keyNumberSchema,
+  ...valuedRecordShape,
   name: z.string(),
   // The days the release's first and last cycles start.
   firstCycle: z.string(),
@@ -75,17 +87,28 @@ export const releaseSchema = z.object({
   colour: paletteColourSchema.nullable(),
   // The release's note, as Markdown, or null when it has none.
   note: z.string().nullable(),
-  draft: recordDraftSchema.optional(),
 });
 
 export type Release = z.infer<typeof releaseSchema>;
+
+// The keys of the Schedules table's own columns, in its order.
+export const scheduleColumnKeys = [
+  "name",
+  "currentCycle",
+  "cycleStarts",
+  "cycleEnds",
+  "features",
+  "nextRelease",
+  "releaseDate",
+  "lengthNow",
+  "endsOn",
+] as const;
 
 // A stream as its draft, if any, makes it, with its patterns, its cycles as those patterns make
 // them, and its releases, each as its draft makes it, by the day it starts. A draft that removes a
 // record shows it as it is.
 export const releaseStreamSchema = z.object({
-  id: z.string(),
-  keyNumber: keyNumberSchema,
+  ...valuedRecordShape,
   name: z.string(),
   retired: z.boolean(),
   // How far the server lays the cycles out: two years from today, or further where a record reaches.
@@ -97,15 +120,16 @@ export const releaseStreamSchema = z.object({
   // Its cycles as they are live, where drafts of its patterns or plan change them.
   liveCycles: z.array(cycleSchema).optional(),
   releases: z.array(releaseSchema),
-  draft: recordDraftSchema.optional(),
 });
 
 export type ReleaseStream = z.infer<typeof releaseStreamSchema>;
 
-// Every stream, in order, with whether the user may change streams and their patterns, and
-// releases.
+// Every stream, in order, with the columns added to Releases and Schedules, and whether the user may
+// change streams and their patterns, and releases.
 export const releaseStreamsSchema = z.object({
   streams: z.array(releaseStreamSchema),
+  releaseColumns: planColumnsSchema,
+  scheduleColumns: planColumnsSchema,
   canEditStreams: z.boolean(),
   canEditReleases: z.boolean(),
 });
@@ -117,6 +141,17 @@ export const releaseStreamRequestSchema = z.object({
 });
 
 export type ReleaseStreamRequest = z.infer<typeof releaseStreamRequestSchema>;
+
+// A change to a schedule's or release's values in added columns, each column named replaced.
+export const columnValuesRequestSchema = z.object(changedColumnValues);
+
+export type ColumnValuesRequest = z.infer<typeof columnValuesRequestSchema>;
+
+// A schedule added, with its values in added columns.
+export const releaseStreamAddingSchema =
+  releaseStreamRequestSchema.extend(changedColumnValues);
+
+export type ReleaseStreamAdding = z.infer<typeof releaseStreamAddingSchema>;
 
 // A schedule's last day, or null to keep going.
 export const scheduleEndRequestSchema = z.object({
@@ -155,6 +190,12 @@ export const releaseRequestSchema = z
   );
 
 export type ReleaseRequest = z.infer<typeof releaseRequestSchema>;
+
+// A release added, with its values in added columns.
+export const releaseAddingSchema =
+  releaseRequestSchema.safeExtend(changedColumnValues);
+
+export type ReleaseAdding = z.infer<typeof releaseAddingSchema>;
 
 // A release's note, as Markdown, which the server checks; null or an empty note removes it.
 export const releaseNoteRequestSchema = z.object({

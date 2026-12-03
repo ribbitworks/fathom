@@ -22,20 +22,25 @@ import { type LinkedTable, linkedTableSchema } from "./people.ts";
 
 describe("seesColumnTable", () => {
   it.each([
-    ["people", "people:view"],
-    ["features", "features:view"],
-    ["activities", "features:view"],
-    ["proposals", "plan:view"],
-    ["projects", "plan:view"],
-    ["customers", "plan:view"],
-    ["milestones", "plan:view"],
-  ] as const)("shows %s with %s and no other permission", (table, shows) => {
-    expect(
-      permissionSchema.options.filter((permission) =>
-        seesColumnTable([permission], table),
-      ),
-    ).toEqual([shows]);
-  });
+    ["people", ["people:view"]],
+    ["features", ["features:view"]],
+    ["activities", ["features:view"]],
+    ["proposals", ["plan:view"]],
+    ["projects", ["plan:view"]],
+    ["customers", ["plan:view"]],
+    ["milestones", ["plan:view"]],
+    ["releases", ["features:view"]],
+    ["schedules", ["features:view", "configuration:view"]],
+  ] as const)(
+    "shows %s with any of %j and no other permission",
+    (table, shows) => {
+      expect(
+        permissionSchema.options.filter((permission) =>
+          seesColumnTable([permission], table),
+        ),
+      ).toEqual(shows);
+    },
+  );
 });
 
 describe("editsColumnsOf", () => {
@@ -57,6 +62,17 @@ describe("editsColumnsOf", () => {
     ["projects", ["plan:edit", "plan:view", "people:view"], true],
     ["customers", ["plan:edit", "plan:view", "people:view"], true],
     ["milestones", ["plan:edit", "plan:view", "people:view"], true],
+    ["releases", ["features:edit", "features:view", "people:view"], true],
+    ["releases", ["plan:edit", "features:view", "people:view"], false],
+    ["schedules", ["plan:edit", "features:view", "people:view"], true],
+    [
+      "schedules",
+      ["configuration:edit", "configuration:view", "people:view"],
+      true,
+    ],
+    ["schedules", ["plan:edit", "configuration:view", "people:view"], true],
+    ["schedules", ["plan:edit", "plan:view", "people:view"], false],
+    ["schedules", ["plan:edit", "features:view"], false],
   ] as const)("on %s, with %j, is %s", (table, permissions, expected) => {
     expect(editsColumnsOf(permissions, table)).toBe(expected);
   });

@@ -48,6 +48,7 @@ export const streamKind: RecordKind = {
   table: releaseStreams,
   fields: ["name", "retired", "endsOn"],
   links: {},
+  addedColumns: { owner: "release-stream", table: "schedules" },
   unique: [
     {
       field: "name",
@@ -134,6 +135,7 @@ export const releaseKind: RecordKind = {
     "note",
   ],
   links: { streamId: "release-stream" },
+  addedColumns: { owner: "release", table: "releases" },
   belongsTo: "streamId",
   unique: [
     {

@@ -4,11 +4,15 @@
 // with, the rows as each Draft view shows them, a release's rows for its details, how rows are
 // grouped, and what the table names, colours and decides.
 
-import type { Release, ReleaseStream, Show } from "@fathom/shared";
+import {
+  releaseColumnKeys,
+  type Release,
+  type ReleaseStream,
+  type Show,
+} from "@fathom/shared";
 import { describe, expect, it, vi } from "vitest";
 import { cellKinds } from "./cell-kinds.tsx";
 import {
-  releaseColumnOrder,
   releaseDetailColumns,
   releaseDetailRows,
   type ReleaseRow,
@@ -386,7 +390,7 @@ describe("the table of releases", () => {
   it("shows the table's columns in a release's details, then its colour", () => {
     expect(
       releaseDetailColumns([], [], noFeatures, []).map(({ key }) => key),
-    ).toEqual([...releaseColumnOrder, "colour"]);
+    ).toEqual([...releaseColumnKeys, "colour"]);
   });
 
   it("names the drafts of each release named that can be decided", () => {
@@ -472,7 +476,7 @@ describe("the table of releases", () => {
       releases.removeLabel(row),
       releases.recordProblem({}, () => []),
     ]).toEqual([
-      releaseColumnOrder,
+      releaseColumnKeys,
       "Fictional One",
       "Add note…",
       "New release",

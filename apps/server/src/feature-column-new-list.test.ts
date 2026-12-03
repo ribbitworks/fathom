@@ -12,8 +12,8 @@ import {
   lists,
   privateChanges,
 } from "@fathom/db";
-import type { Field, PlanTable, Role } from "@fathom/shared";
-import { planTables, startingRoles } from "@fathom/shared";
+import type { Field, RecordTable, Role } from "@fathom/shared";
+import { columnTables, startingRoles } from "@fathom/shared";
 import { desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { errorOf, startTestApp, type TestApp, unique } from "./test-app.ts";
@@ -42,7 +42,7 @@ const addColumn = (
   cookie: string,
   more: object = {},
   options?: { publish: boolean },
-  table: PlanTable = "features",
+  table: RecordTable = "features",
 ) =>
   test.request(
     cookie,
@@ -57,11 +57,15 @@ const addColumn = (
     options,
   );
 
+const recordTables = columnTables.filter(
+  (table): table is RecordTable => table !== "people",
+);
+
 // The column added, with the change set that added it.
 async function addedColumn({
   publish,
   table = "features",
-}: { publish?: boolean; table?: PlanTable } = {}) {
+}: { publish?: boolean; table?: RecordTable } = {}) {
   const response = await addColumn(
     planner.cookie,
     {},
@@ -542,7 +546,7 @@ describe("a new list drafted with a column on Features", () => {
   });
 });
 
-describe.each(planTables.filter((table) => table !== "features"))(
+describe.each(recordTables.filter((table) => table !== "features"))(
   "a new list drafted with a column on %s, as on Features",
   (table) => {
     it("is drafted General with its choices, and the column draws on it", async () => {
@@ -629,18 +633,20 @@ const setsUpFeatures: Readonly<Record<Role, boolean>> = {
 
 const setsUpPlan = { ...setsUpFeatures, "feature-lead": false };
 
-const setsUp: Readonly<Record<PlanTable, Readonly<Record<Role, boolean>>>> = {
+const setsUp: Readonly<Record<RecordTable, Readonly<Record<Role, boolean>>>> = {
   features: setsUpFeatures,
   activities: setsUpFeatures,
   proposals: setsUpPlan,
   projects: setsUpPlan,
   customers: setsUpPlan,
   milestones: setsUpPlan,
+  releases: setsUpFeatures,
+  schedules: { ...setsUpPlan, "workforce-administrator": true },
 };
 
 describe("each starting role adding a column with a new list", () => {
   const cases = (Object.keys(startingRoles) as Role[]).flatMap((role) =>
-    planTables.map((table) => [table, role] as const),
+    recordTables.map((table) => [table, role] as const),
   );
   it.each(cases)("on %s, as %s", async (table, role) => {
     const signedIn = await test.signedIn(role);

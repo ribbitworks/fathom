@@ -9,7 +9,7 @@ import type {
   BuiltInList,
   FeatureRequest,
   Meaning,
-  PlanTable,
+  RecordTable,
   SomeRequestedColumnValues,
 } from "@fathom/shared";
 import { columnsWithAdded } from "./added-columns.ts";
@@ -118,7 +118,7 @@ async function optionalChoice(
 export async function columnReadsFor(
   transaction: Transaction,
   editor: Actor,
-  table: PlanTable,
+  table: RecordTable,
   requestsOf: (columns: readonly ColumnInfo[]) => readonly ValuesRequest[],
 ) {
   const reader: Reader = transaction;
@@ -149,7 +149,7 @@ export async function columnReadsFor(
 export const columnReads = (
   transaction: Transaction,
   editor: Actor,
-  table: PlanTable,
+  table: RecordTable,
   requests: readonly ValuesRequest[],
 ) => columnReadsFor(transaction, editor, table, () => requests);
 

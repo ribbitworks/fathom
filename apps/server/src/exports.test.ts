@@ -257,6 +257,8 @@ describe("recording an export", () => {
     ["projects", ["plan:view"]],
     ["customers", ["plan:view"]],
     ["milestones", ["plan:view"]],
+    ["releases", ["features:view"]],
+    ["schedules", ["configuration:view"]],
   ] as const)(
     "records nothing for %s, whose columns are all General",
     async (table, permissions) => {

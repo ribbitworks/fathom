@@ -478,7 +478,7 @@ export interface RecordGridProps<Rec extends GridRecord, Change, Request> {
   table: RecordTable<Rec, Change, Request>;
   fields: Field[];
   // The keys of the columns, in the table's own order.
-  order: string[];
+  order: readonly string[];
   lists: List[];
   canEdit: boolean;
   // Whether new records can be added, for those who may edit; true unless told otherwise.

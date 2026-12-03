@@ -3,11 +3,7 @@
 // The release layer a timeline may show: a row for each release stream, holding what its form shows
 // of its cycles and releases, each a button that opens its record where the timeline asks.
 
-import {
-  type RecordDraft,
-  type ReleaseStream,
-  removedWhenApplied,
-} from "@fathom/shared";
+import { type ReleaseStream, removedWhenApplied } from "@fathom/shared";
 import { UnstyledButton, VisuallyHidden } from "@mantine/core";
 import { type ReactNode, useCallback, useMemo } from "react";
 import { ColouredName, colouredNameChars } from "./colour-swatch.tsx";
@@ -49,6 +45,7 @@ import {
   type ReleaseSpan,
   type TimelineRow,
 } from "./timeline.ts";
+import type { AnyRecordDraft } from "./record-drafts.ts";
 
 // A record a mark on the layer stands for, which the timeline opens where it asks: a cycle by its
 // choice, as Features names it.
@@ -97,7 +94,12 @@ function MarkWords({
 
 // A bar's mark: its release's own draft, or Live's, on a live copy of a
 // release a draft moves.
-type BarMark = { live: false; draft: RecordDraft | undefined } | { live: true };
+type BarMark =
+  | {
+      live: false;
+      draft: AnyRecordDraft | undefined;
+    }
+  | { live: true };
 
 // A release's bar across its cycles, named inside when the name fits, with its Ships on diamond
 // under the bar: at the bar's end, or on the day it ships, joined to the bar's end by a dashed line.

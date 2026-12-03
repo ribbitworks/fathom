@@ -16,7 +16,9 @@ import {
 import {
   bodyOf,
   featureDraft,
+  fictionalUser,
   noPlanColumns,
+  numberColumnDraft,
   recordDraft,
   renderApp,
   serverAnswers,
@@ -303,6 +305,30 @@ describe("a schedule's draft in its row's menu", () => {
         ],
       }),
     );
+  });
+
+  it("names a column only drafted to be added that approving a schedule with a value in it approves", async () => {
+    const budget = numberColumnDraft("schedules", "f8", "Fictional Budget");
+    await openStream(
+      [fictionalStream({ draft: recordDraft({ changed: [budget.id] }) })],
+      {
+        can: { scheduleColumns: { ...noPlanColumns, fields: [budget] } },
+        answers: {
+          "GET /api/session": () =>
+            Response.json({
+              ...fictionalUser,
+              permissions: ["plan:approve", "features:view", "people:view"],
+            }),
+        },
+      },
+    );
+
+    await chooseRowAction("Approve draft…");
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Approve 2 drafts?",
+    });
+    expect(within(dialog).getByText(/Fictional Budget/u)).toBeDefined();
   });
 
   it("approves only the schedule's own draft from its row, leaving its parts' drafts", async () => {
