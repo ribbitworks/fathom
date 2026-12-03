@@ -188,10 +188,10 @@ export function draftedLineOn(
     : { drafted, inForce: inForceOn(draftedLines(lines, fields, today), day) };
 }
 
-// Who a person reports to, and their team, as a reader sees them: the live manager for those who
-// see only General details, since a draft's manager is Personal until approved, and, for those who
-// see Personal details, since when, and whether the manager has left. Managers are found among
-// everyone shown, as drafts make them.
+// Who a person reports to, and their team, as a reader sees them: the live manager, once their line
+// starts, for those who see only General details, since a draft's manager and one to come are
+// Personal, and, for those who see Personal details, since when, and whether the manager has left.
+// Managers are found among everyone shown, as drafts make them.
 export function shownReporting(
   person: Recorded,
   before: Recorded | undefined,
@@ -207,7 +207,13 @@ export function shownReporting(
     today: string;
   },
 ) {
-  const managerId = text(seesPersonal ? person.managerId : before?.managerId);
+  const liveFrom = text(before?.managerFrom);
+  const toCome = liveFrom !== null && liveFrom > today;
+  const managerId = seesPersonal
+    ? text(person.managerId)
+    : toCome
+      ? null
+      : text(before?.managerId);
   const manager = managerId === null ? undefined : everyone.get(managerId);
   const managerEnd = managerId === null ? null : live.get(managerId)?.endDate;
   return {
