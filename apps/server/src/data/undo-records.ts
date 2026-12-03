@@ -344,7 +344,12 @@ export async function remove(
 type Reversible = Pick<
   StoredChange,
   "recordId" | "action" | "field" | "oldValue" | "newValue"
-> & { recordType: string; tier: string; draft?: boolean | undefined };
+> & {
+  recordType: string;
+  tier: string;
+  draft?: boolean | undefined;
+  peopleDays?: StoredChange["peopleDays"];
+};
 
 // The changes undoing makes: each change reversed, in the opposite order.
 export function reversed(rows: readonly Reversible[]): Change[] {
@@ -361,5 +366,14 @@ export function reversed(rows: readonly Reversible[]): Change[] {
     oldValue: row.newValue,
     newValue: row.oldValue,
     ...(row.draft === undefined ? {} : { draft: row.draft }),
+    ...(row.peopleDays == null
+      ? {}
+      : {
+          peopleDays: {
+            ...row.peopleDays,
+            old: row.peopleDays.new,
+            new: row.peopleDays.old,
+          },
+        }),
   }));
 }

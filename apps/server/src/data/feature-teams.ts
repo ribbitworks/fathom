@@ -9,6 +9,7 @@ import {
   type FeatureTeamChange,
   type FeatureTeamRequest,
   type PaletteColour,
+  seesField,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -57,6 +58,7 @@ import {
   nextTeamDraft,
 } from "./feature-team-rules.ts";
 import { heldChange } from "./feature-team-held-changes.ts";
+import { peopleDaysOf } from "./feature-team-later.ts";
 import {
   draftHoldsNotStarted,
   featureTeamTier,
@@ -89,6 +91,7 @@ export function teamChanges(
   before: Recorded | undefined,
   after: Recorded | undefined,
   classes: DataClasses,
+  live?: Recorded,
 ): Change[] {
   return changesBetween(
     recordType,
@@ -98,7 +101,10 @@ export function teamChanges(
     after,
     featureTeamFields,
     featureTeamTier(classes),
-  );
+  ).map((change) => ({
+    ...change,
+    ...peopleDaysOf(change.field, before, after, live),
+  }));
 }
 
 // Those who edit feature teams change them, seeing the org chart they are on and the people in the
@@ -268,16 +274,29 @@ async function clearedTeamRejection(
   );
 }
 
+// A lead chosen from today by someone not told of days to come joins the team today, as adding them
+// does, so a refusal never says who is to join later.
+const leadJoiningToday = (
+  actor: Actor,
+  change: FeatureTeamChange,
+): FeatureTeamChange =>
+  typeof change.leadId === "string" &&
+  change.from === undefined &&
+  !seesField(actor, "featureTeamDates")
+    ? { ...change, add: [...(change.add ?? []), change.leadId] }
+    : change;
+
 // Drafts a change to a feature team: its name, lead, or members, who join or leave from the day
 // given, or from today. Proposing feature teams is enough to rename one, as it is to add one.
 export async function updateFeatureTeam(
   database: Database,
   actor: Actor,
   id: string,
-  change: FeatureTeamChange,
+  asked: FeatureTeamChange,
   asOf?: string,
 ): Promise<string | null> {
   return changingTeams(database, actor, asOf, async (transaction, today) => {
+    const change = leadJoiningToday(actor, asked);
     const now = await draftedTeam(transaction, actor, id, today);
     const everyone = await readNamedIn(
       transaction,
@@ -384,7 +403,14 @@ export async function draftTeamChange(
     dayRefusals,
     everyone,
   });
-  const made = teamChanges(id, "changed", team, after, actor.dataClasses);
+  const made = teamChanges(
+    id,
+    "changed",
+    team,
+    after,
+    actor.dataClasses,
+    before,
+  );
   if (made.length === 0) return [];
   const cleared = await clearedTeamRejection(
     transaction,
@@ -508,7 +534,9 @@ export async function discardFeatureTeamDraft(
       transaction,
       actor,
       [
-        ...asDraft(teamChanges(id, action, team, before, actor.dataClasses)),
+        ...asDraft(
+          teamChanges(id, action, team, before, actor.dataClasses, before),
+        ),
         ...cleared,
       ],
       "discard",

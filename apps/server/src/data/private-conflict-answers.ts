@@ -16,6 +16,8 @@ import { RequestError } from "../errors.ts";
 import { type StoredChange, type Transaction } from "./changes.ts";
 import { shownChanges } from "./change-history.ts";
 import { draftMakers, type Maker } from "./draft-makers.ts";
+import type { Recorded } from "./draft-records.ts";
+import { peopleDaysOf, withOwnDays } from "./feature-team-later.ts";
 import { readColumnTables, showsChange } from "./history-visibility.ts";
 import {
   askedAbout,
@@ -79,6 +81,7 @@ const changeTo = (
   field: string,
   was: unknown,
   value: unknown,
+  peopleDays: StoredChange["peopleDays"] = null,
 ): StoredChange => ({
   id: 0,
   changeSetId: "",
@@ -92,6 +95,7 @@ const changeTo = (
   draft: true,
   keepsDraft: false,
   takesBack: null,
+  peopleDays,
 });
 
 const recordKey = (kind: string, id: string) => JSON.stringify([kind, id]);
@@ -181,13 +185,30 @@ const ownKey = (row: Row, field: string) =>
 // The changes the history is asked to show for each clash, by key: a field's change from the value
 // both started from to each side; for a whole record, each field changed since the user's removal
 // began, and each field of the user's own change.
-function changesShownFor(each: Unresolved): [string, StoredChange][] {
+function changesShownFor(
+  each: Unresolved,
+  { live, published }: Seen,
+): [string, StoredChange][] {
   const { row } = each;
   if ("conflict" in each) {
     const { field, was, mine, theirs } = each.conflict;
+    // With the days a feature team's sides give people, which decide who may be told of them.
+    const ownDays = (fields: Recorded | undefined) =>
+      withOwnDays({ ...live, ...fields }, live);
+    const started = ownDays({ ...row.fields, ...row.startedFrom });
+    const daysTo = (fields: Recorded | undefined) =>
+      each.kind === "feature-team"
+        ? peopleDaysOf(field, started, ownDays(fields), live).peopleDays
+        : undefined;
     return [
-      [sideKey(each, "mine"), changeTo(row, field, was, mine)],
-      [sideKey(each, "theirs"), changeTo(row, field, was, theirs)],
+      [
+        sideKey(each, "mine"),
+        changeTo(row, field, was, mine, daysTo(row.fields)),
+      ],
+      [
+        sideKey(each, "theirs"),
+        changeTo(row, field, was, theirs, daysTo(published?.fields)),
+      ],
     ];
   }
   const values = new Map(Object.entries(row.fields));
@@ -219,7 +240,9 @@ async function asShownTo(
       .map(({ row }) => row.recordId),
   );
   const shows = showsChange(actor, tables);
-  const asked = clashes.flatMap(changesShownFor);
+  const asked = clashes.flatMap((each) =>
+    changesShownFor(each, seenOf(each.row)),
+  );
   const shownChange = await shownChanges(
     transaction,
     actor,

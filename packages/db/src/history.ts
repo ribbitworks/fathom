@@ -8,6 +8,7 @@ import { randomUUID } from "node:crypto";
 import type { SQL } from "drizzle-orm";
 import type { Database } from "./client.ts";
 import { changes, changeSets } from "./schema.ts";
+import type { PeopleDays } from "./schema-changes.ts";
 
 export interface ChangeRecord {
   // The kind of record changed, such as "person".
@@ -25,6 +26,7 @@ export interface ChangeRecord {
   keepsDraft?: boolean;
   // The change this one takes back, for a private change given up.
   takesBack?: number;
+  peopleDays?: PeopleDays | null;
 }
 
 // What a change set did: saved changes, or approved, rejected, discarded, or resubmitted drafts: rejected

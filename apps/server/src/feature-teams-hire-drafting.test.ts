@@ -214,9 +214,9 @@ describe("a planned hire's day in a change that dates a person", () => {
       from: "2026-09-01",
     });
 
-    // Then a reader without Feature team dates is shown neither the draft nor the days
+    // Then a reader without Feature team dates is shown neither the draft nor who it adds
     expect((await teamSeen(id, planner))?.draft).toBeUndefined();
-    expect(await fieldsSeen(changeSetId, planner)).toEqual(["members"]);
+    expect(await fieldsSeen(changeSetId, planner)).toEqual([]);
     expect((await teamSeen(id))?.draft?.days).toEqual({
       [member]: "2026-09-01",
       [hire]: "2026-09-01",
@@ -248,7 +248,7 @@ describe("a planned hire's day in a change that dates a person", () => {
     });
 
     expect((await teamSeen(id, planner))?.draft).toBeUndefined();
-    expect(await fieldsSeen(changeSetId, planner)).toEqual(["leadId"]);
+    expect(await fieldsSeen(changeSetId, planner)).toEqual([]);
   });
 
   it("is refused to a role without Personal details changing a drafted planned hire lead while a person leads live", async () => {

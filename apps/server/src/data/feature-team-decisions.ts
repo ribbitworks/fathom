@@ -13,7 +13,7 @@ import {
 import { seesEmployment } from "@fathom/shared";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { type Actor, mostSensitive, requirePermission } from "../access.ts";
-import { ForbiddenError, NotFoundError } from "../errors.ts";
+import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import {
   type Draft,
@@ -57,17 +57,21 @@ import {
 } from "./feature-team-days.ts";
 import { teamChanges } from "./feature-teams.ts";
 
+const nameIn = (everyone: Everyone, memberId: string) =>
+  String(everyone.get(memberId)?.preferredName);
+
 // An Approver has no day to choose, so is told which day no longer fits, and what to do about it.
+const refusalWhenApproving =
+  (teamNames: ReadonlyMap<string, string>, everyone: Everyone) =>
+  (fact: string): DayRefusal =>
+  ({ teamId, memberId }) =>
+    `${nameIn(everyone, memberId)}'s day in the draft of ${String(teamNames.get(teamId))} ${fact}; reject the draft so it can be changed`;
+
 function refusalsWhenApproving(
   teamNames: ReadonlyMap<string, string>,
   everyone: Everyone,
 ): DayRefusals {
-  const nameOf = (memberId: string) =>
-    String(everyone.get(memberId)?.preferredName);
-  const refusal =
-    (fact: string): DayRefusal =>
-    ({ teamId, memberId }) =>
-      `${nameOf(memberId)}'s day in the draft of ${String(teamNames.get(teamId))} ${fact}; reject the draft so it can be changed`;
+  const refusal = refusalWhenApproving(teamNames, everyone);
   return {
     outOfOrder: refusal(
       "no longer comes after the last time they joined or left it",
@@ -76,9 +80,32 @@ function refusalsWhenApproving(
     afterEnd: refusal("is now after their end date"),
     beforeExpected: (day, month) =>
       refusal(
-        `is now before ${month}, the month ${nameOf(day.memberId)} is expected`,
+        `is now before ${month}, the month ${nameIn(everyone, day.memberId)} is expected`,
       )(day),
   };
+}
+
+// Refuses a lead from the day another is already approved to take over from, whom a drafter who
+// doesn't see people's days couldn't be told of.
+async function refuseLeadsReplaced(
+  transaction: Transaction,
+  leadDays: readonly MemberDay[],
+  refusal: (fact: string) => DayRefusal,
+): Promise<void> {
+  for (const day of leadDays) {
+    const [taken] = await transaction
+      .select({ teamId: featureTeamLeads.teamId })
+      .from(featureTeamLeads)
+      .where(
+        and(
+          eq(featureTeamLeads.teamId, day.teamId),
+          eq(featureTeamLeads.fromDate, day.from),
+        ),
+      );
+    if (taken !== undefined) {
+      throw new ConflictError(refusal("no longer fits")(day));
+    }
+  }
 }
 
 // The columns a lead record names its lead in: a person's, a planned hire's, or neither for none.
@@ -260,6 +287,11 @@ export async function approveTeamsIn(
     refusals,
   );
   for (const day of leadDays) refuseOutsideEmployment(day, everyone, refusals);
+  await refuseLeadsReplaced(
+    transaction,
+    leadDays.filter(({ from }) => from > today),
+    refusalWhenApproving(teamNames, everyone),
+  );
   await writeMemberships(transaction, records, everyone);
   for (const chunk of inChunks(leadRecords)) {
     await transaction

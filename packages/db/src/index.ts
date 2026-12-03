@@ -74,3 +74,4 @@ export {
   users,
   verifications,
 } from "./schema.ts";
+export type { PeopleDays } from "./schema-changes.ts";

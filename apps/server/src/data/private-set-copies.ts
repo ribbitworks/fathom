@@ -27,6 +27,7 @@ const asRecorded = (change: StoredChange): ChangeRecord => ({
   oldValue: change.oldValue,
   newValue: change.newValue,
   draft: change.draft,
+  peopleDays: change.peopleDays,
 });
 
 // Copies, at its time and role, each of the user's open change sets that changed both a record gone
