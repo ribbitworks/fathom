@@ -423,6 +423,25 @@ describe("column widths", () => {
       },
     );
 
+    it("keeps it through Back and Forward between the widths set", async () => {
+      // Given Code keeping its width beside Colour, dragged then widened a step
+      const { rerender } = render(<Table />);
+      drag("Colour", -20);
+      viewArrives();
+      const dragged = latest.view;
+      await widen("Colour");
+      viewArrives();
+      const widened = latest.view;
+
+      // When the browser goes back a step, then forward
+      rerender(<Table shown={dragged} />);
+      const back = startingWidths()[1];
+      rerender(<Table shown={widened} />);
+
+      // Then Code keeps its width at each
+      expect([back, startingWidths()[1]]).toEqual([kept, kept]);
+    });
+
     it("gives it the room again once Clear all puts the widths back", async () => {
       render(<Table />);
       drag("Colour", -20);

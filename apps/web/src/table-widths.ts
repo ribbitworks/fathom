@@ -22,13 +22,12 @@ import {
 } from "./status-mark.tsx";
 import { valueOrStandIn } from "./table-view.ts";
 import { textChars } from "./text-width.ts";
+import { widestNameChars } from "./theme.ts";
 
 const widestChars = 30;
-// A table's name column starts as wide as its longest name, but no wider than most full names, so the
-// columns after it get the room; a longer name is cut short, and the column can be made wider. A name
-// with marks has more room, so a box never leaves too little of it to tell it apart, but not on a
-// phone, where the styles hold it to a name's own. A short name still leaves room for a box after it.
-const widestNameChars = 24;
+// A name with marks has more room than a name by itself, so a box never leaves too little of it to tell
+// it apart, but not on a phone, where the styles hold it to a name's own. A short name still leaves
+// room for a box after it.
 const widestMarkedNameChars = 34;
 const narrowestNameChars = 12;
 
