@@ -3,7 +3,7 @@
 // The shared table of records, edited like a spreadsheet.
 
 import { Paper, Table, VisuallyHidden } from "@mantine/core";
-import { memo, useSyncExternalStore } from "react";
+import { memo, useMemo, useSyncExternalStore } from "react";
 import { CellOpener, useCellOpening } from "./cell-opener.tsx";
 import { columnHeaders } from "./column-header.tsx";
 import {
@@ -33,7 +33,12 @@ import { gridSelection, useGridState } from "./grid-selection.ts";
 import classes from "./pages.module.css";
 import type { GridRecord, RecordGridProps } from "./record-table.ts";
 import { rowMenus } from "./row-menus.tsx";
-import { useSteady, useSteadyGiven } from "./steady.ts";
+import {
+  useSteady,
+  useSteadyGiven,
+  useSteadyMethods,
+  useSteadyValue,
+} from "./steady.ts";
 import { RowsInView } from "./rows-in-view.tsx";
 import { DraftView, MarkedItem } from "./status-mark.tsx";
 import type { ValueStore } from "./value-store.ts";
@@ -44,19 +49,36 @@ const headerLineHeight = "1.125rem";
 const headerPadding = "0.5rem";
 
 // The table, given its page's panels apart from what it draws, so opening one draws only the
-// panels, and the table again only when what it's given changes. Changing the view and closing the
-// details are kept the same handlers, so a page that makes them as it draws changes nothing.
+// panels, and the table again only when what it's given changes.
+// Its actions and view are kept the same while they do and read the same, so a page drawing it
+// again with new ones made alike draws no row again; an action that names a draft's record, which
+// the rows call while drawing, is kept as given.
 export function RecordGrid<Rec extends GridRecord, Change, Request>({
   panels,
+  actions,
+  view,
   onView,
   closeSelected,
   ...props
 }: RecordGridProps<Rec, Change, Request>) {
   const changeView = useSteady(onView);
   const close = useSteadyGiven(closeSelected);
+  const { draftRef, ...handlers } = actions;
+  const steadyHandlers = useSteadyMethods(handlers);
+  const steadyActions = useMemo(
+    () =>
+      draftRef === undefined ? steadyHandlers : { ...steadyHandlers, draftRef },
+    [steadyHandlers, draftRef],
+  );
   return (
     <PanelsBesideContext value={panels ?? noPanels}>
-      <SteadyGrid {...props} onView={changeView} closeSelected={close} />
+      <SteadyGrid
+        {...props}
+        actions={steadyActions}
+        view={useSteadyValue(view)}
+        onView={changeView}
+        closeSelected={close}
+      />
     </PanelsBesideContext>
   );
 }

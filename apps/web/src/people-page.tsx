@@ -87,7 +87,7 @@ import {
 } from "./people.ts";
 import { peopleRecordActions } from "./people-actions.ts";
 import { useSaving } from "./saving.ts";
-import { useSteady, useSteadyMethods, useSteadyValue } from "./steady.ts";
+import { useSteady } from "./steady.ts";
 import type { ChangeView } from "./table-controls.tsx";
 import { TableReasonLine } from "./turned-off.tsx";
 import { useSavedViews } from "./saved-views.tsx";
@@ -209,8 +209,6 @@ export function PeoplePage({
     "aria-describedby":
       positionHidden && lists.isSuccess ? cannotAddId : undefined,
   };
-  // The view, the same while it reads the same, though a change of address gives it anew.
-  const shownView = useSteadyValue(view);
   const columnDialog = useColumnDialog();
   // Approving or rejecting drafts, which asks first.
   const decisionDialog = useDecisionDialog();
@@ -351,9 +349,6 @@ export function PeoplePage({
         }
       : {}),
   };
-
-  // The same while it does the same, so the table's rows are drawn again only when they change.
-  const steadyActions = useSteadyMethods(actions);
 
   // Saves the fill as one draft. The form stays open, with what was entered, if it is refused.
   const fill = (hire: Person, request: HireFill) => {
@@ -640,8 +635,8 @@ export function PeoplePage({
           showDates={showDates}
           seesHiringPlan={seesHiringPlan}
           showPosition={query.data.positionHidden !== true}
-          actions={steadyActions}
-          view={shownView}
+          actions={actions}
+          view={view}
           onView={onView}
           timeline={onMode && tableTimeline.timeline}
           above={above}
