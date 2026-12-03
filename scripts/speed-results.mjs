@@ -8,6 +8,10 @@ export const budgets = { paint: 600, action: 100 };
 const slowerShare = 0.05;
 const slowerMs = 10;
 
+// Whether a time is past another by 5% or 10 ms, whichever is larger, since less may be chance.
+const isPast = (time, limit) =>
+  time - limit > Math.max(limit * slowerShare, slowerMs);
+
 export function median(times) {
   const sorted = times.toSorted((a, b) => a - b);
   const middle = Math.floor(sorted.length / 2);
@@ -26,8 +30,8 @@ export function judge({ name, budget, base, head }) {
     budget,
     before,
     after,
-    slower: after - before > Math.max(before * slowerShare, slowerMs),
-    overBudget: after > budget && before <= budget,
+    slower: isPast(after, before),
+    overBudget: isPast(after, budget) && before <= budget,
     baseOverBudget: before > budget,
   };
 }
