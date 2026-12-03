@@ -321,7 +321,7 @@ export async function draftingWith<State, Result>(
 }
 
 // Whether two drafts make the same change, field for field.
-function sameDraft(
+export function sameDraft(
   first: Pick<Draft, "action" | "fields"> | undefined,
   second: Pick<Draft, "action" | "fields"> | undefined,
 ): boolean {

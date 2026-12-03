@@ -107,7 +107,7 @@ const takingBackHeld = ({ id, change }: Held): Change[] =>
 // value to the other; for a whole record, each private change undone.
 function givingUpEach(
   versions: Versions,
-  { row, givenUp: fields, whole }: Resolved,
+  { row, givenUp: fields, whole, columnsRemoved }: Resolved,
   held: readonly Held[],
   classes: DataClasses,
 ): Change[] {
@@ -117,6 +117,13 @@ function givingUpEach(
   );
   if (whole) {
     return ofRecord.flatMap(takingBackHeld);
+  }
+  // With its column gone, nothing shows a value or its class but the changes that gave it.
+  if (columnsRemoved === true) {
+    return ofRecord
+      .filter(({ change }) => fields.has(change.field))
+      .flatMap(takingBackHeld)
+      .map((change) => ({ ...change, action: "changed" }));
   }
   return givingUp(versions, row, fields, classes).flatMap((change) =>
     ofRecord

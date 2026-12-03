@@ -124,12 +124,23 @@ export function changedSince(clashes: readonly PrivateConflict[]): string {
   return `${capitalized(who)} changed ${count(clashes.length)} of these ${values ? "values " : ""}since.`;
 }
 
-// A value given up, or a whole record's change, since someone else changed it and the role in use
-// can't see it; the rest of the record's change still goes.
-export const givenUpLine = ({ subject, field }: BlindField): string =>
-  field === undefined
-    ? `${subject}: the change was given up, since someone else changed it and this role can't see it.`
-    : `${subject}: a value was given up, since someone else changed it and this role can't see it.`;
+// Why a value, or a whole record's change, was given up: its column was removed, or someone else
+// changed it and the role in use can't see it.
+const unseen = "since someone else changed it and this role can't see it";
+
+// A value given up, or a whole record's change; the rest of the record's change still goes.
+export const givenUpLine = ({
+  subject,
+  field,
+  columnRemoved,
+}: BlindField): string => {
+  if (columnRemoved) {
+    return `${subject}: a value was given up, since its column was removed.`;
+  }
+  return field === undefined
+    ? `${subject}: the change was given up, ${unseen}.`
+    : `${subject}: a value was given up, ${unseen}.`;
+};
 
 // Each line of what was given up, once, in the order given.
 export const givenUpLines = (givenUp: readonly BlindField[]): string[] => [
@@ -138,10 +149,25 @@ export const givenUpLines = (givenUp: readonly BlindField[]): string[] => [
 
 // How many values were given up, as publishing's notification adds it, or nothing for none.
 export function givenUpSentence(givenUp: readonly BlindField[]): string {
-  if (givenUp.length === 0) return "";
-  return givenUp.length === 1
-    ? " 1 value was given up, since someone else changed it and this role can't see it."
-    : ` ${count(givenUp.length)} values were given up, since someone else changed them and this role can't see them.`;
+  const removed = givenUp.filter(({ columnRemoved }) => columnRemoved).length;
+  const sentence = (total: number, one: string, several: string) =>
+    total === 0
+      ? ""
+      : total === 1
+        ? ` 1 value was given up, ${one}.`
+        : ` ${count(total)} values were given up, ${several}.`;
+  return [
+    sentence(
+      givenUp.length - removed,
+      unseen,
+      "since someone else changed them and this role can't see them",
+    ),
+    sentence(
+      removed,
+      "since its column was removed",
+      "since their columns were removed",
+    ),
+  ].join("");
 }
 
 // Why Publish waits, or nothing once a side is kept of every clash: the one value still to choose,

@@ -20,6 +20,8 @@ export interface Resolved {
   publishing: Row | undefined;
   givenUp: ReadonlySet<string>;
   whole: boolean;
+  // Whether the fields given up are values in columns removed since.
+  columnsRemoved?: true;
 }
 
 // What the role is shown of each clash: a token for the other side as shown, and, of a private

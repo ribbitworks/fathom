@@ -214,6 +214,47 @@ describe("publishing a private change to a feature's links", () => {
   });
 });
 
+describe("publishing a feature's value in a column removed since", () => {
+  it("leaves the value out, so the draft can be approved", async () => {
+    // Given a private change with a value in a column on Features, removed since
+    const feature = await liveFeature();
+    const listId = randomUUID();
+    const choiceId = randomUUID();
+    const columnId = randomUUID();
+    await test.connection
+      .insert(lists)
+      .values({ id: listId, name: unique("Fictional List") });
+    await test.connection
+      .insert(listItems)
+      .values({ id: choiceId, listId, label: "Fictional One", position: 1 });
+    await test.connection.insert(fields).values({
+      id: columnId,
+      tableName: "features",
+      name: unique("Fictional Column"),
+      listId,
+    });
+    const name = unique("Fictional Renamed");
+    await changedPrivately(feature.id, {
+      name,
+      values: { [columnId]: [choiceId] },
+    });
+    await test.connection.delete(fields).where(eq(fields.id, columnId));
+
+    // When it is published
+    const response = await publishing();
+
+    // Then its draft is approved, with the rest of the change
+    expect(response.statusCode, response.body).toBe(200);
+    const approved = await test.request(
+      approver.cookie,
+      "POST",
+      "/api/drafts/approval",
+      { records: [{ type: "feature", id: feature.id }] },
+    );
+    expect(approved.statusCode, approved.body).toBe(200);
+  });
+});
+
 describe("publishing a feature's private removal", () => {
   it("publishes with a change to another feature", async () => {
     const removed = await liveFeature();

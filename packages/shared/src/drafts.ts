@@ -429,6 +429,8 @@ export const blindFieldSchema = z.object({
   recordId: z.string(),
   subject: z.string(),
   field: z.string().optional(),
+  // Given up since its column was removed, whatever the role sees.
+  columnRemoved: z.literal(true).optional(),
 });
 
 export type BlindField = z.infer<typeof blindFieldSchema>;
@@ -440,7 +442,8 @@ export const unpublishedDoneSchema = z.object({ total: z.number().int() });
 // that may.
 export const unpublishedPublishedSchema = unpublishedDoneSchema.extend({
   left: z.number().int(),
-  // The fields given up, since the role in use no longer sees them, when there are any.
+  // The fields given up, since the role in use no longer sees them or their column was removed, when
+  // there are any.
   givenUp: z.array(blindFieldSchema).optional(),
 });
 
