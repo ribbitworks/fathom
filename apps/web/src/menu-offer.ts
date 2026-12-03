@@ -28,7 +28,8 @@ export const menuPlace = (place: MenuPlace): PlaceRules =>
 export interface RecordMenuFacts {
   // The draft the menu discards, resubmits or publishes: the record's own, if it has one.
   ownDraft:
-    Pick<GridDraft, "state" | "unpublished" | "discardable"> | undefined;
+    | Pick<GridDraft, "state" | "unpublished" | "discardable" | "saving">
+    | undefined;
   // What the record's draft as shown does, if it has one, which decides whether it can be removed.
   shownAction: GridDraft["action"] | undefined;
   // Whether the user may change the record from its table now, with nobody else holding it.
@@ -89,6 +90,13 @@ export const draftOffer = ({
   };
 };
 
+// Whether the user's own draft can be published: theirs alone so far, and with the server.
+export const canPublish = ({
+  unpublished,
+  saving,
+}: Pick<GridDraft, "unpublished" | "saving">): boolean =>
+  unpublished === true && saving !== true;
+
 export interface RecordMenuOffer extends DraftOffer {
   remove: boolean;
 }
@@ -108,7 +116,7 @@ export function recordMenuOffer({
     ...draftOffer({
       hasDraft: ownDraft !== undefined,
       rejected: ownDraft?.state === "rejected",
-      unpublished: ownDraft?.unpublished === true,
+      unpublished: ownDraft !== undefined && canPublish(ownDraft),
       editsDraft: changes || editsOwnDraft,
       discardable: ownDraft?.discardable === true,
       decides,

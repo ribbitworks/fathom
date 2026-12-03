@@ -17,6 +17,7 @@ import {
   type List,
   type DurationUnit,
   durationUnitSchema,
+  noColumnValues,
   unitDays,
   optionalColumnValueMaps,
   requestedColumnValueMapsOf,
@@ -285,7 +286,13 @@ export function cellRequest(parts: readonly CellChange[]) {
   };
 }
 
-const columnValueFields = new Set<string>(["values", ...columnValueMaps]);
+export const columnValueFields: ReadonlySet<string> = new Set([
+  "values",
+  ...columnValueMaps,
+]);
+
+// A record's added columns' values, all empty.
+export const noValues = () => ({ values: {}, ...noColumnValues() });
 
 // A record or change without its values in added columns.
 export const withoutColumnValues = <Rec extends object>(

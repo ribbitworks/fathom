@@ -124,6 +124,7 @@ function entry(
     needsOtherApprover?: boolean | undefined;
     discardable?: boolean | undefined;
     madeWith?: ColumnTable | undefined;
+    saving?: boolean | undefined;
   },
   kind: DraftKind,
   name: string,

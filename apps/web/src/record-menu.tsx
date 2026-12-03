@@ -13,7 +13,8 @@ import {
   UnpublishedNote,
 } from "./draft-details.tsx";
 import { decidable, noDrafts, waitsForRejected } from "./drafts.ts";
-import { DraftItems, madeVerb, makers } from "./list-drafts.tsx";
+import { DraftItems, madeWords } from "./list-drafts.tsx";
+import { canPublish } from "./menu-offer.ts";
 import type { Phrase } from "./phrase.tsx";
 import type { RecordNode } from "./record-drafts.ts";
 import { PanelMoreMenu } from "./panel-menu.tsx";
@@ -67,7 +68,7 @@ export function RecordMenu({
           {children !== undefined && <Menu.Divider />}
           <MenuDraftLines
             draft={draft}
-            lines={lines ?? [[`${madeVerb(draft.action)} by ${makers(draft)}`]]}
+            lines={lines ?? [[madeWords(draft)]]}
             divider={false}
           />
           {draft.unpublished === true && <UnpublishedNote />}
@@ -85,7 +86,7 @@ export function RecordMenu({
               actions.decide("reject", ref);
             }}
             onPublish={
-              publish !== undefined && draft.unpublished === true
+              publish !== undefined && canPublish(draft)
                 ? () => {
                     publish(ref);
                   }

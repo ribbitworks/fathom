@@ -220,7 +220,7 @@ export function ListDraftMenu({
         <>
           <MenuDraftLines
             draft={withRetiring({ ...list, draft })}
-            lines={[[`${madeVerb(draft.action)} by ${makers(draft)}`]]}
+            lines={[[madeWords(draft)]]}
             divider={false}
           />
           {draft.unpublished === true && <UnpublishedNote />}
@@ -289,6 +289,18 @@ export const madeVerb = (action: "created" | "changed" | "deleted") => {
 // Everyone who changed a draft, since several people's changes to one record make one draft.
 export const makers = (draft: Parameters<typeof makerNames>[0]) =>
   allOf(makerNames(draft));
+
+// What a draft does and who made it, such as Added by someone, or Added alone until the server has
+// it.
+export const madeWords = (
+  draft: Parameters<typeof makers>[0] & {
+    action: "created" | "changed" | "deleted";
+  },
+) => {
+  const by = makers(draft);
+  const verb = madeVerb(draft.action);
+  return by === "" ? verb : `${verb} by ${by}`;
+};
 
 // What a list's draft menu offers, by the shared rule: a rejected draft is back with its makers,
 // until they resubmit it, so it is not decided.

@@ -56,6 +56,18 @@ describe("a record's menu offer", () => {
     expect(offersAny(offer)).toBe(false);
   });
 
+  it("offers no publishing of a draft the server doesn't have yet", () => {
+    expect(
+      recordMenuOffer(
+        facts({
+          changes: true,
+          ownDraft: { state: "waiting", unpublished: true, saving: true },
+          shownAction: "changed",
+        }),
+      ).publish,
+    ).toBe(false);
+  });
+
   it("offers publishing and discarding the user's own unpublished draft, then removing the record", () => {
     expect(
       recordMenuOffer(

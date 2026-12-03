@@ -9,6 +9,7 @@ import type { RecordDraft, RecordRef } from "@fathom/shared";
 // A record's draft, whatever its live values hold.
 export type AnyRecordDraft = Omit<RecordDraft, "live"> & {
   live: Readonly<Record<string, unknown>>;
+  saving?: boolean | undefined;
 };
 
 export interface RecordNode {

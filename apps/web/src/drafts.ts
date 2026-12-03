@@ -600,6 +600,8 @@ export const pendingDraft = <Live>(
   state: "waiting" as const,
   madeBy: null,
   madeAt: new Date().toISOString(),
+  // Until the server has it, it has no maker to name and can't be published.
+  saving: true as const,
 });
 
 // A record whose rejected draft has been sent for approval again, as it is shown until saved.
