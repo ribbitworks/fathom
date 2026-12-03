@@ -69,6 +69,7 @@ import {
 import { withUsedRecords } from "./bound-drafts.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
 import { keptNote, noDraft, readRecordsState } from "./records.ts";
+import { hiddenLeavers } from "./named-leavers.ts";
 import { hiddenPeople, shownPeople } from "./people-reads.ts";
 import { readToday } from "./settings.ts";
 import {
@@ -212,7 +213,8 @@ async function refuseOwnersUnseen(
   if (asked.length === 0) return;
   const today = await readToday(transaction);
   const shown = await shownPeople(transaction, actor, asked, today);
-  if (asked.some((id) => !shown.has(id))) {
+  const left = await hiddenLeavers(transaction, actor, asked, today);
+  if (asked.some((id) => !shown.has(id) || left.has(id))) {
     throw new BadRequestError("Choose an owner from People");
   }
 }

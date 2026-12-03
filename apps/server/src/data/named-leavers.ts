@@ -4,15 +4,15 @@
 // data access layer.
 
 import {
-  type Database,
   drafts,
   fieldValues,
   people,
   privateChanges,
   projects,
   proposals,
+  type Reader,
 } from "@fathom/db";
-import type { Permission } from "@fathom/shared";
+import { type Permission, seesEmployment } from "@fathom/shared";
 import {
   and,
   eq,
@@ -36,7 +36,7 @@ const draftedLinks = (fields: SQL) =>
 // Only those the reader's own plan names, live or drafted as they see it, so a role that doesn't see
 // end dates learns of nobody else.
 export async function readNamedLeavers(
-  database: Database,
+  database: Reader,
   reader: Actor,
   today: string,
 ): Promise<Set<string>> {
@@ -106,4 +106,22 @@ export async function readNamedLeavers(
       ),
     );
   return new Set(left.map(({ id }) => id));
+}
+
+// Those among the people given who have left, whom the actor isn't told of: to them, no one in People. A
+// save that named one would otherwise bring back their name.
+export async function hiddenLeavers(
+  database: Reader,
+  actor: Actor,
+  ids: readonly string[],
+  today: string,
+): Promise<Set<string>> {
+  if (ids.length === 0 || seesEmployment(actor)) return new Set();
+  const left = await database
+    .select({ id: people.id })
+    .from(people)
+    .where(and(inArray(people.id, [...ids]), lt(people.endDate, today)));
+  if (left.length === 0) return new Set();
+  const named = await readNamedLeavers(database, actor, today);
+  return new Set(left.flatMap(({ id }) => (named.has(id) ? [] : [id])));
 }
