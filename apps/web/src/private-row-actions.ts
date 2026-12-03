@@ -11,11 +11,12 @@ import {
   changePrivateRow,
   removePrivateColumn,
   removePrivateRow,
+  type SavedPage,
 } from "./private-pages.ts";
 import type { PrivateRecord } from "./private-table.ts";
 import { noRecordActions, type RecordActions } from "./record-table.ts";
 import { type RemovalQuestion, removalQuestion } from "./removal-question.tsx";
-import type { RecordSaving } from "./saving.ts";
+import type { RecordSaving, Saved } from "./saving.ts";
 
 const noValues = { values: {}, links: {} };
 
@@ -35,6 +36,12 @@ const withRows = (
   rows: (shown: PrivatePage["rows"]) => PrivatePage["rows"],
 ): PrivatePage => ({ ...page, rows: rows(page.rows) });
 
+// A save's answer, with the page as it now is, shown without reading it again.
+const pageSaved = ({
+  page,
+  changeSetId,
+}: SavedPage): Saved<never, PrivatePage> => ({ changeSetId, data: page });
+
 export function privateRowActions({
   pageId,
   changes: { save, undoable, done },
@@ -47,7 +54,7 @@ export function privateRowActions({
   ask: (question: RemovalQuestion, go: () => void, kept?: () => void) => void;
 }): RecordActions<PrivateRecord, CellChange, CellChange> {
   const removeColumn = columnRemoval<PrivatePage>(
-    async (field) => (await removePrivateColumn(pageId, field.id)).changeSetId,
+    async (field) => pageSaved(await removePrivateColumn(pageId, field.id)),
     { save, done },
     (page, field) => ({
       ...page,
@@ -69,14 +76,14 @@ export function privateRowActions({
         next: (page) => withRows(page, (rows) => [...rows, ...adding]),
         save: async () => {
           const ids: string[] = [];
-          let changeSetId: string | null = null;
+          let answer: Saved<never, PrivatePage> = { changeSetId: null };
           try {
             for (const { request } of added) {
               const saved = await addPrivateRow(pageId, request);
               // Rows are read in the order added, so the row added is the last.
               ids.push(...saved.page.rows.slice(-1).map(({ id }) => id));
               if (ids.length < added.length) beforeLast = saved.page;
-              changeSetId = saved.changeSetId;
+              answer = pageSaved(saved);
             }
           } catch (error) {
             // Each is removed whatever becomes of the others, and the failure named is the add's.
@@ -86,7 +93,7 @@ export function privateRowActions({
             throw error;
           }
           onAdded(ids);
-          return changeSetId;
+          return answer;
         },
         failure: `Fathom could not add ${allOf(adding.map(nameOf))}. Try again in a moment.`,
         onFailed,
@@ -105,7 +112,7 @@ export function privateRowActions({
             ),
           ),
         save: async () =>
-          (await changePrivateRow(pageId, row.id, change)).changeSetId,
+          pageSaved(await changePrivateRow(pageId, row.id, change)),
         failure: `Fathom could not change ${nameOf(row)}.`,
         onSaved: undoable,
       });
@@ -115,7 +122,7 @@ export function privateRowActions({
       save({
         next: (page) =>
           withRows(page, (rows) => rows.filter(({ id }) => id !== row.id)),
-        save: async () => (await removePrivateRow(pageId, row.id)).changeSetId,
+        save: async () => pageSaved(await removePrivateRow(pageId, row.id)),
         failure: `Fathom could not remove ${nameOf(row)}.`,
         onSaved: (changeSetId, before) => {
           done(`Removed ${nameOf(row)}.`, changeSetId, before);

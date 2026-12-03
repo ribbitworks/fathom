@@ -29,7 +29,7 @@ import {
   discardColumnDraft,
   resubmitColumnDraft,
 } from "./column-requests.ts";
-import type { useSaving } from "./saving.ts";
+import type { Change, useSaving } from "./saving.ts";
 import type { OwnDay } from "./calculation-fields.tsx";
 
 type Dialog =
@@ -83,7 +83,7 @@ type WithColumns<Data> = (
 // Removes a column by the server's call given, showing the data without it at once, then saying
 // so, with Undo; removed is called once it's gone from view, to move focus.
 export function columnRemoval<Data>(
-  remove: (field: Field) => Promise<string | null>,
+  remove: (field: Field) => ReturnType<Change<Data>["save"]>,
   { save, done }: Pick<ColumnSaving<Data>, "save" | "done">,
   without: (data: Data, field: Field) => Data,
 ) {

@@ -11,7 +11,6 @@ import {
   planningSettingsId,
   planningSettingsShownSchema,
   type RecordDraft,
-  type RowsTouched,
   savedPlanningSettingsSchema,
   type Weekday,
   weekdaySchema,
@@ -33,21 +32,15 @@ export const planningSettingsQuery = queryOptions({
 // are, which the page shows without reading them again.
 export const changePlanningSettings = async (
   change: PlanningSettingsChange,
-): Promise<Saved<PlanningSettingsShown>> => {
+): Promise<Saved<never, PlanningSettingsShown>> => {
   const { settings, changeSetId } = await sendJsonFor(
     "PATCH",
     path,
     change,
     savedPlanningSettingsSchema,
   );
-  return { changeSetId, rows: { changed: [settings], gone: [] } };
+  return { changeSetId, data: settings };
 };
-
-// The settings as a save answered them, the only row it gives, as every save of them does.
-export const withSavedSettings = (
-  _data: PlanningSettingsShown,
-  { changed }: RowsTouched<PlanningSettingsShown>,
-): PlanningSettingsShown => changed[0] as PlanningSettingsShown;
 
 export const planningSettingsRef = {
   type: "planning-settings",
