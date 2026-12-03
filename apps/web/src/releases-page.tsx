@@ -268,15 +268,16 @@ export function ReleasesPage({
       onFeatures(at);
     });
   };
+  const shownActivities = useMemo(
+    () =>
+      plan.data && recordsAsShown(show, plan.data.activities, livePlanRecords),
+    [plan.data, show],
+  );
   const activities: ReleaseActivities | undefined =
-    activitiesOf === undefined || plan.data === undefined
+    activitiesOf === undefined || shownActivities === undefined
       ? undefined
       : {
-          activities: recordsAsShown(
-            show,
-            plan.data.activities,
-            livePlanRecords,
-          ),
+          activities: shownActivities,
           of: leavingFor(
             {
               ...activitiesOf,
