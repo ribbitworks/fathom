@@ -43,11 +43,11 @@ export const changePlanningSettings = async (
   return { changeSetId, rows: { changed: [settings], gone: [] } };
 };
 
-// The settings as a save answered them, the only row it gives.
+// The settings as a save answered them, the only row it gives, as every save of them does.
 export const withSavedSettings = (
-  data: PlanningSettingsShown,
+  _data: PlanningSettingsShown,
   { changed }: RowsTouched<PlanningSettingsShown>,
-): PlanningSettingsShown => changed[0] ?? data;
+): PlanningSettingsShown => changed[0] as PlanningSettingsShown;
 
 export const planningSettingsRef = {
   type: "planning-settings",
