@@ -129,7 +129,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `B5E3` Select the pencil beside **Handover**.
   - **Expected:**
     - A box holds `2.5`.
-    - Beside it, a menu of units reads **person-days**.
+    - Beside it, a menu of units reads **Person-days**.
   - **Notes:**
 
 - [ ] `F86A` Press Esc.
