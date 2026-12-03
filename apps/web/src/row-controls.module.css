@@ -36,17 +36,22 @@ td:has(> [role="alert"]) :is(.rowControls, .fillHire) {
 }
 
 /* The buttons' own size, which the cell does not inherit from them, each with its gap, and a little
-   room beside them. A table of records holds the room for as many as a row shows, which its name
-   column leaves beside its names. */
+   room beside them: in a cell holding them, and in a table of records, for the most a row shows,
+   its count set by the table, which its name column leaves beside its names. A cell without them
+   has no room of its own, so a Fill button in it sits at the cell's end. */
 td:has(> .rowControls),
 .controlsRoom {
-  --row-controls-room: calc(
+  --controls-room: calc(
     var(--row-controls-count) * (var(--fathom-small-button-size) + 2px) + 4px
   );
 }
 
+td:has(> .rowControls) {
+  --row-controls-room: var(--controls-room);
+}
+
 .controlsRoom {
-  --row-controls-count: 2;
+  --name-controls-room: var(--controls-room);
 }
 
 td:has(> .rowControls > :nth-child(1)) {

@@ -30,6 +30,12 @@ describe("how wide text is drawn", () => {
     expect(textWidth("Start")).toBe(35);
   });
 
+  it("counts a table's text by its characters where nothing can measure it", async () => {
+    vi.stubGlobal("OffscreenCanvas", undefined);
+    const { textChars } = loaded(await import("./text-width.ts"));
+    expect(textChars("Start")).toBe(5);
+  });
+
   it("names the app's font at the weight and size given", async () => {
     const { fontOf } = loaded(await import("./text-width.ts"));
     expect(fontOf(500, 12)).toMatch(/^500 12px "IBM Plex Sans"/u);
@@ -58,6 +64,9 @@ describe("measuring each text", () => {
 
   beforeEach(() => {
     measureText.mockClear();
+    measureText.mockImplementation((text: string) => ({
+      width: text.length * 6,
+    }));
     fonts.length = 0;
     vi.stubGlobal(
       "OffscreenCanvas",
@@ -103,10 +112,54 @@ describe("measuring each text", () => {
     vi.restoreAllMocks();
   });
 
+  it("counts text in the app's characters, as wide as a 0, from any size", async () => {
+    measureText.mockImplementation((text: string) => ({
+      width: text === "0" ? 60 : text.length * 45,
+    }));
+    const { textChars } = loaded(await import("./text-width.ts"));
+    expect(textChars("Start")).toBe(3.75);
+    expect(fonts[0]).toMatch(/^400 100px "IBM Plex Sans"/u);
+    textChars("Moved", 500);
+    expect(fonts.some((font) => font.startsWith("500 100px "))).toBe(true);
+  });
+
   it("measures each text once the page's fonts have loaded", async () => {
     fontsStatus.status = "loaded";
     const { textWidth } = loaded(await import("./text-width.ts"));
     expect([textWidth("Start"), textWidth("Start")]).toEqual([30, 30]);
     expect(measureText).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("whether a table's fonts are loading", () => {
+  const simulated = Object.getOwnPropertyDescriptor(document, "fonts") ?? {};
+  const fontsThat = (loaded: boolean) => {
+    const load = vi.fn((font: string) => Promise.resolve([font]));
+    Object.defineProperty(document, "fonts", {
+      value: { check: () => loaded, load },
+      configurable: true,
+    });
+    return load;
+  };
+
+  afterEach(() => {
+    Object.defineProperty(document, "fonts", simulated);
+  });
+
+  it("loads a cell's weight and a box's while either has yet to", async () => {
+    const load = fontsThat(false);
+    const { charsFontsLoading } = loaded(await import("./text-width.ts"));
+    await charsFontsLoading();
+    expect(
+      load.mock.calls.map(([font]) => font.split(" ", 2).join(" ")),
+    ).toEqual(["400 100px", "500 100px"]);
+  });
+
+  it("waits for none once they have loaded, or where the browser can't say", async () => {
+    fontsThat(true);
+    const { charsFontsLoading } = loaded(await import("./text-width.ts"));
+    expect(charsFontsLoading()).toBeUndefined();
+    Object.defineProperty(document, "fonts", { value: {}, configurable: true });
+    expect(charsFontsLoading()).toBeUndefined();
   });
 });

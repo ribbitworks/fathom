@@ -167,9 +167,8 @@ describe("in the table", () => {
     renderApp("/people");
     await screen.findByRole("button", { name: "Fill Fictional Hire" });
 
-    // The row's slot, the name and the button.
     expect(startingWidths()[0]).toContain(
-      `max(${String(4 + "Fictional Hire".length + fillHireChars)}ch,`,
+      `max(${String("Fictional Hire".length + fillHireChars)}ch,`,
     );
   });
 });
