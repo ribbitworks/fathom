@@ -36,7 +36,7 @@ import { ApiError, describeProblem } from "./api.ts";
 import { typesOffered } from "./column-dialog.tsx";
 import { Count } from "./counted-input.tsx";
 import {
-  escapeLeaves,
+  useEscapeLeaves,
   newRecordQuestion,
   useDiscardQuestion,
 } from "./discard-question.tsx";
@@ -136,6 +136,11 @@ export function NewPageDialog({
   const leave = () => {
     question.ask(typed ? newRecordQuestion("page") : undefined, close);
   };
+  const onEscape = useEscapeLeaves({
+    leave,
+    busy,
+    opened: opened && !question.asking,
+  });
   return (
     <>
       <Modal
@@ -146,7 +151,7 @@ export function NewPageDialog({
         returnFocus={false}
         title="New page"
         closeOnEscape={false}
-        onKeyDown={escapeLeaves(leave, busy)}
+        onKeyDown={onEscape}
         closeOnClickOutside={!busy}
         withCloseButton={!busy}
         onClose={leave}

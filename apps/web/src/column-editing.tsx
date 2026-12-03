@@ -18,7 +18,7 @@ import { ColumnDialog } from "./column-dialog.tsx";
 import {
   changesQuestion,
   newRecordQuestion,
-  escapeLeaves,
+  useEscapeLeaves,
   useDiscardQuestion,
 } from "./discard-question.tsx";
 import { moveColumnClass } from "./data-classes.ts";
@@ -193,11 +193,16 @@ export function ColumnModal<Data>({
       changeSetId,
     );
   };
+  const moving = dialog?.kind === "move" ? dialog : undefined;
+  const onEscape = useEscapeLeaves({
+    leave,
+    busy,
+    opened: opened && moving === undefined && !question.asking,
+  });
   const removeColumn = columnRemover(table, { save, done }, withColumns);
   const remove = (field: Field) => {
     removeColumn(field, { removed: close });
   };
-  const moving = dialog?.kind === "move" ? dialog : undefined;
   return (
     <>
       <MoveClassModal
@@ -219,7 +224,7 @@ export function ColumnModal<Data>({
         opened={opened && moving === undefined}
         onClose={leave}
         closeOnEscape={false}
-        onKeyDown={escapeLeaves(leave, busy)}
+        onKeyDown={onEscape}
         closeOnClickOutside={!busy}
         withCloseButton={!busy}
         title={dialog?.kind === "new" ? "New column" : "Edit column"}
