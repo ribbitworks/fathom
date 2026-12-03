@@ -220,6 +220,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Its words, and the **Add all** link under them, are easy to read.
   - **Notes:**
 
+- [ ] `7D2B` Select **Add all** under the box's words, then scroll the timeline down and across.
+  - **Expected:**
+    - Each row's names, diamonds and colour strip are easy to read on the dark panel.
+    - A name lifted a line, with a short line to its diamond, is easy to tell from the name under it.
+    - The row names on the left stay over the scrolled timeline, with nothing drawn over them.
+  - **Notes:**
+
 - [ ] `6745` Select **Table** beside the **People** heading.
   - **Expected:** The table is back.
   - **Notes:**

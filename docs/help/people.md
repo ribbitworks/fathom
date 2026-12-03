@@ -110,7 +110,7 @@ You're done when the timeline shows the person's days.
 People's timeline shows the people you choose, each spanning their dates, such as **Start** to **End**. It's different from one person's timeline in their details.
 
 1. Open a person's menu with **⋯** at the end of their row, and select **Add to timeline**.
-1. Select **Timeline** beside the **People** heading. The date row isn't shown there.
+1. Select **Timeline** beside the **People** heading. It shows people as they are today, and the date row isn't shown there. The table keeps the day you chose.
 
 You're done when the person shows on the timeline. See [A table's timeline](timelines.md).
 

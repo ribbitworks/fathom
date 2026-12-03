@@ -183,7 +183,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
     - **Drafts applied:** Everything as it will be once the waiting drafts are approved, without live rows or removed records, and with rejected drafts taken back, so the Rejected filter is unavailable.
     - **Live only:** Everything as it is now, read only, with the filter unavailable.
     - **Kept:** The filter and what to show are kept in the page address and in saved views.
-  - **Drafts page:** First in the sidebar's History section. The shared table, read only, a row for each draft the user sees, newest first, with its search, Metrics counting drafts, Group by with Then by, and Views with saved views, sharing as any table's do. Table | Timeline follows its tabs, for its Date columns.
+  - **Drafts page:** First in the sidebar's History section. The shared table, read only, a row for each draft the user sees, newest first, with its search, Metrics counting drafts, Group by with Then by, and Views with saved views, sharing as any table's do.
     - **Tabs:** Beside the heading, drawn as [The Page Heading](../standards/ui-conventions/pages-and-panels.md#the-page-heading) sets out and kept in the address and in saved views, each followed by how many drafts it holds, dimmed.
       - **To decide:** The drafts the role may decide now, for roles that approve.
       - **Not published:** The user's own changes, for roles that make drafts.

@@ -342,7 +342,6 @@ const draftRowLength = 100;
 const draftsSearch = viewSearchSchema.extend({
   tab: draftsTabSchema.optional().catch(undefined),
   open: z.string().max(draftRowLength).optional().catch(undefined),
-  mode: tableModeSearch,
 });
 
 const draftsRoute = createRoute({
@@ -351,15 +350,12 @@ const draftsRoute = createRoute({
   validateSearch: draftsSearch,
   beforeLoad: (match) => {
     reaching("drafts")(match);
-    openOnLastView(
-      match,
-      shownOn("drafts", match.search, ["tab"], match.search.mode),
-    );
+    openOnLastView(match, shownOn("drafts", match.search, ["tab"]));
   },
   component: function Drafts() {
     const { permissions, access } = signedIn.useRouteContext();
     const navigate = draftsRoute.useNavigate();
-    const { open, mode, ...search } = draftsRoute.useSearch();
+    const { open, ...search } = draftsRoute.useSearch();
     return (
       <DraftsPage
         {...draftsSeen(permissions, access)}
@@ -369,17 +365,14 @@ const draftsRoute = createRoute({
           (next, replace) => {
             // A draft's details stay open while its tab does.
             const kept = next.tab === search.tab ? open : undefined;
-            void navigate({ search: { ...next, open: kept, mode }, replace });
+            void navigate({ search: { ...next, open: kept }, replace });
           },
           ["tab"],
         )}
         open={open}
         onOpen={(next, replace = false) => {
-          void navigate({ search: { ...search, open: next, mode }, replace });
+          void navigate({ search: { ...search, open: next }, replace });
         }}
-        {...modeProps(mode, (next) => {
-          void navigate({ search: { ...search, open, mode: next } });
-        })}
         recordLink={(place) => <ShowOnLink place={place} access={access} />}
       />
     );

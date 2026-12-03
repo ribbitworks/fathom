@@ -11,7 +11,7 @@ last_updated: "2026-12-02"
 
 ## Scope
 
-Verifies a table's timeline of dates on People and Accounts: the Table | Timeline switch, Add to timeline and its notification, Add all, the rows' spans and named diamonds, Remove from timeline and the keyboard's undo, the view keeping the rows, and People's date row hidden on the timeline. [Release Timelines and Links](releases-timeline-manual-test.md) verifies the shared timeline's zoom and strip.
+Verifies a table's timeline of dates on People and Accounts: the Table | Timeline switch, Add to timeline and its notification, Add all, the rows' spans and named diamonds, moving among the diamonds by the arrow keys, names and diamonds kept whole at the timeline's ends, Remove from timeline and the keyboard's undo, the view keeping the rows, and People's date row hidden on the timeline. [Release Timelines and Links](releases-timeline-manual-test.md) verifies the shared timeline's zoom and strip.
 
 ## Test Environment
 
@@ -105,6 +105,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** A row for each person the search shows, 'Anahi Bins' first, each in a colour of its own.
   - **Notes:**
 
+- [ ] `8188` Press Tab until a diamond has focus, then press the Down arrow.
+  - **Expected:** Focus moves to the nearest diamond on the next row, with its ring and tip.
+  - **Notes:**
+
+- [ ] `E3DF` Press Tab once more.
+  - **Expected:** Focus is on the next row's name, after the diamonds.
+  - **Notes:**
+
 - [ ] `7F41` Clear the search box.
   - **Expected:** The rows stay, and no one else is added.
   - **Notes:**
@@ -117,7 +125,32 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The table and the date row are back.
   - **Notes:**
 
-### TL-05: Accounts Has a Timeline Too
+- [ ] `495A` In the date row, type a day a year ago in **Date**, then select **Timeline**.
+  - **Expected:** The count names today, not the day typed, and the date row is gone.
+  - **Notes:**
+
+- [ ] `1F0F` Select **Table**.
+  - **Expected:** The date row is back with the day typed, and the count names it.
+  - **Notes:**
+
+### TL-05: Names and Diamonds Stay Whole at the Timeline's Ends
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account TL-04 ended with.
+
+**Preconditions:** **Projects** open from the left-hand menu, on its **Projects** tab.
+
+- [ ] `A9E1` Select **Timeline**, then **Add all 5 projects** under its empty line.
+  - **Expected:**
+    - The axis starts with a whole month's name, such as 'Oct 2026', at the left.
+    - Every date's name and diamond show whole, those at the first and last days included, with none cut at either end.
+    - The timeline doesn't scroll sideways on **All**.
+  - **Notes:**
+
+- [ ] `1CBF` Read a row with two dates on the same day, such as 'Clinic Booking Rollout''s **Next delivery** and **Last milestone**.
+  - **Expected:** One name sits a line above the other, and the short line from the upper name to its diamond passes behind the lower name, never through its letters.
+  - **Notes:**
+
+### TL-06: Accounts Has a Timeline Too
 
 **Account:** Administrator, `fathom.administrator@fathom.test`. This test case changes account: sign out, then sign in with this one.
 

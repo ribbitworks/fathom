@@ -489,6 +489,7 @@ export function useReleaseLayer(
       });
       return releaseLayer(shown, from, live).map((row) => ({
         id: row.stream.id,
+        name: row.stream.name,
         label: (
           <>
             <TimelineRowName

@@ -34,21 +34,19 @@ interface Keyed {
 }
 
 // How a table names its rows on the timeline, as its RecordTable does: by each record's key, where
-// its kind has one, or by a ref of its own, for rows that aren't records, such as Drafts'.
+// its kind has one.
 export interface RowRefs<Rec> {
   keyOf?: ((record: Rec) => RecordKeyOf | undefined) | undefined;
-  timelineRef?: ((record: Rec) => string) | undefined;
 }
 
 const noRefs = {};
 
-// The ref a row is kept under: the table's own ref for it, or its record's key, which stays short in
-// the address, or else its identifier.
+// The ref a row is kept under: its record's key, which stays short in the address, or else its
+// identifier.
 export function timelineRefOf<Rec extends Keyed>(
   record: Rec,
   refs: RowRefs<Rec> = noRefs,
 ): string {
-  if (refs.timelineRef !== undefined) return refs.timelineRef(record);
   const key = refs.keyOf?.(record);
   return key === undefined ? record.id : recordKey(key);
 }

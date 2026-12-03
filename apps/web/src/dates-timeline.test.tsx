@@ -173,6 +173,81 @@ describe("a diamond's tip", () => {
   });
 });
 
+describe("the diamonds from the keyboard", () => {
+  const blake: DatesRow = {
+    id: "p2",
+    name: "Blake Fictional",
+    colour: "teal",
+    dates: [{ key: "start", name: "Start", day: "2027-03-01" }],
+  };
+  const diamond = (row: string, words: RegExp) =>
+    within(lane(row)).getByText(words).closest("li") as HTMLElement;
+
+  it("are one Tab stop, the first, with the arrow keys, Home and End moving among them", async () => {
+    showDates([avery, blake]);
+    const start = diamond("Avery Fictional", /^Start, /u);
+    const end = diamond("Avery Fictional", /^End date, /u);
+    const blakeStart = diamond("Blake Fictional", /^Start, /u);
+    expect([start, end, blakeStart].map(({ tabIndex }) => tabIndex)).toEqual([
+      0, -1, -1,
+    ]);
+
+    start.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(end);
+    // Tab comes back to the diamond last focused.
+    expect([start.tabIndex, end.tabIndex]).toEqual([-1, 0]);
+
+    await userEvent.keyboard("{ArrowDown}");
+    expect(document.activeElement).toBe(blakeStart);
+    await userEvent.keyboard("{ArrowUp}");
+    expect(document.activeElement).toBe(start);
+    await userEvent.keyboard("{End}");
+    expect(document.activeElement).toBe(end);
+    await userEvent.keyboard("{Home}");
+    expect(document.activeElement).toBe(start);
+
+    // A key with nowhere to go leaves focus where it is, and one held with Alt is the browser's.
+    await userEvent.keyboard("{ArrowLeft}");
+    expect(document.activeElement).toBe(start);
+    await userEvent.keyboard("{Alt>}{ArrowRight}{/Alt}");
+    expect(document.activeElement).toBe(start);
+  });
+
+  it("give Tab back to the first diamond once the one last focused leaves, and keep it while it stays", () => {
+    const timeline = (rows: readonly DatesRow[]) => (
+      <MantineProvider theme={testTheme}>
+        <DatesTimeline
+          title="People timeline"
+          zoomKey={zoomKey}
+          today="2027-02-01"
+          rows={rows}
+          empty={<EmptyLine words="No people on the timeline yet" />}
+          onShowDetails={vi.fn()}
+          onRemove={vi.fn()}
+        />
+      </MantineProvider>
+    );
+    const { rerender } = render(timeline([avery, blake]));
+    diamond("Blake Fictional", /^Start, /u).focus();
+
+    // While Blake stays, Tab still comes back to Blake's diamond.
+    rerender(timeline([blake, avery]));
+    expect(diamond("Blake Fictional", /^Start, /u).tabIndex).toBe(0);
+
+    rerender(timeline([avery]));
+    expect(diamond("Avery Fictional", /^Start, /u).tabIndex).toBe(0);
+  });
+
+  it("leave keys pressed elsewhere on the timeline alone", async () => {
+    showDates([avery]);
+    const name = screen.getByRole("button", { name: "Avery Fictional" });
+    name.focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(name);
+  });
+});
+
 describe("a row's menu", () => {
   it("offers Show details, Copy link once saved, and Remove from timeline, from its ⋯", async () => {
     const onRemove = vi.fn();

@@ -330,6 +330,7 @@ describe("a view's own rows", () => {
     rows: [
       {
         id: "r1",
+        name: "Fictional Row",
         label: "Fictional Row",
         lanes: (px: (days: number) => string) => <span>{px(10)} wide</span>,
       },
@@ -665,7 +666,12 @@ describe("a view's own start", () => {
           rows={{
             name: "Fictional rows",
             rows: [
-              { id: "undated", label: "Fictional Undated", lanes: () => null },
+              {
+                id: "undated",
+                name: "Fictional Undated",
+                label: "Fictional Undated",
+                lanes: () => null,
+              },
             ],
           }}
           spanWhileEmpty={{ first: "2027-01-01", last: "2027-12-31" }}
@@ -688,7 +694,12 @@ describe("a view's own start", () => {
           rows={{
             name: "Fictional rows",
             rows: [
-              { id: "undated", label: "Fictional Undated", lanes: () => null },
+              {
+                id: "undated",
+                name: "Fictional Undated",
+                label: "Fictional Undated",
+                lanes: () => null,
+              },
             ],
           }}
           empty={<EmptyLine words="No people on the timeline yet" />}

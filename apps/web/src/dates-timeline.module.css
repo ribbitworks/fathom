@@ -4,8 +4,12 @@
 
 /* A lane of a row's dates: names over it, on up to two lines, then its span and diamonds at its
    foot, in the row's colour. */
+/* Its names and diamonds stack within it, so none draws over the row labels the lane scrolls under,
+   or today's line. */
 .lane {
   --dates-span: 6px;
+
+  isolation: isolate;
 }
 
 .live {
@@ -32,21 +36,29 @@
   line-height: 0;
 }
 
+/* A name over its diamond, on a line as tall as the text. A name on the lower line is drawn over a
+   lifted name's line down to its diamond, on the panel's colour, so the line passes behind it. */
 .name {
   position: absolute;
+  z-index: 2;
+  background: var(--mantine-color-body);
   font-size: var(--mantine-font-size-xs);
   font-weight: 500;
-  line-height: 16px;
+  line-height: var(--timeline-text-line);
   white-space: nowrap;
 }
 
-/* A name lifted a line, with a short line down to its diamond. */
+/* A name lifted a line, with a short line down from it to its own diamond. */
+.lifted {
+  z-index: 1;
+}
+
 .lifted::before {
   content: "";
   position: absolute;
-  top: 14px;
-  left: 4px;
-  height: 14px;
+  top: calc(var(--timeline-text-line) - 2px);
+  left: var(--dates-leader);
+  height: calc(var(--timeline-text-line) - 2px);
   border-left: 1px solid var(--mantine-color-dimmed);
   opacity: 0.6;
 }

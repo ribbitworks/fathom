@@ -30,7 +30,6 @@ describe("the pages a last view is kept for", () => {
       "activities",
       "projects",
       "accounts",
-      "drafts",
     ]);
     expect(lastViewModes.features?.safeParse("board").success).toBe(true);
     expect(lastViewModes.features?.safeParse("timeline").success).toBe(true);

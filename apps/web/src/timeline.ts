@@ -397,10 +397,25 @@ export function pxAt(dayWidth: number): Px {
   });
 }
 
+// Where each key moves focus along a row of items, such as a strip's periods or a lane's diamonds,
+// from the one focused and the last one's place, staying at either end.
+export const stepKeys = new Map<
+  string,
+  (focused: number, last: number) => number
+>([
+  ["ArrowLeft", (focused) => Math.max(0, focused - 1)],
+  ["ArrowRight", (focused, last) => Math.min(last, focused + 1)],
+  ["Home", () => 0],
+  ["End", (_, last) => last],
+]);
+
 // A row a view puts on a timeline: its label, kept in view while the tracks scroll, and its lanes,
 // drawn at the pixels a day takes, from the timeline's first day.
 export interface TimelineRow {
   id: string;
+  // Its name in words, which a row stands as until it nears the view.
+  name: string;
   label: ReactNode;
-  lanes: (px: Px, from: string) => ReactNode;
+  // Given the pixels of its days, the timeline's first day and how many days it covers.
+  lanes: (px: Px, from: string, days: number) => ReactNode;
 }
