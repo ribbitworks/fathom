@@ -3,7 +3,13 @@
 // Tests for calculated columns on People, with the server's responses simulated: their cells,
 // from Date and Duration columns and a person's own Start, and the New column dialog.
 
-import { act, screen, waitFor, within } from "@testing-library/react";
+import {
+  fireEvent,
+  act,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Field } from "@fathom/shared";
@@ -321,10 +327,12 @@ describe("the New column dialog", () => {
     await chooseIn(dialog, "Type", "Calculated date");
     await chooseIn(dialog, "Start", "Contract award");
     await chooseIn(dialog, "Add", "A fixed duration");
-    await userEvent.selectOptions(
-      within(dialog).getByRole("combobox", { name: "Duration unit" }),
-      "Months",
-    );
+    const unit = within(dialog).getByRole("combobox", {
+      name: "Duration unit",
+    });
+    await userEvent.selectOptions(unit, "Months");
+    // Enter there is kept from adding the column
+    expect(fireEvent.keyDown(unit, { key: "Enter" })).toBe(false);
     await userEvent.type(within(dialog).getByLabelText("Duration"), "3");
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Add column" }),
