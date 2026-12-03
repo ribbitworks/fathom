@@ -322,6 +322,7 @@ export async function publishUnpublished(
         });
     }
     await removeRows(transaction, userId, rows);
+    // In a subselect, clock_timestamp() is read once, so every set published together has one time.
     await transaction
       .update(changeSets)
       .set({ private: false, publishedAt: sql`(SELECT clock_timestamp())` })

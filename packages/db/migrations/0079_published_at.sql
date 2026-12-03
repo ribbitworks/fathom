@@ -33,6 +33,7 @@ BEGIN
   IF TG_OP = 'UPDATE' THEN
     IF OLD.private AND NOT NEW.private
       AND OLD.published_at IS NULL AND NEW.published_at >= OLD.made_at
+      AND NEW.published_at <= clock_timestamp()
       AND (to_jsonb(NEW) - 'private' - 'published_at')
         = (to_jsonb(OLD) - 'private' - 'published_at') THEN
       RETURN NEW;

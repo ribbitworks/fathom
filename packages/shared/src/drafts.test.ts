@@ -338,9 +338,17 @@ describe("who changed a draft, counting each change from when others could see i
       ["dan"],
     ],
     [
-      "a fill taken out of the record, recorded as the discarder's edit beside the discard",
-      [at("dan", "edit", 1, 1), at("dan", "edit", 2, 2)],
+      "a fill taken out of the record by its maker's discard that keeps the record's draft",
+      [
+        at("dan", "edit", 1, 3),
+        { ...at("dan", "discard", 2, 3), keepsDraft: true },
+      ],
       ["dan"],
+    ],
+    [
+      "a fill taken out of the record by another's discard that ends the record's draft",
+      [at("dan", "edit", 1, 1), at("uma", "discard", 2, 2)],
+      [],
     ],
     [
       "a change approved since it was published",
