@@ -235,16 +235,18 @@ export function RowsInView({
         correction.current = {
           before: offsets,
           scrollTop: scroller.scrollTop,
-          // At its end as the rows were placed before they were measured, or as they are now.
+          // At its end as the rows were placed before they were measured, or as they are now. At its
+          // top, it only seems so, while its rows are taken to fit.
           atEnd:
+            scroller.scrollTop > 0 &&
             scroller.scrollTop >=
-            Math.min(
-              furthest(scroller) -
-                rows.offsetHeight +
-                (offsets.at(-1) as number),
-              furthest(scroller),
-            ) -
-              1,
+              Math.min(
+                furthest(scroller) -
+                  rows.offsetHeight +
+                  (offsets.at(-1) as number),
+                furthest(scroller),
+              ) -
+                1,
         };
         measuredAgain(changed);
       }

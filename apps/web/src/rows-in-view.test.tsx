@@ -260,6 +260,16 @@ describe("a table drawing the rows in view", () => {
     });
   });
 
+  it("opens at its top when its rows fit only until they're measured", async () => {
+    // Given rows taken to fit the box before they're measured, though they're taller
+    layOut(boxHeight, () => 3 * rowHeight);
+    renderGadgets({ gadgets: gadgets(4), table: drawingInView() });
+    await act(nextFrame);
+    // Then the table can scroll, but hasn't
+    expect(box().scrollHeight).toBeGreaterThan(boxHeight);
+    expect(box().scrollTop).toBe(0);
+  });
+
   it("stays at its end as the rows there are measured", async () => {
     // Given rows from the twentieth on twice as tall as the first
     layOut(boxHeight, (line) =>
