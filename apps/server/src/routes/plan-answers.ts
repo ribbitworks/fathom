@@ -8,7 +8,9 @@ import type {
   RecordType,
 } from "@fathom/shared";
 import type { FastifyRequest } from "fastify";
+import type { ChangeSetId } from "../data/changes.ts";
 import type { ProjectAccess } from "../data/plan-access.ts";
+import { answerWith } from "./saved-answers.ts";
 
 const heldByPlan: Readonly<Record<keyof PlanAddingRequests, true>> = {
   customer: true,
@@ -22,18 +24,9 @@ const heldByPlan: Readonly<Record<keyof PlanAddingRequests, true>> = {
 export const isHeldByPlan = (type: RecordType): boolean =>
   Object.hasOwn(heldByPlan, type);
 
-// Left without the plan when it can't be read, since the change is saved all the same; the page then
-// reads it again.
 export const planAnswers =
   (projects: Pick<ProjectAccess, "read">) =>
-  async (
-    { actor, log }: FastifyRequest,
-    changeSetId: string | null,
-  ): Promise<PlanAnswer> => {
-    try {
-      return { plan: await projects.read(actor), changeSetId };
-    } catch (error) {
-      log.error({ err: error }, "Plan not read after a change");
-      return { changeSetId };
-    }
-  };
+  (request: FastifyRequest, changeSetId: ChangeSetId): Promise<PlanAnswer> =>
+    answerWith(request, changeSetId, async () => ({
+      plan: await projects.read(request.actor),
+    }));

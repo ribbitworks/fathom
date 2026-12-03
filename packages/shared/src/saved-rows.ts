@@ -20,9 +20,18 @@ export const savedPeopleSchema = savedRowsSchema(personSchema);
 
 export type SavedPeople = z.infer<typeof savedPeopleSchema>;
 
+// The same, without the rows where they couldn't be read, as a page then reads its data again.
+export const savedPeopleAnswerSchema = savedPeopleSchema.partial({
+  rows: true,
+});
+
 export const savedFeatureTeamsSchema = savedRowsSchema(featureTeamSchema);
 
 export type SavedFeatureTeams = z.infer<typeof savedFeatureTeamsSchema>;
+
+export const savedFeatureTeamsAnswerSchema = savedFeatureTeamsSchema.partial({
+  rows: true,
+});
 
 export type RowsTouched<Row> = z.infer<
   ReturnType<typeof rowsTouchedSchema<z.ZodType<Row>>>

@@ -10,13 +10,13 @@ import {
   optionalColumnValueMaps,
   type Person,
   requestedColumnValueMapsOf,
+  savedPeopleAnswerSchema,
   savedSchema,
   type SomeRequestedColumnValues,
 } from "@fathom/shared";
 import { z } from "zod";
 import { sendDeleteFor, sendJsonFor } from "./api.ts";
 import type { RowChange, RowRequest } from "./people-rows.ts";
-import { savedPeopleAnswer } from "./people.ts";
 import type { Saved } from "./saving.ts";
 
 const hirePath = (id: string) => `/api/planned-hires/${encodeURIComponent(id)}`;
@@ -85,7 +85,7 @@ export async function createHires(
     "POST",
     "/api/planned-hires",
     { hires: requests },
-    savedPeopleAnswer.extend({ ids: z.array(z.string()) }),
+    savedPeopleAnswerSchema.extend({ ids: z.array(z.string()) }),
   );
 }
 
@@ -94,7 +94,7 @@ export async function updateHire(
   id: string,
   change: HireChange,
 ): Promise<Saved<Person>> {
-  return sendJsonFor("PATCH", hirePath(id), change, savedPeopleAnswer);
+  return sendJsonFor("PATCH", hirePath(id), change, savedPeopleAnswerSchema);
 }
 
 // Drafts removing a hire, or discards the draft of one only drafted to be added.
@@ -103,7 +103,7 @@ export async function deleteHire(id: string): Promise<string | null> {
 }
 
 export async function discardHireDraft(id: string): Promise<Saved<Person>> {
-  return sendDeleteFor(`${hirePath(id)}/draft`, savedPeopleAnswer);
+  return sendDeleteFor(`${hirePath(id)}/draft`, savedPeopleAnswerSchema);
 }
 
 // Drafts filling a hire, as one change, with a new person or someone already in Fathom.
@@ -111,10 +111,18 @@ export async function fillHire(
   id: string,
   fill: HireFill,
 ): Promise<Saved<Person>> {
-  return sendJsonFor("POST", `${hirePath(id)}/fill`, fill, savedPeopleAnswer);
+  return sendJsonFor(
+    "POST",
+    `${hirePath(id)}/fill`,
+    fill,
+    savedPeopleAnswerSchema,
+  );
 }
 
 // Sends a rejected draft for approval again, unchanged.
 export async function resubmitHireDraft(id: string): Promise<Saved<Person>> {
-  return sendDeleteFor(`${hirePath(id)}/draft/rejection`, savedPeopleAnswer);
+  return sendDeleteFor(
+    `${hirePath(id)}/draft/rejection`,
+    savedPeopleAnswerSchema,
+  );
 }

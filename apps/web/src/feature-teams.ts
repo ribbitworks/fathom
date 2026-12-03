@@ -18,7 +18,7 @@ import {
   mergeRows,
   type PaletteColour,
   type RowsTouched,
-  savedFeatureTeamsSchema,
+  savedFeatureTeamsAnswerSchema,
   savedSchema,
   type Show,
   type TeamHire,
@@ -47,9 +47,6 @@ export const featureTeamsQuery = featureTeamsQueryOn(undefined);
 
 const teamPath = (id: string) => `/api/feature-teams/${encodeURIComponent(id)}`;
 
-// A save's answer about feature teams, read again in full where it gives no rows.
-const savedTeamsAnswer = savedFeatureTeamsSchema.partial({ rows: true });
-
 // The teams with the rows a save touched merged in.
 export const withSavedTeams = (
   data: FeatureTeams,
@@ -63,7 +60,7 @@ export async function createFeatureTeam(
     "POST",
     "/api/feature-teams",
     request,
-    savedTeamsAnswer.extend({ id: z.string() }),
+    savedFeatureTeamsAnswerSchema.extend({ id: z.string() }),
   );
 }
 
@@ -72,7 +69,12 @@ export async function updateFeatureTeam(
   id: string,
   change: FeatureTeamChange,
 ): Promise<Saved<FeatureTeam>> {
-  return sendJsonFor("PATCH", teamPath(id), change, savedTeamsAnswer);
+  return sendJsonFor(
+    "PATCH",
+    teamPath(id),
+    change,
+    savedFeatureTeamsAnswerSchema,
+  );
 }
 
 // Changes the teams someone is on from a day, drafted on each team.
@@ -84,7 +86,7 @@ export async function changeMemberTeams(
     "PATCH",
     `/api/feature-teams/members/${encodeURIComponent(personId)}`,
     change,
-    savedTeamsAnswer,
+    savedFeatureTeamsAnswerSchema,
   );
 }
 
@@ -96,14 +98,17 @@ export async function deleteFeatureTeam(id: string): Promise<string | null> {
 export async function discardFeatureTeamDraft(
   id: string,
 ): Promise<Saved<FeatureTeam>> {
-  return sendDeleteFor(`${teamPath(id)}/draft`, savedTeamsAnswer);
+  return sendDeleteFor(`${teamPath(id)}/draft`, savedFeatureTeamsAnswerSchema);
 }
 
 // Sends a rejected draft for approval again, unchanged.
 export async function resubmitFeatureTeamDraft(
   id: string,
 ): Promise<Saved<FeatureTeam>> {
-  return sendDeleteFor(`${teamPath(id)}/draft/rejection`, savedTeamsAnswer);
+  return sendDeleteFor(
+    `${teamPath(id)}/draft/rejection`,
+    savedFeatureTeamsAnswerSchema,
+  );
 }
 
 export async function setFeatureTeamColour(

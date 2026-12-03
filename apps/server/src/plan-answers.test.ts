@@ -186,7 +186,7 @@ describe("a plan that can't be read after a change is saved", () => {
     expect(answer).toEqual({ changeSetId: "set-1" });
     expect(error).toHaveBeenCalledWith(
       { err: failure },
-      "Plan not read after a change",
+      "Data not read after a change",
     );
   });
 });

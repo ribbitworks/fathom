@@ -11,25 +11,28 @@ import {
   featureTeamsSchema,
   memberTeamsChangeSchema,
   monthRangeQuerySchema,
-  savedFeatureTeamsSchema,
+  savedFeatureTeamsAnswerSchema,
   savedSchema,
   teamMonthsSchema,
 } from "@fathom/shared";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { FeatureTeamAccess } from "../data/people-access.ts";
+import { rowsAnswers } from "./saved-answers.ts";
 
 const created = 201;
 const noContent = 204;
 const teamParams = z.object({ teamId: z.uuid() });
 const memberParams = z.object({ personId: z.uuid() });
 const saved = { 200: savedSchema };
-const savedTeams = { 200: savedFeatureTeamsSchema };
+const savedTeams = { 200: savedFeatureTeamsAnswerSchema };
 
 export function featureTeamRoutes(
   teams: FeatureTeamAccess,
 ): FastifyPluginCallbackZod {
   return (app, _options, done) => {
+    const withRows = rowsAnswers(teams);
+
     app.get(
       "/api/feature-teams",
       {
@@ -58,7 +61,7 @@ export function featureTeamRoutes(
         schema: {
           body: featureTeamRequestSchema,
           response: {
-            [created]: savedFeatureTeamsSchema.extend({ id: z.string() }),
+            [created]: savedFeatureTeamsAnswerSchema.extend({ id: z.string() }),
           },
         },
       },
@@ -69,7 +72,7 @@ export function featureTeamRoutes(
         );
         return reply.status(created).send({
           id: result,
-          ...(await teams.savedRows(request.actor, changeSetId, [result])),
+          ...(await withRows(request, changeSetId, [result])),
         });
       },
     );
@@ -84,8 +87,8 @@ export function featureTeamRoutes(
         },
       },
       async (request) =>
-        teams.savedRows(
-          request.actor,
+        withRows(
+          request,
           await teams.update(
             request.actor,
             request.params.teamId,
@@ -106,8 +109,8 @@ export function featureTeamRoutes(
         },
       },
       async (request) =>
-        teams.savedRows(
-          request.actor,
+        withRows(
+          request,
           await teams.changeMemberTeams(
             request.actor,
             request.params.personId,
@@ -129,8 +132,8 @@ export function featureTeamRoutes(
       "/api/feature-teams/:teamId/draft",
       { schema: { params: teamParams, response: savedTeams } },
       async (request) =>
-        teams.savedRows(
-          request.actor,
+        withRows(
+          request,
           await teams.discardDraft(request.actor, request.params.teamId),
           [request.params.teamId],
         ),
@@ -141,8 +144,8 @@ export function featureTeamRoutes(
       "/api/feature-teams/:teamId/draft/rejection",
       { schema: { params: teamParams, response: savedTeams } },
       async (request) =>
-        teams.savedRows(
-          request.actor,
+        withRows(
+          request,
           await teams.resubmitDraft(request.actor, request.params.teamId),
           [request.params.teamId],
         ),

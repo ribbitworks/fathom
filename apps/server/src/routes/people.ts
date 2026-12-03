@@ -13,7 +13,7 @@ import {
   peopleColumnsSchema,
   peopleSchema,
   personChangeSchema,
-  savedPeopleSchema,
+  savedPeopleAnswerSchema,
   savedSchema,
   teamColourRequestSchema,
   timelineSchema,
@@ -21,6 +21,7 @@ import {
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { PeopleAccess } from "../data/people-access.ts";
+import { rowsAnswers } from "./saved-answers.ts";
 
 const created = 201;
 const noContent = 204;
@@ -32,10 +33,12 @@ const fieldResponse = z.object({
   changeSetId: changeSetIdSchema,
 });
 const saved = { 200: savedSchema };
-const savedPeople = { 200: savedPeopleSchema };
+const savedPeople = { 200: savedPeopleAnswerSchema };
 
 export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
   return (app, _options, done) => {
+    const withRows = rowsAnswers(people);
+
     app.get(
       "/api/people",
       {
@@ -95,7 +98,7 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
         schema: {
           body: peopleRequestSchema,
           response: {
-            [created]: savedPeopleSchema.extend({
+            [created]: savedPeopleAnswerSchema.extend({
               ids: z.array(z.string()),
             }),
           },
@@ -108,7 +111,7 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
         );
         return reply.status(created).send({
           ids: result,
-          ...(await people.savedRows(request.actor, changeSetId, result)),
+          ...(await withRows(request, changeSetId, result)),
         });
       },
     );
@@ -123,8 +126,8 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
         },
       },
       async (request) =>
-        people.savedRows(
-          request.actor,
+        withRows(
+          request,
           await people.update(
             request.actor,
             request.params.personId,
@@ -149,8 +152,8 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
       "/api/people/:personId/draft",
       { schema: { params: personParams, response: savedPeople } },
       async (request) =>
-        people.savedRows(
-          request.actor,
+        withRows(
+          request,
           await people.discardDraft(request.actor, request.params.personId),
           [request.params.personId],
         ),
@@ -161,8 +164,8 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
       "/api/people/:personId/draft/rejection",
       { schema: { params: personParams, response: savedPeople } },
       async (request) =>
-        people.savedRows(
-          request.actor,
+        withRows(
+          request,
           await people.resubmitDraft(request.actor, request.params.personId),
           [request.params.personId],
         ),

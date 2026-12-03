@@ -13,7 +13,7 @@ import {
   type Person,
   peopleSchema,
   type RowsTouched,
-  savedPeopleSchema,
+  savedPeopleAnswerSchema,
   savedSchema,
 } from "@fathom/shared";
 import { queryOptions, useQuery } from "@tanstack/react-query";
@@ -43,9 +43,6 @@ export const peopleColumnsQuery = queryOptions({
 
 const personPath = (id: string) => `/api/people/${encodeURIComponent(id)}`;
 
-// A save's answer about people, read again in full where it gives no rows.
-export const savedPeopleAnswer = savedPeopleSchema.partial({ rows: true });
-
 // Adds people, all saved together, and gives their identifiers, the change set they were saved in
 // and the rows they touched.
 export async function createPeople(
@@ -55,7 +52,7 @@ export async function createPeople(
     "POST",
     "/api/people",
     { people },
-    savedPeopleAnswer.extend({ ids: z.array(z.string()) }),
+    savedPeopleAnswerSchema.extend({ ids: z.array(z.string()) }),
   );
 }
 
@@ -64,7 +61,7 @@ export async function updatePerson(
   id: string,
   change: PersonChange,
 ): Promise<Saved<Person>> {
-  return sendJsonFor("PATCH", personPath(id), change, savedPeopleAnswer);
+  return sendJsonFor("PATCH", personPath(id), change, savedPeopleAnswerSchema);
 }
 
 // Drafts removing a person, or discards the draft of someone only drafted to be added.
@@ -73,12 +70,15 @@ export async function deletePerson(id: string): Promise<string | null> {
 }
 
 export async function discardDraft(id: string): Promise<Saved<Person>> {
-  return sendDeleteFor(`${personPath(id)}/draft`, savedPeopleAnswer);
+  return sendDeleteFor(`${personPath(id)}/draft`, savedPeopleAnswerSchema);
 }
 
 // Sends a rejected draft for approval again, unchanged.
 export async function resubmitDraft(id: string): Promise<Saved<Person>> {
-  return sendDeleteFor(`${personPath(id)}/draft/rejection`, savedPeopleAnswer);
+  return sendDeleteFor(
+    `${personPath(id)}/draft/rejection`,
+    savedPeopleAnswerSchema,
+  );
 }
 
 // People's data with the rows a save touched merged in.
