@@ -150,7 +150,7 @@ To change the length or names of cycles from a cycle on:
 1. Change **Each cycle lasts**, **Names**, or both.
 1. Select **Change cycles**.
 
-Cycles before it keep their names and dates. In a schedule's panel, the pencil beside **Name pattern** opens the same dialog, from the current cycle.
+Cycles before it keep their names and dates. In a schedule's panel, the pencil beside **Name pattern** opens the same dialog, from the current cycle, or the first to come when none is current.
 
 To change just one cycle's length:
 

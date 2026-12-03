@@ -84,7 +84,7 @@ The Releases page holds releases, their cycles and the schedules they belong to,
 
 ## Schedule Details
 
-- **Name pattern:** The pattern as typed, such as {YY}.{N}, then the current cycle's name, dimmed. Its pencil changes cycles from the current one.
+- **Name pattern:** The pattern as typed, such as {YY}.{N}, then the current cycle's name, dimmed. Its pencil changes cycles from the current one, or from the first to come when none is current.
 - **Schedule ends:** Its pencil opens the [End dialog](#end-dialog).
 - **No pencils:** Under Live only, or while retired; **Restore** is a retired schedule's only change.
 

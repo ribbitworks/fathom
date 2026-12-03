@@ -49,6 +49,7 @@ import {
   createStream,
   defaultColour,
   includesCycle,
+  keptPatterns,
   keptReleases,
   lastCycleEnd,
   lengthChangeOf,
@@ -235,12 +236,16 @@ export function PatternDialog({
   const [unit, setUnit] = useState<CycleUnit>(like?.unit ?? "months");
   const [naming, setNaming] = useState(like?.naming ?? defaultNaming);
   const [tried, setTried] = useState(false);
+  // The server refuses a second pattern on a day, so one already there is changed instead.
+  const changed =
+    pattern ??
+    keptPatterns(stream).find((other) => other.startsOn === startsOn);
   const save = useSave(
     () =>
       savePattern(
         stream.id,
         { startsOn, length: Number(length), unit, naming: naming.trim() },
-        pattern?.id,
+        changed?.id,
       ),
     saving,
   );
@@ -264,7 +269,7 @@ export function PatternDialog({
     startOk && lengthOk
       ? cyclesOf(
           [
-            ...otherPatterns(stream, pattern),
+            ...otherPatterns(stream, changed),
             { startsOn, length: Number(length), unit, naming: naming.trim() },
           ],
           unit === "weeks"

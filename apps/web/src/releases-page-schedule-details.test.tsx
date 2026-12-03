@@ -388,7 +388,7 @@ describe("a schedule's details", () => {
   it("changes the names from the current cycle on, from Name pattern", async () => {
     const { fetch } = await openStream([fictionalStream()], {
       can: editsAll,
-      answers: { [`POST ${streamPath}/patterns`]: saved },
+      answers: { [`PUT ${streamPath}/patterns/${pattern.id}`]: saved },
     });
     await userEvent.click(pencil("Name pattern"));
     const dialog = await screen.findByRole("dialog", {
@@ -400,9 +400,87 @@ describe("a schedule's details", () => {
     expect(
       await screen.findByText("Drafted the change to the cycles."),
     ).toBeDefined();
-    expect(bodyOf(fetch, "POST", `${streamPath}/patterns`)).toEqual([
-      expect.objectContaining({ startsOn: "2027-01-01" }),
+    expect(
+      bodyOf(fetch, "PUT", `${streamPath}/patterns/${pattern.id}`),
+    ).toEqual([expect.objectContaining({ startsOn: "2027-01-01" })]);
+  });
+
+  it("keeps the cycles' length when changing only their names before the first starts", async () => {
+    const { fetch } = await openStream(
+      [
+        fictionalStream({
+          patterns: [
+            fictionalPattern({
+              startsOn: "2027-03-01",
+              length: 2,
+              unit: "weeks",
+              naming: "Sprint {#}",
+            }),
+          ],
+          cycles: [
+            fictionalCycle("Sprint 1", "2027-03-01", "2027-03-14"),
+            fictionalCycle("Sprint 2", "2027-03-15", "2027-03-28"),
+          ],
+        }),
+      ],
+      {
+        can: editsAll,
+        answers: { [`PUT ${streamPath}/patterns/${pattern.id}`]: saved },
+      },
+    );
+    await userEvent.click(pencil("Name pattern"));
+    const names = await screen.findByRole("textbox", { name: "Names" });
+    await userEvent.clear(names);
+    await userEvent.type(names, "Round {{#}");
+    await userEvent.click(
+      screen.getByRole("button", { name: "Change cycles" }),
+    );
+    expect(
+      await screen.findByText("Drafted the change to the cycles."),
+    ).toBeDefined();
+    expect(
+      bodyOf(fetch, "PUT", `${streamPath}/patterns/${pattern.id}`),
+    ).toEqual([
+      {
+        startsOn: "2027-03-01",
+        length: 2,
+        unit: "weeks",
+        naming: "Round {#}",
+      },
     ]);
+  });
+
+  it("changes cycles rejected from a day, rather than adding others there, under Drafts applied", async () => {
+    const rejected = fictionalPattern({
+      id: "20000000-0000-4000-8000-000000000002",
+      startsOn: "2027-07-01",
+      draft: recordDraft({ action: "created", state: "rejected" }),
+    });
+    const fetch = serverAnswers({
+      "GET /api/session": signedIn,
+      "GET /api/release-streams": streamsAnswer(
+        [fictionalStream({ patterns: [pattern, rejected] })],
+        editsAll,
+      ),
+      [`PUT ${streamPath}/patterns/${rejected.id}`]: saved,
+    });
+    renderApp(`/releases?tab=schedules&open=${streamId}&show=drafts`);
+    await screen.findByRole("heading", { name: "Fictional Majors", level: 2 });
+
+    await userEvent.click(pencil("Duration of 27.3"));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "This and later cycles…" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Change cycles" }),
+    );
+
+    expect(
+      await screen.findByText("Drafted the change to the cycles."),
+    ).toBeDefined();
+    expect(
+      bodyOf(fetch, "PUT", `${streamPath}/patterns/${rejected.id}`),
+    ).toHaveLength(1);
   });
 
   it("renames a schedule from Schedule", async () => {
