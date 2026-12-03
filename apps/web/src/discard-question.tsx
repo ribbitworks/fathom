@@ -15,6 +15,11 @@ export const changesQuestion = (thing: string) => ({
   keep: "Keep editing",
 });
 
+export const noteQuestion = {
+  title: "Discard changes to the note?",
+  keep: "Keep writing",
+};
+
 // Asking whether to discard what is being written before leaving it: a note changed, a record being
 // added that holds something, or a dialog's changes. Discard goes on; the keep button, such as Keep
 // writing, or closing the question, stays.

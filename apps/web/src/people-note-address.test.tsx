@@ -231,6 +231,9 @@ describe("a note opened from the details, kept in the address", () => {
     await userEvent.click(
       within(handoverNote).getByRole("button", { name: "Cancel" }),
     );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Discard" }),
+    );
     await detailsNote("Avery Fictional");
     expect(noteIn(history)).toBe("f1.p1");
   });

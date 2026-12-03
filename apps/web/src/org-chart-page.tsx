@@ -53,9 +53,8 @@ import {
 import { focusSoon } from "./focus.ts";
 import { ModeSwitch, PageHeader } from "./page-header.tsx";
 import { personUpdate } from "./person-change.ts";
-import { noteQuestion } from "./note-editing.tsx";
 import { usePersonNotes, useShownId } from "./person-editing.tsx";
-import { useDiscardQuestion } from "./discard-question.tsx";
+import { noteQuestion, useDiscardQuestion } from "./discard-question.tsx";
 import { PersonPanel, personPanelId } from "./person-panel.tsx";
 import { type PeopleData, peopleQuery, withSavedPeople } from "./people.ts";
 import { useSaving } from "./saving.ts";

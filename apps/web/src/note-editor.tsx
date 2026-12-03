@@ -47,6 +47,7 @@ import { helpDestination, helpPage } from "./help-pages.ts";
 import { useLinkForm } from "./link-field.tsx";
 import { Swatch } from "./colour-swatch.tsx";
 import { colourWords } from "./colours.ts";
+import { noteQuestion, useDiscardQuestion } from "./discard-question.tsx";
 import { docToNote, noteToDoc } from "./note-markdown.ts";
 import classes from "./note-editor.module.css";
 import {
@@ -56,6 +57,7 @@ import {
   shownOnly,
 } from "./note-format.ts";
 import { SidePanelFrame, useNarrow } from "./side-panel.tsx";
+import { useSteady } from "./steady.ts";
 
 function ColourControl({ editor }: { editor: Editor }) {
   const choose = (colour: NoteColour | null) => {
@@ -439,6 +441,12 @@ function NoteEditorPanel({
     },
     [onWriting],
   );
+  const question = useDiscardQuestion();
+  // The rows may move while the question is open, so it closes the note as the page has it then.
+  const cancel = useSteady(onCancel);
+  const leave = () => {
+    question.ask(changed ? noteQuestion : undefined, cancel);
+  };
   const clear = () => {
     editor.commands.clearContent();
     setMarkdown("");
@@ -450,8 +458,8 @@ function NoteEditorPanel({
       titleId={`${id}-title`}
       title={title}
       narrow={narrow}
-      // Closing a note being changed cancels the change, but Esc, pressed easily by mistake, does not.
-      close={{ label: "Close note", onClose: onCancel, byEscape: reading }}
+      // Closing a note being changed asks first; Esc, pressed easily by mistake, does nothing.
+      close={{ label: "Close note", onClose: leave, byEscape: reading }}
       {...(reading
         ? {}
         : {
@@ -467,7 +475,7 @@ function NoteEditorPanel({
                     Clear
                   </Button>
                   <Group gap="xs">
-                    <Button variant="default" onClick={onCancel}>
+                    <Button variant="default" onClick={leave}>
                       Cancel
                     </Button>
                     <Button
@@ -486,6 +494,7 @@ function NoteEditorPanel({
             ),
           })}
     >
+      {question.dialog}
       <Stack gap="sm">
         <SegmentedControl
           aria-label="Show the note as"

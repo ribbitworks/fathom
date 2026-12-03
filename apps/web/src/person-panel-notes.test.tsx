@@ -384,8 +384,11 @@ describe("changing a person's details", () => {
       // Then Robin's details show, with Sasha's note still open
       expect(await panel("Robin Fictional")).toBeDefined();
       expect(screen.getByRole("region", { name: sashasNote })).toBeDefined();
-      // When the note is closed
+      // When the note is closed, and discarded
       await userEvent.click(screen.getByRole("button", { name: "Close note" }));
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Discard" }),
+      );
       // Then focus goes to Robin's name
       await waitFor(() => {
         expect(document.activeElement).toBe(

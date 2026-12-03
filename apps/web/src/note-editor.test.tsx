@@ -452,6 +452,28 @@ describe("the note panel", () => {
     expect(onSave).not.toHaveBeenCalled();
   });
 
+  it.each(["Cancel", "Close note"])(
+    "asks before %s drops what was written, and keeps it on Keep writing",
+    async (leaving) => {
+      const { onClose } = sheet("Words");
+      await userEvent.click(await screen.findByText("Markdown"));
+      await userEvent.type(markdownBox(), " more");
+
+      await userEvent.click(screen.getByRole("button", { name: leaving }));
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Keep writing" }),
+      );
+      expect(onClose).not.toHaveBeenCalled();
+      expect((markdownBox() as HTMLTextAreaElement).value).toBe("Words more");
+
+      await userEvent.click(screen.getByRole("button", { name: leaving }));
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Discard" }),
+      );
+      expect(onClose).toHaveBeenCalledOnce();
+    },
+  );
+
   it("closes on Cancel", async () => {
     const { onClose } = sheet("");
     await userEvent.click(
