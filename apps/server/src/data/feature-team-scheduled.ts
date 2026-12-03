@@ -16,7 +16,7 @@ import type { Recorded } from "./draft-records.ts";
 import { memberColumn, recordType } from "./feature-team-records.ts";
 import { readTimeZone } from "./today.ts";
 
-interface Move {
+export interface Move {
   memberId: string;
   member: boolean;
 }
@@ -31,7 +31,7 @@ interface Written {
 }
 
 // The days a team's lead changes from, which go with the lead.
-const leadDays = ["leadFrom", "hireLeadFrom"];
+export const leadDays = ["leadFrom", "hireLeadFrom"];
 
 // A team's drafted fields once others have joined or left it, in order. A lead who has left is no
 // lead.

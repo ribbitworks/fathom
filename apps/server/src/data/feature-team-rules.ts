@@ -66,6 +66,21 @@ export const daysIn = (value: unknown): Record<string, string> =>
     ? (value as Record<string, string>)
     : {};
 
+// The fields holding those days.
+export const memberDayFields: ReadonlySet<string> = new Set([
+  "memberFrom",
+  "hireFrom",
+]);
+
+// The days kept for some of those a field gives days, or undefined for none.
+export function daysKept(
+  value: unknown,
+  keeps: (memberId: string) => boolean,
+): Record<string, string> | undefined {
+  const days = Object.entries(daysIn(value)).filter(([one]) => keeps(one));
+  return days.length === 0 ? undefined : Object.fromEntries(days);
+}
+
 // The days a team's draft gives members joining or leaving, people's and planned hires', which are
 // held apart, since a planned hire's days are General and people's are Feature team dates.
 export const datesOf = (

@@ -8,7 +8,12 @@ import { and, eq, inArray } from "drizzle-orm";
 import { type Change, type Transaction } from "./changes.ts";
 import { emptied, type Recorded, same, wantsNoDraft } from "./draft-records.ts";
 import { readLiveTeams } from "./feature-team-reads.ts";
-import { daysIn, memberChanges, membersOf } from "./feature-team-rules.ts";
+import {
+  daysKept,
+  memberChanges,
+  memberDayFields,
+  membersOf,
+} from "./feature-team-rules.ts";
 import { readToday } from "./settings.ts";
 import { chunksByKind } from "./draft-makers.ts";
 import { type Row } from "./private-versions.ts";
@@ -58,8 +63,6 @@ export function oncePutBack(
   return { ...row, fields: { ...row.fields, ...Object.fromEntries(values) } };
 }
 
-const memberDays = new Set(["memberFrom", "hireFrom"]);
-
 // A private change to a feature team's members over a draft adding or removing some from a later
 // day. Once that is approved they aren't on the team, or off it, until then, so the change keeps
 // only who its maker added or removed, over the members live now.
@@ -84,18 +87,16 @@ export function onceDated(
     ([field, value]): [string, unknown][] => {
       // Members left as they are live change nothing.
       if (field === "members" && same(value, live.members)) return [];
-      if (!memberDays.has(field)) return [[field, value]];
-      const days = Object.entries(daysIn(value)).filter(([one]) =>
-        own.has(one),
-      );
-      return days.length === 0 ? [] : [[field, Object.fromEntries(days)]];
+      if (!memberDayFields.has(field)) return [[field, value]];
+      const days = daysKept(value, (one) => own.has(one));
+      return days === undefined ? [] : [[field, days]];
     },
   );
   // A live team holds no days.
   const startedNow = Object.entries(started).map(
     ([field, value]): [string, unknown] => [
       field,
-      memberDays.has(field) ? null : value,
+      memberDayFields.has(field) ? null : value,
     ],
   );
   return {

@@ -22,12 +22,15 @@ import {
   change,
   changed,
   closeFeatureTeamTests,
+  discard,
   editor,
   leads,
   liveTeam,
   memberships,
   person,
+  proposer,
   send,
+  sorted,
   startFeatureTeamTests,
   teamSeen,
   test,
@@ -90,6 +93,53 @@ describe("publishing a private change to a feature team", () => {
     });
     expect(joined).toHaveLength(3);
   });
+});
+
+describe("a private change made over a draft its maker can't see", () => {
+  // A team with a published draft adding someone from a later day, which a Feature Lead can't see.
+  const overHidden = async (changing: (mine: string) => object) => {
+    const [joining, mine, there] = [
+      await person(),
+      await person(),
+      await person(),
+    ];
+    const team = await liveTeam({ members: [there] });
+    await changed(team, { add: [joining], from: "2099-02-01" });
+    expect((await teamSeen(team, proposer))?.draft).toBeUndefined();
+    await ok(await change(team, changing(mine), proposer, { publish: false }));
+    return { team, joining, mine, there };
+  };
+
+  it.each([
+    ["discarded", async (team: string) => ok(await discard(team))],
+    [
+      "changed to leave them out",
+      (team: string, joining: string) => changed(team, { remove: [joining] }),
+    ],
+  ])(
+    "adds only whom its maker added, once the draft is %s",
+    async (_, decide) => {
+      const { team, joining, mine, there } = await overHidden((one) => ({
+        add: [one],
+      }));
+
+      // When the draft is decided
+      await decide(team, joining);
+
+      // Then the Feature Lead is told of nobody joining later
+      const seen = await teamSeen(team, proposer);
+      expect(seen?.members).toEqual(sorted(mine, there));
+
+      // And publishing and approving their change adds only the one they added, from today
+      await ok(await send(proposer, "POST", "/api/unpublished/publish"));
+      await approved(team);
+      const today = await readToday(test.connection);
+      const joinedToday = (await memberships(team)).filter(
+        ({ personId, fromDate }) => fromDate === today && personId !== there,
+      );
+      expect(joinedToday.map(({ personId }) => personId)).toEqual([mine]);
+    },
+  );
 });
 
 describe("a team's changes waiting while a later day comes", () => {
