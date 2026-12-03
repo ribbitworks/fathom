@@ -10,7 +10,6 @@ import {
   resolutionKey,
 } from "@fathom/shared";
 import {
-  emptied,
   type Draft,
   drafted,
   type Recorded,
@@ -31,9 +30,8 @@ export interface LiveChange {
 }
 
 // What others made live of a record since the user's removal of it, or their taking back its
-// addition, began: whether it was added, and its changes, oldest first.
+// addition, began, oldest first.
 export interface LiveSince {
-  added: boolean;
   changes: LiveChange[];
 }
 
@@ -195,29 +193,6 @@ export function givenUp(
     fields: Object.fromEntries([...kept, ...theirs]),
     startedFrom,
   };
-}
-
-// A private change to a record only drafted to be added, as it publishes once the addition is
-// approved: its own fields as a change to the live record, or, where it took the addition back, the
-// live record's removal. Any other change is as it was. A field emptied holds nothing, as a
-// person's cleared column does.
-export function overApproved(row: Row, seen: Seen): Row {
-  if (seen.live === undefined) return row;
-  const own = Object.keys(row.startedFrom);
-  if (row.action === "created" && own.length > 0) {
-    const fields = Object.fromEntries(
-      own.map((field) => [
-        field,
-        // The field is one of the change's own, named just above.
-        // eslint-disable-next-line security/detect-object-injection
-        row.fields[field] ?? emptied(field),
-      ]),
-    );
-    return { ...row, action: "changed", fields };
-  }
-  return wantsNoDraft(row) && seen.liveSince?.added === true
-    ? { ...row, action: "deleted", fields: {} }
-    : row;
 }
 
 // A clash on a whole record: a private change to a record someone else's published change removes,

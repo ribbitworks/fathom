@@ -178,8 +178,7 @@ describe("publishing over a value someone else changed since", () => {
     };
     const { fetch, dialog } = await publishing([
       refused({ conflicts: [clash, other] }),
-      // The server asks only about what has no side kept that still holds
-      refused({ conflicts: [{ ...clash, token: "t2" }] }),
+      refused({ conflicts: [{ ...clash, token: "t2" }, other] }),
       published,
     ]);
     await userEvent.click(

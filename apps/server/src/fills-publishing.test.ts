@@ -236,6 +236,23 @@ describe("publishing a fill", () => {
     await ok(await send(editor, "POST", "/api/unpublished/discard"));
   });
 
+  it("is refused for someone filling another hire in a published draft, though that hire is changed too", async () => {
+    const [first, second] = [await hire(), await hire()];
+    const transfer = await person();
+    await ok(await fill(first, existing(transfer), editor, { publish: false }));
+    await privately(editor, "PATCH", `/api/planned-hires/${second}`, {
+      requisition: unique("FR"),
+    });
+    const other = await test.signedIn("workforce-administrator");
+    await ok(await fill(second, existing(transfer), other));
+
+    const response = await publishing(editor)();
+
+    expect(response.statusCode, response.body).toBe(409);
+    expect(errorOf(response)).toContain("is already filling a planned hire");
+    await ok(await send(editor, "POST", "/api/unpublished/discard"));
+  });
+
   it("follows putting back the manager a published draft changed", async () => {
     const managerId = await person();
     const id = await hire({ managerId });

@@ -7,12 +7,12 @@ import { type PrivateConflict, resolutionKey } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import {
   alsoPublished,
-  askedAgain,
   changedSince,
   clashName,
   clashWas,
   givenUpLines,
   givenUpSentence,
+  keptAgain,
   resolutionsOf,
   sideAction,
   sideValue,
@@ -155,26 +155,17 @@ describe("the sides kept", () => {
     ]);
   });
 
-  it("keeps the clashes answered, with their sides, when asked again about another", () => {
+  it("keeps a side when asked again only while the other side is as it was shown", () => {
+    const shown = [site(), removal("theirs")];
     const kept = new Map([
       [resolutionKey(site()), "mine" as const],
       [resolutionKey(removal("theirs")), "theirs" as const],
     ]);
-    const changed = removal("theirs", { token: "changed again" });
-    const added = site({ recordId: "noor" });
-    expect(
-      askedAgain(kept, [site(), removal("theirs")], [added, changed]),
-    ).toEqual({
-      clashes: [site(), changed, added],
-      kept: new Map([[resolutionKey(site()), "mine"]]),
-    });
-  });
-
-  it("asks only what the server asks where none is answered", () => {
-    expect(askedAgain(new Map(), [site()], [removal("mine")])).toEqual({
-      clashes: [removal("mine")],
-      kept: new Map(),
-    });
+    const again = keptAgain(kept, shown, [
+      site(),
+      removal("theirs", { token: "changed again" }),
+    ]);
+    expect([...again]).toEqual([[resolutionKey(site()), "mine"]]);
   });
 });
 

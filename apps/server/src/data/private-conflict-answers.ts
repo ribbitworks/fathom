@@ -45,7 +45,7 @@ import {
 } from "./private-versions.ts";
 import { changeKey } from "./unpublished-uses.ts";
 
-// The refusal answers each clash with no side kept, so the page can show both and ask, the changes
+// The refusal answers each clash the role sees, so the page can show both sides and ask, the changes
 // that would publish, and what they would give up.
 class PrivateConflictsError extends RequestError {
   constructor(
@@ -284,18 +284,16 @@ export async function withValuesKept(
     .filter(asShown.blind)
     .map((each) => blindField(each, subjectOf(versions, each.row, actor)));
   if (going.unresolved.length > 0) {
-    const wholeGivenUp = new Set(
-      blind.filter(({ field }) => field === undefined).map(changeKey),
-    );
-    const { unresolved } = going;
-    const makers = await publishedMakers(transaction, unresolved, actor, shows);
+    // Every clash is named, those with a side kept too, so the page asks about what stands now.
+    const asked = clashes.filter((each) => !asShown.blind(each));
+    const makers = await publishedMakers(transaction, asked, actor, shows);
     const began = await beganAt(
       transaction,
       actor.user.id,
-      unresolved.map(({ row }) => row.recordId),
+      asked.map(({ row }) => row.recordId),
     );
     throw new PrivateConflictsError(
-      unresolved.map((each) => {
+      asked.map((each) => {
         const { kind, row } = each;
         const live = liveMaker(seenOf(row).liveSince, (change) =>
           shows({ recordType: kind, recordId: row.recordId, ...change }),
@@ -313,7 +311,9 @@ export async function withValuesKept(
           asShown.token(each),
         );
       }),
-      rows.map(changeKey).filter((key) => !wholeGivenUp.has(key)),
+      resolved(rows, seenOf, [], asShown).rows.flatMap(({ row, publishing }) =>
+        publishing === undefined ? [] : [changeKey(row)],
+      ),
       blind,
     );
   }

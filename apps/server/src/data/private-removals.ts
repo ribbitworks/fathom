@@ -112,7 +112,6 @@ export async function readLiveSince(
       );
       if (later.length > 0) {
         found.set(key, {
-          added: later.some(({ action }) => action === "created"),
           changes: later.map(({ field, tier, madeBy }) => ({
             field,
             tier,
