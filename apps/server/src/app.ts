@@ -228,7 +228,11 @@ export async function buildApp(options: AppOptions) {
   await app.register(hireRoutes(options.data.hires));
   await app.register(featureTeamRoutes(options.data.featureTeams));
   await app.register(
-    releaseRoutes(options.data.releases, options.data.records),
+    releaseRoutes(
+      options.data.releases,
+      options.data.records,
+      options.data.projects,
+    ),
   );
   await app.register(projectRoutes(options.data.projects));
   await app.register(
@@ -243,7 +247,9 @@ export async function buildApp(options: AppOptions) {
   await app.register(
     tableColumnRoutes("features", options.data.featureColumns),
   );
-  await app.register(activityRoutes(options.data.activities));
+  await app.register(
+    activityRoutes(options.data.activities, options.data.projects),
+  );
   await app.register(
     tableColumnRoutes("activities", options.data.activityColumns),
   );

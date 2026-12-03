@@ -27,6 +27,8 @@ import {
   releaseStreamsSchema,
   removedWhenApplied,
   removingProblem,
+  type PlanAnswer,
+  planAnswerSchema,
   savedSchema,
   type Show,
   withoutRemovals,
@@ -281,19 +283,12 @@ const draftPath = ({ type, id }: RecordRef) =>
 
 // Discards a record's draft, so the record is as it is live, or, if the draft added it, gone, with
 // what was drafted to be added to it.
-export async function discardRecordDraft(
-  ref: RecordRef,
-): Promise<string | null> {
-  return (await sendDeleteFor(draftPath(ref), savedSchema)).changeSetId;
-}
+export const discardRecordDraft = (ref: RecordRef): Promise<PlanAnswer> =>
+  sendDeleteFor(draftPath(ref), planAnswerSchema);
 
 // Sends a rejected draft for approval again, unchanged.
-export async function resubmitRecordDraft(
-  ref: RecordRef,
-): Promise<string | null> {
-  return (await sendDeleteFor(`${draftPath(ref)}/rejection`, savedSchema))
-    .changeSetId;
-}
+export const resubmitRecordDraft = (ref: RecordRef): Promise<PlanAnswer> =>
+  sendDeleteFor(`${draftPath(ref)}/rejection`, planAnswerSchema);
 
 // What each row shows of its record, each marked by its own dot where a draft changes it.
 export const streamRowFields = new Set(["name"]);

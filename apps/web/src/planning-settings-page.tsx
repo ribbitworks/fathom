@@ -53,7 +53,7 @@ import { withLiveFields } from "./live-records.ts";
 import type { Column } from "./record-table.ts";
 import classes from "./planning-settings-page.module.css";
 import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
-import { useSaving } from "./saving.ts";
+import { changeSetOf, useSaving } from "./saving.ts";
 import { settingsPageWidth } from "./settings-page.tsx";
 import { DraftView } from "./status-mark.tsx";
 import { DraftMenu } from "./table-controls.tsx";
@@ -289,13 +289,13 @@ export function PlanningSettingsPage({
     },
     resubmit: () => {
       run(
-        () => resubmitRecordDraft(ref),
+        () => changeSetOf(resubmitRecordDraft(ref)),
         `Fathom could not send the draft of ${subject} for approval again.`,
       );
     },
     discard: () => {
       run(
-        () => discardRecordDraft(ref),
+        () => changeSetOf(discardRecordDraft(ref)),
         `Fathom could not discard the draft of ${subject}.`,
       );
     },

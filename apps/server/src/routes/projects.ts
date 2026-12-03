@@ -6,40 +6,38 @@
 import {
   addedPlanSchema,
   addedRecordsSchema,
-  changeSetIdSchema,
   customerRequestSchema,
   featureProjectsRequestSchema,
   featureRequestSchema,
   milestoneAddingSchema,
   milestoneRequestSchema,
+  planAnswerSchema,
   planChoicesSchema,
   projectPlanSchema,
   projectRequestSchema,
   proposalRequestSchema,
   removalReasonRequestSchema,
-  savedSchema,
+  savedPlanSchema,
   scopeHistorySchema,
 } from "@fathom/shared";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { PlanAdding, PlanKind, PlanRecordRequest } from "../data/index.ts";
 import type { ProjectAccess } from "../data/plan-access.ts";
+import { planAnswers } from "./plan-answers.ts";
 
 const created = 201;
 
-const planResponse = z.object({
-  plan: projectPlanSchema,
-  changeSetId: changeSetIdSchema,
-});
 const addedResponse = { [created]: addedPlanSchema };
 const idParams = z.object({ id: z.uuid() });
 const milestoneParams = z.object({ projectId: z.uuid(), id: z.uuid() });
-const saved = { 200: savedSchema };
 
 export function projectRoutes(
   projects: ProjectAccess,
 ): FastifyPluginCallbackZod {
   return (app, _options, done) => {
+    const answered = planAnswers(projects);
+
     app.get(
       "/api/projects",
       { schema: { response: { 200: projectPlanSchema } } },
@@ -83,7 +81,13 @@ export function projectRoutes(
       addingRoute(path, type, body);
       app.put(
         `/api/${path}/:id`,
-        { schema: { params: idParams, body, response: { 200: planResponse } } },
+        {
+          schema: {
+            params: idParams,
+            body,
+            response: { 200: savedPlanSchema },
+          },
+        },
         async (request) => {
           const { result, changeSetId } = await projects.change(
             request.actor,
@@ -95,14 +99,12 @@ export function projectRoutes(
       );
       app.delete(
         `/api/${path}/:id`,
-        { schema: { params: idParams, response: saved } },
-        async (request) => ({
-          changeSetId: await projects.remove(
-            request.actor,
-            type,
-            request.params.id,
+        { schema: { params: idParams, response: { 200: planAnswerSchema } } },
+        async (request) =>
+          answered(
+            request,
+            await projects.remove(request.actor, type, request.params.id),
           ),
-        }),
       );
     };
     recordRoutes("customers", "customer", customerRequestSchema);
@@ -115,7 +117,7 @@ export function projectRoutes(
         schema: {
           params: idParams,
           body: featureProjectsRequestSchema,
-          response: { 200: planResponse },
+          response: { 200: savedPlanSchema },
         },
       },
       async (request) => {
@@ -145,7 +147,7 @@ export function projectRoutes(
         schema: {
           params: z.object({ id: z.uuid(), proposalId: z.uuid() }),
           body: removalReasonRequestSchema,
-          response: { 200: planResponse },
+          response: { 200: savedPlanSchema },
         },
       },
       async (request) => {
@@ -165,7 +167,7 @@ export function projectRoutes(
         schema: {
           params: milestoneParams,
           body: milestoneRequestSchema,
-          response: { 200: planResponse },
+          response: { 200: savedPlanSchema },
         },
       },
       async (request) => {
@@ -180,14 +182,21 @@ export function projectRoutes(
     );
     app.delete(
       "/api/projects/:projectId/milestones/:id",
-      { schema: { params: milestoneParams, response: saved } },
-      async (request) => ({
-        changeSetId: await projects.removeMilestone(
-          request.actor,
-          request.params.projectId,
-          request.params.id,
+      {
+        schema: {
+          params: milestoneParams,
+          response: { 200: planAnswerSchema },
+        },
+      },
+      async (request) =>
+        answered(
+          request,
+          await projects.removeMilestone(
+            request.actor,
+            request.params.projectId,
+            request.params.id,
+          ),
         ),
-      }),
     );
     done();
   };

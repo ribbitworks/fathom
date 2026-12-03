@@ -21,14 +21,18 @@ import {
   type ReleaseStream,
   releaseStreamsSchema,
   retiredRequestSchema,
+  planAnswerSchema,
+  type RecordType,
   savedSchema,
   scheduleEndRequestSchema,
 } from "@fathom/shared";
+import type { FastifyRequest } from "fastify";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Actor } from "../access.ts";
 import type { ChangeSetId, RecordAccess, Saved } from "../data/index.ts";
-import type { ReleaseAccess } from "../data/plan-access.ts";
+import type { ProjectAccess, ReleaseAccess } from "../data/plan-access.ts";
+import { isHeldByPlan, planAnswers } from "./plan-answers.ts";
 
 const created = 201;
 
@@ -44,12 +48,22 @@ const recordParams = z.object({
   id: recordRefIdSchema,
 });
 const saved = { 200: savedSchema };
+const draftAnswered = { 200: planAnswerSchema };
 
 export function releaseRoutes(
   releases: ReleaseAccess,
   records: RecordAccess,
+  projects: Pick<ProjectAccess, "read">,
 ): FastifyPluginCallbackZod {
   return (app, _options, done) => {
+    const withPlan = planAnswers(projects);
+    const draftAnswer = async (
+      request: FastifyRequest,
+      type: RecordType,
+      changeSetId: string | null,
+    ) =>
+      isHeldByPlan(type) ? withPlan(request, changeSetId) : { changeSetId };
+
     app.get(
       "/api/release-streams",
       { schema: { response: { 200: releaseStreamsSchema } } },
@@ -264,25 +278,31 @@ export function releaseRoutes(
     // Discarding a record's draft, and sending a rejected one for approval again unchanged.
     app.delete(
       "/api/records/:type/:id/draft",
-      { schema: { params: recordParams, response: saved } },
-      async (request) => ({
-        changeSetId: await records.discardDraft(
-          request.actor,
+      { schema: { params: recordParams, response: draftAnswered } },
+      async (request) =>
+        draftAnswer(
+          request,
           request.params.type,
-          request.params.id,
+          await records.discardDraft(
+            request.actor,
+            request.params.type,
+            request.params.id,
+          ),
         ),
-      }),
     );
     app.delete(
       "/api/records/:type/:id/draft/rejection",
-      { schema: { params: recordParams, response: saved } },
-      async (request) => ({
-        changeSetId: await records.resubmitDraft(
-          request.actor,
+      { schema: { params: recordParams, response: draftAnswered } },
+      async (request) =>
+        draftAnswer(
+          request,
           request.params.type,
-          request.params.id,
+          await records.resubmitDraft(
+            request.actor,
+            request.params.type,
+            request.params.id,
+          ),
         ),
-      }),
     );
     done();
   };

@@ -383,15 +383,25 @@ export interface PlanAddingRequests {
   activity: ActivityRequest;
 }
 
-// What adding records answers: the plan as the editor now sees it, and the new records' identifiers
-// in the order asked.
-export const addedPlanSchema = z.object({
+// A change's answer, with the plan as the editor now sees it.
+export const savedPlanSchema = z.object({
   plan: projectPlanSchema,
-  ids: z.array(z.uuid()),
   changeSetId: changeSetIdSchema,
 });
 
+export type SavedPlan = z.infer<typeof savedPlanSchema>;
+
+// What adding records answers, with the new records' identifiers in the order asked.
+export const addedPlanSchema = savedPlanSchema.extend({
+  ids: z.array(z.uuid()),
+});
+
 export type AddedPlan = z.infer<typeof addedPlanSchema>;
+
+// A change's answer, without the plan where the change isn't to its records or it couldn't be read.
+export const planAnswerSchema = savedPlanSchema.partial({ plan: true });
+
+export type PlanAnswer = z.infer<typeof planAnswerSchema>;
 
 // A web address, kept in the form webAddress gives it back, or null when empty.
 const webLink = z

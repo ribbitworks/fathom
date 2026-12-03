@@ -65,7 +65,7 @@ export function discardTarget(target: DraftTarget): Promise<string | null> {
     case "column":
       return discardColumnDraft(target.id, target.table);
     case "record":
-      return discardRecordDraft(target.ref);
+      return changeSetOf(discardRecordDraft(target.ref));
   }
 }
 
@@ -85,6 +85,6 @@ export function resubmitTarget(target: DraftTarget): Promise<string | null> {
     case "column":
       return resubmitColumnDraft(target.id, target.table);
     case "record":
-      return resubmitRecordDraft(target.ref);
+      return changeSetOf(resubmitRecordDraft(target.ref));
   }
 }
