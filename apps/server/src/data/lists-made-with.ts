@@ -3,10 +3,11 @@
 // Which new lists, and their choices, were made with a column through New list, so go with it, as
 // the list's own draft records. Part of the data access layer.
 
-import { changes, inChunks, type Reader } from "@fathom/db";
+import { changes, changeSets, inChunks, type Reader } from "@fathom/db";
 import { type ColumnTable, columnTableOf } from "@fathom/shared";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { Change } from "./changes.ts";
+import { latestFirst } from "./history-order.ts";
 import type { Draft } from "./draft-records.ts";
 import type { ListsState } from "./list-state.ts";
 
@@ -97,6 +98,7 @@ export async function recordedListOf(
   const [row] = await reader
     .select({ newValue: changes.newValue, oldValue: changes.oldValue })
     .from(changes)
+    .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
     .where(
       and(
         eq(changes.recordType, "list-item"),
@@ -104,7 +106,7 @@ export async function recordedListOf(
         eq(changes.field, "listId"),
       ),
     )
-    .orderBy(desc(changes.id))
+    .orderBy(...latestFirst)
     .limit(1);
   return String(row?.newValue ?? row?.oldValue);
 }

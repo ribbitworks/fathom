@@ -12,6 +12,7 @@ A draft goes through these stages:
   - To publish or discard one record's change, use the record's [**⋯** menu](drafts.md#publish-or-discard-one-change).
   - To publish or discard several, use the **Not published** tab of the [Drafts page](drafts-page.md#publish-some-of-your-changes).
 - **Published:** the draft waits for an approver, someone whose role approves that kind of change. If someone else changes it, only they see their changes until they publish them.
+- **Gone:** if a record is removed before you publish your change to it, your change is thrown away, and your Change history shows it taken back.
 - **Approved:** the change goes live. Any new list, column or choice it depends on is approved with it. Approving can't be undone.
 - **Rejected:** the draft goes back to whoever made it. They can change it, resubmit it, or discard it.
   - Drafts that depend on it wait. Rejecting a new list, column or choice also rejects the drafts that depend on it.

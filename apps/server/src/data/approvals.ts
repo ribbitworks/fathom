@@ -509,12 +509,19 @@ export async function approveDrafts(
         "approve",
       );
       await refuseOwnDrafts(transaction, actor, [...decided]);
-      // An approval that removes a record leaves everyone's private changes to it nothing to change.
-      await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore);
       await recordSensitiveChanges(transaction, actor.user.id, made);
       await recordHiringChanges(transaction, actor.user.id, made);
       await recordTeamDayChanges(transaction, actor.user.id, made);
-      return recordChanges(transaction, actor, made, "approval");
+      const approval = await recordChanges(
+        transaction,
+        actor,
+        made,
+        "approval",
+      );
+      // An approval that removes a record leaves everyone's private changes to it nothing to change,
+      // withdrawn after it, so each maker's history reads the removal, then the withdrawal.
+      await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore);
+      return approval;
     });
   } catch (error) {
     // A choice deleted, or an Employee ID or name taken, since the draft was saved, or a choice

@@ -8,7 +8,12 @@ import { describe, expect, it } from "vitest";
 import type { ColumnsState } from "./column-state.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
 import type { ListsState } from "./list-state.ts";
-import { existsFor, lastRoleFor, withoutRemovals } from "./private-gone.ts";
+import {
+  existsFor,
+  lastRoleFor,
+  wentAway,
+  withoutRemovals,
+} from "./private-gone.ts";
 import { takingBack } from "./private-withdrawals.ts";
 import type { OpenDraftChange, Row, Versions } from "./private-versions.ts";
 import { draft, kindState, recordsState } from "./test-records-state.ts";
@@ -184,6 +189,48 @@ describe("whether the record a private change is to is there for everyone else",
   it("is there for a live column", () => {
     const theirColumns = columns({ fields: new Map([[id, record]]) });
     expect(existsFor(versions({ theirColumns }), row("field"))).toBe(true);
+  });
+});
+
+describe("whether the record a private change is to went away", () => {
+  const parentId = "parent-1";
+  const child = (recordType: string, fields: Recorded): Row => ({
+    ...row(recordType, "created"),
+    fields,
+  });
+  const listThere = versions({
+    theirLists: lists({ lists: new Map([[parentId, record]]) }),
+  });
+  const personThere = versions({
+    people: { live: new Map([[parentId, record]]), theirs: new Map() },
+  });
+
+  it("went for a record there for everyone else and not now", () => {
+    const customers = kindState([[id, record]]);
+    expect(wentAway(versions({ customers }), versions(), row("customer"))).toBe(
+      true,
+    );
+  });
+
+  it("went for a choice only its maker adds, with its list", () => {
+    const choice = child("list-item", { listId: parentId });
+    expect(wentAway(listThere, versions(), choice)).toBe(true);
+  });
+
+  it("stays for a choice only its maker adds, while its list stays", () => {
+    const choice = child("list-item", { listId: parentId });
+    expect(wentAway(listThere, listThere, choice)).toBe(false);
+  });
+
+  it("went for an allocation only its maker adds, with its person", () => {
+    const allocation = child("allocation", { personId: parentId });
+    expect(wentAway(personThere, versions(), allocation)).toBe(true);
+  });
+
+  it("stays for a record only its maker adds with nothing it goes with", () => {
+    expect(wentAway(versions(), versions(), row("person", "created"))).toBe(
+      false,
+    );
   });
 });
 

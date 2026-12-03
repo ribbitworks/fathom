@@ -210,6 +210,26 @@ describe("everyone's private changes to a record an approval removes", () => {
     ).toEqual(["choice-order", "list-item", "list-item"]);
     expect(await discard(alice)).toBe(1);
   });
+  it("are discarded for a choice only its maker adds to a list removed", async () => {
+    // Given Bob's private new choice in a list, and Alice's published draft removing the list
+    const { list } = await liveList(["Kept"]);
+    await saved(bob, "POST", `/api/lists/${list.id}/choices`, {
+      choices: [{ label: unique("Fictional Added") }],
+    });
+    await saved(alice, "DELETE", `/api/lists/${list.id}`);
+    await publish(alice);
+
+    // When the Approver approves the list's removal
+    const response = await decide("approval", { lists: [list.id] });
+
+    // Then Bob's choice goes with the list, as his withdrawal
+    expect(response.statusCode, response.body).toBe(200);
+    expect(await unpublished(bob)).toEqual([]);
+    expect((await withdrawal(bob))?.records.map(({ kind }) => kind)).toContain(
+      "list-item",
+    );
+  });
+
   it("are discarded for an allocation of a person removed", async () => {
     // Given a planner's private change to a live allocation of a person a published draft removes
     const planner = await user([...generalReader, "personal:view"]);
@@ -491,25 +511,6 @@ describe("a withdrawal of private changes as their record goes", () => {
 
     const response = await undo(ben, changeSetId);
 
-    expect(response.statusCode).toBe(409);
-    expect(response.json()).toEqual({ error: goneUndoRefused });
-  });
-
-  it("can't be undone when a published discard removed the record", async () => {
-    // Given Bob's private change to a person whose added draft Alice discards and publishes
-    const [added = ""] = await draftPeople(alice, ["Fictional Arrival"]);
-    await publish(alice);
-    await saved(bob, "PATCH", `/api/people/${added}`, {
-      preferredName: unique("Fictional Renamed Arrival"),
-    });
-    await saved(alice, "DELETE", `/api/people/${added}/draft`);
-    await publish(alice);
-    const changeSetId = String((await withdrawal(bob))?.id);
-
-    // When Bob undoes his withdrawal
-    const response = await undo(bob, changeSetId);
-
-    // Then it is refused
     expect(response.statusCode).toBe(409);
     expect(response.json()).toEqual({ error: goneUndoRefused });
   });

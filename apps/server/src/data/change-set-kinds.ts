@@ -22,8 +22,8 @@ interface KindRules {
   resetsMakers: boolean;
   // Whether it changes a draft, so its maker counts as having changed it.
   changesDraft: boolean;
-  // How undoing it, when allowed, works: by putting back what it changed, or, for drafts sent for
-  // approval again unchanged, by rejecting them again.
+  // How undoing it works, for a kind whose undoing isn't refused: by putting back what it changed,
+  // or, for drafts sent for approval again unchanged, by rejecting them again.
   undoneBy: "puttingBack" | "rejectingAgain";
 }
 
