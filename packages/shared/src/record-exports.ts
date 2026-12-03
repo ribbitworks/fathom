@@ -237,7 +237,6 @@ export {
   type PrivateRowRequest,
   privateRowRequestSchema,
   privateRowSchema,
-  pageColumnTypes,
   rowNamingTypes,
   savedPrivatePageSchema,
 } from "./private-pages.ts";

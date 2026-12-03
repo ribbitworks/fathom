@@ -7,6 +7,7 @@ import { type PrivateRow, startingEffortConversions } from "@fathom/shared";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { peopleAnswer } from "./test-people-page.tsx";
 import {
   dueField,
   followUps,
@@ -77,6 +78,36 @@ describe("Mine in the sidebar", () => {
     // Then the sidebar has no Mine
     const sidebar = await findSidebar();
     expect(within(sidebar).queryByText("Mine")).toBeNull();
+  });
+});
+
+describe("a Record column on a page", () => {
+  it("names the people its rows link to", async () => {
+    const page = followUps([
+      { ...row("r1", "Check offline conflicts"), linked: { mentor: ["p1"] } },
+    ]);
+    serverAnswers({
+      ...pageAnswers({
+        ...page,
+        columns: [
+          ...page.columns,
+          {
+            id: "mentor",
+            name: "Mentor",
+            type: "record",
+            listId: null,
+            visibility: "general",
+            linkedTable: "people",
+            multiple: false,
+          },
+        ],
+      }),
+      "GET /api/people": peopleAnswer,
+    });
+    renderApp(`/mine/${pageId}`);
+    await waitFor(() => {
+      expect(recordCell("r1", "mentor")?.textContent).toBe("Avery Fictional");
+    });
   });
 });
 

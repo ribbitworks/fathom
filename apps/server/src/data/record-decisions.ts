@@ -48,7 +48,7 @@ import {
   withUsedRecords,
 } from "./bound-drafts.ts";
 import { refuseRecordDiscard } from "./record-discards.ts";
-import { refuseLinkedRemovals } from "./linked-records.ts";
+import { unlinkRemovals } from "./linked-records.ts";
 import { refuseFeatureFieldChanges } from "./feature-field-editors.ts";
 import {
   gone,
@@ -268,7 +268,7 @@ export async function approveRecordDrafts(
     approver,
   );
   if (problem !== undefined) throw new ConflictError(problem);
-  await refuseLinkedRemovals(
+  await unlinkRemovals(
     transaction,
     "features",
     removed.filter(({ kind }) => kind.type === "feature").map(({ id }) => id),

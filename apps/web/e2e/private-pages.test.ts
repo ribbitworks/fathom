@@ -66,6 +66,57 @@ test("refuses a missing name and a column named twice, then makes the page and s
   await expect(grid.getByText("Fictional title")).toBeVisible();
 });
 
+test("makes a page with a Record column, Enter on Several records going to the next row", async ({
+  page,
+}) => {
+  // Given the Feature Lead's New page, at its columns
+  await page.goto("/help");
+  await page
+    .getByRole("navigation", { name: "Sections" })
+    .getByRole("button", { name: "New page" })
+    .click();
+  const dialog = page.getByRole("dialog", { name: "New page" });
+  const pageName = `Fictional mentoring ${Date.now().toString(36)}`;
+  await dialog
+    .getByRole("textbox", { name: "Name", exact: true })
+    .fill(pageName);
+  await page.keyboard.press("Enter");
+
+  // When a column is made a Record linking to several features
+  const added = dialog.getByRole("textbox", { name: "New column name" });
+  await added.fill("Owns");
+  await dialog.getByRole("combobox", { name: "Type" }).nth(1).click();
+  await page.getByRole("option", { name: "Record", exact: true }).click();
+  await dialog.getByRole("combobox", { name: "Table" }).click();
+  await page.getByRole("option", { name: "Features", exact: true }).click();
+  const several = dialog.getByRole("checkbox", { name: "Several records" });
+  await several.check();
+
+  // Then the row's boxes sit level, at any width
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    const tops = await Promise.all(
+      [
+        dialog.getByRole("textbox", { name: "Column name" }).nth(1),
+        dialog.getByRole("combobox", { name: "Type" }).nth(1),
+        dialog.getByRole("combobox", { name: "Table" }),
+      ].map(async (box) => (await box.boundingBox())?.y),
+    );
+    expect(new Set(tops).size).toBe(1);
+  }
+  await page.setViewportSize({ width: 1280, height: 800 });
+
+  // When Enter is pressed on Several records
+  await several.press("Enter");
+
+  // Then focus is in the next row, and Add page makes the page with the column
+  await expect(added).toBeFocused();
+  await dialog.getByRole("button", { name: "Add page" }).click();
+  const grid = page.getByRole("grid", { name: pageName });
+  await expect(grid.getByRole("columnheader", { name: "Owns" })).toBeVisible();
+  made.pageId = new URL(page.url()).pathname.split("/").slice(-1).join("");
+});
+
 test("cuts a long page name short in the top bar before the account's, keeping its menu in reach", async ({
   page,
 }) => {

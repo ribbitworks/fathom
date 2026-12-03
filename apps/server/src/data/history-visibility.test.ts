@@ -205,6 +205,22 @@ describe("the people a change names", () => {
     ).toEqual(["p-2"]);
   });
 
+  it("include those a private page's row links to, and no other record", () => {
+    const linking = (oldValue: unknown, newValue: unknown) =>
+      peopleNamedBy(
+        change({
+          recordType: "private-row",
+          field: "value:c-1",
+          oldValue,
+          newValue,
+        }),
+      );
+    expect([
+      linking({ people: ["p-5"] }, { people: ["p-6"] }),
+      linking(null, { features: ["f-1"] }),
+    ]).toEqual([["p-5", "p-6"], []]);
+  });
+
   it("include the person a person's change is to, and none from other fields", () => {
     expect(
       peopleNamedBy(change({ recordType: "person", recordId: "p-3" })),

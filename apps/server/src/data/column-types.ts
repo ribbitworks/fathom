@@ -24,6 +24,7 @@ import {
   noColumnValues,
   columnTableOf,
   type Permission,
+  seesClass,
   seesColumnOf,
   seesLinkedTable,
   textProblem,
@@ -328,6 +329,15 @@ export const seesLinksTo = (
   const table = storedLinkedTable(linkedTable);
   return table !== undefined && seesLinkedTable(permissions, table);
 };
+
+// Whether a role sees a private page's column and its values, once it may read the page: its class
+// and the table it links to.
+export const seesPrivateColumn = (
+  permissions: readonly Permission[],
+  column: { tier: Tier; linkedTable: unknown },
+): boolean =>
+  seesClass(permissions, column.tier) &&
+  seesLinksTo(permissions, column.linkedTable);
 
 // Whether a role sees a column of People, Features or Activities and its values, as stored, by the
 // shared rule: its table, its class and the table it links to.

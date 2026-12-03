@@ -81,6 +81,22 @@ export const typesOffered = Object.entries(typeNames).map(
 
 const firstType = fieldTypeSchema.parse(typesOffered[0]?.value);
 
+// The tables a Record column may link to: those the role sees.
+export const linkableTables = (
+  permissions: readonly Permission[],
+): LinkedTable[] =>
+  linkedTableSchema.options.filter((linked) =>
+    seesLinkedTable(permissions, linked),
+  );
+
+export const tablesOffered = (tables: readonly LinkedTable[]) =>
+  tables.map((linked) => ({
+    value: linked,
+    // The table is one of the fixed linked tables.
+    // eslint-disable-next-line security/detect-object-injection
+    label: columnTablePolicies[linked].name,
+  }));
+
 export function ColumnDialog({
   table,
   field,
@@ -125,10 +141,6 @@ export function ColumnDialog({
   // The list name last sent, so a refusal of it as taken no longer applies once the name changes.
   const [sentListName, setSentListName] = useState("");
   const [multiple, setMultiple] = useState(field?.multiple ?? false);
-  // The tables a Record column may link to: those the role sees.
-  const linkable = linkedTableSchema.options.filter((linked) =>
-    seesLinkedTable(permissions, linked),
-  );
   // The table is always one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
   const firstLinked = firstLinkedTables[table];
@@ -374,13 +386,10 @@ export function ColumnDialog({
                       : "A column's table cannot change"
                   }
                   disabled={field !== undefined}
-                  data={(field === undefined ? linkable : [linkedTable]).map(
-                    (linked) => ({
-                      value: linked,
-                      // The table is one of the fixed linked tables.
-                      // eslint-disable-next-line security/detect-object-injection
-                      label: columnTablePolicies[linked].name,
-                    }),
+                  data={tablesOffered(
+                    field === undefined
+                      ? linkableTables(permissions)
+                      : [linkedTable],
                   )}
                   value={linkedTable}
                   onChange={(value) => {

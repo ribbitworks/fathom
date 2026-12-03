@@ -20,6 +20,8 @@ import { hiddenPeople } from "./listed-people.ts";
 const linkingTables: ReadonlyMap<string, ColumnTable> = new Map([
   ["person", "people"],
   ["planned-hire", "people"],
+  // A private page names people as People does.
+  ["private-row", "people"],
   ["feature", "features"],
   ["activity", "activities"],
 ]);

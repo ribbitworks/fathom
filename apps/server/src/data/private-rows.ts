@@ -20,7 +20,9 @@ import {
   type Saved,
   type Transaction,
 } from "./changes.ts";
+import { seesPrivateColumn } from "./column-types.ts";
 import type { Recorded } from "./draft-records.ts";
+import { keepLinkedRecords } from "./linked-records.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { askedColumnValues } from "./person-fields.ts";
 import { makeRandomKey } from "./private-keys.ts";
@@ -121,9 +123,11 @@ async function askedValues(
   current: Recorded | undefined,
 ): Promise<Recorded> {
   refuseUnseen(
-    columns.filter(({ tier }) => seesClass(actor.permissions, tier)),
+    columns.filter((column) => seesPrivateColumn(actor.permissions, column)),
     request,
   );
+  // Before anything is written, as the links are saved at once.
+  await keepLinkedRecords(transaction, columns, request.linked ?? {}, current);
   const known = await inListOrder(
     transaction,
     Object.values(request.values ?? {}).flat(),

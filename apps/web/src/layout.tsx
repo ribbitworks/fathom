@@ -200,7 +200,11 @@ function Sidebar({ access, rail }: { access: ClassAccess; rail: boolean }) {
         // Mine comes after Plan and People, before Administration, whether or not that shows.
         const mine = section.label === mineBefore &&
           showsMine(access.permissions) && (
-            <MineSection key={mineLabel} rail={rail} />
+            <MineSection
+              key={mineLabel}
+              rail={rail}
+              permissions={access.permissions}
+            />
           );
         if (items.length === 0) return mine;
         return [

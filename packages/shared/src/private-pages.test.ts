@@ -62,17 +62,15 @@ describe("privateColumnRequestSchema", () => {
     ).toEqual(["Choose a list from Lists"]);
   });
 
-  it("refuses a column linking to another table", () => {
-    expect(
-      messages(
-        privateColumnRequestSchema.safeParse({
-          name: "Mentor",
-          type: "record",
-          visibility: "general",
-          linkedTable: "people",
-        }),
-      ),
-    ).toEqual(["A page can't link to a table"]);
+  it("takes a Record column naming the table it links to", () => {
+    const mentor = {
+      name: "Mentor",
+      type: "record",
+      visibility: "general",
+      linkedTable: "people",
+      multiple: true,
+    };
+    expect(privateColumnRequestSchema.parse(mentor)).toMatchObject(mentor);
   });
 
   it("refuses a calculated column", () => {

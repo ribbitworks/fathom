@@ -22,15 +22,19 @@ import {
   type PrivateRecordType,
   privateRecordTypes,
   recordChanges,
+  sameValue,
   type StoredChange,
   type Transaction,
 } from "./changes.ts";
 import { deletePageColumnOrder, writePageColumnOrder } from "./column-order.ts";
+import { seesLinksTo, seesPrivateColumn } from "./column-types.ts";
 import { checkLiveLists } from "./fields.ts";
+import { withoutGoneLinks } from "./linked-records.ts";
 import { lockPageOrder } from "./private-page-changes.ts";
 import {
   changedSince,
   checkColumnFits,
+  recordsOf,
   reversed,
   type Undone,
 } from "./undo-records.ts";
@@ -183,6 +187,8 @@ const undoers: Readonly<Record<PrivateRecordType, PrivateUndo>> = {
         type: text(record.old.get("type")),
         listId,
         visibility: putBack<string | null>(record, "visibility", null, text),
+        linkedTable: putBack<string | null>(record, "linkedTable", null, text),
+        unit: putBack<string | null>(record, "unit", null, text),
         multiple: flag(record.old.get("multiple")),
         required: flag(record.old.get("required")),
       });
@@ -200,6 +206,7 @@ const undoers: Readonly<Record<PrivateRecordType, PrivateUndo>> = {
         listId: putBack(record, "listId", current.listId, text),
         visibility: putBack(record, "visibility", current.visibility, text),
         multiple: putBack(record, "multiple", current.multiple, flag),
+        unit: putBack(record, "unit", current.unit, text),
       };
       await checkColumnFits(transaction, current, wanted);
       await transaction
@@ -209,6 +216,7 @@ const undoers: Readonly<Record<PrivateRecordType, PrivateUndo>> = {
           listId: wanted.listId,
           visibility: wanted.visibility,
           multiple: wanted.multiple,
+          unit: wanted.unit,
         })
         .where(eq(fields.id, record.id));
     },
@@ -358,16 +366,24 @@ async function refuseChangedSince(
 export async function undoPrivateChanges(
   transaction: Transaction,
   actor: Actor,
-  rows: readonly StoredChange[],
-  records: readonly Undone[],
+  made: readonly StoredChange[],
 ): Promise<string | null> {
+  // A column the undo takes away is judged by the table recorded with it, as it's gone by the end.
   if (
-    rows.some(({ tier }) => !seesClass(actor.permissions, storedTier(tier)))
+    made.some(
+      ({ tier, field, oldValue, newValue }) =>
+        !seesClass(actor.permissions, storedTier(tier)) ||
+        (field === "linkedTable" &&
+          !seesLinksTo(actor.permissions, newValue ?? oldValue)),
+    )
   ) {
     throw new ForbiddenError();
   }
-  await lockPages(transaction, actor, records);
-  await refuseChangedSince(transaction, rows, records);
+  const changed = recordsOf(made);
+  await lockPages(transaction, actor, changed);
+  await refuseChangedSince(transaction, made, changed);
+  const rows = await withoutGoneLinks(transaction, made);
+  const records = recordsOf(rows);
   const ascending = [...records].sort(byKind);
   for (const record of ascending.filter(({ action }) => action === "deleted")) {
     await undoerOf(record).recreate(transaction, record);
@@ -380,16 +396,23 @@ export async function undoPrivateChanges(
     .reverse()) {
     await undoerOf(record).remove(transaction, record.id);
   }
-  // The columns put back, and those whose values are, as they are now, in classes the actor sees,
-  // refused as a change made in an unseen class is.
+  // The columns put back, and those whose values are, as they are now, seen by the actor, refused as
+  // a change made in an unseen class is.
   const columns = await readColumnsById(transaction, [
     ...records
       .filter(({ recordType }) => recordType === "private-column")
       .map(({ id }) => id),
     ...valueColumnsOf(rows),
   ]);
-  if (columns.some(({ tier }) => !seesClass(actor.permissions, tier))) {
+  if (columns.some((column) => !seesPrivateColumn(actor.permissions, column))) {
     throw new ForbiddenError();
   }
-  return recordChanges(transaction, actor, reversed(rows));
+  // A change whose links to put back are all gone changes nothing.
+  return recordChanges(
+    transaction,
+    actor,
+    reversed(rows).filter(
+      ({ oldValue, newValue }) => !sameValue(oldValue, newValue),
+    ),
+  );
 }

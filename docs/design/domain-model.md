@@ -318,7 +318,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 | Checkbox | Yes or No | Yes is kept; No is no value |
 | Record | One record of People or Features, or several | Records that exist; its table never changes |
 
-- **Not built yet:** Record on private pages, and links to tables other than People and Features, which the database already holds, as [ADR 0005](../adr/0005-flexible-data-model.md#what-is-built) records.
+- **Not built yet:** Links to tables other than People and Features, which the database already holds, as [ADR 0005](../adr/0005-flexible-data-model.md#what-is-built) records.
 - **Web link:** only http and https addresses, on the internet or a local network, by name or IP address. An address typed without a scheme is taken as https only when its host has a dot. What else is refused, and why, is in the [Security Plan](../security/security-plan.md#tampering).
 - **Note:** what a note may hold, including the one HTML tag it may hold for text colour, is in [Visual Design](visual-design.md#components) under Notes.
 - **Plain text:** built-in text, such as names and a feature's description, and a Text field's value hold no control characters or marks that change which way text runs.
@@ -374,7 +374,8 @@ erDiagram
   - **Kept:** made once for a record, held apart from it, and never given again, even once the record is removed.
   - **Made with its record:** a page and a row get their key when made, and a page as read carries its key and each row's. Pages and rows made before keys were have none.
   - **Links:** a link by a key, such as `/go/ROW-4X9T`, goes to the page's address, `/mine/<page>`, with the row's details asked for, only for the page's maker; for anyone else it finds nothing.
-- **Who reads them:** only the page's maker, while their role may make private pages. A column of a class the maker's role no longer sees is left out, with its values.
+- **Who reads them:** only the page's maker, while their role may make private pages. A column of a class the maker's role no longer sees, or linking to a table it no longer sees, is left out, with its values. `seesPrivateColumn` in `apps/server/src/data/column-types.ts` holds the rule.
+- **Removing a linked record:** removing a person or feature also removes the links private pages have to it, without being held up by them or naming them, and for good: undoing a change to the page leaves them out.
 - **Saved at once:** making, renaming, moving and removing a page, adding, changing and removing its columns, and adding, changing and removing its rows and their values, save at once, with no drafts and no approval, since the data is one person's own. A column's type never changes, and its first column is never removed.
   - **Recorded:** every change is recorded in the change history with each field's class, a row's values each with its column's class.
   - **History and Undo:** the change history shows these changes to the page's maker alone, while their role may make private pages, removals included, and only the maker undoes them.

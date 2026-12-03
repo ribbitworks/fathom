@@ -19,6 +19,7 @@ import {
   recordChanges,
   releaseStreams,
   valueField,
+  removePrivateLinks,
 } from "@fathom/db";
 import { fictionalId } from "@fathom/fixtures";
 import { type Cycle, cyclesOf, horizonFrom } from "@fathom/shared";
@@ -564,6 +565,7 @@ export async function unseedFeatures(
           )
       ).map(({ featureId, choiceId }) => [featureId, choiceId]),
     );
+    await removePrivateLinks(transaction, "features", ids);
     const removed = await transaction
       .delete(features)
       .where(inArray(features.id, ids))

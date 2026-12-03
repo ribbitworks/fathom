@@ -14,6 +14,7 @@ import {
   people,
   type Reader,
   savedViews,
+  removePrivateLinks,
 } from "@fathom/db";
 import {
   type DraftKind,
@@ -248,7 +249,7 @@ async function undoIn(
     );
   }
   if (privatePage) {
-    return undoPrivateChanges(transaction, actor, rows, records);
+    return undoPrivateChanges(transaction, actor, rows);
   }
   if (records.some(({ recordType }) => planRecordTypes.has(recordType))) {
     throw new ConflictError(
@@ -436,6 +437,7 @@ async function undoIn(
   const created = ascending.filter(({ action }) => action === "created");
   // People added together, such as pasted rows, are removed in one statement.
   const addedPeople = idsOf(created, "person");
+  await removePrivateLinks(transaction, "people", addedPeople);
   await transaction.delete(people).where(inArray(people.id, addedPeople));
   for (const record of created
     .filter((record) => record.recordType !== "person")

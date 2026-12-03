@@ -22,6 +22,7 @@ export {
   valueField,
 } from "./history.ts";
 export { runMigrations } from "./migrate.ts";
+export { removePrivateLinks } from "./private-links.ts";
 export { privateSetOf } from "./private-sets.ts";
 export {
   accessHistory,
