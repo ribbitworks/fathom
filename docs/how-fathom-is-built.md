@@ -45,7 +45,7 @@ flowchart TD
     Build --> Screens{"Does it change a screen?"}
     Screens -- Yes --> Check["The maintainer checks the screens"]
     Screens -- No --> Tests
-    Check --> Tests["Targeted tests and linters"]
+    Check --> Tests["Targeted tests"]
     Tests --> Review["Review by a separate agent"]
     Review --> Manual{"Does it add or significantly change a manual test?"}
     Manual -- Yes --> TestCheck["The maintainer approves or runs the manual test"]
@@ -58,7 +58,7 @@ flowchart TD
 1. **Design:** Anything sizeable starts with a written design, checked against the real code. It lists every decision it needs, least certain first. The maintainer approves, changes or rejects each one, often from a mockup of the screen.
 1. **Small pull requests:** Each pull request covers one task, usually in one reviewed commit. A batch of issue fixes in one area commits each fix on its own, has one review for the whole branch, and stays under about 1,500 added lines, as [Issues](standards/issues.md#issue-batches) sets out.
 1. **The screen check:** The maintainer looks at every screen change, in a browser, before the tests and the review. Nothing goes further until the maintainer is satisfied with the screen.
-1. **Tests while working:** The tests that import the changed code run while the change is made, and again, with `pnpm test:changed`, before each push. GitHub runs the full check.
+1. **Tests while working:** The tests that import the changed code run while the change is made, and again, with `pnpm test:changed`, before each push.
 1. **A separate review:** Another agent, which did not write the change, reviews it against the [Code Review Standards](standards/code-review.md). It rates each focus area from 1 to 5, and the change is ready only when every area rates 5.
    - A faster model may review changes to documents, scripts, on-screen wording and ordinary tests.
    - Anything that touches security, and any change where the choice is in doubt, is reviewed with the full model, as the [Agent Workflow](standards/agent-workflow.md#rules-for-both-modes) sets out.

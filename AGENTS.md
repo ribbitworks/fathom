@@ -138,7 +138,7 @@ cannot say. Never narrate names, UI, tickets, use-case numbers or history; see
   - **Follow the run:** then follow the run with `gh pr checks --watch` and fix any failure or warning as a later commit. The owner merges only on green.
   - **Locally:** running `pnpm check` locally is optional, for when the workflow can't run.
 - **Tests only:** `pnpm test`
-- **Checks while working and after each round of fixes:** the workflow test step. `pnpm check:push`, which adds the linters, is optional; without the internet, `pnpm check:push --offline`, as [Development Setup](docs/design/development-setup.md#working-offline) describes
+- **Checks while working and after each round of fixes:** the workflow test step. `pnpm check:push`, which adds the linters, is optional. Without the internet, set `FATHOM_OFFLINE=1`, as [Development Setup](docs/design/development-setup.md#working-offline) describes
 - **Container tests:** `pnpm test:containers`
 - **UI tests:** `pnpm test:ui`
 - **Markdown lint:** `pnpm lint:md`

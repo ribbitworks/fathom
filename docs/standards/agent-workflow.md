@@ -4,7 +4,7 @@ category: "Standards"
 audience: "AI Coding Assistant"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/code-review.md", "docs/standards/testing.md", "docs/standards/documentation.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-02"
 ---
 
 # Agent Workflow
@@ -157,10 +157,9 @@ Complete these steps, in order, for every change:
    - **What the owner gets:** the list in
      [A Screen Change's Pull Request](#a-screen-changes-pull-request).
 1. **Tests:** run the project's targeted tests, for the code the change
-   touches, and its linters, and fix all failures. A change to documentation
-   only may skip this and the next step, apart from the project's checks of
-   documents, unless the project's standards say its documents are built into
-   the product.
+   touches, and fix all failures. A change to documentation only may skip this
+   and the next step, apart from the project's checks of documents, unless the
+   project's standards say its documents are built into the product.
 1. **Warnings:** resolve every build warning and runtime warning the run
    reports, including ones that predate the change.
 1. **Code review:** have a separate agent, acting as a senior staff engineer,
