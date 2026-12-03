@@ -16,6 +16,7 @@ import {
   nameIsTaken,
   hasLeft,
   nextTeamDraft,
+  teamChanged,
   notYetStarted,
   plannedHireDaysRefusal,
 } from "./feature-team-rules.ts";
@@ -51,15 +52,12 @@ describe("a team's draft with a change made", () => {
       leadId: lead,
       members: [lead, outsider, joining].sort(),
     });
-    expect(made.added).toEqual([outsider, joining]);
-    expect(made.dayPeople).toEqual([outsider, joining, member]);
   });
 
   it("changes nothing when adding someone on the team or removing someone not on it", () => {
     const made = next({ add: [member], remove: [outsider] });
 
     expect(made.after).toEqual(live);
-    expect(made.dayPeople).toEqual([]);
   });
 
   it("leaves the team with no lead when the lead leaves it", () => {
@@ -83,7 +81,6 @@ describe("a team's draft with a change made", () => {
   it("adds a lead chosen from outside the team to it", () => {
     const made = next({ leadId: outsider });
 
-    expect(made.added).toEqual([outsider]);
     expect(made.after).toMatchObject({
       leadId: outsider,
       members: [lead, member, outsider].sort(),
@@ -93,8 +90,8 @@ describe("a team's draft with a change made", () => {
   it("keeps a lead the change removes from the team, for the members' check to refuse", () => {
     const made = next({ leadId: member, remove: [member] });
 
-    expect(made.leadId).toBe(member);
-    expect(made.members).toEqual([lead]);
+    expect(made.after.leadId).toBe(member);
+    expect(made.after.members).toEqual([lead]);
   });
 
   it("renames the team", () => {
@@ -142,8 +139,6 @@ describe("a team's draft with a change made", () => {
     );
 
     // Then both changes move to it, with no one added or removed again
-    expect(made.added).toEqual([]);
-    expect(made.dayPeople).toEqual([joining, member]);
     expect(made.after.memberFrom).toEqual({
       [joining]: "2026-09-01",
       [member]: "2026-09-01",
@@ -170,7 +165,6 @@ describe("a team's draft with a change made", () => {
 
     // Then the change is taken back, with no day kept
 
-    expect(made.dayPeople).toEqual([joining]);
     expect(made.after).toEqual(live);
   });
 
@@ -280,6 +274,110 @@ describe("a team's draft with a change made", () => {
       members: [joining],
       memberFrom: { [joining]: "2026-08-01" },
       leadFrom: { [joining]: "2026-08-01" },
+    });
+  });
+});
+
+describe("what a change to a team asks of its members and lead", () => {
+  const live = {
+    name: "Fictional Team",
+    leadId: lead,
+    members: [lead, member],
+  };
+  const joined = { ...live, members: [joining, lead, member].sort() };
+
+  it("is nothing for a team left as it was", () => {
+    expect(teamChanged(live, live, live, today)).toEqual({
+      added: [],
+      dated: [],
+      today: [],
+    });
+  });
+
+  it("is today for those joining or leaving with no day of their own", () => {
+    const after = { ...live, members: [joining, lead] };
+
+    expect(teamChanged(live, live, after, today)).toEqual({
+      added: [joining],
+      dated: [],
+      today: [
+        { memberId: joining, from: today },
+        { memberId: member, from: today, leaves: true },
+      ],
+    });
+  });
+
+  it("is the day given, checked again only once it changes", () => {
+    const dated = { ...joined, memberFrom: { [joining]: "2026-08-01" } };
+    const moved = { ...joined, memberFrom: { [joining]: "2026-09-01" } };
+
+    expect(teamChanged(live, dated, dated, today).dated).toEqual([]);
+    expect(teamChanged(live, dated, moved, today).dated).toEqual([
+      { memberId: joining, from: "2026-09-01" },
+    ]);
+  });
+
+  it("is today for someone still joining whose day is taken away", () => {
+    const dated = { ...joined, hireFrom: { [joining]: "2026-08-01" } };
+
+    expect(teamChanged(live, dated, joined, today).today).toEqual([
+      { memberId: joining, from: today },
+    ]);
+  });
+
+  it("is no day for someone put back as they are live", () => {
+    const leaving = {
+      ...live,
+      members: [lead],
+      hireFrom: { [member]: "2026-10-01" },
+    };
+
+    expect(teamChanged(live, leaving, live, today)).toEqual({
+      added: [member],
+      dated: [],
+      today: [],
+    });
+  });
+
+  it.each([
+    ["their day in the draft", { [joining]: "2026-08-01" }, "2026-08-01"],
+    ["today, with no day", {}, today],
+  ])("takes as the day a new lead joins %s", (_, memberFrom, joinsOn) => {
+    const after = {
+      ...joined,
+      leadId: joining,
+      memberFrom,
+      leadFrom: { [joining]: "2026-09-01" },
+    };
+
+    expect(teamChanged(live, live, after, today).lead).toEqual({
+      id: joining,
+      day: "2026-09-01",
+      joinsOn,
+    });
+  });
+
+  it("gives no day a lead joins for one on the live team, or for none", () => {
+    expect(
+      teamChanged(live, live, { ...live, leadId: member }, today).lead,
+    ).toEqual({ id: member });
+    expect(
+      teamChanged(live, live, { ...live, leadId: null }, today).lead,
+    ).toEqual({ id: null });
+  });
+
+  it("is no change of lead for one the draft had, until it has another day", () => {
+    const drafted = {
+      ...live,
+      leadId: member,
+      leadFrom: { [member]: "2026-08-01" },
+    };
+    const moved = { ...drafted, leadFrom: { [member]: "2026-09-01" } };
+
+    expect(teamChanged(live, drafted, drafted, today).lead).toBeUndefined();
+    expect(teamChanged(live, drafted, moved, today).lead).toEqual({
+      id: member,
+      day: "2026-09-01",
     });
   });
 });
