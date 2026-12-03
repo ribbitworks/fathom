@@ -55,6 +55,28 @@ describe("a calculation in the fields", () => {
     },
   );
 
+  it("takes a bare fixed length in the unit chosen, and one typed with a unit in that unit", () => {
+    const picks = { ...noPicks, start: "today", second: "length" };
+    expect(
+      calculationFrom("calculated_date", {
+        ...picks,
+        length: { text: "3", unit: "mo" },
+      }),
+    ).toEqual({
+      start: { today: true },
+      add: { length: { amount: 3, unit: "mo" } },
+    });
+    expect(
+      calculationFrom("calculated_date", {
+        ...picks,
+        length: { text: "10 wd", unit: "mo" },
+      }),
+    ).toEqual({
+      start: { today: true },
+      add: { length: { amount: 10, unit: "wd" } },
+    });
+  });
+
   it("is empty for a column without one", () => {
     expect(picksOf(undefined, fields, [])).toEqual(noPicks);
   });
@@ -95,7 +117,7 @@ describe("a calculation in the fields", () => {
         ...noPicks,
         start: "today",
         second: "length",
-        length: "1.5 mo",
+        length: { text: "1.5", unit: "mo" },
       }),
     ).toBeUndefined();
   });

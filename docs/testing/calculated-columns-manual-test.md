@@ -54,8 +54,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - **Required** isn't shown.
   - **Notes:**
 
-- [ ] `5D02` Choose **A fixed date**, type `20270531` in **Start date**, then choose **A fixed duration** in **Add** and type `10 wd` in **Duration**.
-  - **Expected:** **Start date** reads "2027-05-31", and **Duration** reads "10 wd".
+- [ ] `5D02` Choose **A fixed date**, type `20270531` in **Start date**, then choose **A fixed duration** in **Add**, type `10` in **Duration** and choose **Working days** beside it.
+  - **Expected:** **Start date** reads "2027-05-31", and **Duration** reads "10", with **Working days** beside it.
   - **Notes:**
 
 - [ ] `D3FE` Select **Add column**.

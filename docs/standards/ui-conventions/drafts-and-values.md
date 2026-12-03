@@ -127,6 +127,9 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **Values in units:** An amount shows its unit's code in a table, such as 2.5 PD, and spells the unit out in a panel, such as 2.5 person-days (20 hours). Totals of one unit, such as the capacity totals on Capacity's Allocations, name it once in their heading, spelled out, such as Total, person-months, while their cells keep the numbers alone.
   - **Drawn by:** `EffortCell` in `apps/web/src/effort-cell.tsx`, and `inUnitsWords` in `apps/web/src/record-details.tsx`; the capacity totals by `CapacityTotal` in `apps/web/src/allocation-months.tsx`, with the units' words from `unitWords` in `apps/web/src/effort.ts`.
   - **Example:** Audit Export's Effort.
+- **Entering an amount with a unit:** A table's cell is typed, such as 3 mo, and a number typed alone takes the column's unit. A dialog or panel has a field for the number and a menu of units beside it. A length's unit can also be typed in the field, and the menu follows it. A filter's At least and At most are typed as a cell is.
+  - **Drawn by:** `UnitField` in `apps/web/src/unit-field.tsx`.
+  - **Example:** Audit Export's Effort in its details, and a Calculated date's fixed Duration in New column.
 - **A size:** A feature's [Size](../../design/domain-model.md#built-in-lists) is the word Size and a block for each S it weighs. It is never a bar on a track, which reads as progress, nor green to red, which borrows red's meaning of a problem.
   - **The blocks:** The blocks are blue-grey, from faint to strong against the page by position: light to dark on a light page, dark to light on a dark one. Four blocks fill the space given, such as a card's width or a row's label.
   - **Where it shows:** The same mark shows on cards, in the panel, in a timeline's row labels and in group headings.

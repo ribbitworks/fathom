@@ -177,15 +177,20 @@ describe("a Duration column", () => {
     ]);
   });
 
-  it("changes a length in a person's details, typed with its unit and no menu of units", async () => {
+  it("changes a length in a person's details as a number in the unit chosen beside it", async () => {
     const fetch = await open({}, "/people?open=p2");
     await screen.findByRole("region", { name: "Blake Fictional" });
     await userEvent.click(
       screen.getByRole("button", { name: "Change Notice given" }),
     );
     const box = await screen.findByRole("textbox", { name: "Notice given" });
-    expect(screen.queryByRole("textbox", { name: /unit/iu })).toBeNull();
-    await userEvent.type(box, "3 mo{Enter}");
+    await userEvent.type(box, "3");
+    await userEvent.selectOptions(
+      screen.getByRole("combobox", { name: "Notice given unit" }),
+      "Months",
+    );
+    expect(box).toHaveProperty("value", "3");
+    await userEvent.type(box, "{Enter}");
     await waitFor(() => {
       expect(bodyOf(fetch, "PATCH", "/api/people/p2")).toEqual([
         { durations: { f1: { amount: 3, unit: "mo" } } },
