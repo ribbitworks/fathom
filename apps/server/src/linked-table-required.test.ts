@@ -8,12 +8,17 @@ import {
   type ChangeHistory,
   type Permission,
   type Person,
-  type PrivateConflicts,
   type Role,
 } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { errorOf, ok, testPosition, unique } from "./test-app.ts";
+import {
+  errorOf,
+  ok,
+  testPosition,
+  unique,
+  publishKeeping,
+} from "./test-app.ts";
 import {
   addedPerson,
   approve,
@@ -159,20 +164,11 @@ describe("required columns and fills with a column linking to the other table", 
         preferredName: unique("Fictional Person"),
       }),
     );
-    const asked = await send(seeing, "POST", "/api/unpublished/publish");
-    expect(asked.statusCode, asked.body).toBe(409);
     await ok(
-      await send(seeing, "POST", "/api/unpublished/publish", {
-        resolutions: asked
-          .json<PrivateConflicts>()
-          .conflicts.map(({ recordType, recordId, field, token }) => ({
-            recordType,
-            recordId,
-            ...(field === undefined ? {} : { field }),
-            keep: "theirs",
-            token,
-          })),
-      }),
+      await publishKeeping(
+        (body) => send(seeing, "POST", "/api/unpublished/publish", body),
+        "theirs",
+      ),
     );
     await required(true);
     try {

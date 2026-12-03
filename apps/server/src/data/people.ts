@@ -31,6 +31,7 @@ import {
   type Recorded,
   requireRejected,
   tidy,
+  fieldsAsked,
 } from "./draft-records.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
@@ -60,7 +61,7 @@ import {
   checkComplete,
   type PersonRow,
 } from "./person-fields.ts";
-import { hireDraftsNaming, partOfFill } from "./hire-checks.ts";
+import { refuseChangingFilled } from "./hire-checks.ts";
 import { readLive } from "./people-reads.ts";
 import {
   checkPersonChange,
@@ -262,15 +263,12 @@ export async function draftPersonChange(
     throw new ConflictError(toBeRemoved);
   }
   // What a fill waiting for approval sets on its person is kept until the fill is discarded.
-  if (
-    (change.positionId !== undefined ||
-      change.managerId !== undefined ||
-      change.managerFrom !== undefined ||
-      change.isManager !== undefined) &&
-    (await hireDraftsNaming(transaction, "filledBy", [id], actor.user.id))
-  ) {
-    throw new ConflictError(partOfFill);
-  }
+  await refuseChangingFilled(
+    transaction,
+    id,
+    fieldsAsked(change),
+    actor.user.id,
+  );
   const known = await choicesAskedFor(transaction, actor.user.id, [change]);
   const changedValues = checkedValues(
     columns,

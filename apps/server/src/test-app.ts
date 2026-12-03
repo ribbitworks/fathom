@@ -22,6 +22,7 @@ import type {
   ChangeHistory,
   Meaning,
   Permission,
+  PrivateConflicts,
   Role,
 } from "@fathom/shared";
 import { startingRoles } from "@fathom/shared";
@@ -414,4 +415,27 @@ export async function startTestApp({
       certificate.remove();
     },
   };
+}
+
+// Publishes after being asked which side to keep, keeping one side of every clash asked about, as
+// the user was shown it.
+export async function publishKeeping<
+  Answer extends { statusCode: number; body: string },
+>(
+  publish: (body?: object) => Promise<Answer>,
+  keep: "mine" | "theirs",
+): Promise<Answer> {
+  const asked = await publish();
+  expect(asked.statusCode, asked.body).toBe(409);
+  return publish({
+    resolutions: (JSON.parse(asked.body) as PrivateConflicts).conflicts.map(
+      ({ recordType, recordId, field, token }) => ({
+        recordType,
+        recordId,
+        ...(field === undefined ? {} : { field }),
+        keep,
+        token,
+      }),
+    ),
+  });
 }

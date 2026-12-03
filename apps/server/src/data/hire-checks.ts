@@ -11,7 +11,7 @@ import {
   privateChanges,
   type Reader,
 } from "@fathom/db";
-import { changesHiringPlan, type HireChange } from "@fathom/shared";
+import { changesHiringPlan } from "@fathom/shared";
 import { and, eq, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
 import { type Actor } from "../access.ts";
 import { BadRequestError, ConflictError, ForbiddenError } from "../errors.ts";
@@ -118,23 +118,41 @@ export async function movedByFill(
   return managing?.filledBy === hire.managerId;
 }
 
-// Refuses a change to what a fill drafted sets: a hire's state, manager, and Has reports while its
-// draft fills it, and the manager of a hire the fill moves to its person.
+// Refuses a change, by the fields it asks for, to what a fill drafted sets on its person: their
+// position, manager, the line's date and Has reports.
+export async function refuseChangingFilled(
+  transaction: Transaction,
+  personId: string,
+  asked: ReadonlySet<string>,
+  editor: string,
+): Promise<void> {
+  if (
+    ["positionId", "managerId", "managerFrom", "isManager"].some((field) =>
+      asked.has(field),
+    ) &&
+    (await hireDraftsNaming(transaction, "filledBy", [personId], editor))
+  ) {
+    throw new ConflictError(partOfFill);
+  }
+}
+
+// Refuses a change, by the fields it asks for, to what a fill drafted sets: a hire's state,
+// position, manager, and Has reports while its draft fills it, and the manager of a hire the fill
+// moves to its person.
 export async function refuseChangingFill(
   transaction: Transaction,
   actor: Actor,
   before: Recorded | undefined,
   hire: Recorded,
-  change: HireChange,
+  asked: ReadonlySet<string>,
 ): Promise<void> {
   const filling = unfilled(before ?? {}) && !unfilled(hire);
   if (
     (filling &&
-      (change.stateId !== undefined ||
-        change.positionId !== undefined ||
-        change.managerId !== undefined ||
-        change.isManager !== undefined)) ||
-    (change.managerId !== undefined &&
+      ["stateId", "positionId", "managerId", "isManager"].some((field) =>
+        asked.has(field),
+      )) ||
+    (asked.has("managerId") &&
       (await movedByFill(transaction, actor, before, hire)))
   ) {
     throw new ConflictError(partOfFill);
