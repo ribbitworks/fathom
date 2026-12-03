@@ -125,6 +125,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "liveById"
     | "draftById"
     | "cellDraftsById"
+    | "columnBorders"
     | "renamings"
     | "liveBeside"
     | "besides"
@@ -188,6 +189,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     liveById,
     draftById,
     cellDraftsById,
+    columnBorders,
     renamings,
     besides,
     columnTint,
@@ -427,6 +429,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 ? opensAttributes(cell, column.opens.label(row.record))
                 : {})}
               activeAt={activeAt}
+              columnBorders={columnBorders}
               isSelectedAt={(place) => {
                 const selected = activeOf(place);
                 return (
@@ -659,10 +662,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             )}
           >
             {hasRowMenu(row) &&
-              rowMenu(
-                rowKey(row),
-                "end",
-                rowMoreButton(row),
+              rowMenu(rowKey(row), "end", rowMoreButton(row), () =>
                 rowMenuItems(row),
               )}
           </Table.Td>

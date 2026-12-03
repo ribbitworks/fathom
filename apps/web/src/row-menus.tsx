@@ -125,6 +125,9 @@ export function DecideItems({
   );
 }
 
+// A menu's items, worked out only once it opens, since every row in view has a menu.
+const OpenedItems = ({ items }: { items: () => ReactNode }) => items();
+
 export function rowMenus<Rec extends GridRecord, Change, Request>(
   grid: Pick<
     SavingGrid<Rec, Change, Request>,
@@ -418,7 +421,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     key: string,
     place: MoreButtonPlace,
     target: ReactNode,
-    items: ReactNode,
+    items: () => ReactNode,
   ) => (
     <Menu
       opened={
@@ -437,7 +440,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
           setMenuFor(undefined);
         })}
       >
-        {items}
+        <OpenedItems items={items} />
       </Menu.Dropdown>
     </Menu>
   );
@@ -475,7 +478,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
         : undefined;
     const menu =
       hasRowMenu(row) &&
-      rowMenu(rowKey(row), "name", rowMoreButton(row), rowMenuItems(row));
+      rowMenu(rowKey(row), "name", rowMoreButton(row), () => rowMenuItems(row));
     return (
       (details !== undefined || menu !== false) && (
         <RowControls details={details} menu={menu} />

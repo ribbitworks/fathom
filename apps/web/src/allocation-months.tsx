@@ -17,7 +17,7 @@ import {
   type TeamMonths,
   wholeMonth,
 } from "@fathom/shared";
-import { UnstyledButton, VisuallyHidden } from "@mantine/core";
+import { VisuallyHidden } from "@mantine/core";
 import { queryOptions } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import styles from "./allocation-lines.module.css";
@@ -39,6 +39,7 @@ import {
 } from "./allocation-rows.ts";
 import { getJson } from "./api.ts";
 import { unitWords } from "./effort.ts";
+import { plainButtonClass } from "./mantine-classes.ts";
 import { share } from "./metrics.ts";
 import { decimal } from "./numbers.ts";
 import type { CellChange } from "./cell-kinds.tsx";
@@ -168,6 +169,7 @@ export function AllocationLines({
   // The key is one of the union's own.
   // eslint-disable-next-line security/detect-object-injection
   const marked = mark === undefined ? undefined : marks[mark];
+  if (lines.length === 0 && marked === undefined) return null;
   return (
     <div className={styles.lines}>
       {lines.map(
@@ -185,13 +187,33 @@ export function AllocationLines({
         }) => {
           // A Live row shows the work as it is, so only the drafted row warns of it.
           const warns = inLiveRow === true ? undefined : outside;
+          const coloured = <ColouredName colour={colour}>{name}</ColouredName>;
+          // Most lines have no draft, and a grid draws hundreds, so only one that has is wrapped in
+          // its marks.
+          const named =
+            draft === undefined && rename === undefined ? (
+              coloured
+            ) : (
+              <DraftedPartItem draft={draft} part={drafted} live={shownLive}>
+                {inLiveRow === true ? (
+                  <LiveValue draft={rename} fields={["name"]}>
+                    {coloured}
+                  </LiveValue>
+                ) : (
+                  <DraftedValue draft={rename} fields={["name"]} named="Name">
+                    {coloured}
+                  </DraftedValue>
+                )}
+              </DraftedPartItem>
+            );
           const nameNode =
             onOpen !== undefined && inLiveRow !== true ? (
-              <UnstyledButton
+              <button
+                type="button"
                 // Reached from the row's menu by keyboard; a click on the line opens it. It holds
                 // the draft's mark too, so the name and its mark stay on one line.
                 tabIndex={-1}
-                className={styles.opens}
+                className={[plainButtonClass, styles.opens].join(" ")}
                 aria-label={`Show details of ${name}`}
                 onClick={(event) => {
                   event.stopPropagation();
@@ -201,24 +223,10 @@ export function AllocationLines({
                   });
                 }}
               >
-                <DraftedPartItem draft={draft} part={drafted} live={shownLive}>
-                  <DraftedValue draft={rename} fields={["name"]} named="Name">
-                    <ColouredName colour={colour}>{name}</ColouredName>
-                  </DraftedValue>
-                </DraftedPartItem>
-              </UnstyledButton>
+                {named}
+              </button>
             ) : (
-              <DraftedPartItem draft={draft} part={drafted} live={shownLive}>
-                {inLiveRow === true ? (
-                  <LiveValue draft={rename} fields={["name"]}>
-                    <ColouredName colour={colour}>{name}</ColouredName>
-                  </LiveValue>
-                ) : (
-                  <DraftedValue draft={rename} fields={["name"]} named="Name">
-                    <ColouredName colour={colour}>{name}</ColouredName>
-                  </DraftedValue>
-                )}
-              </DraftedPartItem>
+              named
             );
           return (
             <div

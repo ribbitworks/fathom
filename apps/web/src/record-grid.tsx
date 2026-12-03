@@ -342,6 +342,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                           )),
                     ]}
                     draw={drawRows}
+                    onShown={grid.rowReuse.onShown}
                   />
                 </Table.Tbody>
                 {opensCells && (

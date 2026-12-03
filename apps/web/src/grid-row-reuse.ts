@@ -4,7 +4,7 @@
 // changes, so a cell's editor, a row's menu or a record's details opening or closing draws again
 // only the rows it touches, not every row of a long table.
 
-import { type ReactNode, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useCallback, useRef } from "react";
 import type { useGridState } from "./grid-selection.ts";
 
 type GridState = ReturnType<typeof useGridState>;
@@ -50,6 +50,9 @@ interface Drawn {
   rows: Map<string, DrawnRow>;
 }
 
+// Each drawing by the lines it gave, so the one React puts on screen is known from its lines.
+const drawings = new WeakMap<readonly ReactNode[][], Drawn>();
+
 function inputsOf(
   sources: object,
   state: object,
@@ -75,19 +78,22 @@ const sameInputs = (
   [...now].every(([key, value]) => Object.is(before.get(key), value));
 
 // Rows are reused only when the edit, the row whose menu is open, the record selected or the rows in
-// view have changed and nothing else has, so a page drawing the table again, with whatever its cells read, draws every row. The rows those
-// touch, before and now, are always drawn again, as are new rows. A reused row keeps the event
-// handlers it was drawn with, which is safe as it is never one of those: each handler asks about
-// the edit only for its own cell, or for a new row. Each drawing is compared with the last one put
-// on screen, not the last one made, as React may make one twice, as in development.
+// view have changed and nothing else has, so a page drawing the table again, with whatever its cells
+// read, draws every row. The rows those touch, before and now, are always drawn again, as are new
+// rows. A reused row keeps the event handlers it was drawn with, which is safe as it is never one of
+// those: each handler asks about the edit only for its own cell, or for a new row. Each drawing is
+// compared with the last one put on screen, not the last one made, as React may make one twice, as
+// in development.
 export function useRowReuse(state: object) {
   const drawn = useRef<Drawn>(undefined);
-  const made = useRef<Drawn>(undefined);
-  useLayoutEffect(() => {
-    drawn.current = made.current;
-  });
+  const onShown = useCallback((lines: readonly ReactNode[][]) => {
+    drawn.current = drawings.get(lines);
+  }, []);
   return {
     rowReuse: {
+      // Told which lines are on screen, by the part drawing those in view, which draws again without
+      // the table as it scrolls.
+      onShown,
       draw: <Row>(
         sources: object,
         rows: readonly Row[],
@@ -160,7 +166,7 @@ export function useRowReuse(state: object) {
           rowsNow.set(key, { rowIndex, id, ariaStart, drawn: shown });
           return shown;
         });
-        made.current = {
+        drawings.set(drawnRows, {
           others,
           edit,
           menuRow,
@@ -168,7 +174,7 @@ export function useRowReuse(state: object) {
           editingRow,
           shownRows,
           rows: rowsNow,
-        };
+        });
         return drawnRows;
       },
     },

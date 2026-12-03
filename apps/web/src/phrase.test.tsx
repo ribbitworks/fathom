@@ -182,6 +182,6 @@ describe("a linked value in a phrase", () => {
     expect(phraseText(phrase)).toBe("Offline Sync 50%");
     // After the styles the theme adds
     expect(container.textContent.endsWith("Offline Sync 50%")).toBe(true);
-    expect(container.querySelector(".mantine-ColorSwatch-root")).not.toBeNull();
+    expect(container.querySelector("[data-colour]")).not.toBeNull();
   });
 });

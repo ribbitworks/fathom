@@ -45,9 +45,16 @@ const month = new Intl.DateTimeFormat(undefined, {
   timeZone: "UTC",
 });
 
+// Kept, since a grid of months names each one for every row.
+const monthsFormatted = new Map<string, string>();
+
 // A month, such as 2027-03, as people read it, such as Mar 2027.
 export function formatMonth(value: string): string {
-  return month.format(parseDay(`${value}-01`));
+  const known = monthsFormatted.get(value);
+  if (known !== undefined) return known;
+  const formatted = month.format(parseDay(`${value}-01`));
+  monthsFormatted.set(value, formatted);
+  return formatted;
 }
 
 // A date as people read it, or, where only its month is known, such as a planned hire's Start to a

@@ -36,6 +36,12 @@
   margin-right: var(--fathom-mark-gap);
 }
 
+/* A colour's own square, one element, since a table can draw hundreds. */
+.swatch {
+  display: inline-block;
+  flex: none;
+}
+
 /* A line holding marks and what they mark, on one baseline, with no gap of its own between them, so
    the marks' own spacing is the only spacing, as everywhere. It is a span, so it may sit in a
    button, such as a column's heading. */
