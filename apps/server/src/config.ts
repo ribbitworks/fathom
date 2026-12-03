@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Loads and validates the server's settings from environment variables: the address it listens on,
-// the address users reach Fathom at, whether connections come through Fathom's proxy, its HTTPS
-// certificate and private key, the secret that signs sessions, the built front end it serves, the
-// limits on each client's requests and sign-ins, and the database connection.
+// Loads and validates the server's settings from environment variables, and holds the limits on each
+// client's requests and sign-ins.
 
 import { type DatabaseConfig, loadDatabaseConfig } from "@fathom/db";
 import { existsSync, readFileSync } from "node:fs";

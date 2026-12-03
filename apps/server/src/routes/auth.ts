@@ -29,6 +29,7 @@ const ok = 200;
 const changedPasswordAnswer = z.object({ token: z.string() });
 const noContent = 204;
 const unauthorized = 401;
+const tooManyRequests = 429;
 const refusedSignIn = {
   code: "INVALID_EMAIL_OR_PASSWORD",
   message: "Invalid email or password",
@@ -191,6 +192,15 @@ export function authRoutes(
       (request, reply) =>
         pass(request, reply, request.body, { [unauthorized]: refusedSignIn }),
     );
+    // Checking how easily a password is guessed takes the server a while, so a user may ask for it only
+    // so often, however many requests their address may make.
+    const checkingFor = new WeakMap<FastifyRequest, string>();
+    const passwordChecks = app.createRateLimit({
+      max: 20,
+      timeWindow: "1 minute",
+      keyGenerator: (request) =>
+        `password check ${String(checkingFor.get(request))}`,
+    });
     // Changing one's own password signs out every other session, so a stolen one ends. The answer
     // leaves out the new session's token, which the browser receives as a cookie. A signed-in
     // user's new password must meet the rules in the password settings, which Better Auth does not
@@ -202,6 +212,16 @@ export function authRoutes(
         // Only a signed-in user learns the rules; anyone else gets Better Auth's refusal.
         const actor = await readActor(auth, data, request, reply);
         if (actor !== null) {
+          checkingFor.set(request, actor.user.id);
+          const { isExceeded } = {
+            isExceeded: false,
+            ...(await passwordChecks(request)),
+          };
+          if (isExceeded) {
+            return reply
+              .status(tooManyRequests)
+              .send({ error: "Too many attempts; try again in a minute" });
+          }
           await data.checkChosenPassword(request.body.newPassword, actor.user);
         }
         // The new session goes on as the role the old one acted as.

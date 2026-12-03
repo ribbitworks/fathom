@@ -92,6 +92,8 @@ export function createAuth(
       max: 100,
       customRules: {
         "/sign-in/email": { window: minute, max: signInsPerMinute },
+        // Guesses at the current password.
+        "/change-password": { window: 10, max: 3 },
       },
     },
     advanced: {

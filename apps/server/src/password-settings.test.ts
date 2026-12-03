@@ -306,6 +306,39 @@ describe("a password too common or easy to guess", () => {
   });
 });
 
+describe("changing a password over and over", () => {
+  it("is refused after 20 checks of a user's new passwords in a minute, for that user alone", async () => {
+    const user = await test.signedIn("team-member");
+    const guessable = async (cookie: string) =>
+      (await changePassword(cookie, password, "test12345678")).statusCode;
+    for (let tried = 1; tried <= 20; tried += 1) {
+      expect(await guessable(user.cookie)).toBe(400);
+    }
+    expect(await guessable(user.cookie)).toBe(429);
+    const other = await test.signedIn("team-member");
+    expect(await guessable(other.cookie)).toBe(400);
+  });
+
+  it("is refused after three wrong guesses at the current password in ten seconds", async () => {
+    const user = await test.signedIn("team-member");
+    const guess = async () =>
+      (
+        await test.app.inject({
+          method: "POST",
+          url: "/api/auth/change-password",
+          remoteAddress: "203.0.113.254",
+          headers: { cookie: user.cookie, origin: publicUrl },
+          payload: {
+            currentPassword: "not the password",
+            newPassword: "fictional password 9",
+          },
+        })
+      ).statusCode;
+    for (let tried = 1; tried <= 3; tried += 1) expect(await guess()).toBe(400);
+    expect(await guess()).toBe(429);
+  });
+});
+
 describe("a password Fathom makes", () => {
   it("follows the recipe for a new account and a reset", async () => {
     await save(
