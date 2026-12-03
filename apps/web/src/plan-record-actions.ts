@@ -34,11 +34,18 @@ import {
   planNodes,
   type PlanRecord,
   type PlanRecordKind,
+  type SavedPlan,
 } from "./projects.ts";
 import { operationsOf } from "./plan-record-operations.ts";
 import type { RecordActions } from "./record-table.ts";
 import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
-import type { RecordSaving } from "./saving.ts";
+import type { RecordSaving, Saved } from "./saving.ts";
+
+// A save's answer, with the plan as it now is, which the page shows without reading it again.
+const planSaved = ({
+  plan,
+  changeSetId,
+}: SavedPlan): Saved<never, ProjectPlan> => ({ changeSetId, data: plan });
 
 export function planRecordActions({
   changes: { save, undoable, done },
@@ -108,8 +115,9 @@ export function planRecordActions({
           ),
         })),
       save: async () =>
-        (await changeRemovalReason(featureId, proposal.id, { removalReason }))
-          .changeSetId,
+        planSaved(
+          await changeRemovalReason(featureId, proposal.id, { removalReason }),
+        ),
       failure: `Fathom could not change the reason for removing ${allOf(features)} from ${proposal.name}. Try again in a moment.`,
       onSaved: undoable,
     });
@@ -139,11 +147,11 @@ export function planRecordActions({
               ),
             ),
           save: async () => {
-            const { ids, changeSetId } = await operationsOf(type).add(
+            const answer = await operationsOf(type).add(
               added.map(({ request }) => request),
             );
-            onAdded(ids);
-            return changeSetId;
+            onAdded(answer.ids);
+            return planSaved(answer);
           },
           failure: `Fathom could not add ${allOf(
             added.map(({ request }) => (request as { name: string }).name),
@@ -157,7 +165,7 @@ export function planRecordActions({
         save({
           next: (plan) => withRecordChange(plan, type, record.id, change),
           save: async () =>
-            (await operationsOf(type).change(record, change)).changeSetId,
+            planSaved(await operationsOf(type).change(record, change)),
           failure: `Fathom could not change ${record.name}.`,
           onSaved: undoable,
         });

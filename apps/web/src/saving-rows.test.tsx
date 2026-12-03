@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for saving changes on a page whose saves answer with the rows they touched: merged in once no
-// change is still saving, without reading the page's data again; read again for a save without rows,
-// a failure, or a page that can't merge them.
+// Tests for saving changes on a page whose saves answer with the rows they touched, or with all the
+// page's data.
 
 import { mergeRows, type RowsTouched } from "@fathom/shared";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -68,7 +67,7 @@ function saving(merges = true, shared?: QueryClient) {
 }
 
 // A change renaming Ben, shown at once, which saves when let go, answering as given.
-function renaming(answer: () => Promise<string | null | Saved<Item>>) {
+function renaming(answer: () => Promise<string | null | Saved<Item, Data>>) {
   return {
     next: (data: Data) => ({
       items: data.items.map((item) =>
@@ -178,6 +177,63 @@ describe("a save answered with the rows it touched", () => {
         "Benedict (draft)",
         "Dee (draft)",
       ]);
+    });
+    expect(reads()).toBe(0);
+  });
+});
+
+describe("a save answered with all the page's data", () => {
+  const answered: Data = { items: [{ id: "b", name: "Benedict (draft)" }] };
+
+  it("shows it in place of the data, reading it no more, even on a page that merges no rows", async () => {
+    const { result, reads, data } = saving(false);
+    act(() => {
+      result.current.save(
+        renaming(() =>
+          Promise.resolve({ changeSetId: "set-1", data: answered }),
+        ),
+      );
+    });
+    await waitFor(() => {
+      expect(data()).toEqual(answered);
+    });
+    expect(reads()).toBe(0);
+  });
+
+  it("waits while a later save still saves, which then answers with both", async () => {
+    const { result, reads, data } = saving(false);
+    const both: Data = { items: [...answered.items, { id: "d", name: "Dee" }] };
+    let second: ((saved: Saved<Item, Data>) => void) | undefined;
+    act(() => {
+      result.current.save(
+        renaming(() =>
+          Promise.resolve({ changeSetId: "set-1", data: answered }),
+        ),
+      );
+      result.current.save({
+        next: (shown: Data) => ({
+          items: [...shown.items, { id: "d", name: "Dee" }],
+        }),
+        save: () =>
+          new Promise<Saved<Item, Data>>((done) => {
+            second = done;
+          }),
+        failure: "Could not add.",
+      });
+    });
+    await waitFor(() => {
+      expect(second).toBeDefined();
+    });
+    expect(data()?.items.map(({ name }) => name)).toEqual([
+      "Ana",
+      "Benedict",
+      "Dee",
+    ]);
+    act(() => {
+      second?.({ changeSetId: "set-2", data: both });
+    });
+    await waitFor(() => {
+      expect(data()).toEqual(both);
     });
     expect(reads()).toBe(0);
   });

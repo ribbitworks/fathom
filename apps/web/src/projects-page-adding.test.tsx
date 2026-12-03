@@ -7,7 +7,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { recordDraft } from "./test-support.tsx";
+import { recordCell, recordDraft } from "./test-support.tsx";
 import {
   addingAnswer,
   changeSetId,
@@ -310,7 +310,7 @@ describe("pasting rows into a table", () => {
         ),
       ],
     });
-    const { fetch, history, held } = await openPage(
+    const { fetch, history } = await openPage(
       "/projects?tab=customers",
       plan(),
       {
@@ -318,24 +318,16 @@ describe("pasting rows into a table", () => {
         [`POST /api/undo/${changeSetId}`]: deleted,
       },
     );
-    held.plan = after;
 
     // When three rows are pasted, one is opened, and the paste is undone
     await pasteCustomers();
-    // The plan is read again once the paste is saved.
     await waitFor(() => {
-      const sentKeys = sentTo(fetch);
-      expect(
-        sentKeys
-          .slice(sentKeys.indexOf("POST /api/customers"))
-          .includes("GET /api/projects"),
-      ).toBe(true);
+      expect(recordCell(String(ids[1]), "name")).toBeDefined();
     });
     await chooseFrom(await rowMenu("Fictional Birch"), "Show details");
     await waitFor(() => {
       expect(history.location.search).toContain(rows[1]?.id);
     });
-    held.plan = plan();
     await userEvent.keyboard("{Control>}z{/Control}");
 
     // Then the row opened is the record the server gave it, and one undo names the change set they

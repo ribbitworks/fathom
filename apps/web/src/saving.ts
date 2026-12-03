@@ -45,11 +45,12 @@ export async function undoChange(changeSetId: string): Promise<string | null> {
   ).changeSetId;
 }
 
-// A save's answer: the change set it was saved in, with the rows it touched where the server sends
-// them, so the page can show them without reading its whole table again.
-export interface Saved<Row> {
+// A save's answer: the change set it was saved in, with the rows it touched or all the page's data
+// where the server sends either, so the page can show them without reading its data again.
+export interface Saved<Row, Data = never> {
   changeSetId: string | null;
   rows?: RowsTouched<Row> | undefined;
+  data?: Data | undefined;
 }
 
 // The change set a save was made in, for a page that reads its data again after it.
@@ -57,15 +58,17 @@ export const changeSetOf = async (
   saved: Promise<{ changeSetId: string | null }>,
 ): Promise<string | null> => (await saved).changeSetId;
 
-const answerOf = <Row>(saved: string | null | Saved<Row>): Saved<Row> =>
+const answerOf = <Row, Data>(
+  saved: string | null | Saved<Row, Data>,
+): Saved<Row, Data> =>
   typeof saved === "object" && saved !== null ? saved : { changeSetId: saved };
 
 // A change that shows at once and saves in the background: how the data will look, how to save it,
-// returning the change set it was saved in, with the rows it touched where it has them, what to do
-// once saved, and what to do if it fails.
+// returning the change set it was saved in, with the rows it touched or the data as saved where it
+// has either, what to do once saved, and what to do if it fails.
 export interface Change<Data, Row = never> {
   next: (data: Data) => Data;
-  save: () => Promise<string | null | Saved<Row>>;
+  save: () => Promise<string | null | Saved<Row, Data>>;
   failure: string;
   // Given the change set, and the data as it was just before the change.
   onSaved?: (changeSetId: string | null, before: Data) => void;
@@ -122,8 +125,8 @@ export function isUndo(event: KeyboardEvent): boolean {
   );
 }
 
-// What the saves to some data leave to do once none is still saving: the rows they answered with to
-// merge in, and whether the data must be read again instead.
+// What the saves to some data leave to do once none is still saving: the answers to merge in, each
+// save's after the one before it, and whether the data must be read again instead.
 interface Waiting {
   merges: ((data: unknown) => unknown)[];
   rereads: boolean;
@@ -151,9 +154,9 @@ const beingRead = (client: QueryClient, queryKey: QueryKey): boolean =>
 
 // Changes to the data under one query key. A failed change goes back to the data as it was just
 // before it, which briefly hides any later changes still waiting to save until the data is reloaded.
-// Once no change is still saving, the rows the saves answered with are merged in, where the page
-// can merge them and every save answered with its rows; otherwise the data is reloaded. Either way
-// rows do not flicker. Undo is offered for the latest saved change, from anywhere on the page but
+// Once no change is still saving, what the saves answered with is shown, where every save answered
+// with the data or with rows the page can merge; otherwise the data is reloaded. Either way rows do
+// not flicker. Undo is offered for the latest saved change, from anywhere on the page but
 // not while it is blocked, as behind a dialog.
 export function useSaving<Data, Row = never>({
   queryKey,
@@ -208,9 +211,11 @@ export function useSaving<Data, Row = never>({
     },
     onSuccess: (saved, { onSaved, made }, context) => {
       savedLast.current = made;
-      const { changeSetId, rows } = answerOf(saved);
+      const { changeSetId, rows, data: answered } = answerOf(saved);
       const waiting = waitingFor(queryClient, queryKey);
-      if (merge !== undefined && rows !== undefined) {
+      if (answered !== undefined) {
+        waiting.merges.push(() => answered);
+      } else if (merge !== undefined && rows !== undefined) {
         waiting.merges.push((data) => merge(data as Data, rows));
       } else {
         waiting.rereads = true;

@@ -23,8 +23,9 @@ const sent = async (
   method: "POST" | "PUT",
   url: string,
   body: object,
+  options?: { publish: boolean },
 ): Promise<ProjectPlan> => {
-  const response = await test.request(cookie, method, url, body);
+  const response = await test.request(cookie, method, url, body, options);
   expect(response.statusCode, response.body).toBeLessThan(300);
   return response.json<Saved>().plan;
 };
@@ -125,6 +126,18 @@ describe("a change to the plan's records", () => {
       expect(ids(plan.customers)).toContain(customerId);
       expect(ids(plan.features)).not.toContain(featureId);
       expect(ids(plan.featureColumns.fields)).not.toContain(columnId);
+    },
+  );
+
+  it.each(planChanges)(
+    "answers %s with the plan as the same editor then reads it",
+    async (_case, request) => {
+      // Left unpublished, as the editor's page shows it.
+      const answered = await sent(planner.cookie, ...request(), {
+        publish: false,
+      });
+      const read = await test.request(planner.cookie, "GET", "/api/projects");
+      expect(answered).toEqual(read.json());
     },
   );
 

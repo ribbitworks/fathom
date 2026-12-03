@@ -39,7 +39,6 @@ import {
   planningSettingsRef as ref,
   planningSettingsSubject as subject,
   settingsDraftWords,
-  withSavedSettings,
 } from "./planning-settings.ts";
 import { RecordSection, Row } from "./record-details.tsx";
 import { RecordMenu, type RecordMenuActions } from "./record-menu.tsx";
@@ -202,12 +201,8 @@ export function PlanningSettingsPage({
   const settings = useQuery(planningSettingsQuery);
   const [decision, setDecision] = useState<Decision>();
   const [deciding, setDeciding] = useState(false);
-  const { save, undoable } = useSaving<
-    PlanningSettingsShown,
-    PlanningSettingsShown
-  >({
+  const { save, undoable } = useSaving<PlanningSettingsShown>({
     queryKey: planningSettingsQuery.queryKey,
-    merge: withSavedSettings,
     removed: "Fathom could not find the planning settings. Reload the page.",
     blocked: deciding,
   });
