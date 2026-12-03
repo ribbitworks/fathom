@@ -7,25 +7,24 @@ import {
   activityRequestSchema,
   addedPlanSchema,
   addedRecordsSchema,
-  changeSetIdSchema,
-  projectPlanSchema,
-  savedSchema,
+  planAnswerSchema,
+  savedPlanSchema,
 } from "@fathom/shared";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
-import type { ActivityAccess } from "../data/plan-access.ts";
+import type { ActivityAccess, ProjectAccess } from "../data/plan-access.ts";
+import { planAnswers } from "./plan-answers.ts";
 
 const created = 201;
 const idParams = z.object({ id: z.uuid() });
-const planResponse = z.object({
-  plan: projectPlanSchema,
-  changeSetId: changeSetIdSchema,
-});
 
 export function activityRoutes(
   activities: ActivityAccess,
+  projects: Pick<ProjectAccess, "read">,
 ): FastifyPluginCallbackZod {
   return (app, _options, done) => {
+    const answered = planAnswers(projects);
+
     app.post(
       "/api/activities",
       {
@@ -48,7 +47,7 @@ export function activityRoutes(
         schema: {
           params: idParams,
           body: activityRequestSchema,
-          response: { 200: planResponse },
+          response: { 200: savedPlanSchema },
         },
       },
       async (request) => {
@@ -62,10 +61,12 @@ export function activityRoutes(
     );
     app.delete(
       "/api/activities/:id",
-      { schema: { params: idParams, response: { 200: savedSchema } } },
-      async (request) => ({
-        changeSetId: await activities.remove(request.actor, request.params.id),
-      }),
+      { schema: { params: idParams, response: { 200: planAnswerSchema } } },
+      async (request) =>
+        answered(
+          request,
+          await activities.remove(request.actor, request.params.id),
+        ),
     );
     done();
   };

@@ -6,6 +6,7 @@
 import {
   type Activity,
   type AddedPlan,
+  type PlanAnswer,
   type ActivityRequest,
   type Customer,
   type CustomerRequest,
@@ -23,6 +24,7 @@ import {
   type Proposal,
   type ProposalRequest,
   type RequestedColumnValues,
+  type SavedPlan,
 } from "@fathom/shared";
 import type { CellChange } from "./cell-kinds.tsx";
 import {
@@ -39,7 +41,6 @@ import {
   type PlanRequest,
   removeMilestone,
   removeRecord,
-  type SavedPlan,
 } from "./projects.ts";
 
 // The added columns' values a save sends: only those the change names, since the server keeps those
@@ -197,7 +198,7 @@ interface PlanRecordOperations {
   // Adds records of the kind from what each new row holds, all saved together or none.
   add: (requests: readonly unknown[]) => Promise<AddedPlan>;
   change: (record: PlanRecord, change: CellChange) => Promise<SavedPlan>;
-  remove: (record: PlanRecord) => Promise<string | null>;
+  remove: (record: PlanRecord) => Promise<PlanAnswer>;
 }
 
 const noDates = { first: null, last: null, nextDelivery: null };

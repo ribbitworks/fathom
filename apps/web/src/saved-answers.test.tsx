@@ -9,6 +9,7 @@ import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   changeSetId,
+  chooseFrom,
   customer,
   customerId,
   featurePlan,
@@ -16,6 +17,7 @@ import {
   open,
   openPage,
   plan,
+  rowMenu,
   saved,
 } from "./test-projects-page.tsx";
 import {
@@ -26,7 +28,12 @@ import {
   pagePath,
   row,
 } from "./test-private-pages.ts";
-import { recordCell, renderApp, serverAnswers } from "./test-support.tsx";
+import {
+  recordCell,
+  featureDraft,
+  renderApp,
+  serverAnswers,
+} from "./test-support.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -75,6 +82,44 @@ describe("a save on the plan's pages", () => {
     expect(await screen.findByText("As the server saved it")).toBeDefined();
     expect(readsOf(fetch, "/api/projects")).toBe(before);
   });
+});
+
+describe("a change to a plan record's draft from its row's menu", () => {
+  const drafted = (state: "waiting" | "rejected") => ({
+    ...later,
+    draft: featureDraft({ action: "changed", state }),
+  });
+
+  it.each([
+    ["Remove feature", later, `DELETE /api/features/${later.id}`],
+    [
+      "Discard draft",
+      drafted("waiting"),
+      `DELETE /api/records/feature/${later.id}/draft`,
+    ],
+    [
+      "Resubmit",
+      drafted("rejected"),
+      `DELETE /api/records/feature/${later.id}/draft/rejection`,
+    ],
+  ])(
+    "shows the plan %s answers with, reading it no more",
+    async (item, start, request) => {
+      const { fetch } = await open(featurePlan({ features: [start] }), {
+        [request]: saved(() =>
+          featurePlan({
+            features: [{ ...later, name: "As the server saved it" }],
+          }),
+        ),
+      });
+      const before = readsOf(fetch, "/api/projects");
+
+      await chooseFrom(await rowMenu(later.name), item);
+
+      expect(await screen.findByText("As the server saved it")).toBeDefined();
+      expect(readsOf(fetch, "/api/projects")).toBe(before);
+    },
+  );
 });
 
 describe("a save on a private page", () => {

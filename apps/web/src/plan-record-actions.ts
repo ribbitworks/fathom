@@ -8,6 +8,7 @@ import type {
   DecidedKind,
   Milestone,
   MilestoneAdding,
+  PlanAnswer,
   Proposal,
   ProjectPlan,
   ReleaseStream,
@@ -34,7 +35,6 @@ import {
   planNodes,
   type PlanRecord,
   type PlanRecordKind,
-  type SavedPlan,
 } from "./projects.ts";
 import { operationsOf } from "./plan-record-operations.ts";
 import type { RecordActions } from "./record-table.ts";
@@ -45,7 +45,7 @@ import type { RecordSaving, Saved } from "./saving.ts";
 const planSaved = ({
   plan,
   changeSetId,
-}: SavedPlan): Saved<never, ProjectPlan> => ({ changeSetId, data: plan });
+}: PlanAnswer): Saved<never, ProjectPlan> => ({ changeSetId, data: plan });
 
 export function planRecordActions({
   changes: { save, undoable, done },
@@ -82,7 +82,8 @@ export function planRecordActions({
     const gone = record.draft?.action === "created";
     save({
       next: (plan) => withRecord(plan, type, record.id, discarded),
-      save: () => discardRecordDraft({ type, id: record.id }),
+      save: async () =>
+        planSaved(await discardRecordDraft({ type, id: record.id })),
       failure: `Fathom could not discard the draft of ${record.name}.`,
       onSaved: (changeSetId, before) => {
         if (gone) {
@@ -126,7 +127,8 @@ export function planRecordActions({
   const resubmit = (type: PlanRecordKind, record: PlanRecord) => {
     save({
       next: (plan) => withRecord(plan, type, record.id, draftSentAgain),
-      save: () => resubmitRecordDraft({ type, id: record.id }),
+      save: async () =>
+        planSaved(await resubmitRecordDraft({ type, id: record.id })),
       failure: `Fathom could not send the draft of ${record.name} for approval again.`,
       onSaved: undoable,
     });
@@ -174,7 +176,7 @@ export function planRecordActions({
       remove: (record) => {
         save({
           next: (plan) => withRecord(plan, type, record.id, removing),
-          save: () => operationsOf(type).remove(record),
+          save: async () => planSaved(await operationsOf(type).remove(record)),
           failure: `Fathom could not remove ${record.name}.`,
           onSaved: undoable,
         });

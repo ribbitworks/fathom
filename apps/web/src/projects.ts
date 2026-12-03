@@ -38,12 +38,14 @@ import {
   type ProposalRequest,
   type ReleaseStream,
   type RemovalReasonRequest,
-  savedSchema,
+  type PlanAnswer,
+  planAnswerSchema,
+  type SavedPlan,
+  savedPlanSchema,
   scopeHistorySchema,
   unseenRelease,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
-import { z } from "zod";
 import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import { choice } from "./lists.ts";
@@ -88,13 +90,6 @@ const paths: Readonly<Record<PlanKind, string>> = {
   activity: "/api/activities",
 };
 
-const savedPlan = z.object({
-  plan: projectPlanSchema,
-  changeSetId: savedSchema.shape.changeSetId,
-});
-
-export type SavedPlan = z.infer<typeof savedPlan>;
-
 const recordPath = (type: PlanKind, id: string) =>
   // The kind is always one of the fixed kinds above.
   // eslint-disable-next-line security/detect-object-injection
@@ -128,14 +123,10 @@ export const changeRecord = (
   id: string,
   { type, request }: PlanRequest,
 ): Promise<SavedPlan> =>
-  sendJsonFor("PUT", recordPath(type, id), request, savedPlan);
+  sendJsonFor("PUT", recordPath(type, id), request, savedPlanSchema);
 
-export async function removeRecord(
-  type: PlanKind,
-  id: string,
-): Promise<string | null> {
-  return (await sendDeleteFor(recordPath(type, id), savedSchema)).changeSetId;
-}
+export const removeRecord = (type: PlanKind, id: string): Promise<PlanAnswer> =>
+  sendDeleteFor(recordPath(type, id), planAnswerSchema);
 
 // The kinds of record that name features: the field a feature's row shows them in, and where the
 // plan holds them.
@@ -211,7 +202,7 @@ export const changeFeatureProjects = (
     "PUT",
     `${recordPath("feature", featureId)}/projects-and-proposals`,
     request,
-    savedPlan,
+    savedPlanSchema,
   );
 
 // The features a project or proposal was given and had removed, read again with the plan.
@@ -231,7 +222,7 @@ export const changeRemovalReason = (
     "PUT",
     `${recordPath("feature", featureId)}/proposals/${encodeURIComponent(proposalId)}/removal-reason`,
     request,
-    savedPlan,
+    savedPlanSchema,
   );
 
 // The names of the records given whose identifiers are given, in the records' order.
@@ -254,19 +245,14 @@ export const changeMilestone = (
     "PUT",
     `${milestonesPath(milestone.projectId)}/${encodeURIComponent(milestone.id)}`,
     request,
-    savedPlan,
+    savedPlanSchema,
   );
 
-export async function removeMilestone(
-  milestone: Milestone,
-): Promise<string | null> {
-  return (
-    await sendDeleteFor(
-      `${milestonesPath(milestone.projectId)}/${encodeURIComponent(milestone.id)}`,
-      savedSchema,
-    )
-  ).changeSetId;
-}
+export const removeMilestone = (milestone: Milestone): Promise<PlanAnswer> =>
+  sendDeleteFor(
+    `${milestonesPath(milestone.projectId)}/${encodeURIComponent(milestone.id)}`,
+    planAnswerSchema,
+  );
 
 // Every milestone of every project.
 export const allMilestones = (plan: Pick<ProjectPlan, "projects">) =>

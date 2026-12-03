@@ -211,7 +211,7 @@ describe("removing from release streams and handling drafts", () => {
     });
     expect(
       await discardRecordDraft({ type: "release", id: releaseId }),
-    ).toBeNull();
+    ).toEqual({ changeSetId: null });
   });
 
   it("sends a rejected draft for approval again", async () => {
@@ -221,7 +221,7 @@ describe("removing from release streams and handling drafts", () => {
     });
     expect(
       await resubmitRecordDraft({ type: "cycle-pattern", id: patternId }),
-    ).toBe(changeSetId);
+    ).toEqual({ changeSetId });
   });
 });
 
