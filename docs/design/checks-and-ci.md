@@ -122,7 +122,7 @@ The Speed workflow times a few main actions on a pull request's production build
 - **When:** the pull request changes the web app, the server, or a package or dependency they use. Tests and documentation alone don't count.
 - **What it times:** the first paint of People, Features and Capacity's Allocations, then opening a row's ⋯ and its details, with less motion. On People and Features, it also times editing a cell until its draft's mark shows.
 - **How:** one runner builds and serves both versions, each with its own seeded database, and takes turns timing them. Each action's times are compared by their medians.
-- **Fails:** when an action is slower than the base by more than 5% or 10 ms, whichever is larger, or goes over its budget: 100 ms an action and 600 ms for a first paint. It's timed again before it fails.
+- **Fails:** when an action is slower than the base, or goes over its budget, by more than 5% or 10 ms, whichever is larger. The budgets are 100 ms an action and 600 ms for a first paint. It's timed again before it fails.
 - **Already over budget:** an action the base takes over its budget on is held only to being no slower.
 - **Results:** the run's summary lists each action's times and result.
 - **Changed seed data** is timed as part of the change, since each version seeds its own.

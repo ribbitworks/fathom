@@ -31,8 +31,11 @@ test("allows 10 ms or 5% more than the base, whichever is larger", () => {
   assert.equal(judge(action([400], [421], 600)).slower, true);
 });
 
-test("fails an action that goes over its budget, unless the base was over it already", () => {
-  assert.equal(judge(action([95], [101])).overBudget, true);
+test("fails an action that goes past its budget by more than is allowed over the base, unless the base was over it already", () => {
+  assert.equal(judge(action([95], [110])).overBudget, false);
+  assert.equal(judge(action([95], [111])).overBudget, true);
+  assert.equal(judge(action([600], [630], 600)).overBudget, false);
+  assert.equal(judge(action([600], [631], 600)).overBudget, true);
   const slowBefore = judge(action([110], [112]));
   assert.equal(slowBefore.overBudget, false);
   assert.equal(slowBefore.baseOverBudget, true);
@@ -45,7 +48,7 @@ test("fails an action only when a second set of times fails too, in either way",
   assert.equal(failures(judgeTwice([slow], [slow])).length, 1);
   assert.equal(failures(judgeTwice([slow])).length, 1);
   assert.equal(failures(judgeTwice([same])).length, 0);
-  const overBudget = action([98], [107]);
+  const overBudget = action([100], [111]);
   const slower = action([101], [112]);
   assert.equal(failures(judgeTwice([overBudget], [slower])).length, 1);
 });
