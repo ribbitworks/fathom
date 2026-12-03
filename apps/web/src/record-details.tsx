@@ -13,6 +13,8 @@ import {
   useContext,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
+  useRef,
 } from "react";
 import { cellKinds, chosenColour, colouredChoices } from "./cell-kinds.tsx";
 import { ColouredName } from "./colour-swatch.tsx";
@@ -246,6 +248,11 @@ export function RecordPanel({
   useEffect(() => {
     focusSoon(titleId);
   }, [recordId, titleId]);
+  // The box that scrolls stays for the next record, such as one a link opens.
+  const scrolls = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    (scrolls.current as HTMLDivElement).scrollTop = 0;
+  }, [recordId]);
   const menu = usePanelMenu(recordId, title);
   return (
     <SidePanelFrame
@@ -264,7 +271,7 @@ export function RecordPanel({
       subtitle={subtitle}
       close={{ label: "Close details", onClose }}
     >
-      <div className={sidePanelScroll}>
+      <div ref={scrolls} className={sidePanelScroll}>
         <DetailSections>{children}</DetailSections>
       </div>
     </SidePanelFrame>
