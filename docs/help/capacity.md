@@ -14,8 +14,8 @@ If your role sees the planning settings, a **Planning settings** link at the rig
 - **Planned hires:** a planned hire is a job you plan to fill. It has a row like a person's, so the work planned for it shows too.
 - **Person-months:** a person-month is one person's work for a month. The planning settings decide how many hours and days that is.
 - **Who sees which tab:** your role decides which tabs you see. If it sees only one, that tab shows alone, with no tabs above it.
-- **No tabs:** if your role sees none of the tabs, you don't have the page. The Pages Help page lists the permissions each tab needs.
-- **Drafts:** a change to someone's teams is a draft. Nobody else sees it until you select **Publish** in the top bar, and it takes effect once it's approved.
+- **No tabs:** if your role sees none of the tabs, you don't have the page. See [Pages](pages.md) for the permissions each tab needs.
+- **Drafts:** a change to someone's teams or allocations is a draft. Nobody else sees it until you select **Publish** in the top bar, and it takes effect once it's approved.
 
 See [Drafts](drafts.md) for more.
 
@@ -134,7 +134,7 @@ If your role allocates people:
 
 1. In **Allocations**, select the feature or activity's name in a month's cell, or select the row's **⋯**, then **Show details of** it. Its details open beside the table, with each run of months and its percentage under **Months**.
 1. To change it, select **Change**. The form starts from the current month, on the run in force then. Choose another **Percentage**, or type other months under **From** and **To (optional)**, then select **Save**. The months before and after the ones you give keep their percentage.
-1. To end it, select **End**, type the last month it holds under **Last month**, then select **End**.
+1. To end it, select **End**, type the last month it holds under **Last month**, then select **End**. To take the work off altogether, type the month before its first one.
 
 You're done when the row's months show the change, with a dot for your draft.
 
@@ -157,7 +157,9 @@ Use the team's panel on the **Org chart**, under **Feature teams**. See [Org cha
 
 ### Undo a Change
 
-Press Cmd+Z on a Mac, or Ctrl+Z elsewhere, straight after the change, before you leave the page.
+To undo a change to someone's teams, press Cmd+Z on a Mac, or Ctrl+Z elsewhere, straight after it, before you leave the page.
+
+To take back a change to an allocation, discard its draft on the [Drafts page](drafts-page.md) instead.
 
 You're done when the cell shows its value from before the change.
 
@@ -188,10 +190,10 @@ You're done when the cell shows its value from before the change.
 - **Someone on a feature team with nothing allocated** reads **Not allocated**, and counts as **0 of 1** in the totals. Being on a team doesn't allocate anyone to its features.
 - **A green dot inside a line**, in the light green Live row under a drafted row, marks a feature or activity the draft takes off or changes. With **Live only** chosen in the **Draft** menu, it marks each one a waiting draft would change.
 - **A dot before a feature's or activity's name** marks a draft renaming it, red once the rename is rejected. With **Drafts applied** chosen in the **Draft** menu, a rejected rename shows the name as it is. With **Live only**, every feature and activity shows its name as it is.
-- **Allocations** is read only, but for **New allocation** in a row's menu, for roles that allocate.
+- **Allocations** is read only, except for roles that allocate people.
 
 ## Where Changes Go
 
-A change to someone's teams is a draft of the team, and it's approved with the team's other changes. Each month the draft changes has the draft's dot before the team. A new allocation is a draft of its own, approved by a role that approves allocations. See [Drafts](drafts.md).
+A change to someone's teams is a draft of the team, and it's approved with the team's other changes. Each month the draft changes has the draft's dot before the team. Each allocation you add, change or end is a draft of its own, approved by a role that approves allocations. See [Drafts](drafts.md).
 
 Every change is recorded in the change history.

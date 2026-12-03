@@ -77,7 +77,7 @@ You can add your own columns to Activities if your role edits features and sees 
 1. If the list you need isn't there, choose **New list**, last under **List**, instead. Give the list a name, then type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. To take one out, select **Remove** in its **⋯** menu. The new list is approved with the column.
 1. To let each activity hold more than one of the list's choices, tick **Several choices**.
 1. If you chose **Record**, choose its **Table**: **People** or **Features**. It starts on **Features**. To let each activity link to more than one record, tick **Several records**.
-1. Unless it's a **Checkbox** column, tick **Required** if every activity must have a value in it. A required column linking to **People** is required only of those whose role sees People.
+1. Unless it's a **Checkbox** or calculated column, tick **Required** if every activity must have a value in it. A required column linking to **People** is required only of those whose role sees People.
 1. Select **Add column**.
 
 A **Record** column names each linked feature or person. In the activity's details, select a linked name to open that feature on Features, or that person on People.
@@ -97,6 +97,12 @@ You're done when the new column shows in the table, with a hollow dot until you 
 See [Features](features.md#count-features) for more, such as **Measure**.
 
 You're done when the panel shows how many activities hold each value of the column you chose.
+
+### See Activities on a Timeline
+
+Activities has a timeline once it has a **Date** column you can see, such as one added with **New column**. Select **Timeline** beside the **Activities** heading, then add the activities to show. See [A table's timeline](timelines.md).
+
+You're done when each activity you added shows on its dates.
 
 ### Export Activities
 

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-product-manager.md", "docs/product/roles.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Product Manager Workflows
@@ -16,7 +16,7 @@ Verifies the workflows of [Working as a Product Manager](../help/working-as-a-pr
 - Planning a feature for a cycle and a month, and adding a column to Features.
 - Keeping customers, proposals, projects and milestones current.
 - Choosing a project's features and taking one off a proposal with a reason, as the scope history shows.
-- Approving and rejecting others' drafts on the Drafts page and from the Features table, with the Product Manager's own approved by a Project Manager.
+- Approving and rejecting others' drafts on the Drafts page, with the Product Manager's own approved by a Project Manager.
 - Following a rejected and resubmitted draft in the change history.
 
 ## Test Environment
@@ -37,7 +37,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Da
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, Draft rows and Live rows, the Publish button, the Draft menu, the details button, the side panel and seeded dates. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, a row's slot, Draft rows and Live rows, the Publish button, the details button, the side panel and seeded dates. This test adds:
 
 - **Next quarter's cycle:** the 'Platform' schedule's cycle for the quarter after the one today is in. The examples after "such as" are for a run in November 2026.
 - **Typed dates:** unlike the Basics' dates, this test's steps type dates as digits with no separators, such as `20300315`.
@@ -415,64 +415,19 @@ Covered by [PROJECT-07](project-manager-workflows-manual-test.md#project-07-a-re
     - "Feature Lead" drafted changes to 'Partner Portal', changing **Status** from "Possible" to "Planned".
   - **Notes:**
 
-**Afterwards:** Run Reset the Database.
-
 ### PRODUCT-09: Someone Who Has Not Started Is Listed Only for Those Who See Personal Details
 
 Proved by automated tests in `apps/server/src/people-access.test.ts`.
 
 ### PRODUCT-10: A Feature Lead's Change Is Approved From the Features Table
 
-**Account:** Feature Lead, `feature.lead@fathom.test`, changed from PRODUCT-08, signed in again after Reset the Database. Step `A8DE` signs in as another account.
-
-**Preconditions:** Reset the Database run after PRODUCT-08. Signed in with this account, acting as **Feature Lead**. **Features** page open from the left-hand menu.
-
-- [ ] `BCA0` Search for `Partner Portal`.
-  - **Expected:** Only the row of 'Partner Portal' is listed, reading "High" in **Priority**.
-  - **Notes:**
-
-- [ ] `3A3E` Select its **Priority** cell, press Enter, choose **Medium**, and press Enter.
-  - **Expected:**
-    - The cell reads "Medium", with a hollow yellow dot before it.
-    - The row is faintly yellow.
-    - A Live row under it reads "High" in **Priority**.
-  - **Notes:**
-
-- [ ] `EB5B` Run Publish.
-  - **Expected:** The dot before "Medium" is filled yellow.
-  - **Notes:**
-
-- [ ] `A8DE` Sign out, and sign in as the Product Manager, `product.manager@fathom.test`.
-  - **Expected:** The top bar's right end reads "Product Manager".
-  - **Notes:**
-
-- [ ] `42A0` Select the **Features** page in the left-hand menu.
-  - **Expected:** The **Features** page opens.
-  - **Notes:**
-
-- [ ] `9BDB` Search for `Partner Portal`.
-  - **Expected:** The 'Partner Portal' row reads "Medium" in **Priority**, with a yellow dot before it.
-  - **Notes:**
-
-- [ ] `D189` Open the Draft menu.
-  - **Expected:** The menu offers **Approve 1 draft…**.
-  - **Notes:**
-
-- [ ] `C093` Select **Approve 1 draft…**.
-  - **Expected:** A dialog titled "Approve 1 draft?" opens.
-  - **Notes:**
-
-- [ ] `33A1` Select **Approve** in the dialog.
-  - **Expected:**
-    - A notification says "Approved 1 draft."
-    - 'Partner Portal' reads "Medium" in **Priority**, with no dot and no Live row.
-  - **Notes:**
+Covered by [PROJ-06](project-drafts-manual-test.md#proj-06-the-project-manager-approves-the-drafts) in Project Drafts, which approves drafts from a table's Draft menu.
 
 ### PRODUCT-11: A Column Is Added to Features and Filled In
 
-**Account:** Product Manager, `product.manager@fathom.test`, the same as PRODUCT-10.
+**Account:** Product Manager, `product.manager@fathom.test`, the same as PRODUCT-08.
 
-**Preconditions:** **Features** page open.
+**Preconditions:** **Features** page open from the left-hand menu.
 
 - [ ] `29D5` Select **New column**, at the right of the page's heading.
   - **Expected:** The **New column** dialog opens.

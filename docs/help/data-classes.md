@@ -52,7 +52,7 @@ The menu, or the row's details, say why:
 
 - **This role can't see** a class, under **Change class…**: your role doesn't see the class the data is in now, so it can't move it.
 
-In the dialog, you can't choose a class your role can't see, so data never moves out of sight of the people who keep it. A list that a column on **Features** or **Activities** uses stays **General**, since everyone who sees the plan sees those columns. **Start date** or **End date** can't move to a stricter class than a calculated column on **People** that works out from it; give that column the class first.
+In the dialog, you can't choose a class your role can't see, so data never moves out of sight of the people who keep it. A list that a column on **Features**, **Activities** or **Proposals** uses stays **General**, since everyone who sees the plan sees those columns. **Start date** or **End date** can't move to a stricter class than a calculated column on **People** that works out from it; give that column the class first.
 
 ## Marks on the Page
 

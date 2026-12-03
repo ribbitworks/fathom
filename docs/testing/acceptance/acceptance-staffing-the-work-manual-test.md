@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reviewing-the-plan-manual-test.md", "docs/help/working-as-a-feature-lead.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Acceptance, Staffing the Work
@@ -16,7 +16,7 @@ Verifies that the people who build the plan pick it up once it's approved:
 - The Feature Lead keeps her team's feature and team current, as [Working as a Feature Lead](../../help/working-as-a-feature-lead.md) describes: the feature's team, a status, an estimate, the feature it depends on, and a new member.
 - The Engineering Manager staffs the work, as [Working as an Engineering Manager](../../help/working-as-an-engineering-manager.md) describes: someone put on a feature team from next month, a team's lead changed, and two features given their team, one of them estimated. The Engineering Manager then checks who is over or under allocated, allocates someone who isn't to a feature from next month, and counts the people by site.
 
-Both roles' changes, but for the allocation, wait for the approvers in [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md). The allocation's draft stays waiting to the end of the run.
+Both roles' changes wait for the approvers in [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md).
 
 Nobody on a new Fathom is allocated to a feature or an activity, so every month from the current one reads **Not allocated** on Capacity's **Allocations** tab until the Engineering Manager allocates someone.
 

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-staffing-the-work-manual-test.md", "docs/help/how-work-moves-between-roles.md", "docs/help/working-as-a-product-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Acceptance, Deciding the Changes
@@ -13,8 +13,10 @@ last_updated: "2026-12-02"
 
 Verifies that work passes between roles until nothing waits, as [How Work Moves Between Roles](../../help/how-work-moves-between-roles.md) describes:
 
-- The Product Manager changes the release the Project Manager rejected and sends it again, takes a feature off the proposal with a reason, and approves the Feature Lead's, the Engineering Manager's and the Project Manager's drafts of the plan.
-- The Engineering Director approves the feature teams' changes and the Product Manager's drafts, then reads the plan the team has built and how the rejected release went.
+- The Product Manager changes the release the Project Manager rejected and sends it again, and takes a feature off the proposal with a reason.
+- Publishing then asks the Product Manager which owner of a project to keep: the one the Product Manager chose, or the one the Project Manager published since.
+- The Product Manager approves the Feature Lead's, the Engineering Manager's and the Project Manager's drafts of the plan.
+- The Engineering Director approves the feature teams' changes, the allocation and the Product Manager's drafts, then reads the plan the team has built and how the rejected release went.
 
 ## Test Environment
 
@@ -29,7 +31,7 @@ What [Staffing the Work](acceptance-staffing-the-work-manual-test.md) left, run 
 
 ## Common Procedures
 
-This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
+[Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
 
 ## Terms
 
@@ -87,7 +89,7 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
     - **Ships on** reads June 30 of next year.
   - **Notes:**
 
-### DECIDE-02: A Feature Is Taken Off the Proposal With a Reason
+### DECIDE-02: A Feature Is Taken Off the Proposal, and Publishing Asks Which Owner to Keep
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as DECIDE-01.
 
@@ -127,8 +129,25 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
   - **Expected:** The first row's last line reads "Reason: Fictional reason: the bid covers tide times only".
   - **Notes:**
 
-- [ ] `14CB` Run Publish.
-  - **Expected:** The Publish button, which read **Publish 2 changes**, is gone.
+- [ ] `14CB` Select **Publish 3 changes** in the top bar.
+  - **Expected:**
+    - A dialog titled "Publish 3 changes?" opens.
+    - Its first line reads "Tomas Reed changed 1 of these values since."
+    - The next names `Fictional Pier Lights` and **Owner**, then "· was Odile Brandt" in grey.
+    - Under it, two sides: `Ada Quill`, with "Unpublished" under the name, and `Dara Finch`, with "Tomas Reed, waiting" under the name.
+    - **Publish 3 changes** is greyed out.
+  - **Notes:**
+
+- [ ] `5B14` Select the side that reads `Dara Finch`.
+  - **Expected:**
+    - That side is filled in blue.
+    - **Publish 3 changes** is no longer greyed out.
+  - **Notes:**
+
+- [ ] `AEBC` Select **Publish 3 changes** in the dialog.
+  - **Expected:**
+    - A notification says "Published 2 changes."
+    - The Publish button is gone.
   - **Notes:**
 
 ### DECIDE-03: The Product Manager Approves the Others' Drafts of the Plan
@@ -140,10 +159,11 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
 - [ ] `B718` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
     - **To decide** is chosen beside the page's title.
-    - Six rows are shown, each with a tick box:
+    - Seven rows are shown, each with a tick box:
       - `Fictional Gauge Alerts`, with **Type** "Feature" and **Made by** "Dara Finch as Feature Lead"
       - `Fictional Lamp Schedule` and `Fictional Tide Tables`, each with **Type** "Feature" and **Made by** "Ada Quill as Engineering Manager"
       - "Keepers trained of FLR-1 Fictional Lamp Room", with **Type** "Milestone" and **Made by** "Tomas Reed as Project Manager"
+      - "FPL-1 Fictional Pier Lights", with **Type** "Project" and **Made by** "Tomas Reed as Project Manager"
       - One whose **Record** starts "Fictional Spring", and `Fictional Harbour Bid`, each made by "Priya Lund as Product Manager" and followed by a grey **Needs another approver** box
   - **Notes:**
 
@@ -163,13 +183,17 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
   - **Expected:** The button reads **Approve 4 drafts…**.
   - **Notes:**
 
-- [ ] `B97E` Select **Approve 4 drafts…** at the right of the page's heading.
-  - **Expected:** A dialog titled "Approve 4 drafts?" opens.
+- [ ] `A059` Tick the tick box of the row of "FPL-1 Fictional Pier Lights".
+  - **Expected:** The button reads **Approve 5 drafts…**.
+  - **Notes:**
+
+- [ ] `B97E` Select **Approve 5 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 5 drafts?" opens.
   - **Notes:**
 
 - [ ] `B7AC` Select **Approve** in the dialog.
   - **Expected:**
-    - A notification says "Approved 4 drafts."
+    - A notification says "Approved 5 drafts."
     - The two rows of the Product Manager's own drafts are left.
   - **Notes:**
 
@@ -186,23 +210,24 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
 - [ ] `C821` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
     - **To decide** is chosen beside the page's title.
-    - Four rows are shown, each with a tick box:
+    - Five rows are shown, each with a tick box:
       - `Harbour team`, with **Type** "Feature team" and **Made by** "Dara Finch as Feature Lead"
       - `Tide team`, with **Type** "Feature team" and **Made by** "Ada Quill as Engineering Manager"
+      - "Cleo Marsh on Fictional Tide Tables", with **Type** "Allocation" and **Made by** "Ada Quill as Engineering Manager"
       - "Fictional Spring in Fictional Mainline", with **Type** "Release", and `Fictional Harbour Bid`, with **Type** "Proposal", each with **Made by** "Priya Lund as Product Manager"
   - **Notes:**
 
 - [ ] `5F2E` Tick the tick box before **Record** in the table's header.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 4 drafts…**.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 5 drafts…**.
   - **Notes:**
 
-- [ ] `EEC9` Select **Approve 4 drafts…** at the right of the page's heading.
-  - **Expected:** A dialog titled "Approve 4 drafts?" opens.
+- [ ] `EEC9` Select **Approve 5 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 5 drafts?" opens.
   - **Notes:**
 
 - [ ] `C79B` Select **Approve** in the dialog.
   - **Expected:**
-    - A notification says "Approved 4 drafts."
+    - A notification says "Approved 5 drafts."
     - The table reads "No drafts".
   - **Notes:**
 
@@ -216,6 +241,7 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
   - **Expected:**
     - No row has a dot.
     - `Fictional Gauge Alerts` reads "In progress" and "40 h"; `Fictional Lamp Schedule` reads "80 h".
+    - **Staffed** reads "Yes" for `Fictional Tide Tables` and "No" for `Fictional Gauge Alerts`.
   - **Notes:**
 
 - [ ] `FE07` Select **Release** in the Group by menu.
@@ -230,7 +256,7 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
 
 - [ ] `D87A` Type `Fictional Spring` in the search box.
   - **Expected:** The entries read, newest first:
-    - `Odile Brandt` "approved 4 drafts", with a line for the release `Fictional Spring`
+    - `Odile Brandt` "approved 5 drafts", with a line for the release `Fictional Spring`
     - `Priya Lund` "drafted changes to the release Fictional Spring in Fictional Mainline"
     - `Tomas Reed` "rejected the draft of" the release, with the reason "Fictional reason: ship it at the end of the second cycle."
     - `Priya Lund`'s entries from [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md), among them "drafted adding the release Fictional Spring in Fictional Mainline"

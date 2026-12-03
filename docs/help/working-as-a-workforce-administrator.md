@@ -93,11 +93,11 @@ See [Org chart](org-chart.md#change-a-feature-team).
 
 ## Set Up the Choices People Pick From
 
-Every change to a list is a draft, which goes live once someone whose role approves configuration approves it. A new list made with **New list** in a column's dialog on **Features** or **Activities**, and any change to it before it's approved, is approved by whoever approves features instead.
+Every change to a list is a draft, which goes live once someone whose role approves configuration approves it. A new list made with **New list** in a column's dialog on **Features**, **Activities** or **Proposals**, and any change to it before it's approved, is approved by whoever approves that column instead.
 
 ### Add Choices to a List
 
-1. On **Lists**, select the list's name. Its choices open beside the table.
+1. On **Lists**, point at the list's row, and select the details button: the small box at the right of its **Name** cell. Its choices open beside the table.
 1. In the empty row at the end, type the choice's **Name**, and press Enter.
 1. Select **Publish**.
 

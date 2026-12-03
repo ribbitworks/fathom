@@ -45,7 +45,7 @@ You're done when the draft's row shows.
 1. Point at the draft's row.
 1. Select the details button: the small box at the right of its **Record** cell.
 
-The details open beside the table. Under the record's name is its key. Select it to copy a link to the record, or the key itself.
+The details open beside the table. Under the record's name is its key, if it has one. Select it to copy a link to the record, or the key itself.
 
 The details show the draft's columns, and the other drafts approving or rejecting it takes along, each after its record's key. If you can't decide it now, a line says why, such as that it's back with whoever made it, to change and resubmit.
 
@@ -83,11 +83,12 @@ You're done when the drafts leave **To decide**. They're under **All drafts**, w
 
 ### Discard or Resubmit Your Draft
 
-Only someone who changed a draft can discard it, except a change to a schedule's cycles, which anyone who changes schedules can discard. See [Drafts](drafts.md).
+You can discard a draft you changed. See [Drafts](drafts.md#what-happens-to-a-draft) for the exceptions.
 
 1. Select **To decide** or **All drafts**.
 1. Open the draft's row's **⋯** menu, or the **⋯** at the top of its details.
 1. Select **Discard draft**. If the draft was rejected, you can select **Resubmit** instead, to send it for approval again unchanged.
+1. If you discarded the draft, select **Publish** in the top bar. Others still see the draft until you do.
 
 You're done when a discarded draft leaves the table, and its record is back as it was. A notice offers **Undo**. A resubmitted draft reads **Waiting** again.
 
@@ -100,6 +101,8 @@ You're done when a discarded draft leaves the table, and its record is back as i
 1. Select the **Publish** button at the right of the page's heading. It names how many are ticked, such as **Publish 2 changes**.
 
 Changes are linked when one uses another, such as a new choice in a new list, or when you made them in one step, such as filling a planned hire. If a linked change is hidden by your search or filter, you can't tick the change until you show it.
+
+If someone else changed the same value meanwhile, Fathom asks which to keep. See [Drafts](drafts.md#when-someone-else-changed-it-too).
 
 You're done when the changes leave **Not published**. They now wait for approval, under **All drafts**. A change you made under another role that your current role can't make stays under **Not published**; switch roles to publish it.
 

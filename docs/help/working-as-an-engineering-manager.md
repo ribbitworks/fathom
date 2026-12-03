@@ -5,9 +5,9 @@ As an Engineering Manager, you staff the work: what the features will take, and 
 ## What to Know First
 
 - **Feature teams:** a feature team is a group that works on features together, whoever its members report to.
-- **Allocations:** an allocation is the share of someone's month planned for one feature or activity, such as 50%. **Capacity** shows them, and you add one from a person's row. See [Capacity](capacity.md#allocate-someone).
+- **Allocations:** an allocation is the share of someone's month planned for one feature or activity, such as 50%. **Capacity** shows them.
 - **Staffed:** a planned or in-progress feature or activity is staffed once someone is allocated to it.
-- **Drafts:** your changes are drafts. Nobody else sees them until you select **Publish** in the top bar. A Project Manager or the Engineering Director approves your changes to teams.
+- **Drafts:** your changes are drafts. Nobody else sees them until you select **Publish** in the top bar. A Project Manager or the Engineering Director approves your changes to teams and allocations.
 
 ## Estimate the Features
 
@@ -60,7 +60,9 @@ On **Capacity**, choose **Allocations**, then select **Group by** and **Feature 
 
 ### Show Only Who Is Over or Under
 
-Select **Views**, then **Over** or **Under**, or both. They keep the people who are **Over**, or **Under** or **Not allocated**, in the current month or a later one. See [Capacity](capacity.md#find-people).
+Select **Views**, then **Over** or **Under**, or both. They keep the people who are **Over**, or **Under** or **Not allocated**, in the current month or a later one.
+
+To give someone more work, point at their cell in the month it starts, and select the pencil at its right. To change or end work they have, select its name in the cell, then **Change** or **End**. Select **Publish** in the top bar when you're done. See [Capacity](capacity.md#allocate-someone).
 
 ## Look at the Teams
 

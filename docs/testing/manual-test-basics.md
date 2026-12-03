@@ -200,7 +200,7 @@ This deletes the installation's containers, its database, its secrets and its fo
   - With **Drafts & Live**, as each page starts, a row with a draft is tinted faint yellow, or faint red once the draft is rejected, and its changed values are in semibold.
   - With **Drafts & Live**, under the Draft row, a light green Live row shows the record as it is now, with a green dot before each live value the draft changes, or in its slot.
   - With **Drafts applied** or **Live only**, there are no tints and no Live rows.
-- **Page's heading and title:** the line at the top of a page holding its title, such as **Drafts**, any tabs just after the title, and the page's buttons at its right. On the **Drafts** page, buttons for the ticked rows show there only while rows are ticked.
+- **Page's heading and title:** the line at the top of a page holding its title, such as **Drafts**, then any switch, such as **Table** and **Timeline**, then any tabs, and the page's buttons at its right. On the **Drafts** page, buttons for the ticked rows show there only while rows are ticked.
 - **Tick box:** the small box before a row's slot on a table whose rows can be chosen together, such as on the **Drafts** page. The tick box in the table's header, before the first column's name, ticks every row shown that can be ticked. A greyed-out tick box can't be ticked.
 - **Search for:** clear anything already in the search box above a table, then type the text, so only the matching rows show. A step that types in the search box clears it first too, since a page can open with its last search still there.
 - **Views menu:** the menu that opens from the last of the buttons after the search box above a table. The button reads **Views**, or the name of the view applied.
