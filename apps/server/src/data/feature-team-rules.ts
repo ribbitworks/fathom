@@ -382,11 +382,6 @@ export interface NextTeamDraft {
   leadId: string | null;
   // Those whose change the draft makes, moves to another day, or takes back.
   dayPeople: string[];
-  // Those of dayPeople the draft keeps a day for.
-  dated: string[];
-  leadChanges: boolean;
-  // The day the lead joins in this draft, when the draft adds them.
-  leadJoinsOn: string | undefined;
   // Whether the days the change gives are planned hires' alone, as datesOnlyHires sets out.
   datesOnlyHires: boolean;
 }
@@ -399,11 +394,9 @@ export function nextTeamDraft(
   change: FeatureTeamChange,
   {
     from,
-    today,
     isHire = () => false,
   }: {
     from: string | undefined;
-    today: string;
     isHire?: (id: string) => boolean;
   },
 ): NextTeamDraft {
@@ -458,7 +451,6 @@ export function nextTeamDraft(
     members.includes(memberId) !== wasMembers.includes(memberId);
   const keptPersonDays = [...personDays].filter(changesMember);
   const keptHireDays = [...hireDays].filter(changesMember);
-  const dates = new Map([...keptPersonDays, ...keptHireDays]);
   // A change of lead keeps its own day, set only by the edit that changes the lead, and held
   // under the new lead, or the old one when none replaces them.
   const [keptLeadDay] = Object.values(leadDatesOf(team));
@@ -481,12 +473,6 @@ export function nextTeamDraft(
     members,
     leadId,
     dayPeople,
-    dated: dayPeople.filter((memberId) => dates.has(memberId)),
-    leadChanges: setsLead && leadId !== wasLead,
-    leadJoinsOn:
-      leadId === null || wasMembers.includes(leadId)
-        ? undefined
-        : (dates.get(leadId) ?? today),
     datesOnlyHires: onlyHires,
   };
 }

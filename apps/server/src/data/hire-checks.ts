@@ -125,12 +125,15 @@ export async function refuseChangingFilled(
   personId: string,
   asked: ReadonlySet<string>,
   editor: string,
+  publishedOnly = false,
 ): Promise<void> {
   if (
     ["positionId", "managerId", "managerFrom", "isManager"].some((field) =>
       asked.has(field),
     ) &&
-    (await hireDraftsNaming(transaction, "filledBy", [personId], editor))
+    (await hireDraftsNaming(transaction, "filledBy", [personId], editor, {
+      publishedOnly,
+    }))
   ) {
     throw new ConflictError(partOfFill);
   }
@@ -507,10 +510,16 @@ export async function hireDraftsNaming(
   {
     byRecord = false,
     except = [],
-  }: { byRecord?: boolean; except?: readonly string[] } = {},
+    publishedOnly = false,
+  }: {
+    byRecord?: boolean;
+    except?: readonly string[];
+    // Only published drafts, where the editor's own changes don't replace them.
+    publishedOnly?: boolean;
+  } = {},
 ): Promise<boolean> {
   for (const chunk of inChunks([...ids])) {
-    for (const table of [drafts, privateChanges]) {
+    for (const table of publishedOnly ? [drafts] : [drafts, privateChanges]) {
       const [found] = await reader
         .select({ id: table.recordId })
         .from(table)

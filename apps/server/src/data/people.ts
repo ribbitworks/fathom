@@ -31,7 +31,6 @@ import {
   type Recorded,
   requireRejected,
   tidy,
-  fieldsAsked,
 } from "./draft-records.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { readToday } from "./settings.ts";
@@ -185,7 +184,6 @@ export async function draftNewPeople(
         person: undefined,
         after: fields,
         today,
-        known,
         batch: { managers },
       })),
     );
@@ -264,7 +262,7 @@ export async function draftPersonChange(
   await refuseChangingFilled(
     transaction,
     id,
-    fieldsAsked(change),
+    new Set(Object.keys(change)),
     actor.user.id,
   );
   const known = await choicesAskedFor(transaction, actor.user.id, [change]);
@@ -306,7 +304,6 @@ export async function draftPersonChange(
     person,
     after,
     today,
-    known,
   });
   if (made.length === 0) return [];
   const all = [
@@ -393,6 +390,8 @@ export async function deletePerson(
       ),
       ...clearedRejection(id, personTier(columns), before, draft),
     ];
+    // The rejection cleared may hold a class the removal's own changes don't.
+    requireEdits(actor, made);
     await writePersonDraft(transaction, actor.user.id, id, before, undefined);
     await recordSensitiveChanges(transaction, actor.user.id, made);
     return recordChanges(

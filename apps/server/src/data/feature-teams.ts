@@ -43,16 +43,8 @@ import {
 } from "./feature-team-reads.ts";
 import { recordType } from "./feature-team-records.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
-import {
-  fromDay,
-  recordTeamDayChanges,
-  refuseDaysOutOfOrder,
-  refuseLeadDayOutOfOrder,
-  refuseLeadOffTeam,
-  refuseOutsideEmployment,
-  refusePlannedHireDays,
-} from "./feature-team-days.ts";
-import { checkMembers, refuseTakenName } from "./feature-team-checks.ts";
+import { fromDay, recordTeamDayChanges } from "./feature-team-days.ts";
+import { checkTeamDraft } from "./feature-team-checks.ts";
 import {
   datesOnlyHires,
   dayFields,
@@ -61,7 +53,6 @@ import {
   draftingRefusals,
   type Everyone,
   isPlannedHire,
-  type MemberDay,
   membersOf,
   nextTeamDraft,
 } from "./feature-team-rules.ts";
@@ -174,18 +165,6 @@ export async function createFeatureTeam(
     const from = fromDay(actor, request.from, today, {
       datesOnlyHires: onlyHires,
     });
-    await refuseTakenName(transaction, request.name, id, actor.user.id);
-    checkMembers(actor, members, members, request.leadId, everyone);
-    const days = members.map((memberId) => ({
-      teamId: id,
-      memberId,
-      from: from ?? today,
-    }));
-    if (from === undefined) {
-      refusePlannedHireDays(days, everyone, draftingRefusals);
-    } else {
-      await refuseDaysOutOfOrder(transaction, days, everyone, draftingRefusals);
-    }
     // A team added with no members records none, rather than an empty list.
     const after = tidy({
       name: request.name,
@@ -199,6 +178,14 @@ export async function createFeatureTeam(
             onlyHires,
           )),
     });
+    await checkTeamDraft(
+      transaction,
+      actor,
+      id,
+      { live: undefined, team: undefined },
+      after,
+      { today, dayRefusals: draftingRefusals, everyone },
+    );
     await writeDraft(
       transaction,
       actor.user.id,
@@ -305,7 +292,6 @@ export async function updateFeatureTeam(
       today,
       nextTeamDraft({ before: now.before, team: teamToChange(now) }, change, {
         from: change.from,
-        today,
         isHire: (memberId) => isPlannedHire(everyone, memberId),
       }),
     );
@@ -389,68 +375,15 @@ export async function draftTeamChange(
 ): Promise<Change[]> {
   const { before, draft } = now;
   const team = teamToChange(now);
-  if (change.name !== undefined) {
-    await refuseTakenName(transaction, change.name, id, actor.user.id);
-  }
-  const {
-    after,
-    added,
-    members,
-    leadId,
-    dayPeople,
-    dated,
-    leadChanges,
-    leadJoinsOn,
-  } = nextTeamDraft({ before, team }, change, {
+  const { after } = nextTeamDraft({ before, team }, change, {
     from,
-    today,
     isHire: (memberId) => isPlannedHire(everyone, memberId),
   });
-  checkMembers(actor, added, members, leadId, everyone);
-  const dayOf = (memberId: string, day: string): MemberDay => ({
-    teamId: id,
-    memberId,
-    from: day,
-    ...(members.includes(memberId) ? {} : { leaves: true as const }),
+  await checkTeamDraft(transaction, actor, id, { live: before, team }, after, {
+    today,
+    dayRefusals,
+    everyone,
   });
-  // A planned hire changed from today, with no day chosen, joins or leaves today, so its day is
-  // checked as a day chosen is.
-  if (from === undefined) {
-    refusePlannedHireDays(
-      dayPeople.map((memberId) => dayOf(memberId, today)),
-      everyone,
-      dayRefusals,
-    );
-  }
-  // A day other than today dates a person only for those who see employment dates, as fromDay
-  // requires.
-  if (from !== undefined) {
-    await refuseDaysOutOfOrder(
-      transaction,
-      dated.map((memberId) => dayOf(memberId, from)),
-      everyone,
-      dayRefusals,
-    );
-    if (leadChanges) {
-      await refuseLeadDayOutOfOrder(transaction, id, from);
-    }
-  }
-  if (leadChanges && leadId !== null) {
-    await refuseLeadOffTeam(
-      transaction,
-      id,
-      leadId,
-      from ?? today,
-      leadJoinsOn,
-    );
-    if (from !== undefined) {
-      refuseOutsideEmployment(
-        { teamId: id, memberId: leadId, from },
-        everyone,
-        draftingRefusals,
-      );
-    }
-  }
   const made = teamChanges(id, "changed", team, after, actor.dataClasses);
   if (made.length === 0) return [];
   const cleared = await clearedTeamRejection(
