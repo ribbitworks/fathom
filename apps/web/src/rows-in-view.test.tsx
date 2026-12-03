@@ -20,6 +20,7 @@ import {
   type Gadget,
   type GadgetChange,
   gadget,
+  gadgetColumns,
   gadgetTable,
   renderGadgets,
 } from "./test-gadgets.tsx";
@@ -208,10 +209,36 @@ describe("a table drawing the rows in view", () => {
     expect(gaps()).toEqual([11 * rowHeight, 13 * rowHeight]);
   });
 
+  it("draws each row once as the table scrolls over it", async () => {
+    // Given a table counting the rows it draws, scrolled halfway down
+    layOut(boxHeight);
+    const drawn = vi.fn((record: Gadget) => record.code);
+    const columnsFor: typeof gadgetColumns = (...given) =>
+      gadgetColumns(...given).map((column) =>
+        column.key === "code" ? { ...column, content: drawn } : column,
+      );
+    renderGadgets({
+      gadgets: gadgets(80),
+      table: drawingInView({ columnsFor }),
+    });
+    await scrollTo(headerHeight + 30 * rowHeight);
+    drawn.mockClear();
+
+    // When it's scrolled on, a few rows at a time
+    for (let row = 35; row <= 50; row += 5) {
+      await scrollTo(headerHeight + row * rowHeight);
+    }
+
+    // Then no row is drawn twice
+    const ids = drawn.mock.calls.map(([record]) => record.id);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(ids).toEqual([...new Set(ids)]);
+  });
+
   it("keeps the row at the top where it is as rows above it are measured", async () => {
-    // Given rows from the twentieth on twice as tall as the first
+    // Given rows from the eleventh on twice as tall as the first
     layOut(boxHeight, (line) =>
-      /Gadget g([2-9]\d)/.test(line.textContent) ? 2 * rowHeight : rowHeight,
+      /Gadget g([1-9]\d)/.test(line.textContent) ? 2 * rowHeight : rowHeight,
     );
     renderGadgets({ gadgets: gadgets(80), table: drawingInView() });
     // When the table is scrolled far down, to a row taken to be as tall as the mean of those measured
@@ -220,9 +247,9 @@ describe("a table drawing the rows in view", () => {
     await waitFor(() => {
       expect(box().scrollTop).toBeGreaterThan(1500);
     });
-    // The thirty-seventh, where the first rows' mean height of 40 pixels put the top, six rows
-    // below the thirty measured
-    expect(rowAtTop()).toMatch(/^Gadget g36/);
+    // The thirty-sixth, where the first rows' mean height of 41 pixels put the top, nineteen rows
+    // below the sixteen measured
+    expect(rowAtTop()).toMatch(/^Gadget g35/);
   });
 
   it("measures rows again when they change height without being drawn again", async () => {

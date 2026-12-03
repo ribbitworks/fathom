@@ -77,13 +77,14 @@ const furthest = (scroller: HTMLElement) =>
 const sameSpan = (first: Span, second: Span) =>
   first.start === second.start && first.end === second.end;
 
-// Before the table is laid out: as many rows as the window could hold, from the first.
+// A row's height for the first drawing, taken as tall so that few more are drawn than fit. Where too
+// few are, the rest are drawn before any show.
+const firstRowHeight = 50;
+
+// Before the table is laid out: as many rows as the window might hold, from the first.
 const firstSpan = (count: number): Span => ({
   start: 0,
-  end: Math.min(
-    count,
-    Math.ceil(window.innerHeight / estimatedRowHeight) + rowOverscan,
-  ),
+  end: Math.min(count, Math.ceil(window.innerHeight / firstRowHeight)),
 });
 
 // The rows drawn in order, with the room of those between them that are not.
@@ -126,6 +127,7 @@ export function RowsInView({
   activeRow,
   held,
   draw,
+  onShown,
 }: {
   // The table's scrolling box, and the box once drawn, which measures the rows once it is.
   scrollRef: RefObject<HTMLDivElement | null>;
@@ -141,6 +143,8 @@ export function RowsInView({
   held: readonly (number | undefined)[];
   // Draws the rows given, by index, each as its lines.
   draw: (items: readonly number[]) => ReactNode[][];
+  // Told the lines drawn once they are on screen.
+  onShown: (lines: readonly ReactNode[][]) => void;
 }) {
   const count = keys.length;
   const [sizes, setSizes] = useState<ReadonlyMap<string, number>>(
@@ -169,7 +173,12 @@ export function RowsInView({
     shown,
     [activeOutside, ...held].filter((row) => row !== undefined),
   );
-  const lines = draw(pieces.flatMap(({ item }) => item ?? []));
+  // Drawn again only as the table is, or as other rows come into view, not as heights are measured.
+  const items = String(pieces.flatMap(({ item }) => item ?? []));
+  const lines = useMemo(
+    () => draw(items === "" ? [] : items.split(",").map(Number)),
+    [draw, items],
+  );
   const body = withGaps(pieces, lines, columns);
 
   // What the rows in view are found from outside a drawing, as last drawn.
@@ -205,6 +214,10 @@ export function RowsInView({
   const measuredAgain = useCallback((changed: [string, number][]) => {
     setSizes((before) => new Map([...before, ...changed]));
   }, []);
+
+  useLayoutEffect(() => {
+    onShown(lines);
+  }, [onShown, lines]);
 
   useLayoutEffect(() => {
     latest.current = { offsets, count };

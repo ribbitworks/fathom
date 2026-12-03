@@ -16,6 +16,7 @@ let drawings = 0;
 
 // A new row has no record, so isn't counted: the table draws it every time.
 const counting = (reuse: RowReuse): RowReuse => ({
+  ...reuse,
   draw: (sources, rows, keyOf, reusable, editingRow, drawRow, drawing) =>
     reuse.draw(
       sources,

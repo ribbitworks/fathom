@@ -407,9 +407,7 @@ describe("a person's details", () => {
     renderApp("/people?open=E3");
     await panel("Uma Fictional");
     expect(within(row("Team name")).getByText("None")).toBeDefined();
-    expect(
-      row("Team name").querySelector(".mantine-ColorSwatch-root"),
-    ).toBeNull();
+    expect(row("Team name").querySelector("[data-colour]")).toBeNull();
   });
 
   it("says so when it cannot load, and tries again", async () => {
@@ -596,9 +594,7 @@ describe("a person's details", () => {
     answers();
     renderApp("/people?open=E1");
     await panel("Robin Fictional");
-    expect(
-      row("Team name").querySelector(".mantine-ColorSwatch-root"),
-    ).not.toBeNull();
+    expect(row("Team name").querySelector("[data-colour]")).not.toBeNull();
   });
 
   it("puts focus on the person's name when it opens, and back on their Name cell when it closes on People", async () => {

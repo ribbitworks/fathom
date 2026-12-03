@@ -4,7 +4,7 @@
 // read out on its own. It is square, with rounded corners, so it is never taken for a mark's dot,
 // which is round.
 
-import { ColorSwatch } from "@mantine/core";
+import { rem } from "@mantine/core";
 import type { CSSProperties, ReactNode } from "react";
 import { colourVariable } from "./colours.ts";
 import marks from "./status-mark.module.css";
@@ -32,16 +32,19 @@ export const Swatch = ({
   // Alone where its place centres it, such as a menu item's icon, with no text to be centred on.
   alone?: boolean;
 }) => {
+  // Grows with the browser's text size, as the text beside it does.
+  const side = rem(size);
   const swatch = (
-    <ColorSwatch
-      component="span"
-      color={shown ?? colourVariable(colour, "filled")}
-      size={size}
-      radius={swatchRadius(size)}
-      withShadow={false}
-      display="inline-block"
+    <span
       data-colour={colour}
-      {...(alone ? { "aria-hidden": true } : {})}
+      className={marks.swatch}
+      style={{
+        width: side,
+        height: side,
+        borderRadius: rem(swatchRadius(size)),
+        backgroundColor: shown ?? colourVariable(colour, "filled"),
+      }}
+      aria-hidden={alone || undefined}
     />
   );
   if (alone) return swatch;
@@ -49,7 +52,7 @@ export const Swatch = ({
     // Centred on its text's capitals, as every mark is.
     <span
       className={[marks.swatchPlace, marks.swatchSpaced].join(" ")}
-      style={{ "--mark-size": `${String(size)}px` } as CSSProperties}
+      style={{ "--mark-size": side } as CSSProperties}
       aria-hidden
     >
       {swatch}

@@ -7,7 +7,7 @@
 import { renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { useRowReuse } from "./grid-row-reuse.ts";
+import { type RowReuse, useRowReuse } from "./grid-row-reuse.ts";
 
 const rows = ["a", "b", "c"];
 const always = () => true;
@@ -33,11 +33,20 @@ const menuOn = (key: string) => ({
   menuFor: { key, place: "end" },
 });
 
-// The table's row reuse, as a table given this state of its edit and menu holds it.
-const rowsDrawn = (state: object = noEdit) =>
-  renderHook(({ given }: { given: object }) => useRowReuse(given).rowReuse, {
-    initialProps: { given: state },
-  });
+// The table's row reuse, as a table given this state of its edit and menu holds it, with a drawing
+// put on screen.
+function rowsDrawn(state: object = noEdit) {
+  const { result, rerender } = renderHook(
+    ({ given }: { given: object }) => useRowReuse(given).rowReuse,
+    { initialProps: { given: state } },
+  );
+  const draw: RowReuse["draw"] = (...given) => {
+    const lines = result.current.draw(...given);
+    result.current.onShown(lines);
+    return lines;
+  };
+  return { result, rerender, draw };
+}
 
 interface Drawing {
   state: object;
@@ -49,12 +58,9 @@ interface Drawing {
 // The table's rows drawn once as first given, then again as each next one is, returning the rows
 // drawn again each time.
 function drawnAgain(first: Drawing, ...next: Drawing[]) {
-  const { result, rerender } = renderHook(
-    ({ given }: { given: object }) => useRowReuse(given).rowReuse,
-    { initialProps: { given: first.state } },
-  );
+  const { draw, rerender } = rowsDrawn(first.state);
   // Each row stands for the record of its own name.
-  result.current.draw(
+  draw(
     first.sources ?? props,
     rows,
     String,
@@ -67,15 +73,9 @@ function drawnAgain(first: Drawing, ...next: Drawing[]) {
     ({ state, editingRow, sources = props, reusable = always }) => {
       rerender({ given: state });
       const again = drawing();
-      result.current.draw(
-        sources,
-        rows,
-        String,
-        reusable,
-        editingRow,
-        again.draw,
-        { idOf: String },
-      );
+      draw(sources, rows, String, reusable, editingRow, again.draw, {
+        idOf: String,
+      });
       return again.drawn;
     },
   );
@@ -194,45 +194,27 @@ describe("reusing the drawn rows", () => {
 
   it("draws only the rows given, keeping those left out for scrolling back to them", () => {
     // Given the first two rows drawn, as those in view
-    const { result, rerender } = rowsDrawn();
+    const { draw, rerender } = rowsDrawn();
     const first = drawing();
-    const before = result.current.draw(
-      props,
-      rows,
-      String,
-      always,
-      undefined,
-      first.draw,
-      { items: [0, 1] },
-    );
+    const before = draw(props, rows, String, always, undefined, first.draw, {
+      items: [0, 1],
+    });
     expect(first.drawn).toEqual(["a", "b"]);
     // When the table scrolls to the third alone
     rerender({ given: noEdit });
     const scrolled = drawing();
-    const third = result.current.draw(
-      props,
-      rows,
-      String,
-      always,
-      undefined,
-      scrolled.draw,
-      { items: [2] },
-    );
+    const third = draw(props, rows, String, always, undefined, scrolled.draw, {
+      items: [2],
+    });
     // Then only it is drawn
     expect(scrolled.drawn).toEqual(["c"]);
     expect(third).toHaveLength(1);
     // And scrolling back draws none, giving the first two as drawn before
     rerender({ given: noEdit });
     const back = drawing();
-    const after = result.current.draw(
-      props,
-      rows,
-      String,
-      always,
-      undefined,
-      back.draw,
-      { items: [0, 1] },
-    );
+    const after = draw(props, rows, String, always, undefined, back.draw, {
+      items: [0, 1],
+    });
     expect(back.drawn).toEqual([]);
     expect(after[0]).toBe(before[0]);
     expect(after[1]).toBe(before[1]);
@@ -240,22 +222,14 @@ describe("reusing the drawn rows", () => {
 
   it("draws every row in view again when the page draws the table again", () => {
     // Given the first two rows drawn, as those in view
-    const { result, rerender } = rowsDrawn();
-    result.current.draw(
-      props,
-      rows,
-      String,
-      always,
-      undefined,
-      drawing().draw,
-      {
-        items: [0, 1],
-      },
-    );
+    const { draw, rerender } = rowsDrawn();
+    draw(props, rows, String, always, undefined, drawing().draw, {
+      items: [0, 1],
+    });
     // When the page draws the table again, with the same rows in view
     rerender({ given: noEdit });
     const again = drawing();
-    result.current.draw(props, rows, String, always, undefined, again.draw, {
+    draw(props, rows, String, always, undefined, again.draw, {
       items: [0, 1],
     });
     // Then both are drawn again, as with every row drawn
@@ -264,23 +238,17 @@ describe("reusing the drawn rows", () => {
 
   it("draws again a row whose menu closed while it was left out, once scrolled back to", () => {
     // Given every row drawn while the third row's menu is open
-    const { result, rerender } = rowsDrawn(menuOn("c"));
-    result.current.draw(props, rows, String, always, undefined, drawing().draw);
+    const { draw, rerender } = rowsDrawn(menuOn("c"));
+    draw(props, rows, String, always, undefined, drawing().draw);
     // When its menu closes while only the first row is drawn
     rerender({ given: noEdit });
-    result.current.draw(
-      props,
-      rows,
-      String,
-      always,
-      undefined,
-      drawing().draw,
-      { items: [0] },
-    );
+    draw(props, rows, String, always, undefined, drawing().draw, {
+      items: [0],
+    });
     // Then scrolling back to it draws it again, but not the second
     rerender({ given: noEdit });
     const back = drawing();
-    result.current.draw(props, rows, String, always, undefined, back.draw, {
+    draw(props, rows, String, always, undefined, back.draw, {
       items: [1, 2],
     });
     expect(back.drawn).toEqual(["c"]);
@@ -288,27 +256,42 @@ describe("reusing the drawn rows", () => {
 
   it("draws again the rows whose row index heard changes", () => {
     // Given every row drawn with its row index
-    const { result, rerender } = rowsDrawn();
-    result.current.draw(
-      props,
-      rows,
-      String,
-      always,
-      undefined,
-      drawing().draw,
-      {
-        ariaStarts: [2, 3, 4],
-        items: [0, 1, 2],
-      },
-    );
+    const { draw, rerender } = rowsDrawn();
+    draw(props, rows, String, always, undefined, drawing().draw, {
+      ariaStarts: [2, 3, 4],
+      items: [0, 1, 2],
+    });
     // When the table scrolls to the first two, a heading now before the second
     rerender({ given: noEdit });
     const again = drawing();
-    result.current.draw(props, rows, String, always, undefined, again.draw, {
+    draw(props, rows, String, always, undefined, again.draw, {
       ariaStarts: [2, 4, 5],
       items: [0, 1],
     });
     // Then the second is drawn again, not the first
     expect(again.drawn).toEqual(["b"]);
+  });
+
+  it("reuses the rows of the drawing on screen, not of one made after it", () => {
+    // Given the rows drawn twice, the first put on screen
+    const { result, rerender } = rowsDrawn();
+    const draw = (editingRow?: number) =>
+      result.current.draw(
+        props,
+        rows,
+        String,
+        always,
+        editingRow,
+        drawing().draw,
+      );
+    const shown = draw();
+    draw();
+    result.current.onShown(shown);
+    // When an edit starts in the second row
+    rerender({ given: editIn("b") });
+    const again = draw(1);
+    // Then the others are those on screen
+    expect(again[0]).toBe(shown[0]);
+    expect(again[2]).toBe(shown[2]);
   });
 });

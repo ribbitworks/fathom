@@ -3,9 +3,14 @@
 // The parts of the shared table's cells its rows are drawn with: a cell reached by Tab, a new row's
 // mark and problem, and a first value cut short under a refusal.
 
-import { Table, type TableTdProps } from "@mantine/core";
-import { type ReactNode, useSyncExternalStore } from "react";
+import { Table } from "@mantine/core";
+import {
+  type ComponentProps,
+  type ReactNode,
+  useSyncExternalStore,
+} from "react";
 import type { Place, PlaceStore } from "./grid-places.ts";
+import { tableCellClass } from "./mantine-classes.ts";
 import classes from "./pages.module.css";
 
 // An empty value's stand-in, unless a warning in its place says the same, so the words show once.
@@ -19,19 +24,30 @@ export const EmptyCell = () => (
   <Table.Td aria-hidden="true" className={classes.emptyColumn} />
 );
 
-// A record's cell, reached by Tab while it is the one selected.
+// A record's cell, reached by Tab while it is the one selected. It's a plain cell in the table's own
+// style, since a table draws a thousand, and Mantine's component for each takes longer to draw.
 export function SelectableCell({
   activeAt,
   isSelectedAt,
+  columnBorders,
+  className,
   ...cell
-}: TableTdProps & {
+}: ComponentProps<"td"> & {
+  columnBorders: boolean;
   activeAt: PlaceStore;
   isSelectedAt: (place: Place | undefined) => boolean;
 }) {
   const selected = useSyncExternalStore(activeAt.subscribe, () =>
     isSelectedAt(activeAt.get()),
   );
-  return <Table.Td {...cell} tabIndex={selected ? 0 : -1} />;
+  return (
+    <td
+      {...cell}
+      data-with-column-border={columnBorders || undefined}
+      className={[tableCellClass, className].join(" ")}
+      tabIndex={selected ? 0 : -1}
+    />
+  );
 }
 
 // What the mark of a new row being filled in says, until its record is added: that it is new, and
