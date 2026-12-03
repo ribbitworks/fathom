@@ -159,13 +159,32 @@ describe("a private change over the published draft", () => {
   });
 
   it.each([
+    ["was discarded", undefined],
+    ["became a removal", { ...published, action: "deleted", fields: {} }],
+  ] as const)(
+    "keeps only its own fields once the published draft it was made over %s",
+    (_, under) => {
+      expect(
+        withOwnFields(
+          under,
+          row(
+            "changed",
+            { name: "Fictional Copied", lead: "p1" },
+            { lead: "p2" },
+          ),
+        )?.fields,
+      ).toEqual({ lead: "p1" });
+    },
+  );
+
+  it.each([
     ["names no field of its own", published, row("changed", { name: "A" }, {})],
-    [
-      "has no published draft under it",
-      undefined,
-      row("changed", { name: "A" }, { name: null }),
-    ],
     ["removes the record", published, row("deleted", {}, { name: "B" })],
+    [
+      "adds a record no published draft does now",
+      undefined,
+      row("created", { name: "A", lead: "p1" }, { name: "B" }),
+    ],
   ])("holds the whole draft when it %s", (_, under, change) => {
     expect(withOwnFields(under, change)?.fields).toEqual(change.fields);
   });

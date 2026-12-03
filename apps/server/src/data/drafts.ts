@@ -242,9 +242,13 @@ export const anyonesDrafts = (editor: string | undefined): AnyonesDrafts => ({
 // Who the drafts are read for: an editor, nobody for the published drafts alone, or anyone.
 export type DraftsSeenBy = string | undefined | AnyonesDrafts;
 
-// The action of the published draft a private change stands over: a change where there is none, as
-// once it's discarded, since the private one then stands over the live record.
-const publishedAction = sql`coalesce((SELECT ${drafts.action} FROM ${drafts} WHERE ${drafts.recordType} = ${privateChanges.recordType} AND ${drafts.recordId} = ${privateChanges.recordId}), 'changed')`;
+// Whether a private change holds its whole draft over a published one, or none, as withOwnFields
+// has it.
+const holdsWhole = sql`(${privateChanges.startedFrom} = '{}'::jsonb OR (${privateChanges.action} <> 'changed' AND ${privateChanges.action} IS DISTINCT FROM (SELECT ${drafts.action} FROM ${drafts} WHERE ${drafts.recordType} = ${privateChanges.recordType} AND ${drafts.recordId} = ${privateChanges.recordId})))`;
+
+// Whether a private change stands in for the whole published draft of its record, beside it in the
+// query: with no field of its own, or of another action.
+const hidesPublished = sql`(${privateChanges.startedFrom} = '{}'::jsonb OR ${privateChanges.action} IS DISTINCT FROM ${drafts.action})`;
 
 // Rows of either table as an editor sees them in the field given, or in the whole record without
 // one, as reads put a private change over the published draft: a published draft unless the
@@ -256,19 +260,16 @@ export function asSeenBy(
   field?: string,
 ): SQL | undefined {
   if (typeof editor === "object") return anyonesRows(table, editor.anyoneOver);
-  const whole = (own: typeof privateChanges, action: SQL) =>
+  const holding = (whole: SQL) =>
     field === undefined
       ? sql`true`
-      : sql`(${own.startedFrom} = '{}'::jsonb OR ${own.startedFrom} ? ${field} OR ${own.action} IS DISTINCT FROM ${action})`;
+      : sql`(${privateChanges.startedFrom} ? ${field} OR ${whole})`;
   if (table === privateChanges) {
     if (editor === undefined) return sql`false`;
-    return and(
-      eq(privateChanges.userId, editor),
-      whole(privateChanges, publishedAction),
-    );
+    return and(eq(privateChanges.userId, editor), holding(holdsWhole));
   }
   if (editor === undefined) return undefined;
-  return sql`NOT EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId} AND ${whole(privateChanges, sql`${drafts.action}`)})`;
+  return sql`NOT EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId} AND ${holding(hidesPublished)})`;
 }
 
 // Rows of either table as AnyonesDrafts reads them.
@@ -281,16 +282,15 @@ const anyonesRows = (
     : sql`NOT EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId})`;
 
 // The fields a private change holds as its maker sees them: all of them where it holds the whole
-// draft, with no own fields or another action than the published draft's, otherwise its own alone,
-// since the rest are copies of the published draft taken when it was made.
-export const ownFieldsSeen: SQL = sql`CASE WHEN ${privateChanges.startedFrom} = '{}'::jsonb OR ${privateChanges.action} IS DISTINCT FROM ${publishedAction} THEN ${privateChanges.fields} ELSE (SELECT coalesce(jsonb_object_agg(own.key, own.value), '{}'::jsonb) FROM jsonb_each(${privateChanges.fields}) AS own WHERE ${privateChanges.startedFrom} ? own.key) END`;
+// draft, otherwise its own alone, since the rest are copies of the published draft taken when it was made.
+export const ownFieldsSeen: SQL = sql`CASE WHEN ${holdsWhole} THEN ${privateChanges.fields} ELSE (SELECT coalesce(jsonb_object_agg(own.key, own.value), '{}'::jsonb) FROM jsonb_each(${privateChanges.fields}) AS own WHERE ${privateChanges.startedFrom} ? own.key) END`;
 
 // The fields of a published draft an editor still sees: none where their own private change holds
 // the whole draft, otherwise those their change doesn't hold; every field with no editor.
 export const publishedFieldsSeen = (editor: string | undefined): SQL =>
   editor === undefined
     ? sql`${drafts.fields}`
-    : sql`CASE WHEN EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId} AND (${privateChanges.startedFrom} = '{}'::jsonb OR ${privateChanges.action} IS DISTINCT FROM ${drafts.action})) THEN '{}'::jsonb ELSE ${drafts.fields} - coalesce((SELECT array_agg(own.field) FROM ${privateChanges}, jsonb_object_keys(${privateChanges.startedFrom}) AS own(field) WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId}), '{}'::text[]) END`;
+    : sql`CASE WHEN EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId} AND ${hidesPublished}) THEN '{}'::jsonb ELSE ${drafts.fields} - coalesce((SELECT array_agg(own.field) FROM ${privateChanges}, jsonb_object_keys(${privateChanges.startedFrom}) AS own(field) WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId}), '{}'::text[]) END`;
 
 // The drafts of the people given, or of everyone, by person.
 export const readPersonDrafts = (
@@ -496,10 +496,15 @@ async function keepUnpublished(
   const [kept] = await transaction.select().from(privateChanges).where(editors);
   // A change kept from before own fields were recorded holds its whole draft, so what its maker saw
   // is taken as the published draft, and every field they changed from it becomes theirs.
+  // A change to a record drafted to be added is one to the live record once that is approved.
+  const approved = kept?.action === "created" && draft?.action === "changed";
   const seen =
     kept === undefined || Object.keys(kept.startedFrom).length === 0
       ? published
-      : withOwnFields(published, kept);
+      : withOwnFields(
+          published,
+          approved ? { ...kept, action: "changed" } : kept,
+        );
   const values = {
     action: row.action,
     fields: row.fields,

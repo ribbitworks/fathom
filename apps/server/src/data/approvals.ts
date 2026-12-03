@@ -115,6 +115,7 @@ import {
   publishedDraftsOf,
   readPrivateBefore,
 } from "./private-gone.ts";
+import { keepPutBack } from "./private-put-back.ts";
 
 const noDraft = "One of these people has no draft; refresh to see the latest";
 
@@ -518,6 +519,7 @@ export async function approveDrafts(
         made,
         "approval",
       );
+      await keepPutBack(transaction, made);
       // An approval that removes a record leaves everyone's private changes to it nothing to change,
       // withdrawn after it, so each maker's history reads the removal, then the withdrawal.
       await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore);

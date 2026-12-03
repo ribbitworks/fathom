@@ -3,9 +3,9 @@
 // The check on publishing private changes: the fields someone else changed since a user's private
 // change began, or the whole record one of them removed. Part of the data access layer.
 
-import { fieldOfValue } from "@fathom/db";
 import { type DraftKind, isDraftKind, type RecordType } from "@fathom/shared";
 import {
+  emptied,
   type Draft,
   drafted,
   type Recorded,
@@ -136,9 +136,9 @@ function valueIn(
 
 // Values alike as stored, an empty list as nothing, as a person's cleared column is.
 const alike = (first: unknown, second: unknown) => {
-  const emptied = (value: unknown) =>
+  const orNothing = (value: unknown) =>
     Array.isArray(value) && value.length === 0 ? null : value;
-  return same(emptied(first), emptied(second));
+  return same(orNothing(first), orNothing(second));
 };
 
 // A change that names no field of its own, such as a record its maker adds or a change from before
@@ -205,7 +205,7 @@ export function overApproved(row: Row, seen: Seen): Row {
         field,
         // The field is one of the change's own, named just above.
         // eslint-disable-next-line security/detect-object-injection
-        row.fields[field] ?? (fieldOfValue(field) === null ? null : []),
+        row.fields[field] ?? emptied(field),
       ]),
     );
     return { ...row, action: "changed", fields };
