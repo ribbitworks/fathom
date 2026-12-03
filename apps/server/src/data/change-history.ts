@@ -217,7 +217,7 @@ async function namedRows(
   // Readers who do not see start and end dates see nobody who has not started or has left, as People
   // hides them: neither a person's own changes, nor records about them, nor a hire's manager or
   // filler, a team's lead, or a project's or proposal's owner naming them, an owner only while not
-  // yet started, as the plan names one who has left as retired.
+  // yet started.
   const seesPersonal = seesEmployment(actor);
   const today = await readToday(database);
   const hidden: Unseen = seesPersonal

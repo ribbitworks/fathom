@@ -94,7 +94,8 @@ export function linkableRecords(
 }
 
 // The records the plan's Record columns may link to: its features, and people by name, as owners are
-// offered, which every reader of the plan is sent.
+// offered. Those who have left are sent only where the reader's plan names them, or to a role that sees
+// end dates.
 export const planLinkable = (
   choices: Pick<TableChoices, "features" | "people">,
 ): LinkableRecords => ({
