@@ -31,12 +31,7 @@ import { ForbiddenError } from "../errors.ts";
 import { kindsWhere, listedKinds, makerKinds } from "./change-set-kinds.ts";
 import type { Draft } from "./draft-records.ts";
 import { closedByGone } from "./gone-sets.ts";
-import {
-  madeInOrder,
-  publishedInOrder,
-  timesOf,
-  whenPublished,
-} from "./history-order.ts";
+import { publishedInOrder, timesOf, whenPublished } from "./history-order.ts";
 
 const discardRefusal = "Only someone who changed this draft can discard it.";
 
@@ -195,8 +190,7 @@ async function draftHistory(
         or(eq(changes.draft, true), inArray(changeSets.kind, resetting)),
         or(eq(changeSets.private, false), openChangeSets(viewer.user.id)),
       ),
-    )
-    .orderBy(...madeInOrder);
+    );
   return inCountedOrder(rows, makerKinds).filter(
     (row) => !row.unpublished || own.has(row.recordId),
   );
@@ -335,8 +329,7 @@ export async function refuseOwnDrafts(
               inArray(changeSets.kind, resetting),
             ),
           ),
-        )
-        .orderBy(...madeInOrder);
+        );
       if (
         draftsChangedBy(
           inCountedOrder(rows, makerKinds),
