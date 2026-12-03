@@ -3,7 +3,7 @@
 // Changing the values of a record in a details panel, or of one being added there, as its table's
 // cells do.
 
-import type { Typing } from "@fathom/shared";
+import { capitalized, type Typing } from "@fathom/shared";
 import { Checkbox, Group, Text } from "@mantine/core";
 import {
   type ComponentProps,
@@ -219,9 +219,10 @@ function TextEditor({
           ? undefined
           : {
               unit: unit.key,
-              units: units.map(({ key, label }) => ({
+              // Their labels are the column menu's, too long to leave the number room.
+              units: units.map(({ key, name }) => ({
                 value: key,
-                label,
+                label: capitalized(name),
               })),
               onUnit,
             }
