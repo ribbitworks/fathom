@@ -42,8 +42,7 @@ function soon(
       requestAnimationFrame(attempt);
     } else {
       done();
-      // Focus put elsewhere since, such as on the button a removed record's dialog was opened from,
-      // stays there.
+      // Focus put elsewhere since stays there.
       const left = [from, document.body].includes(document.activeElement);
       const instead = movedOn || !left ? undefined : otherwise?.();
       if (instead !== undefined) act(instead);
