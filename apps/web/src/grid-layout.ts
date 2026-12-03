@@ -189,6 +189,7 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
   const panelRef = useRef<HTMLDivElement>(null);
   const widths = useColumnWidths({
     panelRef,
+    columns,
     view,
     onView,
     measured,

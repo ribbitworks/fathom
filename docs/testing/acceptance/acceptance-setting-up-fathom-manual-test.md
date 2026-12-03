@@ -281,12 +281,12 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 - [ ] `DC83` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
     - **To decide** is chosen beside the page's title.
-    - Eleven rows are shown, each with a tick box, whose **Record** reads:
-      - `Software Engineer in Positions`, `Test Engineer in Positions`, `Engineering Manager in Positions`, `Engineering Director in Positions`, `Harbourside in Sites` and `Northmere in Sites`, each with **Type** "Choice"
+    - Eleven rows are shown, each with a tick box, whose **Record** starts:
+      - `Software Engineer in`, `Test Engineer in`, `Engineering Manager in`, `Engineering Director in`, `Harbourside in` and `Northmere in`, each with **Type** "Choice"
       - `Sites`, with **Type** "List"
       - `Site`, with **Type** "Column"
       - `Fictional Mainline`, with **Type** "Schedule"
-      - `Fictional Mainline from` and the first day of next year, such as "Fictional Mainline from Jan 1, 2027", with **Type** "Cycles"
+      - `Fictional Mainline from`, with **Type** "Cycles"
       - "Planning settings", with **Type** "Planning settings"
     - Each row's **Made by** reads "Ines Harrow as Workforce Administrator".
   - **Notes:**

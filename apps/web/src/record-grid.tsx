@@ -253,13 +253,18 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                   rowControls.controlsRoom,
                   ticks === undefined ? "" : classes.tickingTable,
                   withActions ? "" : classes.endsEmpty,
+                  sizes.columns.at(-1)?.style.width === "auto"
+                    ? classes.roomAtEnd
+                    : "",
                 ].join(" ")}
                 layout="fixed"
                 style={sizes.table}
                 withColumnBorders={columnBorders}
                 tabularNums
               >
-                <colgroup>
+                {/* Made again once a width is set, since a drag changes the columns in place, which
+                    React, writing only what it last drew differently, would leave as they are. */}
+                <colgroup key={JSON.stringify(view.widths)}>
                   {sizes.columns.map(({ id, key, style }) => (
                     <col
                       key={id}

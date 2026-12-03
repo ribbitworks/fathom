@@ -288,7 +288,7 @@ Proved by automated tests in `apps/server/src/accounts-administering.test.ts` an
   - **Expected:** A notification says "Deactivated the account for Superuser."
   - **Notes:**
 
-- [ ] `916F` Select the details button at the right of the **Name** cell of "Fathom Administrator".
+- [ ] `916F` Select the details button at the right of the **Name** cell in the row whose **Email address** is `fathom.administrator@fathom.test`.
   - **Expected:**
     - The account's side panel opens, headed "Fathom Administrator", followed by a grey "This account" box
     - Under the **Details** section, the buttons are **Edit…** and **Deactivate…**, with no **Reset password…**

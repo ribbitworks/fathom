@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-01"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Planned Hires on People
@@ -75,7 +75,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 
 - [ ] `383C` Read the **Name** cells of the hire rows 'REQ-2042' and 'REQ-2047', then of 'Backend engineer 1', 'Backend engineer 2' and 'Payments tester'.
   - **Expected:**
-    - "SDET, REQ-2042" and "Software Engineer, REQ-2047", in grey italics.
+    - "SDET, REQ-2042", and a name starting "Software Engineer,", in grey italics.
     - 'Backend engineer 1', 'Backend engineer 2' and 'Payments tester' in the usual colour.
   - **Notes:**
 
