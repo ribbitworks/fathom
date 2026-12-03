@@ -16,11 +16,9 @@ import {
   Anchor,
   Button,
   Checkbox,
-  CopyButton,
   Group,
   Loader,
   Modal,
-  PasswordInput,
   Radio,
   Stack,
   Text,
@@ -43,6 +41,12 @@ import {
 } from "./accounts.ts";
 import { CountedField } from "./counted-field.tsx";
 import { DialogActions, useDialogState } from "./dialog-actions.tsx";
+import {
+  passwordQuestion,
+  useDiscardQuestion,
+  useEscapeLeaves,
+} from "./discard-question.tsx";
+import { GeneratedPassword } from "./generated-password.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { rolesQuery } from "./roles.ts";
 import { PageHeader } from "./page-header.tsx";
@@ -82,7 +86,13 @@ type Dialog =
       accounts: readonly Account[];
     }
   | { kind: "password"; account: Account }
-  | { kind: "generated"; account: Account; password: string; notice: string }
+  | {
+      kind: "generated";
+      account: Account;
+      password: string;
+      notice: string;
+      copied: boolean;
+    }
   | { kind: "active"; account: Account; own: boolean };
 
 // What a dialog reports: when it is done, with a notice for the page, when it is busy saving, and
@@ -302,6 +312,7 @@ function CreateAccount({
                 account,
                 password,
                 notice: `Created the account for ${account.name}.`,
+                copied: false,
               });
             },
           });
@@ -415,6 +426,7 @@ function ResetPassword({
               account,
               password,
               notice: `Reset the password for ${account.name}.`,
+              copied: false,
             });
           },
         });
@@ -434,55 +446,6 @@ function ResetPassword({
         />
       </Stack>
     </form>
-  );
-}
-
-// The password Fathom generated, shown this once, hidden until asked for, with a button to copy it
-// either way. It is plain grey text rather than a field, since it cannot be changed.
-function GeneratedPassword({
-  account,
-  password,
-  notice,
-  onDone,
-}: DialogProps & { account: Account; password: string; notice: string }) {
-  return (
-    <Stack>
-      <Text size="sm">
-        This password is shown only once. {account.name} must change it at the
-        next sign-in.
-      </Text>
-      <Group gap="xs" wrap="nowrap">
-        <PasswordInput
-          aria-label="Password"
-          value={password}
-          readOnly
-          variant="filled"
-          flex={1}
-          classNames={{ innerInput: classes.generatedPassword }}
-          visibilityToggleFocusable
-          visibilityToggleButtonProps={{ "aria-label": "Show password" }}
-          onFocus={(event) => {
-            event.currentTarget.select();
-          }}
-        />
-        <CopyButton value={password}>
-          {({ copied, copy }) => (
-            <Button variant="default" onClick={copy}>
-              {copied ? "Copied" : "Copy"}
-            </Button>
-          )}
-        </CopyButton>
-      </Group>
-      <Group justify="flex-end">
-        <Button
-          onClick={() => {
-            onDone(notice);
-          }}
-        >
-          Done
-        </Button>
-      </Group>
-    </Stack>
   );
 }
 
@@ -574,10 +537,15 @@ function DialogContent({ dialog, ...props }: DialogProps & { dialog: Dialog }) {
     case "generated":
       return (
         <GeneratedPassword
-          account={dialog.account}
+          name={dialog.account.name}
           password={dialog.password}
-          notice={dialog.notice}
-          {...props}
+          copied={dialog.copied}
+          onCopied={() => {
+            props.onOpen({ ...dialog, copied: true });
+          }}
+          onDone={() => {
+            props.onDone(dialog.notice);
+          }}
         />
       );
     case "active":
@@ -643,6 +611,16 @@ export function AccountsPage({
     if (done !== undefined) notifySuccess(done);
     closeDialog();
   };
+  const question = useDiscardQuestion();
+  const leave = () => {
+    const uncopied = dialog?.kind === "generated" && !dialog.copied;
+    question.ask(uncopied ? passwordQuestion : undefined, close);
+  };
+  const onEscape = useEscapeLeaves({
+    leave,
+    busy,
+    opened: opened && !question.asking,
+  });
   const all = accounts.data ?? [];
   const actionsFor = (account: Account): AccountAction[] => {
     const own = account.id === user.id;
@@ -781,16 +759,14 @@ export function AccountsPage({
         size={
           dialog?.kind === "create" || dialog?.kind === "edit" ? "lg" : "md"
         }
-        onClose={() => {
-          close();
-        }}
-        // A generated password is not lost to a stray click, and is forgotten once its dialog has
-        // closed.
+        onClose={leave}
+        // A generated password is forgotten once its dialog has closed.
         onExitTransitionEnd={() => {
           if (dialog?.kind === "generated") forget();
         }}
-        closeOnEscape={!busy}
-        closeOnClickOutside={!busy && dialog?.kind !== "generated"}
+        closeOnEscape={false}
+        onKeyDown={onEscape}
+        closeOnClickOutside={!busy}
         withCloseButton={!busy}
         title={dialog && dialogTitle(dialog)}
       >
@@ -803,6 +779,7 @@ export function AccountsPage({
           />
         )}
       </Modal>
+      {question.dialog}
     </Stack>
   );
 }

@@ -4,7 +4,13 @@
 // simulated: names, email addresses and roles, passwords reset and shown once, deactivating and
 // reactivating, the server's refusals, and what follows a change.
 
-import { screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { notAllowedMessage } from "./api.ts";
@@ -98,30 +104,96 @@ describe("creating an account", () => {
     );
   });
 
-  it("keeps the password shown when the page behind it is clicked, and forgets it once closed", async () => {
-    serverAnswers({
-      "GET /api/session": manager,
-      "GET /api/roles": roleList,
-      "GET /api/accounts": accountList,
-      "POST /api/accounts/10000000-0000-4000-8000-000000000002/password": () =>
-        Response.json({ password: generated }),
-    });
-    renderApp("/accounts");
-    await openAction("Fictional Planner", "Reset password");
-    const reset = await screen.findByRole("dialog");
-    await userEvent.click(
-      within(reset).getByRole("button", { name: "Reset password" }),
+  describe("a generated password", () => {
+    const passwordShown = async () => {
+      serverAnswers({
+        "GET /api/session": manager,
+        "GET /api/roles": roleList,
+        "GET /api/accounts": accountList,
+        "POST /api/accounts/10000000-0000-4000-8000-000000000002/password":
+          () => Response.json({ password: generated }),
+      });
+      renderApp("/accounts");
+      await openAction("Fictional Planner", "Reset password");
+      await userEvent.click(
+        within(await screen.findByRole("dialog")).getByRole("button", {
+          name: "Reset password",
+        }),
+      );
+      return screen.findByRole("dialog", {
+        name: "Password for Fictional Planner",
+      });
+    };
+    const question = () =>
+      screen.findByRole("dialog", { name: "Discard the generated password?" });
+
+    it.each([
+      ["Esc", () => userEvent.keyboard("{Escape}")],
+      [
+        "the close button",
+        (dialog: HTMLElement) =>
+          userEvent.click(
+            within(dialog).getByRole("button", { name: "Close dialog" }),
+          ),
+      ],
+    ])(
+      "asks before %s closes it uncopied, and forgets it once discarded",
+      async (_, leave) => {
+        const dialog = await passwordShown();
+
+        await leave(dialog);
+        await userEvent.click(
+          within(await question()).getByRole("button", { name: "Keep open" }),
+        );
+        await waitFor(() => {
+          expect(screen.getAllByRole("dialog")).toEqual([dialog]);
+        });
+        expect(screen.getByDisplayValue(generated)).toBeDefined();
+
+        await leave(dialog);
+        await userEvent.click(
+          within(await question()).getByRole("button", { name: "Discard" }),
+        );
+        await waitFor(() => {
+          expect(screen.queryByRole("dialog")).toBeNull();
+        });
+        expect(screen.queryByDisplayValue(generated)).toBeNull();
+      },
     );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Password for Fictional Planner",
+
+    it("counts one copied by hand, which a browser allows only once it's shown", async () => {
+      const dialog = await passwordShown();
+      const password = within(dialog).getByDisplayValue(generated);
+      fireEvent.copy(password);
+      await userEvent.keyboard("{Escape}");
+      await userEvent.click(
+        within(await question()).getByRole("button", { name: "Keep open" }),
+      );
+      await waitFor(() => {
+        expect(screen.getAllByRole("dialog")).toEqual([dialog]);
+      });
+
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Show password" }),
+      );
+      fireEvent.copy(password);
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).toBeNull();
+      });
     });
-    await userEvent.click(document.body);
-    expect(screen.getByRole("dialog")).toBe(dialog);
-    await userEvent.keyboard("{Escape}");
-    await waitFor(() => {
-      expect(screen.queryByRole("dialog")).toBeNull();
+
+    it("closes with Esc without asking once copied", async () => {
+      const dialog = await passwordShown();
+      await userEvent.click(
+        within(dialog).getByRole("button", { name: "Copy" }),
+      );
+      await within(dialog).findByRole("button", { name: "Copied" });
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => {
+        expect(screen.queryByRole("dialog")).toBeNull();
+      });
     });
-    expect(screen.queryByDisplayValue(generated)).toBeNull();
   });
 
   it("chooses Team Member until another role is chosen", async () => {
@@ -545,6 +617,26 @@ describe("after a change", () => {
           )?.textContent,
         ]),
     ).toEqual(roles.map(({ name, description }) => [name, description]));
+  });
+
+  it("closes a dialog with Escape though nothing in it has focus, as after a refused save", async () => {
+    serverAnswers({
+      "GET /api/session": manager,
+      "GET /api/roles": roleList,
+      "GET /api/accounts": accountList,
+    });
+    renderApp("/accounts");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "New account" }),
+    );
+    await screen.findByRole("dialog", { name: "New account" });
+    act(() => {
+      (document.activeElement as HTMLElement).blur();
+    });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
   });
 
   it("closes a dialog with Escape when nothing is being saved", async () => {
