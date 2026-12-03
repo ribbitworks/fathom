@@ -15,24 +15,26 @@ interface Made {
 }
 
 // What a test drafts, discarded after each test so no run leaves a column behind: the person's
-// draft first, since it depends on the column's.
+// draft first, since it depends on the column's, and both again where a save the page has already
+// shown reaches the server between them.
 export function discardedAfterEach(): Made {
   const made: Made = {};
   test.afterEach(async ({ page }) => {
     const { personId, fieldId } = made;
     delete made.personId;
     delete made.fieldId;
-    for (const path of [
-      ...(personId === undefined ? [] : [`/api/people/${personId}/draft`]),
-      ...(fieldId === undefined
-        ? []
-        : [`/api/people/columns/${fieldId}/draft`]),
-    ]) {
-      const answer = await send(page, "DELETE", path);
-      expect
-        .soft(answer.ok, `${path}: ${JSON.stringify(answer.body)}`)
-        .toBe(true);
+    const discard = (path: string) => send(page, "DELETE", path);
+    const ofPerson = () => discard(`/api/people/${String(personId)}/draft`);
+    if (fieldId === undefined) {
+      if (personId !== undefined) expect.soft((await ofPerson()).ok).toBe(true);
+      return;
     }
+    await expect(async () => {
+      if (personId !== undefined) await ofPerson();
+      const path = `/api/people/columns/${fieldId}/draft`;
+      const answer = await discard(path);
+      expect(answer.ok, `${path}: ${JSON.stringify(answer.body)}`).toBe(true);
+    }).toPass({ timeout: 10_000 });
   });
   return made;
 }
