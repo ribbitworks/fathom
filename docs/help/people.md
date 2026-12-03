@@ -122,7 +122,7 @@ When you hire someone for a planned job, you fill the planned hire with them. **
 - While the hire has no rejected draft, and no draft that adds it, removes it or changes its manager.
 - On today's **People**, not on another date or under **Live only**.
 
-Fathom doesn't move a planned hire's allocations to the person. An allocation is the time planned for someone on a feature or activity. So if the hire has any, remove them first.
+Fathom doesn't move a planned hire's allocations to the person. An allocation is the time planned for someone on a feature or activity. So if the hire has any, remove them first, and have that approved. See [Capacity](capacity.md#change-or-end-an-allocation).
 
 1. In the planned hire's **Name** cell, select **Fill**.
 1. Choose **New person** to add someone new, or **Existing person** to move someone who's already here.
@@ -259,7 +259,7 @@ To remove the column instead, select **Remove column** in the same menu, or in t
 
 You're done when the column shows your change, with a hollow dot until you publish it.
 
-If your role can set classes, the same menu also has **Change class…**, for a column that doesn't use a list. A column that uses a list always takes its list's class.
+If your role can set classes, the same menu also has **Change class…**. It's greyed out for a column that uses a list, which always takes its list's class.
 
 On an approved column, a change of class takes effect straight away, with no draft. On a new column that isn't approved yet, it changes the column's draft, and you can undo it. See [Data classes](data-classes.md).
 
@@ -267,8 +267,8 @@ On an approved column, a change of class takes effect straight away, with no dra
 
 A **Note** column holds a short note for each person, with formatting such as bold and lists.
 
-1. Select the person's cell in the **Note** column.
-1. Press Enter. The note opens in a panel beside the table.
+1. Select the person's cell in the **Note** column. The note opens in a panel beside the table.
+1. If it already says something, select **Editor**.
 1. Write the note.
 1. Select **Save**.
 

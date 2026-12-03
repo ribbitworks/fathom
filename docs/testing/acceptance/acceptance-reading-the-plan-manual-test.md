@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-deciding-the-changes-manual-test.md", "docs/help/working-as-a-team-member.md", "docs/help/working-as-an-executive.md", "docs/product/roles.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Acceptance, Reading the Plan
@@ -13,8 +13,8 @@ last_updated: "2026-12-02"
 
 Verifies that those who read the plan find what the team built, without changing it:
 
-- The Team Member finds someone on the org chart, sees what each cycle and release holds and what a feature depends on, looks at a project's milestones, and applies the view of People the Engineering Director shared, as [Working as a Team Member](../../help/working-as-a-team-member.md) describes, without seeing the Personal sites.
-- The Executive reads the plan by release, the feature teams in a later month, and the access history of the whole run, and sees the accounts without changing them, as [Working as an Executive](../../help/working-as-an-executive.md) describes.
+- The Team Member finds someone on the org chart, sees what each cycle and release holds and what a feature depends on, looks at a project's milestones on a timeline, and applies the view of People the Engineering Director shared, as [Working as a Team Member](../../help/working-as-a-team-member.md) describes, without seeing the Personal sites.
+- The Executive reads the plan by release, the feature teams and an allocation in a later month, and the access history of the whole run, and sees the accounts without changing them, as [Working as an Executive](../../help/working-as-an-executive.md) describes.
 
 It is the last acceptance test.
 
@@ -147,6 +147,16 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
     - They are `Lamp trial`, `Lamps lit` and `Keepers trained`, with no dots.
   - **Notes:**
 
+- [ ] `A7F6` Select **Timeline**, just after the page's heading.
+  - **Expected:** A link reads **Add all 3 milestones**.
+  - **Notes:**
+
+- [ ] `D92B` Select **Add all 3 milestones**.
+  - **Expected:**
+    - `Lamp trial`, `Lamps lit` and `Keepers trained` each have a row, with one diamond named **Date**.
+    - The diamonds run from left to right in that order, in March, June and September 2030.
+  - **Notes:**
+
 ### READ-05: The Team Member Applies the Shared View of People
 
 **Account:** Team Member, `bram.oakes@fathom.test`, the same as READ-04.
@@ -210,7 +220,7 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
     - The same three features are under the same heading, with no dots.
   - **Notes:**
 
-### READ-08: The Executive Sees the Feature Teams Next Month
+### READ-08: The Executive Sees the Feature Teams and an Allocation Next Month
 
 **Account:** Executive, `vera.marlow@fathom.test`, the same as READ-07.
 
@@ -236,6 +246,17 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
   - **Expected:**
     - The **Date** box shows today.
     - `Freya Holt` is not under `Tide team`.
+  - **Notes:**
+
+- [ ] `A329` Select the **Capacity** page in the left-hand menu, then the **Allocations** tab.
+  - **Expected:** There is a row for each person and a column for each month.
+  - **Notes:**
+
+- [ ] `753E` Type `Cleo` in the search box.
+  - **Expected:**
+    - `Cleo Marsh` is the only person listed, with no dot in her row.
+    - Her cell for the current month reads "Not allocated".
+    - Her cell for next month reads `Fictional Tide Tables`, with "100%" at its right.
   - **Notes:**
 
 ### READ-09: The Executive Follows the Whole Run and Sees the Accounts

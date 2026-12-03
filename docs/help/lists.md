@@ -1,6 +1,6 @@
 # Lists
 
-**Lists** holds the lists of choices that columns offer, such as **Sites** or **Levels**. A column on **People**, **Features** or **Activities** picks its values from one list, so everyone's values are spelled the same way. One list can feed several columns.
+**Lists** holds the lists of choices that columns offer, such as **Sites** or **Levels**. A column on **People**, **Features**, **Activities** or **Proposals** picks its values from one list, so everyone's values are spelled the same way. One list can feed several columns.
 
 ## What to Know First
 
@@ -8,7 +8,7 @@
 - **Built-in lists:** lists Fathom needs, such as **Positions** and **Hiring states**. They're marked **Built in**, and you can't retire or remove them, but their choices can be changed.
 - **Meanings:** in some lists, each choice has a meaning that Fathom acts on, such as **Proposed** or **Open**. Fathom shows the choice's own name, so you can call it whatever you like.
 - **Classes:** each list has a class, which decides who sees the values picked from it. A list is **General**, seen by everyone, unless its values are private. Only a role that sees a list's class can change the list or approve its drafts; for any other role, the list's panel is read only and says why.
-- **Drafts:** every change to a list or its choices is a draft, apart from a change of class. Nobody else sees it until you select **Publish** in the top bar. It goes live once someone whose role approves configuration approves it. A list made with **New list** in a column's dialog on **Features** or **Activities**, with any choice added to it before it's approved, is approved by whoever approves features instead.
+- **Drafts:** every change to a list or its choices is a draft, apart from a change of class. Nobody else sees it until you select **Publish** in the top bar. It goes live once someone whose role approves configuration approves it. A list made with **New list** in a column's dialog, such as on **Features**, with any choice added to it before it's approved, is approved by whoever approves the column instead.
 
 See [Drafts](drafts.md) for more.
 
@@ -95,7 +95,7 @@ You can do this if your role may classify data.
 
 On an approved list, the change takes effect straight away, with no draft, and it's recorded in the access history. On a new list that isn't approved yet, it changes the list's draft instead, just as choosing its **Class** in **Edit list** does, and you can undo it.
 
-You can't choose a class your role can't see. A list that a column on **Features** or **Activities** uses stays **General**. You can also change an approved list's class on the **Data classes** page.
+You can't choose a class your role can't see. A list that a column on **Features**, **Activities** or **Proposals** uses stays **General**. You can also change an approved list's class on the **Data classes** page.
 
 You're done when the list's name shows its new class.
 

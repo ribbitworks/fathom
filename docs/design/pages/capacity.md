@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/capacity.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Fathom: Capacity Page
@@ -122,6 +122,3 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
 - **Schedule picker on the grid tabs:** after the search, kept in the address and saved views; the first schedule by default, with no lines while there are none.
   - Each cycle's end is a thin upright line labelled with its name.
   - Each release is a line on its Ships on day.
-- **An allocation's details:** from a click on its line, with Change and End ([issue #206](https://github.com/ribbitworks/fathom/issues/206)).
-- **Allocation warnings:** an allocation left outside someone's employment by a date change shows its warning.
-  - A Warnings filter shows only the rows that have any.

@@ -33,8 +33,8 @@ To show another unit, open the **Effort** column's menu, and choose one under **
 
 ### Write a Note
 
-1. Select the feature's cell in the **Notes** column.
-1. Press Enter. The note opens in a panel beside the table.
+1. Select the feature's cell in the **Notes** column. The note opens in a panel beside the table.
+1. If it already says something, select **Editor**.
 1. Write the note.
 1. Select **Save**.
 1. Select **Publish** in the top bar.

@@ -69,15 +69,17 @@ You can add your own columns to **Proposals** if your role edits the plan and se
 1. Select the **Proposals** tab.
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Web link** or **Note**. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, and [People](people.md#tick-a-box) for ticking a box.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Calculated date** or **Calculated duration**. The calculated types work out each proposal's value from its other columns.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees the plan sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead.
 1. Type the new list's name.
 1. Type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. The new list is approved with the column.
 1. To let each proposal hold more than one of the list's choices, tick **Several choices**.
-1. Unless it's a **Checkbox** column, tick **Required** if every proposal must have a value in it.
+1. Unless it's a **Checkbox** or calculated column, tick **Required** if every proposal must have a value in it.
 1. Select **Add column**.
+
+See People for how to [type text](people.md#type-text), [a date](people.md#type-a-date) or [a length](people.md#type-a-length), [tick a box](people.md#tick-a-box), and [work out a date or length](people.md#work-out-a-date-or-length).
 
 You can fill the new column's cells straight away, before it's approved. A proposal's details show its added columns under **Columns**. Approving a proposal with a value in the column approves the column too. Whoever approves the plan approves Proposals' columns, with any list made with **New list**.
 
@@ -169,6 +171,15 @@ You're done when the page shows what you chose.
 The counts include every row the table shows, but not a record drafted to be removed. So a search or a filter changes them. **First milestone**, **Last milestone**, **Next delivery** and a milestone's **Date** count by month, earliest first, then **No date**. A dot before a count marks a draft that changes it, as on [People](people.md#count-people). You're done when the panel shows how many records hold each value of the column you chose.
 
 See [Features](features.md#count-features) for more.
+
+### See Projects or Milestones on a Timeline
+
+1. Select the **Projects** or **Milestones** tab.
+1. Open a row's **⋯** menu.
+1. Select **Add to timeline**.
+1. Select **Timeline** beside the **Projects** heading.
+
+You're done when the row shows on the timeline, spanning its dates. See [A table's timeline](timelines.md).
 
 ### Export a Tab
 

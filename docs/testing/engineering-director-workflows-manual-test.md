@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-11-28"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Engineering Director Workflows
@@ -17,9 +17,9 @@ Verifies the jobs of [Working as an Engineering Director](../help/working-as-an-
 - Planning the hiring: marking a planned hire approved to hire, and filling one.
 - Changing reporting lines: a new manager from an earlier date, checked on the org chart, and someone leaving.
 - Choosing who sees Personal and Confidential data: changing a detail's class.
-- Approving drafts, the director's own included, and rejecting one with a reason.
+- Approving drafts, the director's own included.
 
-[Workforce Administrator](workforce-administrator-workflows-manual-test.md) verifies requesting a hire.
+[Workforce Administrator](workforce-administrator-workflows-manual-test.md) verifies requesting a hire, and [Project Manager](project-manager-workflows-manual-test.md) rejecting a draft with a reason.
 
 ## Test Environment
 
@@ -343,44 +343,8 @@ Covered by [VIEW-13](saved-views-manual-test.md#view-13-a-view-on-features-is-sh
     - The table reads "No matching drafts".
   - **Notes:**
 
+**Afterwards:** Run Reset the Database.
+
 ### DIRECTOR-08: A Draft Is Rejected With a Reason
 
-**Account:** Engineering Director, `engineering.director@fathom.test`, the same as DIRECTOR-07.
-
-**Preconditions:** **Drafts** page open from the left-hand menu, with **To decide** chosen beside the page's title.
-
-- [ ] `B773` Clear the search box, and type `Simone Jean`.
-  - **Expected:** One row is shown, with a tick box:
-    - **Record** reads 'Simone Jean'.
-    - **What changes** changes **Reports to** from "Viktoria Holmberg" to "Silje Holm-Schrøder".
-    - **Made by** reads "Engineering Operations Manager".
-  - **Notes:**
-
-- [ ] `13A0` Tick that row's tick box.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 1 draft…**.
-  - **Notes:**
-
-- [ ] `1D3F` Select **Reject…** at the right of the page's heading.
-  - **Expected:**
-    - A dialog titled "Reject 1 draft?" opens.
-    - It has a **Reason** box.
-  - **Notes:**
-
-- [ ] `1094` Type `Fictional reason: keep the reporting line until the review.` in **Reason**.
-  - **Expected:** **Reason** shows what was typed.
-  - **Notes:**
-
-- [ ] `5F1D` Select **Reject**.
-  - **Expected:**
-    - A notification says "Rejected 1 draft."
-    - The table reads "No matching drafts".
-  - **Notes:**
-
-- [ ] `3A7D` Select **All drafts** beside the page's title.
-  - **Expected:** One row is shown, of 'Simone Jean':
-    - It starts with a red dot in a ring.
-    - **State** reads "Rejected".
-    - **Reason** reads "Fictional reason: keep the reporting line until the review."
-  - **Notes:**
-
-**Afterwards:** Run Reset the Database.
+Covered by [PROJECT-03](project-manager-workflows-manual-test.md#project-03-others-drafts-are-approved-and-rejected) in Project Manager Workflows.

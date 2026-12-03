@@ -12,9 +12,9 @@ The acceptance tests install Fathom, set it up, and follow work as it passes bet
 | 4 | [Reporting Lines](acceptance-reporting-lines-manual-test.md) | What Setting Up Fathom leaves | 5 | 30 minutes |
 | 5 | [Feature Teams](acceptance-feature-teams-manual-test.md) | What Reporting Lines leaves, with its changes not yet published | 6 | 30 minutes |
 | 6 | [Hiring and Who Sees What](acceptance-hiring-and-who-sees-what-manual-test.md) | What Feature Teams leaves, with the Engineering Director signed in | 5 | 30 minutes |
-| 7 | [Planning Projects](acceptance-planning-projects-manual-test.md) | What Hiring and Who Sees What leaves | 5 | 25 minutes |
-| 8 | [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) | What Planning Projects leaves, with its changes not yet published | 5 | 35 minutes |
-| 9 | [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) | What Planning Features and a Release leaves | 4 | 20 minutes |
+| 7 | [Planning Projects](acceptance-planning-projects-manual-test.md) | What Hiring and Who Sees What leaves | 5 | 30 minutes |
+| 8 | [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) | What Planning Projects leaves, with its changes not yet published | 5 | 30 minutes |
+| 9 | [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) | What Planning Features and a Release leaves, with one change not yet published | 4 | 20 minutes |
 | 10 | [Staffing the Work](acceptance-staffing-the-work-manual-test.md) | What Reviewing the Plan leaves | 10 | 35 minutes |
 | 11 | [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) | What Staffing the Work leaves | 5 | 30 minutes |
 | 12 | [Reading the Plan](acceptance-reading-the-plan-manual-test.md) | What Deciding the Changes leaves | 9 | 30 minutes |
@@ -33,11 +33,11 @@ They aren't part of a whole run. Each starts from [Reset the Database](../manual
 | Test | Cases | Time |
 | --- | --- | --- |
 | [Team Member](../team-member-workflows-manual-test.md) | 3 | 20 minutes |
-| [Product Manager](../product-manager-workflows-manual-test.md) | 9 | 35 minutes |
+| [Product Manager](../product-manager-workflows-manual-test.md) | 8 | 35 minutes |
 | [Feature Lead](../feature-lead-workflows-manual-test.md) | 7 | 30 minutes |
 | [Project Manager](../project-manager-workflows-manual-test.md) | 6 | 30 minutes |
 | [Engineering Manager](../engineering-manager-workflows-manual-test.md) | 6 | 35 minutes |
-| [Engineering Director](../engineering-director-workflows-manual-test.md) | 6 | 30 minutes |
+| [Engineering Director](../engineering-director-workflows-manual-test.md) | 5 | 30 minutes |
 | [Workforce Administrator](../workforce-administrator-workflows-manual-test.md) | 8 | 30 minutes |
 | [Executive](../executive-workflows-manual-test.md) | 5 | 25 minutes |
 | [Administrator](../administrator-workflows-manual-test.md) | 9 | 30 minutes |

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-projects-manual-test.md", "docs/help/working-as-a-product-manager.md", "docs/help/features.md", "docs/help/releases.md", "docs/product/roles.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Acceptance, Planning Features and a Release
@@ -14,10 +14,10 @@ last_updated: "2026-12-02"
 Verifies that a Product Manager finishes a first plan, as [Working as a Product Manager](../../help/working-as-a-product-manager.md) describes, on the projects [Planning Projects](acceptance-planning-projects-manual-test.md) drafted:
 
 - Features pasted in from a file, each planned for a cycle and a month.
-- A column for the feature each feature depends on, and the features tied to the projects and the proposal that need them.
+- A column for the feature each feature depends on, and the features tied to the project and the proposal that need them.
 - A release made with a note.
 
-The whole plan is then published in one go, for the Project Manager to decide in [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md).
+The whole plan is then published in one go, for the Project Manager to decide in [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md). One change made after that stays unpublished until [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md).
 
 ## Test Environment
 
@@ -47,7 +47,7 @@ This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../man
 
 ## Test Cases
 
-Run the test cases in order, in about 35 minutes, straight after [Planning Projects](acceptance-planning-projects-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 30 minutes, straight after [Planning Projects](acceptance-planning-projects-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) follows on from the last test case.
 
 ### FEAT-01: The Features Are Pasted In
 
@@ -101,7 +101,7 @@ Run the test cases in order, in about 35 minutes, straight after [Planning Proje
   - **Expected:** The cell reads the cycle chosen, with a hollow yellow dot before it.
   - **Notes:**
 
-### FEAT-03: The Features Get a Column and Are Tied to the Projects and the Proposal
+### FEAT-03: The Features Get a Column and Are Tied to a Project and the Proposal
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as FEAT-02.
 
@@ -147,18 +147,6 @@ Run the test cases in order, in about 35 minutes, straight after [Planning Proje
 
 - [ ] `959D` Press Enter again.
   - **Expected:** The **Features** cell names `Fictional Tide Tables` and `Fictional Lamp Schedule`.
-  - **Notes:**
-
-- [ ] `0B3A` Select the **Features** cell of `Fictional Tide Gauge`, and press Enter.
-  - **Expected:** A list of features opens, with a search box.
-  - **Notes:**
-
-- [ ] `9CD2` Type `Gauge`, and press Enter.
-  - **Expected:** `Fictional Gauge Alerts` has a tick.
-  - **Notes:**
-
-- [ ] `C18D` Press Enter again.
-  - **Expected:** The **Features** cell names `Fictional Gauge Alerts`.
   - **Notes:**
 
 - [ ] `D383` Select the details button at the right of the **Name** cell of `Fictional Lamp Room`.
@@ -237,7 +225,7 @@ Run the test cases in order, in about 35 minutes, straight after [Planning Proje
     - The **Note** row in the release's details reads `Fictional tide tables for every harbour`.
   - **Notes:**
 
-### FEAT-05: The Plan Is Published
+### FEAT-05: The Plan Is Published, and a Later Change Isn't
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as FEAT-04.
 
@@ -257,4 +245,14 @@ Run the test cases in order, in about 35 minutes, straight after [Planning Proje
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
-**Afterwards:** Run [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+- [ ] `E108` Select the **Projects** page in the left-hand menu, then the **Projects** tab.
+  - **Expected:** The three projects are listed.
+  - **Notes:**
+
+- [ ] `FC12` Select the **Owner** cell of `Fictional Pier Lights`, press Enter, type `Ada`, and choose `Ada Quill`.
+  - **Expected:**
+    - The cell reads `Ada Quill`.
+    - The Publish button reads **Publish 1 change**.
+  - **Notes:**
+
+**Afterwards:** Run [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) next, on this installation, without publishing. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

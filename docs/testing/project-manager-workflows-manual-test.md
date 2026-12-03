@@ -351,7 +351,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Expected:** A dialog titled "New release" opens, whose first field is **Schedule**.
   - **Notes:**
 
-- [ ] `1C70` Choose 'Platform' in **Schedule**.
+- [ ] `1C70` Choose 'Field Apps' in **Schedule**.
   - **Expected:** **Name**, **First cycle**, **Last cycle**, an empty **Ships on** and **Colour** follow it.
   - **Notes:**
 
@@ -364,7 +364,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Notes:**
 
 - [ ] `D146` Choose the last cycle in the list in **Last cycle**.
-  - **Expected:** The empty **Ships on** field shows, in grey, that cycle's last day followed by "(end of" and the cycle's name, such as "Mar 31, 2028 (end of 28.1)".
+  - **Expected:** The empty **Ships on** field shows, in grey, that cycle's last day followed by "(end of" and the cycle's name, such as "Jan 31, 2029 (end of FA29.1)".
   - **Notes:**
 
 - [ ] `C642` Select **Make release**.
@@ -399,7 +399,7 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Notes:**
 
 - [ ] `119A` Select the **Releases** page in the left-hand menu.
-  - **Expected:** The **Releases** tab shows, with a row for `Fictional Harbor 4` whose **Schedule** reads 'Platform'.
+  - **Expected:** The **Releases** tab shows, with a row for `Fictional Harbor 4` whose **Schedule** reads 'Field Apps'.
   - **Notes:**
 
 - [ ] `5E58` Select the **⋯** button at the right of the first cell of the row for `Fictional Harbor 4`, then **Approve draft…**.

@@ -77,7 +77,7 @@ You're done when **Feature team** shows the team, with a hollow dot.
 
 An estimate is how much work the feature needs, in a unit such as person-days.
 
-1. Type a number in the feature's **Effort**, in the unit the column shows.
+1. Type a number in the feature's **Effort**, in the unit the column shows. In the feature's details, you can choose another unit beside the number.
 1. To show another unit, open the **Effort** column's menu, and choose one under **Show in**.
 
 Each unit says what it stands for, such as **Person-days (8 hours)**. The hours come from the [Planning settings](planning-settings.md#marks-and-terms).
@@ -88,8 +88,8 @@ You're done when **Effort** shows your estimate, with a hollow dot.
 
 **Notes** holds a note for each feature, with formatting such as bold and lists.
 
-1. Select the feature's cell in the **Notes** column.
-1. Press Enter. The note opens in a panel beside the table, or under the feature's details if they're open.
+1. Select the feature's cell in the **Notes** column. The note opens in a panel beside the table, or under the feature's details if they're open.
+1. If it already says something, select **Editor**.
 1. Write the note.
 1. Select **Save**.
 
@@ -113,7 +113,7 @@ You can add your own columns to Features if your role edits features and sees pe
 1. If the list you need isn't there, choose **New list**, last under **List**, instead. Give the list a name, then type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. To take one out, select **Remove** in its **⋯** menu. The new list is approved with the column.
 1. To let each feature hold more than one of the list's choices, tick **Several choices**.
 1. If you chose **Record**, choose its **Table**: **People** or **Features**. It starts on **Features**. To let each feature link to more than one record, tick **Several records**.
-1. Unless it's a **Checkbox** column, tick **Required** if every feature must have a value in it. A required column linking to **People** is required only of those whose role sees People.
+1. Unless it's a **Checkbox** or calculated column, tick **Required** if every feature must have a value in it. A required column linking to **People** is required only of those whose role sees People.
 1. Select **Add column**.
 
 A **Record** column names each linked feature or person. In the feature's details, select a linked name to open that feature, or that person on People.

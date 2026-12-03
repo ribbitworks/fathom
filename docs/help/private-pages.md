@@ -7,7 +7,7 @@ A private page is a table of your own, under **Mine** in the left-hand menu. You
 - **Who has them:** your role needs **Make private pages**. Without it, **Mine** isn't in the left-hand menu. If your role loses it, your pages are hidden until it comes back. See [Roles](roles.md).
 - **The violet ring:** a small violet ring before a page's name, in the left-hand menu and the page's heading, says the page is private.
 - **Columns:** each page has its own columns. The first one names each row, so every row needs a value in it.
-- **Set once:** once you add a page, its name and columns stay as you made them. So choose them with care.
+- **Columns are set once:** once you add a page, you can remove its columns, all but the first, but not add or change one. So choose them with care.
 - **No drafts:** whatever you type is saved at once. Most other changes in Fathom are drafts, which wait for approval; see [Drafts](drafts.md). Nothing here does.
 - **Lists:** a **Choice from a list** column offers the choices of a list that already exists. If the list you need isn't there, ask whoever manages lists to make it. See [Lists](lists.md).
 - **Keys:** each row has a key, such as **#ROW-4X9T**, and **Copy link** in its menu. A link to a row opens the page, and only for you. See [Keys and links](keys-and-links.md).

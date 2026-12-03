@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-features-and-a-release-manual-test.md", "docs/help/working-as-a-project-manager.md", "docs/help/drafts-page.md", "docs/product/roles.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Acceptance, Reviewing the Plan
@@ -15,7 +15,7 @@ Verifies that a Project Manager decides a Product Manager's first plan and keeps
 
 - The release is rejected with a reason.
 - Everything else is approved in one pass.
-- The Project Manager then adds a milestone, reads the project's scope history and goes from the project to its features.
+- The Project Manager then changes a project's owner, adds a milestone, reads the project's scope history and goes from the project to its features.
 
 ## Test Environment
 
@@ -54,9 +54,9 @@ Run the test cases in order, in about 20 minutes, straight after [Planning Featu
 - [ ] `13AA` Select the **Drafts** page in the left-hand menu.
   - **Expected:**
     - **To decide** is chosen beside the page's title.
-    - Fourteen rows are shown, each with a tick box and **Made by** "Priya Lund as Product Manager":
+    - Fifteen rows are shown, each with a tick box and **Made by** "Priya Lund as Product Manager":
       - "Fictional Spring in Fictional Mainline", with **Type** "Release"
-      - "Depends on on Features", with **Type** "Column"
+      - "Depends on on Features" and "Region on Proposals", each with **Type** "Column"
       - the three customers, the three projects, the three features, the proposal, and the two milestones of `Fictional Lamp Room`
   - **Notes:**
 
@@ -93,16 +93,16 @@ Run the test cases in order, in about 20 minutes, straight after [Planning Featu
   - **Notes:**
 
 - [ ] `D8A1` Tick the tick box before **Record** in the table's header.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 13 drafts…**.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 14 drafts…**.
   - **Notes:**
 
-- [ ] `E7B9` Select **Approve 13 drafts…** at the right of the page's heading.
-  - **Expected:** A dialog titled "Approve 13 drafts?" opens.
+- [ ] `E7B9` Select **Approve 14 drafts…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 14 drafts?" opens.
   - **Notes:**
 
 - [ ] `F3AE` Select **Approve** in the dialog.
   - **Expected:**
-    - A notification says "Approved 13 drafts."
+    - A notification says "Approved 14 drafts."
     - The table reads "No drafts".
   - **Notes:**
 
@@ -118,6 +118,12 @@ Run the test cases in order, in about 20 minutes, straight after [Planning Featu
 
 - [ ] `EE07` Select the **Projects** page in the left-hand menu.
   - **Expected:** The **Projects** tab lists `Fictional Lamp Room`, `Fictional Tide Gauge` and `Fictional Pier Lights`, with no dots.
+  - **Notes:**
+
+- [ ] `1D65` Select the **Owner** cell of `Fictional Pier Lights`, press Enter, type `Dara`, and choose `Dara Finch`.
+  - **Expected:**
+    - The cell reads `Dara Finch`, with a hollow yellow dot before it.
+    - A Live row under it reads `Odile Brandt`.
   - **Notes:**
 
 - [ ] `D3C8` Select the details button at the right of the **Name** cell of `Fictional Lamp Room`.

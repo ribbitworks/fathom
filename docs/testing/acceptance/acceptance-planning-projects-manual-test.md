@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-hiring-and-who-sees-what-manual-test.md", "docs/help/working-as-a-product-manager.md", "docs/help/projects.md", "docs/product/roles.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Acceptance, Planning Projects
@@ -14,7 +14,7 @@ last_updated: "2026-12-02"
 Verifies that a Product Manager starts the plan on a new Fathom, as [Working as a Product Manager](../../help/working-as-a-product-manager.md) describes:
 
 - The customers and projects pasted in from files, fixing the one row Fathom refuses.
-- A proposal, a project's customer and its milestones added by hand.
+- A column on Proposals, a proposal, a project's customer and its milestones added by hand.
 
 Nothing is published yet: [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) adds the rest of the plan and publishes it all at once.
 
@@ -46,7 +46,7 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Test Cases
 
-Run the test cases in order, in about 25 minutes, straight after [Hiring and Who Sees What](acceptance-hiring-and-who-sees-what-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 30 minutes, straight after [Hiring and Who Sees What](acceptance-hiring-and-who-sees-what-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) follows on from the last test case.
 
 ### PROJ-01: The Product Manager Signs In for the First Time
 
@@ -131,7 +131,7 @@ Run the test cases in order, in about 25 minutes, straight after [Hiring and Who
     - The count reads "3 projects".
   - **Notes:**
 
-### PROJ-04: A Proposal Is Added by Hand
+### PROJ-04: A Column and a Proposal Are Added by Hand
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as PROJ-03.
 
@@ -139,6 +139,22 @@ Run the test cases in order, in about 25 minutes, straight after [Hiring and Who
 
 - [ ] `70EA` Select the **Proposals** tab.
   - **Expected:** In the table, dimmed, it reads "No proposals yet", above the empty row.
+  - **Notes:**
+
+- [ ] `6D52` Select **New column**.
+  - **Expected:**
+    - A dialog titled "New column" opens.
+    - **Type** reads "Text".
+  - **Notes:**
+
+- [ ] `BCF6` Type `Region` in **Name**.
+  - **Expected:** **Name** shows what was typed.
+  - **Notes:**
+
+- [ ] `734A` Select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - A **Region** column is at the right end of the table, with a hollow yellow dot before its name.
   - **Notes:**
 
 - [ ] `8EC4` Select **New proposal**.
@@ -153,10 +169,15 @@ Run the test cases in order, in about 25 minutes, straight after [Hiring and Who
   - **Expected:** **Customers** shows `Fictional Lighthouse Trust`.
   - **Notes:**
 
+- [ ] `5ED6` Type `North shore` in **Region**.
+  - **Expected:** **Region** shows what was typed.
+  - **Notes:**
+
 - [ ] `487F` Select **Add**.
   - **Expected:**
     - The side panel is headed with a hollow yellow dot before `Fictional Harbour Bid`.
     - **Status** reads "Open".
+    - Under **Columns**, **Region** reads `North shore`.
   - **Notes:**
 
 ### PROJ-05: A Project Is Given Its Customer and Milestones

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-01"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Planned Hires on People
@@ -79,9 +79,9 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
     - 'Backend engineer 1', 'Backend engineer 2' and 'Payments tester' in the usual colour.
   - **Notes:**
 
-- [ ] `D2C9` Read the **Start**, **End** and **Reporting since** cells of the row for 'Payments tester', and the **Start** cell of a person.
+- [ ] `D2C9` Read the **Start**, **End** and **Reporting since** cells of the row for 'Mobile developer', and the **Start** cell of a person.
   - **Expected:**
-    - The **Start** cell of 'Payments tester' holds a day, such as "Feb 1, 2027", followed by a small grey **Expected** box.
+    - The **Start** cell of 'Mobile developer' holds a day, such as "Feb 1, 2027", followed by a small grey **Expected** box.
     - Its **End** and **Reporting since** cells are blank.
     - The person's **Start** cell has no **Expected** box.
   - **Notes:**

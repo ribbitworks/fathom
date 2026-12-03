@@ -12,11 +12,12 @@ A draft goes through these stages:
   - To publish or discard one record's change, use the record's [**⋯** menu](drafts.md#publish-or-discard-one-change).
   - To publish or discard several, use the **Not published** tab of the [Drafts page](drafts-page.md#publish-some-of-your-changes).
 - **Published:** the draft waits for an approver, someone whose role approves that kind of change. If someone else changes it, only they see their changes until they publish them.
-- **Gone:** if a record is removed before you publish your change to it, your change is thrown away, and your Change history shows it taken back.
+- **Gone:** if a record is gone before you publish your change to it, such as when its removal is approved, your change is thrown away, and your Change history shows it taken back.
 - **Approved:** the change goes live. Any new list, column or choice it depends on is approved with it. Approving can't be undone.
 - **Rejected:** the draft goes back to whoever made it. They can change it, resubmit it, or discard it.
   - Drafts that depend on it wait. Rejecting a new list, column or choice also rejects the drafts that depend on it.
 - **Discarded:** the draft is removed, and the record stays as it was.
+  - Discarding a published draft is a change to publish too. Others still see the draft until you select **Publish** in the top bar.
   - Only someone who changed the draft since it was last approved or discarded can discard it. If you disagree with someone else's draft, ask an approver to reject it.
   - A change to a schedule's cycles is the exception, which anyone who changes schedules can discard. Only they can discard a draft that goes with it, such as a release that a change of length moves.
   - Discarding a new record, or removing a project, also discards the new records that go with it, whoever made them, such as a new list's choices or a removed project's new milestones.
@@ -31,6 +32,8 @@ Each record's **⋯** menu acts on its draft. It opens from two places, which of
 - The **⋯** at the end of the record's row.
 - The **⋯** at the top of its details, just before the **×**. A person's details beside the Org chart have none.
 
+Feature teams and allocations have no **Publish draft…**. Publish a change to one of them from the [Drafts page](drafts-page.md#publish-some-of-your-changes).
+
 To publish your change to one record:
 
 1. Open the record's **⋯** menu.
@@ -38,6 +41,8 @@ To publish your change to one record:
 1. If other changes must go with it, such as a new choice it uses, Fathom names them and asks first. Select **Publish** to publish them all.
 
 To throw your change away instead, select **Discard draft** in the same menu. The record goes back to how it was.
+
+If you had already published part of the draft, that part is discarded too. To keep it, discard your change from the [Drafts page](drafts-page.md#discard-some-of-your-changes).
 
 The menu also offers **Resubmit** once your draft is rejected, and **Approve draft…** and **Reject draft…** if your role approves the draft.
 
@@ -48,10 +53,12 @@ You're done when the record's hollow dot turns yellow, once published, or is gon
 Others can change a record while you change it. If someone else changed the same value, and published it, after you made your change, publishing asks which to keep before it publishes anything. It shows each value someone else changed since: yours on the left, marked **Unpublished**, and theirs on the right, with who changed it.
 
 1. Select **Publish**, from the top bar, a record's **⋯** menu or the **Drafts** page.
-1. For each value, select the one to keep. If someone removed the record, choose between their removal and your change.
+1. For each value, select the one to keep. If one of you removed the record, choose between the removal and the other's change.
 1. Select **Publish** again. Your other changes go with it, without asking.
 
 If someone changed a value your role can't see, your change to that value is given up, and Fathom says so. You can't overwrite what you can't see. The rest of your change still goes.
+
+If a change no longer fits, such as one using a choice retired since, nothing is published. A message names the record and says why. Change or discard it, then publish again.
 
 You're done when the notification says your changes were published.
 
@@ -84,7 +91,7 @@ The menu's button has a dot after its name while the filter is on. The filter ne
 
 If your role approves drafts, the menu ends with **Approve** and **Reject** for every waiting draft the table shows, such as **Approve 4 drafts…**. When a search, a filter or a hidden column hides some, the menu says so, such as **4 of 6 waiting drafts shown**.
 
-**Approve** leaves some drafts waiting: those someone else must approve, such as drafts you changed yourself, and those that depend on a rejected draft. The dialog names them.
+**Approve** leaves some drafts waiting: those someone else must approve, such as drafts you changed yourself, and those that depend on a rejected draft. The dialog names those for someone else, and counts those it skips.
 
 ## Undo
 
@@ -92,4 +99,4 @@ To undo your latest change, press Cmd+Z on a Mac, or Ctrl+Z elsewhere. If you're
 
 A change that takes something out of view, such as deleting a saved view, also shows a notice with **Undo** for a few seconds.
 
-You can't undo approving or rejecting a draft.
+You can't undo a change to the plan, such as to a feature, a project or a release, or to an allocation. Discard its draft instead. You can't undo approving or rejecting a draft either.

@@ -82,6 +82,12 @@ You're done when its **Status** says **Active**.
 - To show only the accounts that hold a role, filter the **Roles** column the same way, and tick the role.
 - To keep a search, filter or sort and come back to it, save it as a view. See [Saved views](saved-views.md).
 
+## See Accounts on a Timeline
+
+Select **Timeline** beside the **Accounts** heading to see the accounts you choose, each on the day it was created. See [A table's timeline](timelines.md).
+
+You're done when each account you added shows on the day it was created.
+
 ## Export the Accounts
 
 Exporting saves the table of accounts as a file you can open in a spreadsheet.
