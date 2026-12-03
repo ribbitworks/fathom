@@ -407,11 +407,11 @@ describe("the cycles of releases and features", () => {
       clashWithAlpha,
     ],
     [
-      "name the release a clash is with to one who doesn't see features too",
+      "don't name the release a clash is with to one who doesn't see features",
       withAlpha,
       adding(release("Fictional Beta", "2027-01-01")),
       seesConfigurationAlone,
-      clashWithAlpha,
+      "Work planned on these cycles would no longer fit the schedule's cycles",
     ],
     [
       "let releases take the cycles next to each other's",

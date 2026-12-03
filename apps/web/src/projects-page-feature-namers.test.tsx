@@ -296,8 +296,8 @@ describe("the Features page", () => {
               featureIds: [first.id],
               draft: recordDraft({
                 action: "changed",
-                changed: ["name"],
-                live: { name: "Old" },
+                changed: ["ownerId"],
+                live: { ownerId: null },
               }),
             }),
           ],

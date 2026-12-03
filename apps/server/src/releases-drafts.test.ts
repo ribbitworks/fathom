@@ -32,6 +32,48 @@ import {
 beforeAll(startReleaseTests);
 afterAll(closeReleaseTests);
 
+describe("approving a new release on cycles another release's draft leaves", () => {
+  it("approves the other release's draft with it", async () => {
+    // Given a live release drafted onto later cycles, and a new one drafted onto those it leaves
+    const stream = await liveStream();
+    await draftRelease(stream.id, { name: "Fictional First", ...firstHalf });
+    const first = (await readStream(stream.id))?.releases[0];
+    const firstId = String(first?.id);
+    await decide("approval", { records: [{ type: "release", id: firstId }] });
+    const later = { firstCycle: "2027-07-01", lastCycle: "2027-07-01" };
+    await ok(
+      await test.request(
+        planner.cookie,
+        "PUT",
+        `/api/release-streams/${stream.id}/releases/${firstId}`,
+        { name: "Fictional First", ...later },
+      ),
+    );
+    await draftRelease(stream.id, { name: "Fictional Second", ...firstHalf });
+    const second = (await readStream(stream.id))?.releases.find(
+      ({ name }) => name === "Fictional Second",
+    );
+
+    // When the new release alone is approved
+    const approval = await decide("approval", {
+      records: [{ type: "release", id: String(second?.id) }],
+    });
+
+    // Then both are live, each on its own cycles
+    expect(approval.statusCode, approval.body).toBe(200);
+    expect(
+      (await readStream(stream.id))?.releases.map((release) => ({
+        name: release.name,
+        firstCycle: release.firstCycle,
+        draft: release.draft,
+      })),
+    ).toEqual([
+      { name: "Fictional Second", firstCycle: "2027-01-01", draft: undefined },
+      { name: "Fictional First", firstCycle: "2027-07-01", draft: undefined },
+    ]);
+  });
+});
+
 describe("discarding and resubmitting drafts of the plan's records", () => {
   const discard = (type: string, id: string) =>
     test.request(

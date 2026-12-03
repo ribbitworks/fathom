@@ -142,7 +142,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
           );
           const liveShown = changedIn(draft, column)
             ? column.live(draft, record)
-            : column.value(record);
+            : liveColumn(column).value(liveRecord);
           const frozenAt = frozenCell(columnIndex);
           return [
             <Table.Td

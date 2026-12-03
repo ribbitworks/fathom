@@ -41,6 +41,7 @@ import {
   type Renaming,
   renamedValue,
   renamedWas,
+  withLiveNames,
 } from "./grid-drafts.ts";
 import {
   type Column,
@@ -402,6 +403,7 @@ export function Row({
   action,
   showOn,
   marked,
+  elsewhere,
   facts,
 }: {
   column: DetailColumn;
@@ -436,6 +438,8 @@ export function Row({
   // The draft marking the value whatever the view, of its record or another record, which a draft
   // renaming a choice it holds gives way to where the view marks it.
   marked?: GridDraft | undefined;
+  // The draft of another record that changes the value itself.
+  elsewhere?: Renaming | undefined;
   // Facts about the value, such as a planned hire's Start being expected, in boxes after it.
   facts?: ReactNode;
 }) {
@@ -445,7 +449,7 @@ export function Row({
   // same rule as its cell.
   const renamed = marksIn(changed?.draft, show)
     ? undefined
-    : renamedValue(renamings, column, value, marked, show);
+    : renamedValue(renamings, column, value, marked, show, elsewhere);
   const draft = renamed?.draft ?? changed?.draft;
   // A value reads as drafted wherever the view marks its draft, as its cell does.
   const drafted = marksIn(draft, show);
@@ -519,8 +523,11 @@ export function Row({
                   renamed === undefined
                     ? changed?.live === undefined
                       ? undefined
-                      : liveWords(column, changed.live)
-                    : renamedWas(column, value, renamings)
+                      : liveWords(
+                          withLiveNames(column, renamings),
+                          changed.live,
+                        )
+                    : renamedWas(column, value, renamings, renamed)
                 }
                 emptied={
                   changed?.live !== undefined &&
@@ -599,7 +606,11 @@ export function Row({
                     <EmptySide />
                   ) : (
                     (liveUnder.liveContent ?? (
-                      <Value column={column} value={liveUnder.live} drafted />
+                      <Value
+                        column={withLiveNames(column, renamings)}
+                        value={liveUnder.live}
+                        drafted
+                      />
                     ))
                   )}
                 </ColouredName>
@@ -669,6 +680,7 @@ export function ColumnRows<Rec extends GridRecord, Change>({
                 : undefined
             }
             marked={cellDraftOf(shown.cellDrafts, column) ?? draft}
+            elsewhere={column.changedElsewhere?.(shown)}
             facts={column.facts?.(shown)}
             action={
               change === undefined ? (

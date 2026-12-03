@@ -66,7 +66,7 @@ import {
   subjectFor,
   versionOf,
 } from "./record-state.ts";
-import { activityKind, activityOwnerCalled } from "./activity-kinds.ts";
+import { activityKind, activityOwnersCalled } from "./activity-kinds.ts";
 import { projectKind } from "./project-kinds.ts";
 import { featureKind, featureNaming } from "./release-kinds.ts";
 import { text } from "./reporting.ts";
@@ -256,6 +256,7 @@ export async function readAllocations(
           ? version.estimateHours
           : null;
       const readsPlan = readsKind(projectKind, actor);
+      const ownerOf = activityOwnersCalled(state, readsPlan);
       // A work's estimate, the hours it needs, and its last month, from one version of it and the
       // records its last month is read from as the side gives them.
       const effortIn = (
@@ -416,7 +417,7 @@ export async function readAllocations(
               ...planned(one),
               name: String(activity.name),
               ...renameOf(activityKind, state, one.id),
-              owner: activityOwnerCalled(state, activity, readsPlan),
+              ...ownerOf(one.id),
               ...effortOf("activity", one.id),
             };
           }),

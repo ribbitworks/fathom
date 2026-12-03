@@ -674,7 +674,7 @@ export function ProjectsPage({
       milestones: () =>
         gridOf(
           "milestone",
-          makingMilestones(plan.projects, filteredTo, {
+          makingMilestones(choices, filteredTo, {
             onProject: (milestone) => {
               leave(() => {
                 onTab?.("projects", milestone.projectId);

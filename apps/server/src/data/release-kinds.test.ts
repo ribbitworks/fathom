@@ -22,6 +22,7 @@ import {
   pattern,
   patternId,
   recordsState,
+  rejected,
   release,
   schedule,
   stream,
@@ -153,6 +154,55 @@ describe("the drafts a release's draft uses", () => {
       { type: "release-stream", id: "new" },
       { type: "cycle-pattern", id: "new-pattern" },
     ]);
+  });
+});
+
+describe("a release drafted onto cycles another release has live", () => {
+  const otherRelease = "other-release";
+  // A release drafted to be added on the first quarter, beside another live on it with the draft
+  // given.
+  const besideOther = (freeing: Draft | undefined) =>
+    recordsState({
+      ...twoStreams(),
+      release: kindState(
+        [[otherRelease, alpha]],
+        [
+          [
+            "record",
+            draft(
+              "created",
+              release("Fictional Beta", "2027-01-01", "2027-01-01"),
+            ),
+          ],
+          ...(freeing === undefined
+            ? []
+            : ([[otherRelease, freeing]] satisfies [string, Draft][])),
+        ],
+      ),
+    });
+
+  it.each([
+    [
+      "moves it to others",
+      draft("changed", { firstCycle: "2027-04-01", lastCycle: "2027-04-01" }),
+    ],
+    [
+      "moves it to another schedule",
+      draft("changed", { streamId: otherStream }),
+    ],
+    ["removes it", draft("deleted")],
+  ])("uses the other's draft that %s", (_, freeing) => {
+    expect(usesOf(releaseKind, besideOther(freeing), "record")).toEqual([
+      { type: "release", id: otherRelease },
+    ]);
+  });
+
+  it.each([
+    ["has no draft", undefined],
+    ["only renames it", draft("changed", { name: "Fictional Renamed" })],
+    ["removes it, but was rejected", rejected(draft("deleted"))],
+  ])("uses none where the other %s", (_, freeing) => {
+    expect(usesOf(releaseKind, besideOther(freeing), "record")).toEqual([]);
   });
 });
 

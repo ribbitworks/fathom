@@ -59,6 +59,9 @@ export interface RecordKind {
   // The drafts the record's draft uses beyond the records it links to, such as the cycle patterns
   // drafted that make a release's cycles, asked of a draft that removes the record too.
   alsoUses?: (state: RecordsState, id: string) => RecordRef[];
+  // The drafts approved with the record's draft, and so published with it, whose published drafts are
+  // never discarded with it, such as one taking another release off the cycles a release is drafted onto.
+  approvedAfter?: (state: RecordsState, id: string) => RecordRef[];
   // Fields that mean one thing together, so a draft changing any of them shows them all.
   changedTogether?: readonly string[];
   // Values a record added is given beside its fields, such as its place at the end of an order,
@@ -230,9 +233,10 @@ export function linkedIds(
     : [];
 }
 
-// The drafts a record's draft uses: those of the records only drafted to be added that it links to,
-// unless it removes the record, and any others its kind names. A record with no draft uses none.
-export function usesOf(
+// The drafts a record's draft uses, beside any it is only approved after: those of the records only
+// drafted to be added that it links to, unless it removes the record, and any others its kind names.
+// A record with no draft uses none.
+export function bindingUsesOf(
   kind: RecordKind,
   state: RecordsState,
   id: string,
@@ -246,6 +250,18 @@ export function usesOf(
   );
   return [...linked, ...(kind.alsoUses?.(state, id) ?? [])];
 }
+
+// Every draft a record's draft uses, approved with it.
+export const usesOf = (
+  kind: RecordKind,
+  state: RecordsState,
+  id: string,
+): RecordRef[] => [
+  ...bindingUsesOf(kind, state, id),
+  ...(state[kind.type].drafts.has(id)
+    ? (kind.approvedAfter?.(state, id) ?? [])
+    : []),
+];
 
 // Every version of the records of a kind: live, and as drafts make them, each with its record's
 // identifier.
@@ -331,19 +347,24 @@ export function withVersion(
   return { ...state, [type]: { ...kind, drafts } };
 }
 
-// The state with only the live records, as approving leaves them.
-export const liveOnly = (state: RecordsState): RecordsState =>
+// The state with only the drafts chosen.
+export const withDraftsWhere = (
+  state: RecordsState,
+  chosen: (draft: Draft) => boolean,
+): RecordsState =>
   Object.fromEntries(
     Object.entries(state).map(([type, kind]) => [
       type,
       {
-        live: kind.live,
-        rows: kind.rows,
-        drafts: new Map(),
-        keys: kind.keys,
+        ...kind,
+        drafts: new Map([...kind.drafts].filter(([, draft]) => chosen(draft))),
       },
     ]),
   ) as RecordsState;
+
+// The state with only the live records, as approving leaves them.
+export const liveOnly = (state: RecordsState): RecordsState =>
+  withDraftsWhere(state, () => false);
 
 // A record a change touches, with its fields as the change leaves them, or, for one it removes, as
 // they were.

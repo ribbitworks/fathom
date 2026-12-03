@@ -6,6 +6,7 @@
 import type { RecordRef } from "@fathom/shared";
 import {
   addedOnly,
+  bindingUsesOf,
   linkedIds,
   type RecordsState,
   refKey,
@@ -29,11 +30,12 @@ export const draftedRefs = (state: RecordsState): RecordRef[] =>
 export function withUsedRecords(
   state: RecordsState,
   asked: readonly RecordRef[],
+  uses = usesOf,
 ): RecordRef[] {
   const found = new Map(asked.map((ref) => [refKey(ref), ref]));
   const queue = [...asked];
   for (let next = queue.shift(); next !== undefined; next = queue.shift()) {
-    for (const used of usesOf(kindOf(next.type), state, next.id)) {
+    for (const used of uses(kindOf(next.type), state, next.id)) {
       if (!found.has(refKey(used))) {
         found.set(refKey(used), used);
         queue.push(used);
@@ -47,6 +49,7 @@ export function withUsedRecords(
 export function usingRecords(
   state: RecordsState,
   given: readonly RecordRef[],
+  uses = usesOf,
 ): RecordRef[] {
   const found = new Set(given.map(refKey));
   const dependents: RecordRef[] = [];
@@ -56,7 +59,7 @@ export function usingRecords(
     for (const ref of draftedRefs(state)) {
       if (found.has(refKey(ref))) continue;
       if (
-        usesOf(kindOf(ref.type), state, ref.id).some((used) =>
+        uses(kindOf(ref.type), state, ref.id).some((used) =>
           found.has(refKey(used)),
         )
       ) {
@@ -72,8 +75,8 @@ export function usingRecords(
 // A record's draft with the drafts bound to it, which it uses and which use it in turn, such as the
 // patterns and moved releases of a change of one cycle's length, which are discarded only together.
 export function boundWith(state: RecordsState, root: RecordRef): RecordRef[] {
-  const users = new Set(usingRecords(state, [root]).map(refKey));
-  return withUsedRecords(state, [root]).filter(
+  const users = new Set(usingRecords(state, [root], bindingUsesOf).map(refKey));
+  return withUsedRecords(state, [root], bindingUsesOf).filter(
     (ref) => refKey(ref) === refKey(root) || users.has(refKey(ref)),
   );
 }

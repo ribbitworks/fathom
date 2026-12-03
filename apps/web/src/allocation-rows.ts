@@ -255,7 +255,11 @@ export function namedIn(allocations: Allocations, show: Show): Allocations {
   return {
     ...allocations,
     features: allocations.features.map(named),
-    activities: allocations.activities.map(named),
+    activities: allocations.activities.map((activity) => {
+      const { owners, ...work } = named(activity);
+      if (owners === undefined || show === "both") return work;
+      return { ...work, owner: show === "live" ? owners.live : owners.applied };
+    }),
   };
 }
 

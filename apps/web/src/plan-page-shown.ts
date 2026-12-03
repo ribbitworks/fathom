@@ -8,10 +8,12 @@ import type {
   PlanChoices,
   ProjectPlan,
   ReleaseStream,
+  Show,
 } from "@fathom/shared";
 import { useMemo } from "react";
 import { customerFilter } from "./customer-filter.ts";
 import { recordsAsShown } from "./live-records.ts";
+import { planRenamings, releaseChanges } from "./plan-renamings.ts";
 import { livePlanRecords } from "./plan-table.tsx";
 import { allMilestones, type PlanRecord, tableChoices } from "./projects.ts";
 import { useSteadyValue } from "./steady.ts";
@@ -39,23 +41,38 @@ export function usePlanShown({
   const { show } = steadyView;
   return useMemo(() => {
     if (plan === undefined || picks === undefined) return undefined;
-    const asShown = <Rec extends PlanRecord>(records: readonly Rec[]) =>
-      recordsAsShown(show, records, livePlanRecords);
-    // Projects and proposals as the view shows them, so the features they name follow the view.
-    const choices = {
-      ...tableChoices(plan, picks, streams, effort),
-      projects: asShown(plan.projects),
-      proposals: asShown(plan.proposals),
-      ...(seesActivities ? { activities: asShown(plan.activities) } : {}),
-    };
-    // The records a customer's features are worked out from, as the view shows them. Every
-    // customer follows those shown, so the pill still names one the Draft menu leaves out.
+    const renamings = planRenamings(plan, streams);
+    const asShown = <Rec extends PlanRecord>(
+      records: readonly Rec[],
+      view = show,
+    ) => recordsAsShown(view, records, livePlanRecords);
+    // Projects and proposals as a view shows them, so the features they name follow it.
+    const choicesIn = (view: Show) => ({
+      ...tableChoices(plan, picks, streams, effort, view),
+      projects: asShown(plan.projects, view),
+      proposals: asShown(plan.proposals, view),
+      ...(seesActivities ? { activities: asShown(plan.activities, view) } : {}),
+      releaseChanges: releaseChanges(streams, view),
+      renamings,
+    });
+    const live = choicesIn("live");
+    const choices = { ...choicesIn(show), live };
+    // The records a customer's features are worked out from, as a view shows them. Every customer
+    // follows those shown, so the pill still names one the Draft menu leaves out.
+    const linksIn = (
+      view: Show,
+      { projects, proposals, drafted }: typeof live,
+    ) => ({
+      customers: [...asShown(plan.customers, view), ...plan.customers],
+      projects,
+      proposals,
+      features: asShown(plan.features, view),
+      drafted,
+      renamings,
+    });
     const customerLinks = {
-      customers: [...asShown(plan.customers), ...plan.customers],
-      projects: choices.projects,
-      proposals: choices.proposals,
-      features: asShown(plan.features),
-      drafted: choices.drafted,
+      ...linksIn(show, choices),
+      live: linksIn("live", live),
     };
     return {
       choices,
