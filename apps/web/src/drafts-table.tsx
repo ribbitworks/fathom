@@ -125,7 +125,6 @@ export function draftRows(
       discardable: one.discardable,
       live: {},
     },
-    heldBy: one.heldBy,
     record: one.name,
     change:
       one.action === undefined
@@ -161,7 +160,7 @@ export function draftColumns(
   tab: DraftsTab = "all",
 ): Column<DraftRow, never>[] {
   const column = (
-    key: Exclude<keyof DraftRow, "entry" | "facts" | "draft" | "heldBy">,
+    key: Exclude<keyof DraftRow, "entry" | "facts" | "draft">,
     label: string,
     kind: "text" | "date" | "choice",
     choices: readonly string[] = [],
@@ -304,7 +303,7 @@ export function draftsTable({
   onOpen,
 }: {
   rows: readonly DraftRow[];
-  // Whether a row's draft can be decided now: waiting, published, not held, and not waiting on a
+  // Whether a row's draft can be decided now: waiting, published, and not waiting on a
   // rejected draft.
   decidable: (row: DraftRow) => boolean;
   tab?: DraftsTab;

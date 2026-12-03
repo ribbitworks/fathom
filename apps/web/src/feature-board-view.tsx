@@ -229,11 +229,7 @@ export function FeatureBoard({
       return {
         id,
         label: (
-          <DraftedItem
-            slot
-            draft={markedDraft(own?.draft, own?.retired)}
-            heldBy={own?.heldBy}
-          >
+          <DraftedItem slot draft={markedDraft(own?.draft, own?.retired)}>
             {name}
           </DraftedItem>
         ),
@@ -570,7 +566,7 @@ function ColumnHeader({
       <div className={classes.release}>
         {release !== undefined && (
           <MarkRow>
-            <DraftedItem draft={draft} was={was} heldBy={release.heldBy}>
+            <DraftedItem draft={draft} was={was}>
               <ReleaseBox release={release} />
             </DraftedItem>
           </MarkRow>

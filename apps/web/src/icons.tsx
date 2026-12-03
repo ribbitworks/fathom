@@ -196,7 +196,7 @@ const paths = {
       <path d="M2.5 13.5l11-11" />
     </>
   ),
-  // A keyhole tells it apart from the lock of a record someone else is changing.
+  // A keyhole tells it apart from the menu's lock.
   confidentialData: (
     <>
       {lock}

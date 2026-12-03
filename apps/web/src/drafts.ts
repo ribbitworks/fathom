@@ -540,8 +540,7 @@ export const creditedBy = (
     }),
   );
 
-// Whether an Approver may decide a record's draft now: it waits, is published, and nobody has
-// unpublished changes to it, so nobody approves a version that is about to change; and it holds
+// Whether an Approver may decide a record's draft now: it waits, is published, and holds
 // nothing the Approver's role can't see.
 export const decidable = (record: {
   draft?:
@@ -551,12 +550,10 @@ export const decidable = (record: {
         holdsUnseen?: true | undefined;
       }
     | undefined;
-  heldBy?: string | undefined;
 }): boolean =>
   record.draft?.state === "waiting" &&
   record.draft.unpublished !== true &&
-  record.draft.holdsUnseen !== true &&
-  record.heldBy === undefined;
+  record.draft.holdsUnseen !== true;
 
 // Why another approver must decide a draft holding details the role can't see.
 export const unseenDetails = "This role can't see all of this draft's details";

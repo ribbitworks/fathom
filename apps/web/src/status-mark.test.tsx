@@ -139,16 +139,12 @@ describe("a draft's mark on screen", () => {
     expect(screen.queryByText(/Draft/)).toBeNull();
   });
 
-  it("marks nothing for a rejected draft live only, but keeps the lock", () => {
+  it("marks nothing for a rejected draft live only", () => {
     renderIn(
       "live",
-      <DraftedItem draft={rejected} heldBy="Fictional Holder">
-        Fictional Name
-      </DraftedItem>,
+      <DraftedItem draft={rejected}>Fictional Name</DraftedItem>,
     );
-    expect(
-      screen.getByText(", being changed by Fictional Holder"),
-    ).toBeDefined();
+    expect(screen.getByText("Fictional Name")).toBeDefined();
     expect(screen.queryByText(/Rejected|Live/)).toBeNull();
   });
 

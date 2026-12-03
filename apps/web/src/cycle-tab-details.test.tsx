@@ -223,28 +223,11 @@ describe("changing a cycle's Duration from its details", () => {
       editsStreams,
       "",
     ],
-    [
-      "a schedule someone else is changing",
-      [fictionalStream({ heldBy: "Fictional Colleague" })],
-      editsStreams,
-      "",
-    ],
     ["Live only", [fictionalStream()], editsStreams, "&show=live"],
   ] as const)("is read only for %s", async (_case, shown, can, view) => {
     await openCycle([...shown], { can, view });
     await screen.findByText("3 months");
     expect(durationPencil()).toBeNull();
-  });
-
-  it("is locked with a schedule someone else is changing", async () => {
-    await openCycle([fictionalStream({ heldBy: "Fictional Colleague" })], {
-      can: editsStreams,
-    });
-    expect(
-      cyclePanel().querySelector(
-        "[data-tip='Being changed by Fictional Colleague']",
-      ),
-    ).not.toBeNull();
   });
 
   it("is read only for a cycle a draft removes", async () => {

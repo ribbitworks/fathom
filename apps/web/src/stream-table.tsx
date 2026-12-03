@@ -216,7 +216,6 @@ export function streamRows(
     return {
       id: stream.id,
       ...values,
-      heldBy: stream.heldBy,
       ...marks,
       stream: shown,
       live: false,
@@ -378,7 +377,6 @@ export const decidableRefs = (
   records: readonly {
     id: string;
     draft?: RecordDraft | undefined;
-    heldBy?: string | undefined;
   }[],
 ): RecordRef[] => records.filter(decidable).map(({ id }) => ({ type, id }));
 

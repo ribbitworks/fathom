@@ -38,7 +38,6 @@ import {
   inArray,
   isNotNull,
   isNull,
-  ne,
   or,
   sql,
 } from "drizzle-orm";
@@ -47,7 +46,7 @@ import { type Transaction } from "./changes.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
 
 import { draftsUse } from "./drafted-values.ts";
-import { asSeenBy, readDrafts } from "./drafts.ts";
+import { asSeenBy, readDrafts, seenByEither } from "./drafts.ts";
 import { isNamedByRecord } from "./records.ts";
 import {
   type ChoiceRow,
@@ -175,26 +174,6 @@ export async function columnsDrawingOn(
     a.toLowerCase().localeCompare(b.toLowerCase()),
   );
   return { named, onPrivatePages: Number(onPrivatePages?.total) };
-}
-
-// Whether a column in someone else's private changes draws on the list.
-export async function othersPrivateColumnsOn(
-  reader: Reader,
-  id: string,
-  editor: string,
-): Promise<boolean> {
-  const [found] = await reader
-    .select({ id: privateChanges.recordId })
-    .from(privateChanges)
-    .where(
-      and(
-        eq(privateChanges.recordType, "field"),
-        ne(privateChanges.userId, editor),
-        sql`${privateChanges.fields}->>'listId' = ${id}`,
-      ),
-    )
-    .limit(1);
-  return found !== undefined;
 }
 
 // Refuses a change to a list while a column draws on it, naming those others may see.
@@ -529,55 +508,63 @@ const generalOnlyTables = columnTables.filter(
   (table) => columnTablePolicies[table].generalOnly,
 );
 
-// The lists a column on a table of the plan draws on, built in or added, live or in a draft,
-// published or not. Anyone's unpublished drafts count, since raising such a list is refused whoever's
-// draft it is, so telling readers says no more than the refusal would.
-export async function generalOnlyListIds(reader: Reader): Promise<Set<string>> {
-  const live = await reader
-    .select({ listId: fields.listId })
-    .from(fields)
-    .where(inArray(fields.tableName, [...generalOnlyTables]));
+// The lists a column on a table of the plan draws on, built in or added, live, in a published draft,
+// or in the editor's own private changes.
+export async function generalOnlyListIds(
+  reader: Reader,
+  editor: string | undefined,
+): Promise<Set<string>> {
   const builtIn = await reader
     .select({ listId: lists.id })
     .from(lists)
     .where(inArray(lists.builtIn, [...featureBuiltInLists]));
-  const drafted: { listId: string | null }[] = [];
-  // One after the other, since a transaction runs one query at a time.
-  for (const table of [drafts, privateChanges]) {
-    drafted.push(
-      ...(await reader
-        .select({ listId: sql<string | null>`${table.fields}->>'listId'` })
-        .from(table)
-        .where(
-          and(
-            eq(table.recordType, "field"),
-            inArray(sql`${table.fields}->>'tableName'`, [...generalOnlyTables]),
-          ),
-        )),
-    );
-  }
-  return new Set(
-    [...live, ...builtIn, ...drafted]
-      .map(({ listId }) => listId)
-      .filter((listId): listId is string => listId !== null),
+  const live = new Map(
+    (
+      await reader
+        .select({
+          id: fields.id,
+          tableName: fields.tableName,
+          listId: fields.listId,
+        })
+        .from(fields)
+    ).map(({ id, ...column }): [string, Recorded] => [id, column]),
   );
+  const versions = [...live.values()];
+  for (const viewer of seenByEither(editor)) {
+    const seen = await readDrafts(reader, "field", undefined, viewer);
+    for (const [id, draft] of seen) {
+      const version = drafted(live.get(id), draft);
+      if (version !== undefined) versions.push(version);
+    }
+  }
+  return new Set([
+    ...builtIn.map(({ listId }) => listId),
+    ...versions.flatMap(({ tableName, listId }) =>
+      typeof listId === "string" &&
+      generalOnlyTables.some((table) => table === tableName)
+        ? [listId]
+        : [],
+    ),
+  ]);
 }
 
 // Whether a column on a table of the plan draws on the list.
 export const generalOnlyColumnDrawsOn = async (
   reader: Reader,
   listId: string,
-): Promise<boolean> => (await generalOnlyListIds(reader)).has(listId);
+  editor: string | undefined,
+): Promise<boolean> => (await generalOnlyListIds(reader, editor)).has(listId);
 
 // Refuses a visibility other than General for a list a column on a table of the plan draws on.
 export async function refuseSensitivePlanList(
   reader: Reader,
   listId: string,
   visibility: string,
+  editor: string | undefined,
 ): Promise<void> {
   if (
     visibility !== "general" &&
-    (await generalOnlyColumnDrawsOn(reader, listId))
+    (await generalOnlyColumnDrawsOn(reader, listId, editor))
   ) {
     throw new ConflictError(planListGeneral);
   }

@@ -23,7 +23,6 @@ import { List as Lines } from "@mantine/core";
 import { z } from "zod";
 import { classColumn, ownValueColumn, wordsColumn } from "./grid-columns.tsx";
 import { listUseWords } from "./lists.ts";
-import { heldWords } from "./draft-details.tsx";
 import { placeKey } from "./draft-places.ts";
 import { liveTableParts } from "./live-table.ts";
 import {
@@ -34,7 +33,6 @@ import {
   type RecordTable,
   type RowGrouping,
 } from "./record-table.ts";
-import { rowHeldNoteId } from "./row-menus.tsx";
 
 // The kinds in the table's order.
 const classedKindSchema = z.enum(["detail", "column", "list"]);
@@ -118,7 +116,6 @@ function columnRows(field: Field, lists: readonly List[]): ClassRow[] {
       uses: undefined,
       item: { kind: "column", field },
       hasOwnClass: field.visibility !== null,
-      heldBy: field.heldBy,
     },
   ];
 }
@@ -134,7 +131,6 @@ function listRow(list: List): ClassRow {
     uses,
     item: { kind: "list", list },
     hasOwnClass: true,
-    heldBy: list.heldBy,
   };
 }
 
@@ -260,26 +256,17 @@ export function dataClassesTable({
       onOpen(row.id);
     },
     menuItems,
-    heldTurnsOffItems: true,
     keyOf: classKeyOf,
   };
 }
 
 // What a row's menu offers of its own: Change class…, turned off, with why, for a class the role
-// can't see, or while someone else is changing the item; or nothing, for a column taking its list's
-// class. In a row's menu, the line at its top saying who is changing it is the reason; a panel's
-// menu has no such line, so the item gives it itself.
+// can't see; or nothing, for a column taking its list's class.
 export function changeClassOffer(
   row: ClassRow,
   permissions: readonly Permission[],
-  inRowMenu: boolean,
-): { reason: string | undefined; describedBy: string | undefined } | undefined {
-  if (!row.hasOwnClass) return undefined;
-  const refusal = whyNoMove(permissions, row.visibility, row.visibility);
-  if (refusal !== undefined || row.heldBy === undefined) {
-    return { reason: refusal, describedBy: undefined };
-  }
-  return inRowMenu
-    ? { reason: undefined, describedBy: rowHeldNoteId(row.id) }
-    : { reason: heldWords(row.heldBy), describedBy: undefined };
+): { reason: string | undefined } | undefined {
+  return row.hasOwnClass
+    ? { reason: whyNoMove(permissions, row.visibility, row.visibility) }
+    : undefined;
 }

@@ -53,7 +53,6 @@ import {
   discardDrafts,
   draftingWith,
   lockDrafts,
-  refuseClassMoveWhileHeld,
   reopened,
   writeDraft,
 } from "./drafts.ts";
@@ -425,7 +424,6 @@ async function classifyAddedField(
     throw new NotFoundError(noField);
   }
   columnEditor(actor, columnTableOf(field.tableName));
-  refuseClassMoveWhileHeld(state.held.fields.get(id));
   const row = columnRow(id, field);
   if (row.visibility === null) throw new BadRequestError(takesListsClass);
   const { unit, calculation } = typeOf(field).settings(field);
@@ -479,7 +477,6 @@ export async function moveColumnClass(
     if (row === undefined) {
       return classifyAddedField(transaction, actor, state, id, to);
     }
-    refuseClassMoveWhileHeld(state.held.fields.get(id));
     if (draftedField(state, id) === undefined) {
       throw new ConflictError(toBeRemoved);
     }

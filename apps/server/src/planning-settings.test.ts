@@ -204,12 +204,9 @@ describe("drafting a change to the settings", () => {
     const seen = await read(other.cookie);
     const theirs = await change(other.cookie, { focusPercent: 60 });
 
-    // Then they see them as they were, marked as being changed, and their change is saved under the
+    // Then they see them as they were, and their change is saved under the
     // maker's
-    expect(seen).toMatchObject({
-      bufferPercent: 0,
-      heldBy: expect.any(String) as unknown,
-    });
+    expect(seen.bufferPercent).toBe(0);
     expect(seen.draft).toBeUndefined();
     expect(theirs.statusCode, theirs.body).toBe(200);
     expect(await read(editor.cookie)).toMatchObject({

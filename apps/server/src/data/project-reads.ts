@@ -36,7 +36,6 @@ import { listChoices } from "./built-in-lists.ts";
 import type { Transaction } from "./changes.ts";
 import { type Draft, draftFields, type Recorded } from "./draft-records.ts";
 import { staffedWork } from "./allocations.ts";
-import { seenHolds } from "./drafts.ts";
 import { readTeamDrafts } from "./feature-team-reads.ts";
 import {
   type ColumnsState,
@@ -101,7 +100,7 @@ function columnDraftOf(draft: RecordDraftOut): ValuedDraft {
   };
 }
 
-// Who drafted and holds a list and its choices is for those who may see Lists, or People, whose
+// Who drafted a list and its choices is for those who may see Lists, or People, whose
 // columns draw on them, as Roles sets out under Columns on Features.
 const seesListDrafts = ({ permissions }: Actor) =>
   permissions.includes("configuration:view") ||
@@ -120,14 +119,11 @@ function withoutDrafts(list: List): List {
     choices: list.choices.map((listed) => {
       const choice = { ...listed };
       delete choice.draft;
-      delete choice.heldBy;
       return choice;
     }),
   };
   delete plain.draft;
   delete plain.orderDraft;
-  delete plain.heldBy;
-  delete plain.orderHeldBy;
   return plain;
 }
 
@@ -238,14 +234,13 @@ function valuedOut(
   mark: { holdsUnseen?: true } = {},
 ) {
   const record = shownVersion(state, type, id) as Recorded;
-  const { draft, ...heldBy } = recordExtras(state, makers, type, id);
+  const { draft } = recordExtras(state, makers, type, id);
   return {
     values: Object.fromEntries(valuesOf(record)),
     ...columnValuesOf(record),
     ...(draft === undefined
       ? {}
       : { draft: { ...columnDraftOf(draft), ...mark } }),
-    ...heldBy,
   };
 }
 
@@ -425,8 +420,8 @@ export const seenField = (hidden: ReadonlySet<string>, field: string) => {
 };
 
 // The plan's records as a reader sees them, without the values of the columns hidden from them,
-// live and in drafts. A draft holding only hidden fields, and the hold of one, are no draft to
-// them, as the shared rule for drafts seen in part sets out. One holding some is kept, named among
+// live and in drafts. A draft holding only hidden fields is no draft to them,
+// as the shared rule for drafts seen in part sets out. One holding some is kept, named among
 // those seen in part, without its rejection's reason, which may name what they can't see.
 function withoutColumns(
   state: RecordsState,
@@ -438,7 +433,7 @@ function withoutColumns(
   const kept = (record: Recorded): Recorded =>
     Object.fromEntries(Object.entries(record).filter(([field]) => seen(field)));
   const seenOf = (type: "feature" | "activity"): KindState => {
-    const { live, drafts, held, ...rest } = stateOf(state, type);
+    const { live, drafts, ...rest } = stateOf(state, type);
     const sightOf = (id: string, draft: Draft) =>
       draftSight(draftFields(live.get(id), draft), seen);
     return {
@@ -453,7 +448,6 @@ function withoutColumns(
           return [[id, { ...draft, fields: kept(draft.fields), reason: null }]];
         }),
       ),
-      held: seenHolds(held, live, seen),
     };
   };
   return {

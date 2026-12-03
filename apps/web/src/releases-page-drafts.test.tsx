@@ -186,23 +186,6 @@ describe("a schedule's draft in its row's menu", () => {
     ]).toEqual([null, null]);
   });
 
-  it("offers no discarding of a draft someone else is changing, and says who", async () => {
-    await openStream(
-      [
-        fictionalStream({
-          draft: recordDraft(),
-          heldBy: "Fictional Colleague",
-        }),
-      ],
-      { can: editsAll },
-    );
-    const menu = await openRowMenu();
-    expect([
-      within(menu).queryByRole("menuitem", { name: "Discard draft" }),
-      within(menu).getByText(/^Being changed by Fictional Colleague\./),
-    ]).toEqual([null, expect.anything()]);
-  });
-
   it("says only the user sees their unpublished draft", async () => {
     await openStream([
       fictionalStream({

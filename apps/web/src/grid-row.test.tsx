@@ -589,32 +589,6 @@ describe("a row whose values have drafts of other records", () => {
   });
 });
 
-describe("the waiting drafts the Draft menu counts", () => {
-  it("counts none held by someone else as hidden by the view", async () => {
-    // Given one draft to decide, and one held by someone else
-    renderGadgets({
-      gadgets: [
-        gadget("g1", {
-          draft: { ...waiting, action: "changed", changed: ["code"] },
-        }),
-        gadget("g2", {
-          draft: { ...waiting, action: "changed", changed: ["code"] },
-          heldBy: "Fictional Holder",
-        }),
-      ],
-      approves: ["list"],
-      fields: [],
-    });
-
-    // When the Draft menu opens
-    await userEvent.click(screen.getByRole("button", { name: /^Draft/ }));
-
-    // Then it hides nothing the role could decide
-    const menu = await screen.findByRole("menu");
-    expect(within(menu).getByText("Waiting drafts")).toBeDefined();
-  });
-});
-
 describe("a row's details button", () => {
   // Gadgets g1 and g2 in a table that shows their details, with g1's open beside it.
   function renderWithOpen(closeSelected?: (id: string) => void) {

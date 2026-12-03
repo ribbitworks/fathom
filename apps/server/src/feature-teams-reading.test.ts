@@ -111,7 +111,6 @@ describe("reading feature teams", () => {
       const seen = await teamSeen(id, chartOnly);
       expect(seen).toMatchObject({ name });
       expect(seen).not.toHaveProperty("draft");
-      expect(seen).not.toHaveProperty("heldBy");
       expect(await teamSeen(drafting, chartOnly)).toBeUndefined();
       await ok(await send(other, "POST", "/api/unpublished/discard"));
     });
@@ -193,7 +192,7 @@ describe("reading feature teams", () => {
     expect((await teamSeen(id, planner))?.draft).toBeUndefined();
   });
 
-  it("shows who else is changing a team, and the maker's unpublished draft as theirs", async () => {
+  it("shows the maker's unpublished draft to them alone", async () => {
     const id = await liveTeam();
     const other = await test.signedIn("workforce-administrator");
     await ok(
@@ -202,7 +201,7 @@ describe("reading feature teams", () => {
       }),
     );
 
-    expect((await teamSeen(id, editor))?.heldBy).toBeDefined();
+    expect((await teamSeen(id, editor))?.draft).toBeUndefined();
     expect((await teamSeen(id, other))?.draft?.unpublished).toBe(true);
     await ok(await send(other, "POST", "/api/unpublished/discard"));
   });

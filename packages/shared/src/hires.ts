@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 import { daySchema, monthSchema } from "./days.ts";
-import { draftActionSchema, draftShape, heldBySchema } from "./drafts.ts";
+import { draftActionSchema, draftShape } from "./drafts.ts";
 import { meaningSchema } from "./lists.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 import {
@@ -101,7 +101,6 @@ export const hireSchema = z.object({
   // who see Personal details, and otherwise null, since they may not have started.
   filler: z.string().nullable().optional(),
   draft: hireDraftSchema.optional(),
-  heldBy: heldBySchema,
 });
 
 export type Hire = z.infer<typeof hireSchema>;

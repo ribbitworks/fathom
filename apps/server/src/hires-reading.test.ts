@@ -341,7 +341,7 @@ describe("on People", () => {
     expect(await rowOn(someone, planner)).toMatchObject({ stateId: hired });
   });
 
-  it("shows a draft that names a hire, gives it a requisition, and changes its manager with the row's live values, and who holds it", async () => {
+  it("shows a draft that names a hire, gives it a requisition, and changes its manager with the row's live values", async () => {
     const manager = await person();
     const id = await liveHire();
     await changed(id, {
@@ -358,19 +358,6 @@ describe("on People", () => {
       employeeId: expect.stringMatching(/^TBD-\d+$/) as string,
       managerId: null,
     });
-    const held = await liveHire();
-    const other = await test.signedIn("workforce-administrator");
-    await ok(
-      await send(
-        other,
-        "PATCH",
-        `/api/planned-hires/${held}`,
-        { name: unique("Fictional Held") },
-        { publish: false },
-      ),
-    );
-    expect((await rowOn(held, editor))?.heldBy).toEqual(expect.any(String));
-    await ok(await send(other, "POST", "/api/unpublished/discard"));
   });
 
   it("shows only the placeholder, live, to those who do not see the whole plan", async () => {

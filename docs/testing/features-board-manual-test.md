@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-03"
 ---
 
 # Manual Test: Features Board
@@ -37,7 +37,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, locks, boxes, the Group by menu and seeded dates. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, boxes, the Group by menu and seeded dates. This test adds:
 
 - **Table and Board switch:** the two-part switch reading **Table** and **Board** just after the **Features** heading, on the same line.
 - **Board:** the panel of columns and cards shown once **Board** is chosen.
@@ -188,7 +188,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Under the heading "Months", the menu lists, from the top, **All schedules**, **Platform**, **Patches** and **Field Apps**.
     - Under the heading "A schedule's cycles", it lists **Platform**, **Patches** and **Field Apps**.
     - **Platform** under "A schedule's cycles" is ticked.
-    - Each **Platform** has a grey lock before it.
     - Each **Patches** has a yellow dot before it and a yellow **Retired** box after it.
     - Every name starts in line with the others.
   - **Notes:**

@@ -31,13 +31,7 @@ import {
 } from "./draft-records.ts";
 import { draftMakers, draftStanding, fieldEditorsOf } from "./draft-makers.ts";
 import { fillsBeyondSight } from "./fills.ts";
-import {
-  type Held,
-  heldByOf,
-  readHeld,
-  readPersonDrafts,
-  seenHolds,
-} from "./drafts.ts";
+import { readPersonDrafts } from "./drafts.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import {
   type LiveValues,
@@ -230,13 +224,6 @@ async function readPeopleIn(
     on === undefined
       ? draftsRead
       : await draftsOn(database, draftsRead, live, { today, day });
-  const held = seenHolds(
-    withDrafts
-      ? await readHeld(database, "person", actor.user.id)
-      : new Map<string, Held>(),
-    live,
-    seesDraftField,
-  );
   const makers = await draftMakers(
     database,
     "person",
@@ -311,7 +298,6 @@ async function readPeopleIn(
           shownFields.has(valueField(columnId)),
         ),
         ...(seen ? { draft: seen } : {}),
-        ...heldByOf(held, id),
       },
     ];
   });

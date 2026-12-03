@@ -86,10 +86,7 @@ export function ListPanel({
 }) {
   // A list a draft removes cannot be changed until the draft is discarded.
   const listRemoved = list.draft?.action === "deleted";
-  // Nor can a list, a choice, or the order of the choices while someone else has unpublished
-  // changes to it.
-  const canEdit = mayEdit && !listRemoved && list.heldBy === undefined;
-  const canMove = canEdit && list.orderHeldBy === undefined;
+  const canEdit = mayEdit && !listRemoved;
   const decidesChoice = (choice: Choice) =>
     decides({ ...noDrafts(), choices: [choice.id] });
   const meanings = meaningsOf(list.builtIn);
@@ -119,7 +116,7 @@ export function ListPanel({
   const menus = useChoiceMenus();
   const editing = useChoiceEditing({
     list,
-    canMove,
+    canMove: canEdit,
     meanings,
     weighed,
     offered,
@@ -165,8 +162,7 @@ export function ListPanel({
         editing={isEditing}
         tabStop={choice.id === editing.tabStop}
         draggable={
-          canMove &&
-          choice.heldBy === undefined &&
+          canEdit &&
           !narrow &&
           !choice.retired &&
           !amongRetired &&
@@ -231,7 +227,7 @@ export function ListPanel({
               tabStop={choice.id === editing.tabStop}
               mayEdit={mayEdit}
               canEdit={canEdit}
-              canMove={canMove}
+              canMove={canEdit}
               canApprove={decidesChoice(choice)}
               waits={waits}
               setOpened={(opened) => {

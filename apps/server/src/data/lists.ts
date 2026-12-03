@@ -36,7 +36,6 @@ import {
   deleteDrafts,
   discardDrafts,
   lockDrafts,
-  refuseClassMoveWhileHeld,
   writeDraft,
 } from "./drafts.ts";
 import {
@@ -116,7 +115,7 @@ async function listNow(
   return listsOut(
     state,
     await readMakers(transaction, state, editor),
-    await generalOnlyListIds(transaction),
+    await generalOnlyListIds(transaction, editor.user.id),
     await usesFor(transaction, editor),
   ).find((other) => other.id === id) as List;
 }
@@ -330,7 +329,7 @@ export async function checkListSettings(
   after: Recorded,
 ): Promise<void> {
   const visibility = String(after.visibility);
-  await refuseSensitivePlanList(transaction, id, visibility);
+  await refuseSensitivePlanList(transaction, id, visibility, actor.user.id);
   refuseUnseenVisibility(actor, storedTier(visibility), unseenVisibility);
   if (listNameTaken(state, String(after.name), id)) {
     throw new ConflictError(duplicateList);
@@ -384,7 +383,6 @@ export async function moveListClass(
     const state = await readState(transaction, actor.user.id);
     if (row === undefined) {
       const list = changeableList(actor, state, id);
-      refuseClassMoveWhileHeld(state.held.lists.get(id));
       requirePermission(actor, "configuration:edit");
       return draftListChange(
         transaction,
@@ -399,11 +397,10 @@ export async function moveListClass(
       );
     }
     changeableList(actor, state, id);
-    refuseClassMoveWhileHeld(state.held.lists.get(id));
     const from = storedTier(row.visibility);
     requireMove(actor, from, to);
     if (from === to) return null;
-    await refuseSensitivePlanList(transaction, id, to);
+    await refuseSensitivePlanList(transaction, id, to, actor.user.id);
     await transaction
       .update(lists)
       .set({ visibility: to })

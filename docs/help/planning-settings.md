@@ -21,8 +21,6 @@ See [Drafts](drafts.md) for more.
 
 To leave the value as it was, press Esc instead of Enter. If Fathom can't take a value, it stays in its field, with the reason in red under it.
 
-While someone else has unpublished changes to the settings, you can't change them, and **Being changed by** names who.
-
 You're done once it's approved, and the setting shows its new value with no dot.
 
 ### Choose the Working Days

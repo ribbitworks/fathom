@@ -495,8 +495,6 @@ describe("unpublished and held changes", () => {
     "features:view",
     "personal:view",
   ]);
-  const holder = "Second Fictional Editor";
-  const held = `Being changed by ${holder}. It can be changed once they publish or discard their changes.`;
   const mine = "Nobody else sees these changes until they're published.";
   const columnDraft = (more: object = {}) => ({
     action: "changed",
@@ -515,7 +513,7 @@ describe("unpublished and held changes", () => {
     return screen.findByRole("menu");
   };
 
-  it("holds a person someone else is changing, and keeps one's own unpublished draft from Approvers", async () => {
+  it("keeps one's own unpublished draft of a person from Approvers", async () => {
     await openPeople({
       "GET /api/session": approverEditor,
       "GET /api/people": () =>
@@ -523,7 +521,6 @@ describe("unpublished and held changes", () => {
           people: [
             {
               ...avery,
-              heldBy: holder,
               draft: draftOf({
                 action: "changed",
                 changed: ["preferredName"],
@@ -544,27 +541,13 @@ describe("unpublished and held changes", () => {
           order,
         }),
     });
-    expect(cell("p1", "preferredName").textContent).toContain(
-      `, being changed by ${holder}`,
-    );
-    expect(cell("p1", "preferredName").getAttribute("aria-readonly")).toBe(
-      "true",
-    );
     expect(cell("p2", "preferredName").textContent).toContain(
       "“Blake Before”, unpublished",
     );
     expect(
       within(cell("p2", "preferredName")).queryByText("Unpublished"),
     ).toBeNull();
-    let menu = await menuOf(rowActions("Avery Fictional"));
-    expect(within(menu).getByText(held)).toBeDefined();
-    for (const item of ["Approve draft…", "Discard draft", "Remove person"]) {
-      expect(within(menu).queryByRole("menuitem", { name: item })).toBeNull();
-    }
-    // Nothing follows the draft's lines, so no divider ends the menu.
-    expect(menu.lastElementChild?.className).not.toMatch(/divider/);
-    await userEvent.keyboard("{Escape}");
-    menu = await menuOf(rowActions("Blake Fictional"));
+    const menu = await menuOf(rowActions("Blake Fictional"));
     expect(within(menu).getByText(mine)).toBeDefined();
     expect(
       within(menu).queryByRole("menuitem", { name: "Approve draft…" }),
@@ -573,18 +556,16 @@ describe("unpublished and held changes", () => {
       within(menu).getByRole("menuitem", { name: "Discard draft" }),
     ).toBeDefined();
     await userEvent.keyboard("{Escape}");
-    // Neither is among the drafts to decide all at once.
-    expect(within(await openDraftMenu()).queryByText(/drafts/)).toBeNull();
   });
 
-  it("holds columns someone else is changing, and keeps one's own from Approvers", async () => {
+  it("keeps one's own unpublished draft of a column from Approvers", async () => {
     await openPeople({
       "GET /api/session": approverEditor,
       "GET /api/people": () =>
         Response.json({
           people: [avery, blake],
           fields: [
-            { ...site, heldBy: holder, draft: columnDraft() },
+            site,
             { ...role, draft: columnDraft({ unpublished: true }) },
           ],
           order: [
@@ -598,20 +579,11 @@ describe("unpublished and held changes", () => {
         }),
     });
     expect(
-      within(header("Site")).getByText(`, Draft, being changed by ${holder}`),
-    ).toBeDefined();
-    expect(
       within(header("Role on team")).getByText(
         ", Personal, Draft, unpublished",
       ),
     ).toBeDefined();
-    let menu = await menuOf(header("Site"));
-    expect(within(menu).getAllByText(held)).toHaveLength(1);
-    for (const item of ["Approve…", "Edit column…", "Discard draft"]) {
-      expect(within(menu).queryByRole("menuitem", { name: item })).toBeNull();
-    }
-    await userEvent.keyboard("{Escape}");
-    menu = await menuOf(header("Role on team"));
+    const menu = await menuOf(header("Role on team"));
     expect(within(menu).getByText(mine)).toBeDefined();
     expect(
       within(menu).queryByRole("menuitem", { name: "Approve…" }),

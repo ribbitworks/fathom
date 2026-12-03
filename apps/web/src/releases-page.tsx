@@ -354,7 +354,6 @@ export function ReleasesPage({
     canEditStreams: canEditStreams && show !== "live",
     changeable: (stream) =>
       actions.canEditStreams &&
-      stream.heldBy === undefined &&
       stream.draft?.action !== "deleted" &&
       !stream.retired,
     onChange: (stream, change) => {

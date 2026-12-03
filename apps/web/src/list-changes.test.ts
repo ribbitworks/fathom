@@ -51,13 +51,6 @@ describe("the drafts waiting among lists", () => {
     });
   });
 
-  it("leave out an order someone else is changing", () => {
-    expect(
-      draftsWaitingIn([list({ orderHeldBy: "Fictional Editor" })]).selection
-        .orders,
-    ).toEqual([]);
-  });
-
   it("that need no other approver leave out those that do", () => {
     expect(
       approvableIn([list({ draft: { ...renamed, needsOtherApprover: true } })]),

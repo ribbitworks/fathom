@@ -46,7 +46,7 @@ describe("text as drawn", () => {
 
   it("gives a timeline's marks the pixels they are drawn in, not a table's characters", () => {
     // A dot, then a word of 5 characters, each 5 pixels, with the room around it
-    expect(draftedItemWidth(moved, "both", undefined)).toBe(
+    expect(draftedItemWidth(moved, "both")).toBe(
       2 * characterWidth + 5 * 5 + 2 * characterWidth,
     );
   });

@@ -30,7 +30,6 @@ const entry = (more: Partial<Entry> = {}): Entry => ({
   details: [[{ strong: "Start" }, " filled in: ", { value: "Nov 2, 2026" }]],
   reason: undefined,
   unpublished: false,
-  heldBy: undefined,
   needsOtherApprover: false,
   discardable: false,
   target: { kind: "person", id: "p1" },
@@ -221,11 +220,6 @@ describe("a draft's details", () => {
       "one's own, not yet published",
       { one: entry({ unpublished: true }) },
       "Nobody else sees these changes until they're published.",
-    ],
-    [
-      "being changed by someone else",
-      { one: entry({ heldBy: "Fictional Other" }) },
-      "Being changed by Fictional Other. It can be changed once they publish or discard their changes.",
     ],
     [
       "rejected",

@@ -157,7 +157,6 @@ export function releaseRows(
       return {
         id: release.id,
         ...values,
-        heldBy: release.heldBy,
         ...(draft === undefined ? {} : { draft }),
         release,
         stream,

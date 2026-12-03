@@ -343,7 +343,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     return {
       draft,
       selection: draft === undefined ? undefined : ownSelectionOf(record),
-      decidable: decidable({ draft, heldBy: record.heldBy }),
+      decidable: decidable({ draft }),
     };
   };
   const ownDraftOf = (record: Rec) => menuDraftOf(record).draft;
@@ -449,16 +449,10 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   // On a table whose records are changed elsewhere, whether the user may discard or resubmit a
   // record's own draft from its menu.
   const decidesOwnDraft = (record: Rec) =>
-    editsDraftOf(record) &&
-    record.heldBy === undefined &&
-    ownDraftOf(record) !== undefined;
+    editsDraftOf(record) && ownDraftOf(record) !== undefined;
   // What else the table offers in a record's menu, keyed as one item among the menu's own.
-  const tableItems = (
-    record: Rec,
-    focusBack: (() => void) | undefined,
-    place: MenuPlace,
-  ) => {
-    const items = table.menuItems?.(record, focusBack, place);
+  const tableItems = (record: Rec, focusBack: (() => void) | undefined) => {
+    const items = table.menuItems?.(record, focusBack);
     return items ? <Fragment key="table-items">{items}</Fragment> : undefined;
   };
   // What a record's menu offers of the table's own: its details, from its row, then whatever else
@@ -488,7 +482,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
           address={table.addressOf?.(record)}
         />
       ),
-      tableItems(record, focusBack, place),
+      tableItems(record, focusBack),
     ].filter(Boolean);
     // Adding a row to the timeline is set apart from what acts on the record.
     const adding =
@@ -533,7 +527,6 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     decidableRow,
     ownDraftOf,
     ownSelectionOf,
-    approvesInMenu,
     decidedInMenu,
     fieldsLive,
     liveBeside,

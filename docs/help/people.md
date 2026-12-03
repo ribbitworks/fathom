@@ -120,7 +120,6 @@ When you hire someone for a planned job, you fill the planned hire with them. **
 
 - Once the hire's **State** is approved, such as **Approved to hire**.
 - While the hire has no rejected draft, and no draft that adds it, removes it or changes its manager.
-- While nobody else is changing it.
 - On today's **People**, not on another date or under **Live only**.
 
 Fathom doesn't move a planned hire's allocations to the person. An allocation is the time planned for someone on a feature or activity. So if the hire has any, remove them first.

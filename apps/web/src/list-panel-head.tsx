@@ -11,7 +11,6 @@ import { ListDraftMenu, type ListDraftActions } from "./list-drafts.tsx";
 import { ListFacts } from "./list-facts.tsx";
 import { liveLists, withRetiring } from "./lists.ts";
 import { RecordKey } from "./record-key.tsx";
-import { ReasonedButton, RightReasonLine } from "./turned-off.tsx";
 import { changedValue, recordMark } from "./draft-marks.ts";
 import { DraftedItem, LiveLine, MarkRow } from "./status-mark.tsx";
 import { DraftedValue } from "./drafted-value.tsx";
@@ -39,7 +38,6 @@ export function ListHeading({
           ? undefined
           : withRetiring({ ...original, draft: original.draft })
       }
-      heldBy={list.heldBy ?? list.orderHeldBy}
       facts={<ListFacts list={list} />}
     >
       <DraftedValue
@@ -51,30 +49,6 @@ export function ListHeading({
         {children}
       </DraftedValue>
     </DraftedItem>
-  );
-}
-
-// Change class…, turned off, saying who, while someone else is changing the list.
-function ChangeClass({
-  heldBy,
-  onMoveClass,
-}: {
-  heldBy: string | undefined;
-  onMoveClass: () => void;
-}) {
-  return (
-    <ReasonedButton
-      reason={
-        heldBy === undefined ? undefined : `${heldBy} is changing this list`
-      }
-      align="end"
-      Line={RightReasonLine}
-      variant="default"
-      size="compact-sm"
-      onClick={onMoveClass}
-    >
-      Change class…
-    </ReasonedButton>
   );
 }
 
@@ -107,7 +81,9 @@ export function ListActions({
       {onMoveClass &&
         (mayEdit || list.draft?.action !== "created") &&
         list.draft?.action !== "deleted" && (
-          <ChangeClass heldBy={list.heldBy} onMoveClass={onMoveClass} />
+          <Button variant="default" size="compact-sm" onClick={onMoveClass}>
+            Change class…
+          </Button>
         )}
       {(list.draft ?? list.orderDraft) && (
         <ListDraftMenu

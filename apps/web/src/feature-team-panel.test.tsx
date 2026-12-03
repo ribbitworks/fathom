@@ -457,18 +457,6 @@ describe("a feature team's draft in its panel", () => {
     expect(headingRow().textContent).toBe("Fictional Lighthouse, Draft: added");
     expect(screen.queryByRole("button", { name: "Change Colour" })).toBeNull();
   });
-
-  it("offers no changes to a team someone else is changing, but for its colour, which is no draft", () => {
-    openPanel({ shown: { ...drafted, heldBy: "Fictional Editor" } });
-    expect([
-      screen.queryByRole("button", {
-        name: /^Change (Name|Feature lead|Members)$/,
-      }),
-      screen.queryByRole("button", { name: "Discard draft" }),
-      screen.queryByRole("button", { name: /^Remove / }),
-    ]).toEqual([null, null, null]);
-    expect(memberLines()).toContain("Blake Fictional");
-  });
 });
 
 describe("a feature team's panel read only", () => {

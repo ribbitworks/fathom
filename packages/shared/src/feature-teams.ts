@@ -6,7 +6,7 @@
 import { z } from "zod";
 import { addDays, addMonths } from "./cycles.ts";
 import { daySchema, isFirstOfMonth, monthOf, monthSchema } from "./days.ts";
-import { draftActionSchema, draftShape, heldBySchema } from "./drafts.ts";
+import { draftActionSchema, draftShape } from "./drafts.ts";
 import { paletteColourSchema } from "./palette.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 
@@ -81,7 +81,6 @@ export const featureTeamSchema = z.object({
   // The month from which it has no members, past or planned, if there is one.
   disbandedFrom: monthSchema.optional(),
   draft: featureTeamDraftSchema.optional(),
-  heldBy: heldBySchema,
 });
 
 export type FeatureTeam = z.infer<typeof featureTeamSchema>;

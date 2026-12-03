@@ -61,7 +61,6 @@ export interface DatesRow {
   dates: readonly RowDate[];
   live?: readonly RowDate[] | undefined;
   draft?: DraftLike | undefined;
-  heldBy?: string | undefined;
   // Its key, for Copy link, once saved.
   link?: RecordKeyOf | undefined;
 }
@@ -203,7 +202,6 @@ function DatesLabel({
         <TimelineRowName
           name={row.name}
           draft={row.draft}
-          heldBy={row.heldBy}
           onOpen={() => {
             onShowDetails(row.id);
           }}

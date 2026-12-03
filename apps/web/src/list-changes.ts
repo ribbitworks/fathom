@@ -19,7 +19,6 @@ interface Decided {
         needsOtherApprover?: boolean | undefined;
       }
     | undefined;
-  heldBy?: string | undefined;
 }
 
 // The drafts among the lists given that the rule given keeps: of lists, choices, and orders.
@@ -33,9 +32,7 @@ const draftsWhere = (
     list.choices.filter(keeps).map(({ id }) => id),
   ),
   orders: lists
-    .filter((list) =>
-      keeps({ draft: list.orderDraft, heldBy: list.orderHeldBy }),
-    )
+    .filter((list) => keeps({ draft: list.orderDraft }))
     .map(({ id }) => id),
 });
 

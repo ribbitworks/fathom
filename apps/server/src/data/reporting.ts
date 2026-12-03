@@ -23,7 +23,7 @@ import { ConflictError, BadRequestError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
 import { draftedPersonValues } from "./drafted-values.ts";
-import { anyonesDrafts, readPersonDrafts, removedByDrafts } from "./drafts.ts";
+import { readPersonDrafts, removedByDrafts, seenByEither } from "./drafts.ts";
 
 export type LineRow = typeof reportingLines.$inferSelect;
 
@@ -292,13 +292,13 @@ export const notMarked = ({ preferredName }: { preferredName: string }) =>
 export const reassignReports = "Reassign direct reports first";
 
 // Refuses clearing the Has reports mark of people anyone still employed reports to, by a line in
-// force or yet to start. When drafting, drafts naming them as a manager, published or not, count
-// too; on approval, each drafted line is checked against its manager when it is approved instead.
+// force or yet to start. When drafting, published drafts naming them as a manager, and the
+// editor's own private changes, count too; on approval, each drafted line is checked against its manager when it is approved instead.
 export async function refuseUnmarkingManagers(
   reader: Reader,
   ids: readonly string[],
   today: string,
-  { drafted }: { drafted: boolean },
+  { drafted, editor }: { drafted: boolean; editor: string | undefined },
 ): Promise<void> {
   for (const chunk of inChunks([...ids])) {
     const named = await reader
@@ -331,19 +331,18 @@ export async function refuseUnmarkingManagers(
             inForceOrLater(line, own, today),
         ),
     );
-    if (
-      reporting ||
-      (drafted &&
-        (
-          await draftedPersonValues(
-            reader,
-            "managerId",
-            chunk,
-            [],
-            anyonesDrafts(undefined),
-          )
-        ).length > 0)
-    ) {
+    let draftedReports = false;
+    for (const viewer of drafted ? seenByEither(editor) : []) {
+      const named = await draftedPersonValues(
+        reader,
+        "managerId",
+        chunk,
+        [],
+        viewer,
+      );
+      draftedReports ||= named.length > 0;
+    }
+    if (reporting || draftedReports) {
       throw new ConflictError(reassignReports);
     }
   }

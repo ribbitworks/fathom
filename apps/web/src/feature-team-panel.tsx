@@ -562,7 +562,7 @@ function TeamDetails({
     ownDraft?.action === "changed" && ownDraft.changed.includes(key)
       ? ownDraft
       : undefined;
-  const changes = edits.members && show !== "live" && team.heldBy === undefined;
+  const changes = edits.members && show !== "live";
   // The panel's buttons offer the team's own draft; deciding it is the Drafts page's.
   const teamOffer = draftOffer({
     hasDraft: draft !== undefined,
@@ -670,7 +670,6 @@ function TeamDetails({
       marked={(heading) => (
         <DraftedItem
           draft={ownDraft?.action === "changed" ? undefined : ownDraft}
-          heldBy={team.heldBy}
         >
           {heading}
         </DraftedItem>

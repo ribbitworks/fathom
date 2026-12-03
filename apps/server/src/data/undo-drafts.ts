@@ -228,6 +228,7 @@ async function refuseUndoneReporting(
   if (putBack.has("isManager") && person.isManager !== true) {
     await refuseUnmarkingManagers(transaction, [id], today, {
       drafted: true,
+      editor,
     });
     await refuseUnmarkingHireManagers(transaction, [id], {
       drafted: true,
@@ -350,7 +351,12 @@ export async function undoListDrafts(
       if (wanted !== undefined && live === undefined) {
         const to = storedTier(wanted.visibility);
         reclassifyDraft(actor, wanted, now?.visibility, to);
-        await refuseSensitivePlanList(transaction, record.id, to);
+        await refuseSensitivePlanList(
+          transaction,
+          record.id,
+          to,
+          actor.user.id,
+        );
       }
     } else if (wanted !== undefined) {
       // A choice always records its list.

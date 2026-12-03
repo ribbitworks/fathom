@@ -75,7 +75,6 @@ export function ChoiceCells({
                 ? { ...movedBy, moved: true }
                 : undefined
           }
-          heldBy={choice.heldBy}
           slot
         >
           <DraftedValue draft={original.draft} fields={["label"]} named="Name">

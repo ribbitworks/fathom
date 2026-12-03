@@ -153,7 +153,7 @@ export function FeatureCard({
             size="sm"
             className={[classes.line, classes.name].join(" ")}
           >
-            <DraftedItem draft={own} heldBy={feature.heldBy}>
+            <DraftedItem draft={own}>
               <DraftedValue {...value(["name"], "Name")}>
                 {feature.name}
               </DraftedValue>

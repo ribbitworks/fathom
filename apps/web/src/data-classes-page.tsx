@@ -31,7 +31,6 @@ import {
   type MoveSubject,
   useClassMove,
 } from "./move-class-dialog.tsx";
-import type { MenuPlace } from "./menu-offer.ts";
 import { PageHeader } from "./page-header.tsx";
 import { LiveRecordPanel, PanelButtons } from "./record-details.tsx";
 import classes from "./pages.module.css";
@@ -177,17 +176,12 @@ export function DataClassesPage({
     }
   };
 
-  const menuItems = (
-    row: ClassRow,
-    focusBack: (() => void) | undefined,
-    place: MenuPlace,
-  ) => {
-    const offer = changeClassOffer(row, access.permissions, place === "row");
+  const menuItems = (row: ClassRow, focusBack: (() => void) | undefined) => {
+    const offer = changeClassOffer(row, access.permissions);
     if (offer === undefined) return undefined;
     return (
       <ReasonedItem
         reason={offer.reason}
-        describedBy={offer.describedBy}
         onClick={() => {
           classMove.open(subjectOf(row), focusBack);
         }}
@@ -199,8 +193,7 @@ export function DataClassesPage({
   const table = dataClassesTable({ onOpen, menuItems });
   const details = (row: ClassRow, onClose: () => void) => {
     const showOn = classPlaceOf(row);
-    // The panel has no line saying who holds the item, so the reason is spelt out.
-    const offer = changeClassOffer(row, access.permissions, false);
+    const offer = changeClassOffer(row, access.permissions);
     return {
       key: "data-class",
       id: classPanelId,

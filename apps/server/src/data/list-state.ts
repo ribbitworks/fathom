@@ -8,7 +8,7 @@ import { removalRejected, type Tier } from "@fathom/shared";
 import { asc } from "drizzle-orm";
 import { mostSensitive, storedTier } from "../access.ts";
 import { type Change, changesBetween, type Transaction } from "./changes.ts";
-import { type Held, readDrafts, readHeld, writeDraft } from "./drafts.ts";
+import { readDrafts, writeDraft } from "./drafts.ts";
 import {
   type Draft,
   drafted,
@@ -89,7 +89,7 @@ export const choiceRecord = (row: ChoiceRow): Recorded => ({
 });
 
 // Every list and choice, live and in drafts, and each list's draft of its order, read together, as
-// the viewer sees them, with the records others hold.
+// the viewer sees them.
 export interface ListsState {
   lists: Map<string, Recorded>;
   // The key of each built-in list, by list.
@@ -98,12 +98,6 @@ export interface ListsState {
   listDrafts: Map<string, Draft>;
   choiceDrafts: Map<string, Draft>;
   orderDrafts: Map<string, Draft>;
-  // What others hold, for the marks reads give and for discarding a list made with a column.
-  held: {
-    lists: Map<string, Held>;
-    choices: Map<string, Held>;
-    orders: Map<string, Held>;
-  };
   // The key numbers of the lists, live and drafted to be added.
   keys: KeyNumbers;
 }
@@ -116,7 +110,6 @@ export const emptyLists = (): ListsState => ({
   listDrafts: new Map(),
   choiceDrafts: new Map(),
   orderDrafts: new Map(),
-  held: { lists: new Map(), choices: new Map(), orders: new Map() },
   keys: new Map(),
 });
 
@@ -145,11 +138,6 @@ export async function readState(
     listDrafts: await readDrafts(reader, "list", undefined, viewer),
     choiceDrafts: await readDrafts(reader, "list-item", undefined, viewer),
     orderDrafts: await readDrafts(reader, "choice-order", undefined, viewer),
-    held: {
-      lists: await readHeld(reader, "list", viewer),
-      choices: await readHeld(reader, "list-item", viewer),
-      orders: await readHeld(reader, "choice-order", viewer),
-    },
     keys: await readKeyNumbers(reader, "list"),
   };
 }

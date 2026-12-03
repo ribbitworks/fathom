@@ -200,7 +200,7 @@ export async function approveListDrafts(
         await refuseIfUsed(transaction, id, "retired", undefined);
       }
       const { name, description, visibility, retired } = asList(id, list);
-      await refuseSensitivePlanList(transaction, id, visibility);
+      await refuseSensitivePlanList(transaction, id, visibility, undefined);
       await transaction
         .update(listTable)
         .set({ name, description, visibility, retired })

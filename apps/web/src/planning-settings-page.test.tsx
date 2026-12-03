@@ -631,14 +631,4 @@ describe("a draft of the settings", () => {
       ).toBe(true);
     });
   });
-
-  it("is read only while someone else is changing the settings, saying who", async () => {
-    draftServer(editor, {
-      ...startingPlanningSettings,
-      heldBy: "Fictional Other",
-    });
-    await openSettings();
-    expect(screen.getByText("Being changed by Fictional Other")).toBeDefined();
-    expect(screen.queryByRole("button", { name: /^Change / })).toBeNull();
-  });
 });

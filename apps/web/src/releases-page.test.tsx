@@ -344,16 +344,6 @@ describe("changing streams", () => {
     expect(await screen.findByText("Fictional refusal")).toBeDefined();
   });
 
-  it("offers no changes to a stream someone else is changing", async () => {
-    await openStream([fictionalStream({ heldBy: "Fictional Colleague" })], {
-      can: editsAll,
-    });
-    expect([
-      within(panel()).queryByRole("button", { name: /^Change / }),
-      within(panel()).getByText(/being changed by Fictional Colleague/),
-    ]).toEqual([null, expect.anything()]);
-  });
-
   it("offers no renaming of a schedule drafted to be removed", async () => {
     await openStream(
       [fictionalStream({ draft: recordDraft({ action: "deleted" }) })],

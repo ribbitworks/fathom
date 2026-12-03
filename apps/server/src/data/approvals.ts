@@ -351,6 +351,7 @@ async function approvePeopleIn(
   );
   await refuseUnmarkingManagers(transaction, unmarked, today, {
     drafted: false,
+    editor: undefined,
   });
   await refuseUnmarkingHireManagers(transaction, unmarked, {
     drafted: false,

@@ -129,7 +129,7 @@ export function startingCycle(cycles: readonly Cycle[], day: string): number {
 // it, and, for a pattern's, the day the pattern starts.
 export interface CycleChange {
   ref: RecordRef;
-  record: { id: string; draft: RecordDraft; heldBy?: string | undefined };
+  record: { id: string; draft: RecordDraft };
   startsOn: string | undefined;
 }
 
@@ -149,24 +149,23 @@ export function cycleChanges(
       ? [
           {
             ref: { type: "release-stream", id: stream.id },
-            record: { id: stream.id, draft, heldBy: stream.heldBy },
+            record: { id: stream.id, draft },
             startsOn: undefined,
           },
         ]
       : [];
   return [
     ...ownEnd,
-    ...stream.patterns.flatMap(
-      ({ id, draft: patternDraft, heldBy, startsOn }) =>
-        kept(patternDraft)
-          ? [
-              {
-                ref: { type: "cycle-pattern" as const, id },
-                record: { id, draft: patternDraft, heldBy },
-                startsOn,
-              },
-            ]
-          : [],
+    ...stream.patterns.flatMap(({ id, draft: patternDraft, startsOn }) =>
+      kept(patternDraft)
+        ? [
+            {
+              ref: { type: "cycle-pattern" as const, id },
+              record: { id, draft: patternDraft },
+              startsOn,
+            },
+          ]
+        : [],
     ),
   ];
 }

@@ -8,12 +8,12 @@ import { BadRequestError, ConflictError, NotFoundError } from "../errors.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import { type Recorded, same } from "./draft-records.ts";
-import { anyonesDrafts } from "./drafts.ts";
 import {
   checkFillManager,
   checkManager,
   checkRequisition,
   hiresReportTo,
+  refuseUnmarkingPlanned,
   movedByFill,
   newlyManaged,
   refuseHired,
@@ -102,15 +102,8 @@ export async function checkHireChange(checked: HireChecked): Promise<Change[]> {
   if (hire !== undefined && !fillsManager && changed("managerId")) {
     await refuseHireLoop(transaction, editor, id, after.managerId);
   }
-  if (
-    hire?.isManager === true &&
-    after.isManager !== true &&
-    (await hiresReportTo(transaction, [id], {
-      drafted: true,
-      editor: anyonesDrafts(undefined),
-    }))
-  ) {
-    throw new ConflictError(reassignReports);
+  if (hire?.isManager === true && after.isManager !== true) {
+    await refuseUnmarkingPlanned(transaction, id, editor, reassignReports);
   }
   const made = hireChanges(
     id,

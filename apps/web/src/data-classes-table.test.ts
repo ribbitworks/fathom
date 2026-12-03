@@ -5,8 +5,6 @@
 // of kind then name, the columns, keys and grouping, and Change class… in each row's menu.
 
 import { classifiedFieldSchema, defaultClasses, shownIn } from "@fathom/shared";
-import { heldWords } from "./draft-details.tsx";
-import { rowHeldNoteId } from "./row-menus.tsx";
 import { describe, expect, it, vi } from "vitest";
 import {
   changeClassOffer,
@@ -154,16 +152,6 @@ describe("the Data classes table's rows", () => {
       details.map(({ name }) => name).sort((a, b) => a.localeCompare(b)),
     );
   });
-
-  it("names who is changing a column or a list", () => {
-    const rows = rowsOf({
-      fields: [{ ...profile, heldBy: "Fictional Editor" }],
-      lists: [{ ...sites, heldBy: "Fictional Editor" }],
-    });
-    expect(rowNamed(rows, "Profile").heldBy).toBe("Fictional Editor");
-    expect(rowNamed(rows, "Sites").heldBy).toBe("Fictional Editor");
-    expect(rowNamed(rows, "Start date").heldBy).toBeUndefined();
-  });
 });
 
 describe("the Data classes table", () => {
@@ -264,69 +252,21 @@ describe("Change class… in an item's menu", () => {
 
   it("is offered for an item with a class of its own", () => {
     expect(
-      changeClassOffer(
-        rowNamed(rows, "Start date"),
-        classifierPermissions,
-        true,
-      ),
-    ).toEqual({ reason: undefined, describedBy: undefined });
+      changeClassOffer(rowNamed(rows, "Start date"), classifierPermissions),
+    ).toEqual({ reason: undefined });
   });
 
   it("is not offered for a column taking its list's class", () => {
     expect(
-      changeClassOffer(rowNamed(rows, "Site"), classifierPermissions, true),
+      changeClassOffer(rowNamed(rows, "Site"), classifierPermissions),
     ).toBeUndefined();
   });
 
   it("is turned off for a class the role can't see, saying why", () => {
     expect(
-      changeClassOffer(
-        rowNamed(rows, "Hiring plan"),
-        classifierPermissions,
-        true,
-      ),
+      changeClassOffer(rowNamed(rows, "Hiring plan"), classifierPermissions),
     ).toEqual({
       reason: "This role can't see Confidential data",
-      describedBy: undefined,
-    });
-  });
-
-  describe("while someone else is changing the item", () => {
-    const held = rowNamed(
-      rowsOf({ lists: [{ ...sites, heldBy: "Fictional Editor" }] }),
-      "Sites",
-    );
-
-    it("gives the row menu's line saying who as its reason", () => {
-      expect(changeClassOffer(held, classifierPermissions, true)).toEqual({
-        reason: undefined,
-        describedBy: rowHeldNoteId(sites.id),
-      });
-    });
-
-    it("says who itself in a panel's menu, which has no such line", () => {
-      expect(changeClassOffer(held, classifierPermissions, false)).toEqual({
-        reason: heldWords("Fictional Editor"),
-        describedBy: undefined,
-      });
-    });
-
-    it("gives a class the role can't see as its reason first", () => {
-      const heldHidden = rowNamed(
-        rowsOf({
-          lists: [
-            {
-              ...sites,
-              heldBy: "Fictional Editor",
-              visibility: "confidential",
-            },
-          ],
-        }),
-        "Sites",
-      );
-      expect(
-        changeClassOffer(heldHidden, classifierPermissions, true)?.reason,
-      ).toBe("This role can't see Confidential data");
     });
   });
 });

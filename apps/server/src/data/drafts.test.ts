@@ -5,10 +5,9 @@
 
 import type { drafts, privateChanges } from "@fathom/db";
 import { describe, expect, it } from "vitest";
-import { byKindRead, draftsOfKind, heldOfKind } from "./drafts.ts";
+import { byKindRead, draftsOfKind } from "./drafts.ts";
 
 const viewer = "10000000-0000-4000-8000-000000000001";
-const other = "10000000-0000-4000-8000-000000000002";
 
 const published = (
   recordType: string,
@@ -98,34 +97,6 @@ describe("one kind's drafts, from the drafts of several kinds", () => {
     };
 
     expect(draftsOfKind("release", rows).has("r-1")).toBe(false);
-  });
-});
-
-describe("one kind's held records, from those of several kinds", () => {
-  it("names who holds each record of the kind, and none of another kind", () => {
-    const rows = [
-      {
-        row: unpublished("release", "r-1", 1, { userId: other }),
-        holder: "Fictional Holder",
-      },
-      {
-        row: unpublished("feature", "f-1", 2, { userId: other }),
-        holder: "Fictional Other",
-      },
-    ];
-
-    expect(heldOfKind("release", rows)).toEqual(
-      new Map([
-        [
-          "r-1",
-          {
-            holderId: other,
-            holder: "Fictional Holder",
-            draft: expect.objectContaining({ unpublished: true }) as unknown,
-          },
-        ],
-      ]),
-    );
   });
 });
 

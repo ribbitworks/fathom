@@ -44,7 +44,7 @@ import {
   fieldEditorsOf,
   type Maker,
 } from "./draft-makers.ts";
-import { type Held, heldByOf, readDrafts, readHeld } from "./drafts.ts";
+import { readDrafts } from "./drafts.ts";
 import { seesLinksTo, typeOf } from "./column-types.ts";
 import { fieldFields } from "./fields.ts";
 import {
@@ -99,14 +99,12 @@ export const fieldRecord = (row: FieldRow): Recorded => ({
 });
 
 // Every table's added columns, live and in drafts, and the live order of the People table's columns,
-// read together, with the lists they draw on, as the viewer sees them, with the records others hold.
+// read together, with the lists they draw on, as the viewer sees them.
 export interface ColumnsState {
   fields: Map<string, Recorded>;
   fieldDrafts: Map<string, Draft>;
   liveOrder: string[];
   lists: ListsState;
-  // The columns others hold, for the marks reads give.
-  held: { fields: Map<string, Held> };
 }
 
 // No columns, where none are read, beside the lists given.
@@ -115,7 +113,6 @@ export const emptyColumns = (lists: ListsState): ColumnsState => ({
   fieldDrafts: new Map(),
   liveOrder: [],
   lists,
-  held: { fields: new Map() },
 });
 
 export async function readColumnsState(
@@ -131,9 +128,6 @@ export async function readColumnsState(
     fieldDrafts: await readDrafts(reader, "field", undefined, viewer),
     liveOrder: await readColumnOrder(reader),
     lists: lists ?? (await readState(reader, viewer)),
-    held: {
-      fields: await readHeld(reader, "field", viewer),
-    },
   };
 }
 
@@ -434,7 +428,6 @@ export async function readColumnsOut(
         ...(draft === undefined
           ? {}
           : { draft: draftOut(live, draft, makers.get(id)) }),
-        ...heldByOf(state.held.fields, id),
       },
     ];
   });

@@ -6,12 +6,7 @@
 import { z } from "zod";
 import { addToMonth } from "./cycles.ts";
 import { monthSchema } from "./days.ts";
-import {
-  draftActionSchema,
-  draftShape,
-  heldBySchema,
-  recordDraftSchema,
-} from "./drafts.ts";
+import { draftActionSchema, draftShape, recordDraftSchema } from "./drafts.ts";
 import { type Meaning, meaningSchema } from "./lists.ts";
 import { paletteColourSchema } from "./palette.ts";
 
@@ -278,7 +273,6 @@ export const allocationSchema = z.object({
   // sees the planning settings, since the hours tell the focus.
   hours: allocationHoursSchema.optional(),
   draft: allocationDraftSchema.optional(),
-  heldBy: heldBySchema,
 });
 
 export type Allocation = z.infer<typeof allocationSchema>;

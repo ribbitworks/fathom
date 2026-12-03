@@ -348,6 +348,5 @@ export const toDecide = (
       !loaded.waits(one) &&
       decidable({
         draft: { state: one.state, unpublished: one.unpublished },
-        heldBy: one.heldBy,
       }),
   );

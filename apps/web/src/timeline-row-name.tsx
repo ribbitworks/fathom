@@ -13,7 +13,6 @@ import { Tipped } from "./table-tips.tsx";
 export function TimelineRowName({
   name,
   draft,
-  heldBy,
   onOpen,
   onContextMenu,
   onKeyDown,
@@ -21,7 +20,6 @@ export function TimelineRowName({
 }: {
   name: string;
   draft: DraftLike | undefined;
-  heldBy: string | undefined;
   onOpen?: (() => void) | undefined;
   onContextMenu?: ((event: MouseEvent<HTMLElement>) => void) | undefined;
   onKeyDown?: ((event: KeyboardEvent<HTMLElement>) => void) | undefined;
@@ -29,7 +27,7 @@ export function TimelineRowName({
   children?: ReactNode;
 }) {
   return (
-    <DraftedItem draft={draft} heldBy={heldBy}>
+    <DraftedItem draft={draft}>
       <Tipped tip={name} className={classes.timelineLabelName}>
         {onOpen === undefined ? (
           children

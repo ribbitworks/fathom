@@ -37,11 +37,9 @@ export const isPending = (record: GridRecord) =>
   record.id.startsWith(pendingPrefix);
 
 // Whether a record's values cannot change for now, whoever may change it: while it is drafted to be
-// removed, until the draft is discarded, while someone else holds it, or while it is being added.
+// removed, until the draft is discarded, or while it is being added.
 export const heldBack = (record: GridRecord) =>
-  record.draft?.action === "deleted" ||
-  record.heldBy !== undefined ||
-  isPending(record);
+  record.draft?.action === "deleted" || isPending(record);
 
 // Whether a draft changing a record names a column, or the column its values follow from.
 export const changedIn = (

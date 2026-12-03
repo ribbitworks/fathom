@@ -381,22 +381,14 @@ describe("a project's milestones in its panel", () => {
     expect(await screen.findByRole("dialog")).toBeTruthy();
   });
 
-  it("names who holds it, and closes on Esc", async () => {
-    await openPage(
-      atProject,
-      withMilestone({
-        draft: recordDraft(),
-        heldBy: "Someone Else",
-      }),
-    );
+  it("closes on Esc", async () => {
+    await openPage(atProject, withMilestone({ draft: recordDraft() }));
     await userEvent.click(
       await screen.findByRole("button", {
         name: "Actions for Fictional Kickoff",
       }),
     );
-    expect(
-      within(await screen.findByRole("menu")).getByText(/Someone Else/),
-    ).toBeTruthy();
+    await screen.findByRole("menu");
     await userEvent.keyboard("{Escape}");
     await waitFor(() => {
       expect(screen.queryByRole("menu")).toBeNull();

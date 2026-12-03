@@ -47,7 +47,7 @@ import {
   type Viewer,
 } from "./draft-records.ts";
 import { draftMakers, draftStanding, fieldEditorsOf } from "./draft-makers.ts";
-import { heldByOf, readDrafts, readHeld, seenHolds } from "./drafts.ts";
+import { readDrafts } from "./drafts.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { notStarted } from "./people-reads.ts";
 import { shownValuesOf, unseenColumnFields } from "./person-fields.ts";
@@ -186,9 +186,6 @@ export async function readHiresIn(
   const draftsNow = withDrafts
     ? await readHireDrafts(transaction, undefined, actor.user.id)
     : new Map<string, Draft>();
-  const held = approvedOnly
-    ? new Map()
-    : await readHeld(transaction, recordType, actor.user.id);
   const tierOf = await readHireTier(transaction, columns);
   const seesField = seesHireField(
     actor,
@@ -202,7 +199,6 @@ export async function readHiresIn(
     seesColumn(actor.permissions, column),
   );
   const shownValue = new Set(shownColumns.map(({ id }) => id));
-  const holds = seenHolds(held, live, seesField);
   // A draft's makers are named only for the changes the reader sees.
   const makers = await draftMakers(
     transaction,
@@ -307,7 +303,6 @@ export async function readHiresIn(
               targetDate,
               ...draftedFiller(hire, filledBy),
               ...shownDraft(id, before, draft),
-              ...heldByOf(holds, id),
             }
           : {}),
       },
@@ -483,7 +478,6 @@ export function hireRow(
           },
         }),
     ...(hire.filler === undefined ? {} : { filler: hire.filler }),
-    ...(hire.heldBy === undefined ? {} : { heldBy: hire.heldBy }),
   };
 }
 

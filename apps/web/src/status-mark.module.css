@@ -2,7 +2,7 @@
 
 /* A draft's dot, set before what it marks, and the box after an item for what a dot cannot say. */
 
-/* Every mark, a dot, a lock or a box, and a colour's swatch, is centred the same way: its centre
+/* Every mark, a dot or a box, and a colour's swatch, is centred the same way: its centre
    sits on its text's centreline, half the height of a capital above the baseline the letters stand
    on. The mark stands on that baseline, as a letter would, by an empty first part as tall as the
    mark, whose foot is the mark's baseline whatever the mark holds, and is raised by half a capital
@@ -56,19 +56,11 @@
   font-weight: 400;
 }
 
-/* As lockSize in status-mark.tsx. */
-.held,
+/* A class's symbol, before what it classes, in the dimmed text's colour, sized as symbolSize in
+   status-mark.tsx. */
 .classSymbol {
   --mark-size: 12px;
-}
 
-/* Someone else's unpublished changes lock the record, in grey, since nothing waits on the user. */
-.held {
-  color: var(--mantine-color-gray-6);
-}
-
-/* A class's symbol, before what it classes, in the dimmed text's colour, as its name was in its box. */
-.classSymbol {
   color: var(--mantine-color-dimmed);
 }
 
@@ -103,8 +95,7 @@
    ring's room so a ringed dot lines up with the rest, then the dot of its first value where a draft
    changes that, which hangs back into the slot. So every row's first values start at the same
    place, whether or not they have a dot, and a changed name never looks set in under the row above.
-   An empty slot is as wide as a full one. A row with a dot and a lock too, which is rare, widens
-   it. */
+   An empty slot is as wide as a full one. */
 .slot {
   display: inline-flex;
   flex: none;

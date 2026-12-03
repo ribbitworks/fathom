@@ -23,7 +23,6 @@ import {
   drafted,
   type Recorded,
 } from "./draft-records.ts";
-import type { Held } from "./drafts.ts";
 import type { KeyNumbers } from "./record-keys.ts";
 import type { ValueOwner } from "./values.ts";
 
@@ -106,8 +105,6 @@ export interface KindState {
   // The drafts as the viewer sees them: the published ones, with their own unpublished ones in
   // place.
   drafts: Map<string, Draft>;
-  // The records others hold by having unpublished changes to them, for the marks reads give.
-  held: Map<string, Held>;
   // The key numbers of the records, live and drafted to be added, of a kind with keys.
   keys: KeyNumbers;
 }
@@ -123,7 +120,6 @@ export const emptyRecords = (): RecordsState =>
         live: new Map(),
         rows: new Map(),
         drafts: new Map(),
-        held: new Map(),
         keys: new Map(),
       },
     ]),
@@ -344,7 +340,6 @@ export const liveOnly = (state: RecordsState): RecordsState =>
         live: kind.live,
         rows: kind.rows,
         drafts: new Map(),
-        held: new Map(),
         keys: kind.keys,
       },
     ]),

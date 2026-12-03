@@ -23,7 +23,7 @@ import {
   type Viewer,
 } from "./draft-records.ts";
 import { draftStanding, type Maker, viewerMarks } from "./draft-makers.ts";
-import { heldByOf, readKindsDrafts, readKindsHeld } from "./drafts.ts";
+import { readKindsDrafts } from "./drafts.ts";
 import { activityKind } from "./activity-kinds.ts";
 import { allocationKind, allocationProblem } from "./allocation-kinds.ts";
 import { planningSettingsKind } from "./planning-settings-kind.ts";
@@ -216,8 +216,8 @@ async function addedValues(
   );
 }
 
-// Every record of every kind, live and in drafts, as the viewer sees them, with the records others
-// hold, or, with no viewer, the published drafts, as Approvers decide them.
+// Every record of every kind, live and in drafts, as the viewer sees them, or, with no
+// viewer, the published drafts, as Approvers decide them.
 export async function readRecordsState(
   reader: Reader,
   viewer?: Viewer,
@@ -229,7 +229,6 @@ export async function readRecordsState(
   );
   const types = recordKinds.map(({ type }) => type);
   const draftsOf = await readKindsDrafts(reader, types, viewer);
-  const heldOf = await readKindsHeld(reader, types, viewer);
   for (const kind of recordKinds) {
     const keyKind = draftKeyKinds[kind.type];
     const rows = (await reader
@@ -248,7 +247,6 @@ export async function readRecordsState(
         ),
         rows: new Map(rows.map((row) => [String(row.id), row])),
         drafts: draftsOf(kind.type),
-        held: heldOf(kind.type),
         keys: (keyKind === null ? undefined : keys.get(keyKind)) ?? new Map(),
       },
     ]);
@@ -336,14 +334,7 @@ export function recordDraftOut(
   };
 }
 
-// Who holds a record, when someone other than the viewer does.
-export const recordHeldBy = (
-  state: RecordsState,
-  type: RecordType,
-  id: string,
-): { heldBy?: string } => heldByOf(stateOf(state, type).held, id);
-
-// A record's draft and who holds it, as the API sends them beside its fields.
+// A record's draft, as the API sends it beside its fields.
 export const recordExtras = (
   state: RecordsState,
   makers: Makers,
@@ -351,10 +342,7 @@ export const recordExtras = (
   id: string,
 ) => {
   const draft = recordDraftOut(kindOf(type), state, makers, id);
-  return {
-    ...(draft === undefined ? {} : { draft }),
-    ...recordHeldBy(state, type, id),
-  };
+  return draft === undefined ? {} : { draft };
 };
 
 // A record's key number, live or drafted to be added.
