@@ -25,7 +25,7 @@ The Administration pages hold accounts, roles, settings, lists, the planning set
 - **Edit dialog:** Every role is a tick box with its description. Once several are ticked, radio buttons choose the default.
 - **Refused changes:** Turned off, with a dimmed line saying why, such as removing the last role able to manage accounts, or deactivating the last account able to: "No other account can manage accounts." Under a role's tick box, the line takes the place of the role's description, so it reads as why the box is greyed.
 - **New accounts:** They start on Team Member, and no password is asked.
-- **Generated passwords:** Shown once after creating or resetting, hidden behind an eye button as on the [sign-in page](sign-in.md), with **Copy**. Only **Done** closes the dialog.
+- **Generated passwords:** Shown once after creating or resetting, hidden behind an eye button as on the [sign-in page](sign-in.md), with **Copy**. Until it's copied, closing the dialog any way but **Done** asks first, as [Leaving Unsaved Work](../../standards/ui-conventions/entering-and-saving.md#leaving-unsaved-work) sets out.
 
 ## Roles
 

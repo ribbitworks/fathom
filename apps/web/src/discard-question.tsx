@@ -21,6 +21,11 @@ export const noteQuestion = {
   keep: "Keep writing",
 };
 
+export const passwordQuestion = {
+  title: "Discard the generated password?",
+  keep: "Keep open",
+};
+
 // Asking whether to discard what is being written before leaving it: a note changed, a record being
 // added that holds something, or a dialog's changes. Discard goes on; the keep button, such as Keep
 // writing, or closing the question, stays.

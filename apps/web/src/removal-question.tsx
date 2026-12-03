@@ -36,6 +36,7 @@ export function useRemovalQuestion() {
     open,
     close,
     finish,
+    forget,
     returnFocus,
   } = useDialogState<RemovalQuestion & { go: () => void }>();
   // Removing goes on; otherwise, kept puts focus back where the question came from, where that
@@ -52,6 +53,7 @@ export function useRemovalQuestion() {
       opened={opened}
       onClose={close}
       returnFocus={returnFocus}
+      onExitTransitionEnd={forget}
       title={asking?.title}
       size="sm"
       classNames={{ body: classes.body }}
