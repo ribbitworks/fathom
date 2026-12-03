@@ -10,7 +10,6 @@ import { type Draft } from "./draft-records.ts";
 import {
   fieldConflicts,
   givenUp,
-  overApproved,
   recordClash,
   type Seen,
   seenByOthers,
@@ -315,7 +314,6 @@ describe("a clash on a whole record", () => {
   });
 
   const liveSince = (...fields: string[]) => ({
-    added: false,
     changes: fields.map((field) => ({ field, tier: "general", madeBy: "Dee" })),
   });
 
@@ -377,82 +375,8 @@ describe("a change over a published removal", () => {
   });
 });
 
-describe("a private change to a record whose addition was approved since", () => {
-  const added = { added: true, changes: [] };
-
-  it("becomes a change of its own fields to the live record", () => {
-    const row = privateChange(
-      { preferredName: "Kai Lindqvist", site: lisbon },
-      { site: leeds },
-      "created",
-    );
-
-    expect(overApproved(row, { live, published: undefined })).toEqual({
-      ...row,
-      action: "changed",
-      fields: { site: lisbon },
-    });
-  });
-
-  it("empties a field of its own it left out, as nothing or no choices", () => {
-    const row = privateChange(
-      { preferredName: "Kai Lindqvist" },
-      { team: "team-a", "value:site": [leeds] },
-      "created",
-    );
-
-    expect(overApproved(row, { live, published: undefined }).fields).toEqual({
-      team: null,
-      "value:site": [],
-    });
-  });
-
-  it("becomes the live record's removal where it took the addition back", () => {
-    const row = privateChange({}, { site: leeds });
-
-    expect(
-      overApproved(row, { live, published: undefined, liveSince: added }),
-    ).toEqual({ ...row, action: "deleted", fields: {} });
-  });
-
-  it.each([
-    [
-      "a record still only drafted",
-      privateChange({}, { site: leeds }, "created"),
-      undefined,
-      added,
-    ],
-    [
-      "an addition of its maker's own",
-      privateChange({ site: lisbon }, {}, "created"),
-      live,
-      undefined,
-    ],
-    [
-      "a take-back of a change, approved since",
-      privateChange({}, { site: leeds }),
-      live,
-      { added: false, changes: [] },
-    ],
-    [
-      "a change to a live record",
-      privateChange({ site: lisbon }, { site: leeds }),
-      live,
-      undefined,
-    ],
-  ])("is as it was for %s", (_, row, record, since) => {
-    expect(
-      overApproved(row, {
-        live: record,
-        published: undefined,
-        ...(since === undefined ? {} : { liveSince: since }),
-      }),
-    ).toBe(row);
-  });
-});
-
 describe("a record as everyone else sees it", () => {
-  const madeLive = { added: true, changes: [] };
+  const madeLive = { changes: [] };
   const draft = published({ name: "Fictional" });
   const record = { name: "Fictional Live" };
   const lists = {

@@ -15,6 +15,7 @@ import {
   decide,
   discard,
   draftPeople,
+  keepingSide,
   livePeople,
   north,
   personOf,
@@ -103,6 +104,44 @@ describe("a private change to a record whose addition was approved since", () =>
       [valueField(siteColumn.id)]: [north.id],
     });
   });
+
+  it("keeps others' changes since when changed again", async () => {
+    const kai = await approvedAfter((id) =>
+      saved(bob, "PATCH", `/api/people/${id}`, {
+        preferredName: unique("Fictional Renamed"),
+      }),
+    );
+    await saved(alice, "PATCH", `/api/people/${kai}`, {
+      positionId: otherTestPosition,
+    });
+    await publish(alice);
+    expect((await decide("approval", { people: [kai] })).statusCode).toBe(200);
+
+    await saved(bob, "PATCH", `/api/people/${kai}`, {
+      values: { [siteColumn.id]: [north.id] },
+    });
+
+    expect(await publish(bob)).toBe(1);
+    expect((await publishedOf(kai))?.fields).not.toHaveProperty("positionId");
+  });
+
+  it("stays a removal once another change to the record is approved", async () => {
+    const kai = await approvedAfter(async (id) => {
+      await saved(bob, "PATCH", `/api/people/${id}`, {
+        preferredName: unique("Fictional Renamed"),
+      });
+      await saved(bob, "DELETE", `/api/people/${id}`);
+    });
+    await saved(alice, "PATCH", `/api/people/${kai}`, {
+      preferredName: unique("Fictional Later"),
+    });
+    await publish(alice);
+    expect((await decide("approval", { people: [kai] })).statusCode).toBe(200);
+
+    expect((await keepingSide(bob, "mine")).statusCode).toBe(200);
+
+    expect(await publishedOf(kai)).toEqual({ action: "deleted", fields: {} });
+  });
 });
 
 describe("a value put back privately as it was live", () => {
@@ -128,5 +167,33 @@ describe("a value put back privately as it was live", () => {
       action: "changed",
       fields: { preferredName: before, [valueField(siteColumn.id)]: [] },
     });
+  });
+
+  it("gives back a manager in place of the one approved", async () => {
+    // Given someone with a manager since January, and a published move to another
+    const [person = "", first = "", second = ""] = await livePeople(3);
+    const changing = async (change: object, ...ids: string[]) => {
+      for (const id of ids) {
+        await saved(alice, "PATCH", `/api/people/${id}`, change);
+      }
+      await publish(alice);
+    };
+    const approving = async (...people: string[]) => {
+      expect((await decide("approval", { people })).statusCode).toBe(200);
+    };
+    await changing({ isManager: true }, first, second);
+    await approving(first, second);
+    await changing({ managerId: first, managerFrom: "2026-01-05" }, person);
+    await approving(person);
+    await changing({ managerId: second }, person);
+
+    // When its maker takes it back privately, it is approved meanwhile, and they publish
+    await saved(alice, "DELETE", `/api/people/${person}/draft`);
+    await approving(person);
+    expect(await publish(alice)).toBe(1);
+
+    // Then approving that gives the first manager back
+    await approving(person);
+    expect((await personOf(alice, person))?.manager?.id).toBe(first);
   });
 });

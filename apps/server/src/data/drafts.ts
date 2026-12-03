@@ -496,15 +496,10 @@ async function keepUnpublished(
   const [kept] = await transaction.select().from(privateChanges).where(editors);
   // A change kept from before own fields were recorded holds its whole draft, so what its maker saw
   // is taken as the published draft, and every field they changed from it becomes theirs.
-  // A change to a record drafted to be added is one to the live record once that is approved.
-  const approved = kept?.action === "created" && draft?.action === "changed";
   const seen =
     kept === undefined || Object.keys(kept.startedFrom).length === 0
       ? published
-      : withOwnFields(
-          published,
-          approved ? { ...kept, action: "changed" } : kept,
-        );
+      : withOwnFields(published, kept);
   const values = {
     action: row.action,
     fields: row.fields,

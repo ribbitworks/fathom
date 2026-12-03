@@ -24,7 +24,7 @@ import {
   clashWas,
   givenUpLines,
   type Kept,
-  askedAgain,
+  keptAgain,
   resolutionsOf,
   type Side,
   sideAction,
@@ -95,10 +95,12 @@ function SideLabel({
 function ClashChoice({
   clash,
   kept,
+  pending,
   onKeep,
 }: {
   clash: PrivateConflict;
   kept: Side | undefined;
+  pending: boolean;
   onKeep: (side: Side) => void;
 }) {
   const name = clashName(clash);
@@ -126,6 +128,7 @@ function ClashChoice({
           name === undefined ? clash.subject : `${name} of ${clash.subject}`
         }
         value={kept ?? ""}
+        readOnly={pending}
         onChange={(value) => {
           onKeep(value === "mine" ? "mine" : "theirs");
         }}
@@ -190,6 +193,7 @@ function PublishConflictsModal({
                 key={resolutionKey(clash)}
                 clash={clash}
                 kept={kept.get(resolutionKey(clash))}
+                pending={pending}
                 onKeep={(side) => {
                   onKeep(clash, side);
                 }}
@@ -242,16 +246,10 @@ export function usePublishQuestion(onAsk?: () => void) {
   return {
     opened: asking.opened,
     ask: (clashing: Clashing, focusBack?: () => void) => {
-      const again = askedAgain(
-        kept,
-        asking.dialog?.clashes ?? [],
-        clashing.clashes,
-      );
-      const next = { ...clashing, clashes: again.clashes };
-      setKept(again.kept);
+      setKept(keptAgain(kept, asking.dialog?.clashes ?? [], clashing.clashes));
       // Asked again, it stays open, keeping where focus goes back to.
-      if (asking.opened) asking.next(next);
-      else asking.open(next, focusBack);
+      if (asking.opened) asking.next(clashing);
+      else asking.open(clashing, focusBack);
       onAsk?.();
     },
     // Closes the question once its changes are published, leaving focus to what they changed.

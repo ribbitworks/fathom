@@ -204,7 +204,6 @@ describe("who made the other side of a clash", () => {
 
 describe("who made a record's change live since a removal began", () => {
   const liveSince = {
-    added: false,
     changes: [
       { field: "site", tier: "general", madeBy: "Dee" },
       { field: "salary", tier: "confidential", madeBy: "Eli" },

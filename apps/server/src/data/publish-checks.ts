@@ -68,8 +68,8 @@ interface Checking {
   versions: Versions;
   // The People table's columns, which planned hires share, as the user sees them, read once.
   peopleColumns: () => Promise<TableColumns>;
-  // The planned hires whose changes are being published.
-  hires: string[];
+  // The planned hires whose fill the changes being published change.
+  fills: string[];
   // Today, read once, when a check first needs it.
   today: () => Promise<string>;
   // What a table of the plan's records are checked against, read once for each table, for all the
@@ -269,6 +269,8 @@ async function checkPerson(checking: Checking, row: Row): Promise<void> {
   });
 }
 
+const changesFill = (row: Row) => Object.hasOwn(row.startedFrom, "filledBy");
+
 // A planned hire as the user's draft makes it, or its removal, against it as it was before, and a
 // fill of it. Taking a draft back asks nothing of a hire.
 async function checkHire(checking: Checking, row: Row): Promise<void> {
@@ -277,7 +279,7 @@ async function checkHire(checking: Checking, row: Row): Promise<void> {
   const id = row.recordId;
   const { live, after, before } = versionsOf(versions.hires, id);
   // The user's own change of who fills the hire, which its fill's other fields go with.
-  const fills = Object.hasOwn(row.startedFrom, "filledBy");
+  const fills = changesFill(row);
   if (after !== undefined && before !== undefined && !fills) {
     await refuseChangingFill(
       transaction,
@@ -331,10 +333,10 @@ async function checkHire(checking: Checking, row: Row): Promise<void> {
     await readLive(transaction, columns, { ids: [filler], asOf: today })
   ).get(filler);
   if (person !== undefined) {
-    // Published fills of the person, but for hires whose own changes are being published.
+    // Published fills of the person, but for those the changes being published replace.
     await refuseFiller(transaction, actor, { ...person, id: filler }, today, {
       editor: undefined,
-      except: checking.hires,
+      except: checking.fills,
     });
   }
 }
@@ -453,7 +455,7 @@ export async function refuseMisfits(
     transaction,
     actor,
     versions,
-    hires: idsOf(rows, "planned-hire"),
+    fills: idsOf(rows.filter(changesFill), "planned-hire"),
     peopleColumns: () => {
       people ??= columnsWithAdded(transaction, actor.user.id, true);
       return people;
