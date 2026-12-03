@@ -4,7 +4,7 @@
 // removing members, removing it, discarding or resending its draft, and its colour. Each change
 // saves as a draft, which can be undone.
 
-import type { FeatureTeams } from "@fathom/shared";
+import type { FeatureTeam, FeatureTeams } from "@fathom/shared";
 import type { FeatureTeamActions, RefusedIn } from "./feature-team-panel.tsx";
 import {
   createFeatureTeam,
@@ -14,8 +14,9 @@ import {
   resubmitFeatureTeamDraft,
   setFeatureTeamColour,
   updateFeatureTeam,
+  withSavedTeams,
 } from "./feature-teams.ts";
-import { useSaving } from "./saving.ts";
+import { type Saved, useSaving } from "./saving.ts";
 
 export function useFeatureTeamActions(
   // Shows the team just added.
@@ -23,14 +24,15 @@ export function useFeatureTeamActions(
   // While another of the page's dialogs is open, which Cmd+Z leaves alone.
   blocked: boolean,
 ): FeatureTeamActions {
-  const { save: saving, undoable } = useSaving<FeatureTeams>({
+  const { save: saving, undoable } = useSaving<FeatureTeams, FeatureTeam>({
     queryKey: featureTeamsQuery.queryKey,
+    merge: withSavedTeams,
     removed:
       "Someone else has removed this feature team. The teams have been refreshed.",
     blocked,
   });
   const saveTeam = (
-    save: () => Promise<string | null>,
+    save: () => Promise<string | null | Saved<FeatureTeam>>,
     failure: string,
     refused?: RefusedIn,
   ) => {
@@ -47,9 +49,9 @@ export function useFeatureTeamActions(
     create: (request, refused) => {
       saveTeam(
         async () => {
-          const { id, changeSetId } = await createFeatureTeam(request);
-          openTeam(id);
-          return changeSetId;
+          const saved = await createFeatureTeam(request);
+          openTeam(saved.id);
+          return saved;
         },
         `Fathom could not add ${request.name}.`,
         { onRefused: refused },

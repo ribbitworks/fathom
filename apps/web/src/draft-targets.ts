@@ -17,6 +17,7 @@ import {
   resubmitListDraft,
 } from "./lists.ts";
 import { discardDraft, resubmitDraft } from "./people.ts";
+import { changeSetOf } from "./saving.ts";
 import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
 
 export type DraftTarget =
@@ -48,10 +49,6 @@ export function targetSelection(target: DraftTarget): DraftSelection {
   }
 }
 
-// The change set a save was made in, for the Drafts page, which reads every draft again after it.
-const changeSetOf = async (saved: Promise<{ changeSetId: string | null }>) =>
-  (await saved).changeSetId;
-
 // Discards the target's draft, giving the change set it was saved in.
 export function discardTarget(target: DraftTarget): Promise<string | null> {
   switch (target.kind) {
@@ -60,7 +57,7 @@ export function discardTarget(target: DraftTarget): Promise<string | null> {
     case "planned-hire":
       return changeSetOf(discardHireDraft(target.id));
     case "feature-team":
-      return discardFeatureTeamDraft(target.id);
+      return changeSetOf(discardFeatureTeamDraft(target.id));
     case "list":
     case "choice":
     case "order":
@@ -80,7 +77,7 @@ export function resubmitTarget(target: DraftTarget): Promise<string | null> {
     case "planned-hire":
       return changeSetOf(resubmitHireDraft(target.id));
     case "feature-team":
-      return resubmitFeatureTeamDraft(target.id);
+      return changeSetOf(resubmitFeatureTeamDraft(target.id));
     case "list":
     case "choice":
     case "order":

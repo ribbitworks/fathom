@@ -10,17 +10,22 @@ import {
   type FeatureTeamChange,
   type FeatureTeamDraft,
   type FeatureTeamRequest,
+  type FeatureTeams,
   featureTeamsSchema,
   type MemberTeamsChange,
   type OrgChart,
   type OrgChartPerson,
+  mergeRows,
   type PaletteColour,
+  type RowsTouched,
+  savedFeatureTeamsSchema,
   savedSchema,
   type Show,
   type TeamHire,
 } from "@fathom/shared";
 import { z } from "zod";
 import { dayQuery, sendDeleteFor, sendJson, sendJsonFor } from "./api.ts";
+import type { Saved } from "./saving.ts";
 import { expectedWords, formatDay } from "./day-formats.ts";
 import {
   type ChartPerson,
@@ -42,38 +47,45 @@ export const featureTeamsQuery = featureTeamsQueryOn(undefined);
 
 const teamPath = (id: string) => `/api/feature-teams/${encodeURIComponent(id)}`;
 
+// A save's answer about feature teams, read again in full where it gives no rows.
+const savedTeamsAnswer = savedFeatureTeamsSchema.partial({ rows: true });
+
+// The teams with the rows a save touched merged in.
+export const withSavedTeams = (
+  data: FeatureTeams,
+  rows: RowsTouched<FeatureTeam>,
+): FeatureTeams => ({ ...data, teams: mergeRows(data.teams, rows) });
+
 export async function createFeatureTeam(
   request: FeatureTeamRequest,
-): Promise<{ id: string; changeSetId: string | null }> {
+): Promise<Saved<FeatureTeam> & { id: string }> {
   return sendJsonFor(
     "POST",
     "/api/feature-teams",
     request,
-    z.object({ id: z.string(), changeSetId: z.string().nullable() }),
+    savedTeamsAnswer.extend({ id: z.string() }),
   );
 }
 
+// Each save but removing a team answers with the rows it touched, as the teams now show them.
 export async function updateFeatureTeam(
   id: string,
   change: FeatureTeamChange,
-): Promise<string | null> {
-  return (await sendJsonFor("PATCH", teamPath(id), change, savedSchema))
-    .changeSetId;
+): Promise<Saved<FeatureTeam>> {
+  return sendJsonFor("PATCH", teamPath(id), change, savedTeamsAnswer);
 }
 
 // Changes the teams someone is on from a day, drafted on each team.
 export async function changeMemberTeams(
   personId: string,
   change: MemberTeamsChange,
-): Promise<string | null> {
-  return (
-    await sendJsonFor(
-      "PATCH",
-      `/api/feature-teams/members/${encodeURIComponent(personId)}`,
-      change,
-      savedSchema,
-    )
-  ).changeSetId;
+): Promise<Saved<FeatureTeam>> {
+  return sendJsonFor(
+    "PATCH",
+    `/api/feature-teams/members/${encodeURIComponent(personId)}`,
+    change,
+    savedTeamsAnswer,
+  );
 }
 
 // Drafts removing a team, or discards the draft of one only drafted to be added.
@@ -83,17 +95,15 @@ export async function deleteFeatureTeam(id: string): Promise<string | null> {
 
 export async function discardFeatureTeamDraft(
   id: string,
-): Promise<string | null> {
-  return (await sendDeleteFor(`${teamPath(id)}/draft`, savedSchema))
-    .changeSetId;
+): Promise<Saved<FeatureTeam>> {
+  return sendDeleteFor(`${teamPath(id)}/draft`, savedTeamsAnswer);
 }
 
 // Sends a rejected draft for approval again, unchanged.
 export async function resubmitFeatureTeamDraft(
   id: string,
-): Promise<string | null> {
-  return (await sendDeleteFor(`${teamPath(id)}/draft/rejection`, savedSchema))
-    .changeSetId;
+): Promise<Saved<FeatureTeam>> {
+  return sendDeleteFor(`${teamPath(id)}/draft/rejection`, savedTeamsAnswer);
 }
 
 export async function setFeatureTeamColour(

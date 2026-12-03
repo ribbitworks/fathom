@@ -300,6 +300,50 @@ describe("feature teams on the org chart", () => {
     );
   });
 
+  it("shows a rename as the server answers its team, reading the teams no more", async () => {
+    // Given a rename the server answers with the team as it now is, drafted
+    const team = `/api/feature-teams/${lighthouse}`;
+    const renamed = {
+      ...teams[0],
+      name: "Fictional Pier",
+      draft: {
+        action: "changed",
+        changed: ["name"],
+        live: { name: "Fictional Lighthouse" },
+        state: "waiting",
+        unpublished: true,
+        madeBy: "Fictional Editor",
+        madeAt: "2026-12-03T09:00:00.000Z",
+      },
+    };
+    const { fetch } = await openFeatureTeams({
+      signedInAs: editor,
+      answers: {
+        [`PATCH ${team}`]: () =>
+          Response.json({
+            changeSetId: changeSet,
+            rows: { changed: [renamed], gone: [] },
+          }),
+      },
+    });
+    const reads = () =>
+      fetch.mock.calls.filter(([url]) => url === "/api/feature-teams").length;
+    const panel = await openTeamPanel("Fictional Lighthouse");
+    const before = reads();
+
+    // When it's renamed
+    await userEvent.click(
+      within(panel).getByRole("button", { name: "Change Name" }),
+    );
+    const name = within(panel).getByRole("textbox", { name: "Name" });
+    await userEvent.clear(name);
+    await userEvent.type(name, "Fictional Pier{Enter}");
+
+    // Then the team shows as answered, its old name beside it, with no read of every team
+    expect(await within(panel).findByText("Fictional Lighthouse")).toBeTruthy();
+    expect(reads()).toBe(before);
+  });
+
   describe("on another day", () => {
     const seesDetails = session([
       "people:view",
