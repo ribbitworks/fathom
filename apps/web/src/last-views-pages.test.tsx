@@ -302,6 +302,36 @@ describe("the Org chart opening on the view it last showed", () => {
   });
 });
 
+describe("a page with tabs opening from a link", () => {
+  const id = "30000000-0000-4000-8000-000000000001";
+
+  it.each([
+    ["a project", "Projects", `/projects?open=${id}`, "proposals"],
+    ["a project's column", "Projects", `/projects?column=${id}`, "proposals"],
+    [
+      "a note in a project's cell",
+      "Projects",
+      `/projects?tableNote=${id}.${id}`,
+      "proposals",
+    ],
+    ["a release", "Releases", `/releases?open=${id}`, "release-streams"],
+  ])(
+    "opens on the tab of %s, though another was last shown",
+    async (_, heading, path, table) => {
+      const { address } = openOn(
+        path,
+        heading.toLowerCase(),
+        { table, definition: {} },
+        ["plan:view", "features:view"],
+        plan,
+      );
+
+      await screen.findByRole("heading", { name: heading, level: 1 });
+      expect(address().get("tab")).toBeNull();
+    },
+  );
+});
+
 describe("Capacity opening on the view it last showed", () => {
   const capacity: Answers = {
     [monthsUrl]: () => Response.json(fictionalTeamMonths),
