@@ -17,7 +17,7 @@ import { Button, Loader, Modal, Stack } from "@mantine/core";
 import { useMediaQuery } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { type MouseEvent, type ReactNode, useState } from "react";
+import { type MouseEvent, type ReactNode, useMemo, useState } from "react";
 import { DecisionModal } from "./decision-dialog.tsx";
 import { type DraftSelection, mayDecide, waitsForRejected } from "./drafts.ts";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
@@ -67,6 +67,7 @@ import { peopleQuery } from "./people.ts";
 import { PageHeader } from "./page-header.tsx";
 import classes from "./pages.module.css";
 import { useSaving } from "./saving.ts";
+import { useSteady, useSteadyValue } from "./steady.ts";
 import { besideLive } from "./status-mark.tsx";
 import {
   listColumnOrder,
@@ -104,6 +105,12 @@ const listKinds: readonly DecidedKind[] = (
   [undefined, ...columnTables].map((table) => decidedKindOf({ kind, table })),
 );
 const kindOptionId = (kind: ListKind) => `${kindName}-${kind}`;
+
+// Kept from one drawing to the next, so the table can tell it is unchanged.
+const noFields: [] = [];
+const noLists: [] = [];
+const noApprovals: readonly DecidedKind[] = [];
+const noneRead: List[] = [];
 
 export function ListsPage({
   listId,
@@ -155,9 +162,9 @@ export function ListsPage({
   // list.
   const canApprove =
     mayApprove && show !== "live" && (!readsPeople || people.isSuccess);
-  const all = query.data ?? [];
+  const all = query.data ?? noneRead;
   // Who decides a list or choice made with a column is told by the list's own draft.
-  const decidedBy = { lists: all, fields: [] };
+  const decidedBy = useMemo(() => ({ lists: all, fields: noFields }), [all]);
   const decides = (selection: DraftSelection) =>
     canApprove && mayDecide(approves, selection, decidedBy);
   const narrow = useMediaQuery("(max-width: 48em)");
@@ -187,7 +194,10 @@ export function ListsPage({
   const open = lists.find((list) => list.id === listId);
   // Each list with every draft, as marks are worked out before any are taken back or left out.
   const drafted = new Map(all.map((list) => [list.id, list]));
-  const unchangeable = unchangeableLists(all, permissions);
+  const unchangeable = useMemo(
+    () => unchangeableLists(all, permissions),
+    [all, permissions],
+  );
 
   const openList = (list: List) => {
     void navigate({
@@ -513,28 +523,43 @@ export function ListsPage({
 
   const openWhy = open === undefined ? undefined : unchangeable.get(open.id);
 
-  const { rows: kept, choices } = hiddenUnlessShown({
-    rows: all.filter((list) => isKind(list, kind)),
-    hidden: retiredLive,
-    choice: retiredChoice,
-    label: "Show retired",
-    records: "Retired lists",
-    view,
-  });
-  const rows = listRows(kept, show);
-  const table = listTable({
-    lists: all,
-    shown: kept,
-    unchangeable,
-    onOpen: openList,
-    menuItems: (row) =>
-      !row.live &&
-      canEdit &&
-      !unchangeable.has(row.id) &&
-      row.list.heldBy === undefined && (
-        <ListItems list={row.list} onRetire={retireList} />
-      ),
-  });
+  // The rows and the table, the same while what they're made from is, so the table's rows are drawn
+  // again only when they change, not as a list's panel opens.
+  const steadyView = useSteadyValue(view);
+  const { kept, choices, rows } = useMemo(() => {
+    const shownLists = hiddenUnlessShown({
+      rows: all.filter((list) => isKind(list, kind)),
+      hidden: retiredLive,
+      choice: retiredChoice,
+      label: "Show retired",
+      records: "Retired lists",
+      view: steadyView,
+    });
+    return {
+      kept: shownLists.rows,
+      choices: shownLists.choices,
+      rows: listRows(shownLists.rows, steadyView.show),
+    };
+  }, [all, kind, steadyView]);
+  const opensList = useSteady(openList);
+  const retires = useSteady(retireList);
+  const table = useMemo(
+    () =>
+      listTable({
+        lists: all,
+        shown: kept,
+        unchangeable,
+        onOpen: opensList,
+        menuItems: (row) =>
+          !row.live &&
+          canEdit &&
+          !unchangeable.has(row.id) &&
+          row.list.heldBy === undefined && (
+            <ListItems list={row.list} onRetire={retires} />
+          ),
+      }),
+    [all, kept, unchangeable, opensList, canEdit, retires],
+  );
   const views = useSavedViews({
     table: "lists",
     within: listsQuery.queryKey,
@@ -614,13 +639,13 @@ export function ListsPage({
         <RecordGrid
           records={rows}
           table={table}
-          fields={[]}
+          fields={noFields}
           order={listColumnOrder}
-          lists={[]}
+          lists={noLists}
           canEdit={canEdit}
           canAdd={false}
           canEditDrafts={(row) => canEdit && !unchangeable.has(row.id)}
-          approves={canApprove ? approves : []}
+          approves={canApprove ? approves : noApprovals}
           decidedBy={decidedBy}
           canEditColumns={false}
           actions={{
