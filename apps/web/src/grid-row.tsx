@@ -78,8 +78,7 @@ const activeCellSelector = '[role="gridcell"][tabindex="0"]';
 const insteadOfCell = (id: string) => () =>
   document.querySelector<HTMLElement>(timelineNameSelector(id)) ??
   document.querySelector<HTMLElement>(activeCellSelector) ??
-  document.getElementById(pageHeadingId) ??
-  undefined;
+  document.getElementById(pageHeadingId);
 
 // Puts focus on a record's cell in a column, such as once its details close: in the row with the
 // table's active cell, where the record has a row under each of several groups, or else its first.
