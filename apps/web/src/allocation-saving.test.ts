@@ -12,6 +12,15 @@ const person = "10000000-0000-4000-8000-000000000001";
 const feature = "20000000-0000-4000-8000-000000000001";
 const other = "20000000-0000-4000-8000-000000000002";
 
+const activity = "30000000-0000-4000-8000-000000000001";
+
+const work = (id: string) => ({
+  id,
+  name: "Fictional Work",
+  meaning: null,
+  colour: null,
+});
+
 const allocations = (
   ...given: Partial<Allocations["allocations"][number]>[]
 ): Allocations => ({
@@ -24,8 +33,8 @@ const allocations = (
     months: {},
     ...allocation,
   })),
-  features: [],
-  activities: [],
+  features: [feature, other].map(work),
+  activities: [work(activity)],
 });
 
 describe("withAllocationChange", () => {
@@ -54,9 +63,21 @@ describe("withAllocationChange", () => {
     ]);
   });
 
+  it("leaves out a new allocation to work not yet listed, which the next read names", () => {
+    const before = allocations();
+
+    const changed = withAllocationChange(before, {
+      personId: person,
+      featureId: "20000000-0000-4000-8000-000000000009",
+      percentage: 50,
+      from: "2027-03",
+    });
+
+    expect(changed).toEqual(before);
+  });
+
   it("drafts a new allocation of a planned hire to an activity", () => {
     const hire = "10000000-0000-4000-8000-000000000002";
-    const activity = "30000000-0000-4000-8000-000000000001";
     const changed = withAllocationChange(allocations({}), {
       plannedHireId: hire,
       activityId: activity,
@@ -88,7 +109,6 @@ describe("withAllocationChange", () => {
   });
 
   it("drafts an allocation to an activity apart from the person's to a feature", () => {
-    const activity = "30000000-0000-4000-8000-000000000001";
     const changed = withAllocationChange(
       allocations({ months: { "2027-01": 100 } }),
       {

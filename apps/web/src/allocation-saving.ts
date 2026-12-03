@@ -25,7 +25,7 @@ const sameAllocation = (
 
 // The allocations as a change leaves them, before the server answers: the person's or planned
 // hire's allocation to the work drafted with the change's months, or a new one drafted to be added.
-// The work is already listed when the allocations name it; otherwise the next read names it.
+// Work nobody was allocated to isn't listed, so can't be drawn until the next read names it.
 export function withAllocationChange(
   data: Allocations,
   change: AllocationChange,
@@ -35,6 +35,11 @@ export function withAllocationChange(
     sameAllocation(allocation, change),
   );
   if (found === undefined) {
+    const workId = change.featureId ?? change.activityId;
+    const isListed = [...data.features, ...data.activities].some(
+      ({ id }) => id === workId,
+    );
+    if (!isListed) return data;
     return {
       ...data,
       allocations: [
