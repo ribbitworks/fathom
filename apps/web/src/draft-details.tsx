@@ -16,7 +16,7 @@ import {
 } from "@fathom/shared";
 import { Menu, type MenuItemProps, Text } from "@mantine/core";
 import type { ReactNode } from "react";
-import { drawnFields, kindOf } from "./added-columns.ts";
+import { effortInDetail, kindOf } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { describeField } from "./changes.ts";
 import { nameAs } from "./names.ts";
@@ -203,7 +203,7 @@ export function personDraftFields(
         },
       ];
     }
-    const field = drawnFields(fields).find(({ id }) => id === key);
+    const field = fields.find(({ id }) => id === key);
     // A choice may come from any list, as the column's may have changed.
     const column = {
       choices:
@@ -212,8 +212,11 @@ export function personDraftFields(
           : linkedChoices[field.linkedTable](),
     };
     const kind = cellKinds[kindOf(field?.type ?? "choice")];
+    // An effort is held in hours, in its own map, and shown in them.
     const words = (from: PersonDraft["live"]) =>
-      kind.inDetail(column, kind.read(from, key));
+      field?.type === "effort"
+        ? effortInDetail(field, from)
+        : kind.inDetail(column, kind.read(from, key));
     return [
       {
         key,

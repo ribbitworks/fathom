@@ -230,6 +230,7 @@ export function ReleasesPage({
     streams: query.data?.streams ?? [],
     canAdd: addsActivities,
     blocked: dialog !== undefined || deciding || question.asking,
+    units: view.units,
     onDecision: showDecision,
   });
   // Anything that would close a form asks first, while it holds something.
@@ -449,7 +450,6 @@ export function ReleasesPage({
           featureEdits: { editsFeatureTeams },
           narrow,
           notes,
-          units: view.units,
           ask: question.ask,
         })}
         onChange={(stream, release, part) => {

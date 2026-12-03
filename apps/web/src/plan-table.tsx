@@ -28,7 +28,6 @@ import {
   addedColumn,
   type AddedColumns,
   cellRequest,
-  drawnFields,
 } from "./added-columns.ts";
 import { type CellChange, cellKinds } from "./cell-kinds.tsx";
 import type { DraftField } from "./draft-details.tsx";
@@ -108,13 +107,13 @@ export function livePlanRecords<Rec extends PlanRecord>(
 export function inGroupsThenAdded<Rec extends PlanRecord>(
   builtIn: readonly Column<Rec, PlanChange>[],
   groups: readonly ColumnGroup[],
-  { fields, lists, order, linkable }: AddedColumns,
+  { fields, lists, order, ...sources }: AddedColumns,
 ): Column<Rec, PlanChange>[] {
   return [
     ...inGroupOrder(builtIn, groups),
     ...inOrder(
-      drawnFields(fields).map((added) =>
-        addedColumn<Rec, CellChange>(added, lists, fields, linkable),
+      fields.map((added) =>
+        addedColumn<Rec, CellChange>(added, lists, fields, sources),
       ),
       order,
     ),

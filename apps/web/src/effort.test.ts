@@ -1,10 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for each unit of effort's name in a column's menu, naming the conversions behind it.
+// Tests for each unit of effort's name in a column's menu, naming the conversions behind it, and for
+// reading the conversions offline.
 
 import { startingEffortConversions } from "@fathom/shared";
-import { describe, expect, it } from "vitest";
-import { effortColumnUnits, unitLabel } from "./effort.ts";
+import {
+  onlineManager,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  effortColumnUnits,
+  unitLabel,
+  useEffortConversions,
+} from "./effort.ts";
+import { serverAnswers } from "./test-support.tsx";
 
 const labels = (conversions: Parameters<typeof unitLabel>[1]) =>
   effortColumnUnits.map((unit) => unitLabel(unit, conversions));
@@ -33,5 +46,36 @@ describe("unitLabel", () => {
     expect(labels({ ...startingEffortConversions, hoursPerDay: 7.5 })[1]).toBe(
       "Person-days (7.5 hours)",
     );
+  });
+});
+
+describe("useEffortConversions", () => {
+  afterEach(() => {
+    onlineManager.setOnline(true);
+    vi.unstubAllGlobals();
+  });
+
+  it("waits while offline, before anything is drawn, until the conversions can be read", async () => {
+    serverAnswers({
+      "GET /api/effort-conversions": () =>
+        Response.json(startingEffortConversions),
+    });
+    onlineManager.setOnline(false);
+    const client = new QueryClient();
+    const { result } = renderHook(
+      () => useEffortConversions(undefined, { always: true }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(QueryClientProvider, { client }, children),
+      },
+    );
+    expect(result.current.loading).toBe(true);
+    act(() => {
+      onlineManager.setOnline(true);
+    });
+    await waitFor(() => {
+      expect(result.current.conversions).toEqual(startingEffortConversions);
+    });
+    expect(result.current.loading).toBe(false);
   });
 });

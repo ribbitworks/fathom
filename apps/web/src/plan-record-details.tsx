@@ -43,7 +43,6 @@ import {
   Row,
   DetailSections,
 } from "./record-details.tsx";
-import { inViewUnits } from "./grid-columns.tsx";
 import { heldBack } from "./grid-drafts.ts";
 import type { Column, ColumnGroup } from "./record-table.ts";
 import {
@@ -163,7 +162,7 @@ export function PlanRecordDetails({
   const editUnits = useChosenUnits(units.units);
   const rows = columns.map((column) => ({
     column,
-    edited: inViewUnits(column, { units: editUnits.units }),
+    edited: editUnits.inUnits(column),
   }));
   const values = Object.fromEntries(
     rows.map(({ edited }) => [edited.key, edited.value(record as never)]),
@@ -181,9 +180,7 @@ export function PlanRecordDetails({
         : undefined,
     others: noOthers,
     recordProblem: noRecordProblem,
-    onUnit: (column, unit) => {
-      editUnits.choose(column.key, unit);
-    },
+    onUnit: editUnits.onUnit,
   };
   closeStale(context);
   const editing = editingOf(context);
@@ -295,7 +292,7 @@ function DetailRow({
         }}
       />
     ) : also !== undefined ? (
-      <Text>{also}</Text>
+      <Text inherit>{also}</Text>
     ) : undefined;
   const { adds, chooseWords } = column;
   const listed =

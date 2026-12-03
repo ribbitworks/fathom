@@ -318,7 +318,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 | Checkbox | Yes or No | Yes is kept; No is no value |
 | Record | One record of People or Features, or several | Records that exist; its table never changes |
 
-- **Not built yet:** Effort on screens, which the server already keeps, Record on private pages, and links to tables other than People and Features, which the database already holds, as [ADR 0005](../adr/0005-flexible-data-model.md#what-is-built) records.
+- **Not built yet:** Record on private pages, and links to tables other than People and Features, which the database already holds, as [ADR 0005](../adr/0005-flexible-data-model.md#what-is-built) records.
 - **Web link:** only http and https addresses, on the internet or a local network, by name or IP address. An address typed without a scheme is taken as https only when its host has a dot. What else is refused, and why, is in the [Security Plan](../security/security-plan.md#tampering).
 - **Note:** what a note may hold, including the one HTML tag it may hold for text colour, is in [Visual Design](visual-design.md#components) under Notes.
 - **Plain text:** built-in text, such as names and a feature's description, and a Text field's value hold no control characters or marks that change which way text runs.

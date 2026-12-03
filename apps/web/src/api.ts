@@ -133,7 +133,7 @@ export async function sendDeleteFor<Schema extends z.ZodType>(
   return schema.parse(await (await remove(path)).json());
 }
 
-const forbidden = 403;
+export const forbidden = 403;
 export const notFoundStatus = 404;
 const tooManyRequests = 429;
 // The server's answers refusing the values given, such as a name another record has.

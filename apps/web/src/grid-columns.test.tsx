@@ -19,7 +19,7 @@ import {
   liveContent,
   wordsColumn,
 } from "./grid-columns.tsx";
-import { effortColumn } from "./planning-columns.tsx";
+import { estimateColumn } from "./planning-columns.tsx";
 import type { GridDraft, RecordActions } from "./record-table.ts";
 import { type View, emptyView } from "./table-view.ts";
 import { recordCell, testTheme, waiting } from "./test-support.tsx";
@@ -333,7 +333,7 @@ describe("a column shown in a unit", () => {
   ] as const)(
     "keeps Effort out of Metrics' breakdown in every unit and decimal place, %s",
     (_case, conversions) => {
-      const effort = effortColumn(conversions);
+      const effort = estimateColumn(conversions);
       for (const { key } of effortColumnUnits) {
         for (const places of [0, 1, 2]) {
           const shown = inViewUnits(effort, {

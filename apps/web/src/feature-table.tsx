@@ -179,6 +179,7 @@ export function featureColumns(
     lists,
     order,
     linkable: planLinkable(choices),
+    conversions: choices.effortConversions,
   });
 }
 

@@ -8,6 +8,7 @@ import { fillHireChars } from "./theme.ts";
 import type {
   Choice,
   DataClasses,
+  EffortConversions,
   Field,
   List,
   PaletteColour,
@@ -23,7 +24,7 @@ import {
   personLengths,
   removedWhenApplied,
 } from "@fathom/shared";
-import { addedColumn, drawnFields, noLongerOffered } from "./added-columns.ts";
+import { addedColumn, noLongerOffered } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { linkablePeople } from "./linkable-records.ts";
 import { personDraftFields } from "./draft-details.tsx";
@@ -270,6 +271,7 @@ export interface PeopleColumnOptions {
   showHireDates?: boolean;
   canAddHires?: boolean;
   linkedFeatures?: readonly Choice[];
+  effortConversions?: EffortConversions | undefined;
 }
 
 // The People table's columns, in the order given by their keys: each row's name, optional for a
@@ -289,6 +291,7 @@ export function columnsFor(
     showHireDates = showDates,
     canAddHires = false,
     linkedFeatures = [],
+    effortConversions,
   }: PeopleColumnOptions = {},
 ): Column[] {
   const builtIn = (
@@ -410,8 +413,11 @@ export function columnsFor(
       team,
       ...(featureTeams === undefined ? [] : [featureTeams]),
       // A column's type is the kind of its cells. Nothing is required of a planned hire.
-      ...drawnFields(fields).map((field): Column => ({
-        ...addedColumn<Person, RowChange>(field, lists, fields, linkable),
+      ...fields.map((field): Column => ({
+        ...addedColumn<Person, RowChange>(field, lists, fields, {
+          linkable,
+          conversions: effortConversions,
+        }),
         requiredOn: (kind: string) => field.required && peopleOnly(kind),
       })),
     ],
@@ -545,6 +551,7 @@ function peopleTable(
   teamColourOf: (personId: string) => PaletteColour | null,
   asOn: string,
   linkedFeatures: readonly Choice[],
+  effortConversions: EffortConversions | undefined,
 ): RecordTable<Person, RowChange, RowRequest> {
   const kindOf = (row: Person) => row.kind ?? personKind;
   // Each built-in column's class, as the server decides who is sent it. A Start column showing
@@ -577,6 +584,7 @@ function peopleTable(
         showHireDates: seesHiringPlan,
         canAddHires: canEditHires,
         linkedFeatures,
+        effortConversions,
       }),
       teamColourOf,
     );
@@ -709,6 +717,8 @@ type PeopleGridProps = Omit<
   day?: string | undefined;
   // The features a Record column may link a row to, for a role that sees them.
   linkedFeatures?: readonly Choice[];
+  // What an Effort column is shown in other units by, where the role is sent it.
+  effortConversions?: EffortConversions | undefined;
 };
 
 export function PeopleGrid({
@@ -724,6 +734,7 @@ export function PeopleGrid({
   teamColourOf = noTeamColour,
   day,
   linkedFeatures = [],
+  effortConversions,
   ...props
 }: PeopleGridProps) {
   // Its handlers the same while given, so the table is made again only when what it shows changes.
@@ -751,6 +762,7 @@ export function PeopleGrid({
         teamColourOf,
         shownDay,
         linkedFeatures,
+        effortConversions,
       ),
     [
       show,
@@ -768,6 +780,7 @@ export function PeopleGrid({
       teamColourOf,
       shownDay,
       linkedFeatures,
+      effortConversions,
     ],
   );
   return (

@@ -62,6 +62,8 @@ import {
   HireFillAction,
   HireFillForm,
 } from "./hire-fill-form.tsx";
+import { useEffortConversions } from "./effort.ts";
+import { TableTips } from "./table-tips.tsx";
 import {
   canFill,
   fillQuestion,
@@ -183,6 +185,7 @@ export function PeoplePage({
   );
   const query = useQuery(peopleQueryOn(day));
   const linkedFeatures = useLinkedFeatures(query.data?.fields ?? []);
+  const effort = useEffortConversions(query.data?.fields);
   const teamColourOf = useTeamColours();
   // Changes to rows, columns, and anything undated are made on today.
   const changesRows = canEdit && day === undefined;
@@ -285,7 +288,7 @@ export function PeoplePage({
   const startFill = (hire: Person) => {
     leave(() => {
       onOpen?.(hire.employeeId, open === hire.employeeId);
-      setFilling(newFilling(hire));
+      setFilling(newFilling(hire, view.units));
     });
   };
   const showRecord = (employeeId: string | undefined, replace = false) => {
@@ -418,15 +421,16 @@ export function PeoplePage({
     [day, laterDays, choosesDay, cannotAdd],
   );
   let content: ReactNode;
-  if (query.isPending || lists.isPending) {
+  if (query.isPending || lists.isPending || effort.loading) {
     content = <Loader role="status" aria-label="Loading" />;
-  } else if (query.isError || lists.isError) {
+  } else if (query.isError || lists.isError || effort.failed) {
     content = (
       <LoadProblem
         what="the people"
         onRetry={() => {
           void query.refetch();
           void lists.refetch();
+          effort.retry();
         }}
       />
     );
@@ -434,217 +438,223 @@ export function PeoplePage({
     // The column dialog is part of the loaded page, since it needs the columns and lists.
     content = (
       <>
-        <PeopleGrid
-          linkedFeatures={linkedFeatures}
-          selected={shownId}
-          closeSelected={closeShown}
-          linkedColumn={linkedColumn}
-          teamColourOf={teamColourOf}
-          day={day ?? opened}
-          count={countOn}
-          dataClasses={access.dataClasses}
-          // On a day where nothing can be changed, People is read as approved, as the Org chart is.
-          withDrafts={day === undefined || changesFrom !== undefined}
-          onOpen={
-            onOpen &&
-            ((person) => {
-              showRecord(person.employeeId);
-            })
-          }
-          onFill={mayFill ? startFill : undefined}
-          panels={personTimeline.stacked([
-            ...(beingAdded === undefined
-              ? []
-              : [
-                  {
-                    key: "person",
-                    id: personPanelId,
-                    name: "details",
-                    node: (
-                      <NewPersonPanel
-                        key={forms}
-                        record={beingAdded}
-                        onRecord={(update) => {
-                          setBeingAdded(
-                            (current) => current && update(current),
-                          );
-                        }}
-                        people={query.data.people}
-                        lists={lists.data}
-                        allColumns={columnsFor(
-                          query.data.fields,
-                          lists.data,
-                          query.data.order,
-                          showDates,
-                          query.data.people,
-                          {
-                            showPosition: !positionHidden,
-                            showHireDates: seesHiringPlan,
-                            canAddHires: canEditHires,
-                            linkedFeatures,
-                          },
-                        )}
-                        narrow={narrow}
-                        notes={notes}
-                        onAdd={(request, refused) => {
-                          afterNote(notes, question.ask, () => {
-                            const id = pendingId();
-                            const saving = { ...beingAdded, saving: true };
-                            submitted.current = saving;
-                            setBeingAdded(saving);
-                            actions.add(
-                              [{ id, request }],
-                              ([saved]) => {
-                                if (submitted.current !== saving) return;
-                                submitted.current = undefined;
-                                setBeingAdded(undefined);
-                                justAdded.current = ({ id }) => id === saved;
-                              },
-                              () => {
-                                if (submitted.current !== saving) return;
-                                submitted.current = undefined;
-                                setBeingAdded({ ...saving, saving: false });
-                              },
-                              refused,
+        <TableTips>
+          <PeopleGrid
+            linkedFeatures={linkedFeatures}
+            effortConversions={effort.conversions}
+            selected={shownId}
+            closeSelected={closeShown}
+            linkedColumn={linkedColumn}
+            teamColourOf={teamColourOf}
+            day={day ?? opened}
+            count={countOn}
+            dataClasses={access.dataClasses}
+            // On a day where nothing can be changed, People is read as approved, as the Org chart is.
+            withDrafts={day === undefined || changesFrom !== undefined}
+            onOpen={
+              onOpen &&
+              ((person) => {
+                showRecord(person.employeeId);
+              })
+            }
+            onFill={mayFill ? startFill : undefined}
+            panels={personTimeline.stacked([
+              ...(beingAdded === undefined
+                ? []
+                : [
+                    {
+                      key: "person",
+                      id: personPanelId,
+                      name: "details",
+                      node: (
+                        <NewPersonPanel
+                          key={forms}
+                          record={beingAdded}
+                          onRecord={(update) => {
+                            setBeingAdded(
+                              (current) => current && update(current),
                             );
-                          });
-                        }}
-                        onCancel={() => {
-                          leave(() => {
-                            focusSoon(newRecordButtonId);
-                          });
-                        }}
-                      />
-                    ),
-                  },
-                ]),
-            ...(beingAdded !== undefined ||
-            open === undefined ||
-            onOpen === undefined
-              ? []
-              : [
-                  {
-                    key: "person",
-                    id: personPanelId,
-                    name: "details",
-                    node: (
-                      <PersonPanel
-                        timeline={personTimeline.details}
-                        shownOn={day}
-                        employeeId={open}
-                        show={view.show}
-                        showDates={showDates}
-                        showHireDates={seesHiringPlan}
-                        canEditHires={canEditHires}
-                        seesFeatureTeams={seesFeatureTeams}
-                        narrow={narrow}
-                        elsewhere={(person) =>
-                          !isHire(person) && (
-                            <Anchor
-                              size="sm"
-                              renderRoot={(props) => (
-                                <Link
-                                  {...props}
-                                  to="/org-chart"
-                                  search={{ person: person.employeeId }}
-                                />
-                              )}
-                            >
-                              Show on org chart
-                            </Anchor>
-                          )
-                        }
-                        onPerson={showRecord}
-                        onFollow={(next) => {
-                          onOpen(next, true);
-                        }}
-                        onChange={
-                          changesRows || changesFrom !== undefined
-                            ? actions.update
-                            : undefined
-                        }
-                        changesFrom={changesFrom}
-                        notes={notes}
-                        hireFill={(hire, shownPeople, columns) =>
-                          filling?.hireId === hire.id
-                            ? {
-                                form: (
-                                  <HireFillForm
-                                    hire={hire}
-                                    people={shownPeople}
-                                    lists={lists.data}
-                                    columns={columns}
-                                    filling={filling}
-                                    onFilling={(update) => {
-                                      setFilling(
-                                        (current) => current && update(current),
-                                      );
-                                    }}
-                                    notes={notes}
-                                    onFill={(request) => {
-                                      afterNote(notes, question.ask, () => {
-                                        fill(hire, request);
-                                      });
-                                    }}
-                                    onCancel={() => {
-                                      question.ask(
-                                        entered(filling)
-                                          ? fillQuestion
-                                          : undefined,
-                                        () => {
-                                          setFilling(undefined);
-                                          focusSoon(fillButtonId);
-                                        },
-                                      );
-                                    }}
+                          }}
+                          people={query.data.people}
+                          lists={lists.data}
+                          allColumns={columnsFor(
+                            query.data.fields,
+                            lists.data,
+                            query.data.order,
+                            showDates,
+                            query.data.people,
+                            {
+                              showPosition: !positionHidden,
+                              showHireDates: seesHiringPlan,
+                              canAddHires: canEditHires,
+                              linkedFeatures,
+                              effortConversions: effort.conversions,
+                            },
+                          )}
+                          narrow={narrow}
+                          notes={notes}
+                          onAdd={(request, refused) => {
+                            afterNote(notes, question.ask, () => {
+                              const id = pendingId();
+                              const saving = { ...beingAdded, saving: true };
+                              submitted.current = saving;
+                              setBeingAdded(saving);
+                              actions.add(
+                                [{ id, request }],
+                                ([saved]) => {
+                                  if (submitted.current !== saving) return;
+                                  submitted.current = undefined;
+                                  setBeingAdded(undefined);
+                                  justAdded.current = ({ id }) => id === saved;
+                                },
+                                () => {
+                                  if (submitted.current !== saving) return;
+                                  submitted.current = undefined;
+                                  setBeingAdded({ ...saving, saving: false });
+                                },
+                                refused,
+                              );
+                            });
+                          }}
+                          onCancel={() => {
+                            leave(() => {
+                              focusSoon(newRecordButtonId);
+                            });
+                          }}
+                        />
+                      ),
+                    },
+                  ]),
+              ...(beingAdded !== undefined ||
+              open === undefined ||
+              onOpen === undefined
+                ? []
+                : [
+                    {
+                      key: "person",
+                      id: personPanelId,
+                      name: "details",
+                      node: (
+                        <PersonPanel
+                          timeline={personTimeline.details}
+                          shownOn={day}
+                          employeeId={open}
+                          show={view.show}
+                          units={view}
+                          showDates={showDates}
+                          showHireDates={seesHiringPlan}
+                          canEditHires={canEditHires}
+                          seesFeatureTeams={seesFeatureTeams}
+                          narrow={narrow}
+                          elsewhere={(person) =>
+                            !isHire(person) && (
+                              <Anchor
+                                size="sm"
+                                renderRoot={(props) => (
+                                  <Link
+                                    {...props}
+                                    to="/org-chart"
+                                    search={{ person: person.employeeId }}
                                   />
-                                ),
-                              }
-                            : {
-                                action: (
-                                  <HireFillAction
-                                    hire={hire}
-                                    people={shownPeople}
-                                    columns={columns}
-                                    onPerson={showRecord}
-                                    onFill={
-                                      mayFill && canFill(hire, lists.data)
-                                        ? () => {
-                                            startFill(hire);
-                                          }
-                                        : undefined
-                                    }
-                                  />
-                                ),
-                              }
-                        }
-                        onClose={closeShown}
-                      />
-                    ),
-                  },
-                ]),
-            ...(note === undefined ? [] : [note]),
-          ])}
-          people={query.data.people}
-          fields={query.data.fields}
-          order={query.data.order}
-          lists={lists.data}
-          canEdit={changesRows || changesFrom !== undefined}
-          changesFrom={from}
-          canEditHires={canEditHires}
-          approves={approves}
-          saving={saving}
-          canEditColumns={canEditColumns}
-          showDates={showDates}
-          seesHiringPlan={seesHiringPlan}
-          showPosition={query.data.positionHidden !== true}
-          actions={actions}
-          view={view}
-          onView={onView}
-          timeline={onMode && tableTimeline.timeline}
-          above={above}
-          saved={views.saved}
-        />
+                                )}
+                              >
+                                Show on org chart
+                              </Anchor>
+                            )
+                          }
+                          onPerson={showRecord}
+                          onFollow={(next) => {
+                            onOpen(next, true);
+                          }}
+                          onChange={
+                            changesRows || changesFrom !== undefined
+                              ? actions.update
+                              : undefined
+                          }
+                          changesFrom={changesFrom}
+                          notes={notes}
+                          hireFill={(hire, shownPeople, columns) =>
+                            filling?.hireId === hire.id
+                              ? {
+                                  form: (
+                                    <HireFillForm
+                                      hire={hire}
+                                      people={shownPeople}
+                                      lists={lists.data}
+                                      columns={columns}
+                                      filling={filling}
+                                      onFilling={(update) => {
+                                        setFilling(
+                                          (current) =>
+                                            current && update(current),
+                                        );
+                                      }}
+                                      notes={notes}
+                                      onFill={(request) => {
+                                        afterNote(notes, question.ask, () => {
+                                          fill(hire, request);
+                                        });
+                                      }}
+                                      onCancel={() => {
+                                        question.ask(
+                                          entered(filling)
+                                            ? fillQuestion
+                                            : undefined,
+                                          () => {
+                                            setFilling(undefined);
+                                            focusSoon(fillButtonId);
+                                          },
+                                        );
+                                      }}
+                                    />
+                                  ),
+                                }
+                              : {
+                                  action: (
+                                    <HireFillAction
+                                      hire={hire}
+                                      people={shownPeople}
+                                      columns={columns}
+                                      onPerson={showRecord}
+                                      onFill={
+                                        mayFill && canFill(hire, lists.data)
+                                          ? () => {
+                                              startFill(hire);
+                                            }
+                                          : undefined
+                                      }
+                                    />
+                                  ),
+                                }
+                          }
+                          onClose={closeShown}
+                        />
+                      ),
+                    },
+                  ]),
+              ...(note === undefined ? [] : [note]),
+            ])}
+            people={query.data.people}
+            fields={query.data.fields}
+            order={query.data.order}
+            lists={lists.data}
+            canEdit={changesRows || changesFrom !== undefined}
+            changesFrom={from}
+            canEditHires={canEditHires}
+            approves={approves}
+            saving={saving}
+            canEditColumns={canEditColumns}
+            showDates={showDates}
+            seesHiringPlan={seesHiringPlan}
+            showPosition={query.data.positionHidden !== true}
+            actions={actions}
+            view={view}
+            onView={onView}
+            timeline={onMode && tableTimeline.timeline}
+            above={above}
+            saved={views.saved}
+          />
+        </TableTips>
         {question.dialog}
         {decisionDialog.modal}
         {views.dialogs}
@@ -701,7 +711,7 @@ export function PeoplePage({
                     leave(() => {
                       onOpen?.(undefined);
                       setForms((count) => count + 1);
-                      setBeingAdded(newRecord());
+                      setBeingAdded(newRecord(view.units));
                     });
                   }}
                 >

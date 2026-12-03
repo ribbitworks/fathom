@@ -46,7 +46,7 @@ import { type EditingContext, usePersonEditing } from "./person-editing.tsx";
 import classes from "./record-details.module.css";
 import { RecordLink, Row } from "./record-details.tsx";
 import { FromDay } from "./status-mark.tsx";
-import { useFocusOnOpen } from "./record-editing.tsx";
+import { unitEntry, useFocusOnOpen } from "./record-editing.tsx";
 import { cellColumn, columnsOn, fieldColumn, onRow } from "./grid-columns.tsx";
 import { newRecordProblems } from "./grid-saving.ts";
 import type { CellValue } from "./table-view.ts";
@@ -186,7 +186,13 @@ export function HireFillForm({
   const day = today();
   const isNew = filling.by === "new person";
   const saving = filling.saving === true;
-  const on = columnsOn(columns, personKind);
+  const { inUnits, onUnit } = unitEntry(filling.units, (units) => {
+    onFilling((current) => ({ ...current, units }));
+  });
+  const on = columnsOn(
+    columns.map((column) => inUnits(column)),
+    personKind,
+  );
   const columnOf = (key: string) => on.find((column) => column.key === key);
   const entered = (key: string, otherwise: CellValue): CellValue =>
     // The key is one of the form's own columns.
@@ -344,6 +350,7 @@ export function HireFillForm({
     adding: true,
     others,
     recordProblem,
+    onUnit,
     save: (_change, column, value) => {
       onFilling((current) => ({
         ...current,

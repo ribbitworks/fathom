@@ -1,16 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for an added Record column: the records it offers, a pasted name taken or
-// refused, its records saved in the linked map, and its value exported by name; and the columns the
-// tables draw.
+// refused, its records saved in the linked map, and its value exported by name; and for an added
+// Effort column: its hours shown, typed, refused, added up and exported in the unit shown.
 
-import type { Field, Person } from "@fathom/shared";
+import {
+  type Field,
+  type Person,
+  startingEffortConversions,
+} from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { addedColumn, type DrawnField, drawnFields } from "./added-columns.ts";
-import { cellKinds } from "./cell-kinds.tsx";
+import { addedColumn } from "./added-columns.ts";
+import { type CellChange, cellKinds } from "./cell-kinds.tsx";
 import { exportValue } from "./exports.ts";
+import { breaksDown, shownInView } from "./grid-columns.tsx";
 
-const mentor: DrawnField = {
+const mentor: Field = {
   id: "f1",
   keyNumber: 1,
   name: "Mentor",
@@ -28,7 +33,7 @@ const casey = {
   description: "",
 };
 const linkColumn = () =>
-  addedColumn<Person, never>(mentor, [], [], { people: [casey] });
+  addedColumn<Person, never>(mentor, [], [], { linkable: { people: [casey] } });
 const personLinking = (linked: string[]) =>
   ({
     id: "p1",
@@ -69,14 +74,105 @@ describe("a Record column", () => {
   });
 });
 
-describe("the columns the tables draw", () => {
-  it("leave out an Effort column, whose cells come later", () => {
-    const rework: Field = {
-      ...mentor,
-      id: "f2",
-      type: "effort",
-      linkedTable: null,
-    };
-    expect(drawnFields([mentor, rework])).toEqual([mentor]);
+describe("an Effort column", () => {
+  const rework: Field = {
+    ...mentor,
+    id: "f2",
+    name: "Rework",
+    type: "effort",
+    linkedTable: null,
+  };
+  const holding = (hours?: number) =>
+    ({
+      ...personLinking([]),
+      efforts: hours === undefined ? {} : { f2: hours },
+    }) as Person;
+  const effort = (conversions = startingEffortConversions) =>
+    addedColumn<Person, CellChange>(rework, [], [], { conversions });
+  const inUnit = (unit: string, places = 2) => {
+    const column = effort();
+    return shownInView(
+      column,
+      column.units as NonNullable<typeof column.units>,
+      { units: { f2: unit }, places: { f2: places } },
+    ).column;
+  };
+
+  it("is a number column of hours at first, kept out of Metrics' breakdown", () => {
+    const column = effort();
+    expect([
+      column.kind,
+      column.unit?.code,
+      column.value(holding(20)),
+      column.value(holding()),
+      breaksDown(column),
+    ]).toEqual(["number", "h", "20", "", false]);
+  });
+
+  it("shows hours in the unit chosen, rounded up to its step", () => {
+    expect(inUnit("person-days").value(holding(20))).toBe("2.5");
+    expect(inUnit("person-weeks").value(holding(20))).toBe("0.6");
+  });
+
+  it("saves an amount typed in the unit shown as hours, in the record's efforts, and empties it", () => {
+    const inDays = inUnit("person-days");
+    expect(inDays.change("2.5")).toEqual({ efforts: { f2: 20 } });
+    expect(inDays.change("")).toEqual({ efforts: { f2: null } });
+  });
+
+  it("reads a draft's live hours", () => {
+    expect(
+      effort().live({
+        action: "changed",
+        changed: ["f2"],
+        state: "waiting",
+        madeBy: null,
+        madeAt: null,
+        live: { values: {}, links: {}, efforts: { f2: 8 } },
+      }),
+    ).toBe("8");
+  });
+
+  it("refuses less than none, or more than the largest effort, in the unit shown", () => {
+    const inDays = inUnit("person-days");
+    expect(cellKinds.number.problem(inDays, "-1")).toBe(
+      "Use 0 or more for Rework",
+    );
+    expect(cellKinds.number.problem(inDays, "125000")).toBe(
+      "Use 124,999.5 or less for Rework",
+    );
+    expect(cellKinds.number.problem(inDays, "two")).toBe(
+      "Type a number for Rework, such as 1234.5",
+    );
+  });
+
+  it("offers every unit with its conversions, or hours alone without them", () => {
+    expect(effort().units?.offered.map(({ label }) => label)).toEqual([
+      "Hours",
+      "Person-days (8 hours)",
+      "Person-weeks (8h / PD, 5 days / PW)",
+      "Person-months (8h / PD, 20 days / PM)",
+      "Person-quarters (8h / PD, 60 days / PQ)",
+    ]);
+    expect(
+      addedColumn<Person, CellChange>(rework, [], []).units?.offered.map(
+        ({ key }) => key,
+      ),
+    ).toEqual(["hours"]);
+  });
+
+  it("adds up hours, shown in the unit chosen, and isn't what Metrics adds up at first", () => {
+    const inDays = inUnit("person-days", 1);
+    expect([
+      inDays.sum?.amount(holding(20)),
+      inDays.sum?.amount(holding()),
+      inDays.sum?.shown?.(28),
+      inDays.sum?.atFirst,
+    ]).toEqual([20, null, "3.5", undefined]);
+  });
+
+  it("is exported as the amount of the unit shown", () => {
+    expect(exportValue(inUnit("person-days"), holding(20))).toBe("2.5");
+    expect(exportValue(inUnit("person-days"), holding())).toBe("");
   });
 });

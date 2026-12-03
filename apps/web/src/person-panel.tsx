@@ -34,6 +34,8 @@ import {
 import { RecordKey } from "./record-key.tsx";
 import { changedFrom, managerChangesFrom } from "./person-change.ts";
 import type { NoteOpening } from "./note-editing.tsx";
+import { useEffortConversions } from "./effort.ts";
+import { useChosenUnits } from "./record-editing.tsx";
 import { peopleQueryOn, useLinkedFeatures } from "./people.ts";
 import { planAddress } from "./projects.ts";
 import {
@@ -47,6 +49,7 @@ import {
 import classes from "./record-details.module.css";
 import {
   ChoiceRenamings,
+  inUnitsWords,
   RecordLink,
   RecordLinks,
   RecordSection,
@@ -64,7 +67,7 @@ import {
   MarkedItem,
 } from "./status-mark.tsx";
 import type { DraftLike } from "./draft-marks.ts";
-import type { CellValue } from "./table-view.ts";
+import type { CellValue, View } from "./table-view.ts";
 import { formatDay, plannedWords } from "./day-formats.ts";
 import { TimelinePreview } from "./person-timeline.tsx";
 import { today } from "./today.ts";
@@ -95,7 +98,11 @@ export function PersonPanel({
   hireFill,
   shownOn,
   timeline,
+  units = {},
 }: {
+  // The units and decimal places People shows its columns in, which its values are spelled out and
+  // first edited in.
+  units?: Pick<View, "units" | "places">;
   // The person's timeline at the end of their details, for a role that sees start and end dates.
   timeline?:
     | Omit<ComponentProps<typeof TimelinePreview>, "personId" | "shownOn">
@@ -141,6 +148,7 @@ export function PersonPanel({
   const query = useQuery(peopleQueryOn(shownOn));
   const lists = useQuery(listsQuery);
   const linkedFeatures = useLinkedFeatures(query.data?.fields ?? []);
+  const effort = useEffortConversions(query.data?.fields);
   const navigate = useNavigate();
   const renamings = useMemo(
     () => choiceRenamings(lists.data ?? []),
@@ -148,6 +156,9 @@ export function PersonPanel({
   );
   const teamColourOf = useTeamColours();
   const { closeStale, editingOf } = usePersonEditing(notes);
+  // A column that offers units is edited in the unit People shows at first, and the unit can be
+  // changed while editing without changing the table.
+  const editUnits = useChosenUnits(units.units);
   const people = query.data?.people ?? [];
   const found = namedBy(people, employeeId);
   const todays = useTodaysPeople({
@@ -184,10 +195,10 @@ export function PersonPanel({
       {content}
     </RecordPanel>
   );
-  if (query.isPending || lists.isPending) {
+  if (query.isPending || lists.isPending || effort.loading) {
     return frame("Details", <Loader role="status" aria-label="Loading" />);
   }
-  if (query.isError || lists.isError) {
+  if (query.isError || lists.isError || effort.failed) {
     return frame(
       "Details",
       <Alert color="red" role="alert">
@@ -200,6 +211,7 @@ export function PersonPanel({
             onClick={() => {
               void query.refetch();
               void lists.refetch();
+              effort.retry();
             }}
           >
             Try again
@@ -259,6 +271,7 @@ export function PersonPanel({
           showPosition: query.data.positionHidden !== true,
           showHireDates,
           linkedFeatures,
+          effortConversions: effort.conversions,
         },
       ),
       teamNameColumn,
@@ -315,9 +328,10 @@ export function PersonPanel({
   ].sort((a, b) => byName.compare(nameOf(a), nameOf(b)));
   const left = typeof person.endDate === "string" && person.endDate < day;
   const position = byKey.get("positionId");
+  const edited = (column: Column) => editUnits.inUnits(column);
   const valuesOf = (one: Person): Record<string, CellValue> =>
     Object.fromEntries(
-      allColumns.map((column) => [column.key, column.value(one)]),
+      allColumns.map((column) => [column.key, edited(column).value(one)]),
     );
   // The live values alone are only read, as on People, since every change makes a draft; so is a
   // record drafted to be removed or held by another's changes, and a planned hire to those who may
@@ -349,6 +363,7 @@ export function PersonPanel({
           },
     others: () => asShown.filter(({ id }) => id !== person.id).map(valuesOf),
     recordProblem,
+    onUnit: editUnits.onUnit,
   };
   closeStale(context);
   const editing = editingOf(context);
@@ -379,9 +394,16 @@ export function PersonPanel({
     );
   };
   const rowOf = (column: Column) => {
+    // A length is shown as typed, so only an amount is spelled out in its units.
+    const spelled =
+      column.kind === "number"
+        ? inUnitsWords(column, units, person)
+        : undefined;
     const special =
       column.linksTo !== undefined ? (
         linkedRecords(column, column.linksTo)
+      ) : spelled !== undefined ? (
+        <Text inherit>{spelled}</Text>
       ) : column.key === "managerId" && manager !== undefined ? (
         <>
           <MarkedItem
@@ -428,7 +450,7 @@ export function PersonPanel({
         }
         editing={
           changesFrom === undefined || column.key === datedKey
-            ? editing(column)
+            ? editing(edited(column))
             : undefined
         }
         marked={ownDraft}

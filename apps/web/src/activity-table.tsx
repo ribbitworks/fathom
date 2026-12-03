@@ -87,6 +87,7 @@ export function activityColumns(
     lists,
     order,
     linkable: planLinkable(choices),
+    conversions: choices.effortConversions,
   });
 }
 

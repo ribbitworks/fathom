@@ -272,6 +272,47 @@ describe("a draft's details", () => {
     });
   });
 
+  it("gives a drafted effort in an Effort column in hours, and none where it was empty", () => {
+    const rework: Field = {
+      id: "f2",
+      keyNumber: 2,
+      name: "Rework",
+      type: "effort",
+      listId: null,
+      visibility: "general",
+      multiple: false,
+      required: false,
+    };
+    const [field] = personDraftFields(
+      {
+        id: "p1",
+        keyNumber: 1,
+        preferredName: "Fictional Reworked",
+        employeeId: "p1",
+        positionId: "position-1",
+        values: {},
+        links: {},
+        efforts: { f2: 20 },
+      },
+      {
+        action: "changed",
+        changed: ["f2"],
+        live: { values: {}, links: {} },
+        state: "waiting",
+        madeBy: null,
+        madeAt: null,
+      },
+      [rework],
+      [],
+    );
+    expect(field?.field).toEqual({
+      field: "value",
+      column: "Rework",
+      oldValue: "",
+      newValue: "20 hours",
+    });
+  });
+
   it("words a past manager not among the people shown as someone not shown, never none", () => {
     const [field] = personDraftFields(
       {

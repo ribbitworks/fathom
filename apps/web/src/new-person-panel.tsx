@@ -26,6 +26,7 @@ import {
   NewRecordPanel,
 } from "./new-record-panel.tsx";
 import { RecordSection, Row } from "./record-details.tsx";
+import { type FormUnits, unitEntry } from "./record-editing.tsx";
 import { keptForKind } from "./grid-columns.tsx";
 import type { CellValue } from "./table-view.ts";
 import {
@@ -37,18 +38,20 @@ import {
 const table = { recordProblem, request: requestFromChanges };
 
 // What has been entered for a record being added: its kind, its values by column, the columns
-// cleared when State changed its kind, and whether it is being saved.
+// cleared when State changed its kind, the units its numbers are in, and whether it is being saved.
 export interface NewRecord {
   kind: string;
   values: Record<string, CellValue>;
   cleared: string[];
+  units: FormUnits;
   saving?: boolean;
 }
 
-export const newRecord = (): NewRecord => ({
+export const newRecord = (units: FormUnits): NewRecord => ({
   kind: personKind,
   values: {},
   cleared: [],
+  units,
 });
 
 export const recordQuestion = (kind: string) =>
@@ -59,7 +62,7 @@ export function NewPersonPanel({
   onRecord,
   people,
   lists,
-  allColumns,
+  allColumns: offered,
   narrow,
   notes,
   onAdd,
@@ -81,6 +84,10 @@ export function NewPersonPanel({
   const { editingOf, refuseEntered, withRefused, unfinished } =
     usePersonEditing(notes);
   const { kind } = record;
+  const { inUnits, onUnit } = unitEntry(record.units, (units) => {
+    onRecord((current) => ({ ...current, units }));
+  });
+  const allColumns = offered.map((column) => inUnits(column));
   const { columns, valueOf, values } = newRecordFields(
     allColumns,
     kind,
@@ -102,6 +109,7 @@ export function NewPersonPanel({
     adding: true,
     others,
     recordProblem,
+    onUnit,
     // A planned hire with no name of its own goes by its position and ID, as People shows it; the
     // ID comes when it is added, if none is typed.
     hint: (column) => {
@@ -128,6 +136,7 @@ export function NewPersonPanel({
         }
         const kept = keptForKind(allColumns, next, nextKind);
         return {
+          ...current,
           kind: nextKind,
           values: kept.values,
           cleared: kept.lost.map(({ label }) => label),
