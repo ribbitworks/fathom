@@ -54,6 +54,15 @@ describe("the Drafts page", () => {
     expect(screen.queryByRole("button", { name: /^Approve/u })).toBeNull();
   });
 
+  it("counts every draft beside Views, one removing its record too", async () => {
+    await openDrafts({ "GET /api/session": reader }, "/drafts?tab=all");
+    const listed = await entries();
+    expect(listed.some((row) => row.includes("Removed"))).toBe(true);
+    expect(screen.getByRole("status").textContent).toBe(
+      `${String(listed.length)} drafts`,
+    );
+  });
+
   it("says when there are no drafts, and offers nothing to select", async () => {
     await openDrafts({ "GET /api/people": peopleWith([live]) });
     expect(await screen.findByText("No drafts")).toBeDefined();

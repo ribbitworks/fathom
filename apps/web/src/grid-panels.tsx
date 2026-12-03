@@ -286,9 +286,11 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
         ]),
   ];
 
-  // Counted as the metrics count them: each record once, leaving out those drafted to be removed.
+  // Counted as the metrics count them: each record once, leaving out those drafted to be removed
+  // where the table applies drafts; on one that doesn't, such as Drafts, a removal is a row like any
+  // other.
   const stayingOnce = (rows: readonly Rec[]) =>
-    withoutRemovals(countedOnce(rows));
+    withDrafts ? withoutRemovals(countedOnce(rows)) : countedOnce(rows);
   const staying = stayingOnce(records);
 
   const exportQuestion = useTableExport({
