@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for allocating from Capacity's Allocations, with the server's responses simulated: New
-// allocation from a row's menu or a month's cell, for a role that allocates, saved as a draft at
-// once, and the server's refusals shown under their months.
+// Tests for allocating from Capacity's Allocations, with the server's responses simulated, and for
+// the rows it draws again.
 
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -14,9 +13,15 @@ import {
   choices,
   feature,
   plan,
+  rowMenu,
   withRelease,
 } from "./test-projects-page.tsx";
+import { recordsRedrawn } from "./test-redrawn-rows.ts";
 import { bodyOf, detailValue, gridNow, recordCell } from "./test-support.tsx";
+
+vi.mock("./grid-row.tsx", async (actual) =>
+  (await import("./test-redrawn-rows.ts")).countingRows(await actual()),
+);
 
 const offlineSync = {
   ...feature("Offline Sync", null),
@@ -448,5 +453,40 @@ describe("Allocations drawn before the work to allocate to is read", () => {
       await screen.findByRole("option", { name: "Offline Sync" }),
     ).toBeDefined();
     expect(form.queryByRole("status", { name: "Loading" })).toBeNull();
+  });
+});
+
+describe("Allocations' rows", () => {
+  it("are not drawn again as an allocation's details open and close", async () => {
+    // Given Allocations, with Casey on Checkout
+    open();
+    const [line] = await screen.findAllByRole("button", {
+      name: "Show details of Checkout",
+    });
+
+    // When the allocation's details open, then close
+    const redrawn = await recordsRedrawn(async () => {
+      await userEvent.click(line as HTMLElement);
+      const details = await screen.findByRole("region", {
+        name: "Casey Fictional: Checkout",
+      });
+      await userEvent.click(
+        within(details).getByRole("button", { name: /^Close/u }),
+      );
+      await waitFor(() => {
+        expect(details.isConnected).toBe(false);
+      });
+    });
+
+    // Then no row is drawn again, since none marks the details open
+    expect(redrawn).toEqual([]);
+  });
+
+  it("are drawn again only where a menu opens", async () => {
+    open();
+    await grid();
+    expect(await recordsRedrawn(() => rowMenu("Casey Fictional"))).toEqual([
+      "p-casey",
+    ]);
   });
 });
