@@ -143,7 +143,7 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
     - Six rows are shown, each with a tick box:
       - `Fictional Gauge Alerts`, with **Type** "Feature" and **Made by** "Dara Finch as Feature Lead"
       - `Fictional Lamp Schedule` and `Fictional Tide Tables`, each with **Type** "Feature" and **Made by** "Ada Quill as Engineering Manager"
-      - One with **Type** "Milestone" and **Made by** "Tomas Reed as Project Manager"
+      - "Keepers trained of FLR-1 Fictional Lamp Room", with **Type** "Milestone" and **Made by** "Tomas Reed as Project Manager"
       - One whose **Record** starts "Fictional Spring", and `Fictional Harbour Bid`, each made by "Priya Lund as Product Manager" and followed by a grey **Needs another approver** box
   - **Notes:**
 
@@ -159,7 +159,7 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
   - **Expected:** The button reads **Approve 3 drafts…**.
   - **Notes:**
 
-- [ ] `7E6D` Tick the tick box of the row whose **Type** is "Milestone".
+- [ ] `7E6D` Tick the tick box of the row of "Keepers trained of FLR-1 Fictional Lamp Room".
   - **Expected:** The button reads **Approve 4 drafts…**.
   - **Notes:**
 
