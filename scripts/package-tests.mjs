@@ -46,10 +46,9 @@ export function workersFor(
 ) {
   const long = running.filter((each) => workOf.has(each));
   const work = long.reduce((sum, each) => sum + workOf.get(each), 0);
+  const listed = long.includes(folder) ? workOf.get(folder) : 1;
   const own =
-    folder === undefined
-      ? work / Math.max(1, long.length) || 1
-      : (workOf.get(folder) ?? 1);
+    folder === undefined ? work / Math.max(1, long.length) || 1 : listed;
   const share = Math.max(
     1,
     Math.floor(((cores - coresLeftFree) * own) / Math.max(own, work)),
