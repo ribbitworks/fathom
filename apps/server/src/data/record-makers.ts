@@ -24,9 +24,15 @@ export async function kindMakers(
   rule: ReturnType<typeof planDiscardRule>,
   type: RecordType,
   ids: readonly string[],
-  seen: (field: string) => boolean = everything,
+  seen: (field: string, id: string) => boolean = everything,
 ): Promise<{ makers: Map<string, Maker>; discardable: string[] }> {
-  const makers = await draftMakers(reader, type, ids, seen, viewer);
+  const makers = await draftMakers(
+    reader,
+    type,
+    ids,
+    (field, _tier, id) => seen(field, id),
+    viewer,
+  );
   return {
     makers,
     discardable: ids
@@ -45,7 +51,7 @@ export async function readRecordMakers(
   reader: Reader,
   state: RecordsState,
   viewer: Actor,
-  seen: (field: string) => boolean = everything,
+  seen: (field: string, id: string) => boolean = everything,
   kinds: readonly RecordKind[] = recordKinds,
 ): Promise<Makers> {
   const rule = planDiscardRule(state, viewer);
