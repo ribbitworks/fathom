@@ -30,7 +30,7 @@ How to make automated, encrypted backups of Fathom's database, keep them off the
 ## Prerequisites
 
 - Fathom installed as [Installing Fathom](installing-fathom.md) describes, in `/srv/fathom`.
-- [rclone](https://rclone.org/install/) on the host, for age, gpg and pgBackRest, and on the key holder's machine for age and gpg.
+- [rclone](https://rclone.org/install/) 1.63 or later, as earlier ones can keep half a file on another server, on the host, for age, gpg and pgBackRest, and on the key holder's machine for age and gpg.
 - For age, [age](https://github.com/FiloSottile/age#installation) on both machines. For gpg, GnuPG 2.2 or later on both.
 - For restic, [restic](https://restic.readthedocs.io/en/stable/020_installation.html) 0.17 or later, as earlier ones can keep a failed backup.
 - Storage off the host: another server, or S3-style storage.
@@ -63,7 +63,7 @@ For age, gpg and pgBackRest:
 
 Protect what is stored there from the host too, so that someone who takes over the host can't destroy the backups:
 
-- **age and gpg:** give the host's credentials permission to list, read and add files, not to delete them. Where adding a file can also replace one, as on S3, turn on the storage's versions too.
+- **age and gpg:** give the host's credentials permission to list, read and add files, not to delete them. On another server, over SFTP, they must also rename files. Where adding a file can also replace one, as on S3, turn on the storage's versions too.
 - **restic and pgBackRest:** both must delete what they no longer keep, so turn on the storage's versions or snapshots. pgBackRest's copy moves what it removes into `pgbackrest-removed`: have the storage delete from there after 60 days.
 
 ## Setting Up age
@@ -188,9 +188,9 @@ pgBackRest copies the database's files, then every change as it's made. It runs 
 1. In `backup.env`, set `FATHOM_BACKUP_METHOD=pgbackrest`.
 1. [Make the first backup](#making-the-first-backup).
 
-Changes reach the storage with each night's backup. To lose no more than about 30 minutes if the host is lost, also [schedule](#scheduling) `backup.sh copy` every 15 minutes. After rebuilding a host, restore before you schedule anything.
+Changes reach the storage with each night's backup. To lose no more than about 30 minutes if the host is lost, also schedule `backup.sh copy` every 15 minutes, as [Scheduling](#scheduling) shows. After rebuilding a host, restore before you schedule anything.
 
-To update pgBackRest, empty `pgbackrest/tools`, install it again as in step 2, and restart the database with `docker compose restart postgres`.
+To update pgBackRest, run `sudo rm -rf pgbackrest/tools && mkdir pgbackrest/tools`, install it again as in step 2, and recreate the database's container with `docker compose up --detach --no-build --wait --force-recreate postgres`.
 
 ## Making the First Backup
 
@@ -221,7 +221,7 @@ Each night, the host backs up. Each month, a test restores the newest backup, on
    Type=oneshot
    User=fathom
    ExecStart=/srv/fathom/backup.sh %i
-   ExecStopPost=/bin/sh -c 'echo "See journalctl --unit %n" | mail -s "Fathom backup, %i: $$SERVICE_RESULT" operations@example.test'
+   ExecStopPost=/bin/sh -c '[ "%i $$SERVICE_RESULT" = "copy success" ] || echo "See journalctl --unit %n" | mail -s "Fathom backup, %i: $$SERVICE_RESULT" operations@example.test'
    ```
 
 1. Save this as `/etc/systemd/system/fathom-backup@run.timer`:
@@ -252,7 +252,20 @@ Each night, the host backs up. Each month, a test restores the newest backup, on
    WantedBy=timers.target
    ```
 
-1. Start each machine's timer, such as on the host:
+1. With pgBackRest, also save this as `/etc/systemd/system/fathom-backup@copy.timer` on the host. Only its failures are emailed:
+
+   ```ini
+   [Unit]
+   Description=Copy Fathom's latest changes off the host
+
+   [Timer]
+   OnCalendar=*:05,20,35,50
+
+   [Install]
+   WantedBy=timers.target
+   ```
+
+1. Start each machine's timers, such as on the host:
 
    ```sh
    sudo systemctl daemon-reload
@@ -270,6 +283,12 @@ MAILTO=operations@example.test
 PATH=/usr/local/bin:/usr/bin:/bin
 15 2 * * * /srv/fathom/backup.sh run
 15 4 1 * * /srv/fathom/backup.sh test
+```
+
+With pgBackRest, also add this on the host. It emails only failures:
+
+```text
+5,20,35,50 * * * * /srv/fathom/backup.sh copy
 ```
 
 ## How Long Backups Are Kept

@@ -167,7 +167,7 @@ describe("backing up with restic or pgBackRest", () => {
     assert.equal(status, 0, stderr);
     assert.match(
       copied(),
-      /^sync --backup-dir offsite:fictional\/pgbackrest-removed /,
+      /^sync --backup-dir offsite:fictional\/pgbackrest-removed\/20260107T021500Z /,
     );
   });
 
