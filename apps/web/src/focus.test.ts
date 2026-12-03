@@ -116,7 +116,7 @@ describe("focusing a control a change draws", () => {
     // The editor is left, so focus goes back to its pencil, as the press goes on.
     focusSoon("pencil");
     other.focus();
-    other.dispatchEvent(new Event("pointerup", { bubbles: true }));
+    other.dispatchEvent(new Event("mouseup", { bubbles: true }));
     vi.runAllTimers();
 
     expect(document.activeElement).toBe(other);
