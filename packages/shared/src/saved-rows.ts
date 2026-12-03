@@ -44,3 +44,21 @@ export function rowsTouched<Row extends { id: string }>(
     gone: [...ids].filter((id) => !shown.has(id)),
   };
 }
+
+// The table shown with the rows a save touched merged in: each changed row replacing the one it
+// stands for where it stands, those the table didn't show added at its end, and those gone taken
+// off, the rest kept in their order.
+export function mergeRows<Row extends { id: string }>(
+  rows: readonly Row[],
+  { changed, gone }: RowsTouched<Row>,
+): Row[] {
+  const byId = new Map(changed.map((row) => [row.id, row]));
+  const gones = new Set(gone);
+  const shown = new Set(rows.map(({ id }) => id));
+  return [
+    ...rows.flatMap((row) =>
+      gones.has(row.id) ? [] : [byId.get(row.id) ?? row],
+    ),
+    ...changed.filter(({ id }) => !shown.has(id) && !gones.has(id)),
+  ];
+}

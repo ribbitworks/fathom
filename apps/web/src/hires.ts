@@ -3,12 +3,12 @@
 // Planned hires, drafted through the server's API from the People table, where each is a row.
 
 import {
-  changeSetIdSchema,
   columnValueMaps,
   type HireChange,
   type HireFill,
   type HireRequest,
   optionalColumnValueMaps,
+  type Person,
   requestedColumnValueMapsOf,
   savedSchema,
   type SomeRequestedColumnValues,
@@ -16,6 +16,8 @@ import {
 import { z } from "zod";
 import { sendDeleteFor, sendJsonFor } from "./api.ts";
 import type { RowChange, RowRequest } from "./people-rows.ts";
+import { savedPeopleAnswer } from "./people.ts";
+import type { Saved } from "./saving.ts";
 
 const hirePath = (id: string) => `/api/planned-hires/${encodeURIComponent(id)}`;
 
@@ -74,24 +76,25 @@ export function hireChange(change: RowChange): HireChange {
   };
 }
 
-// Adds hires together, as one change, returning their identifiers in the order asked.
+// Adds hires together, as one change, returning their identifiers in the order asked, with the rows
+// they touched.
 export async function createHires(
   requests: HireRequest[],
-): Promise<{ ids: string[]; changeSetId: string | null }> {
+): Promise<Saved<Person> & { ids: string[] }> {
   return sendJsonFor(
     "POST",
     "/api/planned-hires",
     { hires: requests },
-    z.object({ ids: z.array(z.string()), changeSetId: changeSetIdSchema }),
+    savedPeopleAnswer.extend({ ids: z.array(z.string()) }),
   );
 }
 
+// Each save but removing a hire answers with the rows it touched, as People now shows them.
 export async function updateHire(
   id: string,
   change: HireChange,
-): Promise<string | null> {
-  return (await sendJsonFor("PATCH", hirePath(id), change, savedSchema))
-    .changeSetId;
+): Promise<Saved<Person>> {
+  return sendJsonFor("PATCH", hirePath(id), change, savedPeopleAnswer);
 }
 
 // Drafts removing a hire, or discards the draft of one only drafted to be added.
@@ -99,22 +102,19 @@ export async function deleteHire(id: string): Promise<string | null> {
   return (await sendDeleteFor(hirePath(id), savedSchema)).changeSetId;
 }
 
-export async function discardHireDraft(id: string): Promise<string | null> {
-  return (await sendDeleteFor(`${hirePath(id)}/draft`, savedSchema))
-    .changeSetId;
+export async function discardHireDraft(id: string): Promise<Saved<Person>> {
+  return sendDeleteFor(`${hirePath(id)}/draft`, savedPeopleAnswer);
 }
 
 // Drafts filling a hire, as one change, with a new person or someone already in Fathom.
 export async function fillHire(
   id: string,
   fill: HireFill,
-): Promise<string | null> {
-  return (await sendJsonFor("POST", `${hirePath(id)}/fill`, fill, savedSchema))
-    .changeSetId;
+): Promise<Saved<Person>> {
+  return sendJsonFor("POST", `${hirePath(id)}/fill`, fill, savedPeopleAnswer);
 }
 
 // Sends a rejected draft for approval again, unchanged.
-export async function resubmitHireDraft(id: string): Promise<string | null> {
-  return (await sendDeleteFor(`${hirePath(id)}/draft/rejection`, savedSchema))
-    .changeSetId;
+export async function resubmitHireDraft(id: string): Promise<Saved<Person>> {
+  return sendDeleteFor(`${hirePath(id)}/draft/rejection`, savedPeopleAnswer);
 }

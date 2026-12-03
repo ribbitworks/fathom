@@ -48,13 +48,17 @@ export function targetSelection(target: DraftTarget): DraftSelection {
   }
 }
 
+// The change set a save was made in, for the Drafts page, which reads every draft again after it.
+const changeSetOf = async (saved: Promise<{ changeSetId: string | null }>) =>
+  (await saved).changeSetId;
+
 // Discards the target's draft, giving the change set it was saved in.
 export function discardTarget(target: DraftTarget): Promise<string | null> {
   switch (target.kind) {
     case "person":
-      return discardDraft(target.id);
+      return changeSetOf(discardDraft(target.id));
     case "planned-hire":
-      return discardHireDraft(target.id);
+      return changeSetOf(discardHireDraft(target.id));
     case "feature-team":
       return discardFeatureTeamDraft(target.id);
     case "list":
@@ -72,9 +76,9 @@ export function discardTarget(target: DraftTarget): Promise<string | null> {
 export function resubmitTarget(target: DraftTarget): Promise<string | null> {
   switch (target.kind) {
     case "person":
-      return resubmitDraft(target.id);
+      return changeSetOf(resubmitDraft(target.id));
     case "planned-hire":
-      return resubmitHireDraft(target.id);
+      return changeSetOf(resubmitHireDraft(target.id));
     case "feature-team":
       return resubmitFeatureTeamDraft(target.id);
     case "list":
