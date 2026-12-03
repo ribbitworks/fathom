@@ -379,13 +379,14 @@ async function readPeopleIn(
   const teamOf = new Map(
     shown.map(({ id, teamName }) => [id, teamName ?? null]),
   );
-  // Feature teams are General, and sent to those who see feature teams, as their page is, with
-  // what filling each planned hire carries on today, when hires are filled.
+  // Feature teams are General, and sent to those who see feature teams, as their page is. What filling
+  // each planned hire carries is sent on today, when hires are filled, and only to those who see start
+  // and end dates, since approving a fill changes it from the day its person starts.
   const featureTeamsOf = seesBuiltInColumn(actor.permissions, "featureTeams")
     ? await readTeamsOfMembers(database, day)
     : undefined;
   const carriedOf =
-    featureTeamsOf !== undefined && day === today
+    featureTeamsOf !== undefined && day === today && seesPersonal
       ? await readTeamsCarried(
           database,
           hiring.hires.map(({ id }) => id),

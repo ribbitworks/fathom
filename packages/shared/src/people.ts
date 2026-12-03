@@ -229,7 +229,7 @@ export const personSchema = z.object({
   // users who cannot see feature teams.
   featureTeams: z.array(personFeatureTeamSchema).optional(),
   // For a planned hire on a team today or later, the teams filling it carries, by team name, sent
-  // with featureTeams on today.
+  // with featureTeams on today to users who see start and end dates.
   teamsCarried: z.array(hireTeamSchema).optional(),
   values: valuesSchema,
   ...shownColumnValues,

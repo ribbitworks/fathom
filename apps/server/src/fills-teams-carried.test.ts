@@ -8,10 +8,11 @@
 import { featureTeamLeads } from "@fathom/db";
 import { type Permission, type Person, startingRoles } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { ok, type User } from "./test-app.ts";
+import { builtInChoice, generalReader, ok, type User } from "./test-app.ts";
 import {
   test,
   editor,
+  approver,
   planner,
   startFeatureTeamTests,
   closeFeatureTeamTests,
@@ -21,6 +22,7 @@ import {
   liveTeam,
   hireOnTeam,
   hireLeading,
+  moveTeamDates,
 } from "./test-feature-teams.ts";
 
 beforeAll(startFeatureTeamTests);
@@ -208,14 +210,53 @@ describe("the teams a planned hire's People row says filling it carries", () => 
         )?.leads;
 
       expect(await leadsOf(editor)).toEqual(seen);
-      expect(await leadsOf(planner)).toEqual(unseen);
+      const dated = await test.signedIn([...generalReader, "personal:view"]);
+      await moveTeamDates("confidential");
+      try {
+        expect(await leadsOf(dated)).toEqual(unseen);
+      } finally {
+        await moveTeamDates("personal");
+      }
     },
   );
 });
 
+describe("the teams carried by a hire, to a reader who can't see start and end dates", () => {
+  it("are never sent, so they can't tell that it was filled, or when its person starts", async () => {
+    // Given a hire on a team
+    const hire = await plannedHire({
+      stateId: await builtInChoice(test.connection, "hiring-states", "open"),
+    });
+    await hireOnTeam(await liveTeam(), hire, { fromDate: "2026-01-01" });
+    const before = await rowOf(hire, planner);
+    expect(before).toBeDefined();
+    expect(before?.teamsCarried).toBeUndefined();
+
+    // When someone starting later fills it, approved
+    await ok(
+      await send(editor, "POST", `/api/planned-hires/${hire}/fill`, {
+        by: "existing person",
+        personId: await person({ startDate: "2026-09-01" }),
+        startDate: "2026-09-01",
+      }),
+    );
+    await ok(
+      await send(approver, "POST", "/api/drafts/approval", {
+        plannedHires: [hire],
+      }),
+    );
+
+    // Then the hire reads as it did, but for the month it's expected, which is never a day
+    expect(await rowOf(hire, planner)).toEqual({
+      ...before,
+      expected: "2026-09",
+    });
+  });
+});
+
 describe("reading what filling a planned hire carries, for every role", () => {
   // Every role but the Administrator sees People and feature teams; only those who see Personal
-  // details see the day the hire takes a team's lead over from a person.
+  // details are sent what a fill carries.
   const readers = new Set(Object.keys(startingRoles));
   readers.delete("administrator");
   const seesDays = new Set([
@@ -245,13 +286,17 @@ describe("reading what filling a planned hire carries, for every role", () => {
       const carried = (await ok<{ people: Person[] }>(response)).people.find(
         (row) => row.id === hire,
       )?.teamsCarried;
-      expect(carried).toEqual([
-        {
-          team: expect.objectContaining({ id }) as unknown,
-          memberships: [on("2026-01-01")],
-          leads: seesDays.has(role) ? [on("2026-04-01")] : [],
-        },
-      ]);
+      expect(carried).toEqual(
+        seesDays.has(role)
+          ? [
+              {
+                team: expect.objectContaining({ id }) as unknown,
+                memberships: [on("2026-01-01")],
+                leads: [on("2026-04-01")],
+              },
+            ]
+          : undefined,
+      );
     },
   );
 });
