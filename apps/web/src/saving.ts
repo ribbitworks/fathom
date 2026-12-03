@@ -47,6 +47,11 @@ export interface Saved<Row> {
   rows?: RowsTouched<Row> | undefined;
 }
 
+// The change set a save was made in, for a page that reads its data again after it.
+export const changeSetOf = async (
+  saved: Promise<{ changeSetId: string | null }>,
+): Promise<string | null> => (await saved).changeSetId;
+
 const answerOf = <Row>(saved: string | null | Saved<Row>): Saved<Row> =>
   typeof saved === "object" && saved !== null ? saved : { changeSetId: saved };
 

@@ -34,7 +34,7 @@ import {
   type RowGrouping,
 } from "./record-table.ts";
 import { changeMemberTeams, featureTeamsQuery } from "./feature-teams.ts";
-import { useSaving } from "./saving.ts";
+import { changeSetOf, useSaving } from "./saving.ts";
 import { formatMonth } from "./day-formats.ts";
 import { groupedRowId, rankOfNone } from "./row-groups.ts";
 import type { DraftLike } from "./draft-marks.ts";
@@ -471,7 +471,8 @@ export function useTeamMonthActions(
       const { month, request } = changing;
       save({
         next: (data) => withMonthChange(data, record.personId, month, request),
-        save: () => changeMemberTeams(record.personId, request),
+        // Capacity's months are read again, as the teams' rows aren't its own.
+        save: () => changeSetOf(changeMemberTeams(record.personId, request)),
         failure: `Fathom could not change the feature teams of ${shownName(record)}.`,
         onSaved: undoable,
       });
