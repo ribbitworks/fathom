@@ -334,29 +334,23 @@ interface HeldRow {
   holder: string;
 }
 
-// The unpublished changes to the records of the kinds given, or of every record of those kinds, of
-// users other than the viewer, or of anyone when there is no viewer, with who made them.
+// The unpublished changes to every record of the kinds given, of users other than the viewer, or of
+// anyone when there is no viewer, with who made them.
 const readHeldRows = (
   reader: Reader,
   recordTypes: readonly DraftKind[],
   viewer: Viewer,
-  ids: readonly string[] | undefined,
 ): Promise<HeldRow[]> =>
-  readRows(ids, (chunk) =>
-    reader
-      .select({ row: privateChanges, holder: users.name })
-      .from(privateChanges)
-      .innerJoin(users, eq(users.id, privateChanges.userId))
-      .where(
-        and(
-          inArray(privateChanges.recordType, [...recordTypes]),
-          viewer === undefined ? undefined : ne(privateChanges.userId, viewer),
-          chunk === undefined
-            ? undefined
-            : inArray(privateChanges.recordId, [...chunk]),
-        ),
+  reader
+    .select({ row: privateChanges, holder: users.name })
+    .from(privateChanges)
+    .innerJoin(users, eq(users.id, privateChanges.userId))
+    .where(
+      and(
+        inArray(privateChanges.recordType, [...recordTypes]),
+        viewer === undefined ? undefined : ne(privateChanges.userId, viewer),
       ),
-  );
+    );
 
 // The records of one kind someone holds, by record, from the held rows of any kinds.
 export function heldOfKind(
@@ -374,17 +368,16 @@ export function heldOfKind(
   );
 }
 
-// The records of one kind given, or of every record of that kind, that users other than the viewer
-// hold, or that anyone holds when there is no viewer, by record.
+// The records of one kind that users other than the viewer hold, or that anyone holds when there is
+// no viewer, by record.
 export async function readHeld(
   reader: Reader,
   recordType: DraftKind,
   viewer: Viewer,
-  ids?: readonly string[],
 ): Promise<Map<string, Held>> {
   return heldOfKind(
     recordType,
-    await readHeldRows(reader, [recordType], viewer, ids),
+    await readHeldRows(reader, [recordType], viewer),
   );
 }
 
@@ -395,7 +388,7 @@ export async function readKindsHeld(
   recordTypes: readonly DraftKind[],
   viewer: Viewer,
 ): Promise<(recordType: DraftKind) => Map<string, Held>> {
-  const rows = await readHeldRows(reader, recordTypes, viewer, undefined);
+  const rows = await readHeldRows(reader, recordTypes, viewer);
   return byKindRead(recordTypes, (recordType) => heldOfKind(recordType, rows));
 }
 
