@@ -57,6 +57,20 @@ test("adds a Duration column in working days, refuses part of a unit, keeps a ba
   await page.getByRole("button", { name: `${name} column` }).click();
   await page.getByRole("menuitem", { name: "Weeks" }).click();
   await expect(cell).toHaveText("2 wk");
+
+  // And in the person's details its amount is beside its own unit, and takes another chosen there
+  await cell
+    .locator("xpath=ancestor::tr")
+    .getByRole("button", { name: /^Show details of / })
+    .click();
+  await page.getByRole("button", { name: `Change ${name}` }).click();
+  const amount = page.getByRole("textbox", { name, exact: true });
+  await expect(amount).toHaveValue("10");
+  await page
+    .getByRole("combobox", { name: `${name} unit` })
+    .selectOption("Months");
+  await amount.press("Enter");
+  await expect(cell).toHaveText("43.5 wk");
 });
 
 test("refuses a Duration column with no unit, sending nothing it can't keep", async ({

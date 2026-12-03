@@ -7,8 +7,10 @@ import {
   type Duration,
   durationIn,
   durationDays,
+  durationText,
   type DurationUnit,
   durationUnits,
+  durationUnitSchema,
   parseDuration,
   unitDays,
 } from "@fathom/shared";
@@ -63,6 +65,52 @@ export const unitsOffered = durationUnitsShown.map(({ unit, label }) => ({
   value: unit,
   label,
 }));
+
+// A length in a form or panel: what its field holds, and the unit in the menu beside it.
+export interface TypedLength {
+  text: string;
+  unit: DurationUnit;
+}
+
+export const readLength = ({
+  text,
+  unit,
+}: TypedLength): Duration | undefined => {
+  const read = parseDuration(text, unit);
+  return "duration" in read ? read.duration : undefined;
+};
+
+// The menu follows a unit typed in the field.
+export const typeLength = (text: string, unit: DurationUnit): TypedLength => ({
+  text,
+  unit: readLength({ text, unit })?.unit ?? unit,
+});
+
+// Leaves the amount alone in the field, its unit in the menu.
+export const splitLength = (text: string, unit: DurationUnit): TypedLength => {
+  const length = readLength({ text, unit });
+  return length === undefined
+    ? { text, unit }
+    : {
+        text: durationText(length).replace(` ${length.unit}`, ""),
+        unit: length.unit,
+      };
+};
+
+// The same amount in the unit chosen, in place of any typed with it.
+export const chooseLengthUnit = (
+  { text, unit }: TypedLength,
+  chosen: string,
+): TypedLength => ({
+  text: splitLength(text, unit).text,
+  unit: durationUnitSchema.parse(chosen),
+});
+
+// The length as a cell holds it, or as typed while it can't be read.
+export const lengthText = (typed: TypedLength): string => {
+  const length = readLength(typed);
+  return length === undefined ? typed.text : durationText(length);
+};
 
 // The length a cell holds, which is always typed with its unit, or none for an empty cell.
 export const lengthOf = (value: CellValue): Duration | undefined => {

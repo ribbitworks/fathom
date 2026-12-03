@@ -6,11 +6,15 @@
 import { describe, expect, it } from "vitest";
 import { cellKinds } from "./cell-kinds.tsx";
 import {
+  chooseLengthUnit,
   lengthDays,
   lengthIn,
+  lengthText,
   lengthUnit,
   shownBound,
   shownLength,
+  splitLength,
+  typeLength,
   unitName,
 } from "./duration-cells.ts";
 import { exportValue } from "./exports.ts";
@@ -35,6 +39,21 @@ describe("a length's size and amount", () => {
     expect(shownLength(asTyped, "2 wk", 1)).toBe("2 wk");
     expect(shownLength(inWeeks, "", 1)).toBe("");
     expect(shownLength(inWeeks, "10 d", 1)).toBe("1.4 wk");
+  });
+});
+
+describe("a length in a form or panel", () => {
+  it.each(["3 mo", "−10 d", "", "1.5"])(
+    "is split into its amount and unit, and put back whole: %j",
+    (value) => {
+      expect(lengthText(splitLength(value, "wk"))).toBe(value);
+    },
+  );
+
+  it("shows a unit typed in the menu, and drops it once another is chosen", () => {
+    const typed = typeLength("10 wd", "d");
+    expect(typed).toEqual({ text: "10 wd", unit: "wd" });
+    expect(chooseLengthUnit(typed, "wk")).toEqual({ text: "10", unit: "wk" });
   });
 });
 

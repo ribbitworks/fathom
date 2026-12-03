@@ -19,8 +19,17 @@ import {
   parseDuration,
   type Tier,
 } from "@fathom/shared";
-import { Select, TextInput } from "@mantine/core";
+import { Input, Select } from "@mantine/core";
 import { DayInput } from "./day-input.tsx";
+import {
+  chooseLengthUnit,
+  readLength,
+  splitLength,
+  type TypedLength,
+  typeLength,
+  unitsOffered,
+} from "./duration-cells.ts";
+import { UnitField } from "./unit-field.tsx";
 import { wholeList } from "./theme.ts";
 
 // What each field holds: a column's identifier, or "day", "today" or "length" for a value of its
@@ -30,7 +39,7 @@ export interface CalculationPicks {
   startDay: string | undefined;
   second: string;
   secondDay: string | undefined;
-  length: string;
+  length: TypedLength;
 }
 
 // One of a table's own dates a calculation may use, such as People's Start, with its class.
@@ -56,7 +65,7 @@ export const noPicks: CalculationPicks = {
   startDay: undefined,
   second: "",
   secondDay: undefined,
-  length: "",
+  length: { text: "", unit: "d" },
 };
 
 const fixedDay = "day";
@@ -95,7 +104,11 @@ export function picksOf(
   const { add } = calculation;
   return "column" in add
     ? { ...picks, second: offered(add.column) }
-    : { ...picks, second: fixedLength, length: durationText(add.length) };
+    : {
+        ...picks,
+        second: fixedLength,
+        length: splitLength(durationText(add.length), add.length.unit),
+      };
 }
 
 const daySource = (
@@ -107,14 +120,12 @@ const daySource = (
   return pick === "" ? undefined : { column: pick };
 };
 
-const typedLength = (typed: string) => parseDuration(typed, "d");
-
 const lengthSource = (picks: CalculationPicks): LengthSource | undefined => {
   if (picks.second !== fixedLength) {
     return picks.second === "" ? undefined : { column: picks.second };
   }
-  const read = typedLength(picks.length);
-  return "duration" in read ? { length: read.duration } : undefined;
+  const length = readLength(picks.length);
+  return length === undefined ? undefined : { length };
 };
 
 // The calculation the fields give a column of the type, or none while one is missing or refused.
@@ -169,7 +180,7 @@ export const forOtherType = (picks: CalculationPicks): CalculationPicks => ({
 // What is wrong with a fixed duration typed, if anything.
 export function lengthProblem(typed: string): string | undefined {
   if (typed.trim() === "") return "Duration needed";
-  const read = typedLength(typed);
+  const read = parseDuration(typed, "d");
   return "refused" in read
     ? durationRefusalWords(read.refused, "Duration")
     : undefined;
@@ -216,6 +227,7 @@ export function CalculationFields({
   ];
   const adds = type === "calculated_date";
   const secondLabel = adds ? "Add" : "End";
+  const lengthError = tried ? lengthProblem(picks.length.text) : undefined;
   const needed = (pick: string, label: string) =>
     tried && pick === "" ? `${label} needed` : undefined;
   return (
@@ -271,15 +283,45 @@ export function CalculationFields({
         />
       )}
       {adds && picks.second === fixedLength && (
-        <TextInput
-          label="Duration"
-          autoComplete="off"
-          value={picks.length}
-          error={tried ? lengthProblem(picks.length) : undefined}
-          onChange={(event) => {
-            onPicks({ ...picks, length: event.currentTarget.value });
-          }}
-        />
+        // The label and any problem are the wrapper's, so the menu lines up with the field.
+        <Input.Wrapper label="Duration" error={lengthError}>
+          <UnitField
+            label="Duration"
+            unit={picks.length.unit}
+            units={unitsOffered}
+            // The browser's own list would take Enter as adding the column.
+            onKeyDown={(event) => {
+              if (
+                event.key === "Enter" &&
+                event.target instanceof HTMLSelectElement
+              ) {
+                event.preventDefault();
+              }
+            }}
+            onUnit={(unit) => {
+              onPicks({
+                ...picks,
+                length: chooseLengthUnit(picks.length, unit),
+              });
+            }}
+            field={
+              <Input
+                autoComplete="off"
+                value={picks.length.text}
+                error={lengthError !== undefined}
+                onChange={(event) => {
+                  onPicks({
+                    ...picks,
+                    length: typeLength(
+                      event.currentTarget.value,
+                      picks.length.unit,
+                    ),
+                  });
+                }}
+              />
+            }
+          />
+        </Input.Wrapper>
       )}
     </>
   );

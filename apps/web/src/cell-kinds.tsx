@@ -176,6 +176,8 @@ export interface CellKind {
   // since a required one is always filled in.
   breaksDown: "always" | "never" | "unless required";
   Editor?: (props: EditorProps) => ReactNode;
+  // Whether a form or panel edits its amount and its unit apart.
+  amountAndUnit?: true;
   // What every column of the kind offers, whatever its own settings, such as a checkbox's Yes,
   // and No for unchecked, which its filter and metrics name.
   columnDefaults?: { choices: Choice[]; emptyLabel: string };
@@ -413,6 +415,7 @@ const number: CellKind = {
 // unit the column shows, or else its own.
 const duration: CellKind = {
   ...detailText,
+  amountAndUnit: true,
   read: (source, key) => {
     // The key is a column's own.
     // eslint-disable-next-line security/detect-object-injection

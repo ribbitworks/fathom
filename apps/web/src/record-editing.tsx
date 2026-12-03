@@ -4,8 +4,9 @@
 // cells do.
 
 import type { Typing } from "@fathom/shared";
-import { Checkbox, Group, NativeSelect, Text } from "@mantine/core";
+import { Checkbox, Group, Text } from "@mantine/core";
 import {
+  type ComponentProps,
   type ReactNode,
   useContext,
   useEffect,
@@ -17,10 +18,20 @@ import { cellKinds, type EditorProps, startingText } from "./cell-kinds.tsx";
 import type { Finish } from "./choice-picker.tsx";
 import { ClearableInput } from "./clearable-input.tsx";
 import { composingWord } from "./composing.ts";
+import {
+  chooseLengthUnit,
+  lengthText,
+  lengthUnit,
+  splitLength,
+  type TypedLength,
+  typeLength,
+  unitsOffered,
+} from "./duration-cells.ts";
 import { focusSoon, selectSoon } from "./focus.ts";
 import { NewFormEnter } from "./new-form-enter.ts";
 import { readOnlyFor } from "./grid-columns.tsx";
 import { valueChange } from "./grid-saving.ts";
+import { UnitField } from "./unit-field.tsx";
 import { noteOpenFor } from "./note-address.ts";
 import {
   addingFor,
@@ -31,6 +42,7 @@ import {
 import flagClasses from "./flag-field.module.css";
 import classes from "./record-details.module.css";
 import {
+  asText,
   type CellValue,
   type ColumnUnit,
   emptyView,
@@ -189,10 +201,109 @@ function TextEditor({
   const text = typed ?? opened;
   const given = (entered: string) => (entered === opened ? value : entered);
   const choosesUnit = units !== undefined && onUnit !== undefined;
+  const { unit } = column;
+  return (
+    <TypedField
+      id={id}
+      column={column}
+      problem={problem}
+      hint={hint}
+      asTyped={asTyped}
+      text={text}
+      value={given(text)}
+      changed={text !== opened}
+      menu={
+        unit === undefined || !choosesUnit
+          ? undefined
+          : {
+              unit: unit.key,
+              units: units.map(({ key, name }) => ({
+                value: key,
+                label: name,
+              })),
+              onUnit,
+            }
+      }
+      onText={setTyped}
+      onDone={onDone}
+      onCancel={onCancel}
+      alwaysOpen={alwaysOpen}
+    />
+  );
+}
+
+// Editing a length in its row's field: its amount, with its unit in a menu beside it.
+function LengthEditor({
+  column,
+  value,
+  ...props
+}: Omit<TypedFieldProps, "text" | "value" | "changed" | "menu" | "onText"> &
+  Pick<EditorProps, "value">) {
+  const [typed, setTyped] = useState<TypedLength>();
+  const length = typed ?? splitLength(asText(value), lengthUnit(column));
+  const given = lengthText(length);
+  return (
+    <TypedField
+      {...props}
+      // Named without the unit the table shows, as the menu may hold another.
+      column={{ ...column, unit: undefined }}
+      text={length.text}
+      value={given}
+      changed={given !== value}
+      menu={{
+        unit: length.unit,
+        units: unitsOffered,
+        onUnit: (unit) => {
+          setTyped(chooseLengthUnit(length, unit));
+        },
+      }}
+      onText={(text) => {
+        setTyped(typeLength(text, length.unit));
+      }}
+    />
+  );
+}
+
+type TypedFieldProps = Pick<
+  EditorProps,
+  "id" | "column" | "problem" | "onDone" | "onCancel"
+> & {
+  hint?: string | undefined;
+  asTyped?: ((typing: Typing) => Typing) | undefined;
+  alwaysOpen?: boolean;
+  text: string;
+  // The value what is typed gives, and whether that differs from the one the field opened with.
+  value: CellValue;
+  changed: boolean;
+  menu:
+    | Pick<ComponentProps<typeof UnitField>, "unit" | "units" | "onUnit">
+    | undefined;
+  onText: (text: string) => void;
+};
+
+// A value's field in its row, with any menu of units beside it.
+function TypedField({
+  id,
+  column,
+  problem,
+  hint,
+  asTyped,
+  text,
+  value,
+  changed,
+  menu,
+  onText,
+  onDone,
+  onCancel,
+  alwaysOpen = false,
+}: TypedFieldProps) {
   const formAction = useContext(NewFormEnter);
   const leave = () => {
-    onDone(given(text), "leave");
+    onDone(value, "leave");
   };
+  // In a New form, with nothing typed to keep, Esc goes to the form, which closes; with something
+  // typed, Esc first keeps it in the form, so closing it asks before discarding it.
+  const cancel = alwaysOpen ? (changed ? leave : undefined) : onCancel;
   const field = (
     <ValueField
       id={id}
@@ -202,26 +313,22 @@ function TextEditor({
       problem={problem}
       text={text}
       asTyped={asTyped}
-      onText={setTyped}
+      onText={onText}
       onEnter={() => {
-        onDone(given(text), "enter");
+        onDone(value, "enter");
         if (alwaysOpen) formAction?.();
       }}
-      // In a New form, with nothing typed to keep, Esc goes to the form, which closes; with something
-      // typed, Esc first keeps it in the form, so closing it asks before discarding it.
-      onCancel={alwaysOpen ? (text === opened ? undefined : leave) : onCancel}
+      onCancel={cancel}
       // With a menu of units beside it, the field is left only once neither has focus.
-      onLeave={choosesUnit ? undefined : leave}
+      onLeave={menu === undefined ? leave : undefined}
     />
   );
-  const { unit } = column;
-  if (unit === undefined || !choosesUnit) return field;
-  // A number in a form or panel offers the units to enter it in, beside the field.
+  if (menu === undefined) return field;
   return (
-    <Group
-      gap={6}
-      wrap="nowrap"
-      align="flex-start"
+    <UnitField
+      {...menu}
+      field={field}
+      label={column.label}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) leave();
       }}
@@ -231,24 +338,13 @@ function TextEditor({
           event.key === "Escape" &&
           !event.defaultPrevented &&
           !composingWord(event) &&
-          !alwaysOpen
+          cancel !== undefined
         ) {
           event.preventDefault();
-          onCancel();
+          cancel();
         }
       }}
-    >
-      <div className={classes.unitField}>{field}</div>
-      <NativeSelect
-        size="sm"
-        aria-label={`${column.label} unit`}
-        value={unit.key}
-        data={units.map(({ key, name }) => ({ value: key, label: name }))}
-        onChange={(event) => {
-          onUnit(event.currentTarget.value);
-        }}
-      />
-    </Group>
+    />
   );
 }
 
@@ -541,7 +637,9 @@ export function useRecordEditing<
       // The panel's own text field names its problem; a table's other cell editors, which reach
       // their cell's edges, leave it to the row.
       const ownField = kind.Editor === undefined;
-      const Editor = kind.Editor ?? TextEditor;
+      const Editor =
+        kind.Editor ??
+        (kind.amountAndUnit === true ? LengthEditor : TextEditor);
       return {
         scope,
         open: isOpen,
@@ -553,7 +651,7 @@ export function useRecordEditing<
                     alwaysOpen: context.adding === true,
                     hint: context.hint?.(column),
                     asTyped: kind.asTyped,
-                    // A length is typed with its unit, so only a number offers a menu of them.
+                    // A length's editor offers its own units, as part of its value.
                     units:
                       column.kind === "number"
                         ? column.units?.offered

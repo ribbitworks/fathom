@@ -215,6 +215,8 @@ A **Duration** column holds a length for each person, such as their notice perio
 1. Type a whole number and its unit, such as `2 wk`, `3 weeks` or `10 wd`. A number alone takes the unit the column is shown in, or its own unit while it shows lengths as typed. A minus sign counts back, such as `-1 mo`.
 1. Press Enter to save.
 
+In the person's details, type the number and choose its unit beside it.
+
 A date, words with no number, two units, part of a unit such as `1.5 mo`, or more than 9,999 is refused under the row; type `6 wk` instead of `1.5 mo`.
 
 To filter by a length, type it in **At least** or **At most** as you would in a cell, such as `3 mo`; a number alone is taken in the unit the box names.
@@ -231,7 +233,7 @@ A calculated column works out each person's value from their other columns, so y
 - **Calculated duration:** the time from a **Start** to an **End**, such as from a contract award to delivery.
 
 1. Choose **Start**: a person's own **Start** or **End**, one of the table's **Date** columns, **A fixed date**, which you then type, or **Today**. For example, **Start** plus `3 mo` gives the end of a probation.
-1. For a **Calculated date**, choose **Add**: one of the table's **Duration** columns, or **A fixed duration**, typed as a length is, such as `10 wd`.
+1. For a **Calculated date**, choose **Add**: one of the table's **Duration** columns, or **A fixed duration**: type its number in **Duration**, such as `10`, and choose its unit beside it, such as **Working days**.
 1. For a **Calculated duration**, choose **End**, from the same choices as **Start**.
 
 At least one of the two must be a column, since the same value on every row would never change. **Today** with a fixed date or a fixed duration is allowed, as it changes each day.

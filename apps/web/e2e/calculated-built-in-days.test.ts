@@ -34,13 +34,22 @@ test("adds a person's Start plus a fixed duration, in the Start date's class", a
   await page
     .getByRole("option", { name: "A fixed duration", exact: true })
     .click();
-  await dialog.getByLabel("Duration", { exact: true }).fill("3 mo");
+  await dialog.getByLabel("Duration", { exact: true }).fill("3");
+  const unit = dialog.getByRole("combobox", { name: "Duration unit" });
+  await unit.selectOption("Months");
+
+  // And Enter on the menu of units doesn't add the column
+  await unit.press("Enter");
+  await expect(dialog).toBeVisible();
 
   // Then Class moves up to Personal, the Start date's class, and the column is added from it
   await expect(dialog.getByRole("radio", { name: /^Personal/u })).toBeChecked();
   const field = await addedColumn(page, dialog, made);
   expect(field).toMatchObject({
     visibility: "personal",
-    calculation: { start: { column: "startDate" } },
+    calculation: {
+      start: { column: "startDate" },
+      add: { length: { amount: 3, unit: "mo" } },
+    },
   });
 });

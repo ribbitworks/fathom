@@ -312,6 +312,35 @@ describe("the New column dialog", () => {
     });
   });
 
+  it("adds a fixed duration as a number in the unit chosen beside it", async () => {
+    const { fetch, dialog } = await openNewColumn({
+      "GET /api/people": peopleHolding(people, fields),
+      "POST /api/people/columns": added,
+    });
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Handover");
+    await chooseIn(dialog, "Type", "Calculated date");
+    await chooseIn(dialog, "Start", "Contract award");
+    await chooseIn(dialog, "Add", "A fixed duration");
+    await userEvent.selectOptions(
+      within(dialog).getByRole("combobox", { name: "Duration unit" }),
+      "Months",
+    );
+    await userEvent.type(within(dialog).getByLabelText("Duration"), "3");
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+    await waitFor(() => {
+      expect(bodyOf(fetch, "POST", "/api/people/columns")).toMatchObject([
+        {
+          calculation: {
+            start: { column: award },
+            add: { length: { amount: 3, unit: "mo" } },
+          },
+        },
+      ]);
+    });
+  });
+
   it("refuses a fixed date plus a fixed duration at its foot, sending nothing", async () => {
     const { fetch, dialog } = await openNewColumn({
       "GET /api/people": peopleHolding(people, fields),
