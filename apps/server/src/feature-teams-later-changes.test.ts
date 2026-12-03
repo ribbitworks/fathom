@@ -33,6 +33,7 @@ import {
   plannedHire,
   planner,
   proposer,
+  reject,
   send,
   startFeatureTeamTests,
   teamSeen,
@@ -40,7 +41,17 @@ import {
   today,
 } from "./test-feature-teams.ts";
 
-beforeAll(startFeatureTeamTests);
+// Edits teams, removals included, without seeing people's days.
+let editorWithoutDays: User;
+
+beforeAll(async () => {
+  await startFeatureTeamTests();
+  editorWithoutDays = await test.signedIn([
+    "people:view",
+    "feature-teams:view",
+    "feature-teams:edit",
+  ]);
+});
 
 afterAll(closeFeatureTeamTests);
 
@@ -424,28 +435,6 @@ describe("a Feature Lead publishing over a later change", () => {
     expect(await teamSeen(team)).toMatchObject({ leadId: other });
   });
 
-  it("leaves no draft where they discard one they share, with a later lead", async () => {
-    const [leading, mine] = [await person(), await person()];
-    const team = await liveTeam({ members: [leading] });
-    await changed(team, { leadId: leading, from: later });
-    await changed(team, { add: [mine] }, proposer);
-
-    await ok(await discard(team, proposer));
-
-    expect((await teamSeen(team))?.draft).toBeUndefined();
-  });
-
-  it("leaves no draft where they discard one they share", async () => {
-    const [joining, mine] = [await person(), await person()];
-    const team = await liveTeam({ members: [await person()] });
-    await changed(team, { add: [joining], from: later });
-    await changed(team, { add: [mine] }, proposer);
-
-    await ok(await discard(team, proposer));
-
-    expect((await teamSeen(team))?.draft).toBeUndefined();
-  });
-
   it("is asked only about who joins today", async () => {
     const [joining, today, mine] = [
       await named(),
@@ -479,6 +468,107 @@ describe("a Feature Lead publishing over a later change", () => {
 
     expect(published.json()).toMatchObject({ givenUp: [{ field: "leadId" }] });
     expect(published.body).not.toContain(leading.preferredName);
+  });
+});
+
+describe("a Feature Lead discarding a team's draft", () => {
+  // What someone who sees people's days is shown of a team and its draft.
+  const shown = async (team: string) => {
+    const seen = await teamSeen(team);
+    const { changed: fields, days, leadDay } = seen?.draft ?? {};
+    return {
+      name: seen?.name,
+      leadId: seen?.leadId,
+      members: seen?.members,
+      fields,
+      days,
+      leadDay,
+    };
+  };
+
+  it.each([
+    ["joins", false, (one: string) => ({ add: [one] })],
+    ["leaves", true, (one: string) => ({ remove: [one] })],
+    ["leads", true, (one: string) => ({ leadId: one })],
+  ] as const)(
+    "keeps who %s later, and discards the rest",
+    async (_, isMember, asked) => {
+      const [moving, mine, there] = [
+        await person(),
+        await person(),
+        await person(),
+      ];
+      const team = await liveTeam({
+        members: isMember ? [moving, there] : [there],
+      });
+      await changed(team, { ...asked(moving), from: later });
+      const before = await shown(team);
+      await changed(
+        team,
+        { add: [mine], name: unique("Fictional Renamed") },
+        proposer,
+      );
+
+      await ok(await discard(team, proposer));
+
+      expect(await shown(team)).toEqual(before);
+    },
+  );
+
+  it("keeps a lead who leaves later, though they chose another", async () => {
+    const [leading, mine] = [await person(), await person()];
+    const team = await liveTeam({ members: [leading, mine], leadId: leading });
+    await changed(team, { remove: [leading], from: later });
+    const before = await shown(team);
+    await changed(team, { leadId: mine }, proposer);
+
+    await ok(await discard(team, proposer));
+
+    expect(await shown(team)).toEqual(before);
+  });
+
+  it.each([
+    ["an unpublished change to the same person", { add: "joining" }],
+    ["an unpublished removal of the team", undefined],
+  ] as const)("keeps who joins later under %s", async (_, asked) => {
+    const joining = await person();
+    const team = await liveTeam({ members: [await person()] });
+    await changed(team, { add: [joining], from: later });
+    const before = await shown(team);
+    const url = `/api/feature-teams/${team}`;
+    await ok(
+      asked === undefined
+        ? await send(editorWithoutDays, "DELETE", url, undefined, {
+            publish: false,
+          })
+        : await change(team, { add: [joining] }, proposer, { publish: false }),
+    );
+
+    const who = asked === undefined ? editorWithoutDays : proposer;
+    await ok(await send(who, "DELETE", `${url}/draft`));
+
+    expect(await shown(team)).toEqual(before);
+  });
+
+  it("discards all of it where nothing in it is from later", async () => {
+    const team = await liveTeam({ members: [await person()] });
+    await changed(team, { name: unique("Fictional Renamed") });
+    await changed(team, { add: [await person()] }, proposer);
+
+    await ok(await discard(team, proposer));
+
+    expect((await teamSeen(team))?.draft).toBeUndefined();
+  });
+
+  it("discards all of it once it's rejected, so nothing is sent for approval again unseen", async () => {
+    const team = await liveTeam({ members: [await person()] });
+    await changed(team, { add: [await person()], from: later });
+    await changed(team, { add: [await person()] }, proposer);
+    await ok(await reject(team));
+
+    await ok(await discard(team, proposer));
+
+    expect((await teamSeen(team))?.draft).toBeUndefined();
   });
 });
 

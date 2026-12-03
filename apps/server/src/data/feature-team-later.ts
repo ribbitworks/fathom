@@ -101,6 +101,39 @@ export function changeAsToday<Change extends Told>(
       };
 }
 
+// The live team with only what its draft gives people from a day of their own, which is what a
+// discard by someone who isn't told of them leaves.
+export function datedPart(live: Recorded, team: Recorded): Recorded {
+  const dated = Object.keys(daysIn(team.memberFrom));
+  const { members } = afterMoves(
+    { members: membersOf(live) },
+    dated.map((memberId) => ({
+      memberId,
+      member: membersOf(team).includes(memberId),
+    })),
+  );
+  const isMember = (memberId: string | null) =>
+    memberId === null || membersOf({ members }).includes(memberId);
+  const leadId = text(live.leadId);
+  const datesLead =
+    Object.keys(daysIn(team.leadFrom)).length > 0 &&
+    text(team.leadId) !== leadId &&
+    isMember(text(team.leadId));
+  return {
+    ...live,
+    members,
+    ...(dated.length === 0 ? {} : { memberFrom: team.memberFrom }),
+    // A lead who leaves from a day leaves the team with none from then.
+    ...(leadId === null || isMember(leadId)
+      ? {}
+      : {
+          leadId: null,
+          leadFrom: daysKept(team.memberFrom, (one) => one === leadId),
+        }),
+    ...(datesLead ? { leadId: team.leadId, leadFrom: team.leadFrom } : {}),
+  };
+}
+
 interface TeamChange {
   fields: Recorded;
   startedFrom: Recorded;

@@ -34,6 +34,7 @@ import {
   drafted,
   type Recorded,
   requireRejected,
+  same,
   tidy,
 } from "./draft-records.ts";
 import { lockDrafts, reopened, writeDraft } from "./drafts.ts";
@@ -58,7 +59,7 @@ import {
   nextTeamDraft,
 } from "./feature-team-rules.ts";
 import { heldChange } from "./feature-team-held-changes.ts";
-import { peopleDaysOf } from "./feature-team-later.ts";
+import { datedPart, peopleDaysOf } from "./feature-team-later.ts";
 import {
   draftHoldsNotStarted,
   featureTeamTier,
@@ -495,6 +496,23 @@ export async function deleteFeatureTeam(
   });
 }
 
+// What a discard leaves by someone who isn't told of people's days: the live team with whoever the
+// published draft dates. A rejected one goes whole, since what was left would be sent for approval
+// again by someone who can't see it.
+async function leftByDiscard(
+  transaction: Transaction,
+  id: string,
+  live: Recorded | undefined,
+): Promise<Recorded | undefined> {
+  const published = (await readTeamDrafts(transaction, [id])).get(id);
+  const team = drafted(live, published);
+  return live === undefined ||
+    team === undefined ||
+    published?.state === "rejected"
+    ? live
+    : datedPart(live, team);
+}
+
 // Discards a team's draft, so it is as it is live, or, for one only drafted to be added, gone.
 export async function discardFeatureTeamDraft(
   database: Database,
@@ -513,7 +531,11 @@ export async function discardFeatureTeamDraft(
       throw new NotFoundError("This feature team has no draft");
     }
     await refuseDiscardingOthers(transaction, actor, recordType, id);
-    const action = actionTo(team, before);
+    const left = seesField(actor, "featureTeamDates")
+      ? before
+      : await leftByDiscard(transaction, id, before);
+    const keepsDraft = !same(left, before);
+    const action = actionTo(team, left);
     const cleared = await clearedTeamRejection(
       transaction,
       id,
@@ -522,21 +544,14 @@ export async function discardFeatureTeamDraft(
       today,
       actor.dataClasses,
     );
-    await writeDraft(
-      transaction,
-      actor.user.id,
-      recordType,
-      id,
-      before,
-      before,
-    );
+    await writeDraft(transaction, actor.user.id, recordType, id, before, left);
     return saved(
       transaction,
       actor,
       [
         ...asDraft(
-          teamChanges(id, action, team, before, actor.dataClasses, before),
-        ),
+          teamChanges(id, action, team, left, actor.dataClasses, before),
+        ).map((change) => ({ ...change, keepsDraft })),
         ...cleared,
       ],
       "discard",
