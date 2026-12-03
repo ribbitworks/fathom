@@ -14,6 +14,9 @@ x-hardening: &hardening
     - ALL
   restart: unless-stopped
 
+# A server runs a release's images, which are for linux/amd64; a development machine builds its own.
+x-platform: &platform ${FATHOM_PLATFORM:-linux/amd64}
+
 # The application's image, which the migration run shares.
 x-app-image: &app-image ${FATHOM_REGISTRY:-}${FATHOM_REGISTRY:+/}fathom-app:${FATHOM_IMAGE_TAG:-latest}
 
@@ -36,7 +39,7 @@ services:
       args:
         SECURITY_FIXES_DATE: ${FATHOM_SECURITY_FIXES_DATE:-unset}
     image: ${FATHOM_REGISTRY:-}${FATHOM_REGISTRY:+/}fathom-proxy:${FATHOM_IMAGE_TAG:-latest}
-    platform: linux/amd64
+    platform: *platform
     user: haproxy
     networks:
       - edge
@@ -53,7 +56,7 @@ services:
     <<: *hardening
     build: *app-build
     image: *app-image
-    platform: linux/amd64
+    platform: *platform
     user: nonroot
     environment:
       FATHOM_HOST: 0.0.0.0
@@ -89,7 +92,7 @@ services:
     <<: *hardening
     build: *app-build
     image: *app-image
-    platform: linux/amd64
+    platform: *platform
     user: nonroot
     command: ["packages/db/src/migrate.ts"]
     environment:
@@ -117,7 +120,7 @@ services:
       args:
         SECURITY_FIXES_DATE: ${FATHOM_SECURITY_FIXES_DATE:-unset}
     image: ${FATHOM_REGISTRY:-}${FATHOM_REGISTRY:+/}fathom-postgres:${FATHOM_IMAGE_TAG:-latest}
-    platform: linux/amd64
+    platform: *platform
     user: postgres
     environment:
       POSTGRES_DB: fathom

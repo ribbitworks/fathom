@@ -100,9 +100,9 @@ Fathom then opens at `https://localhost:8443` in a Windows browser, since WSL2 p
 - **Production-like mode,** with `pnpm stack:up`:
   - The containers in the [Architecture](architecture.md) run with Docker Compose, over HTTPS, with the same network isolation as production.
   - It runs at `https://localhost:9443`, or the port for the copy's clone number, so development mode can run beside it.
-  - Its images are built for linux/amd64, so on a machine with another processor they run more slowly, under emulation.
+  - Its images are built for the machine's own processor, so they run at full speed. A server runs a release's images, which are built for linux/amd64.
   - The container tests run in this mode, with throwaway secrets.
-- **Images for tests:** Development mode and the database tests build images for the machine's own processor, so they run at full speed. The security report scans separate linux/amd64 builds, so it scans what production runs.
+- **Images for tests:** Development mode and the database and container tests build images for the machine's own processor too. The security report scans separate linux/amd64 builds, so it scans what production runs.
 
 ### Version and Build
 

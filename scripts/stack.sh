@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 
 # Runs Fathom in production-like mode on this machine: the containers from deploy/compose.yaml, built
-# for the production server's processor, with the development secrets and certificate. Fathom is
+# for this machine's processor, with the development secrets and certificate. Fathom is
 # then at https://localhost:9443, or the port of this copy's clone number, so development mode can
 # run alongside it. Run 'pnpm dev:setup' first. Set FATHOM_STACK_PORT to use another port.
 # Usage: scripts/stack.sh up | down | reset | logs | create-account --name <name> --email <email>
@@ -37,6 +37,8 @@ export FATHOM_IMAGE_TAG FATHOM_REGISTRY=""
 compose=(docker compose --project-name "$(clone_name fathom-stack)" --file deploy/compose.yaml)
 
 require_container_runtime
+FATHOM_PLATFORM="$(own_platform)"
+export FATHOM_PLATFORM
 case "${1:-}" in
   up)
     for file in .dev/secrets/postgres_superuser_password .dev/secrets/fathom_migrator_password \

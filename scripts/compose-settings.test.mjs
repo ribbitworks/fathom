@@ -75,6 +75,34 @@ describe("Compose settings", () => {
     assert.deepEqual(listed, readByCompose);
   });
 
+  it("runs linux/amd64 images unless told otherwise", () => {
+    const platformsWith = (platform) => [
+      ...new Set(
+        Object.values(configWith({ FATHOM_PLATFORM: platform }).services).map(
+          (service) => service.platform,
+        ),
+      ),
+    ];
+    assert.deepEqual(platformsWith(""), ["linux/amd64"]);
+    assert.deepEqual(platformsWith("linux/arm64"), ["linux/arm64"]);
+  });
+
+  it("builds the images the security report scans for linux/amd64, whatever the shell has", () => {
+    const platform = execFileSync(
+      "bash",
+      [
+        "-c",
+        'source scripts/lib.sh && docker() { printf "%s" "$FATHOM_PLATFORM"; } && compose_for_scan config',
+      ],
+      {
+        cwd: fileURLToPath(new URL("..", import.meta.url)),
+        encoding: "utf8",
+        env: { ...process.env, FATHOM_PLATFORM: "linux/arm64" },
+      },
+    );
+    assert.equal(platform, "linux/amd64");
+  });
+
   it("runs a release's published images, by its registry and version", () => {
     assert.deepEqual(
       imagesOf(
