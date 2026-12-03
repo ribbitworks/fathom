@@ -10,8 +10,6 @@ import {
   type AllocationMonths,
   allocationPercentages,
   changedSpans,
-  matchesWords,
-  searchWords,
   withChange,
 } from "@fathom/shared";
 import { formatMonth } from "./day-formats.ts";
@@ -29,6 +27,7 @@ import type { Refusal } from "./api.ts";
 import { OptionWords } from "./choice-picker.tsx";
 import { MonthInput, monthNeeded, monthProblem } from "./day-input.tsx";
 import { focusSoon } from "./focus.ts";
+import { matchingGroups } from "./matching-options.ts";
 import { noOthers } from "./new-plan-record-panel.tsx";
 import { NewRecordPanel } from "./new-record-panel.tsx";
 import { Row, textRow } from "./record-details.tsx";
@@ -251,15 +250,12 @@ function filteredWork(
   search: string,
   works: readonly WorkOption[],
 ): ComboboxParsedItem[] {
-  const wanted = searchWords(search);
   // The list is always of groups, as the form gives it.
-  return (options as ComboboxParsedItemGroup[]).flatMap((group) => {
-    const items = group.items.filter((item) => {
-      const { label, description = "" } = describedOf(item.value, works);
-      return matchesWords(`${label} ${description}`, wanted);
-    });
-    return items.length === 0 ? [] : [{ ...group, items }];
-  });
+  return matchingGroups(
+    options as ComboboxParsedItemGroup[],
+    search,
+    ({ value }) => describedOf(value, works),
+  );
 }
 
 // The work to allocate to as read: the list once read, or still loading, or not read for a failure.
