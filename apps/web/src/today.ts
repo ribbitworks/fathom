@@ -30,8 +30,17 @@ export function setWorkingDays(days: readonly Weekday[]): void {
 
 export const theWorkingDays = (): readonly Weekday[] => workingDays;
 
-// Today as YYYY-MM-DD.
-export const today = (): string => dayIn(timeZone);
+// Today as YYYY-MM-DD, worked out once a minute, since every cell of a calculated column asks; a day
+// turns at most a minute late.
+let kept: { minute: number; zone: string; day: string } | undefined;
+
+export function today(): string {
+  const minute = Math.floor(Date.now() / 60_000);
+  if (kept?.minute !== minute || kept.zone !== timeZone) {
+    kept = { minute, zone: timeZone, day: dayIn(timeZone) };
+  }
+  return kept.day;
+}
 
 // The day of a moment, such as when something was made, as YYYY-MM-DD.
 export const dayOf = (moment: string): string =>

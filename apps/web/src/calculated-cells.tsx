@@ -16,6 +16,7 @@ import {
   type Field,
   isBuiltInDay,
   type RowInputs,
+  type Weekday,
   workingDaysBetween,
 } from "@fathom/shared";
 import type { CellChange, CellSource } from "./cell-kinds.tsx";
@@ -90,6 +91,26 @@ export type SpanShown<Rec> = (
   places: number,
 ) => string | undefined;
 
+// Each record's worked-out value, kept while it, today and the working days are the same, since a
+// table asks for every cell's value, words and mark each time it draws.
+function keptFor<Value>(
+  work: (source: CellSource) => Value,
+): (source: CellSource) => Value {
+  const kept = new WeakMap<
+    CellSource,
+    { day: string; days: readonly Weekday[]; value: Value }
+  >();
+  return (source) => {
+    const day = today();
+    const days = theWorkingDays();
+    const found = kept.get(source);
+    if (found?.day === day && found.days === days) return found.value;
+    const value = work(source);
+    kept.set(source, { day, days, value });
+    return value;
+  };
+}
+
 // A column of a calculated type, its cells worked out from those of the columns it uses, whose
 // drafts mark it too, and never changed.
 export function calculatedColumn<
@@ -106,8 +127,9 @@ export function calculatedColumn<
     changesWith: columnsUsed(calculation),
   };
   if ("add" in calculation) {
-    const worked = (source: CellSource) =>
-      calculatedDay(calculation, inputsOf(source), today(), theWorkingDays());
+    const worked = keptFor((source) =>
+      calculatedDay(calculation, inputsOf(source), today(), theWorkingDays()),
+    );
     const dayOf = (source: CellSource) => {
       const day = worked(source);
       return day !== undefined && "day" in day ? day.day : "";
@@ -133,8 +155,9 @@ export function calculatedColumn<
     };
   }
   const { start, end } = calculation;
-  const span = (source: CellSource) =>
-    calculatedSpan(calculation, inputsOf(source), today());
+  const span = keptFor((source) =>
+    calculatedSpan(calculation, inputsOf(source), today()),
+  );
   const daysOf = (source: CellSource) => {
     const days = span(source);
     return typeof days === "object"

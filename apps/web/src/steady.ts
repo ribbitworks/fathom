@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A handler kept the same while its component is shown, calling the latest one given, so what it is
-// passed to needn't be drawn again whenever the component is.
+// Handlers and values kept the same while their component is shown, calling the latest handlers
+// given, or while a value reads the same, so what they are passed to needn't be drawn again whenever
+// the component is.
 
-import { useCallback, useLayoutEffect, useRef } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 // Only for a handler events call, never one called while drawing, which would see the one before.
 export function useSteady<Args extends unknown[], Result>(
@@ -14,4 +15,59 @@ export function useSteady<Args extends unknown[], Result>(
     kept.current = latest;
   });
   return useCallback((...args: Args) => kept.current(...args), []);
+}
+
+// An object of handlers, such as a table's actions, the same while it has the same members and its
+// other values are the same, each handler calling the latest one given. Only for handlers events
+// call, as useSteady.
+export function useSteadyMethods<Methods extends object>(
+  given: Methods,
+): Methods {
+  const kept = useRef(given);
+  useLayoutEffect(() => {
+    kept.current = given;
+  });
+  // Calls the latest handler of a name, which the forwarding handlers do when called.
+  const call = useCallback(
+    (key: string, args: unknown[]) =>
+      (
+        new Map(Object.entries(kept.current)).get(key) as (
+          ...args: unknown[]
+        ) => unknown
+      )(...args),
+    [],
+  );
+  // The members it has, by name, with each value that isn't a handler, which change what it is.
+  const entries = Object.entries(given) as [string, unknown][];
+  const shapeKey = JSON.stringify(
+    entries.map(([key, value]) =>
+      typeof value === "function" ? key : [key, value],
+    ),
+  );
+  return useMemo(
+    () =>
+      Object.fromEntries(
+        entries.map(([key, value]) => [
+          key,
+          typeof value === "function"
+            ? // Called only when the handler is, never while drawing.
+              // eslint-disable-next-line react-hooks/refs
+              (...args: unknown[]) => call(key, args)
+            : value,
+        ]),
+      ) as Methods,
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [shapeKey, call],
+  );
+}
+
+// A value, such as a view kept in the address, the same object while it reads the same, though
+// given anew, as a change of address gives it.
+export function useSteadyValue<Value>(given: Value): Value {
+  const [kept, setKept] = useState(given);
+  if (kept !== given && JSON.stringify(kept) !== JSON.stringify(given)) {
+    setKept(given);
+    return given;
+  }
+  return kept;
 }

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Reusing the shared table's drawn rows while only what some rows show changes, an edit or an open
-// menu, so opening, typing into or closing a cell's editor, or opening or closing a row's menu,
-// draws again only the rows it touches, not every row of a long table.
+// Reusing the shared table's drawn rows while only what some rows show changes, an edit, an open menu
+// or the record whose details are open, so opening, typing into or closing a cell's editor, opening
+// or closing a row's menu, or a record's details, draws again only the rows it touches, not every
+// row of a long table.
 
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import type { useGridState } from "./grid-selection.ts";
@@ -22,8 +23,16 @@ const menuKey: keyof GridState = "menuFor";
 const openMenuKey = (state: object): string | undefined =>
   (state as Partial<Pick<GridState, "menuFor">>).menuFor?.key;
 
+// The record whose details are open beside the table, whose row alone marks it.
+const selectedKey = "selected";
+
+const selectedOf = (sources: object): string | undefined =>
+  (sources as { selected?: string | undefined }).selected;
+
 interface DrawnRow {
   rowIndex: number;
+  // The record the row draws, if any.
+  id: string | undefined;
   // The row index assistive technology hears for the row's first line.
   ariaStart: number | undefined;
   drawn: ReactNode[];
@@ -35,6 +44,7 @@ interface Drawn {
   others: Map<string, unknown>;
   edit: Map<string, unknown>;
   menuRow: string | undefined;
+  selected: string | undefined;
   editingRow: number | undefined;
   // The rows drawn, by index, as a table drawing only those in view moves them.
   shownRows: string;
@@ -46,10 +56,9 @@ function inputsOf(
   state: object,
 ): Pick<Drawn, "others" | "edit"> {
   const entries: [string, unknown][] = [
-    ...Object.entries(sources).map(([key, value]): [string, unknown] => [
-      `sources.${key}`,
-      value,
-    ]),
+    ...Object.entries(sources)
+      .filter(([key]) => key !== selectedKey)
+      .map(([key, value]): [string, unknown] => [`sources.${key}`, value]),
     ...Object.entries(state).filter(([key]) => key !== menuKey),
   ].filter(([, value]) => typeof value !== "function");
   return {
@@ -65,8 +74,8 @@ const sameInputs = (
   before.size === now.size &&
   [...now].every(([key, value]) => Object.is(before.get(key), value));
 
-// Rows are reused only when the edit, the row whose menu is open or the rows in view have changed and
-// nothing else has, so a page drawing the table again, with whatever its cells read, draws every row. The rows those
+// Rows are reused only when the edit, the row whose menu is open, the record selected or the rows in
+// view have changed and nothing else has, so a page drawing the table again, with whatever its cells read, draws every row. The rows those
 // touch, before and now, are always drawn again, as are new rows. A reused row keeps the event
 // handlers it was drawn with, which is safe as it is never one of those: each handler asks about
 // the edit only for its own cell, or for a new row. Each drawing is compared with the last one put
@@ -88,14 +97,22 @@ export function useRowReuse(state: object) {
         drawRow: (row: Row, rowIndex: number) => ReactNode[],
         // Each row's first row index, as assistive technology hears it, and the rows drawn, by
         // index, where the table draws only those in view; all of them otherwise.
+        // And the record a row draws, if any, so the rows of a record selected or no longer selected
+        // are drawn again.
         drawing: {
           ariaStarts?: readonly number[];
           items?: readonly number[];
+          idOf?: (row: Row) => string | undefined;
         } = {},
       ): ReactNode[][] => {
         const { others, edit } = inputsOf(sources, state);
         const menuRow = openMenuKey(state);
-        const { ariaStarts, items = rows.map((_, index) => index) } = drawing;
+        const selected = selectedOf(sources);
+        const {
+          ariaStarts,
+          items = rows.map((_, index) => index),
+          idOf = () => undefined,
+        } = drawing;
         const shownRows = items.join(" ");
         const last = drawn.current;
         const reusing =
@@ -103,16 +120,23 @@ export function useRowReuse(state: object) {
           sameInputs(last.others, others) &&
           (!sameInputs(last.edit, edit) ||
             last.menuRow !== menuRow ||
+            last.selected !== selected ||
             last.shownRows !== shownRows);
         // The rows a menu opened or closed on, drawn again as it shows or goes.
         const menuRows = new Set([last?.menuRow, menuRow]);
+        // The records selected before and now, whose rows are marked or unmarked.
+        const selectedRows = new Set(
+          last?.selected === selected ? [] : [last?.selected, selected],
+        );
+        const touched = (key: string, id: string | undefined) =>
+          menuRows.has(key) || (id !== undefined && selectedRows.has(id));
         // Rows not drawn this time are kept, as they were drawn, for scrolling back to them, but
         // for those a menu or an edit leaves out of date.
         const rowsNow = new Map<string, DrawnRow>(
           reusing
             ? [...last.rows].filter(
-                ([key, { rowIndex }]) =>
-                  !menuRows.has(key) &&
+                ([key, { rowIndex, id }]) =>
+                  !touched(key, id) &&
                   rowIndex !== editingRow &&
                   rowIndex !== last.editingRow,
               )
@@ -121,6 +145,7 @@ export function useRowReuse(state: object) {
         const drawnRows = items.map((rowIndex) => {
           const row = rows.at(rowIndex) as Row;
           const key = keyOf(row);
+          const id = idOf(row);
           const before = reusing ? last.rows.get(key) : undefined;
           const ariaStart = ariaStarts?.at(rowIndex);
           const reused =
@@ -130,15 +155,16 @@ export function useRowReuse(state: object) {
             before.ariaStart === ariaStart &&
             rowIndex !== editingRow &&
             rowIndex !== last?.editingRow &&
-            !menuRows.has(key);
+            !touched(key, id);
           const shown = reused ? before.drawn : drawRow(row, rowIndex);
-          rowsNow.set(key, { rowIndex, ariaStart, drawn: shown });
+          rowsNow.set(key, { rowIndex, id, ariaStart, drawn: shown });
           return shown;
         });
         made.current = {
           others,
           edit,
           menuRow,
+          selected,
           editingRow,
           shownRows,
           rows: rowsNow,
