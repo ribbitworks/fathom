@@ -17,7 +17,7 @@ import {
   type RowTotals,
 } from "./record-table.ts";
 import { FilledIn, MarkedItem } from "./status-mark.tsx";
-import { unlessWarned } from "./grid-cell-parts.tsx";
+import { EmptyCell, unlessWarned } from "./grid-cell-parts.tsx";
 
 export function gridLiveRows<Rec extends GridRecord, Change, Request>(
   grid: Pick<
@@ -106,11 +106,13 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
           liveCellBeside(undefined, column, columnIndex),
         ];
       })}
-      {withActions && (
+      {withActions ? (
         <Table.Td
           aria-colindex={columns.length + 1}
           className={classes.recordCell}
         />
+      ) : (
+        <EmptyCell />
       )}
     </Table.Tr>
   );
@@ -200,7 +202,11 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
             liveCellBeside(record, column, columnIndex),
           ];
         })}
-        {withActions && <Table.Td className={classes.recordCell} />}
+        {withActions ? (
+          <Table.Td className={classes.recordCell} />
+        ) : (
+          <EmptyCell />
+        )}
       </Table.Tr>
     );
   };

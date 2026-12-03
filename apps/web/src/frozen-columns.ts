@@ -10,7 +10,6 @@ import {
   type RefObject,
   useCallback,
   useEffect,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -43,9 +42,10 @@ function measure(scroll: HTMLElement): Measured {
   const header = scroll.querySelector("thead tr") as Element;
   const table = scroll.querySelector("table") as HTMLElement;
   return {
-    widths: [...header.children].map(
-      (cell) => cell.getBoundingClientRect().width,
-    ),
+    // The last cell, after every column, is only where the table ends.
+    widths: [...header.children]
+      .slice(0, -1)
+      .map((cell) => cell.getBoundingClientRect().width),
     room: scroll.clientWidth,
     height: Math.min(table.offsetHeight, scroll.clientHeight),
   };
@@ -96,22 +96,20 @@ export function drawsAlike(first: Measured, second: Measured): boolean {
   );
 }
 
-// The table in its scrolling box, measured whenever its header's cells change, named by `cells`,
-// and whenever it or its box is resized, such as when rows are added or the window narrows, except
+// The table in its scrolling box, measured whenever `update` is called, as the columns' widths
+// change, and whenever it or its box is resized, such as when rows are added or the window narrows, except
 // while held, as while a column's edge is dragged, and once more as it is let go. Each measure gives
 // the box's edges to `onEdges`, but a measure that draws the table alike is not kept, and `now`
 // measures it as it is, for what needs the exact width. `onEdges` must stay the same function. The
 // table, and so its box, is shown unless its rows are drawn another way, such as on a board, which
 // the table is mounted afresh to leave.
-export function useMeasured(
-  cells: string,
-  onEdges: (edges: ScrollEdges) => void,
-): {
+export function useMeasured(onEdges: (edges: ScrollEdges) => void): {
   scrollRef: RefObject<HTMLDivElement | null>;
   // The box once drawn, kept as state for what needs it drawn, and the ref that sets it.
   box: HTMLDivElement | null;
   boxRef: (element: HTMLDivElement | null) => void;
   measured: Measured;
+  update: () => void;
   hold: (held: boolean) => void;
   now: () => Measured;
 } {
@@ -145,7 +143,6 @@ export function useMeasured(
     [update],
   );
   const now = useCallback(() => measure(scroll.current as HTMLDivElement), []);
-  useLayoutEffect(update, [update, cells]);
   useEffect(() => {
     const box = scroll.current;
     if (box === null) return undefined;
@@ -156,7 +153,7 @@ export function useMeasured(
       observer.disconnect();
     };
   }, [update]);
-  return { scrollRef: scroll, box, boxRef, measured, hold, now };
+  return { scrollRef: scroll, box, boxRef, measured, update, hold, now };
 }
 
 export interface FrozenLayout {

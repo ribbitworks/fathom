@@ -155,6 +155,12 @@ describe("whether a table's fonts are loading", () => {
     ).toEqual(["400 100px", "500 100px"]);
   });
 
+  it("counts a font that can't be fetched as loaded, as the page draws its stand-in", async () => {
+    fontsThat(false).mockRejectedValue(new DOMException("", "NetworkError"));
+    const { charsFontsLoading } = loaded(await import("./text-width.ts"));
+    await expect(charsFontsLoading()).resolves.toBeDefined();
+  });
+
   it("waits for none once they have loaded, or where the browser can't say", async () => {
     fontsThat(true);
     const { charsFontsLoading } = loaded(await import("./text-width.ts"));

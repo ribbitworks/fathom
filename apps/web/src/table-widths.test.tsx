@@ -7,11 +7,12 @@ import type { Field, List } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
 import { render } from "@testing-library/react";
 import type { CSSProperties } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { RecordGrid } from "./record-grid.tsx";
 import { fieldColumn } from "./grid-columns.tsx";
 import type { Column } from "./record-table.ts";
-import { factBoxChars } from "./status-mark.tsx";
+import { colouredNameChars } from "./colour-swatch.tsx";
+import { draftMarkChars, factBoxChars } from "./status-mark.tsx";
 import { type View, emptyView } from "./table-view.ts";
 import {
   type LongestText,
@@ -214,6 +215,43 @@ describe("whether a column's values are cut", () => {
     ).toBe(0);
   });
 
+  it("starts a list column wide enough for its longest choice with that record's draft's dot and colour square", () => {
+    const coloured = {
+      ...rolesColumn,
+      multiple: false,
+      colour: () => "teal",
+    };
+    const held = (choice: string, drafted: boolean) =>
+      gadget("a", {
+        values: { [roles.id]: [choice] },
+        ...(drafted
+          ? {
+              draft: {
+                ...waiting,
+                action: "changed" as const,
+                changed: [roles.id],
+              },
+            }
+          : {}),
+      });
+    const cellsFor = (record: Gadget) => {
+      const { cells, cutBy } = columnWidth(
+        coloured,
+        longestTexts([coloured], [record]),
+      );
+      return { cells, cutBy };
+    };
+    const longest = "Engineering Manager".length;
+    expect(cellsFor(held("Engineering Manager", true))).toEqual({
+      cells: longest + draftMarkChars + colouredNameChars,
+      cutBy: 0,
+    });
+    expect(cellsFor(held("Feature Lead", true))).toEqual({
+      cells: longest,
+      cutBy: 0,
+    });
+  });
+
   it("leaves a list column uncut whose longest choice has more characters than its widest, but is drawn within it", () => {
     const long = "P-1984 Transit Displays Phase 22";
     const projects: List = {
@@ -310,10 +348,10 @@ describe("where the columns are placed", () => {
     expect(
       placedIn(live)
         .slice(2)
-        .map(({ key, first, name, copy }) => ({ key, first, name, copy })),
+        .map(({ id, key, first, name }) => ({ id, key, first, name })),
     ).toEqual([
-      { key: colour.id, first: false, name: false, copy: undefined },
-      { key: colour.id, first: false, name: false, copy: true },
+      { id: colour.id, key: colour.id, first: false, name: false },
+      { id: `${colour.id}-live`, key: colour.id, first: false, name: false },
     ]);
   });
 
@@ -331,6 +369,7 @@ describe("sharing the room to spare", () => {
     key: string,
     more: Partial<PlacedColumn> & { cutBy?: number } = {},
   ): PlacedColumn => ({
+    id: key,
     key,
     width: { cells: 10, header: 4, countsMarks: true, cutBy: more.cutBy ?? 0 },
     set: undefined,
@@ -482,6 +521,13 @@ describe("sharing the room to spare", () => {
 });
 
 describe("when the widths are worked out", () => {
+  const simulatedFonts =
+    Object.getOwnPropertyDescriptor(document, "fonts") ?? {};
+
+  afterEach(() => {
+    Object.defineProperty(document, "fonts", simulatedFonts);
+  });
+
   it("keys a list column on its longest choice alone, which is all its width reads", () => {
     const keyOf = (labels: string[]) =>
       widthsKey(
@@ -501,7 +547,7 @@ describe("when the widths are worked out", () => {
           [],
         ),
         () => undefined,
-        undefined,
+        { view: undefined, kept: [] },
         { actions: true, controls: 2 },
       );
     expect(keyOf(["Red", "Blue"])).toBe(keyOf(["Teal", "Red"]));
@@ -510,7 +556,6 @@ describe("when the widths are worked out", () => {
 
   it("measures the values again once the app's fonts have loaded, if they hadn't as the table opened", async () => {
     // Given a table opened while the app's fonts load
-    const simulated = Object.getOwnPropertyDescriptor(document, "fonts") ?? {};
     let loaded = () => {};
     const loading = new Promise<void>((resolve) => {
       loaded = resolve;
@@ -529,7 +574,50 @@ describe("when the widths are worked out", () => {
     await vi.waitFor(() => {
       expect(vi.mocked(longestTexts)).toHaveBeenCalledTimes(1);
     });
-    Object.defineProperty(document, "fonts", simulated);
+  });
+
+  it("measures a column added after the table opens, once, so it takes the room to spare when cut the most", () => {
+    // Given a table drawn without its Code column, whose values are cut
+    const records = [gadget("a", { code: "C".repeat(40) })];
+    const given = actions();
+    const tableOf = (withCode: boolean) => ({
+      ...gadgetTable(),
+      columnsFor: (...asked: Parameters<typeof gadgetColumns>) =>
+        gadgetColumns(...asked).filter(({ key }) => withCode || key !== "code"),
+    });
+    const grid = (withCode: boolean) => (
+      <MantineProvider theme={testTheme}>
+        <RecordGrid
+          records={records}
+          table={tableOf(withCode)}
+          fields={[colour]}
+          order={[]}
+          lists={[colours]}
+          canEdit
+          canEditColumns={false}
+          view={emptyView}
+          onView={noop}
+          actions={given}
+        />
+      </MantineProvider>
+    );
+    const { rerender } = render(grid(false));
+    vi.mocked(longestTexts).mockClear();
+
+    // When the column is added, and the table drawn again
+    rerender(grid(true));
+    rerender(grid(true));
+
+    // Then it alone is measured, once, and takes the room to spare
+    expect(
+      vi
+        .mocked(longestTexts)
+        .mock.calls.map(([columns]) => columns.map(({ key }) => key)),
+    ).toEqual([["code"]]);
+    expect(
+      document.querySelector<HTMLElement>('col[data-column="code"]')?.style
+        .width,
+    ).toBe("auto");
   });
 
   it("works them out again once a column is moved or hidden", () => {

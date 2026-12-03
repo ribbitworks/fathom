@@ -13,6 +13,12 @@ export const unlessWarned = (
   standIn: string | undefined,
   warning: { words: string } | undefined,
 ) => (standIn === warning?.words ? undefined : standIn);
+
+// The cell after a row's last in a table with no ⋯ column, which draws the row to the table's edge.
+export const EmptyCell = () => (
+  <Table.Td aria-hidden="true" className={classes.emptyColumn} />
+);
+
 // A record's cell, reached by Tab while it is the one selected.
 export function SelectableCell({
   activeAt,

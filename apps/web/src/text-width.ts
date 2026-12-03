@@ -78,8 +78,9 @@ export function textChars(text: string, weight: Weight = 400): number {
 }
 
 // The app's fonts a table's characters are measured in, at a cell's weight and a box's, loading,
-// while any has yet to: a canvas measures in the font standing in until then, and asks for none.
-// None where the browser can't say.
+// while any has yet to: a canvas measures in the font standing in until then. A font that can't be
+// fetched counts as loaded, since its stand-in is what the page draws. None where the browser can't
+// say.
 export function charsFontsLoading(): Promise<unknown> | undefined {
   const { fonts } = document;
   const wanted = ([400, 500] as const).map((weight) =>
@@ -91,5 +92,5 @@ export function charsFontsLoading(): Promise<unknown> | undefined {
   ) {
     return undefined;
   }
-  return Promise.all(wanted.map((font) => fonts.load(font)));
+  return Promise.allSettled(wanted.map((font) => fonts.load(font)));
 }

@@ -16,7 +16,7 @@ import classes from "./pages.module.css";
 import marks from "./status-mark.module.css";
 import { Icon, type IconName } from "./icons.tsx";
 import { Tipped } from "./table-tips.tsx";
-import { textChars } from "./text-width.ts";
+import { characterWidth, textChars, textWidth } from "./text-width.ts";
 import {
   type Change,
   type DraftLike,
@@ -336,9 +336,9 @@ export function DraftedItem({
   );
 }
 
-// How many characters the marks DraftedItem draws around an item take, in a Draft view: a dot for
-// the draft or Live, one for a lock, and the box a dot cannot say, such as Moved.
-export function draftedItemChars(
+// How many pixels the marks DraftedItem draws around an item take on a timeline, in a Draft view: a
+// dot for the draft or Live, one for a lock, and the box a dot cannot say, such as Moved.
+export function draftedItemWidth(
   draft: DraftLike | undefined,
   show: Show,
   heldBy: string | undefined,
@@ -347,7 +347,13 @@ export function draftedItemChars(
   const dots = [shown !== undefined, live, heldBy !== undefined].filter(
     Boolean,
   ).length;
-  return dots * draftMarkChars + draftBoxChars(shown);
+  const kind = shown === undefined ? undefined : draftKind(shown);
+  return (
+    dots * draftMarkChars * characterWidth +
+    (kind === undefined
+      ? 0
+      : textWidth(kind, boxWordsWeight) + kindBoxChars * characterWidth)
+  );
 }
 
 // How many characters the box after a draft's dot takes, saying what a dot cannot, such as Moved.

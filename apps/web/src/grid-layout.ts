@@ -90,12 +90,19 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
     actions: withActions,
     controls: Number(table.showDetails !== undefined) + Number(withActions),
   };
-  // No width follows what is typed, so editing never moves the table. Hidden columns are measured
-  // too, so one shown again fits what it holds.
+  // No width follows what is typed, so editing never moves the table: each column is measured once,
+  // as the table opens or as the column is added, such as once a plan has loaded. Hidden columns are
+  // measured too, so one shown again fits what it holds.
   const [opened] = useState(() => ({ columns: allColumns, records }));
   const [longestText, setLongestText] = useState(() =>
     longestTexts(opened.columns, opened.records),
   );
+  const added = allColumns.filter(
+    ({ key, cellChars }) => cellChars === undefined && !longestText.has(key),
+  );
+  if (added.length > 0) {
+    setLongestText(new Map([...longestText, ...longestTexts(added, records)]));
+  }
   // Measured in the font standing in while the app's fonts load, so measured again once they have.
   useEffect(() => {
     void charsFontsLoading()?.then(() => {
@@ -116,14 +123,10 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
     box,
     boxRef,
     measured,
+    update: measureAgain,
     hold: holdMeasuring,
     now: measuredNow,
-  } = useMeasured(
-    columns
-      .map((column) => `${column.key}${liveBeside(column) ? "+" : ""}`)
-      .join(" "),
-    edges.set,
-  );
+  } = useMeasured(edges.set);
   const frozenAsked = Math.min(view.frozen ?? frozenByDefault, columns.length);
   const frozen = frozenLayout(measured, headerCells, frozenAsked);
   // Held from the table's first drawing, so the page can let the link go at once.
@@ -196,7 +199,12 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
   });
   // Worked out again only when what they read changes, never for a drawing that changes none of
   // it, such as one for a row pointed at or a panel opened.
-  const startingKey = widthsKey(columns, liveBeside, view.widths, rowActions);
+  const startingKey = widthsKey(
+    columns,
+    liveBeside,
+    { view: view.widths, kept: widths.kept },
+    rowActions,
+  );
   const sizes = useMemo(
     () =>
       tableWidths(
@@ -204,13 +212,17 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
           longestText,
           nameColumn,
           liveBeside,
-          setWidthOf: widths.setWidthOf,
+          setWidthOf: (key, id) =>
+            widths.setWidthOf(key) ??
+            widths.kept.find((one) => one.id === id)?.width,
         }),
         rowActions,
       ),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the key holds all the widths read from the columns, the view and the row's actions, which are made again on each drawing
     [startingKey, longestText, nameColumn],
   );
+  // A width set or reset may leave the table as wide as it was, which nothing else would see.
+  useLayoutEffect(measureAgain, [measureAgain, sizes]);
   return {
     sizes,
     edges,
