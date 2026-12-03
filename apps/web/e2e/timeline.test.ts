@@ -65,3 +65,28 @@ test("keeps release names clear of their spans at a large text size", async ({
   expect(overlaps.touching).toBe(0);
   expect(overlaps.labels).toBeGreaterThan(0);
 });
+
+test("puts focus in the table when the details of a cycle it doesn't show are closed", async ({
+  page,
+}) => {
+  // Given the Engineering Director on Releases' Schedules tab, and the timeline's last cycle, which
+  // the Cycles tab's table leaves out
+  await page.goto("/releases?tab=schedules");
+  const cycle = page
+    .locator("[data-timeline-mark]")
+    .filter({ hasText: /P\d+\.\d+/ })
+    .last();
+  await cycle.focus();
+
+  // When its details are opened and closed with the keyboard
+  await page.keyboard.press("Enter");
+  await expect(
+    page.getByRole("button", { name: "Close details" }),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Then focus is in the Cycles table
+  await expect(
+    page.getByRole("grid").locator("[role=gridcell]:focus"),
+  ).toHaveCount(1);
+});

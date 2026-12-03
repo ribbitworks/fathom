@@ -5,7 +5,13 @@
 // typed meanwhile.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { focusRefusedSoon, focusSoon, holdKeys, selectSoon } from "./focus.ts";
+import {
+  focusFoundSoon,
+  focusRefusedSoon,
+  focusSoon,
+  holdKeys,
+  selectSoon,
+} from "./focus.ts";
 
 afterEach(() => {
   document.body.replaceChildren();
@@ -152,6 +158,25 @@ describe("focusing a control a change draws", () => {
     vi.runAllTimers();
 
     expect(document.activeElement).toBe(title);
+  });
+
+  // Such as New list, focused after a list the table doesn't show is removed.
+  it("leaves focus put elsewhere meanwhile, rather than focusing the control found otherwise", () => {
+    vi.useFakeTimers();
+    const [put, otherwise] = [
+      document.createElement("button"),
+      document.createElement("button"),
+    ];
+    document.body.append(put, otherwise);
+
+    focusFoundSoon(
+      () => undefined,
+      () => otherwise,
+    );
+    put.focus();
+    vi.runAllTimers();
+
+    expect(document.activeElement).toBe(put);
   });
 
   it("stops waiting for a control that is never drawn", () => {

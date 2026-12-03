@@ -10,8 +10,10 @@ const framesToWait = 10;
 function soon(
   find: () => HTMLElement | undefined,
   act: (element: HTMLElement) => void,
+  otherwise?: () => HTMLElement | undefined,
 ) {
   let framesLeft = framesToWait;
+  const from = document.activeElement;
   // A press since is the person moving on, so this gives way. A press that leaves an editor starts
   // before focus is asked back from it, so its end counts too, heard as mouseup, which comes after the
   // editor is left for a tap as for a click. So does a key pressed while it waits, though not one
@@ -38,7 +40,14 @@ function soon(
       document.addEventListener("keydown", moveOn, listen);
       framesLeft -= 1;
       requestAnimationFrame(attempt);
-    } else done();
+    } else {
+      done();
+      // Focus put elsewhere since, such as on the button a removed record's dialog was opened from,
+      // stays there.
+      const left = [from, document.body].includes(document.activeElement);
+      const instead = movedOn || !left ? undefined : otherwise?.();
+      if (instead !== undefined) act(instead);
+    }
   };
   setTimeout(attempt, 0);
 }
@@ -57,9 +66,13 @@ export function focusSoon(...ids: string[]): void {
   soon(firstOf(ids), focus);
 }
 
-// Focuses the first control found once drawn, for one known by more than its identifier.
-export function focusFoundSoon(find: () => HTMLElement | undefined): void {
-  soon(find, focus);
+// Focuses the first control found once drawn, for one known by more than its identifier. If none is
+// drawn in time, it focuses the one found otherwise.
+export function focusFoundSoon(
+  find: () => HTMLElement | undefined,
+  otherwise?: () => HTMLElement | undefined,
+): void {
+  soon(find, focus, otherwise);
 }
 
 // Focuses a field opened to change its value, with its text selected, so typing replaces it.

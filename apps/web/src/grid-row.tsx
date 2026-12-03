@@ -7,6 +7,7 @@ import { Table, Text, VisuallyHidden } from "@mantine/core";
 import type { FocusEvent } from "react";
 import { ColouredName } from "./colour-swatch.tsx";
 import { focusFoundSoon } from "./focus.ts";
+import { pageHeadingId } from "./page-header.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import {
   cellContent,
@@ -69,8 +70,17 @@ const recordCellOf = (id: string, columnKey: string) => `${id} ${columnKey}`;
 export const recordCellSelector = (id: string, columnKey: string) =>
   `[${recordCellAttribute}="${CSS.escape(recordCellOf(id, columnKey))}"]`;
 
+const activeCellSelector = '[role="gridcell"][tabindex="0"]';
+
+// The table's active cell, or the page's heading over a table with no rows.
+const activeCell = () =>
+  document.querySelector<HTMLElement>(activeCellSelector) ??
+  document.getElementById(pageHeadingId) ??
+  undefined;
+
 // Puts focus on a record's cell in a column, such as once its details close: in the row with the
 // table's active cell, where the record has a row under each of several groups, or else its first.
+// For a record the table doesn't show, it focuses the table's active cell.
 export function focusRecordCell(id: string, columnKey: string): void {
   focusFoundSoon(() => {
     const cells = [
@@ -80,13 +90,10 @@ export function focusRecordCell(id: string, columnKey: string): void {
     ];
     return (
       cells.find(
-        (cell) =>
-          cell
-            .closest("tr")
-            ?.querySelector('[role="gridcell"][tabindex="0"]') != null,
+        (cell) => cell.closest("tr")?.querySelector(activeCellSelector) != null,
       ) ?? cells[0]
     );
-  });
+  }, activeCell);
 }
 
 // The first row index assistive technology hears below the header row.
