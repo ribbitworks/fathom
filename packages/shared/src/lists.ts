@@ -269,7 +269,7 @@ export type List = z.infer<typeof listSchema>;
 
 // Why a list drawn on by a column on a table whose columns are all General keeps General.
 export const planListGeneral =
-  "A column on one of the plan's tables uses this list, so it stays General";
+  "A column on Features, Activities or Proposals uses this list, so it stays General";
 
 // Every list, by name.
 export const listsSchema = z.object({ lists: z.array(listSchema) });
