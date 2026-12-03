@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What a user is asked about a clash on publishing their private changes, as their role sees it:
-// both sides and who made the other, or nothing, where the role doesn't see it, which is given up.
-// Part of the data access layer.
+// The question a user is asked about each clash on publishing their private changes, as their role
+// sees it. Part of the data access layer.
 
 import {
   type BlindField,
