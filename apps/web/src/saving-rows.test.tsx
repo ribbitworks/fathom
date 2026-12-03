@@ -63,7 +63,7 @@ function saving(merges = true) {
     },
   );
   const data = () => client.getQueryData<Data>(queryKey);
-  return { result, reads, data, invalidate };
+  return { result, reads, data, invalidate, client };
 }
 
 // A change renaming Ben, shown at once, which saves when let go, answering as given.
@@ -165,6 +165,38 @@ describe("a save answered with the rows it touched", () => {
         "Dee (draft)",
       ]);
     });
+    expect(reads()).toBe(0);
+  });
+});
+
+describe("a save answered with rows once the page's data is gone", () => {
+  it("leaves no data, and reads none again", async () => {
+    const { result, reads, data, client } = saving();
+    let finish: ((saved: Saved<Item>) => void) | undefined;
+    act(() => {
+      result.current.save(
+        renaming(
+          () =>
+            new Promise((done) => {
+              finish = done;
+            }),
+        ),
+      );
+    });
+    await waitFor(() => {
+      expect(finish).toBeDefined();
+    });
+    client.removeQueries({ queryKey });
+    act(() => {
+      finish?.(answeredRows);
+    });
+    await waitFor(() => {
+      expect(result.current).toBeDefined();
+    });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(data()).toBeUndefined();
     expect(reads()).toBe(0);
   });
 });

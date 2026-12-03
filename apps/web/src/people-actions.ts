@@ -179,8 +179,8 @@ export function peopleRecordActions({
           ]);
           onAdded(requests.map((request) => String(ids.get(request))));
           const changeSetId = savedHires.changeSetId ?? savedPeople.changeSetId;
-          // Both answers' rows, where every request made answered with them; otherwise the table is
-          // read again.
+          // Both answers' rows, where every request made answered with them, standing in for the rows
+          // shown while they saved; otherwise the table is read again.
           const answered = [
             ...(people.length === 0 ? [] : [savedPeople.rows]),
             ...(hires.length === 0 ? [] : [savedHires.rows]),
@@ -190,7 +190,10 @@ export function peopleRecordActions({
                 changeSetId,
                 rows: {
                   changed: answered.flatMap((rows) => rows.changed),
-                  gone: answered.flatMap((rows) => rows.gone),
+                  gone: [
+                    ...added.map(({ id }) => id),
+                    ...answered.flatMap((rows) => rows.gone),
+                  ],
                 },
               }
             : changeSetId;

@@ -82,6 +82,51 @@ describe("adding people", () => {
     });
   });
 
+  it("shows who was added as the server answers them, reading people no more", async () => {
+    const casey = {
+      ...avery,
+      id: "p9",
+      preferredName: "Casey",
+      employeeId: "E9",
+      values: { f1: ["c1"] },
+      draft: draftOf({ action: "created" }),
+    };
+    const fetch = await openPeople({
+      "POST /api/people": () =>
+        Response.json(
+          {
+            ids: ["p9"],
+            changeSetId: s1,
+            rows: { changed: [casey], gone: [] },
+          },
+          { status: 201 },
+        ),
+    });
+    const reads = () =>
+      fetch.mock.calls.filter(
+        ([url, init]) =>
+          url === "/api/people" && (init?.method ?? "GET") === "GET",
+      ).length;
+    const before = reads();
+    act(() => {
+      newCell("Name").focus();
+    });
+    await userEvent.keyboard("Casey{Tab}E9{Tab}eng{Tab}har{Tab}{Tab}");
+    const start = await screen.findByLabelText("Start", { selector: "input" });
+    fireEvent.change(start, { target: { value: "2026-11-02" } });
+    await userEvent.type(start, "{Enter}");
+    await settle();
+    // One row of them, the server's in place of the one shown while saving
+    const theirs = () =>
+      screen
+        .getAllByRole("row")
+        .filter((row) => row.textContent.includes("Casey"));
+    await waitFor(() => {
+      expect(theirs()).toHaveLength(1);
+    });
+    expect(reads()).toBe(before);
+  });
+
   it("adds from the new row, marks it until saved, and shows who was added at once", async () => {
     // The server answers adding only when the test lets it, so what shows before is seen.
     let answer: (response: Response) => void = () => undefined;
