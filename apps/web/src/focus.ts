@@ -12,21 +12,22 @@ function soon(
   act: (element: HTMLElement) => void,
 ) {
   let framesLeft = framesToWait;
-  // A press on another control since is the person moving on, so this gives way. A press that leaves an
-  // editor starts before focus is asked back from it, so its end counts too. So does a key pressed
-  // while it waits, though not one before it first looks, which is often typing meant for the
-  // control. Focus a menu hands back by itself as it closes doesn't.
+  // A press since is the person moving on, so this gives way. A press that leaves an editor starts
+  // before focus is asked back from it, so its end counts too, heard as mouseup, which comes after the
+  // editor is left for a tap as for a click. So does a key pressed while it waits, though not one
+  // before it first looks, which is often typing meant for the control. Focus a menu hands back by
+  // itself as it closes doesn't.
   let movedOn = false;
   const moveOn = () => {
     movedOn = true;
   };
   const listen = { capture: true } as const;
   document.addEventListener("pointerdown", moveOn, listen);
-  document.addEventListener("pointerup", moveOn, listen);
+  document.addEventListener("mouseup", moveOn, listen);
   const done = () => {
     document.removeEventListener("keydown", moveOn, listen);
     document.removeEventListener("pointerdown", moveOn, listen);
-    document.removeEventListener("pointerup", moveOn, listen);
+    document.removeEventListener("mouseup", moveOn, listen);
   };
   const attempt = () => {
     const element = movedOn ? undefined : find();
