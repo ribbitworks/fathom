@@ -67,7 +67,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `A2FD` Type `西尾 亮` in the search box.
-  - **Expected:** In the row of '西尾 亮':
+  - **Expected:** Two rows show, with 'Jarrod Mante', whose notes name '西尾 亮'. In the row of '西尾 亮':
     - Nothing in the slot
     - No dot before the name
     - A yellow dot before **End**, in semibold

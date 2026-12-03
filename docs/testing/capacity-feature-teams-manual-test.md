@@ -463,7 +463,7 @@ Proved by automated tests in `apps/server/src/feature-teams-months.test.ts`.
 
 **Preconditions:** Run Restore the Seed Data. **Capacity** open, with the **Feature teams** tab chosen, nothing chosen in the Group by menu, nothing in the search box and no filters.
 
-- [ ] `B7C1` Type `Platform engineer` in the search box.
+- [ ] `C9D5` Type `Platform engineer` in the search box.
   - **Expected:**
     - One row shows, 'Platform engineer'.
     - Its cells before the month six months after the current one are shaded.

@@ -51,7 +51,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** Signed in with this account. **Light** chosen in the Appearance menu. **People** page open from the left-hand menu.
 
 - [ ] `1006` Reload the page.
-  - **Expected:** The **People** page opens again.
+  - **Expected:** The **People** page opens again, in light colours.
   - **Notes:**
 
 - [ ] `EEF1` Press Tab until the account button in the top bar has focus, and press Enter.

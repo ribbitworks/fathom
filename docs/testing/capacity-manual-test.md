@@ -348,6 +348,10 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
     - The table lists only rows with a cell reading "Over" in the current month or a later one.
   - **Notes:**
 
+- [ ] `8A97` Select **Over**.
+  - **Expected:** Neither is ticked, and every row is listed again.
+  - **Notes:**
+
 ### CAP-18: Allocations Kept to What Someone Is Allocated To in Any Month
 
 **Account:** Engineering Manager, `engineering.manager@fathom.test`, the same as CAP-17.
