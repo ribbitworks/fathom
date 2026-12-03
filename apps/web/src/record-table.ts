@@ -594,6 +594,12 @@ export const readOnlyTableParts = {
   },
 };
 
+// For records with no rule that takes their values together.
+export const noRecordProblem = nothing;
+
+// For records checked on their own, not beside each other.
+export const noOthers = () => [];
+
 // The export of a table whose data is all General: saved at once, asking and recording nothing.
 export const generalExport = {};
 

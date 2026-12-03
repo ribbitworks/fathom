@@ -3,7 +3,7 @@
 A table with dates can show the rows you choose on a timeline, each spanning its dates. Every table with a **Date** column you can see has one:
 
 - **From the start:** **People**, the **Projects** and **Milestones** tabs of **Projects**, and **Accounts**.
-- **Once a Date column is added:** **Features**, **Activities**, the **Proposals** tab of **Projects**, and your private pages.
+- **Once a Date column is added:** **Features**, **Activities**, the **Proposals** and **Customers** tabs of **Projects**, and your private pages.
 
 The **Releases** timeline is its own, and always shows every schedule. **Drafts** has no timeline.
 

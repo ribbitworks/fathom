@@ -44,7 +44,14 @@ export const holdsEffort = (
 // the conversions are read, loses nothing being typed.
 export function useEffortConversions(
   fields: readonly Pick<Field, "type">[] | undefined,
-  { always = false }: { always?: boolean } = {},
+  {
+    always = false,
+    table = "",
+  }: {
+    always?: boolean;
+    // The table the columns are on, where the page shows one of several.
+    table?: string;
+  } = {},
 ): {
   conversions: EffortConversions | undefined;
   loading: boolean;
@@ -55,9 +62,10 @@ export function useEffortConversions(
   const query = useQuery({ ...effortConversionsQuery, enabled: needed });
   // The query is shared, so another reader's load or failure counts here only where needed.
   const missing = needed && query.data === undefined;
-  const [drawnBefore, setDrawnBefore] = useState(false);
-  const drawn = fields !== undefined && (drawnBefore || !missing);
-  if (drawn !== drawnBefore) setDrawnBefore(drawn);
+  const [drawnTable, setDrawnTable] = useState<string>();
+  const drawn = fields !== undefined && (drawnTable === table || !missing);
+  const nowDrawn = drawn ? table : undefined;
+  if (nowDrawn !== drawnTable) setDrawnTable(nowDrawn);
   const holdsUp = missing && !drawn;
   return {
     conversions: query.data ?? undefined,

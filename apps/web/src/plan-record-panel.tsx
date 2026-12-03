@@ -1,43 +1,27 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The side panel that shows a plan record's details beside its table, and the form that adds a
-// milestone to a project or changes one.
+// The side panel that shows a plan record's details beside its table.
 
 import { activityColumnGroups, activityColumns } from "./activity-table.tsx";
 import type {
   DecidedKind,
-  Milestone,
-  MilestoneRequest,
   Project,
   ProjectPlan,
   Proposal,
   Show,
 } from "@fathom/shared";
-import { Modal, Stack } from "@mantine/core";
-import { useMutation } from "@tanstack/react-query";
-import { type SubmitEvent, useState } from "react";
-import { cellKinds } from "./cell-kinds.tsx";
-import { DialogActions } from "./dialog-actions.tsx";
 import { featureColumnGroups, featureColumns } from "./feature-table.tsx";
-import { focusRefusedSoon } from "./focus.ts";
-import {
-  livePlanRecords,
-  noRecordProblem,
-  type PlanChange,
-} from "./plan-table.tsx";
+import { livePlanRecords, type PlanChange } from "./plan-table.tsx";
 import {
   customerColumnGroups,
   customerColumns,
-  milestoneColumns,
+  projectColumnGroups,
   projectColumns,
   projectDateColumns,
   proposalColumnGroups,
   proposalColumns,
 } from "./project-grids.tsx";
-import { milestoneRequest } from "./plan-record-operations.ts";
 import {
-  addRecords,
-  changeMilestone,
   isProposal,
   type PlanRecord,
   type PlanRecordKind,
@@ -53,151 +37,32 @@ import {
   projectActivityFields,
 } from "./activity-list.tsx";
 import { RecordPanel } from "./record-details.tsx";
-import { newRecordProblems } from "./grid-saving.ts";
 import type { Column, ColumnGroup } from "./record-table.ts";
 import type { NoteOpening } from "./note-editing.tsx";
-import { isMilestoneField, MilestoneField } from "./milestone-field.tsx";
-import { noOthers } from "./new-plan-record-panel.tsx";
 import {
   type Follow,
   type MilestoneMenu,
-  onlyKind,
   PlanRecordDetails,
-  ProjectExtras,
+  ProjectDates,
+  ProjectMilestones,
 } from "./plan-record-details.tsx";
 import type { RecordNode } from "./record-drafts.ts";
 import { RecordKey } from "./record-key.tsx";
 import type { SidePanel } from "./side-panel.tsx";
-import type { CellValue, View } from "./table-view.ts";
+import type { View } from "./table-view.ts";
 
 export const panelId = "project-record-panel";
 export const panelTitleId = "project-record-panel-title";
 
-const milestoneFields = milestoneColumns([]).filter(isMilestoneField);
-
-// The headed groups each kind's details show its columns in, or none for one shown in one list.
-const columnGroupsOf: Record<
-  PlanRecordKind,
-  readonly ColumnGroup[] | undefined
-> = {
+// The headed groups each kind's details show its own columns in; a milestone has no details.
+const columnGroupsOf: Record<PlanRecordKind, readonly ColumnGroup[]> = {
   customer: customerColumnGroups,
-  project: undefined,
+  project: projectColumnGroups,
   proposal: proposalColumnGroups,
-  milestone: undefined,
+  milestone: [],
   feature: featureColumnGroups,
   activity: activityColumnGroups,
 };
-
-// The dialog adding a milestone to a project, or changing one, in the project's panel.
-export function MilestoneDialog({
-  opened,
-  editing,
-  onClose,
-  onSaved,
-}: {
-  opened: boolean;
-  editing: { project: Project; milestone?: Milestone } | undefined;
-  onClose: () => void;
-  onSaved: (changeSetId: string | null) => void;
-}) {
-  return (
-    <Modal
-      opened={opened}
-      onClose={onClose}
-      title={
-        editing?.milestone === undefined ? "New milestone" : "Edit milestone"
-      }
-    >
-      {editing && (
-        <MilestoneForm {...editing} onCancel={onClose} onSaved={onSaved} />
-      )}
-    </Modal>
-  );
-}
-
-// A milestone's name, date, and whether it is a delivery to customers, added to a project or
-// changed, saved as a draft.
-
-export function MilestoneForm({
-  project,
-  milestone,
-  onCancel,
-  onSaved,
-}: {
-  project: Project;
-  milestone?: Milestone | undefined;
-  onCancel: () => void;
-  onSaved: (changeSetId: string | null) => void;
-}) {
-  const [values, setValues] = useState<Record<string, CellValue>>(() =>
-    Object.fromEntries(
-      milestoneFields.map((column) => [
-        column.key,
-        milestone === undefined
-          ? cellKinds[column.kind].empty
-          : column.value(milestone),
-      ]),
-    ),
-  );
-  const [submitted, setSubmitted] = useState(false);
-  const mutation = useMutation({
-    mutationFn: async (request: MilestoneRequest) =>
-      (milestone === undefined
-        ? await addRecords("milestone", [{ ...request, projectId: project.id }])
-        : await changeMilestone(milestone, request)
-      ).changeSetId,
-    onSuccess: onSaved,
-  });
-  const problems = newRecordProblems(
-    milestoneFields,
-    onlyKind,
-    values,
-    noRecordProblem,
-    noOthers,
-  );
-  const submit = (event: SubmitEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setSubmitted(true);
-    if (problems.length > 0) {
-      focusRefusedSoon(event.currentTarget);
-      return;
-    }
-    mutation.mutate(
-      milestoneRequest({
-        name: values.name as string,
-        date: values.date as string,
-        customerDelivery: (values.customerDelivery as string[]).length > 0,
-      }),
-    );
-  };
-  return (
-    <form onSubmit={submit} noValidate>
-      <Stack gap="md">
-        {milestoneFields.map((column) => (
-          <MilestoneField
-            key={column.key}
-            column={column}
-            value={values[column.key] as CellValue}
-            problem={
-              submitted
-                ? problems.find((one) => one.column === column.key)?.message
-                : undefined
-            }
-            onChange={(value) => {
-              setValues({ ...values, [column.key]: value });
-            }}
-          />
-        ))}
-        <DialogActions
-          error={mutation.error}
-          pending={mutation.isPending}
-          label={milestone === undefined ? "Add milestone" : "Save"}
-          onCancel={onCancel}
-        />
-      </Stack>
-    </form>
-  );
-}
 
 // The tabs whose records each page or tab shows the details of beside its table: Features shows the
 // projects and proposals that name its features too, so the roadmap stays in view.
@@ -374,7 +239,7 @@ export function recordPanel({
     ) : null;
   const extra =
     type === "project" ? (
-      <ProjectExtras
+      <ProjectMilestones
         project={shown as Project}
         show={show}
         canEdit={canEdit}
@@ -402,6 +267,11 @@ export function recordPanel({
         }
       >
         <PlanRecordDetails
+          ownRows={
+            type === "project" && (
+              <ProjectDates project={shown as Project} show={show} />
+            )
+          }
           // Each record's details start in the units the table shows.
           key={shown.id}
           columns={columns}

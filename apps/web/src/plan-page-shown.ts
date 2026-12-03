@@ -61,13 +61,15 @@ export function usePlanShown({
     // follows those shown, so the pill still names one the Draft menu leaves out.
     const linksIn = (
       view: Show,
-      { projects, proposals, drafted }: typeof live,
+      { projects, proposals, drafted, customerColumns }: typeof live,
     ) => ({
       customers: [...asShown(plan.customers, view), ...plan.customers],
       projects,
       proposals,
       features: asShown(plan.features, view),
       drafted,
+      customerColumns,
+      effortConversions: effort,
       renamings,
     });
     const customerLinks = {

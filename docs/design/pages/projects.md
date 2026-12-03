@@ -33,19 +33,22 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 - **Show on Milestones:** a project's row menu opens the Milestones tab filtered to it.
 - **Activities column:** for those who see features, names each project's activities on one line, cut short, every name in its tip; read only, since an activity moves on [Activities](activities.md).
 - **New:** a form in the side panel; Project starts as the one the table is filtered to.
-- **Proposals' added columns:** Proposals' own, after its built-in columns, added with New column at the right of the heading, for those who edit the plan and see people, in the shared column dialog, with New list last in a choice column's List picker.
-  - **Like Features' and Activities':** searched, sorted, filtered, broken down by Metrics, exported and drafted as any added column, and filled in New proposal.
-  - **Effort columns:** shown in the units Effort is, as [Units](../visual-design.md#components) sets out. Projects reads the conversions only once Proposals has one.
-  - **Approval:** by those who approve the plan, with any list made with New list; approving a proposal with a value in a column only drafted to be added approves the column too.
-  - **Links:** a column's link opens the Proposals tab with the column's menu open.
+- **Added columns:** each tab's own, after its built-in columns, added with New column at the right of the heading, for those who edit the plan and see people, in the shared column dialog, with New list last in a choice column's List picker.
+  - **Like Features' and Activities':** searched, sorted, filtered, broken down by Metrics, exported and drafted as any added column, and filled in each New form.
+  - **Effort columns:** shown in the units Effort is, as [Units](../visual-design.md#components) sets out. A tab reads the conversions only once its table, or one its forms add to, has one.
+  - **Approval:** by those who approve the plan, with any list made with New list; approving a record with a value in a column only drafted to be added approves the column too.
+  - **Links:** a column's link opens its tab with the column's menu open.
 
 ## Record Details
 
 - **Milestones:** have no panel of their own; a project's panel lists them, with Add milestone.
+  - **The dialog:** Add milestone and a milestone's Edit… open one dialog: Name, Date and Customer delivery, then, under Columns, those added to Milestones, drawn as the dialog's own fields. Where they don't fit the window, they scroll and the buttons stay in view. Leaving it with anything changed asks first.
+  - **Notes:** a Note column isn't in the dialog, since a note opens in a side panel. While a required one is empty, the dialog's main button is turned off, saying notes are added on the Milestones tab.
 - **A new milestone's project:** the Milestones table's empty row's Project picker offers New project, which fills the row with the project once added, as [Adding from a picker](../../standards/ui-conventions/entering-and-saving.md#choices) sets out. A saved milestone's project can't change.
+- **A project:** Name to Next delivery under Details, then Columns, the added ones, then Milestones and its scope history.
 - **A project's dates:** come from its milestones, so they have no pencil.
 - **Linked records:** customers and proposals open in their own tab's panel; features open on [Features](features.md).
-- **A customer:** Name, Description and Notes under Details, then Projects, Proposals and Features under Commitments, drawn as a feature's details draw its customers and commitments: links one to a line, ID first, None when empty. Features shows only to those who see features. The owner chose this on 2026-11-24 over a customer-only layout with each project's next delivery and features nested under it, which an earlier mockup showed.
+- **A customer:** Name, Description and Notes under Details, then Projects, Proposals and Features under Commitments, drawn as a feature's details draw its customers and commitments: links one to a line, ID first, None when empty; then Columns, the added ones. Features shows only to those who see features. The owner chose this on 2026-11-24 over a customer-only layout with each project's next delivery and features nested under it, which an earlier mockup showed.
 - **Adding a customer from Customers:** a project's and a proposal's Customers picker offers New customer, in its panel and in its table's cell, as [Adding from a picker](../../standards/ui-conventions/entering-and-saving.md#choices) sets out. A feature's pickers on [Features](features.md) do the same.
 - **Activities:** for those who see features, a project's Activities row lists them one to a line, folded past the first five, each opening on [Activities](activities.md), or None. An activity a draft adds to the project, or takes from it, carries that draft's mark, as the Draft view shows it, as a milestone does in Milestones.
   - **Show on Activities:** whenever the project has an activity, the row's name, Activities, is a link opening Activities filtered to the project, read as "Activities, show on Activities"; the project's ⋯ menu, on its row and in its details, offers Show on Activities too, whenever the link shows.

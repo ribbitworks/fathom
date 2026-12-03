@@ -28,7 +28,6 @@ import { configDraftFields, draftLines } from "./draft-details.tsx";
 import { noDrafts } from "./drafts.ts";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
 import { LoadProblem } from "./load-problem.tsx";
-import { noOthers } from "./new-plan-record-panel.tsx";
 import { percentage } from "./numbers.ts";
 import { PageHeader } from "./page-header.tsx";
 import { usePublishDraft } from "./publish-draft.tsx";
@@ -50,7 +49,7 @@ import {
 } from "./record-editing.tsx";
 import { fieldColumn } from "./grid-columns.tsx";
 import { withLiveFields } from "./live-records.ts";
-import type { Column } from "./record-table.ts";
+import { type Column, noOthers } from "./record-table.ts";
 import classes from "./planning-settings-page.module.css";
 import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
 import { changeSetOf, useSaving } from "./saving.ts";

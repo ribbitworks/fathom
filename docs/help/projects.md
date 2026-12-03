@@ -62,28 +62,28 @@ You're done when the record's details are open beside the table.
 
 You're done when the changed value shows a hollow dot.
 
-### Add a Column to Proposals
+### Add a Column
 
-You can add your own columns to **Proposals** if your role edits the plan and sees people, such as the Product Manager's or the Project Manager's. Everyone who sees the plan sees them.
+You can add your own columns to **Projects**, **Proposals**, **Customers** and **Milestones** if your role edits the plan and sees people, such as the Product Manager's or the Project Manager's. Everyone who sees the plan sees them.
 
-1. Select the **Proposals** tab.
+1. Select the tab whose table needs the column.
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Calculated date** or **Calculated duration**. The calculated types work out each proposal's value from its other columns.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Calculated date** or **Calculated duration**. The calculated types work out each record's value from its other columns.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees the plan sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead.
 1. Type the new list's name.
 1. Type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. The new list is approved with the column.
-1. To let each proposal hold more than one of the list's choices, tick **Several choices**.
-1. Unless it's a **Checkbox** or calculated column, tick **Required** if every proposal must have a value in it.
+1. To let each record hold more than one of the list's choices, tick **Several choices**.
+1. Unless it's a **Checkbox** or calculated column, tick **Required** if every record must have a value in it.
 1. Select **Add column**.
 
-See People for how to [type text](people.md#type-text), [a date](people.md#type-a-date) or [a length](people.md#type-a-length), [tick a box](people.md#tick-a-box), and [work out a date or length](people.md#work-out-a-date-or-length).
+See People for how to [type text](people.md#type-text), [a date](people.md#type-a-date), [a length](people.md#type-a-length) or [an amount of work](people.md#type-an-amount-of-work), [tick a box](people.md#tick-a-box), and [work out a date or length](people.md#work-out-a-date-or-length).
 
-You can fill the new column's cells straight away, before it's approved. A proposal's details show its added columns under **Columns**. Approving a proposal with a value in the column approves the column too. Whoever approves the plan approves Proposals' columns, with any list made with **New list**.
+You can fill the new column's cells straight away, before it's approved. A project's, proposal's or customer's details show its added columns under **Columns**. Approving a record with a value in the column approves the column too. Whoever approves the plan approves these columns, with any list made with **New list**.
 
-To change or remove a column later, select its heading, then **Edit column…**. The same menu has **Copy link**, which copies a link that opens the column on **Proposals**.
+To change or remove a column later, select its heading, then **Edit column…**. The same menu has **Copy link**, which copies a link that opens the column on its tab.
 
 You're done when the new column shows in the table, with a hollow dot until you publish it.
 
@@ -142,6 +142,7 @@ You're done when you see the change you were looking for.
 1. Type the milestone's **Name**.
 1. Type its **Date**.
 1. If the customer receives something then, tick **Customer delivery**.
+1. Fill in any columns added to **Milestones**, under **Columns**. A **Note** column isn't there: fill it in on the **Milestones** tab. If one is required, add the milestone on that tab instead.
 1. Select **Add milestone**.
 
 You're done when the milestone shows in the project's details.

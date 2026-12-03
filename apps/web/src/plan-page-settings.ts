@@ -6,6 +6,7 @@ import {
   type Customer,
   type DecidedKind,
   type Permission,
+  type PlanColumnsHeld,
   planColumnsIn,
   type PlanMode,
   type PlanTable,
@@ -61,24 +62,22 @@ export type PlanColumnTable<Table extends PlanTable = PlanTable> = ReturnType<
   typeof planColumnTable<Table>
 >;
 
-// The tables whose screens show added columns; Projects, Customers and Milestones
-// don't yet.
-const shownColumnTables = [
-  "features",
-  "activities",
-  "proposals",
-] as const satisfies readonly PlanTable[];
-
-export const planColumnTableOn = (
-  tab: PlanTab,
-): PlanColumnTable | undefined => {
-  const table = shownColumnTables.find((one) => one === tab);
-  return table === undefined ? undefined : planColumnTable(table);
+// The tables whose records a tab's other forms add or change, beside its own: New customer under a
+// project's or a proposal's details, a project's milestones, and New project from a new milestone.
+const tablesInForms: Readonly<Record<PlanTab, readonly PlanTable[]>> = {
+  features: [],
+  activities: [],
+  projects: ["customers", "milestones"],
+  proposals: ["customers"],
+  customers: [],
+  milestones: ["projects"],
 };
 
-// Whether a role that may edit columns adds them on a tab: only its tables with added columns.
-export const editsColumnsOn = (tab: PlanTab, canEditColumns: boolean) =>
-  canEditColumns && planColumnTableOn(tab) !== undefined;
+// The columns added to those tables.
+export const fieldsInForms = (plan: PlanColumnsHeld, tab: PlanTab) =>
+  // The tab is always one of the fixed tabs.
+  // eslint-disable-next-line security/detect-object-injection
+  tablesInForms[tab].flatMap((table) => planColumnsIn(plan, table).fields);
 
 // What the plan's pages are given.
 export interface ProjectsPageProps {

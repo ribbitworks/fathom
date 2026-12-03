@@ -90,7 +90,17 @@ describe("adding a record from a picker", () => {
       ]);
     });
     expect(sent(fetch, "POST /api/customers")).toEqual([
-      { records: [{ name: "Harbour Ferries", description: "", note: null }] },
+      {
+        records: [
+          {
+            name: "Harbour Ferries",
+            description: "",
+            note: null,
+            values: {},
+            links: {},
+          },
+        ],
+      },
     ]);
     await waitFor(() => {
       expect(newForm()).toBeNull();

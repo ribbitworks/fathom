@@ -8,12 +8,12 @@ import {
   type ColumnValue,
   type ColumnValueMap,
   type ColumnValues,
-  eachColumnValueMap,
   columnClass,
   columnValueMaps,
   columnValueMapsOf,
   type ChangeValue,
   type Choice,
+  eachColumnValueMap,
   type EffortConversions,
   type Field,
   type FieldType,
@@ -49,6 +49,9 @@ import { decimalTo } from "./numbers.ts";
 export type LinkableRecords = Readonly<
   Partial<Record<LinkedTable, readonly Choice[]>>
 >;
+
+// What a record's details and forms head the columns added to its table.
+export const addedColumnsTitle = "Columns";
 
 // What a filter calls the records or people it no longer offers, though some still hold them.
 export const noLongerOffered = "No longer offered";

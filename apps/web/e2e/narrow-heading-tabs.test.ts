@@ -163,7 +163,7 @@ const panelTop = async (page: Page) =>
 test("keeps the heading in place on every tab where one tab's actions need the tabs' line", async ({
   page,
 }) => {
-  // Given Projects' Projects tab, at a width where Proposals' actions leave no room beside the tabs
+  // Given Projects' Projects tab, at a width where a tab's actions leave no room beside the tabs
   await openTab(page, 1000, "projects");
   // Its buttons show once the plan has loaded.
   await expect(page.getByRole("button", { name: "New project" })).toBeVisible();

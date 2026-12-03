@@ -15,13 +15,12 @@ import type {
 import { cardPartSchema } from "@fathom/shared";
 import { Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
-import { useEffortConversions } from "./effort.ts";
+import { holdsEffort, useEffortConversions } from "./effort.ts";
 import { FeatureBoard } from "./feature-board-view.tsx";
 import { useTimelineSwitch } from "./timeline-switch.tsx";
 import { focusCard } from "./feature-card.tsx";
 import { boardFeatures, boardParts } from "./feature-board.ts";
 import { today } from "./today.ts";
-import { TableTips } from "./table-tips.tsx";
 import {
   Fragment,
   type ReactElement,
@@ -31,12 +30,7 @@ import {
   useState,
 } from "react";
 import { z } from "zod";
-import {
-  columnDraftActions,
-  columnRemover,
-  ColumnModal,
-  useColumnDialog,
-} from "./column-editing.tsx";
+import { useColumnDialog } from "./column-editing.tsx";
 import { DecisionModal } from "./decision-dialog.tsx";
 import { type Decision } from "./draft-decisions.ts";
 import { listsQuery } from "./lists.ts";
@@ -44,8 +38,8 @@ import { LoadProblem } from "./load-problem.tsx";
 import { HeadingTabPanel } from "./page-header.tsx";
 import classes from "./pages.module.css";
 import { livePlanRecords, type PlanChange, wordsOf } from "./plan-table.tsx";
-import { PlanGrid } from "./project-grids.tsx";
-import { MadeGrid, type MakingTable } from "./made-grid.tsx";
+import { PlanGrid } from "./plan-grid.tsx";
+import type { MakingTable } from "./made-grid.tsx";
 import { usePlanShown } from "./plan-page-shown.ts";
 import {
   makingActivities,
@@ -71,26 +65,20 @@ import {
 import {
   planColumnTable,
   type PlanColumnTable,
-  editsColumnsOn,
-  planColumnTableOn,
+  fieldsInForms,
   planPages,
   type ProjectsPageProps,
 } from "./plan-page-settings.ts";
 import {
   detailTabs,
-  MilestoneDialog,
   panelId,
   panelTitleId,
   recordPanel,
 } from "./plan-record-panel.tsx";
+import { MilestoneDialog } from "./milestone-dialog.tsx";
 import { pendingId } from "./grid-drafts.ts";
 import { useShowPerson } from "./record-links.ts";
-import {
-  newButtonId,
-  newColumnId,
-  PlanPageHeading,
-  tabsId,
-} from "./plan-page-heading.tsx";
+import { newButtonId, PlanPageHeading, tabsId } from "./plan-page-heading.tsx";
 import { planRecordActions } from "./plan-record-actions.ts";
 import { focusRecordCell } from "./grid-row.tsx";
 import type {
@@ -147,36 +135,38 @@ export function ProjectsPage({
 }: ProjectsPageProps) {
   const page =
     planPages[tab === "features" || tab === "activities" ? tab : "projects"];
-  const planned = planColumnTableOn(tab);
+  const planned = planColumnTable(tab);
   const query = useQuery(projectPlanQuery);
   const choicesQuery = useQuery(planChoicesQuery);
   const showPerson = useShowPerson();
   // New activity, which Projects stacks under a project's details, offers releases and effort's
-  // units; they don't hold up Projects' own tabs, which need neither, but for the Proposals tab,
-  // once the plan says Proposals has an Effort column.
+  // units; they don't hold up Projects' own tabs, which need neither, but for a tab whose table has
+  // an Effort column.
   const loadsStreams = page.loadsStreams || activitiesOf !== undefined;
-  const onProposals = tab === "proposals";
   const streamsQuery = useQuery({
     ...releaseStreamsQuery,
     enabled: loadsStreams,
   });
   const effort = useEffortConversions(
-    onProposals ? query.data?.proposalColumns.fields : undefined,
-    { always: page.loadsEffort },
+    query.data && planned.columns(query.data).fields,
+    { always: page.loadsEffort, table: tab },
   );
-  // Read for New activity alone, into the same cache, so it never holds up or fails a tab.
-  useEffortConversions(undefined, { always: activitiesOf !== undefined });
+  // Read for the tab's forms alone, into the same cache, so it never holds up or fails a tab.
+  useEffortConversions(undefined, {
+    always:
+      activitiesOf !== undefined ||
+      (query.data !== undefined && holdsEffort(fieldsInForms(query.data, tab))),
+  });
   const mode = givenMode ?? "table";
   const onBoard = tab === "features" && mode === "board";
   const tableTimeline = useTimelineSwitch(mode);
   const [now] = useState(today);
   const settingsPending =
     (page.loadsStreams && streamsQuery.isPending) || effort.loading;
-  const editsColumns = editsColumnsOn(tab, canEditColumns);
   // Every list a new column could draw on; the plan holds only those columns already do.
   const listsToOffer = useQuery({
     ...listsQuery,
-    enabled: editsColumns,
+    enabled: canEditColumns,
   });
   const columnDialog = useColumnDialog();
   const choicesSettled = choicesQuery.isSuccess && !settingsPending;
@@ -312,7 +302,7 @@ export function ProjectsPage({
           void choicesQuery.refetch();
           if (page.loadsStreams) void streamsQuery.refetch();
           effort.retry();
-          if (editsColumns) void listsToOffer.refetch();
+          if (canEditColumns) void listsToOffer.refetch();
         }}
       />
     );
@@ -464,9 +454,7 @@ export function ProjectsPage({
               saving={form.saving === true}
               narrow={narrow}
               panelId={panelId}
-              {...(planned === undefined
-                ? {}
-                : { added: planned.columns(plan) })}
+              added={planned.columns(plan)}
               notes={notes}
               units={form.units}
               onUnits={(units) => {
@@ -524,31 +512,7 @@ export function ProjectsPage({
       };
       return { making, tableOf: () => making.make(handlers) };
     }
-    function gridOf<Rec extends PlanRecord, Request, Handlers extends object>(
-      type: PlanRecordKind,
-      given: MakingTable<Rec, PlanChange, Request, Handlers>,
-      records: Rec[],
-    ): ReactElement {
-      const actions = actionsFor<Rec, Request>(type);
-      const { making, tableOf } = withAdds(type, given);
-      return (
-        <TableTips>
-          <PlanGrid
-            {...shared}
-            panels={panelsWith(type, tableOf, records, actions)}
-            records={records}
-            making={making}
-            actions={actions}
-          />
-        </TableTips>
-      );
-    }
-    // A table taking added columns, with the columns added to it and the dialog that sets them up.
-    function valuedGrid<
-      Table extends PlanTable,
-      Request,
-      Handlers extends object,
-    >(
+    function gridOf<Table extends PlanTable, Request, Handlers extends object>(
       columnsOf: PlanColumnTable<Table>,
       given: MakingTable<ValuedRecords[Table], PlanChange, Request, Handlers>,
       records: ValuedRecords[Table][],
@@ -565,50 +529,26 @@ export function ProjectsPage({
     ): ReactElement {
       const type = columnsOf.kind;
       const { making, tableOf } = withAdds(type, given);
-      const actions: RecordActions<ValuedRecords[Table], PlanChange, Request> =
-        {
-          ...actionsFor<ValuedRecords[Table], Request>(type),
-          ...columnDraftActions(columnsOf.table, changes),
-          editColumn: (field) => {
-            columnDialog.open({ kind: "edit", field });
-          },
-          removeColumn: columnRemover(
-            columnsOf.table,
-            changes,
-            columnsOf.withColumns,
-          ),
-        };
-      const { fields, order, lists } = columnsOf.columns(plan);
+      const actions = actionsFor<ValuedRecords[Table], Request>(type);
       const { key, rows, ...parts } = extra;
       return (
-        <>
-          <TableTips>
-            <MadeGrid
-              key={key}
-              {...shared}
-              {...parts}
-              linkedColumn={linkedColumn}
-              panels={panelsWith(type, tableOf, records, actions)}
-              records={rows ?? records}
-              making={making}
-              actions={actions}
-              fields={fields}
-              order={order}
-              lists={lists}
-              canEditColumns={canEditColumns}
-            />
-          </TableTips>
-          <ColumnModal<ProjectPlan>
-            state={columnDialog}
-            table={columnsOf.table}
-            fields={fields}
-            lists={listsToOffer.data ?? lists}
-            saving={changes}
-            permissions={permissions}
-            withColumns={columnsOf.withColumns}
-            newColumnButton={newColumnId}
-          />
-        </>
+        <PlanGrid
+          key={key}
+          {...shared}
+          {...parts}
+          columnsOf={columnsOf}
+          plan={plan}
+          changes={changes}
+          columnDialog={columnDialog}
+          listsToOffer={listsToOffer.data}
+          permissions={permissions}
+          linkedColumn={linkedColumn}
+          panels={panelsWith(type, tableOf, records, actions)}
+          records={rows ?? records}
+          making={making}
+          actions={actions}
+          canEditColumns={canEditColumns}
+        />
       );
     }
     const filteredTo = view.filters.projectId?.any?.at(0);
@@ -622,7 +562,7 @@ export function ProjectsPage({
           view,
           livePlanRecords,
         );
-        return valuedGrid(
+        return gridOf(
           planColumnTable("features"),
           makingFeatures(choices, featureEdits, onBoard, {
             onOpen: openRecord,
@@ -655,14 +595,14 @@ export function ProjectsPage({
         );
       },
       activities: () =>
-        valuedGrid(
+        gridOf(
           planColumnTable("activities"),
           makingActivities(choices, editsFeatureTeams, { onOpen: openRecord }),
           plan.activities,
         ),
       customers: () =>
         gridOf(
-          "customer",
+          planColumnTable("customers"),
           makingCustomers(customerLinks, seesFeatures, {
             onOpen: openRecord,
             onFeatures: seesFeatures ? showCustomerFeatures : undefined,
@@ -670,7 +610,7 @@ export function ProjectsPage({
           plan.customers,
         ),
       proposals: () =>
-        valuedGrid(
+        gridOf(
           planColumnTable("proposals"),
           makingProposals(choices, {
             onOpen: openRecord,
@@ -680,7 +620,7 @@ export function ProjectsPage({
         ),
       milestones: () =>
         gridOf(
-          "milestone",
+          planColumnTable("milestones"),
           makingMilestones(choices, filteredTo, {
             onProject: (milestone) => {
               leave(() => {
@@ -692,7 +632,7 @@ export function ProjectsPage({
         ),
       projects: () =>
         gridOf(
-          "project",
+          planColumnTable("projects"),
           makingProjects(choices, {
             onOpen: openRecord,
             onMilestones: showMilestonesOf,
@@ -770,24 +710,27 @@ export function ProjectsPage({
           setDeciding(false);
         }}
       />
-      <MilestoneDialog
-        opened={dialogOpened}
-        editing={milestoneDialog}
-        onClose={() => {
-          setDialogOpened(false);
-        }}
-        onSaved={(changeSetId) => {
-          setDialogOpened(false);
-          const before = query.data as ProjectPlan;
-          shown(
-            (plan) => plan,
-            changeSetId,
-            () => {
-              undoable(changeSetId, before);
-            },
-          );
-        }}
-      />
+      {planShown && (
+        <MilestoneDialog
+          opened={dialogOpened}
+          editing={milestoneDialog}
+          choices={planShown.choices}
+          onClose={() => {
+            setDialogOpened(false);
+          }}
+          onSaved={(changeSetId) => {
+            setDialogOpened(false);
+            const before = query.data as ProjectPlan;
+            shown(
+              (plan) => plan,
+              changeSetId,
+              () => {
+                undoable(changeSetId, before);
+              },
+            );
+          }}
+        />
+      )}
     </Stack>
   );
 }

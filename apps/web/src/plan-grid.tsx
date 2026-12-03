@@ -1,0 +1,78 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// One of the plan's tables on its page, with the columns added to it and the dialog that sets them
+// up.
+
+import type { List, Permission, PlanTable, ProjectPlan } from "@fathom/shared";
+import {
+  columnDraftActions,
+  ColumnModal,
+  columnRemover,
+  type useColumnDialog,
+} from "./column-editing.tsx";
+import { MadeGrid, type MadeGridProps } from "./made-grid.tsx";
+import { newColumnId } from "./plan-page-heading.tsx";
+import type { PlanColumnTable } from "./plan-page-settings.ts";
+import type { PlanChange } from "./plan-table.tsx";
+import type { ValuedRecords } from "./projects.ts";
+import type { useSaving } from "./saving.ts";
+import { TableTips } from "./table-tips.tsx";
+
+export function PlanGrid<
+  Table extends PlanTable,
+  Request,
+  Handlers extends object,
+>({
+  columnsOf,
+  plan,
+  changes,
+  columnDialog,
+  listsToOffer,
+  permissions,
+  actions,
+  ...props
+}: Omit<
+  MadeGridProps<ValuedRecords[Table], PlanChange, Request, Handlers>,
+  "fields" | "order" | "lists"
+> & {
+  columnsOf: PlanColumnTable<Table>;
+  plan: ProjectPlan;
+  changes: ReturnType<typeof useSaving<ProjectPlan>>;
+  columnDialog: ReturnType<typeof useColumnDialog>;
+  // Every list a new column could draw on, once read; the plan holds only those columns already do.
+  listsToOffer: List[] | undefined;
+  permissions: readonly Permission[];
+}) {
+  const { table, withColumns } = columnsOf;
+  const { fields, order, lists } = columnsOf.columns(plan);
+  return (
+    <>
+      <TableTips>
+        <MadeGrid
+          {...props}
+          actions={{
+            ...actions,
+            ...columnDraftActions(table, changes),
+            editColumn: (field) => {
+              columnDialog.open({ kind: "edit", field });
+            },
+            removeColumn: columnRemover(table, changes, withColumns),
+          }}
+          fields={fields}
+          order={order}
+          lists={lists}
+        />
+      </TableTips>
+      <ColumnModal<ProjectPlan>
+        state={columnDialog}
+        table={table}
+        fields={fields}
+        lists={listsToOffer ?? lists}
+        saving={changes}
+        permissions={permissions}
+        withColumns={withColumns}
+        newColumnButton={newColumnId}
+      />
+    </>
+  );
+}

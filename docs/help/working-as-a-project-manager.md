@@ -1,11 +1,11 @@
 # Working as a Project Manager
 
-As a Project Manager, you see projects through to delivery: their milestones, the features they need, the releases that ship them, and the people and teams working on them. You also add columns to Features, Activities, Proposals, Releases and Schedules. Your pages are **Projects**, **Features**, **Activities** and **Releases**, under **Plan** in the left-hand menu, **Capacity**, under **People**, and **Drafts**, under **History**.
+As a Project Manager, you see projects through to delivery: their milestones, the features they need, the releases that ship them, and the people and teams working on them. You also add columns to Features, Activities, Releases, Schedules and each tab of Projects. Your pages are **Projects**, **Features**, **Activities** and **Releases**, under **Plan** in the left-hand menu, **Capacity**, under **People**, and **Drafts**, under **History**.
 
 ## What to Know First
 
 - **What you see:** you see people with their Personal and Confidential data, and the hiring plan, which holds the planned hires.
-- **What you approve:** you approve other people's drafts of the plan, features and releases, schedules, allocations, people and planned hires, feature teams, lists, the columns on People, Features, Activities, Proposals, Releases and Schedules, and the planning settings. Your own drafts need another approver, such as the Engineering Director.
+- **What you approve:** you approve other people's drafts of the plan, features and releases, schedules, allocations, people and planned hires, feature teams, lists, the columns on People, Features, Activities, Releases, Schedules and each tab of Projects, and the planning settings. Your own drafts need another approver, such as the Engineering Director.
 - **Milestones:** a project's dated points, such as a delivery to the customer. **Next delivery** is the next milestone marked **Customer delivery**.
 - **Cycles and releases:** a feature targets a cycle, a planning period such as a quarter. A release ships the features that target its cycles.
 - **Drafts:** your changes are drafts. Nobody else sees them until you select **Publish** in the top bar.
@@ -45,7 +45,7 @@ As a proposal is won, lost or withdrawn, choose its new **Status** on the **Prop
 1. Choose its **Type**.
 1. Select **Add column**.
 
-You can fill its cells straight away. See [Projects](projects.md#add-a-column-to-proposals).
+You can fill its cells straight away. To add one to **Projects**, **Customers** or **Milestones**, start from its tab instead. See [Projects](projects.md#add-a-column).
 
 ## Tie Features to Projects and Proposals
 

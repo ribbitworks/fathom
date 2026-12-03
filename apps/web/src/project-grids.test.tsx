@@ -30,7 +30,7 @@ import {
 } from "./test-support.tsx";
 
 function milestoneColumn(key: string) {
-  const column = milestoneColumns([]).find((each) => each.key === key);
+  const column = milestoneColumns(choices()).find((each) => each.key === key);
   if (column === undefined) throw new Error(`No ${key} column`);
   return column;
 }
