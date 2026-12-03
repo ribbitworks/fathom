@@ -186,6 +186,10 @@ describe("whether the record a private change is to is there for everyone else",
     expect(existsFor(versions(), row("field"))).toBe(false);
   });
 
+  it("is not there for a record of a kind Fathom no longer has", () => {
+    expect(existsFor(versions(), row("retired-kind"))).toBe(false);
+  });
+
   it("is there for a live column", () => {
     const theirColumns = columns({ fields: new Map([[id, record]]) });
     expect(existsFor(versions({ theirColumns }), row("field"))).toBe(true);
@@ -225,6 +229,16 @@ describe("whether the record a private change is to went away", () => {
   it("went for an allocation only its maker adds, with its person", () => {
     const allocation = child("allocation", { personId: parentId });
     expect(wentAway(personThere, versions(), allocation)).toBe(true);
+  });
+
+  it("went for an allocation only its maker adds, with its planned hire", () => {
+    const hires = { live: new Map([[parentId, record]]), theirs: new Map() };
+    const allocation = child("allocation", { plannedHireId: parentId });
+    expect(wentAway(versions({ hires }), versions(), allocation)).toBe(true);
+  });
+
+  it("stays for a choice only its maker adds that names no list", () => {
+    expect(wentAway(listThere, versions(), child("list-item", {}))).toBe(false);
   });
 
   it("stays for a record only its maker adds with nothing it goes with", () => {
