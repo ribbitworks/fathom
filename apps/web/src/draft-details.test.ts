@@ -34,6 +34,26 @@ describe("a draft's details", () => {
     ).toEqual(["Changed by Fathom"]);
   });
 
+  it("names no one for a draft the server doesn't have yet", () => {
+    const saving = { ...draft, madeBy: null, editors: [], saving: true };
+    const lines = (action: "created" | "deleted" | "changed") =>
+      draftLines({ ...saving, action }, []).map(phraseText);
+    expect([lines("created"), lines("deleted"), lines("changed")]).toEqual([
+      ["Added"],
+      ["Removed"],
+      ["Changed"],
+    ]);
+    expect(
+      draftLines(
+        { ...saving, action: "changed" },
+        configDraftFields(
+          { action: "changed", changed: ["description"], live: {} },
+          { description: "" },
+        ),
+      ).map(phraseText),
+    ).toEqual(["Description changed"]);
+  });
+
   it("names the role who last changed a draft acted as, beside their name", () => {
     const madeAs = { ...draft, madeAs: "Feature Lead" };
     expect(

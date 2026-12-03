@@ -4,7 +4,11 @@
 // with Features' permissions. Part of the data access layer.
 
 import { activities } from "@fathom/db";
-import { activityOwnerSubject, projectSubjects } from "@fathom/shared";
+import {
+  activityOwnerSubject,
+  changedTogether,
+  projectSubjects,
+} from "@fathom/shared";
 import { planningRefers, releaseCalled } from "./release-kinds.ts";
 import type { Recorded } from "./draft-records.ts";
 import {
@@ -53,7 +57,7 @@ export const activityKind: RecordKind = {
   links: { projectId: "project", releaseId: "release" },
   refers: planningRefers,
   addedColumns: { owner: "activity", table: "activities" },
-  changedTogether: ["projectId", "releaseId"],
+  changedTogether: changedTogether.activity,
   unique: [
     {
       field: "name",

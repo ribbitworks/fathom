@@ -4,15 +4,18 @@
 // the columns added to its tables is saved.
 
 import {
+  type Activity,
+  changedTogether,
   type ColumnValueMap,
   type PlanColumns,
   planColumnsIn,
   type PlanTable,
-  noColumnValues,
+  ownersAfter,
   type ProjectPlan,
   withPlanColumnsIn,
 } from "@fathom/shared";
-import { withCellChange } from "./added-columns.ts";
+import { withPendingChange } from "./pending-changes.ts";
+import { noValues, withCellChange } from "./added-columns.ts";
 import type { CellChange, CellSource } from "./cell-kinds.tsx";
 import { pendingDraft, unsavedKeyNumber } from "./drafts.ts";
 import { livePlanRecords, type PlanChange } from "./plan-table.tsx";
@@ -37,7 +40,7 @@ export const withPlanColumns =
 
 // A draft waiting for the server to save it, holding no live values.
 const pending = (action: "created" | "deleted") => ({
-  ...pendingDraft(action, { values: {}, ...noColumnValues() }),
+  ...pendingDraft(action, noValues()),
   uses: [],
 });
 
@@ -92,11 +95,19 @@ export function withAdded(
 }
 
 // A record with a change applied, as the table shows it before it is saved.
-const withChange = (record: PlanRecord, change: PlanChange): PlanRecord => ({
-  ...record,
-  ...change,
-  ...withCellChange(record, change),
-});
+const withChange = (
+  record: PlanRecord,
+  change: PlanChange,
+  type: PlanRecordKind,
+): PlanRecord =>
+  withPendingChange(
+    record,
+    { ...record, ...change, ...withCellChange(record, change) },
+    change,
+    type in changedTogether
+      ? changedTogether[type as keyof typeof changedTogether]
+      : [],
+  );
 
 // The plan with a change to a record applied, as the table shows it before it is saved: the
 // projects and proposals that name a feature hold it, rather than the feature.
@@ -107,8 +118,21 @@ export function withRecordChange(
   change: PlanChange,
 ): ProjectPlan {
   const { namers, own } = namersIn(change);
+  // Moving an activity clears what it leaves, as the server does.
+  const moved = (record: PlanRecord): PlanChange => {
+    if (type !== "activity" || !("releaseId" in own || "projectId" in own)) {
+      return own;
+    }
+    const { releaseId, projectId } = record as Activity;
+    return {
+      ...own,
+      ...ownersAfter({ releaseId, projectId }, own as Partial<Activity>),
+    };
+  };
   return withNamers(
-    withRecord(plan, type, id, (shown) => withChange(shown, own)),
+    withRecord(plan, type, id, (shown) =>
+      withChange(shown, moved(shown), type),
+    ),
     id,
     namers,
   );

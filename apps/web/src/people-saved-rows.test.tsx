@@ -34,8 +34,9 @@ const personWith = (id: string, name: string, more: object = {}) => ({
 const avery = personWith("p1", "Avery Fictional");
 const blake = personWith("p2", "Blake Fictional");
 
-// Avery renamed, as the server answers the save: as a draft only they see until they publish it.
-const renamed = personWith("p1", "Avery Renamed", {
+// Avery renamed, as the server answers the save, its name as it keeps it: as a draft only they see
+// until they publish it.
+const renamed = personWith("p1", "Avery Renamed As Saved", {
   draft: {
     action: "changed",
     changed: ["preferredName"],
@@ -93,15 +94,8 @@ describe("a save on People", () => {
     );
     const before = reads();
     await rename();
-    // Its draft's mark, which only the server's row gives
-    await waitFor(() => {
-      expect(
-        document
-          .getElementById("cell-p1-preferredName")
-          ?.closest("tr")
-          ?.querySelector('[class*="unpublishedMark"]'),
-      ).not.toBeNull();
-    });
+    // Its name as only the server's row gives it
+    expect(await screen.findByText("Avery Renamed As Saved")).toBeDefined();
     expect(reads()).toBe(before);
   });
 

@@ -8,13 +8,14 @@ import { withCellChange, withoutColumnValues } from "./added-columns.ts";
 import { hireChange, updateHire } from "./hires.ts";
 import { isHire, personOnly, type RowChange } from "./people-rows.ts";
 import { type PeopleData, updatePerson } from "./people.ts";
+import { withPendingChange } from "./pending-changes.ts";
 import type { Change } from "./saving.ts";
 
 // A row with a change applied, as the table shows it before it is saved. A planned hire's ID
 // cleared shows empty until the server gives it a temporary one.
 function changed(person: Person, change: RowChange): Person {
   const { preferredName, employeeId, positionId, stateId, ...dates } = change;
-  return {
+  const next = {
     ...person,
     ...withoutColumnValues(dates),
     ...withCellChange(person, change),
@@ -23,7 +24,17 @@ function changed(person: Person, change: RowChange): Person {
     positionId: positionId ?? person.positionId,
     stateId: stateId ?? person.stateId,
   };
+  return draftedByServer(person, change)
+    ? next
+    : withPendingChange(person, next, change);
 }
+
+// Changes whose draft only the server can tell: a planned hire's ID cleared, which it gives a
+// temporary one, and a state put back, since one never recorded is worked out from the dates.
+const draftedByServer = (person: Person, change: RowChange): boolean =>
+  (isHire(person) && change.employeeId === "") ||
+  (change.stateId !== undefined &&
+    person.draft?.changed.includes("stateId") === true);
 
 // The change that saves a person's new values, named in its failure as given.
 export const personUpdate = (

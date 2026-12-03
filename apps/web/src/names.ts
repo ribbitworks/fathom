@@ -29,6 +29,12 @@ export function nameAs(name: string, role: string | null | undefined): string {
   return role && !sameName(name, role) ? `${name} as ${role}` : name;
 }
 
+// Whether the server doesn't have a draft yet, so nobody is named as its maker.
+export const makerUnknown = (draft: {
+  madeBy: string | null;
+  saving?: boolean | undefined;
+}): boolean => draft.saving === true && draft.madeBy === null;
+
 // Everyone who changed a draft, first to last, Fathom itself among them by name, since several
 // people's changes to one record make one draft. A draft one person changed names the role they
 // acted as; with several, the one role recorded would read as everyone's.
@@ -36,7 +42,9 @@ export function makerNames(draft: {
   madeBy: string | null;
   madeAs?: string | null | undefined;
   editors?: (string | null)[] | undefined;
+  saving?: boolean | undefined;
 }): string[] {
+  if (makerUnknown(draft)) return [];
   const names = (draft.editors?.length ? draft.editors : [draft.madeBy]).map(
     (name) => name ?? "Fathom",
   );

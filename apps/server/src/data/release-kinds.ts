@@ -5,6 +5,7 @@
 
 import { cyclePatterns, features, releases, releaseStreams } from "@fathom/db";
 import {
+  changedTogether,
   type ClassAccess,
   cyclesOf,
   type Permission,
@@ -226,7 +227,7 @@ export const featureKind: RecordKind = {
   links: { targetStreamId: "release-stream", customerIds: "customer" },
   refers: planningRefers,
   addedColumns: { owner: "feature", table: "features" },
-  changedTogether: ["targetStreamId", "targetCycle"],
+  changedTogether: changedTogether.feature,
   unique: [{ field: "name", message: "Another feature has that name" }],
   readWith: ["features:view"],
   unseenSubject: "a feature",

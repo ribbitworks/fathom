@@ -39,6 +39,10 @@ describe("nameAs", () => {
 });
 
 describe("makerNames", () => {
+  it("names no one for a draft the server doesn't have yet", () => {
+    expect(makerNames({ madeBy: null, saving: true })).toEqual([]);
+  });
+
   it("names the role of the one person who changed a draft", () => {
     expect(
       makerNames({ madeBy: "Fictional Person", madeAs: "Feature Lead" }),

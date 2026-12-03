@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
 import { drawnFields, kindOf } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { describeField } from "./changes.ts";
-import { nameAs } from "./names.ts";
+import { makerUnknown, nameAs } from "./names.ts";
 import classes from "./pages.module.css";
 import { type Phrase, PhraseText, phraseText } from "./phrase.tsx";
 import { DraftDot } from "./status-mark.tsx";
@@ -252,6 +252,8 @@ export interface Credited {
   madeAs?: string | null | undefined;
   editors?: (string | null)[] | undefined;
   changedBy?: Record<string, string | null> | undefined;
+  // Set until the server has the draft, before which it has no maker to name.
+  saving?: boolean | undefined;
 }
 
 const nameOf = (name: string | null | undefined) => name ?? "Fathom";
@@ -270,18 +272,15 @@ export function draftLines(
   draft: Credited,
   changed: readonly DraftField[],
 ): Phrase[] {
-  if (draft.action === "created") {
-    return [[{ strong: "Added" }, ` by ${makerOf(draft)}`]];
-  }
-  if (draft.action === "deleted") {
-    return [[{ strong: "Removed" }, ` by ${makerOf(draft)}`]];
-  }
-  if (changed.length === 0) {
-    return [[{ strong: "Changed" }, ` by ${makerOf(draft)}`]];
-  }
+  const by = (who: () => string, before = "") =>
+    makerUnknown(draft) ? [] : [`${before} by ${who()}`];
+  const makers = by(() => makerOf(draft));
+  if (draft.action === "created") return [[{ strong: "Added" }, ...makers]];
+  if (draft.action === "deleted") return [[{ strong: "Removed" }, ...makers]];
+  if (changed.length === 0) return [[{ strong: "Changed" }, ...makers]];
   return changed.map(({ key, field, phrase }) => [
     ...(phrase ?? (describers.get(key) ?? describeField)(field)),
-    `, by ${changerOf(draft, key)}`,
+    ...by(() => changerOf(draft, key), ","),
   ]);
 }
 
