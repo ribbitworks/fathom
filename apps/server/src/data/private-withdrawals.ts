@@ -109,25 +109,6 @@ export interface Withdrawal {
   otherwise?: (row: Row) => ChangeRecord[];
 }
 
-// The action that undoes each, so a change taken back reads as what it does.
-const undoing: Record<Change["action"], Change["action"]> = {
-  created: "deleted",
-  changed: "changed",
-  deleted: "created",
-};
-
-// A change undone, by the action and values that undo it.
-export const undone = <
-  Made extends ChangeRecord & { action: Change["action"] },
->(
-  change: Made,
-): Made => ({
-  ...change,
-  action: undoing[change.action],
-  oldValue: change.newValue,
-  newValue: change.oldValue,
-});
-
 // Takes back a user's private changes, from the versions given, removing them and recording each
 // withdrawal as a change set of theirs, with the access history taking them back writes.
 export async function withdraw(
