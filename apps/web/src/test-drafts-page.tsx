@@ -179,3 +179,22 @@ export const entries = async () => {
         .join(" | "),
     );
 };
+
+// Ticks one draft's row, by its record, and approves it, until the page says it's approved.
+export async function approveOne(record: string) {
+  await userEvent.click(
+    await screen.findByRole("checkbox", {
+      name: `Select the draft of ${record}`,
+    }),
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "Approve 1 draft…" }),
+  );
+  const dialog = await screen.findByRole("dialog", {
+    name: "Approve 1 draft?",
+  });
+  await userEvent.click(
+    within(dialog).getByRole("button", { name: "Approve" }),
+  );
+  await screen.findByText("Approved 1 draft.");
+}

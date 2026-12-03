@@ -4,12 +4,12 @@
 // months they change, approved as allocations, and linked to their details on Capacity.
 
 import type { Allocations } from "@fathom/shared";
-import { screen, within } from "@testing-library/react";
-import { userEvent } from "@testing-library/user-event";
+import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { seesAllocations } from "./test-capacity.tsx";
 import { bodyOf } from "./test-support.tsx";
 import {
+  approveOne,
   entries,
   openDrafts,
   peopleWith,
@@ -98,21 +98,7 @@ describe("drafts of allocations on the Drafts page", () => {
 
   it("approves one as an allocation", async () => {
     const { fetch } = await open(approver);
-    await userEvent.click(
-      await screen.findByRole("checkbox", {
-        name: "Select the draft of Casey Fictional on Checkout",
-      }),
-    );
-    await userEvent.click(
-      screen.getByRole("button", { name: "Approve 1 draft…" }),
-    );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Approve 1 draft?",
-    });
-    await userEvent.click(
-      within(dialog).getByRole("button", { name: "Approve" }),
-    );
-    expect(await screen.findByText("Approved 1 draft.")).toBeDefined();
+    await approveOne("Casey Fictional on Checkout");
     expect(bodyOf(fetch, "POST", "/api/drafts/approval")).toEqual([
       expect.objectContaining({
         records: [{ type: "allocation", id: "a-1" }],
