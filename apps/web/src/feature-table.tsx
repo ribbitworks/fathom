@@ -22,6 +22,7 @@ import {
 import { type FeatureFields } from "./plan-record-operations.ts";
 import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import {
+  choicesAs,
   customersColumn,
   field,
   inGroupsThenAdded,
@@ -74,17 +75,26 @@ export const releaseColumnKey = "release";
 
 // The release a feature's target cycle is in, or that cycle's stream when it is in none, worked out
 // rather than entered, and empty in Later.
-function releaseColumn(
-  releaseOfCycle: ReadonlyMap<string, ReleaseGroup>,
-): Column<Feature, PlanChange> {
+function releaseColumn({
+  releaseOfCycle,
+  live,
+  releaseChanges,
+}: Pick<TableChoices, "releaseOfCycle" | "live" | "releaseChanges">): Column<
+  Feature,
+  PlanChange
+> {
+  const liveReleaseOfCycle = live?.releaseOfCycle ?? releaseOfCycle;
   const groups = new Map(
-    [...releaseOfCycle.values()].map((group) => [group.key, group]),
+    [...liveReleaseOfCycle.values(), ...releaseOfCycle.values()].map(
+      (group) => [group.key, group],
+    ),
   );
-  const releaseOf = (target: Partial<Feature>) =>
-    cycleOf(target).flatMap((cycle) => {
-      const group = releaseOfCycle.get(cycle);
-      return group === undefined ? [] : [group.key];
-    });
+  const releaseIn =
+    (of: ReadonlyMap<string, ReleaseGroup>) => (target: Partial<Feature>) =>
+      cycleOf(target).flatMap((cycle) => {
+        const group = of.get(cycle);
+        return group === undefined ? [] : [group.key];
+      });
   return {
     ...field<Feature>(releaseColumnKey, "Release", "choice", {
       readOnly: true,
@@ -94,8 +104,12 @@ function releaseColumn(
         .map(({ key, name }) => choice(key, name, false)),
     }),
     choiceColour: (key) => groups.get(key)?.colour ?? null,
-    value: releaseOf,
-    live: (draft) => releaseOf(draft.live),
+    value: releaseIn(releaseOfCycle),
+    live: (draft) => releaseIn(liveReleaseOfCycle)(draft.live),
+    changedElsewhere: (feature) =>
+      cycleOf(feature)
+        .map((cycle) => releaseChanges?.get(cycle))
+        .find((change) => change !== undefined),
     change: () => ({}),
   };
 }
@@ -172,7 +186,7 @@ export function featureColumns(
       live: (draft) => cycleOf(draft.live as Partial<Feature>),
       change: (value) => targetOf((value as string[]).at(0)),
     },
-    releaseColumn(choices.releaseOfCycle),
+    releaseColumn(choices),
   ];
   return inGroupsThenAdded(builtIn, featureColumnGroups, {
     fields,
@@ -254,9 +268,11 @@ export function featureTable(
     );
   return planTable<Feature, FeatureFields>({
     type: "feature",
+    renamings: choices.renamings,
     ...wordsOf("features"),
     kinds: [newKind, savedKind],
-    columns: (shown) => featureColumns(choices, { shown, ...edits }),
+    columns: (shown, asLive) =>
+      featureColumns(choicesAs(choices, asLive), { shown, ...edits }),
     groupings: [
       ...(board ? [] : [byCycle(choices.cycles)]),
       byTarget("release", "Release", choices.releaseOfCycle),

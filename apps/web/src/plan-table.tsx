@@ -40,7 +40,12 @@ import {
   type PlanTab,
   identifiedLabel,
 } from "./projects.ts";
-import type { Identified, IdentifiedChoice } from "./identified.ts";
+import {
+  type Identified,
+  type IdentifiedChoice,
+  renamedFrom,
+  recordNamedIn,
+} from "./identified.ts";
 import { RecordName } from "./record-details.tsx";
 import { andOthers } from "./numbers.ts";
 import { tipAttribute } from "./table-tips.tsx";
@@ -50,7 +55,7 @@ import {
   useDraftView,
 } from "./status-mark.tsx";
 import { fieldColumn } from "./grid-columns.tsx";
-import { changedIn } from "./grid-drafts.ts";
+import { changedIn, type Renaming } from "./grid-drafts.ts";
 import { liveRecordsOf } from "./live-records.ts";
 import {
   type Column,
@@ -266,6 +271,12 @@ const planKeyOf: Readonly<
   activity: ({ keyNumber }) => ({ kind: "activity", keyNumber }),
 };
 
+// A table's choices as they are live, for the columns of records as they are live.
+export const choicesAs = <Choices extends { live?: Choices | undefined }>(
+  choices: Choices,
+  asLive: boolean | undefined,
+): Choices => (asLive === true ? (choices.live ?? choices) : choices);
+
 export function planTable<Rec extends PlanRecord, Request>({
   type,
   label,
@@ -276,6 +287,7 @@ export function planTable<Rec extends PlanRecord, Request>({
   menuItems,
   showDetails,
   removeTurnedOff,
+  renamings,
   kinds,
   groupings,
   nameOf = (record) => (record as { name: string }).name,
@@ -284,11 +296,12 @@ export function planTable<Rec extends PlanRecord, Request>({
   label: string;
   one: string;
   noun: string;
-  columns: (shown: AddedColumns) => Column<Rec, PlanChange>[];
+  columns: (shown: AddedColumns, asLive?: boolean) => Column<Rec, PlanChange>[];
   request: (changes: PlanChange[]) => Request;
   menuItems?: RecordTable<Rec, PlanChange, Request>["menuItems"];
   showDetails?: ((record: Rec) => void) | undefined;
   removeTurnedOff?: (record: Rec) => string | undefined;
+  renamings?: ReadonlyMap<string, Renaming> | undefined;
   kinds?: readonly string[];
   groupings?: readonly RowGrouping<Rec>[];
   nameOf?: (record: Rec) => string;
@@ -297,6 +310,7 @@ export function planTable<Rec extends PlanRecord, Request>({
     label,
     one,
     noun,
+    renamings,
     // The plan's records are General, and so are the columns added to its tables, so exporting them
     // asks nothing; a table taking added columns is named for recording all the same, so no
     // classified column escapes it.
@@ -309,7 +323,8 @@ export function planTable<Rec extends PlanRecord, Request>({
     removeLabel: () => `Remove ${one}`,
     nameOf,
     nameColumn: "name",
-    columnsFor: (fields, lists, order) => columns({ fields, lists, order }),
+    columnsFor: (fields, lists, order, _records, asLive) =>
+      columns({ fields, lists, order }, asLive),
     liveRecords: livePlanRecords,
     draftFields: (record, draft, fields, lists) =>
       draftFieldsOf(columns({ fields, lists, order: [] }), record, draft),
@@ -450,15 +465,30 @@ export const namingParts = (
 
 // The records in a list that a Draft view shows, those naming a row's record or those its own field
 // lists: as they are live under Live only; as drafted once drafts are applied, which leaves out an
-// addition that was rejected; or all of them beside live.
+// addition that was rejected; or all of them beside live. Each is named as the view names it, and one
+// a draft renames is marked with that draft.
 export const partsShown = (
   parts: readonly NamingPart[],
   show: Show,
 ): NamingPart[] =>
-  parts.filter(({ part, live, draft }) => {
-    if (show === "live") return live;
-    return show !== "drafts" || part !== "added" || draft?.state !== "rejected";
-  });
+  parts
+    .filter(({ part, live, draft }) => {
+      if (show === "live") return live;
+      return (
+        show !== "drafts" || part !== "added" || draft?.state !== "rejected"
+      );
+    })
+    .map((part) => {
+      const { record } = part;
+      // The record's own draft, unless one already adds or takes it away.
+      const renames =
+        part.part === undefined && renamedFrom(record) !== undefined;
+      return {
+        ...part,
+        record: recordNamedIn(record, show),
+        ...(renames ? { part: "changed" as const, draft: record.draft } : {}),
+      };
+    });
 
 // A record in a list, marked with the draft that adds it or takes it away, if any, as it is drafted,
 // or as it is live.

@@ -204,6 +204,20 @@ export interface Renaming {
   draft: DraftLike;
   by: string | undefined;
   live: string | undefined;
+  // What the whole value was, where it isn't the live names of the choices it holds.
+  was?: string;
+}
+
+// A draft's renaming of the field given, if it changes it.
+export function renamingOf(
+  draft: GridDraft | undefined,
+  field: string,
+  live: string | undefined,
+): Renaming | undefined {
+  const mark = changedValue(draft, field);
+  return mark === undefined
+    ? undefined
+    : { draft: mark, by: changedBy(draft, { key: field }), live };
 }
 
 // The drafts renaming choices, by the choice's identifier, from every list with its drafts.
@@ -212,19 +226,9 @@ export function choiceRenamings(
 ): ReadonlyMap<string, Renaming> {
   return new Map(
     lists.flatMap(({ choices }) =>
-      choices.flatMap(({ id, draft }) => {
-        const mark = changedValue(draft, "label");
-        if (draft === undefined || mark === undefined) return [];
-        return [
-          [
-            id,
-            {
-              draft: mark,
-              by: changedBy(draft, { key: "label" }),
-              live: draft.live.label,
-            },
-          ],
-        ];
+      choices.flatMap(({ id, draft }): [string, Renaming][] => {
+        const renaming = renamingOf(draft, "label", draft?.live.label);
+        return renaming === undefined ? [] : [[id, renaming]];
       }),
     ),
   );
@@ -249,6 +253,8 @@ export function renamedValue(
   value: CellValue,
   marked: GridDraft | undefined,
   show: Show,
+  // The draft of another record changing the value itself, as the column finds it.
+  elsewhere?: Renaming,
 ): Renaming | undefined {
   if (
     column.choices.length === 0 ||
@@ -257,6 +263,7 @@ export function renamedValue(
   ) {
     return undefined;
   }
+  if (elsewhere !== undefined) return elsewhere;
   const found = chosenIds(value).flatMap((id) => renamings.get(id) ?? []);
   const [first] = found;
   if (first === undefined) return undefined;
@@ -267,21 +274,29 @@ export function renamedValue(
   };
 }
 
-// What a value holding renamed choices was, for its rename's tip: each choice under its live name.
-export const renamedWas = (
-  column: Parameters<CellKind["inWords"]>[0] & Pick<AnyColumn, "kind">,
-  value: CellValue,
+// A column's choices under their live names.
+export const withLiveNames = <Named extends { choices: readonly Choice[] }>(
+  column: Named,
   renamings: ReadonlyMap<string, Renaming>,
-) =>
-  wasWords(
-    cellKinds[column.kind].inWords(
-      {
+): Named =>
+  renamings.size > 0 && column.choices.some(({ id }) => renamings.has(id))
+    ? {
         ...column,
         choices: column.choices.map((choice) => ({
           ...choice,
           label: renamings.get(choice.id)?.live ?? choice.label,
         })),
-      },
-      value,
-    ),
+      }
+    : column;
+
+// What a value holding renamed choices was, for its rename's tip: each choice under its live name.
+export const renamedWas = (
+  column: Parameters<CellKind["inWords"]>[0] & Pick<AnyColumn, "kind">,
+  value: CellValue,
+  renamings: ReadonlyMap<string, Renaming>,
+  renamed?: Renaming,
+) =>
+  wasWords(
+    renamed?.was ??
+      cellKinds[column.kind].inWords(withLiveNames(column, renamings), value),
   );

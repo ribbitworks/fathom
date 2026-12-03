@@ -4,6 +4,7 @@
 // features' projects and proposals, and each project's and proposal's scope history.
 
 import {
+  type Show,
   type AddedPlan,
   addedPlanSchema,
   withSchedule,
@@ -55,8 +56,11 @@ import {
   keptReleases,
   releaseDate,
   shownColour,
+  streamsShown,
 } from "./releases.ts";
 import { formatDay } from "./day-formats.ts";
+import { recordNamedIn } from "./identified.ts";
+import type { Renaming } from "./grid-drafts.ts";
 
 export const projectPlanQuery = queryOptions({
   queryKey: ["projects"],
@@ -461,6 +465,11 @@ export interface TableChoices {
   cycles: Choice[];
   // The release each of those cycles is in, by its choice.
   releaseOfCycle: Map<string, ReleaseGroup>;
+  // The same choices as they are live, and the drafts renaming the records the tables name, or moving
+  // them between releases, for a page showing drafts beside live.
+  live?: TableChoices | undefined;
+  renamings?: ReadonlyMap<string, Renaming> | undefined;
+  releaseChanges?: ReadonlyMap<string, Renaming> | undefined;
   // Every release an activity can belong to, each named with its schedule.
   releases: Choice[];
   // The activities, for a page whose role sees them.
@@ -542,6 +551,9 @@ export interface ReleaseGroup {
   colour: string | null;
 }
 
+// What a schedule's cycles in no release are called.
+export const unreleasedName = "Not released yet";
+
 export const releaseGroupKey = (streamId: string, releaseId: string | null) =>
   `${streamId} ${releaseId ?? "unreleased"}`;
 
@@ -597,7 +609,7 @@ export function releaseOfCycle(
     );
   });
   streams.forEach((stream, order) => {
-    const name = withSchedule(stream, "Not released yet");
+    const name = withSchedule(stream, unreleasedName);
     place(
       stream,
       {
@@ -618,6 +630,7 @@ export const tableChoices = (
   picks: PlanChoices,
   streams: readonly ReleaseStream[],
   effortConversions?: EffortConversions,
+  show: Show = "both",
 ): TableChoices => ({
   people: asChoices(picks.owners),
   statuses: asChoices(picks.statuses),
@@ -634,15 +647,15 @@ export const tableChoices = (
   featureTeamColours: new Map(
     picks.featureTeams.map(({ id, colour }) => [id, colour]),
   ),
-  cycles: cycleChoices(streams),
-  releaseOfCycle: releaseOfCycle(streams),
-  releases: scheduledReleases(streams).map(({ stream, release, name }) =>
-    choice(release.id, name, stream.retired),
+  cycles: cycleChoices(streamsShown(streams, show)),
+  releaseOfCycle: releaseOfCycle(streamsShown(streams, show)),
+  releases: scheduledReleases(streamsShown(streams, show)).map(
+    ({ stream, release, name }) => choice(release.id, name, stream.retired),
   ),
-  customers: plan.customers,
-  proposals: plan.proposals,
-  projects: plan.projects,
-  features: plan.features,
+  customers: plan.customers.map((record) => recordNamedIn(record, show)),
+  proposals: plan.proposals.map((record) => recordNamedIn(record, show)),
+  projects: plan.projects.map((record) => recordNamedIn(record, show)),
+  features: plan.features.map((record) => recordNamedIn(record, show)),
   featureColumns: plan.featureColumns,
   activityColumns: plan.activityColumns,
   proposalColumns: plan.proposalColumns,

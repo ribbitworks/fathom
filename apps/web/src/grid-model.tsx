@@ -24,6 +24,7 @@ import {
 import {
   changedIn,
   choiceRenamings,
+  type Renaming,
   draftColumn,
   headingOnly,
   heldBack,
@@ -137,6 +138,8 @@ export function gridProps<Rec extends GridRecord, Change, Request>({
   return { ...givenProps, givenProps };
 }
 
+const noRenamings: ReadonlyMap<string, Renaming> = new Map();
+
 export type GridProps<Rec extends GridRecord, Change, Request> = ReturnType<
   typeof gridProps<Rec, Change, Request>
 >;
@@ -210,7 +213,13 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   const listsLive = liveLists(lists);
   const liveColumns = inViewOrder(
     withKey(
-      table.columnsFor(fields, listsLive, order, table.liveRecords(everyone)),
+      table.columnsFor(
+        fields,
+        listsLive,
+        order,
+        table.liveRecords(everyone),
+        true,
+      ),
     ),
   ).map((column) => inViewUnits(column, asked));
   // Both are made from the same fields, so every column has its live one.
@@ -289,7 +298,12 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     ),
   );
   // The drafts renaming choices, whatever the view, each marking the values holding its choice.
-  const renamings = useMemo(() => choiceRenamings(lists), [lists]);
+  const recordRenamings = table.renamings ?? noRenamings;
+  const renamings = useMemo(
+    (): ReadonlyMap<string, Renaming> =>
+      new Map([...choiceRenamings(lists), ...recordRenamings]),
+    [lists, recordRenamings],
+  );
   const canEdit = mayEdit && !liveOnly;
   const canEditDrafts = mayEditDrafts !== false && !liveOnly;
   const editsDraftOf = (record: Rec) =>

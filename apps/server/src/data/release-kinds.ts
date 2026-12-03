@@ -26,6 +26,7 @@ import {
 } from "./record-state.ts";
 import {
   cyclesChanged,
+  draftsLeavingCycles,
   draftsOfCycles,
   onCycles,
   patternDrafts,
@@ -165,6 +166,10 @@ export const releaseKind: RecordKind = {
       release,
       stateOf(state, "release").live.get(id),
     );
+  },
+  approvedAfter: (state, id) => {
+    const release = versionOf(state, "release", id);
+    return release === undefined ? [] : draftsLeavingCycles(state, id, release);
   },
 };
 

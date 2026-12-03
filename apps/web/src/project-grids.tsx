@@ -36,6 +36,7 @@ import {
 } from "./projects.ts";
 import { isPending } from "./grid-drafts.ts";
 import {
+  choicesAs,
   customersColumn,
   draftFieldsOf,
   field,
@@ -58,6 +59,7 @@ import {
   wordsOf,
   workedOutColumn,
 } from "./plan-table.tsx";
+import { withOwnDrafts } from "./live-records.ts";
 import { MadeGrid, type MadeGridProps } from "./made-grid.tsx";
 import { recordMenu } from "./row-menus.tsx";
 import { ShowOnItem } from "./record-details.tsx";
@@ -84,10 +86,12 @@ export const customerOwnColumns = (): Column<Customer, PlanChange>[] => [
 ];
 
 // The plan's records as a customer's columns read them.
-type CustomerChoices = Pick<
+interface CustomerChoices extends Pick<
   TableChoices,
-  "projects" | "proposals" | "features" | "drafted"
->;
+  "projects" | "proposals" | "features" | "drafted" | "renamings"
+> {
+  live?: CustomerChoices | undefined;
+}
 
 // The features each customer gets, worked out once for each customer while the table's columns
 // last, since sorting reads each cell many times.
@@ -164,7 +168,9 @@ export function customerTable(
   return planTable<Customer, CustomerRequest>({
     type: "customer",
     ...wordsOf("customers"),
-    columns: () => customerColumns(choices, seesFeatures),
+    renamings: choices.renamings,
+    columns: (_shown, asLive) =>
+      customerColumns(choicesAs(choices, asLive), seesFeatures),
     request: (changes) => merged(changes) as CustomerRequest,
     showDetails: onOpen,
     menuItems: recordMenu<Customer>([["Show all features", onFeatures]]),
@@ -205,7 +211,7 @@ export function projectColumns(
     pickedColumn<Project>(
       "proposalIds",
       planColumnNames.proposalIds,
-      choices.proposals,
+      withOwnDrafts(choices.proposals, choices.drafted.proposals),
       choices.drafted.projects,
     ),
     pickedColumn<Project>(
@@ -258,8 +264,9 @@ export function projectTable(
   ]);
   return planTable<Project, ProjectRequest>({
     type: "project",
+    renamings: choices.renamings,
     ...wordsOf("projects"),
-    columns: () => projectColumns(choices),
+    columns: (_shown, asLive) => projectColumns(choicesAs(choices, asLive)),
     request: (changes) => merged(changes) as ProjectRequest,
     showDetails: onOpen,
     removeTurnedOff: (project) =>
@@ -338,8 +345,10 @@ export function proposalTable(
 ): RecordTable<Proposal, PlanChange, ProposalRequest> {
   return planTable<Proposal, ProposalRequest>({
     type: "proposal",
+    renamings: choices.renamings,
     ...wordsOf("proposals"),
-    columns: (shown) => proposalColumns(choices, onFeatures, shown),
+    columns: (shown, asLive) =>
+      proposalColumns(choicesAs(choices, asLive), onFeatures, shown),
     request: (changes) => valuedRequest(changes) as ProposalRequest,
     showDetails: onOpen,
     removeTurnedOff: (proposal) =>
@@ -381,15 +390,17 @@ export function milestoneColumns(
 }
 
 export function milestoneTable(
-  projects: readonly Project[],
+  choices: TableChoices,
   filteredTo?: string,
   onProject?: (milestone: Milestone) => void,
 ): RecordTable<Milestone, PlanChange, MilestoneAdding> {
   return planTable<Milestone, MilestoneAdding>({
     type: "milestone",
+    renamings: choices.renamings,
     ...wordsOf("milestones"),
     kinds: [newKind, savedKind],
-    columns: () => milestoneColumns(projects, filteredTo),
+    columns: (_shown, asLive) =>
+      milestoneColumns(choicesAs(choices, asLive).projects, filteredTo),
     request: (changes) => {
       const { customerDelivery, ...rest } = merged(changes);
       return {

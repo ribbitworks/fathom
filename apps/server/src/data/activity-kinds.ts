@@ -5,6 +5,7 @@
 
 import { activities } from "@fathom/db";
 import {
+  type AllocatedActivity,
   activityOwnerSubject,
   changedTogether,
   projectSubjects,
@@ -12,9 +13,11 @@ import {
 import { planningRefers, releaseCalled } from "./release-kinds.ts";
 import type { Recorded } from "./draft-records.ts";
 import {
+  liveOnly,
   type RecordKind,
   type RecordsState,
   shownVersion,
+  withDraftsWhere,
 } from "./record-state.ts";
 
 const ownerId = (id: unknown) => (typeof id === "string" ? id : null);
@@ -34,6 +37,33 @@ export const activityOwnerCalled = (
         (releaseId) => releaseCalled(state, releaseId),
       );
 };
+
+// What an activity belongs to, by its identifier, as its drafts make it, and where that differs, as it
+// is live and with rejected drafts taken back.
+export function activityOwnersCalled(state: RecordsState, readsPlan: boolean) {
+  const live = liveOnly(state);
+  const applied = withDraftsWhere(state, (draft) => draft.state !== "rejected");
+  return (id: string): Pick<AllocatedActivity, "owner" | "owners"> => {
+    const ownerIn = (seen: RecordsState) => {
+      const activity = shownVersion(seen, "activity", id) as Recorded;
+      const { projectId, releaseId } = activity;
+      // Its project or release may be only drafted to be added, by a draft since rejected.
+      const held =
+        typeof projectId === "string"
+          ? shownVersion(seen, "project", projectId)
+          : shownVersion(seen, "release", String(releaseId));
+      return held === undefined
+        ? undefined
+        : activityOwnerCalled(seen, activity, readsPlan);
+    };
+    const owner = String(ownerIn(state));
+    const liveOwner = String(ownerIn(live));
+    const owners = { live: liveOwner, applied: ownerIn(applied) ?? liveOwner };
+    return owners.live === owner && owners.applied === owner
+      ? { owner }
+      : { owner, owners };
+  };
+}
 
 // An activity holds a feature's planning fields and refers to the same lists and feature teams; its
 // name is unique within its project or its release.

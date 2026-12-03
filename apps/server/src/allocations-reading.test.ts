@@ -289,6 +289,34 @@ describe("reading", () => {
     });
   });
 
+  it("names an activity's project as it is live beside the drafted name, to those who read projects", async () => {
+    const { activityId, project } = await activityAllocation();
+    const [owned] = await test.connection
+      .select({ projectId: activities.projectId })
+      .from(activities)
+      .where(eq(activities.id, activityId));
+    const renamed = unique("Fictional Renamed");
+    const featuresAlone = await test.signedIn([
+      ...generalReader.filter((permission) => permission !== "plan:view"),
+      "personal:view",
+    ]);
+    const response = await test.request(
+      projectManager.cookie,
+      "PUT",
+      `/api/projects/${String(owned?.projectId)}`,
+      { name: renamed },
+    );
+    expect(response.statusCode, response.body).toBe(200);
+
+    const named = (await read()).activities.find(({ id }) => id === activityId);
+
+    expect(named).toMatchObject({
+      owner: renamed,
+      owners: { live: project, applied: renamed },
+    });
+    expect(JSON.stringify(await read(featuresAlone))).not.toContain(project);
+  });
+
   // A feature of a teal team, and one of no team, each allocated.
   async function tealAndTeamless(): Promise<[string, string]> {
     const personId = await addPerson();

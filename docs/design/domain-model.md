@@ -404,7 +404,7 @@ erDiagram
 
 - **What needs approval:** everything users change, except saved views, last views, team colours, and what an Administrator manages: accounts, roles, data classes and Fathom's settings.
 - **Approving:** approving drafts, whether one or several at once, applies them all to the live records as one change set, or none of them.
-- **Drafts that use drafts:** a draft uses another only when the other adds a record, with two exceptions.
+- **Drafts that use drafts:** a draft uses another only when the other adds a record, with three exceptions.
   - **When the other adds a record:**
     - a choice added to a list drafted to be added
     - an order placing a choice drafted to be added
@@ -412,7 +412,7 @@ erDiagram
     - a person or planned hire given a value in a column, or a choice, drafted to be added
     - a feature, an activity, a project, a proposal, a customer or a milestone given a value in a column on its table, or a choice, drafted to be added
     - a record of the plan, such as a project, linking to one drafted to be added
-  - **The exceptions:** a schedule's cycles, as [ADR 0010](../adr/0010-cycles-from-patterns.md) sets out, and a project's removal, which uses the removals of its milestones.
+  - **The exceptions:** a schedule's cycles, as [ADR 0010](../adr/0010-cycles-from-patterns.md) sets out, a project's removal, which uses the removals of its milestones, and a release drafted onto cycles another release still has live, which uses the draft taking the other off them. That last is approved with the other, but discarding a published draft of either leaves the other's.
   - Approving a draft approves the drafts it uses with it, so the approver's role must approve the areas of both. A column, and a list made with it through New list, is approved in its table's area, so a feature or an activity given a value in a new column needs Approve Features alone, and a project, proposal, customer or milestone Approve Plan alone, unless the column draws on a new list made on Lists, or the feature is given a new choice made on Lists in a live list, which also need Approve Configuration.
   - A draft that others use is rejected only together with them, or once they no longer use it.
   - It cannot be discarded, nor its adding undone, while others use it, except that discarding a list drafted to be added discards its choices' drafts, and discarding a schedule drafted to be added discards its cycles' and releases' drafts, whoever made them, and removing a project discards its new milestones' drafts. Only the draft asked for is checked, as the second exception under [Discarding a draft](../product/roles.md#approving) sets out.

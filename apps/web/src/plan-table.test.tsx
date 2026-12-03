@@ -8,6 +8,7 @@ import {
   identified,
   keptMilestonesReason,
   livePlanRecords,
+  choicesAs,
 } from "./plan-table.tsx";
 import { milestone, project, proposal } from "./test-projects-page.tsx";
 import { featureDraft, recordDraft } from "./test-support.tsx";
@@ -144,5 +145,22 @@ describe("records offered to link to", () => {
         ),
       ),
     ).toEqual(["kept"]);
+  });
+});
+
+describe("a table's choices", () => {
+  interface Named {
+    name: string;
+    live?: Named;
+  }
+  const live: Named = { name: "live" };
+  const choices: Named = { name: "drafted", live };
+
+  it("are the live ones for live columns, where it has them", () => {
+    expect([
+      choicesAs(choices, true),
+      choicesAs(choices, false),
+      choicesAs(live, true),
+    ]).toEqual([live, choices, live]);
   });
 });

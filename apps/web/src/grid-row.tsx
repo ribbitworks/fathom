@@ -284,6 +284,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             column.value(record),
             cellMarkedIn(column),
             view.show,
+            column.changedElsewhere?.(record),
           );
     const runEnded = runEnds.get(key);
     const rowHeadings = headings.get(key) ?? [];
@@ -574,7 +575,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                                 ),
                               )
                             : undefined
-                          : renamedWas(column, value, renamings)
+                          : renamedWas(column, value, renamings, renamed)
                       }
                       emptied={
                         warning === undefined &&

@@ -82,14 +82,14 @@ export const makingProposals = (
 });
 
 export const makingMilestones = (
-  projects: readonly Project[],
+  choices: Choices,
   filteredTo: string | undefined,
   handlers: { onProject: Opens<Milestone> },
 ) => ({
   make: ({ onProject }: typeof handlers) =>
-    milestoneTable(projects, filteredTo, onProject),
+    milestoneTable(choices, filteredTo, onProject),
   handlers,
-  from: [projects, filteredTo],
+  from: [choices, filteredTo],
 });
 
 export const makingProjects = (

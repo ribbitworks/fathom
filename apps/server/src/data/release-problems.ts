@@ -12,7 +12,6 @@ import {
   type ClassAccess,
   scheduleEndProblem,
 } from "@fathom/shared";
-import type { Recorded } from "./draft-records.ts";
 import {
   type RecordsState,
   type Touched,
@@ -27,6 +26,7 @@ import {
   planned,
   reachOf,
   releaseFits,
+  sharesCycles,
   streamPatterns,
   streamReleases,
 } from "./stream-cycles.ts";
@@ -55,10 +55,6 @@ const cycleRefusals: Readonly<Record<OnCyclesType, CycleRefusals>> = {
 // of them.
 const unnamedOffCycles =
   "Work planned on these cycles would no longer fit the schedule's cycles";
-
-const overlaps = (first: Recorded, second: Recorded) =>
-  String(first.firstCycle) <= String(second.lastCycle) &&
-  String(second.firstCycle) <= String(first.lastCycle);
 
 // The stream a touched record belongs to, or is.
 const streamOf = ({ type, id, record }: Touched): string =>
@@ -129,12 +125,13 @@ export function releaseProblem(
         }
         if (type !== "release") continue;
         const clash = found.find(
-          (other) => other.id !== id && overlaps(record, other.release),
+          (other) => other.id !== id && sharesCycles(record, other.release),
         );
-        // Only one who sees releases changes a release onto another's cycles: a change of cycles
-        // moves a stream's releases together, so they never come to share one.
         if (clash !== undefined) {
-          return `The release ${String(clash.release.name)} already includes some of those cycles`;
+          return worded(
+            `The release ${String(clash.release.name)} already includes some of those cycles`,
+            unnamedOffCycles,
+          );
         }
       }
     }

@@ -318,6 +318,7 @@ function DetailRow({
           : { live: column.live(draft as never), draft }
       }
       marked={ownDraft}
+      elsewhere={column.changedElsewhere?.(record as never)}
       // Closed, the buttons under the list stand in for the pencil.
       editing={listed ? undefined : editing}
       showOn={column.showOn?.(record as never)}

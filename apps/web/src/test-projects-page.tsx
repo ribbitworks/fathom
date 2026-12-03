@@ -197,7 +197,7 @@ export const projectStreamId = "00000000-0000-4000-8000-0000000000aa";
 export const teamId = "00000000-0000-4000-8000-0000000000ab";
 export const cycleOne = "2027-01-01";
 const cycleTwo = "2027-04-01";
-const streamsWith = (releases: Release[]) =>
+export const streamsWith = (releases: Release[]) =>
   streamsAnswer(
     [
       fictionalStream({

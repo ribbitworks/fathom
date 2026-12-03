@@ -247,6 +247,8 @@ export type AllocatedFeature = z.infer<typeof allocatedFeatureSchema>;
 export const allocatedActivitySchema = allocatedFeatureSchema.extend({
   // None for an activity the reader can't read.
   owner: z.string().optional(),
+  // Its owner as it is live, and with rejected drafts taken back, where either is another.
+  owners: z.object({ live: z.string(), applied: z.string() }).optional(),
 });
 
 export type AllocatedActivity = z.infer<typeof allocatedActivitySchema>;

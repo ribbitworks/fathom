@@ -207,3 +207,29 @@ export function draftsOfCycles(
       : cyclesChanged(version, live);
   return bound ? patternDrafts(state, streamId) : [];
 }
+
+// Whether two releases of one schedule include a same cycle.
+export const sharesCycles = (first: Recorded, second: Recorded) =>
+  String(first.firstCycle) <= String(second.lastCycle) &&
+  String(second.firstCycle) <= String(first.lastCycle);
+
+// The drafts taking other releases off cycles a release's draft puts it on, without which the others
+// still hold those cycles live.
+export function draftsLeavingCycles(
+  state: RecordsState,
+  id: string,
+  version: Recorded,
+): RecordRef[] {
+  const { live, drafts } = stateOf(state, "release");
+  const holds = (release: Recorded | undefined) =>
+    release !== undefined &&
+    release.streamId === version.streamId &&
+    sharesCycles(release, version);
+  return [...drafts.keys()].flatMap((other): RecordRef[] =>
+    other !== id &&
+    holds(live.get(other)) &&
+    !holds(keptVersion(state, "release", other))
+      ? [{ type: "release", id: other }]
+      : [],
+  );
+}

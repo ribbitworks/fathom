@@ -26,6 +26,8 @@ import type { RowTicks } from "./row-ticks.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import type { DraftedPart } from "./status-mark.tsx";
 import type { DraftLike } from "./draft-marks.ts";
+import type { Renaming } from "./grid-drafts.ts";
+import type { Identified } from "./identified.ts";
 import type { PageFilter } from "./filter-pills.tsx";
 import type {
   ChangeView,
@@ -117,11 +119,7 @@ type PartDraft =
 // anything: another record naming the row's, by that record's own draft, or one the row's own
 // field lists, by the row's draft.
 export interface NamingPart {
-  record: {
-    id: string;
-    name: string;
-    externalId?: string | null;
-  };
+  record: Identified;
   part: DraftedPart | undefined;
   live: boolean;
   // The draft that adds the record to the list or takes it away.
@@ -176,6 +174,9 @@ export interface Column<
   // What a record's cell shows in place of its value in words, such as labels in a team's colours,
   // after its colour's square where it has one, in its Live row too, given the record as it is live.
   content?: (record: Rec) => ReactNode;
+  // The draft of another record that changes a record's value, such as a release moved onto a
+  // feature's target cycle, which marks it as a renamed choice's does.
+  changedElsewhere?: (record: Rec) => Renaming | undefined;
   // For a Record column: the table its records are in, so a link opens them there.
   linksTo?: LinkedTable;
   // The records a choice column offers, so a link to one names it in full, such as a project by its
@@ -306,6 +307,9 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   // For a table of several kinds of record: the kind a new row's values make it, such as a state
   // only one kind has, or none when they leave it as it is.
   kindOfNewRow?: (values: Record<string, CellValue>) => string | undefined;
+  // The drafts renaming records the table's values name, such as a feature's release, by the
+  // identifier a value holds, which mark those values as a renamed choice's does.
+  renamings?: ReadonlyMap<string, Renaming> | undefined;
   // What assistive technology calls a new row of a kind, such as "New person".
   newRowLabel: (kind: string) => string;
   // What removing a record is called in its menu, such as "Remove person".
@@ -332,6 +336,9 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
     lists: readonly List[],
     order: readonly string[],
     records: readonly Rec[],
+    // Whether the columns are for records as they are live, where other records' drafts change their
+    // values too, such as a feature's release.
+    asLive?: boolean,
   ) => Column<Rec, Change>[];
   // The records as they are live, without drafts.
   liveRecords: (records: readonly Rec[]) => Rec[];

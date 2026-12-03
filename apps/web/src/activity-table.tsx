@@ -14,6 +14,7 @@ import { type AddedColumns } from "./added-columns.ts";
 import type { CellValue } from "./table-view.ts";
 import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import {
+  choicesAs,
   field,
   projectColumn,
   inGroupsThenAdded,
@@ -145,10 +146,14 @@ export function activityTable(
   return {
     ...planTable<Activity, ActivityFields>({
       type: "activity",
+      renamings: choices.renamings,
       ...wordsOf("activities"),
       kinds: [newKind, savedKind],
-      columns: (shown) =>
-        activityColumns(choices, { shown, editsFeatureTeams }),
+      columns: (shown, asLive) =>
+        activityColumns(choicesAs(choices, asLive), {
+          shown,
+          editsFeatureTeams,
+        }),
       groupings: [byNeededBy, ...byListed],
       request: (changes) => valuedRequest(changes) as ActivityFields,
       showDetails: onOpen,
