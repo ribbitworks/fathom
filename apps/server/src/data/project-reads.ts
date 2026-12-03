@@ -577,12 +577,8 @@ export async function readPlanRecords(
   );
 }
 
-// People as owners, by name alone, those whose end date has passed retired. A reader who doesn't see
-// start and end dates is sent neither those not yet started nor those who have left, as People
-// lists them, but for leavers their own plan names, whose names its cells need; the proposal and
-// feature statuses and features' priorities, sizes, with their weights, and risks, in their lists'
-// order, and the live feature teams by name, with their colours, those drafted to be removed
-// retired.
+// What the plan's records draw on. A reader who doesn't see start and end dates is sent nobody not yet
+// started, and only those who have left whom their own plan names, since its cells need the names.
 export async function readPlanChoices(
   database: Database,
   reader: Actor,

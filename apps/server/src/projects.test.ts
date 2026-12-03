@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for customers, projects with their milestones, and proposals, against a PostgreSQL server of
-// their own: reading them and their choices, who may change them, and what they keep and link to.
+// their own: reading them, who may change them, and what they keep and link to.
 
 import { listItems, lists, milestones, projects } from "@fathom/db";
 import { noteLength } from "@fathom/shared";

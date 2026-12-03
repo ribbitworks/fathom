@@ -11,18 +11,21 @@ import {
   projects,
   proposals,
   recordChanges,
+  valueField,
 } from "@fathom/db";
 import type { PlanChoices } from "@fathom/shared";
 import { eq, inArray } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
+  added,
   addFeature,
   addPerson,
   addProject,
   addProposal,
   approve,
   approver,
+  byName,
   closeProjectTests,
   projectNamed,
   readPlan,
@@ -417,32 +420,76 @@ describe("an owner who has left", () => {
     expect(listed).not.toContain(theirs.ownerId);
   });
 
-  it("is listed while a feature's Record column links to them, to a role that sees people", async () => {
-    const linked = await leaver();
-    const feature = await addFeature();
-    await approve([{ type: "feature", id: feature.id }]);
-    const fieldId = randomUUID();
-    await test.connection.insert(fields).values({
-      id: fieldId,
-      tableName: "features",
-      name: unique("Fictional Reviewer"),
-      type: "record",
-      visibility: "general",
-      linkedTable: "people",
-    });
-    await test.connection
-      .insert(fieldValues)
-      .values({ fieldId, featureId: feature.id, linkedPersonId: linked });
+  it("is listed while a feature's or activity's Record column links to them, live or drafted, to a role that sees people", async () => {
+    const [onFeature, onActivity, drafted, inNote] = await Promise.all([
+      leaver(),
+      leaver(),
+      leaver(),
+      leaver(),
+    ]);
+    const column = async (tableName: string) => {
+      const id = randomUUID();
+      await test.connection.insert(fields).values({
+        id,
+        tableName,
+        name: unique("Fictional Reviewer"),
+        type: "record",
+        visibility: "general",
+        linkedTable: "people",
+      });
+      return id;
+    };
+    const [feature, changed] = [await addFeature(), await addFeature()];
+    await approve([
+      { type: "feature", id: feature.id },
+      { type: "feature", id: changed.id },
+    ]);
+    const project = await addProject();
+    const name = unique("Fictional Activity");
+    const activity = byName(
+      (await added("activities", { name, projectId: project.id })).activities,
+      name,
+    );
+    await approve([
+      { type: "project", id: project.id },
+      { type: "activity", id: activity.id },
+    ]);
+    const ofFeatures = await column("features");
+    await test.connection.insert(fieldValues).values([
+      {
+        fieldId: ofFeatures,
+        featureId: feature.id,
+        linkedPersonId: onFeature,
+      },
+      {
+        fieldId: await column("activities"),
+        activityId: activity.id,
+        linkedPersonId: onActivity,
+      },
+    ]);
+    await test.connection.insert(drafts).values(
+      draftOf("feature", changed.id, {
+        [valueField(ofFeatures)]: { people: [drafted] },
+        // An identifier typed in a note names nobody.
+        note: `Ask ${inNote}`,
+      }),
+    );
 
-    expect(
-      await ownersFor(await test.signedIn(["features:view", "people:view"])),
-    ).toContain(linked);
-    expect(
-      await ownersFor(await test.signedIn(["features:view"])),
-    ).not.toContain(linked);
+    const listed = await ownersFor(
+      await test.signedIn(["features:view", "people:view"]),
+    );
+    expect(listed).toEqual(
+      expect.arrayContaining([onFeature, onActivity, drafted]),
+    );
+    expect(listed).not.toContain(inNote);
+    const withoutPeople = await ownersFor(
+      await test.signedIn(["features:view"]),
+    );
+    for (const id of [onFeature, onActivity, drafted])
+      expect(withoutPeople).not.toContain(id);
   });
 
-  it("leaves a rejection naming them shown to a role that doesn't see start and end dates, as the plan names them retired", async () => {
+  it("leaves a rejection naming them shown to a role that doesn't see start and end dates", async () => {
     // Given a project's draft giving it an owner, rejected
     const ownerId = await addPerson();
     const project = await addProject();
