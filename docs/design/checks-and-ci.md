@@ -61,12 +61,12 @@ flowchart TD
 
 ## Before a Pull Request
 
-While working, run `pnpm check:push`, as [Development Setup](development-setup.md#checks-and-tests) describes, or any one of its parts on its own for a quick answer. A check may wait its turn first; see [Sharing the Machine](#sharing-the-machine). This chart is part of [The Whole Path](#the-whole-path).
+While working, run `pnpm test:changed`, or `pnpm lint:md` for documentation alone, as [Development Setup](development-setup.md#checks-and-tests) describes. `pnpm check:push`, which adds the linters, is optional, since GitHub runs the full check. A check may wait its turn first; see [Sharing the Machine](#sharing-the-machine). This chart is part of [The Whole Path](#the-whole-path).
 
 ```mermaid
 flowchart TD
-    CheckPush["pnpm check:push, as The Local Check draws"]
-    CheckPush --> AffectsContainers{"Does it change the containers?"}
+    TestChanged["pnpm test:changed, or pnpm lint:md for documentation alone"]
+    TestChanged --> AffectsContainers{"Does it change the containers?"}
     AffectsContainers -- Yes --> TestContainers["pnpm test:containers"]
     AffectsContainers -- No --> FormChange{"Does it change a form's behaviour?"}
     TestContainers --> FormChange
@@ -78,11 +78,11 @@ flowchart TD
     SecurityInputs -- Yes --> Security["pnpm security, as The Security Report draws"]
     Security --> SecurityPassed{"Did it pass?"}
     SecurityPassed -- No --> Fix
-    SecurityInputs -- No --> CheckPush
-    SecurityPassed -- Yes --> CheckPush
+    SecurityInputs -- No --> TestChanged
+    SecurityPassed -- Yes --> TestChanged
     LocalPassed -- Yes --> Rebased{"Rebased onto the latest origin/main?"}
     Rebased -- No --> Rebase["git fetch origin, then rebase onto origin/main"]
-    Rebase --> CheckPush
+    Rebase --> TestChanged
     Rebased -- Yes --> Push["git push, then gh pr create for a new pull request"]
 ```
 
@@ -195,8 +195,8 @@ Other documents own what the charts only name:
 
 ```mermaid
 flowchart TD
-    Change["A change on its branch"] --> CheckPush["pnpm check:push, as The Local Check draws"]
-    CheckPush --> AffectsContainers{"Does it change the containers?"}
+    Change["A change on its branch"] --> TestChanged["pnpm test:changed, or pnpm lint:md for documentation alone"]
+    TestChanged --> AffectsContainers{"Does it change the containers?"}
     AffectsContainers -- Yes --> TestContainers["pnpm test:containers"]
     AffectsContainers -- No --> FormChange{"Does it change a form's behaviour?"}
     TestContainers --> FormChange
@@ -208,11 +208,11 @@ flowchart TD
     SecurityInputs -- Yes --> Security["pnpm security, as The Security Report draws"]
     Security --> SecurityPassed{"Did it pass?"}
     SecurityPassed -- No --> Fix
-    SecurityInputs -- No --> CheckPush
-    SecurityPassed -- Yes --> CheckPush
+    SecurityInputs -- No --> TestChanged
+    SecurityPassed -- Yes --> TestChanged
     LocalPassed -- Yes --> Rebased{"Rebased onto the latest origin/main?"}
     Rebased -- No --> Rebase["git fetch origin, then rebase onto origin/main"]
-    Rebase --> CheckPush
+    Rebase --> TestChanged
     Rebased -- Yes --> Push["git push, then gh pr create for a new pull request"]
     Push --> CheckWorkflow["The Check workflow on the pull request, as The Check Workflow draws, with CodeQL beside it"]
     CheckWorkflow --> Required{"Did Full check pass?"}
@@ -226,7 +226,7 @@ flowchart TD
 ```
 
 - **A new push to a pull request** starts a new run of the Check workflow, which cancels the pull request's older run. A run cancelled before it ends fails Full check rather than passing unchecked.
-- **A rebase** onto `main` changes the code, so the local check runs again before the push, and the push runs the Check workflow again.
+- **A rebase** onto `main` changes the code, so the tests run again before the push, and the push runs the Check workflow again.
 - **A merge** goes through the merge queue, which runs the Check workflow on the pull request rebased onto `main`, after those ahead of it, so a branch needn't be up to date, and `main` needs no run of its own.
 - **A failed group** takes its pull request out of the queue. Those behind it are rebuilt without it and checked again.
 - **The dependency cache:** `main` has no Check run of its own, so the Dependency cache workflow fills its pnpm cache each time the lockfile changes there, for pull requests and merge queue groups to restore.

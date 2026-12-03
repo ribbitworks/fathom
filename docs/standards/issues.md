@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/code-review.md"]
-last_updated: "2026-11-23"
+last_updated: "2026-12-02"
 ---
 
 # Issues
@@ -54,7 +54,7 @@ Known problems and deferred work are kept in [GitHub Issues](https://github.com/
 A set of issues in one area may be fixed as a batch, reviewed once for the whole branch rather than after each fix:
 
 - **One branch per area:** Such as `fix/releases-issues`, holding one area only and under about 1,500 added lines.
-- **Each issue:** Fixed, checked with `pnpm check:push`, as [Checks and CI](../design/checks-and-ci.md#before-a-pull-request) sets out for the checks while working, and committed on its own.
+- **Each issue:** Fixed, checked with `pnpm test:changed`, as [Checks and CI](../design/checks-and-ci.md#before-a-pull-request) sets out for the checks while working, and committed on its own.
 - **Once, for the whole branch:**
   1. The maintainer's screen check, if any screen changed, and the maintainer's approval or run of any manual test the batch adds or significantly changes
   1. One review of the whole branch, by a reviewer who didn't write it, since its commits had no review of their own

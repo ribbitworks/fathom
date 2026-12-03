@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*.ts", "**/*.tsx"]
 dependencies: ["docs/standards/core-principles.md", "docs/standards/code-review.md", "docs/standards/testing.md"]
-last_updated: "2026-11-24"
+last_updated: "2026-12-02"
 ---
 
 # TypeScript Standards
@@ -47,7 +47,7 @@ design documents, its commands in `AGENTS.md`, and its decisions in `docs/adr/`.
 - `pnpm check` runs linting, type checking and the test suites. It is the full suite, which the
   Check workflow runs on every pull request but one of documentation alone, as
   [Checks and CI](../design/checks-and-ci.md#the-check-on-github) sets out. Before the review, run
-  `pnpm check:push`.
+  `pnpm test:changed`.
 - Markdown is linted with `pnpm lint:md`.
 
 ## Code Review Criteria
