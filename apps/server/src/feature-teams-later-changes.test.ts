@@ -375,6 +375,66 @@ describe("a Feature Lead publishing over a later change", () => {
     ]);
   });
 
+  it("has someone lead from today whom a draft has leading later, though the day moves", async () => {
+    const leading = await person();
+    const team = await liveTeam({ members: [leading] });
+    await changed(team, { leadId: leading, from: later });
+    await ok(
+      await change(team, { leadId: leading }, proposer, { publish: false }),
+    );
+    await changed(team, { leadId: leading, from: "2099-06-01" });
+
+    const published = await send(proposer, "POST", "/api/unpublished/publish");
+    await approved(team);
+
+    expect(published.json()).toEqual({ total: 1, left: 0 });
+    expect(await leads(team)).toEqual([
+      expect.objectContaining({ leadId: leading, fromDate: today }),
+    ]);
+  });
+
+  it("takes a lead away from today whom a draft takes away later, though the day moves", async () => {
+    const leading = await person();
+    const team = await liveTeam({ members: [leading], leadId: leading });
+    await changed(team, { leadId: null, from: later });
+    await ok(
+      await change(team, { leadId: null }, proposer, { publish: false }),
+    );
+    await changed(team, { leadId: null, from: "2099-06-01" });
+
+    const published = await send(proposer, "POST", "/api/unpublished/publish");
+    await approved(team);
+
+    expect(published.json()).toEqual({ total: 1, left: 0 });
+    expect(await teamSeen(team)).toMatchObject({ leadId: null });
+  });
+
+  it("gives up a lead from today where a draft since has another leading later", async () => {
+    const [leading, other] = [await person(), await person()];
+    const team = await liveTeam({ members: [leading, other] });
+    await changed(team, { leadId: leading, from: later });
+    await ok(
+      await change(team, { leadId: leading }, proposer, { publish: false }),
+    );
+    await changed(team, { leadId: other, from: later });
+
+    const published = await send(proposer, "POST", "/api/unpublished/publish");
+
+    expect(published.json()).toHaveProperty("givenUp");
+    expect(await teamSeen(team)).toMatchObject({ leadId: other });
+  });
+
+  it("leaves no draft where they discard one they share, with a later lead", async () => {
+    const [leading, mine] = [await person(), await person()];
+    const team = await liveTeam({ members: [leading] });
+    await changed(team, { leadId: leading, from: later });
+    await changed(team, { add: [mine] }, proposer);
+
+    await ok(await discard(team, proposer));
+
+    expect((await teamSeen(team))?.draft).toBeUndefined();
+  });
+
   it("leaves no draft where they discard one they share", async () => {
     const [joining, mine] = [await person(), await person()];
     const team = await liveTeam({ members: [await person()] });

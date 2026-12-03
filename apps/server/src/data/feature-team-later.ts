@@ -176,35 +176,45 @@ export function overDated<Change extends TeamChange>(
 ): Change {
   const { fields, startedFrom } = change;
   const over = membersOver(change, published, live);
+  const changes = (field: string) => Object.hasOwn(startedFrom, field);
+  // Whose day it is: the new lead's, or the old one's where none replaces them.
+  const datedLead = (team: Recorded) =>
+    Object.keys(daysIn(team.leadFrom)).at(0);
+  const datesLead = datedLead(published) !== undefined;
   const isLeadOut =
-    !Object.hasOwn(startedFrom, "leadId") &&
-    Object.keys(daysIn(published.leadFrom)).length > 0 &&
+    datesLead &&
+    !changes("leadId") &&
     typeof published.leadId === "string" &&
     !over.members.includes(published.leadId);
-  // A lead its maker chose, over one the draft dates, leads from today.
+  // A lead its maker chose, over one the draft dates or that one themselves, leads from today.
   const isLeadOwn =
-    Object.hasOwn(startedFrom, "leadId") &&
-    startedFrom.leadId === published.leadId &&
-    Object.keys(daysIn(published.leadFrom)).length > 0;
-  if (!over.isAffected && !isLeadOut && !isLeadOwn) return change;
+    datesLead &&
+    (changes("leadId")
+      ? startedFrom.leadId === published.leadId
+      : datedLead(startedFrom) === datedLead(published));
   const leadId = text(live?.leadId);
+  const movesMembers = over.isAffected || isLeadOut;
+  if (!movesMembers && !isLeadOwn) return change;
   return {
     ...change,
     fields: {
       ...fields,
-      members: over.members,
-      memberFrom: over.memberFrom,
+      ...(movesMembers
+        ? { members: over.members, memberFrom: over.memberFrom }
+        : {}),
       ...(isLeadOut
-        ? {
-            leadId: over.members.includes(String(leadId)) ? leadId : null,
-          }
+        ? { leadId: over.members.includes(String(leadId)) ? leadId : null }
         : {}),
       ...(isLeadOut || isLeadOwn ? { leadFrom: undefined } : {}),
     },
     startedFrom: {
       ...startedFrom,
-      members: over.started,
-      memberFrom: published.memberFrom ?? null,
+      ...(movesMembers
+        ? {
+            members: over.started,
+            memberFrom: published.memberFrom ?? null,
+          }
+        : {}),
       ...(isLeadOut || isLeadOwn
         ? { leadId: published.leadId, leadFrom: published.leadFrom }
         : {}),
