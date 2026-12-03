@@ -210,7 +210,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   const noneShown =
     shownRecords.length === 0 && !(table.emptyRowAlone === true && !leavesOut);
   const { drawRows, totalRow, ariaRowCount } = gridRows(grid, noneShown);
-  const span = columns.length + besides.length + Number(withActions);
+  const span = columns.length + besides.length + 1;
   // Menus and choices stay shown beside their cell however the table scrolls, so they are not hidden
   // when the cell is partly out of view.
   return (
@@ -252,6 +252,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                   classes.recordTable,
                   rowControls.controlsRoom,
                   ticks === undefined ? "" : classes.tickingTable,
+                  withActions ? "" : classes.endsEmpty,
                 ].join(" ")}
                 layout="fixed"
                 style={sizes.table}
@@ -260,7 +261,12 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
               >
                 <colgroup>
                   {sizes.columns.map(({ id, key, style }) => (
-                    <col key={id} data-column={key} style={style} />
+                    <col
+                      key={id}
+                      data-placed={id}
+                      data-column={key}
+                      style={style}
+                    />
                   ))}
                 </colgroup>
                 <Table.Thead>
@@ -294,10 +300,15 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                         ),
                       ];
                     })}
-                    {withActions && (
+                    {withActions ? (
                       <Table.Th scope="col" aria-colindex={columns.length + 1}>
                         <VisuallyHidden>Actions</VisuallyHidden>
                       </Table.Th>
+                    ) : (
+                      <Table.Th
+                        aria-hidden="true"
+                        className={classes.emptyColumn}
+                      />
                     )}
                   </Table.Tr>
                 </Table.Thead>

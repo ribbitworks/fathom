@@ -4,10 +4,17 @@
 // has to spare.
 
 import type { CSSProperties } from "react";
-import { columnWidthVariable } from "./column-widths.ts";
+import { colouredChoices } from "./cell-kinds.tsx";
+import { colouredNameChars } from "./colour-swatch.tsx";
+import { columnWidthVariable, type KeptWidth } from "./column-widths.ts";
 import { kindOf, shown } from "./grid-columns.tsx";
-import { cellDraft, liveName } from "./grid-drafts.ts";
-import type { AnyColumn, Column, GridRecord } from "./record-table.ts";
+import { cellDraft, cellDraftOf, liveName } from "./grid-drafts.ts";
+import {
+  type AnyColumn,
+  type Column,
+  colourOf,
+  type GridRecord,
+} from "./record-table.ts";
 import {
   classMarkChars,
   draftBoxChars,
@@ -35,12 +42,14 @@ const headerMarksChars = 3;
 const cellSides =
   "2 * var(--table-horizontal-spacing, var(--mantine-spacing-sm))";
 
-// The longest a column's cells hold, in characters, drawn first, after the row's slot, or later. A
-// kind whose width is measured from its values counts their marks too; any other counts the words
-// alone, as its own width leaves out their marks.
+// The longest a column's cells hold, in characters, drawn first, after the row's slot, or later, with
+// their marks. A kind whose own width leaves out their marks has room for them beside it when first,
+// so counts the words alone there, and `fitting` is the longest later of those whose words its own
+// width fits, so marks never cut them short.
 export interface LongestText {
   first: number;
   later: number;
+  fitting?: number;
 }
 
 // `countsMarks` is false for a column whose characters leave its cells' marks out, which the first
@@ -53,36 +62,49 @@ export interface ColumnWidth {
   cutBy: number;
 }
 
+// How many characters a value's colours take, each a square before a name.
+function colourChars<Rec extends GridRecord>(
+  column: Column<Rec>,
+  record: Rec,
+): number {
+  if (column.colour === undefined && column.choiceColour === undefined) {
+    return 0;
+  }
+  const squares =
+    colouredChoices(column, column.value(record))?.length ??
+    Number(colourOf(column, record) !== null);
+  return squares * colouredNameChars;
+}
+
 function longestIn<Rec extends GridRecord>(
   column: Column<Rec>,
   records: readonly Rec[],
   measure: (text: string) => number,
 ): LongestText {
-  const counted = kindOf(column).measured;
-  const longest = records.reduce(
-    (most, record) => {
-      const words = measure(shown(column, valueOrStandIn(column, record)));
-      if (!counted) {
-        return {
-          first: Math.max(most.first, words),
-          later: Math.max(most.later, words),
-        };
-      }
-      const marked =
-        words +
-        classMarkChars(column.recordClass?.(record)) +
-        (column.trailingChars?.(record) ?? 0);
-      return {
-        first: Math.max(most.first, marked + draftBoxChars(record.draft)),
-        later: Math.max(
-          most.later,
-          marked + (cellDraft(record.draft, column) ? draftMarkChars : 0),
-        ),
-      };
-    },
-    { first: 0, later: 0 },
-  );
-  return { first: Math.ceil(longest.first), later: Math.ceil(longest.later) };
+  const kind = kindOf(column);
+  const ownWidth = kind.measured ? 0 : kind.width(column, 0);
+  const longest = { first: 0, later: 0, fitting: 0 };
+  for (const record of records) {
+    const words = measure(shown(column, valueOrStandIn(column, record)));
+    const marked =
+      words +
+      colourChars(column, record) +
+      classMarkChars(column.recordClass?.(record)) +
+      (column.trailingChars?.(record) ?? 0);
+    const draft = cellDraftOf(record.cellDrafts, column) ?? record.draft;
+    const later = marked + (cellDraft(draft, column) ? draftMarkChars : 0);
+    longest.first = Math.max(
+      longest.first,
+      kind.measured ? marked + draftBoxChars(record.draft) : words,
+    );
+    longest.later = Math.max(longest.later, later);
+    if (words <= ownWidth) longest.fitting = Math.max(longest.fitting, later);
+  }
+  return {
+    first: Math.ceil(longest.first),
+    later: Math.ceil(longest.later),
+    ...(kind.measured ? {} : { fitting: Math.ceil(longest.fitting) }),
+  };
 }
 
 // The longest each column's cells hold, among every record the table holds, so the widths never
@@ -114,7 +136,12 @@ export function columnWidth(
 ): ColumnWidth {
   const longest = longestText.get(column.key);
   const holds = (first ? longest?.first : longest?.later) ?? 0;
-  const fits = column.cellChars ?? kindOf(column).width(column, holds);
+  const fits =
+    column.cellChars ??
+    Math.max(
+      kindOf(column).width(column, holds),
+      first ? 0 : (longest?.fitting ?? 0),
+    );
   const cells =
     name && column.cellChars === undefined
       ? nameCellChars(fits)
@@ -139,12 +166,13 @@ export function columnWidth(
 // A column as the table places it. The first holds the row's slot, and the name column the row's
 // controls; a live copy stands beside its column.
 export interface PlacedColumn {
+  // Its own, where its live copy shares its key.
+  id: string;
   key: string;
   width: ColumnWidth;
   set: number | undefined;
   first: boolean;
   name: boolean;
-  copy?: true;
 }
 
 export function placedColumns<Rec extends GridRecord, Change>(
@@ -158,28 +186,32 @@ export function placedColumns<Rec extends GridRecord, Change>(
     longestText: ReadonlyMap<string, LongestText>;
     nameColumn: string | undefined;
     liveBeside: (column: Column<Rec, Change>) => AnyColumn | undefined;
-    setWidthOf: (key: string) => number | undefined;
+    setWidthOf: (key: string, id: string) => number | undefined;
   },
 ): PlacedColumn[] {
   return columns.flatMap((column, index) => {
     const place = { first: index === 0, name: column.key === nameColumn };
+    const { key } = column;
     const own: PlacedColumn = {
-      key: column.key,
+      id: key,
+      key,
       width: columnWidth(column, longestText, place),
-      set: setWidthOf(column.key),
+      set: setWidthOf(key, key),
       ...place,
     };
     const live = liveBeside(column);
+    const liveId = `${key}-live`;
     return live === undefined
       ? [own]
       : [
           own,
           {
-            ...own,
+            id: liveId,
+            key,
             width: columnWidth(live, longestText),
+            set: setWidthOf(key, liveId),
             first: false,
             name: false,
-            copy: true,
           },
         ];
   });
@@ -198,7 +230,10 @@ export interface RowActions {
 export function widthsKey<Rec extends GridRecord, Change>(
   columns: readonly Column<Rec, Change>[],
   liveBeside: (column: Column<Rec, Change>) => AnyColumn | undefined,
-  setWidths: Readonly<Record<string, number>> | undefined,
+  setWidths: {
+    view: Readonly<Record<string, number>> | undefined;
+    kept: readonly KeptWidth[];
+  },
   rowActions: RowActions,
 ): string {
   const read = (column: AnyColumn) => {
@@ -282,7 +317,7 @@ export function tableWidths(
   const taker = spareTaker(columns);
   const sized = [
     ...columns.map((column) => ({
-      id: column.copy ? `${column.key}-live` : column.key,
+      id: column.id,
       key: column.key,
       width: startingWidth(column, controls),
     })),

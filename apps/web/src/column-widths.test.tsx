@@ -3,15 +3,18 @@
 // Tests for the widths people set a table's columns to, from the keyboard, a column's menu or a drag
 // of its header's edge, with a made-up kind of record, gadgets.
 
+import type { Field, List } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { gridRows } from "./grid-row.tsx";
 import { RecordGrid } from "./record-grid.tsx";
 import { type View, emptyView } from "./table-view.ts";
 import { frozenPlace, startingWidths, testTheme } from "./test-support.tsx";
 import {
+  type Gadget,
   actions,
   colour,
   colours,
@@ -41,6 +44,15 @@ describe("column widths", () => {
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(room);
   }
 
+  const renamed: Field["draft"] = {
+    state: "waiting",
+    madeBy: null,
+    madeAt: null,
+    action: "changed",
+    changed: ["name", "multiple"],
+    live: { name: "Hue", multiple: true },
+  };
+
   const headerOf = (label: string) =>
     screen.getByRole("button", {
       name: (name) => name.startsWith(`${label} column`),
@@ -63,19 +75,7 @@ describe("column widths", () => {
     renderGadgets({
       gadgets: [gadget("g1")],
       view: { ...emptyView, widths: { f1: 240 } },
-      fields: [
-        {
-          ...colour,
-          draft: {
-            state: "waiting",
-            madeBy: null,
-            madeAt: null,
-            action: "changed",
-            changed: ["name", "multiple"],
-            live: { name: "Hue", multiple: true },
-          },
-        },
-      ],
+      fields: [{ ...colour, draft: renamed }],
     });
     expect(setWidths()).toEqual(["", "", "240px", "240px", ""]);
   });
@@ -258,33 +258,139 @@ describe("column widths", () => {
     ]);
   });
 
-  it("keeps a column taking the room to spare as wide as it was once a column after it is let go, or set a step wider, so no edge moves", async () => {
-    // Given a code too long for its column, which takes the room to spare, drawn a fraction of a
-    // pixel wider than a whole width
-    measuredAs(1000, 100.4);
-    const onView = vi.fn();
-    renderGadgets({
-      gadgets: [gadget("g1", { code: "C".repeat(40) })],
-      onView,
+  describe("a column that took the room to spare, once a column after it is set", () => {
+    // Wider than a width set in a view may be; every other column is 100 pixels.
+    const takerWidth = 1700.4;
+    const latest: { view: View } = { view: emptyView };
+
+    // A code too long for its column, which takes the room to spare, before Colour, in a table that
+    // keeps its own view.
+    function Table({
+      record = gadget("g1", { code: "C".repeat(40) }),
+      fields = [colour],
+      list = colours,
+    }: {
+      record?: Gadget;
+      fields?: Field[];
+      list?: List;
+    }) {
+      const [view, setView] = useState<View>(emptyView);
+      return (
+        <MantineProvider theme={testTheme}>
+          <RecordGrid
+            records={[record]}
+            table={gadgetTable()}
+            fields={fields}
+            order={[]}
+            lists={[list]}
+            canEdit
+            canEditColumns={false}
+            view={view}
+            onView={(next) => {
+              latest.view = next;
+              setView(next);
+            }}
+            actions={actions()}
+          />
+        </MantineProvider>
+      );
+    }
+    const columnOf = (key: string) =>
+      document.querySelector<HTMLElement>(`col[data-placed="${key}"]`)?.style
+        .width;
+    const drag = (label: string, by: number) => {
+      const edge = grabbable(edgeOf(label));
+      fireEvent.pointerDown(edge, { pointerId: 1, clientX: 100 });
+      fireEvent.pointerMove(edge, { pointerId: 1, clientX: 100 + by });
+      fireEvent.pointerUp(edge, { pointerId: 1 });
+    };
+
+    beforeEach(() => {
+      latest.view = emptyView;
+      measuredAs(10_000);
+      vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+        function (this: Element) {
+          const taker =
+            this instanceof HTMLElement && this.style.width === "auto";
+          return { width: taker ? takerWidth : 100, left: 0 } as DOMRect;
+        },
+      );
     });
 
-    // When the edge of Colour, after it, is dragged and let go
-    const edge = grabbable(edgeOf("Colour"));
-    fireEvent.pointerDown(edge, { pointerId: 1, clientX: 100 });
-    fireEvent.pointerMove(edge, { pointerId: 1, clientX: 80 });
-    fireEvent.pointerUp(edge, { pointerId: 1 });
+    it("keeps exactly the width it had, in the table alone, until that column's width is reset", async () => {
+      // Given Colour dragged narrower
+      render(<Table />);
+      expect(columnOf("code")).toBe("auto");
+      drag("Colour", -20);
 
-    // Then Code keeps the width it had, in whole pixels as a view keeps it, as Colour takes its own
-    expect(onView).toHaveBeenLastCalledWith(
-      expect.objectContaining({ widths: { code: 100, f1: 80 } }),
-    );
+      // Then Code keeps its width, which the view doesn't hold, through a further step too
+      expect(startingWidths()[1]).toBe(`${String(takerWidth)}px`);
+      expect(latest.view.widths).toEqual({ f1: 80 });
+      headerOf("Colour").focus();
+      await userEvent.keyboard("{Shift>}{Alt>}{ArrowRight}{/Alt}{/Shift}");
+      expect(latest.view.widths).toEqual({ f1: 96 });
+      expect(startingWidths()[1]).toBe(`${String(takerWidth)}px`);
 
-    // And so it does for Colour set a step wider
-    headerOf("Colour").focus();
-    await userEvent.keyboard("{Shift>}{Alt>}{ArrowRight}{/Alt}{/Shift}");
-    expect(onView).toHaveBeenLastCalledWith(
-      expect.objectContaining({ widths: { code: 100, f1: 116 } }),
-    );
+      // And resetting Colour alone gives Code the room again, with nothing left changed
+      await userEvent.click(await menuItem("Colour", "Reset width"));
+      expect(columnOf("code")).toBe("auto");
+      expect(screen.queryByRole("button", { name: "Clear all" })).toBeNull();
+      expect(screen.queryByRole("button", { name: "Views, changed" })).toBe(
+        null,
+      );
+    });
+
+    it("gives it the room again once Clear all puts the widths back", async () => {
+      render(<Table />);
+      drag("Colour", -20);
+      await userEvent.click(screen.getByRole("button", { name: "Clear all" }));
+      expect(columnOf("code")).toBe("auto");
+    });
+
+    it("lets it be set and reset itself, back to its start", async () => {
+      render(<Table />);
+      const start = startingWidths()[1];
+      drag("Colour", -20);
+      drag("Code", 40);
+      expect(latest.view.widths).toEqual({ f1: 80, code: 140 });
+      await userEvent.click(await menuItem("Code", "Reset width"));
+      expect(startingWidths()[1]).toBe(start);
+    });
+
+    it("leaves a live copy beside it as wide as it was", () => {
+      // Given Colour, its choices cut, with its live copy beside it, before Shade
+      const label = "A colour with a long name";
+      render(
+        <Table
+          record={gadget("g1", { values: { f1: ["c1", "c2"] } })}
+          fields={[
+            { ...colour, multiple: true, draft: renamed },
+            { ...colour, id: "f9", name: "Shade" },
+          ]}
+          list={{
+            ...colours,
+            choices: ["c1", "c2"].map((id) => ({
+              id,
+              label,
+              description: "",
+              retired: false,
+            })),
+          }}
+        />,
+      );
+      expect(columnOf("f1")).toBe("auto");
+      const [, , , liveStart] = startingWidths();
+
+      // When Shade is dragged
+      drag("Shade", -20);
+
+      // Then Colour alone keeps the width it had
+      expect(startingWidths().slice(2, 5)).toEqual([
+        `${String(takerWidth)}px`,
+        liveStart,
+        "80px",
+      ]);
+    });
   });
 
   it("keeps a dragged last column under the pointer on a table with no ⋯ column, an empty column after it taking the room", () => {

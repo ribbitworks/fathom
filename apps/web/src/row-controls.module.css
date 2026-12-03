@@ -3,8 +3,9 @@
 /* The controls over a record's Name cell: showing its details and opening its menu, shown while the
    row is pointed at or the Name cell itself has focus, so only one row shows them while another is
    pointed at, and filling a planned hire. They sit over the cell rather than beside its text, so a
-   narrow column cuts the name short instead of moving a button under it, and the text makes room
-   for them while they show. A frozen cell is placed already. */
+   narrow column cuts the name short instead of moving a button under it, and the text always leaves
+   room for them, so a name is cut at the same place whether or not they show. A frozen cell is
+   placed already. */
 
 .rowControls,
 .fillHire {
@@ -71,11 +72,7 @@ tr[data-menu-open] .rowControls,
   opacity: 1;
 }
 
-tbody:not(:has([data-menu-open])) tr:hover td:has(> .rowControls > *),
-tbody:not(:has(tr:hover, [data-menu-open]))
-  td:focus-within:has(> .rowControls > *),
-tr[data-menu-open] td:has(> .rowControls > *),
-td:has(.fillHire) {
+td:has(> .rowControls > *, .fillHire) {
   padding-right: calc(
     var(--table-horizontal-spacing, var(--mantine-spacing-sm)) +
       var(--row-controls-room, 0px) + var(--fill-hire-room, 0px)

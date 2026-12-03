@@ -25,7 +25,7 @@ import {
 import {
   besideLive,
   DraftedItem,
-  draftedItemChars,
+  draftedItemWidth,
   draftMarkChars,
   EndedBox,
   MarkedItem,
@@ -123,13 +123,13 @@ function ReleaseBar({
   const viewed = viewedDraft(draft, show);
   const removed = removedWhenApplied(viewed);
   const markRoom = mark.live
-    ? draftMarkChars
-    : draftedItemChars(draft, show, mark.heldBy);
+    ? charactersWidth(draftMarkChars)
+    : draftedItemWidth(draft, show, mark.heldBy);
   // Drawn at medium weight, with no frame of its own.
   const name = fits(
     release.name,
     px.of(days),
-    charactersWidth(markRoom + colouredNameChars),
+    markRoom + charactersWidth(colouredNameChars),
     500,
   )
     ? release.name

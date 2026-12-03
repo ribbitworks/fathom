@@ -88,7 +88,7 @@ Covered by [ROLE-01](roles-manual-test.md#role-01-only-those-who-may-see-roles-s
     - Each **Created** cell shows a date
   - **Notes:**
 
-- [ ] `1CB3` Look at the "Fathom Administrator" row.
+- [ ] `1CB3` Look at the row whose **Email address** is `fathom.administrator@fathom.test`.
   - **Expected:**
     - The name is followed by a grey "This account" box
     - The role is **Administrator**
@@ -445,7 +445,7 @@ Covered by [INSTALL-02](acceptance/acceptance-installing-fathom-manual-test.md#i
 
 **Account:** Administrator, `fathom.administrator@fathom.test`, in the first browser, the same as ACCT-15.
 
-**Preconditions:** ACCT-15 run, with the **Accounts** page open. Browser window 1,440 pixels wide.
+**Preconditions:** ACCT-15 run, with the **Accounts** page open. Browser window 1,500 pixels wide.
 
 - [ ] `C28C` Look at the **Email address** and **Roles** columns.
   - **Expected:**

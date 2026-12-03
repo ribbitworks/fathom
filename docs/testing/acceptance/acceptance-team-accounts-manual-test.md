@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-installing-fathom-manual-test.md", "docs/help/working-as-an-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-11-26"
+last_updated: "2026-12-02"
 ---
 
 # Manual Test: Acceptance, The Team's Accounts
@@ -122,7 +122,7 @@ Run the test cases in order, in about 30 minutes, straight after [Installing Fat
 **Preconditions:** TEAM-02 done. The password list open in the text editor.
 
 - [ ] `87BF` Select the **Accounts** page in the left-hand menu.
-  - **Expected:** The table lists one account, "Fathom Administrator", marked **This account**.
+  - **Expected:** The table lists one account, `install.administrator@fathom.test`, marked **This account**.
   - **Notes:**
 
 - [ ] `744C` Select **New account**.

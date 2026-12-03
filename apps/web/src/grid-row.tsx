@@ -53,6 +53,7 @@ import {
 } from "./status-mark.tsx";
 import { wasWords } from "./draft-marks.ts";
 import {
+  EmptyCell,
   FirstValue,
   newRowWords,
   NewRowWrong,
@@ -292,7 +293,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
           <Table.Th
             scope="row"
             aria-colindex={1}
-            colSpan={columns.length + besides.length + Number(withActions)}
+            colSpan={columns.length + besides.length + 1}
             aria-colspan={columns.length + Number(withActions)}
             className={
               heading.nested ? classes.recordSubgroup : classes.recordGroup
@@ -647,7 +648,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             liveCellBeside(row.record, column, columnIndex),
           ];
         })}
-        {withActions && (
+        {withActions ? (
           <Table.Td
             aria-colindex={columns.length + 1}
             className={[classes.recordCell, classes.recordActionsCell].join(
@@ -662,6 +663,8 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 rowMenuItems(row),
               )}
           </Table.Td>
+        ) : (
+          <EmptyCell />
         )}
       </Table.Tr>,
       record !== undefined &&

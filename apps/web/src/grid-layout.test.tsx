@@ -174,6 +174,87 @@ describe("frozen columns", () => {
     expect(document.querySelector('[data-side="after"]')).not.toBeNull();
   });
 
+  it("keeps the frozen columns' edge at their end once a frozen column's width is reset, though the table is no wider", () => {
+    // Given a frozen column set narrower, the table's room to spare taking what it left
+    const name = { width: 97 };
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      () => name as DOMRect,
+    );
+    const table = (view: View) => (
+      <MantineProvider theme={testTheme}>
+        <RecordGrid
+          records={[gadget("g1")]}
+          table={gadgetTable()}
+          fields={[colour]}
+          order={[]}
+          lists={[colours]}
+          canEdit
+          canEditColumns={false}
+          view={view}
+          onView={noop}
+          actions={actions()}
+        />
+      </MantineProvider>
+    );
+    const { rerender } = render(table({ ...emptyView, widths: { name: 97 } }));
+    const edge = () =>
+      screen
+        .getByRole("grid")
+        .parentElement?.parentElement?.style.getPropertyValue("--frozen-width");
+    expect(edge()).toBe("97px");
+
+    // When its width is reset
+    name.width = 237;
+    rerender(table(emptyView));
+
+    // Then the edge is after it
+    expect(edge()).toBe("237px");
+  });
+
+  it("leaves room beside names for the controls a row shows: the details button and the ⋯, or the ⋯ alone", () => {
+    const controls = (showDetails: boolean) => {
+      const { unmount } = renderGadgets({
+        gadgets: [gadget("g1")],
+        table: {
+          ...gadgetTable(),
+          ...(showDetails ? { showDetails: noop } : {}),
+        },
+      });
+      const count = screen
+        .getByRole("grid")
+        .style.getPropertyValue("--row-controls-count");
+      unmount();
+      return count;
+    };
+    expect([controls(true), controls(false)]).toEqual(["2", "1"]);
+  });
+
+  it("draws every row to the table's edge on a table with no ⋯ column, by a cell not read aloud", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <RecordGrid
+          records={[gadget("g1")]}
+          table={gadgetTable()}
+          fields={[colour]}
+          order={[]}
+          lists={[colours]}
+          canEdit={false}
+          canEditColumns={false}
+          view={emptyView}
+          onView={noop}
+          actions={actions()}
+        />
+      </MantineProvider>,
+    );
+    const columns = document.querySelectorAll("col").length;
+    const rows = [...document.querySelectorAll("tr")];
+    expect(rows.length).toBeGreaterThan(1);
+    for (const row of rows) {
+      expect(row.children).toHaveLength(columns);
+      expect(row.lastElementChild?.getAttribute("aria-hidden")).toBe("true");
+    }
+  });
+
   describe("fades at an edge with more columns beyond it", () => {
     const scrolledTo = (
       scroll: HTMLElement,

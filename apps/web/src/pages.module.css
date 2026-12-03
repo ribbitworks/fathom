@@ -337,7 +337,8 @@ select.cellInput {
   border-end-start-radius: var(--paper-radius);
 }
 
-.tableScroll tbody tr:last-child > td:last-child {
+.tableScroll tbody tr:last-child > td:last-child,
+.endsEmpty tbody tr:last-child > td:nth-last-child(2) {
   border-end-end-radius: var(--paper-radius);
 }
 
@@ -446,6 +447,13 @@ select.cellInput {
 
 .recordTable .frozen[data-with-column-border] {
   border-inline-end: none;
+}
+
+/* Mantine draws a header cell's line before it, half a pixel into the cell before, which a frozen
+   one would cover only at some widths. */
+.recordTable .frozen + [data-with-column-border]::before,
+.endsEmpty .emptyColumn::before {
+  content: none;
 }
 
 .recordHeadButton {
@@ -1030,6 +1038,26 @@ th.liveColumn {
   text-overflow: clip;
   /* At the row's end, where the column takes the table's room to spare. */
   text-align: end;
+}
+
+/* The cell after a row's last in a table with no ⋯ column, taking the room to spare, so the row is
+   drawn to the table's edge. The line after the last column is this cell's, so none shows beside the
+   table's own edge where there is no room to spare. */
+.recordTable .emptyColumn {
+  padding: 0;
+}
+
+.endsEmpty [data-with-column-border]:nth-last-child(2) {
+  border-inline-end: none;
+}
+
+.endsEmpty .emptyColumn[data-with-column-border] {
+  background-image: linear-gradient(
+    var(--table-border-color),
+    var(--table-border-color)
+  );
+  background-repeat: no-repeat;
+  background-size: var(--record-row-line-width) 100%;
 }
 
 /* Frozen columns stay on the left while the rest scroll sideways under them, so each frozen cell
