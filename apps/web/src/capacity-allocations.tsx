@@ -469,8 +469,9 @@ export function CapacityAllocations({
       ?.name;
   // Once the allocation shown is gone, such as when its draft adding it is discarded, its details
   // close, replacing the address, rather than coming back should it be added again, and focus goes
-  // back where they were opened from.
-  const gone = showing !== undefined && allocations !== undefined && !shownName;
+  // back where they were opened from. Only once the grid's rows are read too, since the allocations
+  // may be read already, as when the Drafts page links to one.
+  const gone = showing !== undefined && sources !== undefined && !shownName;
   const goneBack = gone ? showing.focusBack : undefined;
   useEffect(() => {
     if (!gone) return;

@@ -24,7 +24,13 @@ import {
   plan,
   teamId,
 } from "./test-projects-page.tsx";
-import { bodyOf, gridNow, recordCell } from "./test-support.tsx";
+import {
+  bodyOf,
+  fictionalTeamMonths,
+  gridNow,
+  monthsUrl,
+  recordCell,
+} from "./test-support.tsx";
 
 // Casey's allocated work in the fictional allocations, as the plan lists it.
 const checkout = {
@@ -119,6 +125,7 @@ const open = (
     answer = allocations,
     saved = () => Response.json({ changeSetId: crypto.randomUUID() }),
     search = "",
+    months = () => Response.json(fictionalTeamMonths),
     projects = () =>
       Response.json(
         plan({
@@ -132,6 +139,8 @@ const open = (
     search?: string;
     // The plan's work to allocate to, as the server answers it.
     projects?: () => Response | Promise<Response>;
+    // People's months, as the server answers them.
+    months?: () => Response | Promise<Response>;
   } = {},
 ) =>
   openAllocations(search, {
@@ -139,6 +148,7 @@ const open = (
     allocationsAnswer: () => Response.json(answer),
     more: {
       "GET /api/projects": projects,
+      [monthsUrl]: months,
       "GET /api/projects/choices": choices,
       "GET /api/release-streams": noStreams,
       "GET /api/unpublished": () => Response.json({ changes: [] }),
@@ -732,6 +742,19 @@ describe("An allocation's details", () => {
 
     it("opens from an address naming it", async () => {
       open(allocates, { search: "?open=a-1" });
+      expect(await screen.findByRole("region", { name: details })).toBeTruthy();
+    });
+
+    it("opens from an address naming it though people's months arrive after the allocations, as from the Drafts page", async () => {
+      open(allocates, {
+        search: "?open=a-1",
+        months: () =>
+          new Promise((done) => {
+            setTimeout(() => {
+              done(Response.json(fictionalTeamMonths));
+            }, 200);
+          }),
+      });
       expect(await screen.findByRole("region", { name: details })).toBeTruthy();
     });
 
