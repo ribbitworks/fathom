@@ -1,20 +1,9 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 
-# Manages the development database, a PostgreSQL container built from Fathom's own image and
-# reachable only from this machine. Run 'pnpm dev:setup' first to create its secrets.
+# Manages the development database, a PostgreSQL container built from Fathom's own image and reachable
+# only from this machine. Run 'pnpm dev:setup' first to create its secrets.
 # Usage: scripts/dev-db.sh up | down | migrate | reset | seed | unseed | reseed | seed-accounts
-#   up       build and start the database, and wait until it is ready
-#   down     stop the database, keeping its data
-#   migrate  apply the reviewed migrations as the migration role
-#   reset    delete the database and its data, then start it and apply the migrations again
-#   seed     start the database, apply the migrations, and add the fictional data, unless it is there,
-#            with an account for each persona, sharing the password it prints
-#   unseed   remove the fictional data, keeping anything added by hand, and deactivate the accounts
-#   reseed   unseed, then seed
-#   seed-accounts  add only the account for each persona, with no fictional data, sharing the
-#            password it prints
-# Set FATHOM_DEV_SHOW_PASSWORD=false to print where the password is kept instead of the password.
 
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -31,7 +20,14 @@ start_database() {
     [ -s ".dev/secrets/$name" ] || fail "Development secrets are missing; run 'pnpm dev:setup' first"
   done
   info "Building and starting the development database"
-  "${compose[@]}" up --build --detach --wait
+  # Built on its own, so the logs read below are never an earlier container's.
+  "${compose[@]}" build
+  if "${compose[@]}" up --detach --wait; then return; fi
+  # What the image logs when it finds another major version's data, whose advice doesn't fit here.
+  if "${compose[@]}" logs postgres 2>&1 | grep -F "there appears to be PostgreSQL data in" >/dev/null; then
+    fail "The development database was made with another PostgreSQL version; run 'pnpm dev:reset' to delete it and make a new one"
+  fi
+  fail "The development database did not start"
 }
 
 apply_migrations() {
