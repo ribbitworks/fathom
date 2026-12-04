@@ -81,6 +81,15 @@ describe("container hardening", () => {
           assert.ok(Number(service.pids_limit) > 0, "pids_limit must be set");
         });
 
+        it("caps its logs by size and number of files", () => {
+          assert.equal(service.logging?.driver, "json-file");
+          assert.match(
+            String(service.logging.options["max-size"]),
+            /^\d+[kmg]$/,
+          );
+          assert.ok(Number(service.logging.options["max-file"]) > 0);
+        });
+
         it("is not privileged and does not share the host's network", () => {
           assert.notEqual(service.privileged, true);
           assert.notEqual(service.network_mode, "host");

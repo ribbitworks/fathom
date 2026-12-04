@@ -1,6 +1,6 @@
 # Fathom: Security Plan
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 How Fathom guards against threats as it ships: its code, its container images and its Compose configuration. The machine, network, certificates, secrets and backups around it come from whoever runs it, as [Securing Your Environment](../operations/securing-your-environment.md) sets out. [How Data Is Safeguarded](../privacy/data-protection.md) covers who sees which data, and the [Security Policy](../../SECURITY.md) how to report a vulnerability.
 
@@ -111,7 +111,7 @@ flowchart LR
   - exports holding Personal or Confidential data, naming the table and its classified columns, or for a private page only the classes and how many columns hold each.
 - **Telling accounts apart:** Entries are kept by account, not by name, and show each account's email address beside its name. Whose details changed is shown only to readers who may see people; others see that a change was made, and by whom.
 - **Worth checking:** Accounts created, changes to an account's roles, changes to a role, deactivations, password resets, users' changes to their own name, changes to the password settings and moves between classes are marked worth checking. Reactivating an account isn't, since deactivating it was, nor is an export, as viewing Personal details isn't.
-- **Requests:** Requests are logged by method, path and network address.
+- **Requests:** Requests are logged by method, path and network address, unless whoever runs Fathom sets `FATHOM_LOG_LEVEL` below `info`. Accepted: at `warn` or `error`, there's no record of requests to investigate.
 
 ### Information Disclosure
 
@@ -195,7 +195,7 @@ flowchart LR
   - **Changing a password:** each address may guess a current password 3 times in 10 seconds, and each user may have a new one checked for being easy to guess 20 times a minute, since that check takes the server a while.
   - **Development mode:** `pnpm dev` raises the limits to 3,000 requests and 100 sign-ins a minute, since every browser tab and UI test reaches the development server from one address, through Vite. These higher limits are for development and the UI tests only.
   - **Kept from production:** The server refuses to start with them when it serves the built front end, sits behind the proxy, or runs with `NODE_ENV` set to `production`, as the application image sets it, so a production server can't pick them up. A test proves each.
-- **Resource exhaustion:** Every container has memory and process limits. Accepted: there are no processor limits.
+- **Resource exhaustion:** Every container has memory and process limits, and Docker keeps only its latest logs, so they can't fill the host's disk. Accepted: there are no processor limits.
 - **Locking out administrators:** At least one active account can always administer accounts.
 
 ### Elevation of Privilege

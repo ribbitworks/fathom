@@ -22,7 +22,7 @@ import { createAuth } from "./data/auth.ts";
 import { savedAtSameMoment } from "./data/changes.ts";
 import { RequestError } from "./errors.ts";
 import type { DataAccess } from "./data/index.ts";
-import { loggerOptions, type LogStream } from "./logging.ts";
+import { type LogLevel, loggerOptions, type LogStream } from "./logging.ts";
 import type { Actor } from "./access.ts";
 import { createAccountAdministration } from "./data/accounts.ts";
 import { createRoleAdministration } from "./data/role-administration.ts";
@@ -82,6 +82,7 @@ export interface AppOptions {
   tls: TlsConfig;
   // Tests pass their own stream to read the logs.
   logStream: LogStream;
+  logLevel?: LogLevel | undefined;
   // The folder holding the built front end; without it, only the API is served.
   webRoot?: string | undefined;
   limits?: RequestLimits;
@@ -92,7 +93,7 @@ function createFastify(options: AppOptions) {
     return Fastify({
       https: { cert: options.tls.cert, key: options.tls.key },
       requestTimeout: requestTimeoutMilliseconds,
-      logger: loggerOptions(options.logStream),
+      logger: loggerOptions(options.logStream, options.logLevel),
       // A plain answer, like other bad requests, without echoing the URL.
       frameworkErrors: (_error, _request, reply: FastifyReply) => {
         void reply

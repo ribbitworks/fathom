@@ -244,6 +244,28 @@ describe("reaching Fathom", () => {
   });
 });
 
+describe("logs", () => {
+  it("are capped for every container, so they can't fill the host's disk", () => {
+    const containers = compose("ps", "--all", "--quiet")
+      .split("\n")
+      .filter((line) => line.length > 0);
+    assert.ok(containers.length > 0);
+    for (const container of containers) {
+      const logConfig = JSON.parse(
+        execFileSync(
+          "docker",
+          ["inspect", "--format", "{{json .HostConfig.LogConfig}}", container],
+          { encoding: "utf8" },
+        ),
+      );
+      // Docker adds the daemon's own default options for the same driver, so only these are checked.
+      assert.equal(logConfig.Type, "json-file");
+      assert.equal(logConfig.Config["max-size"], "20m");
+      assert.equal(logConfig.Config["max-file"], "5");
+    }
+  });
+});
+
 describe("the application's image", () => {
   it("holds the server's code but no file only the tests use", () => {
     // Every file under /app but node_modules, listed by Node, since the image has no shell.

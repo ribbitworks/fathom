@@ -13,6 +13,12 @@ x-hardening: &hardening
   cap_drop:
     - ALL
   restart: unless-stopped
+  # Docker keeps each container's logs on the host, so each is capped to stop them filling its disk.
+  logging:
+    driver: json-file
+    options:
+      max-size: ${FATHOM_LOG_MAX_SIZE:-20m}
+      max-file: ${FATHOM_LOG_MAX_FILES:-5}
 
 # A server runs a release's images, which are for linux/amd64; a development machine builds its own.
 x-platform: &platform ${FATHOM_PLATFORM:-linux/amd64}
@@ -72,6 +78,7 @@ services:
       FATHOM_DB_NAME: fathom
       FATHOM_DB_USER: fathom_app
       FATHOM_DB_PASSWORD_FILE: /run/secrets/fathom_app_password
+      FATHOM_LOG_LEVEL: ${FATHOM_LOG_LEVEL:-info}
     secrets:
       - fathom_tls_cert
       - fathom_tls_key

@@ -1,6 +1,6 @@
 # Fathom: Securing Your Environment
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 What Fathom can't secure for itself, and recommendations for securing it. The [Security Plan](../security/security-plan.md) covers what it does; everything below is up to whoever runs it. Settings named here are in `deploy/compose.env.example`, and [Installing Fathom](installing-fathom.md) sets out the installation itself.
 
@@ -63,5 +63,7 @@ On Windows Server, run Fathom in a Linux virtual machine instead, and secure it 
 ## What Leaves Fathom
 
 - **Exports:** A file exported from Fathom leaves its protection. The browser has an export of Personal or Confidential data recorded, with who exported it and which columns (for a private page, only how many), but a changed browser or a script can skip that.
-- **Logs:** Fathom's logs hold each request's network address. Keep them only as long as needed.
+- **Logs:** Fathom's logs hold each request's network address. Keep them only as long as needed: Docker keeps about 100 MB for each container unless [set otherwise](installing-fathom.md#stopping-and-updating), and anything that copies them elsewhere keeps them longer.
+  - **Fewer addresses:** setting `FATHOM_LOG_LEVEL` to `warn` keeps addresses out of the logs, but leaves no record of requests to investigate.
+  - **Sending logs elsewhere:** Fathom's Compose file has Docker write each container's logs to files on the host, whatever the host's own default. To send them elsewhere, such as to the system journal, add a Compose override file that sets each service's `logging`.
 - **Links:** A page's address holds what was searched for, so it stays in browser history and in any link that is shared.

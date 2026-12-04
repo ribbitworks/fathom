@@ -30,6 +30,7 @@ import {
   serveCommand,
   startServer,
 } from "./server.ts";
+import { defaultLogLevel, type LogLevel } from "./logging.ts";
 
 // How long a test waits for something to happen, so a busy computer does not fail it.
 const waitLimit = { timeout: 10_000 };
@@ -51,6 +52,7 @@ function configFor(port = 0): ServerConfig {
     tls: certificate,
     webRoot: undefined,
     limits: productionLimits,
+    logLevel: defaultLogLevel,
     database: database.app,
   };
 }
@@ -125,6 +127,24 @@ describe("server", () => {
     } finally {
       await server.close();
     }
+  });
+
+  it("logs each request at info, and leaves requests out at warn", async () => {
+    const requestsLoggedAt = async (logLevel: LogLevel) => {
+      const lines: string[] = [];
+      const server = await startServer(
+        { ...configFor(), logLevel },
+        { write: (line) => lines.push(line) },
+      );
+      try {
+        await httpsGet(`${server.url}/api/session`, certificate.cert);
+      } finally {
+        await server.close();
+      }
+      return lines.join("").includes('"path":"/api/session"');
+    };
+    expect(await requestsLoggedAt("info")).toBe(true);
+    expect(await requestsLoggedAt("warn")).toBe(false);
   });
 
   it("serves the built front end from its folder", async () => {

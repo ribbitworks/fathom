@@ -65,6 +65,7 @@ describe("server configuration", () => {
       tls: { cert: "fictional certificate", key: "fictional key" },
       webRoot: undefined,
       limits: { requestsPerMinute: 1500, signInsPerMinute: 5 },
+      logLevel: "info",
       database: {
         host: "localhost",
         port: 5432,
@@ -210,6 +211,20 @@ describe("server configuration", () => {
       ).toThrow(
         /^Invalid server configuration: FATHOM_DEV_SIGN_INS_PER_MINUTE$/,
       );
+    }
+  });
+
+  it("logs at the level set", () => {
+    expect(
+      loadServerConfig(environment({ FATHOM_LOG_LEVEL: "warn" })).logLevel,
+    ).toBe("warn");
+  });
+
+  it("refuses a log level other than error, warn or info", () => {
+    for (const level of ["debug", "trace", "silent", "loud", ""]) {
+      expect(() =>
+        loadServerConfig(environment({ FATHOM_LOG_LEVEL: level })),
+      ).toThrow(/^Invalid server configuration: FATHOM_LOG_LEVEL$/);
     }
   });
 
