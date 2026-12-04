@@ -78,6 +78,7 @@ export async function startServer(
       tls: config.tls,
       webRoot: config.webRoot,
       logStream,
+      logLevel: config.logLevel,
       limits: config.limits,
     });
     let url: string;

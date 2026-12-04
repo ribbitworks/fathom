@@ -7,6 +7,7 @@ import { type DatabaseConfig, loadDatabaseConfig } from "@fathom/db";
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { z } from "zod";
+import { defaultLogLevel, type LogLevel, logLevels } from "./logging.ts";
 
 const authEnvironmentSchema = z.object({
   // The address users reach Fathom at, such as https://fathom.example.internal. Sign-in accepts
@@ -25,6 +26,7 @@ const environmentSchema = z.object({
   FATHOM_TLS_KEY_FILE: z.string().min(1),
   // An absolute path, unset in development mode, where Vite's development server serves the front end.
   FATHOM_WEB_ROOT: z.string().refine(isAbsolute).optional(),
+  FATHOM_LOG_LEVEL: z.enum(logLevels).default(defaultLogLevel),
 });
 
 // Every browser tab and UI test reaches the development server from one address, through Vite, so
@@ -74,6 +76,7 @@ export interface ServerConfig {
   // Unset in development mode.
   webRoot: string | undefined;
   limits: RequestLimits;
+  logLevel: LogLevel;
   database: DatabaseConfig;
 }
 
@@ -164,6 +167,7 @@ export function loadServerConfig(
     },
     webRoot,
     limits: loadLimits(environment, settings),
+    logLevel: settings.FATHOM_LOG_LEVEL,
     database: loadDatabaseConfig(environment),
   };
 }

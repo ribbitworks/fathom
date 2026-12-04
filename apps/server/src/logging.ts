@@ -6,6 +6,12 @@
 
 import type { FastifyRequest } from "fastify";
 
+// The levels whoever runs Fathom may choose. What each logs is tested to leave out personal data
+// beyond the client's address down to info only, so the busier levels aren't offered.
+export const logLevels = ["error", "warn", "info"] as const;
+export type LogLevel = (typeof logLevels)[number];
+export const defaultLogLevel: LogLevel = "info";
+
 // Where logs are written: anything that accepts each log line.
 export interface LogStream {
   write(line: string): void;
@@ -82,9 +88,12 @@ function withMessage(
   method.apply(this, args);
 }
 
-export function loggerOptions(stream: LogStream) {
+export function loggerOptions(
+  stream: LogStream,
+  level: LogLevel = defaultLogLevel,
+) {
   return {
-    level: "info",
+    level,
     stream,
     // Only the process id; the machine's name can include its owner's name.
     base: { pid: process.pid },

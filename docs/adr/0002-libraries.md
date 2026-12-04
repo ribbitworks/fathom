@@ -19,6 +19,7 @@
   - 2026-11-26, to ship github-slugger in the browser, where the Overview links to Help pages' headings by their anchors
   - 2026-11-27, to add jscpd, which fails a change that copies a block of code
   - 2026-12-01, to bring Renovate's minor and patch updates once a month, in one pull request, after 14 days, and its major updates after 30 days, once approved on the dependency dashboard, with the container images' and Node.js's patch and digest updates at once
+  - 2026-12-04, to let whoever runs Fathom log less than every request
 
 ## Context
 
@@ -78,7 +79,7 @@ Which component provides each security mitigation:
 - **Cross-site request forgery:** Better Auth checks the request origin on its own routes, and Fathom applies the same origin check to every other request that changes data.
 - **Rate limiting:** Better Auth limits sign-in attempts, with its limits stored in the database and enabled in every environment. @fastify/rate-limit limits all other requests.
 - **Security headers:** @fastify/helmet.
-- **Logs:** Pino redacts known sensitive fields, and database errors are logged by type and code, without their details. Personal data is never passed to the logger, and request logging leaves out query strings. The one exception is each request's client address, which is logged to investigate security problems.
+- **Logs:** Pino redacts known sensitive fields, and database errors are logged by type and code, without their details. Personal data is never passed to the logger, and request logging leaves out query strings. The one exception is each request's client address, which is logged to investigate security problems, at the default log level, `info`.
 
 Better Auth settings Fathom's security relies on:
 

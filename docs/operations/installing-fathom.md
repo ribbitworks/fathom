@@ -91,5 +91,7 @@ These steps install Fathom in `/srv/fathom`. To use another folder, put its path
 ## Stopping and Updating
 
 - **Stopping:** `docker compose down` stops Fathom and keeps its data in the `fathom_postgres-data` volume. `docker compose up --detach --no-build --wait` starts it again.
+- **Logs:** `docker compose logs app` shows the application's log, which records each request. Docker keeps a few files of each container's log and deletes the oldest; `FATHOM_LOG_LEVEL`, `FATHOM_LOG_MAX_SIZE` and `FATHOM_LOG_MAX_FILES` in `.env` set how much, as their comments describe.
+  - **Changing them:** run `docker compose up --detach --no-build --wait` again, which recreates the containers changed and deletes their logs.
 - **Updating:** download the new release's `compose.yaml` as above, and its settings to a new file, such as `compose.env.example`, to compare with `.env` for any new setting. Set `FATHOM_IMAGE_TAG` in `.env` to the same release, then pull and start as above; migrations run before the application starts.
 - **After installing:** secure the host, the network, backups and accounts as [Securing Your Environment](securing-your-environment.md) sets out, starting with giving the Administrator role to a named person. Set up [encrypted backups](backing-up-fathom.md) before real data goes in.

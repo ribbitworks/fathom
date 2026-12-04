@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Checks the production Compose file's settings: the example lists each it reads, a server runs a
-// release's published images, the application runs behind the proxy with no development settings,
-// and the networks keep the database apart. 'pnpm test:containers' tests the running containers.
+// release's published images, the log limits can be changed, the application runs behind the proxy
+// with no development settings, and the networks keep the database apart. 'pnpm test:containers' tests the running containers.
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -127,6 +127,32 @@ describe("Compose settings", () => {
       postgres: "fathom-postgres:latest",
       proxy: "fathom-proxy:latest",
     });
+  });
+
+  it("caps each service's logs at 5 files of 20m unless told otherwise", () => {
+    const logOptionsWith = (settings) => [
+      ...new Set(
+        Object.values(configWith(settings).services).map((service) =>
+          JSON.stringify(service.logging.options),
+        ),
+      ),
+    ];
+    assert.deepEqual(logOptionsWith({}), [
+      JSON.stringify({ "max-file": "5", "max-size": "20m" }),
+    ]);
+    assert.deepEqual(
+      logOptionsWith({ FATHOM_LOG_MAX_SIZE: "5m", FATHOM_LOG_MAX_FILES: "3" }),
+      [JSON.stringify({ "max-file": "3", "max-size": "5m" })],
+    );
+  });
+
+  it("passes the server's log level through, info unless told otherwise", () => {
+    assert.equal(services.app.environment.FATHOM_LOG_LEVEL, "info");
+    assert.equal(
+      configWith({ FATHOM_LOG_LEVEL: "warn" }).services.app.environment
+        .FATHOM_LOG_LEVEL,
+      "warn",
+    );
   });
 
   // The server refuses the development limits behind the proxy or serving the built front end.
