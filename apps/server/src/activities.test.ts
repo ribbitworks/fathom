@@ -10,10 +10,10 @@ import {
   cyclePatterns,
   drafts,
   featureTeams,
-  people,
   releases,
   releaseStreams,
   privateChanges,
+  insertPeople,
 } from "@fathom/db";
 import { eq } from "drizzle-orm";
 import type {
@@ -112,12 +112,14 @@ async function liveRelease(): Promise<string> {
 
 async function addPerson(): Promise<string> {
   const personId = randomUUID();
-  await test.connection.insert(people).values({
-    id: personId,
-    preferredName: unique("Fictional Person"),
-    employeeId: unique("ACT"),
-    positionId: testPosition,
-  });
+  await insertPeople(test.connection, [
+    {
+      id: personId,
+      preferredName: unique("Fictional Person"),
+      employeeId: unique("ACT"),
+      positionId: testPosition,
+    },
+  ]);
   return personId;
 }
 

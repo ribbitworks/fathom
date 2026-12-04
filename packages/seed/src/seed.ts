@@ -10,10 +10,12 @@ import {
   createPool,
   type Database,
   databaseCodes,
+  datedValues,
   describeError,
   featureTeams,
   fields,
   fieldValues,
+  firstDatedValues,
   listItems,
   lists,
   hasDatabaseCode,
@@ -197,6 +199,7 @@ export async function seed(
         .onConflictDoNothing({ target: people.id })
         .returning({ id: people.id });
       if (inserted.length === 0) continue;
+      await transaction.insert(datedValues).values(firstDatedValues(person));
       newPeople.add(person.id);
       const chosen = Object.entries(values).flatMap(([fieldId, choiceIds]) =>
         choiceIds.map((choiceId) => ({

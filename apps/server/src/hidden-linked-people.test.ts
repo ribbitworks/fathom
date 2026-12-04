@@ -3,11 +3,11 @@
 // Access control tests for people not yet started, or who have left, whom a Record column links to: a
 // role that can't see start and end dates is told of them nowhere, and keeps the links it can't see.
 
+import { keepDatedDetails } from "./data/dated-values.ts";
 import {
   drafts,
   fields,
   listItems,
-  people,
   recordChanges,
   valueField,
 } from "@fathom/db";
@@ -548,10 +548,11 @@ describe("someone a role doesn't see on People, linked by a Record column", () =
     const name = unique("Fictional Starter");
     const manager = await dated(name, { startDate: "2999-01-01" });
     const manages = (isManager: boolean) =>
-      test.connection
-        .update(people)
-        .set({ isManager })
-        .where(eq(people.id, manager));
+      keepDatedDetails(
+        test.connection,
+        [{ personId: manager, isManager }],
+        null,
+      );
     const editor = await user(hireEditor);
     const planner = await user(generalApprover);
     const [drafted, undone, filled] = [

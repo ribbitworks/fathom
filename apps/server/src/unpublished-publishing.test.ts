@@ -4,7 +4,7 @@
 // of their own: all at once or those chosen, as the role in use, checking again that every draft
 // still fits the data.
 
-import { drafts, fields, listItems, lists, people } from "@fathom/db";
+import { drafts, fields, listItems, lists, insertPeople } from "@fathom/db";
 import {
   type Choice,
   type Field,
@@ -487,11 +487,13 @@ describe("publishing and discarding", () => {
           },
         ],
       });
-      await test.connection.insert(people).values({
-        preferredName: "Fictional Other",
-        employeeId,
-        positionId: testPosition,
-      });
+      await insertPeople(test.connection, [
+        {
+          preferredName: "Fictional Other",
+          employeeId,
+          positionId: testPosition,
+        },
+      ]);
     }, "Fictional Clash: Someone already has that ID");
 
     const listName = unique("Fictional Clash List");

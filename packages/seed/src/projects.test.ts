@@ -16,10 +16,10 @@ import {
   listItems,
   lists,
   milestones,
-  people,
   projects,
   proposals,
   features,
+  insertPeople,
 } from "@fathom/db";
 import { startTestDatabase, type TestDatabase } from "@fathom/test-utils";
 import { eq, isNotNull, isNull } from "drizzle-orm";
@@ -68,12 +68,14 @@ beforeAll(async () => {
       name: `Fictional Team ${String(place)}`,
     })),
   );
-  await connection.insert(people).values({
-    id: owner,
-    preferredName: "Fictional Owner",
-    employeeId: "FO-1",
-    positionId: String(position?.id),
-  });
+  await insertPeople(connection, [
+    {
+      id: owner,
+      preferredName: "Fictional Owner",
+      employeeId: "FO-1",
+      positionId: String(position?.id),
+    },
+  ]);
 });
 
 afterEach(async () => {

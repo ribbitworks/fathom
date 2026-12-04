@@ -10,8 +10,10 @@ import {
   plannedHires,
   privateChanges,
   type Reader,
+  managerMarkOn,
 } from "@fathom/db";
 import { changesHiringPlan } from "@fathom/shared";
+import { readToday } from "./today.ts";
 import { and, eq, inArray, isNull, notInArray, or, sql } from "drizzle-orm";
 import { type Actor } from "../access.ts";
 import { BadRequestError, ConflictError, ForbiddenError } from "../errors.ts";
@@ -308,7 +310,12 @@ export async function requirePersonManager(
   managerId: string,
   editor: string,
 ): Promise<void> {
-  const managers = await readManagers(transaction, [managerId], editor);
+  const managers = await readManagers(
+    transaction,
+    [managerId],
+    editor,
+    await readToday(transaction),
+  );
   if (!managers.has(managerId)) throw new ConflictError(chooseManager);
 }
 
@@ -329,9 +336,14 @@ export async function checkFillManager(
 ): Promise<void> {
   const editor = actor.user.id;
   await refuseHireBeingFilled(transaction, managerId, editor);
-  const manager = (await readManagers(transaction, [managerId], editor)).get(
-    managerId,
-  );
+  const manager = (
+    await readManagers(
+      transaction,
+      [managerId],
+      editor,
+      await readToday(transaction),
+    )
+  ).get(managerId);
   if (manager === undefined || manager.removing) {
     throw new BadRequestError(chooseManager);
   }
@@ -374,12 +386,16 @@ export async function refuseUnmarked(
   reader: Reader,
   managerId: string,
   refused: (message: string) => Error,
-  { viewer, seesPositions }: { viewer: Actor; seesPositions: boolean },
+  {
+    viewer,
+    seesPositions,
+    today,
+  }: { viewer: Actor; seesPositions: boolean; today: string },
 ): Promise<void> {
   const [manager] = await reader
     .select({
       preferredName: people.preferredName,
-      isManager: people.isManager,
+      isManager: managerMarkOn(people.id, today),
     })
     .from(people)
     .where(eq(people.id, managerId));

@@ -23,6 +23,8 @@ import {
   reportingLines,
   teams,
   users,
+  insertPeople,
+  datedValues,
 } from "@fathom/db";
 import { fictionalOrganization } from "@fathom/fixtures";
 import { builtInColumnOrder, noteProblem } from "@fathom/shared";
@@ -70,8 +72,8 @@ describe("seeding", () => {
     ]);
     const positioned = await connection
       .select({ total: count() })
-      .from(people)
-      .innerJoin(listItems, eq(listItems.id, people.positionId))
+      .from(datedValues)
+      .innerJoin(listItems, eq(listItems.id, datedValues.choiceId))
       .innerJoin(lists, eq(lists.id, listItems.listId))
       .where(eq(lists.builtIn, "positions"));
     expect(positioned[0]?.total).toBe(20);
@@ -367,12 +369,14 @@ describe("seeding", () => {
     const [line] = organization.reportingLines;
     const managerId = String(line?.managerId);
     const handId = "00000000-0000-4000-8000-000000000002";
-    await connection.insert(people).values({
-      id: handId,
-      preferredName: "Fictional Hand Report",
-      employeeId: "H-2",
-      positionId: handPosition,
-    });
+    await insertPeople(connection, [
+      {
+        id: handId,
+        preferredName: "Fictional Hand Report",
+        employeeId: "H-2",
+        positionId: handPosition,
+      },
+    ]);
     await connection
       .insert(reportingLines)
       .values({ personId: handId, managerId, fromDate: "2026-01-01" });
@@ -399,12 +403,14 @@ describe("seeding", () => {
     const fillerId = "00000000-0000-4000-8000-000000000003";
     const hire = organization.hires.find(({ filledBy }) => filledBy === null);
     await seedHires(connection, organization);
-    await connection.insert(people).values({
-      id: fillerId,
-      preferredName: "Fictional Hire Filler",
-      employeeId: "H-3",
-      positionId: handPosition,
-    });
+    await insertPeople(connection, [
+      {
+        id: fillerId,
+        preferredName: "Fictional Hire Filler",
+        employeeId: "H-3",
+        positionId: handPosition,
+      },
+    ]);
     await connection
       .insert(reportingLines)
       .values({ personId: fillerId, managerId, fromDate: "2026-01-01" });
@@ -628,12 +634,14 @@ describe("seeding", () => {
   it("removes only what seeding added, keeping a column and list that people added by hand use", async () => {
     const [site] = organization.columns;
     const [sites, levels] = organization.lists;
-    await connection.insert(people).values({
-      id: "00000000-0000-4000-8000-000000000001",
-      preferredName: "Fictional Hand Entry",
-      employeeId: "H-1",
-      positionId: handPosition,
-    });
+    await insertPeople(connection, [
+      {
+        id: "00000000-0000-4000-8000-000000000001",
+        preferredName: "Fictional Hand Entry",
+        employeeId: "H-1",
+        positionId: handPosition,
+      },
+    ]);
     await connection.insert(fieldValues).values({
       fieldId: String(site?.id),
       personId: "00000000-0000-4000-8000-000000000001",

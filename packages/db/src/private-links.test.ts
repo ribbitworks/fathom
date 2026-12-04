@@ -4,14 +4,16 @@
 
 import { randomUUID } from "node:crypto";
 import { startTestDatabase, type TestDatabase } from "@fathom/test-utils";
-import { sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDatabase, createPool, type Database } from "./client.ts";
+import { insertPeople } from "./people-added.ts";
 import { removePrivateLinks } from "./private-links.ts";
 import {
   fields,
   fieldValues,
-  people,
+  listItems,
+  lists,
   privatePages,
   privateRows,
   users,
@@ -34,12 +36,20 @@ afterAll(async () => {
 
 async function addPerson(): Promise<string> {
   const id = randomUUID();
-  await connection.insert(people).values({
-    id,
-    preferredName: "Fictional Person",
-    employeeId: `E-${id}`,
-    positionId: sql`(SELECT i.id FROM list_items i JOIN lists l ON l.id = i.list_id WHERE l.built_in = 'positions' LIMIT 1)`,
-  });
+  const [position] = await connection
+    .select({ id: listItems.id })
+    .from(listItems)
+    .innerJoin(lists, eq(lists.id, listItems.listId))
+    .where(eq(lists.builtIn, "positions"))
+    .limit(1);
+  await insertPeople(connection, [
+    {
+      id,
+      preferredName: "Fictional Person",
+      employeeId: `E-${id}`,
+      positionId: String(position?.id),
+    },
+  ]);
   return id;
 }
 

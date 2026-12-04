@@ -4,9 +4,16 @@
 // states, and helpers that make people and hires, fill hires, and read the rows a fill makes through
 // the routes.
 
-import { listItems, lists, people, plannedHires } from "@fathom/db";
+import { readToday } from "./data/today.ts";
+import {
+  listItems,
+  lists,
+  people,
+  plannedHires,
+  managerMarkOn,
+} from "@fathom/db";
 import { type Hire, type Person } from "@fathom/shared";
-import { eq } from "drizzle-orm";
+import { eq, getTableColumns } from "drizzle-orm";
 import {
   approvedPerson,
   ok,
@@ -153,8 +160,12 @@ export async function liveHire(id: string) {
 }
 
 export async function livePerson(name: string) {
+  const today = await readToday(test.connection);
   const [row] = await test.connection
-    .select()
+    .select({
+      ...getTableColumns(people),
+      isManager: managerMarkOn(people.id, today),
+    })
     .from(people)
     .where(eq(people.preferredName, name));
   return row;

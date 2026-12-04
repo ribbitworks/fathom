@@ -61,3 +61,21 @@ export const addPlannedHire = (client: Client, requisition: string) =>
     `INSERT INTO planned_hires (requisition, position_id, state_id) VALUES ($1, ${aPosition}, (SELECT i.id FROM list_items i JOIN lists l ON l.id = i.list_id WHERE l.built_in = 'hiring-states' AND i.meaning = 'open')) RETURNING id`,
     [requisition],
   );
+
+// Adds fictional streams with the names given, and gives their ids in order.
+export async function addStreams(client: Client, ...names: string[]) {
+  const ids: string[] = [];
+  for (const name of names) {
+    const added = await client.query<{ id: string }>(
+      "INSERT INTO release_streams (name) VALUES ($1) RETURNING id",
+      [name],
+    );
+    ids.push(added.rows[0]?.id as string);
+  }
+  return ids;
+}
+
+export const notNullViolation = "23502";
+// A feature status, for a record added straight to its table.
+export const anyStatus =
+  "(SELECT i.id FROM list_items i JOIN lists l ON l.id = i.list_id WHERE l.built_in = 'feature-statuses' LIMIT 1)";

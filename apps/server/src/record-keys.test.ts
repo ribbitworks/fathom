@@ -8,13 +8,13 @@ import {
   cyclePatterns,
   fields,
   lists,
-  people,
   plannedHires,
   privateChanges,
   privateSetOf,
   projects,
   recordKeyCounters,
   recordKeys,
+  insertPeople,
 } from "@fathom/db";
 import {
   type ProjectPlan,
@@ -300,13 +300,15 @@ describe("reading a link", () => {
   it("opens the person who filled a planned hire", async () => {
     // Given
     const personId = randomUUID();
-    await test.connection.insert(people).values({
-      id: personId,
-      preferredName: unique("Fictional Filler"),
-      employeeId: unique("E-FILL"),
-      positionId: testPosition,
-      startDate: "2020-01-01",
-    });
+    await insertPeople(test.connection, [
+      {
+        id: personId,
+        preferredName: unique("Fictional Filler"),
+        employeeId: unique("E-FILL"),
+        positionId: testPosition,
+        startDate: "2020-01-01",
+      },
+    ]);
     const hireId = randomUUID();
     await test.connection.insert(plannedHires).values({
       id: hireId,
@@ -328,13 +330,15 @@ describe("reading a link", () => {
   it("opens a filled planned hire itself while its person isn't seen yet", async () => {
     // Given
     const personId = randomUUID();
-    await test.connection.insert(people).values({
-      id: personId,
-      preferredName: unique("Fictional Starter"),
-      employeeId: unique("E-START"),
-      positionId: testPosition,
-      startDate: "2099-01-01",
-    });
+    await insertPeople(test.connection, [
+      {
+        id: personId,
+        preferredName: unique("Fictional Starter"),
+        employeeId: unique("E-START"),
+        positionId: testPosition,
+        startDate: "2099-01-01",
+      },
+    ]);
     const hireId = randomUUID();
     await test.connection.insert(plannedHires).values({
       id: hireId,
@@ -391,13 +395,15 @@ describe("reading a link", () => {
     // Given
     const reader = await test.signedIn("workforce-administrator");
     const personId = randomUUID();
-    await test.connection.insert(people).values({
-      id: personId,
-      preferredName: unique("Fictional Private Person"),
-      employeeId: unique("E-PRIVATE"),
-      positionId: testPosition,
-      startDate: "2099-01-01",
-    });
+    await insertPeople(test.connection, [
+      {
+        id: personId,
+        preferredName: unique("Fictional Private Person"),
+        employeeId: unique("E-PRIVATE"),
+        positionId: testPosition,
+        startDate: "2099-01-01",
+      },
+    ]);
     // Its first request after signing in is recorded on its own.
     await go(reader.cookie, link("person", 1));
     const before = await test.connection.$count(accessHistory);

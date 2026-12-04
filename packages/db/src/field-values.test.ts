@@ -29,7 +29,7 @@ const anyOf = (builtIn: string) =>
 // by the word given.
 const adding: Record<string, (word: string) => string> = {
   people: (word) =>
-    `INSERT INTO people (preferred_name, employee_id, position_id) VALUES ('Fictional Person', 'E-${word}', ${anyOf("positions")}) RETURNING id`,
+    `INSERT INTO people (preferred_name, employee_id) VALUES ('Fictional Person', 'E-${word}') RETURNING id`,
   planned_hires: (word) =>
     `INSERT INTO planned_hires (requisition, position_id, state_id) SELECT 'R-${word}', ${anyOf("positions")}, i.id FROM list_items i JOIN lists l ON l.id = i.list_id AND l.built_in = 'hiring-states' AND i.meaning = 'open' RETURNING id`,
   features: (word) =>

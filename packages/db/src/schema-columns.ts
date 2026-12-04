@@ -125,6 +125,75 @@ export const columnOrders = fathomSchema.table("column_orders", {
   keys: jsonb("keys").$type<string[]>().notNull().default([]),
 });
 
+// The value columns that column values and dated values share: a choice, a web link, a number, a
+// box, a text, a date, a length, or a record linked from the column. A linked record can't be deleted
+// while a value still links it, so its links are never lost unrecorded. Each key is checked when the
+// change is saved, not at once, so records that link themselves or each other can be deleted with
+// their values; drizzle can't say so, so each migration adding them does, and the tests fail if a key
+// stops being deferred.
+const valueColumns = () => ({
+  choiceId: uuid("choice_id").references(() => listItems.id, {
+    onDelete: "restrict",
+  }),
+  linkAddress: text("link_address"),
+  // Empty to show the address itself.
+  linkText: text("link_text"),
+  // A number, or an Effort column's hours.
+  number: numeric("number", { mode: "number" }),
+  flag: boolean("flag"),
+  text: text("text"),
+  date: date("date"),
+  // A length, a whole amount in one unit, kept as typed, such as 2 and "wk".
+  durationAmount: integer("duration_amount"),
+  durationUnit: text("duration_unit"),
+  linkedPersonId: uuid("linked_person_id").references(() => people.id, {
+    onDelete: "no action",
+  }),
+  linkedPlannedHireId: uuid("linked_planned_hire_id").references(
+    () => plannedHires.id,
+    { onDelete: "no action" },
+  ),
+  linkedFeatureId: uuid("linked_feature_id").references(() => features.id, {
+    onDelete: "no action",
+  }),
+  linkedProjectId: uuid("linked_project_id").references(() => projects.id, {
+    onDelete: "no action",
+  }),
+  linkedProposalId: uuid("linked_proposal_id").references(() => proposals.id, {
+    onDelete: "no action",
+  }),
+  linkedCustomerId: uuid("linked_customer_id").references(() => customers.id, {
+    onDelete: "no action",
+  }),
+  linkedReleaseId: uuid("linked_release_id").references(() => releases.id, {
+    onDelete: "no action",
+  }),
+  linkedFeatureTeamId: uuid("linked_feature_team_id").references(
+    () => featureTeams.id,
+    { onDelete: "no action" },
+  ),
+  linkedActivityId: uuid("linked_activity_id").references(() => activities.id, {
+    onDelete: "no action",
+  }),
+});
+
+type ValueColumns = {
+  [Name in keyof ReturnType<typeof valueColumns>]: AnyPgColumn;
+};
+
+// The columns linking to other tables' records, of a table holding values.
+const linksOf = (table: ValueColumns) => [
+  table.linkedPersonId,
+  table.linkedPlannedHireId,
+  table.linkedFeatureId,
+  table.linkedProjectId,
+  table.linkedProposalId,
+  table.linkedCustomerId,
+  table.linkedReleaseId,
+  table.linkedFeatureTeamId,
+  table.linkedActivityId,
+];
+
 // The values of columns, one row for each record, column, and choice or linked record, or for each
 // record and column of a kind held once, as ADR 0005 sets out. Each table that can have columns has
 // its own owner column, and exactly one is set. A value is deleted with its record or column. A
@@ -170,73 +239,15 @@ export const fieldValues = fathomSchema.table(
     privateRowId: uuid("private_row_id").references(() => privateRows.id, {
       onDelete: "cascade",
     }),
-    choiceId: uuid("choice_id").references(() => listItems.id, {
-      onDelete: "restrict",
-    }),
-    linkAddress: text("link_address"),
-    // Empty to show the address itself.
-    linkText: text("link_text"),
     // Markdown, as the server checks it; a note removed has no row.
     note: text("note"),
-    // A number, or an Effort column's hours.
-    number: numeric("number", { mode: "number" }),
-    // Only a ticked box has a row.
-    flag: boolean("flag"),
-    text: text("text"),
-    date: date("date"),
-    // A length, a whole amount in one unit, kept as typed, such as 2 and "wk".
-    durationAmount: integer("duration_amount"),
-    durationUnit: text("duration_unit"),
-    // A record linked from the column, which can't be deleted while a value still links it, so its
-    // links are never lost unrecorded. Each key is checked when the change is saved, not at once, so
-    // records that link themselves or each other can be deleted with their values; drizzle can't say
-    // so, so the migration does, and field-values.test.ts fails if a key stops being deferred.
-    linkedPersonId: uuid("linked_person_id").references(() => people.id, {
-      onDelete: "no action",
-    }),
-    linkedPlannedHireId: uuid("linked_planned_hire_id").references(
-      () => plannedHires.id,
-      { onDelete: "no action" },
-    ),
-    linkedFeatureId: uuid("linked_feature_id").references(() => features.id, {
-      onDelete: "no action",
-    }),
-    linkedProjectId: uuid("linked_project_id").references(() => projects.id, {
-      onDelete: "no action",
-    }),
-    linkedProposalId: uuid("linked_proposal_id").references(
-      () => proposals.id,
-      { onDelete: "no action" },
-    ),
-    linkedCustomerId: uuid("linked_customer_id").references(
-      () => customers.id,
-      { onDelete: "no action" },
-    ),
-    linkedReleaseId: uuid("linked_release_id").references(() => releases.id, {
-      onDelete: "no action",
-    }),
-    linkedFeatureTeamId: uuid("linked_feature_team_id").references(
-      () => featureTeams.id,
-      { onDelete: "no action" },
-    ),
-    linkedActivityId: uuid("linked_activity_id").references(
-      () => activities.id,
-      { onDelete: "no action" },
-    ),
+    ...valueColumns(),
   },
   (table) => {
     // The columns linking to other tables' records, each with the name its indexes take.
-    const links = [
-      ["linked_person", table.linkedPersonId],
-      ["linked_planned_hire", table.linkedPlannedHireId],
-      ["linked_feature", table.linkedFeatureId],
-      ["linked_project", table.linkedProjectId],
-      ["linked_proposal", table.linkedProposalId],
-      ["linked_customer", table.linkedCustomerId],
-      ["linked_release", table.linkedReleaseId],
-      ["linked_feature_team", table.linkedFeatureTeamId],
-      ["linked_activity", table.linkedActivityId],
-    ] as const;
+    const links = linksOf(table).map(
+      (held) => [held.name.replace(/_id$/u, ""), held] as const,
+    );
     // The kinds a column holds once for each record, each with the name its index takes.
     const heldOnce = [
       ["link", table.linkAddress],
@@ -310,9 +321,115 @@ export const fieldValues = fathomSchema.table(
       ),
       check("field_values_note_not_empty", sql`${table.note} <> ''`),
       check("field_values_text_not_empty", sql`${table.text} <> ''`),
+      // Only a ticked box has a row.
       check("field_values_flag_ticked", sql`${table.flag}`),
       check(
         "field_values_duration_unit",
+        sql`${table.durationUnit} IS NULL OR ${table.durationUnit} IN ('d', 'wd', 'wk', 'mo')`,
+      ),
+    ];
+  },
+);
+
+// The built-in details of a person that change over time, each kept here from a day, with the kind of
+// value it holds.
+export const datedBuiltIns = {
+  positionId: "choice_id",
+  isManager: "flag",
+} as const;
+
+export type DatedBuiltIn = keyof typeof datedBuiltIns;
+
+// The day a row takes effect from, with the first, which has none, earliest.
+const fromDay = (fromDate: AnyPgColumn) =>
+  sql`coalesce(${fromDate}, '-infinity'::date)`;
+
+// A person's dated values, as ADR 0005 sets out for column values: each a built-in detail's or an
+// added column's, in force from its day until the next row of the same person and column. The first
+// has no day and holds from the start. A row of an added column holding no value empties it from its
+// day; a built-in detail always holds one. A box keeps No as well as Yes, since unticking it from a
+// day is a change.
+export const datedValues = fathomSchema.table(
+  "dated_values",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    personId: uuid("person_id")
+      .notNull()
+      .references(() => people.id, { onDelete: "cascade" }),
+    builtIn: text("built_in"),
+    fieldId: uuid("field_id").references(() => fields.id, {
+      onDelete: "cascade",
+    }),
+    fromDate: date("from_date"),
+    ...valueColumns(),
+  },
+  (table) => {
+    const links = linksOf(table);
+    const heldOnce = [
+      table.linkAddress,
+      table.number,
+      table.flag,
+      table.text,
+      table.date,
+      table.durationAmount,
+    ];
+    return [
+      // One value for each person, built-in detail and day, read in order of day.
+      uniqueIndex("dated_values_built_in_index")
+        .on(table.personId, table.builtIn, fromDay(table.fromDate))
+        .where(sql`${table.builtIn} IS NOT NULL`),
+      // One row for each person, added column and day, or for each choice or linked record of a
+      // column holding several.
+      uniqueIndex("dated_values_field_index")
+        .on(
+          table.personId,
+          table.fieldId,
+          fromDay(table.fromDate),
+          sql`coalesce(${sql.join([table.choiceId, ...links], sql`, `)}, '00000000-0000-0000-0000-000000000000'::uuid)`,
+        )
+        .where(sql`${table.fieldId} IS NOT NULL`),
+      index("dated_values_column_index")
+        .on(table.fieldId)
+        .where(sql`${table.fieldId} IS NOT NULL`),
+      index("dated_values_choice_index")
+        .on(table.choiceId)
+        .where(sql`${table.choiceId} IS NOT NULL`),
+      ...links.map((held) =>
+        index(`dated_values_${held.name}_index`)
+          .on(held)
+          .where(sql`${held} IS NOT NULL`),
+      ),
+      check(
+        "dated_values_one_column",
+        sql`num_nonnulls(${table.builtIn}, ${table.fieldId}) = 1`,
+      ),
+      // A built-in detail holds exactly its own kind of value.
+      check(
+        "dated_values_built_in_value",
+        sql`${table.builtIn} IS NULL OR ${sql.raw(
+          Object.entries(datedBuiltIns)
+            .map(
+              ([name, held]) =>
+                `("built_in" = '${name}' AND "${held}" IS NOT NULL AND num_nonnulls(${[
+                  "choice_id",
+                  ...heldOnce.map(({ name: column }) => column),
+                  ...links.map(({ name: column }) => column),
+                ].join(", ")}) = 1)`,
+            )
+            .join(" OR "),
+        )}`,
+      ),
+      check(
+        "dated_values_one_kind",
+        sql`num_nonnulls(${sql.join([table.choiceId, ...heldOnce, ...links], sql`, `)}) <= 1 AND (${table.linkAddress} IS NULL) = (${table.linkText} IS NULL) AND (${table.durationAmount} IS NULL) = (${table.durationUnit} IS NULL)`,
+      ),
+      check(
+        "dated_values_web_address",
+        sql`${table.linkAddress} IS NULL OR ${table.linkAddress} ~ '^https?://'`,
+      ),
+      check("dated_values_text_not_empty", sql`${table.text} <> ''`),
+      check(
+        "dated_values_duration_unit",
         sql`${table.durationUnit} IS NULL OR ${table.durationUnit} IN ('d', 'wd', 'wk', 'mo')`,
       ),
     ];

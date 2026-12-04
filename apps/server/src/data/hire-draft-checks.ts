@@ -3,6 +3,7 @@
 // The rules a planned hire as a change makes it goes through, its removal, and a fill, shared by
 // drafting them and by publishing a private change. Part of the data access layer.
 
+import { readToday } from "./today.ts";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { BadRequestError, ConflictError, NotFoundError } from "../errors.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
@@ -98,6 +99,7 @@ export async function checkHireChange(checked: HireChecked): Promise<Change[]> {
       {
         viewer: actor,
         seesPositions: seesSensitivity(actor, tierOf("positionId")),
+        today: await readToday(transaction),
       },
     );
   }

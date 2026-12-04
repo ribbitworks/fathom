@@ -8,10 +8,10 @@ import {
   activities,
   allocations,
   features,
-  people,
   plannedHires,
   projects,
   recordChanges,
+  insertPeople,
 } from "@fathom/db";
 import {
   addToMonth,
@@ -118,14 +118,16 @@ export async function addPerson(
   const id = randomUUID();
   const preferredName = unique("Fictional Person");
   await named("person", id, "preferredName", preferredName);
-  await test.connection.insert(people).values({
-    id,
-    preferredName,
-    employeeId: unique("ALLOC"),
-    positionId: testPosition,
-    startDate: dates.startDate ?? dayIn(-24),
-    endDate: dates.endDate ?? null,
-  });
+  await insertPeople(test.connection, [
+    {
+      id,
+      preferredName,
+      employeeId: unique("ALLOC"),
+      positionId: testPosition,
+      startDate: dates.startDate ?? dayIn(-24),
+      endDate: dates.endDate ?? null,
+    },
+  ]);
   return id;
 }
 

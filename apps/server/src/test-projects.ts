@@ -4,7 +4,7 @@
 // users they act as, and helpers that add, approve or reject, and read the plan's records through
 // the routes.
 
-import { listItems, lists, people } from "@fathom/db";
+import { listItems, lists, insertPeople } from "@fathom/db";
 import type { Project, ProjectPlan } from "@fathom/shared";
 import { asc, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -117,11 +117,13 @@ export async function statuses(): Promise<Map<string, string>> {
 
 export async function addPerson(): Promise<string> {
   const id = randomUUID();
-  await test.connection.insert(people).values({
-    id,
-    preferredName: unique("Fictional Owner"),
-    employeeId: unique("OWN"),
-    positionId: testPosition,
-  });
+  await insertPeople(test.connection, [
+    {
+      id,
+      preferredName: unique("Fictional Owner"),
+      employeeId: unique("OWN"),
+      positionId: testPosition,
+    },
+  ]);
   return id;
 }

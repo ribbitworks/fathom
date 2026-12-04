@@ -9,7 +9,6 @@ import { databaseCodes } from "./errors.ts";
 import {
   addPlannedHire,
   addPosition,
-  aPosition,
   errorCodeOf,
   firstId,
   withClient,
@@ -36,7 +35,7 @@ describe("reporting lines and teams", () => {
     for (let index = 0; index < count; index += 1) {
       added += 1;
       const row = await client.query<{ id: string }>(
-        `INSERT INTO people (preferred_name, employee_id, position_id) VALUES ($1, $2, ${aPosition}) RETURNING id`,
+        `INSERT INTO people (preferred_name, employee_id) VALUES ($1, $2) RETURNING id`,
         [`Fictional Line Person ${String(added)}`, `RL-${String(added)}`],
       );
       ids.push(row.rows[0]?.id as string);
@@ -143,7 +142,7 @@ describe("feature teams", () => {
     );
     const person = await firstId(
       client,
-      `INSERT INTO people (preferred_name, employee_id, position_id) VALUES ($1, $2, ${aPosition}) RETURNING id`,
+      `INSERT INTO people (preferred_name, employee_id) VALUES ($1, $2) RETURNING id`,
       [`Fictional Team Person ${n}`, `FT-${n}`],
     );
     const hire = await addPlannedHire(client, `FT-REQ-${n}`);
