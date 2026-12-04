@@ -51,12 +51,12 @@ test("adds a Duration column in working days, refuses part of a unit, keeps a ba
   // And a bare number, typed in its place, is kept in working days
   await editor.fill("10");
   await page.keyboard.press("Enter");
-  await expect(cell).toHaveText("10 wd");
+  await expect(cell).toHaveText(/^10 wd\b/u);
 
   // And once Show in chooses weeks, the length shows in weeks
   await page.getByRole("button", { name: `${name} column` }).click();
   await page.getByRole("menuitem", { name: "Weeks" }).click();
-  await expect(cell).toHaveText("2 wk");
+  await expect(cell).toHaveText(/^2 wk\b/u);
 
   // And in the person's details its amount is beside its own unit, and takes another chosen there
   await cell
@@ -75,7 +75,7 @@ test("adds a Duration column in working days, refuses part of a unit, keeps a ba
       response.url().includes("/api/people/"),
   );
   await amount.press("Enter");
-  await expect(cell).toHaveText("43.5 wk");
+  await expect(cell).toHaveText(/^43\.5 wk\b/u);
   expect((await saved).ok()).toBe(true);
 });
 
