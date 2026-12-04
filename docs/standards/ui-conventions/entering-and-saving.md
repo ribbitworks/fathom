@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Entering and Saving Data
@@ -47,6 +47,9 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
 - **A list shown whole:** A drop-down list of a few fixed choices, such as New column's Type, shows every choice, never cut with its last half hidden. Where the window has too little room, it is held to the room left and scrolls inside itself, as a menu does.
   - **Drawn by:** `wholeList` in `apps/web/src/theme.ts`, spread on each such `Select`: New column's Type in `apps/web/src/column-dialog.tsx`, and a release's Colour in `apps/web/src/release-dialogs.tsx`. A list someone types into to find a choice, such as a time zone, keeps Mantine's height.
   - **Example:** On People, select New column, then open Type.
+- **A list shut until it's used:** A Select's list opens once the field is clicked or typed in, or opened from the keyboard, such as with the Down arrow, never as the field takes focus, where it would cover the fields and buttons under it.
+  - **Drawn by:** The theme, through `Select.extend` in `apps/web/src/theme.ts`.
+  - **Example:** On Releases, open Harbor 3's details and select the pencil beside Cycles.
 - **The keyboard's option in a drop-down list:** The option the keyboard is on, which Enter would pick, looks like an option pointed at: light grey in light mode, dark grey in dark mode. It is never the accent colour, which looks like a choice already made.
   - **Drawn by:** The theme, through `Combobox.extend` and `Select.extend` in `apps/web/src/theme.ts`. Both give their options the class in `apps/web/src/combobox.module.css`, so every drop-down list, Select and table cell's choices follow it. A new kind of drop-down list from Mantine, such as `MultiSelect`, needs the same class in the theme.
   - **Example:** On Features, open a Status cell's choices and press the Down arrow.

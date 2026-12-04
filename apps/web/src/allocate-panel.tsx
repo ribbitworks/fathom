@@ -419,9 +419,6 @@ export function NewAllocationPanel({
                   id={`${panelId}-work`}
                   aria-labelledby={labelId(workRow, "new-record")}
                   searchable
-                  // The list opens once Work is clicked or typed in, not as the form opens with the
-                  // cursor there, where it would cover Cancel and Add.
-                  openOnFocus={false}
                   // Once something is typed, the first match is chosen by Enter, as in every list.
                   selectFirstOptionOnChange
                   data={(["Features", "Activities"] as const).flatMap(

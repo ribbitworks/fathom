@@ -46,10 +46,11 @@ test("puts focus in Schedule when a new release is made without one, saving noth
   await dialog.getByRole("textbox", { name: "Name" }).fill("Fictional Two");
   await dialog.getByRole("button", { name: "Make release" }).click();
 
-  // Then the reason shows under Schedule, which has the focus
+  // Then the reason shows under Schedule, which has the focus, its list shut
   await expect(dialog.getByText("Choose a schedule")).toBeVisible();
   await expect(schedule).toHaveAttribute("aria-invalid", "true");
   await expect(schedule).toBeFocused();
+  await expect(schedule).toHaveAttribute("aria-expanded", "false");
 
   // And the dialog stays open, with nothing sent to be saved
   await expect(dialog).toBeVisible();
