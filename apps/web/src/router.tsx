@@ -228,6 +228,7 @@ const privatePageRoute = createRoute({
   },
   component: function PrivatePage() {
     const { pageId } = privatePageRoute.useParams();
+    const { permissions } = signedIn.useRouteContext();
     const navigate = privatePageRoute.useNavigate();
     const { open, mode, note, tableNote, ...search } =
       privatePageRoute.useSearch();
@@ -236,6 +237,7 @@ const privatePageRoute = createRoute({
       <PrivatePageScreen
         key={pageId}
         pageId={pageId}
+        permissions={permissions}
         {...viewProps(search, (next, replace) => {
           void navigate({ search: { ...next, open, ...notes, mode }, replace });
         })}

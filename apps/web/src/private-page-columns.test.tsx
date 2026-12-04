@@ -1,0 +1,285 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Tests for adding and changing a column on a page under Mine, with the server's responses
+// simulated: the types and classes offered, what each change sends, and Undo.
+
+import type { PrivateColumn } from "@fathom/shared";
+import { screen, waitFor, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  dueField,
+  followUps,
+  maker,
+  pageAnswers,
+  pageId,
+  pagePath,
+  row,
+} from "./test-private-pages.ts";
+import {
+  changesSent,
+  chooseIn,
+  renderApp,
+  serverAnswers,
+  undoWithKeys,
+} from "./test-support.tsx";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+const changeSetId = "40000000-0000-4000-8000-000000000001";
+const undoAnswer = {
+  [`POST /api/undo/${changeSetId}`]: () =>
+    Response.json({ changeSetId: "40000000-0000-4000-8000-000000000002" }),
+};
+const before = followUps([row("r1", "Check offline conflicts")]);
+
+const withColumns = (columns: PrivateColumn[]) => ({ ...before, columns });
+
+const changedDue = (changes: Partial<PrivateColumn>) =>
+  withColumns(
+    before.columns.map((column) =>
+      column.id === dueField ? { ...column, ...changes } : column,
+    ),
+  );
+
+// Opens the page, where each change to its columns is answered with the page as it then is.
+const openPage = async (
+  saves: Record<string, ReturnType<typeof followUps>> = {},
+  permissions: string[] = [],
+) => {
+  let page = before;
+  const fetch = serverAnswers({
+    ...pageAnswers(before),
+    "GET /api/session": () =>
+      Response.json({
+        ...maker,
+        permissions: [...maker.permissions, ...permissions],
+      }),
+    [`GET ${pagePath}`]: () => Response.json(page),
+    ...Object.fromEntries(
+      Object.entries(saves).map(([request, saved]) => [
+        request,
+        () => {
+          page = saved;
+          return Response.json({ page, changeSetId });
+        },
+      ]),
+    ),
+    ...undoAnswer,
+  });
+  renderApp(`/mine/${pageId}`);
+  await screen.findByRole("grid", { name: "Follow-ups" });
+  return fetch;
+};
+
+const newColumn = async () => {
+  await userEvent.click(screen.getByRole("button", { name: "New column" }));
+  return screen.findByRole("dialog", { name: "New column" });
+};
+
+const fromDueMenu = async (item: string) => {
+  await userEvent.click(screen.getByRole("button", { name: /^Due column/u }));
+  await userEvent.click(await screen.findByRole("menuitem", { name: item }));
+};
+
+describe("New column on a page under Mine", () => {
+  it("offers every type but the calculated ones", async () => {
+    await openPage();
+    const dialog = await newColumn();
+    await userEvent.click(
+      within(dialog).getByRole("combobox", { name: "Type" }),
+    );
+    const types = (await screen.findAllByRole("option")).map(
+      ({ textContent }) => textContent,
+    );
+    expect(types).toContain("Duration");
+    expect(types.filter((type) => /calculated/iu.test(type))).toEqual([]);
+  });
+
+  it("adds the column at once, and Cmd+Z takes it away", async () => {
+    // Given New column, named, as a Duration
+    const fetch = await openPage({
+      [`POST ${pagePath}/columns`]: withColumns([
+        ...before.columns,
+        {
+          id: "length",
+          name: "Length",
+          type: "duration",
+          listId: null,
+          visibility: "general",
+          multiple: false,
+          unit: "wk",
+        },
+      ]),
+    });
+    const dialog = await newColumn();
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Length");
+    await chooseIn(dialog, "Type", "Duration");
+
+    // When it's added
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+
+    // Then the page shows it
+    expect(
+      await screen.findByRole("button", { name: /^Length column/u }),
+    ).toBeDefined();
+    expect(changesSent(fetch)).toEqual([
+      [
+        `${pagePath}/columns`,
+        expect.objectContaining({ name: "Length", type: "duration" }),
+      ],
+    ]);
+
+    // And Cmd+Z undoes it
+    await undoWithKeys(fetch);
+  });
+
+  it("offers no class to a role that can't classify data", async () => {
+    await openPage();
+    const dialog = await newColumn();
+    expect(within(dialog).queryByRole("radiogroup")).toBeNull();
+  });
+
+  it("turns off a class the role doesn't see", async () => {
+    await openPage({}, ["data:classify", "personal:view"]);
+    const dialog = await newColumn();
+    const offered = (name: RegExp) =>
+      !within(dialog).getByRole<HTMLInputElement>("radio", { name }).disabled;
+    expect(offered(/^General/u)).toBe(true);
+    expect(offered(/^Personal/u)).toBe(true);
+    expect(offered(/^Confidential/u)).toBe(false);
+  });
+});
+
+describe("a column's menu on a page under Mine", () => {
+  it("starts with sorting, as a page's columns have no link to copy", async () => {
+    await openPage();
+    await userEvent.click(screen.getByRole("button", { name: /^Due column/u }));
+    const menu = await screen.findByRole("menu");
+    expect(
+      within(menu).queryByRole("menuitem", { name: "Copy link" }),
+    ).toBeNull();
+  });
+
+  it("renames the column", async () => {
+    const fetch = await openPage({
+      [`PUT ${pagePath}/columns/${dueField}`]: changedDue({ name: "Needed" }),
+    });
+    await fromDueMenu("Edit column…");
+    const dialog = await screen.findByRole("dialog", { name: "Edit column" });
+    const name = within(dialog).getByLabelText("Name");
+    await userEvent.clear(name);
+    await userEvent.type(name, "Needed");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Save" }));
+    expect(
+      await screen.findByRole("button", { name: /^Needed column/u }),
+    ).toBeDefined();
+    expect(changesSent(fetch)).toEqual([
+      [
+        `${pagePath}/columns/${dueField}`,
+        expect.objectContaining({ name: "Needed", type: "date" }),
+      ],
+    ]);
+  });
+
+  it("asks before removing the column from its dialog", async () => {
+    const fetch = await openPage({
+      [`DELETE ${pagePath}/columns/${dueField}`]: withColumns(
+        before.columns.slice(0, 1),
+      ),
+    });
+    await fromDueMenu("Edit column…");
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Remove column…" }),
+    );
+    const question = await screen.findByRole("dialog", {
+      name: "Remove the Due column?",
+    });
+    expect(changesSent(fetch)).toEqual([]);
+    await userEvent.click(
+      within(question).getByRole("button", { name: "Remove" }),
+    );
+    expect(await screen.findByText("Removed the Due column.")).toBeDefined();
+  });
+
+  it("offers no removal in the dialog of the column naming each row", async () => {
+    await openPage();
+    await userEvent.click(
+      screen.getByRole("button", { name: /^Name column/u }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Edit column…" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Edit column" });
+    expect(within(dialog).getByRole("button", { name: "Save" })).toBeDefined();
+    expect(
+      within(dialog).queryByRole("button", { name: "Remove column…" }),
+    ).toBeNull();
+  });
+
+  it("offers no removal of the column naming each row in place of one the role doesn't see", async () => {
+    const shown = {
+      ...before,
+      firstFieldId: null,
+      columns: before.columns.slice(1),
+    };
+    serverAnswers(pageAnswers(shown));
+    renderApp(`/mine/${pageId}`);
+    await screen.findByRole("grid", { name: "Follow-ups" });
+    await fromDueMenu("Edit column…");
+    const dialog = await screen.findByRole("dialog", { name: "Edit column" });
+    expect(within(dialog).getByRole("button", { name: "Save" })).toBeDefined();
+    expect(
+      within(dialog).queryByRole("button", { name: "Remove column…" }),
+    ).toBeNull();
+  });
+
+  it("moves the column to another class, which Cmd+Z undoes", async () => {
+    const fetch = await openPage(
+      {
+        [`PUT ${pagePath}/columns/${dueField}`]: changedDue({
+          visibility: "personal",
+        }),
+      },
+      ["data:classify", "personal:view"],
+    );
+    await fromDueMenu("Change class…");
+    const dialog = await screen.findByRole("dialog", {
+      name: "Change the class of Due",
+    });
+    await userEvent.click(
+      within(dialog).getByRole("radio", { name: "Personal" }),
+    );
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Change" }),
+    );
+    await waitFor(() => {
+      expect(changesSent(fetch)).toEqual([
+        [
+          `${pagePath}/columns/${dueField}`,
+          {
+            name: "Due",
+            type: "date",
+            visibility: "personal",
+            multiple: false,
+            required: false,
+          },
+        ],
+      ]);
+    });
+    await undoWithKeys(fetch);
+  });
+
+  it("offers no change of class to a role that can't classify data", async () => {
+    await openPage();
+    await userEvent.click(screen.getByRole("button", { name: /^Due column/u }));
+    const menu = await screen.findByRole("menu");
+    expect(
+      within(menu).queryByRole("menuitem", { name: "Change class…" }),
+    ).toBeNull();
+  });
+});

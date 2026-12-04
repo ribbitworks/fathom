@@ -40,10 +40,15 @@ const fieldResponse = z.object({
   changeSetId: changeSetIdSchema,
 });
 
+export interface SavedField {
+  field: Field;
+  changeSetId: string | null;
+}
+
 export async function createField(
   request: FieldRequest,
   table: ColumnTable,
-): Promise<{ field: Field; changeSetId: string | null }> {
+): Promise<SavedField> {
   // The table is always one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
   return sendJsonFor("POST", columnsPaths[table], request, fieldResponse);
@@ -53,7 +58,7 @@ export async function updateField(
   id: string,
   request: FieldRequest,
   table: ColumnTable,
-): Promise<{ field: Field; changeSetId: string | null }> {
+): Promise<SavedField> {
   return sendJsonFor("PUT", columnPath(id, table), request, fieldResponse);
 }
 

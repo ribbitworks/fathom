@@ -7,12 +7,13 @@ import { userEvent } from "@testing-library/user-event";
 import type { ColumnTable } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import { ColumnDialog } from "./column-dialog.tsx";
+import { tablePlace } from "./column-places.ts";
 import { show } from "./test-release-dialogs.tsx";
 
 async function typesOn(table: ColumnTable): Promise<string[]> {
   show(() => (
     <ColumnDialog
-      table={table}
+      place={tablePlace(table)}
       fields={[]}
       lists={[]}
       permissions={["people:view", "features:view"]}

@@ -20,6 +20,8 @@ So a change of class never shows on the **Drafts** page. It's recorded in the ac
 
 A new list or column that isn't approved yet is different. Its class is part of its draft, so changing it changes the draft. The access history records its class once the draft is approved.
 
+A column on one of your [private pages](private-pages.md) is different too. Only you see it, so changing its class has an **Undo**, and shows in your change history rather than the access history.
+
 ## See What Each Class Holds
 
 The page is one table, with a row for each thing that has a class. **Kind** says what each one is:

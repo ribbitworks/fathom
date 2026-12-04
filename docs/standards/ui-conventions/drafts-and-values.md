@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Drafts, Values and Access
@@ -170,6 +170,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **Changing a class:** Wherever it starts, Change class… opens one dialog, as [Data Classes](../../design/pages/administration.md#data-classes) sets out.
   - **Takes effect at once:** Never as a draft, and is changed back rather than undone. A move is recorded in the access history and marked worth checking. A list's or column's move is recorded in the change history too.
   - **A list or column only drafted to be added:** The same dialog changes its draft instead, which can be undone. Drafts and the change history name a class beyond General with the addition, such as Class Confidential. Once approved, it is recorded as a move, naming the Approver.
+  - **A private page's column:** The same dialog changes its class, which can be undone, since only the page's maker sees it.
   - **Turned off:** The dialog turns off each class the data can't go to, and says why. Change class… itself is turned off, with why, for a role that can't see the data's current class.
   - **Drawn by:** `MoveClassModal`, `ClassChoice` and `showMoved` in `apps/web/src/move-class-dialog.tsx`.
   - **Example:** Change class… in the panel of Sites on the Lists page, as the Engineering Director.

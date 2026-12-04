@@ -4,9 +4,7 @@
 
 import {
   calculationProblem,
-  canBeRequiredOn,
   classNames,
-  type ColumnTable,
   columnTablePolicies,
   type Field,
   type FieldRequest,
@@ -15,7 +13,6 @@ import {
   type FieldType,
   fieldTypeSchema,
   duplicateList,
-  firstLinkedTables,
   type LinkedTable,
   linkedTableSchema,
   type List,
@@ -40,7 +37,7 @@ import { type NewChoice, NewListChoices } from "./new-list-choices.tsx";
 import { listsQuery, nameProblem, nameTaken } from "./lists.ts";
 import { wholeList } from "./theme.ts";
 import { ClassChoice } from "./move-class-dialog.tsx";
-import { createField, updateField } from "./column-requests.ts";
+import type { ColumnPlace } from "./column-places.ts";
 import {
   CalculationFields,
   type OwnDay,
@@ -98,7 +95,7 @@ export const tablesOffered = (tables: readonly LinkedTable[]) =>
   }));
 
 export function ColumnDialog({
-  table,
+  place,
   field,
   fields,
   lists,
@@ -110,7 +107,7 @@ export function ColumnDialog({
   permissions,
   ownDays = [],
 }: {
-  table: ColumnTable;
+  place: Omit<ColumnPlace, "remove" | "moveClass" | "kept">;
   // The table's own dates a calculated column may use, such as People's Start and End.
   ownDays?: readonly OwnDay[];
   // The role's permissions, which decide whether and to which classes the column may be given.
@@ -141,15 +138,14 @@ export function ColumnDialog({
   // The list name last sent, so a refusal of it as taken no longer applies once the name changes.
   const [sentListName, setSentListName] = useState("");
   const [multiple, setMultiple] = useState(field?.multiple ?? false);
-  // The table is always one of the fixed tables.
-  // eslint-disable-next-line security/detect-object-injection
-  const firstLinked = firstLinkedTables[table];
+  const { firstLinked } = place;
   const [linkedTable, setLinkedTable] = useState<LinkedTable | undefined>(
     field?.linkedTable ?? firstLinked,
   );
-  // Record only on a table whose columns may link to records.
+  // Record only where columns may link to records.
   const types = typesOffered.filter(
-    ({ value }) => value !== "record" || firstLinked !== undefined,
+    ({ value }) =>
+      place.offers(value) && (value !== "record" || firstLinked !== undefined),
   );
   const [required, setRequired] = useState(field?.required ?? false);
   // The unit a Duration column's bare number takes; weeks to start, as plans are mostly in weeks.
@@ -170,11 +166,8 @@ export function ColumnDialog({
     calculatedType === undefined || calculation === undefined
       ? undefined
       : calculationProblem(calculatedType, calculation);
-  // The table is always one of the fixed tables.
-  // eslint-disable-next-line security/detect-object-injection
-  const policy = columnTablePolicies[table];
   const classifies =
-    !policy.generalOnly &&
+    !place.generalOnly &&
     permissions.includes("data:classify") &&
     (field === undefined || field.draft?.action === "created");
   const [tried, setTried] = useState(false);
@@ -203,8 +196,8 @@ export function ColumnDialog({
   const saving = useMutation({
     mutationFn: (request: FieldRequest) =>
       field === undefined
-        ? createField(request, table)
-        : updateField(field.id, request, table),
+        ? place.add(request)
+        : place.change(field.id, request),
     onMutate: () => {
       onBusy(true);
     },
@@ -240,7 +233,7 @@ export function ColumnDialog({
   // except the one the column already draws on. A list only drafted to be added is offered, and is
   // approved with the column.
   const offered = lists
-    .filter((list) => !policy.generalOnly || list.visibility === "general")
+    .filter((list) => !place.generalOnly || list.visibility === "general")
     .filter(
       (list) =>
         (!list.retired && !removedWhenApplied(list)) ||
@@ -249,7 +242,7 @@ export function ColumnDialog({
   const needsList = type === "choice" && listId === null;
   const listProblem = tried && needsList ? "List needed" : undefined;
   // A new list drafted with the column, offered only on a table whose editors don't make lists.
-  const offersNewList = policy.newLists && field === undefined;
+  const offersNewList = place.newLists && field === undefined;
   const makesList = type === "choice" && listId === newListChoice;
   const listRefusedAsTaken =
     saving.error instanceof ApiError &&
@@ -296,7 +289,7 @@ export function ColumnDialog({
                 ...(type === "record"
                   ? { linkedTable, multiple }
                   : { multiple: false }),
-                required: canBeRequiredOn(table, type) && required,
+                required: place.canBeRequired(type) && required,
                 ...(type === "duration" ? { unit } : {}),
                 ...(calculation === undefined ? {} : { calculation }),
               }
@@ -473,7 +466,7 @@ export function ColumnDialog({
             />
           </>
         )}
-        {canBeRequiredOn(table, type) && (
+        {place.canBeRequired(type) && (
           <Checkbox
             label="Required"
             checked={required}
@@ -505,7 +498,7 @@ export function ColumnDialog({
                 onDelete(field);
               }}
             >
-              Remove column
+              {place.savesAtOnce ? "Remove column…" : "Remove column"}
             </Button>
           )}
           <Group gap="xs" ml="auto">

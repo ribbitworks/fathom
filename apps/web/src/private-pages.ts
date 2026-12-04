@@ -3,6 +3,7 @@
 // The signed-in person's own pages under Mine, as read and changed through the API.
 
 import {
+  type FieldRequest,
   type ListedPrivatePage,
   listedPrivatePageSchema,
   type PrivatePage,
@@ -18,12 +19,15 @@ import { z } from "zod";
 import type { CellChange } from "./cell-kinds.tsx";
 import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
 import { takenNameProblem } from "./lists.ts";
+import type { Saved } from "./saving.ts";
 
 const pagesPath = "/api/private-pages";
 const pagePath = (pageId: string) =>
   `${pagesPath}/${encodeURIComponent(pageId)}`;
 const rowPath = (pageId: string, rowId: string) =>
   `${pagePath(pageId)}/rows/${encodeURIComponent(rowId)}`;
+const columnPath = (pageId: string, columnId: string) =>
+  `${pagePath(pageId)}/columns/${encodeURIComponent(columnId)}`;
 
 export const privatePagesQuery = queryOptions({
   queryKey: ["private-pages"],
@@ -41,6 +45,12 @@ export interface SavedPage {
   page: PrivatePage;
   changeSetId: string | null;
 }
+
+// A save's answer, with the page as it now is, shown without reading it again.
+export const pageSaved = ({
+  page,
+  changeSetId,
+}: SavedPage): Saved<never, PrivatePage> => ({ changeSetId, data: page });
 
 export const makePrivatePage = (
   request: z.input<typeof privatePageRequestSchema>,
@@ -64,11 +74,28 @@ export const changePrivateRow = (
 export const removePrivateRow = (pageId: string, rowId: string) =>
   sendDeleteFor(rowPath(pageId, rowId), savedPrivatePageSchema);
 
-export const removePrivateColumn = (pageId: string, columnId: string) =>
-  sendDeleteFor(
-    `${pagePath(pageId)}/columns/${encodeURIComponent(columnId)}`,
+export const addPrivateColumn = (pageId: string, request: FieldRequest) =>
+  sendJsonFor(
+    "POST",
+    `${pagePath(pageId)}/columns`,
+    request,
     savedPrivatePageSchema,
   );
+
+export const changePrivateColumn = (
+  pageId: string,
+  columnId: string,
+  request: FieldRequest,
+) =>
+  sendJsonFor(
+    "PUT",
+    columnPath(pageId, columnId),
+    request,
+    savedPrivatePageSchema,
+  );
+
+export const removePrivateColumn = (pageId: string, columnId: string) =>
+  sendDeleteFor(columnPath(pageId, columnId), savedPrivatePageSchema);
 
 export const renamePrivatePage = (pageId: string, name: string) =>
   sendJsonFor("PATCH", pagePath(pageId), { name }, savedPrivatePageSchema);

@@ -234,6 +234,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
   - **Their details:** Accounts', Roles' and Data classes' are `LiveRecordPanel` in `record-details.tsx`: the key, then the table's columns under Details, read only, then any sections of the record's own.
 - **Columns of planned work:** `planningColumns` in `planning-columns.tsx`, the columns features and activities share, drawn by Features' and Activities' tables, `feature-table.tsx` and `activity-table.tsx`.
 - **Tables taking added columns:** `inGroupsThenAdded` and `valuedRequest` in `plan-table.tsx`, a table's own columns then those added to it, shared by every table of the plan's pages, Projects' in `project-grids.tsx`, each drawn with its columns' dialog by `PlanGrid` in `plan-grid.tsx`.
+- **Adding and changing a column:** `ColumnModal` in `column-editing.tsx`, with what the table's columns may be, and how they're saved, as a `ColumnPlace` from `column-places.ts`, or from `private-columns.ts` for a private page.
 - **Added columns in a dialog:** `useAddedFields` in `added-fields.tsx`, a record's values in the columns added to its table, under Columns, with their checks and changes, as the milestone dialog asks for them, with `DialogForm` in `dialog-form.tsx` for the form, whose buttons stay in view while its fields scroll.
 - **Search, views, and the bar above a table:** `TableSearch`, `ViewBar`, and `ViewsMenu` in `table-controls.tsx`, with a page's saved views, on a table or not, such as the Org chart's, from `useSavedViews` in `saved-views.tsx`.
 - **Side panels:** `WithSidePanel` and `SidePanelFrame` in `side-panel.tsx`, the frame holding a panel's heading, with its marks beside it, its subtitle and its actions. A record's details panel is `RecordPanel` in `record-details.tsx`, on that frame, with its ⋯ menu from `usePanelMenu` in `panel-menu.tsx`, which a draft's details, `DraftPanel` in `drafts-panel.tsx`, use too. Every ⋯ menu in a side panel, `RecordMenu`'s and a list's drafts' included, is drawn by `PanelMoreMenu` there.
@@ -287,6 +288,5 @@ Designs agreed but not built yet:
 
 - **A page that can't load:** every page and part of one that can't load its data showing `LoadProblem` ([issue #194](https://github.com/ribbitworks/fathom/issues/194)).
 - **[Private pages](pages/mine.md):** as the [private tables design](https://github.com/ribbitworks/fathom/issues/230) sets out, still to come:
-  - New column, and editing a page's columns.
   - Moving pages under Mine.
   - Lookup columns, with Metrics breaking down by a lookup.

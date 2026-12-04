@@ -2,7 +2,7 @@
 title: "Mine: Private Pages"
 category: "Design"
 audience: "Contributors"
-applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-pages.ts"]
+applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts", "apps/web/src/private-pages.ts"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/domain-model.md", "docs/help/private-pages.md"]
 last_updated: "2026-12-04"
 ---
@@ -27,10 +27,10 @@ One dialog, titled New page, in two steps: the name, then the columns.
 - **Name:** refused under the field as Name needed, Too long, or Another page has that name, among the maker's own pages, ignoring letter case; the server refuses a name taken since in the same words, and the dialog returns to this step with focus on it.
 - **Columns:** one row each, with Name, Type and, for Choice from a list, List, or, for Record, Table and Several records, typed in as a table is: Tab moves across, and Enter goes to the next row's name. The empty last row is where a new column is typed; typing in it adds another empty row under it. Each row but the first and the empty one has a × at its end.
   - **The first row:** Name, Text, naming each row of the page. Its name and type can change, but it stays first and has no ×. Its types are only those that can name a row: Text, Number and Date.
-  - **Types:** every column type, in the order the column dialog offers them, but Duration, whose unit a page's columns don't offer yet, and the calculated types, which work out from a table's other columns. An Effort column needs no setting, so it is offered, after Date.
+  - **Types:** every column type, in the order the column dialog offers them, but Duration, whose unit this dialog has no field for, and the calculated types, which work out from a table's other columns. An Effort column needs no setting, so it is offered, after Date.
   - **Lists:** Choice from a list offers the lists on Lists as they are live, with their drafts undone, leaving out a retired list and one only drafted to be added, since a page saves at once and its own lists wait for #215.
   - **Record:** offered to a role that sees People or Features, and Table offers those it sees.
-  - **Class:** every new column is General.
+  - **Class:** every column made here is General.
   - **Refusals:** under its field, with focus on the first: Name needed, Another column has that name for the later of two, and List needed.
 - **Back:** returns to the name, keeping the columns.
 - **Add page:** makes the page and its columns at once, with no draft, opens it, and puts it last under Mine.
@@ -39,7 +39,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
 ## The Page
 
 - **Address:** `/mine/<page>`, keeping the table's view, and the row whose details are open, as every table's address does. An address naming no page the reader may read shows There is no page at this address, as a key's link to it reads Nothing found.
-- **Heading:** the private ring, then the page's name, Table | Timeline while the page has a Date column ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)), with the Export icon and the page's ⋯ at the right. The ring's tip is read aloud before the name.
+- **Heading:** the private ring, then the page's name, Table | Timeline while the page has a Date column ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)), with the Export icon, New column and the page's ⋯ at the right. The ring's tip is read aloud before the name.
 - **The page's ⋯:** Actions for and the page's name, holding Rename page…, Copy link, Copy key, then Remove page… in red, as [A page's ⋯](../../standards/ui-conventions/pages-and-panels.md#the-page-heading) sets out.
   - **Rename page…:** a dialog with the page's Name, refused as New page refuses one, and Rename. It saves at once; Cmd+Z or Ctrl+Z undoes it.
   - **Copy link and Copy key:** the page's key, such as #PAGE-4X9T, and its link, which opens the page for its maker alone. The key never shows on the page itself, even when a view shows the Key column, which is about its rows.
@@ -49,11 +49,17 @@ One dialog, titled New page, in two steps: the name, then the columns.
   - **New rows:** typed in the empty row, as on every table; a row needs its first column's value. With no drafts, a row typed in is added on Enter, on Tab from its last column, or when focus leaves the row, so nothing typed is lost. Until then its slot shows the hollow dot in the private violet, saying New, not saved yet.
   - **An empty page:** the table's header and its empty row alone, with no space under them. Rows pasted together are saved one after another, each as its own change, so Undo takes back the last. They are kept all or none: if one is refused, those already saved are removed again.
   - **Removing a row:** Remove row in the row's menu acts at once, with a notification saying Removed and the row's name, with Undo.
-  - **Removing a column:** Remove column… in a column's menu, for any column but the first, asks Remove the Due column?, then removes it with its values, saying so with Undo. Editing a page's columns comes later.
+  - **Removing a column:** Remove column… in a column's menu, for any column but the first, asks Remove the Due column?, then removes it with its values, saying so with Undo.
   - **Keys:** each row has a random key, such as #ROW-4X9T, in a Key column hidden at first; its menu offers Copy link, whose link opens the page with the row's details, for its maker alone.
   - **A row's details:** open beside the table, as on every table, from the details button, Show details in the row's menu, or its name on the timeline. Every column is under Details, in the page's order, changed in place and saved at once. `privateRowPanel` in `apps/web/src/private-row-panel.tsx` draws them, on `ColumnDetails` in `apps/web/src/column-details.tsx`, which the plan's records share.
   - **Saved views:** each page has its own, personal only, so the Save view dialog offers no sharing. The page opens from Mine on its last view, as [every page with saved views](../../standards/ui-conventions/tables.md#tables) does.
   - **Export:** what the table shows, with no Draft or Change columns and no drafts in the file's name, as every table without drafts exports. One holding Personal or Confidential data asks first and is recorded as "A private page", with each class and how many columns hold it, since the access history's readers may not see the page.
+- **New column and Edit column…:** the shared column dialog, saving at once with no draft; Cmd+Z or Ctrl+Z undoes it.
+  - **Types:** every type but the calculated ones. A column's type never changes.
+  - **Lists:** those already on Lists, with no New list, since a list is shared.
+  - **Required:** not offered, since only the first column is required, and always.
+  - **Class:** offered to a role with Classify data, with each class it can't see turned off; anyone else's columns are General. Change class… in a column's menu, for the same roles, can be undone.
+  - **Remove column…:** in Edit column, for any column but the first, asking as the column's menu does.
 
 ## Decisions
 

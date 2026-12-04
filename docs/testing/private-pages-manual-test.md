@@ -2,7 +2,7 @@
 title: "Manual Test: Private Pages"
 category: "How-To"
 audience: "Contributors"
-applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts"]
+applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/pages/mine.md", "docs/help/private-pages.md"]
 last_updated: "2026-12-04"
 ---
@@ -19,6 +19,7 @@ Verifies how a person's own pages under **Mine** look and work:
 - That another account doesn't see **Mine**.
 - That a row's link, copied from its menu, opens its details for its maker.
 - Removing a column, asking first and offering **Undo** after.
+- Adding a column with **New column**.
 - Renaming a page from its **⋯**, and removing it, asking first and offering **Undo** after.
 - Saving a view of a page, which the page opens on.
 
@@ -303,7 +304,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** The **Follow-ups** page open in the main window, as PRIV-08 leaves it, and no other page under **Mine**.
 
-- [ ] `6F37` Select the **⋯** at the right of the page's heading, after the Export icon.
+- [ ] `6F37` Select the **⋯** at the right of the page's heading, after **New column**.
   - **Expected:**
     - A menu opens with **Rename page…**, **Copy link** and **Copy key**, a line, then **Remove page…** in red.
     - The heading is still one line.
@@ -380,4 +381,28 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The **Search** box reads "bulk".
     - The **Views** button reads "Bulk asks".
+  - **Notes:**
+
+### PRIV-12: A Column Is Added at Once
+
+**Account:** Feature Lead, `feature.lead@fathom.test`, in the main window, as PRIV-11 ends.
+
+**Preconditions:** The **Follow-ups** page open in the main window, as PRIV-11 leaves it.
+
+- [ ] `D93A` Select **New column**, at the right of the page's heading.
+  - **Expected:** A dialog titled **New column** opens, with focus in **Name**.
+  - **Notes:**
+
+- [ ] `38E6` Type `Length`.
+  - **Expected:** The **Name** box reads `Length`.
+  - **Notes:**
+
+- [ ] `B7F4` Choose **Duration** in **Type**.
+  - **Expected:** **Unit** shows under **Type**.
+  - **Notes:**
+
+- [ ] `60CD` Select **Add column**.
+  - **Expected:**
+    - The dialog closes, and **New column** has focus.
+    - **Length** is the last column of the table, with no dot.
   - **Notes:**

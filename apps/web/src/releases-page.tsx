@@ -6,11 +6,9 @@
 import { editsColumnsOf } from "@fathom/shared";
 import type {
   Asking,
-  Cycle,
   DecidedKind,
   Permission,
   PlanColumns,
-  Release,
   ReleaseStream,
   ReleaseStreams,
   ViewTable,
@@ -26,6 +24,7 @@ import {
   columnRemover,
   useColumnDialog,
 } from "./column-editing.tsx";
+import { tablePlace } from "./column-places.ts";
 import { DecisionModal } from "./decision-dialog.tsx";
 import { dialogFormModal } from "./dialog-form.tsx";
 import { useEffortConversions } from "./effort.ts";
@@ -42,7 +41,6 @@ import {
   CycleLengthDialog,
   PatternDialog,
   ReleaseDialog,
-  type ReleasePart,
   StreamDialog,
 } from "./release-dialogs.tsx";
 import {
@@ -100,23 +98,14 @@ import {
   offersFirstSchedule,
   takesReleases,
 } from "./release-adding.ts";
-import type { ScheduleChange } from "./schedule-panel.tsx";
 import { focusSoon } from "./focus.ts";
 import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
 import { NewButtons } from "./release-new-buttons.tsx";
-
-type Dialog =
-  | { kind: "stream"; stream?: ReleaseStream }
-  | { kind: "pattern"; stream: ReleaseStream; from?: string | undefined }
-  | { kind: "ends"; stream: ReleaseStream }
-  | { kind: "cycle-length"; stream: ReleaseStream; cycle: Cycle }
-  | { kind: "new-release" }
-  | {
-      kind: "release";
-      stream: ReleaseStream;
-      release: Release;
-      part: ReleasePart;
-    };
+import {
+  dialogFor,
+  dialogTitle,
+  type ReleasesDialog,
+} from "./releases-dialogs.ts";
 
 const tabsId = "releases-tabs";
 const newScheduleId = "releases-new-schedule";
@@ -142,48 +131,6 @@ export const releasesTabTables = {
   cycles: "cycles",
   schedules: "release-streams",
 } as const satisfies Record<ReleasesTab, ViewTable>;
-
-const releaseDialogTitles: Record<ReleasePart, (name: string) => string> = {
-  name: (name) => `Rename ${name}`,
-  cycles: (name) => `Change the cycles of ${name}`,
-  shipsOn: (name) => `Change when ${name} ships`,
-  colour: (name) => `Change the colour of ${name}`,
-};
-
-const dialogTitle = (dialog: Dialog): string => {
-  if (dialog.kind === "stream") {
-    return dialog.stream === undefined
-      ? "New schedule"
-      : `Rename ${dialog.stream.name}`;
-  }
-  if (dialog.kind === "ends") {
-    return `Change when ${dialog.stream.name} ends`;
-  }
-  if (dialog.kind === "cycle-length") {
-    return `Change the length of ${dialog.cycle.name}`;
-  }
-  if (dialog.kind === "new-release") return "New release";
-  if (dialog.kind === "release") {
-    return releaseDialogTitles[dialog.part](dialog.release.name);
-  }
-  return dialog.stream.patterns.length === 0
-    ? `Set up cycles for ${dialog.stream.name}`
-    : `Change the length or names of ${dialog.stream.name}'s cycles`;
-};
-
-// The dialog a change from a schedule's details opens.
-function dialogFor(stream: ReleaseStream, change: ScheduleChange): Dialog {
-  switch (change.kind) {
-    case "rename":
-      return { kind: "stream", stream };
-    case "ends":
-      return { kind: "ends", stream };
-    case "pattern":
-      return { kind: "pattern", stream, from: change.from };
-    case "cycle-length":
-      return { kind: "cycle-length", stream, cycle: change.cycle };
-  }
-}
 
 export function ReleasesPage({
   tab,
@@ -256,7 +203,7 @@ export function ReleasesPage({
     [plan.data],
   );
   const narrow = useNarrow();
-  const [dialog, setDialog] = useState<Dialog>();
+  const [dialog, setDialog] = useState<ReleasesDialog>();
   const [busy, setBusy] = useState(false);
   const closeDialog = () => {
     setDialog(undefined);
@@ -524,7 +471,11 @@ export function ReleasesPage({
         setDialogTable(table);
         columnDialog.open({ kind: "edit", field });
       },
-      removeColumn: columnRemover(table, changes, withStreamColumns(table)),
+      removeColumn: columnRemover(
+        tablePlace(table),
+        changes,
+        withStreamColumns(table),
+      ),
     },
     linked: linkedColumn,
   });
@@ -715,7 +666,7 @@ export function ReleasesPage({
       </HeadingTabPanel>
       <ColumnModal<ReleaseStreams>
         state={columnDialog}
-        table={dialogTable}
+        place={tablePlace(dialogTable)}
         // The table is always one of the two with added columns.
         // eslint-disable-next-line security/detect-object-injection
         fields={addedTo[dialogTable].fields}

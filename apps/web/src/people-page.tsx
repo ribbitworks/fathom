@@ -28,6 +28,7 @@ import {
   ColumnModal,
   useColumnDialog,
 } from "./column-editing.tsx";
+import { tablePlace } from "./column-places.ts";
 import { useDecisionDialog } from "./decision-dialog.tsx";
 import { listsQuery } from "./lists.ts";
 import { focusSoon } from "./focus.ts";
@@ -346,7 +347,11 @@ export function PeoplePage({
     editColumn: (field) => {
       columnDialog.open({ kind: "edit", field });
     },
-    removeColumn: columnRemover("people", changes, withPeopleColumns),
+    removeColumn: columnRemover(
+      tablePlace("people"),
+      changes,
+      withPeopleColumns,
+    ),
     ...(access.permissions.includes("data:classify")
       ? {
           moveColumnClass: (field, from) => {
@@ -660,7 +665,7 @@ export function PeoplePage({
         {views.dialogs}
         <ColumnModal<PeopleData>
           state={columnDialog}
-          table="people"
+          place={tablePlace("people")}
           fields={query.data.fields}
           lists={lists.data}
           saving={changes}

@@ -179,11 +179,12 @@ export function showMoved<Data>(
     shown,
     undoable,
   }: Pick<ReturnType<typeof useSaving<Data>>, "shown" | "undoable">,
-  moved: { draft?: { action: string } | undefined },
+  // Undoes is for a column on a table without drafts, whose changes can all be undone.
+  moved: { draft?: { action: string } | undefined; undoes?: boolean },
   next: (data: Data) => Data,
   changeSetId: string | null,
 ): void {
-  if (moved.draft?.action === "created") {
+  if (moved.undoes === true || moved.draft?.action === "created") {
     shown(next, changeSetId, (_saved, before) => {
       undoable(changeSetId, before);
     });
