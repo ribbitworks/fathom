@@ -251,7 +251,8 @@ const workChoices = () => ({
 // and its priority, size and risk, each optional, choices of their built-in lists.
 // The month it is needed by is kept as text such as 2027-03. Its note is Markdown checked by the
 // server. The estimate is one value, in hours, whichever unit it is shown in; PostgreSQL ranks NaN
-// above every number, so it must be refused by name.
+// above every number, so it must be refused by name. Its colour, a palette name checked by the server
+// and no part of any draft, is null while it shows its feature team's.
 export const features = fathomSchema.table(
   "features",
   {
@@ -278,6 +279,7 @@ export const features = fathomSchema.table(
     }),
     description: text("description"),
     note: text("note"),
+    colour: text("colour"),
   },
   (table) => [
     uniqueIndex("features_name_index").on(sql`lower(${table.name})`),
@@ -306,7 +308,7 @@ export const features = fathomSchema.table(
 // its project or release, ignoring letter case, since release work repeats in every release.
 // Otherwise it holds a feature's fields, from the same built-in lists, but none saying where it is
 // committed, since its project or release says when it happens. Its colour is a palette name
-// checked by the server, as a release's is.
+// checked by the server, as a release's is, and null while it shows its feature team's.
 export const activities = fathomSchema.table(
   "activities",
   {

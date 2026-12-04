@@ -431,7 +431,7 @@ export const routes: Route[] = [
   },
   {
     method: "PUT",
-    pattern: "/api/org-chart/teams/:personId/colour",
+    pattern: "/api/org-chart/teams/:id/colour",
     needs: allOf("people:edit"),
     body: () => ({ colour: "teal" }),
   },
@@ -534,8 +534,20 @@ export const routes: Route[] = [
   })),
   {
     method: "PUT",
-    pattern: "/api/feature-teams/:teamId/colour",
+    pattern: "/api/feature-teams/:id/colour",
     needs: allOf("people:view", "feature-teams:edit"),
+    body: () => ({ colour: "teal" }),
+  },
+  {
+    method: "PUT",
+    pattern: "/api/features/:id/colour",
+    needs: allOf("people:view", "feature-teams:edit", "features:view"),
+    body: () => ({ colour: "teal" }),
+  },
+  {
+    method: "PUT",
+    pattern: "/api/activities/:id/colour",
+    needs: allOf("features:edit"),
     body: () => ({ colour: "teal" }),
   },
 

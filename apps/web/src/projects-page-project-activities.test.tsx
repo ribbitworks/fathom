@@ -64,6 +64,7 @@ const projectPlan = (more: Partial<ReturnType<typeof plan>> = {}) =>
       }),
     ],
     canEditFeatures: true,
+    canColourFeatures: false,
     ...more,
   });
 

@@ -139,6 +139,8 @@ export const planningRequest = (
   featureTeamId,
   description,
   note,
+  // A colour is no draft: it is set on its own, once the record is approved.
+  colour: null,
   ...columnValuesChanged(change),
 });
 

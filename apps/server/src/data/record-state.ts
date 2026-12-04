@@ -65,8 +65,9 @@ export interface RecordKind {
   // Fields that mean one thing together, so a draft changing any of them shows them all.
   changedTogether?: readonly string[];
   // Values a record added is given beside its fields, such as its place at the end of an order,
-  // from the kind's rows, including those added before it in the same approval.
-  added?: (rows: ReadonlyMap<string, Recorded>) => Recorded;
+  // from the kind's rows, including those added before it in the same approval, or kept beside its
+  // fields by the draft adding it, such as its colour.
+  added?: (rows: ReadonlyMap<string, Recorded>, version: Recorded) => Recorded;
   // How the change history names a record with no name of its own: from the records its addition
   // named in these fields, each as the history names it, such as an allocation by who it puts on
   // which feature.

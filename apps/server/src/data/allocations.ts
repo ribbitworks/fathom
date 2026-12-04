@@ -28,6 +28,7 @@ import {
   monthInWords,
   type PaletteColour,
   type MonthSpan,
+  shownColourOf,
   withChange,
 } from "@fathom/shared";
 import { and, eq, inArray, or, sql } from "drizzle-orm";
@@ -45,6 +46,7 @@ import {
 } from "./allocation-kinds.ts";
 import { type HireFacts, hiresOf } from "./hire-reads.ts";
 import { currentOn, employedMonths, type Employment } from "./people-reads.ts";
+import { planningColour } from "./planning-colours.ts";
 import { readHourSettings } from "./planning-settings.ts";
 import { drafting, saveRecordDraft } from "./record-drafting.ts";
 import {
@@ -343,10 +345,14 @@ export async function readAllocations(
         ? [...new Set(work.flatMap((one) => teamOf(one) ?? []))]
         : [];
       // Every feature and activity has a status, a choice of the feature statuses list, read above.
+      // Its colour is its own, else its team's.
       const planned = (one: Named) => ({
         id: one.id,
         meaning: meaningSchema.nullable().parse(meanings.get(statusOf(one))),
-        colour: colourOf(colours, teamOf(one)),
+        colour: shownColourOf(
+          planningColour(state, one.type, one.id),
+          colourOf(colours, teamOf(one)),
+        ),
       });
       const colours = new Map(
         teamIds.length === 0
@@ -719,7 +725,7 @@ export async function refuseFillingAllocated(
   }
 }
 
-// A feature's colour, its team's; none for a feature with no team, or a team not read.
+// The colour of a feature's or an activity's team; none for one with no team, or a team not read.
 const colourOf = (
   colours: ReadonlyMap<string, PaletteColour | null>,
   teamId: string | null | undefined,

@@ -44,6 +44,7 @@ import {
 } from "./column-state.ts";
 import { liveValuesOf } from "./column-types.ts";
 import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
+import { planningColour } from "./planning-colours.ts";
 import { readListsWithin } from "./list-reads.ts";
 import { columnValuesOf, valuesOf } from "./person-fields.ts";
 import { readOnce } from "./planning-records.ts";
@@ -70,7 +71,10 @@ import { hiddenPeople, notStarted } from "./listed-people.ts";
 import { readNamedLeavers } from "./named-leavers.ts";
 import { readToday } from "./settings.ts";
 
-export type PlanRecords = Omit<ProjectPlan, "canEdit" | "canEditFeatures">;
+export type PlanRecords = Omit<
+  ProjectPlan,
+  "canEdit" | "canEditFeatures" | "canColourFeatures"
+>;
 
 // A draft of a record of a table of the plan, naming its added columns as a person's draft does.
 function columnDraftOf(draft: RecordDraftOut): ValuedDraft {
@@ -320,6 +324,7 @@ export function planningOut(
     estimateHours:
       typeof record.estimateHours === "number" ? record.estimateHours : null,
     featureTeamId: text(record.featureTeamId),
+    colour: planningColour(state, type, id),
     description: text(record.description),
     note: text(record.note),
     staffed: staffed.drafted.has(id),

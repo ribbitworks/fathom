@@ -57,6 +57,7 @@ const plan = (activities: readonly Activity[], canEditFeatures = true) => ({
       activityColumns: noPlanColumns,
       canEdit: false,
       canEditFeatures,
+      canColourFeatures: false,
     }),
   "GET /api/effort-conversions": () => Response.json(startingEffortConversions),
   "GET /api/projects/choices": () =>

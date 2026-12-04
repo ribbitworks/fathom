@@ -21,6 +21,7 @@ import type { Recorded } from "./draft-records.ts";
 import { checkTeamsForFeatures } from "./feature-team-removals.ts";
 import { type LinksBefore, peopleAsked } from "./linked-records.ts";
 import { hiddenReader } from "./listed-people.ts";
+import { keptColour } from "./planning-colours.ts";
 import { untoldPeople } from "./named-leavers.ts";
 import {
   askedColumnValues,
@@ -231,6 +232,7 @@ export async function planningRecord(
     featureTeamId: request.featureTeamId,
     description: request.description,
     note: keptNote(request.note),
+    ...keptColour(request.colour, current),
   };
 }
 

@@ -182,6 +182,7 @@ describe("an activity's draft", () => {
       links: {},
       staffed: false,
       staffedLive: false,
+      colour: null,
       releaseId: null,
       projectId: project,
       draft: {

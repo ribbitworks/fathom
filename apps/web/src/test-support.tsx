@@ -319,6 +319,7 @@ export const fictionalFeature = (fields: Partial<Feature> = {}): Feature => ({
   links: {},
   staffed: false,
   staffedLive: false,
+  colour: null,
   ...fields,
 });
 
@@ -383,6 +384,7 @@ export const planAnswers = (features: readonly Feature[]) => ({
       activityColumns: noPlanColumns,
       canEdit: false,
       canEditFeatures: false,
+      canColourFeatures: false,
     }),
 });
 

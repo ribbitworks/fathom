@@ -46,6 +46,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 - **Fields:** a [feature](#feature)'s fields, but none that say where a feature is committed: a name, required and unique within its project or release, ignoring letter case, since release work repeats in every release; a status, required, from the same built-in list as a feature's; optionally a priority, size, risk, Needed by, estimate, feature team, description and note, as a feature's are; and a colour from the palette.
 - **Its own columns:** columns added to activities hold values of their own, never Features' columns.
 - **Never a feature:** it has no target cycle, customers, projects, proposals or milestones, since its project or release says when it happens, and it is never shown on Features, the Board or the roadmap.
+- **Colour:** its own, or else its feature team's, as a feature's. It is never drafted: those who change activities set it at once on an approved activity, or give it when adding one.
 - **Drafts and access:** every change is a draft, made with Edit Features and releases and approved with Approve Features, and activities are seen with View Features, whether an activity belongs to a release or a project.
 - **Moving:** an activity moves to another release or project as a draft, clearing the one it had; the server refuses one that names neither or both.
 - **Removing:** an activity someone is allocated to can't be removed, as a feature can't, and a project or release with activities can't be removed yet ([issue #207](https://github.com/ribbitworks/fathom/issues/207)).
@@ -63,7 +64,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 ### Feature
 
 - **Fields:** a name, required and unique ignoring letter case, and a status, required.
-  - **Optional:** a description, plain text up to 200 characters, its Needed by month, customers likely to want it, a note, a target cycle, an estimate, a size, a priority, a risk, a feature team, and the projects and proposals that name it.
+  - **Optional:** a description, plain text up to 200 characters, its Needed by month, customers likely to want it, a note, a target cycle, an estimate, a size, a priority, a risk, a feature team, a colour, and the projects and proposals that name it.
   - **Added columns:** its values in the columns added to Features are part of its draft. Kind, product, initiative, theme and complexity are columns users add.
 - **Status:** a choice of the built-in Statuses list, a list with meanings that activities share. Fathom acts on the meaning, while each organization names and divides its statuses its own way.
   - **Possible:** a new feature starts in the first status meaning Possible. A possible feature is the same record a planned one is, so it is planned, staffed and released without being copied.
@@ -76,6 +77,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 - **Not staffed:** a feature whose status means Planned or In progress and has no allocations. A planned hire's allocation staffs a feature as a person's does. Whether a feature has allocations is a fact about the feature, not about anyone allocated, so [Roles](../product/roles.md#who-sees-which-people) shows it to everyone who sees features.
 - **Size, Priority and Risk:** each optional, and each a choice of a [built-in list](#built-in-lists). Size has no unit and is never converted to effort. Priority is how much the feature matters to the organization, not within a cycle, and is kept apart from status, so a Long shot can be Critical.
 - **Removing:** refused while a project or proposal names it, as for any record another links to, and while it has allocations, since allocations are time spent; it is cancelled instead.
+- **Colour:** its own from the palette, or else its feature team's, wherever it is shown with one. It is never drafted: those who edit feature teams set it at once on an approved feature, or give it when adding one, which the draft keeps until approval.
 
 ### Milestone
 
@@ -404,7 +406,7 @@ erDiagram
 
 ### Drafts and Approval
 
-- **What needs approval:** everything users change, except saved views, last views, team colours, and what an Administrator manages: accounts, roles, data classes and Fathom's settings.
+- **What needs approval:** everything users change, except saved views, last views, the colours of teams, features and activities, and what an Administrator manages: accounts, roles, data classes and Fathom's settings.
 - **Approving:** approving drafts, whether one or several at once, applies them all to the live records as one change set, or none of them.
 - **Drafts that use drafts:** a draft uses another only when the other adds a record, with three exceptions.
   - **When the other adds a record:**

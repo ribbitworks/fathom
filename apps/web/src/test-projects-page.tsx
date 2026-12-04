@@ -123,6 +123,7 @@ export const plan = (more: Partial<Plan> = {}): Plan => ({
   activityColumns: noPlanColumns,
   canEdit: true,
   canEditFeatures: false,
+  canColourFeatures: false,
   ...more,
 });
 
@@ -270,6 +271,7 @@ export const feature = (name: string, targetCycle: string | null) => ({
   links: {},
   staffed: false,
   staffedLive: false,
+  colour: null,
 });
 export const later = feature("Fictional Later", null);
 export const second = feature("Fictional Second", cycleTwo);
@@ -279,6 +281,7 @@ export const featurePlan = (more: Partial<Plan> = {}) =>
     features: [later, second, first],
     canEdit: false,
     canEditFeatures: true,
+    canColourFeatures: false,
     ...more,
   });
 export const answers = {
@@ -345,6 +348,7 @@ export const activity = (more: Partial<Activity> = {}): Activity => ({
   links: {},
   staffed: false,
   staffedLive: false,
+  colour: null,
   releaseId: null,
   projectId,
   ...more,

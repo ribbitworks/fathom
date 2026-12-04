@@ -13,6 +13,7 @@ import {
   valuesSchema,
 } from "./column-values.ts";
 import { byMeaning, type Meaning } from "./lists.ts";
+import { paletteColourSchema } from "./palette.ts";
 import {
   optionalText,
   picked,
@@ -149,6 +150,8 @@ export const planningShape = {
   neededBy: z.string().nullable(),
   estimateHours: z.number().nullable(),
   featureTeamId: z.string().nullable(),
+  // Its own colour, or null while it shows its feature team's. No draft changes it.
+  colour: paletteColourSchema.nullable(),
   description: z.string().nullable(),
   note: z.string().nullable(),
   // Whether any allocation gives it a month, as drafts make the allocations, and as they are live:
@@ -179,6 +182,8 @@ export const planningRequestShape = {
   neededBy: monthSchema.nullable().default(null),
   estimateHours: effortHoursSchema.nullable().default(null),
   featureTeamId: z.uuid().nullable().default(null),
+  // Its own colour, read only on adding it: no draft changes a colour, which is set on its own.
+  colour: paletteColourSchema.nullable().default(null),
   description: optionalText(featureLengths.description),
   note: z.string().nullable().default(null),
   ...plannedColumnValues,

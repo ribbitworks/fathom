@@ -10,7 +10,11 @@ import {
   changedTogether,
   projectSubjects,
 } from "@fathom/shared";
-import { planningRefers, releaseCalled } from "./release-kinds.ts";
+import {
+  planningAdded,
+  planningRefers,
+  releaseCalled,
+} from "./release-kinds.ts";
 import type { Recorded } from "./draft-records.ts";
 import {
   liveOnly,
@@ -86,6 +90,7 @@ export const activityKind: RecordKind = {
   ],
   links: { projectId: "project", releaseId: "release" },
   refers: planningRefers,
+  added: planningAdded,
   addedColumns: { owner: "activity", table: "activities" },
   changedTogether: changedTogether.activity,
   unique: [

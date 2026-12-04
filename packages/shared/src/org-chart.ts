@@ -83,11 +83,3 @@ export const orgChartSchema = z.object({
 });
 
 export type OrgChart = z.infer<typeof orgChartSchema>;
-
-// A team's colour, chosen on the chart, or null for none. It is not part of any draft, so it
-// changes at once.
-export const teamColourRequestSchema = z.object({
-  colour: paletteColourSchema.nullable(),
-});
-
-export type TeamColourRequest = z.infer<typeof teamColourRequestSchema>;
