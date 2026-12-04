@@ -6,6 +6,7 @@
 import {
   type Show,
   type AddedPlan,
+  type PaletteColour,
   addedPlanSchema,
   withSchedule,
   type Choice,
@@ -47,7 +48,7 @@ import {
   unseenRelease,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
-import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
+import { getJson, sendDeleteFor, sendJson, sendJsonFor } from "./api.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import { choice } from "./lists.ts";
 import { type RecordNode, recordNode } from "./record-drafts.ts";
@@ -128,6 +129,14 @@ export const changeRecord = (
   { type, request }: PlanRequest,
 ): Promise<SavedPlan> =>
   sendJsonFor("PUT", recordPath(type, id), request, savedPlanSchema);
+
+// A colour is no draft, so it is saved at once.
+export const setPlanningColour = (
+  type: "feature" | "activity",
+  id: string,
+  colour: PaletteColour | null,
+): Promise<void> =>
+  sendJson("PUT", `${recordPath(type, id)}/colour`, { colour });
 
 export const removeRecord = (type: PlanKind, id: string): Promise<PlanAnswer> =>
   sendDeleteFor(recordPath(type, id), planAnswerSchema);

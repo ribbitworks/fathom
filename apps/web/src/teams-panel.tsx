@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Every manager's team in one list, for those who may change teams: where an unnamed team is named,
-// and where colours are found by those who never notice the dot on a card. A drafted name is marked
-// as on the cards, with the live one, if any, under it, marked Live.
+// Every manager's team in one list, for those who may change teams, so colours are found by those
+// who never notice the dot on a card.
 
 import { Button, Drawer, Group, Stack, Text } from "@mantine/core";
 import { useState } from "react";
@@ -11,9 +10,11 @@ import {
   hasApprovedName,
   type ChartPerson,
   type OrgTree,
+  orgChartQuery,
+  setTeamColour,
 } from "./org-chart.ts";
 import classes from "./org-chart.module.css";
-import { TeamColourMenu } from "./team-colour-menu.tsx";
+import { ColourMenu } from "./colour-menu.tsx";
 import { TeamNameEditor } from "./team-name-editor.tsx";
 import { LiveLine, MarkRow } from "./status-mark.tsx";
 import { TeamMarks } from "./org-chart-marks.tsx";
@@ -62,10 +63,11 @@ export function TeamsPanel({ tree }: { tree: OrgTree }) {
             <Group key={person.id} gap="sm" wrap="nowrap">
               <span className={classes.teamDot}>
                 {person.teamName === null ? null : hasApprovedName(person) ? (
-                  <TeamColourMenu
-                    teamId={person.id}
+                  <ColourMenu
                     current={person.teamColour}
-                    team={person.teamName}
+                    name={person.teamName}
+                    save={setTeamColour(person.id)}
+                    refreshes={orgChartQuery.queryKey}
                     look="square"
                   />
                 ) : (

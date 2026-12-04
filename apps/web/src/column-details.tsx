@@ -3,7 +3,7 @@
 // The values of a record open beside its table, in its columns, whatever the table.
 
 import { Button, Group, Stack, Text } from "@mantine/core";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { addedColumnsTitle } from "./added-columns.ts";
 import { focusSoon } from "./focus.ts";
 import { heldBack } from "./grid-drafts.ts";
@@ -58,6 +58,7 @@ export function ColumnDetails<Change>({
   onChange,
   sections,
   ownRows,
+  after = {},
   notes,
 }: {
   columns: readonly Column<never, Change>[];
@@ -72,6 +73,8 @@ export function ColumnDetails<Change>({
   sections: readonly ColumnGroup[];
   // Rows of its own worked out from elsewhere, such as a project's dates, after its last own part's.
   ownRows?: ReactNode;
+  // Rows of its own, each after the column whose key it is given by.
+  after?: Readonly<Record<string, ReactNode>> | undefined;
   // Opens a note, which the page holds, since a note is written in a panel of its own.
   notes: NoteOpening;
 }) {
@@ -108,16 +111,18 @@ export function ColumnDetails<Change>({
   closeStale(context);
   const editing = editingOf(context);
   const rowOf = ({ column, edited }: (typeof rows)[number]) => (
-    <DetailRow
-      key={column.key}
-      column={column}
-      units={units}
-      record={record}
-      value={column.value(record as never)}
-      ownDraft={ownDraft}
-      editing={editing(edited)}
-      linkedPage={linkedPageOf(column)}
-    />
+    <Fragment key={column.key}>
+      <DetailRow
+        column={column}
+        units={units}
+        record={record}
+        value={column.value(record as never)}
+        ownDraft={ownDraft}
+        editing={editing(edited)}
+        linkedPage={linkedPageOf(column)}
+      />
+      {after[column.key]}
+    </Fragment>
   );
   const named = new Set(sections.flatMap(({ keys }) => keys));
   const others = {

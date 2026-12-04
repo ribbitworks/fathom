@@ -687,3 +687,8 @@ export const sitesList: List = {
 };
 
 export const bothLists = [teamsList, sitesList];
+
+// The colour of the square drawn before a name, if any.
+export const squareIn = (element: Element | null | undefined) =>
+  element?.querySelector("[data-colour]")?.getAttribute("data-colour") ??
+  undefined;

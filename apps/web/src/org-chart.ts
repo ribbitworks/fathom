@@ -528,16 +528,14 @@ export function nothingFound(
 }
 
 // Sets the colour of a manager's named team, or removes it, at once.
-export async function setTeamColour(
-  managerId: string,
-  colour: PaletteColour | null,
-): Promise<void> {
-  await sendJson(
-    "PUT",
-    `/api/org-chart/teams/${encodeURIComponent(managerId)}/colour`,
-    { colour },
-  );
-}
+export const setTeamColour =
+  (managerId: string) =>
+  (colour: PaletteColour | null): Promise<void> =>
+    sendJson(
+      "PUT",
+      `/api/org-chart/teams/${encodeURIComponent(managerId)}/colour`,
+      { colour },
+    );
 
 // How many levels the chart has, counting the people at the top as the first.
 export function levelsOf(tree: OrgTree): number {

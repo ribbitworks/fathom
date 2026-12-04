@@ -3,12 +3,15 @@
 // The side panel that shows a plan record's details beside its table.
 
 import { activityColumnGroups, activityColumns } from "./activity-table.tsx";
-import type {
-  DecidedKind,
-  Project,
-  ProjectPlan,
-  Proposal,
-  Show,
+import {
+  type Activity,
+  type DecidedKind,
+  type Feature,
+  knownColour,
+  type Project,
+  type ProjectPlan,
+  type Proposal,
+  type Show,
 } from "@fathom/shared";
 import { featureColumnGroups, featureColumns } from "./feature-table.tsx";
 import { livePlanRecords, type PlanChange } from "./plan-table.tsx";
@@ -24,6 +27,8 @@ import {
 import {
   isProposal,
   type PlanRecord,
+  projectPlanQuery,
+  setPlanningColour,
   type PlanRecordKind,
   type PlanTab,
   type TableChoices,
@@ -36,6 +41,7 @@ import {
   listingActivities,
   projectActivityFields,
 } from "./activity-list.tsx";
+import { ColourMenu, ColourRow } from "./colour-menu.tsx";
 import { ColumnDetails } from "./column-details.tsx";
 import { RecordPanel } from "./record-details.tsx";
 import type { Column, ColumnGroup } from "./record-table.ts";
@@ -238,6 +244,18 @@ export function recordPanel({
         }
       />
     ) : null;
+  const colour =
+    type === "feature" || type === "activity" ? (
+      <PlanningColourRow
+        type={type}
+        record={shown as Feature | Activity}
+        draft={ownDraft}
+        choices={choices}
+        chooses={
+          type === "feature" ? plan.canColourFeatures : editsKind("activity")
+        }
+      />
+    ) : null;
   const extra =
     type === "project" ? (
       <ProjectMilestones
@@ -287,6 +305,7 @@ export function recordPanel({
           // The kind is always one of the fixed kinds.
           // eslint-disable-next-line security/detect-object-injection
           sections={columnGroupsOf[type]}
+          after={colour === null ? undefined : { featureTeamId: colour }}
           notes={notes}
         />
         {extra}
@@ -294,4 +313,47 @@ export function recordPanel({
       </RecordPanel>
     ),
   };
+}
+
+// A feature's or an activity's Colour: its own, or else its feature team's, which a record with no
+// team doesn't have. A colour is no draft, so it is chosen only for a record already approved and
+// not being removed.
+function PlanningColourRow({
+  type,
+  record,
+  draft,
+  choices,
+  chooses,
+}: {
+  type: "feature" | "activity";
+  record: Feature | Activity;
+  draft: PlanRecord["draft"];
+  choices: Pick<TableChoices, "featureTeamColours">;
+  chooses: boolean;
+}) {
+  const inherited =
+    record.featureTeamId === null ||
+    !choices.featureTeamColours.has(record.featureTeamId)
+      ? undefined
+      : knownColour(choices.featureTeamColours.get(record.featureTeamId));
+  const settable = draft?.action !== "created" && draft?.action !== "deleted";
+  return (
+    <ColourRow
+      colour={record.colour}
+      inherited={inherited}
+      menu={
+        chooses &&
+        settable && (
+          <ColourMenu
+            current={record.colour}
+            inherited={inherited}
+            name={record.name}
+            look="change"
+            save={(colour) => setPlanningColour(type, record.id, colour)}
+            refreshes={projectPlanQuery.queryKey}
+          />
+        )
+      }
+    />
+  );
 }

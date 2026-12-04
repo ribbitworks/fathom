@@ -17,7 +17,6 @@ import {
 } from "@fathom/shared";
 import { Button, Group, Text } from "@mantine/core";
 import { type ReactNode, useMemo, useState } from "react";
-import { colourWords } from "./colours.ts";
 import { expectedWords, formatMonth } from "./day-formats.ts";
 import {
   featureTeamsQuery,
@@ -53,7 +52,7 @@ import {
   viewedDraft,
 } from "./status-mark.tsx";
 import type { DraftLike } from "./draft-marks.ts";
-import { TeamColourMenu } from "./team-colour-menu.tsx";
+import { ColourMenu, ColourRow } from "./colour-menu.tsx";
 import { today } from "./today.ts";
 
 export const featureTeamPanelId = "feature-team-panel";
@@ -230,16 +229,6 @@ function teamColumns(
     },
   };
 }
-
-// The team's colour, shown as its row, changed from its own menu, since a colour is no draft.
-const colourColumn = {
-  key: "colour",
-  label: "Colour",
-  kind: "text",
-  multiple: false,
-  choices: [],
-  required: false,
-} as const satisfies Parameters<typeof Row>[0]["column"];
 
 // The planned hires on a team, changed in its Members row, so with no pencil of their own.
 const plannedHiresColumn = {
@@ -694,29 +683,22 @@ function TeamDetails({
               }
               editing={editing(columns.name)}
             />
-            <Row
-              column={colourColumn}
-              value={team.colour ?? ""}
+            <ColourRow
               colour={team.colour}
-              action={
+              menu={
                 edits.undated &&
                 live !== undefined &&
                 draft?.action !== "deleted" && (
-                  <TeamColourMenu
-                    teamId={team.id}
+                  <ColourMenu
                     current={team.colour}
-                    team={shown.name}
+                    name={shown.name}
                     look="change"
                     save={actions.colour(team)}
                     refreshes={featureTeamsQuery.queryKey}
                   />
                 )
               }
-            >
-              {team.colour === null ? undefined : (
-                <Text>{colourWords(team.colour)}</Text>
-              )}
-            </Row>
+            />
           </RecordSection>
           <RecordSection id="feature-team-members" title="Members">
             <Row

@@ -73,6 +73,17 @@ Choose a team in the feature's **Feature team**.
 
 You're done when **Feature team** shows the team, with a hollow dot.
 
+### Choose a Feature's Colour
+
+A feature is shown in its feature team's colour until it has one of its own. Only a role that edits feature teams chooses it, once the feature is approved.
+
+1. In the feature's details, select the pencil at the right of **Colour**.
+1. Choose a colour, or **Team's colour** to show the team's again.
+
+The colour changes straight away, for everyone, with no draft, and a notification offers **Undo**.
+
+You're done when **Colour** names the colour.
+
 ### Give an Estimate
 
 An estimate is how much work the feature needs, in a unit such as person-days.
