@@ -2,9 +2,15 @@
 
 // Reading people as recorded, live, and when each is current. Part of the data access layer.
 
-import { inChunks, people, type Reader } from "@fathom/db";
+import {
+  inChunks,
+  people,
+  type Reader,
+  managerMarkOn,
+  positionOn,
+} from "@fathom/db";
 import { monthOf, seesEmployment } from "@fathom/shared";
-import { inArray } from "drizzle-orm";
+import { getTableColumns, inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import type { Recorded } from "./draft-records.ts";
 import { notStarted } from "./listed-people.ts";
@@ -34,7 +40,11 @@ export async function readLive(
   const rows: PersonRow[] = [];
   const read = async (chunk?: readonly string[]) => {
     const query = reader
-      .select()
+      .select({
+        ...getTableColumns(people),
+        positionId: positionOn(people.id, today),
+        isManager: managerMarkOn(people.id, today),
+      })
       .from(people)
       .where(chunk === undefined ? undefined : inArray(people.id, [...chunk]))
       .orderBy(people.id);

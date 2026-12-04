@@ -3,7 +3,13 @@
 // The org chart: reporting lines as approved and as drafts make them, with planned hires as
 // placeholders, each shown as the reader may see it. Part of the data access layer.
 
-import { type Database, listItems, people, teams } from "@fathom/db";
+import {
+  type Database,
+  listItems,
+  people,
+  teams,
+  positionOn,
+} from "@fathom/db";
 import {
   changesLinesOn,
   hireCalled,
@@ -242,21 +248,33 @@ export async function readOrgChart(
           ),
         ),
       ];
+      // Each person's position is worked out once, then named.
+      const positioned = transaction
+        .select({
+          id: people.id,
+          preferredName: people.preferredName,
+          employeeId: people.employeeId,
+          positionId: positionOn(people.id, shownDay).as("position_id"),
+          startDate: people.startDate,
+          endDate: people.endDate,
+        })
+        .from(people)
+        .as("positioned");
       return {
         hires,
         hireDrafts,
         rows: await transaction
           .select({
-            id: people.id,
-            preferredName: people.preferredName,
-            employeeId: people.employeeId,
-            positionId: people.positionId,
+            id: positioned.id,
+            preferredName: positioned.preferredName,
+            employeeId: positioned.employeeId,
+            positionId: positioned.positionId,
             position: listItems.label,
-            startDate: people.startDate,
-            endDate: people.endDate,
+            startDate: positioned.startDate,
+            endDate: positioned.endDate,
           })
-          .from(people)
-          .innerJoin(listItems, eq(listItems.id, people.positionId)),
+          .from(positioned)
+          .innerJoin(listItems, eq(listItems.id, positioned.positionId)),
         lines: await readLines(transaction),
         teams: await readTeams(transaction),
         drafts,

@@ -3,7 +3,8 @@
 // Integration tests for the people planned hires name, against a migrated PostgreSQL server:
 // keeping them, a hire's manager, and planned managers, whom other hires report to.
 
-import { drafts, people, plannedHires } from "@fathom/db";
+import { keepDatedDetails } from "./data/dated-values.ts";
+import { drafts, plannedHires } from "@fathom/db";
 import { type Person } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -137,10 +138,11 @@ describe("a hire's manager", () => {
   it("is refused on approval once no longer marked as a manager, however that came about", async () => {
     const manager = await person({ preferredName: "Fictional Unmarked" });
     const { id } = await draftHire({ managerId: manager });
-    await test.connection
-      .update(people)
-      .set({ isManager: false })
-      .where(eq(people.id, manager));
+    await keepDatedDetails(
+      test.connection,
+      [{ personId: manager, isManager: false }],
+      null,
+    );
     const response = await approve({ plannedHires: [id] });
     expect(response.statusCode).toBe(409);
     expect(errorOf(response)).toBe(

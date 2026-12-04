@@ -7,6 +7,7 @@ import {
   type Database,
   drafts,
   featureTeamLeads,
+  datedValues,
   fields,
   fieldValues,
   listItems,
@@ -21,9 +22,11 @@ import {
   teams,
   valueField,
   removePrivateLinks,
+  managerMarkOn,
+  positionOn,
 } from "@fathom/db";
 import type { FictionalOrganization } from "@fathom/fixtures";
-import { and, count, eq, inArray, sql } from "drizzle-orm";
+import { and, count, eq, getTableColumns, inArray, sql } from "drizzle-orm";
 import { removeFeatureTeams } from "./feature-teams.ts";
 import { removeSeededHires } from "./hires.ts";
 import { type SeededChange, valueTiers } from "./recorded.ts";
@@ -120,7 +123,11 @@ export async function unseed(
     }
     const present = (
       await transaction
-        .select()
+        .select({
+          ...getTableColumns(people),
+          positionId: positionOn(people.id, organization.referenceDate),
+          isManager: managerMarkOn(people.id, organization.referenceDate),
+        })
         .from(people)
         .where(inArray(people.id, seededIds))
     ).filter(({ id }) => !managing.has(id));
@@ -180,7 +187,11 @@ export async function unseed(
           "deleted",
           {
             ...personFields(
-              { ...row, values: Object.fromEntries(byColumn), notes: {} },
+              {
+                ...row,
+                values: Object.fromEntries(byColumn),
+                notes: {},
+              },
               reportingOf(currentLine.get(row.id), teamNames.get(row.id)),
             ),
             ...single,
@@ -293,8 +304,8 @@ export async function unseed(
       const used = await total(
         transaction
           .select({ total: count() })
-          .from(people)
-          .where(eq(people.positionId, choice.id)),
+          .from(datedValues)
+          .where(eq(datedValues.choiceId, choice.id)),
       );
       const hired = await total(
         transaction

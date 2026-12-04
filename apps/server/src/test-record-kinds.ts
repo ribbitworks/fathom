@@ -21,6 +21,7 @@ import {
   releaseStreams,
   roles,
   users,
+  insertPeople,
 } from "@fathom/db";
 import type { Permission, RecordKeyKind, RecordLookup } from "@fathom/shared";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
@@ -103,13 +104,15 @@ export async function recordOfEveryKind(
     firstCycle: "2027-01-01",
     lastCycle: "2027-01-01",
   });
-  await connection.insert(people).values({
-    id: ids.person,
-    preferredName: unique("Fictional Person"),
-    employeeId: unique("E-KEY"),
-    positionId: testPosition,
-    startDate: "2020-01-01",
-  });
+  await insertPeople(connection, [
+    {
+      id: ids.person,
+      preferredName: unique("Fictional Person"),
+      employeeId: unique("E-KEY"),
+      positionId: testPosition,
+      startDate: "2020-01-01",
+    },
+  ]);
   await connection.insert(plannedHires).values({
     id: ids.hire,
     requisition: unique("REQ-KEY"),

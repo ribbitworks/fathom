@@ -17,6 +17,7 @@ import {
   type Reader,
   reportingLines,
   teams,
+  managerMarkOn,
 } from "@fathom/db";
 import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { ConflictError, BadRequestError } from "../errors.ts";
@@ -377,6 +378,7 @@ export async function readManagers(
   reader: Reader,
   ids: readonly (string | null)[],
   editor: string | undefined,
+  today: string,
 ): Promise<Map<string, Manager>> {
   const wanted = [...new Set(ids.filter((id) => id !== null))];
   const found = new Map<string, Manager>();
@@ -388,7 +390,7 @@ export async function readManagers(
         preferredName: people.preferredName,
         startDate: people.startDate,
         endDate: people.endDate,
-        isManager: people.isManager,
+        isManager: managerMarkOn(people.id, today),
       })
       .from(people)
       .where(inArray(people.id, chunk))) {
@@ -461,7 +463,7 @@ export async function checkLine(
     throw new BadRequestError("Nobody can report to themselves");
   }
   const manager = (
-    known ?? (await readManagers(reader, [managerId], editor))
+    known ?? (await readManagers(reader, [managerId], editor, today))
   ).get(managerId);
   if (manager === undefined) {
     throw new BadRequestError(
@@ -728,6 +730,7 @@ export async function applyReporting(
     transaction,
     changed.map(([, { person }]) => text((person as Recorded).managerId)),
     undefined,
+    today,
   );
   const moved: { id: string; from: string }[] = [];
   const added: {

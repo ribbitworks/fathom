@@ -165,6 +165,7 @@ Percentages are whole.
 - **Active:** from their start date until their end date passes, with no separate flag; a person with no start date counts as current. People who leave are kept, with their end date.
 - **ID:** the Employee ID the organization uses, free text up to 40 characters. No two rows of the ID column, people or planned hires, have the same one, ignoring letter case.
 - **Position:** a choice of the built-in Positions list, required for people and planned hires alike.
+- **Dated value:** a person's position and manager flag are each kept from the day they take effect, in force until the next, as [Dated](../product/domain.md#people-terms) defines. The first holds from the start, so a person always has a position. Adding a person gives them their first values; approving a change gives them a new one from today. They are kept apart from the person, in one store shared with the columns that will change over time, as [ADR 0005](../adr/0005-flexible-data-model.md) sets out for column values.
 - **Gender:** not built in. An organization that records it adds a column of its own on People, in the Personal class.
 - **Manager flag:** General, and not the Engineering Manager role, shown on People as Has reports. Only people flagged as managers can be named as a manager, of a person or of a planned hire.
   - **Clearing:** the flag cannot be cleared while anyone reports to its person, now or from a later date, or while a planned hire not yet filled names them.
@@ -261,7 +262,7 @@ Each built-in detail starts in a class, and those that can move are kept in whic
 | Class | Built-in details it starts with |
 | --- | --- |
 | General | Name, ID, today's position, current manager, team, feature teams, and assignments |
-| Personal | Start and end dates, so people not yet started and people who have left; past managers and the dates reporting lines changed; the dates people join and leave feature teams, but not planned hires' |
+| Personal | Start and end dates, so people not yet started and people who have left; past managers and the dates reporting lines changed; the dates people join and leave feature teams, but not planned hires'; past positions and manager flags, which show only on earlier dates |
 | Confidential | Future-dated reorganizations, and the hiring plan |
 
 - **Can move:** start date, end date, past managers with their dates, the dates people join and leave feature teams, future-dated reorganizations, and the hiring plan. Position and Hiring state move with their lists.

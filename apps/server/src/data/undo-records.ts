@@ -104,13 +104,13 @@ const columnsOf: Record<
     multiple: flag,
     required: flag,
   },
+  // A person's position and manager mark are kept by day, and change only on approving, which can't
+  // be undone, so they are never put back here; nor is a removed person, who has no position to have.
   person: {
     preferredName: text,
     employeeId: text,
-    positionId: text,
     startDate: textOrNull,
     endDate: textOrNull,
-    isManager: flag,
     stateId: textOrNull,
   },
   // Feature teams change only through drafts, so their live rows are never put back here.

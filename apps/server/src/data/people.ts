@@ -176,6 +176,7 @@ export async function draftNewPeople(
     transaction,
     requests.map(({ managerId }) => managerId ?? null),
     actor.user.id,
+    today,
   );
   const made: Change[] = [];
   for (const { id, fields } of added) {

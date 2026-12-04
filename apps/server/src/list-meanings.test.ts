@@ -4,7 +4,13 @@
 // hiring states' choices carry, and drafting, discarding, undoing, publishing and approving never
 // leaving a meaning with no choice offered for it, nor Positions with none at all.
 
-import { listItems, lists, people, plannedHires } from "@fathom/db";
+import {
+  listItems,
+  lists,
+  people,
+  plannedHires,
+  insertPeople,
+} from "@fathom/db";
 import type { Choice, List } from "@fathom/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -164,17 +170,16 @@ describe("a list with meanings", () => {
     expect((await approve({ plannedHires: [laterId] })).statusCode).toBe(200);
     const blocked = await approve({ choices: [id] });
     expect(blocked.statusCode).toBe(409);
-    const [filler] = await test.connection
-      .insert(people)
-      .values({
+    const [filler] = await insertPeople(test.connection, [
+      {
         preferredName: unique("Fictional Filler"),
         employeeId: unique("FILL"),
         positionId: position,
-      })
-      .returning({ id: people.id });
+      },
+    ]);
     await test.connection
       .update(plannedHires)
-      .set({ filledBy: String(filler?.id) })
+      .set({ filledBy: String(filler) })
       .where(eq(plannedHires.id, laterId));
     expect((await approve({ choices: [id] })).statusCode).toBe(200);
     await test.connection
@@ -184,9 +189,7 @@ describe("a list with meanings", () => {
     await test.connection
       .delete(plannedHires)
       .where(eq(plannedHires.id, laterId));
-    await test.connection
-      .delete(people)
-      .where(eq(people.id, String(filler?.id)));
+    await test.connection.delete(people).where(eq(people.id, String(filler)));
     expect((await retire(id)).statusCode).toBe(200);
     expect((await approve({ choices: [id] })).statusCode).toBe(200);
   });

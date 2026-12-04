@@ -66,7 +66,11 @@ import {
   valueFieldsIn,
 } from "./values.ts";
 
-export type PersonRow = typeof people.$inferSelect;
+// A person's row, with their position and manager mark on the day read.
+export type PersonRow = typeof people.$inferSelect & {
+  positionId: string;
+  isManager: boolean;
+};
 
 export const noPerson = "There is no such person";
 const noColumn = "There is no such column";

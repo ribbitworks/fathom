@@ -13,7 +13,10 @@ import {
   fieldValues,
   hasDatabaseCode,
   inChunks,
+  insertPeople,
   people,
+  type PersonAdded,
+  type DatedDetails,
 } from "@fathom/db";
 import {
   type Asking,
@@ -114,6 +117,7 @@ import {
   publishedDraftsOf,
   readPrivateBefore,
 } from "./private-gone.ts";
+import { keepDatedDetails } from "./dated-values.ts";
 import { keepTeamsUpToDate } from "./feature-team-scheduled.ts";
 import { keepOverApproved } from "./private-approved.ts";
 
@@ -178,10 +182,8 @@ const detailColumns = (id: string, person: Recorded) => ({
   id,
   preferredName: String(person.preferredName),
   employeeId: String(person.employeeId),
-  positionId: String(person.positionId),
   startDate: (person.startDate as string | null | undefined) ?? null,
   endDate: (person.endDate as string | null | undefined) ?? null,
-  isManager: person.isManager === true,
   stateId: (person.stateId as string | null | undefined) ?? null,
 });
 
@@ -202,10 +204,8 @@ function valuesSet(draft: Draft, person: Recorded): [string, unknown][] {
 const detailNames = new Set([
   "preferredName",
   "employeeId",
-  "positionId",
   "startDate",
   "endDate",
-  "isManager",
   "stateId",
 ]);
 
@@ -216,8 +216,10 @@ async function apply(
   transaction: Transaction,
   approver: Actor,
   wanted: ReadonlyMap<string, { draft: Draft; person: Recorded | undefined }>,
+  { live, today }: { live: ReadonlyMap<string, Recorded>; today: string },
 ): Promise<void> {
-  const added: ReturnType<typeof detailColumns>[] = [];
+  const added: PersonAdded[] = [];
+  const changed: DatedDetails[] = [];
   const removed: string[] = [];
   const replaced: { personId: string; fieldId: string }[] = [];
   const chosen: ReturnType<typeof valueRows> = [];
@@ -227,31 +229,29 @@ async function apply(
       continue;
     }
     if (draft.action === "created") {
-      added.push(detailColumns(id, person));
-    } else if (
-      Object.keys(draft.fields).some((field) => detailNames.has(field))
-    ) {
-      const {
-        preferredName,
-        employeeId,
-        positionId,
-        startDate,
-        endDate,
-        isManager,
-        stateId,
-      } = detailColumns(id, person);
-      await transaction
-        .update(people)
-        .set({
-          preferredName,
-          employeeId,
-          positionId,
-          startDate,
-          endDate,
-          isManager,
-          stateId,
-        })
-        .where(eq(people.id, id));
+      added.push({
+        ...detailColumns(id, person),
+        positionId: String(person.positionId),
+        isManager: person.isManager === true,
+      });
+    } else {
+      if (Object.keys(draft.fields).some((field) => detailNames.has(field))) {
+        const { preferredName, employeeId, startDate, endDate, stateId } =
+          detailColumns(id, person);
+        await transaction
+          .update(people)
+          .set({ preferredName, employeeId, startDate, endDate, stateId })
+          .where(eq(people.id, id));
+      }
+      // A detail kept as it is gives no new value, so its history shows no change.
+      const was = live.get(id);
+      const positionId = String(person.positionId);
+      const isManager = person.isManager === true;
+      changed.push({
+        personId: id,
+        ...(positionId === was?.positionId ? {} : { positionId }),
+        ...(isManager === (was?.isManager === true) ? {} : { isManager }),
+      });
     }
     for (const [fieldId, value] of valuesSet(draft, person)) {
       replaced.push({ personId: id, fieldId });
@@ -263,8 +263,9 @@ async function apply(
     await transaction.delete(people).where(inArray(people.id, chunk));
   }
   for (const chunk of inChunks(added)) {
-    await transaction.insert(people).values(chunk);
+    await insertPeople(transaction, chunk);
   }
+  await keepDatedDetails(transaction, changed, today);
   for (const chunk of inChunks(replaced)) {
     await transaction
       .delete(fieldValues)
@@ -348,7 +349,7 @@ async function approvePeopleIn(
     undefined,
   );
   made.push(...(await removeAllocationsOf(transaction, "personId", removed)));
-  await apply(transaction, actor, wanted);
+  await apply(transaction, actor, wanted, { live, today });
   await applyReporting(transaction, wanted, today);
   const unmarked = ids.filter(
     (id) =>

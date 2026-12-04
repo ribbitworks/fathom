@@ -214,7 +214,7 @@ async function refuseUndoneReporting(
   ) {
     if (typeof person.managerId === "string") {
       const manager = (
-        await readManagers(transaction, [person.managerId], editor)
+        await readManagers(transaction, [person.managerId], editor, today)
       ).get(person.managerId);
       if (manager !== undefined && !manager.isManager) {
         throw new ConflictError(notMarked(manager));

@@ -36,6 +36,9 @@ export {
   customers,
   cyclePatterns,
   dataClasses,
+  type DatedBuiltIn,
+  datedBuiltIns,
+  datedValues,
   drafts,
   fields,
   featureTeamLeads,
@@ -76,3 +79,14 @@ export {
   verifications,
 } from "./schema.ts";
 export type { PeopleDays } from "./schema-changes.ts";
+export {
+  datedRows,
+  type DatedDetails,
+  managerMarkOn,
+  positionOn,
+} from "./dated-values.ts";
+export {
+  firstDatedValues,
+  insertPeople,
+  type PersonAdded,
+} from "./people-added.ts";

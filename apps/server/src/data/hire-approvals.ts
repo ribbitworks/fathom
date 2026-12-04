@@ -160,7 +160,7 @@ export async function approveHiresIn(
         transaction,
         String(hire.managerId),
         (message) => new ConflictError(message),
-        { viewer: actor, seesPositions },
+        { viewer: actor, seesPositions, today },
       );
     }
     if (hire === undefined) {
@@ -386,7 +386,11 @@ export async function undoHireDrafts(
         transaction,
         String(hire.managerId),
         (message) => new ConflictError(message),
-        { viewer: actor, seesPositions: false },
+        {
+          viewer: actor,
+          seesPositions: false,
+          today: await readToday(transaction),
+        },
       );
       await refuseHireLoop(transaction, editor, record.id, hire.managerId);
     }

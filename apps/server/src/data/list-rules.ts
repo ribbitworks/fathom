@@ -5,6 +5,7 @@
 // the data access layer.
 
 import {
+  datedValues,
   drafts,
   fields,
   fieldValues,
@@ -222,13 +223,20 @@ export async function refuseIfChosen(
   const [positioned] = await transaction
     .select({ total: count() })
     .from(people)
-    .where(or(eq(people.positionId, id), eq(people.stateId, id)));
+    .where(eq(people.stateId, id));
+  const [dated] = await transaction
+    .select({ total: count() })
+    .from(datedValues)
+    .where(eq(datedValues.choiceId, id));
   const [hired] = await transaction
     .select({ total: count() })
     .from(plannedHires)
     .where(or(eq(plannedHires.positionId, id), eq(plannedHires.stateId, id)));
   if (
-    Number(held?.total) + Number(positioned?.total) + Number(hired?.total) >
+    Number(held?.total) +
+      Number(positioned?.total) +
+      Number(dated?.total) +
+      Number(hired?.total) >
       0 ||
     (await isNamedByRecord(transaction, "choice", [id], editor)) ||
     (await draftsUse(transaction, { choice: id }, editor))

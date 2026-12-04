@@ -11,6 +11,7 @@ import {
   lists,
   people,
   projects,
+  insertPeople,
 } from "@fathom/db";
 import { permissionSchema, startingRoles } from "@fathom/shared";
 import { and, eq, ne } from "drizzle-orm";
@@ -188,12 +189,14 @@ describe("publishing a private change to a feature's links", () => {
       visibility: "general",
     });
     const personId = randomUUID();
-    await test.connection.insert(people).values({
-      id: personId,
-      preferredName: unique("Fictional Contact"),
-      employeeId: unique("LNK"),
-      positionId: testPosition,
-    });
+    await insertPeople(test.connection, [
+      {
+        id: personId,
+        preferredName: unique("Fictional Contact"),
+        employeeId: unique("LNK"),
+        positionId: testPosition,
+      },
+    ]);
     const feature = await liveFeature();
     await changedPrivately(feature.id, {
       name: feature.name,
@@ -307,12 +310,14 @@ describe("publishing a private change to a project", () => {
       .json<{ plan: { projects: { id: string; name: string }[] } }>()
       .plan.projects.find((each) => each.name === name);
     const ownerId = randomUUID();
-    await test.connection.insert(people).values({
-      id: ownerId,
-      preferredName: unique("Fictional Owner"),
-      employeeId: unique("OWN"),
-      positionId: testPosition,
-    });
+    await insertPeople(test.connection, [
+      {
+        id: ownerId,
+        preferredName: unique("Fictional Owner"),
+        employeeId: unique("OWN"),
+        positionId: testPosition,
+      },
+    ]);
     const changed = await test.request(
       approver.cookie,
       "PUT",

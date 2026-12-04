@@ -20,9 +20,10 @@ import { listItems } from "./schema-lists.ts";
 // People: employees, current and former, with the details every person has. A person is current
 // from their start date until their end date passes; one with no start date counts as current.
 // Employee IDs are unique, ignoring letter case, among themselves and, checked by the server, with
-// planned hires' requisitions. A person's position is a choice in the built-in Positions list,
-// which the server checks. People who leave are kept, not deleted; deleting is only for a person
-// entered by mistake whom nothing uses. A person's state is a choice in the built-in hiring states
+// planned hires' requisitions. A person's position, a choice in the built-in Positions list which the
+// server checks, and whether they are a manager, change over time, so are kept in dated_values.
+// People who leave are kept, not deleted; deleting is only for a person entered by mistake whom
+// nothing uses. A person's state is a choice in the built-in hiring states
 // list meaning Hired or Left, as their end date decides, which the server checks; none, or one of
 // the other meaning, stands for the first choice offered with the meaning the end date decides.
 // Other details are columns drawing on lists. Only people flagged as managers can be named as a
@@ -34,19 +35,14 @@ export const people = fathomSchema.table(
     id: uuid("id").primaryKey().defaultRandom(),
     preferredName: text("preferred_name").notNull(),
     employeeId: text("employee_id").notNull(),
-    positionId: uuid("position_id")
-      .notNull()
-      .references(() => listItems.id, { onDelete: "restrict" }),
     startDate: date("start_date"),
     endDate: date("end_date"),
-    isManager: boolean("is_manager").notNull().default(false),
     stateId: uuid("state_id").references(() => listItems.id, {
       onDelete: "restrict",
     }),
   },
   (table) => [
     uniqueIndex("people_employee_id_index").on(sql`lower(${table.employeeId})`),
-    index("people_position_index").on(table.positionId),
     index("people_state_index").on(table.stateId),
     check(
       "people_dates_in_order",

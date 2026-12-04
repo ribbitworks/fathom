@@ -33,7 +33,7 @@ describe("planned hires", () => {
   async function addPerson(client: Client) {
     added += 1;
     const row = await client.query<{ id: string }>(
-      `INSERT INTO people (preferred_name, employee_id, position_id) VALUES ($1, $2, ${aPosition}) RETURNING id`,
+      `INSERT INTO people (preferred_name, employee_id) VALUES ($1, $2) RETURNING id`,
       [`Fictional Hire Person ${String(added)}`, `PH-${String(added)}`],
     );
     return row.rows[0]?.id as string;
@@ -358,7 +358,7 @@ describe("people and columns", () => {
       [name, listId],
     );
     const person = await client.query<{ id: string }>(
-      `INSERT INTO people (preferred_name, employee_id, position_id) VALUES ('Fictional Person', $1, ${aPosition}) RETURNING id`,
+      `INSERT INTO people (preferred_name, employee_id) VALUES ('Fictional Person', $1) RETURNING id`,
       [`id-${name}`],
     );
     const ids = {
@@ -377,19 +377,19 @@ describe("people and columns", () => {
   it("refuses an employee ID already used, ignoring letter case, and an end date before the start date", async () => {
     await withClient(database.app, async (client) => {
       await client.query(
-        `INSERT INTO people (preferred_name, employee_id, position_id) VALUES ('Fictional One', 'E-100', ${aPosition})`,
+        `INSERT INTO people (preferred_name, employee_id) VALUES ('Fictional One', 'E-100')`,
       );
       expect(
         await errorCodeOf(
           client.query(
-            `INSERT INTO people (preferred_name, employee_id, position_id) VALUES ('Fictional Two', 'e-100', ${aPosition})`,
+            `INSERT INTO people (preferred_name, employee_id) VALUES ('Fictional Two', 'e-100')`,
           ),
         ),
       ).toBe(uniqueViolation);
       expect(
         await errorCodeOf(
           client.query(
-            `INSERT INTO people (preferred_name, employee_id, position_id, start_date, end_date) VALUES ('Fictional Three', 'E-101', ${aPosition}, '2026-05-01', '2026-04-30')`,
+            `INSERT INTO people (preferred_name, employee_id, start_date, end_date) VALUES ('Fictional Three', 'E-101', '2026-05-01', '2026-04-30')`,
           ),
         ),
       ).toBe(checkViolation);
