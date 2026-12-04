@@ -46,6 +46,17 @@ In the details, an activity's **Release** and **Project** are links. Select the 
 
 You're done when the changed value shows a hollow dot.
 
+### Choose an Activity's Colour
+
+An activity is shown in its feature team's colour until it has one of its own. A role that changes activities chooses it, once the activity is approved.
+
+1. In the activity's details, select the pencil at the right of **Colour**.
+1. Choose a colour, or **Team's colour** to show the team's again.
+
+The colour changes straight away, for everyone, with no draft, and a notification offers **Undo**.
+
+You're done when **Colour** names the colour.
+
 ### Move an Activity
 
 An activity can move to another release or project, such as when a migration moves from one project to another.

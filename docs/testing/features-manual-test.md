@@ -15,6 +15,7 @@ Verifies the Features page:
 
 - How the table reads, grouped by cycle, release and project, two levels deep, with the +1 after a feature shown under two headings.
 - Adding and changing features as drafts, a month typed in **Needed by**, the **Risk** list, and effort shown and typed in the unit chosen.
+- A feature's own colour, chosen at once in its details by those who edit feature teams.
 - A note written in New feature, in a panel under it.
 - A column added to Features and its approval, and a column added with a new list made in its dialog.
 
@@ -528,3 +529,34 @@ Covered by [PROJ-17](projects-manual-test.md#proj-17-the-product-manager-adds-a-
 ### FEAT-33: The Product Manager Approves a Column on Features
 
 Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with who approves proved by automated tests in `apps/server/src/columns-approved-by-table.test.ts`.
+
+### FEAT-34: A Feature's Colour Is Chosen in Its Details
+
+**Account:** Engineering Director, `engineering.director@fathom.test`.
+
+**Preconditions:** **Features** page open.
+
+- [ ] `84A1` Open the details of 'Audit Export'.
+  - **Expected:**
+    - A **Colour** row is under **Feature team**.
+    - It reads "Team's colour", in grey, after a square in the feature team's colour.
+  - **Notes:**
+
+- [ ] `D935` Select the pencil at the right of **Colour**.
+  - **Expected:**
+    - A menu opens, headed "Colour of Audit Export".
+    - Each colour of the palette is listed, after its square.
+    - **Team's colour** is last, after the feature team's square, with a tick.
+  - **Notes:**
+
+- [ ] `7FEE` Choose **Grape**.
+  - **Expected:**
+    - **Colour** reads "Grape", after a grape square.
+    - The square before 'Audit Export' in the table is grape.
+    - A notification reads "Audit Export now has the colour Grape.", with **Undo**.
+    - No dot marks the row.
+  - **Notes:**
+
+- [ ] `6118` Select **Undo** in the notification.
+  - **Expected:** **Colour** reads "Team's colour" again.
+  - **Notes:**

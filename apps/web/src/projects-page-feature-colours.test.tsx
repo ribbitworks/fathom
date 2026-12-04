@@ -6,7 +6,7 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { featureDraft, recordCell } from "./test-support.tsx";
+import { featureDraft, recordCell, squareIn } from "./test-support.tsx";
 import {
   answers,
   featureEditor,
@@ -22,11 +22,6 @@ import {
 afterEach(() => {
   vi.unstubAllGlobals();
 });
-
-// The colour of the square drawn before a name, if any.
-const squareIn = (element: Element | null | undefined) =>
-  element?.querySelector("[data-colour]")?.getAttribute("data-colour") ??
-  undefined;
 
 const onTeam = featurePlan({
   features: [{ ...first, featureTeamId: teamId }],

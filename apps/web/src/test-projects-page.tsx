@@ -226,7 +226,7 @@ export const withRelease = {
 };
 const possibleId = crypto.randomUUID();
 export const plannedId = crypto.randomUUID();
-export const choices = () =>
+export const choicesWithTeamColour = (colour: string | null) => () =>
   Response.json({
     owners: [],
     statuses: [],
@@ -245,12 +245,13 @@ export const choices = () =>
       },
     ],
     featureTeams: [
-      { id: teamId, name: "Fictional Team", colour: "teal", retired: false },
+      { id: teamId, name: "Fictional Team", colour, retired: false },
     ],
     priorities: [],
     sizes: [],
     risks: [],
   });
+export const choices = choicesWithTeamColour("teal");
 export const feature = (name: string, targetCycle: string | null) => ({
   id: crypto.randomUUID(),
   keyNumber: 1,

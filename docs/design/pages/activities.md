@@ -27,6 +27,7 @@ Activities lists the work releases and projects need that isn't a feature, such 
 - **Order:** Name, Status, Description, Notes, Release, Project, Priority, Needed by, Effort, Size, Risk, Feature team, Staffed, then added columns.
 - **Added columns:** Activities' own, added with its own New column in the shared column dialog, with New list last in a choice column's List picker, and approved by those who approve features. An added Effort column is as on [Features](features.md#columns).
 - **Shared with Features:** every column but Release and Project is Features' own, drawn by the same code, with the same rules, such as No feature team for a Planned or In progress activity with none.
+- **Colour:** as a feature's, in the details under Feature team, changed by those who edit activities.
 - **Staffed:** read only, as a feature's is: for Planned or In progress activities, Yes when any allocation gives them a month, a planned hire's included.
 - **Release and Project:** exactly one is filled.
   - **Release:** names a release with its schedule, such as Platform: Harbor 1, as a cycle is named.
@@ -43,5 +44,4 @@ Group by offers Needed by and each column of choices: Status, Release, Project, 
 
 - **A project's or release's list:** Total effort under it.
 - **Duplicate…:** in an activity's row menu and details, with duplicating features.
-- **Colour:** an activity's colour, saved at once with no draft, comes with feature colours.
 - **A Board of activities** is later.
