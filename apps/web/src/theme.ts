@@ -157,9 +157,14 @@ export const theme = createTheme({
     }),
     Select: Select.extend({
       classNames: { option: comboboxClasses.option },
-      // Choosing the chosen option again keeps it, rather than emptying a value that may be
-      // required; a Select that may be emptied offers its clear button.
-      defaultProps: { filter: byWords, allowDeselect: false },
+      defaultProps: {
+        filter: byWords,
+        // Choosing the chosen option again keeps it, rather than emptying a value that may be
+        // required; a Select that may be emptied offers its clear button.
+        allowDeselect: false,
+        // A list opening on focus would cover the fields and buttons under it as a dialog opens.
+        openOnFocus: false,
+      },
     }),
     // Every dialog's × is named for assistive technology, which otherwise hears only "button".
     Modal: Modal.extend({
