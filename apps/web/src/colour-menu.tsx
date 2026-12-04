@@ -68,7 +68,7 @@ export function ColourMenu({
         colour !== null
           ? `${name} now has the colour ${colourWords(colour)}.`
           : takesTeams
-            ? `${name} now has its team's colour.`
+            ? `${name} now has the team's colour.`
             : `${name} no longer has a colour.`;
       notifyUndoable(done, () => {
         change.mutate({ colour: previous });
