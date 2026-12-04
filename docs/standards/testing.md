@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/code-review.md", "docs/standards/typescript.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Testing Standards
@@ -180,6 +180,7 @@ The acceptance tests are kept in `docs/testing/acceptance/` instead, as the last
 - **Common Procedures:** the procedures the test cases refer to.
   - Those [Manual Test Basics](../testing/manual-test-basics.md#common-procedures) holds, such as starting Fathom and restoring or resetting the data, by link.
   - Any of this test's own, each with the exact commands, which terminal runs them, how to confirm they worked, and what each deletes.
+  - Where another document owns the commands, such as [Installing Fathom](../operations/installing-fathom.md), a link to the section holding them is enough, with the test's own values beside it.
   - A procedure is named for what it does, such as Restore the Seed Data. Steps refer to it by that name, never by a code such as R1 or P1.
   - Signing in and out are not procedures: steps just say which account to sign in as.
 - **Terms:** where on screen any menu or control the steps name is found, when its label alone does not say. Link to [Manual Test Basics](../testing/manual-test-basics.md#terms) for the terms every test uses, and add only this test's own.

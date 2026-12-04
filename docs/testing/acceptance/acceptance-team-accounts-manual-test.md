@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-installing-fathom-manual-test.md", "docs/help/working-as-an-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-11-26"
+last_updated: "2026-12-04"
 ---
 
 # Manual Test: Acceptance, The Team's Accounts
 
 ## Scope
 
-Verifies that the first Administrator readies a new installation for its team, as [Working as an Administrator](../../help/working-as-an-administrator.md) describes: setting Fathom's time zone and the rules for passwords, making an account for each person on the team with the role they start with, and checking what the access history records. It runs straight after [Installing Fathom](acceptance-installing-fathom-manual-test.md), on the installation it made.
+Verifies that the first Administrator readies a new installation for its team, as [Working as an Administrator](../../help/working-as-an-administrator.md) describes: setting Fathom's time zone and the rules for passwords, making an account for each person on the team with the role they start with, checking what the access history records, and looking at the starting roles. It runs straight after [Installing Fathom](acceptance-installing-fathom-manual-test.md), on the installation it made.
 
 ## Test Environment
 
@@ -222,6 +222,16 @@ Run the test cases in order, in about 30 minutes, straight after [Installing Fat
   - **Expected:**
     - One entry is shown, reading "Fathom Administrator", then `install.administrator@fathom.test` in brackets, "created the account for" `Ines Harrow`, then `ines.harrow@fathom.test` in brackets.
     - It goes on, dimmed, ": with Workforce Administrator".
+  - **Notes:**
+
+### TEAM-06: The Roles Page Lists the Starting Roles
+
+**Account:** Administrator, `install.administrator@fathom.test`, the same as TEAM-05.
+
+**Preconditions:** TEAM-05 done.
+
+- [ ] `5B9D` Select the **Roles** page in the left-hand menu.
+  - **Expected:** The table lists nine roles, from **Administrator** to **Workforce Administrator**.
   - **Notes:**
 
 - [ ] `235A` Sign out from the account menu.

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-staffing-the-work-manual-test.md", "docs/help/how-work-moves-between-roles.md", "docs/help/working-as-a-product-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Manual Test: Acceptance, Deciding the Changes
@@ -41,7 +41,7 @@ What [Staffing the Work](acceptance-staffing-the-work-manual-test.md) left, run 
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [Staffing the Work](acceptance-staffing-the-work-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Reading the Plan](acceptance-reading-the-plan-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 30 minutes, straight after [Staffing the Work](acceptance-staffing-the-work-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md) follows on from the last test case.
 
 ### DECIDE-01: The Rejected Release Is Changed and Sent Again
 
@@ -263,4 +263,4 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
     - `Priya Lund`'s entries from [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md), among them "drafted adding the release Fictional Spring in Fictional Mainline"
   - **Notes:**
 
-**Afterwards:** Run [Reading the Plan](acceptance-reading-the-plan-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
