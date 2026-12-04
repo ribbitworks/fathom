@@ -78,6 +78,8 @@ You're done when the row is gone from the table.
 1. If **Class** shows, choose the column's class. It shows only if your role can set classes. See [Data classes](data-classes.md).
 1. Select **Add column**.
 
+A page with a **Date** column can also be shown on a timeline, with **Table** and **Timeline** after its name. See [Timelines](timelines.md).
+
 You're done when the column shows at the end of the table.
 
 ### Change a Column
