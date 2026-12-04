@@ -217,9 +217,9 @@ This deletes the installation's containers, its database, its secrets and its fo
 - **Side panel:** the panel on the right that opens from **Show details** in a row's ⋯ menu, or from the details button. Steps also call it the details panel.
   - **Its top:** it is headed with the record's name, and its close button, an **×**, is at its top right.
   - **Its ⋯:** a record's details have a **⋯** button just before the **×**, except where the record offers nothing but **Show details**, and in a person's details beside the Org chart.
-- **Open button:** a small box with its right side marked, at the right of a note in a side panel, in place of a change button, shown while the note's row is pointed at or has focus.
+- **Open button:** a small box with its right side marked, at the right of a note in a side panel, in place of a change button, shown as a change button is.
   - What it does: it opens the note in a panel of its own, to read it, and to change it for accounts that may. Selecting the row anywhere does the same.
-- **Change button:** a small pencil at the right of a value in a side panel, shown to accounts that may change it while the value's row is pointed at or has focus. Selecting the row anywhere does the same.
+- **Change button:** a small pencil at the right of a value in a side panel, shown to accounts that may change it, in one row at a time: the row pointed at, or, once a key is pressed or while the pointer is off the panel, the row with focus. Selecting the row anywhere does the same.
   - Checking for one: to check whether a value or row has a change button, or whether a panel shows any, point at each row the step names, or at each of the panel's rows.
 - **Grid:** the table on the left of the role dialog, with an area in each row and the columns **Area**, **View**, **Approve** and **Edit**. Under a **Data classification** heading, its last rows are the classes **General**, **Personal** and **Confidential**.
 - **Chart:** on the **Org chart** page, the large panel under the finder and the date row that holds the cards.

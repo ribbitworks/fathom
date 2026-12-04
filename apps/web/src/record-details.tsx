@@ -366,7 +366,7 @@ export function RecordLinkList({
 }
 
 // What a row's change button is, named Change and the row's label, for a row's own control, such as a
-// menu, that changes its value. It shows while its row is pointed at or has focus.
+// menu, that changes its value.
 export const changeButton = (label: string) =>
   ({
     variant: "subtle",

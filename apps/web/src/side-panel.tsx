@@ -601,6 +601,10 @@ const hasOpenDropdown = (target: EventTarget) =>
   target instanceof HTMLElement &&
   target.getAttribute("data-mantine-stop-propagation") === "true";
 
+// Marks what holds rows with pencils, such as a side panel, so the pointer over it shows the pencil
+// of the row pointed at alone.
+export const pencilsArea = { "data-pencils": "" } as const;
+
 // A side panel's frame: its title, with any controls for the whole record beside it and a line
 // under it, a close button unless it closes only by its own buttons, what it holds, scrolling, and
 // a foot that stays in view, such as Save. What it holds scrolls in the frame, or in a box of
@@ -642,6 +646,7 @@ export function SidePanelFrame({
         id={id}
         className={narrow ? classes.frameNarrow : classes.frame}
         aria-labelledby={titleId}
+        {...pencilsArea}
         {...(narrow
           ? { role: "dialog", "aria-modal": true, "data-side-panel": "" }
           : {})}
