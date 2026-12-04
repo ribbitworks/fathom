@@ -231,7 +231,17 @@ Run the test cases in order, in about 30 minutes, straight after [Installing Fat
 **Preconditions:** TEAM-05 done.
 
 - [ ] `5B9D` Select the **Roles** page in the left-hand menu.
-  - **Expected:** The table lists nine roles, from **Administrator** to **Workforce Administrator**.
+  - **Expected:**
+    - The table lists nine roles:
+      - **Administrator**
+      - **Engineering Director**
+      - **Engineering Manager**
+      - **Executive**
+      - **Feature Lead**
+      - **Product Manager**
+      - **Project Manager**
+      - **Team Member**
+      - **Workforce Administrator**
   - **Notes:**
 
 - [ ] `235A` Sign out from the account menu.

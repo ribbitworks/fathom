@@ -31,7 +31,7 @@ What [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) left
 
 ## Common Procedures
 
-[Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md). This test adds:
+This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md). This test adds:
 
 ### Add a Column
 
@@ -48,7 +48,7 @@ For the name and type a step gives, on the tab it names:
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Reading the Plan](acceptance-reading-the-plan-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 35 minutes, straight after [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Reading the Plan](acceptance-reading-the-plan-manual-test.md) follows on from the last test case.
 
 ### ADDED-01: Columns Are Added to Projects, Customers and Milestones
 
@@ -130,12 +130,12 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
 
 - [ ] `23FB` Select the details button at the right of the first cell of the row for `Fictional Mainline`.
   - **Expected:**
-    - The side panel ends in a section headed **Columns**.
+    - The side panel has a section headed **Columns**.
     - **Fictional review** reads "None".
   - **Notes:**
 
 - [ ] `D24C` Select the pencil at the right of the **Fictional review** row, type `2030-03-01`, and press Enter.
-  - **Expected:** The row reads "Mar 1, 2030", after a hollow yellow dot.
+  - **Expected:** The row reads the date for `2030-03-01`, after a hollow yellow dot.
   - **Notes:**
 
 ### ADDED-03: A Feature Is Estimated
@@ -170,14 +170,14 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `0A7A` Choose "FLR-1 Fictional Lamp Room" in **Project**.
+- [ ] `0A7A` Select the change button in the **Project** row, and pick "FLR-1 Fictional Lamp Room".
   - **Expected:** **Project** reads "FLR-1 Fictional Lamp Room".
   - **Notes:**
 
 - [ ] `E7D0` Select **Add**.
   - **Expected:**
-    - The form closes.
-    - The table lists `Fictional keeper briefing`, after a hollow yellow dot.
+    - The side panel is headed with a hollow yellow dot before `Fictional keeper briefing`.
+    - The table lists `Fictional keeper briefing`, with a hollow yellow dot in its slot.
   - **Notes:**
 
 ### ADDED-05: The Additions Are Published
@@ -186,10 +186,8 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
 
 **Preconditions:** ADDED-04 done.
 
-- [ ] `0EE9` Select **Publish 12 changes** in the top bar.
-  - **Expected:**
-    - A notification says "Published 12 changes."
-    - The Publish button is gone.
+- [ ] `0EE9` Run Publish.
+  - **Expected:** The Publish button, which read **Publish 12 changes**, is gone.
   - **Notes:**
 
 ### ADDED-06: A Private Page Names People
@@ -360,7 +358,7 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
 **Preconditions:** ADDED-12 done.
 
 - [ ] `B3C7` Select the **People** page in the left-hand menu.
-  - **Expected:** The table lists the people.
+  - **Expected:** The **People** page opens, and `Cleo Marsh` is in the table.
   - **Notes:**
 
 - [ ] `62DA` Select the details button at the right of the **Name** cell of `Cleo Marsh`.
@@ -370,7 +368,7 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
 - [ ] `F41E` Select **Show timeline**.
   - **Expected:**
     - The timeline opens under the details, newest first.
-    - It lists the **Start** and each new manager.
+    - It names `Ada Quill` as the manager, and `Tide team`.
   - **Notes:**
 
 ### ADDED-14: The Overview Leads to Each Job
