@@ -10,7 +10,7 @@ A private page is a table of your own, under **Mine** in the left-hand menu. You
 - **Columns are set once:** once you add a page, you can remove its columns, all but the first, but not add or change one. So choose them with care.
 - **No drafts:** whatever you type is saved at once. Most other changes in Fathom are drafts, which wait for approval; see [Drafts](drafts.md). Nothing here does.
 - **Lists:** a **Choice from a list** column offers the choices of a list that already exists. If the list you need isn't there, ask whoever manages lists to make it. See [Lists](lists.md).
-- **Keys:** each row has a key, such as **#ROW-4X9T**, and **Copy link** in its menu. A link to a row opens the page, and only for you. See [Keys and links](keys-and-links.md).
+- **Keys:** each row has a key, such as **#ROW-4X9T**, and **Copy link** in its menu. A link to a row opens its details, and only for you. See [Keys and links](keys-and-links.md).
 
 ## Main Tasks
 
@@ -47,10 +47,19 @@ To undo your last change, press Cmd+Z on a Mac, or Ctrl+Z elsewhere.
 
 You're done when the row shows in the table with the values you typed.
 
+### See a Row's Details
+
+1. Point at the row, and select the details button: the small box at the right of its first cell. Its details open beside the table, with every column's value.
+1. To change a value, select its row in the details. Your change is saved at once.
+
+You can also right-click the row and select **Show details**. To close the details, select the same button again.
+
+You're done when the details show the row's values.
+
 ### Remove a Row
 
 1. Point at the row, and select the **⋯** at the right of its first cell, or right-click the row.
-1. Select **Remove row**.
+1. Select **Remove row**. It's also in the **⋯** at the top of the row's details.
 
 The row is removed at once. A notification says so, with **Undo** to bring it back.
 

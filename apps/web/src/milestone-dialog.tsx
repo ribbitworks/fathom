@@ -20,7 +20,7 @@ import { newRecordProblems } from "./grid-saving.ts";
 import { isMilestoneField, MilestoneField } from "./milestone-field.tsx";
 import { checkTyped, useAfterUpdate } from "./new-form-enter.ts";
 import type { FormValues } from "./new-record-panel.tsx";
-import { onlyKind } from "./plan-record-details.tsx";
+import { onlyKind } from "./column-details.tsx";
 import { milestoneRequest } from "./plan-record-operations.ts";
 import { type PlanChange, wordsOf } from "./plan-table.tsx";
 import { type MilestoneChoices, milestoneColumns } from "./project-grids.tsx";

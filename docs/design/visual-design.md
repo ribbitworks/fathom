@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Fathom: Visual Design
@@ -251,7 +251,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
   - **A column of effort:** `effortColumn` in `effort-column.tsx`, the built-in Effort and every added Effort column alike, given where its hours are held, with the conversions read by `useEffortConversions` in `effort.ts` wherever a table shows an added one.
 - **Entering a day:** `DayInput` in `day-input.tsx`.
 - **Adding a record in a side panel:** `NewRecordPanel` in `new-record-panel.tsx`, driven by a table's columns, with each page drawing its own fields in it: `NewPersonPanel` in `new-person-panel.tsx` for People and `NewPlanRecordPanel` in `new-plan-record-panel.tsx` for the plan's records.
-- **A record's details in a side panel:** `Row` for each value, `RecordLink` for a link to another record, `RecordLinkList` for several, one to a line, `RecordSection` for a headed group of rows, and `DetailSections` spacing the sections, in `record-details.tsx`, with `FoldedNote` in `folded-note.tsx` and `FoldedList` in `folded-list.tsx` for a long note or list.
+- **A record's details in a side panel:** `Row` for each value, `RecordLink` for a link to another record, `RecordLinkList` for several, one to a line, `RecordSection` for a headed group of rows, and `DetailSections` spacing the sections, in `record-details.tsx`, with `FoldedNote` in `folded-note.tsx` and `FoldedList` in `folded-list.tsx` for a long note or list. `ColumnDetails` in `column-details.tsx` draws a table's columns that way, for the plan's records and a private page's rows.
 - **A record's timeline of days:** `RecordTimeline` in `record-timeline.tsx`, one row a day newest first, each change a `Phrase` whose values may link, with Today drawn across as a timeline draws it, and `FoldedList`'s newest-first folds.
 - **A short list of records in a side panel, with buttons under it:** `ShortList` in `short-list.tsx`, such as a release's features and a project's activities.
 - **A details row's name showing the records it lists on their own page:** a column's `showOn` in `record-table.ts`, drawn as the row's name by `Row` in `record-details.tsx`, with `ShowOnItem` there for the same in the record's menu, such as a project's Activities from `activitiesShowOn` in `activity-list.tsx`.
@@ -288,6 +288,5 @@ Designs agreed but not built yet:
 - **[Private pages](pages/mine.md):** as the [private tables design](https://github.com/ribbitworks/fathom/issues/230) sets out, still to come:
   - New column, and editing a page's columns.
   - Moving pages under Mine, and saved views per page.
-  - A row's details, opened from its Name cell or a link to the row.
-  - Record and Lookup columns, with Metrics breaking down by a lookup.
+  - Lookup columns, with Metrics breaking down by a lookup.
   - Recording an export of a page holding Personal or Confidential columns in the access history.

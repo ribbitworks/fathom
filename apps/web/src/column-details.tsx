@@ -1,0 +1,264 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// The values of a record open beside its table, in its columns, whatever the table.
+
+import { Button, Group, Stack, Text } from "@mantine/core";
+import type { ReactNode } from "react";
+import { addedColumnsTitle } from "./added-columns.ts";
+import { focusSoon } from "./focus.ts";
+import { heldBack } from "./grid-drafts.ts";
+import type { NoteContext, NoteOpening } from "./note-editing.tsx";
+import { NamerName, partsShown } from "./plan-table.tsx";
+import {
+  DetailSections,
+  inUnitsWords,
+  RecordLinkList,
+  RecordLinks,
+  RecordName,
+  RecordSection,
+  Row,
+} from "./record-details.tsx";
+import {
+  changeId,
+  type Editing,
+  useChosenUnits,
+  useRecordEditing,
+} from "./record-editing.tsx";
+import {
+  type Column,
+  type ColumnGroup,
+  type GridRecord,
+  noOthers,
+  noRecordProblem,
+} from "./record-table.ts";
+import { useDraftView } from "./status-mark.tsx";
+import type { CellValue, View } from "./table-view.ts";
+
+// The kind of a record in a table of one kind.
+export const onlyKind = "";
+
+// A record as its details need it, whatever its kind.
+type NamedRecord = GridRecord & { name: string };
+
+// The page a column's values are followed to, for those that can be.
+export type LinkedPageOf = (
+  column: Pick<Column<never>, "key" | "linksTo">,
+) => ((id: string) => void) | undefined;
+
+const followsNone: LinkedPageOf = () => undefined;
+
+// A record's values, as its table shows them, each changed in place as in its cell by those who may.
+export function ColumnDetails<Change>({
+  columns,
+  units,
+  record,
+  ownDraft,
+  canEdit,
+  linkedPageOf = followsNone,
+  onChange,
+  sections,
+  ownRows,
+  notes,
+}: {
+  columns: readonly Column<never, Change>[];
+  units: Pick<View, "units" | "places">;
+  record: NamedRecord;
+  // The record's draft, whatever the Draft view, which decides how its marks show.
+  ownDraft: GridRecord["draft"];
+  canEdit: boolean;
+  linkedPageOf?: LinkedPageOf | undefined;
+  onChange: (change: Change) => void;
+  // The parts its details are shown in, any column none names in a last part of its own.
+  sections: readonly ColumnGroup[];
+  // Rows of its own worked out from elsewhere, such as a project's dates, after its last own part's.
+  ownRows?: ReactNode;
+  // Opens a note, which the page holds, since a note is written in a panel of its own.
+  notes: NoteOpening;
+}) {
+  const { closeStale, editingOf } = useRecordEditing<
+    never,
+    Change,
+    NoteContext<never, Change>
+  >(notes);
+  // A column that offers units is edited in the unit the table shows at first, as a new record's
+  // is, and the unit can be changed while editing without changing the table.
+  const editUnits = useChosenUnits(units.units);
+  const rows = columns.map((column) => ({
+    column,
+    edited: editUnits.inUnits(column),
+  }));
+  const values = Object.fromEntries(
+    rows.map(({ edited }) => [edited.key, edited.value(record as never)]),
+  );
+  const context: NoteContext<never, Change> = {
+    id: record.id,
+    name: record.name,
+    kind: onlyKind,
+    values,
+    save:
+      canEdit && !heldBack(record)
+        ? (change) => {
+            onChange(change);
+          }
+        : undefined,
+    others: noOthers,
+    recordProblem: noRecordProblem,
+    onUnit: editUnits.onUnit,
+  };
+  closeStale(context);
+  const editing = editingOf(context);
+  const rowOf = ({ column, edited }: (typeof rows)[number]) => (
+    <DetailRow
+      key={column.key}
+      column={column}
+      units={units}
+      record={record}
+      value={column.value(record as never)}
+      ownDraft={ownDraft}
+      editing={editing(edited)}
+      linkedPage={linkedPageOf(column)}
+    />
+  );
+  const named = new Set(sections.flatMap(({ keys }) => keys));
+  const others = {
+    title: addedColumnsTitle,
+    keys: rows.map(({ column }) => column.key).filter((key) => !named.has(key)),
+  };
+  return (
+    <DetailSections>
+      {[...sections, others].map((section, index) => {
+        const shown = section.keys.flatMap((key) =>
+          rows.filter(({ column }) => column.key === key),
+        );
+        if (shown.length === 0) return null;
+        return (
+          <RecordSection
+            key={section.title}
+            id={`record-section-${String(index)}`}
+            title={section.title}
+          >
+            {shown.map(rowOf)}
+            {index === sections.length - 1 && ownRows}
+          </RecordSection>
+        );
+      })}
+    </DetailSections>
+  );
+}
+
+function DetailRow<Change>({
+  column,
+  units,
+  record,
+  value,
+  ownDraft,
+  editing,
+  linkedPage,
+}: {
+  column: Column<never, Change>;
+  // The units and decimal places the table shows its columns in.
+  units: Pick<View, "units" | "places">;
+  record: NamedRecord;
+  value: CellValue;
+  ownDraft: GridRecord["draft"];
+  editing: Editing | undefined;
+  linkedPage: ((id: string) => void) | undefined;
+}) {
+  const draft =
+    ownDraft?.action === "changed" &&
+    ownDraft.changed.includes(column.key) &&
+    column.marksParts !== true
+      ? ownDraft
+      : undefined;
+  const also = inUnitsWords(column, units, record);
+  const show = useDraftView();
+  // A list of records, those naming this one or those its own field names, shows as the Draft
+  // view shows it, each record marked by its own part, so one a draft removes still shows, with
+  // no Live line.
+  const namers =
+    column.parts === undefined
+      ? undefined
+      : partsShown(column.parts(record as never), show);
+  const shown =
+    column.details !== undefined ? (
+      column.details(record as never)
+    ) : linkedPage !== undefined && namers !== undefined ? (
+      namers.length === 0 ? undefined : (
+        <RecordLinkList
+          links={namers.map((part) => ({
+            id: part.record.id,
+            name: <RecordName record={part.record} />,
+            onShow: () => {
+              linkedPage(part.record.id);
+            },
+            around: (link) => (
+              <NamerName part={part} live={show === "live"}>
+                {link}
+              </NamerName>
+            ),
+          }))}
+        />
+      )
+    ) : linkedPage !== undefined && Array.isArray(value) && value.length > 0 ? (
+      <RecordLinks
+        column={column}
+        ids={value}
+        onShow={(id) => {
+          linkedPage(id);
+        }}
+      />
+    ) : also !== undefined ? (
+      <Text inherit>{also}</Text>
+    ) : undefined;
+  const { adds, chooseWords } = column;
+  const listed =
+    chooseWords !== undefined &&
+    editing?.onStart !== undefined &&
+    !editing.open;
+  return (
+    <Row
+      column={column}
+      value={value}
+      changed={
+        draft === undefined
+          ? undefined
+          : { live: column.live(draft as never), draft }
+      }
+      marked={ownDraft}
+      elsewhere={column.changedElsewhere?.(record as never)}
+      // Closed, the buttons under the list stand in for the pencil.
+      editing={listed ? undefined : editing}
+      showOn={column.showOn?.(record as never)}
+    >
+      {listed ? (
+        <Stack gap="xs" align="flex-start">
+          {shown ?? <Text c="dimmed">{column.emptyLabel ?? "None"}</Text>}
+          <Group gap="xs">
+            <Button
+              variant="default"
+              id={changeId(column, editing.scope)}
+              onClick={editing.onStart}
+            >
+              {chooseWords}
+            </Button>
+            {adds !== undefined && (
+              <Button
+                variant="default"
+                id={`${changeId(column, editing.scope)}-new`}
+                onClick={() => {
+                  adds.onNew({ id: record.id }, "", () => {
+                    focusSoon(`${changeId(column, editing.scope)}-new`);
+                  });
+                }}
+              >
+                New {adds.one}
+              </Button>
+            )}
+          </Group>
+        </Stack>
+      ) : (
+        shown
+      )}
+    </Row>
+  );
+}

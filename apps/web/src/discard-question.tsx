@@ -35,9 +35,10 @@ export function useDiscardQuestion() {
   const ask = (
     asked: { title: string; keep: string } | undefined,
     go: () => void,
+    kept?: () => void,
   ) => {
     if (asked === undefined) go();
-    else question.ask({ ...asked, action: "Discard" }, go);
+    else question.ask({ ...asked, action: "Discard" }, go, kept);
   };
   // Whether the question is showing, so a dialog under it leaves Esc to it.
   return { ask, dialog: question.dialog, asking: question.asking };

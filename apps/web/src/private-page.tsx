@@ -6,11 +6,16 @@ import type { List, PrivatePage } from "@fathom/shared";
 import { useMemo } from "react";
 import { Loader, Stack } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import type { AddedColumnSources } from "./added-columns.ts";
+import { useDiscardQuestion } from "./discard-question.tsx";
 import { useEffortConversions } from "./effort.ts";
+import { focusSoon } from "./focus.ts";
+import { focusRecordCell } from "./grid-row.tsx";
 import { linkablePeople } from "./linkable-records.ts";
 import { listsQuery, liveLists } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
+import { afterNote, useNoteEditing } from "./note-editing.tsx";
 import { PageHeader } from "./page-header.tsx";
 import {
   TableModeSwitch,
@@ -18,15 +23,25 @@ import {
   useTimelineSwitch,
 } from "./timeline-switch.tsx";
 import { PageMenu } from "./page-menu.tsx";
+import { panelMenuId } from "./panel-menu.tsx";
 import { tablePageClasses } from "./page-styles.ts";
 import { peopleQuery, useLinkedFeatures } from "./people.ts";
 import { privatePageQuery } from "./private-pages.ts";
 import { privateRowActions } from "./private-row-actions.ts";
-import { privateFields, privateTable } from "./private-table.ts";
+import { privateRowPanel, privateRowTitleId } from "./private-row-panel.tsx";
+import {
+  privateFields,
+  type PrivateRecord,
+  privateTable,
+} from "./private-table.ts";
+import { planAddress } from "./projects.ts";
 import { RecordGrid } from "./record-grid.tsx";
+import { linkedRecords, useShowPerson } from "./record-links.ts";
 import { useRemovalQuestion } from "./removal-question.tsx";
 import { useSaving } from "./saving.ts";
+import { useNarrow } from "./side-panel.tsx";
 import { PrivateRing } from "./status-mark.tsx";
+import { useSteady } from "./steady.ts";
 import { TableTips } from "./table-tips.tsx";
 import { today } from "./today.ts";
 import type { View } from "./table-view.ts";
@@ -37,8 +52,9 @@ const tableOf = (
   page: Pick<PrivatePage, "name" | "key" | "columns" | "firstFieldId">,
   lists: readonly List[],
   sources: AddedColumnSources,
+  onOpen: (row: PrivateRecord) => void,
 ) => ({
-  table: privateTable({ page, lists, ...sources }),
+  table: privateTable({ page, lists, onOpen, ...sources }),
   fields: privateFields(page),
   order: page.columns.map(({ id }) => id),
   lists: [...lists],
@@ -52,10 +68,15 @@ export function PrivatePageScreen({
   onView,
   mode,
   onMode,
+  open,
+  onOpen,
 }: TableModeProps & {
   pageId: string;
   view: View;
   onView: ChangeView;
+  // The row whose details are open, by Fathom's own ID.
+  open: string | undefined;
+  onOpen: (row: string | undefined) => void;
 }) {
   const query = privatePageQuery(pageId);
   const page = useQuery(query);
@@ -83,18 +104,37 @@ export function PrivatePageScreen({
     ...peopleQuery,
     enabled: linked.has("people"),
   }).data?.people;
+  const narrow = useNarrow();
+  const notes = useNoteEditing(privateRowTitleId);
+  const question = useDiscardQuestion();
+  const navigate = useNavigate();
+  const showPerson = useShowPerson();
+  // Anything that leaves a note being changed asks first.
+  const leave = (go: () => void, kept?: () => void) => {
+    afterNote(notes, question.ask, go, kept);
+  };
+  const openRow = useSteady(({ id }: PrivateRecord) => {
+    leave(() => {
+      onOpen(id);
+    });
+  });
   const shown = useMemo(() => {
     if (head.data === undefined || lists.data === undefined || effort.loading) {
       return undefined;
     }
     const live = liveLists(lists.data);
-    return tableOf(head.data, live, {
-      linkable: {
-        features,
-        people: linkablePeople(people ?? [], live, today()),
+    return tableOf(
+      head.data,
+      live,
+      {
+        linkable: {
+          features,
+          people: linkablePeople(people ?? [], live, today()),
+        },
+        conversions: effort.conversions,
       },
-      conversions: effort.conversions,
-    });
+      openRow,
+    );
   }, [
     head.data,
     lists.data,
@@ -102,11 +142,12 @@ export function PrivatePageScreen({
     people,
     effort.loading,
     effort.conversions,
+    openRow,
   ]);
   const changes = useSaving<PrivatePage>({
     queryKey: query.queryKey,
     removed: "Something on this page was removed.",
-    blocked: false,
+    blocked: question.asking,
   });
   const removal = useRemovalQuestion();
   const tableTimeline = useTimelineSwitch(mode);
@@ -125,6 +166,59 @@ export function PrivatePageScreen({
     );
   }
   const { table, fields, order, lists: shownLists, name, key } = shown;
+  const openedRow = rows.find(({ id }) => id === open);
+  // A row removed with its note open closes the note too.
+  const note = notes.note(openedRow?.id);
+  const rowActions = privateRowActions({
+    pageId,
+    changes,
+    nameOf: table.nameOf,
+    ask: removal.ask,
+  });
+  const actions: typeof rowActions = {
+    ...rowActions,
+    beforeRemoving: (row, go) => {
+      if (notes.changingFor !== row.id) {
+        go();
+        return;
+      }
+      leave(go, () => {
+        focusSoon(panelMenuId(row.id), privateRowTitleId);
+      });
+    },
+  };
+  const closeRow = () => {
+    leave(() => {
+      onOpen(undefined);
+      focusRecordCell(String(open), table.nameColumn);
+    });
+  };
+  const panel =
+    openedRow &&
+    privateRowPanel({
+      row: openedRow,
+      table,
+      columns: table.columnsFor(fields, shownLists, order, rows),
+      units: view,
+      narrow,
+      linkedPageOf: linkedRecords({
+        showRecord: (tab, id) => {
+          leave(() => {
+            void navigate(planAddress(tab, id));
+          });
+        },
+        showPerson: (id) => {
+          leave(() => {
+            showPerson(id);
+          });
+        },
+      }),
+      onChange: (change) => {
+        actions.update(openedRow, change);
+      },
+      onClose: closeRow,
+      notes,
+    });
   return (
     <Stack gap="md" className={tablePageClasses.tablePage}>
       <PageHeader
@@ -150,12 +244,10 @@ export function PrivatePageScreen({
           lists={shownLists}
           canEdit
           canEditColumns
-          actions={privateRowActions({
-            pageId,
-            changes,
-            nameOf: table.nameOf,
-            ask: removal.ask,
-          })}
+          actions={actions}
+          panels={[panel, note].filter((one) => one !== undefined)}
+          selected={open}
+          closeSelected={closeRow}
           view={view}
           onView={onView}
           withDrafts={false}
@@ -163,6 +255,7 @@ export function PrivatePageScreen({
         />
       </TableTips>
       {removal.dialog}
+      {question.dialog}
     </Stack>
   );
 }

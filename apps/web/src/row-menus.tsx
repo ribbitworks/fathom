@@ -36,6 +36,7 @@ import {
 import type { DraftOf, GridRecord } from "./record-table.ts";
 import { MoreButton, RowControls, actionsFor } from "./row-controls.tsx";
 import { focusSoon } from "./focus.ts";
+import { focusRecordCell } from "./grid-row.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
 
 // A table's own item in a record's menu, by its words and what it does to the record, given where
@@ -158,6 +159,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     | "clearNewRow"
     | "selected"
     | "closeSelected"
+    | "withDrafts"
   > & {
     // How the user publishes their own draft, where they can.
     publishDraft: PublishDraft | undefined;
@@ -191,6 +193,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     clearNewRow,
     selected,
     closeSelected,
+    withDrafts,
     publishDraft,
   } = grid;
   // Whether a row has a menu: a record with anything in it to offer, or a new row with something in
@@ -248,6 +251,13 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
         leavingRow + 1 < rows.length ? leavingRow + 1 : leavingRow - 1;
       const away = recordLeaves ? besideLeaving : active.row;
       moveTo(ownRow < 0 || recordLeaves ? away : ownRow, active.column);
+      // A timeline has no cells to move to, so its next name takes focus.
+      if (recordLeaves) {
+        focusRecordCell(
+          rows.at(away)?.record?.id ?? "",
+          String(columns.at(active.column)?.key),
+        );
+      }
     };
     const ownItems = ownItemsOf(
       record,
@@ -342,8 +352,13 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
                   color="red"
                   reason={removeTurnedOff}
                   onClick={() => {
-                    actions.remove(record);
-                    backToTable();
+                    const go = () => {
+                      actions.remove(record);
+                      // Without drafts, the record leaves at once.
+                      backToTable(!withDrafts);
+                    };
+                    if (actions.beforeRemoving === undefined) go();
+                    else actions.beforeRemoving(record, go);
                   }}
                 >
                   {table.removeLabel(record)}

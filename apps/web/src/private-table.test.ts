@@ -19,9 +19,15 @@ const stages: List = {
   ],
 };
 
+const nothing = () => undefined;
+
 describe("a private page's table", () => {
   it("names each row by its first column, and gives a row its key once it has one", () => {
-    const table = privateTable({ page: followUps([]), lists: [] });
+    const table = privateTable({
+      page: followUps([]),
+      lists: [],
+      onOpen: nothing,
+    });
     const saved = row("r1", "Check offline conflicts");
     expect(table.nameColumn).toBe(nameField);
     expect(table.nameOf(saved)).toBe("Check offline conflicts");
@@ -34,11 +40,13 @@ describe("a private page's table", () => {
     const table = privateTable({
       page: { ...followUps([]), firstFieldId: null },
       lists: [],
+      onOpen: nothing,
     });
     expect(table.nameColumn).toBe(nameField);
     const empty = privateTable({
       page: { ...followUps([]), firstFieldId: null, columns: [] },
       lists: [],
+      onOpen: nothing,
     });
     expect(empty.nameOf(row("r1", "Check offline conflicts"))).toBe("");
   });
@@ -61,6 +69,7 @@ describe("a private page's table", () => {
         ],
       },
       lists: [stages],
+      onOpen: nothing,
     });
     expect(table.groupings?.map(({ label }) => label)).toEqual(["Stage"]);
   });

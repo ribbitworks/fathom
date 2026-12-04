@@ -2,9 +2,9 @@
 title: "Manual Test: Private Pages"
 category: "How-To"
 audience: "Contributors"
-applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-actions.ts"]
+applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/pages/mine.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Manual Test: Private Pages
@@ -17,7 +17,7 @@ Verifies how a person's own pages under **Mine** look and work:
 - Making a page with **New page**, in two steps, from the keyboard.
 - Typing rows in a page's table like a spreadsheet, undoing a change, and removing a row with **Undo**.
 - That another account doesn't see **Mine**.
-- That a row's link, copied from its menu, opens its page for its maker.
+- That a row's link, copied from its menu, opens its details for its maker.
 - Removing a column, asking first and offering **Undo** after.
 - Renaming a page from its **⋯**, and removing it, asking first and offering **Undo** after.
 
@@ -188,7 +188,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** The **Follow-ups** page open, as PRIV-03 ends.
 
 - [ ] `6E7E` Point at the row of 'Ask about bulk edits', and select the **⋯** over its **Name** cell.
-  - **Expected:** A menu opens with **Copy link**, **Add to timeline** and **Remove row**.
+  - **Expected:** A menu opens with **Show details**, **Copy link**, **Add to timeline** and **Remove row**.
   - **Notes:**
 
 - [ ] `7784` Select **Remove row**.
@@ -231,7 +231,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The left-hand menu has no **Mine** section, and starts with **Plan**.
   - **Notes:**
 
-### PRIV-07: A Row's Link Opens Its Page for Its Maker
+### PRIV-07: A Row's Link Opens Its Details for Its Maker
 
 **Account:** Feature Lead, `feature.lead@fathom.test`, in the main window, the same as PRIV-06's main window.
 
@@ -242,7 +242,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `B32A` In the main window, paste the link into the address bar, and press Enter.
-  - **Expected:** The **Follow-ups** page opens, with its three rows.
+  - **Expected:**
+    - The **Follow-ups** page opens, with its three rows.
+    - Beside the table, a side panel headed 'Check offline conflicts', with a key starting "#ROW-" under it.
+    - Under **Details**, in order: **Name**, **Due** and **Done**.
+  - **Notes:**
+
+- [ ] `E2B6` Press Esc.
+  - **Expected:** The side panel closes.
   - **Notes:**
 
 ### PRIV-08: Removing a Column Asks First, Then Offers Undo

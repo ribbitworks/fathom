@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Pages and Panels
@@ -92,7 +92,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
 - **A panel's menu:** A record's details panel has a ⋯ at its top, before its close ×, named Actions for the record.
   - **The same menu:** it opens the menu of the record's row on its table, less Show details: the same items, words and order, such as Copy link, Approve draft…, Reject draft…, Publish draft…, Resubmit and Discard draft.
   - **Acting:** each item does what it does from the row, and focus stays in the panel: once a dialog one of the table's own items opened closes, such as Edit… or Change class…, it goes back to the ⋯.
-  - **A record that goes:** Discarding the draft that added the record takes it away, so focus goes to the table. On the Drafts page, discarding any draft takes its row away, so focus goes to the table too.
+  - **A record that goes:** Discarding the draft that added the record takes it away, so focus goes to the table. On the Drafts page, discarding any draft takes its row away, so focus goes to the table too, as it does after Remove row on a private page.
   - **Esc:** Esc closes the menu alone, keeping the panel open, as it does any dropdown open in a panel, such as a select's choices; the next Esc closes the panel. `SidePanelFrame` in `apps/web/src/side-panel.tsx` leaves an Esc that closes a dropdown to it.
   - **Nothing to offer:** A panel whose record's row would offer only Show details has no ⋯.
   - **Buttons at its foot:** A panel's main actions also show as buttons at its foot, after its sections, in the same words as in its ⋯, for those who may use them, such as Edit… under a role's Grants. They open what the same items in the ⋯ open, and focus goes back to the button once what it opens closes. A button whose ⋯ item is turned off is turned off too, with its reason under it, such as Change class… on a data class the role can't see.
@@ -101,7 +101,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
   - **Panels with their own:** A list's panel on the Lists page keeps its own menu of the list's drafts, and a feature team's panel on the Org chart its buttons at its foot, since neither is a shared table's record. A person's details beside the Org chart, which has no table, have none.
   - **Drawn by:** `usePanelMenu` in `apps/web/src/panel-menu.tsx`, its ⋯ named by `panelMenuId` there for focus to go back to, on `PanelMoreMenu` there, which draws every ⋯ menu in a panel, placed by `RecordPanel` in `apps/web/src/record-details.tsx` and `DraftPanel` in `apps/web/src/drafts-panel.tsx`, with the items from the table beside it, `RecordGrid`, by `panelMenuItems` in `apps/web/src/row-menus.tsx`, the one piece the row's menu draws.
   - **Example:** On People, as the Engineering Operations Manager, open Mariana Metz's details and select its ⋯.
-- **Follow the Person panel:** Every record's details follow Person details: the record's name and draft mark at the top, then headed sections of its own rows, then the columns an organization added, under Columns, then any sections about the records it links to, such as a person's Reporting and Feature teams. A panel never mixes in another layout, such as labels over form fields.
+- **Follow the Person panel:** Every record's details follow Person details: the record's name and draft mark at the top, then headed sections of its own rows, then the columns an organization added, under Columns, then any sections about the records it links to, such as a person's Reporting and Feature teams. A private page's row has only its maker's columns, so they are all under Details. A panel never mixes in another layout, such as labels over form fields.
   - **Labels:** A label sits beside its value while the panel is wide and over it once narrow. The labels form a column as wide as the section's longest, up to half the panel, so none wraps.
   - **Pencils:** Each value that can be changed has a pencil at its right, named Change and the label. The pencil shows while its row is pointed at or has focus, or always on a screen that can't be pointed at.
   - **Clicking the row:** Clicking anywhere on the row, label included, does the same as its pencil, and the row turns the hover grey while pointed at.
@@ -133,7 +133,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
   - **Example:** Features, whose columns start Name, Status, Description, Notes, as its details' Details section does; Projects' Customers tab, whose columns run Name, Description, Notes, Projects, Proposals, Features.
 - **Actions on a list in a panel:** Actions on a list inside a details panel sit under the list, at its left, as outlined buttons without an icon, the main one first. They sit where the next item would go, and the list's heading stays plain, like every other section's.
   - **Pickers:** A picker that adds to the list, such as a feature team's Add member, is such an action: an outlined button under the list that opens the picker.
-  - **Drawn by:** Each panel draws its own; a plan record's details draw a list's from its column's `chooseWords` and `adds`, in `DetailRow` in `apps/web/src/plan-record-details.tsx`.
+  - **Drawn by:** Each panel draws its own; a record's details draw a list's from its column's `chooseWords` and `adds`, in `DetailRow` in `apps/web/src/column-details.tsx`.
   - **Example:** Add member under a feature team's members, in its panel on the Org chart's Feature teams, or Choose features and New feature under a proposal's Features, in its details on Projects.
 
 ## Panels and Focus

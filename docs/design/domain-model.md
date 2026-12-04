@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Fathom: Domain Model
@@ -351,7 +351,7 @@ Each organization renames, adds to, reorders and retires these lists' choices. C
 
 ## Private Pages
 
-A person's own pages, each a table of free rows that only they read and change, as [Roles](../product/roles.md#what-each-role-can-do) sets out. Their screens are not built yet; the entities, their reads and saving them are.
+A person's own pages, each a table of free rows that only they read and change, as [Roles](../product/roles.md#what-each-role-can-do) sets out.
 
 ```mermaid
 erDiagram

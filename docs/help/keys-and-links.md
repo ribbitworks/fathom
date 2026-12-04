@@ -53,7 +53,7 @@ Some records open in a particular place:
 
 - A release opens on the **Releases** tab, and a schedule on the **Schedules** tab.
 - A column's link opens the column's menu on its table.
-- A link to a row of a private page opens the page, and only for you. A private page has no details, so none open.
+- A link to a row of a private page opens the page with the row's details, and only for you.
 
 If the record was removed, and your change history shows its removal, the page says so, with a link to **Show change history**.
 
