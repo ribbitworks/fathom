@@ -389,6 +389,18 @@ export {
   onTeamTodayOrLater,
 } from "./fill-carries.ts";
 export {
+  bytesInGigabyte,
+  bytesInMegabyte,
+  fileLimits,
+  type FileType,
+  fileTypes,
+  pieceFitsType,
+  signatureBytes,
+  startsAsType,
+  tidyName,
+  typeOfName,
+} from "./files.ts";
+export {
   bySubject,
   currentRecordOn,
   type Dated,

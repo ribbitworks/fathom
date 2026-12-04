@@ -550,9 +550,9 @@ dev_account_password_file() {
   printf '%s\n' "$file"
 }
 
-# Runs one of the server's account commands, such as apps/server/src/create-account.ts, against the
+# Runs one of the commands beside the server, such as apps/server/src/create-account.ts, against the
 # development database, starting and migrating it first.
-run_dev_account_command() {
+run_dev_server_command() {
   local command="$1"
   shift
   [ -s .dev/secrets/fathom_auth_secret ] || fail "Development secrets are missing; run 'pnpm dev:setup' first"

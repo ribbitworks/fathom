@@ -17,11 +17,15 @@ import {
 } from "@fathom/db";
 import { fictionalOrganization } from "@fathom/fixtures";
 import { count } from "drizzle-orm";
-import { startTestDatabase, type TestDatabase } from "@fathom/test-utils";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import {
+  commandSettings,
+  runCommand,
+  startTestDatabase,
+  type TestDatabase,
+} from "@fathom/test-utils";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { expect, vi } from "vitest";
+import { expect } from "vitest";
 import { seedCommand } from "./seed.ts";
 
 // A session secret and an account password used only by tests.
@@ -39,34 +43,27 @@ export interface TestSeedCommand {
 }
 
 export function testSeedCommand(database: TestDatabase): TestSeedCommand {
-  const folder = mkdtempSync(join(tmpdir(), "fathom-seed-"));
-  writeFileSync(join(folder, "password"), database.app.password);
-  writeFileSync(join(folder, "secret"), sessionSecret);
+  const settings = commandSettings(database.app, sessionSecret);
+  const { folder } = settings;
   writeFileSync(join(folder, "accounts"), `${accountPassword}\n`);
   const environment = () => ({
+    ...settings.environment,
     FATHOM_PUBLIC_URL: "https://fathom.example.test",
-    FATHOM_AUTH_SECRET_FILE: join(folder, "secret"),
     FATHOM_SEED_PASSWORD_FILE: join(folder, "accounts"),
-    FATHOM_DB_HOST: database.app.host,
-    FATHOM_DB_PORT: String(database.app.port),
-    FATHOM_DB_NAME: database.app.database,
-    FATHOM_DB_USER: database.app.user,
-    FATHOM_DB_PASSWORD_FILE: join(folder, "password"),
   });
   return {
     folder,
     environment,
     async startClean() {
-      const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
-      try {
-        expect(await seedCommand(["accounts"], environment())).toBe(0);
-        expect(await seedCommand(["unseed"], environment())).toBe(0);
-      } finally {
-        log.mockRestore();
+      for (const args of [["accounts"], ["unseed"]]) {
+        const { status } = await runCommand(() =>
+          seedCommand(args, environment()),
+        );
+        expect(status).toBe(0);
       }
     },
-    remove() {
-      rmSync(folder, { recursive: true, force: true });
+    remove: () => {
+      settings.remove();
     },
   };
 }

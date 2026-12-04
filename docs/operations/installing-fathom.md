@@ -58,6 +58,7 @@ These steps install Fathom in `/srv/fathom`. To use another folder, put its path
    - `FATHOM_PUBLIC_URL`: the address users type, matching the certificate.
    - `FATHOM_SECRETS_DIR`, `FATHOM_TLS_CERT` and `FATHOM_TLS_KEY`: the folder and files above.
    - `FATHOM_REGISTRY` and `FATHOM_IMAGE_TAG`: where the release's images are published, `ghcr.io/ribbitworks`, and the release downloaded above, without its `v`, such as `0.1.0`.
+   - `FATHOM_FILE_STORAGE_GB`: the room, in gigabytes, that every file in a Files column shares, 5 unless set. Each backup grows with it.
 1. Pull the release's images:
 
    ```sh
@@ -94,4 +95,11 @@ These steps install Fathom in `/srv/fathom`. To use another folder, put its path
 - **Logs:** `docker compose logs app` shows the application's log, which records each request. Docker keeps a few files of each container's log and deletes the oldest; `FATHOM_LOG_LEVEL`, `FATHOM_LOG_MAX_SIZE` and `FATHOM_LOG_MAX_FILES` in `.env` set how much, as their comments describe.
   - **Changing them:** run `docker compose up --detach --no-build --wait` again, which recreates the containers changed and deletes their logs.
 - **Updating:** download the new release's `compose.yaml` as above, and its settings to a new file, such as `compose.env.example`, to compare with `.env` for any new setting. Set `FATHOM_IMAGE_TAG` in `.env` to the same release, then pull and start as above; migrations run before the application starts.
+- **Room for files:** once files take more than 80% of `FATHOM_FILE_STORAGE_GB`, the log warns once a day, unless `FATHOM_LOG_LEVEL` is `error`, giving only the room used and left. To see what uses it, by table and by person, in amounts only, run:
+
+  ```sh
+  docker compose run --rm --no-deps app apps/server/src/file-space.ts
+  ```
+
+  A private page's files count as one line, "Private pages", and are left out of each person's total. Raise the setting in `.env` and start Fathom again to give files more room.
 - **After installing:** secure the host, the network, backups and accounts as [Securing Your Environment](securing-your-environment.md) sets out, starting with giving the Administrator role to a named person. Set up [encrypted backups](backing-up-fathom.md) before real data goes in.

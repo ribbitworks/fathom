@@ -4,6 +4,7 @@
 // client's requests and sign-ins.
 
 import { type DatabaseConfig, loadDatabaseConfig } from "@fathom/db";
+import { bytesInGigabyte, fileLimits } from "@fathom/shared";
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join } from "node:path";
 import { z } from "zod";
@@ -39,6 +40,14 @@ const developmentLimitsSchema = z.object({
 });
 
 const modeSchema = z.object({ NODE_ENV: z.string().optional() });
+
+// The room every file shares, in gigabytes, which whoever runs Fathom may raise or lower.
+const fileStorageSchema = z.object({
+  FATHOM_FILE_STORAGE_GB: z.coerce
+    .number()
+    .positive()
+    .default(fileLimits.storageGigabytes),
+});
 
 // How many requests, and how many sign-in attempts, each client address may make a minute. Everyone behind
 // one office address shares them, and opening a page takes up to about a dozen requests.
@@ -77,6 +86,8 @@ export interface ServerConfig {
   webRoot: string | undefined;
   limits: RequestLimits;
   logLevel: LogLevel;
+  // The room every file shares, in bytes.
+  fileStorageBytes: number;
   database: DatabaseConfig;
 }
 
@@ -121,6 +132,17 @@ function loadLimits(
       raised.FATHOM_DEV_SIGN_INS_PER_MINUTE ??
       productionLimits.signInsPerMinute,
   };
+}
+
+// The room every file shares, in bytes, which the file-space command reads too.
+export function loadFileStorageBytes(
+  environment: NodeJS.ProcessEnv = process.env,
+): number {
+  const { FATHOM_FILE_STORAGE_GB: gigabytes } = parseSettings(
+    fileStorageSchema,
+    environment,
+  );
+  return Math.floor(gigabytes * bytesInGigabyte);
 }
 
 // The settings sign-in needs, which the account commands read too.
@@ -168,6 +190,7 @@ export function loadServerConfig(
     webRoot,
     limits: loadLimits(environment, settings),
     logLevel: settings.FATHOM_LOG_LEVEL,
+    fileStorageBytes: loadFileStorageBytes(environment),
     database: loadDatabaseConfig(environment),
   };
 }

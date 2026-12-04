@@ -26,14 +26,14 @@ import {
 import type { Actor } from "../access.ts";
 import { ownFieldsSeen, publishedFieldsSeen } from "./drafts.ts";
 import { hiddenPeople } from "./listed-people.ts";
+import { idsAt } from "./json-ids.ts";
 import { readToday } from "./settings.ts";
 
 // A project's or proposal's drafted owner, and the people a feature's or activity's drafted Record
 // columns link to. Only fields that hold people are read, so an identifier typed in a note names nobody.
 const draftedOwner = (fields: SQL) =>
   sql<string>`(${fields}->>'ownerId')::uuid`;
-const draftedLinks = (fields: SQL) =>
-  sql<string>`(jsonb_path_query(${fields}, '$.*.people[*]') #>> '{}')::uuid`;
+const draftedLinks = (fields: SQL) => idsAt(fields, "$.*.people[*]");
 
 // Only those the reader's own plan names, live or drafted as they see it, so a role that doesn't see
 // end dates learns of nobody else.

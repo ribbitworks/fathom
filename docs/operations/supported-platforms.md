@@ -10,6 +10,7 @@ Fathom has no release yet, so no host is supported for production use. Once it h
 
 - **A Linux host:** any host that runs Docker Engine with Compose for linux/amd64, including a Linux virtual machine, such as one under Hyper-V on Windows Server.
 - **Windows 11 with WSL2:** Windows 11 22H2 or later, running Docker Engine with Compose inside a WSL2 Linux distro, with WSL2's mirrored networking. [Securing Your Environment](securing-your-environment.md#on-windows-11-with-wsl2) sets out what such a host must secure.
+- **Disk:** room for the database, which files can make up to `FATHOM_FILE_STORAGE_GB` larger, 5 GB unless set, as [Installing Fathom](installing-fathom.md#stopping-and-updating) sets out.
 - **Not supported:**
   - WSL2 on Windows Server. Windows Server has only WSL2's NAT networking, whose port proxy hides each user's address, so sign-in limits, sessions and request logs would see one address for everyone. Run Fathom in a Linux virtual machine instead.
   - Docker Desktop on Windows Server, as [ADR 0001](../adr/0001-tech-stack.md) sets out.

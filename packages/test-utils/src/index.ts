@@ -19,4 +19,9 @@ export {
   type TestCertificate,
   type TestResponse,
 } from "./https.ts";
+export {
+  type CommandSettings,
+  commandSettings,
+  runCommand,
+} from "./commands.ts";
 export { fictionalUser } from "./users.ts";

@@ -10,6 +10,7 @@ import { type AddressInfo, isIPv6, type Server } from "node:net";
 import { once } from "node:events";
 import { type App, buildApp } from "./app.ts";
 import { loadServerConfig, type ServerConfig } from "./config.ts";
+import { type FileCleanUp, startFileCleanUp } from "./data/file-clean-up.ts";
 import { createDataAccess } from "./data/index.ts";
 import type { LogStream } from "./logging.ts";
 import { acceptProxyProtocol } from "./proxy-protocol.ts";
@@ -22,17 +23,19 @@ export interface RunningServer {
 }
 
 // Closes the listener in front of the application, if there is one, so no new connections arrive,
-// then the application, so open requests finish, then the database connections, even if closing
-// the application fails.
+// then the application, so open requests finish, and stops cleaning up files, then closes the
+// database connections, even if closing the application fails.
 async function closeAll(
   app: App | undefined,
   pool: Pool,
   front?: Server,
+  cleanUp?: FileCleanUp,
 ): Promise<void> {
   try {
     front?.close();
     await app?.close();
   } finally {
+    await cleanUp?.stop();
     await pool.end();
   }
 }
@@ -89,10 +92,15 @@ export async function startServer(
     }
     const running = app;
     const runningFront = front;
+    const cleanUp = startFileCleanUp(
+      database,
+      config.fileStorageBytes,
+      app.log,
+    );
     let closing: Promise<void> | undefined;
     return {
       url,
-      close: () => (closing ??= closeAll(running, pool, runningFront)),
+      close: () => (closing ??= closeAll(running, pool, runningFront, cleanUp)),
     };
   } catch (error) {
     // The reason start-up failed matters more than any failure to clean up after it.

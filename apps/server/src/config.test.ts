@@ -66,6 +66,7 @@ describe("server configuration", () => {
       webRoot: undefined,
       limits: { requestsPerMinute: 1500, signInsPerMinute: 5 },
       logLevel: "info",
+      fileStorageBytes: 5_368_709_120,
       database: {
         host: "localhost",
         port: 5432,
@@ -225,6 +226,21 @@ describe("server configuration", () => {
       expect(() =>
         loadServerConfig(environment({ FATHOM_LOG_LEVEL: level })),
       ).toThrow(/^Invalid server configuration: FATHOM_LOG_LEVEL$/);
+    }
+  });
+
+  it("gives files the room set, in gigabytes", () => {
+    expect(
+      loadServerConfig(environment({ FATHOM_FILE_STORAGE_GB: "0.5" }))
+        .fileStorageBytes,
+    ).toBe(536_870_912);
+  });
+
+  it("refuses room for files that isn't a number above zero", () => {
+    for (const room of ["0", "-1", "lots"]) {
+      expect(() =>
+        loadServerConfig(environment({ FATHOM_FILE_STORAGE_GB: room })),
+      ).toThrow(/^Invalid server configuration: FATHOM_FILE_STORAGE_GB$/);
     }
   });
 

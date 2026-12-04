@@ -303,6 +303,9 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 - **Custom table:** A table users define, with a name, a class, and its field definitions. Not built yet.
 - **Custom record:** One row of a custom table, holding values for its fields.
 - **Custom value:** The value of one custom field for one record, built-in or custom.
+- **File:** A file a Files column holds, with its name, type, size, who uploaded it and when. Files columns are not offered yet.
+  - **Limits:** up to 10 MB, a name of up to 200 characters, and one of the types PNG, JPEG, GIF, WebP, PDF, plain text, Markdown, CSV, Word, Excel and PowerPoint, whose first bytes must match it. Every file shares the room `FATHOM_FILE_STORAGE_GB` sets, 5 GB unless set.
+  - **Clean-up:** hourly, a file nothing names is given up: one whose upload never finished after an hour, and one no value, draft or private change names a day after it was uploaded. A filled planned hire's values don't count, since they can't change again. Its bytes go at once, and its row once no value refers to it. History may still name a file once it is gone.
 
 ### Field Types
 
