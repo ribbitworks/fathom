@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests of restoring the development database's fictional data. Each test runs the script from a
-// copy in a throwaway folder, with stand-ins for the container runtime, pnpm and the seed program,
-// so no database is needed.
+// Tests of starting the development database and restoring its fictional data. Each test runs the
+// script from a copy in a throwaway folder, with stand-ins for the container runtime, pnpm and the
+// seed program, so no database is needed.
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -116,5 +116,52 @@ describe("scripts/dev-db.sh reseed", () => {
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /run 'pnpm dev:setup' first/);
     assert.ok(!existsSync(repository.steps));
+  });
+});
+
+describe("scripts/dev-db.sh up", () => {
+  const start = ({ root, tools }) =>
+    spawnSync("bash", ["scripts/dev-db.sh", "up"], {
+      cwd: root,
+      encoding: "utf8",
+      env: {
+        PATH: `${tools}:${process.env.PATH ?? ""}`,
+        HOME: process.env.HOME,
+      },
+    });
+  // A container runtime whose database doesn't start, or whose step named fails, logging what is given.
+  const failingDatabase = (logged, failing = "up") => {
+    const repository = copy();
+    tool(
+      repository.tools,
+      "docker",
+      `case " $* " in *" ${failing} "*) exit 1 ;; *" logs "*) echo "${logged}" ;; esac`,
+    );
+    return repository;
+  };
+
+  it("says to reset a database made with another PostgreSQL version", () => {
+    const result = start(
+      failingDatabase(
+        "Counter to that, there appears to be PostgreSQL data in:",
+      ),
+    );
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /run 'pnpm dev:reset'/);
+  });
+
+  it("says nothing of resetting when the database doesn't start for another reason", () => {
+    const result = start(failingDatabase("no space left on device"));
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /The development database did not start/);
+    assert.doesNotMatch(result.stderr, /dev:reset/);
+  });
+
+  it("says nothing of resetting when the image doesn't build, whatever an earlier database logged", () => {
+    const result = start(
+      failingDatabase("there appears to be PostgreSQL data in:", "build"),
+    );
+    assert.notEqual(result.status, 0);
+    assert.doesNotMatch(result.stderr, /dev:reset/);
   });
 });

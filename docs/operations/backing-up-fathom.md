@@ -1,6 +1,6 @@
 # Fathom: Backing Up Fathom
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 How to make automated, encrypted backups of Fathom's database, keep them off the host, restore them, and prove each month that they restore. It continues from [Installing Fathom](installing-fathom.md), and [Securing Your Environment](securing-your-environment.md#backups) says what a backup must be.
 
@@ -153,7 +153,7 @@ pgBackRest copies the database's files, then every change as it's made. It runs 
    start-fast=y
 
    [fathom]
-   pg1-path=/var/lib/postgresql/18/docker
+   pg1-path=/var/lib/postgresql/19/docker
    pg1-socket-path=/var/run/postgresql
    CONF
    chmod 644 pgbackrest/pgbackrest.conf
@@ -327,7 +327,7 @@ With age or gpg, set up the key holder's machine once, as the host holds only th
 
 ## Restoring
 
-Restore onto a new installation of the same release the backup came from, or a later one. An earlier release refuses to start on it.
+Restore onto a new installation of the same release the backup came from, or a later one. An earlier release refuses to start on it. With pgBackRest, a later release must have the same major version of PostgreSQL.
 
 ### From age, gpg or restic
 
