@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-team-accounts-manual-test.md", "docs/help/setting-up-fathom.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Manual Test: Acceptance, Setting Up Fathom
@@ -50,7 +50,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 
 ### SETUP-01: The Workforce Administrator Signs In for the First Time
 
-**Account:** Workforce Administrator, `ines.harrow@fathom.test`, changed from TEAM-05 in [The Team's Accounts](acceptance-team-accounts-manual-test.md); the first test case.
+**Account:** Workforce Administrator, `ines.harrow@fathom.test`, changed from TEAM-06 in [The Team's Accounts](acceptance-team-accounts-manual-test.md); the first test case.
 
 **Preconditions:** [The Team's Accounts](acceptance-team-accounts-manual-test.md) run just before. **Sign in** page showing.
 
