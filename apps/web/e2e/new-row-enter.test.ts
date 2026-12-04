@@ -23,7 +23,8 @@ test("opens a cell of a half-filled new row with Enter, and adds the row with En
   const description = table.getByRole("textbox", { name: "Description" });
   await expect(description).toBeFocused();
   await page.keyboard.press("Escape");
-  await expect(description).toHaveCount(0);
+  // The cell takes focus a moment after its editor goes, and Enter before then goes nowhere.
+  await expect(page.locator("#cell-new-0-description")).toBeFocused();
 
   // When Enter is pressed, then a description typed
   await page.keyboard.press("Enter");
