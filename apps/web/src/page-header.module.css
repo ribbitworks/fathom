@@ -9,6 +9,13 @@
   white-space: nowrap;
 }
 
+/* The title shortens before the switch beside it, where there's room for some of it. */
+@media (min-width: 40em) {
+  .title {
+    flex-shrink: 1000;
+  }
+}
+
 .heading {
   position: relative;
 }
