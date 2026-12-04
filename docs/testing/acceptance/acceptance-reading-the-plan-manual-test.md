@@ -164,6 +164,7 @@ Run the test cases in order, in about 30 minutes, straight after [Columns and Pr
 - [ ] `CE0B` Select the **People** page in the left-hand menu.
   - **Expected:**
     - The table lists the people, from `Ada Quill` to `Odile Brandt`.
+    - Its last row reads `Fictional tide engineer`, with "Approved to hire" in **State**: a Team Member doesn't see who filled the planned hire until they start.
     - There is no **Site**, **Start** or **Probation ends** column.
     - There is a **Probation** column.
   - **Notes:**
