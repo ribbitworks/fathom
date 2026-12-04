@@ -344,7 +344,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
     - The panel shows `Odile Brandt`.
     - Her row reads `EMP-100` in **ID**, "Engineering Director" in **Position** and "Hired" in **State**.
     - Her row has a hollow yellow dot in its slot.
-    - The count reads "1 person".
+    - The count reads "1 person on" and today's date.
   - **Notes:**
 
 - [ ] `E216` Click once in the **Has reports** cell of `Odile Brandt`.
@@ -371,7 +371,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
     - Under the row of `Ada Quill`, red text reads "Choose Yes or No for Has reports", and her **Has reports** box is clear.
     - Under the row of `Dara Finch`, red text reads "No Position called Sofware Engineer", and her **Position** cell is empty.
     - `Bram Oakes` reads "Software Engineer" in **Position**, with capitals.
-    - The count still reads "1 person".
+    - The count still reads "1 person on" and today's date.
   - **Notes:**
 
 - [ ] `257F` Click once in the **Has reports** cell of `Ada Quill`.
@@ -383,7 +383,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 - [ ] `BDF7` Press Enter.
   - **Expected:**
     - The red text under the row of `Dara Finch` still shows.
-    - The count still reads "1 person".
+    - The count still reads "1 person on" and today's date.
   - **Notes:**
 
 - [ ] `C9F0` Select the **Position** cell of `Dara Finch`, type `Soft`, and choose **Software Engineer**.
