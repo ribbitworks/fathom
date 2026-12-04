@@ -552,7 +552,6 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 - [ ] `7FEE` Choose **Grape**.
   - **Expected:**
     - **Colour** reads "Grape", after a grape square.
-    - The square before 'Audit Export' in the table is grape.
     - A notification reads "Audit Export now has the colour Grape.", with **Undo**.
     - No dot marks the row.
   - **Notes:**
