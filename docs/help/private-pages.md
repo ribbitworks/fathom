@@ -99,12 +99,13 @@ The bar above the table works as on every table:
 - **Search:** type in it to find the rows holding what you typed.
 - **Metrics:** counts the rows, broken down by a column.
 - **Group by:** puts the rows under a heading for each choice of a **Choice from a list** column. It shows once the page has one.
-- **Views:** shows or hides columns, such as **Key**. A view here isn't saved for later.
+- **Views:** shows or hides columns, such as **Key**, and saves a view to use again. Only you see the views you save here. See [Saved views](saved-views.md).
 
 To export what the table shows:
 
 1. Select the **Export** button at the right of the page's heading. Its icon is an arrow pointing down to a line.
 1. Choose **CSV file** or **TSV file**.
+1. If the file would hold Personal or Confidential data, select **Export** to go on. The access history then records the export, without the names of your page or its columns.
 1. Choose where to save it, if your browser asks.
 
 Your own changes to your pages show in your change history, and nobody else's. See [Change history](change-history.md).

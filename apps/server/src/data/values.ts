@@ -181,6 +181,13 @@ export const readPageColumns = (
   pageId: string,
 ): Promise<ColumnInfo[]> => columnsWhere(reader, eq(fields.pageId, pageId));
 
+// The columns of several private pages, each naming its page.
+export const readPagesColumns = (
+  reader: Reader,
+  pageIds: readonly string[],
+): Promise<ColumnInfo[]> =>
+  columnsWhere(reader, inArray(fields.pageId, [...pageIds]));
+
 // The columns given, with the tier of their values, as they are now.
 export const readColumnsById = (
   reader: Reader,
@@ -214,7 +221,8 @@ async function columnsWhere(
 export interface ClassedColumn {
   name: string;
   tier: Tier;
-  table: ColumnTable;
+  // A private page's columns are on no table of Fathom's own.
+  table: ColumnTable | "private";
   linkedTable?: string | null;
 }
 

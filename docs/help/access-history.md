@@ -34,7 +34,7 @@ You're done when you've checked each entry marked **Worth checking**.
 - **An entry** gives the date and time, then a sentence: who did what, and to what. For example, an Administrator **reactivated the account for** someone. An email address follows each account's name, so you can tell accounts apart.
 - **Worth checking**, in a grey box after an entry, means it needs a second look.
 - **Viewing private details** is recorded at most once a day for each account. The entry doesn't name whose details they were. Viewing the hiring plan's planned hires is recorded the same way.
-- **An export** is recorded only when the file held Personal or Confidential data. The entry names the table, and that data.
+- **An export** is recorded only when the file held Personal or Confidential data. The entry names the table, and that data. For a private page, it gives only how many columns held each kind.
 - **A change to private details** is recorded without its values. It names the person only to roles that see people.
 - **A change to the time zone or the rules for passwords** shows both the old and the new.
 - **Fathom's operators** made a change from outside Fathom, such as installing it.

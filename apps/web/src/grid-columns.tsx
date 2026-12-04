@@ -10,6 +10,7 @@ import {
   type RecordKeyOf,
   shownRecordKey,
   type Tier,
+  keyColumnKey,
 } from "@fathom/shared";
 import {
   type CellChange,
@@ -378,8 +379,6 @@ export function liveContent(column: AnyColumn, value: CellValue) {
   if (coloured !== undefined) return <ColouredNames names={coloured} />;
   return neverEmpty(column) ? cellContent(column, value) : shown(column, value);
 }
-
-export const keyColumnKey = "recordKey";
 
 // A key is mostly capitals, each about a third wider than the digit a column's width counts in.
 const keyCharWidth = 1.3;

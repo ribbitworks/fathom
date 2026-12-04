@@ -62,6 +62,6 @@ On Windows Server, run Fathom in a Linux virtual machine instead, and secure it 
 
 ## What Leaves Fathom
 
-- **Exports:** A file exported from Fathom leaves its protection. The browser has an export of Personal or Confidential data recorded, with who exported it and which columns, but a changed browser or a script can skip that.
+- **Exports:** A file exported from Fathom leaves its protection. The browser has an export of Personal or Confidential data recorded, with who exported it and which columns (for a private page, only how many), but a changed browser or a script can skip that.
 - **Logs:** Fathom's logs hold each request's network address. Keep them only as long as needed.
 - **Links:** A page's address holds what was searched for, so it stays in browser history and in any link that is shared.

@@ -14,7 +14,9 @@ import {
   type FixedClassTable,
   fixedClassTables,
   heldTiers,
+  isPrivateTable,
   isFixedClassTable,
+  privatePageOfTable,
   seesEmployment,
 } from "@fathom/shared";
 import {
@@ -27,6 +29,7 @@ import { BadRequestError, ConflictError, ForbiddenError } from "../errors.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { seesLinksTo } from "./column-types.ts";
 import { recordEvent } from "./history.ts";
+import { checkedPage, seenColumns } from "./private-page-reads.ts";
 import { columnClasses } from "./values.ts";
 
 // Said when an export names the hiring plan to a role it isn't sent to.
@@ -84,11 +87,51 @@ async function recordHeld(
   return { recorded: true };
 }
 
+const columnCount = (columns: readonly string[]) =>
+  columns.length === 0
+    ? []
+    : [columns.length === 1 ? "1 column" : `${String(columns.length)} columns`];
+
+// An export of a private page, which the access history's readers may not see, so the entry names
+// neither the page nor its columns, only the classes held.
+async function recordPrivateExport(
+  database: Database,
+  actor: Actor,
+  pageId: string,
+  { columns, details }: Pick<ExportRequest, "columns" | "details">,
+): Promise<ExportRecorded> {
+  const page = await checkedPage(database, actor, pageId, false);
+  if (details.length > 0) throw new BadRequestError(noDetails);
+  const seen = new Map(
+    (await seenColumns(database, actor, page.id)).map((column) => [
+      column.id,
+      column,
+    ]),
+  );
+  const { personal = [], confidential = [] } = classifiedData(
+    columns.map((key) => {
+      const column = seen.get(key);
+      if (column === undefined) throw new ConflictError(changedColumns);
+      return { name: column.name, dataClass: column.tier };
+    }),
+  );
+  return recordHeld(database, actor, "A private page", {
+    personal: columnCount(personal),
+    confidential: columnCount(confidential),
+  });
+}
+
 export async function recordExport(
   database: Database,
   actor: Actor,
   { table, columns, details }: ExportRequest,
 ): Promise<ExportRecorded> {
+  if (isPrivateTable(table)) {
+    return recordPrivateExport(database, actor, privatePageOfTable(table), {
+      columns,
+      details,
+    });
+  }
   if (isFixedClassTable(table)) {
     // The table is one of the fixed tables, each a key of the policies.
     // eslint-disable-next-line security/detect-object-injection

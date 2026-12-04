@@ -52,7 +52,8 @@ One dialog, titled New page, in two steps: the name, then the columns.
   - **Removing a column:** Remove column… in a column's menu, for any column but the first, asks Remove the Due column?, then removes it with its values, saying so with Undo. Editing a page's columns comes later.
   - **Keys:** each row has a random key, such as #ROW-4X9T, in a Key column hidden at first; its menu offers Copy link, whose link opens the page with the row's details, for its maker alone.
   - **A row's details:** open beside the table, as on every table, from the details button, Show details in the row's menu, or its name on the timeline. Every column is under Details, in the page's order, changed in place and saved at once. `privateRowPanel` in `apps/web/src/private-row-panel.tsx` draws them, on `ColumnDetails` in `apps/web/src/column-details.tsx`, which the plan's records share.
-  - **Export:** what the table shows, with no Draft or Change columns and no drafts in the file's name, as every table without drafts exports.
+  - **Saved views:** each page has its own, personal only, so the Save view dialog offers no sharing. The page opens from Mine on its last view, as [every page with saved views](../../standards/ui-conventions/tables.md#tables) does.
+  - **Export:** what the table shows, with no Draft or Change columns and no drafts in the file's name, as every table without drafts exports. One holding Personal or Confidential data asks first and is recorded as "A private page", with each class and how many columns hold it, since the access history's readers may not see the page.
 
 ## Decisions
 

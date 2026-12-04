@@ -117,7 +117,7 @@ export function openOnLastView(
   const views = context.queryClient.getQueryData(lastViewsQuery.queryKey);
   const restored = lastViewAddress(
     shown,
-    views?.[viewPageOf[shown.table]],
+    views?.[viewPageOf(shown.table)],
     namesItem(search),
   );
   if (restored === undefined && !fromMenu) return;

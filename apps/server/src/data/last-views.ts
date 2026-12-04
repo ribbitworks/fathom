@@ -6,10 +6,10 @@
 import { type Database, lastViews, type Reader, savedViews } from "@fathom/db";
 import {
   type LastView,
-  lastViewModes,
+  lastViewModeOf,
   type LastViews,
   type LastViewRequest,
-  viewChoiceSchemas,
+  viewChoicesOf,
   type ViewDefinition,
   viewDefinitionSchema,
   type ViewPage,
@@ -24,6 +24,7 @@ import { BadRequestError } from "../errors.ts";
 import {
   opensTable,
   readTable,
+  readTables,
   requireOpens,
   requireSeen,
   seesViewColumn,
@@ -48,11 +49,6 @@ const seenParts = (
     grouping: (key) => seesGrouping(actor, table, key),
   });
 
-const modeOf = (page: ViewPage, mode: string | null | undefined) =>
-  // The page is always one of the fixed pages.
-  // eslint-disable-next-line security/detect-object-injection
-  lastViewModes[page]?.safeParse(mode).data;
-
 interface LastViewRow {
   last: typeof lastViews.$inferSelect;
   // The saved view it started from, when one is named and still exists.
@@ -64,41 +60,37 @@ const mayApply = (actor: Actor, saved: LastViewRow["saved"]) =>
   saved !== null &&
   (saved.scope === "shared" || saved.createdBy === actor.user.id);
 
-// A last view as the actor is sent it, or none once their role no longer opens the table it shows.
+// A last view as the actor is sent it, or none once their role no longer opens the table it shows,
+// which is then not among those read.
 // A row this version can't read, such as one from a page since removed, is not sent either.
-async function sentLastView(
-  reader: Reader,
+function sentLastView(
   actor: Actor,
+  tables: ReadonlyMap<string, Table>,
   { last, saved }: LastViewRow,
-): Promise<[ViewPage, LastView] | undefined> {
+): [ViewPage, LastView] | undefined {
   const page = viewPageSchema.safeParse(last.page).data;
-  const name = viewTableSchema.safeParse(last.tableName).data;
+  const table = tables.get(last.tableName);
   const stored = viewDefinitionSchema.safeParse(last.definition).data;
   if (
     page === undefined ||
-    name === undefined ||
+    table === undefined ||
     stored === undefined ||
-    // The table is always one of the fixed tables.
-    // eslint-disable-next-line security/detect-object-injection
-    viewPageOf[name] !== page ||
-    !opensTable(actor, name)
+    viewPageOf(table.name) !== page
   ) {
     return undefined;
   }
-  const table = await readTable(reader, name, actor.user.id);
   const { choices, ...definition } = sentTo(
     actor,
     table,
     seenParts(actor, table, stored),
   );
-  const mode = modeOf(page, last.mode);
+  const mode = lastViewModeOf(page, last.mode);
   // The choices are dropped once the page no longer offers them.
-  // eslint-disable-next-line security/detect-object-injection
-  const choicesKept = viewChoiceSchemas[name].safeParse(choices).success;
+  const choicesKept = viewChoicesOf(table.name).safeParse(choices).success;
   return [
     page,
     {
-      table: name,
+      table: table.name,
       definition:
         choices === undefined || !choicesKept
           ? definition
@@ -111,8 +103,7 @@ async function sentLastView(
   ];
 }
 
-// The actor's last view of each page their role opens, read once when they sign in. Each page has
-// tables of its own, so each table is read at most once.
+// The actor's last view of each page their role opens, read once when they sign in.
 export async function readLastViews(
   reader: Reader,
   actor: Actor,
@@ -125,10 +116,20 @@ export async function readLastViews(
     .from(lastViews)
     .leftJoin(savedViews, eq(savedViews.id, lastViews.savedViewId))
     .where(eq(lastViews.userId, actor.user.id));
-  const sent = await Promise.all(
-    rows.map((row) => sentLastView(reader, actor, row)),
+  const tables = await readTables(
+    reader,
+    rows.flatMap(({ last }) => {
+      const name = viewTableSchema.safeParse(last.tableName).data;
+      return name !== undefined && opensTable(actor, name) ? [name] : [];
+    }),
+    actor.user.id,
   );
-  return Object.fromEntries(sent.filter((each) => each !== undefined));
+  return Object.fromEntries(
+    rows.flatMap((row) => {
+      const sent = sentLastView(actor, tables, row);
+      return sent === undefined ? [] : [sent];
+    }),
+  );
 }
 
 // Saves the view last shown, refusing one the actor's role couldn't save as a view, or a table or
@@ -139,9 +140,12 @@ export async function saveLastView(
   page: ViewPage,
   request: LastViewRequest,
 ): Promise<void> {
-  requireOpens(actor, request.table);
-  if (viewPageOf[request.table] !== page) throw new BadRequestError(otherPage);
-  if (request.mode !== undefined && modeOf(page, request.mode) === undefined) {
+  await requireOpens(database, actor, request.table);
+  if (viewPageOf(request.table) !== page) throw new BadRequestError(otherPage);
+  if (
+    request.mode !== undefined &&
+    lastViewModeOf(page, request.mode) === undefined
+  ) {
     throw new BadRequestError(unknownMode);
   }
   const table = await readTable(database, request.table, actor.user.id);

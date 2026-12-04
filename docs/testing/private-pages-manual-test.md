@@ -20,6 +20,7 @@ Verifies how a person's own pages under **Mine** look and work:
 - That a row's link, copied from its menu, opens its details for its maker.
 - Removing a column, asking first and offering **Undo** after.
 - Renaming a page from its **⋯**, and removing it, asking first and offering **Undo** after.
+- Saving a view of a page, which the page opens on.
 
 ## Test Environment
 
@@ -353,4 +354,30 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The **Follow-ups** page opens, with its three rows.
     - **Mine** lists **Follow-ups** again.
+  - **Notes:**
+
+### PRIV-11: A View Is Saved for Its Maker Alone
+
+**Account:** Feature Lead, `feature.lead@fathom.test`, in the main window, as PRIV-10 ends.
+
+**Preconditions:** The **Follow-ups** page open in the main window, as PRIV-10 leaves it.
+
+- [ ] `A5CD` Type `bulk` in the **Search** box above the table.
+  - **Expected:** The table lists only 'Ask about bulk edits'.
+  - **Notes:**
+
+- [ ] `4D3C` Select **Views**, then **Save view…**.
+  - **Expected:**
+    - A dialog titled **Save view** opens.
+    - It has no **Share with everyone who sees this page** box.
+  - **Notes:**
+
+- [ ] `CA26` Type `Bulk asks`, and press Enter.
+  - **Expected:** The **Views** button reads "Bulk asks".
+  - **Notes:**
+
+- [ ] `18B8` Select **Overview** in the left-hand menu, then **Follow-ups**.
+  - **Expected:**
+    - The **Search** box reads "bulk".
+    - The **Views** button reads "Bulk asks".
   - **Notes:**

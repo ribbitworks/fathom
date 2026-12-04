@@ -4,37 +4,40 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  firstTables,
-  lastViewModes,
+  firstTableOf,
+  fixedViewPageSchema,
+  lastViewModeOf,
   lastViewRequestSchema,
   lastViewsSchema,
   viewPageOf,
-  viewPageSchema,
 } from "./last-views.ts";
+import { privateViewTable } from "./view-tables.ts";
+
+const privatePage = privateViewTable("20000000-0000-4000-8000-000000000001");
 
 describe("the pages a last view is kept for", () => {
   it("open on a table of their own", () => {
     expect(
-      viewPageSchema.options.filter(
-        // The page is always one of the fixed pages.
-        // eslint-disable-next-line security/detect-object-injection
-        (page) => viewPageOf[firstTables[page]] !== page,
+      [...fixedViewPageSchema.options, privatePage].filter(
+        (page) => viewPageOf(firstTableOf(page)) !== page,
       ),
     ).toEqual([]);
   });
 
   it("offer a mode on the pages whose tables have dates", () => {
-    expect(Object.keys(lastViewModes)).toEqual([
+    const timelines = [...fixedViewPageSchema.options, privatePage].filter(
+      (page) => lastViewModeOf(page, "timeline") !== undefined,
+    );
+    expect(timelines).toEqual([
       "people",
       "features",
       "activities",
       "projects",
       "accounts",
+      privatePage,
     ]);
-    expect(lastViewModes.features?.safeParse("board").success).toBe(true);
-    expect(lastViewModes.features?.safeParse("timeline").success).toBe(true);
-    expect(lastViewModes.people?.safeParse("timeline").success).toBe(true);
-    expect(lastViewModes.people?.safeParse("board").success).toBe(false);
+    expect(lastViewModeOf("features", "board")).toBe("board");
+    expect(lastViewModeOf("people", "board")).toBeUndefined();
   });
 });
 

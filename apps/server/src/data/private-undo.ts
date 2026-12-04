@@ -13,7 +13,7 @@ import {
   type Reader,
   valueField,
 } from "@fathom/db";
-import { makesPrivatePages, seesClass } from "@fathom/shared";
+import { isPrivateTable, makesPrivatePages, seesClass } from "@fathom/shared";
 import { and, asc, eq, gt, inArray, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { type Actor, storedTier } from "../access.ts";
@@ -64,6 +64,32 @@ export async function changesPrivatePage(
     )
     .limit(1);
   return found !== undefined;
+}
+
+// Whether a change set changed a private page's saved view, whose table its history records.
+export async function changesPrivateView(
+  reader: Reader,
+  changeSetId: string,
+): Promise<boolean> {
+  const tables = await reader
+    .select({
+      name: sql<unknown>`coalesce(${changes.newValue}, ${changes.oldValue})`,
+    })
+    .from(changes)
+    .where(
+      and(
+        eq(changes.recordType, "saved-view"),
+        eq(changes.field, "tableName"),
+        inArray(
+          changes.recordId,
+          reader
+            .select({ id: changes.recordId })
+            .from(changes)
+            .where(eq(changes.changeSetId, changeSetId)),
+        ),
+      ),
+    );
+  return tables.some(({ name }) => isPrivateTable(String(name)));
 }
 
 // A private page's changes are its maker's alone, so for anyone else, and for its maker once their

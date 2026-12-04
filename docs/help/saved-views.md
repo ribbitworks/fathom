@@ -20,6 +20,8 @@ On the board on **Features**, the **Views** menu leaves out the sort, the units,
 
 You can save views on the **People**, **Features**, **Activities**, **Projects**, **Releases**, **Lists**, **Org chart**, **Capacity**, **Accounts**, **Roles**, **Data classes** and **Drafts** pages. Each tab of **Projects** and of **Releases** has views of its own, and so do **Capacity**'s **Feature teams** and **Allocations**.
 
+Each of your [private pages](private-pages.md) has views of its own too. Only you see them, and they can't be shared.
+
 On the **Org chart**, a view keeps how the chart is drawn instead. See [Org chart](org-chart.md#save-a-view-of-the-chart).
 
 You save and apply views from the **Views** menu: the last button after the search box, or, on the **Org chart**, the last of the buttons on the left above the chart.

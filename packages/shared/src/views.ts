@@ -318,6 +318,9 @@ export const strictDefinitionSchema = z.object({
 // draft, waiting or rejected, but is not a column, so is neither searched nor sorted on.
 export const draftFilterKey = "draft";
 
+// The column of each record's key, which every table with keys has, General in all of them.
+export const keyColumnKey = "recordKey";
+
 // The keys wanted, put into the places those keys hold in the current order, every other key staying
 // where it is; a key the current order does not name goes at the end.
 export function inPlacesOf(
@@ -377,6 +380,7 @@ export function viewWith(
   definition: ViewDefinition,
   { column, grouping }: TableKeys,
 ): ViewDefinition {
+  const known = (key: string) => key === keyColumnKey || column(key);
   const grouped = (key: string | undefined) =>
     key !== undefined && grouping(key) ? key : undefined;
   const kept = grouped(definition.grouping);
@@ -384,11 +388,11 @@ export function viewWith(
     ...definition,
     filters: filtersOf(
       Object.entries(definition.filters ?? {}).filter(
-        ([key]) => key === draftFilterKey || column(key),
+        ([key]) => key === draftFilterKey || known(key),
       ),
     ),
     sort: nonEmpty(
-      definition.sort?.filter((level) => column(level.replace(/^-/, ""))),
+      definition.sort?.filter((level) => known(level.replace(/^-/, ""))),
     ),
     // An empty breakdown is Metrics shown without one, so it stays.
     breakdown: definition.breakdown?.filter(column),

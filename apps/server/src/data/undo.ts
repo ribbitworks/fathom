@@ -56,10 +56,11 @@ import {
   personTier,
   recordSensitiveChanges,
 } from "./person-fields.ts";
-import { requireViewUndo, type ViewNow, viewNow } from "./views.ts";
+import { requireViewUndo, type ViewNow, viewNow } from "./view-history.ts";
 import { undoTeamDrafts } from "./feature-team-undo.ts";
 import {
   changesPrivatePage,
+  changesPrivateView,
   requirePrivateUndo,
   undoPrivateChanges,
 } from "./private-undo.ts";
@@ -227,7 +228,9 @@ async function undoIn(
     .where(and(eq(changeSets.id, changeSetId), seenSets(actor)));
   if (changeSet === undefined) throw new NotFoundError();
   const privatePage = await changesPrivatePage(transaction, changeSetId);
-  if (privatePage) requirePrivateUndo(actor, changeSet.madeBy);
+  if (privatePage || (await changesPrivateView(transaction, changeSetId))) {
+    requirePrivateUndo(actor, changeSet.madeBy);
+  }
   if (changeSet.madeBy !== actor.user.id) {
     throw new ForbiddenError("Only the person who made a change can undo it");
   }

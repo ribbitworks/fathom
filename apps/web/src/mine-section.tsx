@@ -15,6 +15,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { Icon } from "./icons.tsx";
 import classes from "./layout.module.css";
+import { menuChoice } from "./last-views.ts";
 import { NewPageDialog } from "./new-page-dialog.tsx";
 import { privatePagesQuery } from "./private-pages.ts";
 import { RailTip, SidebarGroup } from "./sidebar-group.tsx";
@@ -45,6 +46,7 @@ function PageItem({ page, rail }: { page: ListedPrivatePage; rail: boolean }) {
       <Link
         to="/mine/$pageId"
         params={{ pageId: page.id }}
+        state={(previous) => ({ ...previous, ...menuChoice })}
         className={classes.link}
         activeOptions={{ includeSearch: false }}
       >

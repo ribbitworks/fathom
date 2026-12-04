@@ -2,7 +2,7 @@
 
 // A page under Mine: its maker's private table.
 
-import type { List, PrivatePage } from "@fathom/shared";
+import { type List, type PrivatePage, privateViewTable } from "@fathom/shared";
 import { useMemo } from "react";
 import { Loader, Stack } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
@@ -38,6 +38,7 @@ import { planAddress } from "./projects.ts";
 import { RecordGrid } from "./record-grid.tsx";
 import { linkedRecords, useShowPerson } from "./record-links.ts";
 import { useRemovalQuestion } from "./removal-question.tsx";
+import { useSavedViews } from "./saved-views.tsx";
 import { useSaving } from "./saving.ts";
 import { useNarrow } from "./side-panel.tsx";
 import { PrivateRing } from "./status-mark.tsx";
@@ -49,12 +50,13 @@ import type { ChangeView } from "./table-controls.tsx";
 
 // The table, its columns as fields, and their order, from the page's columns and the lists.
 const tableOf = (
+  pageId: string,
   page: Pick<PrivatePage, "name" | "key" | "columns" | "firstFieldId">,
   lists: readonly List[],
   sources: AddedColumnSources,
   onOpen: (row: PrivateRecord) => void,
 ) => ({
-  table: privateTable({ page, lists, onOpen, ...sources }),
+  table: privateTable({ pageId, page, lists, onOpen, ...sources }),
   fields: privateFields(page),
   order: page.columns.map(({ id }) => id),
   lists: [...lists],
@@ -66,6 +68,8 @@ export function PrivatePageScreen({
   pageId,
   view,
   onView,
+  applied,
+  onApply,
   mode,
   onMode,
   open,
@@ -77,6 +81,9 @@ export function PrivatePageScreen({
   // The row whose details are open, by Fathom's own ID.
   open: string | undefined;
   onOpen: (row: string | undefined) => void;
+  // The saved view the view started from, as the address names it.
+  applied: string | undefined;
+  onApply: (view: View, id: string, replace?: boolean) => void;
 }) {
   const query = privatePageQuery(pageId);
   const page = useQuery(query);
@@ -124,6 +131,7 @@ export function PrivatePageScreen({
     }
     const live = liveLists(lists.data);
     return tableOf(
+      pageId,
       head.data,
       live,
       {
@@ -136,6 +144,7 @@ export function PrivatePageScreen({
       openRow,
     );
   }, [
+    pageId,
     head.data,
     lists.data,
     features,
@@ -144,10 +153,22 @@ export function PrivatePageScreen({
     effort.conversions,
     openRow,
   ]);
+  const has = (id: string) =>
+    head.data?.columns.some((column) => column.id === id) === true;
+  const views = useSavedViews({
+    table: privateViewTable(pageId),
+    within: query.queryKey,
+    view,
+    applied,
+    mode,
+    onApply,
+    canShare: false,
+    keys: { column: has, grouping: has },
+  });
   const changes = useSaving<PrivatePage>({
     queryKey: query.queryKey,
     removed: "Something on this page was removed.",
-    blocked: question.asking,
+    blocked: question.asking || views.opened,
   });
   const removal = useRemovalQuestion();
   const tableTimeline = useTimelineSwitch(mode);
@@ -250,12 +271,14 @@ export function PrivatePageScreen({
           closeSelected={closeRow}
           view={view}
           onView={onView}
+          saved={views.saved}
           withDrafts={false}
           timeline={onMode && tableTimeline.timeline}
         />
       </TableTips>
       {removal.dialog}
       {question.dialog}
+      {views.dialogs}
     </Stack>
   );
 }

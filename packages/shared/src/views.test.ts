@@ -443,7 +443,7 @@ describe("viewWith", () => {
     const definition = {
       search: "north",
       filters: { site: { any: ["s1"] }, draft: { any: ["waiting"] } },
-      sort: ["-name"],
+      sort: ["-name", "recordKey"],
       breakdown: ["site"],
       sum: "f1",
       grouping: "site",

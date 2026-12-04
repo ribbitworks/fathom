@@ -108,7 +108,7 @@ flowchart LR
   - views of Personal and Confidential data, at most once a day for each user, without what was seen, so frequent use doesn't bury other entries;
   - changes to Personal and Confidential data, without the values;
   - changes to the hiring plan without naming the planned hire, and views of planned hires' details at most once a day, apart from views of people's;
-  - exports holding Personal or Confidential data, naming the table and its classified columns.
+  - exports holding Personal or Confidential data, naming the table and its classified columns, or for a private page only the classes and how many columns hold each.
 - **Telling accounts apart:** Entries are kept by account, not by name, and show each account's email address beside its name. Whose details changed is shown only to readers who may see people; others see that a change was made, and by whom.
 - **Worth checking:** Accounts created, changes to an account's roles, changes to a role, deactivations, password resets, users' changes to their own name, changes to the password settings and moves between classes are marked worth checking. Reactivating an account isn't, since deactivating it was, nor is an export, as viewing Personal details isn't.
 - **Requests:** Requests are logged by method, path and network address.
@@ -170,6 +170,8 @@ flowchart LR
   - **Classes:** a column of a class the maker's role no longer sees is left out, with its values, and seeing one beyond General, in a read or in the page a change answers with, is recorded in the access history. The change history and Undo judge a value by its column's class, and its list's, as they are now, so a value moved since to a class the role doesn't see is neither shown nor undone.
   - **History:** every change is recorded in the change history with each field's class, and shown to the page's maker alone, while their role may make private pages. Nobody else, whatever their permissions, sees a change to someone's page, or that one was removed.
   - **Undo:** only the maker, while their role may make private pages, undoes a change to their page; anyone else is answered as for a change nobody made. An undo waits for any change to the page saved at the same moment, and is refused once a column whose values it puts back has changed since, or a list it puts a column back on is retired.
+  - **Views:** a page's saved views and last view are read and changed only by its maker, while their role may make private pages, and can't be shared. Anyone else is answered as for a page nobody made.
+  - **Exports:** one holding Personal or Confidential data is recorded in the access history without naming the page or its columns.
   - **Keys:** a page's and a row's keys are random, not counted, so they don't show how many pages or rows exist. A link by one finds its page or row only for the maker; for anyone else, for a removed page and for a key nobody made, it answers "Nothing found" alike, from one query whatever the key names, so neither the answer nor its time shows that a record exists.
   - **Accepted:** anyone with direct access to the database can read every page, as with every table; [Securing Your Environment](../operations/securing-your-environment.md) covers that access.
 - **Links to records:** A link by a record's key finds the record only through the read of the page that shows it, for a role that opens that page, and says it was removed only to a role whose History shows the removal.
