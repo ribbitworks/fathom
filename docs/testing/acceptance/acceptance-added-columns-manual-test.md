@@ -1,22 +1,21 @@
 ---
-title: "Manual Test: Acceptance, Columns and Private Pages"
+title: "Manual Test: Acceptance, Added Columns"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-deciding-the-changes-manual-test.md", "docs/help/projects.md", "docs/help/releases.md", "docs/help/activities.md", "docs/help/private-pages.md", "docs/help/keys-and-links.md"]
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-deciding-the-changes-manual-test.md", "docs/help/projects.md", "docs/help/releases.md", "docs/help/activities.md", "docs/help/keys-and-links.md"]
 last_updated: "2026-12-04"
 ---
 
-# Manual Test: Acceptance, Columns and Private Pages
+# Manual Test: Acceptance, Added Columns
 
 ## Scope
 
 Verifies what a team adds to the plan once it is built:
 
 - The Product Manager adds a column to Projects, Customers, Milestones, Releases and Schedules, each of a different type, and an activity to a project.
-- The Product Manager keeps a private page whose rows name people, and brings back a row removed from it.
 - The Product Manager reads the features on the Board, copies a feature's link and exports the features.
-- The Engineering Director approves the additions, without seeing the private page, and compares the work's effort with what is allocated to it, then reads a person's timeline and goes to a job from the Overview.
+- The Engineering Director approves the additions, and compares the work's effort with what is allocated to it, then reads a person's timeline and goes to a job from the Overview.
 
 ## Test Environment
 
@@ -48,7 +47,7 @@ For the name and type a step gives, on the tab it names:
 
 ## Test Cases
 
-Run the test cases in order, in about 35 minutes, straight after [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Reading the Plan](acceptance-reading-the-plan-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 30 minutes, straight after [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Private Pages](acceptance-private-pages-manual-test.md) follows on from the last test case.
 
 ### ADDED-01: Columns Are Added to Projects, Customers and Milestones
 
@@ -192,65 +191,17 @@ Run the test cases in order, in about 35 minutes, straight after [Deciding the C
 
 ### ADDED-06: A Private Page Names People
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as ADDED-05.
-
-**Preconditions:** ADDED-05 done.
-
-- [ ] `A5E7` Under **Mine** in the left-hand menu, select **New page**.
-  - **Expected:** A dialog titled "New page" opens, with the cursor in **Name**.
-  - **Notes:**
-
-- [ ] `EE84` Type `Fictional follow-ups`, and press Enter.
-  - **Expected:** A table headed **Name** and **Type** shows, with an empty row at its end.
-  - **Notes:**
-
-- [ ] `7A31` Type `Who` in the empty row.
-  - **Expected:** The row reads `Who` and **Text**, with a new empty row under it.
-  - **Notes:**
-
-- [ ] `C5E8` Choose **Record** in its **Type**.
-  - **Expected:** **Table** shows beside it, reading **People**.
-  - **Notes:**
-
-- [ ] `B982` Select **Add page**.
-  - **Expected:**
-    - The page opens, headed `Fictional follow-ups` after a violet ring.
-    - Its table has the columns **Name** and **Who**.
-  - **Notes:**
-
-- [ ] `DFA8` Select the empty row's **Name** cell, type `Ask about the lamps`, and press Enter.
-  - **Expected:** The table lists `Ask about the lamps`, with no dot.
-  - **Notes:**
-
-- [ ] `5C8A` Select the **Who** cell of `Ask about the lamps`, and press Enter.
-  - **Expected:** A list of people opens.
-  - **Notes:**
-
-- [ ] `BD90` Type `Cleo`, and press Enter.
-  - **Expected:** The **Who** cell reads `Cleo Marsh`.
-  - **Notes:**
+Covered by [MINE-01](acceptance-private-pages-manual-test.md#mine-01-a-private-page-names-people) in Private Pages.
 
 ### ADDED-07: A Removed Row Is Brought Back
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as ADDED-06.
-
-**Preconditions:** ADDED-06 done.
-
-- [ ] `0C48` Select **Remove row** in the ⋯ menu of `Ask about the lamps`.
-  - **Expected:**
-    - The row is gone.
-    - A notification says "Removed Ask about the lamps.", with **Undo**.
-  - **Notes:**
-
-- [ ] `0BAA` Select **Undo** in the notification.
-  - **Expected:** The row is back, with `Cleo Marsh` in its **Who** cell.
-  - **Notes:**
+Covered by [MINE-03](acceptance-private-pages-manual-test.md#mine-03-a-removed-row-is-brought-back) in Private Pages.
 
 ### ADDED-08: The Features Are Read on the Board
 
-**Account:** Product Manager, `priya.lund@fathom.test`, the same as ADDED-07.
+**Account:** Product Manager, `priya.lund@fathom.test`, the same as ADDED-05.
 
-**Preconditions:** ADDED-07 done.
+**Preconditions:** ADDED-05 done.
 
 - [ ] `DCC5` Select the **Features** page in the left-hand menu, then **Board**, just after the page's heading.
   - **Expected:** The board shows, with a button reading **Columns: Months** above it.
@@ -305,9 +256,7 @@ Run the test cases in order, in about 35 minutes, straight after [Deciding the C
 **Preconditions:** ADDED-10 done.
 
 - [ ] `3D5F` Sign out from the account menu, and sign in as the Engineering Director, `odile.brandt@fathom.test`, with the password `fictional odile password`.
-  - **Expected:**
-    - The top bar's right end shows `Odile Brandt`.
-    - Under **Mine** in the left-hand menu, only **New page** shows.
+  - **Expected:** The top bar's right end shows `Odile Brandt`.
   - **Notes:**
 
 - [ ] `2F14` Select the **Drafts** page in the left-hand menu.
@@ -387,4 +336,4 @@ Run the test cases in order, in about 35 minutes, straight after [Deciding the C
   - **Expected:** The **Org chart** page opens.
   - **Notes:**
 
-**Afterwards:** Run [Reading the Plan](acceptance-reading-the-plan-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Private Pages](acceptance-private-pages-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
