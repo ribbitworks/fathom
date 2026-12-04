@@ -140,28 +140,34 @@ describe("a private row's details", () => {
     expect(screen.queryByRole("region", { name: offline })).toBeNull();
   });
 
-  it("go when the row is removed on the timeline, with focus on the next name", async () => {
-    serverAnswers({
-      ...pageAnswers(pageOf()),
-      [`DELETE ${pagePath}/rows/${offlineId}`]: saved(
-        followUps([row(bulkId, bulk)]),
-      ),
-    });
-    renderApp(`/mine/${pageId}?open=${offlineId}&mode=timeline`);
-    const panel = within(await details(offline));
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Add all 2 rows" }),
-    );
-    await userEvent.click(
-      panel.getByRole("button", { name: `Actions for ${offline}` }),
-    );
-    await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Remove row" }),
-    );
-    await waitFor(() => {
-      expect(document.activeElement?.textContent).toBe(bulk);
-    });
-  });
+  it.each([
+    ["the next name", offlineId, offline, bulkId, bulk],
+    ["the name before it at the end", bulkId, bulk, offlineId, offline],
+  ])(
+    "go when the row is removed on the timeline, with focus on %s",
+    async (_where, removedId, removed, leftId, left) => {
+      serverAnswers({
+        ...pageAnswers(pageOf()),
+        [`DELETE ${pagePath}/rows/${removedId}`]: saved(
+          followUps([row(leftId, left)]),
+        ),
+      });
+      renderApp(`/mine/${pageId}?open=${removedId}&mode=timeline`);
+      const panel = within(await details(removed));
+      await userEvent.click(
+        await screen.findByRole("button", { name: "Add all 2 rows" }),
+      );
+      await userEvent.click(
+        panel.getByRole("button", { name: `Actions for ${removed}` }),
+      );
+      await userEvent.click(
+        await screen.findByRole("menuitem", { name: "Remove row" }),
+      );
+      await waitFor(() => {
+        expect(document.activeElement?.textContent).toBe(left);
+      });
+    },
+  );
 
   it.each([
     ["people", "p1", "Avery Fictional", "/people"],

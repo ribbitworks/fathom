@@ -36,6 +36,7 @@ import {
 import type { DraftOf, GridRecord } from "./record-table.ts";
 import { MoreButton, RowControls, actionsFor } from "./row-controls.tsx";
 import { focusSoon } from "./focus.ts";
+import { besideOnTimeline } from "./timeline-row-name.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
 
@@ -251,10 +252,10 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
         leavingRow + 1 < rows.length ? leavingRow + 1 : leavingRow - 1;
       const away = recordLeaves ? besideLeaving : active.row;
       moveTo(ownRow < 0 || recordLeaves ? away : ownRow, active.column);
-      // A timeline has no cells to move to, so its next name takes focus.
+      // A timeline has no cells to move to, so the name beside takes focus.
       if (recordLeaves) {
         focusRecordCell(
-          rows.at(away)?.record?.id ?? "",
+          besideOnTimeline(record.id) ?? rows.at(away)?.record?.id ?? "",
           String(columns.at(active.column)?.key),
         );
       }

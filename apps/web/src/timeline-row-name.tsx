@@ -16,6 +16,19 @@ const rowRecordAttribute = "data-timeline-record";
 export const timelineNameSelector = (id: string) =>
   `[${rowRecordAttribute}="${CSS.escape(id)}"]`;
 
+// The record named after one on the timeline shown, or before it at the end, if any.
+export function besideOnTimeline(id: string) {
+  const names = Array.from(
+    document.querySelectorAll(`[${rowRecordAttribute}]`),
+    (name) => name.getAttribute(rowRecordAttribute),
+  );
+  const at = names.indexOf(id);
+  const isOther = (name: string | null) => name !== id;
+  return (
+    names.slice(at + 1).find(isOther) ?? names.slice(0, at).findLast(isOther)
+  );
+}
+
 export function TimelineRowName({
   record,
   name,
