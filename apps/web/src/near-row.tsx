@@ -12,7 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
-import classes from "./pages.module.css";
+import { timelineClasses } from "./page-styles.ts";
 import { joined } from "./side-panel.tsx";
 import { MarkRow } from "./status-mark.tsx";
 
@@ -76,20 +76,20 @@ export function NearRow({
     };
   }, [near]);
   return (
-    <li ref={row} className={classes.timelineRow}>
-      <div className={classes.timelineLabel}>
-        <MarkRow className={classes.timelineLabelLine}>
+    <li ref={row} className={timelineClasses.timelineRow}>
+      <div className={timelineClasses.timelineLabel}>
+        <MarkRow className={timelineClasses.timelineLabelLine}>
           {near ? (
             label
           ) : (
-            <span className={classes.timelineAheadName}>{name}</span>
+            <span className={timelineClasses.timelineAheadName}>{name}</span>
           )}
         </MarkRow>
       </div>
       <div
         className={joined(
-          classes.timelineTrack,
-          !near && classes.timelineAhead,
+          timelineClasses.timelineTrack,
+          !near && timelineClasses.timelineAhead,
         )}
         style={trackStyle}
       >

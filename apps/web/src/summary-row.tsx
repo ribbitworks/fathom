@@ -5,7 +5,7 @@
 
 import { Fragment } from "react";
 import type { DraftLike } from "./draft-marks.ts";
-import classes from "./pages.module.css";
+import { listClasses, recordTableClasses } from "./page-styles.ts";
 import { DraftedItem, MarkedItem } from "./status-mark.tsx";
 
 // A part of a record, as its cell names it, and whether a draft takes it away.
@@ -29,13 +29,17 @@ export function Parts({
     <DraftedItem draft={mark}>
       {parts.length > 0 && (
         <>
-          <span className={classes.listCount}>
+          <span className={listClasses.listCount}>
             ({parts.filter(({ removed }) => !removed).length})
           </span>{" "}
           {parts.map(({ id, name, removed }, index) => (
             <Fragment key={id}>
               {index > 0 && ", "}
-              {removed ? <span className={classes.struck}>{name}</span> : name}
+              {removed ? (
+                <span className={recordTableClasses.struck}>{name}</span>
+              ) : (
+                name
+              )}
             </Fragment>
           ))}
         </>
@@ -56,7 +60,7 @@ export function LiveParts({
     <MarkedItem tone={marked ? "live" : undefined}>
       {names.length > 0 && (
         <>
-          <span className={classes.listCount}>({names.length})</span>{" "}
+          <span className={listClasses.listCount}>({names.length})</span>{" "}
           {names.join(", ")}
         </>
       )}

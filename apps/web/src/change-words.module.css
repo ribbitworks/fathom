@@ -1,0 +1,139 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* A change in words in a table's cell, the draft at the top of a record's menu, and what Save view
+   keeps. */
+
+/* The field a change names, such as "Name" in "Name from Level to Grade", in the text colour among
+   dimmed words, so it stands out. */
+.phraseStrong {
+  font-weight: 600;
+  color: var(--mantine-color-text);
+}
+
+/* A value a change names, such as "Level" and "Grade", set apart on a light ground as a value is in
+   code, and kept so on each line when it wraps. */
+.phraseValue {
+  padding: 0 0.25rem;
+  border-radius: var(--mantine-radius-xs);
+  background: var(--mantine-color-default-hover);
+  color: var(--mantine-color-text);
+  font-weight: 500;
+  box-decoration-break: clone;
+}
+
+/* A short field's name or value, such as a few days' names, kept whole rather than split over two
+   lines. */
+.phraseWhole {
+  white-space: nowrap;
+}
+
+/* A change in words in a table's cell, one of a column of them: the field in medium weight, and
+   each value on a fainter ground, so the column doesn't read as a block of values. */
+.phrasesLight .phraseStrong {
+  font-weight: 500;
+}
+
+.phrasesLight .phraseValue {
+  padding: 0 0.125rem;
+  background: color-mix(
+    in srgb,
+    var(--mantine-color-default-hover) 55%,
+    transparent
+  );
+  font-weight: 400;
+}
+
+/* A value with punctuation straight after it keeps half its room at its end, so the mark isn't
+   set apart as if by a space. After the light form, so it holds there too. */
+.phraseValue:has(+ .phraseMark) {
+  padding-inline-end: 0.125rem;
+}
+
+.phrasesLight .phraseValue:has(+ .phraseMark) {
+  padding-inline-end: 0.0625rem;
+}
+
+/* The name at the top of a record's menu, in the text colour, since it says whose menu it is, with
+   a divider under it. */
+.menuTitle {
+  color: var(--mantine-color-text);
+  font-weight: 600;
+  cursor: default;
+}
+
+/* A menu's item turned off, looking as a disabled one does, though the arrow keys still reach it so
+   a screen reader hears why. */
+.turnedOffItem[aria-disabled="true"] {
+  color: var(--mantine-color-disabled-color);
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.turnedOffItem[aria-disabled="true"]:hover:not(:focus) {
+  background-color: transparent;
+}
+
+/* Focused, it is marked in grey, never in a red item's tint, which would offer it. */
+.turnedOffItem[aria-disabled="true"]:focus {
+  background-color: var(--mantine-color-default-hover);
+}
+
+/* What a draft changes, at the top of a record's menu, wraps rather than widening the menu. */
+.draftLine {
+  max-width: 22rem;
+  white-space: normal;
+  color: var(--mantine-color-dimmed);
+}
+
+/* A rejection's reason, at the top of the person's menu, wraps rather than widening the menu. */
+.rejectedReason {
+  max-width: 20rem;
+  white-space: normal;
+  color: var(--mantine-color-text);
+}
+
+/* The heading of a draft's lines in a record's menu, its mark as the table shows it, in the text
+   colour, so it reads as a heading. */
+.draftHeading {
+  color: var(--mantine-color-text);
+  font-weight: 600;
+}
+
+/* What saving a view keeps, in the Save view dialog: each part's name beside its value, in a box
+   set apart from the name field. */
+.viewParts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-default);
+  font-size: var(--mantine-font-size-sm);
+}
+
+.viewParts dt {
+  color: var(--mantine-color-dimmed);
+}
+
+.viewParts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A planned day's row, which is yet to come, in grey: its words, its values and its links, which
+   keep a faint underline so they still read as links. */
+.timelinePlanned,
+.timelinePlanned :is(.phraseStrong, .phraseValue) {
+  color: var(--mantine-color-dimmed);
+}
+
+.timelinePlanned :is(a, button) {
+  color: var(--mantine-color-dimmed);
+  text-decoration: underline;
+  text-decoration-color: color-mix(
+    in srgb,
+    var(--mantine-color-dimmed) 50%,
+    transparent
+  );
+}

@@ -9,7 +9,7 @@ import type { AddedFields } from "./added-fields.tsx";
 import classes from "./dialog-form.module.css";
 import { focusRefusedSoon } from "./focus.ts";
 import { checkTyped, NewFormEnter, useAfterUpdate } from "./new-form-enter.ts";
-import pageClasses from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 
 // For the modal holding the form, so its buttons stay in view while its fields scroll.
 export const dialogFormModal = {
@@ -70,7 +70,7 @@ export function DialogForm({
       >
         <Stack
           gap="md"
-          className={[pageClasses.scrollBars, classes.fields].join(" ")}
+          className={[tablePageClasses.scrollBars, classes.fields].join(" ")}
         >
           {children}
           {added.section && <div ref={section}>{added.section}</div>}

@@ -4,7 +4,7 @@
 
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import classes from "./pages.module.css";
+import { timelineClasses } from "./page-styles.ts";
 import { TimelineDiamond } from "./timeline-diamond.tsx";
 
 describe("a timeline's diamond", () => {
@@ -14,14 +14,14 @@ describe("a timeline's diamond", () => {
         <TimelineDiamond
           as="li"
           left="42px"
-          className={classes.timelineShips}
+          className={timelineClasses.timelineShips}
           data-tip="Fictional One ships Mar 31, 2027"
         />
       </ul>,
     );
     const diamond = container.querySelector("li") as HTMLElement;
     expect(diamond.className).toBe(
-      `${String(classes.timelineDiamond)} ${String(classes.timelineShips)}`,
+      `${String(timelineClasses.timelineDiamond)} ${String(timelineClasses.timelineShips)}`,
     );
     expect(diamond.style.left).toBe("42px");
     expect(diamond.dataset.tip).toBe("Fictional One ships Mar 31, 2027");

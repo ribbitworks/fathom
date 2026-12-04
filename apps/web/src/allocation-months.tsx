@@ -43,7 +43,7 @@ import { plainButtonClass } from "./mantine-classes.ts";
 import { share } from "./metrics.ts";
 import { decimal } from "./numbers.ts";
 import type { CellChange } from "./cell-kinds.tsx";
-import pages from "./pages.module.css";
+import { recordTableClasses } from "./page-styles.ts";
 import type { RecordTable, RowGrouping, RowTotals } from "./record-table.ts";
 import { rankOfNone } from "./row-groups.ts";
 import { draftedWorkPhrase } from "./allocation-draft-words.ts";
@@ -233,7 +233,9 @@ export function AllocationLines({
               key={workId}
               className={[
                 styles.line,
-                drafted === "removed" && shownLive !== true ? pages.struck : "",
+                drafted === "removed" && shownLive !== true
+                  ? recordTableClasses.struck
+                  : "",
                 warns === undefined ? "" : styles.outside,
               ].join(" ")}
               {...{
@@ -250,7 +252,7 @@ export function AllocationLines({
                   inLiveRow !== true &&
                   besideLive(show) &&
                   viewedDraft(rename, show).draft !== undefined
-                    ? pages.changedValue
+                    ? recordTableClasses.changedValue
                     : "",
                 ].join(" ")}
               >

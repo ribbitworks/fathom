@@ -8,7 +8,7 @@ import { ColouredName } from "./colour-swatch.tsx";
 import { centred, isEmpty, liveContent } from "./grid-columns.tsx";
 import { changedIn, type Renaming, wholeCellDraft } from "./grid-drafts.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
-import classes from "./pages.module.css";
+import { recordTableClasses } from "./page-styles.ts";
 import {
   type Column,
   colourOf,
@@ -54,8 +54,8 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
           key={`${column.key}-live`}
           aria-hidden="true"
           className={[
-            classes.recordCell,
-            classes.liveColumn,
+            recordTableClasses.recordCell,
+            recordTableClasses.liveColumn,
             at.className,
           ].join(" ")}
           style={at.style}
@@ -76,12 +76,15 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
   ) => (
     <Table.Tr
       key={key}
-      className={classes.recordTotalRow}
+      className={recordTableClasses.recordTotalRow}
       aria-rowindex={rowIndex}
     >
       {columns.flatMap((column, columnIndex) => {
         const frozenAt = frozenCell(columnIndex);
-        const className = [classes.recordCell, frozenAt.className].join(" ");
+        const className = [
+          recordTableClasses.recordCell,
+          frozenAt.className,
+        ].join(" ");
         return [
           columnIndex === 0 ? (
             <Table.Th
@@ -109,7 +112,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
       {withActions ? (
         <Table.Td
           aria-colindex={columns.length + 1}
-          className={classes.recordCell}
+          className={recordTableClasses.recordCell}
         />
       ) : (
         <EmptyCell />
@@ -132,7 +135,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
     return (
       <Table.Tr
         key={`${key}-live`}
-        className={classes.recordLiveRow}
+        className={recordTableClasses.recordLiveRow}
         aria-hidden="true"
       >
         {columns.flatMap((column, columnIndex) => {
@@ -147,7 +150,10 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
           return [
             <Table.Td
               key={column.key}
-              className={[classes.recordCell, frozenAt.className].join(" ")}
+              className={[
+                recordTableClasses.recordCell,
+                frozenAt.className,
+              ].join(" ")}
               style={frozenAt.style}
               data-centred={centred(column) ? "" : undefined}
             >
@@ -203,7 +209,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
           ];
         })}
         {withActions ? (
-          <Table.Td className={classes.recordCell} />
+          <Table.Td className={recordTableClasses.recordCell} />
         ) : (
           <EmptyCell />
         )}

@@ -4,7 +4,7 @@
 
 import { Table, Text } from "@mantine/core";
 import type { ReactNode } from "react";
-import classes from "./pages.module.css";
+import { recordTableClasses } from "./page-styles.ts";
 import type { ViewChoice } from "./table-controls.tsx";
 import { narrowsWith, type View } from "./table-view.ts";
 
@@ -37,7 +37,7 @@ export function EmptyLine({
   below?: ReactNode;
 }) {
   return (
-    <div className={classes.recordNoneWords}>
+    <div className={recordTableClasses.recordNoneWords}>
       <Text component="span" fz="sm" c="dimmed">
         {words}
       </Text>
@@ -70,7 +70,7 @@ export function EmptyTableRow({
       <Table.Td
         colSpan={span}
         aria-colspan={ariaSpan}
-        className={classes.recordNone}
+        className={recordTableClasses.recordNone}
       >
         <EmptyLine
           words={emptyTableWords(table, leavesOut)}

@@ -27,7 +27,7 @@ import type { EditingGrid } from "./grid-editing.tsx";
 import { Icon } from "./icons.tsx";
 import { draftOffer, offersDraft } from "./menu-offer.ts";
 import { shortcutsFor } from "./menu-shortcuts.ts";
-import classes from "./pages.module.css";
+import { recordTableClasses } from "./page-styles.ts";
 import { CopyLinkItem } from "./record-key.tsx";
 import type { Column, GridRecord } from "./record-table.ts";
 import { ResizeEdge } from "./resize-edge.tsx";
@@ -260,7 +260,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
           <AppMenu.Target>
             <button
               type="button"
-              className={classes.recordHeadButton}
+              className={recordTableClasses.recordHeadButton}
               aria-label={`${column.label} column${headerState(column, view)}`}
               onKeyDown={(event) => {
                 const step = widthSteps[event.key];
@@ -279,8 +279,8 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                 }
               }}
             >
-              <span className={classes.headerNames}>
-                <span className={classes.headerName}>
+              <span className={recordTableClasses.headerNames}>
+                <span className={recordTableClasses.headerName}>
                   <DraftedItem
                     slot={index === 0}
                     draft={
@@ -288,7 +288,9 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                     }
                     dataClass={column.dataClass}
                   >
-                    <span className={classes.headerLabel}>{column.label}</span>
+                    <span className={recordTableClasses.headerLabel}>
+                      {column.label}
+                    </span>
                   </DraftedItem>
                 </span>
                 {renamedFrom(column) !== undefined && (
@@ -523,7 +525,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
         {...dragProps}
       >
         {index === 0 && ticks !== undefined && tickedShown !== undefined ? (
-          <span className={classes.tickedHead}>
+          <span className={recordTableClasses.tickedHead}>
             <AllTick
               label={ticks.allLabel}
               ticked={tickedShown.ticked.length}
@@ -541,7 +543,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
           headerMenu
         )}
         <ResizeEdge
-          className={classes.columnEdge}
+          className={recordTableClasses.columnEdge}
           {...widths.edge(column.key, index)}
         />
       </Table.Th>

@@ -7,7 +7,7 @@
 import { Swatch, teamSwatchSize } from "./colour-swatch.tsx";
 import { RecordLink } from "./record-details.tsx";
 import { Fragment, type ReactNode } from "react";
-import classes from "./pages.module.css";
+import { changeWordClasses } from "./page-styles.ts";
 
 // A part is plain words, a name to stand out, such as a field's, after its colour's square where it
 // has one, as a feature's, or a value, set apart as a value is in code, which links to its record
@@ -33,7 +33,10 @@ const leadingMark = /^[,.;:]/;
 const wholeLength = 30;
 
 const kept = (words: string, className: string | undefined) =>
-  [className, words.length > wholeLength ? "" : classes.phraseWhole].join(" ");
+  [
+    className,
+    words.length > wholeLength ? "" : changeWordClasses.phraseWhole,
+  ].join(" ");
 
 // Whether words start with punctuation straight after a value, whose padding would otherwise set the
 // mark apart, as if after a space.
@@ -52,7 +55,7 @@ export function PhraseText({ phrase }: { phrase: Phrase }): ReactNode {
     if (typeof part === "string") {
       return marksAfterValue(phrase[index - 1], part) ? (
         <Fragment key={index}>
-          <span className={classes.phraseMark}>{part[0]}</span>
+          <span className={changeWordClasses.phraseMark}>{part[0]}</span>
           {part.slice(1)}
         </Fragment>
       ) : (
@@ -64,12 +67,15 @@ export function PhraseText({ phrase }: { phrase: Phrase }): ReactNode {
         {part.colour != null && (
           <Swatch colour={part.colour} size={teamSwatchSize} />
         )}
-        <strong className={kept(part.strong, classes.phraseStrong)}>
+        <strong className={kept(part.strong, changeWordClasses.phraseStrong)}>
           {part.strong}
         </strong>
       </Fragment>
     ) : (
-      <span key={index} className={kept(part.value, classes.phraseValue)}>
+      <span
+        key={index}
+        className={kept(part.value, changeWordClasses.phraseValue)}
+      >
         {part.onShow === undefined ? (
           part.value
         ) : (
@@ -94,5 +100,9 @@ export function PhraseList({
     index === 0 ? phrase : ["; ", ...phrase],
   );
   const list = <PhraseText phrase={run} />;
-  return light ? <span className={classes.phrasesLight}>{list}</span> : list;
+  return light ? (
+    <span className={changeWordClasses.phrasesLight}>{list}</span>
+  ) : (
+    list
+  );
 }

@@ -43,7 +43,7 @@ import { DialogActions } from "./dialog-actions.tsx";
 import { useGuessableCheck } from "./guessable.ts";
 import { Icon } from "./icons.tsx";
 import { notifySuccess } from "./notices.tsx";
-import classes from "./pages.module.css";
+import { pageClasses } from "./page-styles.ts";
 import { sessionQuery, signOut } from "./session.ts";
 
 // The check for guessable passwords is left to the server until it has loaded.
@@ -108,14 +108,14 @@ function PasswordChecklist({
     },
   ];
   return (
-    <span role="list" className={classes.passwordChecklist}>
+    <span role="list" className={pageClasses.passwordChecklist}>
       {items.map(({ label, met }) => {
         const state = met ? "met" : showUnmet ? "unmet" : "pending";
         return (
           <span
             key={label}
             role="listitem"
-            className={classes.passwordRequirement}
+            className={pageClasses.passwordRequirement}
             data-state={state}
           >
             <Icon
@@ -310,7 +310,7 @@ export function FirstPasswordChange({
   }
 
   return (
-    <Center mih="100vh" p="md" className={classes.signIn}>
+    <Center mih="100vh" p="md" className={pageClasses.signIn}>
       <Stack w="100%" maw={400} gap="xl">
         <Center>
           <Brand size="large" />

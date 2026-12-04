@@ -9,7 +9,7 @@ import { useCutTip } from "./cut-tip.ts";
 import { useTabsOnOwnLine } from "./heading-fit.ts";
 import { PageExportMenu } from "./page-export.tsx";
 import headerClasses from "./page-header.module.css";
-import classes from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 
 export const pageHeadingId = "page-heading";
 
@@ -157,7 +157,10 @@ export function HeadingTabs<Tab extends string>({
     <Tabs
       id={id}
       value={tab}
-      classNames={{ list: classes.headingTabs, tab: classes.headingTab }}
+      classNames={{
+        list: tablePageClasses.headingTabs,
+        tab: tablePageClasses.headingTab,
+      }}
       onChange={(next) => {
         // A tab can't be cleared, so one always matches; the filter types it with no check.
         for (const one of tabs.filter(({ value }) => value === next)) {
@@ -200,7 +203,7 @@ export function HeadingTabPanel({
       role="tabpanel"
       id={tabPanelId(id, tab)}
       aria-labelledby={`${id}-tab-${tab}`}
-      className={classes.tabPanel}
+      className={tablePageClasses.tabPanel}
     >
       {children}
     </div>

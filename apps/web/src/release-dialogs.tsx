@@ -45,7 +45,7 @@ import { focusRefusedSoon } from "./focus.ts";
 import { DayInput } from "./day-input.tsx";
 import { CountedInput } from "./counted-input.tsx";
 import { nameProblem } from "./lists.ts";
-import classes from "./pages.module.css";
+import { pageClasses } from "./page-styles.ts";
 import {
   changeCycleLength,
   colourName,
@@ -192,7 +192,7 @@ export function CyclesPreview({
           {cycles.map(({ name, startsOn, endsOn }) => (
             <Table.Tr key={startsOn}>
               <Table.Td fw={500}>{name}</Table.Td>
-              <Table.Td className={classes.figures}>
+              <Table.Td className={pageClasses.figures}>
                 {formatDayRange(startsOn, endsOn)}
               </Table.Td>
             </Table.Tr>

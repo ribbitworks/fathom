@@ -6,7 +6,7 @@
 
 import { Group, Text, VisuallyHidden } from "@mantine/core";
 import type { ReactNode } from "react";
-import classes from "./pages.module.css";
+import { pageClasses } from "./page-styles.ts";
 import { FactBox } from "./status-mark.tsx";
 
 const when = new Intl.DateTimeFormat(undefined, {
@@ -15,7 +15,7 @@ const when = new Intl.DateTimeFormat(undefined, {
 });
 
 export function EntryList({ children }: { children: ReactNode }) {
-  return <ul className={classes.entries}>{children}</ul>;
+  return <ul className={pageClasses.entries}>{children}</ul>;
 }
 
 // One entry: when it happened, with its year, and its words.
@@ -41,7 +41,7 @@ export function EntryRow({
         fz="sm"
         c="dimmed"
         w={168}
-        className={classes.entryTime}
+        className={pageClasses.entryTime}
       >
         {when.format(new Date(at))}
       </Text>

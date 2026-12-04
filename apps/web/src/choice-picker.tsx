@@ -19,7 +19,7 @@ import { FilledIn } from "./status-mark.tsx";
 import { composingWord } from "./composing.ts";
 import { caretToEnd, focusAsDrawn } from "./editor-focus.ts";
 import { matchingOptions } from "./matching-options.ts";
-import classes from "./pages.module.css";
+import { pageClasses, recordTableClasses } from "./page-styles.ts";
 
 // How editing a cell ended: Enter, Tab or Shift+Tab, or leaving the cell.
 export type Finish = "enter" | "next" | "previous" | "leave";
@@ -325,9 +325,10 @@ export function ChoicePicker({
         <input
           id={id}
           className={[
-            classes.recordEditor,
-            classes.pickerEditor,
-            invalid ? classes.recordEditorInvalid : "",
+            pageClasses.editedInPlace,
+            recordTableClasses.recordEditor,
+            recordTableClasses.pickerEditor,
+            invalid ? recordTableClasses.recordEditorInvalid : "",
             shownRefused ? comboboxClasses.refused : "",
           ].join(" ")}
           aria-label={label}
@@ -357,7 +358,7 @@ export function ChoicePicker({
             </Text>
           </Combobox.Header>
         )}
-        <Combobox.Options ref={setList} className={classes.choiceOptions}>
+        <Combobox.Options ref={setList} className={pageClasses.choiceOptions}>
           {shown
             .filter(({ value }) => value !== addingValue)
             .map((option) => (

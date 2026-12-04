@@ -41,7 +41,7 @@ import { Count, countRoom, countShown } from "./counted-input.tsx";
 import { DialogActions, useDialogState } from "./dialog-actions.tsx";
 import { notifySuccess } from "./notices.tsx";
 import { PageHeader } from "./page-header.tsx";
-import classes from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 import { LiveRecordGrid } from "./live-record-grid.tsx";
 import { Effects, Summary } from "./roles-consequences.tsx";
 import { focusSoon } from "./focus.ts";
@@ -494,7 +494,7 @@ export function RolesPage({
   });
 
   return (
-    <Stack gap="md" className={classes.tablePage}>
+    <Stack gap="md" className={tablePageClasses.tablePage}>
       <PageHeader
         title="Roles"
         action={

@@ -37,7 +37,7 @@ import { type DraftSelection } from "./drafts.ts";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
 import { changeMade, notifyFailure, notifySuccess } from "./notices.tsx";
 import { HeadingTabPanel, HeadingTabs, PageHeader } from "./page-header.tsx";
-import classes from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 import {
   CycleLengthDialog,
   PatternDialog,
@@ -645,7 +645,11 @@ export function ReleasesPage({
   };
 
   return (
-    <Stack gap="md" className={classes.tablePage} onClick={onPageClick}>
+    <Stack
+      gap="md"
+      className={tablePageClasses.tablePage}
+      onClick={onPageClick}
+    >
       <PageHeader
         title="Releases"
         tabs={

@@ -24,7 +24,7 @@ import {
 import classes from "./dates-timeline.module.css";
 import { formatDay } from "./day-formats.ts";
 import type { DraftLike } from "./draft-marks.ts";
-import pageClasses from "./pages.module.css";
+import { timelineClasses } from "./page-styles.ts";
 import { CopyLinkItem } from "./record-key.tsx";
 import { releaseColourStyle } from "./releases.ts";
 import { joined } from "./side-panel.tsx";
@@ -106,7 +106,7 @@ function DatesLane({
     <TableTips>
       <ul
         className={joined(
-          pageClasses.timelineLane,
+          timelineClasses.timelineLane,
           classes.lane,
           live && classes.live,
         )}

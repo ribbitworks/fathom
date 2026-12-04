@@ -11,7 +11,7 @@ import { CapacityAllocations } from "./capacity-allocations.tsx";
 import { CapacityFeatureTeams } from "./capacity-feature-teams.tsx";
 import type { MonthGridProps } from "./month-grid.tsx";
 import { HeadingTabPanel, HeadingTabs, PageHeader } from "./page-header.tsx";
-import classes from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 import { today } from "./today.ts";
 
 const tabLabels: Record<CapacityMode, string> = {
@@ -81,7 +81,7 @@ export function CapacityPage({
   const content = tabs[mode]();
   const tabbed = modes.length > 1;
   return (
-    <Stack gap="md" className={classes.tablePage}>
+    <Stack gap="md" className={tablePageClasses.tablePage}>
       <PageHeader
         title="Capacity"
         action={

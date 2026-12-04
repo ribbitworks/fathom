@@ -33,7 +33,7 @@ import {
 } from "./move-class-dialog.tsx";
 import { PageHeader } from "./page-header.tsx";
 import { LiveRecordPanel, PanelButtons } from "./record-details.tsx";
-import classes from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 import { peopleColumnsQuery, peopleQuery } from "./people.ts";
 import { useSavedViews } from "./saved-views.tsx";
 import { ShowOnLink } from "./show-on-link.tsx";
@@ -231,7 +231,7 @@ export function DataClassesPage({
   };
 
   return (
-    <Stack gap="md" className={classes.tablePage}>
+    <Stack gap="md" className={tablePageClasses.tablePage}>
       <PageHeader title="Data classes" />
       {reading ? (
         <Loader role="status" aria-label="Loading" />

@@ -27,7 +27,7 @@ import {
   spanToDraw,
 } from "./drawn-range.ts";
 import type { Place, PlaceStore } from "./grid-places.ts";
-import classes from "./pages.module.css";
+import { recordTableClasses } from "./page-styles.ts";
 
 // The attribute on each row's first line, naming the row by its index, which its height is
 // measured from, and the one on the room between rows.
@@ -103,7 +103,7 @@ function withGaps(
         <tr
           key={`gap-${String(rowAt)}`}
           aria-hidden="true"
-          className={classes.drawnGap}
+          className={recordTableClasses.drawnGap}
           {...{ [gapAttribute]: "" }}
         >
           <td colSpan={columns} style={{ height: gap.size }} />

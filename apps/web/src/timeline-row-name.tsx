@@ -6,7 +6,7 @@
 import { UnstyledButton } from "@mantine/core";
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import type { DraftLike } from "./draft-marks.ts";
-import classes from "./pages.module.css";
+import { timelineClasses } from "./page-styles.ts";
 import { DraftedItem } from "./status-mark.tsx";
 import { Tipped } from "./table-tips.tsx";
 
@@ -37,12 +37,12 @@ export function TimelineRowName({
 }) {
   return (
     <DraftedItem draft={draft}>
-      <Tipped tip={name} className={classes.timelineLabelName}>
+      <Tipped tip={name} className={timelineClasses.timelineLabelName}>
         {onOpen === undefined ? (
           children
         ) : (
           <UnstyledButton
-            className={classes.timelineLabelButton}
+            className={timelineClasses.timelineLabelButton}
             {...{ [rowRecordAttribute]: record }}
             onClick={onOpen}
             onContextMenu={onContextMenu}

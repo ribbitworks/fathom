@@ -8,11 +8,11 @@ import { Alert, Anchor, Button, Center, Stack, Text } from "@mantine/core";
 import { Link, useRouter } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Brand } from "./brand.tsx";
-import classes from "./pages.module.css";
+import { pageClasses } from "./page-styles.ts";
 
 function ProblemPage({ children }: { children: ReactNode }) {
   return (
-    <Center mih="100vh" p="md" className={classes.signIn}>
+    <Center mih="100vh" p="md" className={pageClasses.signIn}>
       <Stack w="100%" maw={400} gap="xl" align="center">
         <Brand size="large" />
         {children}

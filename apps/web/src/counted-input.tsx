@@ -5,7 +5,7 @@
 import type { TextInputProps } from "@mantine/core";
 import type { Ref } from "react";
 import { ClearableInput } from "./clearable-input.tsx";
-import classes from "./pages.module.css";
+import { pageClasses } from "./page-styles.ts";
 
 // How close to a field's limit its count of characters appears.
 const nearLimit = 5;
@@ -33,7 +33,9 @@ export function Count({
 }) {
   if (!countShown(length, maximum)) return null;
   return (
-    <span className={length > maximum ? classes.countOver : classes.count}>
+    <span
+      className={length > maximum ? pageClasses.countOver : pageClasses.count}
+    >
       {length}/{maximum}
     </span>
   );

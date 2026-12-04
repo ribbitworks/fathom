@@ -13,7 +13,7 @@ import { focusSoon } from "./focus.ts";
 import { focusRecordCell } from "./grid-row.tsx";
 import { emptyValue, kindOf, readOnlyFor } from "./grid-columns.tsx";
 import type { Cell, Row } from "./grid-places.ts";
-import classes from "./pages.module.css";
+import { pageClasses, recordTableClasses } from "./page-styles.ts";
 import { addingFor, type Column, type GridRecord } from "./record-table.ts";
 import { opensMenu } from "./row-controls.tsx";
 import type { MenuGrid } from "./row-menus.tsx";
@@ -451,8 +451,9 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
         key={openedWith?.edit}
         id={id}
         className={[
-          classes.recordEditor,
-          invalid ? classes.recordEditorInvalid : "",
+          pageClasses.editedInPlace,
+          recordTableClasses.recordEditor,
+          invalid ? recordTableClasses.recordEditorInvalid : "",
         ].join(" ")}
         aria-label={fieldLabel(column)}
         aria-invalid={invalid || undefined}
@@ -475,9 +476,11 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     return column.unit === undefined || column.kind !== "number" ? (
       input
     ) : (
-      <span className={classes.recordUnitEditor}>
+      <span className={recordTableClasses.recordUnitEditor}>
         {input}
-        <span className={classes.recordUnitCode}>{column.unit.code}</span>
+        <span className={recordTableClasses.recordUnitCode}>
+          {column.unit.code}
+        </span>
       </span>
     );
   };

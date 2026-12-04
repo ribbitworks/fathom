@@ -33,7 +33,7 @@ import {
   problemId,
 } from "./record-editing.tsx";
 import classes from "./record-details.module.css";
-import pages from "./pages.module.css";
+import { recordTableClasses } from "./page-styles.ts";
 import { roundedUpTo } from "@fathom/shared";
 import { isEmpty, neverEmpty, shownInView } from "./grid-columns.tsx";
 import {
@@ -512,7 +512,11 @@ export function Row({
             align="flex-start"
           >
             <MarkRow
-              className={besideLive && drafted ? pages.changedValue : undefined}
+              className={
+                besideLive && drafted
+                  ? recordTableClasses.changedValue
+                  : undefined
+              }
             >
               <DraftedItem
                 draft={draft}

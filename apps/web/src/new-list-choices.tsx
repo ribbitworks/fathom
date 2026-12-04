@@ -14,7 +14,7 @@ import { ChoiceCells, choiceShape } from "./choice-row.tsx";
 import { MenuTitle } from "./draft-details.tsx";
 import { focusSoon } from "./focus.ts";
 import { shortcutsFor } from "./menu-shortcuts.ts";
-import classes from "./pages.module.css";
+import { listClasses } from "./page-styles.ts";
 import { actionsFor, MoreButton } from "./row-controls.tsx";
 
 // A choice typed for a new list: its name and description.
@@ -103,7 +103,7 @@ export function NewListChoices({
             tabIndex={-1}
             className={[
               ...shape,
-              selected === index ? classes.selectedRow : "",
+              selected === index ? listClasses.selectedRow : "",
             ].join(" ")}
             onFocus={() => {
               setSelected(index);
