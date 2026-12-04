@@ -95,7 +95,7 @@ describe("a feature's colour in its details", () => {
       await screen.findByRole("menuitem", { name: "Team's colour" }),
     );
     expect(
-      await screen.findByText("Fictional First now has its team's colour."),
+      await screen.findByText("Fictional First now has the team's colour."),
     ).toBeDefined();
     expect(sent(fetch, `PUT /api/features/${first.id}/colour`)).toEqual([
       { colour: null },
