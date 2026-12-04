@@ -616,6 +616,6 @@ export async function setFeatureTeamColour(
     { table: featureTeams, key: featureTeams.id },
     id,
     colour,
-    "This feature team is not approved yet, so it cannot have a colour",
+    "Only an approved feature team can have a colour",
   );
 }

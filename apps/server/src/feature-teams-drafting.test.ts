@@ -755,7 +755,7 @@ describe("a team's colour", () => {
     const response = await colour(id, "teal");
     expect(response.statusCode).toBe(404);
     expect(errorOf(response)).toBe(
-      "This feature team is not approved yet, so it cannot have a colour",
+      "Only an approved feature team can have a colour",
     );
   });
 });

@@ -6,7 +6,7 @@ import { activities, type Database, features } from "@fathom/db";
 import { knownColour, type PaletteColour } from "@fathom/shared";
 import type { Actor } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
-import { setColourOf } from "./colours.ts";
+import { type ColourTarget, setColourOf } from "./colours.ts";
 import { editsDraft, editsKind } from "./draft-editors.ts";
 import type { Recorded } from "./draft-records.ts";
 import {
@@ -23,16 +23,19 @@ export type Coloured = "feature" | "activity";
 export const coloursFeatures = (actor: Actor): boolean =>
   editsDraft(actor, "feature-team") && readsKind(featureKind, actor);
 
-const colourers: Readonly<Record<Coloured, (actor: Actor) => boolean>> = {
-  feature: coloursFeatures,
-  activity: (actor) => editsKind(actor, "activity"),
+// Each kind's own table, not its record kind's, whose type doesn't promise a colour column.
+const colourings: Readonly<
+  Record<Coloured, { colours: (actor: Actor) => boolean; target: ColourTarget }>
+> = {
+  feature: {
+    colours: coloursFeatures,
+    target: { table: features, key: features.id },
+  },
+  activity: {
+    colours: (actor) => editsKind(actor, "activity"),
+    target: { table: activities, key: activities.id },
+  },
 };
-
-// Narrower than each kind's table, which the shared setter needs to know has a colour.
-const colourKeys = {
-  feature: { table: features, key: features.id },
-  activity: { table: activities, key: activities.id },
-} as const;
 
 // The colour a record is shown with: its row's once approved, or, while it is only drafted to be
 // added, the one its draft keeps beside its fields.
@@ -67,11 +70,11 @@ export async function setPlanningColour(
 ): Promise<void> {
   // The type is always one of the two above.
   // eslint-disable-next-line security/detect-object-injection
-  if (!colourers[type](actor)) throw new ForbiddenError();
+  const { colours, target } = colourings[type];
+  if (!colours(actor)) throw new ForbiddenError();
   await setColourOf(
     database,
-    // eslint-disable-next-line security/detect-object-injection
-    colourKeys[type],
+    target,
     id,
     colour,
     `Only an approved ${type} can have a colour`,
