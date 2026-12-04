@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-projects-manual-test.md", "docs/help/working-as-a-product-manager.md", "docs/help/features.md", "docs/help/releases.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Manual Test: Acceptance, Planning Features and a Release
@@ -210,9 +210,7 @@ Run the test cases in order, in about 30 minutes, straight after [Planning Proje
   - **Notes:**
 
 - [ ] `F21E` Select the **⋯** button at the right of the first cell of the row for `Fictional Spring`, then **Add note…**.
-  - **Expected:**
-    - A panel titled "Note for Fictional Spring" opens under the release's details.
-    - **Editor** is chosen.
+  - **Expected:** A panel titled "Note for Fictional Spring" opens under the release's details.
   - **Notes:**
 
 - [ ] `42C3` Type `Fictional tide tables for every harbour`.

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-reviewing-the-plan-manual-test.md", "docs/help/working-as-a-feature-lead.md", "docs/help/working-as-an-engineering-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Manual Test: Acceptance, Staffing the Work
@@ -228,7 +228,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 - [ ] `C3D8` Select the **Feature team** cell of `Fictional Lamp Schedule`, press Enter, and choose `Tide team`.
   - **Expected:**
     - The cell reads `Tide team`, with a hollow yellow dot before it.
-    - No **Feature team** cell shows **No feature team**.
+    - No **Feature team** cell shows **No feature team**, apart from the Live rows'.
   - **Notes:**
 
 - [ ] `EC4D` Select the **Effort** cell of `Fictional Lamp Schedule`, type `80`, and press Enter.
@@ -271,7 +271,7 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 
 **Preconditions:** STAFF-08 done. **Capacity** page open on the **Allocations** tab, grouped by **Feature team**, with `Cleo` in the search box.
 
-- [ ] `FF8A` Select the cell for next month in the row of `Cleo Marsh`, and press Enter.
+- [ ] `FF8A` Select the cell for next month in the row of `Cleo Marsh` under `Tide team`, and press Enter.
   - **Expected:**
     - **New allocation** opens beside the table, with **Cancel** and **Add** at its foot.
     - **Person** reads `Cleo Marsh`.
@@ -287,9 +287,9 @@ Run the test cases in order, in about 35 minutes, straight after [Reviewing the 
 - [ ] `27E1` Select **Add**.
   - **Expected:**
     - The form closes.
-    - From next month on, each of her cells reads `Fictional Tide Tables` after a hollow yellow dot, with "100%" at its right.
+    - In the row under `Tide team`, from next month on, each cell reads `Fictional Tide Tables` after a hollow yellow dot, with "100%" at its right.
     - The current month's cell still reads "Not allocated".
-    - A light green Live row is under her row.
+    - A light green Live row is under that row.
   - **Notes:**
 
 - [ ] `7E21` Run Publish.

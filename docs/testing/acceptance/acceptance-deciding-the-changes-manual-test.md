@@ -73,9 +73,11 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
   - **Notes:**
 
 - [ ] `AFDC` Select the change button in the **Cycles** row.
-  - **Expected:**
-    - A dialog titled "Change the cycles of Fictional Spring" opens.
-    - Its **First cycle** and **Last cycle** each read next year's first cycle.
+  - **Expected:** A dialog titled "Change the cycles of Fictional Spring" opens.
+  - **Notes:**
+
+- [ ] `D81B` Select the dialog's title, which closes any list open over the fields.
+  - **Expected:** **First cycle** and **Last cycle** each read next year's first cycle.
   - **Notes:**
 
 - [ ] `6CA7` Choose next year's second cycle in **Last cycle**, such as "27.2 (Apr 1 to Jun 30, 2027)".
