@@ -81,6 +81,7 @@ const plan = (): ProjectPlan => ({
   activityColumns: noPlanColumns,
   canEdit: true,
   canEditFeatures: true,
+  canColourFeatures: false,
 });
 
 afterEach(() => {
@@ -121,6 +122,7 @@ describe("a change to a feature", () => {
       links: {},
       staffed: false,
       staffedLive: false,
+      colour: null,
     };
     await operationsOf("feature").change(feature, {
       proposalIds: [otherId],

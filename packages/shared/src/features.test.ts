@@ -30,6 +30,7 @@ describe("a feature request", () => {
       target: null,
       estimateHours: null,
       featureTeamId: null,
+      colour: null,
       description: null,
       note: null,
       values: {},

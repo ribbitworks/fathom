@@ -504,6 +504,7 @@ describe("showing all a customer's features", () => {
             }),
           ],
           canEditFeatures: true,
+          canColourFeatures: false,
         },
         answers,
         featureEditor,

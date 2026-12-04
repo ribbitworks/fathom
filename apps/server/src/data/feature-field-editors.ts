@@ -14,7 +14,10 @@ export const customersNeedPlan =
 export const featureTeamNeedsTeamEditors =
   "This role can't change a feature's feature team";
 
-type GuardedField = "customerIds" | "featureTeamId";
+export const colourNeedsTeamEditors =
+  "This role can't choose a feature's colour";
+
+type GuardedField = "customerIds" | "featureTeamId" | "colour";
 
 // Whether a field differs between two versions of a feature; a draft removing the feature, with no
 // version, changes none.
@@ -29,7 +32,7 @@ const changesField =
 export const changesCustomers = changesField("customerIds", []);
 
 // Which customers a feature is for is the plan's call, as the projects and proposals that name it
-// are, and which team builds it is feature teams'. Adding, changing, discarding and resubmitting are
+// are, and which team builds it, and the colour it is given on adding it, are feature teams'. Adding, changing, discarding and resubmitting are
 // all checked, since each can change a field.
 const guardedFields: readonly {
   changes: (
@@ -48,6 +51,11 @@ const guardedFields: readonly {
     changes: changesField("featureTeamId", null),
     editedWith: "feature-team",
     refusal: featureTeamNeedsTeamEditors,
+  },
+  {
+    changes: changesField("colour", null),
+    editedWith: "feature-team",
+    refusal: colourNeedsTeamEditors,
   },
 ];
 

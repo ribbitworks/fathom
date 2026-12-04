@@ -25,6 +25,7 @@ import type {
   RetiredRequest,
   AllocationChange,
   Allocations,
+  PaletteColour,
 } from "@fathom/shared";
 import {
   type Actor,
@@ -33,6 +34,7 @@ import {
 } from "../access.ts";
 import * as activityData from "./activities.ts";
 import { editsKind, recordEditor } from "./draft-editors.ts";
+import { coloursFeatures, setPlanningColour } from "./planning-colours.ts";
 import * as projectData from "./projects.ts";
 import * as projectReads from "./project-reads.ts";
 import { readScopeHistory } from "./scope-history.ts";
@@ -134,6 +136,13 @@ export interface ProjectAccess {
     changed: PlanRecordRequest,
   ): Promise<Saved<ProjectPlan>>;
   remove(actor: Actor, type: PlanKind, id: string): Promise<ChangeSetId>;
+  // Sets a feature's own colour, or takes it away, at once, as a feature team's is, by those who
+  // change feature teams.
+  setFeatureColour(
+    actor: Actor,
+    id: string,
+    colour: PaletteColour | null,
+  ): Promise<void>;
   // Changes which projects need a feature and which proposals propose it, drafting each project
   // and proposal, so it takes those who edit the plan.
   changeFeatureProjects(
@@ -253,6 +262,7 @@ export function createReleaseAccess(database: Database): ReleaseAccess {
 const planAbilities = (actor: Actor) => ({
   canEdit: actor.permissions.includes("plan:edit"),
   canEditFeatures: actor.permissions.includes("features:edit"),
+  canColourFeatures: coloursFeatures(actor),
 });
 
 const edited = async <Extra extends object>(
@@ -280,6 +290,8 @@ export function createProjectAccess(database: Database): ProjectAccess {
       ...(await seenPlan(database, actor)),
       ...planAbilities(actor),
     }),
+    setFeatureColour: async (actor, id, colour) =>
+      setPlanningColour(database, actor, "feature", id, colour),
     readChoices: async (actor) => {
       requireAnyPermission(actor, planOrFeatures);
       return projectReads.readPlanChoices(database, actor);
@@ -371,6 +383,12 @@ export interface ActivityAccess {
     request: ActivityRequest,
   ): Promise<Saved<ProjectPlan>>;
   remove(actor: Actor, id: string): Promise<ChangeSetId>;
+  // Sets an activity's own colour, or takes it away, at once, by those who change activities.
+  setColour(
+    actor: Actor,
+    id: string,
+    colour: PaletteColour | null,
+  ): Promise<void>;
 }
 
 export function createActivityAccess(database: Database): ActivityAccess {
@@ -401,5 +419,7 @@ export function createActivityAccess(database: Database): ActivityAccess {
         "activity",
         id,
       ),
+    setColour: async (actor, id, colour) =>
+      setPlanningColour(database, actor, "activity", id, colour),
   };
 }

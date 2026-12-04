@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The routes drafting activities, of releases and projects alike, which are read with the plan. The
-// data access layer checks the actor's permissions.
+// The routes drafting activities, of releases and projects alike, which are read with the plan, and
+// setting an activity's colour. The data access layer checks the actor's permissions.
 
 import {
   activityRequestSchema,
@@ -13,6 +13,7 @@ import {
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { ActivityAccess, ProjectAccess } from "../data/plan-access.ts";
+import { colourRoute } from "./colour-route.ts";
 import { planAnswers } from "./plan-answers.ts";
 
 const created = 201;
@@ -58,6 +59,9 @@ export function activityRoutes(
         );
         return { plan: result, changeSetId };
       },
+    );
+    colourRoute(app, "/api/activities", async (...asked) =>
+      activities.setColour(...asked),
     );
     app.delete(
       "/api/activities/:id",

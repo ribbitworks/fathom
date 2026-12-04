@@ -8,6 +8,7 @@ import {
   changedTogether,
   type ClassAccess,
   cyclesOf,
+  knownColour,
   type Permission,
   planSubjects,
   projectSubjects,
@@ -210,6 +211,15 @@ export const planningRefers = {
   riskId: "choice",
 } as const satisfies Readonly<Record<string, Referred>>;
 
+// A feature or an activity approved is given the colour its draft kept beside its fields, as no
+// draft changes a colour.
+export const planningAdded: NonNullable<RecordKind["added"]> = (
+  _rows,
+  version,
+) => ({
+  colour: knownColour(version.colour),
+});
+
 // A feature's stream is the one it targets, so a target cycle's stream cannot be removed.
 export const featureKind: RecordKind = {
   type: "feature",
@@ -231,6 +241,7 @@ export const featureKind: RecordKind = {
   ],
   links: { targetStreamId: "release-stream", customerIds: "customer" },
   refers: planningRefers,
+  added: planningAdded,
   addedColumns: { owner: "feature", table: "features" },
   changedTogether: changedTogether.feature,
   unique: [{ field: "name", message: "Another feature has that name" }],

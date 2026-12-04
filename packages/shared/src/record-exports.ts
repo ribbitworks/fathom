@@ -169,8 +169,6 @@ export {
   type OrgChartPerson,
   orgChartPersonSchema,
   orgChartSchema,
-  type TeamColourRequest,
-  teamColourRequestSchema,
 } from "./org-chart.ts";
 export {
   changeSetIdSchema,

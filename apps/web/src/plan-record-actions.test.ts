@@ -54,6 +54,7 @@ describe("approving an activity's draft", () => {
       activityColumns: { ...noPlanColumns, fields: [effort] },
       canEdit: true,
       canEditFeatures: true,
+      canColourFeatures: false,
     };
     const decisions: Decision[] = [];
     const { decide } = planRecordActions({

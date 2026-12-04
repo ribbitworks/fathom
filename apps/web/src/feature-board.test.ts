@@ -146,6 +146,7 @@ const feature = (more: Partial<Feature> = {}): Feature => ({
   links: {},
   staffed: false,
   staffedLive: false,
+  colour: null,
   ...more,
 });
 

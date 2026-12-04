@@ -15,16 +15,15 @@ import {
   personChangeSchema,
   savedPeopleAnswerSchema,
   savedSchema,
-  teamColourRequestSchema,
   timelineSchema,
 } from "@fathom/shared";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { PeopleAccess } from "../data/people-access.ts";
+import { colourRoute } from "./colour-route.ts";
 import { rowsAnswers } from "./saved-answers.ts";
 
 const created = 201;
-const noContent = 204;
 
 const personParams = z.object({ personId: z.uuid() });
 const fieldParams = z.object({ fieldId: z.uuid() });
@@ -77,19 +76,8 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
     );
 
     // A team is its manager's, so it is named by them.
-    app.put(
-      "/api/org-chart/teams/:personId/colour",
-      {
-        schema: { params: personParams, body: teamColourRequestSchema },
-      },
-      async (request, reply) => {
-        await people.setTeamColour(
-          request.actor,
-          request.params.personId,
-          request.body.colour,
-        );
-        return reply.status(noContent).send();
-      },
+    colourRoute(app, "/api/org-chart/teams", async (...asked) =>
+      people.setTeamColour(...asked),
     );
 
     app.post(

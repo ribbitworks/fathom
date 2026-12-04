@@ -201,6 +201,7 @@ const featureRequest = (feature: Feature): FeatureRequest => ({
       : { streamId: feature.targetStreamId, cycle: feature.targetCycle },
   estimateHours: feature.estimateHours,
   featureTeamId: feature.featureTeamId,
+  colour: null,
   description: feature.description,
   note: feature.note,
   values: {},
@@ -367,6 +368,7 @@ async function draftFeatures(
         estimateHours: null,
         // The Product Manager drafts it, whose role doesn't give a feature its team.
         featureTeamId: null,
+        colour: null,
         description: "Pass notes from one shift to the next.",
         note: null,
         values: {},

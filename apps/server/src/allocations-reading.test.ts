@@ -362,6 +362,26 @@ describe("reading", () => {
     expect(await coloursFor(noTeams, ids)).toEqual([null, null]);
   });
 
+  it("gives a feature its own colour over its team's, whether or not the role sees feature teams", async () => {
+    const ids = await tealAndTeamless();
+    for (const [id, colour] of [
+      [ids[0], "grape"],
+      [ids[1], "lime"],
+    ] as const) {
+      await test.connection
+        .update(features)
+        .set({ colour })
+        .where(eq(features.id, id));
+    }
+    const noTeams = await test.signedIn([
+      "allocations:view",
+      "personal:view",
+      "features:view",
+    ]);
+    expect(await coloursFor(viewer, ids)).toEqual(["grape", "lime"]);
+    expect(await coloursFor(noTeams, ids)).toEqual(["grape", "lime"]);
+  });
+
   it("shows someone who has not started, recording a view of Personal details", async () => {
     const personId = await addPerson({ startDate: dayIn(2) });
     const featureId = await addFeature();

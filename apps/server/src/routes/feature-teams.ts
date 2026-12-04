@@ -6,7 +6,6 @@
 import {
   dayQuerySchema,
   featureTeamChangeSchema,
-  featureTeamColourSchema,
   featureTeamRequestSchema,
   featureTeamsSchema,
   memberTeamsChangeSchema,
@@ -16,12 +15,12 @@ import {
   teamMonthsSchema,
 } from "@fathom/shared";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
+import { colourRoute } from "./colour-route.ts";
 import { z } from "zod";
 import type { FeatureTeamAccess } from "../data/people-access.ts";
 import { rowsAnswers } from "./saved-answers.ts";
 
 const created = 201;
-const noContent = 204;
 const teamParams = z.object({ teamId: z.uuid() });
 const memberParams = z.object({ personId: z.uuid() });
 const saved = { 200: savedSchema };
@@ -151,17 +150,8 @@ export function featureTeamRoutes(
         ),
     );
 
-    app.put(
-      "/api/feature-teams/:teamId/colour",
-      { schema: { params: teamParams, body: featureTeamColourSchema } },
-      async (request, reply) => {
-        await teams.setColour(
-          request.actor,
-          request.params.teamId,
-          request.body.colour,
-        );
-        return reply.status(noContent).send();
-      },
+    colourRoute(app, "/api/feature-teams", async (...asked) =>
+      teams.setColour(...asked),
     );
 
     done();

@@ -120,6 +120,7 @@ export const noPlanRecords = {
   features: [],
   canEdit: false,
   canEditFeatures: false,
+  canColourFeatures: false,
   featureColumns: noPlanColumns,
   activities: [],
   customerColumns: noPlanColumns,

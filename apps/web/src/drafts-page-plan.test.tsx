@@ -128,6 +128,7 @@ describe("the Drafts page", () => {
           features: [],
           canEdit: false,
           canEditFeatures: false,
+          canColourFeatures: false,
           featureColumns: noPlanColumns,
           activities: [],
           customerColumns: noPlanColumns,
@@ -207,6 +208,7 @@ describe("the Drafts page", () => {
           activityColumns: noPlanColumns,
           canEdit: false,
           canEditFeatures: false,
+          canColourFeatures: false,
         }),
     });
     renderApp("/drafts?tab=all");
@@ -267,6 +269,7 @@ describe("the Drafts page", () => {
           },
           canEdit: false,
           canEditFeatures: false,
+          canColourFeatures: false,
         }),
     });
     renderApp("/drafts");
@@ -349,6 +352,7 @@ describe("the Drafts page", () => {
               neededBy: null,
               staffed: false,
               staffedLive: false,
+              colour: null,
               customerIds: [],
               note: null,
               values: {},
@@ -369,6 +373,7 @@ describe("the Drafts page", () => {
           ],
           canEdit: false,
           canEditFeatures: false,
+          canColourFeatures: false,
           featureColumns: noPlanColumns,
           activities: [],
           customerColumns: noPlanColumns,

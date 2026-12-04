@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The routes for customers, projects with their milestones, proposals and features, and a feature's
-// projects and proposals. The data access layer checks the actor's permissions.
+// projects and proposals, and a feature's colour. The data access layer checks the actor's permissions.
 
 import {
   addedPlanSchema,
@@ -24,6 +24,7 @@ import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { PlanAdding, PlanKind, PlanRecordRequest } from "../data/index.ts";
 import type { ProjectAccess } from "../data/plan-access.ts";
+import { colourRoute } from "./colour-route.ts";
 import { planAnswers } from "./plan-answers.ts";
 
 const created = 201;
@@ -111,6 +112,9 @@ export function projectRoutes(
     recordRoutes("projects", "project", projectRequestSchema);
     recordRoutes("proposals", "proposal", proposalRequestSchema);
     recordRoutes("features", "feature", featureRequestSchema);
+    colourRoute(app, "/api/features", async (...asked) =>
+      projects.setFeatureColour(...asked),
+    );
     app.put(
       "/api/features/:id/projects-and-proposals",
       {

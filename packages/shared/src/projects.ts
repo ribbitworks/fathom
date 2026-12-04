@@ -260,6 +260,8 @@ export const projectPlanSchema = z.object({
   activityColumns: planColumnsSchema,
   canEdit: z.boolean(),
   canEditFeatures: z.boolean(),
+  // Whether the reader chooses features' colours, as those who change feature teams do.
+  canColourFeatures: z.boolean(),
 });
 
 export type ProjectPlan = z.infer<typeof projectPlanSchema>;

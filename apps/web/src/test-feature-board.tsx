@@ -112,6 +112,7 @@ export const plan = (features: Feature[]): ProjectPlan => ({
   activityColumns: noPlanColumns,
   canEdit: false,
   canEditFeatures: true,
+  canColourFeatures: false,
 });
 
 export const majors = fictionalStream({

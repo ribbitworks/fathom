@@ -49,6 +49,7 @@ const activityPlan = (more: Partial<ReturnType<typeof plan>> = {}) =>
     ],
     canEdit: false,
     canEditFeatures: true,
+    canColourFeatures: false,
     ...more,
   });
 

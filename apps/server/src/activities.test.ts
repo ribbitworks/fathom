@@ -5,9 +5,11 @@
 // them.
 
 import {
+  activities,
   allocations,
   cyclePatterns,
   drafts,
+  featureTeams,
   people,
   releases,
   releaseStreams,
@@ -574,5 +576,90 @@ describe("an activity someone is allocated to", () => {
       ["An activity", undefined],
       ["An activity", undefined],
     ]);
+  });
+});
+
+describe("an activity's colour", () => {
+  const colour = (id: string, value: string | null, cookie = planner.cookie) =>
+    send("PUT", `/api/activities/${id}/colour`, { colour: value }, cookie);
+  const shownActivity = async (id: string) =>
+    (await readPlan()).activities.find((one) => one.id === id) as Activity;
+
+  it("is given on adding one, kept by its draft, and given once it is approved", async () => {
+    const activity = await addActivity(
+      { projectId: await liveProject() },
+      { colour: "orange" },
+    );
+    expect(activity.colour).toBe("orange");
+    await approve([{ type: "activity", id: activity.id }]);
+    const live = await shownActivity(activity.id);
+    expect([live.colour, live.draft]).toEqual(["orange", undefined]);
+  });
+
+  it("is set and taken away at once by those who change activities, with no draft", async () => {
+    const activity = await addActivity({ projectId: await liveProject() });
+    await approve([{ type: "activity", id: activity.id }]);
+
+    expect((await colour(activity.id, "teal")).statusCode).toBe(204);
+    const coloured = await shownActivity(activity.id);
+    expect([coloured.colour, coloured.draft]).toEqual(["teal", undefined]);
+    expect((await colour(activity.id, null)).statusCode).toBe(204);
+    expect((await shownActivity(activity.id)).colour).toBeNull();
+  });
+
+  it("is refused to a role that doesn't change activities", async () => {
+    const activity = await addActivity({ projectId: await liveProject() });
+    await approve([{ type: "activity", id: activity.id }]);
+    const reader = await test.signedIn(generalReader);
+    expect((await colour(activity.id, "teal", reader.cookie)).statusCode).toBe(
+      403,
+    );
+  });
+
+  it("is refused while the activity is only drafted, saying why", async () => {
+    const activity = await addActivity({ projectId: await liveProject() });
+    const response = await colour(activity.id, "teal");
+    expect(response.statusCode).toBe(404);
+    expect(errorOf(response)).toBe(
+      "This activity is not approved yet, so it cannot have a colour",
+    );
+  });
+
+  it("shows on its allocations over its feature team's", async () => {
+    const [team] = await test.connection
+      .insert(featureTeams)
+      .values({ name: unique("Fictional Team"), colour: "teal" })
+      .returning({ id: featureTeams.id });
+    const teamed = await addActivity({ projectId: await liveProject() });
+    const own = await addActivity({ projectId: await liveProject() });
+    await approve([
+      { type: "activity", id: teamed.id },
+      { type: "activity", id: own.id },
+    ]);
+    for (const { id } of [teamed, own]) {
+      await test.connection
+        .update(activities)
+        .set({ featureTeamId: team?.id })
+        .where(eq(activities.id, id));
+      await allocateTo(id);
+    }
+    await colour(own.id, "grape");
+    const reader = await test.signedIn([
+      ...generalReader,
+      "allocations:view",
+      "personal:view",
+    ]);
+    const response = await test.request(
+      reader.cookie,
+      "GET",
+      "/api/allocations",
+    );
+    expect(response.statusCode, response.body).toBe(200);
+    const named = response.json<Allocations>().activities;
+    expect(
+      [teamed.id, own.id].map(
+        (id) => named.find((one) => one.id === id)?.colour,
+      ),
+    ).toEqual(["teal", "grape"]);
   });
 });
