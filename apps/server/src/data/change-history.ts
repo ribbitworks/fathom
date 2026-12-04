@@ -43,7 +43,7 @@ import { rulesOf } from "./change-set-kinds.ts";
 import { seenSets } from "./gone-sets.ts";
 import { changesOnlyHidden } from "./linked-people.ts";
 import { hiddenPeople } from "./listed-people.ts";
-import { changeAsToday } from "./feature-team-later.ts";
+import { changeAsToday, teamRowShowsNoOne } from "./feature-team-told.ts";
 import { readToday } from "./settings.ts";
 import { personTier } from "./person-fields.ts";
 import { columnsWithAdded } from "./added-columns.ts";
@@ -67,7 +67,6 @@ import {
   namedInDraft,
   ownersNamedBy,
   peopleNamedBy,
-  teamRowShowsNoOne,
   type Unseen,
   unseenIn,
   visibleRows,

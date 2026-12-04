@@ -24,12 +24,14 @@ import {
   changed,
   closeFeatureTeamTests,
   discard,
+  drafted,
   editor,
   hireOnTeam,
   leads,
   liveTeam,
   moveTeamDates,
   person,
+  personChanged,
   plannedHire,
   planner,
   proposer,
@@ -569,6 +571,65 @@ describe("a Feature Lead discarding a team's draft", () => {
     await ok(await discard(team, proposer));
 
     expect((await teamSeen(team))?.draft).toBeUndefined();
+  });
+});
+
+describe("a Feature Lead changing a team a later change waits on", () => {
+  const undo = (changeSetId: string | null) =>
+    send(proposer, "POST", `/api/undo/${String(changeSetId)}`);
+
+  it("changes nothing by asking for the team as it is today", async () => {
+    const [joining, leaving] = [await person(), await person()];
+    const team = await liveTeam({ members: [leaving, await person()] });
+    await changed(team, { add: [joining], from: later });
+    await changed(team, { remove: [leaving], from: later });
+
+    expect(
+      await changed(team, { remove: [joining], add: [leaving] }, proposer),
+    ).toBeNull();
+    expect((await teamSeen(team))?.draft?.days).toEqual({
+      [joining]: later,
+      [leaving]: later,
+    });
+  });
+
+  it("undoes their own change of lead, putting back the later one", async () => {
+    const [leading, mine] = [await person(), await person()];
+    const team = await liveTeam({ members: [leading, mine] });
+    await changed(team, { leadId: leading, from: later });
+    const made = await changed(team, { leadId: mine }, proposer);
+
+    await ok(await undo(made));
+
+    expect((await teamSeen(team))?.draft).toMatchObject({ leadDay: later });
+  });
+});
+
+describe("who changed a team's draft", () => {
+  it("counts its maker, though whom they added has yet to start since", async () => {
+    const joining = await person();
+    const team = await liveTeam({ members: [await person()] });
+    await changed(team, { add: [joining] }, proposer);
+    await personChanged(joining, { startDate: "2099-01-01" });
+
+    await ok(await discard(team, proposer));
+
+    expect((await teamSeen(team))?.draft).toBeUndefined();
+  });
+
+  it("is told without whoever only dated someone later", async () => {
+    const joining = await person();
+    const team = await liveTeam({ members: [await person()] });
+    await changed(team, { add: [joining], from: later }, approver);
+    await changed(team, { add: [joining] }, proposer);
+    const own = await drafted({}, proposer);
+    const editorsTold = async (id: string, who: User) =>
+      (await teamSeen(id, who))?.draft?.editors;
+
+    expect(await editorsTold(team, editor)).toHaveLength(2);
+    expect(await editorsTold(team, planner)).toEqual(
+      await editorsTold(own.id, planner),
+    );
   });
 });
 

@@ -35,15 +35,15 @@ import { requireChanging } from "./feature-teams.ts";
 import { readTeamNames } from "./feature-team-reads.ts";
 
 // Refuses putting back a person's joining, leaving or lead day the actor could not choose today.
-// Those who do not see the days are refused any, since which they could choose would say what the
-// day is. Planned hires' days are General, so any may be put back.
+// Those who do not see the days may put back any, since a refusal would say there was one. Planned
+// hires' days are General, so any may be put back.
 function refuseDaysPutBack(
   actor: Actor,
   wanted: Recorded | undefined,
   now: Recorded | undefined,
   today: string,
 ): void {
-  const seesDays = seesField(actor, "featureTeamDates");
+  if (!seesField(actor, "featureTeamDates")) return;
   for (const days of [
     (team: Recorded | undefined) => daysIn(team?.memberFrom),
     (team: Recorded | undefined) => daysIn(team?.leadFrom),
@@ -52,7 +52,7 @@ function refuseDaysPutBack(
     for (const [personId, day] of Object.entries(days(wanted))) {
       if (
         before.get(personId) !== day &&
-        (!seesDays || !mayDateChange(changesDates(actor), day, today))
+        !mayDateChange(changesDates(actor), day, today)
       ) {
         throw new ForbiddenError(
           "This change would bring back a date this role can't choose, so it can't be undone.",
