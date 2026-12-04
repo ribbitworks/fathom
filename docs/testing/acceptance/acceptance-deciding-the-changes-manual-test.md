@@ -41,7 +41,7 @@ What [Staffing the Work](acceptance-staffing-the-work-manual-test.md) left, run 
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [Staffing the Work](acceptance-staffing-the-work-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 30 minutes, straight after [Staffing the Work](acceptance-staffing-the-work-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Added Columns](acceptance-added-columns-manual-test.md) follows on from the last test case.
 
 ### DECIDE-01: The Rejected Release Is Changed and Sent Again
 
@@ -263,4 +263,4 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
     - `Priya Lund`'s entries from [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md), among them "drafted adding the release Fictional Spring in Fictional Mainline"
   - **Notes:**
 
-**Afterwards:** Run [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Added Columns](acceptance-added-columns-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
