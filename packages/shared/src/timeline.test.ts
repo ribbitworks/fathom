@@ -23,7 +23,7 @@ describe("a timeline", () => {
     ).toBe(false);
     expect(
       timelineSchema.safeParse({
-        days: [{ ...day, changes: [{ field: "position" }] }],
+        days: [{ ...day, changes: [{ field: "salary" }] }],
       }).success,
     ).toBe(false);
   });

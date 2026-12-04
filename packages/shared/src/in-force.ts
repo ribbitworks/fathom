@@ -23,12 +23,15 @@ export function bySubject<Row extends Dated>(
   return grouped;
 }
 
-// The record in force on a day, from records earliest first: the last to have started by then.
-export function inForceOn<Row extends Dated>(
+// The record in force on a day, from records earliest first: the last to have started by then. A
+// record with no day, such as a dated value's first, holds from the start.
+export function inForceOn<Row extends { fromDate: string | null }>(
   records: readonly Row[],
   day: string,
 ): Row | undefined {
-  return records.findLast((record) => record.fromDate <= day);
+  return records.findLast(
+    (record) => record.fromDate === null || record.fromDate <= day,
+  );
 }
 
 // Whether a record, one of records earliest first, is in force on a day or starts after it.

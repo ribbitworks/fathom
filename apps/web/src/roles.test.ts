@@ -136,6 +136,7 @@ describe("what a role allows", () => {
     const general = {
       ...defaultClasses,
       futureReorganizations: "general" as const,
+      plannedValues: "general" as const,
     };
     const { sees, doesNotSee } = consequences(
       ["people:view", "personal:view"],

@@ -121,6 +121,21 @@ describe("what shows a built-in detail", () => {
     expect(shownIn("managerHistory")).toContain("People's Reporting since");
   });
 
+  it("names the dates and timelines that past and planned values keep from view", () => {
+    expect(shownIn("pastValues")).toEqual([
+      "People on other dates",
+      "Org chart on other dates",
+      "People on future dates",
+      "Org chart on future dates",
+      "Timelines' past Position and Has reports",
+    ]);
+    expect(shownIn("plannedValues")).toEqual([
+      "People on future dates",
+      "Org chart on future dates",
+      "Timelines' planned Position and Has reports",
+    ]);
+  });
+
   it("names what of planned hires the hiring plan's class keeps from view", () => {
     expect(shownIn("hiringPlan")).toEqual([
       "Planned hires' target dates, drafts and history",

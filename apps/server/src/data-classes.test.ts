@@ -164,6 +164,7 @@ describe("views that need a built-in detail", () => {
       "endDate",
       "managerHistory",
       "featureTeamDates",
+      "pastValues",
     ]) {
       await move(`/api/data-classes/${field}`, "general");
     }

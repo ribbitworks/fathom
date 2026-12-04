@@ -131,13 +131,18 @@ function otherChoice(
   return { [columnId]: [String(other?.id)] };
 }
 
-// A position other than the one a person has, never Architect, which no one is given.
-function otherPosition(
+// A position other than the one a person has, never Architect, which no one is given, nor any other
+// named.
+export function otherPosition(
   organization: FictionalOrganization,
   person: FictionalPerson,
+  besides: readonly string[] = [],
 ): string {
   const other = organization.positions.find(
-    ({ id, label }) => id !== person.positionId && label !== "Architect",
+    ({ id, label }) =>
+      id !== person.positionId &&
+      label !== "Architect" &&
+      !besides.includes(label),
   );
   return String(other?.id);
 }

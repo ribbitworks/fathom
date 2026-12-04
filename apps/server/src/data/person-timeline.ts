@@ -12,6 +12,7 @@ import {
   type TimelineDay,
   type TimelineField,
   type TimelineRecord,
+  type TimelineValue,
   timelineFieldSchema,
   inForceOn,
 } from "@fathom/shared";
@@ -21,18 +22,21 @@ import {
   type Database,
   featureTeamLeads,
   featureTeamMemberships,
+  datedValues,
   featureTeams,
+  listItems,
   people,
   plannedHires,
   reportingLines,
 } from "@fathom/db";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
-import type { Actor } from "../access.ts";
+import { type Actor, seesSensitivity } from "../access.ts";
 import { NotFoundError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import { readKeyNumbers } from "./record-keys.ts";
 import { readTimeZone } from "./settings.ts";
+import { readBuiltInTiers } from "./values.ts";
 
 // What a person's timeline is made from, each part but the fills earliest first.
 export interface TimelineSources {
@@ -51,6 +55,65 @@ export interface TimelineSources {
     member: boolean;
   }[];
   leads: readonly { fromDate: string; team: TimelineRecord; leads: boolean }[];
+  // A person's positions and manager marks, with which of them the reader sees.
+  positions: DatedSource<TimelineRecord>;
+  managerMarks: DatedSource<boolean>;
+}
+
+// A dated detail's values, the first, which has no day, earliest, with the day the timeline is read
+// on and the kinds of value the reader sees: the one in force that day, those before it, and those
+// to come.
+export interface DatedSource<Value> {
+  values: readonly { fromDate: string | null; value: Value }[];
+  today: string;
+  sees: { current: boolean; past: boolean; planned: boolean };
+}
+
+export const noDatedValues = {
+  values: [],
+  today: "",
+  sees: { current: false, past: false, planned: false },
+} as const satisfies DatedSource<never>;
+
+const sameValue = (one: TimelineValue, other: TimelineValue) =>
+  typeof one === "object" && one !== null && typeof other === "object"
+    ? one.id === other?.id
+    : one === other;
+
+// The changes of a dated detail the reader sees, each from the day it takes effect, with what it
+// changed from; a value kept as it was is no change. The Start day shows the value in force then,
+// where asked for, and only later values are changes. A change from a value before today's needs
+// sight of past values, so today's value says what it changed from only to those who see them.
+export function datedChanges<Value extends TimelineValue>(
+  field: TimelineField,
+  { values, today, sees }: DatedSource<Value>,
+  start: string | null,
+  { showsFirst }: { showsFirst: boolean },
+): { day: string; change: TimelineChange }[] {
+  const current = inForceOn(values, today);
+  const first =
+    start === null ? values[0] : (inForceOn(values, start) ?? values[0]);
+  const seen = (place: number, saysWas: boolean) => {
+    const at = values.indexOf(current as (typeof values)[number]);
+    if (place < at) return sees.past;
+    if (place > at) return sees.planned;
+    return sees.current && (!saysWas || sees.past);
+  };
+  const from = first === undefined ? values.length : values.indexOf(first);
+  return values.flatMap(({ fromDate, value }, place) => {
+    if (place < from) return [];
+    if (place === from) {
+      return showsFirst && start !== null && seen(place, false)
+        ? [{ day: start, change: { field, value } }]
+        : [];
+    }
+    const before = values[place - 1] as (typeof values)[number];
+    return fromDate === null ||
+      sameValue(value, before.value) ||
+      !seen(place, true)
+      ? []
+      : [{ day: fromDate, change: { field, value, was: before.value } }];
+  });
 }
 
 const fieldOrder = new Map<TimelineField, number>(
@@ -67,6 +130,8 @@ export function timelineDays({
   lines,
   memberships,
   leads,
+  positions,
+  managerMarks,
 }: TimelineSources): TimelineDay[] {
   const byDay = new Map<string, TimelineChange[]>();
   const add = (day: string, change: TimelineChange) => {
@@ -76,6 +141,12 @@ export function timelineDays({
     part === "removed" && end !== null && day >= end;
   for (const { day, hire } of fills) add(day, { field: "filled", value: hire });
   if (start !== null) add(start, { field: "start" });
+  for (const { day, change } of [
+    ...datedChanges("position", positions, start, { showsFirst: true }),
+    ...datedChanges("hasReports", managerMarks, start, { showsFirst: false }),
+  ]) {
+    add(day, change);
+  }
   lines.forEach(({ fromDate, manager, others }, place) => {
     const before = lines[place - 1];
     add(fromDate, {
@@ -214,6 +285,58 @@ async function linesOf(
   };
 }
 
+// A person's positions and manager marks, earliest first, with which kinds the reader sees: a
+// position with its list's class too, and a value before today's with past values' class, one to
+// come with planned values'.
+async function valuesOf(
+  reader: Transaction,
+  actor: Actor,
+  personId: string,
+  today: string,
+): Promise<Pick<TimelineSources, "positions" | "managerMarks">> {
+  const rows = await reader
+    .select({
+      builtIn: datedValues.builtIn,
+      fromDate: datedValues.fromDate,
+      flag: datedValues.flag,
+      choiceId: datedValues.choiceId,
+      label: listItems.label,
+    })
+    .from(datedValues)
+    .leftJoin(listItems, eq(listItems.id, datedValues.choiceId))
+    .where(eq(datedValues.personId, personId))
+    .orderBy(sql`${datedValues.fromDate} ASC NULLS FIRST`);
+  const { positionTier } = await readBuiltInTiers(reader);
+  const positionSeen = seesSensitivity(actor, positionTier);
+  const sees = {
+    current: true,
+    past: seesField(actor, "pastValues"),
+    planned: seesField(actor, "plannedValues"),
+  };
+  return {
+    positions: {
+      values: rows.flatMap(({ builtIn, fromDate, choiceId, label }) =>
+        builtIn === "positionId"
+          ? [{ fromDate, value: { id: String(choiceId), name: String(label) } }]
+          : [],
+      ),
+      today,
+      sees: {
+        current: positionSeen,
+        past: positionSeen && sees.past,
+        planned: positionSeen && sees.planned,
+      },
+    },
+    managerMarks: {
+      values: rows.flatMap(({ builtIn, fromDate, flag }) =>
+        builtIn === "isManager" ? [{ fromDate, value: flag === true }] : [],
+      ),
+      today,
+      sees,
+    },
+  };
+}
+
 // The feature teams a person joined and left, and led, for a role that sees feature teams and their
 // dates.
 async function teamsOf(
@@ -343,6 +466,7 @@ export async function readPersonTimeline(
         fills,
         lines: lines.all,
         ...(await teamsOf(reader, actor, personId)),
+        ...(await valuesOf(reader, actor, personId, today)),
       });
       // A manager's change shows only on a day whose line the reader sees.
       const shown = days.flatMap((day) => {

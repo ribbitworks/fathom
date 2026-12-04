@@ -20,6 +20,8 @@ export const classifiedFieldSchema = z.enum([
   "managerHistory",
   "featureTeamDates",
   "futureReorganizations",
+  "pastValues",
+  "plannedValues",
   "hiringPlan",
 ]);
 
@@ -36,6 +38,8 @@ export const defaultClasses: DataClasses = {
   managerHistory: "personal",
   featureTeamDates: "personal",
   futureReorganizations: "confidential",
+  pastValues: "personal",
+  plannedValues: "confidential",
   hiringPlan: "confidential",
 };
 
@@ -46,6 +50,8 @@ export const classifiedFieldNames: Record<ClassifiedField, string> = {
   managerHistory: "Past managers",
   featureTeamDates: "Feature team dates",
   futureReorganizations: "Future reorganizations",
+  pastValues: "Past values",
+  plannedValues: "Planned values",
   hiringPlan: "Hiring plan",
 };
 
@@ -350,8 +356,13 @@ export type ClassifiedView = z.infer<typeof classifiedViewSchema>;
 
 // What each view needs. Allocations reads the months of Feature teams, so needs what it does.
 const viewNeeds: Record<ClassifiedView, readonly ClassifiedField[]> = {
-  orgChartOtherDates: overTime,
-  orgChartFutureDates: [...overTime, "futureReorganizations"],
+  orgChartOtherDates: [...overTime, "pastValues"],
+  orgChartFutureDates: [
+    ...overTime,
+    "pastValues",
+    "futureReorganizations",
+    "plannedValues",
+  ],
   featureAssignments: overTime,
   groupingByManager: [...overTime, "futureReorganizations"],
   allocations: overTime,
@@ -426,13 +437,16 @@ const viewPlaces: Record<
 
 // What else holds each built-in detail besides views and columns: the hiring plan's class keeps
 // planned hires' target dates, drafts and history from view, though everyone reaching People sees
-// the hires themselves.
+// the hires themselves; past and planned values keep a person's other days' values off their
+// timeline.
 const heldElsewhere: Record<ClassifiedField, readonly string[]> = {
   startDate: [],
   endDate: [],
   managerHistory: [],
   featureTeamDates: [],
   futureReorganizations: [],
+  pastValues: ["Timelines' past Position and Has reports"],
+  plannedValues: ["Timelines' planned Position and Has reports"],
   hiringPlan: ["Planned hires' target dates, drafts and history"],
 };
 

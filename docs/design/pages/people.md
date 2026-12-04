@@ -70,9 +70,14 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
 - **Another date:** The panel shows the person then, or says they aren't employed then. Only Reports to has a pencil.
 - **Timeline:** Show timeline opens the person's timeline in its own panel under the details, as a note's does, kept in the address (`timeline`). The details then take only the height they need, and the timeline the rest. On a narrow screen it covers the details, opened from them or from an address naming both.
   - **Its days:** newest first, one row a day: planned days in grey above Today's line, drawn across as a timeline draws Today, then the past; six on each side, the rest under Later dates and Earlier dates.
-  - **Its changes:** Filled and the hire, Start, Reports to, Feature teams and Leads added or removed, and End, one to a line in that order, in one form: the field, the new value, then changed from the old; with how many others the same new manager came to that day.
+  - **Its changes:** Filled and the hire, Start, Position, Reports to, Has reports, Feature teams and Leads added or removed, and End, one to a line in that order, in one form: the field, the new value, then changed from the old; with how many others the same new manager came to that day.
+    - **The Start day:** lists the position and manager in force that day, but not Has reports; only later values are changes.
+    - **No change:** a value kept as it was isn't listed.
   - **Its dates:** each moves the page to that day, for readers who see other days, and a later day only for those who see later days; the day shown is marked, or, with no changes that day, drawn as a line where it falls, in teal.
-  - **Who sees what:** readers who see start and end dates; managers until today with Past managers' class and later ones with Future reorganizations', feature teams with their dates' class, and the hire filled with the hiring plan. Reading it is recorded in the access history, and the hiring plan's view too when it names a hire.
+  - **Who sees what:** readers who see start and end dates. Reading it is recorded in the access history, and the hiring plan's view too when it names a hire.
+    - **Managers:** those until today with Past managers' class, and later ones with Future reorganizations'.
+    - **Position and Has reports:** those before the one in force today with Past values' class, and later ones with Planned values'. Today's says what it changed from only with Past values' class too. A position also needs its list's class.
+    - **The rest:** feature teams with their dates' class, and the hire filled with the hiring plan.
   - **Links:** a manager links to their details when People lists them on the day shown; a team to the Org chart's feature teams for readers who see feature teams; a filled hire to its key's link.
   - **Following a link:** opening another person's details closes the timeline; moving to another day keeps it open.
   - **A day someone isn't employed:** the details say so, then end with the Timeline section employed people's details have, its next and latest days and Show timeline; an open timeline stays open, still listing every day of their changes.

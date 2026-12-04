@@ -4,6 +4,7 @@
 // columns, people, and teams here and the rest from the other files, and the command that seeds or
 // removes it. A development-only package, never included in the runtime image.
 
+import { seededDatedValues } from "./dated-history.ts";
 import {
   columnOrders,
   createDatabase,
@@ -15,7 +16,6 @@ import {
   featureTeams,
   fields,
   fieldValues,
-  firstDatedValues,
   listItems,
   lists,
   hasDatabaseCode,
@@ -191,6 +191,7 @@ export async function seed(
     );
     const tiers = valueTiers(organization);
     const newPeople = new Set<string>();
+    const datedOf = seededDatedValues(organization);
     for (const person of organization.people) {
       const { values, notes, ...row } = person;
       const inserted = await transaction
@@ -199,7 +200,7 @@ export async function seed(
         .onConflictDoNothing({ target: people.id })
         .returning({ id: people.id });
       if (inserted.length === 0) continue;
-      await transaction.insert(datedValues).values(firstDatedValues(person));
+      await transaction.insert(datedValues).values(datedOf(person));
       newPeople.add(person.id);
       const chosen = Object.entries(values).flatMap(([fieldId, choiceIds]) =>
         choiceIds.map((choiceId) => ({

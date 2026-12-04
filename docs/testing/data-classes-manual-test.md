@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/shared/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-01"
+last_updated: "2026-12-04"
 ---
 
 # Manual Test: Data Classes
@@ -54,14 +54,14 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `DB3B` Select **Data classes** under **Administration** in the left-hand menu.
   - **Expected:**
     - One table follows the heading, with the columns **Name**, **Kind**, **Class** and **About**
-    - "27 items" is at the right of the buttons above the table
+    - "29 items" is at the right of the buttons above the table
     - The rows whose **Kind** is **Built-in detail** come first, then those of **Column**, then those of **List**, each in order of **Name**
     - Each row ends with a **⋯**, and no row has a **Change class…** button
   - **Notes:**
 
 - [ ] `753A` Look at the rows whose **Kind** is **Built-in detail**.
   - **Expected:**
-    - It lists **Start date**, **End date**, **Past managers**, **Feature team dates**, **Future reorganizations** and **Hiring plan**
+    - It lists **Start date**, **End date**, **Past managers**, **Feature team dates**, **Future reorganizations**, **Past values**, **Planned values** and **Hiring plan**
     - **Start date**'s class is an eye with a line through it, then **Personal**
     - **Start date**'s **About** starts "These need it: People on other dates"
     - **Hiring plan**'s class is a lock with a keyhole, then **Confidential**
@@ -102,7 +102,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `B6E3` Choose **Kind** in **Group by**.
   - **Expected:**
     - The button reads **Group by: Kind**
-    - Headings split the table, from top to bottom: **Built-in details** with 6, **Columns** with 6, and **Lists** with 15
+    - Headings split the table, from top to bottom: **Built-in details** with 8, **Columns** with 6, and **Lists** with 15
   - **Notes:**
 
 - [ ] `4C8D` Choose **Clear grouping** in **Group by: Kind**.

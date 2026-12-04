@@ -262,13 +262,13 @@ Each built-in detail starts in a class, and those that can move are kept in whic
 | Class | Built-in details it starts with |
 | --- | --- |
 | General | Name, ID, today's position, current manager, team, feature teams, and assignments |
-| Personal | Start and end dates, so people not yet started and people who have left; past managers and the dates reporting lines changed; the dates people join and leave feature teams, but not planned hires'; past positions and manager flags, which show only on earlier dates |
-| Confidential | Future-dated reorganizations, and the hiring plan |
+| Personal | Start and end dates, so people not yet started and people who have left; past managers and the dates reporting lines changed; the dates people join and leave feature teams, but not planned hires'; past values, a person's positions and manager flags before those in force today |
+| Confidential | Future-dated reorganizations; planned values, a person's positions and manager flags from a later day; and the hiring plan |
 
-- **Can move:** start date, end date, past managers with their dates, the dates people join and leave feature teams, future-dated reorganizations, and the hiring plan. Position and Hiring state move with their lists.
+- **Can move:** start date, end date, past managers with their dates, the dates people join and leave feature teams, future-dated reorganizations, past and planned values, and the hiring plan. Position and Hiring state move with their lists.
 - **Never move:** name, ID, current manager, team, feature teams and assignments stay General, since every page finds its rows by them.
 - **Stay General:** which feature teams someone was on, month by month, and past counts of reports by manager.
-- **Confidential runs out:** a future-dated reorganization becomes the org chart on its date, and a planned hire becomes a person once filled.
+- **Confidential runs out:** a future-dated reorganization becomes the org chart on its date, a planned value becomes today's on its day, and a planned hire becomes a person once filled.
 - **New lists and columns:** start General unless another class is given when they are made.
 
 ## Configuration Entities
