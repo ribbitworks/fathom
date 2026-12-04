@@ -7,7 +7,7 @@ The acceptance tests install Fathom, set it up, and follow work as it passes bet
 | Order | Test | Starts from | Cases | Time |
 | --- | --- | --- | --- | --- |
 | 1 | [Installing Fathom](acceptance-installing-fathom-manual-test.md) | Its own [Prepare the Installation](acceptance-installing-fathom-manual-test.md#prepare-the-installation), on a machine with no earlier installation | 4 | 30 minutes, plus the images' download |
-| 2 | [The Team's Accounts](acceptance-team-accounts-manual-test.md) | What Installing Fathom leaves | 5 | 30 minutes |
+| 2 | [The Team's Accounts](acceptance-team-accounts-manual-test.md) | What Installing Fathom leaves | 6 | 30 minutes |
 | 3 | [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) | What The Team's Accounts leaves | 12 | 30 minutes |
 | 4 | [Reporting Lines](acceptance-reporting-lines-manual-test.md) | What Setting Up Fathom leaves | 5 | 30 minutes |
 | 5 | [Feature Teams](acceptance-feature-teams-manual-test.md) | What Reporting Lines leaves, with its changes not yet published | 6 | 30 minutes |
@@ -17,9 +17,10 @@ The acceptance tests install Fathom, set it up, and follow work as it passes bet
 | 9 | [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) | What Planning Features and a Release leaves, with one change not yet published | 4 | 20 minutes |
 | 10 | [Staffing the Work](acceptance-staffing-the-work-manual-test.md) | What Reviewing the Plan leaves | 10 | 35 minutes |
 | 11 | [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) | What Staffing the Work leaves | 5 | 30 minutes |
-| 12 | [Reading the Plan](acceptance-reading-the-plan-manual-test.md) | What Deciding the Changes leaves | 9 | 30 minutes |
-| 13 | [Backing Up Fathom](acceptance-backing-up-fathom-manual-test.md) | What Reading the Plan leaves | 4 | 20 minutes |
-| | **Total** | | **79** | **About 6 hours 15 minutes, plus the images' download** |
+| 12 | [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md) | What Deciding the Changes leaves | 12 | 30 minutes |
+| 13 | [Reading the Plan](acceptance-reading-the-plan-manual-test.md) | What Columns and Private Pages leaves | 9 | 30 minutes |
+| 14 | [Backing Up Fathom](acceptance-backing-up-fathom-manual-test.md) | What Reading the Plan leaves | 4 | 30 minutes |
+| | **Total** | | **92** | **About 6 hours 55 minutes, plus the images' download** |
 
 Installing Fathom installs a release's published images, with their own secrets, containers and database, in a folder of their own. Every later test runs on that installation, straight after the one before, using only what the run has made: no seed data and no development accounts.
 

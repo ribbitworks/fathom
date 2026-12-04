@@ -3,8 +3,8 @@ title: "Manual Test: Acceptance, Reading the Plan"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-deciding-the-changes-manual-test.md", "docs/help/working-as-a-team-member.md", "docs/help/working-as-an-executive.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-columns-and-private-pages-manual-test.md", "docs/help/working-as-a-team-member.md", "docs/help/working-as-an-executive.md", "docs/product/roles.md"]
+last_updated: "2026-12-04"
 ---
 
 # Manual Test: Acceptance, Reading the Plan
@@ -18,7 +18,7 @@ Verifies that those who read the plan find what the team built, without changing
 
 ## Test Environment
 
-What [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) left, run straight after it:
+What [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md) left, run straight after it:
 
 - Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide.
 - The password list, open in a plain text editor.
@@ -43,13 +43,13 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
+Run the test cases in order, in about 30 minutes, straight after [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
 
 ### READ-01: The Team Member Signs In for the First Time
 
-**Account:** Team Member, `bram.oakes@fathom.test`, changed from DECIDE-05 in [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md); the first test case. The first step signs out the Engineering Director.
+**Account:** Team Member, `bram.oakes@fathom.test`, changed from ADDED-12 in [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md); the first test case. The first step signs out the Engineering Director.
 
-**Preconditions:** [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) run just before.
+**Preconditions:** [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md) run just before.
 
 - [ ] `2CC6` Sign out from the account menu.
   - **Expected:** The **Sign in** page shows.

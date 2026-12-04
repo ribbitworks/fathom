@@ -1,6 +1,6 @@
 # Fathom: Installing Fathom
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-04
 
 How to install Fathom on a host, through to the first Administrator's sign-in, from a release's published images. The host builds nothing: it runs the images the release scanned and published. [Supported Platforms](supported-platforms.md) says which hosts Fathom runs on, and [Securing Your Environment](securing-your-environment.md) what whoever runs it must secure.
 
@@ -16,7 +16,9 @@ How to install Fathom on a host, through to the first Administrator's sign-in, f
 
 The host holds only the release's two settings files, and its backup script once [backups are set up](backing-up-fathom.md), never Fathom's source, so it can't build an image: it runs only the release's published images, unless you choose [pgBackRest](backing-up-fathom.md#setting-up-pgbackrest) for backups.
 
-1. Make a folder for Fathom, and one in it for the secrets, that only this account can open, such as `/srv/fathom` and `/srv/fathom/secrets`. Making a folder under `/srv` needs `sudo`, so give it to this account as it is made:
+These steps install Fathom in `/srv/fathom`. To use another folder, put its path in place of `/srv/fathom` in the commands and in `.env`.
+
+1. Make a folder for Fathom, and one in it for the secrets, that only this account can open. Making a folder under `/srv` needs `sudo`, so give it to this account as it is made:
 
    ```sh
    sudo install -d -m 700 -o "$USER" /srv/fathom /srv/fathom/secrets
@@ -40,7 +42,7 @@ The host holds only the release's two settings files, and its backup script once
 
    ```sh
    for name in postgres_superuser_password fathom_migrator_password fathom_app_password fathom_auth_secret; do
-     openssl rand -hex 32 >"/srv/fathom/secrets/$name"
+     openssl rand -hex 32 >"secrets/$name"
    done
    ```
 
@@ -48,7 +50,7 @@ The host holds only the release's two settings files, and its backup script once
 1. Make every file in the secrets folder readable by all, as the containers read them as their own users; the folders keep them private:
 
    ```sh
-   chmod 644 /srv/fathom/secrets/*
+   chmod 644 secrets/*
    ```
 
 1. Set each setting in `.env`, as its comments describe:

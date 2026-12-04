@@ -29,7 +29,7 @@ How to make automated, encrypted backups of Fathom's database, keep them off the
 
 ## Prerequisites
 
-- Fathom installed as [Installing Fathom](installing-fathom.md) describes, in `/srv/fathom`.
+- Fathom installed as [Installing Fathom](installing-fathom.md) describes, in `/srv/fathom`. If it's in another folder, put its path in place of `/srv/fathom` in these commands and in `backup.env`.
 - [rclone](https://rclone.org/install/) 1.63 or later, as earlier ones can keep half a file on another server, on the host, for age, gpg and pgBackRest, and on the key holder's machine for age and gpg.
 - For age, [age](https://github.com/FiloSottile/age#installation) on both machines. For gpg, GnuPG 2.2 or later on both.
 - For restic, [restic](https://restic.readthedocs.io/en/stable/020_installation.html) 0.17 or later, as earlier ones can keep a failed backup.
