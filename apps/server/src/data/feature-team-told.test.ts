@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Unit tests for what a reader who doesn't see people's days, or who hasn't started, is told of changes
-// to feature teams, and of who made those to their drafts.
+// Unit tests for what a reader who doesn't see people's days, or people who haven't started, is told
+// of changes to feature teams, and of who made those to their drafts.
 
 import { describe, expect, it } from "vitest";
 import { changeAsToday, fieldsTold } from "./feature-team-told.ts";
@@ -161,7 +161,9 @@ describe("the field a change to a team's draft counts as changing", () => {
     changeOf(1, "members", [["ana"], ["ana", "cal"]], { old: {}, new: later }),
     changeOf(2, "memberFrom", [null, later]),
   ];
-  const joinsToday = [changeOf(3, "memberFrom", [later, null])];
+  const joinsToday = [
+    { ...changeOf(3, "memberFrom", [later, null]), changeSetId: "next" },
+  ];
 
   it("is none for someone joining later", () => {
     expect(told(joinsLater)).toEqual({ 1: null });
@@ -175,6 +177,40 @@ describe("the field a change to a team's draft counts as changing", () => {
     expect(told([changeOf(3, "leadFrom", [later, null])])).toEqual({
       3: "leadId",
     });
+  });
+
+  it("is its members where one of two later days moves to today", () => {
+    const both = { ...later, dee: "2027-02-01" };
+
+    expect(told([changeOf(3, "memberFrom", [both, later])])).toEqual({
+      3: "members",
+    });
+  });
+
+  it("is its own for a later day moved to another", () => {
+    const moved = { cal: "2027-03-01" };
+
+    expect(told([changeOf(3, "memberFrom", [later, moved])])).toEqual({});
+  });
+
+  it("is its own for a later lead replaced by one later still", () => {
+    expect(
+      told([
+        changeOf(3, "leadId", [null, "dee"], {
+          old: { ana: "2027-02-01" },
+          new: { dee: "2027-03-01" },
+        }),
+        changeOf(4, "leadFrom", [{ ana: "2027-02-01" }, { dee: "2027-03-01" }]),
+      ]),
+    ).toEqual({ 3: null });
+  });
+
+  it("is none where only someone the reader doesn't see is given a day", () => {
+    const both = { ...later, dee: "2027-02-01" };
+
+    expect(
+      told([changeOf(3, "memberFrom", [later, both])], { hidden: ["dee"] }),
+    ).toEqual({ 3: null });
   });
 
   it("is none for a later joiner taken out again", () => {
