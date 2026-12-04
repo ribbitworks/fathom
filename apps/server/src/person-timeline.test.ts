@@ -12,12 +12,12 @@ import {
   featureTeams,
   reportingLines,
 } from "@fathom/db";
-import type { Permission, Timeline } from "@fathom/shared";
+import type { Permission, Timeline, TimelineValue } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { rolesGranting } from "./access.ts";
-import { unique } from "./test-app.ts";
+import { otherTestPosition, testPosition, unique } from "./test-app.ts";
 import {
   approved,
   closeFillTests,
@@ -34,6 +34,10 @@ import {
 beforeAll(startFillTests);
 
 afterAll(closeFillTests);
+
+// A change's value as a record, if it is one.
+const recordOf = (value: TimelineValue | undefined) =>
+  typeof value === "object" && value !== null ? value : undefined;
 
 const timelineOf = (id: string, who = editor) =>
   send(who, "GET", `/api/people/${id}/timeline`);
@@ -96,23 +100,30 @@ describe("a person's timeline", () => {
     const managers = days.flatMap(({ changes }) =>
       changes.filter(({ field }) => field === "manager"),
     );
-    expect(managers.map(({ value }) => value?.id)).toEqual([first, second]);
-    expect(managers[1]?.was?.id).toBe(first);
+    expect(managers.map(({ value }) => recordOf(value)?.id)).toEqual([
+      first,
+      second,
+    ]);
+    expect(recordOf(managers[1]?.was)?.id).toBe(first);
     const teams = days.flatMap(({ changes }) =>
       changes.filter(({ field }) => field === "featureTeams"),
     );
-    expect(teams.map(({ value, part }) => [value?.id, part])).toEqual([
-      [teamId, "added"],
-      [teamId, "removed"],
-    ]);
+    expect(teams.map(({ value, part }) => [recordOf(value)?.id, part])).toEqual(
+      [
+        [teamId, "added"],
+        [teamId, "removed"],
+      ],
+    );
     const leading = days.flatMap(({ changes }) =>
       changes.filter(({ field }) => field === "leads"),
     );
     expect(leading.map(({ part }) => part)).toEqual(["added", "removed"]);
     expect(
-      days.find(({ changes }) =>
-        changes.some(({ field }) => field === "filled"),
-      )?.changes[0]?.value?.name,
+      recordOf(
+        days.find(({ changes }) =>
+          changes.some(({ field }) => field === "filled"),
+        )?.changes[0]?.value,
+      )?.name,
     ).toMatch(/^HIRE-\d+$/u);
   });
 
@@ -174,7 +185,7 @@ describe("a person's timeline", () => {
     expect(moved).toMatchObject({ value: { id: second }, others: 1 });
   });
 
-  it("lists only their start and managers for someone with no feature teams or hires", async () => {
+  it("lists only their start, first position and managers for someone with no feature teams or hires", async () => {
     const { first } = await story();
 
     const { days } = (await timelineOf(first)).json<Timeline>();
@@ -183,9 +194,29 @@ describe("a person's timeline", () => {
       days.flatMap(({ changes }) => changes.map(({ field }) => field)),
     );
     expect(
-      [...fields].every((field) => ["start", "manager"].includes(field)),
+      [...fields].every((field) =>
+        ["start", "position", "manager"].includes(field),
+      ),
     ).toBe(true);
     expect(fields.has("start")).toBe(true);
+  });
+
+  it("lists a change of position from the day it's approved, with what it changed from", async () => {
+    // Given someone whose position is changed and approved
+    const id = await person();
+    await send(editor, "PATCH", `/api/people/${id}`, {
+      positionId: otherTestPosition,
+    });
+    await approved({ people: [id] });
+
+    // Then their timeline names the new position and the one before it
+    const { days } = (await timelineOf(id)).json<Timeline>();
+    const changed = days
+      .flatMap(({ changes }) => changes)
+      .filter(({ field, was }) => field === "position" && was !== undefined);
+    expect(
+      changed.map(({ value, was }) => [recordOf(value)?.id, recordOf(was)?.id]),
+    ).toEqual([[otherTestPosition, testPosition]]);
   });
 
   it("leaves out feature teams for a role without them, and a later day's manager for one without Confidential", async () => {
@@ -232,6 +263,32 @@ describe("a person's timeline", () => {
       expect(fields).not.toContain("manager");
       expect(fields).not.toContain("featureTeams");
       expect(fields).not.toContain("leads");
+    } finally {
+      await test.connection.delete(dataClasses);
+    }
+  });
+
+  it("leaves out an earlier position, and what today's changed from, once past values are Confidential", async () => {
+    // Given someone whose position changed today, read by a role seeing Personal data
+    const id = await person();
+    await send(editor, "PATCH", `/api/people/${id}`, {
+      positionId: otherTestPosition,
+    });
+    await approved({ people: [id] });
+    const reader = await test.signedIn(["people:view", "personal:view"]);
+    await test.connection
+      .insert(dataClasses)
+      .values([{ field: "pastValues", dataClass: "confidential" }]);
+    try {
+      const response = await timelineOf(id, reader);
+
+      // Then no position shows: their start's is past, and today's would say what it changed from
+      expect(response.statusCode, response.body).toBe(200);
+      const fields = response
+        .json<Timeline>()
+        .days.flatMap(({ changes }) => changes.map(({ field }) => field));
+      expect(fields).toContain("start");
+      expect(fields).not.toContain("position");
     } finally {
       await test.connection.delete(dataClasses);
     }

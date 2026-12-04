@@ -273,3 +273,18 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The timeline closes; the line saying Viktoria Holmberg isn't employed stays.
     - The cursor is on **Show timeline** at the end of the details.
   - **Notes:**
+
+- [ ] `7FEA` Select **Today** in the date row.
+  - **Expected:** The **Date** box shows today.
+  - **Notes:**
+
+- [ ] `F812` Clear the search box, and type `Simone Jean`.
+  - **Expected:** One row shows, 'Simone Jean'.
+  - **Notes:**
+
+- [ ] `77CA` Select the details button of 'Simone Jean', then **Show timeline** at the end of the details.
+  - **Expected:**
+    - The timeline opens under the details.
+    - Its latest day, one year after the start, reads "**Position** Software Engineer changed from Test Engineer".
+    - The earliest day reads **Start**, then "**Position** Test Engineer", then **Reports to** and 'Viktoria Holmberg'.
+  - **Notes:**

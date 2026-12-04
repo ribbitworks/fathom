@@ -85,7 +85,7 @@ People can show another day, in the past or the future. Your role needs to see P
 
 The count above the table names the day it counts, such as "137 people and 10 planned hires on Nov 20, 2026".
 
-On another day, the table lists the people employed then, with their managers and teams as they were, or will be. A person's details beside the table show them as on that day.
+On another day, the table lists the people employed then, with their positions, managers and teams as they were, or will be. A person's details beside the table show them as on that day.
 
 A future day also lists every planned hire not yet filled. A past day lists none, since past plans aren't kept.
 
@@ -95,7 +95,7 @@ You're done when the table shows the day you chose.
 
 ### See Someone's Timeline
 
-A person's timeline lists the days something about them changed, or will: the planned hire they filled, their start, each new manager, the feature teams they joined, led and left, and their end. Your role needs to see start and end dates.
+A person's timeline lists the days something about them changed, or will: the planned hire they filled, their start, each new position and manager, whether they have reports, the feature teams they joined, led and left, and their end. Your role needs to see start and end dates.
 
 1. Open the person's details. The **Timeline** section at the end shows the next change to come and the latest.
 1. Select **Show timeline**. The timeline opens under the details, newest first, with planned days above the red line that marks today.

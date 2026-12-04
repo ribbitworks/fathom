@@ -16,6 +16,7 @@ import { Anchor } from "@mantine/core";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { getJson } from "./api.ts";
+import { valueText } from "./changes.ts";
 import { emptiedWords, noneInSentence } from "./draft-marks.ts";
 import { foldControl } from "./folded-note.tsx";
 import { focusSoon } from "./focus.ts";
@@ -53,11 +54,13 @@ const fields: Record<
 > = {
   filled: { name: "Filled", links: "hire" },
   start: { name: "Start" },
+  position: { name: builtInColumnNames.get("positionId") as string },
   manager: {
     name: builtInColumnNames.get("managerId") as string,
     links: "person",
     none: "No manager",
   },
+  hasReports: { name: builtInColumnNames.get("isManager") as string },
   featureTeams: { name: "Feature teams", links: "team" },
   leads: { name: "Leads", links: "team" },
   end: { name: "End" },
@@ -89,9 +92,12 @@ export function timelineWords(
   links: TimelineLinks,
 ): Phrase {
   const { name, links: kind, none } = fields[change.field];
-  const value = (record: TimelineRecord) => {
-    const onShow = kind === undefined ? undefined : linkOf(kind, links)(record);
-    const shown = change.field === "filled" ? `#${record.name}` : record.name;
+  const value = (held: TimelineRecord | boolean) => {
+    if (typeof held === "boolean") {
+      return { value: String(valueText(change.field, held)) };
+    }
+    const onShow = kind === undefined ? undefined : linkOf(kind, links)(held);
+    const shown = change.field === "filled" ? `#${held.name}` : held.name;
     return onShow === undefined ? { value: shown } : { value: shown, onShow };
   };
   if (change.value === undefined) return [{ strong: name }];

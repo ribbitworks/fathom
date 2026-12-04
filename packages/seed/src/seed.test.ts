@@ -75,7 +75,7 @@ describe("seeding", () => {
       .from(datedValues)
       .innerJoin(listItems, eq(listItems.id, datedValues.choiceId))
       .innerJoin(lists, eq(lists.id, listItems.listId))
-      .where(eq(lists.builtIn, "positions"));
+      .where(and(eq(lists.builtIn, "positions"), isNull(datedValues.fromDate)));
     expect(positioned[0]?.total).toBe(20);
     const recorded = await connection
       .select({ total: count() })

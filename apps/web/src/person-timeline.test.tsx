@@ -28,6 +28,20 @@ const words = (change: TimelineChange, links = noLinks) =>
 describe("a timeline's change in words", () => {
   it.each<[string, TimelineChange, string]>([
     ["Start alone", { field: "start" }, "Start"],
+    [
+      "a new position",
+      {
+        field: "position",
+        value: { id: "c2", name: "Fictional Lead" },
+        was: { id: "c1", name: "Fictional Engineer" },
+      },
+      "Position Fictional Lead changed from Fictional Engineer",
+    ],
+    [
+      "Has reports, ticked",
+      { field: "hasReports", value: true, was: false },
+      "Has reports Yes changed from No",
+    ],
     ["End alone", { field: "end" }, "End"],
     [
       "a first manager",

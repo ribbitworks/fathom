@@ -641,6 +641,7 @@ export {
   type TimelineDay,
   type TimelineField,
   type TimelineRecord,
+  type TimelineValue,
   timelineChangeSchema,
   timelineDaySchema,
   timelineFieldSchema,

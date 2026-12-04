@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for building a person's timeline from its sources: its days in order, each day's changes in
-// order, first values and changes, a change shared with others, and leaving, which ends feature teams
-// without listing them again; and the days someone began and stopped leading a team.
+// Tests for building a person's timeline from its sources: its days and their changes in order, a
+// change shared with others, leaving, the days someone led a team, and dated values with which of
+// them a reader sees.
 
 import { describe, expect, it } from "vitest";
 import {
   leadingDays,
+  datedChanges,
+  noDatedValues,
   seenLines,
   type TimelineSources,
   timelineDays,
@@ -23,6 +25,8 @@ const sources = (more: Partial<TimelineSources> = {}): TimelineSources => ({
   lines: [],
   memberships: [],
   leads: [],
+  positions: noDatedValues,
+  managerMarks: noDatedValues,
   ...more,
 });
 
@@ -165,5 +169,159 @@ describe("the reporting lines a reader sees", () => {
     expect(
       seenLines(lines, "2025-06-01", { past: false, later: true }),
     ).toEqual(lines.slice(2));
+  });
+});
+
+const engineer = { id: "c1", name: "Fictional Engineer" };
+const lead = { id: "c2", name: "Fictional Lead" };
+const today = "2026-06-15";
+const seesAll = { current: true, past: true, planned: true };
+
+describe("a person's dated values on their timeline", () => {
+  it("shows the position in force on the start day, then each change with what it changed from", () => {
+    const days = timelineDays(
+      sources({
+        start: "2025-02-03",
+        lines: [{ fromDate: "2025-02-03", manager: ana, others: 0 }],
+        positions: {
+          values: [
+            { fromDate: null, value: engineer },
+            { fromDate: "2026-03-01", value: lead },
+            // A value kept as it was is no change.
+            { fromDate: "2026-09-01", value: lead },
+          ],
+          today,
+          sees: seesAll,
+        },
+      }),
+    );
+
+    expect(days).toEqual([
+      {
+        day: "2025-02-03",
+        changes: [
+          { field: "start" },
+          { field: "position", value: engineer },
+          { field: "manager", value: ana },
+        ],
+      },
+      {
+        day: "2026-03-01",
+        changes: [{ field: "position", value: lead, was: engineer }],
+      },
+    ]);
+  });
+
+  it("shows a change of Has reports, but not its first value, nor a first position with no start to show on", () => {
+    const days = timelineDays(
+      sources({
+        positions: {
+          values: [{ fromDate: null, value: engineer }],
+          today,
+          sees: seesAll,
+        },
+        managerMarks: {
+          values: [
+            { fromDate: null, value: false },
+            { fromDate: "2026-03-01", value: true },
+          ],
+          today,
+          sees: seesAll,
+        },
+      }),
+    );
+
+    expect(days).toEqual([
+      {
+        day: "2026-03-01",
+        changes: [{ field: "hasReports", value: true, was: false }],
+      },
+    ]);
+  });
+});
+
+describe("a dated detail's changes", () => {
+  const changesOf = (
+    values: { fromDate: string | null; value: typeof engineer }[],
+    start: string | null,
+    sees = seesAll,
+  ) =>
+    datedChanges("position", { values, today, sees }, start, {
+      showsFirst: true,
+    });
+
+  it("gives someone not yet started the position they start with, with no change before it", () => {
+    expect(
+      changesOf(
+        [
+          { fromDate: null, value: engineer },
+          { fromDate: today, value: lead },
+        ],
+        "2026-09-01",
+      ),
+    ).toEqual([
+      { day: "2026-09-01", change: { field: "position", value: lead } },
+    ]);
+  });
+
+  it("shows a change made on the start day as the position started with, once", () => {
+    expect(
+      changesOf(
+        [
+          { fromDate: null, value: engineer },
+          { fromDate: "2025-02-03", value: lead },
+        ],
+        "2025-02-03",
+      ),
+    ).toEqual([
+      { day: "2025-02-03", change: { field: "position", value: lead } },
+    ]);
+  });
+
+  it("shows today's value as a change only to those who see what it changed from", () => {
+    const values = [
+      { fromDate: null, value: engineer },
+      { fromDate: "2026-03-01", value: lead },
+      { fromDate: "2027-01-01", value: engineer },
+    ];
+    expect(
+      changesOf(values, "2025-02-03", {
+        current: true,
+        past: false,
+        planned: false,
+      }),
+    ).toEqual([]);
+    expect(
+      changesOf(values, null, { current: true, past: true, planned: false }),
+    ).toEqual([
+      {
+        day: "2026-03-01",
+        change: { field: "position", value: lead, was: engineer },
+      },
+    ]);
+  });
+
+  it("shows a planned change only to those who see planned values, and the start value at its own class", () => {
+    const values = [
+      { fromDate: null, value: engineer },
+      { fromDate: "2027-01-01", value: lead },
+    ];
+    expect(
+      changesOf(values, "2025-02-03", {
+        current: true,
+        past: false,
+        planned: false,
+      }),
+    ).toEqual([
+      { day: "2025-02-03", change: { field: "position", value: engineer } },
+    ]);
+    expect(
+      changesOf(values, null, { current: false, past: false, planned: true }),
+    ).toEqual([
+      {
+        day: "2027-01-01",
+        change: { field: "position", value: lead, was: engineer },
+      },
+    ]);
   });
 });

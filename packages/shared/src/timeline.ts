@@ -10,7 +10,9 @@ import { daySchema } from "./days.ts";
 export const timelineFieldSchema = z.enum([
   "filled",
   "start",
+  "position",
   "manager",
+  "hasReports",
   "featureTeams",
   "leads",
   "end",
@@ -28,13 +30,21 @@ export const timelineRecordSchema = z.object({
 
 export type TimelineRecord = z.infer<typeof timelineRecordSchema>;
 
+// A change's value: a record, such as a manager or a position, Yes or No for a box, or null for none,
+// such as no manager.
+const timelineValueSchema = z
+  .union([timelineRecordSchema, z.boolean()])
+  .nullable();
+
+export type TimelineValue = z.infer<typeof timelineValueSchema>;
+
 // One change: a value that becomes another, a first value, a part of a list added or removed, or
-// Start or End alone. A value of null is none, such as no manager.
+// Start or End alone.
 export const timelineChangeSchema = z.object({
   field: timelineFieldSchema,
-  value: timelineRecordSchema.nullable().optional(),
+  value: timelineValueSchema.optional(),
   // What it was before; absent for a first value or a list's part.
-  was: timelineRecordSchema.nullable().optional(),
+  was: timelineValueSchema.optional(),
   part: z.enum(["added", "removed"]).optional(),
   // How many others the same change was made for that day, such as a reorganization's.
   others: z.number().int().min(1).optional(),
