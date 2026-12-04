@@ -7,7 +7,7 @@
 # Built from the repository root; Dockerfile.dockerignore lists the only files it reads. Fathom's
 # licence and notice travel with every copy of the image, as the Apache License asks.
 
-FROM --platform=$BUILDPLATFORM node:26.13.1-trixie-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS base
+FROM --platform=$BUILDPLATFORM node:26.13.1-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS base
 WORKDIR /app
 # The pnpm version pinned in package.json, without running any install scripts.
 COPY package.json ./
