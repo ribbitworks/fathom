@@ -60,6 +60,18 @@ describe("the fictional organization's dated values", () => {
     expect(planned.map(({ fromDate }) => fromDate)).toEqual([
       addMonths(organization.referenceDate, 3),
     ]);
+    // To a position they haven't held.
+    const [move] = planned;
+    const held = all
+      .flatMap(({ rows }) => rows)
+      .filter(
+        (row) =>
+          row.personId === move?.personId &&
+          row.builtIn === "positionId" &&
+          row !== move,
+      )
+      .map((row) => ("choiceId" in row ? row.choiceId : undefined));
+    expect(held).not.toContain(move && "choiceId" in move ? move.choiceId : "");
   });
 
   it("marks one manager only from the day their first report came", () => {

@@ -57,6 +57,13 @@ export function seededDatedValues(
   const promoted = new Set(promotedIn(organization).map(({ id }) => id));
   const [promotedFirst] = promoted;
   const later = laterManager(organization);
+  // The position someone promoted held first, so the planned move is to another.
+  const earlierLabel = (person: FictionalPerson) =>
+    organization.positions
+      .filter(
+        ({ id }) => id === otherPosition(organization, person, ["Manager"]),
+      )
+      .map(({ label }) => label);
   const rowsOf = (person: FictionalPerson) => {
     const own: DatedDetails = {
       personId: person.id,
@@ -69,7 +76,10 @@ export function seededDatedValues(
           ? datedRows(
               {
                 personId: person.id,
-                positionId: otherPosition(organization, person, ["Manager"]),
+                positionId: otherPosition(organization, person, [
+                  "Manager",
+                  ...earlierLabel(person),
+                ]),
               },
               addMonths(organization.referenceDate, plannedIn),
             )
