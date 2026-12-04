@@ -15,23 +15,21 @@ import {
   type RecordLookup,
   recordPage,
   type RecordTable,
-  type ReleaseStream,
 } from "@fathom/shared";
 import type { Actor } from "../access.ts";
-import { ForbiddenError } from "../errors.ts";
 import { accountExists } from "./accounts.ts";
 import { historyShowsRemoval } from "./change-history.ts";
 import { readFeatureTeams } from "./feature-team-reads.ts";
 import { readLiveHires } from "./hire-reads.ts";
 import {
   seenLists,
-  seenPeople,
   seenPeopleColumns,
   seenPlan,
   seenStreams,
 } from "./page-reads.ts";
 import { readKeyedRecord } from "./record-keys.ts";
 import { createRoleAdministration } from "./role-administration.ts";
+import { type ShownKind, shownRecord, unlessRefused } from "./shown-records.ts";
 
 // What a link to a record opens, when the reader may see the record, as its page reads it.
 export type Found = Omit<FoundRecord, "result">;
@@ -43,75 +41,39 @@ export type Finders = Record<RecordKeyKind, Finder>;
 
 const nothing: RecordLookup = { result: "nothing" };
 
-// A page the reader may not open shows them nothing, as a record it leaves out does.
-export async function unlessRefused<Read>(
-  read: () => Promise<Read>,
-): Promise<Read | undefined> {
-  try {
-    return await read();
-  } catch (error) {
-    if (error instanceof ForbiddenError) return undefined;
-    throw error;
-  }
-}
-
 const among = (records: readonly { id: string }[], id: string) =>
   records.some((record) => record.id === id);
 
 // How a link finds each kind of record: in the read of the page that shows it.
 export function createRecordFinders(database: Database): Finders {
-  const inPlan =
-    (
-      kind: RecordKeyKind,
-      recordsOf: (
-        plan: Awaited<ReturnType<typeof seenPlan>>,
-      ) => readonly { id: string }[],
-    ): Finder =>
+  const shown =
+    (kind: ShownKind & RecordKeyKind): Finder =>
     async (actor, id) =>
-      among(recordsOf(await seenPlan(database, actor)), id)
-        ? { kind, id }
-        : undefined;
-  const inStreams =
-    (
-      kind: RecordKeyKind,
-      recordsOf: (streams: ReleaseStream[]) => readonly { id: string }[],
-    ): Finder =>
-    async (actor, id) =>
-      among(recordsOf((await seenStreams(database, actor)).streams), id)
-        ? { kind, id }
-        : undefined;
-  // People's rows hold planned hires beside people.
-  const onPeople = async (actor: Actor, id: string) =>
-    (await seenPeople(database, actor)).people.find((row) => row.id === id);
+      (await shownRecord(database, actor, kind, id)) === undefined
+        ? undefined
+        : { kind, id };
   const roleAdministration = createRoleAdministration(database);
   return {
-    feature: inPlan("feature", (plan) => plan.features),
-    activity: inPlan("activity", (plan) => plan.activities),
-    project: inPlan("project", (plan) => plan.projects),
-    proposal: inPlan("proposal", (plan) => plan.proposals),
-    customer: inPlan("customer", (plan) => plan.customers),
-    milestone: inPlan("milestone", (plan) =>
-      plan.projects.flatMap((project) => project.milestones),
-    ),
-    release: inStreams("release", (streams) =>
-      streams.flatMap((stream) => stream.releases),
-    ),
-    schedule: inStreams("schedule", (streams) => streams),
-    person: async (actor, id) => {
-      const found = await onPeople(actor, id);
-      return found === undefined || found.kind === "planned-hire"
-        ? undefined
-        : { kind: "person", id };
-    },
+    feature: shown("feature"),
+    activity: shown("activity"),
+    project: shown("project"),
+    proposal: shown("proposal"),
+    customer: shown("customer"),
+    milestone: shown("milestone"),
+    release: shown("release"),
+    schedule: shown("schedule"),
+    person: shown("person"),
     // A planned hire once filled opens the person who filled it, to a reader who sees them; until
     // then People shows the hire in their place.
     hire: async (actor, id) => {
-      const { people } = await seenPeople(database, actor);
       const filledBy = (await readLiveHires(database, [id])).get(id)?.filledBy;
-      if (typeof filledBy === "string" && among(people, filledBy)) {
+      if (
+        typeof filledBy === "string" &&
+        (await shownRecord(database, actor, "person", filledBy)) !== undefined
+      ) {
         return { kind: "person", id: filledBy };
       }
-      return among(people, id) ? { kind: "hire", id } : undefined;
+      return shown("hire")(actor, id);
     },
     team: async (actor, id) =>
       among((await readFeatureTeams(database, actor)).teams, id)
