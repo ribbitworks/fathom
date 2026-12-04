@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Pages and Panels
@@ -103,9 +103,9 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
   - **Example:** On People, as the Engineering Operations Manager, open Mariana Metz's details and select its ⋯.
 - **Follow the Person panel:** Every record's details follow Person details: the record's name and draft mark at the top, then headed sections of its own rows, then the columns an organization added, under Columns, then any sections about the records it links to, such as a person's Reporting and Feature teams. A panel never mixes in another layout, such as labels over form fields.
   - **Labels:** A label sits beside its value while the panel is wide and over it once narrow. The labels form a column as wide as the section's longest, up to half the panel, so none wraps.
-  - **Pencils:** Each value that can be changed has a pencil at its right, named Change and the label. The pencil shows while its row is pointed at or has focus, or always on a screen that can't be pointed at.
+  - **Pencils:** Each value that can be changed has a pencil at its right, named Change and the label. One pencil shows in a panel at a time: the pointed row's while the pointer was used last and is over the panel, or else the focused row's, so the keyboard still shows where it is. It always shows on a screen that can't be pointed at, as a table's cells do.
   - **Clicking the row:** Clicking anywhere on the row, label included, does the same as its pencil, and the row turns the hover grey while pointed at.
-  - **Drawn by:** `RecordSection`, `Row`, `changeButton` and `RecordLink` in `apps/web/src/record-details.tsx`, with `useRecordEditing` in `apps/web/src/record-editing.tsx` for the pencils, and `ValueField` there for a value typed in place, which a scope history's reason for a removal also uses.
+  - **Drawn by:** `RecordSection`, `Row`, `changeButton` and `RecordLink` in `apps/web/src/record-details.tsx`, with `useRecordEditing` in `apps/web/src/record-editing.tsx` for the pencils, which follow the input used last through `followLastInput` in `apps/web/src/last-input.ts`. Rows outside a side panel or dialog, as on Planning settings, sit in an element given `pencilsArea` from `apps/web/src/side-panel.tsx`, so one pencil shows there too; and `ValueField` there for a value typed in place, which a scope history's reason for a removal also uses.
   - **Example:** Any seeded person's details beside People.
 - **A draft's details:** A draft's details, beside the Drafts table, follow Person details. They show, in order:
   1. **The top:** The draft's record after its dot, with any fact boxes, and its record's key under it, with the ⋯ of [A panel's menu](#details-panels) before the close ×.

@@ -74,15 +74,19 @@
     var(--row-hover-reach) 0 0 var(--mantine-color-default-hover);
 }
 
-/* A value's change button shows while its row is pointed at or has focus, or while its menu is
-   open, and always where nothing can be pointed at. */
+/* A value's change button shows in one row at a time: the row pointed at while the pointer was used
+   last, or else the row with focus, which stays marked while the pointer is off the rows' panel. It
+   also shows while its menu is open, and always where nothing can be pointed at. */
 .change {
   opacity: 0;
 }
 
-.row:is(:hover, :focus-within) .change,
-.panelTable tr:is(:hover, :focus-within) .change,
-.change:is(:focus-visible, [aria-expanded="true"]) {
+:root[data-pointing] :is(.row, .panelTable tr):hover .change,
+:is(.row, .panelTable tr):focus-within:not(
+    :root[data-pointing] :is([data-pencils], [role="dialog"]):hover *
+  )
+  .change,
+.change[aria-expanded="true"] {
   opacity: 1;
 }
 

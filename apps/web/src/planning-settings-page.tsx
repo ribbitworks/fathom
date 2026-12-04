@@ -51,6 +51,7 @@ import { fieldColumn } from "./grid-columns.tsx";
 import { withLiveFields } from "./live-records.ts";
 import { type Column, noOthers } from "./record-table.ts";
 import classes from "./planning-settings-page.module.css";
+import { pencilsArea } from "./side-panel.tsx";
 import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
 import { changeSetOf, useSaving } from "./saving.ts";
 import { settingsPageWidth } from "./settings-page.tsx";
@@ -396,6 +397,7 @@ export function PlanningSettingsPage({
         mt="md"
         maw={settingsPageWidth}
         className={classes.settings}
+        {...pencilsArea}
       >
         <div>
           <DraftMenu show={show} onShow={onShow} />
