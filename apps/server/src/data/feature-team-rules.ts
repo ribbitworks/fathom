@@ -14,8 +14,11 @@ import {
   seesHiringPlan,
 } from "@fathom/shared";
 import { type Recorded, tidy, same } from "./draft-records.ts";
+import { daysIn, membersOf } from "./feature-team-records.ts";
 import { currentOn, notStarted } from "./people-reads.ts";
 import { text } from "./reporting.ts";
+
+export { daysIn, membersOf } from "./feature-team-records.ts";
 
 const chooseFromPeople = "Choose members from People";
 
@@ -57,14 +60,6 @@ export const hasLeft = (member: Member | undefined): boolean =>
 // Whether a member is a person whose start date is still to come.
 export const notYetStarted = (member: Member | undefined): boolean =>
   member?.kind === "person" && !member.started;
-
-export const membersOf = (team: Recorded | undefined): string[] =>
-  Array.isArray(team?.members) ? team.members.map(String) : [];
-
-export const daysIn = (value: unknown): Record<string, string> =>
-  typeof value === "object" && value !== null
-    ? (value as Record<string, string>)
-    : {};
 
 // The fields holding those days.
 export const memberDayFields: ReadonlySet<string> = new Set([

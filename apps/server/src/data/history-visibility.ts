@@ -491,28 +491,6 @@ export const draftNamesUnseen = (
       ownersInDraft(change).some((id) => owners.has(id)),
   );
 
-// Whether a change to a team's members or lead changes no one the reader sees, once those hidden
-// from them are taken out of its old and new values.
-export function teamRowShowsNoOne(
-  row: StoredChange,
-  hidden: ReadonlySet<string>,
-): boolean {
-  if (
-    hidden.size === 0 ||
-    row.recordType !== "feature-team" ||
-    row.action !== "changed" ||
-    (row.field !== "members" && row.field !== "leadId")
-  ) {
-    return false;
-  }
-  const seenOf = (value: unknown) =>
-    (typeof value === "string" ? [value] : strings(value))
-      .filter((id) => !hidden.has(id))
-      .sort()
-      .join();
-  return seenOf(row.oldValue) === seenOf(row.newValue);
-}
-
 // The changes of some kinds an area the actor sees shows: those at a tier the actor sees, or to one
 // of some fields whatever their tier, and, for columns, those of the tables given.
 interface ShownChanges {

@@ -5,14 +5,13 @@
 
 import { describe, expect, it } from "vitest";
 import {
-  changeAsToday,
+  askedOfToday,
   datedPart,
   overDated,
   peopleDaysOf,
   withOwnDays,
 } from "./feature-team-later.ts";
 
-const today = "2027-01-15";
 const later = { cal: "2027-02-01" };
 
 describe("the days kept beside a change to a team", () => {
@@ -48,125 +47,6 @@ describe("the days kept beside a change to a team", () => {
     ["name", "name", { memberFrom: later }],
   ])("are none for its %s", (_, field, after) => {
     expect(peopleDaysOf(field, {}, after)).toEqual({});
-  });
-});
-
-describe("a change to a team as it stands today", () => {
-  const told = (
-    [oldValue, newValue]: readonly unknown[],
-    days: Partial<
-      NonNullable<Parameters<typeof changeAsToday>[0]["peopleDays"]>
-    >,
-    { field = "members", draft = false } = {},
-  ) =>
-    changeAsToday(
-      {
-        field,
-        oldValue,
-        newValue,
-        draft,
-        peopleDays: { old: {}, new: {}, ...days },
-      },
-      today,
-    );
-
-  it.each([
-    ["only adds someone later", ["ana"], ["ana", "cal"], { new: later }],
-    ["only removes someone later", ["ana", "cal"], ["ana"], { new: later }],
-    ["only takes a later join back", ["ana", "cal"], ["ana"], { old: later }],
-    ["adds a team whose members all join later", null, ["cal"], { new: later }],
-  ])("is none where it %s", (_, before, after, days) => {
-    expect(told([before, after], days)).toBeUndefined();
-  });
-
-  it.each([
-    [
-      "without someone joining later",
-      ["ana", "cal"],
-      ["ana", "ben", "cal"],
-      { old: later, new: later },
-      ["ana"],
-      ["ana", "ben"],
-    ],
-    [
-      "with someone leaving later",
-      ["ana"],
-      ["ana", "ben"],
-      { old: later, new: later },
-      ["ana", "cal"],
-      ["ana", "ben", "cal"],
-    ],
-    [
-      "as added with those joining today",
-      null,
-      ["ana", "cal"],
-      { new: later },
-      null,
-      ["ana"],
-    ],
-    [
-      "as removed with those there now",
-      ["ana", "cal"],
-      null,
-      { old: later },
-      ["ana"],
-      null,
-    ],
-  ])(
-    "is %s, and dates nobody",
-    (_, before, after, days, oldValue, newValue) => {
-      expect(told([before, after], days)).toMatchObject({
-        oldValue,
-        newValue,
-        peopleDays: null,
-      });
-    },
-  );
-
-  it("is as it was made once an approved day has come", () => {
-    const change = told([["ana"], ["ana", "cal"]], { new: { cal: today } });
-
-    expect(change).toMatchObject({ newValue: ["ana", "cal"] });
-  });
-
-  it("is none for a draft's day, which may yet move, though it has come", () => {
-    const days = { new: { cal: today } };
-
-    expect(
-      told([["ana"], ["ana", "cal"]], days, { draft: true }),
-    ).toBeUndefined();
-  });
-
-  it.each([
-    ["none for a lead from later", {}, undefined],
-    ["none while the lead stays as it is", { leadUntil: "ana" }, undefined],
-    [
-      "from the lead until then, for one chosen today in its place",
-      { old: later, new: {}, leadUntil: "dee" },
-      { oldValue: "dee", newValue: "cal" },
-    ],
-  ])("is %s", (_, days, change) => {
-    const lead = told(
-      ["ana", "cal"],
-      { new: later, ...days },
-      { field: "leadId", draft: true },
-    );
-
-    expect(lead).toEqual(
-      change === undefined ? undefined : expect.objectContaining(change),
-    );
-  });
-
-  it("is as it was made where it gives no days", () => {
-    const change = {
-      field: "members",
-      oldValue: [],
-      newValue: ["ana"],
-      draft: true,
-      peopleDays: null,
-    };
-
-    expect(changeAsToday(change, today)).toBe(change);
   });
 });
 
@@ -324,5 +204,76 @@ describe("a private change over those a published draft dates", () => {
     const change = { fields, startedFrom };
 
     expect(overDated(change, published, live)).toBe(change);
+  });
+});
+
+describe("what someone not told of people's days asks of a team", () => {
+  const live = { leadId: "ana", members: ["ana", "ben"] };
+  // Cal joins later, and Ben leaves and Dee leads later.
+  const team = {
+    leadId: "dee",
+    members: ["ana", "cal", "dee"],
+    memberFrom: { cal: "2027-02-01", ben: "2027-02-01" },
+    leadFrom: { dee: "2027-02-01" },
+  };
+
+  it.each([
+    ["adding who leaves later", { add: ["ben", "eve"] }, { add: ["eve"] }],
+    ["taking out who joins later", { remove: ["cal"] }, { remove: [] }],
+    ["choosing today's lead", { leadId: "ana" }, {}],
+  ])("leaves out %s, who is so today", (_, change, asked) => {
+    expect(askedOfToday(change, live, team)).toEqual(asked);
+  });
+
+  it.each([
+    ["adding who joins later", { add: ["cal"] }],
+    ["taking out who leaves later", { remove: ["ben"] }],
+    ["taking out someone no day is given to", { remove: ["ana"] }],
+    ["choosing another lead", { leadId: "ben" }],
+    ["renaming it", { name: "New" }],
+  ])("keeps %s", (_, change) => {
+    expect(askedOfToday(change, live, team)).toEqual(change);
+  });
+
+  it("keeps a lead chosen while no later one waits", () => {
+    const change = { leadId: "ana" };
+
+    expect(askedOfToday(change, live, { ...live, leadId: "ben" })).toEqual(
+      change,
+    );
+  });
+});
+
+describe("taking out someone who leads later, not told of it", () => {
+  const live = { leadId: "ana", members: ["ana", "dee"] };
+  const team = { ...live, leadId: "dee", leadFrom: { dee: "2027-02-01" } };
+
+  it.each([
+    ["leaves today's lead", live, ["dee"], { leadId: "ana" }],
+    [
+      "leaves none where there is none today",
+      { ...live, leadId: null },
+      ["dee"],
+      { leadId: null },
+    ],
+    [
+      "asks nothing of the lead where today's goes too",
+      live,
+      ["dee", "ana"],
+      {},
+    ],
+  ])("%s", (_, today, remove, lead) => {
+    expect(askedOfToday({ remove }, today, team)).toEqual({ remove, ...lead });
+  });
+
+  it("asks nothing where they also join later", () => {
+    const joining = {
+      ...team,
+      memberFrom: { dee: "2027-02-01" },
+    };
+
+    expect(
+      askedOfToday({ remove: ["dee"] }, { ...live, members: ["ana"] }, joining),
+    ).toEqual({ remove: [] });
   });
 });

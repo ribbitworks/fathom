@@ -4,8 +4,9 @@
 // people's days until the day comes. Part of the data access layer.
 
 import { type PeopleDays, privateChanges } from "@fathom/db";
+import type { FeatureTeamChange } from "@fathom/shared";
 import { and, eq, inArray, ne } from "drizzle-orm";
-import { type StoredChange, stableJson, type Transaction } from "./changes.ts";
+import type { Transaction } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
 import { readLiveTeams, readTeamDrafts } from "./feature-team-reads.ts";
 import { recordType } from "./feature-team-records.ts";
@@ -53,54 +54,6 @@ export function withOwnDays(
   return { ...team, memberFrom: daysKept(team.memberFrom, moves) ?? null };
 }
 
-type Told = Pick<
-  StoredChange,
-  "field" | "oldValue" | "newValue" | "peopleDays" | "draft"
->;
-
-// A change to a team as a reader who doesn't see people's days is told of it: as the team stands
-// today, so undefined while it changes nobody yet. A draft's days may still move or be dropped, so
-// those they are given to are told of only once approved, on the day.
-export function changeAsToday<Change extends Told>(
-  change: Change,
-  today: string,
-): Change | undefined {
-  const { field, oldValue, newValue, peopleDays } = change;
-  const untoldIn = (days: Record<string, string>) =>
-    Object.entries(days).flatMap(([personId, day]) =>
-      change.draft || day > today ? [personId] : [],
-    );
-  const untoldBefore = untoldIn(peopleDays?.old ?? {});
-  const untoldAfter = untoldIn(peopleDays?.new ?? {});
-  if (untoldBefore.length + untoldAfter.length === 0) return change;
-  if (field === "leadId") {
-    const leadUntil = peopleDays?.leadUntil;
-    const before = untoldBefore.length > 0 ? leadUntil : oldValue;
-    const after = untoldAfter.length > 0 ? leadUntil : newValue;
-    return leadUntil === undefined || before === after
-      ? undefined
-      : { ...change, oldValue: before, newValue: after, peopleDays: null };
-  }
-  const asToday = (members: unknown, untold: readonly string[]) => {
-    const drafted = membersOf({ members });
-    return [
-      ...drafted.filter((one) => !untold.includes(one)),
-      ...untold.filter((one) => !drafted.includes(one)),
-    ].sort();
-  };
-  const before = asToday(oldValue, untoldBefore);
-  const after = asToday(newValue, untoldAfter);
-  return stableJson(before) === stableJson(after)
-    ? undefined
-    : {
-        ...change,
-        oldValue: oldValue === null ? null : before,
-        newValue: newValue === null ? null : after,
-        // Told as it stands today, it dates nobody.
-        peopleDays: null,
-      };
-}
-
 // The live team with only what its draft gives people from a day of their own, which is what a
 // discard by someone who isn't told of them leaves.
 export function datedPart(live: Recorded, team: Recorded): Recorded {
@@ -131,6 +84,37 @@ export function datedPart(live: Recorded, team: Recorded): Recorded {
           leadFrom: daysKept(team.memberFrom, (one) => one === leadId),
         }),
     ...(datesLead ? { leadId: team.leadId, leadFrom: team.leadFrom } : {}),
+  };
+}
+
+// A change to a team by someone who isn't told of people's days, without what it asks of anyone the
+// draft moves later, or of a later lead, that is already so today.
+export function askedOfToday(
+  change: FeatureTeamChange,
+  live: Recorded | undefined,
+  team: Recorded | undefined,
+): FeatureTeamChange {
+  const dated = daysIn(team?.memberFrom);
+  const isLater = (memberId: string) => Object.hasOwn(dated, memberId);
+  const isMember = (memberId: string) => membersOf(live).includes(memberId);
+  const { add, remove, leadId, ...rest } = change;
+  const takenOut = remove?.filter((one) => !isLater(one) || isMember(one));
+  const leadsToday = text(live?.leadId);
+  const isLeadLater = Object.keys(daysIn(team?.leadFrom)).length > 0;
+  const keepsLead = isLeadLater && leadId === leadsToday;
+  // Taking out a later lead leaves today's, unless they go too.
+  const takesOutLater =
+    isLeadLater &&
+    leadId === undefined &&
+    takenOut?.includes(String(team?.leadId)) === true &&
+    (leadsToday === null ||
+      (membersOf(team).includes(leadsToday) && !takenOut.includes(leadsToday)));
+  return {
+    ...rest,
+    ...(add && { add: add.filter((one) => !isLater(one) || !isMember(one)) }),
+    ...(takenOut && { remove: takenOut }),
+    ...(leadId === undefined || keepsLead ? {} : { leadId }),
+    ...(takesOutLater ? { leadId: leadsToday } : {}),
   };
 }
 

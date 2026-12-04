@@ -184,19 +184,29 @@ describe("undoing a change to a team", () => {
     expect((await teamSeen(id))?.draft).toBeUndefined();
   });
 
-  // Any answer that turned on the day would say something of it to someone who may not see it.
-  it.each(["2026-03-01", "2026-08-01", "2026-08-15"])(
-    "is refused to a proposer who doesn't see the days, putting back any day, %s",
-    async (day) => {
-      const member = await person({ startDate: "2026-01-01" });
-      const maker = await test.signedIn("feature-lead");
-      const id = await liveTeam();
-      await changed(id, { add: [member], from: day });
-      const removed = await changed(id, { remove: [member] }, maker);
+  it("is refused to a proposer who sees the days, putting back an earlier one they can't choose", async () => {
+    const member = await person({ startDate: "2026-01-01" });
+    const id = await liveTeam();
+    await changed(id, { add: [member], from: "2026-03-01" });
+    const removed = await changed(id, { remove: [member] }, datedProposer);
 
-      expect((await undo(removed, maker)).statusCode).toBe(403);
-    },
-  );
+    expect((await undo(removed, datedProposer)).statusCode).toBe(403);
+  });
+
+  // A refusal would say there was a day to someone who may not see it.
+  it("puts back any day for a proposer who doesn't see the days", async () => {
+    const member = await person({ startDate: "2026-01-01" });
+    const maker = await test.signedIn("feature-lead");
+    const id = await liveTeam();
+    await changed(id, { add: [member], from: "2026-03-01" });
+    const added = await changed(id, { add: [member] }, maker);
+
+    await ok(await undo(added, maker));
+
+    expect((await teamSeen(id))?.draft?.days).toEqual({
+      [member]: "2026-03-01",
+    });
+  });
 
   it("records the access history of people whose days it puts back", async () => {
     const member = await person();

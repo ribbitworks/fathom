@@ -59,7 +59,7 @@ import {
   nextTeamDraft,
 } from "./feature-team-rules.ts";
 import { heldChange } from "./feature-team-held-changes.ts";
-import { datedPart, peopleDaysOf } from "./feature-team-later.ts";
+import { askedOfToday, datedPart, peopleDaysOf } from "./feature-team-later.ts";
 import {
   draftHoldsNotStarted,
   featureTeamTier,
@@ -297,8 +297,13 @@ export async function updateFeatureTeam(
   asOf?: string,
 ): Promise<string | null> {
   return changingTeams(database, actor, asOf, async (transaction, today) => {
-    const change = leadJoiningToday(actor, asked);
     const now = await draftedTeam(transaction, actor, id, today);
+    const change = leadJoiningToday(
+      actor,
+      seesField(actor, "featureTeamDates")
+        ? asked
+        : askedOfToday(asked, now.before, now.team),
+    );
     const everyone = await readNamedIn(
       transaction,
       now,

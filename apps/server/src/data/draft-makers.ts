@@ -36,6 +36,7 @@ import { linkedPeopleOf } from "./column-types.ts";
 import type { Draft } from "./draft-records.ts";
 import { changesOnlyHidden, linkingTableOf } from "./linked-people.ts";
 import { hiddenReader } from "./listed-people.ts";
+import { teamFieldsTold } from "./feature-team-told.ts";
 import { closedByGone } from "./gone-sets.ts";
 import {
   madeInOrder,
@@ -117,8 +118,8 @@ export function makersOf(
   own: ReadonlySet<string>,
   viewer: { userId: string; approvesOwn: boolean },
   seen: (field: string, tier: Tier, recordId: string) => boolean,
-  // The changes linking only people the viewer doesn't see.
-  unseenLinks: ReadonlySet<number> = new Set(),
+  // The changes the viewer is told nothing of, such as one linking only people they don't see.
+  untold: ReadonlySet<number> = new Set(),
 ): Map<string, Maker> {
   const makers = new Map<string, Maker>();
   // Private changes are read only to pair the changes given up with them. Unpublished changes
@@ -137,7 +138,7 @@ export function makersOf(
       counts:
         row.counts &&
         (endsDraft(row, makerKinds) ||
-          (!unseenLinks.has(row.id) &&
+          (!untold.has(row.id) &&
             seen(row.field, storedTier(row.tier), row.recordId))),
     })),
     makerKinds,
@@ -340,15 +341,33 @@ export async function draftMakers(
         ),
       )
       .orderBy(...madeInOrder);
+    const told =
+      recordType === "feature-team"
+        ? await teamFieldsTold(reader, viewer, chunk)
+        : new Map<number, string | null>();
     for (const [recordId, maker] of makersOf(
-      rows,
+      rows.map((row) => {
+        const field = told.get(row.id);
+        return typeof field === "string"
+          ? { ...row, field, tier: "general" as const }
+          : row;
+      }),
       own,
       {
         userId: viewer.user.id,
         approvesOwn,
       },
       seen,
-      await changesLinkingUnseen(reader, viewer, recordType, chunk),
+      new Set([
+        ...(await changesLinkingUnseen(reader, viewer, recordType, chunk)),
+        // The viewer's own changes are never kept from them, so they can discard their draft.
+        ...rows
+          .filter(
+            ({ id, makerId }) =>
+              told.get(id) === null && makerId !== viewer.user.id,
+          )
+          .map(({ id }) => id),
+      ]),
     )) {
       makers.set(recordId, maker);
     }
