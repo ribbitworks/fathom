@@ -3,7 +3,7 @@
 // Tests for plain text, as Fathom keeps names and a link's text.
 
 import { describe, expect, it } from "vitest";
-import { byName, capitalized, isPlainText } from "./text.ts";
+import { byName, capitalized, isPlainText, plainTextOf } from "./text.ts";
 
 describe("capitalized", () => {
   it("starts text with a capital letter, leaving the rest as it is", () => {
@@ -35,11 +35,20 @@ describe("isPlainText", () => {
     ["a control character", "a\u0007b"],
     ["a mark that turns text right to left", mark(0x202e)],
     ["an isolate mark", mark(0x2066)],
+    ["the Arabic letter mark", mark(0x061c)],
   ])("refuses text holding %s", (_, text) => {
     expect(isPlainText(text)).toBe(false);
   });
 
   it("accepts letters in any script, and emoji joined by format characters", () => {
     expect(isPlainText("Ávery Ōta 한국 👩‍💻")).toBe(true);
+  });
+});
+
+describe("plainTextOf", () => {
+  it("takes out every character plain text never holds, and keeps the rest", () => {
+    expect(plainTextOf(`${mark(0x202e)}\u0007${mark(0x061c)} 👩‍💻`)).toBe(
+      "abab 👩‍💻",
+    );
   });
 });

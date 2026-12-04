@@ -9,4 +9,4 @@ cd "$(dirname "$0")/.."
 # shellcheck source=scripts/lib.sh
 source scripts/lib.sh
 
-run_dev_account_command apps/server/src/create-account.ts "$@"
+run_dev_server_command apps/server/src/create-account.ts "$@"

@@ -8,15 +8,15 @@
 
 import { createDatabase, createPool, type Database } from "@fathom/db";
 import {
+  type CommandSettings,
+  commandSettings,
   createTestCertificate,
+  runCommand,
   startTestDatabase,
   type TestCertificate,
   type TestDatabase,
 } from "@fathom/test-utils";
 import { sql } from "drizzle-orm";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { type App, buildApp } from "./app.ts";
 import { createAccountCommand } from "./create-account.ts";
@@ -504,52 +504,23 @@ describe("creating accounts", () => {
 });
 
 describe("account command", () => {
-  let folder: string;
-  let environment: NodeJS.ProcessEnv;
+  let settings: CommandSettings;
 
   beforeAll(() => {
-    folder = mkdtempSync(join(tmpdir(), "fathom-account-command-"));
-    writeFileSync(join(folder, "password"), database.app.password);
-    writeFileSync(join(folder, "secret"), secret);
-    environment = {
-      FATHOM_PUBLIC_URL: publicUrl,
-      FATHOM_AUTH_SECRET_FILE: join(folder, "secret"),
-      FATHOM_DB_HOST: database.app.host,
-      FATHOM_DB_PORT: String(database.app.port),
-      FATHOM_DB_NAME: database.app.database,
-      FATHOM_DB_USER: database.app.user,
-      FATHOM_DB_PASSWORD_FILE: join(folder, "password"),
-    };
+    settings = commandSettings(database.app, secret);
   });
 
   afterAll(() => {
-    rmSync(folder, { recursive: true, force: true });
+    settings.remove();
   });
 
-  // Runs a command, returning its exit status and what it printed.
-  async function run(
-    command: (
-      args: string[],
-      environment: NodeJS.ProcessEnv,
-    ) => Promise<number>,
-    args: string[],
-  ) {
-    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
-    const error = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => undefined);
-    try {
-      const status = await command(args, environment);
-      return {
-        status,
-        printed: log.mock.calls.map((call) => String(call[0])),
-        errors: error.mock.calls.map((call) => String(call[0])),
-      };
-    } finally {
-      log.mockRestore();
-      error.mockRestore();
-    }
-  }
+  const run = (args: string[]) =>
+    runCommand(() =>
+      createAccountCommand(args, {
+        ...settings.environment,
+        FATHOM_PUBLIC_URL: publicUrl,
+      }),
+    );
 
   // The password a command printed.
   const printedPassword = (printed: string[]) =>
@@ -570,7 +541,7 @@ describe("account command", () => {
   }
 
   it("creates an account with a generated password, printed once, which must be changed", async () => {
-    const { status, printed } = await run(createAccountCommand, [
+    const { status, printed } = await run([
       "--name",
       "Fictional Planner",
       "--email",
@@ -593,7 +564,7 @@ describe("account command", () => {
   });
 
   it("gives the Team Member role when no role is named", async () => {
-    const { status, printed } = await run(createAccountCommand, [
+    const { status, printed } = await run([
       "--name",
       "Fictional Operator",
       "--email",
@@ -634,7 +605,7 @@ describe("account command", () => {
         /^error: The email address is not valid$/u,
       ],
     ] as const) {
-      const result = await run(createAccountCommand, [...args]);
+      const result = await run([...args]);
       expect(result.status).toBe(1);
       expect(result.errors).toEqual([expect.stringMatching(error)]);
     }
@@ -642,48 +613,27 @@ describe("account command", () => {
 });
 
 describe("administrator command", () => {
-  let folder: string;
-  let environment: NodeJS.ProcessEnv;
+  let settings: CommandSettings;
   // The command runs against a database of its own, which starts with no Administrator.
   let ownDatabase: TestDatabase;
 
   beforeAll(async () => {
     ownDatabase = await startTestDatabase();
-    folder = mkdtempSync(join(tmpdir(), "fathom-administrator-command-"));
-    writeFileSync(join(folder, "password"), ownDatabase.app.password);
-    writeFileSync(join(folder, "secret"), secret);
-    environment = {
-      FATHOM_PUBLIC_URL: publicUrl,
-      FATHOM_AUTH_SECRET_FILE: join(folder, "secret"),
-      FATHOM_DB_HOST: ownDatabase.app.host,
-      FATHOM_DB_PORT: String(ownDatabase.app.port),
-      FATHOM_DB_NAME: ownDatabase.app.database,
-      FATHOM_DB_USER: ownDatabase.app.user,
-      FATHOM_DB_PASSWORD_FILE: join(folder, "password"),
-    };
+    settings = commandSettings(ownDatabase.app, secret);
   });
 
   afterAll(async () => {
-    rmSync(folder, { recursive: true, force: true });
+    settings.remove();
     await ownDatabase.remove();
   });
 
-  async function run(args: string[]) {
-    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
-    const error = vi
-      .spyOn(console, "error")
-      .mockImplementation(() => undefined);
-    try {
-      return {
-        status: await createAdministratorCommand(args, environment),
-        printed: log.mock.calls.map((call) => String(call[0])),
-        errors: error.mock.calls.map((call) => String(call[0])),
-      };
-    } finally {
-      log.mockRestore();
-      error.mockRestore();
-    }
-  }
+  const run = (args: string[]) =>
+    runCommand(() =>
+      createAdministratorCommand(args, {
+        ...settings.environment,
+        FATHOM_PUBLIC_URL: publicUrl,
+      }),
+    );
 
   // Each account, with whether it must change its password and its role's key.
   function accounts() {

@@ -45,6 +45,8 @@ export {
   featureTeamMemberships,
   featureTeams,
   fieldValues,
+  fileParts,
+  files,
   fathomSchema,
   planningSettings,
   planningSettingsId,

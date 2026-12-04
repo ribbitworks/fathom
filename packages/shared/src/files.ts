@@ -1,0 +1,131 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// The rules for files a Files column holds: their limits, the types allowed, how a file's first bytes
+// must match its type, and how a name is tidied.
+
+import { plainTextOf } from "./text.ts";
+
+export const fileLimits = {
+  // The largest file, in bytes: 10 MB.
+  bytes: 10_485_760,
+  // The most files one cell holds.
+  perCell: 10,
+  nameLength: 200,
+  // The size of each stored piece of a file.
+  partBytes: 262_144,
+  // The room every file shares unless whoever runs Fathom sets another, in gigabytes.
+  storageGigabytes: 5,
+} as const;
+
+export const bytesInMegabyte = 1_048_576;
+
+export const bytesInGigabyte = 1024 * bytesInMegabyte;
+
+// The byte no text Fathom takes holds.
+const nullByte = 0;
+
+// The first bytes each type must start with, at an offset where the format puts them.
+interface Signature {
+  at: number;
+  bytes: readonly number[];
+}
+
+const ascii = (text: string): number[] =>
+  Array.from(new TextEncoder().encode(text));
+
+const zip: Signature[] = [{ at: 0, bytes: [0x50, 0x4b, 0x03, 0x04] }];
+
+// Each type a file may be, with the endings that name it and what its first bytes must hold. Text
+// types have no signature: they may be in any encoding, but never hold a null byte.
+export const fileTypes = {
+  png: {
+    endings: ["png"],
+    signature: [
+      { at: 0, bytes: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a] },
+    ],
+  },
+  jpeg: {
+    endings: ["jpg", "jpeg"],
+    signature: [{ at: 0, bytes: [0xff, 0xd8, 0xff] }],
+  },
+  gif: { endings: ["gif"], signature: [{ at: 0, bytes: ascii("GIF8") }] },
+  webp: {
+    endings: ["webp"],
+    signature: [
+      { at: 0, bytes: ascii("RIFF") },
+      { at: 8, bytes: ascii("WEBP") },
+    ],
+  },
+  pdf: { endings: ["pdf"], signature: [{ at: 0, bytes: ascii("%PDF-") }] },
+  txt: { endings: ["txt"], signature: undefined },
+  md: { endings: ["md"], signature: undefined },
+  csv: { endings: ["csv"], signature: undefined },
+  // Office files are zip files, which is all their first bytes say.
+  docx: { endings: ["docx"], signature: zip },
+  xlsx: { endings: ["xlsx"], signature: zip },
+  pptx: { endings: ["pptx"], signature: zip },
+} as const satisfies Record<
+  string,
+  { endings: readonly string[]; signature: readonly Signature[] | undefined }
+>;
+
+export type FileType = keyof typeof fileTypes;
+
+const typeEntries = Object.entries(fileTypes) as [
+  FileType,
+  (typeof fileTypes)[FileType],
+][];
+
+// The most first bytes any type's signature reads.
+export const signatureBytes = Math.max(
+  ...typeEntries.flatMap(([, { signature }]) =>
+    (signature ?? []).map(({ at, bytes }) => at + bytes.length),
+  ),
+);
+
+// The type a name's ending gives it, ignoring letter case, or undefined where none is allowed.
+export function typeOfName(name: string): FileType | undefined {
+  const dot = name.lastIndexOf(".");
+  if (dot < 0) return undefined;
+  const ending = name.slice(dot + 1).toLowerCase();
+  return typeEntries.find(([, { endings }]) =>
+    (endings as readonly string[]).includes(ending),
+  )?.[0];
+}
+
+// Whether a piece of a text file holds a byte no text does.
+const holdsNull = (bytes: Uint8Array): boolean => bytes.includes(nullByte);
+
+// Whether a file's first bytes are what its type says, given at least `signatureBytes` of them or
+// the whole file. A text file's first piece is checked for a null byte here, and each later piece
+// as it comes.
+export function startsAsType(type: FileType, first: Uint8Array): boolean {
+  // The type is always one of the fixed types.
+  // eslint-disable-next-line security/detect-object-injection
+  const { signature } = fileTypes[type];
+  if (signature === undefined) return !holdsNull(first);
+  return signature.every(({ at, bytes }) =>
+    bytes.every((byte, index) => first[at + index] === byte),
+  );
+}
+
+// Whether a piece of a file, as it arrives, fits its type: the first starts as its type says, and
+// no piece of a text file holds a null byte.
+export function pieceFitsType(
+  type: FileType,
+  piece: Uint8Array,
+  first: boolean,
+): boolean {
+  if (first) return startsAsType(type, piece);
+  // The type is always one of the fixed types.
+  // eslint-disable-next-line security/detect-object-injection
+  return fileTypes[type].signature !== undefined || !holdsNull(piece);
+}
+
+// A file's name as it is kept: without any folders, anything plain text never holds, or space at
+// either end, or undefined when nothing is left.
+export function tidyName(name: string): string | undefined {
+  const folders = Math.max(name.lastIndexOf("/"), name.lastIndexOf("\\"));
+  const tidied = plainTextOf(name.slice(folders + 1)).trim();
+  return tidied === "" ? undefined : tidied;
+}

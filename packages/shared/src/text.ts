@@ -4,9 +4,13 @@
 // change which way text runs, which could make what is shown beside it read as something else. Other
 // format characters, such as those joining emoji, are left alone.
 
-const notPlain = /[\p{Cc}\u200E\u200F\u202A-\u202E\u2066-\u2069]/u;
+// Global, so plainTextOf takes out every one; search and replace never keep its place between calls.
+const notPlain = /[\p{Cc}\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/gu;
 
-export const isPlainText = (text: string): boolean => !notPlain.test(text);
+export const isPlainText = (text: string): boolean => text.search(notPlain) < 0;
+
+// The text with every character plain text never holds taken out.
+export const plainTextOf = (text: string): string => text.replace(notPlain, "");
 
 // Text starting with a capital letter, as a sentence does.
 export const capitalized = (text: string): string =>

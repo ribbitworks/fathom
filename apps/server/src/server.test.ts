@@ -53,6 +53,7 @@ function configFor(port = 0): ServerConfig {
     webRoot: undefined,
     limits: productionLimits,
     logLevel: defaultLogLevel,
+    fileStorageBytes: 5_368_709_120,
     database: database.app,
   };
 }
@@ -257,6 +258,17 @@ describe("server", () => {
     await expect(
       Promise.all([server.close(), server.close()]),
     ).resolves.toBeDefined();
+  });
+
+  it("stops cleaning up files before it closes the database connections", async () => {
+    // Closed straight away, while the first clean-up is still running.
+    const logLines: string[] = [];
+    const server = await startServer(configFor(), {
+      write: (line) => logLines.push(line),
+    });
+    await server.close();
+    expect(logLines.join("")).not.toContain("Cleaning up files failed");
+    await expectApplicationSessions(0);
   });
 
   it("does not start with an invalid private key, names the settings to check, and closes its database connections", async () => {

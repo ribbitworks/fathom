@@ -18,6 +18,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { fathomSchema } from "./schema-core.ts";
+import { files } from "./schema-files.ts";
 import { lists, listItems } from "./schema-lists.ts";
 import { people, plannedHires } from "./schema-people.ts";
 import {
@@ -102,7 +103,7 @@ export const fields = fathomSchema.table(
     // it, names the table it links to.
     check(
       "fields_type_settings",
-      sql`((${table.linkedTable} IS NOT NULL) = (${table.type} = 'record')) AND (${table.linkedTable} IS NULL OR ${table.linkedTable} IN (${sql.raw(linkableTables.map((name) => `'${name}'`).join(", "))})) AND ((${table.type} = 'choice' AND ${table.listId} IS NOT NULL AND ${table.visibility} IS NULL) OR (${table.type} = 'record' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL) OR (${table.type} IN ('link', 'note', 'number', 'flag', 'text', 'date', 'duration', 'effort', 'calculated_date', 'calculated_duration') AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND NOT ${table.multiple}))`,
+      sql`((${table.linkedTable} IS NOT NULL) = (${table.type} = 'record')) AND (${table.linkedTable} IS NULL OR ${table.linkedTable} IN (${sql.raw(linkableTables.map((name) => `'${name}'`).join(", "))})) AND ((${table.type} = 'choice' AND ${table.listId} IS NOT NULL AND ${table.visibility} IS NULL) OR (${table.type} = 'record' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL) OR (${table.type} IN ('link', 'note', 'number', 'flag', 'text', 'date', 'duration', 'effort', 'calculated_date', 'calculated_duration') AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND NOT ${table.multiple}) OR (${table.type} = 'files' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND ${table.multiple}))`,
     ),
     // A Duration column, and only it, has a unit a bare number takes.
     check(
@@ -241,11 +242,15 @@ export const fieldValues = fathomSchema.table(
     }),
     // Markdown, as the server checks it; a note removed has no row.
     note: text("note"),
+    // A file the column holds, which can't be deleted while a value names it.
+    fileId: uuid("file_id").references(() => files.id, {
+      onDelete: "restrict",
+    }),
     ...valueColumns(),
   },
   (table) => {
     // The columns linking to other tables' records, each with the name its indexes take.
-    const links = linksOf(table).map(
+    const links = [...linksOf(table), table.fileId].map(
       (held) => [held.name.replace(/_id$/u, ""), held] as const,
     );
     // The kinds a column holds once for each record, each with the name its index takes.

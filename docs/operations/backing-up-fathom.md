@@ -17,7 +17,9 @@ How to make automated, encrypted backups of Fathom's database, keep them off the
 
 ## What a Backup Holds
 
-- **The database:** every account, record and history, and the list of migrations applied.
+- **The database:** every account, record and history, every file in a Files column, and the list of migrations applied.
+- **Its size:** files can make it up to `FATHOM_FILE_STORAGE_GB` larger, 5 GB unless set, so size the storage for that.
+- **Removed files:** a file removed from Fathom stays in the backups made before, for as long as they are kept, up to 8 weeks.
 - **Not the rest:** the secrets folder, the certificate and `.env`, whose master copies are kept elsewhere, as [Securing Your Environment](securing-your-environment.md#certificates-and-secrets) sets out.
 
 ## Who Holds the Key
@@ -311,7 +313,7 @@ Where the storage has no such rules, schedule a command on it that deletes the o
 - It holds accounts and access history.
 - Its access history and change history are no shorter than at the last test, since both can only grow.
 
-It prints how many rows each table has, then "The restore test passed". The machine needs enough free memory to hold the database.
+It prints how many rows each table has, then "The restore test passed". The machine needs enough free memory to hold the database, its files included, which once files fill their room is more than `FATHOM_FILE_STORAGE_GB`.
 
 With age or gpg, set up the key holder's machine once, as the host holds only the public key:
 

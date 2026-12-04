@@ -5,13 +5,7 @@
 // generates the password, which the command prints once, and its user changes it at first sign-in.
 // scripts/create-account.sh runs it in development.
 
-import {
-  createDatabase,
-  createPool,
-  type Database,
-  describeError,
-  loadDatabaseConfig,
-} from "@fathom/db";
+import type { Database } from "@fathom/db";
 import { roleSchema } from "@fathom/shared";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
@@ -19,29 +13,19 @@ import { loadAuthConfig } from "./config.ts";
 import { createAccountWithGeneratedPassword } from "./data/accounts.ts";
 import { type Auth, createAuth } from "./data/auth.ts";
 import { findStartingRole } from "./data/roles.ts";
+import { runDatabaseCommand } from "./database-command.ts";
 
 const usage = `Usage: create-account --name <name> --email <email address> [--role <role>]
 Roles: ${roleSchema.options.join(", ")}`;
 
-// Runs a command against Fathom's database, and returns a failing exit code after reporting what
-// went wrong.
-export async function runAccountCommand(
+// Runs an account command, which also needs sign-in's settings, against Fathom's database.
+export const runAccountCommand = (
   environment: NodeJS.ProcessEnv,
   work: (auth: Auth, database: Database) => Promise<void>,
-): Promise<number> {
-  let pool: ReturnType<typeof createPool> | undefined;
-  try {
-    pool = createPool(loadDatabaseConfig(environment));
-    const database = createDatabase(pool);
-    await work(createAuth(database, loadAuthConfig(environment)), database);
-    return 0;
-  } catch (error) {
-    console.error(`error: ${describeError(error)}`);
-    return 1;
-  } finally {
-    await pool?.end();
-  }
-}
+): Promise<number> =>
+  runDatabaseCommand(environment, (database) =>
+    work(createAuth(database, loadAuthConfig(environment)), database),
+  );
 
 // Prints a generated password, which is shown nowhere else.
 export function printPassword(password: string): void {
