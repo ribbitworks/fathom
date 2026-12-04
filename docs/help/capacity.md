@@ -176,7 +176,7 @@ You're done when the cell shows its value from before the change.
 
 ### In Allocations
 
-- **A line in a cell** names a feature or an activity, after a small square in its feature team's colour, and the share of the month it takes, such as **50%**. Point at the name to see all of it, with an activity's project or release, such as **General (Crane Control)**.
+- **A line in a cell** names a feature or an activity, after a small square in its own colour, or else its feature team's, and the share of the month it takes, such as **50%**. Point at the name to see all of it, with an activity's project or release, such as **General (Crane Control)**.
 - **Over**, in red, ends a month whose allocations add up to more than 100%, with how much more at the right, such as **+25%**. **Under**, in red, ends one under 100%, with how much less, such as **−90%**.
 - **Not allocated**, in red, ends a month with nothing allocated. A month at exactly 100% has no last line.
 - **Over**, **Under** and **Not allocated** show from the current month on, and features and activities whose status means Possible don't count. Point at **Over** or **Under** to see the month's total.

@@ -37,6 +37,16 @@ describe("a feature's colour", () => {
     expect((await readPlan(planner.cookie)).canColourFeatures).toBe(false);
   });
 
+  it("is not offered to one who changes feature teams but doesn't see features", async () => {
+    const unseeing = await test.signedIn("feature-lead");
+    await test.holdOnly(unseeing.id, [
+      "plan:view",
+      "people:view",
+      "feature-teams:edit",
+    ]);
+    expect((await readPlan(unseeing.cookie)).canColourFeatures).toBe(false);
+  });
+
   it("is set and taken away at once, with no draft, showing none of its team's", async () => {
     const feature = await liveFeature();
     await test.connection
@@ -74,7 +84,7 @@ describe("a feature's colour", () => {
     const response = await colour(feature.id, "grape");
     expect(response.statusCode).toBe(404);
     expect(errorOf(response)).toBe(
-      "This feature is not approved yet, so it cannot have a colour",
+      "Only an approved feature can have a colour",
     );
   });
 

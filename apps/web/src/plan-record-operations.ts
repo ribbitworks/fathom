@@ -139,7 +139,7 @@ export const planningRequest = (
   featureTeamId,
   description,
   note,
-  // A colour is no draft: it is set on its own, once the record is approved.
+  // The tables choose no colour; a change ignores this, and a record added here has none.
   colour: null,
   ...columnValuesChanged(change),
 });

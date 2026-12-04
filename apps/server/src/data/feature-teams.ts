@@ -11,7 +11,6 @@ import {
   type PaletteColour,
   seesField,
 } from "@fathom/shared";
-import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { type Actor, requireFieldEdit } from "../access.ts";
 import {
@@ -69,6 +68,7 @@ import {
 } from "./feature-team-sight.ts";
 import { refuseRemovingNamed } from "./records.ts";
 import { readToday } from "./settings.ts";
+import { setColourOf } from "./colours.ts";
 
 const noTeam = "There is no such feature team";
 
@@ -611,14 +611,11 @@ export async function setFeatureTeamColour(
   id: string,
   colour: PaletteColour | null,
 ): Promise<void> {
-  const changed = await database
-    .update(featureTeams)
-    .set({ colour })
-    .where(eq(featureTeams.id, id))
-    .returning({ id: featureTeams.id });
-  if (changed.length === 0) {
-    throw new NotFoundError(
-      "This feature team is not approved yet, so it cannot have a colour",
-    );
-  }
+  await setColourOf(
+    database,
+    { table: featureTeams, key: featureTeams.id },
+    id,
+    colour,
+    "This feature team is not approved yet, so it cannot have a colour",
+  );
 }

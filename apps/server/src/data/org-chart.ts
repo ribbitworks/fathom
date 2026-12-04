@@ -15,7 +15,6 @@ import {
   inForceOn,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
-import { NotFoundError } from "../errors.ts";
 import {
   type Actor,
   holdsAnyPermission,
@@ -40,6 +39,7 @@ import {
 } from "./reporting.ts";
 import { type KeyNumbers, keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { readToday } from "./settings.ts";
+import { setColourOf } from "./colours.ts";
 import { builtInTier, choiceLabels } from "./values.ts";
 
 export interface OrgChartRead extends OrgChart {
@@ -693,14 +693,11 @@ export async function setTeamColour(
   managerId: string,
   colour: PaletteColour | null,
 ): Promise<void> {
-  const changed = await database
-    .update(teams)
-    .set({ colour })
-    .where(eq(teams.managerId, managerId))
-    .returning({ managerId: teams.managerId });
-  if (changed.length === 0) {
-    throw new NotFoundError(
-      "This team has no name yet, so it cannot have a colour",
-    );
-  }
+  await setColourOf(
+    database,
+    { table: teams, key: teams.managerId },
+    managerId,
+    colour,
+    "This team has no name yet, so it cannot have a colour",
+  );
 }

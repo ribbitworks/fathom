@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The route setting a record's colour, which no draft changes, so it is saved at once and answers
-// with nothing. The data access layer checks the actor's permissions.
+// The route setting a record's colour. The data access layer checks the actor's permissions.
 
 import { colourChangeSchema, type PaletteColour } from "@fathom/shared";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";

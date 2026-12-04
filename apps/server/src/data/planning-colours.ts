@@ -1,14 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A feature's or an activity's own colour, which no draft changes, as a team's is not drafted. A
-// feature's is chosen by those who change feature teams, and an activity's by those who change
-// activities. Part of the data access layer.
+// A feature's or an activity's own colour. Part of the data access layer.
 
 import { activities, type Database, features } from "@fathom/db";
 import { knownColour, type PaletteColour } from "@fathom/shared";
-import { eq } from "drizzle-orm";
 import type { Actor } from "../access.ts";
-import { ForbiddenError, NotFoundError } from "../errors.ts";
+import { ForbiddenError } from "../errors.ts";
+import { setColourOf } from "./colours.ts";
 import { editsDraft, editsKind } from "./draft-editors.ts";
 import type { Recorded } from "./draft-records.ts";
 import {
@@ -21,7 +19,7 @@ import { featureKind } from "./release-kinds.ts";
 
 export type Coloured = "feature" | "activity";
 
-// Those who change feature teams choose the colours of the features they read.
+// Those who decide who builds what choose the colours of what is built.
 export const coloursFeatures = (actor: Actor): boolean =>
   editsDraft(actor, "feature-team") && readsKind(featureKind, actor);
 
@@ -30,7 +28,11 @@ const colourers: Readonly<Record<Coloured, (actor: Actor) => boolean>> = {
   activity: (actor) => editsKind(actor, "activity"),
 };
 
-const tables = { feature: features, activity: activities } as const;
+// Narrower than each kind's table, which the shared setter needs to know has a colour.
+const colourKeys = {
+  feature: { table: features, key: features.id },
+  activity: { table: activities, key: activities.id },
+} as const;
 
 // The colour a record is shown with: its row's once approved, or, while it is only drafted to be
 // added, the one its draft keeps beside its fields.
@@ -66,16 +68,12 @@ export async function setPlanningColour(
   // The type is always one of the two above.
   // eslint-disable-next-line security/detect-object-injection
   if (!colourers[type](actor)) throw new ForbiddenError();
-  // eslint-disable-next-line security/detect-object-injection
-  const table = tables[type];
-  const changed = await database
-    .update(table)
-    .set({ colour })
-    .where(eq(table.id, id))
-    .returning({ id: table.id });
-  if (changed.length === 0) {
-    throw new NotFoundError(
-      `This ${type} is not approved yet, so it cannot have a colour`,
-    );
-  }
+  await setColourOf(
+    database,
+    // eslint-disable-next-line security/detect-object-injection
+    colourKeys[type],
+    id,
+    colour,
+    `Only an approved ${type} can have a colour`,
+  );
 }

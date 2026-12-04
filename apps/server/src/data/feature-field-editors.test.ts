@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for who may change the fields of a feature that another kind's editors decide: which
-// customers it is for, and its feature team.
+// customers it is for, its feature team, and the colour it is given on adding it.
 
 import type { Permission, Role } from "@fathom/shared";
 import { defaultClasses, startingRoles, withImplied } from "@fathom/shared";
@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import type { Actor } from "../access.ts";
 import {
   changesCustomers,
+  colourNeedsTeamEditors,
   customersNeedPlan,
   featureTeamNeedsTeamEditors,
   refuseFeatureFieldChanges,
@@ -25,6 +26,10 @@ const planEditor = actor(["plan:view", "plan:edit"]);
 const featureEditor = actor(["features:view", "features:edit"]);
 const forCustomers = (...customerIds: string[]) => ({ customerIds });
 const forTeam = (featureTeamId: string | null) => ({ featureTeamId });
+const coloured = (colour: string) => ({ colour });
+const featureLead = actor(
+  withImplied(startingRoles["feature-lead"].permissions),
+);
 const productManager = actor(
   withImplied(startingRoles["product-manager"].permissions),
 );
@@ -134,6 +139,33 @@ describe("a feature's feature team", () => {
     ["kept", forTeam("a"), forTeam("a")],
     ["left empty on a new feature", undefined, forTeam(null)],
     ["left out of a removed feature", forTeam("a"), undefined],
+  ] as const)(
+    "may be %s by a role that edits features alone",
+    (_case, before, after) => {
+      expect(() => {
+        refuseFeatureFieldChanges(productManager, before, after);
+      }).not.toThrow();
+    },
+  );
+});
+
+describe("a colour given on adding a feature", () => {
+  it("may be given by a role that edits feature teams", () => {
+    expect(() => {
+      refuseFeatureFieldChanges(featureLead, undefined, coloured("teal"));
+    }).not.toThrow();
+  });
+
+  it("is refused to a role that edits features alone, saying why", () => {
+    expect(() => {
+      refuseFeatureFieldChanges(productManager, undefined, coloured("teal"));
+    }).toThrow(colourNeedsTeamEditors);
+  });
+
+  it.each([
+    ["kept through a change to the draft", coloured("teal"), coloured("teal")],
+    ["left out of a new feature", undefined, {}],
+    ["left out of a removed feature", coloured("teal"), undefined],
   ] as const)(
     "may be %s by a role that edits features alone",
     (_case, before, after) => {

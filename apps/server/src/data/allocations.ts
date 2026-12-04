@@ -345,7 +345,6 @@ export async function readAllocations(
         ? [...new Set(work.flatMap((one) => teamOf(one) ?? []))]
         : [];
       // Every feature and activity has a status, a choice of the feature statuses list, read above.
-      // Its colour is its own, else its team's.
       const planned = (one: Named) => ({
         id: one.id,
         meaning: meaningSchema.nullable().parse(meanings.get(statusOf(one))),
@@ -388,8 +387,7 @@ export async function readAllocations(
                 }),
           };
         }),
-        // A feature or activity the reader can't read is told by no team's colour either, nor its
-        // effort.
+        // A feature or activity the reader can't read is told by no colour either, nor its effort.
         features: work
           .filter(({ type }) => type === "feature")
           .map((one) => {

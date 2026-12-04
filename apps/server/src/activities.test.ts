@@ -621,7 +621,7 @@ describe("an activity's colour", () => {
     const response = await colour(activity.id, "teal");
     expect(response.statusCode).toBe(404);
     expect(errorOf(response)).toBe(
-      "This activity is not approved yet, so it cannot have a colour",
+      "Only an approved activity can have a colour",
     );
   });
 

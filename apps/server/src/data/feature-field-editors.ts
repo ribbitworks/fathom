@@ -32,8 +32,8 @@ const changesField =
 export const changesCustomers = changesField("customerIds", []);
 
 // Which customers a feature is for is the plan's call, as the projects and proposals that name it
-// are, and which team builds it, and the colour it is given on adding it, are feature teams'. Adding, changing, discarding and resubmitting are
-// all checked, since each can change a field.
+// are, and which team builds it, and the colour it is given on adding it, are feature teams'.
+// Adding, changing, discarding and resubmitting are all checked, since each can change a field.
 const guardedFields: readonly {
   changes: (
     before: Recorded | undefined,
