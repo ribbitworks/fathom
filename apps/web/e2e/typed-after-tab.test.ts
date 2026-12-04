@@ -49,6 +49,9 @@ test("keeps a day's digits in order when typed at a person's pace straight after
     made.push((added.body as { field: { id: string } }).field.id);
   }
   await page.reload();
+  // The new row, at the end, is drawn once the keyboard reaches it.
+  await page.getByRole("gridcell").first().click();
+  await page.keyboard.press("Control+End");
   await page.locator(`#cell-new-0-${String(made[0])}`).click();
 
   // When text is typed in the new row's text cell, then Tab, then a day, each at a person's pace
