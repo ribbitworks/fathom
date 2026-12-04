@@ -266,6 +266,29 @@ describe("taking out someone who leads later, not told of it", () => {
     expect(askedOfToday({ remove }, today, team)).toEqual({ remove, ...lead });
   });
 
+  it.each([
+    ["today's lead kept by name", { remove: ["dee"], leadId: "ana" }],
+    ["another lead chosen", { remove: ["dee"], leadId: "ben" }],
+    [
+      "today's lead both taken out and chosen",
+      { remove: ["ana"], leadId: "ana" },
+    ],
+  ])("keeps %s", (_, change) => {
+    expect(askedOfToday(change, live, team)).toEqual(change);
+  });
+
+  it("asks nothing of the lead where today's leaves later", () => {
+    const leaving = {
+      ...team,
+      members: ["dee"],
+      memberFrom: { ana: "2027-02-01" },
+    };
+
+    expect(askedOfToday({ remove: ["dee"] }, live, leaving)).toEqual({
+      remove: ["dee"],
+    });
+  });
+
   it("asks nothing where they also join later", () => {
     const joining = {
       ...team,

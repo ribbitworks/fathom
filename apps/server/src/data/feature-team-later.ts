@@ -101,14 +101,20 @@ export function askedOfToday(
   const takenOut = remove?.filter((one) => !isLater(one) || isMember(one));
   const leadsToday = text(live?.leadId);
   const isLeadLater = Object.keys(daysIn(team?.leadFrom)).length > 0;
-  const keepsLead = isLeadLater && leadId === leadsToday;
+  const takesOut = (one: unknown) => takenOut?.includes(String(one)) === true;
+  // Choosing today's lead asks something where either lead is taken out with it.
+  const keepsLead =
+    isLeadLater &&
+    leadId === leadsToday &&
+    !takesOut(leadsToday) &&
+    !takesOut(team?.leadId);
   // Taking out a later lead leaves today's, unless they go too.
   const takesOutLater =
     isLeadLater &&
     leadId === undefined &&
-    takenOut?.includes(String(team?.leadId)) === true &&
+    takesOut(team?.leadId) &&
     (leadsToday === null ||
-      (membersOf(team).includes(leadsToday) && !takenOut.includes(leadsToday)));
+      (membersOf(team).includes(leadsToday) && !takesOut(leadsToday)));
   return {
     ...rest,
     ...(add && { add: add.filter((one) => !isLater(one) || !isMember(one)) }),

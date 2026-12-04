@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What a reader who doesn't see people's days, or who hasn't started, is told of changes to feature
-// teams, and of who made those to their drafts. Part of the data access layer.
+// What a reader who doesn't see people's days, or people who haven't started, is told of changes to
+// feature teams, and of who made those to their drafts. Part of the data access layer.
 
 import { changes, type Reader } from "@fathom/db";
 import { seesEmployment, seesField } from "@fathom/shared";
@@ -135,7 +135,10 @@ export function fieldsTold(
       const were = namedIn(movedWith?.oldValue);
       const are = namedIn(movedWith?.newValue);
       const isBroughtToToday = seen.some(
-        (id) => !after.has(id) && were.includes(id) === are.includes(id),
+        (id) =>
+          // A lead's day is the one day given, so another's takes its place.
+          !(moved === "leadId" ? after.size > 0 : after.has(id)) &&
+          were.includes(id) === are.includes(id),
       );
       return !seesDays && isBroughtToToday ? [[change.id, moved]] : [];
     }),
