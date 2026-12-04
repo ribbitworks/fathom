@@ -9,7 +9,8 @@ import type { Permission } from "./access.ts";
 import { recordEditors } from "./drafts.ts";
 import type { ViewChoices } from "./views.ts";
 
-export const viewTableSchema = z.enum([
+// The tables with pages of their own in Fathom.
+export const fixedViewTableSchema = z.enum([
   "people",
   "features",
   "activities",
@@ -30,7 +31,35 @@ export const viewTableSchema = z.enum([
   "drafts",
 ]);
 
+export type FixedViewTable = z.infer<typeof fixedViewTableSchema>;
+
+// A private page's table, each with views of its own, named for the page's identifier.
+export const privateTableSchema = z
+  .templateLiteral(["private-", z.uuid()])
+  .refine((table) => table === table.toLowerCase());
+
+export type PrivateViewTable = z.infer<typeof privateTableSchema>;
+
+export const viewTableSchema = z.union([
+  fixedViewTableSchema,
+  privateTableSchema,
+]);
+
 export type ViewTable = z.infer<typeof viewTableSchema>;
+
+export const isPrivateTable = (table: string): table is PrivateViewTable =>
+  privateTableSchema.safeParse(table).success;
+
+// An identifier is the same page in either case, so its table is named in one.
+export const privateViewTable = (pageId: string): PrivateViewTable =>
+  `private-${pageId.toLowerCase()}`;
+
+export const isFixedTable = (table: ViewTable): table is FixedViewTable =>
+  fixedViewTableSchema.safeParse(table).success;
+
+// The private page a table is of, by its identifier.
+export const privatePageOfTable = (table: PrivateViewTable): string =>
+  table.slice("private-".length);
 
 // The ways a page shows its table: as a table, or as a timeline of the rows put on it, where the
 // table has dates; Features shows a board too.
@@ -99,7 +128,7 @@ export type DraftsTab = z.infer<typeof draftsTabSchema>;
 
 // Each table's choices, which a request must fit as a whole. A table whose page keeps no choices in
 // its view takes none.
-export const viewChoiceSchemas: Record<ViewTable, z.ZodType<ViewChoices>> = {
+const viewChoiceSchemas: Record<FixedViewTable, z.ZodType<ViewChoices>> = {
   people: noChoices,
   features: z
     .strictObject({
@@ -145,10 +174,16 @@ export const viewChoiceSchemas: Record<ViewTable, z.ZodType<ViewChoices>> = {
   drafts: z.strictObject({ tab: draftsTabSchema.optional() }),
 };
 
+// A table's choices; a private page keeps none.
+export const viewChoicesOf = (table: ViewTable): z.ZodType<ViewChoices> =>
+  // The table is always one of the fixed tables.
+  // eslint-disable-next-line security/detect-object-injection
+  isFixedTable(table) ? viewChoiceSchemas[table] : noChoices;
+
 // What shares a table's views, and changes or deletes others' shared ones, any one sufficing: what
 // edits the table's records, so the plan's tables follow its record editors. Lists are
 // configuration's; Drafts, which holds every area's drafts, takes Edit Configuration.
-const viewSharers: Record<ViewTable, readonly Permission[]> = {
+const viewSharers: Record<FixedViewTable, readonly Permission[]> = {
   people: ["people:edit"],
   features: recordEditors.feature,
   activities: recordEditors.activity,
@@ -169,10 +204,12 @@ const viewSharers: Record<ViewTable, readonly Permission[]> = {
   drafts: ["configuration:edit"],
 };
 
+// Nobody shares a private page's views, as nobody else reads the page.
 export const sharesViews = (
   table: ViewTable,
   permissions: readonly string[],
 ): boolean =>
+  isFixedTable(table) &&
   // The table is always one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
   viewSharers[table].some((sharer) => permissions.includes(sharer));

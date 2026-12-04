@@ -6,6 +6,7 @@ import { z } from "zod";
 import { type Permission, type Tier, tierSchema } from "./access.ts";
 import { columnTables } from "./column-tables.ts";
 import { classifiedFieldSchema, classNames } from "./data-classes.ts";
+import { privateTableSchema } from "./view-tables.ts";
 import { allOf } from "./words.ts";
 
 const fixedTables = ["accounts"] as const;
@@ -65,7 +66,7 @@ const keyLength = 100;
 // The columns exported, by key, which the server finds each one's class and name by itself, so an
 // entry in the access history says only what the server holds.
 export const exportRequestSchema = z.object({
-  table: exportedTableSchema,
+  table: z.union([exportedTableSchema, privateTableSchema]),
   // The classified details the rows hold apart from their columns, such as the hiring plan, which
   // planned hires' rows are.
   details: z

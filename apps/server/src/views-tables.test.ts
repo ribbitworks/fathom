@@ -9,7 +9,7 @@ import {
   roleSchema,
   viewPageOf,
   type ViewTable,
-  viewTableSchema,
+  fixedViewTableSchema,
 } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { generalReader, missingRecord, unique } from "./test-app.ts";
@@ -634,7 +634,7 @@ describe("every starting role on every view table", () => {
 
   it.each(
     roleSchema.options.flatMap((role) =>
-      viewTableSchema.options.map((table) => [role, table] as const),
+      fixedViewTableSchema.options.map((table) => [role, table] as const),
     ),
   )(
     "%s on %s reads, saves, shares, changes, and deletes only as its page and sharing allow",
@@ -655,9 +655,7 @@ describe("every starting role on every view table", () => {
       const remembered = await test.request(
         cookie,
         "PUT",
-        // The table is always one of the fixed tables.
-        // eslint-disable-next-line security/detect-object-injection
-        `/api/last-views/${viewPageOf[table]}`,
+        `/api/last-views/${viewPageOf(table)}`,
         { table, definition: {} },
       );
 

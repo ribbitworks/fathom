@@ -288,6 +288,5 @@ Designs agreed but not built yet:
 - **A page that can't load:** every page and part of one that can't load its data showing `LoadProblem` ([issue #194](https://github.com/ribbitworks/fathom/issues/194)).
 - **[Private pages](pages/mine.md):** as the [private tables design](https://github.com/ribbitworks/fathom/issues/230) sets out, still to come:
   - New column, and editing a page's columns.
-  - Moving pages under Mine, and saved views per page.
+  - Moving pages under Mine.
   - Lookup columns, with Metrics breaking down by a lookup.
-  - Recording an export of a page holding Personal or Confidential columns in the access history.

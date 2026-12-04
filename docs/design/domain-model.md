@@ -290,7 +290,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
   - **On People:** planned hires have every field too, as [Planned Hires](#planned-hires) sets out.
   - **Changing:** its type is fixed once it is added. It can be made required only once every record has a value, and single-choice only once none has several. Its list cannot change while it has values.
 - **Column order:** A table's own order of its columns, built-in and custom alike, which every view starts from. A view may hold an order of its own.
-- **Saved view:** A table's view saved under a name, with the table it belongs to, one of a fixed set, the user who saved it, and whether it is personal to them or shared.
+- **Saved view:** A table's view saved under a name, with the table it belongs to, one of a fixed set or a [private page's](#private-pages), the user who saved it, and whether it is personal to them or shared.
   - **What it holds:** the table's search, filters, sort, what its Draft menu shows, the columns its metrics break down by and the one they add up (or Nothing), kept with or without a breakdown, its grouping, the columns it hides, and its page's own choices, such as the schedule the Features Board shows.
   - **Name:** unique, ignoring letter case, among the table's shared views and among each user's personal views on it.
   - **Sensitivity:** that of the most sensitive column it filters, sorts, breaks down, adds up, or groups by, and of the data its grouping needs. A People view may also filter on drafts, which is General, since each user is sent only the drafts they may see.
@@ -379,6 +379,7 @@ erDiagram
 - **Saved at once:** making, renaming, moving and removing a page, adding, changing and removing its columns, and adding, changing and removing its rows and their values, save at once, with no drafts and no approval, since the data is one person's own. A column's type never changes, and its first column is never removed.
   - **Recorded:** every change is recorded in the change history with each field's class, a row's values each with its column's class.
   - **History and Undo:** the change history shows these changes to the page's maker alone, while their role may make private pages, removals included, and only the maker undoes them.
+- **Its views:** each page has saved views and a last view of its own, kept under its identifier, for its maker alone and never shared. Removing the page leaves them, unreachable, so undoing the removal brings them back.
 - **Order:** a maker's pages keep the order they move them into, a new one going last; a page's rows keep the order they were added in.
 
 ## Change and History Entities

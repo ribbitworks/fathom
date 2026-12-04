@@ -62,7 +62,7 @@ import {
   seesViewHistory,
   type ViewNow,
   viewsNow,
-} from "./views.ts";
+} from "./view-history.ts";
 import {
   type Facts,
   namesMembers,

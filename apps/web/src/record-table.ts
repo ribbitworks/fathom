@@ -9,7 +9,7 @@ import type {
   Asking,
   Choice,
   DecidedKind,
-  ExportedTable,
+  ExportRequest,
   Field,
   List,
   RecordKeyOf,
@@ -402,7 +402,7 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   // Confidential data as, and the classified details its rows hold apart from their columns, such
   // as the hiring plan, which planned hires' rows are. A table without it offers no export.
   exported?: {
-    recordedAs?: ExportedTable;
+    recordedAs?: ExportRequest["table"];
     held?: (rows: readonly Rec[], show: Show) => readonly HeldDetail[];
     // For a table whose columns' classes are fixed rather than set on Data classes, such as
     // Accounts': each column's class in the file, by key. Not the column's own class, which would

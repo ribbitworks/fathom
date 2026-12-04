@@ -3,7 +3,12 @@
 // The shared table's columns and records as the view and the Draft menu show them, and what the
 // user's role may do with each record.
 
-import { type DecidedKind, type Field, draftFilterKey } from "@fathom/shared";
+import {
+  type DecidedKind,
+  type Field,
+  draftFilterKey,
+  keyColumnKey,
+} from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import { Fragment, type ReactNode, useMemo } from "react";
 import {
@@ -18,7 +23,6 @@ import {
   inOrder,
   inViewUnits,
   keyColumn,
-  keyColumnKey,
   shown,
 } from "./grid-columns.tsx";
 import {

@@ -3,7 +3,12 @@
 // The routes of each person's views and own pages, and what they need, for the permission tests'
 // table of every route.
 
-import { firstTables, viewPageSchema, viewTableSchema } from "@fathom/shared";
+import {
+  firstTableOf,
+  type FixedViewTable,
+  fixedViewPageSchema,
+  fixedViewTableSchema,
+} from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import {
   allOf,
@@ -16,7 +21,7 @@ import {
 export const viewAndPageRoutes: Route[] = [
   // Each table's views need what opens its page. Sharing, and changing or deleting someone else's
   // view, also need what shares views on the table, as the views tests check.
-  ...viewTableSchema.options.flatMap((table): Route[] => {
+  ...fixedViewTableSchema.options.flatMap((table): Route[] => {
     // The table is always one of the fixed tables.
     // eslint-disable-next-line security/detect-object-injection
     const needs = viewTableNeeds[table];
@@ -123,10 +128,8 @@ export const viewAndPageRoutes: Route[] = [
     needs: signedIn,
   },
   // Keeping a page's last view needs what opens its tables, each of a page's tables opening alike.
-  ...viewPageSchema.options.flatMap((page): Route[] => {
-    // The page is always one of the fixed pages.
-    // eslint-disable-next-line security/detect-object-injection
-    const table = firstTables[page];
+  ...fixedViewPageSchema.options.flatMap((page): Route[] => {
+    const table = firstTableOf(page) as FixedViewTable;
     // The table is always one of the fixed tables.
     // eslint-disable-next-line security/detect-object-injection
     const needs = viewTableNeeds[table];

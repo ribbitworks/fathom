@@ -10,7 +10,6 @@ import {
   type ClassifiedTier,
   type Choice,
   type Tier,
-  type ExportedTable,
   type ExportRequest,
   type ExportRecorded,
   exportRecordedSchema,
@@ -21,6 +20,7 @@ import {
   notePlainText,
   type Show,
   typedNumber,
+  keyColumnKey,
 } from "@fathom/shared";
 import { sendJsonFor } from "./api.ts";
 import { lengthIn } from "./duration-cells.ts";
@@ -35,7 +35,6 @@ import {
   type TableColumn,
   valueOrStandIn,
 } from "./table-view.ts";
-import { keyColumnKey } from "./grid-columns.tsx";
 import { asText } from "./table-rows.ts";
 
 export type ExportFormat = "csv" | "tsv";
@@ -490,7 +489,7 @@ export async function recordExport(
 // What the server is told of an export: the table, each column's key and each classified detail the
 // rows hold, which it finds the classes and names by.
 export const exportRecordOf = (
-  table: ExportedTable,
+  table: ExportRequest["table"],
   columns: readonly Pick<ExportColumn<never>, "key">[],
   held: readonly Pick<HeldDetail, "field">[] = [],
 ): ExportRequest => ({
@@ -512,7 +511,7 @@ export const unrecordedExport = "This table's export can't be recorded";
 // Asks where to save an export holding Personal or Confidential data, then records it, then saves
 // it there, so an export is recorded only once a place is chosen, and a refusal writes nothing.
 export async function recordedAndSaved(
-  table: ExportedTable | undefined,
+  table: ExportRequest["table"] | undefined,
   columns: readonly Pick<ExportColumn<never>, "key">[],
   held: readonly Pick<HeldDetail, "field">[],
   file: ExportFile,

@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from "vitest";
 import { MantineProvider } from "@mantine/core";
 import { act, render, screen, within } from "@testing-library/react";
 import { choice } from "./lists.ts";
-import { startingEffortConversions } from "@fathom/shared";
+import { keyColumnKey, startingEffortConversions } from "@fathom/shared";
 import { effortColumnUnits } from "./effort.ts";
 import {
   breaksDown,
@@ -15,7 +15,6 @@ import {
   inOrder,
   inViewUnits,
   keyColumn,
-  keyColumnKey,
   liveContent,
   wordsColumn,
 } from "./grid-columns.tsx";

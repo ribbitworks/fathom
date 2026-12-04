@@ -3,39 +3,34 @@
 // Saved views of each table that keeps them, in the data access layer: reading those a user may
 // see, and saving, changing, sharing, and deleting them, each change in the change history.
 
-import {
-  changes,
-  type Database,
-  inChunks,
-  type Reader,
-  savedViews,
-} from "@fathom/db";
+import { type Database, type Reader, savedViews } from "@fathom/db";
 import {
   classesOfView,
   draftFilterKey,
+  isFixedTable,
+  keyColumnKey,
   type TableKeys,
   viewWith,
   inPlacesOf,
   type ListedView,
   opensWith,
+  privatePageOfTable,
   type SavedViewChange,
   type SavedViewRequest,
   seesBuiltInColumn,
-  seesClass,
   seesView,
   sharesViews,
   type Tier,
   type UnusableView,
-  viewChoiceSchemas,
+  viewChoicesOf,
   viewColumnKeys,
   viewGroupings,
   type ViewDefinition,
   viewDefinitionSchema,
   viewScopeSchema,
   type ViewTable,
-  viewTableSchema,
 } from "@fathom/shared";
-import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
+import { and, asc, eq, or, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { type Actor, mostSensitive } from "../access.ts";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../errors.ts";
@@ -47,21 +42,26 @@ import {
   type Saved,
   type Transaction,
 } from "./changes.ts";
-import { seesColumn } from "./column-types.ts";
-import { type ViewColumns, viewTables } from "./view-tables.ts";
+import { seesColumn, seesPrivateColumn } from "./column-types.ts";
+import { checkedPage } from "./private-page-reads.ts";
+import {
+  readViewColumns,
+  type ViewColumns,
+  viewRulesOf,
+} from "./view-tables.ts";
 
 const noView = "There is no such view";
 const duplicateView = "Another view has that name";
-const notYours =
+export const notYours =
   "Only the person who saved a view, or someone who may share views on its table, can change it";
-const notSharer =
+export const notSharer =
   "Only someone who may share views on its table can share a view they saved, or stop sharing it";
-const notSharedViewMaker =
+export const notSharedViewMaker =
   "Only someone who may share views on this table can save a shared view";
 const hiddenColumns = "Choose only columns this role can see";
 const unknownChoices = "Choose only what this page offers";
 
-type ViewRow = typeof savedViews.$inferSelect;
+export type ViewRow = typeof savedViews.$inferSelect;
 
 const viewFields = [
   "tableName",
@@ -77,7 +77,7 @@ export interface Table {
   columns: ViewColumns;
 }
 
-const rulesOf = (table: Table) => viewTables[table.name];
+const rulesOf = (table: Table) => viewRulesOf(table.name);
 
 // A table and its columns, with those the viewer sees in drafts too.
 export async function readTable(
@@ -85,20 +85,37 @@ export async function readTable(
   name: ViewTable,
   viewer: string,
 ): Promise<Table> {
-  // The table is always one of the fixed tables.
-  // eslint-disable-next-line security/detect-object-injection
-  return { name, columns: await viewTables[name].columns(reader, viewer) };
+  // The table asked for is always found.
+  return (await readTables(reader, [name], viewer)).get(name) as Table;
+}
+
+// The same for several tables at once, by name.
+export async function readTables(
+  reader: Reader,
+  names: readonly ViewTable[],
+  viewer: string,
+): Promise<Map<ViewTable, Table>> {
+  const columns = await readViewColumns(reader, names, viewer);
+  return new Map(
+    Array.from(columns, ([name, its]) => [name, { name, columns: its }]),
+  );
 }
 
 export const opensTable = (actor: Actor, name: ViewTable | undefined) =>
-  name !== undefined &&
-  // The table is always one of the fixed tables.
-  // eslint-disable-next-line security/detect-object-injection
-  opensWith(viewTables[name].opens, actor);
+  name !== undefined && opensWith(viewRulesOf(name).opens, actor);
 
-// A table's views are kept from those who don't open its page, as the page is.
-export function requireOpens(actor: Actor, name: ViewTable): void {
-  if (!opensTable(actor, name)) throw new ForbiddenError();
+// A table's views are kept from those who don't open its page, as the page is. For anyone but its
+// maker, a private page is not there.
+export async function requireOpens(
+  reader: Reader,
+  actor: Actor,
+  name: ViewTable,
+): Promise<void> {
+  if (!isFixedTable(name)) {
+    await checkedPage(reader, actor, privatePageOfTable(name), false);
+  } else if (!opensTable(actor, name)) {
+    throw new ForbiddenError();
+  }
 }
 
 // A view as stored, read back through the same checks as the page address.
@@ -107,7 +124,7 @@ function definitionOf(row: Pick<ViewRow, "definition">): ViewDefinition {
 }
 
 const knows = (table: Table, key: string) =>
-  table.columns.open || table.columns.classed.has(key);
+  table.columns.open || key === keyColumnKey || table.columns.classed.has(key);
 
 const groupingNeed = (table: Table, grouping: string) =>
   rulesOf(table).groupingNeeds?.get(grouping);
@@ -123,11 +140,16 @@ export const seesViewColumn = (actor: Actor, table: Table, key: string) => {
   return (
     column === undefined ||
     (seesBuiltInColumn(actor.permissions, key) &&
-      seesColumn(actor.permissions, {
-        tableName: column.table,
-        tier: column.tier,
-        linkedTable: column.linkedTable,
-      }))
+      (column.table === "private"
+        ? seesPrivateColumn(actor.permissions, {
+            tier: column.tier,
+            linkedTable: column.linkedTable,
+          })
+        : seesColumn(actor.permissions, {
+            tableName: column.table,
+            tier: column.tier,
+            linkedTable: column.linkedTable,
+          })))
   );
 };
 
@@ -142,7 +164,7 @@ export function seesGrouping(actor: Actor, table: Table, grouping: string) {
 
 // The classes a view's columns and groupings are kept in; a deleted column is ignored, as it is in
 // the page address.
-function usedTiers(
+export function usedTiers(
   actor: Actor,
   table: Table,
   definition: ViewDefinition,
@@ -186,14 +208,14 @@ function missingFor(
 const usable = (missing: UnusableView["missing"]) =>
   missing.columns.length === 0 && missing.groupings.length === 0;
 
-const sees = (actor: Actor, table: Table, definition: ViewDefinition) =>
+export const sees = (actor: Actor, table: Table, definition: ViewDefinition) =>
   usable(missingFor(actor, table, definition));
 
-const makesSharedViews = (actor: Actor, name: ViewTable) =>
+export const makesSharedViews = (actor: Actor, name: ViewTable) =>
   sharesViews(name, actor.permissions);
 
 // Whether the actor may rename, update, or delete a view.
-const mayChange = (
+export const mayChange = (
   actor: Actor,
   name: ViewTable,
   createdBy: string,
@@ -202,10 +224,10 @@ const mayChange = (
   createdBy === actor.user.id ||
   (scope === "shared" && makesSharedViews(actor, name));
 
-const mayShare = (actor: Actor, name: ViewTable, createdBy: string) =>
+export const mayShare = (actor: Actor, name: ViewTable, createdBy: string) =>
   createdBy === actor.user.id && makesSharedViews(actor, name);
 
-const isOthersPersonal = (
+export const isOthersPersonal = (
   actor: Actor,
   row: Pick<ViewRow, "createdBy" | "scope">,
 ) => row.scope === "personal" && row.createdBy !== actor.user.id;
@@ -298,7 +320,7 @@ export async function readViews(
   actor: Actor,
   name: ViewTable,
 ): Promise<ListedView[]> {
-  requireOpens(actor, name);
+  await requireOpens(reader, actor, name);
   const table = await readTable(reader, name, actor.user.id);
   const rows = await reader
     .select()
@@ -344,7 +366,7 @@ export function requireSeen(
   ) {
     throw new BadRequestError(hiddenColumns);
   }
-  const choices = viewChoiceSchemas[table.name];
+  const choices = viewChoicesOf(table.name);
   if (
     definition.choices !== undefined &&
     !choices.safeParse(definition.choices).success
@@ -382,7 +404,7 @@ export async function createView(
   name: ViewTable,
   request: SavedViewRequest,
 ): Promise<Saved<ListedView>> {
-  requireOpens(actor, name);
+  await requireOpens(database, actor, name);
   if (request.scope === "shared" && !makesSharedViews(actor, name)) {
     throw new ForbiddenError(notSharedViewMaker);
   }
@@ -417,7 +439,7 @@ async function lockView(
   name: ViewTable,
   id: string,
 ): Promise<{ row: ViewRow; table: Table; usable: boolean }> {
-  requireOpens(actor, name);
+  await requireOpens(transaction, actor, name);
   const [row] = await transaction
     .select()
     .from(savedViews)
@@ -559,213 +581,4 @@ export async function deleteView(
       ),
     );
   });
-}
-
-// A view's table and the most sensitive class it uses now, as it is and as a change set held it, so
-// undoing a change to a view on a column whose list has since become more sensitive needs that class.
-export interface ViewNow {
-  // Unknown for a view on a table Fathom no longer keeps views of, which nobody opens.
-  table: ViewTable | undefined;
-  tier: Tier;
-  // Whether the actor sees every column and grouping each definition it has had uses.
-  seen: boolean;
-}
-
-export async function viewNow(
-  transaction: Transaction,
-  actor: Actor,
-  id: string,
-  held: readonly unknown[],
-): Promise<ViewNow> {
-  // The view asked for is always found.
-  return (await viewsNow(transaction, actor, new Map([[id, held]]))).get(
-    id,
-  ) as ViewNow;
-}
-
-// The same for several views at once, by identifier, as the change history needs. A view's table
-// never changes, so a deleted view's is the one its history recorded.
-export async function viewsNow(
-  reader: Reader,
-  actor: Actor,
-  held: ReadonlyMap<string, readonly unknown[]>,
-): Promise<Map<string, ViewNow>> {
-  const ids = [...held.keys()];
-  const current = new Map<string, Pick<ViewRow, "tableName" | "definition">>();
-  for (const chunk of inChunks(ids)) {
-    const rows = await reader
-      .select({
-        id: savedViews.id,
-        tableName: savedViews.tableName,
-        definition: savedViews.definition,
-      })
-      .from(savedViews)
-      .where(inArray(savedViews.id, chunk));
-    for (const row of rows) current.set(row.id, row);
-    const recorded = await reader
-      .select({
-        recordId: changes.recordId,
-        value: sql<unknown>`coalesce(${changes.newValue}, ${changes.oldValue})`,
-      })
-      .from(changes)
-      .where(
-        and(
-          eq(changes.recordType, "saved-view"),
-          eq(changes.field, "tableName"),
-          inArray(changes.recordId, chunk),
-        ),
-      );
-    for (const { recordId, value } of recorded) {
-      if (!current.has(recordId)) {
-        current.set(recordId, { tableName: String(value), definition: null });
-      }
-    }
-  }
-  const tables = new Map<ViewTable, Table>();
-  const result = new Map<string, ViewNow>();
-  for (const [id, definitions] of held) {
-    const known = viewTableSchema.safeParse(current.get(id)?.tableName);
-    if (!known.success) {
-      result.set(id, { table: undefined, tier: "confidential", seen: false });
-      continue;
-    }
-    const name = known.data;
-    const table =
-      tables.get(name) ?? (await readTable(reader, name, actor.user.id));
-    tables.set(name, table);
-    const read = [current.get(id)?.definition, ...definitions].flatMap(
-      (definition) => viewDefinitionSchema.safeParse(definition).data ?? [],
-    );
-    result.set(id, {
-      table: name,
-      tier: mostSensitive(
-        read.flatMap((definition) => usedTiers(actor, table, definition)),
-      ),
-      seen: read.every((definition) => sees(actor, table, definition)),
-    });
-  }
-  return result;
-}
-
-// Whether the actor sees a change to a view: they open its page, see every class it has used, and
-// see every column it has used, such as one linking to another table.
-export const seesViewHistory = (
-  actor: Actor,
-  view: ViewNow,
-  tiers: readonly Tier[],
-) =>
-  opensTable(actor, view.table) &&
-  view.seen &&
-  tiers.every((tier) => seesClass(actor.permissions, tier));
-
-// Whether the actor opens any table's views, so the change history looks for changes to them.
-export const opensAnyViews = (actor: Actor) =>
-  viewTableSchema.options.some((name) => opensTable(actor, name));
-
-interface ViewHistory {
-  createdBy: unknown;
-  opening: unknown;
-  scopes: { from: number; scope: unknown }[];
-}
-
-const scopeAt = (view: ViewHistory, id: number) =>
-  view.scopes.reduce(
-    (scope, change) => (change.from <= id ? change.scope : scope),
-    view.opening,
-  );
-
-// Whether each change to the views given is kept from the actor: every change to another user's
-// view that is personal now, as the history last recorded it, which it still holds once the view is
-// deleted, and those made while a view now shared was personal, so sharing a view shows nothing of
-// its private past. A name changed in the same request as sharing is recorded before the scope, so
-// its old name stays kept too.
-export async function readKeptViewChanges(
-  reader: Reader,
-  actor: Actor,
-  ids: readonly string[],
-): Promise<(change: { id: number; recordId: string }) => boolean> {
-  const views = new Map<string, ViewHistory>(
-    ids.map((id) => [id, { createdBy: undefined, opening: null, scopes: [] }]),
-  );
-  for (const chunk of inChunks([...ids])) {
-    const rows = await reader
-      .select({
-        id: changes.id,
-        recordId: changes.recordId,
-        field: changes.field,
-        oldValue: changes.oldValue,
-        newValue: changes.newValue,
-      })
-      .from(changes)
-      .where(
-        and(
-          eq(changes.recordType, "saved-view"),
-          inArray(changes.field, ["scope", "createdBy"]),
-          inArray(changes.recordId, chunk),
-        ),
-      )
-      // Saved views are never drafted, so never copied as a record goes, and are made in the order
-      // their changes are saved, which scopeAt compares by.
-      .orderBy(asc(changes.id));
-    for (const { id, recordId, field, oldValue, newValue } of rows) {
-      // Every view asked for has its entry, made just above.
-      const view = views.get(recordId) as ViewHistory;
-      const value = newValue ?? oldValue;
-      if (field === "createdBy") {
-        view.createdBy = value;
-      } else {
-        view.opening ??= oldValue ?? newValue;
-        view.scopes.push({ from: id, scope: value });
-      }
-    }
-  }
-  return ({ id, recordId }) => {
-    const view = views.get(recordId) as ViewHistory;
-    return (
-      view.createdBy !== actor.user.id &&
-      (scopeAt(view, Number.POSITIVE_INFINITY) === "personal" ||
-        scopeAt(view, id) === "personal")
-    );
-  };
-}
-
-// Refuses to undo a change to a view unless the actor still opens its page and may change it: they
-// made it, or it is shared and they may share views on its table. A view the undo puts back is
-// checked against who made it and how it was kept. Undoing also needs what the undo does to the
-// view's scope: sharing it or taking it back as for doing so directly, and putting back a deleted
-// shared view as for saving one.
-export async function requireViewUndo(
-  transaction: Transaction,
-  actor: Actor,
-  id: string,
-  name: ViewTable | undefined,
-  old: ReadonlyMap<string, unknown>,
-): Promise<void> {
-  if (name === undefined || !opensTable(actor, name)) {
-    throw new ForbiddenError();
-  }
-  const [row] = await transaction
-    .select({ createdBy: savedViews.createdBy, scope: savedViews.scope })
-    .from(savedViews)
-    .where(eq(savedViews.id, id));
-  // A view its maker has since taken back: the undo is refused as changed since.
-  if (row !== undefined && isOthersPersonal(actor, row)) return;
-  const createdBy = row?.createdBy ?? old.get("createdBy");
-  if (
-    typeof createdBy !== "string" ||
-    !mayChange(actor, name, createdBy, String(row?.scope ?? old.get("scope")))
-  ) {
-    throw new ForbiddenError(notYours);
-  }
-  const scopeBack = old.get("scope");
-  if (row === undefined) {
-    if (scopeBack === "shared" && !makesSharedViews(actor, name)) {
-      throw new ForbiddenError(notSharedViewMaker);
-    }
-  } else if (
-    typeof scopeBack === "string" &&
-    !mayShare(actor, name, createdBy)
-  ) {
-    throw new ForbiddenError(notSharer);
-  }
 }

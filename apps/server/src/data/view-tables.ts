@@ -9,12 +9,22 @@ import {
   capacityModeNeeds,
   type ClassifiedView,
   type ColumnTable,
+  type FixedViewTable,
+  isFixedTable,
+  isPrivateTable,
   type PageNeeds,
   pageNeeds,
+  privatePageOfTable,
   type ViewTable,
 } from "@fathom/shared";
 import { columnsWithAdded } from "./added-columns.ts";
-import { type ClassedColumn, columnClasses, readColumns } from "./values.ts";
+import {
+  type ClassedColumn,
+  columnClasses,
+  type ColumnInfo,
+  readColumns,
+  readPagesColumns,
+} from "./values.ts";
 import {
   addedFields,
   columnTier,
@@ -100,7 +110,7 @@ const linkingTable = (
   }),
 });
 
-export const viewTables: Record<ViewTable, ViewTableRules> = {
+const viewTables: Record<FixedViewTable, ViewTableRules> = {
   people: {
     opens: pageNeeds.people,
     columns: async (reader, viewer) => ({
@@ -136,3 +146,45 @@ export const viewTables: Record<ViewTable, ViewTableRules> = {
   "data-classes": generalTable(pageNeeds["data-classes"]),
   drafts: generalTable(pageNeeds.drafts),
 };
+
+// A private page's views are its maker's own, and may use any of its columns their role sees.
+const privateRules = { opens: pageNeeds.mine };
+
+export const viewRulesOf = (
+  table: ViewTable,
+): Omit<ViewTableRules, "columns"> =>
+  // The table is always one of the fixed tables.
+  // eslint-disable-next-line security/detect-object-injection
+  isFixedTable(table) ? viewTables[table] : privateRules;
+
+// A private page's columns, of those read.
+const classedOn = (pageId: string, columns: readonly ColumnInfo[]) =>
+  new Map(
+    columns
+      .filter((column) => column.pageId === pageId)
+      .map(({ id, name, tier, linkedTable }): [string, ClassedColumn] => [
+        id,
+        { name, tier, table: "private", linkedTable },
+      ]),
+  );
+
+// The columns of each table given, with every private page's read at once.
+export async function readViewColumns(
+  reader: Reader,
+  names: readonly ViewTable[],
+  viewer: string,
+): Promise<Map<ViewTable, ViewColumns>> {
+  const tables = [...new Set(names)];
+  const pages = tables.filter(isPrivateTable).map(privatePageOfTable);
+  const columns =
+    pages.length === 0 ? [] : await readPagesColumns(reader, pages);
+  const read = tables.map(async (name): Promise<[ViewTable, ViewColumns]> => [
+    name,
+    isFixedTable(name)
+      ? // The table is always one of the fixed tables.
+        // eslint-disable-next-line security/detect-object-injection
+        await viewTables[name].columns(reader, viewer)
+      : { classed: classedOn(privatePageOfTable(name), columns), open: false },
+  ]);
+  return new Map(await Promise.all(read));
+}

@@ -5,7 +5,7 @@
 import type { List } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import { privateTable } from "./private-table.ts";
-import { followUps, nameField, row } from "./test-private-pages.ts";
+import { followUps, nameField, pageId, row } from "./test-private-pages.ts";
 
 const stages: List = {
   id: "stages",
@@ -24,6 +24,7 @@ const nothing = () => undefined;
 describe("a private page's table", () => {
   it("names each row by its first column, and gives a row its key once it has one", () => {
     const table = privateTable({
+      pageId,
       page: followUps([]),
       lists: [],
       onOpen: nothing,
@@ -38,12 +39,14 @@ describe("a private page's table", () => {
 
   it("names rows by its first column shown where the reader isn't shown the naming one", () => {
     const table = privateTable({
+      pageId,
       page: { ...followUps([]), firstFieldId: null },
       lists: [],
       onOpen: nothing,
     });
     expect(table.nameColumn).toBe(nameField);
     const empty = privateTable({
+      pageId,
       page: { ...followUps([]), firstFieldId: null, columns: [] },
       lists: [],
       onOpen: nothing,
@@ -54,6 +57,7 @@ describe("a private page's table", () => {
   it("groups its rows by each choice column", () => {
     const page = followUps([]);
     const table = privateTable({
+      pageId,
       page: {
         ...page,
         columns: [

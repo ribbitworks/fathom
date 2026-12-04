@@ -22,6 +22,7 @@ import {
   seesEmployment,
   seesHiringPlan,
   seesView,
+  privateViewTable,
   sharesViews,
   showSchema,
 } from "@fathom/shared";
@@ -197,7 +198,20 @@ const privatePageRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/mine/$pageId",
   validateSearch: viewModeAndRecordSearch,
-  beforeLoad: reaching("mine"),
+  beforeLoad: (match) => {
+    reaching("mine")(match);
+    // An address that names no page is not found, once its loader says so.
+    if (!z.uuid().safeParse(match.params.pageId).success) return;
+    openOnLastView(
+      match,
+      shownOn(
+        privateViewTable(match.params.pageId),
+        match.search,
+        [],
+        match.search.mode,
+      ),
+    );
+  },
   loader: async ({ context, params }) => {
     const missing = notFound();
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's way to say so

@@ -5,7 +5,7 @@
 // page shows.
 
 import {
-  firstTables,
+  firstTableOf,
   type LastView,
   type LastViewRequest,
   lastViewRequestSchema,
@@ -119,10 +119,8 @@ export function lastViewAddress(
   if (last === undefined || !namesNoView(shown) || isKept(shown, last)) {
     return undefined;
   }
-  const page = viewPageOf[shown.table];
-  // The page is always one of the fixed pages.
-  // eslint-disable-next-line security/detect-object-injection
-  const onFirstTab = shown.table === firstTables[page];
+  const page = viewPageOf(shown.table);
+  const onFirstTab = shown.table === firstTableOf(page);
   if (last.table !== shown.table && (!onFirstTab || namesItem)) {
     return undefined;
   }
@@ -141,7 +139,7 @@ export function lastViewAddress(
 // Keeps the view a page shows as its last view, once the views kept have been read, naming only what
 // its table has, for a page that says, such as a column removed since.
 export function useLastView(shown: Shown, keys?: TableKeys): void {
-  const page = viewPageOf[shown.table];
+  const page = viewPageOf(shown.table);
   const queryClient = useQueryClient();
   const { isFetched } = useQuery(lastViewsQuery);
   // Read from the cache, since reading more of the query than isFetched would draw the page again as
@@ -156,9 +154,7 @@ export function useLastView(shown: Shown, keys?: TableKeys): void {
     isKept(shown, stored) ||
     (stored === undefined &&
       namesNoView(shown) &&
-      // The page is always one of the fixed pages.
-      // eslint-disable-next-line security/detect-object-injection
-      shown.table === firstTables[page]);
+      shown.table === firstTableOf(page));
   const key = JSON.stringify(requestFor(shown, keys));
   // The view waiting to be kept, kept at once if the page is left first.
   const pending = useRef<() => void>(undefined);

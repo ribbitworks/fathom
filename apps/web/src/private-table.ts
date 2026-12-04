@@ -3,13 +3,14 @@
 // A private page's table, on the shared table: its rows, saved at once with no drafts, in the
 // page's own columns, the first of which names each row.
 
-import type {
-  Field,
-  List,
-  PrivateColumn,
-  PrivatePage,
-  PrivateRow,
-  RecordKeyOf,
+import {
+  type Field,
+  type List,
+  type PrivateColumn,
+  type PrivatePage,
+  type PrivateRow,
+  type RecordKeyOf,
+  privateViewTable,
 } from "@fathom/shared";
 import {
   addedColumn,
@@ -50,11 +51,13 @@ const rowKeyOf = (row: PrivateRecord): RecordKeyOf | undefined =>
   row.key === null ? undefined : { kind: "row", code: row.key };
 
 export function privateTable({
+  pageId,
   page,
   lists,
   onOpen,
   ...sources
 }: {
+  pageId: string;
   page: Pick<PrivatePage, "name" | "columns" | "firstFieldId">;
   lists: readonly List[];
   onOpen: (row: PrivateRecord) => void;
@@ -83,7 +86,7 @@ export function privateTable({
     columnsFor: (): Column<PrivateRecord, CellChange>[] => columns,
     recordProblem: () => undefined,
     request: (changes) => cellRequest(changes),
-    exported: {},
+    exported: { recordedAs: privateViewTable(pageId) },
     keyOf: rowKeyOf,
     showDetails: onOpen,
     // Group by is offered only once a column has choices to group by.

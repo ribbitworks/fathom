@@ -4,10 +4,15 @@
 // page keeps in a view, which a request must fit as a whole; and for who shares each table's views.
 
 import { describe, expect, it } from "vitest";
+import { permissionSchema } from "./access.ts";
 import {
   sharesViews,
-  viewChoiceSchemas,
+  viewChoicesOf,
+  isPrivateTable,
+  privatePageOfTable,
+  privateViewTable,
   viewTableSchema,
+  fixedViewTableSchema,
 } from "./view-tables.ts";
 
 const stream = "6f1d6a52-0c1e-4a51-9b0f-1d2c3e4f5a6b";
@@ -15,7 +20,7 @@ const lead = "1b2c3d4e-5f60-4a71-8b92-a3b4c5d6e7f8";
 
 describe("Features' choices", () => {
   const fits = (choices: object) =>
-    viewChoiceSchemas.features.safeParse(choices).success;
+    viewChoicesOf("features").safeParse(choices).success;
 
   it("accepts the Board's stream, the card parts hidden and the customer filtered to", () => {
     expect(fits({ stream, hide: ["status", "size"], customer: lead })).toBe(
@@ -59,7 +64,7 @@ describe("Features' choices", () => {
 
 describe("the Org chart's choices", () => {
   const fits = (choices: object) =>
-    viewChoiceSchemas["org-chart"].safeParse(choices).success;
+    viewChoicesOf("org-chart").safeParse(choices).success;
 
   it("accepts feature teams, the levels shown and the team shown alone", () => {
     expect(fits({ teams: "feature", levels: "3", team: lead })).toBe(true);
@@ -84,7 +89,7 @@ describe("the Org chart's choices", () => {
 
 describe("the Drafts page's choices", () => {
   const fits = (choices: object) =>
-    viewChoiceSchemas.drafts.safeParse(choices).success;
+    viewChoicesOf("drafts").safeParse(choices).success;
 
   it.each(["decide", "unpublished", "all"])("keeps the %s tab", (tab) => {
     expect(fits({ tab })).toBe(true);
@@ -106,7 +111,7 @@ describe("the Drafts page's choices", () => {
 
 describe("Releases' choices", () => {
   const fits = (choices: object) =>
-    viewChoiceSchemas.releases.safeParse(choices).success;
+    viewChoicesOf("releases").safeParse(choices).success;
 
   it("accepts shipped releases shown, or nothing chosen", () => {
     expect([fits({ shipped: "shown" }), fits({})]).toEqual([true, true]);
@@ -122,7 +127,7 @@ describe("Releases' choices", () => {
 
 describe("Cycles' choices", () => {
   const fits = (choices: object) =>
-    viewChoiceSchemas.cycles.safeParse(choices).success;
+    viewChoicesOf("cycles").safeParse(choices).success;
 
   it("accepts past or later cycles shown, both, or nothing chosen", () => {
     expect([
@@ -144,7 +149,7 @@ describe("Cycles' choices", () => {
 
 describe("Allocations' choices", () => {
   const fits = (choices: object) =>
-    viewChoiceSchemas.capacity.safeParse(choices).success;
+    viewChoicesOf("capacity").safeParse(choices).success;
 
   it("accepts the rows over kept, those under, those with warnings, several, or nothing chosen", () => {
     expect([
@@ -176,16 +181,41 @@ const keepsChoices = new Set([
 ]);
 
 describe("the choices of tables whose pages keep none", () => {
-  it.each(viewTableSchema.options.filter((table) => !keepsChoices.has(table)))(
-    "refuses any choice on %s, and accepts none",
-    (table) => {
-      // The table is always one of the fixed tables.
-      // eslint-disable-next-line security/detect-object-injection
-      const choices = viewChoiceSchemas[table];
-      expect(choices.safeParse({}).success).toBe(true);
-      expect(choices.safeParse({ hide: ["status"] }).success).toBe(false);
-    },
-  );
+  it.each(
+    fixedViewTableSchema.options.filter((table) => !keepsChoices.has(table)),
+  )("refuses any choice on %s, and accepts none", (table) => {
+    const choices = viewChoicesOf(table);
+    expect(choices.safeParse({}).success).toBe(true);
+    expect(choices.safeParse({ hide: ["status"] }).success).toBe(false);
+  });
+});
+
+describe("a private page's table", () => {
+  const pageId = "20000000-0000-4000-8000-000000000001";
+  const table = privateViewTable(pageId);
+
+  it("is named for its page, which it gives back", () => {
+    expect(viewTableSchema.safeParse(table).success).toBe(true);
+    expect(viewTableSchema.safeParse("private-page").success).toBe(false);
+    expect(privatePageOfTable(table)).toBe(pageId);
+  });
+
+  it("is named in lower case alone, whichever case its page is given in", () => {
+    const lower = "abcdef00-0000-4000-8000-000000000001";
+    const upper = lower.toUpperCase();
+    expect(privateViewTable(upper)).toBe(privateViewTable(lower));
+    expect(viewTableSchema.safeParse(`private-${upper}`).success).toBe(false);
+  });
+
+  it("is told apart from Fathom's own tables", () => {
+    expect(isPrivateTable(table)).toBe(true);
+    expect(isPrivateTable("people")).toBe(false);
+  });
+
+  it("keeps no choices, and nobody shares its views", () => {
+    expect(viewChoicesOf(table).safeParse({ tab: "all" }).success).toBe(false);
+    expect(sharesViews(table, permissionSchema.options)).toBe(false);
+  });
 });
 
 describe("Sharing views", () => {
@@ -213,14 +243,14 @@ describe("Sharing views", () => {
 
   it("names a sharer for every table", () => {
     expect(Object.keys(sharers).sort()).toEqual(
-      [...viewTableSchema.options].sort(),
+      [...fixedViewTableSchema.options].sort(),
     );
   });
 
   it.each(Object.entries(sharers))(
     "shares %s's views with any of %j, which edit its records, alone",
     (table, own: readonly string[]) => {
-      const viewTable = viewTableSchema.parse(table);
+      const viewTable = fixedViewTableSchema.parse(table);
       for (const sharer of own) {
         expect(sharesViews(viewTable, [sharer])).toBe(true);
       }
