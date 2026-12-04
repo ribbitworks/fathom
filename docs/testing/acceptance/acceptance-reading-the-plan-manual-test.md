@@ -47,7 +47,7 @@ Run the test cases in order, in about 30 minutes, straight after [Columns and Pr
 
 ### READ-01: The Team Member Signs In for the First Time
 
-**Account:** Team Member, `bram.oakes@fathom.test`, changed from ADDED-12 in [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md); the first test case. The first step signs out the Engineering Director.
+**Account:** Team Member, `bram.oakes@fathom.test`, changed from ADDED-14 in [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md); the first test case. The first step signs out the Engineering Director.
 
 **Preconditions:** [Columns and Private Pages](acceptance-columns-and-private-pages-manual-test.md) run just before.
 

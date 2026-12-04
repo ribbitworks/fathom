@@ -16,7 +16,7 @@ Verifies what a team adds to the plan once it is built:
 - The Product Manager adds a column to Projects, Customers, Milestones, Releases and Schedules, each of a different type, and an activity to a project.
 - The Product Manager keeps a private page whose rows name people, and brings back a row removed from it.
 - The Product Manager reads the features on the Board, copies a feature's link and exports the features.
-- The Engineering Director approves the additions, without seeing the private page, and compares the work's effort with what is allocated to it.
+- The Engineering Director approves the additions, without seeing the private page, and compares the work's effort with what is allocated to it, then reads a person's timeline and goes to a job from the Overview.
 
 ## Test Environment
 
@@ -351,6 +351,42 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
   - **Expected:**
     - A heading reads `Fictional Tide Tables`, then "1 person" and "Effort 400 h".
     - **Allocated** and **Remaining** follow, each with its hours.
+  - **Notes:**
+
+### ADDED-13: A Person's Timeline Is Read
+
+**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as ADDED-12.
+
+**Preconditions:** ADDED-12 done.
+
+- [ ] `B3C7` Select the **People** page in the left-hand menu.
+  - **Expected:** The table lists the people.
+  - **Notes:**
+
+- [ ] `62DA` Select the details button at the right of the **Name** cell of `Cleo Marsh`.
+  - **Expected:** The side panel ends in a section headed **Timeline**.
+  - **Notes:**
+
+- [ ] `F41E` Select **Show timeline**.
+  - **Expected:**
+    - The timeline opens under the details, newest first.
+    - It lists the **Start** and each new manager.
+  - **Notes:**
+
+### ADDED-14: The Overview Leads to Each Job
+
+**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as ADDED-13.
+
+**Preconditions:** ADDED-13 done.
+
+- [ ] `9D05` Select the **Overview** page in the left-hand menu.
+  - **Expected:**
+    - The jobs are grouped under headings, among them **Plan**, **People** and **Capacity**.
+    - Each job has a link to its page, and one to **Help**.
+  - **Notes:**
+
+- [ ] `1EC8` Select **Org chart** under "Find Someone".
+  - **Expected:** The **Org chart** page opens.
   - **Notes:**
 
 **Afterwards:** Run [Reading the Plan](acceptance-reading-the-plan-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
