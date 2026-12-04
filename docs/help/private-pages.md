@@ -7,7 +7,7 @@ A private page is a table of your own, under **Mine** in the left-hand menu. You
 - **Who has them:** your role needs **Make private pages**. Without it, **Mine** isn't in the left-hand menu. If your role loses it, your pages are hidden until it comes back. See [Roles](roles.md).
 - **The violet ring:** a small violet ring before a page's name, in the left-hand menu and the page's heading, says the page is private.
 - **Columns:** each page has its own columns. The first one names each row, so every row needs a value in it.
-- **Columns are set once:** once you add a page, you can remove its columns, all but the first, but not add or change one. So choose them with care.
+- **A column's type is set once:** you can add, rename and remove columns whenever you like, but you can't change a column's type. The first column can't be removed.
 - **No drafts:** whatever you type is saved at once. Most other changes in Fathom are drafts, which wait for approval; see [Drafts](drafts.md). Nothing here does.
 - **Lists:** a **Choice from a list** column offers the choices of a list that already exists. If the list you need isn't there, ask whoever manages lists to make it. See [Lists](lists.md).
 - **Keys:** each row has a key, such as **#ROW-4X9T**, and **Copy link** in its menu. A link to a row opens its details, and only for you. See [Keys and links](keys-and-links.md).
@@ -64,6 +64,32 @@ You're done when the details show the row's values.
 The row is removed at once. A notification says so, with **Undo** to bring it back.
 
 You're done when the row is gone from the table.
+
+### Add a Column to a Page
+
+1. Select **New column**, at the right of the page's heading.
+1. Type the column's **Name**.
+1. Choose its **Type**.
+1. If you chose **Duration**, choose its **Unit**. A number typed alone is taken in it.
+1. If you chose **Choice from a list**, choose the **List**.
+1. To let a row hold more than one of the list's choices, tick **Several choices**.
+1. If you chose **Record**, choose its **Table**.
+1. To let a row name more than one record, tick **Several records**.
+1. If **Class** shows, choose the column's class. It shows only if your role can set classes. See [Data classes](data-classes.md).
+1. Select **Add column**.
+
+You're done when the column shows at the end of the table.
+
+### Change a Column
+
+1. Select the column's heading.
+1. Select **Edit column…**.
+1. Change its name or its other settings.
+1. Select **Save**.
+
+If your role can set classes, **Change class…** in the same menu changes the column's class. Cmd+Z or Ctrl+Z undoes it. A **Choice from a list** column takes its list's class.
+
+You're done when the table shows the change.
 
 ### Remove a Column
 

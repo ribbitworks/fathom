@@ -30,7 +30,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
   - **Drawn by:** `PageHeader` in `apps/web/src/page-header.tsx`. Its `beside` holds the switch, `ModeSwitch`, and its `tabs` the tabs, `HeadingTabs` with each tab's content in `HeadingTabPanel`, all in that file. Whether the tabs fit is measured by `useTabsOnOwnLine` in `apps/web/src/heading-fit.ts`, with each tab's actions given to `PageHeader` as `tabActions`, and their own line is in `apps/web/src/page-header.module.css`.
     - **The theme's height:** The heading's height is the theme's `--fathom-heading-height` in `apps/web/src/theme.ts`. Each page puts the gap after it.
   - **Example:** Table and Board beside the Features heading.
-- **A page's ⋯:** A page with actions of its own, such as a private page's Rename page… and Remove page…, has a ⋯ after the Export icon at the heading's right, read as Actions for and the page's name, drawn as a side panel's ⋯ is.
+- **A page's ⋯:** A page with actions of its own, such as a private page's Rename page… and Remove page…, has a ⋯ last at the heading's right, read as Actions for and the page's name, drawn as a side panel's ⋯ is.
   - **Removing the open page:** It opens the next page in the sidebar's section, or the one before if it was last, or the Overview if none is left, with focus on that page's heading. Undo puts the page back in its place and opens it again.
   - **Drawn by:** `PageMenu` in `apps/web/src/page-menu.tsx`, on `PanelMoreMenu` in `apps/web/src/panel-menu.tsx`, given to `PageHeader`'s `action`, with renaming and removing in `apps/web/src/mine-changes.tsx`.
   - **Example:** On a private page, select the ⋯ at the right of its heading.

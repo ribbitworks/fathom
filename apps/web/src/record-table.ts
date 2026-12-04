@@ -94,7 +94,7 @@ export interface RecordActions<Rec extends GridRecord, Change, Request> {
   // be decided, so never the user's own unpublished one.
   publishes?:
     ((record: Rec, draft: DraftOf<Rec>) => DraftSelection) | undefined;
-  // Absent where a table's columns can't be edited yet, as a private page's.
+  // Absent where a table's added columns can't be edited.
   editColumn?: ((field: Field) => void) | undefined;
   // Removes an added column, for a role that may: as a draft, or, on a table without drafts, once
   // asked; it calls removed once the column is gone from view, or kept once it's kept.

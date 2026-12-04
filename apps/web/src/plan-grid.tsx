@@ -10,6 +10,7 @@ import {
   columnRemover,
   type useColumnDialog,
 } from "./column-editing.tsx";
+import { tablePlace } from "./column-places.ts";
 import { MadeGrid, type MadeGridProps } from "./made-grid.tsx";
 import { newColumnId } from "./plan-page-heading.tsx";
 import type { PlanColumnTable } from "./plan-page-settings.ts";
@@ -56,7 +57,11 @@ export function PlanGrid<
             editColumn: (field) => {
               columnDialog.open({ kind: "edit", field });
             },
-            removeColumn: columnRemover(table, changes, withColumns),
+            removeColumn: columnRemover(
+              tablePlace(table),
+              changes,
+              withColumns,
+            ),
           }}
           fields={fields}
           order={order}
@@ -65,7 +70,7 @@ export function PlanGrid<
       </TableTips>
       <ColumnModal<ProjectPlan>
         state={columnDialog}
-        table={table}
+        place={tablePlace(table)}
         fields={fields}
         lists={listsToOffer ?? lists}
         saving={changes}

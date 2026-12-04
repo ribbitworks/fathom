@@ -10,6 +10,7 @@ import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "./api.ts";
 import { ColumnDialog } from "./column-dialog.tsx";
+import { tablePlace } from "./column-places.ts";
 import { ListDialog } from "./list-dialog.tsx";
 import {
   CycleLengthDialog,
@@ -131,7 +132,7 @@ describe("a refused Save puts focus in the field refused", () => {
   const columnDialog = () =>
     show(() => (
       <ColumnDialog
-        table="people"
+        place={tablePlace("people")}
         fields={[]}
         lists={[]}
         permissions={[]}

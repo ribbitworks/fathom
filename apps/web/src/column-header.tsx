@@ -28,7 +28,7 @@ import { Icon } from "./icons.tsx";
 import { draftOffer, offersDraft } from "./menu-offer.ts";
 import { shortcutsFor } from "./menu-shortcuts.ts";
 import { recordTableClasses } from "./page-styles.ts";
-import { CopyLinkItem } from "./record-key.tsx";
+import { CopyLinkItem, isSaved } from "./record-key.tsx";
 import type { Column, GridRecord } from "./record-table.ts";
 import { ResizeEdge } from "./resize-edge.tsx";
 import { AllTick } from "./row-ticks.tsx";
@@ -193,6 +193,10 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
   };
   const header = (column: Column<Rec, Change>, index: number) => {
     const { field } = column;
+    const key = field && {
+      kind: "column" as const,
+      keyNumber: field.keyNumber,
+    };
     const ownClass = field?.visibility ?? null;
     const ownWaiting = field !== undefined && decidable(field);
     // The column naming each row stays, so it's never offered for removal.
@@ -302,11 +306,9 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
           </AppMenu.Target>
           <AppMenu.Dropdown>
             <MenuTitle>{column.label}</MenuTitle>
-            {field !== undefined && (
+            {key !== undefined && isSaved(key) && (
               <>
-                <CopyLinkItem
-                  record={{ kind: "column", keyNumber: field.keyNumber }}
-                />
+                <CopyLinkItem record={key} />
                 <Menu.Divider />
               </>
             )}
@@ -449,18 +451,16 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
             {canEditColumns &&
               field &&
               field.draft?.action !== "deleted" &&
-              (actions.editColumn !== undefined || removesColumn) && (
+              actions.editColumn !== undefined && (
                 <>
                   <Menu.Divider />
-                  {actions.editColumn && (
-                    <Menu.Item
-                      onClick={() => {
-                        actions.editColumn?.(field);
-                      }}
-                    >
-                      Edit column…
-                    </Menu.Item>
-                  )}
+                  <Menu.Item
+                    onClick={() => {
+                      actions.editColumn?.(field);
+                    }}
+                  >
+                    Edit column…
+                  </Menu.Item>
                   {removesColumn && (
                     <Menu.Item
                       color="red"

@@ -16,6 +16,13 @@ export interface RemovalQuestion {
   keep?: string;
 }
 
+// Asks the question, then goes on, or calls kept once it's left.
+export type AskRemoval = (
+  question: RemovalQuestion,
+  go: () => void,
+  kept?: () => void,
+) => void;
+
 interface Removed {
   kind: string;
   name: string;
@@ -41,11 +48,7 @@ export function useRemovalQuestion() {
   } = useDialogState<RemovalQuestion & { go: () => void }>();
   // Removing goes on; otherwise, kept puts focus back where the question came from, where that
   // has gone, such as a menu's item.
-  const ask = (
-    question: RemovalQuestion,
-    go: () => void,
-    kept?: () => void,
-  ) => {
+  const ask: AskRemoval = (question, go, kept) => {
     open({ ...question, go }, kept);
   };
   const dialog = (

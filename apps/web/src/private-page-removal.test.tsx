@@ -72,7 +72,6 @@ describe("Remove column… on a page under Mine", () => {
     expect(
       await screen.findByRole("menuitem", { name: "Remove column…" }),
     ).toBeDefined();
-    expect(screen.queryByRole("menuitem", { name: "Edit column…" })).toBeNull();
   });
 
   it("asks first, and Cancel keeps the column, its heading focused", async () => {

@@ -2,20 +2,26 @@
 
 // What a private page's table does to its rows and columns.
 
-import { allOf, type PrivatePage, privateRowSchema } from "@fathom/shared";
+import {
+  allOf,
+  type Permission,
+  type PrivatePage,
+  privateRowSchema,
+} from "@fathom/shared";
 import { withCellChange } from "./added-columns.ts";
-import { columnRemoval } from "./column-editing.tsx";
+import { columnRemover, type useColumnDialog } from "./column-editing.tsx";
+import type { ColumnPlace } from "./column-places.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import {
   addPrivateRow,
   changePrivateRow,
-  removePrivateColumn,
+  pageSaved,
   removePrivateRow,
-  type SavedPage,
 } from "./private-pages.ts";
+import { withPageColumns } from "./private-columns.ts";
 import type { PrivateRecord } from "./private-table.ts";
 import { noRecordActions, type RecordActions } from "./record-table.ts";
-import { type RemovalQuestion, removalQuestion } from "./removal-question.tsx";
+import type { AskRemoval } from "./removal-question.tsx";
 import type { RecordSaving, Saved } from "./saving.ts";
 
 const noValues = { values: {}, links: {} };
@@ -36,31 +42,23 @@ const withRows = (
   rows: (shown: PrivatePage["rows"]) => PrivatePage["rows"],
 ): PrivatePage => ({ ...page, rows: rows(page.rows) });
 
-// A save's answer, with the page as it now is, shown without reading it again.
-const pageSaved = ({
-  page,
-  changeSetId,
-}: SavedPage): Saved<never, PrivatePage> => ({ changeSetId, data: page });
-
 export function privateRowActions({
   pageId,
+  place,
+  columnDialog,
+  permissions,
   changes: { save, undoable, done },
   nameOf,
   ask,
 }: {
   pageId: string;
+  place: ColumnPlace<PrivatePage>;
+  columnDialog: Pick<ReturnType<typeof useColumnDialog>, "open">;
+  permissions: readonly Permission[];
   changes: RecordSaving<PrivatePage>;
   nameOf: (row: PrivateRecord) => string;
-  ask: (question: RemovalQuestion, go: () => void, kept?: () => void) => void;
+  ask: AskRemoval;
 }): RecordActions<PrivateRecord, CellChange, CellChange> {
-  const removeColumn = columnRemoval<PrivatePage>(
-    async (field) => pageSaved(await removePrivateColumn(pageId, field.id)),
-    { save, done },
-    (page, field) => ({
-      ...page,
-      columns: page.columns.filter(({ id }) => id !== field.id),
-    }),
-  );
   return {
     ...noRecordActions<PrivateRecord, CellChange, CellChange>(),
     // Rows are added one after another, each in its order, so the page reads as typed. Several,
@@ -129,17 +127,19 @@ export function privateRowActions({
         },
       });
     },
+    editColumn: (field) => {
+      columnDialog.open({ kind: "edit", field });
+    },
+    ...(permissions.includes("data:classify")
+      ? {
+          moveColumnClass: (field, from) => {
+            columnDialog.open({ kind: "move", field, from });
+          },
+        }
+      : {}),
     // A column takes every row's value in it away, so it is removed only once asked, then says
     // so, with Undo.
-    removeColumnAsks: true,
-    removeColumn: (field, { removed, kept }) => {
-      ask(
-        removalQuestion({ kind: "column", name: field.name }),
-        () => {
-          removeColumn(field, { removed });
-        },
-        kept,
-      );
-    },
+    removeColumnAsks: place.savesAtOnce,
+    removeColumn: columnRemover(place, { save, done }, withPageColumns, ask),
   };
 }

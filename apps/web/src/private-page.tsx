@@ -2,13 +2,19 @@
 
 // A page under Mine: its maker's private table.
 
-import { type List, type PrivatePage, privateViewTable } from "@fathom/shared";
+import {
+  type List,
+  type Permission,
+  type PrivatePage,
+  privateViewTable,
+} from "@fathom/shared";
 import { useMemo } from "react";
-import { Loader, Stack } from "@mantine/core";
+import { Button, Loader, Stack } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { AddedColumnSources } from "./added-columns.ts";
 import { useDiscardQuestion } from "./discard-question.tsx";
+import { ColumnModal, useColumnDialog } from "./column-editing.tsx";
 import { useEffortConversions } from "./effort.ts";
 import { focusSoon } from "./focus.ts";
 import { focusRecordCell } from "./grid-row.tsx";
@@ -26,6 +32,11 @@ import { PageMenu } from "./page-menu.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
 import { tablePageClasses } from "./page-styles.ts";
 import { peopleQuery, useLinkedFeatures } from "./people.ts";
+import {
+  newPageColumnId,
+  pagePlace,
+  withPageColumns,
+} from "./private-columns.ts";
 import { privatePageQuery } from "./private-pages.ts";
 import { privateRowActions } from "./private-row-actions.ts";
 import { privateRowPanel, privateRowTitleId } from "./private-row-panel.tsx";
@@ -66,6 +77,7 @@ const tableOf = (
 
 export function PrivatePageScreen({
   pageId,
+  permissions,
   view,
   onView,
   applied,
@@ -76,6 +88,8 @@ export function PrivatePageScreen({
   onOpen,
 }: TableModeProps & {
   pageId: string;
+  // The role's permissions, which decide the classes and tables a column may be given.
+  permissions: readonly Permission[];
   view: View;
   onView: ChangeView;
   // The row whose details are open, by Fathom's own ID.
@@ -165,10 +179,11 @@ export function PrivatePageScreen({
     canShare: false,
     keys: { column: has, grouping: has },
   });
+  const columnDialog = useColumnDialog();
   const changes = useSaving<PrivatePage>({
     queryKey: query.queryKey,
     removed: "Something on this page was removed.",
-    blocked: question.asking || views.opened,
+    blocked: question.asking || views.opened || columnDialog.opened,
   });
   const removal = useRemovalQuestion();
   const tableTimeline = useTimelineSwitch(mode);
@@ -187,11 +202,18 @@ export function PrivatePageScreen({
     );
   }
   const { table, fields, order, lists: shownLists, name, key } = shown;
+  const place = pagePlace(
+    { id: pageId, nameColumn: table.nameColumn },
+    permissions,
+  );
   const openedRow = rows.find(({ id }) => id === open);
   // A row removed with its note open closes the note too.
   const note = notes.note(openedRow?.id);
   const rowActions = privateRowActions({
     pageId,
+    place,
+    columnDialog,
+    permissions,
     changes,
     nameOf: table.nameOf,
     ask: removal.ask,
@@ -254,7 +276,19 @@ export function PrivatePageScreen({
             />
           )
         }
-        action={<PageMenu page={{ id: pageId, name, key }} />}
+        action={
+          <>
+            <Button
+              id={newPageColumnId}
+              onClick={() => {
+                columnDialog.open({ kind: "new" });
+              }}
+            >
+              New column
+            </Button>
+            <PageMenu page={{ id: pageId, name, key }} />
+          </>
+        }
       />
       <TableTips>
         <RecordGrid
@@ -276,6 +310,16 @@ export function PrivatePageScreen({
           timeline={onMode && tableTimeline.timeline}
         />
       </TableTips>
+      <ColumnModal<PrivatePage>
+        state={columnDialog}
+        place={place}
+        fields={fields}
+        lists={shownLists}
+        saving={changes}
+        permissions={permissions}
+        withColumns={withPageColumns}
+        newColumnButton={newPageColumnId}
+      />
       {removal.dialog}
       {question.dialog}
       {views.dialogs}
