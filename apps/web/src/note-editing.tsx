@@ -238,6 +238,8 @@ export function useNoteEditing(detailsTitleId: string) {
     asking,
     note,
     changing: writing !== undefined && changing,
+    // The record whose note is being changed, if any.
+    changingFor: changing ? writing?.recordId : undefined,
     discard,
   };
 }
@@ -252,11 +254,16 @@ export function afterNote(
   notes: Pick<NoteEditing, "changing" | "discard">,
   ask: ReturnType<typeof useDiscardQuestion>["ask"],
   go: () => void,
+  kept?: () => void,
 ) {
-  ask(notes.changing ? noteQuestion : undefined, () => {
-    notes.discard();
-    go();
-  });
+  ask(
+    notes.changing ? noteQuestion : undefined,
+    () => {
+      notes.discard();
+      go();
+    },
+    kept,
+  );
 }
 
 // A form the page may close to go on, such as a New form stacked under a record's details.

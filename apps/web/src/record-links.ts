@@ -9,6 +9,7 @@ import {
   type FoundRecord,
   isCodedKey,
   isFoundPrivate,
+  type LinkedTable,
   recordKey,
   type RecordKeyOf,
   recordLookupSchema,
@@ -18,7 +19,8 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { redirect, useNavigate } from "@tanstack/react-router";
 import { getJson } from "./api.ts";
 import { peopleQuery } from "./people.ts";
-import { planAddress } from "./projects.ts";
+import { type PlanTab, planAddress } from "./projects.ts";
+import type { LinkedPageOf } from "./column-details.tsx";
 
 type RecordAddress =
   | ReturnType<typeof planAddress>
@@ -40,7 +42,7 @@ type RecordAddress =
     }
   | { to: "/accounts" | "/roles"; search: { open: string } };
 
-// A private page's address, or the page's with a row's details open, which Mine's page will serve.
+// A private page's address, or the page's with a row's details open.
 export const privatePagePath = ({ kind, id, pageId }: FoundPrivateRecord) =>
   kind === "page"
     ? `/mine/${pageId}`
@@ -167,8 +169,7 @@ export async function followLink(
   if (lookup.result === "found") {
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's way to redirect
     throw isFoundPrivate(lookup)
-      ? // Not yet served by a route of its own, so by its whole address.
-        redirect({ href: privatePagePath(lookup), replace: true })
+      ? redirect({ href: privatePagePath(lookup), replace: true })
       : redirect({
           ...(await recordAddress(queryClient, lookup)),
           replace: true,
@@ -179,3 +180,33 @@ export async function followLink(
     removed: lookup.result === "removed",
   };
 }
+
+// What following a Record column's records needs.
+interface FollowLinked {
+  showRecord: (tab: PlanTab, id: string) => void;
+  showPerson: (personId: string) => void;
+}
+
+// How a Record column's records are followed: to Features, or to the person on People.
+const linkedTablePages: Record<
+  LinkedTable,
+  (follow: FollowLinked, id: string) => void
+> = {
+  features: (follow, id) => {
+    follow.showRecord("features", id);
+  },
+  people: (follow, id) => {
+    follow.showPerson(id);
+  },
+};
+
+// The pages an added Record column's values are followed to.
+export const linkedRecords =
+  (follow: FollowLinked): LinkedPageOf =>
+  ({ linksTo }) =>
+    linksTo &&
+    ((id) => {
+      // The table is always one of the fixed tables.
+      // eslint-disable-next-line security/detect-object-injection
+      linkedTablePages[linksTo](follow, id);
+    });

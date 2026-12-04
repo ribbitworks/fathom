@@ -85,6 +85,8 @@ export interface RecordActions<Rec extends GridRecord, Change, Request> {
   // Approving all those waiting skips the drafts another approver must approve.
   decide: (asking: Asking, selection: DraftSelection, all?: boolean) => void;
   remove: (record: Rec) => void;
+  // Asks before a record is removed, where that would lose something being written, then goes on.
+  beforeRemoving?: ((record: Rec, go: () => void) => void) | undefined;
   discard: (record: Rec, draft: DraftOf<Rec>) => void;
   // Sends a rejected draft for approval again, unchanged.
   resubmit: (record: Rec, draft: DraftOf<Rec>) => void;

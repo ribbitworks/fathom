@@ -36,13 +36,14 @@ import {
   listingActivities,
   projectActivityFields,
 } from "./activity-list.tsx";
+import { ColumnDetails } from "./column-details.tsx";
 import { RecordPanel } from "./record-details.tsx";
 import type { Column, ColumnGroup } from "./record-table.ts";
 import type { NoteOpening } from "./note-editing.tsx";
 import {
   type Follow,
   type MilestoneMenu,
-  PlanRecordDetails,
+  planLinks,
   ProjectDates,
   ProjectMilestones,
 } from "./plan-record-details.tsx";
@@ -266,7 +267,7 @@ export function recordPanel({
           <RecordKey record={{ kind: type, keyNumber: shown.keyNumber }} />
         }
       >
-        <PlanRecordDetails
+        <ColumnDetails
           ownRows={
             type === "project" && (
               <ProjectDates project={shown as Project} show={show} />
@@ -279,7 +280,7 @@ export function recordPanel({
           record={shown}
           ownDraft={ownDraft}
           canEdit={canEdit}
-          follow={follow}
+          linkedPageOf={planLinks(follow)}
           onChange={(change) => {
             onChange(type, shown, change);
           }}

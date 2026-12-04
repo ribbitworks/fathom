@@ -52,10 +52,12 @@ const rowKeyOf = (row: PrivateRecord): RecordKeyOf | undefined =>
 export function privateTable({
   page,
   lists,
+  onOpen,
   ...sources
 }: {
   page: Pick<PrivatePage, "name" | "columns" | "firstFieldId">;
   lists: readonly List[];
+  onOpen: (row: PrivateRecord) => void;
 } & AddedColumnSources): PrivateTable {
   const fields = privateFields(page);
   const columns = fields.map((field) =>
@@ -83,6 +85,7 @@ export function privateTable({
     request: (changes) => cellRequest(changes),
     exported: {},
     keyOf: rowKeyOf,
+    showDetails: onOpen,
     // Group by is offered only once a column has choices to group by.
     ...(groupings.length === 0 ? {} : { groupings }),
   };

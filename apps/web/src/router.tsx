@@ -144,7 +144,7 @@ const homeRoute = createRoute({
   component: Home,
 });
 
-// A table's view, and the record whose details are shown beside it, or a row a link opens, by its
+// A table's view, and the record whose details are shown beside it, by its
 // identifier: the address of Roles, and with a mode, of Accounts and a page under Mine.
 const viewAndRecordSearch = viewSearchSchema.extend({
   open: z.uuid().optional().catch(undefined),
@@ -191,7 +191,7 @@ const accountsRoute = createRoute({
   },
 });
 
-// A page under Mine: the table's view, and a row a link opens. A page nobody may read, its maker
+// A page under Mine: the table's view, and the row open beside it. A page nobody may read, its maker
 // included, is not found, as a key's link to it is.
 const privatePageRoute = createRoute({
   getParentRoute: () => signedInRoute,
@@ -215,17 +215,23 @@ const privatePageRoute = createRoute({
   component: function PrivatePage() {
     const { pageId } = privatePageRoute.useParams();
     const navigate = privatePageRoute.useNavigate();
-    const { open, mode, ...search } = privatePageRoute.useSearch();
+    const { open, mode, note, tableNote, ...search } =
+      privatePageRoute.useSearch();
+    const notes = { note, tableNote };
     return (
       <PrivatePageScreen
         key={pageId}
         pageId={pageId}
         {...viewProps(search, (next, replace) => {
-          void navigate({ search: { ...next, open, mode }, replace });
+          void navigate({ search: { ...next, open, ...notes, mode }, replace });
         })}
         {...modeProps(mode, (next) => {
-          void navigate({ search: { ...search, open, mode: next } });
+          void navigate({ search: { ...search, open, ...notes, mode: next } });
         })}
+        open={open}
+        onOpen={(next) => {
+          void navigate({ search: { ...search, open: next, ...notes, mode } });
+        }}
       />
     );
   },

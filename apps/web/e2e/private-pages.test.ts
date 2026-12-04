@@ -243,3 +243,61 @@ test("refuses an emptied name in Rename page, with focus there, and Esc puts foc
   await expect(menu).toBeFocused();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
 });
+
+test("refuses an emptied name in a row's details, with focus there, and Remove row puts focus on the next row", async ({
+  page,
+}) => {
+  // Given a page of two rows, the first's details open
+  const { id } = await openNewPage(
+    page,
+    made,
+    `Fictional follow-ups ${Date.now().toString(36)}`,
+    [{ name: "Name", type: "text" }],
+  );
+  const grid = page.getByRole("grid");
+  await grid
+    .getByRole("row", { name: "New row" })
+    .locator("td")
+    .first()
+    .click();
+  for (const name of ["First fictional row", "Second fictional row"]) {
+    const saved = page.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        response.url().endsWith(`/${id}/rows`),
+    );
+    await page.keyboard.type(name);
+    await page.keyboard.press("Enter");
+    expect((await saved).ok()).toBe(true);
+  }
+  await grid.getByText("First fictional row").hover();
+  await page
+    .getByRole("button", { name: "Show details of First fictional row" })
+    .click();
+  const panel = page.getByRole("region", { name: "First fictional row" });
+  await expect(
+    panel.getByRole("heading", { name: "First fictional row" }),
+  ).toBeFocused();
+
+  // When its name is emptied, it's refused under Name, with focus there, and Esc keeps the name
+  await panel.getByRole("button", { name: "Change Name" }).click();
+  const name = panel.getByRole("textbox", { name: "Name" });
+  await name.fill("");
+  await page.keyboard.press("Enter");
+  await expect(panel.getByText("Name needed")).toBeVisible();
+  await expect(name).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(
+    panel.getByRole("button", { name: "Change Name" }),
+  ).toBeFocused();
+
+  // Then Remove row in its menu closes its details, with focus on the next row
+  await panel
+    .getByRole("button", { name: "Actions for First fictional row" })
+    .click();
+  await page.getByRole("menuitem", { name: "Remove row" }).click();
+  await expect(panel).toBeHidden();
+  await expect(
+    grid.locator("td").filter({ hasText: "Second fictional row" }),
+  ).toBeFocused();
+});

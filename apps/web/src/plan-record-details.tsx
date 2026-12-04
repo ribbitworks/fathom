@@ -1,11 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The values of a plan record open beside its table, with a project's dates and milestones.
+// Where a plan record's values lead from its details, with a project's dates and milestones.
 
 import {
   type Asking,
   type DecidedKind,
-  type LinkedTable,
   type Milestone,
   type Project,
   type RecordRef,
@@ -13,48 +12,20 @@ import {
   type Show,
 } from "@fathom/shared";
 import { Button, Group, Menu, Stack, Text } from "@mantine/core";
-import type { ReactNode } from "react";
 import { Icon } from "./icons.tsx";
 import details from "./record-details.module.css";
-import { addedColumnsTitle } from "./added-columns.ts";
+import type { LinkedPageOf } from "./column-details.tsx";
 import { releaseColumnKey } from "./feature-table.tsx";
 import { withDraftsUndone, withOwnDrafts } from "./live-records.ts";
-import {
-  livePlanRecords,
-  NamerName,
-  partsShown,
-  type PlanChange,
-} from "./plan-table.tsx";
+import { livePlanRecords } from "./plan-table.tsx";
 import {
   dayOrEmpty,
   projectDateColumn,
   projectDateColumns,
 } from "./project-grids.tsx";
 import { type PlanTab, streamOfReleaseGroup } from "./projects.ts";
-import {
-  inUnitsWords,
-  RecordLinkList,
-  RecordLinks,
-  RecordName,
-  RecordSection,
-  Row,
-  DetailSections,
-} from "./record-details.tsx";
-import { heldBack } from "./grid-drafts.ts";
-import {
-  type Column,
-  type ColumnGroup,
-  type GridRecord,
-  noOthers,
-  noRecordProblem,
-} from "./record-table.ts";
-import {
-  changeId,
-  type Editing,
-  useChosenUnits,
-  useRecordEditing,
-} from "./record-editing.tsx";
-import type { NoteContext, NoteOpening } from "./note-editing.tsx";
+import { Row } from "./record-details.tsx";
+import { linkedRecords } from "./record-links.ts";
 import { type RecordNode, recordNode } from "./record-drafts.ts";
 import { noDrafts } from "./drafts.ts";
 import { usePublishDraft } from "./publish-draft.tsx";
@@ -63,15 +34,9 @@ import {
   besideLive,
   DraftedItem,
   MarkRow,
-  useDraftView,
   viewedDraft,
 } from "./status-mark.tsx";
-import type { CellValue, View } from "./table-view.ts";
 import { formatDay } from "./day-formats.ts";
-import { focusSoon } from "./focus.ts";
-
-// The kind of a record in a table of one kind.
-export const onlyKind = "";
 
 export interface MilestoneMenu {
   decide: (asking: Asking, ref: RecordRef) => void;
@@ -91,20 +56,9 @@ export interface Follow {
 
 const onTabOf =
   (tab: PlanTab) =>
-  (follow: Follow, id: string): void => {
+  (follow: Pick<Follow, "showRecord">, id: string): void => {
     follow.showRecord(tab, id);
   };
-
-// How a Record column's records are followed: to Features, or to the person on People.
-const linkedTablePages: Record<
-  LinkedTable,
-  (follow: Follow, id: string) => void
-> = {
-  features: onTabOf("features"),
-  people: (follow, id) => {
-    follow.showPerson(id);
-  },
-};
 
 // How each column's values are followed, for those that can be: to the records they name, or, for
 // a feature's or an activity's release, to its stream.
@@ -128,236 +82,17 @@ const linkedPages = new Map<string, (follow: Follow, id: string) => void>([
   ],
 ]);
 
-// A record as its details need it, whatever its kind.
-type NamedRecord = GridRecord & { name: string };
-
-// A record's values, as its table shows them, each changed in place as in its cell by those who may.
-export function PlanRecordDetails({
-  columns,
-  units,
-  record,
-  ownDraft,
-  canEdit,
-  follow,
-  onChange,
-  sections,
-  ownRows,
-  notes,
-}: {
-  columns: readonly Column<never, PlanChange>[];
-  units: Pick<View, "units" | "places">;
-  record: NamedRecord;
-  // The record's draft, whatever the Draft view, which decides how its marks show.
-  ownDraft: GridRecord["draft"];
-  canEdit: boolean;
-  // Absent where no column names other records.
-  follow?: Follow | undefined;
-  onChange: (change: PlanChange) => void;
-  // The parts its details are shown in, any column none names in a last part of its own.
-  sections: readonly ColumnGroup[];
-  // Rows of its own worked out from elsewhere, such as a project's dates, after its last own part's.
-  ownRows?: ReactNode;
-  // Opens a note, which the page holds, since a note is written in a panel of its own.
-  notes: NoteOpening;
-}) {
-  const { closeStale, editingOf } = useRecordEditing<
-    never,
-    PlanChange,
-    NoteContext<never, PlanChange>
-  >(notes);
-  // A column that offers units is edited in the unit the table shows at first, as a new record's
-  // is, and the unit can be changed while editing without changing the table.
-  const editUnits = useChosenUnits(units.units);
-  const rows = columns.map((column) => ({
-    column,
-    edited: editUnits.inUnits(column),
-  }));
-  const values = Object.fromEntries(
-    rows.map(({ edited }) => [edited.key, edited.value(record as never)]),
-  );
-  const context: NoteContext<never, PlanChange> = {
-    id: record.id,
-    name: record.name,
-    kind: onlyKind,
-    values,
-    save:
-      canEdit && !heldBack(record)
-        ? (change) => {
-            onChange(change);
-          }
-        : undefined,
-    others: noOthers,
-    recordProblem: noRecordProblem,
-    onUnit: editUnits.onUnit,
+// The pages the plan's columns are followed to, added Record columns included.
+export const planLinks =
+  (follow: Follow): LinkedPageOf =>
+  (column) => {
+    const page = linkedPages.get(column.key);
+    return page === undefined
+      ? linkedRecords(follow)(column)
+      : (id) => {
+          page(follow, id);
+        };
   };
-  closeStale(context);
-  const editing = editingOf(context);
-  const rowOf = ({ column, edited }: (typeof rows)[number]) => (
-    <DetailRow
-      key={column.key}
-      column={column}
-      units={units}
-      record={record}
-      value={column.value(record as never)}
-      ownDraft={ownDraft}
-      editing={editing(edited)}
-      follow={follow}
-    />
-  );
-  const named = new Set(sections.flatMap(({ keys }) => keys));
-  const others = {
-    title: addedColumnsTitle,
-    keys: rows.map(({ column }) => column.key).filter((key) => !named.has(key)),
-  };
-  return (
-    <DetailSections>
-      {[...sections, others].map((section, index) => {
-        const shown = section.keys.flatMap((key) =>
-          rows.filter(({ column }) => column.key === key),
-        );
-        if (shown.length === 0) return null;
-        return (
-          <RecordSection
-            key={section.title}
-            id={`record-section-${String(index)}`}
-            title={section.title}
-          >
-            {shown.map(rowOf)}
-            {index === sections.length - 1 && ownRows}
-          </RecordSection>
-        );
-      })}
-    </DetailSections>
-  );
-}
-
-function DetailRow({
-  column,
-  units,
-  record,
-  value,
-  ownDraft,
-  editing,
-  follow,
-}: {
-  column: Column<never, PlanChange>;
-  // The units and decimal places the table shows its columns in.
-  units: Pick<View, "units" | "places">;
-  record: NamedRecord;
-  value: CellValue;
-  ownDraft: GridRecord["draft"];
-  editing: Editing | undefined;
-  follow: Follow | undefined;
-}) {
-  const draft =
-    ownDraft?.action === "changed" &&
-    ownDraft.changed.includes(column.key) &&
-    column.marksParts !== true
-      ? ownDraft
-      : undefined;
-  const page =
-    linkedPages.get(column.key) ??
-    (column.linksTo === undefined
-      ? undefined
-      : linkedTablePages[column.linksTo]);
-  const linkedPage =
-    follow &&
-    page &&
-    ((id: string) => {
-      page(follow, id);
-    });
-  const also = inUnitsWords(column, units, record);
-  const show = useDraftView();
-  // A list of records, those naming this one or those its own field names, shows as the Draft
-  // view shows it, each record marked by its own part, so one a draft removes still shows, with
-  // no Live line.
-  const namers =
-    column.parts === undefined
-      ? undefined
-      : partsShown(column.parts(record as never), show);
-  const shown =
-    column.details !== undefined ? (
-      column.details(record as never)
-    ) : linkedPage !== undefined && namers !== undefined ? (
-      namers.length === 0 ? undefined : (
-        <RecordLinkList
-          links={namers.map((part) => ({
-            id: part.record.id,
-            name: <RecordName record={part.record} />,
-            onShow: () => {
-              linkedPage(part.record.id);
-            },
-            around: (link) => (
-              <NamerName part={part} live={show === "live"}>
-                {link}
-              </NamerName>
-            ),
-          }))}
-        />
-      )
-    ) : linkedPage !== undefined && Array.isArray(value) && value.length > 0 ? (
-      <RecordLinks
-        column={column}
-        ids={value}
-        onShow={(id) => {
-          linkedPage(id);
-        }}
-      />
-    ) : also !== undefined ? (
-      <Text inherit>{also}</Text>
-    ) : undefined;
-  const { adds, chooseWords } = column;
-  const listed =
-    chooseWords !== undefined &&
-    editing?.onStart !== undefined &&
-    !editing.open;
-  return (
-    <Row
-      column={column}
-      value={value}
-      changed={
-        draft === undefined
-          ? undefined
-          : { live: column.live(draft as never), draft }
-      }
-      marked={ownDraft}
-      elsewhere={column.changedElsewhere?.(record as never)}
-      // Closed, the buttons under the list stand in for the pencil.
-      editing={listed ? undefined : editing}
-      showOn={column.showOn?.(record as never)}
-    >
-      {listed ? (
-        <Stack gap="xs" align="flex-start">
-          {shown ?? <Text c="dimmed">{column.emptyLabel ?? "None"}</Text>}
-          <Group gap="xs">
-            <Button
-              variant="default"
-              id={changeId(column, editing.scope)}
-              onClick={editing.onStart}
-            >
-              {chooseWords}
-            </Button>
-            {adds !== undefined && (
-              <Button
-                variant="default"
-                id={`${changeId(column, editing.scope)}-new`}
-                onClick={() => {
-                  adds.onNew({ id: record.id }, "", () => {
-                    focusSoon(`${changeId(column, editing.scope)}-new`);
-                  });
-                }}
-              >
-                New {adds.one}
-              </Button>
-            )}
-          </Group>
-        </Stack>
-      ) : (
-        shown
-      )}
-    </Row>
-  );
-}
 
 // A project's dates, from its milestones, with the live ones under any its milestones' drafts
 // change.

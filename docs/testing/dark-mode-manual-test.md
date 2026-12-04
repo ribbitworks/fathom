@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Manual Test: Dark Mode
@@ -1188,6 +1188,18 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The page opens, dark, titled **Dark notes**.
     - The violet ring before its heading, and before **Dark notes** under **Mine** in the left-hand menu, is easy to see.
+  - **Notes:**
+
+- [ ] `9C47` Select the empty row's **Name** cell, type `Fictional row`, and press Enter.
+  - **Expected:** The table lists 'Fictional row'.
+  - **Notes:**
+
+- [ ] `A7D3` Select the details button of 'Fictional row'.
+  - **Expected:** The details are dark, their words easy to read.
+  - **Notes:**
+
+- [ ] `5E1B` Press Esc.
+  - **Expected:** The details close.
   - **Notes:**
 
 - [ ] `B98D` Select the **⋯** at the right of the page's heading.

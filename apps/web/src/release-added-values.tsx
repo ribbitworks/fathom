@@ -5,9 +5,9 @@
 import { type PlanColumns, type Show } from "@fathom/shared";
 import { addedColumnsOf } from "./added-columns.ts";
 import type { CellChange } from "./cell-kinds.tsx";
+import { ColumnDetails } from "./column-details.tsx";
 import { shownSchema } from "./live-records.ts";
 import type { NoteOpening } from "./note-editing.tsx";
-import { PlanRecordDetails } from "./plan-record-details.tsx";
 import type { GridRecord } from "./record-table.ts";
 import type { View } from "./table-view.ts";
 
@@ -36,7 +36,7 @@ export function AddedValues({
   );
   return (
     columns.length > 0 && (
-      <PlanRecordDetails
+      <ColumnDetails
         {...details}
         columns={columns}
         units={view}
