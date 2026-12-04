@@ -22,7 +22,7 @@ import { focusRefusedSoon } from "./focus.ts";
 import { createList, takenNameProblem, updateList } from "./lists.ts";
 import { CountedInput } from "./counted-input.tsx";
 import { ClassChoice } from "./move-class-dialog.tsx";
-import classes from "./pages.module.css";
+import { pageClasses } from "./page-styles.ts";
 
 export function ListDialog({
   list,
@@ -123,7 +123,8 @@ export function ListDialog({
         <Textarea
           label={
             <>
-              Description <span className={classes.optional}>(optional)</span>
+              Description{" "}
+              <span className={pageClasses.optional}>(optional)</span>
             </>
           }
           autosize

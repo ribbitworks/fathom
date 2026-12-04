@@ -55,7 +55,7 @@ import {
   type TableModeProps,
   useTimelineSwitch,
 } from "./timeline-switch.tsx";
-import classes from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 import { type SignedInUser, sessionQuery } from "./session.ts";
 import {
   accountColumnOrder,
@@ -707,7 +707,7 @@ export function AccountsPage({
   });
 
   return (
-    <Stack gap="md" className={classes.tablePage}>
+    <Stack gap="md" className={tablePageClasses.tablePage}>
       <PageHeader
         title="Accounts"
         beside={

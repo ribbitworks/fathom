@@ -56,7 +56,7 @@ import {
 import { noteQuestion, useDiscardQuestion } from "./discard-question.tsx";
 import { PersonPanel, personPanelId } from "./person-panel.tsx";
 import { useNarrow } from "./side-panel.tsx";
-import classes from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 import {
   fillButtonId,
   HireFillAction,
@@ -674,7 +674,7 @@ export function PeoplePage({
   }
 
   return (
-    <Stack gap="md" className={classes.tablePage}>
+    <Stack gap="md" className={tablePageClasses.tablePage}>
       <PageHeader
         title="People"
         beside={

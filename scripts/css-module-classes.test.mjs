@@ -16,6 +16,11 @@ const repositoryRoot = fileURLToPath(new URL("..", import.meta.url));
 const moduleImport =
   /import\s+(\w+)\s+from\s+["'](\.{1,2}\/[^"']+\.module\.css)["']/gu;
 
+// Modules passed on by a file that loads them together, such as
+// `import { listClasses } from "./page-styles.ts"`.
+const passedOnImport =
+  /import\s+\{([^}]*)\}\s+from\s+["'](\.{1,2}\/[^"']*page-styles\.ts)["']/gu;
+
 // The classes a CSS module defines, leaving out what its comments name.
 function definedClasses(css) {
   const code = css.replace(/\/\*[\s\S]*?\*\//gu, "");
@@ -32,23 +37,31 @@ const codeOf = (source) =>
     .replace(/\/\/.*$/gmu, "")
     .replace(/"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*'/gu, '""');
 
-// The classes a TypeScript file names from each CSS module it imports, by the module's path.
-function namedClasses(source) {
-  const named = new Map();
-  const uses = [...codeOf(source).matchAll(/\b(\w+)\.([A-Za-z_]\w*)/gu)];
-  for (const [, binding, path] of source.matchAll(moduleImport)) {
-    const names = named.get(path) ?? new Set();
-    for (const [, used, name] of uses) if (used === binding) names.add(name);
-    named.set(path, names);
-  }
-  return named;
+// The CSS modules a TypeScript file imports, by the name it gives each, with its path from the file.
+function importedModules(source, read) {
+  return [
+    ...[...source.matchAll(moduleImport)].map(([, binding, path]) => [
+      binding,
+      path,
+    ]),
+    ...[...source.matchAll(passedOnImport)].flatMap(([, names, from]) => {
+      const passedOn = new Map(importedModules(read(from), read));
+      return names
+        .split(",")
+        .map((name) => name.trim())
+        .filter((name) => name !== "")
+        .map((name) => [name, join(dirname(from), passedOn.get(name) ?? name)]);
+    }),
+  ];
 }
 
 // Each class a file names that its module doesn't define, as "file: module .class".
-function undefinedClasses(file, source, readModule) {
-  return [...namedClasses(source)].flatMap(([path, names]) => {
-    const defined = definedClasses(readModule(path));
-    return [...names]
+function undefinedClasses(file, source, read) {
+  const uses = [...codeOf(source).matchAll(/\b(\w+)\.([A-Za-z_]\w*)/gu)];
+  return importedModules(source, read).flatMap(([binding, path]) => {
+    const defined = definedClasses(read(path));
+    const named = uses.filter(([, used]) => used === binding);
+    return [...new Set(named.map(([, , name]) => name))]
       .filter((name) => !defined.has(name))
       .map((name) => `${file}: ${path} .${name}`);
   });
@@ -67,6 +80,26 @@ describe("CSS module classes", () => {
     assert.deepEqual(
       undefinedClasses("timeline.tsx", source, () => css),
       ["timeline.tsx: ./pages.module.css .visuallyHidden"],
+    );
+  });
+
+  it("finds a class named from the wrong one of the modules passed on together", () => {
+    const files = new Map([
+      [
+        "./page-styles.ts",
+        'import listClasses from "./lists.module.css";\nimport cellClasses from "./cells.module.css";',
+      ],
+      ["lists.module.css", ".choice { left: 0; }"],
+      ["cells.module.css", ".plus { left: 0; }"],
+    ]);
+    const source = [
+      'import { cellClasses, listClasses } from "./page-styles.ts";',
+      "const a = [listClasses.choice, cellClasses.plus];",
+      "const b = cellClasses.choice;",
+    ].join("\n");
+    assert.deepEqual(
+      undefinedClasses("list.tsx", source, (path) => files.get(path)),
+      ["list.tsx: cells.module.css .choice"],
     );
   });
 

@@ -1,0 +1,45 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Values edited in place in cells, links, problems, and the empty row that ends a list. */
+
+/* A web link in a cell reads as a link, and is cut short like any other cell's text. */
+.cellLink {
+  color: var(--mantine-color-anchor);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.cellLink,
+.linkLabel {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
+}
+
+.cellBelow {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.problem {
+  color: var(--mantine-color-error);
+  font-weight: 500;
+}
+
+.plus {
+  position: absolute;
+  top: 10px;
+  left: 8px;
+  color: var(--mantine-color-dimmed);
+}
+
+.retiredLabel {
+  padding: 16px 12px 6px;
+  color: var(--mantine-color-dimmed);
+}

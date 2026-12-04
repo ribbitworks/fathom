@@ -29,7 +29,7 @@ import { ListActions, ListHeading, ListSubtitle } from "./list-panel-head.tsx";
 import { retiredLive } from "./lists.ts";
 import { LiveChoiceRow, movedLiveAfter } from "./live-choice-row.tsx";
 import { count } from "./numbers.ts";
-import classes from "./pages.module.css";
+import { cellClasses, listClasses, recordTableClasses } from "./page-styles.ts";
 import { originalOf } from "./record-drafts.ts";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 
@@ -280,7 +280,7 @@ export function ListPanel({
       narrow={narrow}
       close={{ label: "Close", onClose }}
       title={
-        <span className={listRemoved ? classes.struck : undefined}>
+        <span className={listRemoved ? recordTableClasses.struck : undefined}>
           {list.name}
         </span>
       }
@@ -365,12 +365,12 @@ export function ListPanel({
           )}
         </div>
         {unchangeable !== undefined && (
-          <Text fz="xs" c="dimmed" className={classes.builtInNote}>
+          <Text fz="xs" c="dimmed" className={listClasses.builtInNote}>
             {`${unchangeable}, so it can't change this list.`}
           </Text>
         )}
         {list.builtIn && (
-          <Text fz="xs" c="dimmed" className={classes.builtInNote}>
+          <Text fz="xs" c="dimmed" className={listClasses.builtInNote}>
             {builtInNote(list.builtIn, mayEdit)}
           </Text>
         )}
@@ -378,7 +378,7 @@ export function ListPanel({
           <>
             <Text
               id="list-panel-retired"
-              className={classes.retiredLabel}
+              className={cellClasses.retiredLabel}
               fz="xs"
               fw={600}
             >

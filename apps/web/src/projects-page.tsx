@@ -36,7 +36,7 @@ import { type Decision } from "./draft-decisions.ts";
 import { listsQuery } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { HeadingTabPanel } from "./page-header.tsx";
-import classes from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 import { livePlanRecords, type PlanChange, wordsOf } from "./plan-table.tsx";
 import { PlanGrid } from "./plan-grid.tsx";
 import type { MakingTable } from "./made-grid.tsx";
@@ -648,7 +648,7 @@ export function ProjectsPage({
   }
 
   return (
-    <Stack gap="md" className={classes.tablePage}>
+    <Stack gap="md" className={tablePageClasses.tablePage}>
       <PlanPageHeading
         title={page.title}
         tabbed={page.tabbed}

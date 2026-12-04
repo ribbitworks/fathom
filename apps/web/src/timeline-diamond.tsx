@@ -4,7 +4,7 @@
 // its row or record sets.
 
 import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
-import classes from "./pages.module.css";
+import { timelineClasses } from "./page-styles.ts";
 import { joined } from "./side-panel.tsx";
 
 export function TimelineDiamond({
@@ -26,7 +26,7 @@ export function TimelineDiamond({
 } & Omit<HTMLAttributes<HTMLElement>, "className" | "style" | "children">) {
   return (
     <Tag
-      className={joined(classes.timelineDiamond, className)}
+      className={joined(timelineClasses.timelineDiamond, className)}
       style={{ ...style, left }}
       {...rest}
     >

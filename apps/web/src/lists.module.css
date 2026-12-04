@@ -1,0 +1,180 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* The Lists page's table of lists, the selected row, and a list's choices. */
+
+/* Every selected row, in tables and in list panels: the hover grey with the
+   accent's bar at its left edge, never the accent's fill, since a row's fill says its draft's state.
+   A draft's tint, set later, stays under the bar. */
+.selectedRow {
+  --selected-bar-colour: var(--mantine-primary-color-filled);
+  --selected-tint: var(--mantine-color-default-hover);
+
+  background: var(--mantine-color-default-hover);
+  box-shadow: inset var(--fathom-selected-bar-width) 0 0
+    var(--selected-bar-colour);
+}
+
+/* The filled shade is too dark to see on the dark panel. */
+:global([data-mantine-color-scheme="dark"]) .selectedRow {
+  --selected-bar-colour: var(--mantine-color-sea-4);
+}
+
+.listCount {
+  color: var(--mantine-color-dimmed);
+}
+
+/* Holds a record's panel in its place beside the table. */
+.panelSlot {
+  display: flex;
+  min-height: 0;
+}
+
+/* Choices: a row each, with the grip and actions showing on hover or when selected. */
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(8rem, 13rem) 1fr 28px;
+  gap: 16px;
+  align-items: start;
+  padding: 6px 4px 6px 28px;
+  font-size: 14px;
+  outline: none;
+}
+
+.choice:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+.choice:focus-visible {
+  box-shadow: inset var(--fathom-selected-bar-width) 0 0
+    var(--mantine-primary-color-filled);
+}
+
+.choiceLifted {
+  background: var(--mantine-color-body);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.choiceName {
+  min-width: 0;
+  padding-top: 4px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.choiceDescription {
+  min-width: 0;
+  padding-top: 4px;
+  color: var(--mantine-color-dimmed);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+/* Fathom's line on what a built-in list is for, lined up with its choices' names. */
+.builtInNote {
+  padding: 8px 4px 0 28px;
+  white-space: pre-line;
+}
+
+/* A list with meanings shows each choice's meaning between its description and its menu. */
+.choiceWithMeaning {
+  grid-template-columns: minmax(8rem, 13rem) 1fr 6.5rem 28px;
+}
+
+.choiceWithWeight {
+  grid-template-columns: minmax(8rem, 13rem) 1fr 5rem 28px;
+}
+
+.choiceWeight {
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.choiceMeaning {
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.choiceRetired .choiceName,
+.choiceRetired .choiceMeaning,
+.choiceRetired .choiceWeight,
+.choiceRetired .choiceDescription {
+  color: var(--mantine-color-dimmed);
+}
+
+.grip {
+  position: absolute;
+  top: 9px;
+  left: 6px;
+  color: var(--mantine-color-dimmed);
+  cursor: grab;
+  opacity: 0;
+}
+
+.choice:hover .grip,
+.choice.selectedRow .grip {
+  opacity: 1;
+}
+
+/* Fields edited in place line their text up with the text they replace. */
+.cellInput {
+  width: calc(100% + 14px);
+  min-height: 28px;
+  margin: -4px -7px 0;
+  padding: 3px 6px;
+  resize: none;
+  field-sizing: content;
+}
+
+/* A menu insets its text further than a text field, so it is pulled back to line up too. */
+select.cellInput {
+  padding-left: 2px;
+}
+
+.cellInput:focus {
+  outline: none;
+  border-color: var(--mantine-primary-color-filled);
+  box-shadow: 0 0 0 1px var(--mantine-primary-color-filled);
+}
+
+.cellInput[aria-invalid="true"] {
+  border-color: var(--mantine-color-error);
+  box-shadow: 0 0 0 1px var(--mantine-color-error);
+}
+
+.cellInput::placeholder {
+  color: var(--mantine-color-placeholder);
+  font-weight: 400;
+}
+
+/* The empty row that ends the list stays in view. */
+.entry {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--mantine-color-body);
+  border-radius: 0;
+  box-shadow: 0 -1px 0 var(--mantine-color-default-border);
+}
+
+.entry:hover {
+  background: var(--mantine-color-body);
+}
+
+.entry .cellInput {
+  border-color: transparent;
+  background: transparent;
+}
+
+.entry .cellInput:focus,
+.entry .cellInput[aria-invalid="true"] {
+  background: var(--mantine-color-body);
+}
+
+/* The empty row's name starts where the names above it do, after their slot for a draft's marks. */
+.entry .choiceName {
+  padding-left: calc(
+    var(--fathom-ring-room) + 2 *
+      (var(--fathom-dot-size) + var(--fathom-mark-gap))
+  );
+}

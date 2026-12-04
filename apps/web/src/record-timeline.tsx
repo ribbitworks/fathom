@@ -7,7 +7,11 @@ import { Anchor } from "@mantine/core";
 import type { ReactNode } from "react";
 import { formatDay } from "./day-formats.ts";
 import { FoldedList } from "./folded-list.tsx";
-import pages from "./pages.module.css";
+import {
+  changeWordClasses,
+  listClasses,
+  timelineClasses,
+} from "./page-styles.ts";
 import { type Phrase, PhraseText } from "./phrase.tsx";
 import classes from "./record-details.module.css";
 
@@ -43,9 +47,9 @@ export function TimelineDayRow({
     <div
       className={[
         classes.row,
-        planned ? pages.timelinePlanned : "",
-        marked ? pages.selectedRow : "",
-        marked ? pages.timelineMarked : "",
+        planned ? changeWordClasses.timelinePlanned : "",
+        marked ? listClasses.selectedRow : "",
+        marked ? timelineClasses.timelineMarked : "",
       ].join(" ")}
     >
       <dt className={classes.label}>
@@ -76,12 +80,12 @@ function Line({ day }: { day?: string }) {
       role="separator"
       aria-label={day === undefined ? "Today" : formatDay(day)}
       className={[
-        pages.timelineTodayAcross,
-        day === undefined ? "" : pages.timelineShownAcross,
+        timelineClasses.timelineTodayAcross,
+        day === undefined ? "" : timelineClasses.timelineShownAcross,
       ].join(" ")}
     >
       {day !== undefined && (
-        <span className={pages.timelineShownLabel} aria-hidden>
+        <span className={timelineClasses.timelineShownLabel} aria-hidden>
           {formatDay(day)}
         </span>
       )}
@@ -155,7 +159,7 @@ export function RecordTimeline({
     );
   };
   return (
-    <div className={pages.timelineDays}>
+    <div className={timelineClasses.timelineDays}>
       {side(planned, true)}
       <Line />
       {side(past, false)}

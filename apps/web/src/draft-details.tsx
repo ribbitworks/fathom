@@ -20,7 +20,7 @@ import { effortInDetail, kindOf } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { describeField } from "./changes.ts";
 import { makerUnknown, nameAs } from "./names.ts";
-import classes from "./pages.module.css";
+import { changeWordClasses } from "./page-styles.ts";
 import { type Phrase, PhraseText, phraseText } from "./phrase.tsx";
 import { DraftDot } from "./status-mark.tsx";
 import { useTurnedOff } from "./turned-off.tsx";
@@ -308,7 +308,13 @@ export function MenuNote({
   children: ReactNode;
 }) {
   return (
-    <Text id={id} fz="xs" px="sm" pb={4} className={classes.draftLine}>
+    <Text
+      id={id}
+      fz="xs"
+      px="sm"
+      pb={4}
+      className={changeWordClasses.draftLine}
+    >
       {children}
     </Text>
   );
@@ -353,7 +359,7 @@ export function ReasonedItem({
               "aria-disabled": true,
               "aria-describedby": reasonId,
               closeMenuOnClick: false,
-              className: [classes.turnedOffItem, className]
+              className: [changeWordClasses.turnedOffItem, className]
                 .filter(Boolean)
                 .join(" "),
             })}
@@ -386,7 +392,9 @@ export function UnpublishedNote() {
 export function MenuTitle({ children }: { children: ReactNode }) {
   return (
     <>
-      <Menu.Label className={classes.menuTitle}>{children}</Menu.Label>
+      <Menu.Label className={changeWordClasses.menuTitle}>
+        {children}
+      </Menu.Label>
       <Menu.Divider />
     </>
   );
@@ -406,12 +414,17 @@ export function MenuDraftLines({
 }) {
   return (
     <>
-      <Menu.Label className={classes.draftHeading}>
+      <Menu.Label className={changeWordClasses.draftHeading}>
         <DraftDot draft={{ ...draft, reason: undefined }} />
         {draftHeading({ ...draft, reason: undefined })}
       </Menu.Label>
       {draft.state === "rejected" && draft.reason !== undefined && (
-        <Text fz="xs" px="sm" pb={4} className={classes.rejectedReason}>
+        <Text
+          fz="xs"
+          px="sm"
+          pb={4}
+          className={changeWordClasses.rejectedReason}
+        >
           Reason: {draft.reason}
         </Text>
       )}
@@ -421,7 +434,7 @@ export function MenuDraftLines({
           fz="xs"
           px="sm"
           pb={4}
-          className={classes.draftLine}
+          className={changeWordClasses.draftLine}
         >
           <PhraseText phrase={line} />
         </Text>

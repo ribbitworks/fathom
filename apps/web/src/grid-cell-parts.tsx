@@ -11,7 +11,7 @@ import {
 } from "react";
 import type { Place, PlaceStore } from "./grid-places.ts";
 import { tableCellClass } from "./mantine-classes.ts";
-import classes from "./pages.module.css";
+import { recordTableClasses } from "./page-styles.ts";
 
 // An empty value's stand-in, unless a warning in its place says the same, so the words show once.
 export const unlessWarned = (
@@ -21,7 +21,7 @@ export const unlessWarned = (
 
 // The cell after a row's last in a table with no ⋯ column, which draws the row to the table's edge.
 export const EmptyCell = () => (
-  <Table.Td aria-hidden="true" className={classes.emptyColumn} />
+  <Table.Td aria-hidden="true" className={recordTableClasses.emptyColumn} />
 );
 
 // A record's cell, reached by Tab while it is the one selected. It's a plain cell in the table's own
@@ -74,7 +74,7 @@ export function NewRowWrong({
   return (
     <span aria-live="polite">
       {wrong !== undefined && (
-        <span id={id} className={classes.newMarkWrong}>
+        <span id={id} className={recordTableClasses.newMarkWrong}>
           {wrong}
         </span>
       )}
@@ -94,7 +94,9 @@ export function FirstValue({
   children: ReactNode;
 }) {
   return first ? (
-    <span className={clipped ? classes.recordClippedValue : undefined}>
+    <span
+      className={clipped ? recordTableClasses.recordClippedValue : undefined}
+    >
       {children}
     </span>
   ) : (

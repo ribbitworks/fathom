@@ -35,7 +35,7 @@ import {
 import { NamedWithOthers } from "./grid-groups.tsx";
 import type { Row } from "./grid-places.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
-import classes from "./pages.module.css";
+import { listClasses, recordTableClasses } from "./page-styles.ts";
 import {
   type Column,
   colourOf,
@@ -258,15 +258,16 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     let rowClass: string | undefined;
     const filling = row.newRow && !emptyNewRow(row.newRow);
     if (row.newRow) {
-      rowClass = filling && withDrafts ? classes.recordFillingRow : undefined;
+      rowClass =
+        filling && withDrafts ? recordTableClasses.recordFillingRow : undefined;
     } else if (draft && marksRows) {
       rowClass = [
-        besideLive(view.show) ? classes.draftRow : "",
+        besideLive(view.show) ? recordTableClasses.draftRow : "",
         besideLive(view.show) &&
         rowState(draft, record?.cellDrafts) === "rejected"
-          ? classes.rejectedRow
+          ? recordTableClasses.rejectedRow
           : "",
-        draft.action === "deleted" ? classes.recordRemovedRow : "",
+        draft.action === "deleted" ? recordTableClasses.recordRemovedRow : "",
       ].join(" ");
     }
     const isSelected = record !== undefined && record.id === selected;
@@ -307,10 +308,12 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
             colSpan={columns.length + besides.length + 1}
             aria-colspan={columns.length + Number(withActions)}
             className={
-              heading.nested ? classes.recordSubgroup : classes.recordGroup
+              heading.nested
+                ? recordTableClasses.recordSubgroup
+                : recordTableClasses.recordGroup
             }
           >
-            <span className={classes.recordGroupLabel}>
+            <span className={recordTableClasses.recordGroupLabel}>
               <ColouredName colour={heading.colour}>
                 {heading.label}
               </ColouredName>
@@ -336,7 +339,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
         aria-rowindex={ariaStart + rowHeadings.length}
         {...block(rowHeadings.length)}
         className={
-          isSelected ? [rowClass, classes.selectedRow].join(" ") : rowClass
+          isSelected ? [rowClass, listClasses.selectedRow].join(" ") : rowClass
         }
         aria-current={isSelected || undefined}
         // A menu opened by a right-click hangs from no control in the row, so the row
@@ -443,12 +446,12 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                   : undefined
               }
               className={[
-                classes.recordCell,
+                recordTableClasses.recordCell,
                 columnTint(column),
                 changes && besideLive(view.show) && marksRows
                   ? cellDraft?.state === "rejected"
-                    ? classes.rejectedCell
-                    : classes.draftCell
+                    ? recordTableClasses.rejectedCell
+                    : recordTableClasses.draftCell
                   : "",
                 // In a tinted row, as a value another draft changes; else only semibold.
                 renamed !== undefined &&
@@ -456,15 +459,15 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 besideLive(view.show) &&
                 marksRows
                   ? draft === undefined
-                    ? classes.changedValue
+                    ? recordTableClasses.changedValue
                     : renamed.draft.state === "rejected"
-                      ? classes.rejectedCell
-                      : classes.draftCell
+                      ? recordTableClasses.rejectedCell
+                      : recordTableClasses.draftCell
                   : "",
                 // While edited, the editor is marked instead.
                 problemIn(cell) === undefined || editingHere
                   ? ""
-                  : classes.recordProblemCell,
+                  : recordTableClasses.recordProblemCell,
                 frozenAt.className,
               ].join(" ")}
               style={frozenAt.style}
@@ -642,8 +645,10 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 <span
                   id={`${cellId(rowIndex, 0)}-problem`}
                   className={[
-                    classes.recordProblem,
-                    editingHere ? classes.recordProblemUnderEditor : "",
+                    recordTableClasses.recordProblem,
+                    editingHere
+                      ? recordTableClasses.recordProblemUnderEditor
+                      : "",
                   ].join(" ")}
                   role="alert"
                 >
@@ -657,9 +662,10 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
         {withActions ? (
           <Table.Td
             aria-colindex={columns.length + 1}
-            className={[classes.recordCell, classes.recordActionsCell].join(
-              " ",
-            )}
+            className={[
+              recordTableClasses.recordCell,
+              recordTableClasses.recordActionsCell,
+            ].join(" ")}
           >
             {hasRowMenu(row) &&
               rowMenu(rowKey(row), "end", rowMoreButton(row), () =>

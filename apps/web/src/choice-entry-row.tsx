@@ -7,7 +7,7 @@ import type { Meaning } from "@fathom/shared";
 import { Fields } from "./choice-fields.tsx";
 import type { useChoiceEntry } from "./choice-entry.ts";
 import { Icon } from "./icons.tsx";
-import classes from "./pages.module.css";
+import { cellClasses, listClasses } from "./page-styles.ts";
 
 export function ChoiceEntryRow({
   entry,
@@ -28,7 +28,7 @@ export function ChoiceEntryRow({
   return (
     <div
       role="row"
-      className={[...shape, classes.entry].join(" ")}
+      className={[...shape, listClasses.entry].join(" ")}
       // Leaving the empty row, by clicking or tabbing elsewhere, adds what was typed, as leaving a
       // choice being edited saves it.
       onBlur={(event) => {
@@ -36,7 +36,7 @@ export function ChoiceEntryRow({
         entry.addEntry(false);
       }}
     >
-      <span className={classes.plus} aria-hidden>
+      <span className={cellClasses.plus} aria-hidden>
         <Icon name="plus" size={14} />
       </span>
       <Fields

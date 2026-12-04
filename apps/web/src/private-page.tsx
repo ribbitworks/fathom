@@ -18,7 +18,7 @@ import {
   useTimelineSwitch,
 } from "./timeline-switch.tsx";
 import { PageMenu } from "./page-menu.tsx";
-import classes from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 import { peopleQuery, useLinkedFeatures } from "./people.ts";
 import { privatePageQuery } from "./private-pages.ts";
 import { privateRowActions } from "./private-row-actions.ts";
@@ -126,7 +126,7 @@ export function PrivatePageScreen({
   }
   const { table, fields, order, lists: shownLists, name, key } = shown;
   return (
-    <Stack gap="md" className={classes.tablePage}>
+    <Stack gap="md" className={tablePageClasses.tablePage}>
       <PageHeader
         title={name}
         mark={<PrivateRing spoken />}

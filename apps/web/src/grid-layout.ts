@@ -24,7 +24,7 @@ import {
   useMeasured,
 } from "./frozen-columns.ts";
 import type { SelectionGrid } from "./grid-selection.ts";
-import classes from "./pages.module.css";
+import { recordTableClasses } from "./page-styles.ts";
 import type { GridRecord } from "./record-table.ts";
 import {
   longestTexts,
@@ -178,7 +178,7 @@ export function useGridLayout<Rec extends GridRecord, Change, Request>(
   const frozenCell = (index: number, copy = 0) =>
     index < frozen.frozen
       ? {
-          className: classes.frozen,
+          className: recordTableClasses.frozen,
           style: { left: `var(${frozenLeft(cellKey(index, copy))})` },
         }
       : { className: "", style: undefined };

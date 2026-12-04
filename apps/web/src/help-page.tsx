@@ -8,7 +8,7 @@ import classes from "./help-page.module.css";
 import type { HelpPage } from "./help-pages.ts";
 import { NoteView } from "./note-editor.tsx";
 import { PageHeader } from "./page-header.tsx";
-import pages from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 
 export function HelpPageView({ page }: { page: HelpPage }) {
   return (
@@ -22,7 +22,9 @@ export function HelpPageView({ page }: { page: HelpPage }) {
             ) : (
               <div
                 key={at}
-                className={[classes.diagram, pages.scrollBars].join(" ")}
+                className={[classes.diagram, tablePageClasses.scrollBars].join(
+                  " ",
+                )}
                 // A diagram wider than the window scrolls, so the keyboard can reach it too.
                 tabIndex={0}
                 // Drawings are built in from the repository, as the pages are, never from a user.

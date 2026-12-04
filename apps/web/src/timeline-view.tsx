@@ -25,7 +25,11 @@ import {
   useRef,
   useState,
 } from "react";
-import classes from "./pages.module.css";
+import {
+  recordTableClasses,
+  tablePageClasses,
+  timelineClasses,
+} from "./page-styles.ts";
 import { Marks, markStops } from "./timeline-marks.ts";
 import { NearRow, timelineView } from "./near-row.tsx";
 import { formatDay } from "./day-formats.ts";
@@ -280,7 +284,7 @@ export function TimelineView({
         <VisuallyHidden component="h2" id={titleId}>
           {title}
         </VisuallyHidden>
-        <Paper withBorder className={classes.timelineEmpty}>
+        <Paper withBorder className={recordTableClasses.timelineEmpty}>
           {empty}
         </Paper>
       </section>
@@ -299,7 +303,10 @@ export function TimelineView({
     anchor.current = middleDay(frame, view.scrollLeft, placed);
   };
   return (
-    <section aria-labelledby={titleId} className={classes.timelineSection}>
+    <section
+      aria-labelledby={titleId}
+      className={timelineClasses.timelineSection}
+    >
       <Group justify="space-between" mb="xs">
         <Text component="h2" id={titleId} fz="md" fw={600} my={0}>
           {title}
@@ -362,11 +369,14 @@ export function TimelineView({
           }
         />
       )}
-      <Paper withBorder className={classes.timelinePanel}>
+      <Paper withBorder className={timelineClasses.timelinePanel}>
         <div
           ref={scroller}
           {...timelineView}
-          className={[classes.timelineScroll, classes.scrollBars].join(" ")}
+          className={[
+            timelineClasses.timelineScroll,
+            tablePageClasses.scrollBars,
+          ].join(" ")}
           // Focusable, so the keyboard scrolls it in every browser.
           tabIndex={0}
           role="group"
@@ -529,11 +539,11 @@ function Tracks({
       : undefined;
   const width = { width: px(frame.days) };
   const tier = (ticks: typeof axis.ticks, style?: CSSProperties) => (
-    <div className={classes.timelineTier} style={style} aria-hidden>
+    <div className={timelineClasses.timelineTier} style={style} aria-hidden>
       {ticks.map(({ day, label, short, at, days }) => (
         <span
           key={day}
-          className={classes.timelineTick}
+          className={timelineClasses.timelineTick}
           style={{ left: px(at), width: px(days) }}
         >
           {[label, short].find(
@@ -547,17 +557,17 @@ function Tracks({
   );
   return (
     <div
-      className={classes.timeline}
+      className={timelineClasses.timeline}
       style={{ "--timeline-label": `${String(namesWidth)}px` } as CSSProperties}
     >
-      <div className={classes.timelineHead}>
-        <div className={classes.timelineLabel} />
-        <div className={classes.timelineTrack} style={width}>
+      <div className={timelineClasses.timelineHead}>
+        <div className={timelineClasses.timelineLabel} />
+        <div className={timelineClasses.timelineTrack} style={width}>
           {axis.above.length > 0 && tier(axis.above)}
           {tier(axis.ticks, dayMarks)}
           {frame.today !== undefined && (
             <div
-              className={classes.timelineToday}
+              className={timelineClasses.timelineToday}
               style={{ left: px(frame.today) }}
             >
               <VisuallyHidden>Today, {formatDay(today)}</VisuallyHidden>
@@ -565,9 +575,13 @@ function Tracks({
           )}
         </div>
       </div>
-      <div className={classes.timelineBody}>
+      <div className={timelineClasses.timelineBody}>
         {groups.map(({ name, rows }) => (
-          <ul key={name} className={classes.timelineRows} aria-label={name}>
+          <ul
+            key={name}
+            className={timelineClasses.timelineRows}
+            aria-label={name}
+          >
             {rows.map(({ id, name, label, lanes }) => (
               <NearRow
                 key={id}
@@ -581,7 +595,7 @@ function Tracks({
         ))}
         {frame.today !== undefined && (
           <div
-            className={classes.timelineToday}
+            className={timelineClasses.timelineToday}
             style={{
               left: `calc(var(--timeline-label) + ${px(frame.today)})`,
             }}

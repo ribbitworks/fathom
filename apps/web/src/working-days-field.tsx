@@ -18,7 +18,7 @@ import {
   editorId,
   problemId,
 } from "./record-editing.tsx";
-import pages from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 import classes from "./working-days-field.module.css";
 
 const sameDays = (first: readonly Weekday[], second: readonly Weekday[]) =>
@@ -71,7 +71,7 @@ function DayBoxes({
       role="toolbar"
       aria-label="Working days"
       data-refused={describedBy !== undefined || undefined}
-      className={[classes.days, pages.scrollBars].join(" ")}
+      className={[classes.days, tablePageClasses.scrollBars].join(" ")}
       onKeyDown={onKeyDown}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) onDone("leave");

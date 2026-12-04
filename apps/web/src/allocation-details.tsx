@@ -20,7 +20,7 @@ import { NewRecordPanel } from "./new-record-panel.tsx";
 import { RecordPanel, RecordSection, Row, textRow } from "./record-details.tsx";
 import { noOthers } from "./record-table.ts";
 import { DraftedItem, MarkedItem } from "./status-mark.tsx";
-import pages from "./pages.module.css";
+import { recordTableClasses } from "./page-styles.ts";
 import type { DraftLike } from "./draft-marks.ts";
 import type { Phrase } from "./phrase.tsx";
 
@@ -164,7 +164,10 @@ export function AllocationDetails({
                     {/* A run holding months the draft changes is marked with its dot, in bold. */}
                     {changed.some((span) => overlap(run, span)) ? (
                       <DraftedItem draft={draft}>
-                        <Text component="span" className={pages.changedValue}>
+                        <Text
+                          component="span"
+                          className={recordTableClasses.changedValue}
+                        >
                           {runWords(run)}
                         </Text>
                       </DraftedItem>

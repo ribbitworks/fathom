@@ -6,7 +6,7 @@
 import { Button, Group, PasswordInput, Stack, Text } from "@mantine/core";
 import { useClipboard } from "@mantine/hooks";
 import { useEffect } from "react";
-import classes from "./pages.module.css";
+import { pageClasses } from "./page-styles.ts";
 
 export function GeneratedPassword({
   name,
@@ -42,7 +42,7 @@ export function GeneratedPassword({
           readOnly
           variant="filled"
           flex={1}
-          classNames={{ innerInput: classes.generatedPassword }}
+          classNames={{ innerInput: pageClasses.generatedPassword }}
           visibilityToggleFocusable
           visibilityToggleButtonProps={{ "aria-label": "Show password" }}
           onFocus={(event) => {

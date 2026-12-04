@@ -28,7 +28,7 @@ import {
 import { ColouredName } from "./colour-swatch.tsx";
 import { cardId, FeatureCard, LiveCard } from "./feature-card.tsx";
 import classes from "./feature-board-view.module.css";
-import pages from "./pages.module.css";
+import { tablePageClasses } from "./page-styles.ts";
 import type { ShownRows } from "./record-table.ts";
 import {
   draftsById,
@@ -354,7 +354,7 @@ export function FeatureBoard({
       <Paper
         ref={gridRef}
         withBorder
-        className={[classes.panel, pages.scrollBars].join(" ")}
+        className={[classes.panel, tablePageClasses.scrollBars].join(" ")}
       >
         <div
           className={classes.grid}

@@ -5,7 +5,7 @@
 
 import type { PlanColumns, ReleaseStream } from "@fathom/shared";
 import type { ReactNode } from "react";
-import classes from "./pages.module.css";
+import { timelineClasses } from "./page-styles.ts";
 import { RecordGrid } from "./record-grid.tsx";
 import type {
   GridRecord,
@@ -67,7 +67,7 @@ export function ReleasesTabTable<Rec extends GridRecord>({
           <>
             {reason}
             {!empty && (
-              <div className={classes.releasesTimeline}>
+              <div className={timelineClasses.releasesTimeline}>
                 <TimelineView
                   title="Timeline"
                   zoomKey={releasesTimelineZoomKey}

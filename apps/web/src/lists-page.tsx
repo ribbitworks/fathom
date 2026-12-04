@@ -66,7 +66,7 @@ import {
 } from "./lists.ts";
 import { peopleQuery } from "./people.ts";
 import { PageHeader } from "./page-header.tsx";
-import classes from "./pages.module.css";
+import { listClasses, tablePageClasses } from "./page-styles.ts";
 import { type Saved, useSaving } from "./saving.ts";
 import { useSteady, useSteadyValue } from "./steady.ts";
 import { besideLive } from "./status-mark.tsx";
@@ -584,7 +584,7 @@ export function ListsPage({
               <div
                 data-list-panel
                 id={listPanelId}
-                className={classes.panelSlot}
+                className={listClasses.panelSlot}
               >
                 <ListPanel
                   key={open.id}
@@ -699,7 +699,11 @@ export function ListsPage({
   }
 
   return (
-    <Stack gap="md" className={classes.tablePage} onClick={onPageClick}>
+    <Stack
+      gap="md"
+      className={tablePageClasses.tablePage}
+      onClick={onPageClick}
+    >
       <PageHeader
         title="Lists"
         beside={

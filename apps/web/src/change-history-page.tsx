@@ -27,7 +27,7 @@ import {
 import { EntryDetails, EntryList, EntryRow } from "./history-entries.tsx";
 import { HistorySearch } from "./history-search.tsx";
 import { PageHeader } from "./page-header.tsx";
-import classes from "./pages.module.css";
+import { pageClasses } from "./page-styles.ts";
 import { PhraseList, phraseText } from "./phrase.tsx";
 import { count } from "./numbers.ts";
 
@@ -156,7 +156,7 @@ function Entry({
           <Text fz="sm">
             {who} {groupSentence(entry)}
           </Text>
-          <ul className={classes.entries}>
+          <ul className={pageClasses.entries}>
             {shown.map(({ item, at }) => (
               // Each line is known by its place in the change set, whatever order a search puts it in.
               <li key={at}>
@@ -223,7 +223,7 @@ export function ChangeHistoryPage({
         </Alert>
       )}
       {changes.isSuccess && (
-        <Paper withBorder className={classes.tablePanel}>
+        <Paper withBorder className={pageClasses.tablePanel}>
           {entries.length === 0 && (
             <Text p="md" fz="sm" c="dimmed">
               {changes.hasNextPage

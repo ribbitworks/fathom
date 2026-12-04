@@ -30,7 +30,7 @@ import { usePublishDraft } from "./publish-draft.tsx";
 import { gridSaving } from "./grid-saving.ts";
 import { useRowReuse } from "./grid-row-reuse.ts";
 import { gridSelection, useGridState } from "./grid-selection.ts";
-import classes from "./pages.module.css";
+import { recordTableClasses, tablePageClasses } from "./page-styles.ts";
 import rowControls from "./row-controls.module.css";
 import type { GridRecord, RecordGridProps } from "./record-table.ts";
 import { rowMenus } from "./row-menus.tsx";
@@ -214,12 +214,15 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
           <Paper
             ref={panelRef}
             withBorder
-            className={classes.tableScrollPanel}
+            className={recordTableClasses.tableScrollPanel}
             style={frozenVariables(frozen)}
           >
             <div
               ref={boxRef}
-              className={[classes.tableScroll, classes.scrollBars].join(" ")}
+              className={[
+                recordTableClasses.tableScroll,
+                tablePageClasses.scrollBars,
+              ].join(" ")}
               // Cells reached from the keyboard scroll clear of the header, with its second line when a
               // column's draft renames it, and of the frozen columns.
               style={{
@@ -242,12 +245,12 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                 aria-rowcount={ariaRowCount}
                 aria-colcount={columns.length + Number(withActions)}
                 className={[
-                  classes.recordTable,
+                  recordTableClasses.recordTable,
                   rowControls.controlsRoom,
-                  ticks === undefined ? "" : classes.tickingTable,
-                  withActions ? "" : classes.endsEmpty,
+                  ticks === undefined ? "" : recordTableClasses.tickingTable,
+                  withActions ? "" : recordTableClasses.endsEmpty,
                   sizes.columns.at(-1)?.style.width === "auto"
-                    ? classes.roomAtEnd
+                    ? recordTableClasses.roomAtEnd
                     : "",
                 ].join(" ")}
                 layout="fixed"
@@ -280,15 +283,19 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                             scope="col"
                             aria-hidden="true"
                             className={[
-                              classes.liveColumn,
+                              recordTableClasses.liveColumn,
                               liveAt.className,
                             ].join(" ")}
                             style={liveAt.style}
                           >
-                            <span className={classes.recordHeadButton}>
-                              <span className={classes.headerName}>
+                            <span
+                              className={recordTableClasses.recordHeadButton}
+                            >
+                              <span className={recordTableClasses.headerName}>
                                 <MarkedItem tone="live">
-                                  <span className={classes.headerLabel}>
+                                  <span
+                                    className={recordTableClasses.headerLabel}
+                                  >
                                     {live.label}
                                   </span>
                                 </MarkedItem>
@@ -305,7 +312,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                     ) : (
                       <Table.Th
                         aria-hidden="true"
-                        className={classes.emptyColumn}
+                        className={recordTableClasses.emptyColumn}
                       />
                     )}
                   </Table.Tr>
@@ -354,7 +361,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                   />
                 )}
                 {table.totals !== undefined && (
-                  <Table.Tfoot className={classes.recordTotalFoot}>
+                  <Table.Tfoot className={recordTableClasses.recordTotalFoot}>
                     {totalRow(
                       "total",
                       table.totals,
@@ -397,7 +404,7 @@ function EdgeMarks({
       {frozen && (
         <div
           aria-hidden="true"
-          className={classes.frozenEdge}
+          className={recordTableClasses.frozenEdge}
           data-scrolled={before || undefined}
           style={{ height }}
         />
@@ -405,7 +412,7 @@ function EdgeMarks({
       {!frozen && before && (
         <div
           aria-hidden="true"
-          className={classes.scrollFade}
+          className={tablePageClasses.scrollFade}
           data-side="before"
           style={{ height }}
         />
@@ -413,7 +420,7 @@ function EdgeMarks({
       {after && (
         <div
           aria-hidden="true"
-          className={classes.scrollFade}
+          className={tablePageClasses.scrollFade}
           data-side="after"
           style={{ height }}
         />

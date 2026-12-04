@@ -1,0 +1,90 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* A page filled by its table, its tabs, and the scroll bars and fades every table shares. */
+
+/* A page of a long table, such as People or Accounts, fills the window, and its table scrolls within
+   it, both ways, with its header row always in view. A window too short for that scrolls the page
+   instead. */
+.tablePage {
+  height: calc(
+    100dvh - var(--app-shell-header-offset, 0rem) - 2 * var(--app-shell-padding)
+  );
+  min-height: 24rem;
+}
+
+/* The table a heading's tab shows, filling the page's height as the table would on its own. */
+.tabPanel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--mantine-spacing-md);
+  min-height: 0;
+}
+
+/* Tabs beside a page's title stay within the heading's height, with no line under the list, as the
+   chosen tab's own underline marks it. */
+.headingTabs::before {
+  display: none;
+}
+
+.headingTab {
+  height: var(--fathom-heading-height);
+  padding-block: 0;
+}
+
+/* Every table's, timeline's and board's scroll bars, in one style: shown always while there is more
+   to scroll, slim, in the page's greys, so a wide view is seen to have more, even where the system
+   hides scroll bars until used. Chrome, Edge and Safari keep a scroll bar shown once it is styled
+   this way; Firefox takes the standard properties instead, which in Chrome would turn the styling
+   below off. Each holds what it scrolls, the words only screen readers hear included, which the theme
+   pins to their own item, as visually-hidden.module.css sets out. */
+.scrollBars {
+  position: relative;
+}
+
+.scrollBars::-webkit-scrollbar {
+  width: var(--fathom-scrollbar-size);
+  height: var(--fathom-scrollbar-size);
+}
+
+.scrollBars::-webkit-scrollbar-track,
+.scrollBars::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.scrollBars::-webkit-scrollbar-thumb {
+  /* A clear edge around the thumb, so it sits slimmer than its track. */
+  border: calc(var(--fathom-scrollbar-size) / 5) solid transparent;
+  border-radius: var(--fathom-scrollbar-size);
+  background: var(--fathom-scrollbar-thumb) padding-box;
+}
+
+@supports (-moz-appearance: none) {
+  .scrollBars {
+    scrollbar-width: thin;
+    scrollbar-color: var(--fathom-scrollbar-thumb) transparent;
+  }
+}
+
+/* A fade at the table's edge while more columns lie that way: at its right, and at its left once
+   scrolled, where no frozen columns' edge shows it already. Its height, the rows' as last measured,
+   stays within the table's panel, so the page never scrolls while a side panel opens. */
+.scrollFade {
+  position: absolute;
+  /* Over the group headings, which paint over the frozen columns' edge. */
+  z-index: 1;
+  top: 0;
+  max-height: 100%;
+  width: var(--fathom-scroll-fade-width);
+  pointer-events: none;
+}
+
+.scrollFade[data-side="before"] {
+  left: 0;
+  background: linear-gradient(to right, var(--mantine-color-body), transparent);
+}
+
+.scrollFade[data-side="after"] {
+  right: 0;
+  background: linear-gradient(to left, var(--mantine-color-body), transparent);
+}

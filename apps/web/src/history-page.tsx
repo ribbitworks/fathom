@@ -22,7 +22,7 @@ import {
 } from "./history-entries.tsx";
 import { HistorySearch } from "./history-search.tsx";
 import { PageHeader } from "./page-header.tsx";
-import classes from "./pages.module.css";
+import { pageClasses } from "./page-styles.ts";
 
 function Entry({ entry }: { entry: HistoryEntry }) {
   const words = describeAction(entry.action);
@@ -78,7 +78,7 @@ export function HistoryPage({
         </Alert>
       )}
       {history.isSuccess && (
-        <Paper withBorder className={classes.tablePanel}>
+        <Paper withBorder className={pageClasses.tablePanel}>
           {shown.length === 0 && (
             <Text p="md" fz="sm" c="dimmed">
               {history.data.length === 0

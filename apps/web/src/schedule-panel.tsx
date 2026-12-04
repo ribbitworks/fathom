@@ -6,7 +6,7 @@
 import type { Cycle, ReleaseStream } from "@fathom/shared";
 import { ActionIcon, Group, Menu, Table, Text } from "@mantine/core";
 import { FoldedList } from "./folded-list.tsx";
-import classes from "./pages.module.css";
+import { pageClasses } from "./page-styles.ts";
 import details from "./record-details.module.css";
 import {
   changeButton,
@@ -261,10 +261,12 @@ function CycleRow({
           </>
         )}
       </Table.Td>
-      <Table.Td className={classes.figures}>
+      <Table.Td className={pageClasses.figures}>
         {formatDay(cycle.startsOn)}
       </Table.Td>
-      <Table.Td className={classes.figures}>{formatDay(cycle.endsOn)}</Table.Td>
+      <Table.Td className={pageClasses.figures}>
+        {formatDay(cycle.endsOn)}
+      </Table.Td>
       <Table.Td>
         <Group gap={4} wrap="nowrap" justify="space-between">
           {durationWords(cycle, unitOf(stream, cycle))}

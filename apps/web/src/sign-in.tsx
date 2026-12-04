@@ -26,7 +26,7 @@ import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { Brand } from "./brand.tsx";
-import classes from "./pages.module.css";
+import { pageClasses } from "./page-styles.ts";
 import { safeRedirect, signIn } from "./session.ts";
 
 type Problem = "refused" | "too-many-attempts" | "failed";
@@ -74,7 +74,7 @@ export function SignIn({
   }
 
   return (
-    <Center mih="100vh" p="md" className={classes.signIn}>
+    <Center mih="100vh" p="md" className={pageClasses.signIn}>
       <Stack w="100%" maw={360} gap="xl">
         <Center>
           <Brand size="large" />
