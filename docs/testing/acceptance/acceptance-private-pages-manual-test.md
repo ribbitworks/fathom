@@ -13,7 +13,7 @@ last_updated: "2026-12-04"
 
 Verifies a private page as a team member keeps one:
 
-- The Product Manager makes a private page whose rows name people, changes a row in its details, brings back a row removed from it, and saves a view of it.
+- The Product Manager makes a private page whose rows name people, changes a row in its details, brings back a row removed from it, saves a view of it, and adds a column.
 - The Engineering Director doesn't see the page.
 
 ## Test Environment
@@ -37,7 +37,7 @@ This test uses [Start Again](../manual-test-basics.md#start-again), which remove
 
 ## Test Cases
 
-Run the test cases in order, in about 15 minutes, straight after [Added Columns](acceptance-added-columns-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
+Run the test cases in the order they are listed, in about 20 minutes, straight after [Added Columns](acceptance-added-columns-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
 
 ### MINE-01: A Private Page Names People
 
@@ -50,7 +50,9 @@ Run the test cases in order, in about 15 minutes, straight after [Added Columns]
   - **Notes:**
 
 - [ ] `A5E7` Under **Mine** in the left-hand menu, select **New page**.
-  - **Expected:** A dialog titled "New page" opens, with the cursor in **Name**.
+  - **Expected:**
+    - A dialog titled "New page" opens.
+    - The cursor is in **Name**.
   - **Notes:**
 
 - [ ] `EE84` Type `Fictional follow-ups`, and press Enter.
@@ -153,11 +155,38 @@ Run the test cases in order, in about 15 minutes, straight after [Added Columns]
     - The table's second column is headed **Key**.
   - **Notes:**
 
+### MINE-06: A Column Is Added to the Page
+
+**Account:** Product Manager, `priya.lund@fathom.test`, the same as MINE-04.
+
+**Preconditions:** MINE-04 done, with `Fictional follow-ups` open.
+
+- [ ] `9E6D` Select **New column**, at the right of the page's heading.
+  - **Expected:**
+    - A dialog titled "New column" opens.
+    - The cursor is in **Name**.
+  - **Notes:**
+
+- [ ] `C6F8` Type `Due`.
+  - **Expected:** **Name** reads `Due`.
+  - **Notes:**
+
+- [ ] `E8EF` Choose **Date** in **Type**.
+  - **Expected:** **Type** reads **Date**.
+  - **Notes:**
+
+- [ ] `BAEF` Select **Add column**.
+  - **Expected:**
+    - The dialog closes.
+    - The table's last column is headed **Due**, with no dot.
+    - **Table** and **Timeline** show just after the page's title.
+  - **Notes:**
+
 ### MINE-05: Nobody Else Sees the Page
 
-**Account:** Engineering Director, `odile.brandt@fathom.test`, changed from MINE-04. The first step signs in as this account.
+**Account:** Engineering Director, `odile.brandt@fathom.test`, changed from MINE-06. The first step signs in as this account.
 
-**Preconditions:** MINE-04 done.
+**Preconditions:** MINE-06 done.
 
 - [ ] `B792` Sign out from the account menu, and sign in as the Engineering Director, `odile.brandt@fathom.test`, with the password `fictional odile password`.
   - **Expected:**
