@@ -80,6 +80,6 @@ See [Releases](releases.md), [Planning settings](planning-settings.md) and [Org 
 1. Select **Publish**. It shows how many changes are waiting.
 1. Ask your approver, such as a Project Manager or the Engineering Director, to approve them on the **Drafts** page. See [Drafts page](drafts-page.md#approve-drafts).
 
-Some changes skip the draft and take effect straight away: a team's colour, and a change of class.
+Some changes skip the draft and take effect straight away: the colour of a team, a feature or an activity, and a change of class.
 
 You're done when **People** shows everyone with their manager and team, and the **Org chart** shows how they report.

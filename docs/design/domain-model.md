@@ -47,7 +47,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 - **Its own columns:** columns added to activities hold values of their own, never Features' columns.
 - **Never a feature:** it has no target cycle, customers, projects, proposals or milestones, since its project or release says when it happens, and it is never shown on Features, the Board or the roadmap.
 - **Colour:** its own, or else its feature team's, as a feature's. It is never drafted: those who change activities set it at once on an approved activity, or give it when adding one.
-- **Drafts and access:** every change is a draft, made with Edit Features and releases and approved with Approve Features, and activities are seen with View Features, whether an activity belongs to a release or a project.
+- **Drafts and access:** every change but its colour is a draft, made with Edit Features and releases and approved with Approve Features, and activities are seen with View Features, whether an activity belongs to a release or a project.
 - **Moving:** an activity moves to another release or project as a draft, clearing the one it had; the server refuses one that names neither or both.
 - **Removing:** an activity someone is allocated to can't be removed, as a feature can't, and a project or release with activities can't be removed yet ([issue #207](https://github.com/ribbitworks/fathom/issues/207)).
 - **Built so far:** activities are kept, drafted and shown on the [Activities page](pages/activities.md) and in their project's and release's details, and Capacity shows and counts allocations to them beside features'; the [fictional data](development-setup.md#fictional-data) has some, with allocations. An activity is picked beside the features when allocating from a row's menu on Capacity's Allocations.
@@ -77,7 +77,7 @@ A feature needs none of these links: one with no project or proposal is an idea 
 - **Not staffed:** a feature whose status means Planned or In progress and has no allocations. A planned hire's allocation staffs a feature as a person's does. Whether a feature has allocations is a fact about the feature, not about anyone allocated, so [Roles](../product/roles.md#who-sees-which-people) shows it to everyone who sees features.
 - **Size, Priority and Risk:** each optional, and each a choice of a [built-in list](#built-in-lists). Size has no unit and is never converted to effort. Priority is how much the feature matters to the organization, not within a cycle, and is kept apart from status, so a Long shot can be Critical.
 - **Removing:** refused while a project or proposal names it, as for any record another links to, and while it has allocations, since allocations are time spent; it is cancelled instead.
-- **Colour:** its own from the palette, or else its feature team's, wherever it is shown with one. It is never drafted: those who edit feature teams set it at once on an approved feature, or give it when adding one, which the draft keeps until approval.
+- **Colour:** its own from the palette, or else its feature team's, wherever it is shown with one. It is never drafted: those who edit feature teams set it at once on an approved feature, or give it when adding one, which the draft keeps until approval. A request that changes a feature or its draft leaves the colour as it is, whatever colour it sends.
 
 ### Milestone
 

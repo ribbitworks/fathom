@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The routes for customers, projects with their milestones, proposals and features, and a feature's
-// projects and proposals, and a feature's colour. The data access layer checks the actor's permissions.
+// The routes for customers, projects with their milestones, proposals and features, a feature's
+// projects and proposals, and its colour. The data access layer checks the actor's permissions.
 
 import {
   addedPlanSchema,
