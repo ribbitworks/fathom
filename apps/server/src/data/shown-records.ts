@@ -6,6 +6,7 @@
 import { type Database, privatePages, privateRows } from "@fathom/db";
 import type {
   Activity,
+  FileRecordKind,
   Customer,
   Feature,
   Milestone,
@@ -38,7 +39,7 @@ export interface ShownRows {
   row: PrivateRow;
 }
 
-export type ShownKind = keyof ShownRows;
+export type ShownKind = FileRecordKind;
 
 type ShownReader<Kind extends ShownKind> = (
   database: Database,
@@ -124,10 +125,6 @@ const shownReaders: { [Kind in ShownKind]: ShownReader<Kind> } = {
   hire: onPeople(true),
   row: privateRow,
 };
-
-// Whether a word names a kind of record that holds values, such as one in an address.
-export const isShownKind = (kind: string): kind is ShownKind =>
-  Object.hasOwn(shownReaders, kind);
 
 // The record's row as the reader's page shows it, with its values and draft, or nothing where the
 // page doesn't show it or the reader may not open the page.

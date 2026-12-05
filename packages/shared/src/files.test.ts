@@ -7,6 +7,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkedUpload,
+  isFileRecordKind,
   fileLimits,
   fileRefSchema,
   fileShown,
@@ -226,5 +227,16 @@ describe("checking an upload", () => {
     expect(
       checkedUpload(called, `folder/${longest}`, fileLimits.bytes),
     ).toEqual({ name: longest, type: "pdf", size: fileLimits.bytes });
+  });
+});
+
+describe("a download's kind of record", () => {
+  it.each([
+    ["person", true],
+    ["row", true],
+    ["employee", false],
+    ["", false],
+  ])("takes %s: %s", (kind, taken) => {
+    expect(isFileRecordKind(kind)).toBe(taken);
   });
 });

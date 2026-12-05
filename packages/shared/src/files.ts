@@ -95,6 +95,27 @@ export const fileRefSchema = z.object({
 
 export type FileRef = z.infer<typeof fileRefSchema>;
 
+// The kinds of record whose values may hold files, as a download's address names them: "row" is a
+// private page's.
+export const fileRecordKinds = [
+  "person",
+  "hire",
+  "feature",
+  "activity",
+  "project",
+  "proposal",
+  "customer",
+  "milestone",
+  "release",
+  "schedule",
+  "row",
+] as const;
+
+export type FileRecordKind = (typeof fileRecordKinds)[number];
+
+export const isFileRecordKind = (kind: string): kind is FileRecordKind =>
+  fileRecordKinds.some((one) => one === kind);
+
 // A record as a page shows it: its files, and, beside its draft, its live files.
 interface ShowingFiles {
   files?: Readonly<Record<string, readonly FileRef[]>> | undefined;

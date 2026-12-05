@@ -5,12 +5,11 @@
 // downloads under way are counted here, up to the limit, as Fathom runs as one process. The data
 // access layer checks the actor's permissions.
 
-import { fileLimits, type FileType } from "@fathom/shared";
+import { fileLimits, type FileType, isFileRecordKind } from "@fathom/shared";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { Readable } from "node:stream";
 import { z } from "zod";
 import type { Actor } from "../access.ts";
-import { isShownKind } from "../data/shown-records.ts";
 import { ConflictError, NotFoundError } from "../errors.ts";
 import { type FileAccess, noFile } from "../data/file-transfers.ts";
 
@@ -115,7 +114,7 @@ export function fileRoutes(files: FileAccess): FastifyPluginCallbackZod {
       async (request, reply) => {
         const { kind, recordId, columnId, fileId } = request.params;
         const site = header(request.headers["sec-fetch-site"]);
-        if (!isShownKind(kind) || !sameSite(site)) {
+        if (!isFileRecordKind(kind) || !sameSite(site)) {
           throw new NotFoundError(noFile);
         }
         const end = begin(request.actor);
