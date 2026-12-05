@@ -123,7 +123,7 @@ async function askedValues(
   current: Recorded | undefined,
 ): Promise<Recorded> {
   refuseUnseen(
-    columns.filter((column) => seesPrivateColumn(actor.permissions, column)),
+    columns.filter((column) => seesPrivateColumn(actor, column)),
     request,
   );
   // Before anything is written, as the links are saved at once.

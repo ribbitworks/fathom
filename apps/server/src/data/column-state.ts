@@ -26,6 +26,7 @@ import {
   proposalColumnKeys,
   type Field,
   type FieldDraft,
+  linkedTablePolicies,
   linkedTableSchema,
   seesLinkedTable,
   type Tier,
@@ -297,9 +298,9 @@ export function refuseUnseenLinkedTable(editor: Actor, field: Recorded) {
   if (firstLinkedTables[columnTableOf(field.tableName)] === undefined) {
     throw new BadRequestError(`${name} columns can't link to records`);
   }
-  if (!seesLinkedTable(editor.permissions, table.data)) {
+  if (!seesLinkedTable(editor, table.data)) {
     throw new BadRequestError(
-      `This role can't see ${columnTablePolicies[table.data].name}`,
+      `This role can't see ${linkedTablePolicies[table.data].name}`,
     );
   }
 }
@@ -327,7 +328,7 @@ export const seesLinksOf = (
   id: string,
 ): boolean =>
   seesLinksTo(
-    actor.permissions,
+    actor,
     (state.fields.get(id) ?? state.fieldDrafts.get(id)?.fields)?.linkedTable,
   );
 

@@ -88,7 +88,7 @@ async function uploadColumn(
     table: columnTableOf(seen.tableName),
     dataClass: storedTier(seen.visibility),
   };
-  if (!seesColumnOf(actor.permissions, { ...column, linkedTable: null })) {
+  if (!seesColumnOf(actor, { ...column, linkedTable: null })) {
     throw noColumn;
   }
   if (!mayUploadTo(uploader, column)) throw new ForbiddenError();

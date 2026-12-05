@@ -9,7 +9,7 @@ import {
   type Show,
 } from "@fathom/shared";
 import { Alert, Button, Group, Loader, Text } from "@mantine/core";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   type ComponentProps,
   type ReactNode,
@@ -42,7 +42,7 @@ import type { NoteOpening } from "./note-editing.tsx";
 import { useEffortConversions } from "./effort.ts";
 import { useChosenUnits } from "./record-editing.tsx";
 import { peopleQueryOn, useLinkedFeatures } from "./people.ts";
-import { planAddress } from "./projects.ts";
+import { linkedAddress } from "./record-links.ts";
 import {
   personPanelId,
   type EditingContext,
@@ -155,6 +155,7 @@ export function PersonPanel({
   const linkedFeatures = useLinkedFeatures(query.data?.fields ?? []);
   const effort = useEffortConversions(query.data?.fields);
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const renamings = useMemo(
     () => choiceRenamings(lists.data ?? []),
     [lists.data],
@@ -381,25 +382,21 @@ export function PersonPanel({
   // The person shown is found by the drafted person's id, so is always one.
   const ownDraft = (drafted as Person).draft;
   // How a Record column's records are followed, by the table it links to: a person's details here,
-  // or a feature's on Features.
-  const opensLinked: Record<LinkedTable, (id: string) => void> = {
-    people: (id) => {
-      onPerson((asShown.find((one) => one.id === id) as Person).employeeId);
-    },
-    features: (id) => {
-      void navigate(planAddress("features", id));
-    },
-  };
+  // or another record on the page that shows it.
+  const opensLinked = (linksTo: LinkedTable) =>
+    linksTo === "people"
+      ? (id: string) => {
+          onPerson((asShown.find((one) => one.id === id) as Person).employeeId);
+        }
+      : (id: string) => {
+          void linkedAddress(queryClient, linksTo, id).then((address) =>
+            navigate(address),
+          );
+        };
   const linkedRecords = (column: Column, linksTo: LinkedTable) => {
     const ids = column.value(person) as string[];
     return ids.length === 0 ? undefined : (
-      <RecordLinks
-        column={column}
-        ids={ids}
-        // The table is one of the fixed linked tables.
-        // eslint-disable-next-line security/detect-object-injection
-        onShow={opensLinked[linksTo]}
-      />
+      <RecordLinks column={column} ids={ids} onShow={opensLinked(linksTo)} />
     );
   };
   const rowOf = (column: Column) => {

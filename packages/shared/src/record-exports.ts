@@ -328,6 +328,7 @@ export {
   columnTablePolicies,
   editsColumnsOf,
   firstLinkedTables,
+  linkedTablePolicies,
   mayUploadTo,
   seesColumnOf,
   seesColumnTable,

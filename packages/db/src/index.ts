@@ -21,6 +21,7 @@ export {
   recordChanges,
   valueField,
 } from "./history.ts";
+export { type LinkableTable, linkedTableRows } from "./linked-tables.ts";
 export { runMigrations } from "./migrate.ts";
 export { removePrivateLinks } from "./private-links.ts";
 export { privateSetOf } from "./private-sets.ts";

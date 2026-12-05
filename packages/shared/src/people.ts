@@ -71,7 +71,19 @@ export const fieldTypeSchema = z.enum([
 export type FieldType = z.infer<typeof fieldTypeSchema>;
 
 // The tables a Record column may link to. Its table never changes.
-export const linkedTableSchema = z.enum(["people", "features"]);
+export const linkedTableSchema = z.enum([
+  "people",
+  "features",
+  "projects",
+  "proposals",
+  "customers",
+  "milestones",
+  "releases",
+  "schedules",
+  "feature_teams",
+  "activities",
+  "planned_hires",
+]);
 
 export type LinkedTable = z.infer<typeof linkedTableSchema>;
 

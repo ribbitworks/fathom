@@ -9,7 +9,7 @@ import {
   type ChangedField,
   classNames,
   type ChangedRecord,
-  columnTablePolicies,
+  linkedTablePolicies,
   type ChangeEntry,
   changeHistorySchema,
   type ChangeKind,
@@ -232,7 +232,7 @@ const valueWords = new Map<string, (value: string) => string | undefined>([
     "linkedTable",
     (value) => {
       const table = linkedTableSchema.safeParse(value);
-      return table.success ? columnTablePolicies[table.data].name : undefined;
+      return table.success ? linkedTablePolicies[table.data].name : undefined;
     },
   ],
   [

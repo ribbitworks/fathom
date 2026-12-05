@@ -5,7 +5,6 @@
 import {
   calculationProblem,
   classNames,
-  columnTablePolicies,
   type Field,
   type FieldRequest,
   type DurationUnit,
@@ -14,13 +13,14 @@ import {
   fieldTypeSchema,
   duplicateList,
   type LinkedTable,
+  linkedTablePolicies,
   linkedTableSchema,
   type List,
   listLengths,
   personLengths,
   type Permission,
   removedWhenApplied,
-  seesLinkedTable,
+  seesColumnTable,
   type Tier,
   sameName,
 } from "@fathom/shared";
@@ -80,20 +80,22 @@ export const typesOffered = Object.entries(typeNames)
 
 const firstType = fieldTypeSchema.parse(typesOffered[0]?.value);
 
+// The tables a Record column may be made to link to here, whose records the web can offer and
+// follow so far.
+const tablesInDialog = ["people", "features"] as const;
+
 // The tables a Record column may link to: those the role sees.
 export const linkableTables = (
   permissions: readonly Permission[],
 ): LinkedTable[] =>
-  linkedTableSchema.options.filter((linked) =>
-    seesLinkedTable(permissions, linked),
-  );
+  tablesInDialog.filter((linked) => seesColumnTable(permissions, linked));
 
 export const tablesOffered = (tables: readonly LinkedTable[]) =>
   tables.map((linked) => ({
     value: linked,
     // The table is one of the fixed linked tables.
     // eslint-disable-next-line security/detect-object-injection
-    label: columnTablePolicies[linked].name,
+    label: linkedTablePolicies[linked].name,
   }));
 
 export function ColumnDialog({

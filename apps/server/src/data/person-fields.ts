@@ -140,13 +140,12 @@ export function personTier(
 // shared rule, or any of a private page, whose maker's own sight is checked as the page is saved. A
 // column the editor can't see holds nothing they can give, so it is never named to them.
 export const requiredOf = (
-  editor: Pick<ClassAccess, "permissions">,
+  editor: ClassAccess,
   columns: readonly ColumnInfo[],
 ): ColumnInfo[] =>
   columns.filter(
     (column) =>
-      column.required &&
-      (column.pageId !== null || seesColumn(editor.permissions, column)),
+      column.required && (column.pageId !== null || seesColumn(editor, column)),
   );
 
 // The value fields of the columns given that the actor doesn't see, by the shared rule.
@@ -156,7 +155,7 @@ export const unseenColumnFields = (
 ): Set<string> =>
   new Set(
     columns
-      .filter((column) => !seesColumn(actor.permissions, column))
+      .filter((column) => !seesColumn(actor, column))
       .map(({ id }) => valueField(id)),
   );
 
@@ -582,7 +581,7 @@ const checkedNumbers = (
 // its other values are kept from.
 export async function askedColumnValues(
   reader: Reader,
-  editor: Pick<Actor, "permissions"> & { user: Pick<Actor["user"], "id"> },
+  editor: ClassAccess & { user: Pick<Actor["user"], "id"> },
   columns: readonly ColumnInfo[],
   known: readonly ChoiceRow[],
   request: SomeRequestedColumnValues & {
@@ -615,7 +614,7 @@ export async function askedColumnValues(
 
 // Refuses a record with no value in a column that must be filled in, of those the editor sees.
 function refuseUnfilled(
-  editor: Pick<ClassAccess, "permissions">,
+  editor: ClassAccess,
   columns: readonly ColumnInfo[],
   record: Recorded,
 ): void {
@@ -728,7 +727,7 @@ const columnValueCheckers: {
 // column linking to a table the editor doesn't see is not there for them.
 export async function checkedColumnValues(
   reader: Reader,
-  editor: Pick<Actor, "permissions"> & { user: Pick<Actor["user"], "id"> },
+  editor: ClassAccess & { user: Pick<Actor["user"], "id"> },
   columns: readonly ColumnInfo[],
   asked: SomeRequestedColumnValues,
   links: LinksBefore,
@@ -737,7 +736,7 @@ export async function checkedColumnValues(
     Object.keys(asked.linked ?? {}).some(
       (id) =>
         !seesLinksTo(
-          editor.permissions,
+          editor,
           columns.find((column) => column.id === id)?.linkedTable,
         ),
     )
@@ -810,7 +809,7 @@ export async function peopleFitColumns(
 
 // Refuses a person missing a required column's value, or with dates out of order.
 export function checkComplete(
-  editor: Pick<ClassAccess, "permissions">,
+  editor: ClassAccess,
   columns: readonly ColumnInfo[],
   person: Recorded,
 ): void {

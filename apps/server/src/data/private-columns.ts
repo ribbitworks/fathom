@@ -114,11 +114,7 @@ export async function checkedColumns(
   if (columns.some(({ tier }) => !seesClass(actor.permissions, tier))) {
     throw new ForbiddenError(unseenTier);
   }
-  if (
-    columns.some(
-      ({ linkedTable }) => !seesLinksTo(actor.permissions, linkedTable),
-    )
-  ) {
+  if (columns.some(({ linkedTable }) => !seesLinksTo(actor, linkedTable))) {
     throw new ForbiddenError(unseenTable);
   }
   return columns;

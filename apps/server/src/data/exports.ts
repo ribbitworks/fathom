@@ -178,10 +178,7 @@ export async function recordExport(
     ...columns.map((key) => {
       const column = byKey.get(key);
       // A column linking to a table the actor doesn't see is not there for them.
-      if (
-        column === undefined ||
-        !seesLinksTo(actor.permissions, column.linkedTable)
-      ) {
+      if (column === undefined || !seesLinksTo(actor, column.linkedTable)) {
         throw new ConflictError(changedColumns);
       }
       if (startIsPlan && key === "startDate") {

@@ -146,6 +146,8 @@ function takenOnFields(
   });
 }
 
+const noneToHand = (): readonly Choice[] => [];
+
 // What a person's draft changes, field by field, as the change history words it: each built-in
 // detail and column, from its live value to the draft's. A draft adding someone does not repeat
 // their name.
@@ -159,10 +161,20 @@ export function personDraftFields(
   // The features a Record column may link to, for a role that sees them.
   features: readonly Choice[] = [],
 ): DraftField[] {
-  // The records a Record column offers, by the table it links to.
+  // The records a Record column offers, by the table it links to. The other tables' records aren't
+  // to hand here, so their links go unnamed.
   const linkedChoices: Record<LinkedTable, () => readonly Choice[]> = {
     people: () => linkablePeople(people ?? [], lists, today()),
     features: () => features,
+    projects: noneToHand,
+    proposals: noneToHand,
+    customers: noneToHand,
+    milestones: noneToHand,
+    releases: noneToHand,
+    schedules: noneToHand,
+    feature_teams: noneToHand,
+    activities: noneToHand,
+    planned_hires: noneToHand,
   };
   return draft.changed.flatMap((key): DraftField[] => {
     // Only a planned hire's draft fills it, naming the person only to those who see them, then the

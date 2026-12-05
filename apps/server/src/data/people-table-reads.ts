@@ -259,9 +259,7 @@ async function readPeopleIn(
   // Today shows each person's coming manager to those who see future reorganizations.
   const comingShown =
     on === undefined && seesField(access, "futureReorganizations");
-  const columns = allColumns.filter((column) =>
-    seesColumn(actor.permissions, column),
-  );
+  const columns = allColumns.filter((column) => seesColumn(actor, column));
   // Plans a reader doesn't see are already left out of the drafts read, so no line needs its own.
   const tierOf = personTier(allColumns, []);
   // A rejection's reason may name the records a column links to too.
