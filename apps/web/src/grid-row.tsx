@@ -19,7 +19,7 @@ import {
   neverEmpty,
   offered,
   onRow,
-  readOnlyFor,
+  readOnlyInCell,
   shown,
 } from "./grid-columns.tsx";
 import {
@@ -477,7 +477,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
               }
               {...{ [tipAttribute]: readOnlyWhy }}
               aria-readonly={
-                readOnlyFor(column, rowKind(row)) ||
+                readOnlyInCell(column, rowKind(row)) ||
                 (row.record && table.readOnlyRecord?.(row.record)) ||
                 readOnlyWhy !== undefined ||
                 draft?.action === "deleted" ||

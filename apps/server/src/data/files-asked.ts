@@ -4,7 +4,12 @@
 // already, or the editor's own complete upload to that column. Part of the data access layer.
 
 import { files, type Reader, valueField } from "@fathom/db";
-import { fileLimits, type FileRef, fileRefSchema } from "@fathom/shared";
+import {
+  fileLimits,
+  type FileRef,
+  fileRefSchema,
+  tooManyFiles,
+} from "@fathom/shared";
 import { and, inArray, isNull } from "drizzle-orm";
 import { BadRequestError, ConflictError } from "../errors.ts";
 import type { Recorded } from "./draft-records.ts";
@@ -116,9 +121,7 @@ export async function filesAsked(
         return [columnId, null];
       }
       if (wanted.length > fileLimits.perCell) {
-        throw new BadRequestError(
-          `${column.name} takes up to ${String(fileLimits.perCell)} files`,
-        );
+        throw new BadRequestError(tooManyFiles(column.name));
       }
       const held = new Map(
         versions.flatMap((version) =>

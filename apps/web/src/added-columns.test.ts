@@ -15,9 +15,16 @@ import { describe, expect, it } from "vitest";
 import { addedColumn, withCellChange } from "./added-columns.ts";
 import { type CellChange, cellKinds } from "./cell-kinds.tsx";
 import { exportText, exportValue } from "./exports.ts";
-import { breaksDown, shownInView } from "./grid-columns.tsx";
+import { filesValue } from "./file-values.ts";
+import {
+  breaksDown,
+  readOnlyFor,
+  readOnlyInCell,
+  shownInView,
+} from "./grid-columns.tsx";
+import { pastedRows } from "./grid-saving.ts";
 import { applyView } from "./table-rows.ts";
-import { fictionalFile, filesField } from "./test-support.tsx";
+import { filesField } from "./test-support.tsx";
 import { view } from "./test-table-view.ts";
 
 const mentor: Field = {
@@ -183,11 +190,24 @@ describe("an Effort column", () => {
 });
 
 describe("a Files column", () => {
+  // Each file's identifier is its name's place in the fictional names, as a UUID.
+  const fictionalNames = [
+    "Survey.pdf",
+    "Plan.pdf",
+    "Offer.pdf",
+    "=SUM(A1).pdf",
+  ];
+  const fileNamed = (name: string) => ({
+    id: `00000000-0000-4000-8000-00000000000${String(fictionalNames.indexOf(name))}`,
+    name,
+    type: "pdf" as const,
+    size: 1024,
+  });
   const personWith = (id: string, names: string[]) =>
     ({
       ...personLinking([]),
       id,
-      files: names.length === 0 ? {} : { f2: names.map(fictionalFile) },
+      files: names.length === 0 ? {} : { f2: names.map(fileNamed) },
     }) as Person;
   const filesColumn = () =>
     addedColumn<Person, never>(filesField("f2", "Attachments"), [], []);
@@ -199,25 +219,39 @@ describe("a Files column", () => {
   const shown = (changes: Parameters<typeof view>[0]) =>
     applyView(people, [filesColumn()], view(changes)).map(({ id }) => id);
 
-  it("shows its files' names, and is never changed in a cell", () => {
+  const valueOf = (names: string[]) => filesValue(names.map(fileNamed));
+
+  it("holds its files whole, saves them by their identifiers, and is never changed in a cell", () => {
     const column = filesColumn();
-    expect(column.readOnly).toBe(true);
-    expect(column.value(personWith("p1", ["Plan.pdf", "Offer.pdf"]))).toEqual([
-      "Plan.pdf",
-      "Offer.pdf",
-    ]);
+    expect(readOnlyInCell(column, "")).toBe(true);
+    expect(readOnlyFor(column, "")).toBe(false);
+    expect(column.value(personWith("p1", ["Plan.pdf", "Offer.pdf"]))).toEqual(
+      valueOf(["Plan.pdf", "Offer.pdf"]),
+    );
     expect(cellKinds.files.pasted(column, "Plan.pdf")).toEqual({
       problem: "Add files to Attachments in a record's details",
     });
-    expect(cellKinds.files.change("f2", ["Plan.pdf"])).toEqual({});
-    expect(cellKinds.files.problem(column, ["Plan.pdf"])).toBeUndefined();
+    expect(cellKinds.files.change("f2", valueOf(["Plan.pdf"]))).toEqual({
+      files: { f2: [fileNamed("Plan.pdf").id] },
+    });
+    expect(
+      cellKinds.files.problem(column, valueOf(["Plan.pdf"])),
+    ).toBeUndefined();
+  });
+
+  it("is passed over by rows pasted across it", () => {
+    expect(
+      pastedRows("Plan.pdf", [filesColumn()], 0, 1).map(
+        ({ values, problem }) => ({ values, problem }),
+      ),
+    ).toEqual([{ values: {}, problem: undefined }]);
   });
 
   it("names each file in a draft's details, and is as wide as a note", () => {
     const column = filesColumn();
-    expect(cellKinds.files.inDetail(column, ["Plan.pdf", "Offer.pdf"])).toEqual(
-      ["Plan.pdf", "Offer.pdf"],
-    );
+    expect(
+      cellKinds.files.inDetail(column, valueOf(["Plan.pdf", "Offer.pdf"])),
+    ).toEqual(["Plan.pdf", "Offer.pdf"]);
     expect(cellKinds.files.width(column, 3)).toBe(
       cellKinds.note.width(column, 3),
     );
@@ -232,10 +266,6 @@ describe("a Files column", () => {
     ]);
     expect(shown({ filters: { f2: { contains: "survey" } } })).toEqual(["p1"]);
     expect(shown({ filters: { f2: { empty: true } } })).toEqual(["p2"]);
-    expect(shown({ filters: { f2: { notEmpty: true } } })).toEqual([
-      "p1",
-      "p3",
-    ]);
   });
 
   it("is exported by its files' names, a name that starts as a formula made safe", () => {

@@ -22,7 +22,7 @@ import { scopeHistoryQuery } from "./projects.ts";
 import { RecordLink } from "./record-details.tsx";
 import { changeButton, opensOnClick } from "./record-detail-row.tsx";
 import details from "./record-details.module.css";
-import { ValueField } from "./record-editing.tsx";
+import { ValueField } from "./value-editors.tsx";
 import { DraftedItem } from "./status-mark.tsx";
 import { formatMomentDay } from "./day-formats.ts";
 

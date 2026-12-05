@@ -33,7 +33,7 @@ export async function openNewPage(
   page: Page,
   made: MadePage,
   name: string,
-  columns: readonly { name: string; type: "text" | "effort" }[],
+  columns: readonly { name: string; type: "text" | "effort" | "files" }[],
 ): Promise<{ id: string; columnIds: string[] }> {
   await page.goto("/help");
   const answer = await send(page, "POST", "/api/private-pages", {

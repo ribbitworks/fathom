@@ -12,6 +12,8 @@ import {
   changesTogether,
 } from "./added-columns.ts";
 import { type CellChange, cellKinds } from "./cell-kinds.tsx";
+import { fileIdsIn } from "./file-values.ts";
+import type { FilesPlace } from "./files-field.tsx";
 import { isEmpty } from "./grid-columns.tsx";
 import { newRecordProblems } from "./grid-saving.ts";
 import { useNewRecordEditing } from "./new-record-editing.ts";
@@ -58,6 +60,8 @@ export interface AddedFields {
   refuses: (focus: boolean) => boolean;
   // The values changed, as one change to save with the record's own.
   change: () => CellChange;
+  // Whether that change takes away a file, which can't be undone.
+  removesFiles: boolean;
 }
 
 // The dialog gives its fields NewFormEnter, and takes the value being typed with checkTyped before it
@@ -66,6 +70,7 @@ export function useAddedFields({
   added,
   record,
   notesOn,
+  files,
 }: {
   // The columns added to the record's table, with the conversions its effort is shown by.
   added: AddedColumns;
@@ -73,6 +78,8 @@ export function useAddedFields({
   record: CellRecord | undefined;
   // Where notes are added instead, such as the Milestones tab.
   notesOn: string;
+  // Where the record being changed keeps its files.
+  files?: FilesPlace | undefined;
 }): AddedFields {
   const [entered, setEntered] = useState<FormValues>({});
   const [units, setUnits] = useState<FormUnits>();
@@ -103,6 +110,7 @@ export function useAddedFields({
     onValue: (key, value) => {
       setEntered((current) => ({ ...current, [key]: value }));
     },
+    files,
   });
   const opening = newRecordFields(
     inTheirUnits,
@@ -154,6 +162,10 @@ export function useAddedFields({
       }
       return found.length > 0;
     },
+    removesFiles: changedColumns.some((column) => {
+      const kept = new Set(fileIdsIn(valueIn(values, column)));
+      return fileIdsIn(valueIn(opening, column)).some((id) => !kept.has(id));
+    }),
     change: () =>
       changesTogether(
         changedColumns.map((column) => column.change(valueIn(values, column))),

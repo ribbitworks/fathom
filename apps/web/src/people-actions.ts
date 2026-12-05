@@ -49,7 +49,7 @@ import {
   type ChangesFrom,
   personUpdate,
 } from "./person-change.ts";
-import type { RecordSaving, Saved } from "./saving.ts";
+import { type RecordSaving, type Saved, undoOffered } from "./saving.ts";
 
 // Someone or a planned hire being added, as the table shows them before they are saved: a draft
 // adding them.
@@ -206,14 +206,14 @@ export function peopleRecordActions({
         onSaved: undoable,
       });
     },
-    update: (person, given) => {
+    update: (person, given, saving) => {
       // From another day, a change of manager is dated from it, against the person's live line.
       // The details panel dates its changes already, which dating again leaves as they are.
       const change =
         from === undefined ? given : changedFrom(given, person.id, from);
       save({
         ...personUpdate(person, change, nameOf(person)),
-        onSaved: undoable,
+        onSaved: undoOffered(undoable, saving),
       });
     },
     // Removing someone live is a draft, shown in place; removing someone only drafted to be added

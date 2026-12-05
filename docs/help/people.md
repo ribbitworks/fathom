@@ -140,7 +140,7 @@ You're done once the fill is approved. The person then takes the hire's place.
 
 1. Select **New column**.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Calculated date** or **Calculated duration**.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Files**, **Calculated date** or **Calculated duration**.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose a calculated type, choose what it works out from, as **Work Out a Date or Length**, below, sets out.
 1. If you chose **Choice from a list**, choose the list. The column takes the list's class.
@@ -150,7 +150,7 @@ You're done once the fill is approved. The person then takes the hire's place.
 1. Tick **Required** if every person must have a value in it.
 1. Select **Add column**.
 
-An empty box means No, so a **Checkbox** column never asks for **Required**, and nor does a calculated column, which is worked out.
+An empty box means No, so a **Checkbox** column never asks for **Required**, and nor does a calculated column, which is worked out, or a **Files** column.
 
 A required column is required only of those whose role sees it, such as one linking to **Features**, since nobody else can fill it in.
 
@@ -183,6 +183,24 @@ In a column taking several records, choose each one in turn. A person who has le
 Open the person's details to follow a link: a linked person's name opens their details, and a linked feature's opens it on Features. While someone links to a person or feature, approving its removal is refused until the link is taken off.
 
 You're done when the cell shows the name, with a hollow dot until you publish it.
+
+### Add Files
+
+A **Files** column holds up to 10 files for each person, such as a signed offer letter. Each file can be an image (PNG, JPEG, GIF or WebP), a PDF, or a document (TXT, Markdown, CSV, Word, Excel or PowerPoint), up to 10 MB.
+
+1. Open the person's details.
+1. Select **Add files** in the column's row.
+1. Choose one or more files.
+
+If any file chosen is refused, such as one over 10 MB, none is added, and the row says why.
+
+The cell names the person's files. Point at it to see each name on a line of its own. A file is added or removed only in the details, or in **New person**.
+
+To download a file, select its name in the details, or choose **Download** from the **⋯** button beside it.
+
+To remove a file, choose **Remove file…** from its **⋯** button, then **Remove**. A removed file can't be brought back once the change is approved, so it has no **Undo**.
+
+You're done when the details list the file, with a hollow dot until you publish it.
 
 ### Type Text
 

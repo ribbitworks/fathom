@@ -190,6 +190,7 @@ describe("columns", () => {
       "Record",
       "Web link",
       "Note",
+      "Files",
       "Calculated date",
       "Calculated duration",
     ]);
@@ -202,6 +203,30 @@ describe("columns", () => {
       "Text",
     );
     expect(within(dialog).getByLabelText("Required")).toBeDefined();
+  });
+
+  it("adds a Files column, offering neither Required nor Several", async () => {
+    const fetch = await openPeople({
+      "POST /api/people/columns": () =>
+        Response.json(
+          {
+            field: { ...role, id: "f3", name: "Documents", type: "files" },
+            changeSetId: s1,
+          },
+          { status: 201 },
+        ),
+    });
+    const dialog = await newColumnDialog();
+    await userEvent.type(within(dialog).getByLabelText("Name"), "Documents");
+    await chooseIn(dialog, "Type", "Files");
+    expect(within(dialog).queryByLabelText("Required")).toBeNull();
+    expect(within(dialog).queryByLabelText(/^Several/)).toBeNull();
+    await userEvent.click(
+      within(dialog).getByRole("button", { name: "Add column" }),
+    );
+    expect(bodyOf(fetch, "POST", "/api/people/columns")).toEqual([
+      expect.objectContaining({ name: "Documents", type: "files" }),
+    ]);
   });
 
   it("opens the Type list on Enter, rather than adding the column", async () => {

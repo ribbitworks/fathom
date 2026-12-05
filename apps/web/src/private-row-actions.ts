@@ -22,7 +22,7 @@ import { withPageColumns } from "./private-columns.ts";
 import type { PrivateRecord } from "./private-table.ts";
 import { noRecordActions, type RecordActions } from "./record-table.ts";
 import type { AskRemoval } from "./removal-question.tsx";
-import type { RecordSaving, Saved } from "./saving.ts";
+import { type RecordSaving, type Saved, undoOffered } from "./saving.ts";
 
 const noValues = { values: {}, links: {} };
 
@@ -101,7 +101,7 @@ export function privateRowActions({
         },
       });
     },
-    update: (row, change) => {
+    update: (row, change, saving) => {
       save({
         next: (page) =>
           withRows(page, (rows) =>
@@ -112,7 +112,7 @@ export function privateRowActions({
         save: async () =>
           pageSaved(await changePrivateRow(pageId, row.id, change)),
         failure: `Fathom could not change ${nameOf(row)}.`,
-        onSaved: undoable,
+        onSaved: undoOffered(undoable, saving),
       });
     },
     // Removing a row takes it out of view, so a notification says so, with Undo.

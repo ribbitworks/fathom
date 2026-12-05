@@ -11,6 +11,7 @@ import { RecordKey } from "./record-key.tsx";
 import type { Column } from "./record-table.ts";
 import type { SidePanel } from "./side-panel.tsx";
 import type { View } from "./table-view.ts";
+import type { Saving } from "./saving.ts";
 
 const panelId = "private-row-panel";
 export const privateRowTitleId = `${panelId}-title`;
@@ -32,7 +33,7 @@ export function privateRowPanel({
   units: Pick<View, "units" | "places">;
   narrow: boolean;
   linkedPageOf: LinkedPageOf;
-  onChange: (change: CellChange) => void;
+  onChange: (change: CellChange, saving?: Saving) => void;
   onClose: () => void;
   notes: NoteOpening;
 }): SidePanel {
@@ -62,6 +63,7 @@ export function privateRowPanel({
           canEdit
           linkedPageOf={linkedPageOf}
           onChange={onChange}
+          files={{ kind: "row", savesAtOnce: true }}
           sections={[
             {
               title: "Details",

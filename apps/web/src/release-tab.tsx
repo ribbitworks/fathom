@@ -280,6 +280,7 @@ function ReleasePanel({
         canEdit={canEdit}
         onChange={onValue}
         notes={notes}
+        files={{ kind: "release", savesAtOnce: false }}
       />
     </RecordPanel>
   );
