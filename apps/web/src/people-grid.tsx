@@ -67,6 +67,7 @@ import {
   hiresOnly,
   reportingColumns,
 } from "./people-reporting.tsx";
+import { comingWidestChars } from "./coming-manager.tsx";
 import { liveAmong, useShownPeople } from "./people-departed.ts";
 import {
   recordProblem,
@@ -116,6 +117,8 @@ export interface PeopleColumnOptions {
   canAddHires?: boolean;
   linkedFeatures?: readonly Choice[];
   effortConversions?: EffortConversions | undefined;
+  // Whether the reader sees coming managers, which a plan can add after the table opens.
+  seesComing?: boolean;
 }
 
 // The People table's columns, in the order given by their keys: each row's name, optional for a
@@ -136,6 +139,7 @@ export function columnsFor(
     canAddHires = false,
     linkedFeatures = [],
     effortConversions,
+    seesComing = false,
   }: PeopleColumnOptions = {},
 ): Column[] {
   const builtIn = (
@@ -157,7 +161,10 @@ export function columnsFor(
     ...column,
     offeredOn: peopleOnly,
   });
-  const [manager, team] = reportingColumns(people, lists, today());
+  const [reportsTo, team] = reportingColumns(people, lists, today());
+  const manager = seesComing
+    ? { ...reportsTo, roomChars: comingWidestChars }
+    : reportsTo;
   const linkable = {
     people: linkablePeople(people, lists, today()),
     features: linkedFeatures,
@@ -396,6 +403,7 @@ function peopleTable(
   asOn: string,
   linkedFeatures: readonly Choice[],
   effortConversions: EffortConversions | undefined,
+  seesComing: boolean,
 ): RecordTable<Person, RowChange, RowRequest> {
   const kindOf = (row: Person) => row.kind ?? personKind;
   // Each built-in column's class, as the server decides who is sent it. A Start column showing
@@ -429,6 +437,7 @@ function peopleTable(
         canAddHires: canEditHires,
         linkedFeatures,
         effortConversions,
+        seesComing,
       }),
       teamColourOf,
     );
@@ -564,6 +573,8 @@ type PeopleGridProps = Omit<
   linkedFeatures?: readonly Choice[];
   // What an Effort column is shown in other units by, where the role is sent it.
   effortConversions?: EffortConversions | undefined;
+  // Whether the reader sees coming managers, which a plan can add after the table opens.
+  seesComing?: boolean;
 };
 
 export function PeopleGrid({
@@ -580,6 +591,7 @@ export function PeopleGrid({
   day,
   linkedFeatures = [],
   effortConversions,
+  seesComing = false,
   ...props
 }: PeopleGridProps) {
   // Its handlers the same while given, so the table is made again only when what it shows changes.
@@ -608,6 +620,7 @@ export function PeopleGrid({
         shownDay,
         linkedFeatures,
         effortConversions,
+        seesComing,
       ),
     [
       show,
@@ -626,6 +639,7 @@ export function PeopleGrid({
       shownDay,
       linkedFeatures,
       effortConversions,
+      seesComing,
     ],
   );
   const shown = useShownPeople(people, show, shownDay, props.view);

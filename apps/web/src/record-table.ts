@@ -259,6 +259,8 @@ export interface Column<
   // one whose cells hold a fact after the value that is cut short no other way, such as when a
   // coming manager comes.
   widestChars?: number;
+  // Room kept for a fact a change may add after a value, since columns are measured only as they open.
+  roomChars?: number;
   // For a table with several kinds of record: whether a kind has the column, which is otherwise
   // empty and read only on its rows, and whether it needs a value there. Every kind has it, and
   // needs a value when the column is required, unless told otherwise.
