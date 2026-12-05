@@ -762,7 +762,9 @@ const files: CellKind = {
   inWords: (_column, value) => chosen(value).join(", "),
   inDetail: (_column, value) => chosen(value),
   problem: () => undefined,
-  pasted: () => ({ problem: "A file can't be pasted here" }),
+  pasted: (column) => ({
+    problem: `Add files to ${column.label} in a record's details`,
+  }),
   change: () => ({}),
   width: () => noteCellChars,
   measured: false,

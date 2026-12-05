@@ -45,7 +45,7 @@ import { rejectedIn, writeDraft } from "./drafts.ts";
 import { refuseLosingHidden } from "./linked-records.ts";
 import { readToday } from "./today.ts";
 import { takenEmployeeIds } from "./drafted-values.ts";
-import { keepFiles } from "./files-asked.ts";
+import { keepFiles, type UndoneFiles } from "./files-asked.ts";
 import { reassignReports, text } from "./reporting.ts";
 import {
   fitOffered,
@@ -325,6 +325,7 @@ export async function undoHireDrafts(
   const live = await readLiveHires(transaction, ids, true);
   const draftsNow = await readHireDrafts(transaction, ids, editor);
   const columns = await columnsWithAdded(transaction, editor);
+  const undone: UndoneFiles[] = [];
   for (const record of records) {
     const old = new Map(record.old);
     old.delete(rejectedField);
@@ -356,12 +357,6 @@ export async function undoHireDrafts(
         changedSince,
       );
     }
-    await keepFiles(
-      transaction,
-      hire,
-      [now, live.get(record.id)],
-      changedSince,
-    );
     if (
       (hire !== undefined &&
         !(await fitOffered(transaction, columns, [hire]))) ||
@@ -401,6 +396,7 @@ export async function undoHireDrafts(
       );
       await refuseHireLoop(transaction, editor, record.id, hire.managerId);
     }
+    undone.push({ wanted: hire, now: [now, live.get(record.id)] });
     await writeDraft(
       transaction,
       editor,
@@ -410,4 +406,6 @@ export async function undoHireDrafts(
       hire,
     );
   }
+  // Checked once for every hire; a refusal undoes the drafts written above with the transaction.
+  await keepFiles(transaction, undone);
 }

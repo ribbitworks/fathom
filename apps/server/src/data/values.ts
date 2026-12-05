@@ -279,8 +279,8 @@ export type FieldValue =
   | { files: FileRef[] };
 
 // Each record's values, by record and column, for the records and columns given: chosen choices in
-// their list's order, links, notes, numbers, ticked boxes, texts, days, lengths, efforts and linked
-// records.
+// their list's order, links, notes, numbers, ticked boxes, texts, days, lengths, efforts, linked
+// records and files.
 export async function readValues(
   reader: Reader,
   recordIds: readonly string[],
@@ -434,6 +434,26 @@ const readDurations = readerOf(
   fieldValues.durationUnit,
 );
 
+// The rows of columns holding several values each, as each record's value in each column, its
+// items kept in the rows' order.
+function heldSeveral<Item, Value>(
+  rows: readonly { recordId: unknown; fieldId: string; item: Item }[],
+  valueOf: (items: Item[]) => Value,
+): Map<string, Map<string, Value>> {
+  const items = new Map<string, Map<string, Item[]>>();
+  for (const { recordId, fieldId, item } of rows) {
+    const byField = items.get(String(recordId)) ?? new Map<string, Item[]>();
+    byField.set(fieldId, [...(byField.get(fieldId) ?? []), item]);
+    items.set(String(recordId), byField);
+  }
+  return new Map(
+    [...items].map(([recordId, byField]) => [
+      recordId,
+      new Map([...byField].map(([fieldId, held]) => [fieldId, valueOf(held)])),
+    ]),
+  );
+}
+
 // Each record's linked records of one table, by record and column, in the order of their
 // identifiers, the order they are saved in, so a value saved again unchanged compares equal.
 const readerOfLinked =
@@ -444,8 +464,7 @@ const readerOfLinked =
     fieldIds: readonly string[],
     owner: ValueOwner,
   ): Promise<Map<string, Map<string, LinkedRecords>>> => {
-    const found = new Map<string, Map<string, LinkedRecords>>();
-    if (recordIds.length === 0 || fieldIds.length === 0) return found;
+    if (recordIds.length === 0 || fieldIds.length === 0) return new Map();
     // The table is one of the fixed linked tables.
     // eslint-disable-next-line security/detect-object-injection
     const linked = fieldValues[linkedValueColumns[table]];
@@ -464,16 +483,10 @@ const readerOfLinked =
         ),
       )
       .orderBy(asc(linked));
-    for (const { fieldId, linkedId, ...row } of rows) {
-      const recordId = String(row.recordId);
-      const byField = found.get(recordId) ?? new Map<string, LinkedRecords>();
-      // The column's table is the one read here.
-      // eslint-disable-next-line security/detect-object-injection
-      const ids = byField.get(fieldId)?.[table] ?? [];
-      byField.set(fieldId, { [table]: [...ids, String(linkedId)] });
-      found.set(recordId, byField);
-    }
-    return found;
+    return heldSeveral(
+      rows.map(({ linkedId, ...row }) => ({ ...row, item: String(linkedId) })),
+      (ids): LinkedRecords => ({ [table]: ids }),
+    );
   };
 
 const readLinkedPeople = readerOfLinked("people");
@@ -487,8 +500,7 @@ async function readFiles(
   fieldIds: readonly string[],
   owner: ValueOwner,
 ): Promise<Map<string, Map<string, { files: FileRef[] }>>> {
-  const found = new Map<string, Map<string, { files: FileRef[] }>>();
-  if (recordIds.length === 0 || fieldIds.length === 0) return found;
+  if (recordIds.length === 0 || fieldIds.length === 0) return new Map();
   const rows = await reader
     .select({
       recordId: ownerColumn(owner),
@@ -507,14 +519,14 @@ async function readFiles(
       ),
     )
     .orderBy(...fileOrder);
-  for (const { recordId, fieldId, ...file } of rows) {
-    const byField =
-      found.get(String(recordId)) ?? new Map<string, { files: FileRef[] }>();
-    const held = byField.get(fieldId)?.files ?? [];
-    byField.set(fieldId, { files: [...held, fileRefSchema.parse(file)] });
-    found.set(String(recordId), byField);
-  }
-  return found;
+  return heldSeveral(
+    rows.map(({ recordId, fieldId, ...file }) => ({
+      recordId,
+      fieldId,
+      item: fileRefSchema.parse(file),
+    })),
+    (held) => ({ files: held }),
+  );
 }
 
 // The names of the added columns' values any version of a record holds.

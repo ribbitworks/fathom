@@ -552,7 +552,7 @@ const checkedNumbers = (
 // its other values are kept from.
 export async function askedColumnValues(
   reader: Reader,
-  editor: Pick<Actor, "permissions" | "user">,
+  editor: Pick<Actor, "permissions"> & { user: Pick<Actor["user"], "id"> },
   columns: readonly ColumnInfo[],
   known: readonly ChoiceRow[],
   request: SomeRequestedColumnValues & {
@@ -698,7 +698,7 @@ const columnValueCheckers: {
 // column linking to a table the editor doesn't see is not there for them.
 export async function checkedColumnValues(
   reader: Reader,
-  editor: Pick<Actor, "permissions" | "user">,
+  editor: Pick<Actor, "permissions"> & { user: Pick<Actor["user"], "id"> },
   columns: readonly ColumnInfo[],
   asked: SomeRequestedColumnValues,
   links: LinksBefore,
@@ -722,7 +722,7 @@ export async function checkedColumnValues(
       editor.user.id,
       columns,
       asked.files ?? {},
-      [links.current, links.record?.live],
+      links,
     ),
   };
   // Only a type parameter lets the compiler match each map's checker to the values asked for in it.

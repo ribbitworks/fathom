@@ -331,17 +331,35 @@ export const personChangeSchema = z.object({
 
 export type PersonChange = z.infer<typeof personChangeSchema>;
 
-// An unticked box is a value, No, so a checkbox column is never required, and files are uploaded
-// only once a record exists, so a files column isn't either.
-const heldAlone = {
+// What a column of a type other than choice is called, what it holds, and whether it may hold
+// several, or always does. An unticked box is a value, No, so a checkbox column is never required,
+// and files are uploaded only once a record exists, so a files column isn't either.
+interface HeldAlone {
+  column: string;
+  value: string;
+  requirable: boolean;
+  several?: "may" | "always";
+}
+
+const heldAlone: Record<Exclude<FieldType, "choice">, HeldAlone> = {
   link: { column: "A web link column", value: "link", requirable: true },
   note: { column: "A note column", value: "note", requirable: true },
   number: { column: "A number column", value: "number", requirable: true },
   flag: { column: "A checkbox column", value: "box", requirable: false },
   text: { column: "A text column", value: "text", requirable: true },
   date: { column: "A date column", value: "date", requirable: true },
-  record: { column: "A link column", value: "record", requirable: true },
-  files: { column: "A files column", value: "file", requirable: false },
+  record: {
+    column: "A link column",
+    value: "record",
+    requirable: true,
+    several: "may",
+  },
+  files: {
+    column: "A files column",
+    value: "file",
+    requirable: false,
+    several: "always",
+  },
   duration: {
     column: "A duration column",
     value: "length",
@@ -415,7 +433,7 @@ export const fieldRequestSchema = z
         issue("Choose a list or a new one, not both");
       }
     } else {
-      const { column, value } = heldAlone[request.type];
+      const { column, value, several } = heldAlone[request.type];
       if (request.visibility === undefined) issue("Choose a visibility");
       if (request.listId !== undefined || request.newList !== undefined) {
         issue(`${column} has no list`);
@@ -423,7 +441,7 @@ export const fieldRequestSchema = z
       if (request.type === "record" && request.linkedTable === undefined) {
         issue("Choose a table");
       }
-      if (request.multiple && !["record", "files"].includes(request.type)) {
+      if (request.multiple && several === undefined) {
         issue(`${column} holds one ${value}`);
       }
       if (request.required && !canBeRequired(request.type)) {
@@ -449,8 +467,9 @@ export const fieldRequestSchema = z
   })
   .transform((request) => {
     if (request.type === "choice") return { ...request, visibility: undefined };
-    if (request.type === "files") return { ...request, multiple: true };
-    return request;
+    return heldAlone[request.type].several === "always"
+      ? { ...request, multiple: true }
+      : request;
   });
 
 export type FieldRequest = z.infer<typeof fieldRequestSchema>;

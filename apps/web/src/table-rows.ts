@@ -209,8 +209,7 @@ const namesOf = (value: CellValue) => asChoices(value).join(", ");
 const fileRules: Rules = {
   isEmpty: (value) => asChoices(value).length === 0,
   words: (_column, value) => namesOf(value),
-  compare: (column, a, b) =>
-    textRules.compare(column, namesOf(a), namesOf(b)),
+  compare: (column, a, b) => textRules.compare(column, namesOf(a), namesOf(b)),
   matches: (value, filter) => textRules.matches(namesOf(value), filter),
 };
 

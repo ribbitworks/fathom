@@ -88,33 +88,30 @@ export const linkedSchema = z.record(z.string(), z.array(z.string()));
 
 export type Linked = Record<string, string[]>;
 
-// The most records one link column can link one record to.
-const recordsLimit = 100;
+// The most records one link column can link one record to, and the most identifiers a request may
+// ask one column for.
+const idsLimit = 100;
 
-// Records asked for, by column: each a record's identifier, at most once; null or none removes a
-// column's links.
-export const requestedLinkedSchema = z.record(
-  z.uuid(),
-  z
-    .array(z.uuid())
-    .max(recordsLimit)
-    .refine((ids) => new Set(ids).size === ids.length, "Each record once")
-    .nullable(),
-);
+// Identifiers asked for, by column, each at most once; null or none removes a column's values.
+const idsAskedSchema = (each: string) =>
+  z.record(
+    z.uuid(),
+    z
+      .array(z.uuid())
+      .max(idsLimit)
+      .refine((ids) => new Set(ids).size === ids.length, `Each ${each} once`)
+      .nullable(),
+  );
+
+// Records asked for, by column.
+export const requestedLinkedSchema = idsAskedSchema("record");
 
 // Each files column's files, by column, newest first. A column holding none is left out.
 export const filesSchema = z.record(z.string(), z.array(fileRefSchema));
 
-// Files asked for, by column, each by its identifier at most once; null or none removes a column's
-// files. The server reads the rest of each, and refuses more than a cell holds by the column's name.
-export const requestedFilesSchema = z.record(
-  z.uuid(),
-  z
-    .array(z.uuid())
-    .max(recordsLimit)
-    .refine((ids) => new Set(ids).size === ids.length, "Each file once")
-    .nullable(),
-);
+// Files asked for, by column. The server reads the rest of each, and refuses more than a cell holds
+// by the column's name.
+export const requestedFilesSchema = idsAskedSchema("file");
 
 // Each Duration column's length, as typed, by column. A column with no length is left out.
 export const durationsSchema = z.record(z.string(), durationSchema);
@@ -208,7 +205,8 @@ export type RequestedColumnValue<Kind extends ColumnValueMap> =
 // Values asked for in a map a request asks for as a record shows them. The compiler can't tell
 // that the two types agree for each such map, though RequestedValueOf makes them.
 export const askedAsShown = <Name extends ShownAsAskedMap>(
-  asked: Readonly<Record<string, RequestedColumnValue<Name> | null>> | undefined,
+  asked:
+    Readonly<Record<string, RequestedColumnValue<Name> | null>> | undefined,
 ) => asked as Readonly<Record<string, ColumnValue<Name> | null>> | undefined;
 
 export type ColumnValues = {
