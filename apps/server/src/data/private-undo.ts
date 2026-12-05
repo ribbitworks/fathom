@@ -421,11 +421,13 @@ export async function undoPrivateChanges(
     await undoerOf(record).recreate(transaction, record);
   }
   if (recreated.length > 0) {
-    await refusePastCaps(
-      transaction,
-      actor,
-      await pagesOf(transaction, recreated),
-    );
+    const ofKind = (kind: PrivateRecordType) =>
+      recreated.filter(({ recordType }) => recordType === kind);
+    await refusePastCaps(transaction, actor, {
+      pages: ofKind("private-page").length > 0,
+      columnsOn: await pagesOf(transaction, ofKind("private-column")),
+      rowsOn: await pagesOf(transaction, ofKind("private-row")),
+    });
   }
   for (const record of ascending.filter(({ action }) => action === "changed")) {
     await undoerOf(record).restore(transaction, record);

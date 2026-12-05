@@ -34,7 +34,7 @@ export const privatePageCaps: Readonly<{
 
 const capped = (count: number) => count.toLocaleString("en");
 
-export const tooManyPages = `Mine holds at most ${capped(privatePageCaps.pages)} pages.`;
+export const tooManyPages = `Each person can have at most ${capped(privatePageCaps.pages)} private pages.`;
 
 export const tooManyColumns = `A page holds at most ${capped(privatePageCaps.columns)} columns.`;
 
@@ -45,17 +45,25 @@ export function tooManyRows(fit: number): string {
   return `${most}, so ${capped(fit)} more ${fit === 1 ? "fits" : "fit"}.`;
 }
 
-// The refusal of a person's pages, or a page's columns or rows, counted past their caps, or none.
-export function pastPrivatePageCaps(counts: {
-  pages: number;
-  columns: number;
-  rows: number;
-}): string | undefined {
-  if (counts.pages > privatePageCaps.pages) return tooManyPages;
-  if (counts.columns > privatePageCaps.columns) return tooManyColumns;
-  if (counts.rows > privatePageCaps.rows) return tooManyRows(0);
+// How many more fit under a cap, with as many already held.
+export const roomLeft = (most: number, held: number): number =>
+  Math.max(0, most - held);
+
+// The refusal of the counts given, of a person's pages, or the most columns or rows on a page,
+// once past their caps, or none.
+export function pastPrivatePageCaps(
+  counts: Partial<Record<keyof typeof privatePageCaps, number>>,
+): string | undefined {
+  const past = (cap: keyof typeof privatePageCaps) =>
+    (counts[cap] ?? 0) > privatePageCaps[cap];
+  if (past("pages")) return tooManyPages;
+  if (past("columns")) return tooManyColumns;
+  if (past("rows")) return tooManyRows(0);
   return undefined;
 }
+
+// The field a refusal of a page's name names, as a name another page has.
+export const pageNameField = "name";
 
 export const makesPrivatePages: Permission = "private-pages:make";
 

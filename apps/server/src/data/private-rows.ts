@@ -187,7 +187,7 @@ export async function addRow(
       position: (last?.position ?? -1) + 1,
     };
     await transaction.insert(privateRows).values(row);
-    await refusePastCaps(transaction, actor, [page.id]);
+    await refusePastCaps(transaction, actor, { rowsOn: [page.id] });
     await makeRandomKey(transaction, "row", row.id);
     const made = rowChanges(
       row.id,

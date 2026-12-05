@@ -9,7 +9,7 @@ import {
   tooManyColumns,
   tooManyRows,
 } from "@fathom/shared";
-import { act, screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -94,5 +94,14 @@ describe("rows past the most a page holds", () => {
     // Then they're refused, and nothing is sent
     expect(await screen.findByText(tooManyRows(2))).toBeDefined();
     expect(changesSent(fetch)).toEqual([]);
+
+    // And once the last is cleared, the refusal goes, to be worked out again on the next try
+    act(() => {
+      document.getElementById(`cell-new-3-${nameField}`)?.focus();
+    });
+    await userEvent.keyboard("{Delete}");
+    await waitFor(() => {
+      expect(screen.queryByText(tooManyRows(2))).toBeNull();
+    });
   });
 });
