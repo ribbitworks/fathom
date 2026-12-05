@@ -38,6 +38,7 @@ import {
   settle,
   offeredOptions,
   pick,
+  shownNames,
 } from "./test-people-page.tsx";
 
 afterEach(() => {
@@ -617,6 +618,33 @@ describe("on another date", () => {
     history.back();
     await waitFor(() => {
       expect(history.location.search).toContain(`day=${onDay}`);
+    });
+  });
+
+  it("narrows the rows afresh once the date changes, as their values that day read", async () => {
+    // Given Blake, named Blake Renamed only on the earlier date, found there by a search for it
+    serverAnswers({
+      "GET /api/session": reader,
+      "GET /api/people": peopleAnswer,
+      "GET /api/lists": listsAnswer,
+      [`GET /api/people?on=${onDay}`]: () =>
+        Response.json({
+          people: [avery, { ...blake, preferredName: "Blake Renamed" }],
+          fields: [site, role],
+          order,
+        }),
+    });
+    renderApp(`/people?day=${onDay}&search=Renamed`);
+    await waitFor(() => {
+      expect(shownNames()).toEqual(["Blake Renamed"]);
+    });
+
+    // When the page goes to today, when she isn't named that
+    await userEvent.click(await screen.findByRole("button", { name: "Today" }));
+
+    // Then the search finds no one
+    await waitFor(() => {
+      expect(shownNames()).toEqual([]);
     });
   });
 

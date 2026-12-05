@@ -434,6 +434,7 @@ function peopleTable(
     );
   return {
     label: "People",
+    rowsAsOf: asOn,
     groupings: peopleGroupings(
       columnsShown(schema.fields, schema.lists, [], people),
     ),

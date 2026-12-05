@@ -400,6 +400,33 @@ describe("rows keeping their place", () => {
     expect(result.current).toEqual(["a", "b"]);
   });
 
+  it("takes the rows afresh when what they are as of changes, as when the view does", () => {
+    const named = view({ search: "zoe" });
+    const useSteadyOn = (all: Row[], day: string) =>
+      ids(
+        useSteadyOrder(
+          all,
+          named,
+          (some) => applyView(some, columns, named),
+          (r) => r.id,
+          new Set<string>(),
+          day,
+        ),
+      );
+    const { result, rerender } = renderHook(
+      ({ all, day }: { all: Row[]; day: string }) => useSteadyOn(all, day),
+      { initialProps: { all: rows, day: "2027-01-01" } },
+    );
+    expect(result.current).toEqual(["a"]);
+    const renamed = rows.map((row) =>
+      row.id === "a" ? { ...row, name: "Ann" } : row,
+    );
+    rerender({ all: renamed, day: "2027-01-01" });
+    expect(result.current).toEqual(["a"]);
+    rerender({ all: renamed, day: "2027-02-01" });
+    expect(result.current).toEqual([]);
+  });
+
   it("puts a deleted row back in its place when it returns", () => {
     const { result, rerender } = renderHook(
       ({ all }: { all: Row[] }) => useSteady(all, byName),

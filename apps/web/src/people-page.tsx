@@ -185,6 +185,15 @@ export function PeoplePage({
     [day, opened],
   );
   const query = useQuery(peopleQueryOn(day));
+  // The day the people shown are as of, which stays the last one loaded while another day's load.
+  const [loadedDay, setLoadedDay] = useState(day ?? opened);
+  if (
+    query.data !== undefined &&
+    !query.isPlaceholderData &&
+    loadedDay !== (day ?? opened)
+  ) {
+    setLoadedDay(day ?? opened);
+  }
   const linkedFeatures = useLinkedFeatures(query.data?.fields ?? []);
   const effort = useEffortConversions(query.data?.fields);
   const teamColourOf = useTeamColours();
@@ -458,7 +467,7 @@ export function PeoplePage({
             closeSelected={closeShown}
             linkedColumn={linkedColumn}
             teamColourOf={teamColourOf}
-            day={day ?? opened}
+            day={loadedDay}
             count={countOn}
             dataClasses={access.dataClasses}
             // On a day where nothing can be changed, People is read as approved, as the Org chart is.
