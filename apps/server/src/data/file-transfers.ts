@@ -16,15 +16,13 @@ import {
   type Tier,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
-import { z } from "zod";
-import { type Actor, seesSensitivity, storedTier } from "../access.ts";
+import { type Actor, storedTier } from "../access.ts";
 import { BadRequestError, ForbiddenError, NotFoundError } from "../errors.ts";
 import { columnAsSeenBy, noField } from "./column-state.ts";
 import { typeOf } from "./column-types.ts";
 import { readFileBytes, startFile, storeFileBytes } from "./files.ts";
-import { type PrivateView, recordPersonalView } from "./history.ts";
-import { shownRecord, type ShownKind } from "./shown-records.ts";
-import { readTimeZone } from "./today.ts";
+import { recordSensitiveRead } from "./record-views.ts";
+import { isId, type ShownKind, shownRecord } from "./shown-records.ts";
 import { readColumnsById } from "./values.ts";
 
 export const noFile = "There is no such file";
@@ -55,8 +53,6 @@ export interface FileAccess {
     fileId: string,
   ): Promise<OpenedFile>;
 }
-
-const isId = (value: string) => z.uuid().safeParse(value).success;
 
 // The column a file is uploaded to, its name and class, as the uploader may see it. A column they
 // don't see, including a private page's that isn't theirs, is refused as one that isn't there, so
@@ -116,31 +112,6 @@ async function columnClass(
   return storedTier(seen?.visibility);
 }
 
-// Records that a reader opened a file from a Personal or Confidential column, as reading its page
-// would: naming the person for a person's file, and nobody for a planned hire's or a private
-// page's.
-async function recordOpened(
-  database: Database,
-  actor: Actor,
-  kind: ShownKind,
-  recordId: string,
-  dataClass: Tier,
-): Promise<void> {
-  if (dataClass === "general") return;
-  const timeZone = await readTimeZone(database);
-  const record = (action: PrivateView, subjectId: string | null = null) =>
-    recordPersonalView(database, actor.user.id, timeZone, action, subjectId);
-  if (kind === "person") return record("file-opened", recordId);
-  if (kind === "hire") {
-    return record(
-      seesSensitivity(actor, "hiring-plan")
-        ? "hiring-plan-viewed"
-        : "personal-viewed",
-    );
-  }
-  return record("personal-viewed");
-}
-
 export function createFileAccess(
   database: Database,
   storageBytes: number,
@@ -183,12 +154,12 @@ export function createFileAccess(
       if (stored?.complete !== true || stored.deletedAt !== null) {
         throw new NotFoundError(fileDeleted);
       }
-      await recordOpened(
+      await recordSensitiveRead(
         database,
         actor,
-        kind,
-        recordId,
+        { kind, id: recordId },
         await columnClass(database, actor, columnId),
+        "file-opened",
       );
       return { file, bytes: readFileBytes(database, fileId) };
     },

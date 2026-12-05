@@ -12,10 +12,9 @@ import { z } from "zod";
 import type { Actor } from "../access.ts";
 import { ConflictError, NotFoundError } from "../errors.ts";
 import { type FileAccess, noFile } from "../data/file-transfers.ts";
+import { addressPart, fromFathom, header } from "./request-checks.ts";
 
-// Each part of an address is a UUID or a kind's word, so anything longer is refused unread.
-const longestPart = 40;
-const part = z.string().max(longestPart);
+const part = addressPart;
 const uploadParams = z.object({ columnId: part });
 const downloadParams = z.object({
   kind: part,
@@ -41,16 +40,6 @@ const declaredSize = (header: string | undefined) => {
   if (header === undefined || !/^\d+$/u.test(header)) return undefined;
   return Number(header);
 };
-
-// A download is followed only from Fathom's own page, or typed in, so another site can't make a
-// reader open a file, adding to the access history in their name. A browser too old to say is let
-// through, as its request still needs the session.
-const sameSite = (site: string | undefined) =>
-  site === undefined || site === "same-origin" || site === "none";
-
-// Node joins a custom header sent twice into one string, so it is never a list.
-const header = (value: string | string[] | undefined) =>
-  typeof value === "string" ? value : undefined;
 
 export const tooManyAtOnce = "Too many files at once. Try again soon";
 
@@ -113,8 +102,7 @@ export function fileRoutes(files: FileAccess): FastifyPluginCallbackZod {
       { schema: { params: downloadParams }, exposeHeadRoute: false },
       async (request, reply) => {
         const { kind, recordId, columnId, fileId } = request.params;
-        const site = header(request.headers["sec-fetch-site"]);
-        if (!isFileRecordKind(kind) || !sameSite(site)) {
+        if (!isFileRecordKind(kind) || !fromFathom(request)) {
           throw new NotFoundError(noFile);
         }
         const end = begin(request.actor);

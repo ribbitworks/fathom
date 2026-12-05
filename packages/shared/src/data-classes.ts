@@ -23,6 +23,7 @@ export const classifiedFieldSchema = z.enum([
   "pastValues",
   "plannedValues",
   "hiringPlan",
+  "personDiscussions",
 ]);
 
 export type ClassifiedField = z.infer<typeof classifiedFieldSchema>;
@@ -41,6 +42,7 @@ export const defaultClasses: DataClasses = {
   pastValues: "personal",
   plannedValues: "confidential",
   hiringPlan: "confidential",
+  personDiscussions: "personal",
 };
 
 // Each detail's name, as people read it. Every detail must be named, which the compiler checks.
@@ -53,6 +55,7 @@ export const classifiedFieldNames: Record<ClassifiedField, string> = {
   pastValues: "Past values",
   plannedValues: "Planned values",
   hiringPlan: "Hiring plan",
+  personDiscussions: "Person discussions",
 };
 
 // Each class's name, as people read it. Every class must be named, which the compiler checks.
@@ -457,6 +460,7 @@ const heldElsewhere: Record<ClassifiedField, readonly string[]> = {
   pastValues: ["Timelines' past Position and Has reports"],
   plannedValues: ["Timelines' planned Position and Has reports"],
   hiringPlan: ["Planned hires' target dates, drafts and history"],
+  personDiscussions: ["Discussions of people and planned hires"],
 };
 
 // The views needing a built-in detail, People's columns holding it, and what else holds it, by name.

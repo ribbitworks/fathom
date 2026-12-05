@@ -138,7 +138,7 @@ describe("the table of data classes", () => {
     expect(screen.queryByText("Drafted")).toBeNull();
     expect(screen.queryByText("Removed")).toBeNull();
     expect(screen.queryByRole("button", { name: /^Change class/ })).toBeNull();
-    expect(screen.getByText("13 items")).toBeDefined();
+    expect(screen.getByText("14 items")).toBeDefined();
   });
 
   it("shows a class as its symbol and its name, read once", async () => {
@@ -185,7 +185,7 @@ describe("the table of data classes", () => {
     renderApp("/data-classes");
     await table();
     expect(text("startDate", "kind")).toBe("Built-in detail");
-    expect(screen.getByText("8 items")).toBeDefined();
+    expect(screen.getByText("9 items")).toBeDefined();
   });
 
   it("gives a column its list's class, for a role that doesn't see the lists", async () => {

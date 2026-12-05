@@ -16,11 +16,9 @@ import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
 import type { Actor } from "../access.ts";
 import type { DataAccess } from "../data/index.ts";
+import { addressPart } from "./request-checks.ts";
 
-// Longer than any key, so nothing longer is read.
-const longestPart = 40;
-
-const part = z.string().max(longestPart);
+const part = addressPart;
 const linkParams = z.object({ kind: part, keyNumber: part });
 const keyParams = z.object({ key: part });
 const response = { 200: recordLookupSchema };

@@ -98,6 +98,16 @@ describe("a note", () => {
     ]).toEqual([undefined, "A note can't hold quotes."]);
   });
 
+  it("is named as what it is written in", () => {
+    expect([
+      noteFormatProblem("> Quoted", "message"),
+      noteFormatProblem("1. One\n- [ ] Two\n\n<span>x</span>", "message"),
+    ]).toEqual([
+      "A message can't hold quotes.",
+      "A message can only colour text from its palette.",
+    ]);
+  });
+
   it("is at most its length", () => {
     expect([
       noteProblem("a".repeat(noteLength)),

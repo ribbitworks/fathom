@@ -136,6 +136,12 @@ describe("what shows a built-in detail", () => {
     ]);
   });
 
+  it("names the discussions Person discussions' class keeps from view", () => {
+    expect(shownIn("personDiscussions")).toEqual([
+      "Discussions of people and planned hires",
+    ]);
+  });
+
   it("names what of planned hires the hiring plan's class keeps from view", () => {
     expect(shownIn("hiringPlan")).toEqual([
       "Planned hires' target dates, drafts and history",

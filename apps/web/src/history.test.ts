@@ -227,7 +227,7 @@ describe("describeDetails", () => {
 });
 
 describe("subjectName", () => {
-  it.each(["personal-changed", "file-opened"])(
+  it.each(["personal-changed", "file-opened", "discussion-read"])(
     "names the person of a %s entry, or a person where the reader isn't told whom",
     (action) => {
       const named = entry(action, {});

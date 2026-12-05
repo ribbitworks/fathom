@@ -134,6 +134,10 @@ const actionWords: Record<AccessAction, ActionWords> = {
     verb: "opened a Personal or Confidential file of",
     caution: false,
   },
+  "discussion-read": {
+    verb: "read the discussion of",
+    caution: false,
+  },
 };
 
 // An action recorded by another version of Fathom, which this one does not know, is shown as it was
@@ -180,7 +184,11 @@ export function subjectName({
   ) {
     return null;
   }
-  if (action === "personal-changed" || action === "file-opened") {
+  if (
+    action === "personal-changed" ||
+    action === "file-opened" ||
+    action === "discussion-read"
+  ) {
     // Unnamed for readers who may not see people, and for a person deleted since.
     return subject.name ?? "a person";
   }

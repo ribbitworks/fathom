@@ -212,6 +212,8 @@ async function lockRecords(
     .for("update");
 }
 
+export const messagesNotUndone = "A message can't be undone";
+
 async function undoIn(
   transaction: Transaction,
   actor: Actor,
@@ -250,6 +252,9 @@ async function undoIn(
     throw new ConflictError(
       "A change of class can't be undone; change it back instead",
     );
+  }
+  if (records.some(({ recordType }) => recordType === "message")) {
+    throw new ConflictError(messagesNotUndone);
   }
   if (privatePage) {
     return undoPrivateChanges(transaction, actor, rows);

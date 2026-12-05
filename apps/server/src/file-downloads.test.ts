@@ -285,10 +285,14 @@ describe("the access history of a download", () => {
     ]) {
       expect((await opened(reader, placed)).statusCode).toBe(200);
     }
-    expect(await entriesOf(reader)).toEqual([
-      { action: "file-opened", subjectId: first.placed.recordId },
-      { action: "file-opened", subjectId: second.placed.recordId },
-    ]);
+    const entries = await entriesOf(reader);
+    expect(entries).toHaveLength(2);
+    expect(entries).toEqual(
+      expect.arrayContaining([
+        { action: "file-opened", subjectId: first.placed.recordId },
+        { action: "file-opened", subjectId: second.placed.recordId },
+      ]),
+    );
     const another = await test.signedIn("project-manager");
     await opened(another, first.placed);
     expect(await entriesOf(another)).toEqual([

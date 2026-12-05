@@ -176,6 +176,26 @@ export const routes: Route[] = [
     pattern: "/api/files/:kind/:recordId/:columnId/:fileId",
     needs: signedIn,
   },
+  // Who reads a discussion depends on its record and the classes its kind needs, which the
+  // discussion tests cover for each starting role.
+  {
+    method: "GET",
+    pattern: "/api/discussions/counts/:kind",
+    needs: signedIn,
+  },
+  { method: "GET", pattern: "/api/discussions/:kind/:id", needs: signedIn },
+  {
+    method: "POST",
+    pattern: "/api/discussions/:kind/:id/messages",
+    needs: signedIn,
+    body: () => ({ body: "Hello" }),
+  },
+  {
+    method: "PUT",
+    pattern: "/api/discussions/:kind/:id/read",
+    needs: signedIn,
+    body: () => ({ messageId: randomUUID() }),
+  },
   {
     method: "GET",
     pattern: "/api/allocations",

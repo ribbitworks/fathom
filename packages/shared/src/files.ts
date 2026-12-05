@@ -118,10 +118,12 @@ export const isFileRecordKind = (kind: string): kind is FileRecordKind =>
   fileRecordKinds.some((one) => one === kind);
 
 // The kinds of record a shared page shows: every kind but a private page's row.
-export type PageRecordKind = Exclude<FileRecordKind, "row">;
+export const pageRecordKindSchema = z.enum(fileRecordKinds).exclude(["row"]);
+
+export type PageRecordKind = z.infer<typeof pageRecordKindSchema>;
 
 export const pageRecordKinds: readonly PageRecordKind[] =
-  fileRecordKinds.filter((kind): kind is PageRecordKind => kind !== "row");
+  pageRecordKindSchema.options;
 
 // A record as a page shows it: its files, and, beside its draft, its live files.
 interface ShowingFiles {

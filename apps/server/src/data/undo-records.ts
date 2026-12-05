@@ -77,7 +77,10 @@ const asStored: Convert = (value) => value;
 // read each column's value from the history. Other fields, such as a record's place in its order or
 // a person's values for a column, are put back separately.
 const columnsOf: Record<
-  Exclude<RecordType, "choice-order" | PlanRecordType | PrivateRecordType>,
+  Exclude<
+    RecordType,
+    "choice-order" | "message" | PlanRecordType | PrivateRecordType
+  >,
   Readonly<Record<string, Convert>>
 > = {
   list: {
