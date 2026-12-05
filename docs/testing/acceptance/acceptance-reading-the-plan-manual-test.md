@@ -13,7 +13,7 @@ last_updated: "2026-12-04"
 
 Verifies that those who read the plan find what the team built, without changing it:
 
-- The Team Member finds someone on the org chart, sees what each cycle and release holds and what a feature depends on, looks at a project's milestones on a timeline, and applies the view of People the Engineering Director shared, as [Working as a Team Member](../../help/working-as-a-team-member.md) describes, without seeing the Personal sites.
+- The Team Member finds someone on the org chart, sees what each cycle and release holds, when a feature is needed by, on its [timeline](../../help/features.md#see-features-on-a-timeline), and what it depends on, looks at a project's milestones on a timeline, and applies the view of People the Engineering Director shared, as [Working as a Team Member](../../help/working-as-a-team-member.md) describes, without seeing the Personal sites.
 - The Executive reads the plan by release, the feature teams and an allocation in a later month, and the access history of the whole run, and sees the accounts without changing them, as [Working as an Executive](../../help/working-as-an-executive.md) describes.
 
 ## Test Environment
@@ -101,6 +101,24 @@ Run the test cases in order, in about 30 minutes, straight after [People Over Ti
   - **Expected:**
     - The table lists the three features.
     - There is no **New feature** button, and no empty row at the table's end.
+  - **Notes:**
+
+- [ ] `5065` Select **Timeline**, just after the page's heading.
+  - **Expected:** A link reads **Add all 3 features**.
+  - **Notes:**
+
+- [ ] `7B97` Select **Add all 3 features**.
+  - **Expected:**
+    - Each of the three features has a row.
+    - Only `Fictional Tide Tables` has a diamond, named **Needed by**, at the end of March next year.
+  - **Notes:**
+
+- [ ] `85BE` Point at the diamond.
+  - **Expected:** A tip reads "Needed by" and March next year, such as "Needed by, Mar 2027".
+  - **Notes:**
+
+- [ ] `2BEB` Select **Table**, just after the page's heading.
+  - **Expected:** The table lists the three features.
   - **Notes:**
 
 - [ ] `E6A7` Select **Cycle** in the Group by menu.
