@@ -15,6 +15,9 @@ import {
   type ColumnValues,
   type FieldType,
   fieldTypeSchema,
+  fileLimits,
+  type FileRef,
+  fileRefSchema,
   isDay,
   isEffortHours,
   isLink,
@@ -391,6 +394,44 @@ const record: ColumnType = {
       : linked.ids.map((id) => ({ [linkedValueColumns[linked.table]]: id }));
   },
 };
+// Files, recorded as an object holding each file's details, such as { files: [{ id, name, type,
+// size }] }, so history can still name one once its bytes are gone.
+export const filesOf = (value: unknown): FileRef[] | undefined => {
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    return undefined;
+  const entries = Object.entries(value);
+  const [entry] = entries;
+  if (entries.length !== 1 || entry?.[0] !== "files") return undefined;
+  const held = fileRefSchema.array().min(1).safeParse(entry[1]);
+  return held.success ? held.data : undefined;
+};
+
+export const isFiles = (value: unknown): value is { files: FileRef[] } =>
+  filesOf(value) !== undefined;
+
+const files: ColumnType = {
+  type: "files",
+  settings: (field) => ({
+    type: "files",
+    listId: null,
+    visibility: storedTier(field.visibility),
+    multiple: true,
+    unit: null,
+    calculation: null,
+    ...noLinkedTable,
+  }),
+  tier: ({ visibility }) => storedTier(visibility),
+  count: (value) => filesOf(value)?.length ?? 0,
+  fits: (_settings, value) =>
+    isNone(value) ||
+    (filesOf(value)?.length ?? fileLimits.perCell + 1) <= fileLimits.perCell,
+  showLive: (live, columnId, value) => {
+    const held = filesOf(value);
+    if (held !== undefined) Object.assign(live.files, { [columnId]: held });
+  },
+  rows: (value) => (filesOf(value) ?? []).map(({ id }) => ({ fileId: id })),
+};
+
 // A length is recorded as its amount and unit, which no other type's value holds.
 export const isDuration = (value: unknown): value is Duration =>
   durationSchema.strict().safeParse(value).success;
@@ -434,6 +475,7 @@ export const columnTypes: Readonly<Record<FieldType, ColumnType>> = {
   text,
   date,
   record,
+  files,
   duration,
   effort,
   calculated_date: calculated("calculated_date"),

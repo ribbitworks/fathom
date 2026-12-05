@@ -4,15 +4,17 @@
 // people and planned hires, and ask to decide their drafts.
 
 import {
+  askedAsShown,
   type ColumnValue,
   type ColumnValueMap,
   columnValueMaps,
   columnValueMapsOf,
   type DecidedKind,
   type List,
-  optionalColumnValueMaps,
   type Person,
   type PersonDraft,
+  type ShownAsAskedMap,
+  shownAsAskedMaps,
   type SomeColumnValues,
   type SomeRequestedColumnValues,
 } from "@fathom/shared";
@@ -60,11 +62,11 @@ function adding(id: string, request: RowRequest): Person {
     values: request.values,
     links: kept(request.links),
     ...columnValueMapsOf(
-      optionalColumnValueMaps,
-      <Name extends ColumnValueMap>(map: Name) => {
+      shownAsAskedMaps,
+      <Name extends ShownAsAskedMap>(map: Name) => {
         // The map is one of the request's own.
         // eslint-disable-next-line security/detect-object-injection
-        const asked = requested[map];
+        const asked = askedAsShown<Name>(requested[map]);
         return asked === undefined ? undefined : kept<ColumnValue<Name>>(asked);
       },
     ),

@@ -102,6 +102,7 @@ const exportedByKind: Readonly<
       ? asText(value)
       : String(Number(lengthIn(column, value).toFixed(column.places ?? 0))),
   record: (column, value) => linkedNames(column, value).join(joiner),
+  files: (column, value) => cellKinds.files.inWords(column, value),
 };
 
 // A column's heading, naming the unit its amounts are in, such as Effort (PD).

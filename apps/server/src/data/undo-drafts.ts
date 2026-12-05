@@ -16,6 +16,7 @@ import {
   tidy,
 } from "./draft-records.ts";
 import { draftsUse, takenEmployeeIds } from "./drafted-values.ts";
+import { keepFiles } from "./files-asked.ts";
 import { readPersonDrafts, writeDraft, writePersonDraft } from "./drafts.ts";
 import {
   checkList,
@@ -142,6 +143,12 @@ export async function undoPersonDrafts(
     ),
   );
   for (const { id, person } of wanted) {
+    await keepFiles(
+      transaction,
+      person,
+      [drafted(live.get(id), draftsNow.get(id)), live.get(id)],
+      changedSince,
+    );
     if (person !== undefined) {
       const taken = await takenEmployeeIds(
         transaction,

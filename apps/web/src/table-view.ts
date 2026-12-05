@@ -38,7 +38,8 @@ export type Kind =
   | "link"
   | "note"
   | "flag"
-  | "record";
+  | "record"
+  | "files";
 
 export interface ColumnChoice {
   id: string;

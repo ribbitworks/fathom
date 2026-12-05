@@ -7,6 +7,7 @@ import { type Database, fieldOfValue, people, type Reader } from "@fathom/db";
 import {
   askedColumnIds,
   type ClassAccess,
+  type ColumnValue,
   type ColumnValueMap,
   type ColumnValues,
   columnValueMaps,
@@ -17,6 +18,7 @@ import {
   type Efforts,
   isLink,
   type FieldType,
+  type FileRef,
   linkedTableSchema,
   type Flags,
   type Link,
@@ -40,6 +42,7 @@ import {
   isDate,
   isDuration,
   isEffort,
+  isFiles,
   isFlag,
   isLinkedRecords,
   isNote,
@@ -50,6 +53,7 @@ import {
   typeOf,
 } from "./column-types.ts";
 import { recordEvents } from "./history.ts";
+import { filesAsked } from "./files-asked.ts";
 import { type LinksBefore, linksAsked } from "./linked-records.ts";
 import type { HiddenReader } from "./listed-people.ts";
 import { keptNote } from "./records.ts";
@@ -275,6 +279,11 @@ const linkedOf = (person: Recorded, shows: Shows): Linked =>
   valuesHolding(person, isLinkedRecords, shows, (held) =>
     Object.values(held).flat(),
   );
+const filesHeldOf = (
+  person: Recorded,
+  shows: Shows,
+): Record<string, FileRef[]> =>
+  valuesHolding(person, isFiles, shows, (held) => held.files);
 const durationsOf = (person: Recorded, shows: Shows): Durations =>
   valuesHolding(person, isDuration, shows, ({ amount, unit }) => ({
     amount,
@@ -296,6 +305,7 @@ const columnValueReaders: {
   texts: textsOf,
   days: daysOf,
   linked: linkedOf,
+  files: filesHeldOf,
   durations: durationsOf,
   efforts: effortsOf,
 };
@@ -542,7 +552,7 @@ const checkedNumbers = (
 // its other values are kept from.
 export async function askedColumnValues(
   reader: Reader,
-  editor: Pick<ClassAccess, "permissions">,
+  editor: Pick<Actor, "permissions" | "user">,
   columns: readonly ColumnInfo[],
   known: readonly ChoiceRow[],
   request: SomeRequestedColumnValues & {
@@ -632,6 +642,15 @@ const checkedLinked = (
     // Kept in the order they are read back in, so saving them again changes nothing.
     return { [linkedTableSchema.parse(column.linkedTable)]: [...ids].sort() };
   });
+// The files asked for each column, as recorded with their details, or none, for files removed;
+// checkedColumnValues checks first that each may be named.
+const checkedFiles = (
+  columns: readonly ColumnInfo[],
+  requested: Readonly<Record<string, FileRef[] | null>> | undefined,
+): Recorded =>
+  checkedOfType(columns, requested, "files", (named) =>
+    named === null ? [] : { files: named },
+  );
 // The lengths asked for each column, as recorded, or none, for a length removed. The shared schema
 // has already checked each is a whole amount in a unit.
 const checkedDurations = (
@@ -651,10 +670,16 @@ const checkedEfforts = (
     hours === null ? [] : { hours },
   );
 
+// The values asked for in each map, once a request's files are read, as each map shows them.
+type CheckedColumnValues = {
+  readonly [Kind in ColumnValueMap]?:
+    Readonly<Record<string, ColumnValue<Kind> | null>> | undefined;
+};
+
 const columnValueCheckers: {
   [Kind in ColumnValueMap]: (
     columns: readonly ColumnInfo[],
-    requested: SomeRequestedColumnValues[Kind],
+    requested: CheckedColumnValues[Kind],
   ) => Recorded;
 } = {
   links: checkedLinks,
@@ -664,6 +689,7 @@ const columnValueCheckers: {
   texts: checkedTexts,
   days: checkedDays,
   linked: checkedLinked,
+  files: checkedFiles,
   durations: checkedDurations,
   efforts: checkedEfforts,
 };
@@ -672,7 +698,7 @@ const columnValueCheckers: {
 // column linking to a table the editor doesn't see is not there for them.
 export async function checkedColumnValues(
   reader: Reader,
-  editor: Pick<ClassAccess, "permissions">,
+  editor: Pick<Actor, "permissions" | "user">,
   columns: readonly ColumnInfo[],
   asked: SomeRequestedColumnValues,
   links: LinksBefore,
@@ -688,9 +714,16 @@ export async function checkedColumnValues(
   ) {
     throw new BadRequestError(noColumn);
   }
-  const requested: SomeRequestedColumnValues = {
+  const requested: CheckedColumnValues = {
     ...asked,
     linked: await linksAsked(reader, columns, asked.linked ?? {}, links),
+    files: await filesAsked(
+      reader,
+      editor.user.id,
+      columns,
+      asked.files ?? {},
+      [links.current, links.record?.live],
+    ),
   };
   // Only a type parameter lets the compiler match each map's checker to the values asked for in it.
   // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-parameters

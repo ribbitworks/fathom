@@ -11,6 +11,7 @@ import {
   startsAsType,
   tidyName,
   typeOfName,
+  fileRefSchema,
 } from "./files.ts";
 
 const bytesOf = (...parts: (string | number[])[]): Uint8Array =>
@@ -120,4 +121,25 @@ describe("tidying a name", () => {
       expect(tidyName(name)).toBeUndefined();
     },
   );
+});
+
+describe("a file as a value names it", () => {
+  const file = {
+    id: "0f8fad5b-d9cb-469f-a165-70867728950e",
+    name: "site-survey.pdf",
+    type: "pdf",
+    size: 4,
+  };
+
+  it("holds its identifier, name, type and size", () => {
+    expect(fileRefSchema.parse(file)).toEqual(file);
+  });
+
+  it.each([
+    ["a type not allowed", { type: "exe" }],
+    ["no name", { name: "" }],
+    ["no bytes", { size: 0 }],
+  ])("refuses %s", (_case, change) => {
+    expect(fileRefSchema.safeParse({ ...file, ...change }).success).toBe(false);
+  });
 });

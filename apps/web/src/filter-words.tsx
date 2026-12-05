@@ -35,6 +35,7 @@ export const notEmptyLabels: Record<Kind, string> = {
   choice: "Not empty",
   flag: "Not empty",
   record: "Not empty",
+  files: "Not empty",
   date: "Any date",
   number: "Any number",
   duration: "Any duration",
@@ -96,7 +97,8 @@ export function describeFilter(column: AnyColumn, filter: Filter): string {
     case "text":
     case "month":
     case "link":
-    case "note": {
+    case "note":
+    case "files": {
       const contains = (filter.contains ?? "").trim();
       if (contains !== "") parts.push(`contains “${contains}”`);
       if (filter.empty) parts.push("Empty");

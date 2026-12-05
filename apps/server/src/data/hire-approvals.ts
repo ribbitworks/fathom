@@ -45,6 +45,7 @@ import { rejectedIn, writeDraft } from "./drafts.ts";
 import { refuseLosingHidden } from "./linked-records.ts";
 import { readToday } from "./today.ts";
 import { takenEmployeeIds } from "./drafted-values.ts";
+import { keepFiles } from "./files-asked.ts";
 import { reassignReports, text } from "./reporting.ts";
 import {
   fitOffered,
@@ -355,6 +356,12 @@ export async function undoHireDrafts(
         changedSince,
       );
     }
+    await keepFiles(
+      transaction,
+      hire,
+      [now, live.get(record.id)],
+      changedSince,
+    );
     if (
       (hire !== undefined &&
         !(await fitOffered(transaction, columns, [hire]))) ||

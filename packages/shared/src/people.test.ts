@@ -280,7 +280,43 @@ describe("checkbox columns", () => {
   it("are, with the calculated types, which are worked out, the types that can't be required", () => {
     expect(
       fieldTypeSchema.options.filter((type) => !canBeRequired(type)),
-    ).toEqual(["flag", "calculated_date", "calculated_duration"]);
+    ).toEqual(["flag", "files", "calculated_date", "calculated_duration"]);
+  });
+});
+
+describe("files columns", () => {
+  it("keep a visibility of their own, and always take several files", () => {
+    expect(
+      fieldRequestSchema.parse({
+        name: "Attachments",
+        type: "files",
+        visibility: "confidential",
+      }),
+    ).toMatchObject({
+      type: "files",
+      visibility: "confidential",
+      multiple: true,
+      required: false,
+    });
+  });
+
+  it("refuse a list, a table, being required, or no visibility", () => {
+    expect(
+      messages(
+        fieldRequestSchema.safeParse({
+          name: "Attachments",
+          type: "files",
+          listId: randomUUID(),
+          linkedTable: "people",
+          required: true,
+        }),
+      ),
+    ).toEqual([
+      "Only a link column links to a table",
+      "Choose a visibility",
+      "A files column has no list",
+      "A files column can't be required",
+    ]);
   });
 });
 

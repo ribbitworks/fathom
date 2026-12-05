@@ -11,11 +11,13 @@ import {
   typeOf,
 } from "./column-types.ts";
 import { readDataClasses } from "./data-classes.ts";
+import { fileOrder } from "./files.ts";
 import {
   type Database,
   fieldOfValue,
   fields,
   fieldValues,
+  files,
   inChunks,
   listItems,
   lists,
@@ -29,6 +31,8 @@ import {
   type ColumnTable,
   type Duration,
   durationUnitSchema,
+  type FileRef,
+  fileRefSchema,
   type Link,
   type LinkedTable,
   type RecordTable,
@@ -271,7 +275,8 @@ export type FieldValue =
   | { date: string }
   | Duration
   | { hours: number }
-  | LinkedRecords;
+  | LinkedRecords
+  | { files: FileRef[] };
 
 // Each record's values, by record and column, for the records and columns given: chosen choices in
 // their list's order, links, notes, numbers, ticked boxes, texts, days, lengths, efforts and linked
@@ -300,6 +305,7 @@ export async function readValues(
     readDates,
     readLinkedPeople,
     readLinkedFeatures,
+    readFiles,
     readDurations,
   ]) {
     for (const [recordId, byField] of await read(
@@ -472,6 +478,44 @@ const readerOfLinked =
 
 const readLinkedPeople = readerOfLinked("people");
 const readLinkedFeatures = readerOfLinked("features");
+
+// Each record's files, by record and column, with their details, in one read for the whole table,
+// in the order a save keeps them.
+async function readFiles(
+  reader: Reader,
+  recordIds: readonly string[],
+  fieldIds: readonly string[],
+  owner: ValueOwner,
+): Promise<Map<string, Map<string, { files: FileRef[] }>>> {
+  const found = new Map<string, Map<string, { files: FileRef[] }>>();
+  if (recordIds.length === 0 || fieldIds.length === 0) return found;
+  const rows = await reader
+    .select({
+      recordId: ownerColumn(owner),
+      fieldId: fieldValues.fieldId,
+      id: files.id,
+      name: files.name,
+      type: files.type,
+      size: files.size,
+    })
+    .from(fieldValues)
+    .innerJoin(files, eq(files.id, fieldValues.fileId))
+    .where(
+      and(
+        inArray(ownerColumn(owner), [...recordIds]),
+        inArray(fieldValues.fieldId, [...fieldIds]),
+      ),
+    )
+    .orderBy(...fileOrder);
+  for (const { recordId, fieldId, ...file } of rows) {
+    const byField =
+      found.get(String(recordId)) ?? new Map<string, { files: FileRef[] }>();
+    const held = byField.get(fieldId)?.files ?? [];
+    byField.set(fieldId, { files: [...held, fileRefSchema.parse(file)] });
+    found.set(String(recordId), byField);
+  }
+  return found;
+}
 
 // The names of the added columns' values any version of a record holds.
 export const valueFieldsIn = (
