@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a feature's and an activity's own colour in their details: shown, or else their feature
-// team's, and chosen from the colour menu by those who may.
+// Tests for a feature's and an activity's own colour: shown in their details, or else their feature
+// team's, and chosen by those who may, from the details' colour menu or in New feature and New
+// activity.
 
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -9,13 +10,16 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { featureDraft, squareIn } from "./test-support.tsx";
 import {
   activity,
+  addingAnswer,
   answers,
   choicesWithTeamColour,
   featureEditor,
   featurePlan,
   first,
+  newButton,
   openPage,
   plan,
+  project,
   sent,
   sidePanel,
   teamId,
@@ -166,5 +170,114 @@ describe("an activity's colour in its details", () => {
     await openActivity(["plan:view", "features:view"], false);
     await within(sidePanel()).findByText("Team's colour");
     expect(changeColour()).toBeNull();
+  });
+});
+
+describe("a colour in New feature and New activity", () => {
+  const teamEditor = [...featureEditor, "people:view", "feature-teams:edit"];
+  // Seeing people reads the lists too.
+  const withLists = {
+    ...answers,
+    "GET /api/lists": () => Response.json({ lists: [] }),
+  };
+  const termsIn = (panel: HTMLElement) =>
+    within(panel)
+      .getAllByRole("term")
+      .map(({ textContent }) => textContent);
+  const openNew = async (colours: boolean) => {
+    const start = featurePlan({ canColourFeatures: colours, features: [] });
+    const opened = await openPage(
+      "/features",
+      start,
+      { ...withLists, "POST /api/features": addingAnswer(() => start) },
+      colours ? teamEditor : featureEditor,
+    );
+    await userEvent.click(await newButton("feature"));
+    await userEvent.type(
+      await screen.findByRole("textbox", { name: /^Name/ }),
+      "Fictional Coloured",
+    );
+    return opened;
+  };
+
+  it("is offered after Feature team, as Team's colour, to one who chooses features' colours, and sent on adding", async () => {
+    const { fetch } = await openNew(true);
+    const labels = termsIn(sidePanel());
+    expect(labels.indexOf("Colour")).toBe(labels.indexOf("Feature team") + 1);
+    expect(within(sidePanel()).getByText("Team's colour")).toBeDefined();
+    await userEvent.click(
+      within(sidePanel()).getByRole("button", { name: "Change Colour" }),
+    );
+    await userEvent.click(await screen.findByRole("option", { name: "Grape" }));
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+    await vi.waitFor(() => {
+      expect(sent(fetch, "POST /api/features")).toMatchObject([
+        { records: [{ name: "Fictional Coloured", colour: "grape" }] },
+      ]);
+    });
+  });
+
+  it("shows the chosen feature team's square while it is Team's colour", async () => {
+    await openNew(true);
+    const words = () => within(sidePanel()).getByText("Team's colour");
+    expect(squareIn(words().closest("dd"))).toBeUndefined();
+    await userEvent.click(
+      within(sidePanel()).getByRole("button", { name: "Change Feature team" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", { name: "Fictional Team" }),
+    );
+    await vi.waitFor(() => {
+      expect(squareIn(words().closest("dd"))).toBe("teal");
+    });
+  });
+
+  it("is not offered to one who doesn't, whose feature is added with none", async () => {
+    const { fetch } = await openNew(false);
+    expect(within(sidePanel()).queryByText("Colour")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+    await vi.waitFor(() => {
+      expect(sent(fetch, "POST /api/features")).toMatchObject([
+        { records: [{ name: "Fictional Coloured", colour: null }] },
+      ]);
+    });
+  });
+
+  it("is offered in New activity, and sent on adding", async () => {
+    const start = plan({
+      projects: [project({ name: "Crane Control" })],
+      activities: [],
+      canEditFeatures: true,
+    });
+    const { fetch } = await openPage(
+      "/activities",
+      start,
+      {
+        ...withLists,
+        ...withRelease,
+        "POST /api/activities": addingAnswer(() => start),
+      },
+      teamEditor,
+    );
+    await userEvent.click(await newButton("activity"));
+    await screen.findByRole("heading", { name: "New activity" });
+    await userEvent.click(
+      within(sidePanel()).getByRole("button", { name: "Change Colour" }),
+    );
+    await userEvent.click(await screen.findByRole("option", { name: "Lime" }));
+    await userEvent.type(
+      within(sidePanel()).getByRole("textbox", { name: /^Name/ }),
+      "Fictional Lime",
+    );
+    await userEvent.click(
+      within(sidePanel()).getByRole("button", { name: "Change Project" }),
+    );
+    await userEvent.keyboard("Crane{ArrowDown}{Enter}");
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+    await vi.waitFor(() => {
+      expect(sent(fetch, "POST /api/activities")).toMatchObject([
+        { records: [{ name: "Fictional Lime", colour: "lime" }] },
+      ]);
+    });
   });
 });

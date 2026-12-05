@@ -6,6 +6,7 @@
 import {
   type Activity,
   type AddedPlan,
+  knownColour,
   type PlanAnswer,
   type ActivityRequest,
   type Customer,
@@ -139,8 +140,8 @@ export const planningRequest = (
   featureTeamId,
   description,
   note,
-  // The tables choose no colour; a change ignores this, and a record added here has none.
-  colour: null,
+  // Only a new record's form asks for a colour, which a change to a cell never holds.
+  colour: knownColour(change.colour),
   ...columnValuesChanged(change),
 });
 
