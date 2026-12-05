@@ -15,7 +15,7 @@ The **Drafts** page, under **History** in the left-hand menu, lists the drafts i
   - **Record** names what it changes. An allocation is named by its person and work, such as **Casey Fictional on Checkout**.
   - **Change** says whether the draft adds, changes, removes or reorders it.
   - **State** reads **Waiting**, **Rejected** or **Not published**.
-  - **What changes** shows each value, such as a new site. Filling a planned hire also says which feature teams the person joins and leads once it's approved, naming the person and each team.
+  - **What changes** shows each value, such as a new site. Files added and removed are named as the [Change history](change-history.md#read-an-entry) names them. Filling a planned hire also says which feature teams the person joins and leads once it's approved, naming the person and each team.
   - **Type** and **Area** say what kind of record it is, and where in Fathom it lives.
     - A draft of an added column names its table after it, such as **Tier on Proposals**. Its area is that of the table's records, such as **The plan** for a column on **Proposals**, and the same approvers decide it.
   - **Made by** names who made the draft. The **Not published** tab leaves it out, since those are all yours.

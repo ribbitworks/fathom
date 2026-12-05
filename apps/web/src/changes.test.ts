@@ -212,6 +212,44 @@ describe("the plan's fields in the change history", () => {
   });
 });
 
+describe("files in the change history", () => {
+  const files = (added: string[], removed: string[]) =>
+    describeField({
+      field: "value",
+      column: "Attachments",
+      oldValue: ["Flow.pdf"],
+      newValue: ["Survey.pdf"],
+      files: { added, removed },
+    });
+
+  it("names those added and those removed, not every file before and after", () => {
+    expect(files(["Survey.pdf", "Plan.docx"], ["Flow.pdf"])).toEqual([
+      { strong: "Attachments" },
+      " added: ",
+      { value: "Survey.pdf, Plan.docx" },
+      "; ",
+      { strong: "Attachments" },
+      " removed: ",
+      { value: "Flow.pdf" },
+    ]);
+    expect(files([], ["Flow.pdf"])).toEqual([
+      { strong: "Attachments" },
+      " removed: ",
+      { value: "Flow.pdf" },
+    ]);
+  });
+
+  it("words a change that adds and removes none as values are", () => {
+    expect(files([], [])).toEqual([
+      { strong: "Attachments" },
+      " from ",
+      { value: "Flow.pdf" },
+      " to ",
+      { value: "Survey.pdf" },
+    ]);
+  });
+});
+
 describe("how far a stream's cycles go in the change history", () => {
   it("names its last day Ends, and the day its cycles start up to Cycles until", () => {
     expect([

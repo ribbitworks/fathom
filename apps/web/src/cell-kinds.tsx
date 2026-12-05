@@ -4,12 +4,14 @@
 // is read, shown, pasted, saved and edited.
 
 import {
+  type ChangedField,
   type ChangeValue,
   type Choice,
   choiceNamed,
   type ColumnValues,
   isDay,
   layOutDropsDigits,
+  filesChangedIn,
   isLink,
   type Link,
   linkInWords,
@@ -145,6 +147,12 @@ export interface CellKind {
   // A value as a draft's details show it, beside the change history: choices as their names, a link's
   // address whole, a day in words.
   inDetail: (column: Choices, value: CellValue) => ChangeValue;
+  // Set where a change is worded by what it added and removed, not its whole values.
+  changeMark?: (
+    before: CellSource,
+    after: CellSource,
+    key: string,
+  ) => Pick<ChangedField, "files">;
   // What is wrong with a value besides its being needed, if anything.
   problem: (column: AnyColumn, value: CellValue) => string | undefined;
   // For a kind that saves apart from a record's own fields: how it reads and saves when it is held
@@ -761,6 +769,9 @@ const files: CellKind = {
   read: (source, key) => (source.files?.[key] ?? []).map(({ name }) => name),
   inWords: (_column, value) => chosen(value).join(", "),
   inDetail: (_column, value) => chosen(value),
+  changeMark: (before, after, key) => ({
+    files: filesChangedIn(before, after, key),
+  }),
   problem: () => undefined,
   pasted: (column) => ({
     problem: `Add files to ${column.label} in a record's details`,

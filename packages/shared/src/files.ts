@@ -4,6 +4,7 @@
 // must match its type, how a name is tidied, and the words an upload is refused with.
 
 import { z } from "zod";
+import type { FilesChange } from "./changes.ts";
 import { plainTextOf } from "./text.ts";
 
 export const fileLimits = {
@@ -132,6 +133,36 @@ export const fileShown = (
   [row.files, row.draft?.live?.files]
     .flatMap((held) => new Map(Object.entries(held ?? {})).get(columnId) ?? [])
     .find(({ id }) => id === fileId);
+
+// The names of the files a change adds and removes, told apart by their IDs, so a file replaced by
+// another of the same name is both.
+export function filesChanged(
+  before: readonly FileRef[],
+  after: readonly FileRef[],
+): FilesChange {
+  const namesNotIn = (
+    files: readonly FileRef[],
+    others: readonly FileRef[],
+  ) => {
+    const ids = new Set(others.map(({ id }) => id));
+    return files.filter(({ id }) => !ids.has(id)).map(({ name }) => name);
+  };
+  return {
+    added: namesNotIn(after, before),
+    removed: namesNotIn(before, after),
+  };
+}
+
+// The files a change to a record's column added and removed.
+export const filesChangedIn = (
+  before: ShowingFiles,
+  after: ShowingFiles,
+  columnId: string,
+): FilesChange =>
+  filesChanged(
+    new Map(Object.entries(before.files ?? {})).get(columnId) ?? [],
+    new Map(Object.entries(after.files ?? {})).get(columnId) ?? [],
+  );
 
 // The most first bytes any type's signature reads.
 export const signatureBytes = Math.max(

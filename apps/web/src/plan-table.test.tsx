@@ -1,17 +1,28 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for what the plan's tables share: their records as they are live.
+// Tests for what the plan's tables share: their records as they are live, and what their drafts
+// change.
 
-import type { Proposal } from "@fathom/shared";
+import type { Feature, Proposal } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
+import { addedColumn } from "./added-columns.ts";
+import { describeField } from "./changes.ts";
+import { phraseText } from "./phrase.tsx";
 import {
+  draftFieldsOf,
   identified,
   keptMilestonesReason,
   livePlanRecords,
   choicesAs,
 } from "./plan-table.tsx";
 import { milestone, project, proposal } from "./test-projects-page.tsx";
-import { featureDraft, recordDraft } from "./test-support.tsx";
+import {
+  feature,
+  featureDraft,
+  fictionalFile,
+  filesField,
+  recordDraft,
+} from "./test-support.tsx";
 
 describe("the plan's records as they are live", () => {
   const record = (more: Parameters<typeof milestone>[0]) =>
@@ -162,5 +173,27 @@ describe("a table's choices", () => {
       choicesAs(choices, false),
       choicesAs(live, true),
     ]).toEqual([live, choices, live]);
+  });
+});
+
+describe("what a record's draft changes", () => {
+  it("names the files a draft adds to a Files column and removes from it, as the change history does", () => {
+    const flow = fictionalFile("Flow.pdf");
+    const survey = fictionalFile("Survey.pdf");
+    const draft = featureDraft({
+      changed: ["c1"],
+      live: { files: { c1: [flow] } },
+    });
+    const record = feature({ files: { c1: [survey] }, draft });
+    const [changed] = draftFieldsOf(
+      [addedColumn<Feature, never>(filesField("c1", "Attachments"), [], [])],
+      record,
+      draft,
+    );
+    expect(changed).toBeDefined();
+    if (changed === undefined) return;
+    expect(phraseText(describeField(changed.field))).toBe(
+      "Attachments added: Survey.pdf; Attachments removed: Flow.pdf",
+    );
   });
 });

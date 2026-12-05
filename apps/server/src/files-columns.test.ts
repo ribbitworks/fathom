@@ -133,6 +133,7 @@ describe("a file a save names", () => {
       column: field.name,
       oldValue: [first?.name],
       newValue: [second.name, first?.name],
+      files: { added: [second.name], removed: [] },
     });
     const again = await changePerson(user.cookie, id, {
       [field.id]: [second.id, first?.id],
@@ -756,6 +757,27 @@ describe("the change history", () => {
       column: field.name,
       oldValue: held.map((file) => file.name),
       newValue: null,
+      files: { added: [], removed: held.map((file) => file.name) },
     });
+  });
+
+  it("names the files a change adds and removes only to a role that sees the column", async () => {
+    const user = await editor();
+    const field = await column(user.cookie, { visibility: "personal" });
+    const before = await uploaded(user.id, field.id);
+    const id = await addedId(user.cookie, { [field.id]: [before.id] });
+    await approve({ people: [id] });
+    const after = await uploaded(user.id, field.id);
+    await ok(await changePerson(user.cookie, id, { [field.id]: [after.id] }));
+    await approve({ people: [id] });
+    expect(await historyFields(user.cookie)).toContainEqual(
+      expect.objectContaining({
+        column: field.name,
+        files: { added: [after.name], removed: [before.name] },
+      }),
+    );
+    const { cookie } = await test.signedIn(["people:view", "plan:view"]);
+    const columns = (await historyFields(cookie)).map(({ column }) => column);
+    expect(columns).not.toContain(field.name);
   });
 });

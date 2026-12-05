@@ -9,6 +9,7 @@ import type {
   Feature,
   ColumnTable,
   Field,
+  FileRef,
   ValuedDraft,
   List,
   RecordDraft,
@@ -692,3 +693,22 @@ export const bothLists = [teamsList, sitesList];
 export const squareIn = (element: Element | null | undefined) =>
   element?.querySelector("[data-colour]")?.getAttribute("data-colour") ??
   undefined;
+
+// A Files column, and a fictional file it may hold, named as given.
+export const filesField = (id: string, name: string): Field => ({
+  id,
+  keyNumber: 3,
+  name,
+  type: "files",
+  listId: null,
+  visibility: "general",
+  multiple: true,
+  required: false,
+});
+
+export const fictionalFile = (name: string): FileRef => ({
+  id: crypto.randomUUID(),
+  name,
+  type: "pdf",
+  size: 1024,
+});

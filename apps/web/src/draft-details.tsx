@@ -266,6 +266,7 @@ export function personDraftFields(
           ...(field === undefined ? {} : { column: field.name }),
           oldValue: words(draft.live),
           newValue: words(person),
+          ...kind.changeMark?.(draft.live, person, key),
         },
       },
     ];

@@ -83,6 +83,7 @@ export function cellColumn<Rec extends CellRecord, Change extends CellChange>(
   // The kind is always one of the fixed kinds.
   // eslint-disable-next-line security/detect-object-injection
   const cellKind = cellKinds[kind];
+  const { changeMark } = cellKind;
   // A kind that also serves a record's own fields reads a column's values from a map of added
   // values, where a record's own field never is. A choice's map is keyed by any column, as months.
   if (cellKind.ownField !== undefined && kind !== "choice" && !rest.field) {
@@ -95,6 +96,9 @@ export function cellColumn<Rec extends CellRecord, Change extends CellChange>(
     ...cellKind.columnDefaults,
     value: (record) => cellKind.read(record, key),
     live: (draft) => cellKind.read(draft.live, key),
+    ...(changeMark === undefined
+      ? {}
+      : { changeMark: (record, draft) => changeMark(draft.live, record, key) }),
     // Each table's change holds what its kinds of cell save.
     change: (value) => cellKind.change(key, value) as Change,
   };
