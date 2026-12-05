@@ -187,6 +187,24 @@ describe("what a column's cells hold", () => {
     expect(longest.get("name")?.later).toBe("Twelve chars".length);
   });
 
+  it("counts a value's warning box, for the row that has one alone", () => {
+    const code: Column<Gadget, GadgetChange> = {
+      ...(gadgetColumns([], [], []).find(({ key }) => key === "code") as Column<
+        Gadget,
+        GadgetChange
+      >),
+      status: (record) =>
+        record.id === "warned" ? { words: "2 reports" } : undefined,
+    };
+    const longestOf = (warned: string) =>
+      longestTexts(
+        [code],
+        [gadget("warned", { code: warned }), gadget("plain", { code: "Hi" })],
+      ).get("code")?.later;
+    expect(longestOf("Code")).toBe("Code".length + factBoxChars("2 reports"));
+    expect(longestOf("")).toBe(factBoxChars("2 reports"));
+  });
+
   it("counts the boxes and lock a name draws, for the row that has them alone", () => {
     const name: Column<Gadget, GadgetChange> = {
       ...nameColumn(gadgetColumns([], [], [])),

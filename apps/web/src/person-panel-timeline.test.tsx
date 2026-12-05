@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a person's timeline beside People.
+// Tests for a person's timeline beside People and the Org chart.
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -120,6 +120,24 @@ describe("a person's timeline", () => {
     ).toEqual(["Jan 4, 2099", "Mar 1, 2024", "Jan 1, 2020", "Dec 2, 2019"]);
   });
 
+  it("opens beside their details on the org chart too, kept in its address", async () => {
+    editAnswers({
+      "GET /api/feature-teams": () => Response.json({ teams: [] }),
+      "GET /api/people/2/timeline": timeline,
+    });
+    const history = renderApp("/org-chart?open=E2");
+    await panel("Sasha Fictional");
+
+    await userEvent.click(
+      await within(preview()).findByRole("button", { name: "Show timeline" }),
+    );
+
+    await waitFor(() => {
+      expect(timelinePanel()).not.toBeNull();
+    });
+    expect(history.location.search).toContain("timeline=true");
+  });
+
   // The timeline open beside Sasha's details, as its address keeps it.
   const openedTimeline = async (
     more: Record<string, () => Response> = {},
@@ -145,6 +163,33 @@ describe("a person's timeline", () => {
     await userEvent.click(past);
 
     expect(history.location.search).toContain("day=2024-03-01");
+  });
+
+  it("moves the org chart to a day from its date", async () => {
+    const { history, inPanel } = await openedTimeline(
+      {},
+      "/org-chart?open=E2&timeline=true",
+    );
+    await userEvent.click(
+      await inPanel.findByRole("button", { name: "Mar 1, 2024" }),
+    );
+
+    expect(history.location.search).toContain("day=2024-03-01");
+  });
+
+  it("closes on the org chart, leaving it out of the address", async () => {
+    const { history } = await openedTimeline(
+      {},
+      "/org-chart?open=E2&timeline=true",
+    );
+    await userEvent.click(
+      screen.getByRole("button", { name: "Close timeline" }),
+    );
+
+    await waitFor(() => {
+      expect(history.location.search).not.toContain("timeline");
+    });
+    expect(history.location.search).toContain("open=E2");
   });
 
   it("shows its dates as plain words for a role that doesn't see other days", async () => {

@@ -61,10 +61,12 @@ export const people = [
 export const chartJson = ({
   people: shown,
   drafted = shown,
+  departed,
 }: {
   people: readonly object[];
   drafted?: readonly object[];
-}) => Response.json({ people: shown, drafted });
+  departed?: number;
+}) => Response.json({ people: shown, drafted, departed });
 
 export const chartAnswer = () => chartJson({ people });
 

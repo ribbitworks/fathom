@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/org-chart*", "apps/server/src/data/org-chart.ts", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/org-chart.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-05"
 ---
 
 # Manual Test: Org Chart
@@ -20,6 +20,7 @@ Verifies the **Org chart** page:
 - The red **Left** box on a manager who has left, and drafted team names and positions marked on cards.
 - Planned hires drawn as placeholders.
 - Changing a manager from an earlier date.
+- People who have left, shown with **Show departed**, a manager's End date warning, and a person's timeline beside their details.
 
 ## Test Environment
 
@@ -500,3 +501,65 @@ Proved by automated tests in `apps/server/src/org-chart-hires.test.ts`.
 ### ORG-19: A Team's Colour Shows Before Its Name on People and in Details
 
 Covered by [MGR-01](managers-manual-test.md#mgr-01-has-reports-shows-who-is-marked-as-a-manager) and [MGR-07](managers-manual-test.md#mgr-07-a-team-name-is-edited-in-its-managers-details) in Managers and Teams on People, and [DETAILS-01](person-details-manual-test.md#details-01-a-persons-details-open-beside-the-org-chart) in Person Details.
+
+### ORG-20: People Who Have Left Show Only With Show Departed
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as ORG-17.
+
+**Preconditions:** Restore the Seed Data has been run. Signed in with this account. **Org chart** page open from the left-hand menu, showing today, with **Reporting teams** chosen in the teams switch. Select **Show levels**, then **All levels**, first.
+
+- [ ] `8AE4` In the finder, type `Viktoria`, and select 'Viktoria Holmberg'.
+  - **Expected:**
+    - Her card is in the middle of the panel.
+    - A red **Left** box is after her name, since people still report to her.
+  - **Notes:**
+
+- [ ] `AD8C` Select **Views**.
+  - **Expected:**
+    - **Show departed (10)** is the last item, after a line.
+    - It has no tick.
+  - **Notes:**
+
+- [ ] `D5C2` Select **Show departed (10)**.
+  - **Expected:**
+    - The menu closes, and more cards with a red **Left** box join the chart.
+  - **Notes:**
+
+- [ ] `01D5` Select **Fit to screen**.
+  - **Expected:**
+    - Eleven cards have a red **Left** box after the name.
+    - Each is under the manager the person last reported to.
+  - **Notes:**
+
+**Afterwards:** Select **Views**, then **Clear view**.
+
+### ORG-21: A Manager's End Date Warns While People Still Report to Them
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as ORG-20.
+
+**Preconditions:** **Org chart** page open from the left-hand menu, showing today, with **Reporting teams** chosen in the teams switch and no view chosen. Select **Show levels**, then **All levels**, first.
+
+- [ ] `E282` In the finder, type `Viktoria`, and select 'Viktoria Holmberg'.
+  - **Expected:**
+    - Her card is in the middle of the panel.
+  - **Notes:**
+
+- [ ] `4685` Select the name on her card.
+  - **Expected:**
+    - Her details slide out in a panel on the right.
+    - **End** reads "Nov 6, 2026", with a red box after it reading "3 reports".
+  - **Notes:**
+
+### ORG-22: A Person's Timeline Opens Beside Their Details on the Org Chart
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as ORG-21.
+
+**Preconditions:** **Org chart** page open, with the details of 'Viktoria Holmberg' open beside the chart, as ORG-21 leaves it.
+
+- [ ] `370E` At the foot of her details, select **Show timeline**.
+  - **Expected:**
+    - Her timeline opens in its own panel, under her details.
+    - Its latest day is "Nov 6, 2026".
+  - **Notes:**
+
+**Afterwards:** Select **Close details**.

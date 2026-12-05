@@ -20,9 +20,8 @@ import {
   PanelButtons,
   RecordLinkList,
   RecordSection,
-  Row,
-  textRow,
 } from "./record-details.tsx";
+import { Row, textRow } from "./record-detail-row.tsx";
 import { KeyedName, RecordKey } from "./record-key.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import { DraftedItem, FactBox } from "./status-mark.tsx";

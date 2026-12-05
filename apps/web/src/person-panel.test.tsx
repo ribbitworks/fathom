@@ -295,6 +295,40 @@ describe("a person's details", () => {
     ).toBe("/people?search=E2");
   });
 
+  it("warns on a manager's end date while people would still report to them after it", async () => {
+    answers([{ ...robin, endDate: "2099-01-01" }, sasha, uma]);
+    renderApp("/people?open=E1");
+    await panel("Robin Fictional");
+    expect(row("End").textContent).toContain(
+      "1 report, 1 person still reports to Robin Fictional after Jan 1, 2099. Give them a new manager.",
+    );
+  });
+
+  it("warns on a drafted end date's live line too, as it is live", async () => {
+    answers([
+      {
+        ...robin,
+        endDate: "2099-06-01",
+        draft: {
+          action: "changed",
+          changed: ["endDate"],
+          live: { endDate: "2099-01-01", values: {}, links: {} },
+          state: "waiting",
+          madeBy: null,
+          madeAt: null,
+        },
+      },
+      sasha,
+      uma,
+    ]);
+    renderApp("/people?open=E1");
+    await panel("Robin Fictional");
+    expect([
+      row("End").textContent.includes("after Jun 1, 2099"),
+      row("End").textContent.includes("after Jan 1, 2099"),
+    ]).toEqual([true, true]);
+  });
+
   it("links someone who has left to People with Show departed, where their row shows", async () => {
     answers([
       robin,
@@ -306,6 +340,21 @@ describe("a person's details", () => {
     expect(
       screen.getByRole("link", { name: "Show in People" }).getAttribute("href"),
     ).toBe("/people?search=E2&departed=shown");
+  });
+
+  it("links someone who has left to the org chart with Show departed, where their card shows", async () => {
+    answers([
+      robin,
+      person("2", "Sasha Fictional", { endDate: "2020-12-31" }),
+      uma,
+    ]);
+    renderApp("/people?open=E2&departed=shown");
+    await panel("Sasha Fictional");
+    expect(
+      screen
+        .getByRole("link", { name: "Show on org chart" })
+        .getAttribute("href"),
+    ).toBe("/org-chart?person=E2&departed=shown");
   });
 
   describe("with drafts of whole people", () => {

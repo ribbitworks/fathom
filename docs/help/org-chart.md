@@ -54,6 +54,8 @@ You're done when the **Views** button shows the view's name. See [Saved views](s
 
 You're done when the value shows your change, with a hollow dot.
 
+To see how someone's job has changed over time, select **Show timeline** at the foot of their details. Their timeline opens under the details, as on **People**.
+
 A note you open stays open when you reload the page, and a link to the page opens it for anyone who can see it.
 
 ### Name a Reporting Team or Choose Its Colour
@@ -127,7 +129,8 @@ You're done when the chart shows the day you chose.
 - **Planned hires in a team's panel** are listed under **Planned hires**, below **Members**, each on two lines: its name and key, such as **#HIRE-12**, then when it starts, such as **Expected Mar 2027**, **No target date**, or, once filled, **Filled by** and its person, then the day they start. One with no name shows its position and ID in grey, such as **SDET, TBD-5**. Filled hires come first, then by month, with those without a target date last. A planned hire leading the team shows the same two lines in **Feature lead**.
 - **On an earlier date**, the chart shows no planned hires, since past plans aren't kept. A team's panel still lists a planned hire that was on the team then, under **Planned hires**.
 - **No feature lead** heads a feature team with no lead.
-- **A red Left box** after a manager's name means they've left, and people still report to them. Only roles that see Personal details see it.
+- **A red Left box** after a name means the person has left. Only roles that see Personal details see it.
+- **People who have left** are off the chart unless people still report to them. To see them, select **Views**, then **Show departed**, at the bottom of the menu. Each shows under the manager they last reported to. Only roles that see Personal details have it.
 - **A light green card**, faded, with a dashed edge, shows where someone is now, when a draft moves them to another manager.
 - **from** and a day, after a member's name in a team's panel, says when a drafted change takes effect, if that's not the date shown.
 

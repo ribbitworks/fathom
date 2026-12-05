@@ -8,6 +8,7 @@ import {
   dayQuerySchema,
   fieldRequestSchema,
   fieldSchema,
+  orgChartQuerySchema,
   orgChartSchema,
   peopleRequestSchema,
   peopleColumnsSchema,
@@ -68,11 +69,15 @@ export function peopleRoutes(people: PeopleAccess): FastifyPluginCallbackZod {
       "/api/org-chart",
       {
         schema: {
-          querystring: dayQuerySchema,
+          querystring: orgChartQuerySchema,
           response: { 200: orgChartSchema },
         },
       },
-      async (request) => people.readOrgChart(request.actor, request.query.on),
+      async (request) =>
+        people.readOrgChart(request.actor, {
+          on: request.query.on,
+          departed: request.query.departed === "shown",
+        }),
     );
 
     // A team is its manager's, so it is named by them.

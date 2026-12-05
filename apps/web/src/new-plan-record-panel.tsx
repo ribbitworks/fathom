@@ -15,7 +15,8 @@ import type { NoteOpening } from "./note-editing.tsx";
 import { type AddedColumns, addedColumnsTitle } from "./added-columns.ts";
 import type { PlanChange } from "./plan-table.tsx";
 import classes from "./record-details.module.css";
-import { RecordSection, Row } from "./record-details.tsx";
+import { RecordSection } from "./record-details.tsx";
+import { Row } from "./record-detail-row.tsx";
 import type { FormUnits } from "./record-editing.tsx";
 import {
   type GridRecord,

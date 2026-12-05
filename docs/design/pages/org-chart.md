@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/org-chart.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Fathom: Org Chart Page
@@ -20,7 +20,7 @@ The Org chart draws the organization as cards, by reporting teams or by feature 
   - The Draft menu only chooses the view, for every reader: it has no filter and decides no drafts.
   - Teams shows only to those who change people, as [Roles](../../product/roles.md#what-each-role-can-do) sets out.
 - **Controls on the right:** Show levels, zoom, and Fit to screen.
-- **Views:** A saved view keeps the Draft choice, Reporting or Feature teams, the levels shown and the team shown alone, by Fathom's own ID rather than an Employee ID. It doesn't keep the day or the person found.
+- **Views:** A saved view keeps the Draft choice, Reporting or Feature teams, Show departed, the levels shown and the team shown alone, by Fathom's own ID rather than an Employee ID. It doesn't keep the day or the person found.
 - **Date row:** As [People's date row](people.md#date-row) sets out.
 - **The chart:** Fills a panel to the foot of the window, drawn top to bottom.
 
@@ -37,9 +37,11 @@ The Org chart draws the organization as cards, by reporting teams or by feature 
 - **Team band:** A card on a coloured team is topped by an 8-pixel band of its colour, and its line takes the colour. The band and lines carry the colour, and the square before the team's name repeats it.
   - A colour reaches down through the teams below until one has its own. The top card of a team shown alone has none, since the team above isn't drawn.
 - **A manager's card:** Has Show only this team, and Hide or Show and its count of reports.
-- **A manager who has left:** A red Left box, only for readers who see Personal details. Others see the card unmarked, opening nothing, since People doesn't list them.
+- **People who have left:** Left off the reporting chart, as People leaves them out, and shown with **Show departed**, last in the Views menu, each under the manager they last reported to, with a red Left box ([What the Views menu holds](../../standards/ui-conventions/tables.md#tables)). Only readers who see Personal details are offered it.
+  - The server sends them only while Show departed is on, and otherwise only how many it would add, for the menu's count, so the access history records seeing them only then.
+- **A manager who has left:** Stays on the chart while anyone current reports to them, up the chain, with a red Left box, only for readers who see Personal details. Others see the card unmarked, opening nothing, since People doesn't list them.
 - **A person found:** Centred with a sea-blue ring, with hidden managers above opened.
-- **Clicking a person:** Opens [Person details](people.md#person-details), keeping the card centred until the reader moves the chart.
+- **Clicking a person:** Opens [Person details](people.md#person-details), with **Show timeline** as on People, keeping the card centred until the reader moves the chart. The timeline closes when another person's details open.
   - **A planned hire's card:** Opens the hire's details, the panel its People row opens, on both charts. It opens from its name, Enter on its name, or anywhere else on the card, the same ways a person's card does.
   - **A filled hire's card:** On a feature team, it opens the details of the person who filled it, for readers shown who that is. A filled planned hire's link does the same, as [A record's link](../../standards/ui-conventions/tables.md#the-address) sets out. Any other reader sees the hire as not yet filled, so its card opens the hire's details.
 

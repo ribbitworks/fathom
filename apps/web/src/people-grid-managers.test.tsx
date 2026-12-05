@@ -216,6 +216,22 @@ describe("managers and teams", () => {
     );
   });
 
+  it("warns on a manager's end date while people would still report to them after it", () => {
+    render(
+      grid({
+        people: [
+          person("p1", { endDate: "2099-01-01", manager: null }),
+          person("p2", { manager: lead("p1") }),
+          person("p3", { manager: lead("p1"), endDate: "2099-01-01" }),
+        ],
+      }),
+    );
+    expect(text("p1", "endDate")).toContain(
+      "1 report, 1 person still reports to Fictional p1 after Jan 1, 2099. Give them a new manager.",
+    );
+    expect(text("p3", "endDate")).not.toContain("report");
+  });
+
   it("names each team by its name, or by its manager's while it has none, and shows only the managers' teams", () => {
     const team = columnsFor([], [], [], true, people).find(
       ({ key }) => key === "team",

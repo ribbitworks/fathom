@@ -168,6 +168,7 @@ export {
   orgChartDraftSchema,
   type OrgChartPerson,
   orgChartPersonSchema,
+  orgChartQuerySchema,
   orgChartSchema,
 } from "./org-chart.ts";
 export {

@@ -14,6 +14,7 @@ import {
   changesLinesOn,
   hireCalled,
   knownColour,
+  leftBy,
   type OrgChart,
   type OrgChartDraft,
   type OrgChartPerson,
@@ -100,6 +101,8 @@ interface Reader {
   today: string;
   // The key numbers of people and planned hires, by identifier.
   keys: KeyNumbers;
+  // Whether Show departed is on, drawing everyone who has left too.
+  departed: boolean;
 }
 
 // A planned hire's placeholder card, its position only for a reader who sees the Positions list.
@@ -127,14 +130,17 @@ function hireCard(
 
 // The chart the records give: everyone current today, with each manager they still report to, up
 // the chain, even one whose end date has passed, marked as having left only for readers who see
-// end dates.
+// end dates. With Show departed on, those readers get everyone else who has left too, marked; and
+// the ids of those Show departed adds, for its count.
 function chartOf(
   records: ReadonlyMap<string, ChartRecord>,
   colours: ReadonlyMap<string, string | null>,
-  { seesPersonal, seesPositions, today, keys }: Reader,
-): OrgChartPerson[] {
+  { seesPersonal, seesPositions, today, keys, departed }: Reader,
+): { people: OrgChartPerson[]; departedIds: string[] } {
   // Every person on the chart is among the records.
   const recordOf = (id: string) => records.get(id) as ChartRecord;
+  const left = (record: ChartRecord): boolean =>
+    seesPersonal && record.kind === "person" && leftBy(record, today);
   const current = (record: ChartRecord): boolean => {
     switch (record.kind) {
       case "person":
@@ -147,16 +153,26 @@ function chartOf(
         return true;
     }
   };
-  const shown = new Set<string>();
-  for (const [first, record] of records) {
-    if (!current(record)) continue;
-    // Up the chain until someone already shown, so a loop, which the rules never let in, ends.
-    let id: string | null = first;
-    while (id !== null && !shown.has(id) && records.has(id)) {
-      shown.add(id);
-      id = recordOf(id).managerId;
+  const drawnFrom = (first: (record: ChartRecord) => boolean) => {
+    const shown = new Set<string>();
+    for (const [start, record] of records) {
+      if (!first(record)) continue;
+      // Up the chain until someone already shown, so a loop, which the rules never let in, ends.
+      let id: string | null = start;
+      while (id !== null && !shown.has(id) && records.has(id)) {
+        shown.add(id);
+        id = recordOf(id).managerId;
+      }
     }
-  }
+    return shown;
+  };
+  const drawn = drawnFrom(current);
+  const departedIds = [...records].flatMap(([id, record]) =>
+    left(record) && !drawn.has(id) ? [id] : [],
+  );
+  const shown = departed
+    ? drawnFrom((record) => current(record) || left(record))
+    : drawn;
   const card = (id: string, record: ChartRecord): OrgChartPerson => {
     switch (record.kind) {
       case "person":
@@ -166,7 +182,7 @@ function chartOf(
     }
   };
   const personCard = (id: string, record: PersonRecord): OrgChartPerson => {
-    const gone = record.endDate !== null && record.endDate < today;
+    const gone = leftBy(record, today);
     return {
       id,
       keyNumber: keyNumberOf(keys, id),
@@ -183,7 +199,10 @@ function chartOf(
       ...(seesPersonal && gone ? { left: true } : {}),
     };
   };
-  return [...shown].map((id) => card(id, recordOf(id)));
+  return {
+    people: [...shown].map((id) => card(id, recordOf(id))),
+    departedIds,
+  };
 }
 
 // The chart on a chosen day, for readers who see every class of data other dates need, and future
@@ -193,11 +212,12 @@ export async function readOrgChartOn(
   database: Database,
   actor: Actor,
   day: string,
+  departed = false,
 ): Promise<OrgChartRead> {
   const later = day > (await readToday(database));
   requireView(actor, later ? "orgChartFutureDates" : "orgChartOtherDates");
   return {
-    ...(await readOrgChart(database, actor, { day })),
+    ...(await readOrgChart(database, actor, { day, departed })),
     includedPersonal: true,
     includedReorganizations: later && seesField(actor, "futureReorganizations"),
   };
@@ -220,7 +240,7 @@ async function startsOf(
 export async function readOrgChart(
   database: Database,
   actor: Actor,
-  { day }: { day?: string } = {},
+  { day, departed = false }: { day?: string; departed?: boolean } = {},
 ): Promise<OrgChartRead> {
   const today = await readToday(database);
   const shownDay = day ?? today;
@@ -329,6 +349,7 @@ export async function readOrgChart(
     seesFeatureTeams: holdsAnyPermission(actor, ["feature-teams:view"]),
     today: shownDay,
     keys,
+    departed,
   };
   // Start dates of everyone live, and of those only drafted to be added, such as a new person a
   // fill drafts, so a hire is drawn under them, or gives way to them, only once they start.
@@ -373,7 +394,7 @@ export async function readOrgChart(
     ),
     "chart",
   );
-  const draftedChart = chartOf(
+  const draftedRead = chartOf(
     new Map<string, ChartRecord>([
       ...draftedRecords(live, drafts, {
         seesPersonal,
@@ -386,6 +407,7 @@ export async function readOrgChart(
     colours,
     reader,
   );
+  const draftedChart = draftedRead.people;
   // Someone only a draft adds is on the drafted chart alone, so it carries the draft's state there,
   // for their card's mark.
   const withAddedDraft = (person: OrgChartPerson): OrgChartPerson => {
@@ -401,18 +423,17 @@ export async function readOrgChart(
       : person;
   };
   const approved = new Map<string, ChartRecord>([...live, ...liveHires]);
-  const chart = chartOf(approved, colours, reader).map(
-    (person): OrgChartPerson => {
-      const draft = draftBeside(
-        // Everyone on the approved chart is among its records.
-        approved.get(person.id) as ChartRecord,
-        person,
-        drafts.get(person.id) ?? hireDrafts.get(person.id),
-        { seesPersonal, labelOf, managerShown, managerOn },
-      );
-      return draft === undefined ? person : { ...person, draft };
-    },
-  );
+  const approvedRead = chartOf(approved, colours, reader);
+  const chart = approvedRead.people.map((person): OrgChartPerson => {
+    const draft = draftBeside(
+      // Everyone on the approved chart is among its records.
+      approved.get(person.id) as ChartRecord,
+      person,
+      drafts.get(person.id) ?? hireDrafts.get(person.id),
+      { seesPersonal, labelOf, managerShown, managerOn },
+    );
+    return draft === undefined ? person : { ...person, draft };
+  });
   const hireDraftsShown = chart.some(
     (person) => person.planned !== undefined && person.draft !== undefined,
   );
@@ -423,6 +444,14 @@ export async function readOrgChart(
     people: chart,
     drafted: draftedChart.map(withAddedDraft),
     ...(filled.length === 0 ? {} : { filled }),
+    ...(seesPersonal
+      ? {
+          departed: new Set([
+            ...approvedRead.departedIds,
+            ...draftedRead.departedIds,
+          ]).size,
+        }
+      : {}),
     includedPersonal:
       chart.some(
         (person) =>

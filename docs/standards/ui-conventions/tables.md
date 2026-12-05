@@ -192,7 +192,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Access history:** Following a link records nothing in the access history; the page opened records what it shows, as always.
   - **Drawn by:** `recordLinkPath` in `packages/shared/src/record-keys.ts`, `followLink` in `apps/web/src/record-links.ts`, `RecordNotShown` in `apps/web/src/go-page.tsx`, and the server's lookup in `apps/server/src/routes/go.ts`.
   - **Example:** Copy Offline Sync's link from its key on Features, then paste it into the address bar.
-- **The Org chart's address:** The Org chart keeps feature teams as `teams=feature`, the levels shown as `levels` (a count from the top, or `all`), and the team shown alone as `team`, by the manager's Fathom ID. `view=feature-teams` opens Feature teams too, and a team named by its manager's Employee ID opens that team.
+- **The Org chart's address:** The Org chart keeps feature teams as `teams=feature`, the levels shown as `levels` (a count from the top, or `all`), the team shown alone as `team`, by the manager's Fathom ID, people who have left as `departed=shown`, and the shown person's timeline as `timeline=true`, as People does. `view=feature-teams` opens Feature teams too, and a team named by its manager's Employee ID opens that team.
   - **Drawn by:** The Org chart's search parameters in `apps/web/src/router.tsx`, with its view in `packages/shared/src/view-tables.ts`.
   - **Example:** On the Org chart, choose Feature teams and 3 levels, and reload.
 - **Back to another page:** The browser's Back is the way back. A Back to button is offered only where Fathom itself jumps to another page.

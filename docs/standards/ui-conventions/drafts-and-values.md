@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Drafts, Values and Access
@@ -116,7 +116,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **Values Fathom fills in:** An empty cell Fathom fills in from other values shows that text in grey italics, and editing it starts empty.
   - **Drawn by:** `FilledIn` in `apps/web/src/status-mark.tsx`, which the table's rows in `apps/web/src/grid-row.tsx`, the org chart's cards, a feature team's panel, a picker's choices given a column's `choiceFilledIn`, and an emptied value's words use.
   - **Example:** A seeded planned hire with no name, named by its position and ID on People.
-- **Warnings on a value:** A warning about a value is a red box after it, in words, such as Left, read aloud with why.
+- **Warnings on a value:** A warning about a value is a red box after it, in words, such as Left, read aloud with why, in its cell and in its record's details alike. A manager's End date reads, for example, 3 reports while people would still report to them after it, read aloud with who and what to do.
   - **No value before it:** A warning with no value before it, in an empty cell or on a line of its own, is its words in red in the value's place, with no box, read aloud the same way. Examples are No feature team in a Feature team cell and Not staffed on a card.
   - **A draft emptying or filling the value:** Where a draft empties or fills a value whose words for none are the warning's own, the warning stands alone in the empty side's place, after the draft's dot or in the Live row, so the same words never show twice.
   - **The red:** Box and words use a red dark enough to read on a draft's tinted row.

@@ -45,7 +45,8 @@ import {
 import type { NoteOpening } from "./note-editing.tsx";
 import { type EditingContext, usePersonEditing } from "./person-editing.tsx";
 import classes from "./record-details.module.css";
-import { RecordLink, Row } from "./record-details.tsx";
+import { RecordLink } from "./record-details.tsx";
+import { Row } from "./record-detail-row.tsx";
 import { FromDay } from "./status-mark.tsx";
 import { unitEntry, useFocusOnOpen } from "./record-editing.tsx";
 import { cellColumn, columnsOn, fieldColumn, onRow } from "./grid-columns.tsx";

@@ -32,7 +32,8 @@ import { draftOffer } from "./menu-offer.ts";
 import { NewRecordPanel, newRecordId } from "./new-record-panel.tsx";
 import { aboutPerson, reportingWords } from "./people-rows.ts";
 import classes from "./record-details.module.css";
-import { RecordSection, Row, DetailSections } from "./record-details.tsx";
+import { RecordSection, DetailSections } from "./record-details.tsx";
+import { Row } from "./record-detail-row.tsx";
 import {
   type RecordEditingContext,
   useRecordEditing,

@@ -68,6 +68,7 @@ import {
   reportingColumns,
 } from "./people-reporting.tsx";
 import { comingWidestChars } from "./coming-manager.tsx";
+import { leavingWarnings } from "./people-leaving.ts";
 import { liveAmong, useShownPeople } from "./people-departed.ts";
 import {
   recordProblem,
@@ -249,7 +250,14 @@ export function columnsFor(
       builtIn("isManager", "flag"),
       ...(statesList === undefined ? [] : [state]),
       ...start,
-      ...(showDates ? [onPeopleOnly(builtIn("endDate", "date"))] : []),
+      ...(showDates
+        ? [
+            onPeopleOnly({
+              ...builtIn("endDate", "date"),
+              status: leavingWarnings(people),
+            }),
+          ]
+        : []),
       manager,
       ...(showDates
         ? [
