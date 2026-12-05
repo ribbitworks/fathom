@@ -115,7 +115,7 @@ flowchart LR
   - views of Personal and Confidential data, at most once a day for each user, without what was seen, so frequent use doesn't bury other entries;
   - changes to Personal and Confidential data, without the values;
   - changes to the hiring plan without naming the planned hire, and views of planned hires' details at most once a day, apart from views of people's;
-  - views of planned reorganizations, Confidential, at most once a day, apart from views of people's: People or the Org chart on a later day, people's coming managers on today, a person's timeline with a planned manager, or later months' managers on Capacity;
+  - views of planned reorganizations, Confidential, at most once a day, apart from views of people's: People or the Org chart on a later day, people's coming managers on today, a person's timeline with a planned manager or a report's planned move, or later months' managers on Capacity;
   - exports holding Personal or Confidential data, naming the table and its classified columns, or for a private page only the classes and how many columns hold each.
 - **Telling accounts apart:** Entries are kept by account, not by name, and show each account's email address beside its name. Whose details changed is shown only to readers who may see people; others see that a change was made, and by whom.
 - **Worth checking:** Accounts created, changes to an account's roles, changes to a role, deactivations, password resets, users' changes to their own name, changes to the password settings and moves between classes are marked worth checking. Reactivating an account isn't, since deactivating it was, nor is an export, as viewing Personal details isn't.
