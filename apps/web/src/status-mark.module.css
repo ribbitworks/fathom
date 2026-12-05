@@ -134,6 +134,12 @@
   white-space: nowrap;
 }
 
+/* Its empty first part spans the border too, so the box's foot, not its content's, is its
+   baseline, and the box is centred whole. */
+.kind::before {
+  margin-block: -1px;
+}
+
 .kindWords {
   font-size: var(--mantine-font-size-xs);
   font-weight: 500;
