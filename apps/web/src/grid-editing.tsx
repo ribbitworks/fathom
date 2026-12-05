@@ -11,7 +11,7 @@ import { composingWord } from "./composing.ts";
 import { caretToEnd } from "./editor-focus.ts";
 import { focusSoon, wholeInView } from "./focus.ts";
 import { focusRecordCell } from "./grid-row.tsx";
-import { emptyValue, kindOf, readOnlyFor } from "./grid-columns.tsx";
+import { emptyValue, kindOf, readOnlyInCell } from "./grid-columns.tsx";
 import type { Cell, Row } from "./grid-places.ts";
 import { pageClasses, recordTableClasses } from "./page-styles.ts";
 import { addingFor, type Column, type GridRecord } from "./record-table.ts";
@@ -99,7 +99,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     const { row, column } = at(cell);
     return (
       Boolean(row.record && locked(row.record)) ||
-      readOnlyFor(column, rowKind(row)) ||
+      readOnlyInCell(column, rowKind(row)) ||
       (row.record !== undefined &&
         column.readOnlyIn?.(row.record) !== undefined)
     );

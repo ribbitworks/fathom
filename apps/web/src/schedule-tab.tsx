@@ -181,6 +181,7 @@ function StreamPanel({
         canEdit={editable}
         onChange={onValue}
         notes={notes}
+        files={{ kind: "schedule", savesAtOnce: false }}
       />
       <ScheduleCycles
         key={`cycles-${stream.id}`}

@@ -18,6 +18,7 @@ import {
   signatureBytes,
   startsAsType,
   tidyName,
+  tooManyFiles,
   typeOfName,
 } from "./files.ts";
 
@@ -229,6 +230,10 @@ describe("checking an upload", () => {
     expect(
       checkedUpload(called, `folder/${longest}`, fileLimits.bytes),
     ).toEqual({ name: longest, type: "pdf", size: fileLimits.bytes });
+  });
+
+  it("names how many files a cell takes", () => {
+    expect(tooManyFiles(called)).toBe(`${called} takes up to 10 files`);
   });
 });
 

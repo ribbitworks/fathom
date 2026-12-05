@@ -54,6 +54,8 @@ You're done when the row shows in the table with the values you typed.
 
 You can also right-click the row and select **Show details**. To close the details, select the same button again.
 
+A **Files** column's files are added and removed only in the details. Removing a file saves at once, and it can't be brought back, so it has no **Undo**. See [People](people.md#add-files) for the files a column takes.
+
 You're done when the details show the row's values.
 
 ### Remove a Row

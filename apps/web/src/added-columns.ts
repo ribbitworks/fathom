@@ -288,10 +288,8 @@ function ownSettings<Rec extends CellRecord>(
     case "effort":
     case "record":
     case "calculated_duration":
-      return {};
     case "files":
-      // Files are uploaded and removed in a record's details, never typed in a cell.
-      return { readOnly: true };
+      return {};
   }
 }
 

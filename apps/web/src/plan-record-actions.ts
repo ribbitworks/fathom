@@ -39,7 +39,7 @@ import {
 import { operationsOf } from "./plan-record-operations.ts";
 import type { RecordActions } from "./record-table.ts";
 import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
-import type { RecordSaving, Saved } from "./saving.ts";
+import { type RecordSaving, type Saved, undoOffered } from "./saving.ts";
 
 // A save's answer, with the plan as it now is, which the page shows without reading it again.
 const planSaved = ({
@@ -163,13 +163,13 @@ export function planRecordActions({
           onSaved: undoable,
         });
       },
-      update: (record, change) => {
+      update: (record, change, saving) => {
         save({
           next: (plan) => withRecordChange(plan, type, record.id, change),
           save: async () =>
             planSaved(await operationsOf(type).change(record, change)),
           failure: `Fathom could not change ${record.name}.`,
-          onSaved: undoable,
+          onSaved: undoOffered(undoable, saving),
         });
       },
       decide,

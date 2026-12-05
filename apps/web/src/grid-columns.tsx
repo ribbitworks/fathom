@@ -303,6 +303,10 @@ export const readOnlyFor = (column: AnyColumn, kind: string) =>
   column.readOnlyOn?.(kind) === true ||
   !offered(column, kind);
 
+// Whether a column's cells are only read: files are added and removed only in a panel or form.
+export const readOnlyInCell = (column: AnyColumn, kind: string) =>
+  readOnlyFor(column, kind) || column.kind === "files";
+
 // The columns a kind of record has, each required as it is for that kind.
 export function columnsOn<Col extends AnyColumn>(
   columns: readonly Col[],

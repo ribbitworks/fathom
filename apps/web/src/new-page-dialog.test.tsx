@@ -317,6 +317,7 @@ describe("New page's columns", () => {
       "Record",
       "Web link",
       "Note",
+      "Files",
     ]);
   });
 

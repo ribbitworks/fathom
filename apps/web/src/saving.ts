@@ -152,6 +152,23 @@ const beingRead = (client: QueryClient, queryKey: QueryKey): boolean =>
     .findAll({ queryKey, exact: true })
     .some(({ state }) => state.isInvalidated || state.fetchStatus !== "idle");
 
+// Whether a change offers Undo once saved, as every change does unless said otherwise, such as
+// removing a file, which asks first instead.
+export interface Saving {
+  undoable: boolean;
+}
+
+// What a saved change does about Undo: offers it, or, where it offers none, takes away any older
+// change's, so Cmd+Z can't reach past it.
+export const undoOffered =
+  <Data>(
+    undoable: (changeSetId: string | null, before: Data) => void,
+    saving: Saving | undefined,
+  ) =>
+  (changeSetId: string | null, before: Data) => {
+    undoable(saving?.undoable === false ? null : changeSetId, before);
+  };
+
 // Changes to the data under one query key. A failed change goes back to the data as it was just
 // before it, which briefly hides any later changes still waiting to save until the data is reloaded.
 // Once no change is still saving, what the saves answered with is shown, where every save answered

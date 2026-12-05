@@ -14,7 +14,7 @@ import {
   kindOf,
   neverEmpty,
   onRow,
-  readOnlyFor,
+  readOnlyInCell,
 } from "./grid-columns.tsx";
 import { pendingId } from "./grid-drafts.ts";
 import type { LayoutGrid } from "./grid-layout.ts";
@@ -150,7 +150,7 @@ export function pastedRows(
         const content = cell.trim();
         if (
           column === undefined ||
-          readOnlyFor(column, kind) ||
+          readOnlyInCell(column, kind) ||
           content === ""
         ) {
           continue;

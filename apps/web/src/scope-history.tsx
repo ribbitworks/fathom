@@ -21,7 +21,7 @@ import { livePlanRecords } from "./plan-table.tsx";
 import { scopeHistoryQuery } from "./projects.ts";
 import { changeButton, opensOnClick, RecordLink } from "./record-details.tsx";
 import details from "./record-details.module.css";
-import { ValueField } from "./record-editing.tsx";
+import { ValueField } from "./value-editors.tsx";
 import { DraftedItem } from "./status-mark.tsx";
 import { formatMomentDay } from "./day-formats.ts";
 

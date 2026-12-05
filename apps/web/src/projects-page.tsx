@@ -396,8 +396,8 @@ export function ProjectsPage({
           });
         },
       },
-      onChange: (type, record, change) => {
-        actionsFor<PlanRecord, unknown>(type).update(record, change);
+      onChange: (type, record, change, saving) => {
+        actionsFor<PlanRecord, unknown>(type).update(record, change, saving);
       },
       changeReason,
       notes,
