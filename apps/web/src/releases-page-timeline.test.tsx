@@ -354,11 +354,6 @@ describe("the timeline", () => {
     ).toBeDefined();
   });
 
-  it("leaves today out once it is past the last cycle", async () => {
-    const timeline = await showTimeline([fictionalStream()], "2028-02-15");
-    expect(within(timeline).queryByText(/^Today/)).toBeNull();
-  });
-
   it("opens with today a sixth of the way across, and goes back to it", async () => {
     const timeline = await showTimeline([fictionalStream()], "2027-06-15");
     // Today is 165 days in, at 495 pixels, with a sixth of the view before it.
@@ -369,14 +364,6 @@ describe("the timeline", () => {
       within(timeline).getByRole("button", { name: "Today" }),
     );
     expect(view(timeline).scrollLeft).toBe(todayAt);
-  });
-
-  it("offers no Today button once today is past the last cycle", async () => {
-    const timeline = await showTimeline([fictionalStream()], "2028-02-15");
-    expect(
-      within(timeline).queryByRole("button", { name: "Today" }),
-    ).toBeNull();
-    expect(view(timeline).scrollLeft).toBe(0);
   });
 
   const pixels = (days: number, shown: number) =>

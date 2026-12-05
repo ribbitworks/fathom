@@ -48,6 +48,18 @@ describe("a timeline's frame", () => {
     ).toEqual({ from: "2027-01-01", days: 90, today: 31 });
   });
 
+  it.each([
+    ["after", "2027-01-15", { from: "2026-12-01", days: 62, today: 3 }],
+    ["before", "2025-03-01", { from: "2025-03-01", days: 671, today: 643 }],
+  ])(
+    "takes in today's month when every range is %s it, so the today line shows",
+    (_, day, frame) => {
+      expect(timelineFrame([{ first: day, last: day }], "2026-12-04")).toEqual(
+        frame,
+      );
+    },
+  );
+
   it("makes a range only of a first and a last day", () => {
     expect(dayRange("2027-01-01", "2027-02-01")).toEqual({
       first: "2027-01-01",
@@ -253,11 +265,8 @@ describe("the timeline of release streams", () => {
     expect(releaseLayer([moved], "2027-01-01")[0]?.live).toEqual([]);
   });
 
-  it("marks today only while it is on the timeline", () => {
-    const today = (day: string) => releasesOnlyTimeline([stream], day)?.today;
-    expect(today("2027-02-15")).toBe(45);
-    expect(today("2026-12-31")).toBeUndefined();
-    expect(today("2028-01-01")).toBeUndefined();
+  it("marks today on the timeline", () => {
+    expect(releasesOnlyTimeline([stream], "2027-02-15")?.today).toBe(45);
   });
 
   it("lays out the streams given in their order, retired ones included", () => {

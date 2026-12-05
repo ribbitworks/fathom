@@ -302,12 +302,33 @@ describe("the strip", () => {
     expect(inView(timeline)).toEqual(["Q2 2027", "Q3 2027", "Q4 2027"]);
   });
 
-  it("offers no Today and marks no quarter once today is off the timeline", () => {
-    const timeline = showTimeline({ today: "2028-02-15" });
-    expect(
-      within(timeline).queryByRole("button", { name: "Today" }),
-    ).toBeNull();
-    expect(quarters(timeline).some(({ current }) => current)).toBe(false);
+  describe("with every cycle before today", () => {
+    // The timeline runs to the end of February 2028, day 425; today, day 410, is too near its end to
+    // sit a sixth of the way across.
+    const atEnd = 425 * 3 - room;
+
+    it("takes in today, with its line, Today and its quarter marked", () => {
+      const timeline = showTimeline({ today: "2028-02-15" });
+      expect(
+        within(timeline).getByText(
+          (_, element) => element?.textContent === "Today, Feb 15, 2028",
+          { selector: "span" },
+        ),
+      ).toBeDefined();
+      expect(
+        quarters(timeline)
+          .filter(({ current }) => current)
+          .map(({ name }) => name),
+      ).toEqual(["Q1 2028"]);
+    });
+
+    it("opens at the timeline's end, and Today goes back there", async () => {
+      const timeline = showTimeline({ today: "2028-02-15" });
+      expect(view(timeline).scrollLeft).toBe(atEnd);
+      await userEvent.click(quarter(timeline, "Q1 2027"));
+      await userEvent.click(button(timeline, "Today"));
+      expect(view(timeline).scrollLeft).toBe(atEnd);
+    });
   });
 
   it("holds the day in the middle of the view while zooming after a quarter is chosen", async () => {
