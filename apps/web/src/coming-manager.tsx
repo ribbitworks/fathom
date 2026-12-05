@@ -72,7 +72,7 @@ export function liveWithComing(
     .join(", ");
 }
 
-// Room for a manager's name and a coming one with its whole day, so the day is never cut short.
+// Room for a manager's name and a coming one with its whole day, unless their names are long.
 export const comingWidestChars = 48;
 
 // The room the coming manager takes after the manager's name, the margin included, as drafted or

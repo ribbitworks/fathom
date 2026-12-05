@@ -12,6 +12,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { columnsFor, PeopleGrid, peopleKeys } from "./people-grid.tsx";
+import { comingWidestChars } from "./coming-manager.tsx";
 import { columnWidth } from "./table-widths.ts";
 import { emptyView } from "./table-view.ts";
 import { formatDay } from "./day-formats.ts";
@@ -131,6 +132,42 @@ describe("how wide each column is", () => {
     );
     return column && columnWidth(column, new Map());
   };
+
+  it("starts Reports to wide enough for a coming manager for a reader who sees them, before anyone has one", () => {
+    const reportsToWidth = (seesComing: boolean) => {
+      const { unmount } = render(
+        <MantineProvider theme={testTheme}>
+          <PeopleGrid
+            people={[person("p1", "Hana Fictional")]}
+            fields={[]}
+            order={[]}
+            lists={[]}
+            canEdit={false}
+            canEditColumns={false}
+            showDates
+            seesHiringPlan
+            seesComing={seesComing}
+            view={emptyView}
+            onView={noop}
+            actions={peopleActions()}
+          />
+        </MantineProvider>,
+      );
+      const headers = screen
+        .getAllByRole("columnheader")
+        .map(({ textContent }) => textContent);
+      const width =
+        startingWidths()[
+          headers.findIndex((text) => text.startsWith("Reports to"))
+        ];
+      unmount();
+      return width;
+    };
+    expect(reportsToWidth(true)).toContain(`${String(comingWidestChars)}ch`);
+    expect(reportsToWidth(false)).not.toContain(
+      `${String(comingWidestChars)}ch`,
+    );
+  });
 
   it("fits a text column to the longest value it held when the page opened, and keeps it while values change", () => {
     const { rerender } = render(

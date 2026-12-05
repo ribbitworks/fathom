@@ -10,7 +10,7 @@ import type {
   List,
   Person,
 } from "@fathom/shared";
-import { defaultClasses, sharesViews } from "@fathom/shared";
+import { defaultClasses, seesField, sharesViews } from "@fathom/shared";
 import { Anchor, Button, Group, Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -471,6 +471,7 @@ export function PeoplePage({
             day={shownDay ?? opened}
             count={countOn}
             dataClasses={access.dataClasses}
+            seesComing={seesField(access, "futureReorganizations")}
             // On a day where nothing can be changed, People is read as approved, as the Org chart is.
             withDrafts={shownDay === undefined || changesFrom !== undefined}
             onOpen={

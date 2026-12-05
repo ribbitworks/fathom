@@ -157,6 +157,7 @@ export function columnWidth(
     column.cellChars ??
     Math.max(
       kindOf(column).width(column, holds),
+      column.roomChars ?? 0,
       first ? 0 : (longest?.fitting ?? 0),
     );
   const cells =
@@ -259,6 +260,8 @@ export function widthsKey<Rec extends GridRecord, Change>(
       column.key,
       column.kind,
       column.cellChars,
+      column.widestChars,
+      column.roomChars,
       column.label,
       column.dataClass,
       column.field?.draft !== undefined,
