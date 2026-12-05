@@ -215,6 +215,7 @@ flowchart LR
   - **Development mode:** `pnpm dev` raises the limits to 3,000 requests and 100 sign-ins a minute, since every browser tab and UI test reaches the development server from one address, through Vite. These higher limits are for development and the UI tests only.
   - **Kept from production:** The server refuses to start with them when it serves the built front end, sits behind the proxy, or runs with `NODE_ENV` set to `production`, as the application image sets it, so a production server can't pick them up. A test proves each.
 - **Files:** a file may be up to 10 MB, refused by its declared size before any of it is read, and every file together up to 5 GB, or the room whoever runs Fathom sets. Each user may add 500 MB, or 500 files, a day, failed uploads included, whose rows clean-up keeps for a day to count them, and have 10 uploads and downloads under way at once. A file is stored and sent a piece at a time, never held whole.
+- **Added columns:** each table may have 100 added columns, drafts included, so no table's columns can grow without end.
 - **Resource exhaustion:** Every container has memory and process limits, and Docker keeps only its latest logs, so they can't fill the host's disk. Accepted: there are no processor limits.
 - **Locking out administrators:** At least one active account can always administer accounts.
 

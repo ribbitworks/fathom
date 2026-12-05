@@ -6,6 +6,8 @@
 
 import { type Database, fields } from "@fathom/db";
 import {
+  addedColumnsRefusal,
+  columnNameField,
   type ColumnTable,
   columnTableOf,
   type Field,
@@ -69,6 +71,7 @@ import { unseenDetails } from "./lists.ts";
 import { discardingNewList, draftNewList } from "./new-lists.ts";
 import { readKeyNumber } from "./record-keys.ts";
 import {
+  addedColumnsOn,
   badRequest,
   checkList,
   columnRow,
@@ -209,8 +212,10 @@ export async function createField(
 ): Promise<Saved<Field>> {
   return drafting(database, actor.user.id, async (transaction, state) => {
     if (nameTaken(state, request.name, undefined, tableName)) {
-      throw new ConflictError(duplicateField);
+      throw new ConflictError(duplicateField, columnNameField);
     }
+    const refusal = addedColumnsRefusal(addedColumnsOn(state, tableName));
+    if (refusal !== undefined) throw new ConflictError(refusal);
     if (request.listId !== undefined) {
       await checkList(transaction, state, request.listId, badRequest);
     }
@@ -335,7 +340,7 @@ export async function checkColumnSettings(
   const listBefore =
     previous === undefined ? null : columnRow(id, previous).listId;
   if (nameTaken(state, String(after.name), id, after.tableName)) {
-    throw new ConflictError(duplicateField);
+    throw new ConflictError(duplicateField, columnNameField);
   }
   refuseRequiredNote(after);
   const wanted = columnRow(id, after);

@@ -97,6 +97,8 @@ A column linking to **People** shows only to roles that see People too. Everyone
 
 You can fill the new column's cells straight away. Whoever approves features approves Activities' columns too, with any list made with **New list**.
 
+Each table can have up to 100 added columns, counting those still drafts. Once it has 100, **New column** is greyed out, saying why, until one is removed.
+
 You're done when the new column shows in the table, with a hollow dot until you publish it.
 
 ### Count Activities

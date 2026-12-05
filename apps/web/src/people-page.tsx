@@ -10,7 +10,12 @@ import type {
   List,
   Person,
 } from "@fathom/shared";
-import { defaultClasses, seesField, sharesViews } from "@fathom/shared";
+import {
+  addedColumnsRefusal,
+  defaultClasses,
+  seesField,
+  sharesViews,
+} from "@fathom/shared";
 import { Anchor, Button, Group, Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -110,6 +115,7 @@ const withPeopleColumns = (
 ): PeopleData => ({ ...data, ...change(data) });
 
 const cannotAddId = "people-cannot-add";
+const columnsFullId = "people-columns-full";
 const newRecordButtonId = "people-new";
 
 export function PeoplePage({
@@ -419,10 +425,13 @@ export function PeoplePage({
   // The timeline shows People as they are today, so offers no other day.
   const laterDays = tableTimeline.shows ? undefined : dates?.laterDays;
   const cannotAdd = changesRows && positionHidden;
+  const columnsFull = canEditColumns
+    ? addedColumnsRefusal(query.data?.fields.length ?? 0)
+    : undefined;
   // Kept while what it draws is the same, as the table draws its rows again when it isn't.
   const above = useMemo(
     () =>
-      laterDays === undefined && !cannotAdd
+      laterDays === undefined && !cannotAdd && columnsFull === undefined
         ? undefined
         : () => (
             <>
@@ -438,9 +447,14 @@ export function PeoplePage({
                   This role can't add people, since it can't see positions.
                 </TableReasonLine>
               )}
+              {columnsFull !== undefined && (
+                <TableReasonLine id={columnsFullId}>
+                  {columnsFull}
+                </TableReasonLine>
+              )}
             </>
           ),
-    [day, laterDays, choosesDay, cannotAdd],
+    [day, laterDays, choosesDay, cannotAdd, columnsFull],
   );
   let content: ReactNode;
   if (query.isPending || lists.isPending || effort.loading) {
@@ -717,6 +731,10 @@ export function PeoplePage({
                 <Button
                   id={newColumnId}
                   variant="default"
+                  disabled={columnsFull !== undefined}
+                  aria-describedby={
+                    columnsFull === undefined ? undefined : columnsFullId
+                  }
                   onClick={() => {
                     columnDialog.open({ kind: "new" });
                   }}

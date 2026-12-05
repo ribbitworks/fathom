@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Fathom: Domain Model
@@ -282,6 +282,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 
 - **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Record field also names the table it links to.
   - **Built:** columns are built on People, planned hires, Features, Activities, Proposals, Projects, Customers, Milestones, Releases and Schedules, with the field types below. Unique columns and Person fields are not built yet.
+  - **At most 100 a table:** counting columns drafted to be added, as `mostAddedColumns` in `packages/shared/src/column-tables.ts` sets. Drafting one past it is refused, and so is approving drafts that together would pass it.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.
   - **Other types:** a Text, Number, Date, Duration, Effort, Checkbox, Web link, Note, Record or calculated field has a class of its own.
   - **Record:** names the table it links to, People or Features, which never changes, and whether it takes one record or several. A column on any of People, Features and Activities may link to either. A new one starts on its own table's records, or on Features for Activities. Columns on the other tables link to no table yet.

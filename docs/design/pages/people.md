@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Fathom: People Page
@@ -15,7 +15,7 @@ People lists everyone employed, one row each, with planned hires beside them. It
 
 ## Heading
 
-- **Table | Timeline:** beside the title, kept in the address, for People's [timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines); then New column and New person at the right.
+- **Table | Timeline:** beside the title, kept in the address, for People's [timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines); then New column and New person at the right. At 100 added columns, drafts included, New column is turned off, with "A table holds at most 100 added columns." above the table.
 
 ## Rows
 

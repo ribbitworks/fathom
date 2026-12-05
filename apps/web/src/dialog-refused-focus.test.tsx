@@ -42,8 +42,8 @@ const dialogProps = {
   onBusy: () => undefined,
 };
 
-const takenAs = (error: string) => () =>
-  Response.json({ error }, { status: 409 });
+const takenAs = (error: string, field?: string) => () =>
+  Response.json({ error, field }, { status: 409 });
 
 describe("a refused Save puts focus in the field refused", () => {
   it("names a view", async () => {
@@ -161,6 +161,7 @@ describe("a refused Save puts focus in the field refused", () => {
     serverAnswers({
       "POST /api/people/columns": takenAs(
         "There is already a column with that name",
+        "name",
       ),
     });
     columnDialog();

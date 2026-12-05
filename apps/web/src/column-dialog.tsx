@@ -12,7 +12,8 @@ import {
   durationUnitSchema,
   type FieldType,
   fieldTypeSchema,
-  duplicateList,
+  columnNameField,
+  newListNameField,
   type LinkedTable,
   linkedTableSchema,
   type List,
@@ -222,7 +223,7 @@ export function ColumnDialog({
   const refusedAsTaken =
     saving.error instanceof ApiError &&
     saving.error.status === conflict &&
-    saving.error.serverMessage === "There is already a column with that name";
+    saving.error.field === columnNameField;
   const nameRefused = refusedAsTaken && sameName(sentName, name);
   const problem = nameProblem(
     name,
@@ -249,7 +250,7 @@ export function ColumnDialog({
   const listRefusedAsTaken =
     saving.error instanceof ApiError &&
     saving.error.status === conflict &&
-    saving.error.serverMessage === duplicateList;
+    saving.error.field === newListNameField;
   const listNameProblem = makesList
     ? nameProblem(
         listName,
