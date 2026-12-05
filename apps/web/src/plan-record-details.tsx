@@ -24,7 +24,7 @@ import {
   projectDateColumns,
 } from "./project-grids.tsx";
 import { type PlanTab, streamOfReleaseGroup } from "./projects.ts";
-import { Row } from "./record-details.tsx";
+import { Row } from "./record-detail-row.tsx";
 import { linkedRecords } from "./record-links.ts";
 import { type RecordNode, recordNode } from "./record-drafts.ts";
 import { noDrafts } from "./drafts.ts";

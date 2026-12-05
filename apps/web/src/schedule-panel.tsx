@@ -8,13 +8,8 @@ import { ActionIcon, Group, Menu, Table, Text } from "@mantine/core";
 import { FoldedList } from "./folded-list.tsx";
 import { pageClasses } from "./page-styles.ts";
 import details from "./record-details.module.css";
-import {
-  changeButton,
-  ColumnRows,
-  RecordLink,
-  RecordSection,
-  Row,
-} from "./record-details.tsx";
+import { ColumnRows, RecordLink, RecordSection } from "./record-details.tsx";
+import { changeButton, Row } from "./record-detail-row.tsx";
 import { fieldColumn } from "./grid-columns.tsx";
 import {
   currentCycle,

@@ -56,7 +56,9 @@ import { ModeSwitch, PageHeader } from "./page-header.tsx";
 import { personUpdate } from "./person-change.ts";
 import { usePersonNotes, useShownId } from "./person-editing.tsx";
 import { noteQuestion, useDiscardQuestion } from "./discard-question.tsx";
+import { departedChoice, departedOffered } from "./people-departed.ts";
 import { PersonPanel, personPanelId } from "./person-panel.tsx";
+import { usePersonTimeline } from "./person-timeline.tsx";
 import { type PeopleData, peopleQuery, withSavedPeople } from "./people.ts";
 import { useSaving } from "./saving.ts";
 import { useNarrow, WithSidePanel } from "./side-panel.tsx";
@@ -116,9 +118,12 @@ export function OrgChartPage({
   plansLater = false,
   featureTeamEdits = noFeatureTeamEdits,
   canShareViews = false,
+  seesFeatureTeams = false,
 }: {
   featureTeamEdits?: FeatureTeamEdits;
   canShareViews?: boolean;
+  // Whether a person's timeline links to their feature teams.
+  seesFeatureTeams?: boolean;
   search: ChartSearch;
   // Whether the reader may change people, in a person's details, and their teams' names and colours.
   canEdit?: boolean;
@@ -154,7 +159,10 @@ export function OrgChartPage({
         mayDateChange(featureTeamEdits.dates, day, today())
       : linesChangeOnDay);
   const fixedDay = dated && !changesOnDay;
-  const query = useQuery(orgChartQueryOn(peopleDay));
+  const departedOn = search.departed === "shown";
+  const query = useQuery(
+    orgChartQueryOn(peopleDay, departedOn ? { departed: "shown" } : {}),
+  );
   const narrow = useNarrow();
   // A person's details and a note of theirs being written, beside the chart.
   const notes = usePersonNotes();
@@ -163,14 +171,24 @@ export function OrgChartPage({
   const note = notes.note(shownId);
   const question = useDiscardQuestion();
   // Showing someone else's details, or none, while a note has been changed asks first.
+  // Asks before discarding a note being written.
+  const leave = (next: () => void) => {
+    question.ask(notes.changing ? noteQuestion : undefined, () => {
+      notes.discard();
+      next();
+    });
+  };
   const go = (next: ChartSearch, replace: boolean) => {
-    question.ask(
-      notes.changing && next.open !== search.open ? noteQuestion : undefined,
-      () => {
-        notes.discard();
-        onSearch(next, replace);
-      },
-    );
+    // A timeline is of the person whose details it is under, so closes as they change, as on
+    // People.
+    if (next.open !== search.open) {
+      leave(() => {
+        onSearch({ ...next, timeline: undefined }, replace);
+      });
+      return;
+    }
+    notes.discard();
+    onSearch(next, replace);
   };
   const teamsQuery = useQuery({
     ...featureTeamsQueryOn(day),
@@ -181,10 +199,11 @@ export function OrgChartPage({
     fixedDay || query.isPlaceholderData || teamsQuery.isPlaceholderData;
   const show = readOnly ? "live" : (search.show ?? "both");
   const [creating, setCreating] = useState(false);
+  const drawnOn = day ?? today();
   const everyone = useMemo(() => {
     if (query.data === undefined) return undefined;
     if (!featureView) {
-      return treeOf(chartPeople(query.data, show, day ?? today()));
+      return treeOf(chartPeople(query.data, show, drawnOn));
     }
     return teamsQuery.data === undefined
       ? undefined
@@ -195,7 +214,15 @@ export function OrgChartPage({
             show,
           ),
         );
-  }, [query.data, show, featureView, teamsQuery.data, day]);
+  }, [query.data, show, featureView, teamsQuery.data, drawnOn]);
+  // Show departed adds to the reporting chart alone.
+  const departedChoices =
+    featureView || query.data === undefined
+      ? []
+      : departedOffered(
+          query.data.departed ?? 0,
+          departedChoice.turned(emptyView, departedOn),
+        );
   const details = useMemo(
     () => detailsOpened(everyone?.people.values() ?? [], people.data?.people),
     [everyone, people.data],
@@ -212,6 +239,7 @@ export function OrgChartPage({
         {
           person: search.person,
           open: search.open,
+          timeline: search.timeline,
           featureTeam: search.featureTeam,
           day: search.day,
           ...chartAddressOf(next),
@@ -258,15 +286,36 @@ export function OrgChartPage({
     () => (everyone === undefined ? new Map() : reportColours(everyone)),
     [everyone],
   );
-  const dateRow = otherDates && (
-    <DateControl
-      day={day}
-      laterDays={featureView || futureDates}
-      onDay={(next) => {
-        setCreating(false);
-        go({ ...search, day: next }, false);
-      }}
-    />
+  const showPerson = (employeeId: string) => {
+    go({ ...search, open: employeeId, person: employeeId }, false);
+  };
+  const dayChoice = otherDates
+    ? {
+        laterDays: featureView || futureDates,
+        onDay: (next: string | undefined) => {
+          setCreating(false);
+          go({ ...search, day: next }, false);
+        },
+      }
+    : undefined;
+  const personTimeline = usePersonTimeline({
+    people: people.data?.people,
+    shown: people.data?.people.find(({ id }) => id === shownId),
+    shownOn: peopleDay,
+    opened: search.timeline === true,
+    onShow: (opened) => {
+      go({ ...search, timeline: opened ? true : undefined }, false);
+    },
+    showDates,
+    seesFeatureTeams,
+    dates: dayChoice,
+    leave,
+    showRecord: showPerson,
+    open: search.open,
+    narrow,
+  });
+  const dateRow = dayChoice !== undefined && (
+    <DateControl day={day} {...dayChoice} />
   );
   return (
     <DraftView show={show}>
@@ -286,8 +335,10 @@ export function OrgChartPage({
                     show: search.show,
                     open: search.open,
                     person: search.person ?? search.open,
+                    timeline: search.timeline,
                     day: search.day,
                     levels: search.levels,
+                    departed: search.departed,
                     view: search.view,
                     ...(mode === "feature-teams"
                       ? { teams: "feature" as const }
@@ -312,8 +363,10 @@ export function OrgChartPage({
                         person: search.person,
                         show: search.show,
                         open: search.open,
+                        timeline: search.timeline,
                         day: search.day,
                         levels: search.levels,
+                        departed: search.departed,
                         view: search.view,
                       },
                       false,
@@ -357,7 +410,7 @@ export function OrgChartPage({
       ) : (
         <WithSidePanel
           storageKey="fathom-table-panel-width"
-          panels={[
+          panels={personTimeline.stacked([
             ...(search.open !== undefined
               ? [
                   {
@@ -392,12 +445,8 @@ export function OrgChartPage({
                             Show in People
                           </Anchor>
                         )}
-                        onPerson={(employeeId) => {
-                          go(
-                            { ...search, open: employeeId, person: employeeId },
-                            false,
-                          );
-                        }}
+                        onPerson={showPerson}
+                        timeline={personTimeline.details}
                         onFollow={(employeeId) => {
                           onSearch({ ...search, open: employeeId }, true);
                         }}
@@ -466,7 +515,7 @@ export function OrgChartPage({
                   },
                 ]
               : []),
-          ]}
+          ])}
         >
           <ReactFlowProvider
             key={`${featureView ? "feature-teams" : "reporting"} ${lead?.id ?? ""}`}
@@ -493,6 +542,7 @@ export function OrgChartPage({
                     onView(emptyView);
                   }}
                   pageParts={chartParts(everyone)}
+                  choices={departedChoices}
                 />
               }
               {...(featureView

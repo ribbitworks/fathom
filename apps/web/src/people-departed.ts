@@ -1,16 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// People's rows less those who have left by the day shown, unless Show departed is on, and the rows
-// shown as they are live, made from everyone.
+// People's rows less those who have left by the day shown, unless Show departed is on, the Org
+// chart's Show departed item, and the rows shown as they are live, made from everyone.
 
 import { leftBy, type Person, type Show } from "@fathom/shared";
 import { useMemo } from "react";
 import { livePeople, peopleAsShown } from "./people-live.ts";
 import type { ViewChoice } from "./table-controls.tsx";
 import { emptyView, type View } from "./table-view.ts";
-import { hiddenUnlessShown, namedChoice } from "./view-choices.ts";
+import {
+  hiddenUnlessShown,
+  namedChoice,
+  shownOffered,
+} from "./view-choices.ts";
 
 export const departedChoice = namedChoice("departed");
+
+const departedWords = {
+  choice: departedChoice,
+  label: "Show departed",
+  records: "Departed people",
+};
+
+// Show departed's Views menu item, given how many it adds, as the Org chart offers it.
+export const departedOffered = (count: number, view: View): ViewChoice[] =>
+  shownOffered({ ...departedWords, count, view });
 
 // Who has left by a day, by their end dates as the Draft menu's choice shows them.
 export const departedIds = (
@@ -35,11 +49,9 @@ export function useShownPeople(
   return useMemo(() => {
     const departed = departedIds(people, show, day);
     return hiddenUnlessShown({
+      ...departedWords,
       rows: people,
       hidden: ({ id }) => departed.has(id),
-      choice: departedChoice,
-      label: "Show departed",
-      records: "Departed people",
       view: departedChoice.turned(emptyView, on),
     });
   }, [people, show, day, on]);

@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Fathom: People Page
@@ -34,6 +34,7 @@ People lists everyone employed, one row each, with planned hires beside them. It
   - **Each described:** Under their name, by their position, then the name of the team they're on, or whom they report to where it has none, such as Engineering Manager, reports to Mateo Quintero Reynoso, so two with the same name are told apart.
   - **A pasted name:** One that more than one of them has is refused rather than given to the first.
   - **Left:** A manager whose end date has passed shows a Left mark, only to readers who see Personal details.
+  - **Reports after leaving:** A manager's End shows a red box saying how many would still report to them after it, such as 3 reports, until each has a new manager, in the cell and their details ([Warnings on a value](../../standards/ui-conventions/drafts-and-values.md#values)).
   - **Coming manager:** On today, the first change of manager planned for a later day follows today's manager in grey, such as Ana Ruiz from Mar 1, 2027, or No manager from it, in the cell and in Person details, only to readers who see Future reorganizations. A draft planning one changes the coming manager and leaves today's; its dot's tip names both before it. For those readers the column starts 48 characters wide, enough for most pairs of names and the whole day, since a plan drafted or approved after the table opens adds one and columns are measured only as it opens; longer names are cut short.
 - **Reporting since:** The Personal date the line runs from; changing it moves the line.
 - **Reporting team:** Follows from Reports to and isn't edited, shown by the team's name, or its manager's while it has none. The team is renamed on the [Org chart](org-chart.md) or in its manager's details.
@@ -62,7 +63,7 @@ The date row sits above the table here and above the [Org chart](org-chart.md), 
 
 Person details open beside People or the Org chart, as [Details Panels](../../standards/ui-conventions/pages-and-panels.md#details-panels) sets out.
 
-- **Heading:** The name, then the position and Show on org chart or Show in People.
+- **Heading:** The name, then the position and Show on org chart or Show in People. For someone who has left, each link turns on Show departed, so their card or row shows.
 - **Sections, in order:**
   - Details: People's built-in columns, in People's order and with its labels, each where the kind of record has it
   - Columns: every added column People shows the reader

@@ -112,8 +112,10 @@ const chartSearch = z
     team: z.string().max(chartAddressLength).optional().catch(undefined),
     show: showSchema.optional().catch(undefined),
     open: z.string().max(personLengths.employeeId).optional().catch(undefined),
+    timeline: z.literal(true).optional().catch(undefined),
     // Which teams the chart draws: managers' teams, or, when chosen, feature teams.
     teams: z.literal("feature").optional().catch(undefined),
+    departed: shownChoiceSchema.optional().catch(undefined),
     // The levels shown, when not the two the chart opens on.
     levels: z
       .union([
@@ -646,6 +648,7 @@ const orgChartRoute = createRoute({
         plansLater={plansReorganizations(access)}
         featureTeamEdits={featureTeamEdits}
         canShareViews={sharesViews("org-chart", permissions)}
+        seesFeatureTeams={permissions.includes("feature-teams:view")}
         search={orgChartRoute.useSearch()}
         onSearch={(search, replace) => {
           void navigate({ search, replace });

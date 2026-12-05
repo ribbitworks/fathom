@@ -168,6 +168,7 @@ const viewChoiceSchemas: Record<FixedViewTable, z.ZodType<ViewChoices>> = {
   capacity: allocationsViewChoices,
   "org-chart": z.strictObject({
     teams: z.literal("feature").optional(),
+    departed: shownChoiceSchema.optional(),
     levels: chartLevelsSchema.optional(),
     // By Fathom's own ID, so a shared view names no Employee ID its reader isn't sent.
     team: z.uuid().optional(),

@@ -195,16 +195,21 @@ export function describeProblem(error: unknown, fallback: string): string {
 }
 
 // A read of something as it is today, or as of a chosen day, keeping what is shown while another
-// day's loads.
+// day's loads, with any more of the address's terms the read asks for, each part of its key.
 export const dayQuery =
   <Schema extends z.ZodType>(name: string, path: string, schema: Schema) =>
-  (day: string | undefined) =>
-    queryOptions({
-      queryKey: day === undefined ? [name] : [name, day],
-      queryFn: () =>
-        getJson(
-          day === undefined ? path : `${path}?on=${encodeURIComponent(day)}`,
-          schema,
-        ),
+  (day: string | undefined, asked: Readonly<Record<string, string>> = {}) => {
+    const terms = new URLSearchParams({
+      ...(day === undefined ? {} : { on: day }),
+      ...asked,
+    }).toString();
+    return queryOptions({
+      queryKey: [
+        name,
+        ...(day === undefined ? [] : [day]),
+        ...(Object.keys(asked).length === 0 ? [] : [asked]),
+      ],
+      queryFn: () => getJson(terms === "" ? path : `${path}?${terms}`, schema),
       placeholderData: keepPreviousData,
     });
+  };

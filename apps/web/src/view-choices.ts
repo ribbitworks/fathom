@@ -65,16 +65,39 @@ export function hiddenUnlessShown<Row>({
 }): { rows: Row[]; choices: ViewChoice[] } {
   return {
     rows: choice.on(view) ? [...rows] : rows.filter((row) => !hidden(row)),
-    choices: offered(
+    choices: shownOffered({
       choice,
       label,
-      rows.filter(hidden).length,
-      { name: "Show", value: records },
+      count: rows.filter(hidden).length,
+      records,
       view,
-      !choice.on(view),
-    ),
+    }),
   };
 }
+
+// The Views menu's item for a choice showing records otherwise left out, offered while there are
+// any or while it is on, given how many it adds, such as when the server leaves them out.
+export const shownOffered = ({
+  choice,
+  label,
+  count,
+  records,
+  view,
+}: {
+  choice: ShowingChoice;
+  label: string;
+  count: number;
+  records: string;
+  view: View;
+}): ViewChoice[] =>
+  offered(
+    choice,
+    label,
+    count,
+    { name: "Show", value: records },
+    view,
+    !choice.on(view),
+  );
 
 // The rows a table keeps while any of its narrowing choices is on, such as Over on Allocations:
 // those matching any choice on, every row while none is. Each choice counts the rows it keeps, and

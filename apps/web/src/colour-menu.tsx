@@ -15,7 +15,7 @@ import { AppMenu, MenuGroup } from "./app-menu.tsx";
 import { Swatch, teamSwatchSize } from "./colour-swatch.tsx";
 import { colourWords } from "./colours.ts";
 import { Icon } from "./icons.tsx";
-import { changeButton, Row } from "./record-details.tsx";
+import { changeButton, Row } from "./record-detail-row.tsx";
 import { changeMade, notifyFailure, notifyUndoable } from "./notices.tsx";
 import classes from "./org-chart.module.css";
 

@@ -10,7 +10,7 @@ import type {
   List,
   Person,
 } from "@fathom/shared";
-import { defaultClasses, seesField, sharesViews } from "@fathom/shared";
+import { defaultClasses, leftBy, seesField, sharesViews } from "@fathom/shared";
 import { Anchor, Button, Group, Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -577,7 +577,14 @@ export function PeoplePage({
                                   <Link
                                     {...props}
                                     to="/org-chart"
-                                    search={{ person: person.employeeId }}
+                                    search={{
+                                      person: person.employeeId,
+                                      // The chart leaves out someone who has left unless people
+                                      // still report to them.
+                                      ...(leftBy(person, today())
+                                        ? { departed: "shown" as const }
+                                        : {}),
+                                    }}
                                   />
                                 )}
                               >

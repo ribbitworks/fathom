@@ -18,7 +18,7 @@ import { draftColumn, waitingDrafts } from "./grid-drafts.ts";
 import { TableScrolling } from "./grid-layout.ts";
 import { countedRecords } from "./live-records.ts";
 import { MetricsPanel } from "./metrics-panel.tsx";
-import { ChoiceRenamings } from "./record-details.tsx";
+import { ChoiceRenamings } from "./record-detail-row.tsx";
 import { chosenSum, sumAtFirst } from "./table-view.ts";
 import { metricsButtonId, metricsPanelId } from "./metrics.ts";
 import type { Column, GridRecord } from "./record-table.ts";

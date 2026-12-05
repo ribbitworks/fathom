@@ -62,7 +62,7 @@ import {
 } from "./plan-table.tsx";
 import { withOwnDrafts } from "./live-records.ts";
 import { recordMenu } from "./row-menus.tsx";
-import { ShowOnItem } from "./record-details.tsx";
+import { ShowOnItem } from "./record-detail-row.tsx";
 import {
   type Column,
   type ColumnGroup,

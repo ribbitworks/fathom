@@ -243,6 +243,21 @@ describe("the Features page", () => {
     expect(warningBox(words)).toBeNull();
   });
 
+  it("warns in the feature's details as in its cell", async () => {
+    await open(
+      featurePlan({ features: [{ ...first, statusId: plannedId }] }),
+      {},
+      `/features?open=${first.id}`,
+    );
+    await waitFor(() => {
+      expect(
+        screen
+          .getAllByText("No feature team")
+          .find((words) => words.closest("dd") !== null)?.className,
+      ).toContain("warningWords");
+    });
+  });
+
   it("shows the warning alone where a draft empties the team, rather than the same words twice", async () => {
     await open(
       featurePlan({

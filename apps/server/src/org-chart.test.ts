@@ -414,6 +414,70 @@ describe("the org chart", () => {
     expect(shown.has(report)).toBe(false);
   });
 
+  it("sends everyone who has left with Show departed on, marked, and counts those it adds either way", async () => {
+    const manager = await person();
+    const report = await person({ isManager: false });
+    await changed(report, { managerId: manager, managerFrom: "2024-03-01" });
+    await approved([report]);
+    await changed(report, { endDate: "2026-06-01" });
+    await changed(manager, { endDate: "2026-06-14" });
+    await approved([manager, report]);
+    const read = async (path: string, as = cookie) => {
+      const response = await test.request(as, "GET", path);
+      expect(response.statusCode, response.body).toBe(200);
+      return response.json<{
+        people: OrgChartPerson[];
+        drafted: OrgChartPerson[];
+        departed?: number;
+      }>();
+    };
+    const without = await read("/api/org-chart");
+    const withDeparted = await read("/api/org-chart?departed=shown");
+    // Those Show departed adds to either chart, as approved or as drafts make it.
+    const addedTo = (
+      shown: readonly OrgChartPerson[],
+      before: readonly OrgChartPerson[],
+    ) => shown.filter(({ id }) => !before.some((one) => one.id === id));
+    const addedPeople = addedTo(withDeparted.people, without.people);
+    const added = [
+      ...addedPeople,
+      ...addedTo(withDeparted.drafted, without.drafted),
+    ];
+    expect(added.every(({ left }) => left === true)).toBe(true);
+    expect(addedPeople.find(({ id }) => id === report)).toMatchObject({
+      managerId: manager,
+      left: true,
+    });
+    expect(addedPeople.some(({ id }) => id === manager)).toBe(true);
+    const addedIds = new Set(added.map(({ id }) => id)).size;
+    expect(without.departed).toBe(addedIds);
+    expect(withDeparted.departed).toBe(addedIds);
+
+    // A reader who doesn't see when people leave is sent none of them, nor how many.
+    const generalViewer = await test.signedIn(generalReader);
+    const forGeneral = await read(
+      "/api/org-chart?departed=shown",
+      generalViewer.cookie,
+    );
+    expect(forGeneral.people.some(({ id }) => id === manager)).toBe(false);
+    expect(forGeneral).not.toHaveProperty("departed");
+  });
+
+  it("sends those who have left by a chosen day with Show departed on", async () => {
+    const gone = await person({ endDate: "2025-12-31", isManager: false });
+    const response = await test.request(
+      cookie,
+      "GET",
+      "/api/org-chart?on=2026-01-15&departed=shown",
+    );
+    expect(response.statusCode, response.body).toBe(200);
+    expect(
+      response
+        .json<{ people: OrgChartPerson[] }>()
+        .people.find(({ id }) => id === gone)?.left,
+    ).toBe(true);
+  });
+
   it("shows a position only to those who see the positions list's tier, as People does", async () => {
     const manager = await person();
     const positionFor = async (permissions: readonly Permission[]) => {
