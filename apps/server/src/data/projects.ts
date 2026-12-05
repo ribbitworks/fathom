@@ -478,7 +478,7 @@ export async function changeFeature(
       request,
       feature,
     );
-    refuseFeatureFieldChanges(maker, feature, record);
+    refuseFeatureFieldChanges(maker, feature, record, "feature");
     return saveRecordDraft(transaction, maker, state, "feature", id, record);
   });
 }
@@ -629,7 +629,7 @@ const newRecords: {
     const reads = await featureReads(transaction, maker, requests);
     return async (request) => {
       const record = await featureRecord(reads, request);
-      refuseFeatureFieldChanges(maker, undefined, record);
+      refuseFeatureFieldChanges(maker, undefined, record, "feature");
       return record;
     };
   },

@@ -78,15 +78,14 @@ export async function discardRecordDraft(
     if (!stateOf(state, type).drafts.has(id)) throw new NotFoundError(noDraft);
     await refuseRecordDiscard(transaction, state, maker, { type, id });
     const discarded = discardedWith(state, { type, id });
-    for (const ref of discarded.filter(
-      ({ type: kind }) => kind === "feature",
-    )) {
+    for (const ref of discarded) {
+      if (ref.type !== "feature" && ref.type !== "activity") continue;
       // Discarding a change puts the live customers and feature team back, as much a change of
-      // them as drafting one; discarding a feature's addition or removal chooses neither.
-      const live = stateOf(state, "feature").live.get(ref.id);
-      const drafted = versionOf(state, "feature", ref.id);
+      // them as drafting one; discarding an addition or removal chooses neither.
+      const live = stateOf(state, ref.type).live.get(ref.id);
+      const drafted = versionOf(state, ref.type, ref.id);
       if (live !== undefined && drafted !== undefined) {
-        refuseFeatureFieldChanges(maker, drafted, live);
+        refuseFeatureFieldChanges(maker, drafted, live, ref.type);
       }
     }
     const keys = new Set(discarded.map(refKey));
@@ -160,11 +159,12 @@ export async function resubmitRecordDraft(
     const draft = stateOf(state, type).drafts.get(id);
     if (draft === undefined) throw new NotFoundError(noDraft);
     requireRejected(draft);
-    if (type === "feature") {
+    if (type === "feature" || type === "activity") {
       refuseFeatureFieldChanges(
         maker,
         stateOf(state, type).live.get(id),
         versionOf(state, type, id),
+        type,
       );
     }
     await reopened(transaction, type, id);

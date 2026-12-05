@@ -23,8 +23,10 @@ import type {
   Permission,
   ProjectPlan,
 } from "@fathom/shared";
+import { startingRoles } from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { activityTeamNeedsTeamEditors } from "./data/feature-field-editors.ts";
 import {
   errorOf,
   generalReader,
@@ -274,6 +276,132 @@ describe("changing an activity", () => {
       "name",
       "statusId",
     ]);
+  });
+});
+
+describe("an activity's feature team", () => {
+  const liveTeam = async () => {
+    const [team] = await test.connection
+      .insert(featureTeams)
+      .values({ name: unique("Fictional Team") })
+      .returning({ id: featureTeams.id });
+    return String(team?.id);
+  };
+
+  it("is given on adding one by a role that edits feature teams", async () => {
+    const lead = await test.signedIn("feature-lead");
+    const featureTeamId = await liveTeam();
+    const activity = await addActivity(
+      { projectId: await liveProject() },
+      { featureTeamId },
+      lead.cookie,
+    );
+    expect(activity.featureTeamId).toBe(featureTeamId);
+  });
+
+  it("is refused on adding one to a role that edits activities alone, saying why", async () => {
+    const name = unique("Fictional Activity");
+    const response = await send("POST", "/api/activities", {
+      records: [
+        {
+          name,
+          projectId: await liveProject(),
+          featureTeamId: await liveTeam(),
+        },
+      ],
+    });
+    expect(response.statusCode).toBe(403);
+    expect(errorOf(response)).toBe(activityTeamNeedsTeamEditors);
+    expect((await readPlan()).activities.map((one) => one.name)).not.toContain(
+      name,
+    );
+  });
+
+  it("is refused on changing one to a role that edits activities alone, which may change its other fields", async () => {
+    const projectId = await liveProject();
+    const activity = await addActivity({ projectId });
+    await approve([{ type: "activity", id: activity.id }]);
+    const refused = await send("PUT", `/api/activities/${activity.id}`, {
+      name: activity.name,
+      projectId,
+      featureTeamId: await liveTeam(),
+    });
+    expect(refused.statusCode).toBe(403);
+    expect(errorOf(refused)).toBe(activityTeamNeedsTeamEditors);
+    const renamed = await send("PUT", `/api/activities/${activity.id}`, {
+      name: unique("Fictional Activity"),
+      projectId,
+    });
+    expect(renamed.statusCode, renamed.body).toBe(200);
+  });
+
+  // A Feature Lead's drafted team for a live activity, as a change of the given role's to make.
+  const teamDrafted = async () => {
+    const lead = await test.signedIn("feature-lead");
+    const projectId = await liveProject();
+    const activity = await addActivity({ projectId });
+    await approve([{ type: "activity", id: activity.id }]);
+    const body = {
+      name: activity.name,
+      projectId,
+      featureTeamId: await liveTeam(),
+    };
+    const teamed = await send(
+      "PUT",
+      `/api/activities/${activity.id}`,
+      body,
+      lead.cookie,
+    );
+    expect(teamed.statusCode, teamed.body).toBe(200);
+    return { lead, activity, body };
+  };
+
+  it("is put back by discarding a draft only for a role that edits feature teams", async () => {
+    const { lead, activity, body } = await teamDrafted();
+    // The Product Manager changes the draft too, so may discard it but for its feature team
+    const renamed = await send("PUT", `/api/activities/${activity.id}`, {
+      ...body,
+      name: unique("Fictional Renamed"),
+    });
+    expect(renamed.statusCode, renamed.body).toBe(200);
+    const discard = (cookie: string) =>
+      send(
+        "DELETE",
+        `/api/records/activity/${activity.id}/draft`,
+        undefined,
+        cookie,
+      );
+
+    const refused = await discard(planner.cookie);
+    expect(refused.statusCode).toBe(403);
+    expect(errorOf(refused)).toBe(activityTeamNeedsTeamEditors);
+    expect((await discard(lead.cookie)).statusCode).toBe(200);
+  });
+
+  it("rejected is resubmitted only while its maker edits feature teams", async () => {
+    const { lead, activity } = await teamDrafted();
+    await test.request(approver.cookie, "POST", "/api/drafts/rejection", {
+      records: [{ type: "activity", id: activity.id }],
+      reason: "Fictional reason",
+    });
+    const resubmit = () =>
+      send(
+        "DELETE",
+        `/api/records/activity/${activity.id}/draft/rejection`,
+        undefined,
+        lead.cookie,
+      );
+    const leads = startingRoles["feature-lead"].permissions;
+
+    await test.holdOnly(
+      lead.id,
+      leads.filter((permission) => permission !== "feature-teams:edit"),
+    );
+    const refused = await resubmit();
+    expect(refused.statusCode).toBe(403);
+    expect(errorOf(refused)).toBe(activityTeamNeedsTeamEditors);
+    await test.holdOnly(lead.id, leads);
+    expect((await resubmit()).statusCode, "resubmitted").toBe(200);
   });
 });
 

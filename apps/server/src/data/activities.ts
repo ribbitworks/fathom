@@ -18,6 +18,7 @@ import {
 import { addingPlan, changingPlan } from "./projects.ts";
 import type { PlanRecords } from "./project-reads.ts";
 import { changeableRecord, saveRecordDraft } from "./record-drafting.ts";
+import { refuseFeatureFieldChanges } from "./feature-field-editors.ts";
 
 // An activity as a request makes it, belonging to the release or project its reads were checked to
 // name; moving it to another clears the one it had.
@@ -59,7 +60,11 @@ export const addActivities = (
     requests,
     async (transaction, adder, asked) => {
       const reads = await activityReads(transaction, adder, asked);
-      return (request) => activityRecord(reads, request);
+      return async (request) => {
+        const record = await activityRecord(reads, request);
+        refuseFeatureFieldChanges(adder, undefined, record, "activity");
+        return record;
+      };
     },
   );
 
@@ -71,22 +76,17 @@ export async function changeActivity(
 ): Promise<Saved<PlanRecords>> {
   return changingPlan(database, maker, async (transaction, state) => {
     const activity = changeableRecord(state, "activity", id);
-    return saveRecordDraft(
-      transaction,
-      maker,
-      state,
-      "activity",
-      id,
-      await activityRecord(
-        readsChanging(
-          await activityReads(transaction, maker, [request]),
-          state,
-          "activity",
-          id,
-        ),
-        request,
-        activity,
+    const record = await activityRecord(
+      readsChanging(
+        await activityReads(transaction, maker, [request]),
+        state,
+        "activity",
+        id,
       ),
+      request,
+      activity,
     );
+    refuseFeatureFieldChanges(maker, activity, record, "activity");
+    return saveRecordDraft(transaction, maker, state, "activity", id, record);
   });
 }

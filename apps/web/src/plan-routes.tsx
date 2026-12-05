@@ -475,6 +475,7 @@ export const activitiesRoute = createRoute({
         tab="activities"
         permissions={permissions}
         canEditColumns={editsColumnsOf(permissions, "activities")}
+        editsFeatureTeams={editsFeatureTeams(permissions)}
         canShareViews={sharesViews("activities", permissions)}
         approves={approvableKinds(permissions)}
         {...viewProps(search, (next, replace) => {
