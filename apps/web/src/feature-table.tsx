@@ -46,6 +46,7 @@ import {
   byNeededBy,
   planningColumns,
   staffedColumnKey,
+  colourFormColumn,
 } from "./planning-columns.tsx";
 
 // A column of the projects or proposals that name a feature. It is set on a feature once it is added.
@@ -144,6 +145,8 @@ export interface FeatureEdits {
   editsCommitments?: boolean;
   // A feature's feature team: by those who edit feature teams.
   editsFeatureTeams?: boolean;
+  // A new feature's colour: by those who choose features' colours.
+  coloursFeatures?: boolean;
 }
 
 export function featureColumns(
@@ -264,7 +267,7 @@ export function featureTable(
     .map((column) =>
       byChoice(column, groupedByName.has(column.key) ? { holds: "names" } : {}),
     );
-  return planTable<Feature, FeatureFields>({
+  const table = planTable<Feature, FeatureFields>({
     type: "feature",
     renamings: choices.renamings,
     ...wordsOf("features"),
@@ -285,4 +288,7 @@ export function featureTable(
         ? allocatedFeatureWords
         : removeTurnedOffBy(featureKeptBy(choices, feature.id), "feature"),
   });
+  return edits.coloursFeatures === true
+    ? { ...table, formColumns: [colourFormColumn<Feature>(choices)] }
+    : table;
 }

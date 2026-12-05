@@ -29,6 +29,7 @@ import {
   byNeededBy,
   planningColumns,
   staffedColumnKey,
+  colourFormColumn,
 } from "./planning-columns.tsx";
 import type { TableChoices } from "./projects.ts";
 import type { ActivityFields } from "./plan-record-operations.ts";
@@ -159,6 +160,8 @@ export function activityTable(
       request: (changes) => valuedRequest(changes) as ActivityFields,
       showDetails: onOpen,
     }),
+    // Only those who change activities add them, and they choose an activity's colour too.
+    formColumns: [colourFormColumn<Activity>(choices)],
     recordProblem: (values, _others, changed) =>
       activityProblem(values, changed),
   };

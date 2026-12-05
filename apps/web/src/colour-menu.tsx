@@ -13,7 +13,7 @@ import type { ReactNode } from "react";
 import { describeProblem } from "./api.ts";
 import { AppMenu } from "./app-menu.tsx";
 import { Swatch, teamSwatchSize } from "./colour-swatch.tsx";
-import { colourWords } from "./colours.ts";
+import { colourWords, teamsColourWords } from "./colours.ts";
 import { Icon } from "./icons.tsx";
 import { changeButton, Row } from "./record-details.tsx";
 import { changeMade, notifyFailure, notifyUndoable } from "./notices.tsx";
@@ -21,7 +21,6 @@ import classes from "./org-chart.module.css";
 
 type ColourMenuLook = "dot" | "square" | "change";
 
-const teamsColourWords = "Team's colour";
 const title = "Change the team's colour";
 
 export function ColourMenu({

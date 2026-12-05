@@ -11,6 +11,7 @@ import {
   isCommitted,
   type Meaning,
   needsFeatureTeam,
+  paletteColours,
   planColumnNames,
 } from "@fathom/shared";
 import { formatMonth } from "./day-formats.ts";
@@ -23,7 +24,12 @@ import {
   type PlanChange,
 } from "./plan-table.tsx";
 import type { TableChoices } from "./projects.ts";
-import { type Column, type RowGrouping } from "./record-table.ts";
+import {
+  type Column,
+  type FormColumn,
+  type RowGrouping,
+} from "./record-table.ts";
+import { colourWords, teamsColourWords } from "./colours.ts";
 import { rankOfNone } from "./row-groups.ts";
 
 // The planned work whose rows these columns draw.
@@ -144,7 +150,7 @@ export function planningColumns<Rec extends Planned>(
         choices: choices.featureTeams,
         emptyLabel: noFeatureTeam,
       }),
-      choiceColour: (id) => choices.featureTeamColours.get(id) ?? null,
+      choiceColour: (id) => featureTeamColour(choices, id),
       status: (record) =>
         needsFeatureTeam(meaningOf.get(record.statusId), record.featureTeamId)
           ? {
@@ -156,3 +162,28 @@ export function planningColumns<Rec extends Planned>(
     },
   ];
 }
+
+const featureTeamColour = (
+  choices: Pick<TableChoices, "featureTeamColours">,
+  team: string,
+) => choices.featureTeamColours.get(team) ?? null;
+
+// A new feature's or activity's own colour, after its feature team; with none, it takes its team's.
+export const colourFormColumn = <Rec extends Planned>(
+  choices: Pick<TableChoices, "featureTeamColours">,
+): FormColumn<Rec, PlanChange> => ({
+  after: "featureTeamId",
+  column: {
+    ...field<Rec>("colour", "Colour", "choice", {
+      choices: paletteColours.map((colour) =>
+        choice(colour, colourWords(colour), false),
+      ),
+      emptyLabel: teamsColourWords,
+    }),
+    choiceColour: (colour) => colour,
+    emptyColour: ({ featureTeamId }) => {
+      const [team] = (featureTeamId ?? []) as readonly string[];
+      return team === undefined ? null : featureTeamColour(choices, team);
+    },
+  },
+});

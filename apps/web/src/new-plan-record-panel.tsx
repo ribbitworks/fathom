@@ -17,7 +17,12 @@ import type { PlanChange } from "./plan-table.tsx";
 import classes from "./record-details.module.css";
 import { RecordSection, Row } from "./record-details.tsx";
 import type { FormUnits } from "./record-editing.tsx";
-import { type GridRecord, noOthers, type RecordTable } from "./record-table.ts";
+import {
+  type GridRecord,
+  noOthers,
+  type RecordTable,
+  withFormColumns,
+} from "./record-table.ts";
 import type { CellValue } from "./table-view.ts";
 
 export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
@@ -66,7 +71,10 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
   } = useNewRecordEditing<Rec, PlanChange>({
     name: title,
     kind,
-    offered: table.columnsFor(added.fields, added.lists, added.order, records),
+    offered: withFormColumns(
+      table.columnsFor(added.fields, added.lists, added.order, records),
+      table.formColumns,
+    ),
     given: () => values,
     recordProblem: table.recordProblem,
     notes,
@@ -79,6 +87,7 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
       key={column.key}
       column={column}
       value={valueOf(column)}
+      emptyColour={column.emptyColour?.(shown) ?? null}
       editing={editing(column)}
     />
   );

@@ -15,7 +15,7 @@ Verifies the Features page:
 
 - How the table reads, grouped by cycle, release and project, two levels deep, with the +1 after a feature shown under two headings.
 - Adding and changing features as drafts, a month typed in **Needed by**, the **Risk** list, and effort shown and typed in the unit chosen.
-- A feature's own colour, chosen at once in its details by those who edit feature teams.
+- A feature's own colour, chosen at once in its details, or in New feature, by those who edit feature teams.
 - A note written in New feature, in a panel under it.
 - A column added to Features and its approval, and a column added with a new list made in its dialog.
 
@@ -559,3 +559,25 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 - [ ] `6118` Select **Undo** in the notification.
   - **Expected:** **Colour** reads "Team's colour" again.
   - **Notes:**
+
+### FEAT-35: A Colour Is Chosen in New Feature
+
+**Account:** Engineering Director, `engineering.director@fathom.test`.
+
+**Preconditions:** **Features** page open.
+
+- [ ] `E7E7` Select **New feature**, at the top right of the page.
+  - **Expected:** **Colour** is under **Feature team**, reading "Team's colour".
+  - **Notes:**
+
+- [ ] `4589` Type `Fictional Coloured` in **Name**, then choose **Teal** in **Colour**.
+  - **Expected:** **Colour** reads "Teal", after a teal square.
+  - **Notes:**
+
+- [ ] `02F7` Select **Add**.
+  - **Expected:**
+    - 'Fictional Coloured' is added, with a hollow yellow dot.
+    - Its details' **Colour** reads "Teal".
+  - **Notes:**
+
+**Afterwards:** Run Discard the Unpublished Changes.

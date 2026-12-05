@@ -199,6 +199,9 @@ export interface Column<
   // The colour of a record's value, such as its team's, drawn as the colour's square between a
   // draft's dot and the value's words, in its Live row too, given the record as it is live.
   colour?: (record: Rec) => string | null;
+  // For a new record's form: the colour an empty value stands for, given the form's values so far,
+  // such as the team's colour a record takes until it has its own.
+  emptyColour?: (values: Readonly<Record<string, CellValue>>) => string | null;
   // Set for a column whose content marks each part a draft adds or removes, such as a month's teams,
   // so its cells get no mark, words for an empty value, or Live mark of their own.
   marksParts?: boolean;
@@ -283,6 +286,24 @@ export const colourOf = <Rec extends GridRecord, Change>(
 ): string | null =>
   column.colour?.(record) ?? chosenColour(column, column.value(record));
 
+// A column only a new record's form asks for, after the column it names.
+export interface FormColumn<Rec extends GridRecord, Change> {
+  after: string;
+  column: Column<Rec, Change>;
+}
+
+// A new record's form's columns: the table's, with each of the form's own after the one it names.
+export const withFormColumns = <Rec extends GridRecord, Change>(
+  columns: readonly Column<Rec, Change>[],
+  formColumns: readonly FormColumn<Rec, Change>[] = [],
+): Column<Rec, Change>[] =>
+  columns.flatMap((column) => [
+    column,
+    ...formColumns
+      .filter(({ after }) => after === column.key)
+      .map(({ column: added }) => added),
+  ]);
+
 // What is particular to a kind of record: what its table and rows are called, its columns, how its
 // records are as they are live, what adding one asks for, what is wrong with one taken whole, and
 // which drafts name it.
@@ -328,6 +349,9 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   // Shows a record's details beside the table, from its Name cell and its menu, for a table whose
   // records have them.
   showDetails?: (record: Rec) => void;
+  // Values only a new record's form asks for, each after the column it names, such as a feature's
+  // colour, which is no draft once the record is added.
+  formColumns?: readonly FormColumn<Rec, Change>[];
   // Whether a record cannot be changed by this user, though others of the table can.
   readOnlyRecord?: (record: Rec) => boolean;
   // The table's columns, from its added columns and their lists, and the records, live or as

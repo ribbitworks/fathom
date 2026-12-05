@@ -32,7 +32,11 @@ type Opens<Rec> = (record: Rec) => void;
 
 export const makingFeatures = (
   choices: Choices,
-  { editsCommitments, editsFeatureTeams }: Required<FeatureEdits>,
+  {
+    editsCommitments,
+    editsFeatureTeams,
+    coloursFeatures,
+  }: Required<FeatureEdits>,
   board: boolean,
   handlers: { onOpen: Opens<Feature> },
 ) => ({
@@ -41,10 +45,11 @@ export const makingFeatures = (
       ...latest,
       editsCommitments,
       editsFeatureTeams,
+      coloursFeatures,
       board,
     }),
   handlers,
-  from: [choices, editsCommitments, editsFeatureTeams, board],
+  from: [choices, editsCommitments, editsFeatureTeams, coloursFeatures, board],
 });
 
 export const makingActivities = (

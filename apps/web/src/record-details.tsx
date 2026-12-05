@@ -397,6 +397,7 @@ export function Row({
   column,
   value,
   colour,
+  emptyColour = null,
   changed,
   editing,
   children,
@@ -410,6 +411,8 @@ export function Row({
   value: CellValue;
   // The value's colour, such as its team's, drawn as the colour's square before it.
   colour?: string | null;
+  // The colour an empty value stands for, such as the team's a new record takes.
+  emptyColour?: string | null;
   // What a draft changes here, whatever the Draft view, which decides how it shows: the live value,
   // shown under the drafted one beside live where given, the draft to mark it with, if any, and the
   // day or month the change takes effect from, where that needs saying.
@@ -546,7 +549,7 @@ export function Row({
                   <ColouredName
                     colour={
                       children === undefined && isEmpty(value)
-                        ? null
+                        ? emptyColour
                         : (colour ?? chosenColour(column, value))
                     }
                   >

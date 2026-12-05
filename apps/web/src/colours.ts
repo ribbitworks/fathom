@@ -11,3 +11,6 @@ export const colourVariable = (
 // A colour's name in words, such as "Grape".
 export const colourWords = (colour: string) =>
   `${colour.charAt(0).toUpperCase()}${colour.slice(1)}`;
+
+// A record with no colour of its own, such as a feature, shows its team's, chosen by these words.
+export const teamsColourWords = "Team's colour";

@@ -415,7 +415,11 @@ export function ProjectsPage({
       timeline: onMode && tableTimeline.timeline,
     };
     // What the role may change on a feature beyond its own fields, here and in a New feature form.
-    const featureEdits = { editsCommitments: plan.canEdit, editsFeatureTeams };
+    const featureEdits = {
+      editsCommitments: plan.canEdit,
+      editsFeatureTeams,
+      coloursFeatures: plan.canColourFeatures,
+    };
     // The form takes the panel's place while a record is being added.
     function panelsWith<Rec extends PlanRecord, Request>(
       type: PlanRecordKind,
