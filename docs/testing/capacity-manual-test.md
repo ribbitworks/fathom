@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-05"
 ---
 
 # Manual Test: Capacity
@@ -326,7 +326,7 @@ Moved to [Planning Settings](planning-settings-manual-test.md#pset-09-a-draft-ap
 
 - [ ] `B4E7` Open the **Views** menu.
   - **Expected:**
-    - At its top, **Over** and **Under** are each followed by a number in brackets, such as "Over (4)".
+    - At its foot, after a line, **Over** and **Under** are each followed by a number in brackets, such as "Over (4)".
     - Neither is ticked.
   - **Notes:**
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A table's own choices of which records it shows, beyond its filters, kept in its view and offered
-// at the top of the Views menu: some show records it otherwise leaves out, others keep only some.
+// A table's own choices of which records it shows, beyond its filters, kept in its view: some show
+// records it otherwise leaves out, others keep only some.
 
 import { shownChoiceSchema } from "@fathom/shared";
 import type { ViewChoice } from "./table-controls.tsx";

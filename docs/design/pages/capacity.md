@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/capacity.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-05"
 ---
 
 # Fathom: Capacity Page
@@ -95,7 +95,7 @@ Feature teams and Allocations are one month grid, on the shared table, with the 
   - These are a status, not a [warning](../../standards/ui-conventions/drafts-and-values.md#values).
 - **Over:** more than 100%, counting every feature and activity but Possible ones. Done and Cancelled ones count, since allocations are time spent, so future allocations to a cancelled feature or activity show Over until cleared.
 - **Under:** less than 100% in a month the person or planned hire can be allocated in.
-- **Over and Under choices:** Over and Under at the top of the Views menu keep only the rows Over, or Under or Not allocated, in the current month or any later month in the grid, and either while both are on.
+- **Over and Under choices:** Over and Under, last in the Views menu, keep only the rows Over, or Under or Not allocated, in the current month or any later month in the grid, and either while both are on.
   - Each shows how many rows it keeps, and is offered while a row matches it or while it is on.
   - They don't depend on the months in view, so scrolling never changes the rows.
   - They read each person's row as the Draft menu draws it: as drafted, beside live or applied, and as live under Live only.

@@ -2,7 +2,8 @@
 
 // Tests of People leaving out those who have left until Show departed is chosen in the Views menu.
 
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   address,
@@ -54,6 +55,20 @@ describe("Show departed", () => {
       ]);
     });
     expect(address(history)).toContain("departed=shown");
+  });
+
+  it("is last in the Views menu, after the view's own items", async () => {
+    await openAt("/people?search=Fictional", { "GET /api/people": withCasey });
+    await userEvent.click(screen.getByRole("button", { name: /^Views/u }));
+    const items = within(
+      await screen.findByRole("menu", { name: /^Views/u }),
+    ).getAllByRole("menuitem");
+    expect(items.map(({ textContent }) => textContent)).toEqual([
+      "Key, show",
+      "Clear view",
+      "Save view…",
+      "Show departed (1)",
+    ]);
   });
 
   it("offers hiding them again while they show, though nobody has left", async () => {

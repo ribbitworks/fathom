@@ -340,7 +340,7 @@ export function useSteadyOrder<Row>(
   apply: (rows: readonly Row[]) => Row[],
   idOf: (row: Row) => string,
   added: ReadonlySet<string>,
-  asOf?: string,
+  asOf: string | undefined,
 ): Row[] {
   const viewKey = JSON.stringify([view, asOf]);
   const take = (): Snapshot => ({
