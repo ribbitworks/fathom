@@ -179,37 +179,38 @@ export function PeoplePage({
   const day = tableTimeline.shows ? undefined : dates?.day;
   // Today as the page opened, which People shows until another day is chosen.
   const [opened] = useState(today);
-  const countOn = useCallback(
-    (rows: readonly Person[]) =>
-      `${peopleAndHires(isHire)(rows)} on ${formatDay(day ?? opened)}`,
-    [day, opened],
-  );
   const query = useQuery(peopleQueryOn(day));
-  // The day the people shown are as of, which stays the last one loaded while another day's load.
-  const [loadedDay, setLoadedDay] = useState(day ?? opened);
+  // The day the people shown are as of, today while undefined, which stays the last one loaded while
+  // another day's loads, so the rows, their count and what may be changed on them all agree.
+  const [shownDay, setShownDay] = useState(day);
   if (
     query.data !== undefined &&
     !query.isPlaceholderData &&
-    loadedDay !== (day ?? opened)
+    shownDay !== day
   ) {
-    setLoadedDay(day ?? opened);
+    setShownDay(day);
   }
+  const countOn = useCallback(
+    (rows: readonly Person[]) =>
+      `${peopleAndHires(isHire)(rows)} on ${formatDay(shownDay ?? opened)}`,
+    [shownDay, opened],
+  );
   const linkedFeatures = useLinkedFeatures(query.data?.fields ?? []);
   const effort = useEffortConversions(query.data?.fields);
   const teamColourOf = useTeamColours();
   // Changes to rows, columns, and anything undated are made on today.
-  const changesRows = canEdit && day === undefined;
+  const changesRows = canEdit && shownDay === undefined;
   // Not while another day's people stay on screen as the day's load, since a change is dated
   // against the people shown.
   const changesFrom =
-    day !== undefined &&
+    shownDay !== undefined &&
     canEdit &&
     dates?.changes === true &&
     !query.isPlaceholderData
-      ? day
+      ? shownDay
       : undefined;
   const todays = useTodaysPeople({
-    day,
+    day: shownDay,
     changesFrom,
     people: query.data?.people,
     open,
@@ -467,11 +468,11 @@ export function PeoplePage({
             closeSelected={closeShown}
             linkedColumn={linkedColumn}
             teamColourOf={teamColourOf}
-            day={loadedDay}
+            day={shownDay ?? opened}
             count={countOn}
             dataClasses={access.dataClasses}
             // On a day where nothing can be changed, People is read as approved, as the Org chart is.
-            withDrafts={day === undefined || changesFrom !== undefined}
+            withDrafts={shownDay === undefined || changesFrom !== undefined}
             onOpen={
               onOpen &&
               ((person) => {

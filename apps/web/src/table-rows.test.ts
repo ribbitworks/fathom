@@ -376,6 +376,7 @@ describe("rows keeping their place", () => {
         (some) => applyView(some, columns, shown),
         (r) => r.id,
         added,
+        undefined,
       ),
     );
 
