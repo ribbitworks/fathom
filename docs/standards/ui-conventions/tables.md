@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-05"
 ---
 
 # Tables, Addresses and Search
@@ -111,7 +111,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Drawn by:** A `PageFilter`, pilled by `FilterPill`, both in `apps/web/src/filter-pills.tsx`, given to `RecordGrid` as `pageFilter` in `apps/web/src/record-table.ts`, with its pill drawn by `ViewBar` and its Save view part by `viewParts` in `apps/web/src/table-controls.tsx`; Features' is `customerFilter` in `apps/web/src/customer-filter.ts`.
   - **Example:** On Projects' Customers tab, choose Show all features in Bluefin Harbour Authority's menu.
 - **What the Views menu holds:** Besides the sort, saved views and Clear view, the Views menu may hold choices of which records the table shows beyond its filters, and, while a [table's timeline](dates-timelines-and-boards.md#timelines) shows, Add all to the timeline. A page's modes and switches stay where they are.
-  - **The choice:** It is a ticked item, first in the menu, kept in the address and saved with the view, and is offered while it would change the rows or while it is on.
+  - **The choice:** It is a ticked item, last in the menu, after a divider, kept in the address and saved with the view, and is offered while it would change the rows or while it is on.
   - **Adding records:** A choice that shows records otherwise left out, such as Show retired, says how many it adds, such as Show retired (1). Save view's Includes names it Show.
   - **Keeping only some:** A choice that keeps only the records matching it, such as Over, says how many it keeps, such as Over (4). With two on, the table keeps the records matching either. Save view's Includes names it Only.
   - **Drawn by:** `hiddenUnlessShown` and `keptByChoices` in `apps/web/src/view-choices.ts`, each giving a `ViewChoice` from `apps/web/src/table-controls.tsx` as `RecordGrid`'s `viewChoices` in `apps/web/src/record-table.ts`, shown by `ViewsMenu` as a `MenuToggle` from `apps/web/src/app-menu.tsx`, and named in Save view's Includes by `viewParts`.
