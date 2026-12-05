@@ -7,6 +7,7 @@ import type { Database } from "@fathom/db";
 import {
   type FoundRecord,
   opensWith,
+  type PageRecordKind,
   pageNeeds,
   type PlanColumns,
   planColumnsIn,
@@ -29,7 +30,7 @@ import {
 } from "./page-reads.ts";
 import { readKeyedRecord } from "./record-keys.ts";
 import { createRoleAdministration } from "./role-administration.ts";
-import { type ShownKind, shownRecord, unlessRefused } from "./shown-records.ts";
+import { shownRecord, unlessRefused } from "./shown-records.ts";
 
 // What a link to a record opens, when the reader may see the record, as its page reads it.
 export type Found = Omit<FoundRecord, "result">;
@@ -47,7 +48,7 @@ const among = (records: readonly { id: string }[], id: string) =>
 // How a link finds each kind of record: in the read of the page that shows it.
 export function createRecordFinders(database: Database): Finders {
   const shown =
-    (kind: ShownKind & RecordKeyKind): Finder =>
+    (kind: PageRecordKind): Finder =>
     async (actor, id) =>
       (await shownRecord(database, actor, kind, id)) === undefined
         ? undefined

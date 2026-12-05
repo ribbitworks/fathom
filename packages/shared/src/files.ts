@@ -117,6 +117,12 @@ export type FileRecordKind = (typeof fileRecordKinds)[number];
 export const isFileRecordKind = (kind: string): kind is FileRecordKind =>
   fileRecordKinds.some((one) => one === kind);
 
+// The kinds of record a shared page shows: every kind but a private page's row.
+export type PageRecordKind = Exclude<FileRecordKind, "row">;
+
+export const pageRecordKinds: readonly PageRecordKind[] =
+  fileRecordKinds.filter((kind): kind is PageRecordKind => kind !== "row");
+
 // A record as a page shows it: its files, and, beside its draft, its live files.
 interface ShowingFiles {
   files?: Readonly<Record<string, readonly FileRef[]>> | undefined;

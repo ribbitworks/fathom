@@ -413,6 +413,8 @@ export {
   inMegabytes,
   isFileRecordKind,
   notTakenType,
+  type PageRecordKind,
+  pageRecordKinds,
   pieceFitsType,
   signatureBytes,
   startsAsType,

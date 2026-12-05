@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The one read of a record that holds values, as the page that shows it reads it, so that whatever
-// follows a record, such as a link, shows no more than its page does. Part of the data access layer.
+// The read of records that hold values, one or every one of a kind, as the page that shows them
+// reads them, so that whatever follows a record, such as a link, shows no more than its page does.
+// Part of the data access layer.
 
 import { type Database, privatePages, privateRows } from "@fathom/db";
 import type {
@@ -10,6 +11,7 @@ import type {
   Customer,
   Feature,
   Milestone,
+  PageRecordKind,
   Person,
   PrivateRow,
   Project,
@@ -47,6 +49,11 @@ type ShownReader<Kind extends ShownKind> = (
   id: string,
 ) => Promise<ShownRows[Kind] | undefined>;
 
+type PageReader<Kind extends PageRecordKind> = (
+  database: Database,
+  actor: Actor,
+) => Promise<readonly ShownRows[Kind][]>;
+
 // A page the reader may not open shows them nothing, as a record it leaves out does.
 export async function unlessRefused<Read>(
   read: () => Promise<Read>,
@@ -65,32 +72,65 @@ const withId = <Row extends { id: string }>(
 ): Row | undefined => rows.find((row) => row.id === id);
 
 const inPlan =
-  <Kind extends ShownKind>(
+  <Kind extends PageRecordKind>(
     rowsOf: (plan: PlanRecords) => readonly ShownRows[Kind][],
-  ): ShownReader<Kind> =>
-  async (database, actor, id) =>
-    withId(rowsOf(await seenPlan(database, actor)), id);
+  ): PageReader<Kind> =>
+  async (database, actor) =>
+    rowsOf(await seenPlan(database, actor));
 
 const inStreams =
-  <Kind extends ShownKind>(
+  <Kind extends PageRecordKind>(
     rowsOf: (streams: ReleaseStream[]) => readonly ShownRows[Kind][],
-  ): ShownReader<Kind> =>
-  async (database, actor, id) =>
-    withId(rowsOf((await seenStreams(database, actor)).streams), id);
+  ): PageReader<Kind> =>
+  async (database, actor) =>
+    rowsOf((await seenStreams(database, actor)).streams);
 
 // People's rows hold planned hires beside people.
 const onPeople =
   (hires: boolean) =>
-  async (
-    database: Database,
-    actor: Actor,
-    id: string,
-  ): Promise<Person | undefined> => {
-    const row = withId((await seenPeople(database, actor)).people, id);
-    return row !== undefined && (row.kind === "planned-hire") === hires
-      ? row
-      : undefined;
-  };
+  async (database: Database, actor: Actor): Promise<readonly Person[]> =>
+    (await seenPeople(database, actor)).people.filter(
+      (row) => (row.kind === "planned-hire") === hires,
+    );
+
+// How each kind's rows are read, which the compiler checks names every kind.
+const pageReaders: { [Kind in PageRecordKind]: PageReader<Kind> } = {
+  feature: inPlan((plan) => plan.features),
+  activity: inPlan((plan) => plan.activities),
+  project: inPlan((plan) => plan.projects),
+  proposal: inPlan((plan) => plan.proposals),
+  customer: inPlan((plan) => plan.customers),
+  milestone: inPlan((plan) =>
+    plan.projects.flatMap((project) => project.milestones),
+  ),
+  release: inStreams((streams) => streams.flatMap((stream) => stream.releases)),
+  schedule: inStreams((streams) => streams),
+  person: onPeople(false),
+  hire: onPeople(true),
+};
+
+// The rows of a kind as the reader's page shows them, or none where the reader may not open it.
+const shownRows = async <Kind extends PageRecordKind>(
+  database: Database,
+  actor: Actor,
+  kind: Kind,
+): Promise<readonly ShownRows[Kind][]> =>
+  // The kind is always one of the fixed kinds.
+  // eslint-disable-next-line security/detect-object-injection
+  (await unlessRefused(async () => pageReaders[kind](database, actor))) ?? [];
+
+// The IDs of every record of a kind the reader's page shows, read once.
+export const shownRecords = async (
+  database: Database,
+  actor: Actor,
+  kind: PageRecordKind,
+): Promise<ReadonlySet<string>> =>
+  new Set((await shownRows(database, actor, kind)).map((row) => row.id));
+
+const onPage =
+  <Kind extends PageRecordKind>(kind: Kind): ShownReader<Kind> =>
+  async (database, actor, id) =>
+    withId(await shownRows(database, actor, kind), id);
 
 // A private page's row, found with its page in one query, so the page check alone decides before
 // the page is read, and a row nobody made and one of another's page are answered alike.
@@ -109,20 +149,18 @@ const privateRow: ShownReader<"row"> = async (database, actor, id) =>
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
 
-// How each kind's row is read, which the compiler checks names every kind.
+// How one record of each kind is read: a private page's row with its page alone.
 const shownReaders: { [Kind in ShownKind]: ShownReader<Kind> } = {
-  feature: inPlan((plan) => plan.features),
-  activity: inPlan((plan) => plan.activities),
-  project: inPlan((plan) => plan.projects),
-  proposal: inPlan((plan) => plan.proposals),
-  customer: inPlan((plan) => plan.customers),
-  milestone: inPlan((plan) =>
-    plan.projects.flatMap((project) => project.milestones),
-  ),
-  release: inStreams((streams) => streams.flatMap((stream) => stream.releases)),
-  schedule: inStreams((streams) => streams),
-  person: onPeople(false),
-  hire: onPeople(true),
+  feature: onPage("feature"),
+  activity: onPage("activity"),
+  project: onPage("project"),
+  proposal: onPage("proposal"),
+  customer: onPage("customer"),
+  milestone: onPage("milestone"),
+  release: onPage("release"),
+  schedule: onPage("schedule"),
+  person: onPage("person"),
+  hire: onPage("hire"),
   row: privateRow,
 };
 
