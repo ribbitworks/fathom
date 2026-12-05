@@ -73,7 +73,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Frozen columns:** Hiding a frozen column leaves one fewer frozen.
   - **What leaves it out:** An export, and so the question before exporting Personal or Confidential data. The empty row skips it, but still names a required one it needs, such as Site needed. A new record's form shows every column.
   - **Shared views:** Hidden columns reveal no value, so they don't decide who sees a shared view.
-  - **Drawn by:** The column menu in `apps/web/src/column-header.tsx`, with the view's hidden columns kept by `withHidden` in `apps/web/src/table-view.ts` and listed by `ViewsMenu` in `apps/web/src/table-controls.tsx`.
+  - **Drawn by:** The column menu in `apps/web/src/column-header.tsx`, with the view's hidden columns kept by `withHidden` in `apps/web/src/table-view.ts` and listed by `ViewsMenu` in `apps/web/src/views-menu.tsx`.
   - **Example:** On People, select Hide column in the Site column's menu, then Site under Hidden in the Views menu.
 - **Columns hidden at first:** A table may start a column hidden, such as the Key column. Showing one is kept in the view and saved with it, as hiding a column is.
   - **Drawn by:** A column's `hiddenAtFirst`. `apps/web/src/table-view.ts` keeps the view's shown columns, and the server sends and keeps them as `shown` in `packages/shared/src/views.ts`.
@@ -98,23 +98,23 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **The pill:** Every filter's pill names its column, a colon, then what it filters by, in the filter's own words for empty values, such as Onboarding: contains “plan” or Empty, and Start: from Mar 1, 2024 or No date.
   - **Not empty's pill:** Not empty shows every row with a value, whatever else the filter holds, so its pill names it alone, such as Onboarding: Not empty.
   - **Checkbox columns:** A checkbox column is never empty, so it offers none.
-  - **Drawn by:** `FilterForm` in `apps/web/src/table-controls.tsx` and `describeFilter` in `apps/web/src/filter-words.tsx`, with the match in `apps/web/src/table-rows.ts` and the filter's `notEmpty` in `packages/shared/src/views.ts`.
+  - **Drawn by:** `FilterForm` in `apps/web/src/table-filters.tsx` and `describeFilter` in `apps/web/src/filter-words.tsx`, with the match in `apps/web/src/table-rows.ts` and the filter's `notEmpty` in `packages/shared/src/views.ts`.
   - **Example:** On People, tick Not empty in the Onboarding column's filter.
 - **Filtering across a table:** A filter that is no one column's, such as a feature in any month of a grid of months, has a button of its own after the search field, named for what it filters by, such as Allocations on Capacity's Allocations.
   - **Opening:** it opens the same filter as a column's, beside the button, and focus goes back to the button when it closes.
   - **While it filters:** the button is marked with a dot, as the Draft menu is, and its pill names it as a column's does, such as Allocated to: Offline Sync.
   - **Kept:** the view, the address and saved views keep it as they keep a column's filter.
-  - **Drawn by:** a table's `barFilters` in `apps/web/src/record-table.ts`, each a `BarFilter`, drawn by `BarFilterButton` in `apps/web/src/table-controls.tsx` with `FilterPopover`, and filtering the rows with the draft filter through `filtersBesideColumns` in `apps/web/src/table-view.ts`.
+  - **Drawn by:** a table's `barFilters` in `apps/web/src/record-table.ts`, each a `BarFilter`, drawn by `BarFilterButton` in `apps/web/src/table-filters.tsx` with `FilterPopover`, and filtering the rows with the draft filter through `filtersBesideColumns` in `apps/web/src/table-view.ts`.
   - **Example:** on Capacity's Allocations, select Allocations, then Offline Sync.
 - **A page's own filter:** A filter no one column can say, since column filters are joined by and, is the page's own, such as Features' filter to one customer's features. It is kept in the view, and in the address under its own name, as a page's choices are. Its pill names what it keeps, such as For Bluefin Harbour Authority, before the column filters' pills, which narrow it further. Its × takes it away, and so does Clear all. The count above the table reads as shown of all, as for any filter, or, on a month grid, as that month's shown of all, and Save view names it under Filter.
   - **When to use one:** A page filter reads several columns at once, joined by or, and has its own name in the address and its own words on its pill. A filter of one value no column shows, such as the Draft menu's filter on drafts, is a filter-only column instead, kept with the column filters and pilled as one, its column's name, a colon, then its choices.
-  - **Drawn by:** A `PageFilter`, pilled by `FilterPill`, both in `apps/web/src/filter-pills.tsx`, given to `RecordGrid` as `pageFilter` in `apps/web/src/record-table.ts`, with its pill drawn by `ViewBar` and its Save view part by `viewParts` in `apps/web/src/table-controls.tsx`; Features' is `customerFilter` in `apps/web/src/customer-filter.ts`.
+  - **Drawn by:** A `PageFilter`, pilled by `FilterPill`, both in `apps/web/src/filter-pills.tsx`, given to `RecordGrid` as `pageFilter` in `apps/web/src/record-table.ts`, with its pill drawn by `ViewBar` in `apps/web/src/table-controls.tsx` and its Save view part by `viewParts` in `apps/web/src/views-menu.tsx`; Features' is `customerFilter` in `apps/web/src/customer-filter.ts`.
   - **Example:** On Projects' Customers tab, choose Show all features in Bluefin Harbour Authority's menu.
 - **What the Views menu holds:** Besides the sort, saved views and Clear view, the Views menu may hold choices of which records the table shows beyond its filters, and, while a [table's timeline](dates-timelines-and-boards.md#timelines) shows, Add all to the timeline. A page's modes and switches stay where they are.
   - **The choice:** It is a ticked item, last in the menu, after a divider, kept in the address and saved with the view, and is offered while it would change the rows or while it is on.
   - **Adding records:** A choice that shows records otherwise left out, such as Show retired, says how many it adds, such as Show retired (1). Save view's Includes names it Show.
   - **Keeping only some:** A choice that keeps only the records matching it, such as Over, says how many it keeps, such as Over (4). With two on, the table keeps the records matching either. Save view's Includes names it Only.
-  - **Drawn by:** `hiddenUnlessShown` and `keptByChoices` in `apps/web/src/view-choices.ts`, each giving a `ViewChoice` from `apps/web/src/table-controls.tsx` as `RecordGrid`'s `viewChoices` in `apps/web/src/record-table.ts`, shown by `ViewsMenu` as a `MenuToggle` from `apps/web/src/app-menu.tsx`, and named in Save view's Includes by `viewParts`.
+  - **Drawn by:** `hiddenUnlessShown` and `keptByChoices` in `apps/web/src/view-choices.ts`, each giving a `ViewChoice` from `apps/web/src/views-menu.tsx` as `RecordGrid`'s `viewChoices` in `apps/web/src/record-table.ts`, shown by `ViewsMenu` as a `MenuToggle` from `apps/web/src/app-menu.tsx`, and named in Save view's Includes by `viewParts`.
   - **Example:** Show retired (1) in the Views menu on Releases, once Patches' retirement is approved; Over and Under on Capacity's Allocations.
 - **Saved views on every page:** Every page with saved views gets them from one hook, so no page has its own. The hook reads the table's views; saves, renames, updates, shares and deletes them; and draws the Save view and Rename view dialogs.
   - **What a view keeps:** The search, filters, sort, groupings, metrics and column choices.
@@ -134,7 +134,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
     - **Clear view and history:** Clear view makes the default the last view. A last view isn't a draft and has no history.
     - **Keeping it:** A filter, sort, breakdown, sum or grouping on a column the table no longer has is left out of it, so the rest is still kept. A drafted column the person sees, their own or one published for approval, is kept.
     - **Reading it:** Reading it leaves out what the role can no longer see, as a saved view does.
-  - **Drawn by:** `useSavedViews` in `apps/web/src/saved-views.tsx`, keeping the last view through `useLastView` in `apps/web/src/last-views.ts`. The views are in `ViewsMenu` in `apps/web/src/table-controls.tsx`, and the naming dialog is `ViewDialog` in `apps/web/src/view-dialog.tsx`.
+  - **Drawn by:** `useSavedViews` in `apps/web/src/saved-views.tsx`, keeping the last view through `useLastView` in `apps/web/src/last-views.ts`. The views are in `ViewsMenu` in `apps/web/src/views-menu.tsx`, and the naming dialog is `ViewDialog` in `apps/web/src/view-dialog.tsx`.
     - **The address a page opens on:** `apps/web/src/last-views.ts` also gives `lastViewAddress`, the address a page opens on, given to `RecordGrid` as `saved`, or straight to `ViewsMenu` on the Org chart, which has no table, and `opensLastView`, which says when, with `menuChoice` carried by the menu's links.
   - **Example:** On Releases, type Patches in the search box and choose Save view… in the Views menu.
 - **Group by starts with none:** Every table, and every view showing the same records another way, such as a board, opens with its rows in one list, unless [the last view](#tables) groups them. A board keeps a grouping chosen in its table where both offer it.
@@ -230,5 +230,5 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **The Key column:** The search leaves out the Key column, since its numbers would match inside other words; a whole key typed finds its record.
   - **The Org chart's finder:** It takes the same Cmd+F or Ctrl+F, and Esc clears it.
   - **Drop-down lists:** Typing in any drop-down list, such as the Org chart's finder, finds options the same way.
-  - **Drawn by:** `TableSearch` in `apps/web/src/table-controls.tsx`. In a drop-down list, it is the `byWords` filter every `Select` takes from `apps/web/src/theme.ts`; any other searchable Mantine list, such as `MultiSelect` or `Autocomplete`, needs it too.
+  - **Drawn by:** `TableSearch` in `apps/web/src/table-search.tsx`. In a drop-down list, it is the `byWords` filter every `Select` takes from `apps/web/src/theme.ts`; any other searchable Mantine list, such as `MultiSelect` or `Autocomplete`, needs it too.
   - **Example:** Type offline in the search field on Features.

@@ -6,7 +6,7 @@
 import { leftBy, type Person, type Show } from "@fathom/shared";
 import { useMemo } from "react";
 import { livePeople, peopleAsShown } from "./people-live.ts";
-import type { ViewChoice } from "./table-controls.tsx";
+import type { ViewChoice } from "./views-menu.tsx";
 import { emptyView, type View } from "./table-view.ts";
 import {
   hiddenUnlessShown,

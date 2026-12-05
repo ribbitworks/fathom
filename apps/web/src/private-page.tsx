@@ -58,7 +58,7 @@ import { TableTips } from "./table-tips.tsx";
 import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
 import { today } from "./today.ts";
 import type { View } from "./table-view.ts";
-import type { ChangeView } from "./table-controls.tsx";
+import type { ChangeView } from "./table-view-changes.ts";
 
 // The table, its columns as fields, and their order, from the page's columns and the lists.
 const tableOf = (

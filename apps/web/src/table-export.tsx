@@ -21,7 +21,7 @@ import {
 import { notifyFailure } from "./notices.tsx";
 import { useExportingPerson, useOfferedExport } from "./page-export.tsx";
 import type { GridRecord, RecordTable } from "./record-table.ts";
-import type { SavedViews } from "./table-controls.tsx";
+import type { SavedViews } from "./views-menu.tsx";
 import type { Show } from "@fathom/shared";
 import { today } from "./today.ts";
 

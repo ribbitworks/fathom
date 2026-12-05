@@ -25,11 +25,7 @@ import { notifySuccess } from "./notices.tsx";
 import { useRemovalQuestion } from "./removal-question.tsx";
 import { useSaving } from "./saving.ts";
 import { useSteady } from "./steady.ts";
-import {
-  type SavedViews,
-  type ViewPart,
-  viewScopes,
-} from "./table-controls.tsx";
+import { type SavedViews, type ViewPart, viewScopes } from "./views-menu.tsx";
 import { savedFor, type View } from "./table-view.ts";
 import {
   type NamedView,

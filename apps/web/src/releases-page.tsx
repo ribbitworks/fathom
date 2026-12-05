@@ -76,7 +76,7 @@ import { focusRecordCell } from "./grid-row.tsx";
 import { useNarrow } from "./side-panel.tsx";
 import { unpublishedQuery } from "./unpublished.tsx";
 import { today } from "./today.ts";
-import type { ChangeView } from "./table-controls.tsx";
+import type { ChangeView } from "./table-view-changes.ts";
 import { useSavedViews } from "./saved-views.tsx";
 import type { View } from "./table-view.ts";
 import {

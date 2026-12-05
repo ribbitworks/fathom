@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Fathom: Visual Design
@@ -236,7 +236,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **Tables taking added columns:** `inGroupsThenAdded` and `valuedRequest` in `plan-table.tsx`, a table's own columns then those added to it, shared by every table of the plan's pages, Projects' in `project-grids.tsx`, each drawn with its columns' dialog by `PlanGrid` in `plan-grid.tsx`.
 - **Adding and changing a column:** `ColumnModal` in `column-editing.tsx`, with what the table's columns may be, and how they're saved, as a `ColumnPlace` from `column-places.ts`, or from `private-columns.ts` for a private page.
 - **Added columns in a dialog:** `useAddedFields` in `added-fields.tsx`, a record's values in the columns added to its table, under Columns, with their checks and changes, as the milestone dialog asks for them, with `DialogForm` in `dialog-form.tsx` for the form, whose buttons stay in view while its fields scroll.
-- **Search, views, and the bar above a table:** `TableSearch`, `ViewBar`, and `ViewsMenu` in `table-controls.tsx`, with a page's saved views, on a table or not, such as the Org chart's, from `useSavedViews` in `saved-views.tsx`.
+- **Search, views, and the bar above a table:** `TableSearch` in `table-search.tsx`, `ViewBar` in `table-controls.tsx`, and `ViewsMenu` in `views-menu.tsx`, with a page's saved views, on a table or not, such as the Org chart's, from `useSavedViews` in `saved-views.tsx`.
 - **Side panels:** `WithSidePanel` and `SidePanelFrame` in `side-panel.tsx`, the frame holding a panel's heading, with its marks beside it, its subtitle and its actions. A record's details panel is `RecordPanel` in `record-details.tsx`, on that frame, with its ⋯ menu from `usePanelMenu` in `panel-menu.tsx`, which a draft's details, `DraftPanel` in `drafts-panel.tsx`, use too. Every ⋯ menu in a side panel, `RecordMenu`'s and a list's drafts' included, is drawn by `PanelMoreMenu` there.
 - **Shown on hover or focus, one at a time:** `followLastInput` in `last-input.ts` marks the page with `data-pointing` while the pointer, not the keyboard, was used last, so such a control follows whichever the person uses, as a details panel's pencils do inside `pencilsArea` from `side-panel.tsx`.
 - **Choosing a record's colour:** `ColourMenu` in `colour-menu.tsx`, the palette and a way back to none, or to the team's for a record that takes its team's, saved at once with Undo in its notification, and `ColourRow`, the Colour row of a record's details, for reporting teams, feature teams, features and activities.
@@ -279,8 +279,8 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **Added columns in a dialog:** `useAddedFields` in `added-fields.tsx`, with `DialogForm` in `dialog-form.tsx` for the form.
 - **Asking before a removal or a discard:** `useRemovalQuestion` in `removal-question.tsx`, with the button that keeps, such as Cancel or Keep adding, and the change's red button, as a private page's Remove page… and Remove column…, an unusable view's delete and every discard question, through `useDiscardQuestion` in `discard-question.tsx`, ask.
 - **A page's ⋯:** `PageMenu` in `page-menu.tsx`, on the side panels' `PanelMoreMenu`, given to `PageHeader`'s `action`, with Copy link and Copy key from `CopyItems` in `record-key.tsx`, which the key under a title offers too.
-- **A column's filter:** `FilterPopover` in `table-controls.tsx`.
-- **A filter across a table, from the bar above it:** a table's `barFilters`, each drawn by `BarFilterButton` in `table-controls.tsx` with `FilterPopover`, and filtering the rows beside the draft filter through `filtersBesideColumns` in `table-view.ts`.
+- **A column's filter:** `FilterPopover` in `table-filters.tsx`.
+- **A filter across a table, from the bar above it:** a table's `barFilters`, each drawn by `BarFilterButton` in `table-filters.tsx` with `FilterPopover`, and filtering the rows beside the draft filter through `filtersBesideColumns` in `table-view.ts`.
 - **Icons and colour swatches:** `Icon` in `icons.tsx` and `Swatch` in `colour-swatch.tsx`.
 
 ## Planned

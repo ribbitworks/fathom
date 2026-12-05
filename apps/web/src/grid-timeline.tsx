@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A table's timeline of dates in the shared table: whether the table offers one, Add to timeline in
-// a row's menu with its notification, Add all, and the timeline drawn in place of the table, a row
-// taken off from its menu and put back with Cmd+Z or Ctrl+Z.
+// A table's timeline of dates, drawn in place of the shared table.
 
 import { timelineLimit } from "@fathom/shared";
 import { Anchor, Menu } from "@mantine/core";
@@ -32,7 +30,7 @@ import type {
 } from "./record-table.ts";
 import { isUndo } from "./saving.ts";
 import { useSteady } from "./steady.ts";
-import type { ChangeView } from "./table-controls.tsx";
+import type { ChangeView } from "./table-view-changes.ts";
 import {
   type RemovedRow,
   type RowRefs,

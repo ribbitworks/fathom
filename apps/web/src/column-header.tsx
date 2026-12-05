@@ -35,10 +35,10 @@ import { AllTick } from "./row-ticks.tsx";
 import { DraftedItem, LiveLine } from "./status-mark.tsx";
 import {
   ColumnViewItems,
-  FilterPopover,
   HeaderMarks,
   headerState,
 } from "./table-controls.tsx";
+import { FilterPopover } from "./table-filters.tsx";
 import { type View, orderAfterMove, withHidden } from "./table-view.ts";
 
 const headerId = (column: { key: string }) => `${column.key}-heading`;

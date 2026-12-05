@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The search field above a history page, kept in the page address like a table's, so Back undoes a
-// search. Esc, once the field is empty, leaves it. A spinner beside it shows a search being read.
+// The search field above a history page.
 
 import { Group, Loader } from "@mantine/core";
-import { TableSearch } from "./table-controls.tsx";
+import { TableSearch } from "./table-search.tsx";
 
 export function HistorySearch({
   label,
