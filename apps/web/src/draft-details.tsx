@@ -29,6 +29,7 @@ import { type DetailKey } from "./people-rows.ts";
 import { linkablePeople } from "./linkable-records.ts";
 import { newPersonId, teamsTakenOn } from "./hire-fill.ts";
 import { today } from "./today.ts";
+import { formatDay } from "./day-formats.ts";
 
 export interface DraftField {
   // The field's key, as the draft names it: a detail's name or a column's identifier.
@@ -69,6 +70,39 @@ function reportingValues(
     default:
       return undefined;
   }
+}
+
+// A change to a person's coming manager in words, such as Reports to on Mar 1, 2027: Lena Fischer
+// to Ana Ruiz, each side the manager coming then, or today's manager when none is.
+function comingField(
+  person: Person,
+  live: PersonDraft["live"],
+  people: readonly Person[] | undefined,
+): DraftField {
+  const nameOf = (id: string | null | undefined) =>
+    id == null
+      ? "No manager"
+      : (people?.find((one) => one.id === id)?.preferredName ?? notShown);
+  const current = person.manager?.id;
+  const before = nameOf(
+    typeof live.comingFrom === "string" ? live.comingManagerId : current,
+  );
+  const after = nameOf(
+    person.comingFrom === undefined ? current : person.comingManager?.id,
+  );
+  // One side always has a day, since the draft changes when a manager comes.
+  const day = (person.comingFrom ?? live.comingFrom) as string;
+  return {
+    key: "comingManagerId",
+    field: { field: "comingManagerId", oldValue: before, newValue: after },
+    phrase: [
+      { strong: `Reports to on ${formatDay(day)}` },
+      ": ",
+      { value: before },
+      " to ",
+      { value: after },
+    ],
+  };
 }
 
 // The feature teams a fill has its person join and lead once approved, by name, judged from the
@@ -145,6 +179,11 @@ export function personDraftFields(
         },
         ...takenOnFields(person, people),
       ];
+    }
+    // A change to the coming manager is one line, named by its day.
+    if (key === "comingFrom") return [];
+    if (key === "comingManagerId") {
+      return [comingField(person, draft.live, people)];
     }
     const reporting = reportingValues(key, person, draft.live, people);
     if (reporting !== undefined) {

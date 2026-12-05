@@ -245,6 +245,25 @@ export function shownReporting(
             : {}),
         }
       : {}),
+    ...comingShown(person, everyone),
+  };
+}
+
+// A person's coming manager, and the day they come, to a reader sent them.
+function comingShown(
+  person: Recorded,
+  everyone: ReadonlyMap<string, Recorded | undefined>,
+) {
+  const from = text(person.comingFrom);
+  if (from === null) return {};
+  const id = text(person.comingManagerId);
+  const manager = id === null ? undefined : everyone.get(id);
+  return {
+    comingManager:
+      id === null || manager === undefined
+        ? null
+        : { id, preferredName: String(manager.preferredName) },
+    comingFrom: from,
   };
 }
 

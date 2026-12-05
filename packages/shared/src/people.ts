@@ -142,6 +142,8 @@ export const personDraftSchema = z.object({
     endDate: day.nullable().optional(),
     managerId: z.string().nullable().optional(),
     managerFrom: day.nullable().optional(),
+    comingManagerId: z.string().nullable().optional(),
+    comingFrom: day.nullable().optional(),
     teamName: z.string().nullable().optional(),
     isManager: z.boolean().optional(),
     stateId: z.string().optional(),
@@ -219,6 +221,13 @@ export const personSchema = z.object({
   managerFrom: day.nullable().optional(),
   // Set, for users who see Personal details, when the manager's end date has passed.
   managerLeft: z.boolean().optional(),
+  // On today, for users who see future reorganizations, the first line planned for a later day: the
+  // manager the person is to report to, null for none, from that day.
+  comingManager: z
+    .object({ id: z.string(), preferredName: z.string() })
+    .nullable()
+    .optional(),
+  comingFrom: day.optional(),
   // The name of the manager's team, the team the person is on; null while it has none, when it is
   // shown by its manager's name.
   team: z.string().nullable().optional(),

@@ -50,7 +50,11 @@ import { readTeamsOfMembers } from "./feature-team-reads.ts";
 import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { draftedLineOn, readLines, shownReporting, text } from "./reporting.ts";
-import { withoutPlans } from "./planned-lines.ts";
+import {
+  plannedAsComing,
+  withComingLine,
+  withoutPlans,
+} from "./planned-lines.ts";
 import { type ColumnInfo, valueField } from "./values.ts";
 import {
   personFields,
@@ -166,21 +170,53 @@ async function draftsOn(
   );
 }
 
-// A line's manager and day are one change: on another day, the one the stored draft doesn't name is
-// worked out for the day, and is credited to whoever changed the other.
+// A line's manager and day are one change, and so are its coming manager and day today: a field the
+// stored draft doesn't name, worked out for the day shown, is credited to whoever changed the line.
+const lineKeys = ["managerId", "managerFrom", "comingManagerId", "comingFrom"];
+
 function withLineEditors(maker: Maker | undefined): Maker | undefined {
   if (maker === undefined) return undefined;
   const editors = new Map(maker.fieldEditors);
-  const [first, second] = ["managerId", "managerFrom"].map((field) =>
-    editors.get(field),
-  );
-  if (first === undefined && second !== undefined) {
-    editors.set("managerId", second);
-  }
-  if (second === undefined && first !== undefined) {
-    editors.set("managerFrom", first);
+  const editor = lineKeys.find((field) => editors.has(field));
+  if (editor === undefined) return maker;
+  for (const field of lineKeys) {
+    // The editor is one of the fields held, just found.
+    if (!editors.has(field)) {
+      editors.set(field, editors.get(editor) as string | null);
+    }
   }
   return { ...maker, fieldEditors: editors };
+}
+
+// People and their drafts as today shows them to a reader who sees future reorganizations: each
+// person with their coming manager, and a change of manager planned for a later day as a change to it.
+async function withComingLines(
+  reader: Transaction,
+  live: ReadonlyMap<string, Recorded>,
+  drafts: ReadonlyMap<string, Draft>,
+  today: string,
+): Promise<{ live: Map<string, Recorded>; drafts: Map<string, Draft> }> {
+  const lines = await readLines(reader);
+  const linesOf = (id: string) => lines.get(id) ?? [];
+  return {
+    live: new Map(
+      [...live].map(([id, person]) => [
+        id,
+        withComingLine(person, linesOf(id), today),
+      ]),
+    ),
+    drafts: new Map(
+      [...drafts].map(([id, draft]): [string, Draft] => {
+        const person = live.get(id);
+        return [
+          id,
+          person === undefined
+            ? draft
+            : plannedAsComing(draft, person, linesOf(id), today),
+        ];
+      }),
+    ),
+  };
 }
 
 // Each hiring state's meaning, and the first state offered for each meaning a person can have, so
@@ -218,6 +254,9 @@ async function readPeopleIn(
     dataClasses: allColumns.dataClasses,
   };
   const seesPersonal = seesEmployment(access);
+  // Today shows each person's coming manager to those who see future reorganizations.
+  const comingShown =
+    on === undefined && seesField(access, "futureReorganizations");
   const columns = allColumns.filter((column) =>
     seesColumn(actor.permissions, column),
   );
@@ -234,19 +273,29 @@ async function readPeopleIn(
     ...(seesSensitivity(actor, allColumns.stateTier) ? ["stateId"] : []),
     "teamName",
     "isManager",
+    ...(comingShown ? ["comingManagerId", "comingFrom"] : []),
     ...personalDetailFields.filter((field) =>
       seesSensitivity(actor, tierOf(field)),
     ),
     ...columns.map(({ id }) => valueField(id)),
   ]);
   const withDrafts = on === undefined || changesLinesOn(actor, on, today);
-  const liveRead = await readLive(database, allColumns, { asOf: day });
+  const read = await readLive(database, allColumns, { asOf: day });
   const draftsAll = withDrafts
     ? await readPersonDrafts(database, undefined, actor.user.id)
     : new Map<string, Draft>();
-  const draftsRead = seesField(access, "futureReorganizations")
-    ? draftsAll
-    : withoutPlans(draftsAll, (id) => text(liveRead.get(id)?.startDate), today);
+  const { live: liveRead, drafts: draftsRead } = comingShown
+    ? await withComingLines(database, read, draftsAll, today)
+    : {
+        live: read,
+        drafts: seesField(access, "futureReorganizations")
+          ? draftsAll
+          : withoutPlans(
+              draftsAll,
+              (id) => text(read.get(id)?.startDate),
+              today,
+            ),
+      };
   const records = await readRecordsShown(
     database,
     { ...actor, dataClasses: access.dataClasses },

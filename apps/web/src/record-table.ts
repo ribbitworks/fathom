@@ -241,6 +241,13 @@ export interface Column<
   chooseWords?: string;
   // A warning about a record's value, its dot before the value and its words after it.
   status?: (record: Rec) => { words: string; spoken?: string } | undefined;
+  // The value before a record's draft, in words, for a draft's tip, where the draft changes what
+  // the column shows besides its value, such as a person's coming manager.
+  liveWords?: (record: Rec) => string | undefined;
+  // The most characters the column's cells start wide enough for, past every other column's, for
+  // one whose cells hold a fact after the value that is cut short no other way, such as when a
+  // coming manager comes.
+  widestChars?: number;
   // For a table with several kinds of record: whether a kind has the column, which is otherwise
   // empty and read only on its rows, and whether it needs a value there. Every kind has it, and
   // needs a value when the column is required, unless told otherwise.

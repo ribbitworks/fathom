@@ -575,10 +575,11 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                             cellDraft !== undefined &&
                             wholeCellDraft(cellDraft, column) !== undefined
                             ? wasWords(
-                                shown(
-                                  liveColumn(column),
-                                  liveOf(cellDraft, column),
-                                ),
+                                column.liveWords?.(row.record as Rec) ??
+                                  shown(
+                                    liveColumn(column),
+                                    liveOf(cellDraft, column),
+                                  ),
                               )
                             : undefined
                           : renamedWas(column, value, renamings, renamed)

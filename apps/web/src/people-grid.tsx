@@ -34,6 +34,13 @@ import {
   factBoxChars,
   leftWarning,
 } from "./status-mark.tsx";
+import {
+  ComingManager,
+  comingChars,
+  comingKeys,
+  comingWidestChars,
+  liveWithComing,
+} from "./coming-manager.tsx";
 import { canFill } from "./hire-fill.ts";
 import { noDrafts } from "./drafts.ts";
 import { choice, offered } from "./lists.ts";
@@ -249,9 +256,21 @@ function makeReportingColumns(
   return [
     {
       ...manager,
+      // A draft changing only the coming manager leaves today's as it is.
+      live: (draft, person) =>
+        chosen(
+          draft.changed.includes("managerId") || person === undefined
+            ? draft.live.managerId
+            : person.manager?.id,
+        ),
+      changesWith: ["managerId", ...comingKeys],
       // Gone by today while someone still reports to them, for readers who may see when people leave.
       status: (person) =>
         person.managerLeft === true ? leftWarning : undefined,
+      facts: (person) => <ComingManager person={person} />,
+      trailingChars: comingChars(people),
+      widestChars: comingWidestChars,
+      liveWords: (person) => liveWithComing(person, people),
     },
     {
       ...manager,
