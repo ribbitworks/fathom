@@ -46,6 +46,9 @@ export const accessActionSchema = z.enum([
   // Someone exported a table holding Personal or Confidential data, naming the table and its
   // classified columns.
   "data-exported",
+  // Someone opened a file from a Personal or Confidential column on a person, naming the person to
+  // readers who may see people. Recorded at most once a day for each reader and person.
+  "file-opened",
 ]);
 
 export type AccessAction = z.infer<typeof accessActionSchema>;

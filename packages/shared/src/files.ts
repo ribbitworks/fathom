@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The rules for files a Files column holds: their limits, the types allowed, how a file's first bytes
-// must match its type, and how a name is tidied.
+// must match its type, how a name is tidied, and the words an upload is refused with.
 
 import { z } from "zod";
 import { plainTextOf } from "./text.ts";
@@ -16,11 +16,19 @@ export const fileLimits = {
   partBytes: 262_144,
   // The room every file shares unless whoever runs Fathom sets another, in gigabytes.
   storageGigabytes: 5,
+  // What one user may upload in a day, and how many uploads and downloads they may have under way.
+  bytesPerDay: 524_288_000,
+  filesPerDay: 500,
+  atOnce: 10,
 } as const;
 
 export const bytesInMegabyte = 1_048_576;
 
 export const bytesInGigabyte = 1024 * bytesInMegabyte;
+
+// An amount of bytes in whole MB, as Fathom names sizes.
+export const inMegabytes = (bytes: number): string =>
+  `${String(Math.round(bytes / bytesInMegabyte))} MB`;
 
 // The byte no text Fathom takes holds.
 const nullByte = 0;
@@ -87,6 +95,23 @@ export const fileRefSchema = z.object({
 
 export type FileRef = z.infer<typeof fileRefSchema>;
 
+// A record as a page shows it: its files, and, beside its draft, its live files.
+interface ShowingFiles {
+  files?: Readonly<Record<string, readonly FileRef[]>> | undefined;
+  draft?: { live?: ShowingFiles | undefined } | undefined;
+}
+
+// The file a record's row shows in a column, in its values or its live values beside a draft, the
+// only two places a page names one, or undefined where it shows no such file there.
+export const fileShown = (
+  row: ShowingFiles,
+  columnId: string,
+  fileId: string,
+): FileRef | undefined =>
+  [row.files, row.draft?.live?.files]
+    .flatMap((held) => new Map(Object.entries(held ?? {})).get(columnId) ?? [])
+    .find(({ id }) => id === fileId);
+
 // The most first bytes any type's signature reads.
 export const signatureBytes = Math.max(
   ...typeEntries.flatMap(([, { signature }]) =>
@@ -140,3 +165,35 @@ export function tidyName(name: string): string | undefined {
   const tidied = plainTextOf(name.slice(folders + 1)).trim();
   return tidied === "" ? undefined : tidied;
 }
+
+// The words an upload to a column is refused with when the file it names isn't one a Files column
+// takes, or the name, type and size it is kept with, given its name and size as sent, if any.
+export function checkedUpload(
+  called: string,
+  sentName: string | undefined,
+  size: number | undefined,
+): { name: string; type: FileType; size: number } | { refusal: string } {
+  const name = sentName === undefined ? undefined : tidyName(sentName);
+  if (name === undefined) {
+    return { refusal: `Choose a file with a name for ${called}` };
+  }
+  if (name.length > fileLimits.nameLength) {
+    return { refusal: `Choose a file with a shorter name for ${called}` };
+  }
+  const type = typeOfName(name);
+  if (type === undefined) return { refusal: notTakenType(called, name) };
+  if (size === undefined || size === 0) {
+    return {
+      refusal: `Choose a file with something in it for ${called}, not ${name}`,
+    };
+  }
+  if (size > fileLimits.bytes) {
+    return {
+      refusal: `Choose a file up to ${inMegabytes(fileLimits.bytes)} for ${called}, not ${name}`,
+    };
+  }
+  return { name, type, size };
+}
+
+export const notTakenType = (called: string, name: string) =>
+  `Choose an image, PDF or document for ${called}, not ${name}`;

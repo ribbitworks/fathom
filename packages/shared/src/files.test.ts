@@ -1,17 +1,21 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Unit tests for the rules files follow: the type a name gives, a file's first bytes against its
-// type, and tidying a name.
+// type, tidying a name, the words an upload is refused with, and finding the file a record's row
+// shows.
 
 import { describe, expect, it } from "vitest";
 import {
+  checkedUpload,
+  fileLimits,
+  fileRefSchema,
+  fileShown,
   type FileType,
   pieceFitsType,
   signatureBytes,
   startsAsType,
   tidyName,
   typeOfName,
-  fileRefSchema,
 } from "./files.ts";
 
 const bytesOf = (...parts: (string | number[])[]): Uint8Array =>
@@ -141,5 +145,86 @@ describe("a file as a value names it", () => {
     ["no bytes", { size: 0 }],
   ])("refuses %s", (_case, change) => {
     expect(fileRefSchema.safeParse({ ...file, ...change }).success).toBe(false);
+  });
+});
+
+describe("the file a row shows", () => {
+  const file = (id: string) => ({
+    id,
+    name: "Fictional Survey.pdf",
+    type: "pdf" as const,
+    size: 1024,
+  });
+  const drafted = file("0b4c1f2e-7d1a-4e3b-9c5d-6f7a8b9c0d1e");
+  const live = file("1c5d2a3f-8e2b-4f4c-8d6e-7a8b9c0d1e2f");
+  const row = {
+    files: { c1: [drafted] },
+    draft: { live: { files: { c1: [live] } } },
+  };
+
+  it.each([
+    ["in its values", "c1", drafted.id, drafted],
+    ["in its live values beside a draft", "c1", live.id, live],
+    ["in another column", "c2", drafted.id, undefined],
+    ["unknown", "c1", "2d6e3b4a-9f3c-4a5d-8e7f-8b9c0d1e2f3a", undefined],
+  ])("finds a file %s", (_case, columnId, fileId, found) => {
+    expect(fileShown(row, columnId, fileId)).toEqual(found);
+  });
+
+  it("finds nothing in a row with no files", () => {
+    expect(fileShown({}, "c1", drafted.id)).toBeUndefined();
+  });
+});
+
+describe("checking an upload", () => {
+  const called = "Fictional Attachments";
+
+  it.each([
+    ["no name", undefined, 9, `Choose a file with a name for ${called}`],
+    [
+      "a name empty once tidied",
+      "folder/\u202e ",
+      9,
+      `Choose a file with a name for ${called}`,
+    ],
+    [
+      "a name over 200 characters",
+      `${"f".repeat(197)}.pdf`,
+      9,
+      `Choose a file with a shorter name for ${called}`,
+    ],
+    [
+      "an ending not allowed",
+      "tool.exe",
+      9,
+      `Choose an image, PDF or document for ${called}, not tool.exe`,
+    ],
+    [
+      "no declared size",
+      "notes.pdf",
+      undefined,
+      `Choose a file with something in it for ${called}, not notes.pdf`,
+    ],
+    [
+      "an empty file",
+      "notes.txt",
+      0,
+      `Choose a file with something in it for ${called}, not notes.txt`,
+    ],
+    [
+      "a file over 10 MB",
+      "site-survey.pdf",
+      fileLimits.bytes + 1,
+      `Choose a file up to 10 MB for ${called}, not site-survey.pdf`,
+    ],
+  ])("refuses %s", (_case, name, size, refusal) => {
+    expect(checkedUpload(called, name, size)).toEqual({ refusal });
+  });
+
+  it("keeps a tidied name of up to 200 characters, and the type its ending gives, up to 10 MB", () => {
+    const longest = `${"f".repeat(196)}.pdf`;
+    expect(
+      checkedUpload(called, `folder/${longest}`, fileLimits.bytes),
+    ).toEqual({ name: longest, type: "pdf", size: fileLimits.bytes });
   });
 });

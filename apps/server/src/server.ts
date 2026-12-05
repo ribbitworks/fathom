@@ -72,7 +72,7 @@ export async function startServer(
   let front: Server | undefined;
   try {
     const database = createDatabase(pool);
-    const data = createDataAccess(database);
+    const data = createDataAccess(database, config.fileStorageBytes);
     await data.checkConnection();
     app = await buildApp({
       data,

@@ -42,7 +42,12 @@ import type {
   RecordKeyKind,
   RecordLookup,
 } from "@fathom/shared";
-import { changeHistoryViews, draftsRequestSchema } from "@fathom/shared";
+import {
+  bytesInGigabyte,
+  changeHistoryViews,
+  draftsRequestSchema,
+  fileLimits,
+} from "@fathom/shared";
 import { sql } from "drizzle-orm";
 import {
   type Actor,
@@ -63,6 +68,7 @@ import { refuseBuiltInDayClass } from "./calculated-columns.ts";
 import { moveFieldClass } from "./data-classes.ts";
 import * as lists from "./lists.ts";
 import { recordExport } from "./exports.ts";
+import { createFileAccess, type FileAccess } from "./file-transfers.ts";
 import { readHistory, recordPersonalView } from "./history.ts";
 import { discardRecordDraft, resubmitRecordDraft } from "./record-decisions.ts";
 import type { ChangeSetId, Saved } from "./changes.ts";
@@ -189,6 +195,8 @@ export interface DataAccess {
   views: ViewAccess;
   // Each person's own pages under Mine, which only their maker reads and changes.
   privatePages: PrivatePageAccess;
+  // Uploading a file to a Files column, and opening one a record shows.
+  files: FileAccess;
   // Planned hires: the hiring plan, or its placeholders.
   hires: HireAccess;
   // Feature teams, drafted by those who edit them.
@@ -279,7 +287,11 @@ export interface ViewAccess {
   ): Promise<void>;
 }
 
-export function createDataAccess(database: Database): DataAccess {
+// Files share the room whoever runs Fathom sets.
+export function createDataAccess(
+  database: Database,
+  fileStorageBytes = fileLimits.storageGigabytes * bytesInGigabyte,
+): DataAccess {
   const finders = createRecordFinders(database);
   return {
     async checkConnection() {
@@ -376,6 +388,7 @@ export function createDataAccess(database: Database): DataAccess {
         saveLastView(database, actor, page, request),
     },
     privatePages: createPrivatePageAccess(database),
+    files: createFileAccess(database, fileStorageBytes),
     hires: createHireAccess(database),
     featureTeams: createFeatureTeamAccess(database),
     unpublished: {

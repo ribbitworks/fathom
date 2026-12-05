@@ -12,8 +12,10 @@ import {
 } from "./access.ts";
 import {
   canBeRequiredOn,
+  columnTablePolicies,
   editsColumnsOf,
   firstLinkedTables,
+  mayUploadTo,
   seesColumnOf,
   seesColumnTable,
   seesLinkedTable,
@@ -184,5 +186,58 @@ describe("canBeRequiredOn", () => {
     ["releases", "text", true],
   ] as const)("on %s, for a %s column, is %s", (table, type, expected) => {
     expect(canBeRequiredOn(table, type)).toBe(expected);
+  });
+});
+
+describe("mayUploadTo", () => {
+  const uploader = (permissions: Permission[]) => ({
+    id: "u1",
+    permissions,
+  });
+
+  it.each(columnTableSchema.options)(
+    "takes, on %s, sight of the column and its table's edit permission",
+    (table) => {
+      // The table is one of the fixed tables.
+      // eslint-disable-next-line security/detect-object-injection
+      const { readWith, editWith } = columnTablePolicies[table];
+      const column = { table, dataClass: "general" as const };
+      expect(mayUploadTo(uploader([...readWith, ...editWith]), column)).toBe(
+        true,
+      );
+      expect(mayUploadTo(uploader([...readWith]), column)).toBe(false);
+      expect(mayUploadTo(uploader([...editWith]), column)).toBe(false);
+    },
+  );
+
+  it.each(["personal", "confidential"] as const)(
+    "takes, for a %s column, editing its class as well as seeing it",
+    (dataClass) => {
+      const column = { table: "people" as const, dataClass };
+      const holder = (permissions: Permission[]) =>
+        uploader(withImplied(["people:edit", ...permissions]));
+      expect(
+        mayUploadTo(holder([`${dataClass}:view`, `${dataClass}:edit`]), column),
+      ).toBe(true);
+      expect(mayUploadTo(holder([`${dataClass}:view`]), column)).toBe(false);
+    },
+  );
+
+  it("takes, on a private page, its maker in a role that may make pages, seeing the column's class", () => {
+    const maker = startingRoles["workforce-administrator"].permissions;
+    const page = { pageMaker: "u1", dataClass: "general" as const };
+    expect(mayUploadTo(uploader([...maker]), page)).toBe(true);
+    expect(mayUploadTo({ id: "u2", permissions: [...maker] }, page)).toBe(
+      false,
+    );
+    expect(mayUploadTo(uploader(["people:view"]), page)).toBe(false);
+    expect(
+      mayUploadTo(
+        uploader(
+          maker.filter((permission) => permission !== "confidential:view"),
+        ),
+        { ...page, dataClass: "confidential" },
+      ),
+    ).toBe(false);
   });
 });

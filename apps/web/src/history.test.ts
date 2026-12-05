@@ -225,3 +225,18 @@ describe("describeDetails", () => {
     expect(describeDetails(moved)).toBe("from an unrecorded class to General");
   });
 });
+
+describe("subjectName", () => {
+  it.each(["personal-changed", "file-opened"])(
+    "names the person of a %s entry, or a person where the reader isn't told whom",
+    (action) => {
+      const named = entry(action, {});
+      expect(subjectName(named)).toBe("Fictional Planner");
+      const unnamed = {
+        ...named,
+        subject: { id: "10000000-0000-4000-8000-000000000003", name: null },
+      };
+      expect(subjectName(unnamed)).toBe("a person");
+    },
+  );
+});
