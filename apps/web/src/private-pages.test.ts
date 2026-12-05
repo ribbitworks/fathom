@@ -4,7 +4,13 @@
 // shared by New page and Rename page.
 
 import { describe, expect, it } from "vitest";
-import { landingAfter, pageNameProblem } from "./private-pages.ts";
+import { privatePageCaps, tooManyColumns } from "@fathom/shared";
+import {
+  landingAfter,
+  newColumnTurnedOff,
+  pageNameProblem,
+} from "./private-pages.ts";
+import { followUps } from "./test-private-pages.ts";
 
 const pages = [{ id: "a" }, { id: "b" }, { id: "c" }];
 
@@ -54,5 +60,26 @@ describe("pageNameProblem", () => {
     expect(pageNameProblem("Ideas", named, "a", true)).toBe(
       "Another page has that name",
     );
+  });
+});
+
+describe("newColumnTurnedOff", () => {
+  const ofColumns = (count: number) => ({
+    columns: Array.from({ length: count }).flatMap(() =>
+      followUps([]).columns.slice(0, 1),
+    ),
+  });
+  it.each([
+    ["a page not read yet", undefined, undefined],
+    [
+      "a page a column short of the most",
+      privatePageCaps.columns - 1,
+      undefined,
+    ],
+    ["a page of the most columns", privatePageCaps.columns, tooManyColumns],
+  ])("says why for %s", (_, count, reason) => {
+    expect(
+      newColumnTurnedOff(count === undefined ? undefined : ofColumns(count)),
+    ).toBe(reason);
   });
 });

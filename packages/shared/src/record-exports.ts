@@ -221,11 +221,13 @@ export {
   mayEditPrivatePage,
   mayReadPrivatePage,
   mostColumnsAtOnce,
+  pastPrivatePageCaps,
   type PrivateColumn,
   type PrivateColumnRequest,
   privateColumnRequestSchema,
   privateColumnSchema,
   type PrivatePage,
+  privatePageCaps,
   privatePageLengths,
   privatePagePositionSchema,
   privatePageRenameSchema,
@@ -238,6 +240,9 @@ export {
   privateRowSchema,
   rowNamingTypes,
   savedPrivatePageSchema,
+  tooManyColumns,
+  tooManyPages,
+  tooManyRows,
 } from "./private-pages.ts";
 export {
   columnWidths,

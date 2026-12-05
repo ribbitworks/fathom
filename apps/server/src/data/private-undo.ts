@@ -31,6 +31,7 @@ import { seesLinksTo, seesPrivateColumn } from "./column-types.ts";
 import { checkLiveLists } from "./fields.ts";
 import { withoutGoneFiles } from "./files-asked.ts";
 import { withoutGoneLinks } from "./linked-records.ts";
+import { refusePastCaps } from "./private-page-caps.ts";
 import { lockPageOrder } from "./private-page-changes.ts";
 import {
   changedSince,
@@ -415,8 +416,16 @@ export async function undoPrivateChanges(
   );
   const records = recordsOf(rows);
   const ascending = [...records].sort(byKind);
-  for (const record of ascending.filter(({ action }) => action === "deleted")) {
+  const recreated = ascending.filter(({ action }) => action === "deleted");
+  for (const record of recreated) {
     await undoerOf(record).recreate(transaction, record);
+  }
+  if (recreated.length > 0) {
+    await refusePastCaps(
+      transaction,
+      actor,
+      await pagesOf(transaction, recreated),
+    );
   }
   for (const record of ascending.filter(({ action }) => action === "changed")) {
     await undoerOf(record).restore(transaction, record);

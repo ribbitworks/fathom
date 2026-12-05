@@ -5,6 +5,7 @@
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { privatePageCaps, tooManyPages } from "@fathom/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { columnProblems, columnRequests } from "./new-page-dialog.tsx";
 import {
@@ -379,7 +380,10 @@ describe("New page's columns", () => {
     serverAnswers({
       ...pageAnswers(followUps([])),
       "POST /api/private-pages": () =>
-        Response.json({ error: "Another page has that name" }, { status: 409 }),
+        Response.json(
+          { error: "Another page has that name", field: "name" },
+          { status: 409 },
+        ),
     });
     renderApp("/help");
     const box = await openNewPage();
@@ -388,6 +392,48 @@ describe("New page's columns", () => {
     await userEvent.click(dialog.getByRole("button", { name: "Add page" }));
     expect(await dialog.findByText("Another page has that name")).toBeDefined();
     expect(dialog.getByRole("textbox", { name: "Name" })).toBeDefined();
+  });
+});
+
+describe("New page at the cap", () => {
+  const atCap = Array.from({ length: privatePageCaps.pages }, (_, index) => ({
+    id: `30000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+    name: `Fictional Page ${String(index + 1)}`,
+    position: index,
+  }));
+
+  it("turns off Next, saying why", async () => {
+    serverAnswers({
+      ...pageAnswers(followUps([])),
+      "GET /api/private-pages": () => Response.json(atCap),
+    });
+    renderApp("/help");
+    const dialog = within(await openNewPage());
+    const next = dialog.getByRole("button", { name: "Next" });
+    expect(next).toHaveProperty("disabled", true);
+    expect(next.getAttribute("aria-describedby")).toBe(
+      dialog.getByText(tooManyPages).id,
+    );
+  });
+
+  it("names the server's refusal at the cap, keeping the columns", async () => {
+    serverAnswers({
+      ...pageAnswers(followUps([])),
+      "POST /api/private-pages": () =>
+        Response.json({ error: tooManyPages }, { status: 409 }),
+    });
+    renderApp("/help");
+    const box = await openNewPage();
+    const dialog = within(box);
+    await toColumns(box, "Reading list");
+    await userEvent.click(dialog.getByRole("button", { name: "Add page" }));
+    expect(await dialog.findByRole("alert")).toHaveProperty(
+      "textContent",
+      tooManyPages,
+    );
+    expect(
+      dialog.getByRole("textbox", { name: "New column name" }),
+    ).toBeDefined();
   });
 });
 

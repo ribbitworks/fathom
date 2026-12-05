@@ -153,12 +153,13 @@ export function savedAtSameMoment(error: unknown): boolean {
 export async function refusingDuplicates<Result>(
   message: string,
   change: () => Promise<Result>,
+  field?: string,
 ): Promise<Result> {
   try {
     return await change();
   } catch (error) {
     if (hasDatabaseCode(error, databaseCodes.uniqueViolation)) {
-      throw new ConflictError(message);
+      throw new ConflictError(message, field);
     }
     throw error;
   }

@@ -146,7 +146,10 @@ describe("making a page", () => {
       columns: [numberColumn("Number")],
     });
     expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toBe("Another page has that name");
+    expect(response.json()).toEqual({
+      error: "Another page has that name",
+      field: "name",
+    });
   });
 
   it("refuses a column of a list that is not there, or a class the role does not see", async () => {
