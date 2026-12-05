@@ -2,7 +2,7 @@
 
 // The People table's people as live or as the Draft menu shows them.
 
-import type { Person, Show } from "@fathom/shared";
+import type { Person, PersonDraft, Show } from "@fathom/shared";
 import { liveRecordsOf, recordsAsShown } from "./live-records.ts";
 import { today } from "./today.ts";
 import { type ChangesFrom } from "./person-change.ts";
@@ -64,11 +64,28 @@ function makeLivePeople(people: readonly Person[]): Person[] {
   );
   const endOf = new Map(people.map(({ id, endDate }) => [id, endDate]));
   const now = today();
-  const live = liveRecordsOf(people, detailKeys).map((person): Person => {
-    const draft = drafted.get(person.id);
-    if (draft?.action !== "changed" || !draft.changed.includes("managerId")) {
-      return person;
-    }
+  // A draft changing the coming manager has the live one back.
+  const withLiveComing = (person: Person, draft: PersonDraft): Person => {
+    if (!draft.changed.includes("comingFrom")) return person;
+    const back: Person = { ...person };
+    delete back.comingManager;
+    delete back.comingFrom;
+    const { comingManagerId: id, comingFrom: from } = draft.live;
+    if (typeof from !== "string") return back;
+    return {
+      ...back,
+      comingFrom: from,
+      comingManager:
+        typeof id === "string"
+          ? { id, preferredName: nameOf.get(id) ?? notShown }
+          : null,
+    };
+  };
+  const live = liveRecordsOf(people, detailKeys).map((shown): Person => {
+    const draft = drafted.get(shown.id);
+    if (draft?.action !== "changed") return shown;
+    const person = withLiveComing(shown, draft);
+    if (!draft.changed.includes("managerId")) return person;
     const id = draft.live.managerId;
     // Whether the manager has left is sent of the drafted manager, so the live one's is worked out
     // here, from their end date, which only those who see Personal details are sent.

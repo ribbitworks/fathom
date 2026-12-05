@@ -4,7 +4,13 @@
 // told of. Part of the data access layer.
 
 import type { Draft, Recorded } from "./draft-records.ts";
-import { draftedLines, lineFields, type LineRow, text } from "./reporting.ts";
+import {
+  draftedLine,
+  draftedLines,
+  lineFields,
+  type LineRow,
+  text,
+} from "./reporting.ts";
 
 // Whether a person, as recorded or drafted, has a line planned for a later day: a planned
 // reorganization, unlike the first line of someone not yet started, which starts on their start date.
@@ -48,9 +54,15 @@ export function withoutPlans(
   );
 }
 
-const linesKey = (
-  lines: readonly { fromDate: string; managerId: string | null }[],
-) =>
+interface DayLine {
+  fromDate: string;
+  managerId: string | null;
+}
+
+const earliestFirst = <Line extends DayLine>(lines: readonly Line[]) =>
+  [...lines].sort((a, b) => a.fromDate.localeCompare(b.fromDate));
+
+const linesKey = (lines: readonly DayLine[]) =>
   lines
     .map(({ fromDate, managerId }) => `${fromDate} ${managerId ?? ""}`)
     .join(",");
@@ -70,12 +82,80 @@ export function withoutSameLines(
   ) {
     return after;
   }
-  const stored = [...lines].sort((a, b) =>
-    a.fromDate.localeCompare(b.fromDate),
-  );
+  const stored = earliestFirst(lines);
   const drafted = draftedLines(stored, after, today);
   const same = linesKey(drafted) === linesKey(stored);
   return same
     ? { ...after, managerId: live.managerId, managerFrom: live.managerFrom }
     : after;
+}
+
+// The first line planned for a later day among a person's lines, earliest first.
+const comingOf = (
+  lines: readonly DayLine[],
+  start: string | null,
+  today: string,
+): DayLine | undefined =>
+  lines.find(({ fromDate }) => fromDate > today && fromDate !== start);
+
+// A person as today shows them to a reader who sees future reorganizations: with the first line
+// planned for a later day, as the person's coming manager.
+export function withComingLine(
+  person: Recorded,
+  lines: readonly LineRow[],
+  today: string,
+): Recorded {
+  const coming = comingOf(earliestFirst(lines), text(person.startDate), today);
+  return coming === undefined
+    ? person
+    : {
+        ...person,
+        comingManagerId: coming.managerId,
+        comingFrom: coming.fromDate,
+      };
+}
+
+// A person's draft as today shows it to a reader who sees future reorganizations. A change of manager
+// planned for a later day leaves today's manager as it is, and changes the coming manager instead.
+export function plannedAsComing(
+  draft: Draft,
+  person: Recorded,
+  lines: readonly LineRow[],
+  today: string,
+): Draft {
+  if (draft.action !== "changed") return draft;
+  const stored = earliestFirst(lines);
+  const line = draftedLine(stored, draft.fields, today);
+  const start = text(
+    "startDate" in draft.fields ? draft.fields.startDate : person.startDate,
+  );
+  if (
+    line === undefined ||
+    !plansLine({ managerFrom: line.fromDate, startDate: start }, today)
+  ) {
+    return draft;
+  }
+  const fields = Object.fromEntries(
+    Object.entries(draft.fields).filter(([field]) => !lineFields.has(field)),
+  );
+  const live = comingOf(stored, text(person.startDate), today);
+  const drafted = comingOf(
+    earliestFirst(draftedLines(stored, draft.fields, today)),
+    start,
+    today,
+  );
+  // A plan after the one coming first shows as its own line, so its draft is never left out.
+  const coming =
+    drafted?.fromDate === live?.fromDate &&
+    drafted?.managerId === live?.managerId
+      ? line
+      : drafted;
+  return {
+    ...draft,
+    fields: {
+      ...fields,
+      comingManagerId: coming?.managerId ?? null,
+      comingFrom: coming?.fromDate ?? null,
+    },
+  };
 }

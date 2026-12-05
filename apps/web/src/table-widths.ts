@@ -162,7 +162,7 @@ export function columnWidth(
   const cells =
     name && column.cellChars === undefined
       ? nameCellChars(column, fits)
-      : Math.min(fits, widestChars);
+      : Math.min(fits, column.widestChars ?? widestChars);
   const header = Math.min(
     Math.max(
       column.label.length +

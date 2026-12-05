@@ -126,6 +126,8 @@ export function personTier(
     ["endDate", endDate],
     ["managerId", lineTier],
     ["managerFrom", lineTier],
+    ["comingManagerId", futureReorganizations],
+    ["comingFrom", futureReorganizations],
     ...columns.map((column): [string, Tier] => [
       valueField(column.id),
       column.tier,
