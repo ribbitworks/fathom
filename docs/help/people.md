@@ -28,7 +28,7 @@ See [Drafts](drafts.md) for more.
 1. Fill in the rest of the details, in the panel that opens beside the table.
 1. Select **Add**, at the foot of the panel.
 
-To add several people quickly, type each one in the empty row at the end of the table, and press Enter after each.
+To add several people quickly, type each one in the empty row at the end of the table, and press Enter after each. Press Tab to go on to the next column your role can fill in, skipping those it can't.
 
 You can also paste rows in from a spreadsheet:
 

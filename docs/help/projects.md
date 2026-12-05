@@ -24,7 +24,7 @@ See [Drafts](drafts.md) for more.
 1. Fill in the form.
 1. Select **Add**.
 
-To add one quickly, type in the empty row at the end of the table. To add several, paste them into the empty row, one to a line. If Fathom refuses one row, it adds none of them.
+To add one quickly, type in the empty row at the end of the table. Press Tab to go on to the next column your role can fill in, skipping those it can't. To add several, paste them into the empty row, one to a line. If Fathom refuses one row, it adds none of them.
 
 You're done when the new row shows with a hollow dot.
 

@@ -74,7 +74,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **Example:** On the Lists page, select the details button of Sites and type a new choice in its empty row.
 - **Like a spreadsheet:** Tables where many records are entered work like a spreadsheet. Pasting rows copied from a spreadsheet into an empty row adds one record per row.
   - **Saved together:** Pasted records of one kind are saved together, all or none, as one change.
-  - **Moving:** Arrow keys, Home, End and Tab move between cells, and Ctrl+Home and Ctrl+End go to the first and last.
+  - **Moving:** Arrow keys, Home, End and Tab move between cells, and Ctrl+Home and Ctrl+End go to the first and last. The cell moved to, or opened for typing, is scrolled just far enough to show it whole, clear of the header, the frozen columns and the fade at the table's edge: `focusInViewSoon` and `wholeInView` in `apps/web/src/focus.ts`.
   - **Editing:** Enter, F2 or typing edits a cell. Enter saves and moves down, Tab saves and moves across, Esc cancels, and Delete clears.
   - **A cell that opens a form:** where a cell's value is added in a form beside the table rather than typed, such as New allocation from a month on Capacity's Allocations, a pencil shows at the cell's right while it is pointed at or has focus, named for what it opens, and Enter or F2 opens the form; typing does nothing. Focus goes back to the cell once the form closes. Drawn by `CellOpenButton` in `apps/web/src/row-controls.tsx`, from a column's `opens`.
   - **A link cell:** editing opens a small form beside the cell, with the address, checked once it is left, and the text to show, which may be left empty to show the address. Tab goes from the address to the text, and from the text saves and moves on, as Shift+Tab from the address saves and moves back; clicking away saves what will do. Drawn by `LinkEditor` in `apps/web/src/link-field.tsx`.
@@ -82,10 +82,11 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **Example:** People, Features, and each table on Projects.
 - **The empty row:** Empty rows at the end take new records, their cells blank until something is typed in one, so they aren't taken for records.
   - **While it's filled in:** A row being filled in is tinted as the draft it will be, with a hollow dot in its slot. The dot's tip and spoken words say New, not saved yet, and what is wrong so far or which required columns are still empty; what is wrong also shows in red after the first value.
+  - **Tab:** Tab and Shift+Tab go on to the next cell the role can give a value to, skipping cells it can't change, worked-out ones, such as Release on Features or Team on People, and cells that open a form beside the table. A cell typed in opens for typing; a checkbox or a note takes focus without opening, so Tab never leaves the row for a side panel.
   - **Enter:** Opens the cell, as in any row, and Enter in the cell's editor adds the row. In a cell with nothing to open, such as a checkbox, Enter adds the row.
-  - **On a table without drafts:** No tint, and the dot is in the private violet. The row is added on Enter, on Tab from its last column, or when focus leaves the row, since there is no draft to keep it in.
+  - **On a table without drafts:** No tint, and the dot is in the private violet. The row is added on Enter, on Tab from the last cell Tab goes to, or when focus leaves the row, since there is no draft to keep it in.
   - **Clear row:** The row's menu, also opened with Shift+F10, offers Clear row, which takes the row and what it holds away.
-  - **Drawn by:** `gridSaving` in `apps/web/src/grid-saving.ts`, with its mark in `apps/web/src/grid-row.tsx` and Clear row in `apps/web/src/row-menus.tsx`.
+  - **Drawn by:** `gridSaving` in `apps/web/src/grid-saving.ts`, Tab's next cell by `tabStop` in `apps/web/src/grid-editing.tsx`, with its mark in `apps/web/src/grid-row.tsx` and Clear row in `apps/web/src/row-menus.tsx`.
   - **Example:** Type a name in the empty row at the end of Features.
 - **Moving items:** Where people set an order, items have a grip for dragging on wide screens, shown on hover or focus. Alt with the arrow keys moves the selected item. Its menu offers the same moves, with their keys.
   - **Drawn by:** `ChoiceRow` in `apps/web/src/choice-row.tsx`, `ChoiceMenu` in `apps/web/src/choice-menu.tsx` and `useChoiceEditing` in `apps/web/src/choice-editing.ts` for a list's choices, and the column menu in `apps/web/src/column-header.tsx` for moving a column.
