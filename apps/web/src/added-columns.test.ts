@@ -14,9 +14,10 @@ import {
 import { describe, expect, it } from "vitest";
 import { addedColumn, withCellChange } from "./added-columns.ts";
 import { type CellChange, cellKinds } from "./cell-kinds.tsx";
-import { exportValue } from "./exports.ts";
+import { exportText, exportValue } from "./exports.ts";
 import { breaksDown, shownInView } from "./grid-columns.tsx";
 import { applyView } from "./table-rows.ts";
+import { fictionalFile, filesField } from "./test-support.tsx";
 import { view } from "./test-table-view.ts";
 
 const mentor: Field = {
@@ -182,27 +183,14 @@ describe("an Effort column", () => {
 });
 
 describe("a Files column", () => {
-  const attachments: Field = {
-    ...mentor,
-    id: "f2",
-    name: "Attachments",
-    type: "files",
-    linkedTable: null,
-    multiple: true,
-  };
-  const fileNamed = (name: string) => ({
-    id: `file-${name}`,
-    name,
-    type: "pdf" as const,
-    size: 1024,
-  });
   const personWith = (id: string, names: string[]) =>
     ({
       ...personLinking([]),
       id,
-      files: names.length === 0 ? {} : { f2: names.map(fileNamed) },
+      files: names.length === 0 ? {} : { f2: names.map(fictionalFile) },
     }) as Person;
-  const filesColumn = () => addedColumn<Person, never>(attachments, [], []);
+  const filesColumn = () =>
+    addedColumn<Person, never>(filesField("f2", "Attachments"), [], []);
   const people = [
     personWith("p1", ["Survey.pdf"]),
     personWith("p2", []),
@@ -244,13 +232,23 @@ describe("a Files column", () => {
     ]);
     expect(shown({ filters: { f2: { contains: "survey" } } })).toEqual(["p1"]);
     expect(shown({ filters: { f2: { empty: true } } })).toEqual(["p2"]);
+    expect(shown({ filters: { f2: { notEmpty: true } } })).toEqual([
+      "p1",
+      "p3",
+    ]);
   });
 
-  it("is exported by its files' names", () => {
-    expect(
-      exportValue(filesColumn(), personWith("p3", ["Plan.pdf", "Offer.pdf"])),
-    ).toBe("Plan.pdf, Offer.pdf");
-    expect(exportValue(filesColumn(), personWith("p2", []))).toBe("");
+  it("is exported by its files' names, a name that starts as a formula made safe", () => {
+    const exported = (names: string[]) =>
+      exportText("csv", [filesColumn()], [personWith("p1", names)]).split(
+        "\r\n",
+      )[1];
+    expect([
+      exported([]),
+      exported(["Survey.pdf"]),
+      exported(["Plan.pdf", "Offer.pdf"]),
+      exported(["=SUM(A1).pdf"]),
+    ]).toEqual(["", "Survey.pdf", '"Plan.pdf, Offer.pdf"', "'=SUM(A1).pdf"]);
   });
 
   it("keeps its files when another cell's change is applied", () => {

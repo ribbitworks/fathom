@@ -256,6 +256,27 @@ const valueWords = new Map<string, (value: string) => string | undefined>([
   ),
 ]);
 
+// The files a change added and removed, such as "Attachments added: Survey.pdf; Attachments removed:
+// Flow.pdf", since listing them all before and after hides the one that changed.
+function filesChangedPhrase(
+  name: Phrase[number],
+  files: ChangedField["files"],
+): Phrase | undefined {
+  const parts = (
+    [
+      ["added", files?.added ?? []],
+      ["removed", files?.removed ?? []],
+    ] as const
+  ).filter(([, names]) => names.length > 0);
+  if (parts.length === 0) return undefined;
+  return parts.flatMap(([how, names], at) => [
+    ...(at === 0 ? [] : ["; "]),
+    name,
+    ` ${how}: `,
+    { value: names.join(", ") },
+  ]);
+}
+
 // What changed in one field of a record of the kind given, such as "Name from Sites to Locations"
 // or "Description filled in: Offices", with the field and its values marked. A value emptied says
 // what it was the same way, as in "Description emptied, was Offices".
@@ -275,6 +296,8 @@ export function describeField(change: ChangedField, kind?: string): Phrase {
       { value: colourName(change.newValue) },
     ];
   }
+  const filesPhrase = filesChangedPhrase(name, change.files);
+  if (filesPhrase !== undefined) return filesPhrase;
   const before = valueText(change.field, change.oldValue);
   const after = valueText(change.field, change.newValue);
   // A view's filters and sort are not shown, and nor is a value whose names are gone.

@@ -15,6 +15,8 @@ You're done when you find the entry you want.
 
 An entry has a sentence for each record the save changed, such as **changed the list Sites: Name from Sites to Locations**. Records of one kind added or deleted together share a sentence, such as **added 3 choices to Sites**.
 
+A change to a Files column names only the files added and removed, such as **Attachments added: test-plan.docx; Attachments removed: old-flow.pdf**. A file replaced by another of the same name is named as both added and removed.
+
 When a save changed many records, a button such as **Show 3 more** lists the rest. **Show all** lists every name in a line.
 
 ## Marks and Terms

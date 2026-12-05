@@ -27,7 +27,7 @@ Approvers approve and reject drafts on the [Drafts page](drafts-page.md), under 
 
 ## Publish or Discard One Change
 
-Each record's **⋯** menu acts on its draft. It opens from two places, which offer the same actions. Only the row's menu offers **Show details**, and says what the draft changes and why it was rejected:
+Each record's **⋯** menu acts on its draft. It opens from two places, which offer the same actions. Only the row's menu offers **Show details**, and says what the draft changes, in the [Change history](change-history.md#read-an-entry)'s words, and why it was rejected:
 
 - The **⋯** at the end of the record's row.
 - The **⋯** at the top of its details, just before the **×**. A person's details beside the Org chart have none.

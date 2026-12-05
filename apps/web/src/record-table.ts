@@ -7,6 +7,7 @@ import type { Refusal } from "./api.ts";
 import type { Adding } from "./choice-picker.tsx";
 import type {
   Asking,
+  ChangedField,
   Choice,
   DecidedKind,
   ExportRequest,
@@ -224,6 +225,10 @@ export interface Column<
   // The value as it is live, from the record's draft, given the record too for a value worked out
   // from others, as the draft holds only the values it changes.
   live: (draft: DraftOf<Rec>, record?: Rec) => CellValue;
+  changeMark?: (
+    record: Rec,
+    draft: DraftOf<Rec>,
+  ) => Pick<ChangedField, "files">;
   change: (value: CellValue) => Change;
   // Shown after a record's value, such as a button that opens it.
   mark?: (record: Rec) => ReactNode;

@@ -46,6 +46,14 @@ export const changeValueSchema = z.union([
 
 export type ChangeValue = z.infer<typeof changeValueSchema>;
 
+// The names of the files a change added and removed.
+export const filesChangeSchema = z.object({
+  added: z.array(z.string()),
+  removed: z.array(z.string()),
+});
+
+export type FilesChange = z.infer<typeof filesChangeSchema>;
+
 export const changedFieldSchema = z.object({
   // The field as the history names it, such as "name" or "order", or "value" for a person's choices
   // in a column.
@@ -54,6 +62,8 @@ export const changedFieldSchema = z.object({
   column: z.string().optional(),
   oldValue: changeValueSchema,
   newValue: changeValueSchema,
+  // Listing every file before and after would hide the one that changed.
+  files: filesChangeSchema.optional(),
 });
 
 export type ChangedField = z.infer<typeof changedFieldSchema>;

@@ -234,6 +234,7 @@ export function draftFieldsOf<Rec extends GridRecord, Change>(
         field: column.label,
         oldValue: words(column, column.live(draft)),
         newValue: words(column, column.value(record)),
+        ...column.changeMark?.(record, draft),
       },
     }));
 }

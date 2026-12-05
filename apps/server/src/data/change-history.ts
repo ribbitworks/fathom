@@ -53,6 +53,7 @@ import {
   nameByParts,
   nameHires,
   partsOf,
+  filesMark,
   readFacts,
   referencedIds,
   unseenValueName,
@@ -135,6 +136,7 @@ function changedField(
     ...(column === undefined ? {} : { column }),
     oldValue: shown(row, row.oldValue, valueName),
     newValue: shown(row, row.newValue, valueName),
+    ...filesMark(row),
   };
 }
 

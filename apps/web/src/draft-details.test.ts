@@ -13,6 +13,7 @@ import {
 import { formatDay } from "./day-formats.ts";
 import { choice } from "./lists.ts";
 import { phraseText } from "./phrase.tsx";
+import { fictionalFile, filesField } from "./test-support.tsx";
 
 const draft = {
   madeBy: "Fictional Editor",
@@ -249,6 +250,44 @@ describe("a draft's details", () => {
       oldValue: ["Fictional Offline Sync"],
       newValue: ["Fictional Voice Notes"],
     });
+  });
+
+  it("names the files a draft adds to a Files column and removes from it, as the change history does", () => {
+    const flow = fictionalFile("Flow.pdf");
+    const survey = fictionalFile("Survey.pdf");
+    const lines = (live: object, files?: object) =>
+      draftLines(
+        { ...draft, action: "changed" },
+        personDraftFields(
+          {
+            id: "p1",
+            keyNumber: 1,
+            preferredName: "Fictional Certified",
+            employeeId: "p1",
+            positionId: "position-1",
+            values: {},
+            links: {},
+            ...files,
+          },
+          {
+            action: "changed",
+            changed: ["f1"],
+            live: { values: {}, links: {}, ...live },
+            state: "waiting",
+            madeBy: null,
+            madeAt: null,
+          },
+          [filesField("f1", "Certificates")],
+          [],
+        ),
+      ).map(phraseText);
+    expect([
+      lines({}, { files: { f1: [survey] } }),
+      lines({ files: { f1: [flow] } }),
+    ]).toEqual([
+      ["Certificates added: Survey.pdf, by Fictional Editor"],
+      ["Certificates removed: Flow.pdf, by Fictional Editor"],
+    ]);
   });
 
   it("gives a drafted day in a date column, and its live day, in words", () => {

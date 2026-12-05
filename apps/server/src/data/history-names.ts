@@ -18,8 +18,10 @@ import {
   calculationSchema,
   capitalized,
   columnsUsed,
+  type ChangedField,
   type ChangeValue,
   durationText,
+  filesChanged,
   hireCalled,
   isLink,
   isNoteField,
@@ -357,6 +359,14 @@ export function unseenValueName(
   return linked !== undefined && !readsKind(linked, access)
     ? capitalized(linked.unseenSubject)
     : undefined;
+}
+
+export function filesMark(row: StoredChange): Pick<ChangedField, "files"> {
+  if (fieldOfValue(row.field) === null) return {};
+  const before = filesOf(row.oldValue);
+  const after = filesOf(row.newValue);
+  if (before === undefined && after === undefined) return {};
+  return { files: filesChanged(before ?? [], after ?? []) };
 }
 
 // What a value shows: text, yes or no, or several names, with identifiers named, a note as its

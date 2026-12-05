@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Unit tests for the rules files follow: the type a name gives, a file's first bytes against its
-// type, tidying a name, the words an upload is refused with, and finding the file a record's row
-// shows.
+// type, tidying a name, the words an upload is refused with, finding the file a record's row shows,
+// and the files a change adds and removes.
 
 import { describe, expect, it } from "vitest";
 import {
@@ -10,6 +10,8 @@ import {
   isFileRecordKind,
   fileLimits,
   fileRefSchema,
+  filesChanged,
+  filesChangedIn,
   fileShown,
   type FileType,
   pieceFitsType,
@@ -238,5 +240,43 @@ describe("a download's kind of record", () => {
     ["", false],
   ])("takes %s: %s", (kind, taken) => {
     expect(isFileRecordKind(kind)).toBe(taken);
+  });
+});
+
+describe("the files a change adds and removes", () => {
+  const file = (id: string, name: string) => ({
+    id,
+    name,
+    type: "pdf" as const,
+    size: 1024,
+  });
+  const survey = file("0b4c1f2e-7d1a-4e3b-9c5d-6f7a8b9c0d1e", "Survey.pdf");
+  const flow = file("1c5d2a3f-8e2b-4f4c-8d6e-7a8b9c0d1e2f", "Flow.pdf");
+  const newSurvey = file("2d6e3b4a-9f3c-4a5d-8e7f-8b9c0d1e2f3a", "Survey.pdf");
+
+  it.each([
+    ["added", [survey], [survey, flow], ["Flow.pdf"], []],
+    ["removed", [survey, flow], [flow], [], ["Survey.pdf"]],
+    ["added and removed", [survey], [flow], ["Flow.pdf"], ["Survey.pdf"]],
+    ["neither, only moved", [survey, flow], [flow, survey], [], []],
+    [
+      "replaced by another of the same name",
+      [survey],
+      [newSurvey],
+      ["Survey.pdf"],
+      ["Survey.pdf"],
+    ],
+  ])("names files %s", (_case, before, after, added, removed) => {
+    expect(filesChanged(before, after)).toEqual({ added, removed });
+  });
+
+  it("reads a record's files in a column, none where it holds none", () => {
+    expect(
+      filesChangedIn({}, { files: { c1: [survey], c2: [flow] } }, "c1"),
+    ).toEqual({ added: ["Survey.pdf"], removed: [] });
+    expect(filesChangedIn({ files: { c1: [survey] } }, {}, "c1")).toEqual({
+      added: [],
+      removed: ["Survey.pdf"],
+    });
   });
 });
