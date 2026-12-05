@@ -20,9 +20,10 @@ import { textWidth } from "./text-width.ts";
 import { labelPadding, labelWidth } from "./timeline.ts";
 
 describe("which tables offer a timeline", () => {
-  it("is one with a Date column the reader sees, not a month or other column", () => {
+  it("is one with a Date or Month column the reader sees, not another column", () => {
     expect(offersTimeline([{ kind: "text" }, { kind: "date" }])).toBe(true);
-    expect(offersTimeline([{ kind: "text" }, { kind: "month" }])).toBe(false);
+    expect(offersTimeline([{ kind: "text" }, { kind: "month" }])).toBe(true);
+    expect(offersTimeline([{ kind: "text" }, { kind: "number" }])).toBe(false);
     expect(offersTimeline([])).toBe(false);
   });
 });

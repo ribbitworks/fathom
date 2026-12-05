@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Manual Test: A Table's Timeline
 
 ## Scope
 
-Verifies a table's timeline of dates on People and Accounts: the Table | Timeline switch, Add to timeline and its notification, Add all, the rows' spans and named diamonds, moving among the diamonds by the arrow keys, names and diamonds kept whole at the timeline's ends, Remove from timeline and the keyboard's undo, the view keeping the rows, and People's date row hidden on the timeline. [Release Timelines and Links](releases-timeline-manual-test.md) verifies the shared timeline's zoom and strip.
+Verifies a table's timeline of dates on People, Accounts and Features: the Table | Timeline switch, Add to timeline and its notification, Add all, the rows' spans and named diamonds, moving among the diamonds by the arrow keys, names and diamonds kept whole at the timeline's ends, Remove from timeline and the keyboard's undo, the view keeping the rows, and People's date row hidden on the timeline. [Release Timelines and Links](releases-timeline-manual-test.md) verifies the shared timeline's zoom and strip.
 
 ## Test Environment
 
@@ -23,6 +23,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 - **Workforce Administrator:** `engineering.operations.manager@fathom.test`, shown in Fathom as **Engineering Operations Manager**
 - **Administrator:** `fathom.administrator@fathom.test`
+- **Product Manager:** `product.manager@fathom.test`
 
 ## Common Procedures
 
@@ -170,4 +171,32 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `3734` Select **Timeline**.
   - **Expected:** The account has a row, with a diamond named **Created**.
+  - **Notes:**
+
+### TL-07: Features and Activities Have a Timeline From Needed By
+
+**Account:** Product Manager, `product.manager@fathom.test`. This test case changes account: sign out, then sign in with this one.
+
+**Preconditions:** Signed in with this account. **Features** open from the left-hand menu.
+
+- [ ] `87B6` Read the page's heading line.
+  - **Expected:** **Table**, **Board** and **Timeline** follow the **Features** heading.
+  - **Notes:**
+
+- [ ] `1100` Read **Offline Sync**'s **Needed by**, then select **⋯** at the end of its row, then **Add to timeline**.
+  - **Expected:** A notification says **Offline Sync** was added to the timeline.
+  - **Notes:**
+
+- [ ] `6227` Select **Timeline**.
+  - **Expected:**
+    - **Offline Sync** has a row, with one diamond named **Needed by**.
+    - The diamond sits on the last day of the **Needed by** month read in step `1100`.
+  - **Notes:**
+
+- [ ] `BDBA` Open the row's menu, and select **Remove from timeline**.
+  - **Expected:** The timeline is empty, offering **Add all**.
+  - **Notes:**
+
+- [ ] `4DB0` Open **Activities** from the left-hand menu, and read the page's heading line.
+  - **Expected:** **Table** and **Timeline** follow the **Activities** heading.
   - **Notes:**

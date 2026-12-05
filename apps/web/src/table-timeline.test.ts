@@ -182,6 +182,42 @@ describe("the rows drawn", () => {
     ]);
   });
 
+  it("mark a Month column's month on its last day beside the Date columns, and leave any other value empty", () => {
+    const neededBy: Record<string, string> = {
+      p1: "2027-02",
+      p2: "",
+      p3: "soon",
+    };
+    const shown = drawn({
+      view: view({ onTimeline: ["p1.0", "p2.1", "p3.2"] }),
+      records: people,
+      columns: [
+        ...columns,
+        {
+          key: "neededBy",
+          label: "Needed by",
+          kind: "month",
+          choices: [],
+          multiple: false,
+          value: (row: Row) => neededBy[row.id] ?? "",
+        },
+      ],
+      liveOf: () => undefined,
+      draftOf: () => undefined,
+    });
+    expect(shown.map(({ dates }) => dates.map(({ day }) => day))).toEqual([
+      ["2027-01-04", "2027-02-28"],
+      ["", ""],
+      ["2027-03-01", ""],
+    ]);
+    expect(shown[0]?.dates[1]).toEqual({
+      key: "neededBy",
+      name: "Needed by",
+      day: "2027-02-28",
+      month: "2027-02",
+    });
+  });
+
   it("draw nothing for a view with no rows on it", () => {
     expect(
       drawn({

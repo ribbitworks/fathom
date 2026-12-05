@@ -22,7 +22,7 @@ import {
   type RowDate,
 } from "./date-timeline.ts";
 import classes from "./dates-timeline.module.css";
-import { formatDay } from "./day-formats.ts";
+import { formatDay, formatMonth } from "./day-formats.ts";
 import type { DraftLike } from "./draft-marks.ts";
 import { timelineClasses } from "./page-styles.ts";
 import { CopyLinkItem } from "./record-key.tsx";
@@ -138,7 +138,7 @@ function DatesLane({
         {layout.diamonds.map((mark) => (
           <DatesDiamond
             key={mark.key}
-            words={`${mark.name}, ${formatDay(mark.day)}`}
+            words={`${mark.name}, ${mark.month === undefined ? formatDay(mark.day) : formatMonth(mark.month)}`}
             at={mark.at}
           />
         ))}

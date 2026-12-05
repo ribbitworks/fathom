@@ -5,6 +5,8 @@
 
 import {
   entriesOf,
+  isMonth,
+  lastDayOfMonth,
   type RecordKeyOf,
   recordKey,
   rowsShown,
@@ -13,12 +15,17 @@ import {
   withoutRow,
   withRow,
 } from "@fathom/shared";
-import type { RowDate } from "./date-timeline.ts";
+import { type RowDate, marksTimeline } from "./date-timeline.ts";
 import type { DatesRow } from "./dates-timeline.tsx";
 import type { DraftLike } from "./draft-marks.ts";
 import { shown } from "./grid-columns.tsx";
 import type { Column, GridRecord } from "./record-table.ts";
-import { type TableColumn, type View, asText } from "./table-view.ts";
+import {
+  type Kind,
+  type TableColumn,
+  type View,
+  asText,
+} from "./table-view.ts";
 
 // A page's timeline of its table's dates, for a page that can show one in place of the table.
 export interface TableTimeline {
@@ -141,18 +148,30 @@ export function viewWithAll<Rec extends Keyed>(
   return { view: withTimeline(view, timeline), added, cut };
 }
 
-// A row's dates, one for each Date column the view shows, named by the column, empty where it has
-// none.
+// A month is marked on its last day, as "needed by March" means by the end of March, and keeps its
+// month to be named by.
+const dateMarked = (
+  kind: Kind,
+  value: string,
+): Pick<RowDate, "day" | "month"> => {
+  if (kind !== "month") return { day: value };
+  return isMonth(value)
+    ? { day: lastDayOfMonth(`${value}-01`), month: value }
+    : { day: "" };
+};
+
+// A row's dates, one for each Date or Month column the view shows, named by the column, empty where
+// it has none.
 const datesOf = <Rec>(
   columns: readonly TableColumn<Rec>[],
   record: Rec,
 ): RowDate[] =>
   columns
-    .filter(({ kind }) => kind === "date")
+    .filter(({ kind }) => marksTimeline(kind))
     .map((column) => ({
       key: column.key,
       name: column.label,
-      day: asText(column.value(record) ?? ""),
+      ...dateMarked(column.kind, asText(column.value(record) ?? "")),
     }));
 
 // Each row on the timeline the view shows, in the order added, with its dates, its draft, and its

@@ -15,15 +15,21 @@ import {
 } from "./timeline.ts";
 import type { Kind } from "./table-view.ts";
 
-// Whether a table offers a timeline: it has a Date column the reader sees.
+// Whether a column's values are marks on a timeline: a date, or a month, by its last day.
+export const marksTimeline = (kind: Kind) =>
+  kind === "date" || kind === "month";
+
+// Whether a table offers a timeline: it has a Date or Month column the reader sees.
 export const offersTimeline = (columns: readonly { kind: Kind }[]) =>
-  columns.some(({ kind }) => kind === "date");
+  columns.some(({ kind }) => marksTimeline(kind));
 
 // A date of a row, named by its column, empty where the row has none.
 export interface RowDate {
   key: string;
   name: string;
   day: string;
+  // The month a Month column holds, which names the date though it is drawn on the month's last day.
+  month?: string;
 }
 
 // A row's span from its earliest date to its latest, none where it has no dates, and a mark for each
