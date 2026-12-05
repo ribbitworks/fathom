@@ -4,8 +4,9 @@
 // change of manager made from an earlier day of the org chart.
 
 import { noColumnValues, type Person } from "@fathom/shared";
-import { describe, expect, it } from "vitest";
-import { datedChange, personUpdate } from "./person-change.ts";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { changesFromDay } from "./people-live.ts";
+import { changedFrom, datedChange, personUpdate } from "./person-change.ts";
 
 const day = "2025-01-01";
 
@@ -44,6 +45,71 @@ describe("a change of manager from an earlier day", () => {
     expect(
       datedChange({ managerId: null }, live({ manager: null }), day),
     ).toEqual({ managerId: null });
+  });
+});
+
+describe("a change of manager from another day", () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-06-15T12:00:00Z"));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const managedBy = (id: string, managerFrom: string) =>
+    live({ manager: { id, preferredName: `Manager ${id}` }, managerFrom });
+  const todays = [managedBy("1", "2024-05-01")];
+  const planned = "2027-03-01";
+  const sent = (shown: Person, day: string, managerId: string) =>
+    changedFrom(
+      { managerId },
+      "3",
+      changesFromDay(day, todays, [shown]) as NonNullable<
+        ReturnType<typeof changesFromDay>
+      >,
+    );
+
+  it("takes back an approved plan by naming the manager before it on its day", () => {
+    const approved = managedBy("2", planned);
+    expect(sent(approved, planned, "1")).toEqual({
+      managerId: "1",
+      managerFrom: planned,
+    });
+    expect(sent(approved, planned, "2")).toEqual({
+      managerId: "2",
+      managerFrom: planned,
+    });
+  });
+
+  it("withdraws a drafted plan by naming the live manager again", () => {
+    const drafted: Person = {
+      ...managedBy("2", planned),
+      draft: {
+        action: "changed",
+        changed: ["managerId", "managerFrom"],
+        state: "waiting",
+        madeBy: null,
+        madeAt: null,
+        live: {
+          managerId: "1",
+          managerFrom: "2024-05-01",
+          values: {},
+          links: {},
+        },
+      },
+    };
+    expect(sent(drafted, planned, "1")).toEqual({
+      managerId: "1",
+      managerFrom: "2024-05-01",
+    });
+  });
+
+  it("dates a change from an earlier day against the line today", () => {
+    expect(sent(managedBy("0", "2020-01-01"), "2025-01-01", "1")).toEqual({
+      managerId: "1",
+      managerFrom: "2024-05-01",
+    });
   });
 });
 
