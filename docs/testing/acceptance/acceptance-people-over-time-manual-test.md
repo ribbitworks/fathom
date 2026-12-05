@@ -131,4 +131,4 @@ Run the test cases in order, in about 15 minutes, straight after [Private Pages]
     - `Dara Finch` reads "Engineering Manager" in **Position**, and her **Has reports** box is checked.
   - **Notes:**
 
-**Afterwards:** Run [Reading the Plan](acceptance-reading-the-plan-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Feature Colours](acceptance-feature-colours-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
