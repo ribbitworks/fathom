@@ -331,7 +331,7 @@ Proved by automated tests in `apps/web/src/people-grid-managers.test.tsx` and `a
 - [ ] `4434` Type `E10001` in the search box above the table.
   - **Expected:**
     - One row shows, 'Viktoria Holmberg'.
-    - Its **End** cell reads "Nov 6, 2026", followed by a red box reading "2 reports".
+    - Its **End** cell reads "Nov 6, 2026", followed by a red box reading "3 reports".
   - **Notes:**
 
 **Afterwards:** Clear the search box, then select **Views**, then **Clear view**.

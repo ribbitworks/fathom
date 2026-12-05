@@ -38,6 +38,12 @@ export interface LeavingWarning {
   spoken: string;
 }
 
+// Whom a person reports to as approved, as the chart draws them, whatever a draft would change.
+const approvedManagerId = (person: Person): string | null | undefined =>
+  person.draft?.changed.includes("managerId") === true
+    ? person.draft.live.managerId
+    : person.manager?.id;
+
 // The warning after each manager's end date while people would still report to them after it,
 // among the people given, each person's reports found once for every row asking.
 export function leavingWarnings(
@@ -45,10 +51,11 @@ export function leavingWarnings(
 ): (manager: Person) => LeavingWarning | undefined {
   const reportsOf = new Map<string, Person[]>();
   for (const person of people) {
-    if (person.manager === undefined || person.manager === null) continue;
-    const reports = reportsOf.get(person.manager.id) ?? [];
+    const managerId = approvedManagerId(person);
+    if (typeof managerId !== "string") continue;
+    const reports = reportsOf.get(managerId) ?? [];
     reports.push(person);
-    reportsOf.set(person.manager.id, reports);
+    reportsOf.set(managerId, reports);
   }
   return ({ id, endDate, preferredName }) => {
     if (typeof endDate !== "string") return undefined;

@@ -547,7 +547,7 @@ Covered by [MGR-01](managers-manual-test.md#mgr-01-has-reports-shows-who-is-mark
 - [ ] `4685` Select the name on her card.
   - **Expected:**
     - Her details slide out in a panel on the right.
-    - **End** reads "Nov 6, 2026", with a red box after it reading "2 reports".
+    - **End** reads "Nov 6, 2026", with a red box after it reading "3 reports".
   - **Notes:**
 
 ### ORG-22: A Person's Timeline Opens Beside Their Details on the Org Chart
