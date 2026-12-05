@@ -4,7 +4,7 @@
 // told of. Part of the data access layer.
 
 import type { Draft, Recorded } from "./draft-records.ts";
-import { lineFields, text } from "./reporting.ts";
+import { draftedLines, lineFields, type LineRow, text } from "./reporting.ts";
 
 // Whether a person, as recorded or drafted, has a line planned for a later day: a planned
 // reorganization, unlike the first line of someone not yet started, which starts on their start date.
@@ -46,4 +46,36 @@ export function withoutPlans(
         : [[id, { ...draft, fields }]];
     }),
   );
+}
+
+const linesKey = (
+  lines: readonly { fromDate: string; managerId: string | null }[],
+) =>
+  lines
+    .map(({ fromDate, managerId }) => `${fromDate} ${managerId ?? ""}`)
+    .join(",");
+
+// A drafted change of manager put back as the line is live today when, placed among the person's
+// lines, it leaves them as they are. On a day past an approved plan, choosing the line in force there
+// again then withdraws the drafted change rather than drafting the plan once more.
+export function withoutSameLines(
+  after: Recorded,
+  live: Recorded,
+  lines: readonly LineRow[],
+  today: string,
+): Recorded {
+  if (
+    after.managerId === live.managerId &&
+    after.managerFrom === live.managerFrom
+  ) {
+    return after;
+  }
+  const stored = [...lines].sort((a, b) =>
+    a.fromDate.localeCompare(b.fromDate),
+  );
+  const drafted = draftedLines(stored, after, today);
+  const same = linesKey(drafted) === linesKey(stored);
+  return same
+    ? { ...after, managerId: live.managerId, managerFrom: live.managerFrom }
+    : after;
 }

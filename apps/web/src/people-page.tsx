@@ -190,8 +190,15 @@ export function PeoplePage({
   const teamColourOf = useTeamColours();
   // Changes to rows, columns, and anything undated are made on today.
   const changesRows = canEdit && day === undefined;
+  // Not while another day's people stay on screen as the day's load, since a change is dated
+  // against the people shown.
   const changesFrom =
-    day !== undefined && canEdit && dates?.changes === true ? day : undefined;
+    day !== undefined &&
+    canEdit &&
+    dates?.changes === true &&
+    !query.isPlaceholderData
+      ? day
+      : undefined;
   const todays = useTodaysPeople({
     day,
     changesFrom,

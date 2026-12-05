@@ -37,7 +37,8 @@ import { hiddenReader } from "./listed-people.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { readToday } from "./settings.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
-import { changedReporting, defaultFrom } from "./reporting.ts";
+import { changedReporting, defaultFrom, readLines } from "./reporting.ts";
+import { withoutSameLines } from "./planned-lines.ts";
 import {} from "./reporting-refusals.ts";
 import { type ColumnInfo, valueField } from "./values.ts";
 import {
@@ -289,7 +290,7 @@ export async function draftPersonChange(
     ),
   );
   // Columns left with nothing chosen are left out.
-  const after = withMark(
+  const marked = withMark(
     tidy({
       ...person,
       ...details,
@@ -308,6 +309,15 @@ export async function draftPersonChange(
     }),
     before,
   );
+  const after =
+    before === undefined
+      ? marked
+      : withoutSameLines(
+          marked,
+          before,
+          (await readLines(transaction, [id])).get(id) ?? [],
+          today,
+        );
   const made = await checkPersonChange({
     transaction,
     actor,

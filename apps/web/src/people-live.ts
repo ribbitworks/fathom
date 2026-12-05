@@ -26,28 +26,27 @@ export function managersNamed(people: readonly Person[]): Map<string, string> {
 // team, named as the manager's live team name has it.
 const liveMade = new WeakMap<readonly Person[], Person[]>();
 
-const byId = (people: readonly Person[] | undefined) =>
-  new Map(livePeople(people ?? []).map((one) => [one.id, one]));
-
-// Changes made from a day, judged by today's people as they are live, before today's are read too.
-// A change from a later day is dated against the line live that day, which a plan approved already
-// may have changed.
-export function changesFromDay(
-  day: string | undefined,
-  todays: readonly Person[] | undefined,
-  shown: readonly Person[] | undefined,
-): ChangesFrom | undefined {
-  if (day === undefined) return undefined;
-  const live = byId(todays);
-  return { day, today: live, lines: day > today() ? byId(shown) : live };
-}
-
 export function livePeople(people: readonly Person[]): Person[] {
   const made = liveMade.get(people);
   if (made !== undefined) return made;
   const live = makeLivePeople(people);
   liveMade.set(people, live);
   return live;
+}
+
+const liveById = (people: readonly Person[] | undefined) =>
+  new Map(livePeople(people ?? []).map((one) => [one.id, one]));
+
+// Changes made from a day, judged by today's people as they are live, before today's are read too,
+// and from a later day by its people as they are live.
+export function changesFromDay(
+  day: string | undefined,
+  todays: readonly Person[] | undefined,
+  shown: readonly Person[] | undefined,
+): ChangesFrom | undefined {
+  if (day === undefined) return undefined;
+  const live = liveById(todays);
+  return { day, today: live, lines: day > today() ? liveById(shown) : live };
 }
 
 // Everyone as the Draft menu's choice shows them: as drafted, with the drafts applied, where a
