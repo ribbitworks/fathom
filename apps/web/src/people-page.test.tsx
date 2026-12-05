@@ -246,13 +246,14 @@ describe("the table", () => {
     expect(document.activeElement).toBe(cell("p2", "preferredName"));
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
     expect(document.activeElement).toBe(cell("p1", "isManager"));
-    // From the first cell, Shift+Tab leaves the table, and so does Tab from the last.
+    // From the first cell, Shift+Tab leaves the table; Tab from the empty row's last cell stays on it,
+    // so focus stays with what is typed there, which Enter adds.
     focusCell("p1", "preferredName");
     await userEvent.keyboard("{Shift>}{Tab}{/Shift}");
     expect(document.activeElement).not.toBe(cell("p1", "preferredName"));
     focusCell("new-0", "isManager");
     await userEvent.keyboard("{Tab}");
-    expect(document.activeElement).not.toBe(cell("new-0", "isManager"));
+    expect(document.activeElement).toBe(cell("new-0", "isManager"));
   });
 });
 

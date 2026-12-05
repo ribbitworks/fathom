@@ -308,6 +308,12 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
         else moveTo(stop.row, stop.column);
         return;
       }
+      // Past a new row's last stop, a table with drafts keeps focus in the row, which Enter adds;
+      // one without adds the row as focus leaves it.
+      if (row.newRow && withDrafts && step === 1) {
+        event.preventDefault();
+        return;
+      }
       const index = cell.row * columns.length + cell.column + step;
       if (index < 0 || index >= rows.length * columns.length) return;
       event.preventDefault();
