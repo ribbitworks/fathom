@@ -41,11 +41,12 @@
   border-end-end-radius: var(--paper-radius);
 }
 
-/* A cell moved to is never left under the header row. */
+/* A cell moved to is never left under the header row, nor under the fade at the table's right edge. */
 .tableScroll {
   min-height: 0;
   overflow: auto;
   scroll-padding-top: var(--fathom-table-head-height);
+  scroll-padding-inline-end: var(--fathom-scroll-fade-width);
   /* Rounded like its panel, so the header row does not cover the panel's corners. */
   border-radius: inherit;
 }

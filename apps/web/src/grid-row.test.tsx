@@ -654,3 +654,28 @@ describe("a row's details button", () => {
     );
   });
 });
+
+describe("moving between cells", () => {
+  it("brings the whole cell moved onto into view, as one half past the table's edge would stay cut off", async () => {
+    const scrolled = vi.spyOn(Element.prototype, "scrollIntoView");
+    renderGadgets({
+      gadgets: [gadget("g1")],
+      fields: [],
+      table: nameThen(nextColumn("text")),
+    });
+    act(() => {
+      (screen.getAllByRole("gridcell")[0] as HTMLElement).focus();
+    });
+    await userEvent.keyboard("{Tab}");
+    const next = document.getElementById("cell-g1-next");
+    await vi.waitFor(() => {
+      expect(document.activeElement).toBe(next);
+    });
+    expect(scrolled.mock.contexts).toContain(next);
+    expect(scrolled).toHaveBeenLastCalledWith({
+      block: "nearest",
+      inline: "nearest",
+    });
+    scrolled.mockRestore();
+  });
+});

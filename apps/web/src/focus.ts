@@ -65,6 +65,20 @@ export function focusSoon(...ids: string[]): void {
   soon(firstOf(ids), focus);
 }
 
+// Scrolls an element just far enough to show all of it, as the browser leaves one it focuses half
+// out of view. A table's scroll padding keeps it clear of the header and the frozen columns.
+export function wholeInView(element: HTMLElement | null): void {
+  element?.scrollIntoView({ block: "nearest", inline: "nearest" });
+}
+
+// Focuses the first control found once drawn, as focusSoon does, and shows all of it.
+export function focusInViewSoon(...ids: string[]): void {
+  soon(firstOf(ids), (element) => {
+    focus(element);
+    wholeInView(element);
+  });
+}
+
 // Focuses the first control found once drawn, for one known by more than its identifier. If none is
 // drawn in time, it focuses the one found otherwise.
 export function focusFoundSoon(

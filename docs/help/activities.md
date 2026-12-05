@@ -26,7 +26,7 @@ If you choose neither, Fathom says "Choose a release or a project" under **Relea
 
 You're done when the activity shows in the table with a hollow dot.
 
-To add several quickly, type or paste them into the empty row at the end of the table, one to a line. If Fathom refuses one row, it adds none of them.
+To add several quickly, type or paste them into the empty row at the end of the table, one to a line. Press Tab to go on to the next column your role can fill in, skipping those it can't. If Fathom refuses one row, it adds none of them.
 
 You can also start from a project's details on **Projects**, or a release's on **Releases**: select **Add activity**, and **New activity** opens under the details with the project or release chosen. On **Activities** showing only one project's or release's, **New activity** starts with it chosen.
 

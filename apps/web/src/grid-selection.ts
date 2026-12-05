@@ -5,7 +5,7 @@
 
 import { useLayoutEffect, useRef, useState } from "react";
 import type { ScreenPoint } from "./app-menu.tsx";
-import { focusSoon } from "./focus.ts";
+import { focusInViewSoon } from "./focus.ts";
 import type { ShownGrid } from "./grid-groups.tsx";
 import {
   type Cell,
@@ -192,7 +192,7 @@ export function gridSelection<Rec extends GridRecord, Change, Request>(
   const focusNew = (newKey: number) => {
     const place = { row: `new-${String(newKey)}`, column: String(keys[0]) };
     activeAt.set(place);
-    focusSoon(`cell-${place.row}-${place.column}`);
+    focusInViewSoon(`cell-${place.row}-${place.column}`);
   };
 
   const moveTo = (row: number, column: number) => {
@@ -201,7 +201,7 @@ export function gridSelection<Rec extends GridRecord, Change, Request>(
       column: Math.max(0, Math.min(column, columns.length - 1)),
     };
     setActive(target);
-    focusSoon(cellId(target.row, target.column));
+    focusInViewSoon(cellId(target.row, target.column));
   };
   return {
     rows,

@@ -21,7 +21,7 @@ See [Drafts](drafts.md) for more.
 1. Fill in anything else you know.
 1. Select **Add**.
 
-To add one quickly, type its name in the empty row at the end of the table, and press Enter. To add several, paste their names into the empty row, one to a line. If Fathom refuses one row, it adds none of them.
+To add one quickly, type its name in the empty row at the end of the table, and press Enter. Press Tab to go on to the next column your role can fill in, skipping those it can't. To add several, paste their names into the empty row, one to a line. If Fathom refuses one row, it adds none of them.
 
 You're done when the feature shows in the table with a hollow dot.
 

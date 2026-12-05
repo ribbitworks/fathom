@@ -9,7 +9,7 @@ import { startingText } from "./cell-kinds.tsx";
 import type { Finish } from "./choice-picker.tsx";
 import { composingWord } from "./composing.ts";
 import { caretToEnd } from "./editor-focus.ts";
-import { focusSoon } from "./focus.ts";
+import { focusSoon, wholeInView } from "./focus.ts";
 import { focusRecordCell } from "./grid-row.tsx";
 import { emptyValue, kindOf, readOnlyFor } from "./grid-columns.tsx";
 import type { Cell, Row } from "./grid-places.ts";
@@ -110,6 +110,26 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     return toggled === undefined && (!readOnlyAt(cell) || inPanel === true);
   };
 
+  // The cell Tab goes to across a new row: the next one it can be given a value in, so typing goes
+  // on across the row; a cell that opens a form has nothing to open until the record is added.
+  const tabStop = (cell: Cell, step: 1 | -1): Cell | undefined => {
+    for (
+      let column = cell.column + step;
+      column >= 0 && column < columns.length;
+      column += step
+    ) {
+      const next = { ...cell, column };
+      if (!readOnlyAt(next) && at(next).column.opens === undefined) {
+        return next;
+      }
+    }
+    return undefined;
+  };
+
+  // Tab opens only a cell typed in place, never a side panel, which would take Tab off the row.
+  const typedInPlace = (cell: Cell) =>
+    opensEditor(cell) && kindOf(at(cell).column).inPanel !== true;
+
   // Starts editing a cell, or, for a kind edited in one step, such as a checkbox, saves the value
   // editing gives, unless what started it was typing.
   const startEdit = (cell: Cell, typedFirst?: string) => {
@@ -154,6 +174,8 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       edit: (before?.edit ?? 0) + 1,
     }));
     typed.current = starting;
+    // The editor takes focus without scrolling, so its cell is brought wholly into view here.
+    wholeInView(document.getElementById(cellId(cell.row, cell.column)));
     focusSoon(`${cellId(cell.row, cell.column)}-editor`);
   };
 
@@ -162,10 +184,9 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     moveTo(then.row, then.column);
   };
   // Saves the cell being edited and goes on as the key that finished it asks: Enter adds a new row's
-  // record or, on a record, moves down; Tab moves across, straight on to editing in a new row where
-  // the next cell opens an editor; and
-  // leaving the cell stays put. A refused value keeps the cell open, with the problem named; once
-  // the cell is left, the cell shows its own value again.
+  // record or, on a record, moves down; Tab moves across, in a new row on to its next stop, editing
+  // it where it is typed in; and leaving the cell stays put. A refused value keeps the cell open,
+  // with the problem named; once the cell is left, the cell shows its own value again.
   const finish = (cell: Cell, given: CellValue, how: Finish) => {
     // Text left as the editor opened with it keeps the value, which may hold more than it showed.
     const value =
@@ -185,7 +206,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     // every value there saves at once.
     const addsRow =
       how === "enter" ||
-      (how === "next" && !withDrafts && cell.column === columns.length - 1);
+      (how === "next" && !withDrafts && tabStop(cell, 1) === undefined);
     if (addsRow && row.newRow) {
       setEditing(undefined);
       submitNewRows(
@@ -205,16 +226,20 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
       setEditing(undefined);
       return;
     }
-    const across = {
-      ...cell,
-      column: cell.column + (how === "next" ? 1 : -1),
-    };
-    const within = across.column >= 0 && across.column < columns.length;
-    if (row.newRow && within && opensEditor(across)) {
-      startEdit(across);
-    } else {
-      stopEdit(within ? across : cell);
+    const step = how === "next" ? 1 : -1;
+    if (row.newRow) {
+      const next = tabStop(cell, step);
+      if (next !== undefined && typedInPlace(next)) {
+        startEdit(next);
+      } else {
+        stopEdit(next ?? cell);
+      }
+      return;
     }
+    const across = { ...cell, column: cell.column + step };
+    stopEdit(
+      across.column >= 0 && across.column < columns.length ? across : cell,
+    );
   };
 
   const onEditorKey = (event: KeyboardEvent, cell: Cell) => {
@@ -276,6 +301,13 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
     // table only from its first or last cell.
     if (event.key === "Tab") {
       const step = event.shiftKey ? -1 : 1;
+      const stop = row.newRow ? tabStop(cell, step) : undefined;
+      if (stop !== undefined) {
+        event.preventDefault();
+        if (typedInPlace(stop)) startEdit(stop);
+        else moveTo(stop.row, stop.column);
+        return;
+      }
       const index = cell.row * columns.length + cell.column + step;
       if (index < 0 || index >= rows.length * columns.length) return;
       event.preventDefault();

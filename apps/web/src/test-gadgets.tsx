@@ -150,6 +150,7 @@ export function renderGadgets({
   order = [],
   ticks,
   lists = [colours],
+  withDrafts = true,
 }: {
   gadgets: Gadget[];
   fields?: Field[];
@@ -162,6 +163,7 @@ export function renderGadgets({
   canEditColumns?: boolean;
   order?: string[];
   ticks?: RowTicks<Gadget>;
+  withDrafts?: boolean;
 }): RenderResult {
   return render(
     <MantineProvider theme={testTheme}>
@@ -178,26 +180,29 @@ export function renderGadgets({
         onView={onView}
         actions={given}
         ticks={ticks}
+        withDrafts={withDrafts}
       />
     </MantineProvider>,
   );
 }
 
-export const nameThen = (next: Column<Gadget, GadgetChange>) => ({
+export const nameThen = (...next: Column<Gadget, GadgetChange>[]) => ({
   ...gadgetTable(),
-  columnsFor: () => [...gadgetColumns([], [], []).slice(0, 1), next],
+  columnsFor: () => [...gadgetColumns([], [], []).slice(0, 1), ...next],
 });
 // Every kind but a choice is a gadget's own field, as a name is, rather than an added column's.
 export const nextColumn = (
-  kind: "choice" | "date" | "flag" | "link" | "text",
+  kind: "choice" | "date" | "flag" | "link" | "note" | "text",
+  key = "next",
+  label = "Next",
 ) => {
   const settings = {
-    label: "Next",
+    label,
     required: false,
     choices: [],
     multiple: false,
   };
   return kind === "choice"
-    ? cellColumn<Gadget, GadgetChange>("next", kind, settings)
-    : fieldColumn<Gadget, GadgetChange>("next", kind, settings);
+    ? cellColumn<Gadget, GadgetChange>(key, kind, settings)
+    : fieldColumn<Gadget, GadgetChange>(key, kind, settings);
 };
