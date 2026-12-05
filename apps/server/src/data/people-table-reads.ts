@@ -28,7 +28,12 @@ import {
   draftFields,
   type Recorded,
 } from "./draft-records.ts";
-import { draftMakers, draftStanding, fieldEditorsOf } from "./draft-makers.ts";
+import {
+  draftMakers,
+  draftStanding,
+  fieldEditorsOf,
+  type Maker,
+} from "./draft-makers.ts";
 import { fillsBeyondSight } from "./fills.ts";
 import { readPersonDrafts } from "./drafts.ts";
 import { columnsWithAdded } from "./added-columns.ts";
@@ -159,6 +164,23 @@ async function draftsOn(
         : [[id, { ...draft, fields }]];
     }),
   );
+}
+
+// A line's manager and day are one change: on another day, the one the stored draft doesn't name is
+// worked out for the day, and is credited to whoever changed the other.
+function withLineEditors(maker: Maker | undefined): Maker | undefined {
+  if (maker === undefined) return undefined;
+  const editors = new Map(maker.fieldEditors);
+  const [first, second] = ["managerId", "managerFrom"].map((field) =>
+    editors.get(field),
+  );
+  if (first === undefined && second !== undefined) {
+    editors.set("managerId", second);
+  }
+  if (second === undefined && first !== undefined) {
+    editors.set("managerFrom", first);
+  }
+  return { ...maker, fieldEditors: editors };
 }
 
 // Each hiring state's meaning, and the first state offered for each meaning a person can have, so
@@ -371,7 +393,7 @@ async function readPeopleIn(
           ),
       }),
       changedBy: fieldEditorsOf(
-        maker,
+        withLineEditors(maker),
         fields,
         (field) => fieldOfValue(field) ?? field,
       ),
