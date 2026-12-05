@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for who may change the fields of a feature that another kind's editors decide: which
-// customers it is for, its feature team, and the colour it is given on adding it.
+// Tests for who may change the fields of a feature or an activity that another kind's editors
+// decide: which customers a feature is for, its feature team and an activity's, and the colour a
+// feature is given on adding it.
 
 import type { Permission, Role } from "@fathom/shared";
 import { defaultClasses, startingRoles, withImplied } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import type { Actor } from "../access.ts";
 import {
+  activityTeamNeedsTeamEditors,
   changesCustomers,
   colourNeedsTeamEditors,
   customersNeedPlan,
@@ -60,6 +62,7 @@ describe("a feature's customers", () => {
         planEditor,
         forCustomers("a"),
         forCustomers("b"),
+        "feature",
       );
     }).not.toThrow();
   });
@@ -70,6 +73,7 @@ describe("a feature's customers", () => {
         featureEditor,
         forCustomers("a"),
         forCustomers("b"),
+        "feature",
       );
     }).toThrow(customersNeedPlan);
   });
@@ -80,6 +84,7 @@ describe("a feature's customers", () => {
         featureEditor,
         forCustomers("a", "b"),
         forCustomers("a", "b"),
+        "feature",
       );
     }).not.toThrow();
   });
@@ -109,7 +114,12 @@ describe("a feature's feature team", () => {
     "may be changed by the starting %s, who edits feature teams",
     (_role, editor) => {
       expect(() => {
-        refuseFeatureFieldChanges(editor, forTeam("a"), forTeam("b"));
+        refuseFeatureFieldChanges(
+          editor,
+          forTeam("a"),
+          forTeam("b"),
+          "feature",
+        );
       }).not.toThrow();
     },
   );
@@ -118,7 +128,12 @@ describe("a feature's feature team", () => {
     "is refused to the starting %s, who doesn't edit feature teams, saying why",
     (_role, editor) => {
       expect(() => {
-        refuseFeatureFieldChanges(editor, forTeam("a"), forTeam("b"));
+        refuseFeatureFieldChanges(
+          editor,
+          forTeam("a"),
+          forTeam("b"),
+          "feature",
+        );
       }).toThrow(featureTeamNeedsTeamEditors);
     },
   );
@@ -130,7 +145,7 @@ describe("a feature's feature team", () => {
     "is refused to a role that edits features alone when %s",
     (_case, before, after) => {
       expect(() => {
-        refuseFeatureFieldChanges(productManager, before, after);
+        refuseFeatureFieldChanges(productManager, before, after, "feature");
       }).toThrow(featureTeamNeedsTeamEditors);
     },
   );
@@ -143,7 +158,7 @@ describe("a feature's feature team", () => {
     "may be %s by a role that edits features alone",
     (_case, before, after) => {
       expect(() => {
-        refuseFeatureFieldChanges(productManager, before, after);
+        refuseFeatureFieldChanges(productManager, before, after, "feature");
       }).not.toThrow();
     },
   );
@@ -152,13 +167,23 @@ describe("a feature's feature team", () => {
 describe("a colour given on adding a feature", () => {
   it("may be given by a role that edits feature teams", () => {
     expect(() => {
-      refuseFeatureFieldChanges(featureLead, undefined, coloured("teal"));
+      refuseFeatureFieldChanges(
+        featureLead,
+        undefined,
+        coloured("teal"),
+        "feature",
+      );
     }).not.toThrow();
   });
 
   it("is refused to a role that edits features alone, saying why", () => {
     expect(() => {
-      refuseFeatureFieldChanges(productManager, undefined, coloured("teal"));
+      refuseFeatureFieldChanges(
+        productManager,
+        undefined,
+        coloured("teal"),
+        "feature",
+      );
     }).toThrow(colourNeedsTeamEditors);
   });
 
@@ -170,8 +195,60 @@ describe("a colour given on adding a feature", () => {
     "may be %s by a role that edits features alone",
     (_case, before, after) => {
       expect(() => {
-        refuseFeatureFieldChanges(productManager, before, after);
+        refuseFeatureFieldChanges(productManager, before, after, "feature");
       }).not.toThrow();
     },
   );
+});
+
+describe("an activity's feature team", () => {
+  it.each([
+    ["changed", forTeam("a"), forTeam("b")],
+    ["chosen for a new activity", undefined, forTeam("a")],
+    ["cleared", forTeam("a"), forTeam(null)],
+  ] as const)(
+    "may be %s by a role that edits feature teams",
+    (_case, before, after) => {
+      expect(() => {
+        refuseFeatureFieldChanges(featureLead, before, after, "activity");
+      }).not.toThrow();
+    },
+  );
+
+  it.each([
+    ["changed", forTeam("a"), forTeam("b")],
+    ["chosen for a new activity", undefined, forTeam("a")],
+    ["cleared", forTeam("a"), forTeam(null)],
+  ] as const)(
+    "is refused to a role that edits activities alone when %s, saying why",
+    (_case, before, after) => {
+      expect(() => {
+        refuseFeatureFieldChanges(productManager, before, after, "activity");
+      }).toThrow(activityTeamNeedsTeamEditors);
+    },
+  );
+
+  it.each([
+    ["kept", forTeam("a"), forTeam("a")],
+    ["left empty on a new activity", undefined, forTeam(null)],
+    ["left out of a removed activity", forTeam("a"), undefined],
+  ] as const)(
+    "may be %s by a role that edits activities alone",
+    (_case, before, after) => {
+      expect(() => {
+        refuseFeatureFieldChanges(productManager, before, after, "activity");
+      }).not.toThrow();
+    },
+  );
+
+  it("leaves an activity's customers and colour to its editors", () => {
+    expect(() => {
+      refuseFeatureFieldChanges(
+        productManager,
+        { ...forCustomers("a"), ...coloured("teal") },
+        { ...forCustomers("b"), ...coloured("lime") },
+        "activity",
+      );
+    }).not.toThrow();
+  });
 });

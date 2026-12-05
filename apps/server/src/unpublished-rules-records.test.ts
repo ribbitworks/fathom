@@ -25,6 +25,7 @@ import {
   liveFeature,
   liveTeam,
   planner,
+  type Saved,
   startFeatureTests,
   statusMeaning,
   test,
@@ -130,6 +131,68 @@ describe("publishing a private change to a feature", () => {
     expect(response.json<{ error: string }>().error).toBe(
       `The feature ${feature.name}: This role can't change a feature's feature team`,
     );
+  });
+});
+
+describe("publishing a private change to an activity", () => {
+  it("is refused for a feature team the role may no longer give, naming the activity", async () => {
+    // Given a Feature Lead's private feature team for a live activity, and the role since without
+    // the right to change feature teams
+    const lead = await test.signedIn("feature-lead");
+    const name = unique("Fictional Project");
+    const project = await test.request(
+      planner.cookie,
+      "POST",
+      "/api/projects",
+      {
+        records: [{ name }],
+      },
+    );
+    const projectId = String(
+      project.json<Saved>().plan.projects.find((one) => one.name === name)?.id,
+    );
+    await test.request(approver.cookie, "POST", "/api/drafts/approval", {
+      records: [{ type: "project", id: projectId }],
+    });
+    const activityName = unique("Fictional Activity");
+    const added = await test.request(
+      planner.cookie,
+      "POST",
+      "/api/activities",
+      {
+        records: [{ name: activityName, projectId }],
+      },
+    );
+    const activityId = String(
+      added
+        .json<Saved>()
+        .plan.activities.find((one) => one.name === activityName)?.id,
+    );
+    await test.request(approver.cookie, "POST", "/api/drafts/approval", {
+      records: [{ type: "activity", id: activityId }],
+    });
+    const teamed = await test.request(
+      lead.cookie,
+      "PUT",
+      `/api/activities/${activityId}`,
+      { name: activityName, projectId, featureTeamId: await liveTeam() },
+      { publish: false },
+    );
+    expect(teamed.statusCode, teamed.body).toBe(200);
+    await test.holdOnly(
+      lead.id,
+      startingRoles["feature-lead"].permissions.filter(
+        (permission) => permission !== "feature-teams:edit",
+      ),
+    );
+
+    const response = await publishing(lead);
+
+    expect(response.statusCode, response.body).toBe(409);
+    expect(response.json<{ error: string }>().error).toBe(
+      `The activity ${activityName} of a project: This role can't change an activity's feature team`,
+    );
+    await test.request(lead.cookie, "POST", "/api/unpublished/discard");
   });
 });
 

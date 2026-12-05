@@ -138,5 +138,6 @@ You're done when the row is struck through. It's removed once the removal is app
 - **Project** names a project with its Project ID first, if it has one, such as **P-2001 Crane Control**.
 - **None**, in **Release** or **Project**, means the activity belongs to the other one. While a draft moves the activity, the side it leaves shows only the draft's dot, where **None** would be.
 - **No feature team**, in red in the **Feature team** cell, marks a planned or in-progress activity that has no feature team.
+- **Feature team** is changed only if your role edits feature teams, as the Feature Lead's does.
 - **Status** says how far along the activity is, from the same statuses features use, which are named on the **Lists** page. A new activity starts on the first status that means Possible.
 - **Effort** is the work the activity needs, such as 2.5 PD for person-days. Point at it to see the hours.

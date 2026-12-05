@@ -136,7 +136,12 @@ const recordChecks: Record<RecordType, RecordCheck> = {
   "cycle-pattern": noCheck,
   release: columnsCheck("releases"),
   feature: async (draft) => {
-    refuseFeatureFieldChanges(draft.checking.actor, draft.before, draft.after);
+    refuseFeatureFieldChanges(
+      draft.checking.actor,
+      draft.before,
+      draft.after,
+      "feature",
+    );
     await planningCheck("features")(draft);
   },
   customer: columnsCheck("customers"),
@@ -159,7 +164,15 @@ const recordChecks: Record<RecordType, RecordCheck> = {
     ),
   ),
   milestone: columnsCheck("milestones"),
-  activity: planningCheck("activities"),
+  activity: async (draft) => {
+    refuseFeatureFieldChanges(
+      draft.checking.actor,
+      draft.before,
+      draft.after,
+      "activity",
+    );
+    await planningCheck("activities")(draft);
+  },
   allocation: whenKept(async ({ checking, after, before }) => {
     const { mine, theirs } = checking.versions.records;
     await checkAllocationDraft(
