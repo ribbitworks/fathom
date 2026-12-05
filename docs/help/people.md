@@ -1,11 +1,12 @@
 # People
 
-The **People** page lists everyone, one row each, with your planned hires beside them. A planned hire is a job you plan to fill. Each row holds the person's position, manager, team and dates, and any columns added to it.
+The **People** page lists everyone employed, one row each, with your planned hires beside them. A planned hire is a job you plan to fill. Each row holds the person's position, manager, team and dates, and any columns added to it.
 
 ## What to Know First
 
 - **Tables:** the page is a table, much like a spreadsheet. Each row is a person or a planned hire, and each column is one thing about them.
 - **State:** each row's **State** says what the row is. **Hired** or **Left** means a person. A hiring state, such as **Request to hire**, means a planned hire.
+- **People who have left:** the table leaves out everyone whose **End** date has passed. To see them too, select **Views**, then **Show departed**. Links to someone who has left, such as in **Reports to** or the history, still open their details.
 - **Lists:** many columns don't take free text. You pick the value from a list instead, such as a position from the list of positions, so everyone's values are spelled the same way. The lists are kept on the **Lists** page.
 - **Classes:** each list and column has a class, which decides who sees it. **General** is seen by everyone who can open the page.
   - **Personal** is for people's private and HR details, and **Confidential** is for business data not yet announced. Only roles allowed to see Personal or Confidential data see those columns.
@@ -364,7 +365,7 @@ You're done when the file is saved.
 
 When someone leaves, don't remove them. Give them an **End** date instead, so their row stays.
 
-Their **State** follows that date: once it has passed, they show as having left. A state that means Left is only for someone whose **End** date has passed.
+Their **State** follows that date: once it has passed, they show as having left, and the table leaves them out until you choose **Show departed** in the **Views** menu. A state that means Left is only for someone whose **End** date has passed.
 
 To remove a row:
 

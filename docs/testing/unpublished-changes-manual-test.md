@@ -283,7 +283,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** DRAFT-34's Afterwards done. Signed in with this account. **People** page open.
 
-- [ ] `A11B` Clear the search box above the table, and type `Viktoria Holmberg` in it.
+- [ ] `A11B` Select **Views**, then **Show departed**. Clear the search box above the table, and type `Viktoria Holmberg` in it.
   - **Expected:** Her row is in the table, beside those of people who report to her.
   - **Notes:**
 

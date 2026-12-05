@@ -8,6 +8,7 @@ import {
   carriedByFill,
   type HireFill,
   joinedAndLed,
+  leftBy,
   type List,
   type Person,
   type PersonFeatureTeam,
@@ -74,7 +75,7 @@ export function fillCandidates(
       !heldBack(one) &&
       !filling.has(one.id) &&
       one.id !== managerId &&
-      !(typeof one.endDate === "string" && one.endDate < day),
+      !leftBy(one, day),
   );
 }
 

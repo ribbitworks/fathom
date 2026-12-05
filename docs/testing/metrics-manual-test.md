@@ -27,13 +27,20 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), and one of its own.
+This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), and two of its own.
 
 ### Show Live Only
 
 1. Select the **Draft** button above the table, next to the search box.
 2. Select **Live only**.
 3. Press Esc to close the menu.
+
+### Show Departed
+
+The figures this test expects count people who have left too.
+
+1. Select **Views** above the table.
+2. If **Show departed** has no tick, select it; otherwise press Esc.
 
 ## Terms
 
@@ -80,7 +87,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account METRICS-01 ended with.
 
-**Preconditions:** **People** page open. Live only shown: run Show Live Only.
+**Preconditions:** **People** page open. Live only shown: run Show Live Only. Departed shown: run Show Departed.
 
 - [ ] `E924` Select **Metrics**.
   - **Expected:** The Metrics panel opens.
@@ -137,7 +144,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account METRICS-03 ended with.
 
-**Preconditions:** As METRICS-03: **People** page open, Live only shown, and the Metrics panel open, with **Break down by** set to **Position** and **and by** to **Site**.
+**Preconditions:** As METRICS-03: **People** page open, Live only and departed shown, and the Metrics panel open, with **Break down by** set to **Position** and **and by** to **Site**.
 
 - [ ] `4832` Set **and by** to **Nothing more**.
   - **Expected:**
@@ -180,7 +187,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account METRICS-04 ended with.
 
-**Preconditions:** **People** page open, with **Drafts & Live** chosen in the Draft menu. Metrics panel open.
+**Preconditions:** **People** page open, with **Drafts & Live** chosen in the Draft menu. Departed shown: run Show Departed. Metrics panel open.
 
 - [ ] `C7A8` Set **Break down by** to **Grade**.
   - **Expected:** **Break down by** reads **Grade**.
@@ -264,7 +271,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the account METRICS-06 ended with.
 
-**Preconditions:** **People** page open. Live only shown: run Show Live Only. Metrics panel open, with **Break down by** set to **Position** and **and by** to **Site**.
+**Preconditions:** **People** page open. Live only shown: run Show Live Only. Departed shown: run Show Departed. Metrics panel open, with **Break down by** set to **Position** and **and by** to **Site**.
 
 - [ ] `AD01` Open the Views menu, and select **Save view…**.
   - **Expected:** A dialog titled "Save view" opens.

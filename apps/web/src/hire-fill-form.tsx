@@ -33,7 +33,8 @@ import {
   underPlannedManager,
   wouldMove,
 } from "./hire-fill.ts";
-import { byLabel, chosen, type Column } from "./people-grid.tsx";
+import type { Column } from "./people-grid.tsx";
+import { byLabel, chosen } from "./people-reporting.tsx";
 import {
   isHire,
   positionLabel,

@@ -82,7 +82,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - A green dot before the live **Grade**
   - **Notes:**
 
-- [ ] `00CF` Type `Viktoria Holmberg` in the search box.
+- [ ] `00CF` Select **Views**, then **Show departed**, and type `Viktoria Holmberg` in the search box.
   - **Expected:** In the row of 'Viktoria Holmberg':
     - Nothing in the slot
     - A yellow dot before each changed value
@@ -102,7 +102,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Account:** Superuser, `superuser@fathom.test`, the same as MARK-01.
 
-**Preconditions:** **People** page open, with 'Simone Jean' typed in the search box.
+**Preconditions:** **People** page open, with **Show departed** chosen in the **Views** menu, as MARK-01 left it, and 'Simone Jean' typed in the search box.
 
 - [ ] `26DE` Select the details button in the row of 'Simone Jean'.
   - **Expected:** In the side panel's **Reports to** row:

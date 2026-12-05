@@ -2,7 +2,12 @@
 
 // The People table's people as live or as the Draft menu shows them.
 
-import type { Person, PersonDraft, Show } from "@fathom/shared";
+import {
+  leftBy,
+  type Person,
+  type PersonDraft,
+  type Show,
+} from "@fathom/shared";
 import { liveRecordsOf, recordsAsShown } from "./live-records.ts";
 import { today } from "./today.ts";
 import { type ChangesFrom } from "./person-change.ts";
@@ -98,7 +103,7 @@ function makeLivePeople(people: readonly Person[]): Person[] {
             { id, preferredName: nameOf.get(id) ?? (named.get(id) as string) }
           : null,
     };
-    if (typeof end === "string" && end < now) livePerson.managerLeft = true;
+    if (leftBy({ endDate: end }, now)) livePerson.managerLeft = true;
     else delete livePerson.managerLeft;
     return livePerson;
   });
@@ -113,8 +118,6 @@ function makeLivePeople(people: readonly Person[]): Person[] {
     const withTeam = { ...person, team: manager.teamName ?? null };
     if (person.managerFrom === undefined) return withTeam;
     delete withTeam.managerLeft;
-    return typeof manager.endDate === "string" && manager.endDate < now
-      ? { ...withTeam, managerLeft: true }
-      : withTeam;
+    return leftBy(manager, now) ? { ...withTeam, managerLeft: true } : withTeam;
   });
 }

@@ -6,6 +6,7 @@
 import {
   allChartLevels,
   type FeatureTeams,
+  leftBy,
   mayDateLineChange,
   mayDateChange,
   type Person,
@@ -378,7 +379,13 @@ export function OrgChartPage({
                               <Link
                                 {...props}
                                 to="/people"
-                                search={{ search: person.employeeId }}
+                                search={{
+                                  search: person.employeeId,
+                                  // Someone who has left shows on People only with Show departed.
+                                  ...(leftBy(person, today())
+                                    ? { departed: "shown" as const }
+                                    : {}),
+                                }}
                               />
                             )}
                           >

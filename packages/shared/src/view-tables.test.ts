@@ -109,6 +109,22 @@ describe("the Drafts page's choices", () => {
   });
 });
 
+describe("People's choices", () => {
+  const fits = (choices: object) =>
+    viewChoicesOf("people").safeParse(choices).success;
+
+  it("accepts departed people shown, or nothing chosen", () => {
+    expect([fits({ departed: "shown" }), fits({})]).toEqual([true, true]);
+  });
+
+  it.each([
+    ["departed people set any other way", { departed: "hidden" }],
+    ["a choice it doesn't keep", { shipped: "shown" }],
+  ])("refuses %s", (_, choices) => {
+    expect(fits(choices)).toBe(false);
+  });
+});
+
 describe("Releases' choices", () => {
   const fits = (choices: object) =>
     viewChoicesOf("releases").safeParse(choices).success;
@@ -172,6 +188,7 @@ describe("Allocations' choices", () => {
 });
 
 const keepsChoices = new Set([
+  "people",
   "capacity",
   "features",
   "releases",

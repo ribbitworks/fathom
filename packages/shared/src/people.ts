@@ -265,6 +265,12 @@ export const peopleSchema = peopleColumnsSchema.extend({
   positionHidden: z.literal(true).optional(),
 });
 
+// Whether someone has left by a day: their end date has passed.
+export const leftBy = (
+  person: { readonly endDate?: string | null | undefined },
+  day: string,
+): boolean => typeof person.endDate === "string" && person.endDate < day;
+
 // The prefix of planned hires' temporary IDs, such as TBD-7, which no ID typed in starts with,
 // ignoring letter case, so it never matches one.
 export const temporaryIdPrefix = "TBD-";

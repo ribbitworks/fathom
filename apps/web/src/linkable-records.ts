@@ -3,7 +3,7 @@
 // The records a Record column offers as its choices, alike on every table: the people People's
 // offer, and the features the plan's offer.
 
-import type { Choice, List, Person } from "@fathom/shared";
+import { type Choice, leftBy, type List, type Person } from "@fathom/shared";
 import { isPending } from "./grid-drafts.ts";
 import type { Identified, IdentifiedChoice } from "./identified.ts";
 import { choice } from "./lists.ts";
@@ -64,7 +64,7 @@ export function linkablePeople(
         ...choice(person.id, rowName(person, lists), retired),
         person,
       }),
-      gone: (person) => person.endDate != null && person.endDate < today,
+      gone: (person) => leftBy(person, today),
     },
   );
   peopleMade.set(people, { day: today, lists, choices });

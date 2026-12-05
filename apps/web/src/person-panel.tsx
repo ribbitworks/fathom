@@ -2,7 +2,12 @@
 
 // One person's or planned hire's details in a side panel, beside People or the org chart.
 
-import { type LinkedTable, type Person, type Show } from "@fathom/shared";
+import {
+  leftBy,
+  type LinkedTable,
+  type Person,
+  type Show,
+} from "@fathom/shared";
 import { Alert, Button, Group, Loader, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -300,7 +305,7 @@ export function PersonPanel({
       (one) =>
         (isHire(person) || !isHire(one)) &&
         one.manager?.id === person.id &&
-        (typeof one.endDate !== "string" || one.endDate >= day),
+        !leftBy(one, day),
     );
   const shownIds = new Set(reportsAmong(asShown).map(({ id }) => id));
   // Beside live, a report drafted in is marked as a draft, and one drafted away stays, dimmed and
@@ -326,7 +331,7 @@ export function PersonPanel({
     ...reportsAmong(asShown),
     ...liveReports.filter(({ id }) => !shownIds.has(id)),
   ].sort((a, b) => byName.compare(nameOf(a), nameOf(b)));
-  const left = typeof person.endDate === "string" && person.endDate < day;
+  const left = leftBy(person, day);
   const position = byKey.get("positionId");
   const edited = (column: Column) => editUnits.inUnits(column);
   const valuesOf = (one: Person): Record<string, CellValue> =>

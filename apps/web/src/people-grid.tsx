@@ -22,25 +22,12 @@ import {
   builtInFieldNames,
   defaultClasses,
   personLengths,
-  removedWhenApplied,
 } from "@fathom/shared";
-import { addedColumn, noLongerOffered } from "./added-columns.ts";
+import { addedColumn } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { linkablePeople } from "./linkable-records.ts";
 import { personDraftFields } from "./draft-details.tsx";
-import {
-  FactBox,
-  draftMarkChars,
-  factBoxChars,
-  leftWarning,
-} from "./status-mark.tsx";
-import {
-  ComingManager,
-  comingChars,
-  comingKeys,
-  comingWidestChars,
-  liveWithComing,
-} from "./coming-manager.tsx";
+import { FactBox, draftMarkChars, factBoxChars } from "./status-mark.tsx";
 import { canFill } from "./hire-fill.ts";
 import { noDrafts } from "./drafts.ts";
 import { choice, offered } from "./lists.ts";
@@ -57,16 +44,13 @@ import type {
 } from "./record-table.ts";
 import { byChoice, holdsChoices } from "./choice-grouping.ts";
 import {
-  aboutPerson,
   isHire,
   personKeyOf,
   peopleAndHires,
   peopleAndHiresInGroup,
-  positionLabel,
   type RowChange,
   rowName,
   type RowRequest,
-  reportingWords,
   personKind,
   hireKind,
   type DetailKey,
@@ -76,7 +60,14 @@ import type { CellValue } from "./table-view.ts";
 import { useSteadyGiven, useSteadyValue } from "./steady.ts";
 import { today } from "./today.ts";
 import { type ChangesFrom, managerChangesFrom } from "./person-change.ts";
-import { managersNamed, livePeople } from "./people-live.ts";
+import {
+  asIds,
+  byLabel,
+  chosen,
+  hiresOnly,
+  reportingColumns,
+} from "./people-reporting.tsx";
+import { liveAmong, useShownPeople } from "./people-departed.ts";
 import {
   recordProblem,
   kindOfState,
@@ -88,89 +79,7 @@ export type PeopleActions = RecordActions<Person, RowChange, RowRequest>;
 
 export type Column = RecordColumn<Person, RowChange>;
 
-// What a planned hire has but a person does not, and the other way round.
-const hiresOnly = (kind: string) => kind === hireKind;
 const peopleOnly = (kind: string) => kind !== hireKind;
-
-const collator = new Intl.Collator(undefined, { sensitivity: "base" });
-
-// Whether someone is marked as a manager live, whatever their draft makes them.
-const markedLive = (person: Person) =>
-  person.draft?.changed.includes("isManager") === true
-    ? person.draft.live.isManager === true
-    : person.isManager === true;
-
-// Whether someone, or a planned hire, may be given as a manager: live and marked as a manager live,
-// so neither drafted to be added nor removed, unless the removal was rejected, nor still being
-// added, and not gone by today, as far as the reader sees their end date. Fathom checks the rest,
-// such as loops.
-const mayManage = (person: Person, today: string) =>
-  !removedWhenApplied(person) &&
-  person.draft?.action !== "created" &&
-  !isPending(person) &&
-  markedLive(person) &&
-  (person.endDate == null || person.endDate >= today);
-
-export const byLabel = (choices: Choice[]) =>
-  choices.sort((a, b) => collator.compare(a.label, b.label));
-
-// The people and planned hires a row may report to, by name, each described by their position and
-// the team they are on or whom they report to, so two with the same name are told apart, and, no
-// longer offered, those who have gone, or are no longer marked as managers, while someone still
-// reports to them.
-function managerChoices(
-  people: readonly Person[],
-  lists: readonly List[],
-  today: string,
-): Choice[] {
-  const named = managersNamed(people);
-  const shown = new Set(people.map(({ id }) => id));
-  const about = ({ positionId, manager, team }: Person) =>
-    aboutPerson(
-      positionLabel(lists, positionId),
-      // A team not sent to this reader is left out rather than taken for a team with no name.
-      manager && team !== undefined
-        ? reportingWords(team, manager.preferredName)
-        : undefined,
-    );
-  return byLabel([
-    ...people.flatMap((person) => {
-      const manages = mayManage(person, today);
-      return manages || named.has(person.id)
-        ? [
-            {
-              ...choice(person.id, rowName(person, lists), !manages),
-              description: about(person),
-            },
-          ]
-        : [];
-    }),
-    ...[...named]
-      .filter(([id]) => !shown.has(id))
-      .map(([id, name]) => choice(id, name, true)),
-  ]);
-}
-
-// Each team someone is on, known by its manager, named as the server names it for the people on
-// it: by its name, or by its manager's name while it has none. A team only a draft's live line
-// names, with nobody on it now, is named by its manager as shown.
-function teamChoices(people: readonly Person[]): Choice[] {
-  const named = managersNamed(people);
-  const teamOf = new Map<string, string | null>();
-  for (const { manager, team } of people) {
-    if (manager && team !== undefined) teamOf.set(manager.id, team);
-  }
-  const byId = new Map(people.map((person) => [person.id, person]));
-  return byLabel(
-    [...named].map(([id, name]) => {
-      const manager = byId.get(id);
-      const label = teamOf.has(id)
-        ? (teamOf.get(id) ?? name)
-        : (manager?.teamName ?? manager?.preferredName ?? name);
-      return choice(id, label, false);
-    }),
-  );
-}
 
 // The Feature teams column, naming the teams each person is on, which are changed on the teams
 // themselves, or none for readers who are not sent feature teams.
@@ -199,90 +108,6 @@ function featureTeamsColumn(people: readonly Person[]): Column | undefined {
     live: () => [],
     change: () => ({}),
   };
-}
-
-const asIds = (value: CellValue) => value as string[];
-
-// A single choice as a cell's value: the one chosen, or none.
-export const chosen = (id: string | null | undefined): string[] =>
-  typeof id === "string" ? [id] : [];
-
-// The columns made for each set of people, which stays the same while the page shows it, so the
-// choices are not made again each time the table is drawn.
-const madeFor = new WeakMap<
-  readonly Person[],
-  { day: string; lists: readonly List[]; columns: [Column, Column] }
->();
-
-// The Reports to column, picking from the people and planned managers given, and the Reporting team
-// column, which follows from it.
-function reportingColumns(
-  people: readonly Person[],
-  lists: readonly List[],
-  today: string,
-): [Column, Column] {
-  const made = madeFor.get(people);
-  if (made?.day === today && made.lists === lists) return made.columns;
-  const columns = makeReportingColumns(people, lists, today);
-  madeFor.set(people, { day: today, lists, columns });
-  return columns;
-}
-
-function makeReportingColumns(
-  people: readonly Person[],
-  lists: readonly List[],
-  today: string,
-): [Column, Column] {
-  // People report only to people; a planned hire reports to a person or another planned hire.
-  const hires = new Set(people.filter(isHire).map(({ id }) => id));
-  const manager: Column = {
-    key: "managerId",
-    kind: "choice",
-    // Every built-in column is named.
-    label: builtInColumnNames.get("managerId") as string,
-    required: false,
-    multiple: false,
-    choices: managerChoices(people, lists, today),
-    pickableOn: (offeredChoice, row, kind) =>
-      !hires.has(offeredChoice.id) ||
-      (hiresOnly(kind) && offeredChoice.id !== row?.id),
-    emptyLabel: "No manager",
-    choiceNoun: "manager",
-    retiredLabel: noLongerOffered,
-    value: (person) => chosen(person.manager?.id),
-    live: (draft) => chosen(draft.live.managerId),
-    change: (value) => ({ managerId: asIds(value)[0] ?? null }),
-  };
-  return [
-    {
-      ...manager,
-      // A draft changing only the coming manager leaves today's as it is.
-      live: (draft, person) =>
-        chosen(
-          draft.changed.includes("managerId") || person === undefined
-            ? draft.live.managerId
-            : person.manager?.id,
-        ),
-      changesWith: ["managerId", ...comingKeys],
-      // Gone by today while someone still reports to them, for readers who may see when people leave.
-      status: (person) =>
-        person.managerLeft === true ? leftWarning : undefined,
-      facts: (person) => <ComingManager person={person} />,
-      trailingChars: comingChars(people),
-      widestChars: comingWidestChars,
-      liveWords: (person) => liveWithComing(person, people),
-    },
-    {
-      ...manager,
-      key: "team",
-      label: builtInColumnNames.get("team") as string,
-      choices: teamChoices(people),
-      emptyLabel: "No team",
-      readOnly: true,
-      changesWith: ["managerId"],
-      change: () => ({}),
-    },
-  ];
 }
 
 export interface PeopleColumnOptions {
@@ -689,7 +514,7 @@ function peopleTable(
               }
             : column,
         ),
-    liveRecords: livePeople,
+    liveRecords: (records) => liveAmong(people, records),
     draftFields: (person, draft, fields, lists) =>
       personDraftFields(person, draft, fields, lists, people, linkedFeatures),
     recordProblem,
@@ -708,7 +533,7 @@ function peopleTable(
 
 type PeopleGridProps = Omit<
   RecordGridProps<Person, RowChange, RowRequest>,
-  "records" | "table"
+  "records" | "table" | "viewChoices"
 > & {
   // Everyone and every planned hire the user may see; the view decides which are shown, and in
   // what order.
@@ -802,12 +627,14 @@ export function PeopleGrid({
       effortConversions,
     ],
   );
+  const shown = useShownPeople(people, show, shownDay, props.view);
   return (
     <RecordGrid
-      records={people}
+      records={shown.rows}
       table={table}
       canAdd={showPosition && changesFrom === undefined}
       rowActions={changesFrom === undefined}
+      viewChoices={shown.choices}
       {...props}
     />
   );

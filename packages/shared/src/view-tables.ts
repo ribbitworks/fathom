@@ -100,6 +100,11 @@ const noChoices = z.strictObject({});
 // A choice that shows records a table otherwise leaves out, such as shipped releases, while set.
 export const shownChoiceSchema = z.literal("shown");
 
+// People's own choice: those who have left, shown while set.
+export const peopleViewChoices = z.strictObject({
+  departed: shownChoiceSchema.optional(),
+});
+
 // The Releases page's tables' own choices: shipped releases on Releases, and past and later cycles
 // on Cycles, each shown while set.
 export const releasesViewChoices = z.strictObject({
@@ -129,7 +134,7 @@ export type DraftsTab = z.infer<typeof draftsTabSchema>;
 // Each table's choices, which a request must fit as a whole. A table whose page keeps no choices in
 // its view takes none.
 const viewChoiceSchemas: Record<FixedViewTable, z.ZodType<ViewChoices>> = {
-  people: noChoices,
+  people: peopleViewChoices,
   features: z
     .strictObject({
       stream: z.uuid().optional(),

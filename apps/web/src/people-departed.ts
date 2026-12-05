@@ -1,0 +1,63 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// People's rows less those who have left by the day shown, unless Show departed is on, and the rows
+// shown as they are live, made from everyone.
+
+import { leftBy, type Person, type Show } from "@fathom/shared";
+import { useMemo } from "react";
+import { livePeople, peopleAsShown } from "./people-live.ts";
+import type { ViewChoice } from "./table-controls.tsx";
+import { emptyView, type View } from "./table-view.ts";
+import { hiddenUnlessShown, namedChoice } from "./view-choices.ts";
+
+export const departedChoice = namedChoice("departed");
+
+// Who has left by a day, by their end dates as the Draft menu's choice shows them.
+export const departedIds = (
+  people: readonly Person[],
+  show: Show,
+  day: string,
+): Set<string> =>
+  new Set(
+    peopleAsShown(people, show).flatMap((person) =>
+      leftBy(person, day) ? [person.id] : [],
+    ),
+  );
+
+export function useShownPeople(
+  people: readonly Person[],
+  show: Show,
+  day: string,
+  view: View,
+): { rows: Person[]; choices: ViewChoice[] } {
+  // Kept while the choice is the same, so typing in the search draws no row again.
+  const on = departedChoice.on(view);
+  return useMemo(() => {
+    const departed = departedIds(people, show, day);
+    return hiddenUnlessShown({
+      rows: people,
+      hidden: ({ id }) => departed.has(id),
+      choice: departedChoice,
+      label: "Show departed",
+      records: "Departed people",
+      view: departedChoice.turned(emptyView, on),
+    });
+  }, [people, show, day, on]);
+}
+
+// Kept for each array of rows, as the grid asks for them several times a draw.
+const liveMade = new WeakMap<readonly Person[], Person[]>();
+
+// The rows shown as they are live, made from everyone, so a live manager who has left, whose row
+// Show departed leaves out, is still named with their Left mark.
+export function liveAmong(
+  everyone: readonly Person[],
+  records: readonly Person[],
+): Person[] {
+  const made = liveMade.get(records);
+  if (made !== undefined) return made;
+  const ids = new Set(records.map(({ id }) => id));
+  const live = livePeople(everyone).filter(({ id }) => ids.has(id));
+  liveMade.set(records, live);
+  return live;
+}
