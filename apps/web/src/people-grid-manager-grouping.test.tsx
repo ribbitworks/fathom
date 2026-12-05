@@ -23,12 +23,12 @@ describe("managers and teams", () => {
     expect(counts.of(["p3"])).toBe(1);
   });
 
-  it("groups people under each manager, named with their team's name where it has one, then No manager", () => {
+  it("groups people under each manager, named with their team's name where it has one, then No manager, leaving out those who have left", () => {
     render(grid({ view: { ...emptyView, grouping: "managerId" } }));
     expect(
       screen.getAllByRole("rowheader").map(({ textContent }) => textContent),
     ).toEqual([
-      "Fictional p1, Harbour Crew2 people",
+      "Fictional p1, Harbour Crew1 person",
       "Fictional p31 person",
       "Fictional p91 person",
       "No manager1 person",
@@ -49,9 +49,8 @@ describe("managers and teams", () => {
     expect(
       screen.getAllByRole("rowheader").map(({ textContent }) => textContent),
     ).toEqual([
-      "Fictional p1, Harbour Crew2 people",
+      "Fictional p1, Harbour Crew1 person",
       "Harbour1 person",
-      "No site1 person",
       "Fictional p31 person",
       "No site1 person",
       "Fictional p91 person",

@@ -379,7 +379,8 @@ describe("a start date after the end date", () => {
           canEditColumns={false}
           showDates
           seesHiringPlan
-          view={emptyView}
+          // Jo has left, so shows only with Show departed.
+          view={{ ...emptyView, choices: { departed: "shown" } }}
           onView={noop}
           actions={peopleActions()}
         />

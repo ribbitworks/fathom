@@ -19,6 +19,7 @@ import {
   historySearchLength,
   parseRecordKey,
   parseRecordLink,
+  peopleViewChoices,
   personLengths,
   seesEmployment,
   seesHiringPlan,
@@ -26,6 +27,7 @@ import {
   privateViewTable,
   sharesViews,
   showSchema,
+  shownChoiceSchema,
 } from "@fathom/shared";
 import {
   createRoute,
@@ -493,7 +495,11 @@ const peopleSearch = viewSearchSchema.extend({
   // Whether the shown person's timeline is open under their details.
   timeline: z.literal(true).optional().catch(undefined),
   mode: tableModeSearch,
+  departed: shownChoiceSchema.optional().catch(undefined),
 });
+
+// The choices People keeps in its view, by their names in the address.
+const peopleChoices = peopleViewChoices.keyof().options;
 
 const peopleRoute = createRoute({
   getParentRoute: () => signedInRoute,
@@ -503,7 +509,7 @@ const peopleRoute = createRoute({
     reaching("people")(match);
     openOnLastView(
       match,
-      shownOn("people", match.search, [], match.search.mode),
+      shownOn("people", match.search, peopleChoices, match.search.mode),
     );
   },
   component: function People() {
@@ -555,12 +561,16 @@ const peopleRoute = createRoute({
         }
         showDates={seesEmployment(access)}
         seesHiringPlan={seesHiringPlan(access)}
-        {...viewProps(search, (next, replace) => {
-          void navigate({
-            search: { ...next, open, ...notes, day, timeline, mode },
-            replace,
-          });
-        })}
+        {...viewProps(
+          search,
+          (next, replace) => {
+            void navigate({
+              search: { ...next, open, ...notes, day, timeline, mode },
+              replace,
+            });
+          },
+          peopleChoices,
+        )}
         open={open}
         {...modeProps(mode, (next) => {
           void navigate({

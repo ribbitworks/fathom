@@ -10,6 +10,7 @@ A view is how you've set up a table. You can save a view under a name, and apply
 
 On some pages, a view keeps more:
 
+- On **People**, it also keeps whether **Show departed** is on.
 - On **Releases**, it also keeps whether **Show shipped**, **Show past cycles**, **Show later cycles** or **Show retired** is on.
 - On **Capacity**'s **Allocations**, it also keeps whether **Over**, **Under** or **Warnings** is on.
 - On **Lists**, it also keeps whether **Show retired** is on.
@@ -26,7 +27,7 @@ On the **Org chart**, a view keeps how the chart is drawn instead. See [Org char
 
 You save and apply views from the **Views** menu: the last button after the search box, or, on the **Org chart**, the last of the buttons on the left above the chart.
 
-The **Views** menu shows once there's a view to save or apply, a hidden column to show, or a choice such as **Show shipped** on **Releases**, **Show retired** on **Lists** or **Over** on **Capacity**'s **Allocations**.
+The **Views** menu shows once there's a view to save or apply, a hidden column to show, or a choice such as **Show departed** on **People**, **Show shipped** on **Releases**, **Show retired** on **Lists** or **Over** on **Capacity**'s **Allocations**.
 
 ## What to Know First
 

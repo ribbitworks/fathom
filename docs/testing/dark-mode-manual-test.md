@@ -218,7 +218,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `E10C` Select **Timeline** beside the **People** heading.
   - **Expected:**
     - The box saying "No people on the timeline yet" is told apart from the page.
-    - Its words, and the **Add all 163 people** link under them, are easy to read.
+    - Its words, and the **Add all** link under them, are easy to read.
   - **Notes:**
 
 - [ ] `7D2B` Select **Add all** under the box's words, then scroll the timeline down and across.

@@ -295,6 +295,19 @@ describe("a person's details", () => {
     ).toBe("/people?search=E2");
   });
 
+  it("links someone who has left to People with Show departed, where their row shows", async () => {
+    answers([
+      robin,
+      person("2", "Sasha Fictional", { endDate: "2020-12-31" }),
+      uma,
+    ]);
+    renderApp("/org-chart?open=E2");
+    await panel("Sasha Fictional");
+    expect(
+      screen.getByRole("link", { name: "Show in People" }).getAttribute("href"),
+    ).toBe("/people?search=E2&departed=shown");
+  });
+
   describe("with drafts of whole people", () => {
     const draft = (action: string, state = "waiting") => ({
       action,

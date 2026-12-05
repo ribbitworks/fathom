@@ -158,7 +158,15 @@ Covered by [HIRE-13](#hire-13-a-planned-hire-is-filled-with-a-new-person) and [H
 
 **Preconditions:** Signed in with this account. **People** page open.
 
-- [ ] `AAC4` Select the **State** header, then **Filter…**.
+- [ ] `DB86` Type `Viktoria Holmberg` in the search box.
+  - **Expected:** A line reads "No matching people".
+  - **Notes:**
+
+- [ ] `2DE4` Select **Views**, then **Show departed**.
+  - **Expected:** Her row shows, and her **State** reads **Left**.
+  - **Notes:**
+
+- [ ] `AAC4` Clear the search box, then select the **State** header, then **Filter…**.
   - **Expected:**
     - **Request to hire**, **Approved to hire**, **Hired** and **Left** are listed together.
     - There is no **Retired** heading.

@@ -119,7 +119,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** **People** page open, showing today.
 
-- [ ] `4566` Type `E10001` in the search box.
+- [ ] `4566` Select **Views**, then **Show departed**, and type `E10001` in the search box.
   - **Expected:** One row shows, 'Viktoria Holmberg', whose **State** reads **Left**.
   - **Notes:**
 
@@ -149,6 +149,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `0C0B` Select the **×** at the top right of the details.
   - **Expected:** The details close.
   - **Notes:**
+
+**Afterwards:** Open the **Views** menu above the table, and select **Clear view**.
 
 ### PEOPLE-TIME-05: A Manager Is Changed From an Earlier Date in the Table
 

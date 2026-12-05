@@ -9,13 +9,18 @@ last_updated: "2026-12-04"
 
 # Fathom: People Page
 
-People lists everyone, one row each, with planned hires beside them. It sits in the sidebar's People section, for roles that see people. Its table follows [Tables](../../standards/ui-conventions/tables.md#tables); this document covers its columns, the date row, Person details and Group by.
+People lists everyone employed, one row each, with planned hires beside them. It sits in the sidebar's People section, for roles that see people. Its table follows [Tables](../../standards/ui-conventions/tables.md#tables); this document covers its rows, columns, the date row, Person details and Group by.
 
 [People help](../../help/people.md) describes it for the people who use it, and [Visual Design](../visual-design.md) covers what every page shares.
 
 ## Heading
 
 - **Table | Timeline:** beside the title, kept in the address, for People's [timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines); then New column and New person at the right.
+
+## Rows
+
+- **People who have left:** Left out while their end date has passed by the day shown, and shown with **Show departed** in the Views menu, as Releases' shipped releases are with Show shipped ([What the Views menu holds](../../standards/ui-conventions/tables.md#tables)). On another day, People lists only those employed then, so nobody listed has left.
+- **Still reachable:** A link to someone who has left, such as from Reports to, the history or a timeline, opens their details beside the table, whether their row shows or not.
 
 ## Columns
 

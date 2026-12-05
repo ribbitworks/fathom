@@ -544,7 +544,12 @@ describe("the Metrics panel", () => {
           { ...person("a", [], []), endDate: "2024-01-01" },
           person("b", [], []),
         ]}
-        start={{ ...emptyView, breakdown: ["endDate"] }}
+        // End dates that have passed are of people who have left, shown here.
+        start={{
+          ...emptyView,
+          breakdown: ["endDate"],
+          choices: { departed: "shown" },
+        }}
       />,
     );
     expect(figures("Jan 2024")).toEqual(["1", share(1, 2)]);

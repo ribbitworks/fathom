@@ -8,6 +8,7 @@ import {
   canBeRequired,
   fieldRequestSchema,
   fieldTypeSchema,
+  leftBy,
   newListSchema,
   personChangeSchema,
   personRequestSchema,
@@ -643,5 +644,22 @@ describe("a team name in a change to a person", () => {
     expect(
       personChangeSchema.safeParse({ teamName: "x".repeat(61) }).success,
     ).toBe(false);
+  });
+});
+
+describe("leftBy", () => {
+  it.each([
+    ["the day after their end date", "2026-11-06", true],
+    ["their end date itself", "2026-11-05", false],
+    ["a day before their end date", "2026-11-04", false],
+  ])("counts someone as left on %s: %s", (_, day, left) => {
+    expect(leftBy({ endDate: "2026-11-05" }, day)).toBe(left);
+  });
+
+  it.each([
+    ["no end date", null],
+    ["an end date not sent", undefined],
+  ])("never has someone with %s left", (_, endDate) => {
+    expect(leftBy({ endDate }, "2099-12-31")).toBe(false);
   });
 });
