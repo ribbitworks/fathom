@@ -72,8 +72,9 @@ function reportingValues(
   }
 }
 
-// A change to a person's coming manager in words, such as Reports to on Mar 1, 2027: Lena Fischer
-// to Ana Ruiz, each side the manager coming then, or today's manager when none is.
+// A change to a person's coming manager in words, as other changes read, with its day after, such as
+// Reports to from Lena Fischer to Ana Ruiz on Mar 1, 2027: each side the manager coming then, or
+// today's manager when none is.
 function comingField(
   person: Person,
   live: PersonDraft["live"],
@@ -96,11 +97,12 @@ function comingField(
     key: "comingManagerId",
     field: { field: "comingManagerId", oldValue: before, newValue: after },
     phrase: [
-      { strong: `Reports to on ${formatDay(day)}` },
-      ": ",
+      { strong: "Reports to" },
+      " from ",
       { value: before },
       " to ",
       { value: after },
+      ` on ${formatDay(day)}`,
     ],
   };
 }
