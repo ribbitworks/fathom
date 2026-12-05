@@ -160,7 +160,7 @@ describe("Tab across a new row", () => {
     });
   });
 
-  it("stays on a last cell it can change when only cells it can't change follow", async () => {
+  it("stays on a last cell it can change when only cells it can't change follow, Tab after Tab", async () => {
     renderGadgets({
       gadgets: [],
       fields: [],
@@ -173,6 +173,8 @@ describe("Tab across a new row", () => {
     await waitFor(() => {
       expect(document.activeElement?.id).toBe("cell-new-0-name");
     });
+    await userEvent.keyboard("{Tab}");
+    expect(document.activeElement?.id).toBe("cell-new-0-name");
   });
 
   it("moves onto a note without opening it, and on across the row from there", async () => {
