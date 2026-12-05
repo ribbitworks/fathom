@@ -49,13 +49,11 @@ import { refuseUnseenList, unseenDetails } from "./lists.ts";
 import { refuseLosingHidden } from "./linked-records.ts";
 import { requiredOf, withMark } from "./person-fields.ts";
 import { readLive } from "./people-reads.ts";
+import { notMarked, readManagers, refuseLoop } from "./reporting.ts";
 import {
-  notMarked,
-  readManagers,
-  refuseLoop,
   refuseTakenTeamNames,
   refuseUnmarkingManagers,
-} from "./reporting.ts";
+} from "./reporting-refusals.ts";
 import { typeOf } from "./column-types.ts";
 import { type ColumnInfo, fieldOfValue } from "./values.ts";
 import { stateOf, versionOf } from "./record-state.ts";

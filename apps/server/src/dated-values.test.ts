@@ -7,48 +7,28 @@
 import { datedValues, listItems, lists } from "@fathom/db";
 import type { Person } from "@fathom/shared";
 import { and, asc, eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { keepDatedDetails } from "./data/dated-values.ts";
 import { readLive } from "./data/people-reads.ts";
 import {
   approvedPerson,
   errorOf,
   otherTestPosition,
-  startTestApp,
-  type TestApp,
   testPosition,
   unique,
 } from "./test-app.ts";
+import {
+  approved,
+  closeDayTests,
+  cookie,
+  startDayTests,
+  test,
+  today,
+} from "./test-people-days.ts";
 
-// The server takes today's date from the clock, so the tests fix it, to give the same days on every
-// run.
-vi.useFakeTimers({ toFake: ["Date"] });
-vi.setSystemTime(new Date("2026-06-15T12:00:00.000Z"));
-const today = "2026-06-15";
+beforeAll(startDayTests);
 
-let test: TestApp;
-let cookie = "";
-
-beforeAll(async () => {
-  test = await startTestApp();
-  ({ cookie } = await test.signedIn("workforce-administrator"));
-});
-
-afterAll(async () => {
-  await test.close();
-  vi.useRealTimers();
-});
-
-async function approved(id: string) {
-  const approver = await test.signedIn("engineering-director");
-  const response = await test.request(
-    approver.cookie,
-    "POST",
-    "/api/drafts/approval",
-    { people: [id] },
-  );
-  expect(response.statusCode, response.body).toBe(200);
-}
+afterAll(closeDayTests);
 
 const person = () => approvedPerson(test, cookie, approved);
 

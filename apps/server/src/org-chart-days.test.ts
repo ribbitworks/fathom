@@ -206,11 +206,13 @@ describe("the org chart on a chosen day", () => {
     expect(shown?.draft).toBeUndefined();
   });
 
-  it("shows a later day as approved, without drafts, since reporting lines are not dated ahead", async () => {
+  it("lays drafts over a later day for those who may plan reorganizations, and shows it as approved to others", async () => {
     const { first, report } = await draftedReport("2024-03-01");
 
-    const shown = (await chartOn("2026-07-01")).get(report);
+    expect((await chartOn("2026-07-01")).get(report)?.draft).toBeDefined();
 
+    const reader = await test.signedIn("engineering-manager");
+    const shown = (await chartOn("2026-07-01", reader.cookie)).get(report);
     expect(shown?.managerId).toBe(first);
     expect(shown?.draft).toBeUndefined();
   });

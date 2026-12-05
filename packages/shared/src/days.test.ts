@@ -246,14 +246,17 @@ describe("the days a change may take effect from", () => {
 
 describe("the days reporting lines may be changed from", () => {
   it.each([
-    [true, "2026-11-07", true],
-    [false, "2026-11-07", false],
-    [true, "2026-11-08", false],
-    [true, "2026-11-09", false],
+    [true, false, "2026-11-07", true],
+    [false, true, "2026-11-07", false],
+    [true, true, "2026-11-08", false],
+    [true, false, "2026-11-09", false],
+    [false, true, "2026-11-09", true],
   ])(
-    "with the right to change dates %s, from %s, is %s",
-    (changesDates, day, may) => {
-      expect(mayDateLineChange(changesDates, day, "2026-11-08")).toBe(may);
+    "with the right to change dates %s and to plan %s, from %s, is %s",
+    (changesDates, plansLater, day, may) => {
+      expect(
+        mayDateLineChange(day, "2026-11-08", { changesDates, plansLater }),
+      ).toBe(may);
     },
   );
 });

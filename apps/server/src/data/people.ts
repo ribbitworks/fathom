@@ -38,11 +38,11 @@ import { columnsWithAdded } from "./added-columns.ts";
 import { readToday } from "./settings.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import { changedReporting, defaultFrom } from "./reporting.ts";
+import {} from "./reporting-refusals.ts";
 import { type ColumnInfo, valueField } from "./values.ts";
 import {
   noPerson,
   detailFields,
-  personTier,
   recorded,
   withMark,
   valuesOf,
@@ -52,10 +52,12 @@ import {
   checkedValues,
   checkedColumnValues,
   type PersonRow,
+  draftTiers,
 } from "./person-fields.ts";
 import { refuseChangingFilled } from "./hire-checks.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
-import { readManagers, refuseTakenTeamNames } from "./reporting.ts";
+import { readManagers } from "./reporting.ts";
+import { refuseTakenTeamNames } from "./reporting-refusals.ts";
 import { readLive } from "./people-reads.ts";
 import {
   checkPersonChange,
@@ -69,6 +71,7 @@ const toBeRemoved =
 
 // Drafts adding people, all saved together, and returns them with the change set they were saved
 // in.
+
 export async function createPeople(
   database: Database,
   actor: Actor,
@@ -318,7 +321,7 @@ export async function draftPersonChange(
   if (made.length === 0) return [];
   const all = [
     ...asDraft(made),
-    ...clearedRejection(id, personTier(columns), before, draft),
+    ...clearedRejection(id, draftTiers(columns, before, draft), before, draft),
   ];
   await writePersonDraft(transaction, actor.user.id, id, before, after);
   return all;
@@ -356,7 +359,7 @@ export async function draftPersonAsLive(
   );
   const made = [
     ...asDraft(personChanges(columns, id, "changed", now, after)),
-    ...clearedRejection(id, personTier(columns), before, draft),
+    ...clearedRejection(id, draftTiers(columns, before, draft), before, draft),
   ];
   requireEdits(actor, made);
   await writePersonDraft(transaction, actor.user.id, id, before, after);
@@ -398,7 +401,12 @@ export async function deletePerson(
           person,
         ),
       ),
-      ...clearedRejection(id, personTier(columns), before, draft),
+      ...clearedRejection(
+        id,
+        draftTiers(columns, before, draft),
+        before,
+        draft,
+      ),
     ];
     // The rejection cleared may hold a class the removal's own changes don't.
     requireEdits(actor, made);
@@ -424,7 +432,7 @@ export async function resubmitPersonDraftIn(
   const columns = await columnsWithAdded(transaction, actor.user.id, true);
   const { before, draft } = await lockDrafted(transaction, actor, columns, id);
   requireRejected(draft);
-  const tierOf = personTier(columns);
+  const tierOf = draftTiers(columns, before, draft);
   // Resubmitting sends every change the draft holds, so it needs the right to make each of them.
   for (const field of draftFields(before, draft)) {
     requireSensitivityEdit(actor, tierOf(field));
@@ -455,7 +463,7 @@ export async function discardPersonDraftIn(
   const action = actionTo(person, before);
   const made = [
     ...asDraft(personChanges(columns, id, action, person, before)),
-    ...clearedRejection(id, personTier(columns), before, draft),
+    ...clearedRejection(id, draftTiers(columns, before, draft), before, draft),
   ];
   requireEdits(actor, made);
   await writePersonDraft(transaction, actor.user.id, id, before, before);

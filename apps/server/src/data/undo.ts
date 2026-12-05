@@ -300,7 +300,10 @@ async function undoIn(
   // A person's details are as sensitive as they are now, such as a position or a column's values
   // as their list, or were when they changed, whichever is more sensitive, as are a hire's, whose
   // own details need Edit Hiring plan instead.
-  const tierNow = personTier(await columnsWithAdded(transaction, undefined));
+  const tierNow = personTier(
+    await columnsWithAdded(transaction, undefined),
+    [],
+  );
   const hireTierNow = await readHireTier(transaction);
   // So is a saved view's history, as sensitive as the columns it uses are now.
   const views = new Map<string, ViewNow>();

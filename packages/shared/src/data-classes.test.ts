@@ -187,8 +187,23 @@ describe("changing reporting lines on a day", () => {
     ).toBe(false);
   });
 
-  it("is refused on a later day, since lines are not dated ahead", () => {
+  it("needs changing future reorganizations' class too on a later day", () => {
+    const planner = [
+      "people:view",
+      "people:edit",
+      "personal:view",
+      "personal:edit",
+      "confidential:view",
+    ] as const;
     expect(changesLinesOn(changer, "2026-07-01", today)).toBe(false);
+    expect(changesLinesOn(access(planner), "2026-07-01", today)).toBe(false);
+    expect(
+      changesLinesOn(
+        access([...planner, "confidential:edit"]),
+        "2026-07-01",
+        today,
+      ),
+    ).toBe(true);
   });
 });
 

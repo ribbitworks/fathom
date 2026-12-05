@@ -89,7 +89,7 @@ On another day, the table lists the people employed then, with their positions, 
 
 A future day also lists every planned hire not yet filled. A past day lists none, since past plans aren't kept.
 
-On a past day, you can change someone's manager in **Reports to**, from the day shown, if your role changes Personal details. Everything else is changed on today. Otherwise, nothing can be changed on another day, and the table shows people as they're approved.
+On a past day, you can change someone's manager in **Reports to**, from the day shown, if your role changes Personal details. On a future day, you can do the same to plan a reorganization, if your role changes Confidential data too. Only those who see Confidential data see the plan. Everything else is changed on today. Otherwise, nothing can be changed on another day, and the table shows people as they're approved.
 
 You're done when the table shows the day you chose.
 

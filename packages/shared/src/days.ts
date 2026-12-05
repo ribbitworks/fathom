@@ -136,13 +136,16 @@ export const mayDateChange = (
   today: string,
 ): boolean => changesDates || day >= today;
 
-// Whether reporting lines may be changed from a day other than today: only an earlier one, as any
-// change may be, since later days wait for planned reporting changes.
+// Whether reporting lines may be changed from a day other than today: an earlier one for those who
+// may date a change then, and a later one, a planned reorganization, for those who may plan them.
 export const mayDateLineChange = (
-  changesDates: boolean,
   day: string,
   today: string,
-): boolean => day < today && mayDateChange(changesDates, day, today);
+  { changesDates, plansLater }: { changesDates: boolean; plansLater: boolean },
+): boolean =>
+  day > today
+    ? plansLater
+    : day < today && mayDateChange(changesDates, day, today);
 
 // Whether someone's reporting line can change from a day: a change takes the place of their current
 // line, never one before it, so the day is on or after the current line's and their own start.

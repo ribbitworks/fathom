@@ -160,15 +160,37 @@ describe("the reporting lines a reader sees", () => {
   ];
 
   it("are those until today with Past managers, and those from a later day with Future reorganizations", () => {
-    expect(seenLines(lines, "2025-06-01", { past: true, later: true })).toEqual(
-      lines,
-    );
     expect(
-      seenLines(lines, "2025-06-01", { past: true, later: false }),
+      seenLines(
+        lines,
+        { today: "2025-06-01", start: null },
+        { past: true, later: true },
+      ),
+    ).toEqual(lines);
+    expect(
+      seenLines(
+        lines,
+        { today: "2025-06-01", start: null },
+        { past: true, later: false },
+      ),
     ).toEqual(lines.slice(0, 2));
     expect(
-      seenLines(lines, "2025-06-01", { past: false, later: true }),
+      seenLines(
+        lines,
+        { today: "2025-06-01", start: null },
+        { past: false, later: true },
+      ),
     ).toEqual(lines.slice(2));
+  });
+
+  it("counts a first line from a later start with Past managers, as it's no planned reorganization", () => {
+    expect(
+      seenLines(
+        [{ fromDate: "2099-01-01" }],
+        { today: "2025-06-01", start: "2099-01-01" },
+        { past: true, later: false },
+      ),
+    ).toEqual([{ fromDate: "2099-01-01" }]);
   });
 });
 

@@ -8,7 +8,6 @@ import {
   currentRecordOn,
   defaultLineFrom,
   inForceOn,
-  inForceOrLater,
   removedWhenApplied,
 } from "@fathom/shared";
 import {
@@ -19,12 +18,11 @@ import {
   teams,
   managerMarkOn,
 } from "@fathom/db";
-import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { ConflictError, BadRequestError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
-import { draftedPersonValues } from "./drafted-values.ts";
-import { readPersonDrafts, removedByDrafts, seenByEither } from "./drafts.ts";
+import { readPersonDrafts, removedByDrafts } from "./drafts.ts";
 
 export type LineRow = typeof reportingLines.$inferSelect;
 
@@ -34,7 +32,7 @@ export const reportingFields = [
   "teamName",
 ] as const;
 
-const lineFields = new Set(["managerId", "managerFrom"]);
+export const lineFields = new Set(["managerId", "managerFrom"]);
 
 export const text = (value: unknown) =>
   typeof value === "string" ? value : null;
@@ -114,34 +112,49 @@ interface Line {
   managerId: string | null;
 }
 
-// The line a drafted line takes the place of, if any: the current line, when the manager stays and
-// only the date moves, or when the new line starts the same day. Otherwise the drafted line is
-// added after it.
+// The line a drafted line takes the place of, if any: one starting the same day, since a person has
+// one line a day, or else the current line, when the manager stays and only its date moves.
+// Otherwise the drafted line is added, before or after the others, by its day.
 function replacedLine<Row extends Line>(
   lines: readonly Row[],
   managerId: string | null,
   from: string,
   today: string,
 ): Row | undefined {
+  const sameDay = lines.find(({ fromDate }) => fromDate === from);
+  if (sameDay !== undefined) return sameDay;
   const current = currentRecordOn(lines, today);
-  return current !== undefined &&
-    (current.managerId === managerId || current.fromDate === from)
+  // A line only moves to a later day while it hasn't started itself, as a new employee's first does.
+  return current?.managerId === managerId &&
+    (from <= today || current.fromDate > today)
     ? current
     : undefined;
 }
 
 // A person's lines, earliest first, with a drafted line in place.
-function withLine(
-  lines: readonly Line[],
+// Naming the manager already in force the day before adds no line, and takes back one on that day,
+// as setting the old manager again takes back a plan; and a planned line that comes to repeat the
+// one before it goes, since it changes nothing.
+function withLine<Row extends Line>(
+  lines: readonly Row[],
   managerId: string | null,
   from: string,
   today: string,
-): Line[] {
+): (Row | Line)[] {
   const replaced = replacedLine(lines, managerId, from, today);
-  return [
-    ...lines.filter((line) => line !== replaced),
-    { fromDate: from, managerId },
-  ].sort((a, b) => a.fromDate.localeCompare(b.fromDate));
+  const others = lines.filter((line) => line !== replaced);
+  const before = others.findLast(({ fromDate }) => fromDate < from);
+  const placed: (Row | Line)[] =
+    before?.managerId === managerId
+      ? others
+      : [...others, { fromDate: from, managerId }];
+  const sorted = placed.sort((a, b) => a.fromDate.localeCompare(b.fromDate));
+  return sorted.filter(
+    (line, place) =>
+      !(
+        line.fromDate > today && sorted[place - 1]?.managerId === line.managerId
+      ),
+  );
 }
 
 // The line a draft changing a person's line gives them: its manager, or the current one when it
@@ -298,63 +311,6 @@ export const notMarked = ({ preferredName }: { preferredName: string }) =>
 // Why someone, or a planned manager, stays a manager while others report to them.
 export const reassignReports = "Reassign direct reports first";
 
-// Refuses clearing the Has reports mark of people anyone still employed reports to, by a line in
-// force or yet to start. When drafting, published drafts naming them as a manager, and the
-// editor's own private changes, count too; on approval, each drafted line is checked against its manager when it is approved instead.
-export async function refuseUnmarkingManagers(
-  reader: Reader,
-  ids: readonly string[],
-  today: string,
-  { drafted, editor }: { drafted: boolean; editor: string | undefined },
-): Promise<void> {
-  for (const chunk of inChunks([...ids])) {
-    const named = await reader
-      .select({ personId: reportingLines.personId })
-      .from(reportingLines)
-      .where(inArray(reportingLines.managerId, chunk));
-    const reports = [...new Set(named.map(({ personId }) => personId))];
-    const lines = await readLines(reader, reports);
-    const employed = new Set<string>();
-    for (const part of inChunks(reports)) {
-      for (const { id } of await reader
-        .select({ id: people.id })
-        .from(people)
-        .where(
-          and(
-            inArray(people.id, part),
-            sql`(${people.endDate} IS NULL OR ${people.endDate} >= ${today})`,
-          ),
-        )) {
-        employed.add(id);
-      }
-    }
-    const reporting = [...lines].some(
-      ([personId, own]) =>
-        employed.has(personId) &&
-        own.some(
-          (line) =>
-            line.managerId !== null &&
-            chunk.includes(line.managerId) &&
-            inForceOrLater(line, own, today),
-        ),
-    );
-    let draftedReports = false;
-    for (const viewer of drafted ? seenByEither(editor) : []) {
-      const named = await draftedPersonValues(
-        reader,
-        "managerId",
-        chunk,
-        [],
-        viewer,
-      );
-      draftedReports ||= named.length > 0;
-    }
-    if (reporting || draftedReports) {
-      throw new ConflictError(reassignReports);
-    }
-  }
-}
-
 // Whether a draft's fields change a line: its manager, or the date it runs from.
 export const changesLineFields = (fields: Recorded) =>
   Object.keys(fields).some((field) => lineFields.has(field));
@@ -400,20 +356,44 @@ export async function readManagers(
   return found;
 }
 
-// Refuses a line that breaks the rules: one starting before the person does, or after today except
-// a new employee's first, which starts on their start date; before the line now in force, or, when
-// only its date moves, not after the line before it; or to a manager who is not a live person
-// marked as a manager and employed on the day it starts, or who is drafted to be removed. Checked
-// when drafted and again when approved, against the live people, so a manager is never someone only
-// drafted to be added.
+// Why a line can't start on its day, if it can't: a later day, but for someone's first from their
+// start, needs the right to plan reorganizations, and no line starts after the person leaves.
+export function lineDayRefusal(
+  person: Recorded,
+  from: string,
+  today: string,
+  plansLater: boolean,
+): string | undefined {
+  if (from > today && from !== text(person.startDate) && !plansLater) {
+    return "This role can't plan a change of manager on a later day";
+  }
+  const end = text(person.endDate);
+  return end !== null && from > end
+    ? `This person's end date is ${end}. Choose a day by then`
+    : undefined;
+}
+
+// Refuses a line that breaks the rules: one starting before the person does, on a day
+// lineDayRefusal refuses, before the line now in force, or, when only its date moves, not after the
+// line before it; or to a manager who is not a live person marked as a manager and employed on the
+// day it starts, or who is drafted to be removed. Checked when drafted and again when approved,
+// against the live people, so a manager is never someone only drafted to be added.
 export async function checkLine(
   reader: Reader,
   id: string,
   person: Recorded,
   lines: readonly LineRow[],
   today: string,
-  editor: string | undefined,
-  known?: ReadonlyMap<string, Manager>,
+  {
+    editor,
+    known,
+    plansLater,
+  }: {
+    editor: string | undefined;
+    known?: ReadonlyMap<string, Manager> | undefined;
+    // Whether a line may start on a later day, as a planned reorganization.
+    plansLater: boolean;
+  },
 ): Promise<void> {
   const start = text(person.startDate);
   const from = text(person.managerFrom);
@@ -436,11 +416,8 @@ export async function checkLine(
     );
   }
   if (unchanged) return;
-  if (from > today && from !== start) {
-    throw new BadRequestError(
-      "A reporting line starts today or earlier, or, for someone who has not started, on their start date",
-    );
-  }
+  const refused = lineDayRefusal(person, from, today, plansLater);
+  if (refused !== undefined) throw new BadRequestError(refused);
   if (current !== undefined) {
     if (managerId !== current.managerId && from < current.fromDate) {
       throw new BadRequestError(
@@ -600,67 +577,6 @@ export async function refuseLoopsLive(
   }
 }
 
-// Refuses team names that another manager's team has, ignoring letter case, live or in a published
-// draft, as Employee IDs are, or that two of the people given share.
-export async function refuseTakenTeamNames(
-  reader: Reader,
-  named: readonly { id: string; name: string }[],
-  editor: string | undefined,
-): Promise<void> {
-  const lowered = named.map(({ name }) => name.toLowerCase());
-  const ids = named.map(({ id }) => id);
-  let taken = new Set(lowered).size !== lowered.length;
-  for (const chunk of inChunks(lowered)) {
-    if (taken) break;
-    const live = await reader
-      .select({ value: teams.name })
-      .from(teams)
-      .where(
-        and(
-          inArray(sql`lower(${teams.name})`, chunk),
-          notInArray(teams.managerId, ids),
-        ),
-      );
-    const drafted = await draftedPersonValues(
-      reader,
-      "teamName",
-      chunk,
-      ids,
-      editor,
-    );
-    taken = live.length > 0 || drafted.length > 0;
-  }
-  if (taken) throw new ConflictError("Another team has that name");
-}
-
-// Refuses removing people who are, or were, anyone's manager, live or in a published draft, since
-// past lines are kept. Checked when drafted and again when approved.
-export async function refuseRemovingManagers(
-  reader: Reader,
-  ids: readonly string[],
-  editor: string | undefined,
-): Promise<void> {
-  for (const chunk of inChunks([...ids])) {
-    const named = await reader
-      .select({ one: sql`1` })
-      .from(reportingLines)
-      .where(inArray(reportingLines.managerId, chunk))
-      .limit(1);
-    const drafted = await draftedPersonValues(
-      reader,
-      "managerId",
-      chunk,
-      [],
-      editor,
-    );
-    if (named.length > 0 || drafted.length > 0) {
-      throw new ConflictError(
-        "People report, have reported, or are drafted to report to this person, so they cannot be removed",
-      );
-    }
-  }
-}
-
 // Refuses dates for people that leave a line naming them as manager starting before they start or
 // after they leave. When drafting, the lines are as the editor's drafts leave them, published or
 // not, so a manager and their reports can be put off together; on approval, they are the live lines,
@@ -733,6 +649,7 @@ export async function applyReporting(
     today,
   );
   const moved: { id: string; from: string }[] = [];
+  const removed: string[] = [];
   const added: {
     personId: string;
     managerId: string | null;
@@ -744,17 +661,35 @@ export async function applyReporting(
     if (from === null) continue;
     const managerId = text(recorded.managerId);
     const own = lines.get(id) ?? [];
-    await checkLine(transaction, id, recorded, own, today, undefined, managers);
-    const replaced = replacedLine(own, managerId, from, today);
+    // Approving needs sight of every class the draft holds, a planned line's included.
+    await checkLine(transaction, id, recorded, own, today, {
+      editor: undefined,
+      known: managers,
+      plansLater: true,
+    });
     moved.push({ id, from: earlier(own, managerId, from, today) });
-    if (replaced === undefined) {
-      added.push({ personId: id, managerId, fromDate: from });
-    } else {
+    const wantedLines = withLine(own, managerId, from, today);
+    const gone = own.filter((line) => !wantedLines.includes(line));
+    const made = wantedLines.filter(
+      (line): line is Line => !own.includes(line as LineRow),
+    );
+    // A line moved keeps its row.
+    const [kept] = gone;
+    const [placed] = made;
+    if (gone.length === 1 && made.length === 1 && kept && placed) {
       await transaction
         .update(reportingLines)
-        .set({ managerId, fromDate: from })
-        .where(eq(reportingLines.id, replaced.id));
+        .set({ managerId: placed.managerId, fromDate: placed.fromDate })
+        .where(eq(reportingLines.id, kept.id));
+      continue;
     }
+    removed.push(...gone.map(({ id: lineId }) => lineId));
+    added.push(...made.map((line) => ({ personId: id, ...line })));
+  }
+  for (const chunk of inChunks(removed)) {
+    await transaction
+      .delete(reportingLines)
+      .where(inArray(reportingLines.id, chunk));
   }
   for (const chunk of inChunks(added)) {
     await transaction.insert(reportingLines).values(chunk);

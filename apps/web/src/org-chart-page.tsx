@@ -112,6 +112,7 @@ export function OrgChartPage({
   futureDates = true,
   canEdit = false,
   changesDates = false,
+  plansLater = false,
   featureTeamEdits = noFeatureTeamEdits,
   canShareViews = false,
 }: {
@@ -122,6 +123,8 @@ export function OrgChartPage({
   canEdit?: boolean;
   // Whether the reader may change Personal details, which dating a change earlier needs.
   changesDates?: boolean;
+  // Whether the reader may plan changes of manager for a later day.
+  plansLater?: boolean;
   // Whether the reader sees Personal details, such as dates, in a person's details.
   showDates?: boolean;
   // Whether the role sees the chart on other dates, and on future ones, which need classes of data
@@ -142,7 +145,7 @@ export function OrgChartPage({
   const linesChangeOnDay =
     day !== undefined &&
     canEdit &&
-    mayDateLineChange(changesDates, day, today());
+    mayDateLineChange(day, today(), { changesDates, plansLater });
   const changesOnDay =
     day !== undefined &&
     (featureView

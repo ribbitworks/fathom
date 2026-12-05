@@ -9,6 +9,7 @@ import {
   changesField,
   changesHiringPlan,
   changesLinesOn,
+  plansReorganizations,
   chartLevelsSchema,
   classifiedFieldSchema,
   daySchema,
@@ -632,6 +633,7 @@ const orgChartRoute = createRoute({
         futureDates={seesView("orgChartFutureDates", access)}
         canEdit={permissions.includes("people:edit")}
         changesDates={changesField(access, "managerHistory")}
+        plansLater={plansReorganizations(access)}
         featureTeamEdits={featureTeamEdits}
         canShareViews={sharesViews("org-chart", permissions)}
         search={orgChartRoute.useSearch()}

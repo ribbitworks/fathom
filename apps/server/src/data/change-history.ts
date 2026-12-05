@@ -294,7 +294,7 @@ export async function shownChanges(
   rows: readonly StoredChange[],
   tables: ReadonlyMap<string, ColumnTable>,
 ): Promise<Map<StoredChange, ChangedField | undefined>> {
-  const tierNow = personTier(await columnsWithAdded(database, undefined));
+  const tierNow = personTier(await columnsWithAdded(database, undefined), []);
   const told = await asToldTo(
     database,
     actor,
@@ -491,7 +491,7 @@ export async function historyShowsRemoval(
     database,
     actor,
     removals.map(({ row }) => row),
-    personTier(await columnsWithAdded(database, undefined)),
+    personTier(await columnsWithAdded(database, undefined), []),
   );
   return visible.length > 0;
 }
@@ -512,7 +512,7 @@ export async function readChangeHistory(
   }
   const words = searchWords(search);
   // Each column's tier now, read once for every batch.
-  const tierNow = personTier(await columnsWithAdded(database, undefined));
+  const tierNow = personTier(await columnsWithAdded(database, undefined), []);
   const found: Batch["entries"] = [];
   let next: string | null = before ?? null;
   let read = 0;

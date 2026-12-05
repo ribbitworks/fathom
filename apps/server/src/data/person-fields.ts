@@ -35,7 +35,14 @@ import { inArray } from "drizzle-orm";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { BadRequestError } from "../errors.ts";
 import { type Change, changesBetween, type Transaction } from "./changes.ts";
-import { fitsColumns, type Recorded, same, tidy } from "./draft-records.ts";
+import {
+  type Draft,
+  drafted,
+  fitsColumns,
+  type Recorded,
+  same,
+  tidy,
+} from "./draft-records.ts";
 import { choicesWithAdded } from "./added-columns.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import {
@@ -58,6 +65,7 @@ import { type LinksBefore, linksAsked } from "./linked-records.ts";
 import type { HiddenReader } from "./listed-people.ts";
 import { keptNote } from "./records.ts";
 import { reportingFields } from "./reporting.ts";
+import { plansLine } from "./planned-lines.ts";
 import {
   type ColumnInfo,
   type TableColumns,
@@ -98,18 +106,26 @@ export const personalDetailFields = [
 ] as const;
 
 // The tier of each field of a person: dates are in their own classes, and changes to their manager
-// in past managers', since they name them; the position, state, and each column's values are as
-// sensitive as their list, and the rest is General. Every value field recorded is for one of the
-// columns given.
-export function personTier(columns: TableColumns) {
-  const { startDate, endDate, managerHistory } = columns.dataClasses;
+// in past managers', since they name them, or future reorganizations' where a version given has a
+// line from a later day; the position, state, and each column's values are as sensitive as their
+// list, and the rest is General. Every value field recorded is for one of the columns given.
+export function personTier(
+  columns: TableColumns,
+  versions: readonly (Recorded | undefined)[],
+) {
+  const { startDate, endDate, managerHistory, futureReorganizations } =
+    columns.dataClasses;
+  const planned = versions.some(
+    (version) => version !== undefined && plansLine(version, columns.today),
+  );
+  const lineTier = planned ? futureReorganizations : managerHistory;
   const tiers = new Map<string, Tier>([
     ["positionId", columns.positionTier],
     ["stateId", columns.stateTier],
     ["startDate", startDate],
     ["endDate", endDate],
-    ["managerId", managerHistory],
-    ["managerFrom", managerHistory],
+    ["managerId", lineTier],
+    ["managerFrom", lineTier],
     ...columns.map((column): [string, Tier] => [
       valueField(column.id),
       column.tier,
@@ -142,10 +158,22 @@ export const unseenColumnFields = (
       .map(({ id }) => valueField(id)),
   );
 
+// The tiers of a person's draft's fields, its line's by the day of the line it holds or replaces.
+export const draftTiers = (
+  columns: TableColumns,
+  live: Recorded | undefined,
+  draft: Draft | undefined,
+) => personTier(columns, [live, drafted(live, draft)]);
+
 // Whether an actor sees a field of a person's draft: a detail, or a value in one of the columns
-// given that they see, of a class the actor sees. Deciding a draft needs every field it holds seen.
-export function seesPersonField(actor: Actor, columns: TableColumns) {
-  const tierOf = personTier(columns);
+// given that they see, of a class the actor sees, the versions given deciding a line's class.
+// Deciding a draft needs every field it holds seen.
+export function seesPersonField(
+  actor: Actor,
+  columns: TableColumns,
+  versions: readonly (Recorded | undefined)[],
+) {
+  const tierOf = personTier(columns, versions);
   const unseen = unseenColumnFields(actor, columns);
   const shown = new Set(
     columns
@@ -411,7 +439,7 @@ export function personChanges(
     before,
     after,
     fieldNames,
-    personTier(columns),
+    personTier(columns, [before, after]),
   );
 }
 

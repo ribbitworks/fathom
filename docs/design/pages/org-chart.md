@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/org-chart.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-04"
 ---
 
 # Fathom: Org Chart Page
@@ -103,6 +103,6 @@ The views follow [The three Draft views](../../standards/ui-conventions/drafts-a
 
 The [date row](people.md#date-row) sets which dates each role reaches.
 
-- **Who changes what:** Feature teams change on a later date for those who edit them, and on an earlier one only for those who may change Personal details. Others see an earlier date read only, as approved.
+- **Who changes what:** Feature teams change on a later date for those who edit them, and on an earlier one only for those who may change Personal details. Managers change on an earlier date for those who may change Past managers, and on a later one, as a planned reorganization, for those who may change Future reorganizations too. Others see the date read only, as approved.
 - **Managers on an earlier date:** A change replaces the person's current line, so it works only while that line was in force then ([issue #120](https://github.com/ribbitworks/fathom/issues/120)). Drafted managers are drawn as they would be then. The change history and Drafts give the earlier date as the line's new date.
 - **Without Personal details:** Teams show neither members yet to start nor those who have left, and no disband date.
