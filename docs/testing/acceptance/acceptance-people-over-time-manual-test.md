@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-private-pages-manual-test.md", "docs/help/people.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Manual Test: Acceptance, People Over Time
@@ -15,6 +15,7 @@ Verifies that a person's changes are kept from the day they take effect:
 
 - The Engineering Director makes `Dara Finch` an Engineering Manager, ticks her **Has reports**, and approves both.
 - Her timeline shows what changed today and what it changed from, and People on an earlier day shows her as she was.
+- The Engineering Director plans `Emil Stone`'s move to her on a later day and approves it; People and his timeline show it coming.
 
 ## Test Environment
 
@@ -36,10 +37,11 @@ This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../man
 
 - **Date row:** the row above the **People** table holding the **Date** box, the left arrow, a timeline of months, the right arrow and **Today**.
 - **Six months ago:** the first day of the month six months before the current one, such as `20260601` in a run in December 2026.
+- **Three months ahead:** the first day of the month three months after the current one, such as `20270301` in a run in December 2026.
 
 ## Test Cases
 
-Run the test cases in order, in about 15 minutes, straight after [Private Pages](acceptance-private-pages-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
+Run the test cases in order, in about 25 minutes, straight after [Private Pages](acceptance-private-pages-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
 
 ### TIME-01: Dara Finch Becomes an Engineering Manager
 
@@ -129,6 +131,82 @@ Run the test cases in order, in about 15 minutes, straight after [Private Pages]
   - **Expected:**
     - The **Date** box shows today.
     - `Dara Finch` reads "Engineering Manager" in **Position**, and her **Has reports** box is checked.
+  - **Notes:**
+
+### TIME-04: Emil Stone's Move to Dara Finch Is Planned
+
+**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as TIME-03.
+
+**Preconditions:** TIME-03 done. **People** page open on today.
+
+- [ ] `0249` Clear the **Date** box in the date row, type the date of three months ahead, and press Enter.
+  - **Expected:**
+    - The **Date** box shows three months ahead.
+    - `Emil Stone` reads `Ada Quill` in **Reports to**.
+  - **Notes:**
+
+- [ ] `0E6E` Select the **Reports to** cell of `Emil Stone`, press Enter, type `Dara`, and choose `Dara Finch`.
+  - **Expected:**
+    - The cell reads `Dara Finch`, with a hollow yellow dot before it.
+    - A Live row under it reads `Ada Quill`.
+  - **Notes:**
+
+- [ ] `2F3A` Select **Today** in the date row.
+  - **Expected:**
+    - The **Date** box shows today.
+    - The **Reports to** cell of `Emil Stone` reads `Ada Quill`, with a hollow yellow dot before it.
+    - After it, in grey: `Dara Finch` from the day three months ahead, such as "Dara Finch from Mar 1, 2027". The cell may cut it short until the page is next opened.
+    - A Live row under it reads `Ada Quill`, with nothing after it.
+  - **Notes:**
+
+- [ ] `5900` Run Publish.
+  - **Expected:** The Publish button is gone.
+  - **Notes:**
+
+- [ ] `5A1E` Select the **Drafts** page in the left-hand menu.
+  - **Expected:**
+    - One row is shown, whose **Record** reads `Emil Stone`.
+    - Its **What changes** names the move and the day three months ahead, such as "Reports to from Ada Quill to Dara Finch on Mar 1, 2027".
+  - **Notes:**
+
+- [ ] `6932` Tick that row's tick box.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 1 draft…**.
+  - **Notes:**
+
+- [ ] `7172` Select **Approve 1 draft…** at the right of the page's heading.
+  - **Expected:** A dialog titled "Approve 1 draft?" opens.
+  - **Notes:**
+
+- [ ] `734D` Select **Approve** in the dialog.
+  - **Expected:** A notification says "Approved 1 draft."
+  - **Notes:**
+
+- [ ] `86D7` Select the **People** page in the left-hand menu.
+  - **Expected:**
+    - The **Reports to** cell of `Emil Stone` reads `Ada Quill`, with no dot.
+    - After it, in grey: `Dara Finch` from the day three months ahead.
+  - **Notes:**
+
+### TIME-05: His Timeline Shows the Planned Day
+
+**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as TIME-04.
+
+**Preconditions:** TIME-04 done. **People** page open on today.
+
+- [ ] `8CCF` Select the details button at the right of the **Name** cell of `Emil Stone`.
+  - **Expected:**
+    - The side panel's **Reports to** reads `Ada Quill`, then, in grey, `Dara Finch` from the day three months ahead.
+    - The side panel ends in a section headed **Timeline**.
+  - **Notes:**
+
+- [ ] `9054` Select **Show timeline**.
+  - **Expected:**
+    - The first day listed is the day three months ahead, above the red line.
+    - That day reads, in grey, "**Reports to** Dara Finch changed from Ada Quill".
+  - **Notes:**
+
+- [ ] `9746` Select the timeline's **×**.
+  - **Expected:** The timeline closes, and the details stay open.
   - **Notes:**
 
 **Afterwards:** Run [Feature Colours](acceptance-feature-colours-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

@@ -19,11 +19,11 @@ The acceptance tests install Fathom, set it up, and follow work as it passes bet
 | 11 | [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) | What Staffing the Work leaves | 5 | 30 minutes |
 | 12 | [Added Columns](acceptance-added-columns-manual-test.md) | What Deciding the Changes leaves | 12 | 30 minutes |
 | 13 | [Private Pages](acceptance-private-pages-manual-test.md) | What Added Columns leaves | 6 | 20 minutes |
-| 14 | [People Over Time](acceptance-people-over-time-manual-test.md) | What Private Pages leaves, with the Engineering Director signed in | 3 | 15 minutes |
+| 14 | [People Over Time](acceptance-people-over-time-manual-test.md) | What Private Pages leaves, with the Engineering Director signed in | 5 | 25 minutes |
 | 15 | [Feature Colours](acceptance-feature-colours-manual-test.md) | What People Over Time leaves, with the Engineering Director signed in | 4 | 20 minutes |
 | 16 | [Reading the Plan](acceptance-reading-the-plan-manual-test.md) | What Feature Colours leaves | 9 | 30 minutes |
 | 17 | [Backing Up Fathom](acceptance-backing-up-fathom-manual-test.md) | What Reading the Plan leaves | 4 | 30 minutes |
-| | **Total** | | **105** | **About 8 hours, plus the images' download** |
+| | **Total** | | **107** | **About 8 hours, plus the images' download** |
 
 Installing Fathom installs a release's published images, with their own secrets, containers and database, in a folder of their own. Every later test runs on that installation, straight after the one before, using only what the run has made: no seed data and no development accounts.
 
