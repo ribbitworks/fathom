@@ -55,8 +55,8 @@ export const personUpdate = (
   failure: `Fathom could not save the change to ${name}.`,
 });
 
-// A change of manager from an earlier day: from that day, or, back to the live manager, from the
-// live line's own date, so the drafted change is withdrawn rather than the line moved.
+// A change of manager from another day: from that day, or, back to the live manager, from the live
+// line's own date, so the drafted change is withdrawn rather than the line moved.
 export function datedChange(
   change: RowChange,
   live: Person,
@@ -67,11 +67,13 @@ export function datedChange(
   return typeof managerFrom === "string" ? { ...change, managerFrom } : change;
 }
 
-// Changes made while another day is shown: the day, and each person as live today, since the
-// server judges a change from the day against the line in force today, not the one shown.
+// Changes made while another day is shown: the day, each person as live today, since the server
+// judges whether a line may change from the day by the line in force today, and each person as live
+// on the line a change is dated against.
 export interface ChangesFrom {
   day: string;
   today: ReadonlyMap<string, Person>;
+  lines: ReadonlyMap<string, Person>;
 }
 
 // Whether a person's manager can change from the day shown, as their line today allows.
@@ -80,10 +82,10 @@ export function managerChangesFrom(id: string, from: ChangesFrom): boolean {
   return live !== undefined && lineChangesFrom(live, from.day);
 }
 
-// A change made while another day is shown, dated against the person's line today. Only a person
-// whose manager can change from the day is changed then, so they are live today.
+// A change made while another day is shown, dated against the person's live line. Only a person
+// whose manager can change from the day is changed then, so they are live today and on the day.
 export const changedFrom = (
   change: RowChange,
   id: string,
   from: ChangesFrom,
-): RowChange => datedChange(change, from.today.get(id) as Person, from.day);
+): RowChange => datedChange(change, from.lines.get(id) as Person, from.day);

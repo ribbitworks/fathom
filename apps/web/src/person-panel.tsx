@@ -339,7 +339,11 @@ export function PersonPanel({
   const live = livePeople(query.data.people).find(({ id }) => id === person.id);
   // How a change is sent: as made, or, from an earlier day, dated, while the person's line today
   // can change from it.
-  const from = changesFromDay(changesFrom, todays.data?.people);
+  const from = changesFromDay(
+    changesFrom,
+    todays.data?.people,
+    query.data.people,
+  );
   const sent: ((change: RowChange) => RowChange) | undefined =
     from === undefined
       ? (change) => change

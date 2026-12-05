@@ -199,8 +199,8 @@ export function PeoplePage({
     open,
   });
   const from = useMemo(
-    () => changesFromDay(changesFrom, todays.data?.people),
-    [changesFrom, todays.data],
+    () => changesFromDay(changesFrom, todays.data?.people, query.data?.people),
+    [changesFrom, todays.data, query.data],
   );
   const narrow = useNarrow();
   const positionHidden = query.data?.positionHidden === true;
