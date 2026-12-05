@@ -136,12 +136,14 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **A risk:** A feature's [Risk](../../design/domain-model.md#built-in-lists) is the word Risk and a segment for each step of its list, green to red by the list's order. The segments fill the space given, lined up under the Size mark. Its value shows on hover, is read aloud, and shows in the panel.
   - **Drawn by:** `RiskMark` in `apps/web/src/planning-marks.tsx`.
   - **Example:** Offline Sync's card on the Features Board.
-- **A coloured name:** A team or release named with its colour is the draft's dot, if any, then its colour's square, then its name, wherever it is shown: in tables, details panels, the Features Board's headings, the month grids, menus, pills and timeline labels. No name is ever shown in a box tinted with its colour.
+- **A coloured name:** A team, release, feature or activity named with its colour is the draft's dot, if any, then its colour's square, then its name, wherever it is shown: in tables, details panels, the Features Board's headings, the month grids, menus, pills and timeline labels. No name is ever shown in a box tinted with its colour.
   - **What stays:** Colour as drawing stays: a timeline's spans and diamonds, and a card's top edge. A fact's grey and red boxes, such as Not staffed, aren't coloured names, and stay.
   - **Empty values:** An empty value shows no square.
+  - **Names that line up:** In a column where most records have a colour, such as Features' Name, a record with none keeps the square's place empty, so the names start at one point: the column's `keepsColourPlace`, in `apps/web/src/record-table.ts`.
   - **Drawn by:** `ColouredName`, and `ColouredNames` for several in one line, in `apps/web/src/colour-swatch.tsx`.
     - **A choice's colour:** a choice column's `choiceColour`, in `apps/web/src/table-view.ts`, which its cells, panels, pickers, group headings, the Board's lanes and the filter's list draw from.
-    - **A record's colour:** a column's `colour`, for one that comes from the record, such as a manager's team; `colourOf` in `apps/web/src/record-table.ts` picks between the two.
+    - **A record's colour:** a column's `colour`, for one that comes from the record, such as a manager's team, or a feature's own, else its feature team's, from `plannedColour` in `apps/web/src/planning-columns.tsx`; `colourOf` in `apps/web/src/record-table.ts` picks between the two.
+    - **A details panel's title:** `RecordPanel`'s `colour`, in `apps/web/src/record-details.tsx`.
     - **A filter's pill:** `FilterWords` in `apps/web/src/filter-words.tsx`.
   - **Example:** Mobile apps in the Org chart's list of feature teams, a manager's Team name in their details on People, or Features grouped by Feature team.
 

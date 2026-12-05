@@ -11,12 +11,12 @@ import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 const labelsIn = async (panel: ReturnType<Page["getByRole"]>) =>
   (await panel.locator("dt").allInnerTexts()).map((label) => label.trim());
 
-// Names a record in its New panel, checks its Colour reads Team's colour, and chooses Teal.
+// Names a record in its New panel, checks its Colour reads None with no team, and chooses Teal.
 async function chooseTeal(page: Page, one: string) {
   const name = `Fictional Coloured ${String(Date.now())}`;
   const panel = page.getByRole("region", { name: `New ${one}` });
   await panel.getByRole("textbox", { name: "Name" }).fill(name);
-  await expect(panel.getByText("Team's colour", { exact: true })).toBeVisible();
+  await expect(panel.locator('dt:text-is("Colour") + dd')).toHaveText("None");
   await panel.getByRole("button", { name: "Change Colour" }).click();
   await page.getByRole("option", { name: "Teal" }).click();
   return { panel, name };

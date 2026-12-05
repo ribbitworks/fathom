@@ -7,7 +7,6 @@ import {
   type Activity,
   type DecidedKind,
   type Feature,
-  knownColour,
   type Project,
   type ProjectPlan,
   type Proposal,
@@ -15,6 +14,11 @@ import {
 } from "@fathom/shared";
 import { featureColumnGroups, featureColumns } from "./feature-table.tsx";
 import { livePlanRecords, type PlanChange } from "./plan-table.tsx";
+import {
+  featureTeamColour,
+  type Planned,
+  plannedColour,
+} from "./planning-columns.tsx";
 import {
   customerColumnGroups,
   customerColumns,
@@ -278,6 +282,11 @@ export function recordPanel({
         titleId={panelTitleId}
         recordId={shown.id}
         title={shown.name}
+        colour={
+          type === "feature" || type === "activity"
+            ? plannedColour(choices, shown as Planned)
+            : null
+        }
         narrow={narrow}
         draft={ownDraft}
         onClose={onClose}
@@ -335,7 +344,7 @@ function PlanningColourRow({
     record.featureTeamId === null ||
     !choices.featureTeamColours.has(record.featureTeamId)
       ? undefined
-      : knownColour(choices.featureTeamColours.get(record.featureTeamId));
+      : featureTeamColour(choices, record.featureTeamId);
   const settable = draft?.action !== "created" && draft?.action !== "deleted";
   return (
     <ColourRow

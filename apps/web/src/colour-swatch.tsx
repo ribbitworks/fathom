@@ -79,14 +79,28 @@ export function ColouredNames({
 // a draft's dot.
 export function ColouredName({
   colour,
+  keepsPlace = false,
   children,
 }: {
   colour: string | null;
+  // Whether a name with no colour keeps its square's place, so names in a column line up.
+  keepsPlace?: boolean;
   children: ReactNode;
 }) {
   return (
     <>
-      {colour !== null && <Swatch colour={colour} size={teamSwatchSize} />}
+      {colour !== null ? (
+        <Swatch colour={colour} size={teamSwatchSize} />
+      ) : (
+        keepsPlace && (
+          <span
+            data-colour-place
+            className={[marks.swatchPlace, marks.swatchSpaced].join(" ")}
+            style={{ width: rem(teamSwatchSize) }}
+            aria-hidden
+          />
+        )
+      )}
       {children}
     </>
   );

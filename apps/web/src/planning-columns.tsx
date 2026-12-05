@@ -9,10 +9,12 @@ import {
   type Feature,
   featureLengths,
   isCommitted,
+  knownColour,
   type Meaning,
   needsFeatureTeam,
   paletteColours,
   planColumnNames,
+  shownColourOf,
 } from "@fathom/shared";
 import { formatMonth } from "./day-formats.ts";
 import { effortColumn } from "./effort-column.tsx";
@@ -29,7 +31,7 @@ import {
   type FormColumn,
   type RowGrouping,
 } from "./record-table.ts";
-import { colourWords, teamsColourWords } from "./colours.ts";
+import { colourWords } from "./colours.ts";
 import { rankOfNone } from "./row-groups.ts";
 
 // The planned work whose rows these columns draw.
@@ -121,7 +123,11 @@ export function planningColumns<Rec extends Planned>(
     choices.featureStatuses.map(({ id, meaning }) => [id, meaning]),
   );
   return [
-    nameColumn<Rec>(),
+    {
+      ...nameColumn<Rec>(),
+      colour: (record) => plannedColour(choices, record),
+      keepsColourPlace: true,
+    },
     {
       ...field<Rec>("statusId", planColumnNames.statusId, "choice", {
         required: true,
@@ -163,12 +169,24 @@ export function planningColumns<Rec extends Planned>(
   ];
 }
 
-const featureTeamColour = (
+// A feature team's colour, none for one the palette no longer has.
+export const featureTeamColour = (
   choices: Pick<TableChoices, "featureTeamColours">,
   team: string,
-) => choices.featureTeamColours.get(team) ?? null;
+) => knownColour(choices.featureTeamColours.get(team) ?? null);
 
-// A new feature's or activity's own colour, after its feature team; with none, it takes its team's.
+// A feature's or activity's colour as shown: its own, or else its feature team's.
+export const plannedColour = (
+  choices: Pick<TableChoices, "featureTeamColours">,
+  { colour, featureTeamId }: Planned,
+) =>
+  shownColourOf(
+    colour,
+    featureTeamId === null ? null : featureTeamColour(choices, featureTeamId),
+  );
+
+// A new feature's or activity's own colour, after its feature team; with none, it takes its team's,
+// named by the colour, as its details name it.
 export const colourFormColumn = <Rec extends Planned>(
   choices: Pick<TableChoices, "featureTeamColours">,
 ): FormColumn<Rec, PlanChange> => ({
@@ -178,12 +196,16 @@ export const colourFormColumn = <Rec extends Planned>(
       choices: paletteColours.map((colour) =>
         choice(colour, colourWords(colour), false),
       ),
-      emptyLabel: teamsColourWords,
     }),
     choiceColour: (colour) => colour,
-    emptyColour: ({ featureTeamId }) => {
+    emptyChoice: ({ featureTeamId }) => {
       const [team] = (featureTeamId ?? []) as readonly string[];
-      return team === undefined ? null : featureTeamColour(choices, team);
+      const colour =
+        team === undefined ? null : featureTeamColour(choices, team);
+      return {
+        colour,
+        label: colour === null ? "None" : colourWords(colour),
+      };
     },
   },
 });

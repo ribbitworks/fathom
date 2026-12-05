@@ -144,18 +144,10 @@ export function MenuChoices<Value extends string>({
   // Items of the group that can't be chosen, after the choices.
   after?: ReactNode;
 }) {
-  const labelId = useId();
   return (
     <>
       {divided && <Menu.Divider />}
-      {label !== undefined && <Menu.Label id={labelId}>{label}</Menu.Label>}
-      <div
-        role={
-          label === undefined && spokenLabel === undefined ? undefined : "group"
-        }
-        aria-labelledby={label === undefined ? undefined : labelId}
-        aria-label={label === undefined ? spokenLabel : undefined}
-      >
+      <MenuGroup label={label} spokenLabel={spokenLabel}>
         {choices.map((choice) => (
           <Menu.Item
             key={choice.value}
@@ -171,6 +163,34 @@ export function MenuChoices<Value extends string>({
           </Menu.Item>
         ))}
         {after}
+      </MenuGroup>
+    </>
+  );
+}
+
+// Items of a menu under a label shown above them, which names their group, so each is read within
+// it; or under one only read aloud, where none is shown.
+export function MenuGroup({
+  label,
+  spokenLabel,
+  children,
+}: {
+  label?: string | undefined;
+  spokenLabel?: string | undefined;
+  children: ReactNode;
+}) {
+  const labelId = useId();
+  return (
+    <>
+      {label !== undefined && <Menu.Label id={labelId}>{label}</Menu.Label>}
+      <div
+        role={
+          label === undefined && spokenLabel === undefined ? undefined : "group"
+        }
+        aria-labelledby={label === undefined ? undefined : labelId}
+        aria-label={label === undefined ? spokenLabel : undefined}
+      >
+        {children}
       </div>
     </>
   );

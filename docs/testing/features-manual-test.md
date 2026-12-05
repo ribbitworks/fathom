@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Manual Test: Features
@@ -536,17 +536,22 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 
 **Preconditions:** **Features** page open.
 
+- [ ] `7385` Read 'Audit Export''s row in the table.
+  - **Expected:** A square in its feature team's colour is before its name.
+  - **Notes:**
+
 - [ ] `84A1` Open the details of 'Audit Export'.
   - **Expected:**
+    - The same square is before its name in the title.
     - A **Colour** row is under **Feature team**.
-    - It reads "Team's colour", in grey, after a square in the feature team's colour.
+    - It names the feature team's colour, such as "Teal", after its square.
   - **Notes:**
 
 - [ ] `D935` Select the pencil at the right of **Colour**.
   - **Expected:**
     - A menu opens, headed "Colour of Audit Export".
     - Each colour of the palette is listed, after its square.
-    - **Team's colour** is last, after the feature team's square, with a tick.
+    - Last, under a **Feature team** heading, the feature team's colour, after its square, with a tick.
   - **Notes:**
 
 - [ ] `7FEE` Choose **Grape**.
@@ -554,10 +559,11 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
     - **Colour** reads "Grape", after a grape square.
     - A notification reads "Audit Export now has the colour Grape.", with **Undo**.
     - No dot marks the row.
+    - The square before its name, in the title and the table, is grape.
   - **Notes:**
 
 - [ ] `6118` Select **Undo** in the notification.
-  - **Expected:** **Colour** reads "Team's colour" again.
+  - **Expected:** **Colour** names the feature team's colour again, as in step `84A1`.
   - **Notes:**
 
 ### FEAT-35: A Colour Is Chosen in New Feature
@@ -567,7 +573,7 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 **Preconditions:** **Features** page open.
 
 - [ ] `E7E7` Select **New feature**, at the top right of the page.
-  - **Expected:** **Colour** is under **Feature team**, reading "Team's colour".
+  - **Expected:** **Colour** is under **Feature team**, reading "None".
   - **Notes:**
 
 - [ ] `4589` Type `Fictional Coloured` in **Name**, then choose **Teal** in **Colour**.

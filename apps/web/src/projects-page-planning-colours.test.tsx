@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a feature's and an activity's own colour: shown in their details, or else their feature
-// team's, and chosen by those who may, from the details' colour menu or in New feature and New
-// activity.
+// Tests for a feature's and an activity's own colour: shown before its name and in its details, or
+// else its feature team's, always named by the colour, and chosen by those who may, from the details'
+// colour menu or in New feature and New activity.
 
 import { screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -50,12 +50,23 @@ const openFeature = (
 
 const onTeam = { ...first, featureTeamId: teamId };
 
+// The menu's item for the team's colour, in its group named Feature team, after the palette's own.
+const teamsItem = async (name: string) =>
+  within(await screen.findByRole("group", { name: "Feature team" })).getByRole(
+    "menuitem",
+    { name },
+  );
+
+// The details' title's line, which holds its square, beside the heading itself.
+const titleLine = async (name: string) =>
+  (await within(sidePanel()).findByRole("heading", { name })).parentElement;
+
 describe("a feature's colour in its details", () => {
-  it("is its team's, dimmed, while it has none of its own, with no menu for one who may not choose it", async () => {
+  it("is its team's, named by the colour, while it has none of its own, with no menu for one who may not choose it", async () => {
     await openFeature({ features: [onTeam] });
-    const words = await within(sidePanel()).findByText("Team's colour");
+    const words = await within(sidePanel()).findByText("Teal");
     expect(squareIn(words.closest("dd"))).toBe("teal");
-    expect(words.style.color).toBe("var(--mantine-color-dimmed)");
+    expect(words.style.color).toBe("");
     expect(changeColour()).toBeNull();
   });
 
@@ -65,15 +76,31 @@ describe("a feature's colour in its details", () => {
     expect(squareIn(words.closest("dd"))).toBe("grape");
   });
 
+  it("shows as a square before its name, in the table and the details' title, its team's while it has none", async () => {
+    await openFeature({ features: [onTeam] });
+    expect(squareIn(await titleLine(first.name))).toBe("teal");
+    const cell = within(screen.getByRole("grid", { name: "Features" }))
+      .getByText(first.name)
+      .closest("td");
+    expect(squareIn(cell)).toBe("teal");
+  });
+
+  it("shows no square before the name of a feature with no colour and no team, keeping its place in the table", async () => {
+    await openFeature({ features: [first] });
+    expect(squareIn(await titleLine(first.name))).toBeUndefined();
+    const cell = within(screen.getByRole("grid", { name: "Features" }))
+      .getByText(first.name)
+      .closest("td");
+    expect(squareIn(cell)).toBeUndefined();
+    expect(cell?.querySelector("[data-colour-place]")).not.toBeNull();
+  });
+
   it("is chosen at once from the menu, and undone from its notification", async () => {
     const { fetch } = await openFeature({ features: [onTeam] }, true);
     await userEvent.click(
       await within(sidePanel()).findByRole("button", { name: "Change Colour" }),
     );
-    const teams = await screen.findByRole("menuitem", {
-      name: "Team's colour",
-    });
-    expect(squareIn(teams)).toBe("teal");
+    expect(squareIn(await teamsItem("Teal"))).toBe("teal");
     await userEvent.click(screen.getByRole("menuitem", { name: "Grape" }));
     expect(
       await screen.findByText("Fictional First now has the colour Grape."),
@@ -95,11 +122,9 @@ describe("a feature's colour in its details", () => {
     await userEvent.click(
       await within(sidePanel()).findByRole("button", { name: "Change Colour" }),
     );
-    await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Team's colour" }),
-    );
+    await userEvent.click(await teamsItem("Teal"));
     expect(
-      await screen.findByText("Fictional First now has the team's colour."),
+      await screen.findByText("Fictional First now has the colour Teal."),
     ).toBeDefined();
     expect(sent(fetch, `PUT /api/features/${first.id}/colour`)).toEqual([
       { colour: null },
@@ -114,9 +139,7 @@ describe("a feature's colour in its details", () => {
     expect(
       await screen.findByRole("menuitem", { name: "No colour" }),
     ).toBeDefined();
-    expect(
-      screen.queryByRole("menuitem", { name: "Team's colour" }),
-    ).toBeNull();
+    expect(screen.queryByRole("group", { name: "Feature team" })).toBeNull();
   });
 
   it.each(["created", "deleted"] as const)(
@@ -126,7 +149,7 @@ describe("a feature's colour in its details", () => {
         { features: [{ ...onTeam, draft: featureDraft({ action }) }] },
         true,
       );
-      await within(sidePanel()).findByText("Team's colour");
+      await within(sidePanel()).findByText("Teal");
       expect(changeColour()).toBeNull();
     },
   );
@@ -153,9 +176,7 @@ describe("an activity's colour in its details", () => {
     await userEvent.click(
       await within(sidePanel()).findByRole("button", { name: "Change Colour" }),
     );
-    const teams = await screen.findByRole("menuitem", {
-      name: "Team's colour",
-    });
+    const teams = await teamsItem("No colour");
     expect(squareIn(teams)).toBeUndefined();
     await userEvent.click(screen.getByRole("menuitem", { name: "Lime" }));
     expect(
@@ -168,7 +189,7 @@ describe("an activity's colour in its details", () => {
 
   it("can't be chosen by one who only reads activities", async () => {
     await openActivity(["plan:view", "features:view"], false);
-    await within(sidePanel()).findByText("Team's colour");
+    await within(sidePanel()).findByRole("heading", { name: shown.name });
     expect(changeColour()).toBeNull();
   });
 });
@@ -184,6 +205,11 @@ describe("a colour in New feature and New activity", () => {
     within(panel)
       .getAllByRole("term")
       .map(({ textContent }) => textContent);
+  // The Colour row's value, after its term.
+  const colourValue = () =>
+    within(sidePanel())
+      .getAllByRole("term")
+      .find(({ textContent }) => textContent === "Colour")?.nextElementSibling;
   const openNew = async (colours: boolean) => {
     const start = featurePlan({ canColourFeatures: colours, features: [] });
     const opened = await openPage(
@@ -200,11 +226,11 @@ describe("a colour in New feature and New activity", () => {
     return opened;
   };
 
-  it("is offered after Feature team, as Team's colour, to one who chooses features' colours, and sent on adding", async () => {
+  it("is offered after Feature team, as None until a team is chosen, to one who chooses features' colours, and sent on adding", async () => {
     const { fetch } = await openNew(true);
     const labels = termsIn(sidePanel());
     expect(labels.indexOf("Colour")).toBe(labels.indexOf("Feature team") + 1);
-    expect(within(sidePanel()).getByText("Team's colour")).toBeDefined();
+    expect(colourValue()?.textContent).toBe("None");
     await userEvent.click(
       within(sidePanel()).getByRole("button", { name: "Change Colour" }),
     );
@@ -217,19 +243,26 @@ describe("a colour in New feature and New activity", () => {
     });
   });
 
-  it("shows the chosen feature team's square while it is Team's colour", async () => {
+  it("shows the chosen feature team's colour, by name and square, while it has none of its own, and offers it", async () => {
     await openNew(true);
-    const words = () => within(sidePanel()).getByText("Team's colour");
-    expect(squareIn(words().closest("dd"))).toBeUndefined();
+    expect(colourValue()?.textContent).toBe("None");
+    expect(squareIn(colourValue())).toBeUndefined();
     await userEvent.click(
       within(sidePanel()).getByRole("button", { name: "Change Feature team" }),
     );
     await userEvent.click(
       await screen.findByRole("option", { name: "Fictional Team" }),
     );
-    await vi.waitFor(() => {
-      expect(squareIn(words().closest("dd"))).toBe("teal");
-    });
+    const words = await within(sidePanel()).findByText("Teal");
+    expect(squareIn(words.closest("dd"))).toBe("teal");
+    expect(words.style.color).toBe("");
+    await userEvent.click(
+      within(sidePanel()).getByRole("button", { name: "Change Colour" }),
+    );
+    expect(
+      (await screen.findAllByRole("option", { name: "Teal" })).length,
+    ).toBe(2);
+    expect(screen.queryByRole("option", { name: "Team's colour" })).toBeNull();
   });
 
   it("is not offered to one who doesn't, whose feature is added with none", async () => {
