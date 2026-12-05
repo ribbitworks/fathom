@@ -108,24 +108,14 @@ const pages: [string, string, string, Answers][] = [
       followUps([row("r1", "Check offline conflicts", "2026-12-04")]),
     ),
   ],
-  [
-    "Activities",
-    "/activities?search=Fictional",
-    "activities",
-    planned({}),
-  ],
+  ["Activities", "/activities?search=Fictional", "activities", planned({})],
   [
     "Projects' Milestones tab",
     "/projects?tab=milestones&search=Fictional",
     "projects",
     planned({}),
   ],
-  [
-    "Features",
-    "/features?search=Fictional",
-    "features",
-    planned({}),
-  ],
+  ["Features", "/features?search=Fictional", "features", planned({})],
 ];
 
 describe("the Table | Timeline switch on a page whose table has dates", () => {
