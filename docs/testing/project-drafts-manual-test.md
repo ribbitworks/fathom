@@ -159,8 +159,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `15B1` Type `20300315` in **Date**.
-  - **Expected:** **Date** reads "2030-03-15".
+- [ ] `15B1` Type `20300315` in **Due**.
+  - **Expected:** **Due** reads "2030-03-15".
   - **Notes:**
 
 - [ ] `3C91` Tick **Customer delivery**.
@@ -184,8 +184,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `2E32` Type `20300630` in **Date**.
-  - **Expected:** **Date** reads "2030-06-30".
+- [ ] `2E32` Type `20300630` in **Due**.
+  - **Expected:** **Due** reads "2030-06-30".
   - **Notes:**
 
 - [ ] `2ED8` Select **Add milestone** in the dialog, leaving **Customer delivery** unticked.
@@ -236,8 +236,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `101B` Type `20300901` in **Date**.
-  - **Expected:** **Date** reads "2030-09-01" as it is typed.
+- [ ] `101B` Type `20300901` in **Due**.
+  - **Expected:** **Due** reads "2030-09-01" as it is typed.
   - **Notes:**
 
 - [ ] `37E1` Select **Add**.
@@ -354,8 +354,8 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The **Edit milestone** dialog opens.
   - **Notes:**
 
-- [ ] `324D` Change **Date** to `20301015`.
-  - **Expected:** **Date** reads "2030-10-15".
+- [ ] `324D` Change **Due** to `20301015`.
+  - **Expected:** **Due** reads "2030-10-15".
   - **Notes:**
 
 - [ ] `9BE4` Select **Save**.

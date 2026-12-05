@@ -72,7 +72,7 @@ As a proposal is won, lost or withdrawn, choose its new **Status** on the **Prop
 
 1. Open the project's details.
 1. Select **Add milestone**, or **Edit…** in a milestone's **⋯** menu to change one.
-1. Type its **Name** and **Date**.
+1. Type its **Name** and **Due**.
 1. If the customer receives something then, tick **Customer delivery**.
 1. Select **Add milestone** or **Save**.
 

@@ -34,7 +34,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Start From a
 [Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Publish button and the change button. This test adds:
 
 - **Tabs:** the tabs **Releases**, **Cycles** and **Schedules** just after the **Releases** heading, on the same line. The page opens on **Releases**, or on the tab it last showed.
-- **Schedules table:** the table on the **Schedules** tab, under the timeline, with a row for each schedule. Its columns are **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Release date**, **Cycle length** and **Schedule ends**. While any schedule is retired, **Show retired** and how many are retired is in the **Views** menu.
+- **Schedules table:** the table on the **Schedules** tab, under the timeline, with a row for each schedule. Its columns are **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Ships on**, **Cycle length** and **Schedule ends**. While any schedule is retired, **Show retired** and how many are retired is in the **Views** menu.
 - **Selecting a schedule in the table:** selecting the details button at the right of the first cell of the schedule's row, which opens the schedule in the side panel.
 - **A schedule's details:** the side panel for the selected schedule, with the sections **Details** and **Cycles**. **Details** has a row for each of the table's columns, then **Name pattern**. **Cycles** is a table with the columns **Cycle**, **Starts**, **Ends** and **Duration**.
 - **Pencil:** the change button at the right of a row of **Details**. In **Cycles**, the pencil in a cycle's **Duration** cell opens a menu of **This cycle only…** and **This and later cycles…**.
@@ -319,7 +319,7 @@ Proved by automated tests in `apps/web/src/releases-page-schedules.test.tsx`.
   - **Expected:**
     - **Schedules** is chosen.
     - At the top right, the Export button, an arrow pointing down onto a line, is just before **New schedule**.
-    - The table's columns are, in order: **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Release date**, **Cycle length** and **Schedule ends**.
+    - The table's columns are, in order: **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Ships on**, **Cycle length** and **Schedule ends**.
     - The rows are not under any heading, and the button beside **Metrics** reads "Group by", with nothing after it.
   - **Notes:**
 
@@ -344,7 +344,7 @@ Proved by automated tests in `apps/web/src/releases-page-schedules.test.tsx`.
 - [ ] `40DF` Select 'Platform' in the table.
   - **Expected:**
     - The side panel opens, headed 'Platform'.
-    - Under **Details**, the rows are, in order: **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Release date**, **Cycle length**, **Schedule ends** and **Name pattern**.
+    - Under **Details**, the rows are, in order: **Schedule**, **Current cycle**, **Cycle starts**, **Cycle ends**, **Features this cycle**, **Next release**, **Ships on**, **Cycle length**, **Schedule ends** and **Name pattern**.
     - **Schedule ends** reads "No end date".
     - **Name pattern** reads `{YY}.{N}`, then "(now" and the current cycle's name, such as "(now 26.4)".
     - **Next release** shows a yellow dot, a small teal square, then 'Harbor 2 LTS', underlined as a link.

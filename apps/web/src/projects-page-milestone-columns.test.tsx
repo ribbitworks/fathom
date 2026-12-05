@@ -105,7 +105,7 @@ describe("a milestone's values in added columns, in its project's details", () =
       "Pilot",
     );
     await userEvent.type(
-      dialog.getByRole("textbox", { name: /^Date/ }),
+      dialog.getByRole("textbox", { name: /^Due/ }),
       "20300315",
     );
     const add = dialog.getByRole("button", { name: "Add milestone" });
@@ -250,7 +250,7 @@ describe("a milestone's values in added columns, in its project's details", () =
       "Pilot",
     );
     await userEvent.type(
-      dialog.getByRole("textbox", { name: /^Date/ }),
+      dialog.getByRole("textbox", { name: /^Due/ }),
       "20300315",
     );
     const requests = () =>
@@ -394,7 +394,7 @@ describe("a milestone's values in added columns, in its project's details", () =
       "Pilot",
     );
     await userEvent.type(
-      dialog.getByRole("textbox", { name: /^Date/ }),
+      dialog.getByRole("textbox", { name: /^Due/ }),
       "20300315",
     );
     await userEvent.type(

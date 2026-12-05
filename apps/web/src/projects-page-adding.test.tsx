@@ -165,7 +165,7 @@ describe("adding a record in the side panel", () => {
       "Handover",
     );
     const date = screen.getByRole<HTMLInputElement>("textbox", {
-      name: /^Date/,
+      name: /^Due/,
     });
     await userEvent.type(date, "20300901");
     expect(date.value).toBe("2030-09-01");

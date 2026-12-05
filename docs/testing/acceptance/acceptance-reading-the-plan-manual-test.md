@@ -151,7 +151,7 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
 
 - [ ] `D92B` Select **Add all 3 milestones**.
   - **Expected:**
-    - `Lamp trial`, `Lamps lit` and `Keepers trained` each have a row, with one diamond named **Date**.
+    - `Lamp trial`, `Lamps lit` and `Keepers trained` each have a row, with one diamond named **Due**.
     - The diamonds run from left to right in that order, in March, June and September 2030.
   - **Notes:**
 

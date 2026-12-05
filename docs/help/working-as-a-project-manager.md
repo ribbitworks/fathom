@@ -31,7 +31,7 @@ As a proposal is won, lost or withdrawn, choose its new **Status** on the **Prop
 1. On **Projects**, open the project's details.
 1. Select **Add milestone**, or **Edit…** in a milestone's **⋯** menu to change one.
 1. Type its **Name**.
-1. Type its **Date**.
+1. Type its **Due** date.
 1. If the customer receives something then, tick **Customer delivery**.
 1. Select **Add milestone** or **Save**.
 
@@ -101,7 +101,7 @@ On **Features**, choose the new cycle in the feature's **Target cycle**. **Relea
 
 1. On **Projects**, open the project's details.
 1. Select **Edit…** in the milestone's **⋯** menu.
-1. Type its new **Date**.
+1. Type its new **Due** date.
 1. Select **Save**.
 
 See [Projects](projects.md#add-a-milestone-to-a-project).

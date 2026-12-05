@@ -79,8 +79,8 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `823B` Type `20300315` in **Date**.
-  - **Expected:** **Date** shows the date typed.
+- [ ] `823B` Type `20300315` in **Due**.
+  - **Expected:** **Due** shows the date typed.
   - **Notes:**
 
 - [ ] `B1A3` Leave **Customer delivery** unticked, and select **Add milestone** in the dialog.
@@ -330,8 +330,8 @@ Covered by [VIEW-01](saved-views-manual-test.md#view-01-a-personal-view-is-kept-
   - **Expected:** A dialog opens, with `Fictional site survey` in **Name**.
   - **Notes:**
 
-- [ ] `2CDA` Clear **Date**, and type `20300415`.
-  - **Expected:** **Date** shows the date typed.
+- [ ] `2CDA` Clear **Due**, and type `20300415`.
+  - **Expected:** **Due** shows the date typed.
   - **Notes:**
 
 - [ ] `9E47` Select **Save**.

@@ -140,7 +140,7 @@ You're done when you see the change you were looking for.
 1. Open the project's details.
 1. Select **Add milestone**.
 1. Type the milestone's **Name**.
-1. Type its **Date**.
+1. Type its **Due** date.
 1. If the customer receives something then, tick **Customer delivery**.
 1. Fill in any columns added to **Milestones**, under **Columns**. A **Note** column isn't there: fill it in on the **Milestones** tab. If one is required, add the milestone on that tab instead.
 1. Select **Add milestone**.
@@ -169,7 +169,7 @@ You're done when the page shows what you chose.
 1. Under **Break down by**, choose the column to count by.
 1. To count by two columns at once, choose the second under **and by**.
 
-The counts include every row the table shows, but not a record drafted to be removed. So a search or a filter changes them. **First milestone**, **Last milestone**, **Next delivery** and a milestone's **Date** count by month, earliest first, then **No date**. A dot before a count marks a draft that changes it, as on [People](people.md#count-people). You're done when the panel shows how many records hold each value of the column you chose.
+The counts include every row the table shows, but not a record drafted to be removed. So a search or a filter changes them. **First milestone**, **Last milestone**, **Next delivery** and a milestone's **Due** count by month, earliest first, then **No date**. A dot before a count marks a draft that changes it, as on [People](people.md#count-people). You're done when the panel shows how many records hold each value of the column you chose.
 
 See [Features](features.md#count-features) for more.
 

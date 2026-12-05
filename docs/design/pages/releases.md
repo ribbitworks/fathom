@@ -78,7 +78,7 @@ The Releases page holds releases, their cycles and the schedules they belong to,
 ## Schedules Tab
 
 - **New schedule:** At the heading's right, for those who change schedules, as [Releases](../../product/roles.md#releases) in Roles sets out.
-- **Columns:** Schedule, Current cycle, Cycle starts, Cycle ends, Features this cycle, Next release, Release date, Cycle length and Schedule ends. Features this cycle shows only to those who see features.
+- **Columns:** Schedule, Current cycle, Cycle starts, Cycle ends, Features this cycle, Next release, Ships on, Cycle length and Schedule ends. Features this cycle shows only to those who see features.
 - **Added columns:** After the tab's own, as on the Releases tab, with **New column** before New schedule, which asks for their values too.
 - **Row menu:** Only **Retire** or **Restore** and draft actions; all else is in the panel.
 - **Ended:** A schedule past its last day has an **Ended** box.

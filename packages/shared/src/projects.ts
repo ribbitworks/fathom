@@ -53,7 +53,7 @@ export const planColumnNames = {
   statusId: "Status",
   projectId: "Project",
   releaseId: "Release",
-  date: "Date",
+  date: "Due",
   customerDelivery: "Customer delivery",
   estimateHours: "Effort",
   priorityId: "Priority",

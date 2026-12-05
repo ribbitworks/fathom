@@ -107,7 +107,7 @@ test("refuses words in a number under New milestone's Columns, then keeps the nu
   // Given a Number column on Milestones, and New milestone open from a project's details
   const { name, dialog } = await newMilestoneWithCost(page);
   await dialog.getByRole("textbox", { name: /^Name/u }).fill("Quay trial");
-  await dialog.getByRole("textbox", { name: "Date" }).fill("2027-03-01");
+  await dialog.getByRole("textbox", { name: "Due" }).fill("2027-03-01");
   const changes = changesSent(page);
 
   // When words are typed in the column and it is added
