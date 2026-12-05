@@ -153,14 +153,18 @@ describe("a person's coming manager", () => {
           draft: draft({ comingManagerId: null, comingFrom: null }),
         }),
       ),
-    ).toEqual(["Reports to on Mar 1, 2027: Lena Fictional to Ana Fictional"]);
+    ).toEqual([
+      "Reports to from Lena Fictional to Ana Fictional on Mar 1, 2027",
+    ]);
     expect(
       words(
         reporting({
           draft: draft({ comingManagerId: "ana", comingFrom: day }),
         }),
       ),
-    ).toEqual(["Reports to on Mar 1, 2027: Ana Fictional to Lena Fictional"]);
+    ).toEqual([
+      "Reports to from Ana Fictional to Lena Fictional on Mar 1, 2027",
+    ]);
     expect(
       words(
         person("sam", {
@@ -170,7 +174,7 @@ describe("a person's coming manager", () => {
           draft: draft({ comingManagerId: "ana", comingFrom: day }),
         }),
       ),
-    ).toEqual(["Reports to on Mar 1, 2027: Ana Fictional to No manager"]);
+    ).toEqual(["Reports to from Ana Fictional to No manager on Mar 1, 2027"]);
     const unnamed = reporting({
       draft: draft({ comingManagerId: "ana", comingFrom: day }),
     });
@@ -178,7 +182,7 @@ describe("a person's coming manager", () => {
       personDraftFields(unnamed, unnamed.draft as PersonDraft, [], []).map(
         (field) => phraseText(fieldPhrase(field)),
       ),
-    ).toEqual([`Reports to on Mar 1, 2027: ${notShown} to ${notShown}`]);
+    ).toEqual([`Reports to from ${notShown} to ${notShown} on Mar 1, 2027`]);
   });
 });
 
