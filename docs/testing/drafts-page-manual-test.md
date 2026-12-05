@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-05"
 ---
 
 # Manual Test: Drafts Page
@@ -127,7 +127,7 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 
 - [ ] `042E` Read the tabs beside the page's title.
   - **Expected:**
-    - **To decide** comes first, chosen, followed by a dimmed 35.
+    - **To decide** comes first, chosen, followed by a dimmed 36.
     - **Not published** comes second, followed by a dimmed 0.
     - **All drafts** comes third.
   - **Notes:**
@@ -290,17 +290,17 @@ Run the test cases in the order they are listed. Start with Start Fathom, then R
 **Preconditions:** Run Restore the Seed Data first. Signed in with this account. **Drafts** page open from the left-hand menu.
 
 - [ ] `DDAC` Tick the tick box before **Record** in the table's header.
-  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 35 drafts…**.
+  - **Expected:** At the right of the page's heading: **Reject…** and **Approve 36 drafts…**.
   - **Notes:**
 
-- [ ] `30E7` Select **Approve 35 drafts…**.
-  - **Expected:** A dialog titled "Approve 35 drafts?" opens.
+- [ ] `30E7` Select **Approve 36 drafts…**.
+  - **Expected:** A dialog titled "Approve 36 drafts?" opens.
   - **Notes:**
 
 - [ ] `EA4D` Select **Approve** in the dialog.
   - **Expected:**
     - The dialog closes.
-    - A notice reads "Approved 35 drafts."
+    - A notice reads "Approved 36 drafts."
     - No buttons at the right of the page's heading.
   - **Notes:**
 

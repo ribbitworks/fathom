@@ -222,7 +222,7 @@ async function draftedSinceSeeding(
   organization: FictionalOrganization,
   editorId: string,
 ) {
-  const { moved, named } = reportingDrafts(organization);
+  const { moved, named, planned } = reportingDrafts(organization);
   const since = and(
     eq(changes.recordType, "person"),
     eq(changes.draft, true),
@@ -236,7 +236,7 @@ async function draftedSinceSeeding(
         since,
         inArray(changes.recordId, [
           ...drafting(organization).map(({ id }) => id),
-          ...[moved, named].map(({ id }) => id),
+          ...[moved, named, ...planned].map(({ id }) => id),
         ]),
       ),
     );
@@ -293,12 +293,14 @@ export const skilledFor = (organization: FictionalOrganization) =>
 
 // The seeded people whose reporting the drafts change, among those no other draft changes: a report
 // of the manager who has left, moved to the manager at the top, who has none, so the move makes no
-// loop; and a manager whose team has no name, given one. A fictional organization too small to have
-// them is refused.
+// loop; a manager whose team has no name, given one; and two reports of another manager planned to
+// move to the manager at the top from next quarter, the first approved. A fictional organization too
+// small to have them is refused.
 export function reportingDrafts(organization: FictionalOrganization): {
   top: FictionalPerson;
   moved: FictionalPerson;
   named: FictionalPerson;
+  planned: [FictionalPerson, FictionalPerson];
 } {
   const { people, reportingLines, teams } = organization;
   const others = new Set(
@@ -325,12 +327,32 @@ export function reportingDrafts(organization: FictionalOrganization): {
       endDate === null &&
       !teams.some(({ managerId }) => managerId === id),
   );
-  if (top === undefined || moved === undefined || named === undefined) {
+  const plannable = later.flatMap((person) => {
+    const line = lineOf(person.id);
+    return !person.isManager &&
+      person.endDate === null &&
+      person.id !== moved?.id &&
+      line !== undefined &&
+      line.managerId !== top?.id &&
+      !left(line.managerId)
+      ? [{ person, managerId: line.managerId }]
+      : [];
+  });
+  const [first, second] = plannable.filter(
+    ({ managerId }) => managerId === plannable[0]?.managerId,
+  );
+  if (
+    top === undefined ||
+    moved === undefined ||
+    named === undefined ||
+    first === undefined ||
+    second === undefined
+  ) {
     throw new Error(
       "The fictional organization is too small for the drafts of reporting lines and team names",
     );
   }
-  return { top, moved, named };
+  return { top, moved, named, planned: [first.person, second.person] };
 }
 
 export const draftedTeamName = "Observability team";
@@ -349,7 +371,10 @@ export async function seedDrafts(
   const editor = await actorOf(database, editorEmail);
   const approver = await actorOf(database, approverEmail);
   const [changed, leaving, removed, refused] = drafting(organization);
-  const { top, moved, named } = reportingDrafts(organization);
+  const { top, moved, named, planned } = reportingDrafts(organization);
+  const [approvedPlan, draftedPlan] = planned;
+  // The organization is dated from today in Fathom's time zone, so the plan is for a later day.
+  const nextQuarter = firstOfNextQuarter(organization.referenceDate);
   const done = await draftedSinceSeeding(
     database,
     organization,
@@ -402,6 +427,16 @@ export async function seedDrafts(
       named,
       () => data.people.update(editor, named.id, { teamName: draftedTeamName }),
     ],
+    ...[approvedPlan, draftedPlan].map(
+      (person): [FictionalPerson, () => Promise<unknown>] => [
+        person,
+        () =>
+          data.people.update(editor, person.id, {
+            managerId: top.id,
+            managerFrom: nextQuarter,
+          }),
+      ],
+    ),
   ];
   let made = newcomers.length > 0;
   for (const [person, step] of steps) {
@@ -411,6 +446,26 @@ export async function seedDrafts(
     }
   }
   if (made) await data.unpublished.publish(editor);
+  // A planned reorganization approved, beside one still waiting, unless someone else has changed it,
+  // finishing a run that stopped before approving.
+  const [plannedWaits] = await database
+    .select({ id: drafts.recordId })
+    .from(drafts)
+    .where(
+      and(
+        eq(drafts.recordType, "person"),
+        eq(drafts.recordId, approvedPlan.id),
+        eq(drafts.state, "waiting"),
+      ),
+    );
+  if (plannedWaits !== undefined && !done.others.has(approvedPlan.id)) {
+    await data.drafts.approve(approver, {
+      people: [approvedPlan.id],
+      lists: [],
+      choices: [],
+      orders: [],
+    });
+  }
   // The second editor changes the first's draft once, unless someone else has changed it since.
   if (!done.others.has(changed.id)) {
     const second = await actorOf(database, secondEditorEmail);
@@ -445,6 +500,13 @@ export async function seedDrafts(
   }
   return made || toReject.length > 0;
 }
+
+// The first day of the quarter after the one a day is in.
+const firstOfNextQuarter = (day: string): string => {
+  const month = Number(day.slice(5, 7));
+  const quarterStart = `${day.slice(0, 5)}${String(month - ((month - 1) % 3)).padStart(2, "0")}-01`;
+  return addMonths(quarterStart, 3);
+};
 
 // The live person the Engineering Operations Manager changes without publishing, whom no other seed
 // draft changes.

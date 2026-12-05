@@ -10,9 +10,11 @@ import {
   privateChanges,
   privateSetOf,
   recordChanges,
+  reportingLines,
   users,
 } from "@fathom/db";
 import { fictionalOrganization } from "@fathom/fixtures";
+import { dayIn, defaultTimeZone } from "@fathom/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -21,7 +23,12 @@ import { personaAccounts } from "./accounts.ts";
 import { actorFor } from "@fathom/server/access";
 import { createDataAccess } from "@fathom/server/data";
 import { columnRejection, listRejection } from "./list-drafts.ts";
-import { actorOf, draftedTeamName, rejection } from "./drafts.ts";
+import {
+  actorOf,
+  draftedTeamName,
+  rejection,
+  reportingDrafts as seedReportingDrafts,
+} from "./drafts.ts";
 import { describeFailure, seedCommand } from "./seed.ts";
 import {
   organization,
@@ -68,14 +75,15 @@ describe("the seed command", () => {
           .from(drafts)
           .where(inArray(drafts.recordType, peopleAndLists));
       const made = await ofPeopleAndLists();
-      // Of people, then of lists: a person moved to another manager, a team named, a site renamed and
-      // described by two people, a role retired, Roles on the team renamed, Languages retired, the
-      // Sites, Levels, and Positions orders, and a Positions description; the Skills list, its two
+      // Of people, then of lists: a person moved to another manager, another planned to move from next
+      // quarter, a team named, a site renamed and described by two people, a role retired, Roles on
+      // the team renamed, Languages retired, the Sites, Levels, and Positions orders, and a Positions
+      // description; the Skills list, its two
       // choices, and Harbourside added; and a person, an unused position, and the Certifications list
       // removed; then the Skills column added, and a person given Rust in it; and of planned hires,
       // one moved to an open state, one added, and one given no target date, which is rejected.
       expect(made.map(({ action }) => action).sort()).toEqual([
-        ...Array<string>(17).fill("changed"),
+        ...Array<string>(18).fill("changed"),
         ...Array<string>(9).fill("created"),
         ...Array<string>(4).fill("deleted"),
       ]);
@@ -127,7 +135,7 @@ describe("the seed command", () => {
       );
       expect(await seedCommand(["seed"], command.environment())).toBe(0);
       expect(await totalOf(connection, people)).toBe(150);
-      expect(await ofPeopleAndLists()).toHaveLength(30);
+      expect(await ofPeopleAndLists()).toHaveLength(31);
       const reportingDrafts = made.filter(
         ({ recordType, fields }) =>
           recordType === "person" &&
@@ -136,7 +144,26 @@ describe("the seed command", () => {
       expect(
         reportingDrafts.map(({ fields }) => fields.teamName ?? null),
       ).toEqual(expect.arrayContaining([draftedTeamName, null]));
-      expect(reportingDrafts).toHaveLength(2);
+      expect(reportingDrafts).toHaveLength(3);
+      // The first planned move is approved, to the manager at the top from a later day; the second
+      // waits.
+      const { top, planned } = seedReportingDrafts(
+        fictionalOrganization({ size: 150 }),
+      );
+      const [approvedPlan, waitingPlan] = planned;
+      const approvedLines = await connection
+        .select()
+        .from(reportingLines)
+        .where(eq(reportingLines.personId, approvedPlan.id));
+      expect(
+        approvedLines.some(
+          ({ managerId, fromDate }) =>
+            managerId === top.id && fromDate > dayIn(defaultTimeZone),
+        ),
+      ).toBe(true);
+      expect(
+        made.find(({ recordId }) => recordId === waitingPlan.id)?.fields,
+      ).toMatchObject({ managerId: top.id });
       expect(await holders()).toHaveLength(4);
       // Seeding again after the Approver approves the waiting drafts nobody is changing, but the
       // person given a skill, which would approve the Skills list too, makes none again, and leaves

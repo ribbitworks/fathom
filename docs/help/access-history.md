@@ -33,7 +33,7 @@ You're done when you've checked each entry marked **Worth checking**.
 
 - **An entry** gives the date and time, then a sentence: who did what, and to what. For example, an Administrator **reactivated the account for** someone. An email address follows each account's name, so you can tell accounts apart.
 - **Worth checking**, in a grey box after an entry, means it needs a second look.
-- **Viewing private details** is recorded at most once a day for each account. The entry doesn't name whose details they were. Viewing the hiring plan's planned hires is recorded the same way.
+- **Viewing private details** is recorded at most once a day for each account. The entry doesn't name whose details they were. Viewing the hiring plan's planned hires is recorded the same way, and so is viewing planned reorganizations: People or the Org chart on a later day, people's coming managers, a person's planned managers, or later months grouped by manager on Capacity.
 - **Opening a file** from a Personal or Confidential column is recorded at most once a day for each account and person. It names the person only to roles that see people. A planned hire's file is recorded as viewing the hiring plan, or private details for roles that don't see the plan, and a file on a private page as viewing private details.
 - **An export** is recorded only when the file held Personal or Confidential data. The entry names the table, and that data. For a private page, it gives only how many columns held each kind.
 - **A change to private details** is recorded without its values. It names the person only to roles that see people.

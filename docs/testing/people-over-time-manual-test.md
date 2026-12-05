@@ -2,16 +2,16 @@
 title: "Manual Test: People Over Time"
 category: "How-To"
 audience: "Contributors"
-applies_to: ["apps/web/src/people-page.tsx", "apps/web/src/people-actions.ts", "apps/web/src/people-grid.tsx", "apps/web/src/person-panel.tsx", "apps/web/src/date-control.tsx", "apps/server/src/data/people.ts", "apps/server/src/data/people-reads.ts", "apps/server/src/data/people-table-reads.ts", "apps/server/src/data/person-fields.ts", "packages/seed/src/**", "packages/fixtures/src/**", "apps/web/src/person-timeline.tsx", "apps/web/src/record-timeline.tsx", "apps/server/src/data/person-timeline.ts"]
+applies_to: ["apps/web/src/people-page.tsx", "apps/web/src/people-actions.ts", "apps/web/src/people-grid.tsx", "apps/web/src/person-panel.tsx", "apps/web/src/date-control.tsx", "apps/server/src/data/people.ts", "apps/server/src/data/people-reads.ts", "apps/server/src/data/people-table-reads.ts", "apps/server/src/data/person-fields.ts", "packages/seed/src/**", "packages/fixtures/src/**", "apps/web/src/person-timeline.tsx", "apps/web/src/record-timeline.tsx", "apps/server/src/data/person-timeline.ts", "apps/web/src/coming-manager.tsx", "apps/web/src/draft-details.tsx", "apps/server/src/data/planned-lines.ts"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/org-chart-manual-test.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-05"
 ---
 
 # Manual Test: People Over Time
 
 ## Scope
 
-Verifies reading the **People** page on another date: the date row above its table, who is listed on an earlier and a later date, planned hires on later dates, a person's details beside the table on that date, changing a manager from an earlier date in the table, a role that sees no other dates, and a person's timeline: its preview, its panel, a day chosen from it, closing it, and a leaver's timeline on a day they aren't employed.
+Verifies reading the **People** page on another date: the date row above its table, who is listed on an earlier and a later date, planned hires on later dates, a person's details beside the table on that date, changing a manager from an earlier date in the table, a role that sees no other dates, a person's timeline: its preview, its panel, a day chosen from it, closing it, and a leaver's timeline on a day they aren't employed; and a change of manager planned for a later date: drafted, shown in grey on today, approved, read on its date, seen only by roles that see future reorganizations, and taken back.
 
 ## Test Environment
 
@@ -288,3 +288,109 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Its latest day, one year after the start, reads "**Position** Software Engineer changed from Test Engineer".
     - The earliest day reads **Start**, then "**Position** Test Engineer", then **Reports to** and 'Viktoria Holmberg'.
   - **Notes:**
+
+### PEOPLE-TIME-08: A Change of Manager Planned for a Later Date
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from PEOPLE-TIME-07.
+
+**Preconditions:** Run Restore the Seed Data. Signed in with this account. **People** page open from the left-hand menu, showing today.
+
+- [ ] `F7A0` Type `Candice` in the search box.
+  - **Expected:**
+    - One row shows, 'Candice Swift', whose **Reports to** reads 'Lorenza Thiel'.
+    - Note the date **Reporting since** reads.
+  - **Notes:**
+
+- [ ] `8F50` In the date row, select the right arrow three times.
+  - **Expected:** The **Date** box shows the first day of the month three months from now.
+  - **Notes:**
+
+- [ ] `9B23` Select the **Reports to** cell of 'Candice Swift', press Enter, and choose 'Max Munk'.
+  - **Expected:**
+    - **Reports to** reads 'Max Munk', after a hollow yellow dot.
+    - **Reporting since** reads the date shown, such as "Mar 1, 2027".
+  - **Notes:**
+
+- [ ] `693B` Select **Today** in the date row.
+  - **Expected:**
+    - **Reports to** reads 'Lorenza Thiel', after a hollow yellow dot, then in grey 'Max Munk from' the date chosen.
+    - **Reporting since** reads the date noted in `F7A0`.
+  - **Notes:**
+
+- [ ] `9A40` Open **Drafts** from the left-hand menu, then **Not published**.
+  - **Expected:** The row of 'Candice Swift' reads, under **What changes**, "**Reports to** from Lorenza Thiel to Max Munk on" the date chosen.
+  - **Notes:**
+
+- [ ] `825D` Select **Publish 4 changes** at the top right.
+  - **Expected:**
+    - The Publish button is gone.
+    - **Not published** lists nothing.
+  - **Notes:**
+
+### PEOPLE-TIME-09: A Planned Change Approved, Then Read on Its Date
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, changed from PEOPLE-TIME-08.
+
+**Preconditions:** PEOPLE-TIME-08 has been run. Signed in with this account. **Drafts** page open from the left-hand menu, showing **To decide**.
+
+- [ ] `9E9C` Type `Candice` in the search box.
+  - **Expected:** One row shows, 'Candice Swift', whose **What changes** reads "**Reports to** from Lorenza Thiel to Max Munk on" the date chosen.
+  - **Notes:**
+
+- [ ] `FBE8` Select the row's **⋯** button, then **Approve draft…**, then **Approve**.
+  - **Expected:** The row is no longer listed.
+  - **Notes:**
+
+- [ ] `9FAE` Open **People** from the left-hand menu.
+  - **Expected:** The **People** page shows today.
+  - **Notes:**
+
+- [ ] `5CC7` Type `Candice` in the search box.
+  - **Expected:** **Reports to** of 'Candice Swift' reads 'Lorenza Thiel', then in grey 'Max Munk from' the date chosen, with no dot.
+  - **Notes:**
+
+- [ ] `57BF` In the date row, select the right arrow three times.
+  - **Expected:**
+    - **Reports to** reads 'Max Munk', with no dot and no grey text.
+    - **Reporting since** reads the date shown.
+  - **Notes:**
+
+- [ ] `CE5D` Open **Org chart** from the left-hand menu, and select the right arrow in the date row three times.
+  - **Expected:** The **Date** box shows the date chosen.
+  - **Notes:**
+
+- [ ] `9B3E` Type `Candice` in **Find a person or team**, and choose 'Candice Swift'.
+  - **Expected:** The card of 'Candice Swift' is under 'Max Munk'.
+  - **Notes:**
+
+### PEOPLE-TIME-10: Who Sees a Planned Change, and Taking It Back
+
+**Account:** Engineering Manager, `engineering.manager@fathom.test`, changed from PEOPLE-TIME-09.
+
+**Preconditions:** PEOPLE-TIME-09 has been run. Signed in with this account. **People** page open from the left-hand menu, showing today.
+
+- [ ] `08F4` Type `Candice` in the search box.
+  - **Expected:** **Reports to** of 'Candice Swift' reads 'Lorenza Thiel', then in grey 'Max Munk from' the date chosen.
+  - **Notes:**
+
+- [ ] `B149` Sign out, sign in as the Feature Lead, `feature.lead@fathom.test`, open **People**, and type `Candice` in the search box.
+  - **Expected:** **Reports to** reads 'Lorenza Thiel', with no grey text after it.
+  - **Notes:**
+
+- [ ] `B6E2` Sign out, sign in as the Workforce Administrator, `engineering.operations.manager@fathom.test`, and open **People**.
+  - **Expected:** The **People** page shows today.
+  - **Notes:**
+
+- [ ] `DD76` In the date row, select the right arrow three times, and type `Candice` in the search box.
+  - **Expected:** **Reports to** of 'Candice Swift' reads 'Max Munk'.
+  - **Notes:**
+
+- [ ] `54D0` Select the **Reports to** cell of 'Candice Swift', press Enter, and choose 'Lorenza Thiel'.
+  - **Expected:** **Reports to** reads 'Lorenza Thiel', after a hollow yellow dot.
+  - **Notes:**
+
+- [ ] `7CE6` Open **Drafts** from the left-hand menu, then **Not published**.
+  - **Expected:** The row of 'Candice Swift' reads, under **What changes**, "**Reports to** from Max Munk to Lorenza Thiel on" the date chosen.
+  - **Notes:**
+
+**Afterwards:** Run Restore the Seed Data.
