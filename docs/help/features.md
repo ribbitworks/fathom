@@ -206,12 +206,12 @@ You're done when the board shows the months or cycles you want.
 
 ### See Features on a Timeline
 
-Features has a timeline once it has a **Date** column you can see, such as one added with **New column**.
+Features has a timeline from **Needed by**, each feature's diamond at the end of its month, and from any **Date** or **Month** column added with **New column**.
 
 1. Open a feature's menu with **⋯** at the end of its row, and select **Add to timeline**.
 1. Select **Timeline** beside the **Features** heading.
 
-You're done when the feature shows on the timeline, spanning its dates. See [A table's timeline](timelines.md).
+You're done when the feature shows on the timeline, with a diamond for each date it has. See [A table's timeline](timelines.md).
 
 ### Export Features
 

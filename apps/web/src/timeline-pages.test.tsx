@@ -22,7 +22,7 @@ import {
 
 type Answers = Parameters<typeof serverAnswers>[0];
 
-// An added Date column, which gives a table with none of its own a timeline.
+// An added Date column, which gives People a timeline.
 const reviewOn: Field = {
   id: "f9",
   keyNumber: 9,
@@ -33,7 +33,6 @@ const reviewOn: Field = {
   multiple: false,
   required: false,
 };
-const datedColumns = { ...noPlanColumns, fields: [reviewOn] };
 
 const session = (permissions: string[]) => () =>
   Response.json({ ...fictionalUser, permissions });
@@ -66,8 +65,8 @@ const people: Answers = {
 };
 
 const planned = (columns: {
-  featureColumns?: typeof datedColumns;
-  activityColumns?: typeof datedColumns;
+  featureColumns?: typeof noPlanColumns;
+  activityColumns?: typeof noPlanColumns;
 }): Answers => ({
   "GET /api/session": session(["plan:view", "features:view"]),
   "GET /api/projects": async () => {
@@ -113,7 +112,7 @@ const pages: [string, string, string, Answers][] = [
     "Activities",
     "/activities?search=Fictional",
     "activities",
-    planned({ activityColumns: datedColumns }),
+    planned({}),
   ],
   [
     "Projects' Milestones tab",
@@ -125,7 +124,7 @@ const pages: [string, string, string, Answers][] = [
     "Features",
     "/features?search=Fictional",
     "features",
-    planned({ featureColumns: datedColumns }),
+    planned({}),
   ],
 ];
 
@@ -154,16 +153,26 @@ describe("the Table | Timeline switch on a page whose table has dates", () => {
     },
   );
 
-  it("isn't offered on a page whose table shows no Date column", async () => {
-    serverAnswers({ ...keptViews("activities"), ...planned({}) });
-    renderApp("/activities");
-    await screen.findByRole("grid", { name: "Activities" });
+  it("isn't offered on a page whose table shows no Date or Month column", async () => {
+    serverAnswers({ ...keptViews("customers"), ...planned({}) });
+    renderApp("/projects?tab=customers");
+    await screen.findByRole("grid", { name: "Customers" });
     expect(screen.queryByRole("radio", { name: "Timeline" })).toBeNull();
   });
 
-  it("shows Features' Table chosen while the timeline asked for isn't offered", async () => {
-    serverAnswers({ ...keptViews("features"), ...planned({}) });
-    renderApp("/features?mode=timeline");
+  it("shows Features' Table chosen while Needed by is hidden, so the timeline asked for isn't offered", async () => {
+    serverAnswers({
+      ...keptViews("features", {
+        features: {
+          table: "features",
+          definition: { hidden: ["neededBy"] },
+          mode: "timeline",
+        },
+      }),
+      ...planned({}),
+    });
+    renderApp("/features");
+    await screen.findByRole("grid", { name: "Features" });
     expect(
       (await screen.findByRole<HTMLInputElement>("radio", { name: "Table" }))
         .checked,

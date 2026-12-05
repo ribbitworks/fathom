@@ -87,6 +87,27 @@ describe("a row's lane", () => {
     );
   });
 
+  it("names a month's diamond by its month, though it sits on the month's last day", () => {
+    showDates([
+      {
+        id: "f1",
+        name: "Offline Fictional",
+        colour: "teal",
+        dates: [
+          {
+            key: "neededBy",
+            name: "Needed by",
+            day: "2027-02-28",
+            month: "2027-02",
+          },
+        ],
+      },
+    ]);
+    expect(
+      within(lane("Offline Fictional")).getByText(/^Needed by, /u).textContent,
+    ).toBe("Needed by, Feb 2027");
+  });
+
   it("puts rows with no dates last, each on an empty lane", () => {
     showDates([
       { id: "p2", name: "Blake Undated", colour: "teal", dates: [] },

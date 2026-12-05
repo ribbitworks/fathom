@@ -1,9 +1,9 @@
 # A table's timeline
 
-A table with dates can show the rows you choose on a timeline, each spanning its dates. Every table with a **Date** column you can see has one:
+A table with dates can show the rows you choose on a timeline, each spanning its dates. Every table with a **Date** or **Month** column you can see has one:
 
-- **From the start:** **People**, the **Projects** and **Milestones** tabs of **Projects**, and **Accounts**.
-- **Once a Date column is added:** **Features**, **Activities**, the **Proposals** and **Customers** tabs of **Projects**, and your private pages.
+- **From the start:** **People**, **Features** and **Activities**, from **Needed by** while it's shown, the **Projects** and **Milestones** tabs of **Projects**, and **Accounts**.
+- **Once a Date or Month column is added:** the **Proposals** and **Customers** tabs of **Projects**, and your private pages.
 
 The **Releases** timeline is its own, and always shows every schedule. **Drafts** has no timeline.
 
@@ -11,7 +11,7 @@ The **Releases** timeline is its own, and always shows every schedule. **Drafts*
 
 - **The switch:** **Table** and **Timeline** sit beside the page's heading. On **Features**, the switch reads **Table**, **Board** and **Timeline**.
 - **Rows you choose:** the timeline starts empty. You put rows on it one at a time, or all at once, and take them off again.
-- **A row's span:** each row runs from its earliest date to its latest, across every **Date** column. Each date is a diamond named by its column, such as **Start**. A row with one date is a single diamond, and a row with none is an empty lane at the end.
+- **A row's span:** each row runs from its earliest date to its latest, across every **Date** and **Month** column. Each date is a diamond named by its column, such as **Start**. A month's diamond is on its last day, since **Needed by** March means by the end of March, and its tip names the month. A row with one date is a single diamond, and a row with none is an empty lane at the end.
 - **A row's name and colour:** a row is named by the table's first column, and Fathom gives each row a colour of its own.
 - **Read only:** nothing is changed on the timeline. Drafts are marked as on other timelines, with a dot before the name and a **Live** lane where a draft moves the dates.
 - **Part of the view:** which rows are on the timeline is kept in the view, as hidden columns are. See [Saved views](saved-views.md).

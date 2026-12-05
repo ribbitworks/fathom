@@ -43,8 +43,8 @@ Every view with time across it (the Releases timeline, the Plan and the project 
 | --- | --- |
 | Solid bar | Staffed months |
 | Dashed outline | A target cycle only, not staffed |
-| Diamond | A day: a milestone, or a release's Ships on day |
-| Triangle under the bar, the size of a diamond, named such as Needed by May | Needed by, at the end of its month |
+| Diamond | A day: a milestone, a release's Ships on day, or a date or month on a table's timeline |
+| Triangle under the bar, the size of a diamond, named such as Needed by May | A feature's Needed by on the Plan, at the end of its month |
 | Red Late or Not staffed pill at the end of a bar | [Late](../../product/domain.md#planning-terms), or [Not staffed](../../design/pages/features.md#columns). Never a faint red outline. |
 | Short upright grey line at a cycle lane's end | A schedule's last day, where it ends |
 | Red line | Today, only ever as a thin line, such as a timeline's line, the strip's underline, the underline of a month grid's current month and the underline of the Features Board's current heading. Never red words, a red fill or a red box, which mean a problem, such as Late. |
@@ -75,14 +75,14 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - A diamond with a tip that opens nothing, such as a date on a table's timeline, takes focus too, so its tip shows from the keyboard as from the pointer, with the same ring.
   - **Drawn by:** `useReleaseLayer` in `apps/web/src/release-layer.tsx` shows every schedule's releases, each drawn by `ReleaseBar` in the form its `ReleaseLayerForm` names. It opens a mark's record through its optional `onOpen`.
   - **Example:** Platform's releases on the Releases timeline.
-- **A table's timeline:** Every table with a Date column the reader sees, after hidden columns and classes, offers Table | Timeline on its title's line, through the shared `ModeSwitch` (Features: Table | Board | Timeline). Timelines that show every row by design, such as the Releases timeline, have no switch, and nor does Drafts.
+- **A table's timeline:** Every table with a Date or Month column the reader sees, after hidden columns and classes, offers Table | Timeline on its title's line, through the shared `ModeSwitch` (Features: Table | Board | Timeline). Timelines that show every row by design, such as the Releases timeline, have no switch, and nor does Drafts.
   - **Which mode:** kept in the address as `mode` and in the last view, as Features' Board is, not in the view, so Clear view leaves the page on Timeline, empty.
   - **Adding a row:** Add to timeline in a row's ⋯ and right-click menu adds it at once, offered only while it isn't on. It follows Show details, Copy link and the table's own items, set apart, before deciding and removing.
   - **Saying so:** a notification says "Added Kwame Mensah-Boateng to the timeline." with Undo, since the table doesn't change.
   - **Adding all:** Add all, under the empty timeline's line (Add all 9 people) and in the Views menu as Add all to the timeline, adds every row the view shows, search and filters applied. It adds up to 200 and says so when the limit cuts it short.
   - **Taking a row off:** Remove from timeline in the row's menu (⋯, right-click, Shift+F10) acts at once with no notification, since the row leaves before the reader's eyes.
     - Cmd+Z or Ctrl+Z puts it back in its place and colour while that is the page's latest change and the view is otherwise unchanged.
-  - **A row:** It spans its earliest date to its latest across every Date column the view shows, with a diamond for each date, named by its column. One date is one diamond; none is an empty lane, last.
+  - **A row:** It spans its earliest date to its latest across every Date and Month column the view shows, with a diamond for each date, named by its column. A month's diamond is on its last day, as Needed by March means by the end of March, and its tip names the month, such as Needed by, Mar 2027. A table's timeline draws every Month column, Needed by included, as a date's diamond; the triangle stays the Plan's mark for a feature's Needed by. One date is one diamond; none is an empty lane, last.
     - Its name is the view's first column. Its colour is picked in the order rows were added and kept with the row.
     - Its menu offers Show details and Copy link, then Remove from timeline, and selecting its name shows its details. A kind with no details of its own, such as a milestone, offers no Show details, as its row in the table has no details button, and selecting its name opens its menu instead. A right-click on the name, Shift+F10 and the menu key open the menu either way.
     - The timeline is read only, with drafts marked as on other timelines, and opens on All.

@@ -15,7 +15,7 @@ Activities lists the work releases and projects need that isn't a feature, such 
 
 ## Layout
 
-- **Heading:** the title, with no Board, and Table | Timeline beside it while a Date column the reader sees is added ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)); at the right, New column for those who edit features and see people, then New activity.
+- **Heading:** the title, with no Board, and Table | Timeline beside it, from Needed by or any Date or Month column the reader sees ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)); at the right, New column for those who edit features and see people, then New activity.
 - **The table:** the shared table, edited as Features' is, with its search, Draft menu, Metrics, Group by, Views and Export.
 - **Details:** grouped under Details (Name to Notes, then Release and Project), Planning (Priority to Staffed), then Columns, the added ones. The table starts its columns in the details' order.
   - **Release and Project:** links, with their pencils, as a feature's Release and Projects: the release, named with its schedule, opens its schedule on Releases; the project, its Project ID first and dimmed, opens its details on Projects.
