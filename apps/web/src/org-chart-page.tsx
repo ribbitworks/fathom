@@ -63,7 +63,7 @@ import { useNarrow, WithSidePanel } from "./side-panel.tsx";
 import { DraftView } from "./status-mark.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import { emptyView, viewProps } from "./table-view.ts";
-import { type PageParts, ViewsMenu } from "./table-controls.tsx";
+import { type PageParts, ViewsMenu } from "./views-menu.tsx";
 import { today } from "./today.ts";
 
 // What a view keeps of the chart's own choices, as the Save view dialog names them, the team shown

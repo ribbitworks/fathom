@@ -11,7 +11,7 @@ import {
   type RecordTable,
 } from "./record-table.ts";
 import type { SidePanel } from "./side-panel.tsx";
-import type { SavedViews } from "./table-controls.tsx";
+import type { SavedViews } from "./views-menu.tsx";
 import type { TableTimeline } from "./table-timeline.ts";
 import { TableTips } from "./table-tips.tsx";
 import type { View } from "./table-view.ts";

@@ -8,7 +8,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { ReleasesTable } from "./release-tab.tsx";
-import type { SavedViews } from "./table-controls.tsx";
+import type { SavedViews } from "./views-menu.tsx";
 import { emptyView } from "./table-view.ts";
 import {
   fictionalRelease,

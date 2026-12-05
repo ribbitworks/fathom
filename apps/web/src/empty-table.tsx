@@ -5,7 +5,7 @@
 import { Table, Text } from "@mantine/core";
 import type { ReactNode } from "react";
 import { recordTableClasses } from "./page-styles.ts";
-import type { ViewChoice } from "./table-controls.tsx";
+import type { ViewChoice } from "./views-menu.tsx";
 import { narrowsWith, type View } from "./table-view.ts";
 
 // Whether the view leaves out any of the table's records: by its search, its filters, the page's

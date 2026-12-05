@@ -30,12 +30,8 @@ import type { DraftLike } from "./draft-marks.ts";
 import type { Renaming } from "./grid-drafts.ts";
 import type { Identified } from "./identified.ts";
 import type { PageFilter } from "./filter-pills.tsx";
-import type {
-  ChangeView,
-  PageParts,
-  SavedViews,
-  ViewChoice,
-} from "./table-controls.tsx";
+import type { ChangeView } from "./table-view-changes.ts";
+import type { PageParts, SavedViews, ViewChoice } from "./views-menu.tsx";
 import type {
   BarFilter,
   CellValue,

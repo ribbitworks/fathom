@@ -31,7 +31,7 @@ import {
 import classes from "./org-chart.module.css";
 import { motionLasts } from "./side-panel.tsx";
 import { besideLive } from "./status-mark.tsx";
-import { DraftMenu } from "./table-controls.tsx";
+import { DraftMenu } from "./draft-menu.tsx";
 
 // The least zoom at which a card can still be read, below which a person found is centred alone
 // rather than fitted to the screen with their Live copy, and the room left around cards fitted.

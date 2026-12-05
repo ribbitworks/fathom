@@ -148,5 +148,5 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - A menu of parts to show, such as the Card menu, ticks each one shown and stays open while they're chosen.
   - Each choice is kept in the address and in a saved view.
   - The Views menu above a board leaves out what only changes the table (its sort, units, and hidden, frozen, moved and widened columns), since the board orders its own cards and lays out no columns; they stay in the shared view and show again on the table.
-  - **Drawn by:** `AppMenu`, `MenuChoices` and `MenuToggle` in `apps/web/src/app-menu.tsx`, placed by `FeatureBoard` in `TimelineStrip`'s `before`, with the Views menu's `laysOutColumns` in `apps/web/src/table-controls.tsx` false on the board.
+  - **Drawn by:** `AppMenu`, `MenuChoices` and `MenuToggle` in `apps/web/src/app-menu.tsx`, placed by `FeatureBoard` in `TimelineStrip`'s `before`, with the Views menu's `laysOutColumns` in `apps/web/src/views-menu.tsx` false on the board.
   - **Example:** Columns: Months and Card on the Features Board.

@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The monthly grid of people by month, as Capacity's Feature teams and Allocations show it, once
-// what it reads has loaded, under the strip of quarters every view with time across it shares,
-// following the grid as it scrolls.
+// The monthly grid of people by month, as Capacity's Feature teams and Allocations show it.
 
 import {
   type DecidedKind,
@@ -34,7 +32,7 @@ import { RecordGrid } from "./record-grid.tsx";
 import { useSteady, useSteadyValue } from "./steady.ts";
 import type { RecordActions, RecordTable } from "./record-table.ts";
 import type { SidePanel } from "./side-panel.tsx";
-import type { SavedViews, ViewChoice } from "./table-controls.tsx";
+import type { SavedViews, ViewChoice } from "./views-menu.tsx";
 import { formatMonth } from "./day-formats.ts";
 import type { View } from "./table-view.ts";
 import { TableTips } from "./table-tips.tsx";

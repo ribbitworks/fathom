@@ -4,7 +4,7 @@
 // records it otherwise leaves out, others keep only some.
 
 import { shownChoiceSchema } from "@fathom/shared";
-import type { ViewChoice } from "./table-controls.tsx";
+import type { ViewChoice } from "./views-menu.tsx";
 import { type View, withChoice } from "./table-view.ts";
 
 // What a view's choice holds while it shows the records it names.

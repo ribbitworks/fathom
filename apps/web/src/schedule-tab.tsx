@@ -51,7 +51,8 @@ import {
   streamRows,
   streamTable,
 } from "./stream-table.tsx";
-import type { ChangeView, SavedViews } from "./table-controls.tsx";
+import type { ChangeView } from "./table-view-changes.ts";
+import type { SavedViews } from "./views-menu.tsx";
 import type { View } from "./table-view.ts";
 import type { AnyRecordDraft } from "./record-drafts.ts";
 import { useMade, useSteadyValue } from "./steady.ts";

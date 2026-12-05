@@ -23,7 +23,8 @@ import { chosenSum, sumAtFirst } from "./table-view.ts";
 import { metricsButtonId, metricsPanelId } from "./metrics.ts";
 import type { Column, GridRecord } from "./record-table.ts";
 import { type SidePanel, WithSidePanel } from "./side-panel.tsx";
-import { DecideAllItems, ViewBar } from "./table-controls.tsx";
+import { DecideAllItems } from "./draft-menu.tsx";
+import { ViewBar } from "./table-controls.tsx";
 import { useTableExport } from "./table-export.tsx";
 
 export const noPanels: readonly SidePanel[] = [];

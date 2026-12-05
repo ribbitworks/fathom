@@ -85,7 +85,7 @@ import { noRecordActions } from "./record-table.ts";
 import { hiddenUnlessShown, retiredChoice } from "./view-choices.ts";
 import { useSavedViews } from "./saved-views.tsx";
 import { TableTips } from "./table-tips.tsx";
-import { type ChangeView } from "./table-controls.tsx";
+import { type ChangeView } from "./table-view-changes.ts";
 import { searchFor, type View } from "./table-view.ts";
 import { originalOf } from "./record-drafts.ts";
 

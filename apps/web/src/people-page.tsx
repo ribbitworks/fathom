@@ -92,7 +92,7 @@ import {
 import { peopleRecordActions } from "./people-actions.ts";
 import { useSaving } from "./saving.ts";
 import { useSteady } from "./steady.ts";
-import type { ChangeView } from "./table-controls.tsx";
+import type { ChangeView } from "./table-view-changes.ts";
 import { TableReasonLine } from "./turned-off.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import { formatDay } from "./day-formats.ts";

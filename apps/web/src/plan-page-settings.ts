@@ -19,7 +19,7 @@ import type { BoardPlace } from "./feature-board-view.tsx";
 import { withPlanColumns } from "./plan-record-changes.ts";
 import type { FeatureNamer, PlanTab } from "./projects.ts";
 import type { LinkedColumn } from "./record-table.ts";
-import type { ChangeView } from "./table-controls.tsx";
+import type { ChangeView } from "./table-view-changes.ts";
 import type { View } from "./table-view.ts";
 
 // What sets each of the plan's pages apart.

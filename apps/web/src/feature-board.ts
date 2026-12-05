@@ -19,7 +19,7 @@ import {
 import { formatMonth } from "./day-formats.ts";
 import { monthQuarters, quarterPeriod, quarterSteps } from "./month-strip.ts";
 import { cycleChoiceId } from "./projects.ts";
-import type { ViewPart } from "./table-controls.tsx";
+import type { ViewPart } from "./views-menu.tsx";
 import { hiddenUnlessShown, namedChoice } from "./view-choices.ts";
 import type { View } from "./table-view.ts";
 import { includesCycle, keptReleases } from "./releases.ts";

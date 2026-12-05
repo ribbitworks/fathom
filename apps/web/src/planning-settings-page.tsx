@@ -56,7 +56,7 @@ import { discardRecordDraft, resubmitRecordDraft } from "./releases.ts";
 import { changeSetOf, useSaving } from "./saving.ts";
 import { settingsPageWidth } from "./settings-page.tsx";
 import { DraftView } from "./status-mark.tsx";
-import { DraftMenu } from "./table-controls.tsx";
+import { DraftMenu } from "./draft-menu.tsx";
 import type { CellValue } from "./table-view.ts";
 import { useWorkingDaysEditing } from "./working-days-field.tsx";
 

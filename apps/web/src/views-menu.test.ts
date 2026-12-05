@@ -4,7 +4,7 @@
 // longer use is missing.
 
 import { describe, expect, it } from "vitest";
-import { missingWords, type ViewChoice, viewParts } from "./table-controls.tsx";
+import { missingWords, type ViewChoice, viewParts } from "./views-menu.tsx";
 import { type ColumnUnit, emptyView } from "./table-view.ts";
 
 const weeks: ColumnUnit = {

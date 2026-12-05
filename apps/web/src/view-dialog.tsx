@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The dialog for naming a saved view, when saving the table's view or renaming a saved one. The name
-// is checked against the table's other saved views of the same scope as it is typed. The dialog saves the view itself,
-// so a name someone else has just taken is refused here, and cannot be closed while it saves.
+// The dialog for naming a saved view, when saving a view or renaming one.
 
 import {
   type ListedView,
@@ -11,7 +9,7 @@ import {
   type ViewScope,
 } from "@fathom/shared";
 import { Button, Checkbox, Group, Stack, Text } from "@mantine/core";
-import type { ViewPart } from "./table-controls.tsx";
+import type { ViewPart } from "./views-menu.tsx";
 import { changeWordClasses } from "./page-styles.ts";
 import { useMutation } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
