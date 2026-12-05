@@ -473,7 +473,7 @@ export interface SavedViews {
   onScope: (saved: SavedView, scope: ViewScope) => void;
 }
 
-// A choice of which records a table shows, beyond its filters, first in its Views menu and kept in
+// A choice of which records a table shows, beyond its filters, last in its Views menu and kept in
 // its view, such as Show retired: an item ticked while on, naming how many records it adds.
 export interface ViewChoice {
   label: string;
@@ -549,7 +549,7 @@ function UnusableItem({
   );
 }
 
-// A page's choices, first in its Views menu.
+// A page's choices, last in its Views menu.
 function ChoiceItems({
   choices,
   view,
@@ -815,10 +815,6 @@ export function ViewsMenu({
         </Button>
       </AppMenu.Target>
       <AppMenu.Dropdown style={{ overflow: "visible" }}>
-        <ChoiceItems choices={choices} view={view} onView={onView} />
-        {hasChoices && (listed || sections.length > 0 || actions) && (
-          <Menu.Divider />
-        )}
         {saved &&
           Object.entries(viewScopes).map(([scope, { heading }]) => {
             const grouped = views.filter((each) => each.scope === scope);
@@ -921,6 +917,10 @@ export function ViewsMenu({
             </Menu.Item>
           </>
         )}
+        {hasChoices && (listed || sections.length > 0 || actions) && (
+          <Menu.Divider />
+        )}
+        <ChoiceItems choices={choices} view={view} onView={onView} />
       </AppMenu.Dropdown>
     </AppMenu>
   );

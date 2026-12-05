@@ -107,7 +107,7 @@ export function MonthGrid<Rec extends MonthRow>({
   onView: (view: View, replace?: boolean) => void;
   // The grid's saved views, and the dialogs that name and delete them.
   views: { saved: SavedViews; dialogs: ReactNode };
-  // Choices of which rows the grid shows, first in the Views menu.
+  // Choices of which rows the grid shows, last in the Views menu.
   viewChoices?: readonly ViewChoice[];
   // Whether each row has its ⋯, offering what the table's menu items give, such as New allocation.
   rowActions?: boolean;
