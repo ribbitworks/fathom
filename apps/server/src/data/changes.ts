@@ -40,6 +40,7 @@ export type RecordType =
   | "planned-hire"
   | "feature-team"
   | "saved-view"
+  | "message"
   | PrivateRecordType
   | PlanRecordType;
 

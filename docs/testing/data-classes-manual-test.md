@@ -54,14 +54,14 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `DB3B` Select **Data classes** under **Administration** in the left-hand menu.
   - **Expected:**
     - One table follows the heading, with the columns **Name**, **Kind**, **Class** and **About**
-    - "29 items" is at the right of the buttons above the table
+    - "30 items" is at the right of the buttons above the table
     - The rows whose **Kind** is **Built-in detail** come first, then those of **Column**, then those of **List**, each in order of **Name**
     - Each row ends with a **⋯**, and no row has a **Change class…** button
   - **Notes:**
 
 - [ ] `753A` Look at the rows whose **Kind** is **Built-in detail**.
   - **Expected:**
-    - It lists **Start date**, **End date**, **Past managers**, **Feature team dates**, **Future reorganizations**, **Past values**, **Planned values** and **Hiring plan**
+    - It lists **Start date**, **End date**, **Past managers**, **Feature team dates**, **Future reorganizations**, **Past values**, **Planned values**, **Hiring plan** and **Person discussions**
     - **Start date**'s class is an eye with a line through it, then **Personal**
     - **Start date**'s **About** starts "These need it: People on other dates"
     - **Hiring plan**'s class is a lock with a keyhole, then **Confidential**

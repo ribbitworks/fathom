@@ -68,6 +68,10 @@ import { refuseBuiltInDayClass } from "./calculated-columns.ts";
 import { moveFieldClass } from "./data-classes.ts";
 import * as lists from "./lists.ts";
 import { recordExport } from "./exports.ts";
+import {
+  createDiscussionAccess,
+  type DiscussionAccess,
+} from "./discussions.ts";
 import { createFileAccess, type FileAccess } from "./file-transfers.ts";
 import { readHistory, recordPersonalView } from "./history.ts";
 import { discardRecordDraft, resubmitRecordDraft } from "./record-decisions.ts";
@@ -197,6 +201,8 @@ export interface DataAccess {
   privatePages: PrivatePageAccess;
   // Uploading a file to a Files column, and opening one a record shows.
   files: FileAccess;
+  // Discussions on records, read and written by whoever is shown the record.
+  discussions: DiscussionAccess;
   // Planned hires: the hiring plan, or its placeholders.
   hires: HireAccess;
   // Feature teams, drafted by those who edit them.
@@ -389,6 +395,7 @@ export function createDataAccess(
     },
     privatePages: createPrivatePageAccess(database),
     files: createFileAccess(database, fileStorageBytes),
+    discussions: createDiscussionAccess(database),
     hires: createHireAccess(database),
     featureTeams: createFeatureTeamAccess(database),
     unpublished: {

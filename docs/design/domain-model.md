@@ -263,10 +263,10 @@ Each built-in detail starts in a class, and those that can move are kept in whic
 | Class | Built-in details it starts with |
 | --- | --- |
 | General | Name, ID, today's position, current manager, team, feature teams, and assignments |
-| Personal | Start and end dates, so people not yet started and people who have left; past managers and the dates reporting lines changed; the dates people join and leave feature teams, but not planned hires'; past values, a person's positions and manager flags before those in force today |
+| Personal | Start and end dates, so people not yet started and people who have left; past managers and the dates reporting lines changed; the dates people join and leave feature teams, but not planned hires'; past values, a person's positions and manager flags before those in force today; discussions of people and planned hires |
 | Confidential | Future-dated reorganizations; planned values, a person's positions and manager flags from a later day; and the hiring plan |
 
-- **Can move:** start date, end date, past managers with their dates, the dates people join and leave feature teams, future-dated reorganizations, past and planned values, and the hiring plan. Position and Hiring state move with their lists.
+- **Can move:** start date, end date, past managers with their dates, the dates people join and leave feature teams, future-dated reorganizations, past and planned values, the hiring plan, and person discussions. Position and Hiring state move with their lists.
 - **Never move:** name, ID, current manager, team, feature teams and assignments stay General, since every page finds its rows by them.
 - **Stay General:** which feature teams someone was on, month by month, and past counts of reports by manager.
 - **Confidential runs out:** a future-dated reorganization becomes the org chart on its date, a planned value becomes today's on its day, and a planned hire becomes a person once filled.
@@ -391,6 +391,24 @@ erDiagram
 - **Caps:** a maker has at most 50 pages, and a page at most 100 columns and 5,000 rows, as `privatePageCaps` in `packages/shared/src/private-pages.ts` sets. The server refuses any change that would pass one, making, adding or undoing a removal, by `refusePastCaps` in `apps/server/src/data/private-page-caps.ts`.
 - **Order:** a maker's pages keep the order they move them into, a new one going last; a page's rows keep the order they were added in.
 
+## Discussions
+
+Messages about a record, written by whoever is shown it, as [Roles](../product/roles.md#discussions) sets out.
+
+```mermaid
+erDiagram
+  ACCOUNT ||--o{ MESSAGE : writes
+  ACCOUNT ||--o{ DISCUSSION_READ : "has read"
+  RECORD ||--o{ MESSAGE : "discussion of"
+```
+
+- **Message:** a record's kind and identifier, its author, its words as a note's Markdown, and when it was posted. It has no foreign key to its record, since the record may be in any table, or removed.
+  - **Kinds:** every kind a shared page shows: features, activities, projects, proposals, customers, milestones, releases, schedules, people and planned hires. A private page's rows have none.
+  - **Words:** up to a note's 10,000 characters, holding what a note holds.
+  - **Deleted:** keeps its row and its place, with no words; its words stay in the change history.
+  - **Recorded:** each post is a change set in the change history, with the words, at its discussion's class: Person discussions' for a person's or planned hire's, General for the rest.
+- **Discussion read:** when an account last read a discussion, as the time of the newest message it was shown. A message is new to an account when someone else posted it later, and it isn't deleted.
+
 ## Change and History Entities
 
 - **Change set:** Changes saved together, with who made them, the role they acted as, when, and when others could first see them: when saved, or, for private changes, when published.
@@ -413,7 +431,7 @@ erDiagram
 
 ### Drafts and Approval
 
-- **What needs approval:** everything users change, except saved views, last views, the colours of teams, features and activities, and what an Administrator manages: accounts, roles, data classes and Fathom's settings.
+- **What needs approval:** everything users change, except saved views, last views, messages, which save at once, the colours of teams, features and activities, and what an Administrator manages: accounts, roles, data classes and Fathom's settings.
 - **Approving:** approving drafts, whether one or several at once, applies them all to the live records as one change set, or none of them.
 - **Drafts that use drafts:** a draft uses another only when the other adds a record, with three exceptions.
   - **When the other adds a record:**

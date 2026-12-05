@@ -53,6 +53,9 @@ export const accessActionSchema = z.enum([
   // Someone opened a file from a Personal or Confidential column on a person, naming the person to
   // readers who may see people. Recorded at most once a day for each reader and person.
   "file-opened",
+  // Someone read a person's discussion, kept in a class beyond General, naming the person to readers
+  // who may see people. Recorded at most once a day for each reader and person.
+  "discussion-read",
 ]);
 
 export type AccessAction = z.infer<typeof accessActionSchema>;

@@ -113,6 +113,7 @@ flowchart LR
   - every change to accounts, roles and classifications, and users' changes to their own name or password, without the values;
   - every change to Fathom's settings, with the setting before and after;
   - views of Personal and Confidential data, at most once a day for each user, without what was seen, so frequent use doesn't bury other entries;
+  - reading a person's discussion kept in a class beyond General, at most once a day for each user and person, naming the person;
   - changes to Personal and Confidential data, without the values;
   - changes to the hiring plan without naming the planned hire, and views of planned hires' details at most once a day, apart from views of people's;
   - views of planned reorganizations, Confidential, at most once a day, apart from views of people's: People or the Org chart on a later day, people's coming managers on today, a person's timeline with a planned manager or a report's planned move, or later months' managers on Capacity;
@@ -193,6 +194,10 @@ flowchart LR
   - **Naming a file:** a save may name only a file already in the cell, or one the editor uploaded whole to that column. Every other file is refused in the same words, so a refusal never tells of someone else's file.
   - **Recording:** opening a file from a Personal or Confidential column is recorded in the access history once a day for each reader and person; a planned hire's or a private page's names nobody. A download another site's page starts is answered as an unknown file, so no site can make a reader open one, or add to the history in their name.
   - **Tests:** every starting role, and each refusal, in `apps/server/src/file-transfers.test.ts`; naming files, in `apps/server/src/files-columns.test.ts`.
+- **Discussions:** A record's discussion is read and written only by readers the page that shows the record shows it to, and a person's or planned hire's only with the class Person discussions are kept in, a planned hire's with the hiring plan too. The rule is checked on every request, so a role or class change takes effect on the next.
+  - **Otherwise:** a discussion the reader may not read, one of a record that doesn't exist, an unknown kind and an ID that isn't one are answered "There is no such discussion" alike, and a read another site's page starts is answered the same, so no site can add to the history in a reader's name. Messages name their authors, never their email addresses, and counts list only records the reader is shown.
+  - **Recording:** each post is recorded in the change history, with its words, at its discussion's class; the history shows no message yet. Reading a person's discussion is recorded in the access history once a day for each reader and person, and a planned hire's as viewing the hiring plan.
+  - **Tests:** every starting role, the refusals and the access history, in `apps/server/src/discussions.test.ts`; the rule, in `packages/shared/src/discussions.test.ts`.
 - **Links to records:** A link by a record's key finds the record only through the read of the page that shows it, for a role that opens that page, and says it was removed only to a role whose History shows the removal.
   - **Otherwise:** it answers "Nothing found", the same whether no record has the key or the role may not see it.
   - **Accepted:** key numbers count up, so their gaps show that records exist that a role doesn't see, such as drafts and removed records, though nothing about them.
@@ -216,6 +221,7 @@ flowchart LR
   - **Kept from production:** The server refuses to start with them when it serves the built front end, sits behind the proxy, or runs with `NODE_ENV` set to `production`, as the application image sets it, so a production server can't pick them up. A test proves each.
 - **Files:** a file may be up to 10 MB, refused by its declared size before any of it is read, and every file together up to 5 GB, or the room whoever runs Fathom sets. Each user may add 500 MB, or 500 files, a day, failed uploads included, whose rows clean-up keeps for a day to count them, and have 10 uploads and downloads under way at once. A file is stored and sent a piece at a time, never held whole.
 - **Private pages:** each user may have 50 pages, each with 100 columns and 5,000 rows, so no one user's own pages can grow without end.
+- **Messages:** a message may be up to 10,000 characters, and each account may make 1,000 changes to messages a day, counted under a lock on the account, so two at once can't pass the limit.
 - **Resource exhaustion:** Every container has memory and process limits, and Docker keeps only its latest logs, so they can't fill the host's disk. Accepted: there are no processor limits.
 - **Locking out administrators:** At least one active account can always administer accounts.
 

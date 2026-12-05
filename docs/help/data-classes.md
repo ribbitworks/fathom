@@ -26,7 +26,7 @@ A column on one of your [private pages](private-pages.md) is different too. Only
 
 The page is one table, with a row for each thing that has a class. **Kind** says what each one is:
 
-- A **Built-in detail** is a detail Fathom has from the start, such as **Start date** and **Hiring plan**. **About** lists the pages, views and columns that need it. For **Hiring plan**, **Past values** and **Planned values**, it also lists what else their class keeps from view, such as planned hires' dates or the values on a person's timeline.
+- A **Built-in detail** is a detail Fathom has from the start, such as **Start date** and **Hiring plan**. **About** lists the pages, views and columns that need it. For **Hiring plan**, **Past values**, **Planned values** and **Person discussions**, it also lists what else their class keeps from view, such as planned hires' dates, the values on a person's timeline, or discussions of people.
 - A **Column** is a column added to **People**. **About** says where it shows, and the list it takes its class from, if it has one. You see these if your role sees people.
 - A **List** is a list of choices. **About** names every column that uses it, by page, such as **People: Site**, as the **Used by** column on **Lists** does. It's blank when nothing uses the list. You see these if your role sees configuration.
 

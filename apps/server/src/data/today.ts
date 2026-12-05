@@ -4,7 +4,7 @@
 
 import { appInfo, type Reader } from "@fathom/db";
 import { dayIn } from "@fathom/shared";
-import { eq } from "drizzle-orm";
+import { eq, type SQL, sql } from "drizzle-orm";
 
 export const timeZoneKey = "time-zone";
 
@@ -22,6 +22,10 @@ export async function readTimeZone(
     throw new Error("The time zone is missing; apply the migrations");
   return row.value;
 }
+
+// When today began in Fathom's time zone, for counting what an account did today.
+export const startOfToday = (timeZone: string): SQL =>
+  sql`(now() AT TIME ZONE ${timeZone})::date::timestamp AT TIME ZONE ${timeZone}`;
 
 // Today, in Fathom's time zone.
 export async function readToday(reader: Reader): Promise<string> {

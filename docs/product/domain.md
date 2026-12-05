@@ -66,6 +66,11 @@ The terms Fathom uses, defined so they fit any software organization, whatever i
 - **Saved view:** A view of one table saved under a name, personal to the user who saved it or shared with everyone who opens the table's page, and applied again from the table's Views menu.
 - **Last view:** The view an account last showed on a page, which the page shows again when opened from the menu.
 
+## Discussion Terms
+
+- **Discussion:** A record's messages, written by whoever is shown the record.
+- **New message:** Someone else's message, new to a reader until they read the discussion up to it.
+
 ## Access Terms
 
 - **Role:** A set of permissions, as [Roles](roles.md) sets out. An account holds one or more.

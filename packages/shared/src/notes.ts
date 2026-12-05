@@ -22,6 +22,10 @@ import { paletteColours } from "./palette.ts";
 
 export const noteLength = 10_000;
 
+// What the writing is called in its refusals: a note, or a message in a discussion, which is
+// written as a note is.
+export type NoteNoun = "note" | "message";
+
 // The fields of the plan's records that hold a note, by kind of record, which drafts and the change
 // history show as the note's words without their formatting.
 const noteFields = new Map<string, readonly string[]>([
@@ -85,38 +89,44 @@ const phrasingTypes = new Set([
 const hasChildren = (node: Nodes): node is Nodes & Parent => "children" in node;
 
 // Every node the parser gives that a note may not hold is named below.
-const cannotHold = (node: Nodes) =>
-  `A note can't hold ${nodeNames[node.type] as string}.`;
+const cannotHold = (node: Nodes, noun: NoteNoun) =>
+  `A ${noun} can't hold ${nodeNames[node.type] as string}.`;
 
 // Why a run of inline content's HTML is not balanced pairs of the palette's colour tags, if it is
 // not.
-function colourTagsProblem(children: readonly Nodes[]): string | undefined {
+function colourTagsProblem(
+  children: readonly Nodes[],
+  noun: NoteNoun,
+): string | undefined {
   let open = 0;
   for (const child of children) {
     if (child.type !== "html") continue;
     if (child.value === colourClosing) open -= 1;
     else if (colourOpened(child.value) !== undefined) open += 1;
-    else return "A note can only colour text from its palette.";
-    if (open < 0) return "A note's colours must open before they close.";
+    else return `A ${noun} can only colour text from its palette.`;
+    if (open < 0) return `A ${noun}'s colours must open before they close.`;
   }
-  return open === 0 ? undefined : "A note's colours must close.";
+  return open === 0 ? undefined : `A ${noun}'s colours must close.`;
 }
 
 // Why inline content is not allowed in a note, if it is not.
-function inlineProblem(children: readonly Nodes[]): string | undefined {
-  const tags = colourTagsProblem(children);
+function inlineProblem(
+  children: readonly Nodes[],
+  noun: NoteNoun,
+): string | undefined {
+  const tags = colourTagsProblem(children, noun);
   if (tags !== undefined) return tags;
   for (const node of children) {
-    if (!phrasingTypes.has(node.type)) return cannotHold(node);
+    if (!phrasingTypes.has(node.type)) return cannotHold(node, noun);
     if (
       node.type === "link" &&
       (noteAddress(node.url) !== node.url ||
         (node.title !== null && node.title !== undefined))
     ) {
-      return "A note's links must be web addresses, starting with http or https, or Help pages, such as lists.md.";
+      return `A ${noun}'s links must be web addresses, starting with http or https, or Help pages, such as lists.md.`;
     }
     const problem = hasChildren(node)
-      ? inlineProblem(node.children)
+      ? inlineProblem(node.children, noun)
       : undefined;
     if (problem !== undefined) return problem;
   }
@@ -128,19 +138,19 @@ const hasCheckbox = (item: ListItem) =>
 
 // Why a list is not allowed in a note, if it is not: bullets or numbers from 1, every bullet item
 // with a checkbox or none, and items holding paragraphs and lists.
-function listProblem(list: List): string | undefined {
+function listProblem(list: List, noun: NoteNoun): string | undefined {
   const checkboxes = list.children.filter(hasCheckbox).length;
   if (list.ordered === true && checkboxes !== 0) {
     return "A numbered list's items can't have checkboxes.";
   }
   if (list.ordered === true && list.start !== 1) {
-    return "A note's numbered lists start at 1.";
+    return `A ${noun}'s numbered lists start at 1.`;
   }
   if (checkboxes !== 0 && checkboxes !== list.children.length) {
     return "A list's items must all have checkboxes, or none.";
   }
   for (const item of list.children) {
-    const problem = blockProblem(item.children, false);
+    const problem = blockProblem(item.children, false, noun);
     if (problem !== undefined) return problem;
   }
   return undefined;
@@ -151,16 +161,17 @@ function listProblem(list: List): string | undefined {
 function blockProblem(
   children: readonly Nodes[],
   headings: boolean,
+  noun: NoteNoun,
 ): string | undefined {
   for (const node of children) {
     let problem: string | undefined;
-    if (node.type === "paragraph") problem = inlineProblem(node.children);
-    else if (node.type === "list") problem = listProblem(node);
-    else if (node.type !== "heading") problem = cannotHold(node);
-    else if (!headings) problem = "A note's lists can't hold headings.";
+    if (node.type === "paragraph") problem = inlineProblem(node.children, noun);
+    else if (node.type === "list") problem = listProblem(node, noun);
+    else if (node.type !== "heading") problem = cannotHold(node, noun);
+    else if (!headings) problem = `A ${noun}'s lists can't hold headings.`;
     else if (node.depth > deepestHeading) {
-      problem = "A note's headings go three levels deep at most.";
-    } else problem = inlineProblem(node.children);
+      problem = `A ${noun}'s headings go three levels deep at most.`;
+    } else problem = inlineProblem(node.children, noun);
     if (problem !== undefined) return problem;
   }
   return undefined;
@@ -183,16 +194,21 @@ const nodeNames: Readonly<Record<string, string>> = {
 
 // Why Markdown holds something outside what notes allow, whatever its length, or undefined when
 // it holds nothing else.
-export const noteFormatProblem = (markdown: string): string | undefined =>
-  blockProblem(parseNote(markdown).children, true);
+export const noteFormatProblem = (
+  markdown: string,
+  noun: NoteNoun = "note",
+): string | undefined => blockProblem(parseNote(markdown).children, true, noun);
 
 // Why a note cannot be kept as it is, or undefined when it can: too long, or holding something
 // outside what notes allow.
-export function noteProblem(markdown: string): string | undefined {
+export function noteProblem(
+  markdown: string,
+  noun: NoteNoun = "note",
+): string | undefined {
   if (markdown.length > noteLength) {
-    return `A note can be at most ${noteLength.toLocaleString("en")} characters.`;
+    return `A ${noun} can be at most ${noteLength.toLocaleString("en")} characters.`;
   }
-  return noteFormatProblem(markdown);
+  return noteFormatProblem(markdown, noun);
 }
 
 const text = (value: string): PhrasingContent => ({ type: "text", value });

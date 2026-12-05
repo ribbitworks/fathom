@@ -1,6 +1,6 @@
 # Fathom: How Data Is Safeguarded
 
-**Last updated:** 2026-11-26
+**Last updated:** 2026-12-05
 
 - **Classification:** All data has one of three classifications: General, Personal or Confidential.
 - **Permissions:** Permissions control which classifications a user can see and change.
@@ -8,7 +8,8 @@
 - **Enforcement:** The server checks permissions on every request, and never sends data a user's role can't see.
 - **Private pages:** A page a person makes for themselves is read only by them, never by anyone else through Fathom, an Administrator included.
 - **Files:** A file attached to a record is opened only by those who see it in the record's column, and one on a private page only by its maker. A removed file is deleted from the database once nothing names it, but backups taken before then keep it until they're deleted.
-- **Histories:** The change history records every change, with who made it and when. The access history records sign-ins, changes to accounts and roles, and views of Personal or Confidential data, at most once a day for each user. Opening a person's file is recorded once a day for each user and person. Neither can be changed through Fathom.
+- **Messages:** A record's discussion is read only by those who see the record, and a person's or planned hire's only by those who also see Personal data. Reading a person's discussion is recorded once a day for each user and person.
+- **Histories:** The change history records every change, with who made it and when. The access history records sign-ins, changes to accounts and roles, and views of Personal or Confidential data, at most once a day for each user. Opening a person's file is recorded once a day for each user and person. Every message's words stay in the change history. Neither can be changed through Fathom.
 - **Approval:** Changes to the plan and to people's details stay drafts until a role allowed to approve them approves them.
 - **Exports:** Exporting Personal or Confidential data asks for confirmation, and the export is recorded in the access history. Accounts' names and email addresses are treated as Personal when exported, though every role that sees accounts sees them.
 - **Encryption:** Browsers connect to Fathom over HTTPS. The database isn't encrypted at rest, as the [Security Plan](../security/security-plan.md) sets out.

@@ -99,6 +99,12 @@ The classes, and each built-in detail's default class, are set out in the [Domai
 - **New lists and columns:** They start General; giving one another class needs Classify data.
 - **Columns linking to another table:** A Record column linking to a table other than its own, such as People to Features, needs View on both tables, besides its class: to see it and its values, and to add it or give it values. None of the starting roles sees one table without the other, so this matters only for roles an organization makes.
 
+## Discussions
+
+- **Who reads and writes one:** Whoever is shown a record reads its discussion and writes in it, Executives and other roles that only view included. A record only drafted to be added has its discussion from the start, read by whoever sees the draft.
+- **People and planned hires:** A person's or planned hire's discussion also needs the class Person discussions are kept in, Personal to start, and a planned hire's the hiring plan too.
+- **Every request:** A role or class change takes effect on the next request.
+
 ## Who Sees Which People
 
 - **Who is listed:** People not started yet, and people who have left, are hidden from roles that don't see both Start date's and End date's classes, so a start date isn't revealed early. Both are judged by the live dates while a draft waits, so a future end date shows nothing until it passes.

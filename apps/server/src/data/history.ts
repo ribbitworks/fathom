@@ -19,6 +19,7 @@ import {
 } from "@fathom/shared";
 import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { startOfToday } from "./today.ts";
 
 // The most recent entries the History page shows.
 const shownEntries = 200;
@@ -66,7 +67,8 @@ export type PrivateView =
   | "personal-viewed"
   | "hiring-plan-viewed"
   | "reorganizations-viewed"
-  | "file-opened";
+  | "file-opened"
+  | "discussion-read";
 
 export async function recordPersonalView(
   database: Pick<Database, "select" | "insert">,
@@ -75,7 +77,6 @@ export async function recordPersonalView(
   action: PrivateView = "personal-viewed",
   subjectId: string | null = null,
 ): Promise<void> {
-  const startOfToday = sql`(now() AT TIME ZONE ${timeZone})::date::timestamp AT TIME ZONE ${timeZone}`;
   const today = await database
     .select({ id: accessHistory.id })
     .from(accessHistory)
@@ -86,7 +87,7 @@ export async function recordPersonalView(
         subjectId === null
           ? isNull(accessHistory.subjectId)
           : eq(accessHistory.subjectId, subjectId),
-        gte(accessHistory.occurredAt, startOfToday),
+        gte(accessHistory.occurredAt, startOfToday(timeZone)),
       ),
     )
     .limit(1);

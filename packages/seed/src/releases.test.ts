@@ -107,7 +107,9 @@ describe("seeding release streams", () => {
       found.flatMap(({ note }) => (note === undefined ? [] : [note])),
     );
     expect(seeded.length).toBeGreaterThan(0);
-    expect(seeded.map(noteProblem)).toEqual(seeded.map(() => undefined));
+    expect(seeded.map((note) => noteProblem(note))).toEqual(
+      seeded.map(() => undefined),
+    );
     const kept = await connection
       .select({ note: releases.note })
       .from(releases);
