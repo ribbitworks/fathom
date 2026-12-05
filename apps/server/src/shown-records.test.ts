@@ -1,15 +1,23 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the one read of a record as its page shows it, against a migrated PostgreSQL server:
-// every kind's row with its values and draft, a private page's row for its maker alone, and nothing
-// where the page shows nothing.
+// Tests for the read of records as their page shows them, against a migrated PostgreSQL server: one
+// record of every kind with its values and draft, every record of a kind at once, a private page's
+// row for its maker alone, and nothing where the page shows nothing.
 
 import { fieldValues } from "@fathom/db";
-import { permissionSchema, type PrivatePage } from "@fathom/shared";
+import {
+  pageRecordKinds,
+  permissionSchema,
+  type PrivatePage,
+} from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type Actor, actorFor, actorWith } from "./access.ts";
-import { type ShownKind, shownRecord } from "./data/shown-records.ts";
+import {
+  type ShownKind,
+  shownRecord,
+  shownRecords,
+} from "./data/shown-records.ts";
 import {
   addingOne,
   ok,
@@ -39,22 +47,6 @@ afterAll(async () => {
   await test.close();
 });
 
-// Every kind but a private page's row, which is read for its maker below.
-const sharedKinds: Record<Exclude<ShownKind, "row">, true> = {
-  feature: true,
-  activity: true,
-  project: true,
-  proposal: true,
-  customer: true,
-  milestone: true,
-  release: true,
-  schedule: true,
-  person: true,
-  hire: true,
-};
-
-const shownKinds = Object.keys(sharedKinds) as Exclude<ShownKind, "row">[];
-
 const caseOf = (kind: ShownKind) => {
   const found = cases.find((each) => each.kind === kind);
   if (found === undefined) throw new Error(`No ${kind} to read`);
@@ -62,7 +54,7 @@ const caseOf = (kind: ShownKind) => {
 };
 
 describe("a record as its page shows it", () => {
-  it.each(shownKinds)("reads a %s's row", async (kind) => {
+  it.each(pageRecordKinds)("reads a %s's row", async (kind) => {
     const { id } = caseOf(kind);
     expect((await shownRecord(test.connection, everything, kind, id))?.id).toBe(
       id,
@@ -139,6 +131,43 @@ describe("a record as its page shows it", () => {
     );
     // Then
     expect(row?.draft).toBeDefined();
+  });
+});
+
+describe("every record of a kind as its page shows them", () => {
+  it("reads each one's ID", async () => {
+    const { id } = caseOf("feature");
+    expect(
+      await shownRecords(test.connection, everything, "feature"),
+    ).toContain(id);
+  });
+
+  it("tells people from planned hires", async () => {
+    const people = await shownRecords(test.connection, everything, "person");
+    const hires = await shownRecords(test.connection, everything, "hire");
+    expect(people).toContain(caseOf("person").id);
+    expect(people).not.toContain(caseOf("hire").id);
+    expect(hires).toContain(caseOf("hire").id);
+    expect(hires).not.toContain(caseOf("person").id);
+  });
+
+  it("reads none for a role whose page refuses it", async () => {
+    const reader = actorOf(await test.signedIn([]), []);
+    expect(await shownRecords(test.connection, reader, "feature")).toEqual(
+      new Set(),
+    );
+  });
+
+  it("reads none of a kind the page opens but hides", async () => {
+    const reader = actorOf(await test.signedIn(["features:view"]), [
+      "features:view",
+    ]);
+    expect(await shownRecords(test.connection, reader, "proposal")).toEqual(
+      new Set(),
+    );
+    expect(await shownRecords(test.connection, reader, "feature")).toContain(
+      caseOf("feature").id,
+    );
   });
 });
 
