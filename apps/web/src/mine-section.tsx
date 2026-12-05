@@ -33,7 +33,7 @@ export const mineLabel = "Mine";
 
 // The line under New page saying why it's turned off, starting where its words do.
 const SidebarReasonLine = ({ id, children }: ReasonLineProps) => (
-  <Text id={id} size="xs" c="dimmed" className={classes.sidebarReason}>
+  <Text id={id} size="xs" className={classes.sidebarReason}>
     {children}
   </Text>
 );

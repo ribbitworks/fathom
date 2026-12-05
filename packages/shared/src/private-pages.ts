@@ -54,11 +54,10 @@ export const roomLeft = (most: number, held: number): number =>
 export function pastPrivatePageCaps(
   counts: Partial<Record<keyof typeof privatePageCaps, number>>,
 ): string | undefined {
-  const past = (cap: keyof typeof privatePageCaps) =>
-    (counts[cap] ?? 0) > privatePageCaps[cap];
-  if (past("pages")) return tooManyPages;
-  if (past("columns")) return tooManyColumns;
-  if (past("rows")) return tooManyRows(0);
+  const past = (held: number | undefined, most: number) => (held ?? 0) > most;
+  if (past(counts.pages, privatePageCaps.pages)) return tooManyPages;
+  if (past(counts.columns, privatePageCaps.columns)) return tooManyColumns;
+  if (past(counts.rows, privatePageCaps.rows)) return tooManyRows(0);
   return undefined;
 }
 

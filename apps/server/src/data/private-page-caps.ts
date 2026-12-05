@@ -23,6 +23,7 @@ async function mostOnAPage(
   held: typeof fields | typeof privateRows,
   pageIds: readonly string[],
 ): Promise<number> {
+  if (pageIds.length === 0) return 0;
   const counted = await transaction
     .select({ held: count() })
     .from(held)

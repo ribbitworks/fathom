@@ -36,10 +36,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const opened = async (page: PrivatePage) => {
+const opened = async (
+  page: PrivatePage,
+  answers: Record<string, () => Response> = {},
+) => {
   const fetch = serverAnswers({
     ...pageAnswers(page),
     [`GET ${pagePath}`]: () => Response.json(page),
+    ...answers,
   });
   renderApp(`/mine/${pageId}`);
   await screen.findByRole("grid", { name: "Follow-ups" });
@@ -76,14 +80,16 @@ describe("a page of the most columns", () => {
 
 describe("rows past the most a page holds", () => {
   it("are refused under the first, naming how many fit, with none sent", async () => {
-    // Given a page two rows short of the most
-    const fetch = await opened(
-      followUps(
-        Array.from({ length: fewRows - 2 }, (_, index) =>
-          row(`r${String(index)}`, `Fictional row ${String(index)}`),
-        ),
+    // Given a page two rows short of the most, whose server adds each row sent
+    const page = followUps(
+      Array.from({ length: fewRows - 2 }, (_, index) =>
+        row(`r${String(index)}`, `Fictional row ${String(index)}`),
       ),
     );
+    const fetch = await opened(page, {
+      [`POST ${pagePath}/rows`]: () =>
+        Response.json({ page, changeSetId: null }, { status: 201 }),
+    });
 
     // When three rows are pasted into the empty row
     act(() => {
@@ -102,6 +108,15 @@ describe("rows past the most a page holds", () => {
     await userEvent.keyboard("{Delete}");
     await waitFor(() => {
       expect(screen.queryByText(tooManyRows(2))).toBeNull();
+    });
+
+    // And leaving the rows adds the two that fit
+    act(() => {
+      document.getElementById(`cell-new-2-${nameField}`)?.focus();
+    });
+    await userEvent.keyboard("{Tab}");
+    await waitFor(() => {
+      expect(changesSent(fetch)).toHaveLength(2);
     });
   });
 });

@@ -432,6 +432,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
         : kept;
     setNewRows(next);
     if (next.length > kept.length) setNextKey(free + 1);
+    setProblem(undefined);
     setMenuFor(undefined);
     setEditing(undefined);
     // New rows end with an empty one, which a row that can be cleared is always before.
