@@ -15,12 +15,14 @@ export const timelineFieldSchema = z.enum([
   "hasReports",
   "featureTeams",
   "leads",
+  "reports",
+  "members",
   "end",
 ]);
 
 export type TimelineField = z.infer<typeof timelineFieldSchema>;
 
-// A record a change names: a planned hire filled, a manager or a feature team.
+// A record a change names: a planned hire filled, a manager, a report, a member or a feature team.
 export const timelineRecordSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -48,6 +50,8 @@ export const timelineChangeSchema = z.object({
   part: z.enum(["added", "removed"]).optional(),
   // How many others the same change was made for that day, such as a reorganization's.
   others: z.number().int().min(1).optional(),
+  // The feature team a member joined or left.
+  team: timelineRecordSchema.optional(),
 });
 
 export type TimelineChange = z.infer<typeof timelineChangeSchema>;

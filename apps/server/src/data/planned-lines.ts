@@ -19,6 +19,18 @@ export const plansLine = (person: Recorded, today: string): boolean => {
   return from !== null && from > today && from !== text(person.startDate);
 };
 
+// Whether a reader sees a reporting line from a day: one planned for a later day has Future
+// reorganizations' class, any other Past managers', as a person's start tells a planned line from a
+// first one.
+export const lineSeen = (
+  fromDate: string,
+  { today, start }: { today: string; start: string | null },
+  sees: { past: boolean; later: boolean },
+): boolean =>
+  plansLine({ managerFrom: fromDate, startDate: start }, today)
+    ? sees.later
+    : sees.past;
+
 // People's drafts with no change of manager planned for a later day, for a reader who doesn't see
 // future reorganizations: one is left out of a person drafted to be added too, and a change left with
 // nothing goes. Each person's start, as recorded, tells a planned line from a first one.
