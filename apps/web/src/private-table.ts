@@ -10,7 +10,9 @@ import {
   type PrivatePage,
   type PrivateRow,
   type RecordKeyOf,
+  privatePageCaps,
   privateViewTable,
+  tooManyRows,
 } from "@fathom/shared";
 import {
   addedColumn,
@@ -85,6 +87,7 @@ export function privateTable({
     nameColumn: naming?.key ?? "",
     columnsFor: (): Column<PrivateRecord, CellChange>[] => columns,
     recordProblem: () => undefined,
+    recordsAtMost: { most: privatePageCaps.rows, refusal: tooManyRows },
     request: (changes) => cellRequest(changes),
     exported: { recordedAs: privateViewTable(pageId) },
     keyOf: rowKeyOf,

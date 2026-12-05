@@ -11,9 +11,11 @@ import {
   linkedTableSchema,
   type Permission,
   personLengths,
+  privatePageCaps,
   privatePageLengths,
   rowNamingTypes,
   sameName,
+  tooManyPages,
 } from "@fathom/shared";
 import {
   ActionIcon,
@@ -57,8 +59,10 @@ import {
   privatePagesQuery,
 } from "./private-pages.ts";
 import { wholeList } from "./theme.ts";
+import { RightReasonLine, useTurnedOff } from "./turned-off.tsx";
 
 const conflict = 409;
+const nameField = "name";
 
 // A column as typed in the Columns step, by a key of its own so its row keeps its place.
 interface TypedColumn {
@@ -247,8 +251,14 @@ function NewPageSteps({
       }
     },
   });
+  const full = useTurnedOff(
+    pages.length >= privatePageCaps.pages ? tooManyPages : undefined,
+    RightReasonLine,
+  );
   const refusedAsTaken = (error: Error | null) =>
-    error instanceof ApiError && error.status === conflict;
+    error instanceof ApiError &&
+    error.status === conflict &&
+    error.field === nameField;
   const nameRefusal = pageNameProblem(
     name,
     pages,
@@ -508,11 +518,12 @@ function NewPageSteps({
             >
               Cancel
             </Button>
-            <Button type="submit" loading={making.isPending}>
+            <Button type="submit" loading={making.isPending} {...full.control}>
               {step === "name" ? "Next" : "Add page"}
             </Button>
           </Group>
         </Group>
+        {full.line}
       </Stack>
     </form>
   );

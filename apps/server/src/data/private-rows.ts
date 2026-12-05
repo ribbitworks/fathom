@@ -26,6 +26,7 @@ import { keepLinkedRecords } from "./linked-records.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { askedColumnValues } from "./person-fields.ts";
 import { makeRandomKey } from "./private-keys.ts";
+import { refusePastCaps } from "./private-page-caps.ts";
 import { changingPage } from "./private-page-changes.ts";
 import { type PageRow, rowValues, type RowRow } from "./private-page-reads.ts";
 import {
@@ -186,6 +187,7 @@ export async function addRow(
       position: (last?.position ?? -1) + 1,
     };
     await transaction.insert(privateRows).values(row);
+    await refusePastCaps(transaction, actor, [page.id]);
     await makeRandomKey(transaction, "row", row.id);
     const made = rowChanges(
       row.id,

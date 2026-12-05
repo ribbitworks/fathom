@@ -445,8 +445,14 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     const filled = current.filter((newRow) => !emptyNewRow(newRow));
     if (filled.length === 0) return;
     const rowsValues = everyRowsValues();
-    const checked = filled.map((newRow): NewRow => {
+    const cap = table.recordsAtMost;
+    const room = Math.max(0, (cap?.most ?? Infinity) - records.length);
+    const checked = filled.map((newRow, index): NewRow => {
       if (newRow.problem !== undefined) return newRow;
+      // Rows past the cap are refused together, under the first, so none is added.
+      if (cap !== undefined && index === 0 && filled.length > room) {
+        return { ...newRow, problem: cap.refusal(room) };
+      }
       const found = firstProblem(
         columnsOn(allColumns, newRow.kind ?? defaultKind),
         // The columns given are the table's own.

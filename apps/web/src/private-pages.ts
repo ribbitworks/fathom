@@ -13,6 +13,8 @@ import {
   savedPrivatePageSchema,
   sameName,
   savedSchema,
+  privatePageCaps,
+  tooManyColumns,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
@@ -129,3 +131,11 @@ export const pageNameProblem = (
     refusedAsTaken ||
       pages.some((page) => page.id !== renaming && sameName(page.name, name)),
   );
+
+// Why a page can take no more columns, or none while it can, or isn't read yet.
+export const newColumnTurnedOff = (
+  page: Pick<PrivatePage, "columns"> | undefined,
+): string | undefined =>
+  page !== undefined && page.columns.length >= privatePageCaps.columns
+    ? tooManyColumns
+    : undefined;

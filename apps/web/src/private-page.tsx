@@ -37,7 +37,7 @@ import {
   pagePlace,
   withPageColumns,
 } from "./private-columns.ts";
-import { privatePageQuery } from "./private-pages.ts";
+import { newColumnTurnedOff, privatePageQuery } from "./private-pages.ts";
 import { privateRowActions } from "./private-row-actions.ts";
 import { privateRowPanel, privateRowTitleId } from "./private-row-panel.tsx";
 import {
@@ -55,6 +55,7 @@ import { useNarrow } from "./side-panel.tsx";
 import { PrivateRing } from "./status-mark.tsx";
 import { useSteady } from "./steady.ts";
 import { TableTips } from "./table-tips.tsx";
+import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
 import { today } from "./today.ts";
 import type { View } from "./table-view.ts";
 import type { ChangeView } from "./table-controls.tsx";
@@ -187,6 +188,10 @@ export function PrivatePageScreen({
   });
   const removal = useRemovalQuestion();
   const tableTimeline = useTimelineSwitch(mode);
+  const fullOfColumns = useTurnedOff(
+    newColumnTurnedOff(page.data),
+    TableReasonLine,
+  );
   const rows = page.data?.rows;
   if (rows === undefined || shown === undefined || effort.failed) {
     return lists.isError || effort.failed ? (
@@ -280,6 +285,7 @@ export function PrivatePageScreen({
           <>
             <Button
               id={newPageColumnId}
+              {...fullOfColumns.control}
               onClick={() => {
                 columnDialog.open({ kind: "new" });
               }}
@@ -290,6 +296,7 @@ export function PrivatePageScreen({
           </>
         }
       />
+      {fullOfColumns.line}
       <TableTips>
         <RecordGrid
           records={rows}

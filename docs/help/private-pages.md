@@ -8,6 +8,7 @@ A private page is a table of your own, under **Mine** in the left-hand menu. You
 - **The violet ring:** a small violet ring before a page's name, in the left-hand menu and the page's heading, says the page is private.
 - **Columns:** each page has its own columns. The first one names each row, so every row needs a value in it.
 - **A column's type is set once:** you can add, rename and remove columns whenever you like, but you can't change a column's type. The first column can't be removed.
+- **How much they hold:** you can have up to 50 pages, each with up to 100 columns and 5,000 rows. At the most, **New page** and **New column** are greyed out, saying why, and rows typed or pasted past it aren't added. Remove a page, column or row to make room.
 - **No drafts:** whatever you type is saved at once. Most other changes in Fathom are drafts, which wait for approval; see [Drafts](drafts.md). Nothing here does.
 - **Lists:** a **Choice from a list** column offers the choices of a list that already exists. If the list you need isn't there, ask whoever manages lists to make it. See [Lists](lists.md).
 - **Keys:** each row has a key, such as **#ROW-4X9T**, and **Copy link** in its menu. A link to a row opens its details, and only for you. See [Keys and links](keys-and-links.md).
