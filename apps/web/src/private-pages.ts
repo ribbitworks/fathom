@@ -14,6 +14,7 @@ import {
   sameName,
   savedSchema,
   privatePageCaps,
+  roomLeft,
   tooManyColumns,
 } from "@fathom/shared";
 import { queryOptions } from "@tanstack/react-query";
@@ -136,6 +137,7 @@ export const pageNameProblem = (
 export const newColumnTurnedOff = (
   page: Pick<PrivatePage, "columns"> | undefined,
 ): string | undefined =>
-  page !== undefined && page.columns.length >= privatePageCaps.columns
+  page !== undefined &&
+  roomLeft(privatePageCaps.columns, page.columns.length) === 0
     ? tooManyColumns
     : undefined;

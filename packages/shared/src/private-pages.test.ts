@@ -13,6 +13,7 @@ import {
   pastPrivatePageCaps,
   privatePageCaps,
   privatePageRequestSchema,
+  roomLeft,
   tooManyColumns,
   tooManyPages,
   tooManyRows,
@@ -203,7 +204,7 @@ describe("privatePageCaps", () => {
   });
 
   it("names each cap in its refusal", () => {
-    expect(tooManyPages).toBe("Mine holds at most 50 pages.");
+    expect(tooManyPages).toBe("Each person can have at most 50 private pages.");
     expect(tooManyColumns).toBe("A page holds at most 100 columns.");
   });
 
@@ -222,6 +223,7 @@ describe("pastPrivatePageCaps", () => {
   it.each([
     ["nothing at the caps", atCaps, undefined],
     ["nothing below them", { pages: 0, columns: 1, rows: 0 }, undefined],
+    ["nothing not counted", {}, undefined],
     ["one page too many", { ...atCaps, pages: 51 }, tooManyPages],
     ["one column too many", { ...atCaps, columns: 101 }, tooManyColumns],
     ["one row too many", { ...atCaps, rows: 5001 }, tooManyRows(0)],
@@ -232,5 +234,15 @@ describe("pastPrivatePageCaps", () => {
     ],
   ])("names %s", (_, counts, refusal) => {
     expect(pastPrivatePageCaps(counts)).toBe(refusal);
+  });
+});
+
+describe("roomLeft", () => {
+  it.each([
+    [100, 98, 2],
+    [100, 100, 0],
+    [100, 101, 0],
+  ])("leaves room under %i with %i held for %i", (most, held, room) => {
+    expect(roomLeft(most, held)).toBe(room);
   });
 });

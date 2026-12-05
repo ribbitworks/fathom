@@ -395,25 +395,23 @@ describe("New page's columns", () => {
   });
 });
 
-describe("New page at the cap", () => {
+describe("New page at the most pages", () => {
   const atCap = Array.from({ length: privatePageCaps.pages }, (_, index) => ({
     id: `30000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
     name: `Fictional Page ${String(index + 1)}`,
     position: index,
   }));
 
-  it("turns off Next, saying why", async () => {
+  it("turns off New page in the sidebar, saying why under it", async () => {
     serverAnswers({
       ...pageAnswers(followUps([])),
       "GET /api/private-pages": () => Response.json(atCap),
     });
     renderApp("/help");
-    const dialog = within(await openNewPage());
-    const next = dialog.getByRole("button", { name: "Next" });
-    expect(next).toHaveProperty("disabled", true);
-    expect(next.getAttribute("aria-describedby")).toBe(
-      dialog.getByText(tooManyPages).id,
-    );
+    const reason = await screen.findByText(tooManyPages);
+    const newPage = screen.getByRole("button", { name: "New page" });
+    expect(newPage).toHaveProperty("disabled", true);
+    expect(newPage.getAttribute("aria-describedby")).toBe(reason.id);
   });
 
   it("names the server's refusal at the cap, keeping the columns", async () => {

@@ -3,7 +3,7 @@
 // Saving a cell's value, checked against its column and the record's other values, and adding the
 // records typed or pasted into new rows.
 
-import { capitalized, draftsAtOnce } from "@fathom/shared";
+import { capitalized, draftsAtOnce, roomLeft } from "@fathom/shared";
 import { pastedCells } from "./pasted-cells.ts";
 import type { ClipboardEvent } from "react";
 import {
@@ -444,15 +444,29 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
   const submitNewRows = (current: NewRow[] = newRows) => {
     const filled = current.filter((newRow) => !emptyNewRow(newRow));
     if (filled.length === 0) return;
-    const rowsValues = everyRowsValues();
+    // Keys for the rows made next, after every key in use, since rows just pasted may already have
+    // taken the next ones.
+    const free = Math.max(nextKey, ...current.map(({ key }) => key + 1));
     const cap = table.recordsAtMost;
-    const room = Math.max(0, (cap?.most ?? Infinity) - records.length);
-    const checked = filled.map((newRow, index): NewRow => {
+    const room =
+      cap === undefined ? Infinity : roomLeft(cap.most, records.length);
+    // Rows past the cap are refused together, under the first, so none is added. The refusal is the
+    // grid's, not the row's, so it goes once anything changes, and is worked out again on the next try.
+    // There is a row filled in, as checked above.
+    const first = filled[0] as NewRow;
+    if (cap !== undefined && filled.length > room) {
+      setNewRows([...filled, { key: free, values: {} }]);
+      setNextKey(free + 1);
+      setProblem({
+        row: `new-${String(first.key)}`,
+        message: cap.refusal(room),
+      });
+      focusNew(first.key);
+      return;
+    }
+    const rowsValues = everyRowsValues();
+    const checked = filled.map((newRow): NewRow => {
       if (newRow.problem !== undefined) return newRow;
-      // Rows past the cap are refused together, under the first, so none is added.
-      if (cap !== undefined && index === 0 && filled.length > room) {
-        return { ...newRow, problem: cap.refusal(room) };
-      }
       const found = firstProblem(
         columnsOn(allColumns, newRow.kind ?? defaultKind),
         // The columns given are the table's own.
@@ -470,9 +484,6 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
         ...(found.column === undefined ? {} : { problemAt: found.column }),
       };
     });
-    // Keys for the rows made next, after every key in use, since rows just pasted may already have
-    // taken the next ones.
-    const free = Math.max(nextKey, ...current.map(({ key }) => key + 1));
     const withProblem = checked.find((newRow) => newRow.problem);
     if (withProblem) {
       setNewRows([...checked, { key: free, values: {} }]);

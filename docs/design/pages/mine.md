@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts", "apps/web/src/private-pages.ts"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/domain-model.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Fathom: Mine and Private Pages
@@ -18,6 +18,7 @@ Mine holds a person's own pages, each a table of free rows typed in like a sprea
 - **Mine:** after People and before Administration, or where they would be for a role that sees neither, listing the maker's pages in their order, then New page. Its pages are read from the server, so it is the one section not in `sections` in `apps/web/src/navigation.ts`; `MineSection` in `apps/web/src/mine-section.tsx` draws it with `SidebarGroup` in `apps/web/src/sidebar-group.tsx`, as every section is drawn.
 - **Each page:** its name after the private ring, as [The private ring](../../standards/ui-conventions/drafts-and-values.md#access) sets out, cut short with an ellipsis where long. In the collapsed rail, its first character after the ring, with its name in the rail's tip, as other items show their icons.
 - **New page:** last, with a + icon, opening the New page dialog. It has no "…", as every button starting with New.
+  - **At 50 pages:** turned off, with "Each person can have at most 50 private pages." under it; in the collapsed rail, that is its tip. The server refuses a page past it too, named at the dialog's foot.
 - **The top bar:** Mine / the page's name, cut short where long, with its whole name in a tip, so the account's menu stays in reach.
 
 ## New Page
@@ -48,6 +49,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
   - **Saving:** each value saves at once, as the row's change; Cmd+Z or Ctrl+Z undoes the latest.
   - **New rows:** typed in the empty row, as on every table; a row needs its first column's value. With no drafts, a row typed in is added on Enter, on Tab from the last cell it can change, or when focus leaves the row, so nothing typed is lost. Until then its slot shows the hollow dot in the private violet, saying New, not saved yet.
   - **An empty page:** the table's header and its empty row alone, with no space under them. Rows pasted together are saved one after another, each as its own change, so Undo takes back the last. They are kept all or none: if one is refused, those already saved are removed again.
+  - **At 5,000 rows:** new rows typed or pasted past it are refused together under the first, naming how many fit, such as "A page holds at most 5,000 rows, so 2 more fit.", and none is sent. The refusal goes once anything changes, and is worked out again on the next try.
   - **Removing a row:** Remove row in the row's menu acts at once, with a notification saying Removed and the row's name, with Undo.
   - **Removing a column:** Remove column… in a column's menu, for any column but the first, asks Remove the Due column?, then removes it with its values, saying so with Undo.
   - **Keys:** each row has a random key, such as #ROW-4X9T, in a Key column hidden at first; its menu offers Copy link, whose link opens the page with the row's details, for its maker alone.
@@ -55,6 +57,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
   - **Saved views:** each page has its own, personal only, so the Save view dialog offers no sharing. The page opens from Mine on its last view, as [every page with saved views](../../standards/ui-conventions/tables.md#tables) does.
   - **Export:** what the table shows, with no Draft or Change columns and no drafts in the file's name, as every table without drafts exports. One holding Personal or Confidential data asks first and is recorded as "A private page", with each class and how many columns hold it, since the access history's readers may not see the page.
 - **New column and Edit column…:** the shared column dialog, saving at once with no draft; Cmd+Z or Ctrl+Z undoes it.
+  - **At 100 columns:** New column is turned off, with "A page holds at most 100 columns." in the line above the table. It counts the columns the maker's role sees; the server counts every column, and its refusal shows at the dialog's foot.
   - **Types:** every type but the calculated ones. A column's type never changes.
   - **Lists:** those already on Lists, with no New list, since a list is shared.
   - **Required:** not offered, since only the first column is required, and always.
@@ -63,6 +66,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
 
 ## Decisions
 
+- **Caps of 50 pages, 100 columns and 5,000 rows,** generous for one person's own work, so no one person's pages grow without end. The server checks each after the change's records are in, under the page's lock, and only the caps the change adds to, so one already past holds up nothing else.
 - **No drafts anywhere on a page,** since its data is one person's own and reaches nobody else.
 - **Removing a page or a column asks first, and offers Undo after,** since with no drafts nothing else stands between a slip and many values gone; a row, one record, is removed at once.
 - **The ring by the page's name only,** never on each value, since everything on the page is private.

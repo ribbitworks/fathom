@@ -142,7 +142,7 @@ export async function addColumns(
     (await readPageColumns(transaction, pageId)).map(({ id }) => id),
   );
   await transaction.insert(fields).values([...rows]);
-  await refusePastCaps(transaction, actor, [pageId]);
+  await refusePastCaps(transaction, actor, { columnsOn: [pageId] });
   const added = await checkedColumns(
     transaction,
     actor,

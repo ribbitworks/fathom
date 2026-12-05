@@ -6,6 +6,7 @@
 import { type Database, privatePages } from "@fathom/db";
 import {
   makesPrivatePages,
+  pageNameField,
   type PrivatePage,
   type PrivatePageRequest,
 } from "@fathom/shared";
@@ -21,6 +22,7 @@ import {
 import { deletePageColumnOrder, readPageColumnOrder } from "./column-order.ts";
 import { addColumns, columnsAsked, columnsRemoved } from "./private-columns.ts";
 import { makeRandomKey } from "./private-keys.ts";
+import { refusePastCaps } from "./private-page-caps.ts";
 import {
   changingPage,
   lockPageOrder,
@@ -33,8 +35,10 @@ import { answeredPage, pageRows } from "./private-page-reads.ts";
 import { rowsRemoved } from "./private-rows.ts";
 import { type FieldRow, readPageColumns } from "./values.ts";
 
-const duplicatePage = "Another page has that name";
-const pageNameField = "name";
+const duplicatePage = {
+  message: "Another page has that name",
+  field: pageNameField,
+};
 
 // Makes a page after the maker's others, with its columns, the first naming each row.
 export async function makePage(
@@ -43,34 +47,32 @@ export async function makePage(
   request: PrivatePageRequest,
 ): Promise<Saved<PrivatePage>> {
   requirePermission(actor, makesPrivatePages);
-  const { out, changeSetId } = await refusingDuplicates(
-    duplicatePage,
-    () =>
-      database.transaction(async (transaction) => {
-        await lockPageOrder(transaction, actor);
-        const mine = await transaction
-          .select({ position: privatePages.position })
-          .from(privatePages)
-          .where(eq(privatePages.userId, actor.user.id));
-        const id = randomUUID();
-        const columns = columnsAsked(id, request.columns);
-        const page: PageVersion & { id: string } = {
-          id,
-          userId: actor.user.id,
-          name: request.name,
-          position: Math.max(-1, ...mine.map(({ position }) => position)) + 1,
-          // The request always holds a column.
-          firstFieldId: (columns[0] as FieldRow).id,
-        };
-        await transaction.insert(privatePages).values(page);
-        await makeRandomKey(transaction, "page", id);
-        const changeSetId = await recordChanges(transaction, actor, [
-          ...pageChanges(id, "created", undefined, page),
-          ...(await addColumns(transaction, actor, id, columns)),
-        ]);
-        return { out: await madePage(transaction, actor, id), changeSetId };
-      }),
-    pageNameField,
+  const { out, changeSetId } = await refusingDuplicates(duplicatePage, () =>
+    database.transaction(async (transaction) => {
+      await lockPageOrder(transaction, actor);
+      const mine = await transaction
+        .select({ position: privatePages.position })
+        .from(privatePages)
+        .where(eq(privatePages.userId, actor.user.id));
+      const id = randomUUID();
+      const columns = columnsAsked(id, request.columns);
+      const page: PageVersion & { id: string } = {
+        id,
+        userId: actor.user.id,
+        name: request.name,
+        position: Math.max(-1, ...mine.map(({ position }) => position)) + 1,
+        // The request always holds a column.
+        firstFieldId: (columns[0] as FieldRow).id,
+      };
+      await transaction.insert(privatePages).values(page);
+      await refusePastCaps(transaction, actor, { pages: true });
+      await makeRandomKey(transaction, "page", id);
+      const changeSetId = await recordChanges(transaction, actor, [
+        ...pageChanges(id, "created", undefined, page),
+        ...(await addColumns(transaction, actor, id, columns)),
+      ]);
+      return { out: await madePage(transaction, actor, id), changeSetId };
+    }),
   );
   return { result: await answeredPage(database, actor, out), changeSetId };
 }
@@ -81,17 +83,14 @@ export async function renamePage(
   id: string,
   name: string,
 ): Promise<Saved<PrivatePage>> {
-  return refusingDuplicates(
-    duplicatePage,
-    () =>
-      changingPage(database, actor, id, async (transaction, page) => {
-        await transaction
-          .update(privatePages)
-          .set({ name })
-          .where(eq(privatePages.id, id));
-        return pageChanges(id, "changed", page, { ...page, name });
-      }),
-    pageNameField,
+  return refusingDuplicates(duplicatePage, () =>
+    changingPage(database, actor, id, async (transaction, page) => {
+      await transaction
+        .update(privatePages)
+        .set({ name })
+        .where(eq(privatePages.id, id));
+      return pageChanges(id, "changed", page, { ...page, name });
+    }),
   );
 }
 

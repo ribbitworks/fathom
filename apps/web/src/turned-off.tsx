@@ -8,6 +8,7 @@ import {
   Stack,
   Text,
   type TextProps,
+  VisuallyHidden,
 } from "@mantine/core";
 import { type ComponentType, type ReactNode, useId } from "react";
 
@@ -31,6 +32,11 @@ export function ReasonLine({
     </Text>
   );
 }
+
+// The line for screen readers alone, where the reason is shown another way, such as an icon's tip.
+export const HiddenReasonLine = ({ id, children }: ReasonLineProps) => (
+  <VisuallyHidden id={id}>{children}</VisuallyHidden>
+);
 
 // The line above a table saying why a control in its page's heading is turned off, kept apart from
 // the heading so the heading stays one line.
