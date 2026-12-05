@@ -303,7 +303,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 - **Custom table:** A table users define, with a name, a class, and its field definitions. Not built yet.
 - **Custom record:** One row of a custom table, holding values for its fields.
 - **Custom value:** The value of one custom field for one record, built-in or custom.
-- **File:** A file a Files column holds, with its name, type, size, who uploaded it and when. Files columns are not offered yet.
+- **File:** A file a Files column holds, with its name, type, size, who uploaded it and when. Files columns are not offered yet. A save may name a file already in its cell, or one its editor uploaded whole to that column; Undo can't put back a file that is gone.
   - **Limits:** up to 10 MB, a name of up to 200 characters, and one of the types PNG, JPEG, GIF, WebP, PDF, plain text, Markdown, CSV, Word, Excel and PowerPoint, whose first bytes must match it. Every file shares the room `FATHOM_FILE_STORAGE_GB` sets, 5 GB unless set.
   - **Clean-up:** hourly, a file nothing names is given up: one whose upload never finished after an hour, and one no value, draft or private change names a day after it was uploaded. A filled planned hire's values don't count, since they can't change again. Its bytes go at once, and its row once no value refers to it. History may still name a file once it is gone.
 
@@ -323,6 +323,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 | Calculated duration | The days from its Start to its End, both counted | None held; empty while either has no day |
 | Checkbox | Yes or No | Yes is kept; No is no value |
 | Record | One record of People or Features, or several | Records that exist; its table never changes |
+| Files | Files, newest upload first, each shown by its name | Up to 10; never required, and never a private page's first column |
 
 - **Not built yet:** Links to tables other than People and Features, which the database already holds, as [ADR 0005](../adr/0005-flexible-data-model.md#what-is-built) records.
 - **Web link:** only http and https addresses, on the internet or a local network, by name or IP address. An address typed without a scheme is taken as https only when its host has a dot. What else is refused, and why, is in the [Security Plan](../security/security-plan.md#tampering).

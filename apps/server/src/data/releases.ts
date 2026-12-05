@@ -33,7 +33,11 @@ import {
 } from "./record-drafting.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
 import { everything } from "./draft-makers.ts";
-import { columnReads, columnValuesAsked } from "./planning-records.ts";
+import {
+  columnReads,
+  columnValuesAsked,
+  readsChanging,
+} from "./planning-records.ts";
 import { columnsOutOf, noColumns } from "./project-reads.ts";
 import { readRecordMakers } from "./record-makers.ts";
 import { releaseKinds } from "./release-kinds.ts";
@@ -110,21 +114,28 @@ async function changingStream(
   });
 }
 
-// A schedule's or release's values in added columns, as a request makes them, from the version shown,
-// if any.
-const valuesAsked = async (
+// A schedule's or release's values in added columns, as a request makes them, from the version shown
+// of the record it changes, if any.
+async function valuesAsked(
   transaction: Transaction,
   maker: Actor,
   table: "releases" | "schedules",
   request: ColumnValuesRequest,
-  current?: Recorded,
-): Promise<Recorded> =>
-  columnValuesAsked(
-    await columnReads(transaction, maker, table, [request]),
+  changing?: { state: RecordsState; type: RecordType; id: string },
+): Promise<Recorded> {
+  const reads = await columnReads(transaction, maker, table, [request]);
+  if (changing === undefined) {
+    return columnValuesAsked(reads, request, undefined, undefined);
+  }
+  const { state, type, id } = changing;
+  const current = changeableRecord(state, type, id);
+  return columnValuesAsked(
+    readsChanging(reads, state, type, id),
     request,
     current,
     current,
   );
+}
 
 // A record with its values in added columns replaced by those given, kept as it is otherwise.
 export const withValues = (record: Recorded, values: Recorded): Recorded => ({
@@ -183,7 +194,11 @@ export async function changeStreamValues(
       id,
       withValues(
         stream,
-        await valuesAsked(transaction, maker, "schedules", request, stream),
+        await valuesAsked(transaction, maker, "schedules", request, {
+          state,
+          type: "release-stream",
+          id,
+        }),
       ),
     );
   });
@@ -356,7 +371,11 @@ export async function changeReleaseValues(
         id,
         withValues(
           release,
-          await valuesAsked(transaction, maker, "releases", request, release),
+          await valuesAsked(transaction, maker, "releases", request, {
+            state,
+            type: "release",
+            id,
+          }),
         ),
       );
     },

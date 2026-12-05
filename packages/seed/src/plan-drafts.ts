@@ -17,7 +17,7 @@ import {
   type Feature,
   type FeatureRequest,
   monthSchema,
-  noColumnValues,
+  noRequestedColumnValues,
   type Project,
   type Proposal,
   type RecordType,
@@ -172,7 +172,7 @@ const projectRequest = (project: Project) => ({
   proposalIds: project.proposalIds,
   featureIds: project.featureIds,
   values: {},
-  ...noColumnValues(),
+  ...noRequestedColumnValues(),
 });
 
 const proposalRequest = (proposal: Proposal) => ({
@@ -184,7 +184,7 @@ const proposalRequest = (proposal: Proposal) => ({
   statusId: proposal.statusId,
   featureIds: proposal.featureIds,
   values: {},
-  ...noColumnValues(),
+  ...noRequestedColumnValues(),
 });
 
 const featureRequest = (feature: Feature): FeatureRequest => ({
@@ -205,7 +205,7 @@ const featureRequest = (feature: Feature): FeatureRequest => ({
   description: feature.description,
   note: feature.note,
   values: {},
-  ...noColumnValues(),
+  ...noRequestedColumnValues(),
 });
 
 // The start of the cycle some cycles after the one starting on a day.
@@ -293,7 +293,7 @@ async function draftProjects(
         date: addDays(today, addedMilestoneDays),
         customerDelivery: true,
         values: {},
-        ...noColumnValues(),
+        ...noRequestedColumnValues(),
       },
     ],
   });
@@ -307,7 +307,7 @@ async function draftProjects(
     date: addDays(last.date, movedMilestoneDays),
     customerDelivery: last.customerDelivery,
     values: {},
-    ...noColumnValues(),
+    ...noRequestedColumnValues(),
   });
   const proposal = byId(plan.proposals, proposalId(openProposal.key));
   await data.projects.change(editor, proposal.id, {
@@ -322,7 +322,7 @@ async function draftProjects(
         description: null,
         note: null,
         values: {},
-        ...noColumnValues(),
+        ...noRequestedColumnValues(),
       },
     ],
   });
@@ -372,7 +372,7 @@ async function draftFeatures(
         description: "Pass notes from one shift to the next.",
         note: null,
         values: {},
-        ...noColumnValues(),
+        ...noRequestedColumnValues(),
       },
     ],
   });

@@ -752,6 +752,23 @@ const record: CellKind = {
   change: (key, value) => ({ linked: { [key]: chosen(value) } }),
 };
 
+// Files, shown by their names, newest first. Nothing here changes them: they are uploaded and
+// removed in the record's details.
+const files: CellKind = {
+  empty: [],
+  // The key is a column's own.
+  // eslint-disable-next-line security/detect-object-injection
+  read: (source, key) => (source.files?.[key] ?? []).map(({ name }) => name),
+  inWords: (_column, value) => chosen(value).join(", "),
+  inDetail: (_column, value) => chosen(value),
+  problem: () => undefined,
+  pasted: () => ({ problem: "A file can't be pasted here" }),
+  change: () => ({}),
+  width: () => noteCellChars,
+  measured: false,
+  breaksDown: "never",
+};
+
 export const cellKinds: Readonly<Record<Kind, CellKind>> = {
   text,
   date,
@@ -763,4 +780,5 @@ export const cellKinds: Readonly<Record<Kind, CellKind>> = {
   note,
   flag,
   record,
+  files,
 };

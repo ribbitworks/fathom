@@ -557,6 +557,7 @@ describe("the Features page", () => {
         linked: {},
         durations: {},
         efforts: {},
+        files: {},
         target: null,
       },
     ]);
@@ -606,6 +607,7 @@ describe("the Features page", () => {
             linked: {},
             durations: {},
             efforts: {},
+            files: {},
             target: null,
           },
         ],

@@ -5,7 +5,7 @@
 
 import { type Database, fileParts, files } from "@fathom/db";
 import { fileLimits, type FileType, pieceFitsType } from "@fathom/shared";
-import { and, eq, isNull, sql, sum } from "drizzle-orm";
+import { and, asc, desc, eq, isNull, sql, sum } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { ConflictError } from "../errors.ts";
 
@@ -19,6 +19,10 @@ export interface NewFile {
 }
 
 export const noRoom = "Fathom has no room for more files";
+
+// Newest upload first, then by identifier, the order a cell's files are read and saved in, so a
+// value saved again unchanged compares equal.
+export const fileOrder = [desc(files.uploadedAt), asc(files.id)] as const;
 
 // The room the files not given up take, in bytes.
 export async function usedFileBytes(database: Database): Promise<number> {

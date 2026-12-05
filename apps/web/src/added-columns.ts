@@ -5,6 +5,7 @@
 // it before it is saved, and the values a new record is given.
 
 import {
+  askedAsShown,
   type ColumnValue,
   type ColumnValueMap,
   type ColumnValues,
@@ -24,8 +25,11 @@ import {
   noColumnValues,
   unitDays,
   optionalColumnValueMaps,
+  type RequestedColumnValue,
   type RequestedColumnValues,
   requestedColumnValueMapsOf,
+  type ShownAsAskedMap,
+  shownAsAskedMaps,
   type SomeColumnValues,
   type SomeRequestedColumnValues,
   textLimit,
@@ -100,6 +104,7 @@ export const kindOf = (type: FieldType): Kind => {
     case "link":
     case "note":
     case "record":
+    case "files":
       return type;
   }
 };
@@ -282,6 +287,7 @@ function ownSettings<Rec extends CellRecord>(
     case "duration":
     case "effort":
     case "record":
+    case "files":
     case "calculated_duration":
       return {};
   }
@@ -298,13 +304,18 @@ export const withCellChange = (
   return {
     values: { ...record.values, ...change.values },
     links: kept({ ...record.links, ...change.links }),
+    // No cell changes files, which are uploaded and removed in the record's details.
+    ...(shown.files === undefined ? {} : { files: shown.files }),
     ...columnValueMapsOf(
-      optionalColumnValueMaps,
-      <Name extends ColumnValueMap>(map: Name) =>
+      shownAsAskedMaps,
+      <Name extends ShownAsAskedMap>(map: Name) =>
         /* eslint-disable security/detect-object-injection -- the map is one of the record's own */
         shown[map] === undefined && changed[map] === undefined
           ? undefined
-          : kept<ColumnValue<Name>>({ ...shown[map], ...changed[map] }),
+          : kept<ColumnValue<Name>>({
+              ...shown[map],
+              ...askedAsShown<Name>(changed[map]),
+            }),
       /* eslint-enable security/detect-object-injection */
     ),
   };
@@ -334,7 +345,7 @@ export function cellRequest(parts: readonly CellChange[]) {
     ...requestedColumnValueMapsOf(
       optionalColumnValueMaps,
       <Name extends ColumnValueMap>(map: Name) =>
-        askedOf<ColumnValue<Name> | null>(
+        askedOf<RequestedColumnValue<Name> | null>(
           // The map is one of each change's own.
           // eslint-disable-next-line security/detect-object-injection
           changes.map((part) => part[map]),

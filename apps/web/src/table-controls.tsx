@@ -128,6 +128,7 @@ const sortNames: Record<Kind, [string, string]> = {
   flag: ["Checked first", "Unchecked first"],
   // A link column's records are offered by name, so its list order is A to Z.
   record: ["Sort A to Z", "Sort Z to A"],
+  files: ["Sort A to Z", "Sort Z to A"],
 };
 
 // The two orders a grouping's groups run in, by what the groups are: as ranked, then reversed.
@@ -1823,6 +1824,7 @@ function FilterForm({
     case "month":
     case "link":
     case "note":
+    case "files":
       return (
         <Stack gap="xs">
           <TextInput

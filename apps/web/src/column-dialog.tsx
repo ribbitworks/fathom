@@ -63,18 +63,20 @@ const typeNames: Record<FieldType, string> = {
   flag: "Checkbox",
   choice: "Choice from a list",
   record: "Record",
+  files: "Files",
   link: "Web link",
   note: "Note",
   calculated_date: "Calculated date",
   calculated_duration: "Calculated duration",
 };
 
-export const typesOffered = Object.entries(typeNames).map(
-  ([option, label]) => ({
+// Files are named, but not offered until a cell can upload them.
+export const typesOffered = Object.entries(typeNames)
+  .filter(([option]) => option !== "files")
+  .map(([option, label]) => ({
     value: fieldTypeSchema.parse(option),
     label,
-  }),
-);
+  }));
 
 const firstType = fieldTypeSchema.parse(typesOffered[0]?.value);
 

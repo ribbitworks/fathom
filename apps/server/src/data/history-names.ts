@@ -36,6 +36,7 @@ import { type RecordKind, readsKind } from "./record-state.ts";
 import { recordKinds } from "./records.ts";
 import type { StoredChange } from "./changes.ts";
 import {
+  filesOf,
   isDate,
   isDuration,
   isEffort,
@@ -360,7 +361,8 @@ export function unseenValueName(
 
 // What a value shows: text, yes or no, or several names, with identifiers named, a note as its
 // words without their formatting, a number as written, an effort as its hours, a box as ticked or
-// not, a text as it is, a day as written, such as 2026-03-14, and linked records by their names.
+// not, a text as it is, a day as written, such as 2026-03-14, linked records by their names, and
+// files by theirs.
 export function shown(
   row: StoredChange,
   value: unknown,
@@ -378,6 +380,8 @@ export function shown(
     return notePlainText(value);
   }
   if (fieldOfValue(row.field) !== null && isText(value)) return value.text;
+  const files = fieldOfValue(row.field) === null ? undefined : filesOf(value);
+  if (files !== undefined) return files.map((file) => file.name);
   if (fieldOfValue(row.field) !== null && isDate(value)) return value.date;
   if (fieldOfValue(row.field) !== null && isDuration(value)) {
     return durationText(value);

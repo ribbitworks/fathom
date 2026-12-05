@@ -327,7 +327,12 @@ export async function changeCustomer(
       "customer",
       id,
       await customerRecord(
-        await columnReads(transaction, maker, "customers", [request]),
+        readsChanging(
+          await columnReads(transaction, maker, "customers", [request]),
+          state,
+          "customer",
+          id,
+        ),
         request,
         customer,
       ),
@@ -413,7 +418,12 @@ const changingOwned =
         request.ownerId,
         current.ownerId,
       );
-      const reads = await columnReads(transaction, maker, table, [request]);
+      const reads = readsChanging(
+        await columnReads(transaction, maker, table, [request]),
+        state,
+        type,
+        id,
+      );
       return saveRecordDraft(
         transaction,
         maker,
@@ -664,7 +674,12 @@ export async function changeMilestone(
       "milestone",
       id,
       await milestoneRecord(
-        await columnReads(transaction, maker, "milestones", [request]),
+        readsChanging(
+          await columnReads(transaction, maker, "milestones", [request]),
+          state,
+          "milestone",
+          id,
+        ),
         projectId,
         request,
         milestone,

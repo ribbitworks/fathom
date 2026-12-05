@@ -10,6 +10,7 @@ import type {
   FeatureRequest,
   Meaning,
   RecordTable,
+  RecordType,
   SomeRequestedColumnValues,
 } from "@fathom/shared";
 import { columnsWithAdded } from "./added-columns.ts";
@@ -166,11 +167,11 @@ export const columnReads = (
 export type ColumnReads = Awaited<ReturnType<typeof columnReads>>;
 
 // The same for a request changing a record, whose links may stand in place of someone the editor
-// doesn't see.
+// doesn't see, and whose live files it may keep.
 export const readsChanging = (
   reads: ColumnReads,
   state: RecordsState,
-  type: "feature" | "activity",
+  type: RecordType,
   id: string,
 ): ColumnReads => ({
   ...reads,

@@ -108,6 +108,7 @@ describe("reading a page", () => {
         linked: {},
         durations: {},
         efforts: {},
+        files: {},
       },
       {
         id: rowIds[1],
@@ -123,6 +124,7 @@ describe("reading a page", () => {
         linked: {},
         durations: {},
         efforts: {},
+        files: {},
       },
     ]);
   });

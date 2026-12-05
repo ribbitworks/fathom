@@ -43,6 +43,7 @@ describe("a feature request", () => {
       days: {},
       durations: {},
       efforts: {},
+      files: {},
     });
   });
 

@@ -3,6 +3,7 @@
 // The rules for files a Files column holds: their limits, the types allowed, how a file's first bytes
 // must match its type, and how a name is tidied.
 
+import { z } from "zod";
 import { plainTextOf } from "./text.ts";
 
 export const fileLimits = {
@@ -75,6 +76,16 @@ const typeEntries = Object.entries(fileTypes) as [
   FileType,
   (typeof fileTypes)[FileType],
 ][];
+
+// A file as a value names it: what a cell shows of it, which never changes once it is uploaded.
+export const fileRefSchema = z.object({
+  id: z.uuid(),
+  name: z.string().min(1).max(fileLimits.nameLength),
+  type: z.enum(typeEntries.map(([type]) => type) as [FileType, ...FileType[]]),
+  size: z.number().int().min(1).max(fileLimits.bytes),
+});
+
+export type FileRef = z.infer<typeof fileRefSchema>;
 
 // The most first bytes any type's signature reads.
 export const signatureBytes = Math.max(

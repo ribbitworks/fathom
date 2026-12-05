@@ -29,6 +29,7 @@ import {
 import { deletePageColumnOrder, writePageColumnOrder } from "./column-order.ts";
 import { seesLinksTo, seesPrivateColumn } from "./column-types.ts";
 import { checkLiveLists } from "./fields.ts";
+import { withoutGoneFiles } from "./files-asked.ts";
 import { withoutGoneLinks } from "./linked-records.ts";
 import { lockPageOrder } from "./private-page-changes.ts";
 import {
@@ -408,7 +409,10 @@ export async function undoPrivateChanges(
   const changed = recordsOf(made);
   await lockPages(transaction, actor, changed);
   await refuseChangedSince(transaction, made, changed);
-  const rows = await withoutGoneLinks(transaction, made);
+  const rows = await withoutGoneFiles(
+    transaction,
+    await withoutGoneLinks(transaction, made),
+  );
   const records = recordsOf(rows);
   const ascending = [...records].sort(byKind);
   for (const record of ascending.filter(({ action }) => action === "deleted")) {

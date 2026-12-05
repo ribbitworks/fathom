@@ -49,9 +49,9 @@ export const personLengths = {
 const day = daySchema;
 
 // A column chooses from a list, or holds a web link, a note, a number, a checkbox ("flag"), text, a
-// day ("date"), links to another table's records ("record"), a length ("duration"), an amount of
-// work in hours ("effort"), or a day or length worked out from others ("calculated_date" and
-// "calculated_duration"). A column's type never changes.
+// day ("date"), links to another table's records ("record"), files ("files"), a length ("duration"),
+// an amount of work in hours ("effort"), or a day or length worked out from others
+// ("calculated_date" and "calculated_duration"). A column's type never changes.
 export const fieldTypeSchema = z.enum([
   "choice",
   "link",
@@ -61,6 +61,7 @@ export const fieldTypeSchema = z.enum([
   "text",
   "date",
   "record",
+  "files",
   "duration",
   "effort",
   "calculated_date",
@@ -330,7 +331,8 @@ export const personChangeSchema = z.object({
 
 export type PersonChange = z.infer<typeof personChangeSchema>;
 
-// An unticked box is a value, No, so a checkbox column is never required.
+// An unticked box is a value, No, so a checkbox column is never required, and files are uploaded
+// only once a record exists, so a files column isn't either.
 const heldAlone = {
   link: { column: "A web link column", value: "link", requirable: true },
   note: { column: "A note column", value: "note", requirable: true },
@@ -339,6 +341,7 @@ const heldAlone = {
   text: { column: "A text column", value: "text", requirable: true },
   date: { column: "A date column", value: "date", requirable: true },
   record: { column: "A link column", value: "record", requirable: true },
+  files: { column: "A files column", value: "file", requirable: false },
   duration: {
     column: "A duration column",
     value: "length",
@@ -383,7 +386,7 @@ export type NewList = z.infer<typeof newListSchema>;
 
 // A choice column names its list, or a new one, and takes its visibility from it; every other column
 // names its visibility and no list, and takes one value, but for a link column, which names the
-// table it links to, and may take several records.
+// table it links to, and may take several records, and a files column, which always takes several.
 export const fieldRequestSchema = z
   .object({
     name: z.string().trim().min(1).max(personLengths.column),
@@ -420,7 +423,7 @@ export const fieldRequestSchema = z
       if (request.type === "record" && request.linkedTable === undefined) {
         issue("Choose a table");
       }
-      if (request.multiple && request.type !== "record") {
+      if (request.multiple && !["record", "files"].includes(request.type)) {
         issue(`${column} holds one ${value}`);
       }
       if (request.required && !canBeRequired(request.type)) {
@@ -444,9 +447,11 @@ export const fieldRequestSchema = z
       if (problem !== undefined) issue(problem);
     }
   })
-  .transform((request) =>
-    request.type === "choice" ? { ...request, visibility: undefined } : request,
-  );
+  .transform((request) => {
+    if (request.type === "choice") return { ...request, visibility: undefined };
+    if (request.type === "files") return { ...request, multiple: true };
+    return request;
+  });
 
 export type FieldRequest = z.infer<typeof fieldRequestSchema>;
 

@@ -57,6 +57,7 @@ const placeholderKeys = [
   "durations",
   "efforts",
   "expected",
+  "files",
   "flags",
   "id",
   "isManager",

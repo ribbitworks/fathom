@@ -7,6 +7,7 @@ import { z } from "zod";
 import { daySchema } from "./days.ts";
 import { type Duration, durationSchema } from "./durations.ts";
 import { effortHoursSchema } from "./effort.ts";
+import { type FileRef, fileRefSchema } from "./files.ts";
 import { type Link, linkValueSchema } from "./links.ts";
 import { numberValueSchema } from "./numbers.ts";
 import { textValueSchema } from "./text-values.ts";
@@ -101,6 +102,20 @@ export const requestedLinkedSchema = z.record(
     .nullable(),
 );
 
+// Each files column's files, by column, newest first. A column holding none is left out.
+export const filesSchema = z.record(z.string(), z.array(fileRefSchema));
+
+// Files asked for, by column, each by its identifier at most once; null or none removes a column's
+// files. The server reads the rest of each, and refuses more than a cell holds by the column's name.
+export const requestedFilesSchema = z.record(
+  z.uuid(),
+  z
+    .array(z.uuid())
+    .max(recordsLimit)
+    .refine((ids) => new Set(ids).size === ids.length, "Each file once")
+    .nullable(),
+);
+
 // Each Duration column's length, as typed, by column. A column with no length is left out.
 export const durationsSchema = z.record(z.string(), durationSchema);
 
@@ -142,6 +157,7 @@ export const columnValueMaps = [
   "texts",
   "days",
   "linked",
+  "files",
   "durations",
   "efforts",
 ] as const;
@@ -156,6 +172,14 @@ export const optionalColumnValueMaps = columnValueMaps.filter(
   (map): map is OptionalColumnValueMap => map !== "links",
 );
 
+// The maps a request asks for values in as a record shows them: every one but files, which a
+// request names by identifier alone.
+export type ShownAsAskedMap = Exclude<OptionalColumnValueMap, "files">;
+
+export const shownAsAskedMaps = optionalColumnValueMaps.filter(
+  (map): map is ShownAsAskedMap => map !== "files",
+);
+
 interface ColumnValueOf {
   links: Link;
   notes: string;
@@ -164,12 +188,28 @@ interface ColumnValueOf {
   texts: string;
   days: string;
   linked: string[];
+  files: FileRef[];
   durations: Duration;
   efforts: number;
 }
 
+// A request names files by their identifiers alone; every other value is asked for as it is shown.
+interface RequestedValueOf extends Omit<ColumnValueOf, "files"> {
+  files: string[];
+}
+
 // One column's value in a map.
 export type ColumnValue<Kind extends ColumnValueMap> = ColumnValueOf[Kind];
+
+// One column's value in a map as a request asks for it.
+export type RequestedColumnValue<Kind extends ColumnValueMap> =
+  RequestedValueOf[Kind];
+
+// Values asked for in a map a request asks for as a record shows them. The compiler can't tell
+// that the two types agree for each such map, though RequestedValueOf makes them.
+export const askedAsShown = <Name extends ShownAsAskedMap>(
+  asked: Readonly<Record<string, RequestedColumnValue<Name> | null>> | undefined,
+) => asked as Readonly<Record<string, ColumnValue<Name> | null>> | undefined;
 
 export type ColumnValues = {
   [Kind in ColumnValueMap]: Record<string, ColumnValue<Kind>>;
@@ -177,7 +217,7 @@ export type ColumnValues = {
 
 // Null removes a column's value.
 export type RequestedColumnValues = {
-  [Kind in ColumnValueMap]: Record<string, ColumnValue<Kind> | null>;
+  [Kind in ColumnValueMap]: Record<string, RequestedColumnValue<Kind> | null>;
 };
 
 export type SomeColumnValues = {
@@ -187,7 +227,7 @@ export type SomeColumnValues = {
 
 export type SomeRequestedColumnValues = {
   readonly [Kind in ColumnValueMap]?:
-    Readonly<Record<string, ColumnValue<Kind> | null>> | undefined;
+    Readonly<Record<string, RequestedColumnValue<Kind> | null>> | undefined;
 };
 
 const columnValueSchemas = {
@@ -198,6 +238,7 @@ const columnValueSchemas = {
   texts: textsSchema,
   days: daysSchema,
   linked: linkedSchema,
+  files: filesSchema,
   durations: durationsSchema,
   efforts: effortsSchema,
 } satisfies { [Kind in ColumnValueMap]: z.ZodType<ColumnValues[Kind]> };
@@ -210,6 +251,7 @@ const requestedColumnValueSchemas = {
   texts: requestedTextsSchema,
   days: requestedDaysSchema,
   linked: requestedLinkedSchema,
+  files: requestedFilesSchema,
   durations: requestedDurationsSchema,
   efforts: requestedEffortsSchema,
 } satisfies {
@@ -250,10 +292,10 @@ export const requestedColumnValueMapsOf = <Kinds extends ColumnValueMap>(
   maps: readonly Kinds[],
   each: <Kind extends Kinds>(
     map: Kind,
-  ) => Readonly<Record<string, ColumnValue<Kind> | null>> | undefined,
+  ) => Readonly<Record<string, RequestedColumnValue<Kind> | null>> | undefined,
 ) =>
   valuesGiven(maps, each) as {
-    [Kind in Kinds]?: Record<string, ColumnValue<Kind> | null>;
+    [Kind in Kinds]?: Record<string, RequestedColumnValue<Kind> | null>;
   };
 
 export const columnValuesIn = (record: ColumnValues): ColumnValues =>
@@ -266,6 +308,9 @@ export const columnValuesIn = (record: ColumnValues): ColumnValues =>
 
 export const noColumnValues = (): ColumnValues =>
   eachColumnValueMap<ColumnValues>(() => ({}));
+
+export const noRequestedColumnValues = (): RequestedColumnValues =>
+  eachColumnValueMap<RequestedColumnValues>(() => ({}));
 
 const defaultedToNone = <Schemas extends Record<ColumnValueMap, z.ZodRecord>>(
   schemas: Schemas,

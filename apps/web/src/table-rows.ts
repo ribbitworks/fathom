@@ -203,6 +203,17 @@ const durationRules: Rules = {
   },
 };
 
+// Files are searched, sorted and filtered by their names, as text is.
+const namesOf = (value: CellValue) => asChoices(value).join(", ");
+
+const fileRules: Rules = {
+  isEmpty: (value) => asChoices(value).length === 0,
+  words: (_column, value) => namesOf(value),
+  compare: (column, a, b) =>
+    textRules.compare(column, namesOf(a), namesOf(b)),
+  matches: (value, filter) => textRules.matches(namesOf(value), filter),
+};
+
 const rules: Record<Kind, Rules> = {
   text: textRules,
   date: dateRules,
@@ -214,6 +225,7 @@ const rules: Record<Kind, Rules> = {
   note: noteRules,
   flag: flagRules,
   record: choiceRules,
+  files: fileRules,
 };
 
 const rulesFor = (column: TableColumn<never>) => rules[column.kind];

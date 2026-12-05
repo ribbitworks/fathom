@@ -2,7 +2,7 @@
 
 // Tests for what each type of column on People keeps and holds, apart from the database: the
 // settings, tier, values, and live values of choice, web link, note, number, checkbox, text, date
-// and link columns.
+// link and files columns.
 
 import { describe, expect, it } from "vitest";
 import {
@@ -13,6 +13,14 @@ import {
 } from "./data/column-types.ts";
 
 const link = { address: "https://example.test/", text: "Example" };
+const fileRef = (id: string) => ({
+  id,
+  name: "Offer.pdf",
+  type: "pdf",
+  size: 2048,
+});
+const fileA = fileRef("0b4c1f2e-7d1a-4e3b-9c5d-6f7a8b9c0d1e");
+const fileB = fileRef("1c5d2a3f-8e2b-4f4c-8d6e-7a8b9c0d1e2f");
 const listOf = new Map([
   ["c1", "l1"],
   ["c2", "l1"],
@@ -448,6 +456,57 @@ describe("link columns", () => {
   });
 });
 
+describe("files columns", () => {
+  const { files } = columnTypes;
+  const several = { listId: null, multiple: true, linkedTable: null };
+
+  it("keep a visibility of their own, always take several files, and keep no list or table", () => {
+    expect(
+      files.settings({
+        visibility: "personal",
+        listId: "l1",
+        linkedTable: "people",
+        multiple: false,
+      }),
+    ).toEqual({
+      type: "files",
+      listId: null,
+      visibility: "personal",
+      multiple: true,
+      unit: null,
+      calculation: null,
+      linkedTable: null,
+    });
+  });
+
+  it.each([
+    [{ files: [fileA, fileB] }, true],
+    [{ files: Array.from({ length: 10 }, () => fileA) }, true],
+    [{ files: Array.from({ length: 11 }, () => fileA) }, false],
+    [{ files: [] }, false],
+    [{ files: [{ ...fileA, type: "exe" }] }, false],
+    [{ files: [fileA], people: ["p1"] }, false],
+    [[fileA.id], false],
+    [undefined, true],
+    [[], true],
+  ])("hold %j: %s", (value, fits) => {
+    expect(files.fits(several, value, new Map())).toBe(fits);
+  });
+
+  it("count each file, never linked records, and are never counted as linked records", () => {
+    expect(files.count({ files: [fileA, fileB] })).toBe(2);
+    expect(files.count({ people: ["p1"] })).toBe(0);
+    expect(columnTypes.record.count({ files: [fileA] })).toBe(0);
+  });
+
+  it("show their live files beside a draft, or nothing when there are none", () => {
+    const live = noLiveValues();
+    files.showLive(live, "f1", { files: [fileA] });
+    files.showLive(live, "f2", []);
+    expect(live.files).toEqual({ f1: [fileA] });
+  });
+});
+
 describe("Duration columns", () => {
   const { duration } = columnTypes;
 
@@ -527,6 +586,7 @@ describe("the values table's rows", () => {
       { text: "Desk" },
       { date: "2026-03-14" },
       { people: ["p1"] },
+      { files: [fileA, fileB] },
       { amount: 2, unit: "wk" },
       { hours: 12.5 },
     ];
@@ -548,8 +608,9 @@ describe("the values table's rows", () => {
       ["text", held(5, [{ text: "Desk" }])],
       ["date", held(6, [{ date: "2026-03-14" }])],
       ["record", held(7, [{ linkedPersonId: "p1" }])],
-      ["duration", held(8, [{ durationAmount: 2, durationUnit: "wk" }])],
-      ["effort", held(9, [{ number: 12.5 }])],
+      ["files", held(8, [{ fileId: fileA.id }, { fileId: fileB.id }])],
+      ["duration", held(9, [{ durationAmount: 2, durationUnit: "wk" }])],
+      ["effort", held(10, [{ number: 12.5 }])],
       ["calculated_date", holdsNone],
       ["calculated_duration", holdsNone],
     ]);
@@ -571,6 +632,7 @@ describe("live values", () => {
           ["f8", { people: ["p1"] }],
           ["f9", { amount: -1, unit: "mo" }],
           ["f10", { hours: 7.5 }],
+          ["f11", { files: [fileA] }],
         ]),
       ),
     ).toEqual({
@@ -584,6 +646,7 @@ describe("live values", () => {
       linked: { f8: ["p1"] },
       durations: { f9: { amount: -1, unit: "mo" } },
       efforts: { f10: 7.5 },
+      files: { f11: [fileA] },
     });
   });
 });

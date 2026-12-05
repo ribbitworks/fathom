@@ -102,7 +102,7 @@ describe("the values a change to a record asks for", () => {
 describe("checking a record's values as a change makes them", () => {
   const reads = {
     reader: {},
-    editor: { permissions: [] },
+    editor: { permissions: [], user: { id: "editor-1" } },
     columns: [column("band", "choice")],
     known: [{ id: "low", listId: "list-1", retired: true }],
     links: { hidden: { hides: false } },

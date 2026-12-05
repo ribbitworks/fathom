@@ -2,6 +2,7 @@
 
 // Tests for the values a record holds in the columns added to its table.
 
+import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   askedColumnIds,
@@ -11,6 +12,7 @@ import {
   noColumnValues,
   optionalColumnValueMaps,
   requestedColumnValueMapsOf,
+  requestedFilesSchema,
   type SomeColumnValues,
   type SomeRequestedColumnValues,
 } from "./column-values.ts";
@@ -42,6 +44,7 @@ describe("values in added columns", () => {
       texts: {},
       days: {},
       linked: {},
+      files: {},
       durations: {},
       efforts: {},
     });
@@ -71,5 +74,24 @@ describe("values in added columns", () => {
         (map) => asked[map],
       ),
     ).toEqual({ flags: { c5: null } });
+  });
+});
+
+describe("files asked for", () => {
+  it("are named by identifier, each once, with null removing a column's files", () => {
+    const column = randomUUID();
+    const file = randomUUID();
+    expect(requestedFilesSchema.parse({ [column]: [file] })).toEqual({
+      [column]: [file],
+    });
+    expect(requestedFilesSchema.parse({ [column]: null })).toEqual({
+      [column]: null,
+    });
+    expect(
+      requestedFilesSchema.safeParse({ [column]: [file, file] }).success,
+    ).toBe(false);
+    expect(
+      requestedFilesSchema.safeParse({ [column]: ["site-survey.pdf"] }).success,
+    ).toBe(false);
   });
 });

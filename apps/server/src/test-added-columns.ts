@@ -65,6 +65,7 @@ const heldColumns = {
   linkedPersonId: fieldValues.linkedPersonId,
   linkedFeatureId: fieldValues.linkedFeatureId,
   durationAmount: fieldValues.durationAmount,
+  fileId: fieldValues.fileId,
 };
 
 type HeldColumn = keyof typeof heldColumns;
