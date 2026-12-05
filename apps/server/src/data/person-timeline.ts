@@ -446,7 +446,8 @@ async function fillsOf(
 }
 
 // A person's timeline as the reader's role may see it, all read at one moment, and whether it named
-// a planned hire, which the access history records, with the time zone its days are in; refused for a person who doesn't exist.
+// a planned hire or held a planned manager, which the access history records; refused for a person
+// who doesn't exist.
 export async function readPersonTimeline(
   database: Database,
   actor: Actor,
@@ -454,7 +455,7 @@ export async function readPersonTimeline(
 ): Promise<{
   timeline: Timeline;
   includedHiringPlan: boolean;
-  timeZone: string;
+  includedReorganizations: boolean;
 }> {
   return database.transaction(
     async (reader) => {
@@ -488,7 +489,9 @@ export async function readPersonTimeline(
       return {
         timeline: { days: shown },
         includedHiringPlan: fills.length > 0,
-        timeZone,
+        includedReorganizations: [...lines.seen].some((day) =>
+          plansLine({ managerFrom: day, startDate: person.start }, today),
+        ),
       };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },

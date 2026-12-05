@@ -57,13 +57,16 @@ export async function recordEvents(
   }
 }
 
-// Records that a user saw people's Personal details, the hiring plan, or a person's Personal or
-// Confidential file, at most once a day for each user, kind of view and person named, by the day in
-// Fathom's time zone, so what they see often does not bury other entries. Changing the time zone
-// checks PostgreSQL knows it.
+// Records that a user saw people's Personal details, the hiring plan, planned reorganizations, or a
+// person's Personal or Confidential file, at most once a day for each user, kind of view and person
+// named, by the day in Fathom's time zone, so what they see often does not bury other entries.
+// Changing the time zone checks PostgreSQL knows it.
 // The views of private details recorded at most once a day for each reader, and subject if any.
 export type PrivateView =
-  "personal-viewed" | "hiring-plan-viewed" | "file-opened";
+  | "personal-viewed"
+  | "hiring-plan-viewed"
+  | "reorganizations-viewed"
+  | "file-opened";
 
 export async function recordPersonalView(
   database: Pick<Database, "select" | "insert">,

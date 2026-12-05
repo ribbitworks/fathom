@@ -48,7 +48,7 @@ import { changeMemberTeams } from "./feature-team-month-cells.ts";
 import { readTeamMonths } from "./team-months.ts";
 import { recordPersonalView } from "./history.ts";
 import { type ChangeSetId, recordsChangedIn, type Saved } from "./changes.ts";
-import { readTimeZone } from "./settings.ts";
+import { readTimeZone, readToday } from "./settings.ts";
 import {
   readPeopleColumns,
   seenPeople,
@@ -178,6 +178,7 @@ async function teamsViewed(database: Database, actor: Actor, on?: string) {
   await recordViews(database, actor, {
     personal: sawDays || namesFillerAbovePersonal(actor, read.teams),
     hiringPlan: false,
+    reorganizations: false,
   });
   return read;
 }
@@ -187,8 +188,16 @@ export function createFeatureTeamAccess(database: Database): FeatureTeamAccess {
     read: async (actor, on) => teamsViewed(database, actor, on),
     readMonths: async (actor, range) => {
       const read = await readTeamMonths(database, actor, range);
-      // Rows and shaded months follow employment dates, in their classes.
-      await recordViews(database, actor, { personal: true, hiringPlan: false });
+      const thisMonth = (await readToday(database)).slice(0, 7);
+      // Rows and shaded months follow employment dates, in their classes; later months' managers
+      // are planned reorganizations.
+      await recordViews(database, actor, {
+        personal: true,
+        hiringPlan: false,
+        reorganizations:
+          read.people.some(({ managers }) => managers !== undefined) &&
+          read.months.some((month) => month > thisMonth),
+      });
       return read;
     },
     create: async (actor, request) => {
@@ -233,6 +242,7 @@ export function createHireAccess(database: Database): HireAccess {
       await recordViews(database, actor, {
         personal: !hiringPlan && includedPersonal,
         hiringPlan,
+        reorganizations: false,
       });
       return read;
     },
@@ -263,6 +273,7 @@ async function peopleViewed(database: Database, actor: Actor, on?: string) {
   await recordViews(database, actor, {
     personal: read.includedPersonal,
     hiringPlan: read.hiringPlanViewed,
+    reorganizations: read.reorganizationsViewed,
   });
   return read;
 }
@@ -271,9 +282,11 @@ async function peopleViewed(database: Database, actor: Actor, on?: string) {
 async function recordViews(
   database: Database,
   actor: Actor,
-  seen: { personal: boolean; hiringPlan: boolean },
+  seen: { personal: boolean; hiringPlan: boolean; reorganizations: boolean },
 ) {
-  if (!seen.personal && !seen.hiringPlan) return;
+  if (!seen.personal && !seen.hiringPlan && !seen.reorganizations) {
+    return;
+  }
   const timeZone = await readTimeZone(database);
   if (seen.personal) {
     await recordPersonalView(database, actor.user.id, timeZone);
@@ -284,6 +297,14 @@ async function recordViews(
       actor.user.id,
       timeZone,
       "hiring-plan-viewed",
+    );
+  }
+  if (seen.reorganizations) {
+    await recordPersonalView(
+      database,
+      actor.user.id,
+      timeZone,
+      "reorganizations-viewed",
     );
   }
 }
@@ -330,28 +351,29 @@ export function createPeopleAccess(database: Database): PeopleAccess {
     readTimeline: async (actor, personId) => {
       requirePermission(actor, "people:view");
       if (!seesEmployment(actor)) throw new ForbiddenError();
-      const { timeline, includedHiringPlan, timeZone } =
+      const { timeline, includedHiringPlan, includedReorganizations } =
         await readPersonTimeline(database, actor, personId);
-      await recordPersonalView(database, actor.user.id, timeZone);
-      if (includedHiringPlan) {
-        await recordPersonalView(
-          database,
-          actor.user.id,
-          timeZone,
-          "hiring-plan-viewed",
-        );
-      }
+      await recordViews(database, actor, {
+        personal: true,
+        hiringPlan: includedHiringPlan,
+        reorganizations: includedReorganizations,
+      });
       return timeline;
     },
     readOrgChart: async (actor, on) => {
       requirePermission(actor, "people:view");
-      const { includedPersonal, includedHiringPlan, ...chart } = await (on ===
-      undefined
+      const {
+        includedPersonal,
+        includedHiringPlan,
+        includedReorganizations,
+        ...chart
+      } = await (on === undefined
         ? readOrgChart(database, actor)
         : readOrgChartOn(database, actor, on));
       await recordViews(database, actor, {
         personal: includedPersonal,
         hiringPlan: includedHiringPlan,
+        reorganizations: includedReorganizations,
       });
       return chart;
     },

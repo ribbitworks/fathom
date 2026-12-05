@@ -58,6 +58,8 @@ export interface OrgChartRead extends OrgChart {
   // Whether the chart showed anyone hires' drafts, part of the hiring plan, which the access history
   // records as a view of the hiring plan.
   includedHiringPlan: boolean;
+  // Whether the chart showed anyone planned reorganizations: the chart on a later day.
+  includedReorganizations: boolean;
 }
 
 // A person as the chart draws them: their position by its label, and the manager and team name in
@@ -192,15 +194,12 @@ export async function readOrgChartOn(
   actor: Actor,
   day: string,
 ): Promise<OrgChartRead> {
-  requireView(
-    actor,
-    day > (await readToday(database))
-      ? "orgChartFutureDates"
-      : "orgChartOtherDates",
-  );
+  const later = day > (await readToday(database));
+  requireView(actor, later ? "orgChartFutureDates" : "orgChartOtherDates");
   return {
     ...(await readOrgChart(database, actor, { day })),
     includedPersonal: true,
+    includedReorganizations: later && seesField(actor, "futureReorganizations"),
   };
 }
 
@@ -444,6 +443,7 @@ export async function readOrgChart(
               (draft.action === "created" ||
                 personalDetailFields.some((field) => field in draft.fields)),
           ))),
+    includedReorganizations: false,
     includedHiringPlan:
       hireDraftsShown ||
       draftedChart.some(

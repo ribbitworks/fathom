@@ -77,6 +77,8 @@ export interface PeopleRead {
   // Whether what was read included planned hires' details beyond their placeholders, which the
   // access history records apart.
   hiringPlanViewed: boolean;
+  // Whether what was read included planned reorganizations, which the access history records apart.
+  reorganizationsViewed: boolean;
 }
 
 const byName = new Intl.Collator("en", { sensitivity: "base" });
@@ -532,5 +534,13 @@ async function readPeopleIn(
           (seesStates && statesTier !== "general"))) ||
       hiring.includedPersonal,
     hiringPlanViewed: hiring.wholePlan && hiring.hires.length > 0,
+    reorganizationsViewed:
+      on === undefined
+        ? shown.some(
+            ({ comingFrom, draft }) =>
+              comingFrom !== undefined ||
+              typeof draft?.live.comingFrom === "string",
+          )
+        : on > today && seesField(access, "futureReorganizations"),
   };
 }
