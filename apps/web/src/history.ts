@@ -126,6 +126,10 @@ const actionWords: Record<AccessAction, ActionWords> = {
     verb: "exported",
     caution: false,
   },
+  "file-opened": {
+    verb: "opened a Personal or Confidential file of",
+    caution: false,
+  },
 };
 
 // An action recorded by another version of Fathom, which this one does not know, is shown as it was
@@ -152,8 +156,8 @@ export function nameOf(person: {
   return person.email ? `${name} (${person.email})` : name;
 }
 
-// Whom or what an entry names, if anything: an account, a person whose details changed, or the data
-// whose class changed.
+// Whom or what an entry names, if anything: an account, a person whose details changed or file was
+// opened, or the data whose class changed.
 export function subjectName({
   action,
   subject,
@@ -172,7 +176,7 @@ export function subjectName({
   ) {
     return null;
   }
-  if (action === "personal-changed") {
+  if (action === "personal-changed" || action === "file-opened") {
     // Unnamed for readers who may not see people, and for a person deleted since.
     return subject.name ?? "a person";
   }

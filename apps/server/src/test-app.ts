@@ -42,6 +42,7 @@ import { createAccount } from "./data/accounts.ts";
 import { type Auth, createAuth } from "./data/auth.ts";
 import { createDataAccess } from "./data/index.ts";
 import { findStartingRole, giveRole } from "./data/roles.ts";
+import type { LogStream } from "./logging.ts";
 
 // A fictional address for Fathom, and a session secret used only by tests.
 export const publicUrl = "https://fathom.example.test";
@@ -267,6 +268,10 @@ export async function publishingAfter(
 
 export async function startTestApp({
   publishEachChange = true,
+  logStream = { write: () => undefined },
+}: {
+  publishEachChange?: boolean;
+  logStream?: LogStream;
 } = {}): Promise<TestApp> {
   const certificate: TestCertificate = createTestCertificate();
   const database: TestDatabase = await startTestDatabase();
@@ -297,7 +302,7 @@ export async function startTestApp({
     database: connection,
     auth: { publicUrl, secret },
     tls: certificate,
-    logStream: { write: () => undefined },
+    logStream,
     // Many sign-ins from one address; sign-in limits are tested elsewhere.
     limits: { ...productionLimits, requestsPerMinute: 10_000 },
   });

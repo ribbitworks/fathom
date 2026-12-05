@@ -5,7 +5,7 @@
 
 import { type Database, fileParts, files } from "@fathom/db";
 import { fileLimits, type FileType, pieceFitsType } from "@fathom/shared";
-import { and, asc, desc, eq, isNull, sql, sum } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, isNull, sql, sum } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { ConflictError } from "../errors.ts";
 
@@ -19,6 +19,32 @@ export interface NewFile {
 }
 
 export const noRoom = "Fathom has no room for more files";
+
+export const tooManyToday = "Too many files added today";
+
+// What a user uploaded in the last day, by when each upload began, failed ones included.
+async function uploadedToday(database: Database, userId: string) {
+  const totals = await database
+    .select({
+      bytes: sql<number>`coalesce(sum(${files.size}), 0)`.mapWith(Number),
+      files: count(),
+    })
+    .from(files)
+    .where(
+      and(
+        eq(files.uploadedBy, userId),
+        gt(files.uploadedAt, sql`now() - interval '1 day'`),
+      ),
+    );
+  // An aggregate always gives one row.
+  return totals.reduce(
+    (all, row) => ({
+      bytes: all.bytes + row.bytes,
+      files: all.files + row.files,
+    }),
+    { bytes: 0, files: 0 },
+  );
+}
 
 // Newest upload first, then by identifier, the order a cell's files are read and saved in, so a
 // value saved again unchanged compares equal.
@@ -34,8 +60,9 @@ export async function usedFileBytes(database: Database): Promise<number> {
 }
 
 // Starts a file's upload, refused where its declared size would take more room than every file
-// shares. Its row is saved before the room is counted, so uploads at once can't all slip under the
-// limit; two at the very limit may both be refused.
+// shares, or more than its uploader may add in a day. Its row is saved before either is counted, so
+// uploads at once can't all slip under a limit; two at the very limit may both be refused. A refused
+// upload's row goes at once, so it counts toward nothing.
 export async function startFile(
   database: Database,
   file: NewFile,
@@ -43,9 +70,16 @@ export async function startFile(
 ): Promise<string> {
   const id = randomUUID();
   await database.insert(files).values({ ...file, id });
-  if ((await usedFileBytes(database)) > storageBytes) {
+  const today = await uploadedToday(database, file.uploadedBy);
+  const refusal =
+    today.bytes > fileLimits.bytesPerDay || today.files > fileLimits.filesPerDay
+      ? tooManyToday
+      : (await usedFileBytes(database)) > storageBytes
+        ? noRoom
+        : undefined;
+  if (refusal !== undefined) {
     await database.delete(files).where(eq(files.id, id));
-    throw new ConflictError(noRoom);
+    throw new ConflictError(refusal);
   }
   return id;
 }

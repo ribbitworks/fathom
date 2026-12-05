@@ -326,7 +326,9 @@ export {
   columnTablePolicies,
   editsColumnsOf,
   firstLinkedTables,
+  mayUploadTo,
   seesColumnOf,
   seesColumnTable,
   seesLinkedTable,
+  type UploadColumn,
 } from "./column-policies.ts";

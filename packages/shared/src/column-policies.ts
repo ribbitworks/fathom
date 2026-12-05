@@ -4,9 +4,10 @@
 
 import { holdsAny, type Permission, type Tier } from "./access.ts";
 import type { ColumnTable } from "./column-tables.ts";
-import { seesClass } from "./data-classes.ts";
+import { editsClass, seesClass } from "./data-classes.ts";
 import type { ApprovePermission } from "./drafts.ts";
 import { canBeRequired, type FieldType, type LinkedTable } from "./people.ts";
+import { mayEditPrivatePage } from "./private-pages.ts";
 
 // What changing or deciding any table's columns also needs: the sight of people that General lists
 // and columns take, since their values are people's details.
@@ -150,3 +151,29 @@ export const editsColumnsOf = (
   holdsAny(permissions, columnTablePolicies[table].editWith) &&
   seesColumnTable(permissions, table) &&
   permissions.includes(columnSight);
+
+// A Files column a file is uploaded to: on a table, or on a private page, by its maker.
+export type UploadColumn =
+  | { table: ColumnTable; dataClass: Tier }
+  | { pageMaker: string; dataClass: Tier };
+
+// Whether a user may upload a file to a column. On a table: they see the column, may edit the
+// table, and, beyond General, edit the column's class. On a private page, as typing in it needs:
+// they made the page, their role may make pages, and they see the column's class.
+export const mayUploadTo = (
+  uploader: { id: string; permissions: readonly Permission[] },
+  column: UploadColumn,
+): boolean => {
+  const { permissions } = uploader;
+  if ("pageMaker" in column) {
+    return (
+      mayEditPrivatePage(uploader, { userId: column.pageMaker }) &&
+      seesClass(permissions, column.dataClass)
+    );
+  }
+  return (
+    seesColumnOf(permissions, { ...column, linkedTable: null }) &&
+    holdsAny(permissions, columnTablePolicies[column.table].editWith) &&
+    editsClass(permissions, column.dataClass)
+  );
+};

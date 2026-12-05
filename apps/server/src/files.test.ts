@@ -48,6 +48,7 @@ import {
   testPosition,
   unique,
 } from "./test-app.ts";
+import { pdfOf } from "./test-files.ts";
 import { numberAndNote, storedPage } from "./test-private-pages.ts";
 
 let test: TestApp;
@@ -73,12 +74,6 @@ beforeAll(async () => {
 afterAll(async () => {
   await test.close();
 });
-
-const pdfOf = (size: number) => {
-  const bytes = Buffer.alloc(size, "x");
-  bytes.write("%PDF-1.7");
-  return bytes;
-};
 
 function* chunksOf(bytes: Buffer, chunk: number) {
   for (let at = 0; at < bytes.length; at += chunk) {
@@ -325,6 +320,15 @@ describe("cleaning up files", () => {
     await cleanUpFiles(test.connection);
     expect(await isGivenUp(old)).toBe(true);
     expect(await isGivenUp(recent)).toBe(false);
+  });
+
+  it("keeps the row of an upload given up under a day ago, for its uploader's day of uploads", async () => {
+    const id = await fileFrom("61 minutes", false);
+    await cleanUpFiles(test.connection);
+    expect(await rowOf(id)).toMatchObject({
+      deletedAt: expect.any(Date) as unknown,
+    });
+    expect(await piecesOf(id)).toBe(0);
   });
 
   it("keeps a file a live value names", async () => {

@@ -28,7 +28,8 @@ import {
   testPosition,
   unique,
 } from "./test-app.ts";
-import { addedColumnTests, type ColumnKind } from "./test-added-columns.ts";
+import { addedColumnTests } from "./test-added-columns.ts";
+import { filesKind, storedFile } from "./test-files.ts";
 import { firstHalf, quarters } from "./test-releases.ts";
 import {
   numberColumn,
@@ -47,19 +48,6 @@ afterAll(async () => {
   await test.close();
 });
 
-// Only the helpers that make columns and records are used, so the values are never read.
-const attachments: ColumnKind = {
-  type: "files",
-  map: "files",
-  name: "Fictional Attachments",
-  value: null,
-  changed: null,
-  inHistory: null,
-  changedInHistory: null,
-  noneInHistory: null,
-  stored: { column: "fileId", value: null },
-};
-
 const {
   send,
   editor,
@@ -72,32 +60,15 @@ const {
   readHire,
   valuesOf,
   historyFields,
-} = addedColumnTests(() => test, attachments);
+} = addedColumnTests(() => test, filesKind);
 
 const { sent, makePage, undone, read } = privatePageHelpers(() => test);
 
-// A file stored whole by the user given for the column given, as an upload leaves it, or
-// unfinished, or given up.
-async function uploaded(
+const uploaded = (
   by: string,
   fieldId: string,
-  state: "complete" | "unfinished" | "given up" = "complete",
-): Promise<FileRef> {
-  const file = {
-    id: randomUUID(),
-    name: `${unique("Fictional Survey")}.pdf`,
-    type: "pdf" as const,
-    size: 1024,
-  };
-  await test.connection.insert(files).values({
-    ...file,
-    fieldId,
-    uploadedBy: by,
-    complete: state !== "unfinished",
-  });
-  if (state === "given up") await giveUpFile(test.connection, file.id);
-  return file;
-}
+  state?: "complete" | "unfinished" | "given up",
+) => storedFile(test.connection, by, fieldId, state);
 
 const heldFiles = async (fieldId: string) =>
   (

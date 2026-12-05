@@ -63,6 +63,7 @@ On Windows Server, run Fathom in a Linux virtual machine instead, and secure it 
 ## What Leaves Fathom
 
 - **Exports:** A file exported from Fathom leaves its protection. The browser has an export of Personal or Confidential data recorded, with who exported it and which columns (for a private page, only how many), but a changed browser or a script can skip that.
+- **Files:** A file downloaded from a Files column leaves Fathom's protection too. Fathom doesn't scan uploads for malware, so treat a downloaded file as you would one sent by email, and keep your computers' malware protection up to date.
 - **Logs:** Fathom's logs hold each request's network address. Keep them only as long as needed: Docker keeps about 100 MB for each container unless [set otherwise](installing-fathom.md#stopping-and-updating), and anything that copies them elsewhere keeps them longer.
   - **Fewer addresses:** setting `FATHOM_LOG_LEVEL` to `warn` keeps addresses out of the logs, but leaves no record of requests to investigate.
   - **Sending logs elsewhere:** Fathom's Compose file has Docker write each container's logs to files on the host, whatever the host's own default. To send them elsewhere, such as to the system journal, add a Compose override file that sets each service's `logging`.

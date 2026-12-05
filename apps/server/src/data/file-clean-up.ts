@@ -10,6 +10,7 @@ import {
   exists,
   inArray,
   isNotNull,
+  lt,
   notExists,
   or,
   sql,
@@ -50,13 +51,14 @@ export async function cleanUpFiles(database: Database): Promise<number> {
 }
 
 // Deletes the pieces of every file given up, one file at a time so no draft waits for it, and its
-// row once no value refers to it. A row a filled planned hire still names, with no pieces left, is
-// passed over.
+// row once no value refers to it and it is a day old, as its uploader's day of uploads counts it
+// till then. A row a filled planned hire still names, with no pieces left, is passed over.
 async function deleteGivenUp(database: Database) {
   const valueNames = database
     .select({ id: fieldValues.id })
     .from(fieldValues)
     .where(eq(fieldValues.fileId, files.id));
+  const dayOld = lt(files.uploadedAt, sql`now() - interval '1 day'`);
   const givenUp = await database
     .select({ id: files.id })
     .from(files)
@@ -70,7 +72,7 @@ async function deleteGivenUp(database: Database) {
               .from(fileParts)
               .where(eq(fileParts.fileId, files.id)),
           ),
-          notExists(valueNames),
+          and(notExists(valueNames), dayOld),
         ),
       ),
     );
@@ -81,6 +83,7 @@ async function deleteGivenUp(database: Database) {
       .where(
         and(
           eq(files.id, id),
+          dayOld,
           notExists(
             database
               .select({ id: fieldValues.id })

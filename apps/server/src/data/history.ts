@@ -17,7 +17,7 @@ import {
   type HistoryEntry,
   historyDetailsSchema,
 } from "@fathom/shared";
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, isNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 // The most recent entries the History page shows.
@@ -57,14 +57,20 @@ export async function recordEvents(
   }
 }
 
-// Records that a user saw people's Personal details, or the hiring plan, at most once a day for
-// each user and kind of view, by the day in Fathom's time zone, so what they see often does not bury
-// other entries. Changing the time zone checks PostgreSQL knows it.
+// Records that a user saw people's Personal details, the hiring plan, or a person's Personal or
+// Confidential file, at most once a day for each user, kind of view and person named, by the day in
+// Fathom's time zone, so what they see often does not bury other entries. Changing the time zone
+// checks PostgreSQL knows it.
+// The views of private details recorded at most once a day for each reader, and subject if any.
+export type PrivateView =
+  "personal-viewed" | "hiring-plan-viewed" | "file-opened";
+
 export async function recordPersonalView(
   database: Pick<Database, "select" | "insert">,
   actorId: string,
   timeZone: string,
-  action: "personal-viewed" | "hiring-plan-viewed" = "personal-viewed",
+  action: PrivateView = "personal-viewed",
+  subjectId: string | null = null,
 ): Promise<void> {
   const startOfToday = sql`(now() AT TIME ZONE ${timeZone})::date::timestamp AT TIME ZONE ${timeZone}`;
   const today = await database
@@ -74,12 +80,15 @@ export async function recordPersonalView(
       and(
         eq(accessHistory.actorId, actorId),
         eq(accessHistory.action, action),
+        subjectId === null
+          ? isNull(accessHistory.subjectId)
+          : eq(accessHistory.subjectId, subjectId),
         gte(accessHistory.occurredAt, startOfToday),
       ),
     )
     .limit(1);
   if (today.length > 0) return;
-  await recordEvent(database, { actorId, action, subjectId: null });
+  await recordEvent(database, { actorId, action, subjectId });
 }
 
 // Details as stored, read leniently: entries can never be changed, so details another version of
@@ -90,8 +99,8 @@ const storedDetailsSchema = historyDetailsSchema.catch({});
 const knownDetails = (details: unknown): HistoryDetails =>
   storedDetailsSchema.parse(details);
 
-// People whose Personal details changed are named only to readers who may see people; others see
-// that a change happened, and who made it, but not whose details changed.
+// People whose Personal details changed, or whose file was opened, are named only to readers who may
+// see people; others see that it happened, and who did it, but not whose details they were.
 export async function readHistory(
   database: Database,
   namesPeople: boolean,
@@ -109,7 +118,7 @@ export async function readHistory(
       actorEmail: actors.email,
       subjectId: accessHistory.subjectId,
       subjectEmail: subjects.email,
-      // A subject is an account or, for changes to Personal details, a person.
+      // A subject is an account or, for changes to Personal details and files opened, a person.
       subjectName: namesPeople
         ? sql<
             string | null

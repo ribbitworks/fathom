@@ -2,18 +2,11 @@
 
 // The file-space command, for whoever runs Fathom: what uses the room for files, in amounts only.
 
-import {
-  bytesInMegabyte,
-  columnTablePolicies,
-  columnTables,
-} from "@fathom/shared";
+import { columnTablePolicies, columnTables, inMegabytes } from "@fathom/shared";
 import { pathToFileURL } from "node:url";
 import { loadFileStorageBytes } from "./config.ts";
 import { runDatabaseCommand } from "./database-command.ts";
 import { type FileSpace, readFileSpace } from "./data/file-space.ts";
-
-const megabytes = (bytes: number) =>
-  `${String(Math.round(bytes / bytesInMegabyte))} MB`;
 
 const tableName = (table: string | null): string => {
   if (table === "private") return "Private pages";
@@ -29,15 +22,15 @@ export function fileSpaceLines(
   storageBytes: number,
 ): string[] {
   return [
-    `Files use ${megabytes(usedBytes)} of ${megabytes(storageBytes)}, leaving ${megabytes(Math.max(storageBytes - usedBytes, 0))}.`,
+    `Files use ${inMegabytes(usedBytes)} of ${inMegabytes(storageBytes)}, leaving ${inMegabytes(Math.max(storageBytes - usedBytes, 0))}.`,
     "",
     "By table:",
     ...byTable.map(
-      ({ table, bytes }) => `  ${tableName(table)}: ${megabytes(bytes)}`,
+      ({ table, bytes }) => `  ${tableName(table)}: ${inMegabytes(bytes)}`,
     ),
     "",
     "By person, leaving out private pages:",
-    ...byPerson.map(({ name, bytes }) => `  ${name}: ${megabytes(bytes)}`),
+    ...byPerson.map(({ name, bytes }) => `  ${name}: ${inMegabytes(bytes)}`),
   ];
 }
 
