@@ -24,6 +24,7 @@ import type { Credited, DraftField } from "./draft-details.tsx";
 import type { DecidedBy, DraftSelection } from "./drafts.ts";
 import type { HeldDetail } from "./exports.ts";
 import type { RowTicks } from "./row-ticks.tsx";
+import type { Saving } from "./saving.ts";
 import type { SidePanel } from "./side-panel.tsx";
 import type { DraftedPart } from "./status-mark.tsx";
 import type { DraftLike } from "./draft-marks.ts";
@@ -81,7 +82,7 @@ export interface RecordActions<Rec extends GridRecord, Change, Request> {
     onFailed: () => void,
     onRefused?: (refusal: Refusal) => boolean,
   ) => void;
-  update: (record: Rec, change: Change) => void;
+  update: (record: Rec, change: Change, saving?: Saving) => void;
   // Asks to approve or reject the drafts chosen, of records or columns.
   // Approving all those waiting skips the drafts another approver must approve.
   decide: (asking: Asking, selection: DraftSelection, all?: boolean) => void;

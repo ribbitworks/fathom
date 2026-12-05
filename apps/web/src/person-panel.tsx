@@ -78,6 +78,7 @@ import { TimelinePreview } from "./person-timeline.tsx";
 import { today } from "./today.ts";
 import { changesFromDay, livePeople, peopleAsShown } from "./people-live.ts";
 import { recordProblem } from "./people-requests.ts";
+import type { Saving } from "./saving.ts";
 
 export { personPanelId };
 const titleId = "person-panel-title";
@@ -137,7 +138,8 @@ export function PersonPanel({
   onFollow: (employeeId: string) => void;
   onClose: () => void;
   // Saves a change to the record, for those who may change people.
-  onChange?: ((person: Person, change: RowChange) => void) | undefined;
+  onChange?:
+    ((person: Person, change: RowChange, saving?: Saving) => void) | undefined;
   // Opens a note, which the page holds, since a note is written in a panel of its own.
   notes: NoteOpening;
   // For a planned hire, what filling it adds: an action under its heading, or a form in place of its
@@ -359,6 +361,7 @@ export function PersonPanel({
     id: person.id,
     kind,
     name: nameOf(person),
+    files: { kind: isHire(person) ? "hire" : "person", savesAtOnce: false },
     values: valuesOf(person),
     save:
       onChange === undefined ||
@@ -367,8 +370,8 @@ export function PersonPanel({
       (isHire(person) && !canEditHires) ||
       sent === undefined
         ? undefined
-        : (change) => {
-            onChange(person, sent(change));
+        : (change, _column, _value, saving) => {
+            onChange(person, sent(change), saving);
           },
     others: () => asShown.filter(({ id }) => id !== person.id).map(valuesOf),
     recordProblem,

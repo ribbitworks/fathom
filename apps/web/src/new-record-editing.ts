@@ -3,6 +3,7 @@
 // Entering the values of a record being added, or changed in a dialog, in fields made from its table's
 // columns, each number in the unit chosen for it.
 
+import type { FilesPlace } from "./files-field.tsx";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
 import {
   type FormValues,
@@ -34,6 +35,7 @@ export function useNewRecordEditing<Rec extends GridRecord, Change>({
   units,
   onUnits,
   onValue,
+  files,
 }: {
   // What a note's panel calls the record.
   name?: string;
@@ -47,6 +49,8 @@ export function useNewRecordEditing<Rec extends GridRecord, Change>({
   units: FormUnits;
   onUnits: (units: FormUnits) => void;
   onValue: (key: string, value: CellValue) => void;
+  // Where a saved record being changed in the form keeps its files.
+  files?: FilesPlace | undefined;
 }) {
   const { inUnits, onUnit } = unitEntry(units, onUnits);
   const inTheirUnits = offered.map((column) => inUnits(column));
@@ -69,6 +73,7 @@ export function useNewRecordEditing<Rec extends GridRecord, Change>({
       onValue(column.key, value);
     },
     onUnit,
+    ...(files === undefined ? {} : { files }),
   });
   return { ...fields, ...entry, inTheirUnits, editing };
 }

@@ -142,6 +142,10 @@ function MilestoneForm({
     },
     record: milestone,
     notesOn: "the Milestones tab",
+    files:
+      milestone === undefined
+        ? undefined
+        : { kind: "milestone", recordId: milestone.id, savesAtOnce: false },
   });
   const changed =
     added.changed || JSON.stringify(values) !== JSON.stringify(opening);
@@ -160,7 +164,10 @@ function MilestoneForm({
     onSettled: () => {
       onBusy(false);
     },
-    onSuccess: onSaved,
+    onSuccess: (changeSetId) => {
+      // A removed file can't be brought back.
+      onSaved(added.removesFiles ? null : changeSetId);
+    },
   });
   const problems = newRecordProblems(
     ownFields,

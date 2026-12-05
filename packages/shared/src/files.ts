@@ -247,5 +247,8 @@ export function checkedUpload(
   return { name, type, size };
 }
 
+export const tooManyFiles = (called: string) =>
+  `${called} takes up to ${String(fileLimits.perCell)} files`;
+
 export const notTakenType = (called: string, name: string) =>
   `Choose an image, PDF or document for ${called}, not ${name}`;

@@ -245,6 +245,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **A tip for words cut short:** `useCutTip` in `cut-tip.ts`, giving the whole of words cut short on one line, such as the top bar's account name and development label.
 - **Resizing by an edge:** `ResizeEdge` in `resize-edge.tsx`, for side panels and table columns, with a table's column widths in `useColumnWidths` in `column-widths.ts`.
 - **A text field with an × to empty it:** `ClearableInput` in `clearable-input.tsx`.
+- **A record's files:** `FilesField` in `files-field.tsx`, in a details panel, a New form or a dialog changing a saved record, given where the record keeps its files as a `FilesPlace`; a file read from the server is saved by the browser through `saveBlob` in `downloads.ts`, as exports are.
 - **Choosing from a list:** `ChoicePicker` in `choice-picker.tsx`, with its New option given by a column's `adds`, and the plan's New form it opens, stacked under the picker's panel, from `useAddFromPanel` in `add-from-panel.tsx`.
 - **Typing a list's choices:** `ChoiceEntryRow` in `choice-entry-row.tsx`, the empty row starting with + where a choice is typed or several pasted, with `useChoiceEntry` in `choice-entry.ts` and the refusals in `choice-rules.ts`, on a list's panel and in a column's dialog for a new list, through `NewListChoices` in `new-list-choices.tsx`.
 - **Adding another kind of record from a record's details:** the same stacked New form, from `useAddFromPanel`'s `addActivity`, wired to Add activity by `addingActivity` in `activity-list.tsx`.

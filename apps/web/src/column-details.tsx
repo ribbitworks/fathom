@@ -5,6 +5,7 @@
 import { Button, Group, Stack, Text } from "@mantine/core";
 import { Fragment, type ReactNode } from "react";
 import { addedColumnsTitle } from "./added-columns.ts";
+import type { FilesPlace } from "./files-field.tsx";
 import { focusSoon } from "./focus.ts";
 import { heldBack } from "./grid-drafts.ts";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
@@ -31,6 +32,7 @@ import {
   noOthers,
   noRecordProblem,
 } from "./record-table.ts";
+import type { Saving } from "./saving.ts";
 import { useDraftView } from "./status-mark.tsx";
 import type { CellValue, View } from "./table-view.ts";
 
@@ -60,6 +62,7 @@ export function ColumnDetails<Change>({
   ownRows,
   after = {},
   notes,
+  files,
 }: {
   columns: readonly Column<never, Change>[];
   units: Pick<View, "units" | "places">;
@@ -68,7 +71,7 @@ export function ColumnDetails<Change>({
   ownDraft: GridRecord["draft"];
   canEdit: boolean;
   linkedPageOf?: LinkedPageOf | undefined;
-  onChange: (change: Change) => void;
+  onChange: (change: Change, saving?: Saving) => void;
   // The parts its details are shown in, any column none names in a last part of its own.
   sections: readonly ColumnGroup[];
   // Rows of its own worked out from elsewhere, such as a project's dates, after its last own part's.
@@ -77,6 +80,8 @@ export function ColumnDetails<Change>({
   after?: Readonly<Record<string, ReactNode>> | undefined;
   // Opens a note, which the page holds, since a note is written in a panel of its own.
   notes: NoteOpening;
+  // Where the record's files are kept.
+  files: FilesPlace;
 }) {
   const { closeStale, editingOf } = useRecordEditing<
     never,
@@ -100,13 +105,14 @@ export function ColumnDetails<Change>({
     values,
     save:
       canEdit && !heldBack(record)
-        ? (change) => {
-            onChange(change);
+        ? (change, _column, _value, saving) => {
+            onChange(change, saving);
           }
         : undefined,
     others: noOthers,
     recordProblem: noRecordProblem,
     onUnit: editUnits.onUnit,
+    files,
   };
   closeStale(context);
   const editing = editingOf(context);

@@ -18,6 +18,7 @@ import {
 } from "@fathom/shared";
 import { useState } from "react";
 import { lengthDays } from "./duration-cells.ts";
+import { fileNamesIn } from "./file-values.ts";
 import { decimal } from "./numbers.ts";
 import { formatDayOrMonth, formatMonth } from "./day-formats.ts";
 import {
@@ -204,7 +205,7 @@ const durationRules: Rules = {
 };
 
 // Files are searched, sorted and filtered by their names, as text is.
-const namesOf = (value: CellValue) => asChoices(value).join(", ");
+const namesOf = (value: CellValue) => fileNamesIn(value).join(", ");
 
 const fileRules: Rules = {
   isEmpty: (value) => asChoices(value).length === 0,

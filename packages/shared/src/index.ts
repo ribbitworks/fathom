@@ -413,6 +413,7 @@ export {
   inMegabytes,
   isFileRecordKind,
   notTakenType,
+  tooManyFiles,
   pieceFitsType,
   signatureBytes,
   startsAsType,

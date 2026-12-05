@@ -2,6 +2,11 @@
 
 // Requests to Fathom's API, and how failed ones are handled.
 
+import {
+  type FileRecordKind,
+  type FileRef,
+  fileRefSchema,
+} from "@fathom/shared";
 import { keepPreviousData, queryOptions } from "@tanstack/react-query";
 import { z } from "zod";
 
@@ -150,6 +155,44 @@ export async function sendDeleteFor<Schema extends z.ZodType>(
   schema: Schema,
 ): Promise<z.infer<Schema>> {
   return schema.parse(await (await remove(path)).json());
+}
+
+// Uploads a file to a column, returning it as a value names it; nobody can open it until a save
+// names it.
+export async function sendFile(columnId: string, file: File): Promise<FileRef> {
+  const response = await fetch(`/api/files/${encodeURIComponent(columnId)}`, {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/octet-stream",
+      "x-file-name": encodeURIComponent(file.name),
+    },
+    body: file,
+  });
+  if (!response.ok) throw await failure(response);
+  return fileRefSchema.parse(await response.json());
+}
+
+// The place of a file on a record: the record's kind as the download names it, its own ID, the
+// column and the file.
+export interface FilePlace {
+  kind: FileRecordKind;
+  recordId: string;
+  columnId: string;
+  fileId: string;
+}
+
+// Where a file shown on a record is downloaded from.
+export const fileAddress = ({ kind, recordId, columnId, fileId }: FilePlace) =>
+  ["/api/files", kind, recordId, columnId, fileId]
+    .map((part, index) => (index === 0 ? part : encodeURIComponent(part)))
+    .join("/");
+
+// Reads a file shown on a record.
+export async function getFile(place: FilePlace): Promise<Blob> {
+  const response = await fetch(fileAddress(place));
+  if (!response.ok) throw await failure(response);
+  return response.blob();
 }
 
 export const forbidden = 403;

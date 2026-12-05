@@ -256,8 +256,8 @@ export function PrivatePageScreen({
           });
         },
       }),
-      onChange: (change) => {
-        actions.update(openedRow, change);
+      onChange: (change, saving) => {
+        actions.update(openedRow, change, saving);
       },
       onClose: closeRow,
       notes,
