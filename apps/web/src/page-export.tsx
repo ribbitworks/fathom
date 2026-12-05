@@ -2,7 +2,7 @@
 
 // The Export icon in a page's header, offered by a table on the page.
 
-import { ActionIcon, Menu, Tooltip, VisuallyHidden } from "@mantine/core";
+import { ActionIcon, Menu, Tooltip } from "@mantine/core";
 import {
   createContext,
   type ReactNode,
@@ -16,7 +16,7 @@ import {
 import { AppMenu } from "./app-menu.tsx";
 import { type ExportFormat, exportFormats, formatLabel } from "./exports.ts";
 import { Icon } from "./icons.tsx";
-import { type ReasonLineProps, useTurnedOff } from "./turned-off.tsx";
+import { HiddenReasonLine, useTurnedOff } from "./turned-off.tsx";
 
 type Exporter = (format: ExportFormat) => void;
 
@@ -97,17 +97,13 @@ export function useOfferedExport(
 }
 
 // Its tip shows the reason, so the line is for screen readers alone.
-const HiddenReason = ({ id, children }: ReasonLineProps) => (
-  <VisuallyHidden id={id}>{children}</VisuallyHidden>
-);
-
 // The Export icon in a page's header, shown while a table on the page offers its export, and turned
 // off while the table shows no rows.
 export function PageExportMenu() {
   const { offered, empty, exportAs } = useContext(PageExportContext);
   const turnedOff = useTurnedOff(
     empty ? nothingToExport : undefined,
-    HiddenReason,
+    HiddenReasonLine,
   );
   if (!offered) return null;
   const icon = (

@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Fathom: Domain Model
@@ -388,6 +388,7 @@ erDiagram
   - **Recorded:** every change is recorded in the change history with each field's class, a row's values each with its column's class.
   - **History and Undo:** the change history shows these changes to the page's maker alone, while their role may make private pages, removals included, and only the maker undoes them.
 - **Its views:** each page has saved views and a last view of its own, kept under its identifier, for its maker alone and never shared. Removing the page leaves them, unreachable, so undoing the removal brings them back.
+- **Caps:** a maker has at most 50 pages, and a page at most 100 columns and 5,000 rows, as `privatePageCaps` in `packages/shared/src/private-pages.ts` sets. The server refuses any change that would pass one, making, adding or undoing a removal, by `refusePastCaps` in `apps/server/src/data/private-page-caps.ts`.
 - **Order:** a maker's pages keep the order they move them into, a new one going last; a page's rows keep the order they were added in.
 
 ## Change and History Entities

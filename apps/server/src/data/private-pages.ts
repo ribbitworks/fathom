@@ -6,6 +6,7 @@
 import { type Database, privatePages } from "@fathom/db";
 import {
   makesPrivatePages,
+  pageNameField,
   type PrivatePage,
   type PrivatePageRequest,
 } from "@fathom/shared";
@@ -21,6 +22,7 @@ import {
 import { deletePageColumnOrder, readPageColumnOrder } from "./column-order.ts";
 import { addColumns, columnsAsked, columnsRemoved } from "./private-columns.ts";
 import { makeRandomKey } from "./private-keys.ts";
+import { refusePastCaps } from "./private-page-caps.ts";
 import {
   changingPage,
   lockPageOrder,
@@ -33,7 +35,10 @@ import { answeredPage, pageRows } from "./private-page-reads.ts";
 import { rowsRemoved } from "./private-rows.ts";
 import { type FieldRow, readPageColumns } from "./values.ts";
 
-const duplicatePage = "Another page has that name";
+const duplicatePage = {
+  message: "Another page has that name",
+  field: pageNameField,
+};
 
 // Makes a page after the maker's others, with its columns, the first naming each row.
 export async function makePage(
@@ -60,6 +65,7 @@ export async function makePage(
         firstFieldId: (columns[0] as FieldRow).id,
       };
       await transaction.insert(privatePages).values(page);
+      await refusePastCaps(transaction, actor, { pages: true });
       await makeRandomKey(transaction, "page", id);
       const changeSetId = await recordChanges(transaction, actor, [
         ...pageChanges(id, "created", undefined, page),

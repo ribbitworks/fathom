@@ -11,6 +11,7 @@ import {
   linkedTableSchema,
   type Permission,
   personLengths,
+  pageNameField,
   privatePageLengths,
   rowNamingTypes,
   sameName,
@@ -248,7 +249,9 @@ function NewPageSteps({
     },
   });
   const refusedAsTaken = (error: Error | null) =>
-    error instanceof ApiError && error.status === conflict;
+    error instanceof ApiError &&
+    error.status === conflict &&
+    error.field === pageNameField;
   const nameRefusal = pageNameProblem(
     name,
     pages,

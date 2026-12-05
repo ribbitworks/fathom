@@ -48,6 +48,21 @@
   box-shadow: inset 3px 0 0 var(--fathom-sidebar-accent);
 }
 
+.link:disabled {
+  background: none;
+  color: var(--fathom-sidebar-text);
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Under New page, starting where its words do, past its icon and the gap after it, dimmed as the
+   turned-off item is, on the sidebar's own colours in light and dark alike. */
+.sidebarReason {
+  padding: 0 10px 4px 36px;
+  color: var(--fathom-sidebar-text);
+  opacity: 0.5;
+}
+
 .link:focus-visible {
   outline: 2px solid var(--fathom-sidebar-accent);
   outline-offset: 1px;

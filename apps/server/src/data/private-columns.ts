@@ -30,6 +30,7 @@ import { readPageColumnOrder, writePageColumnOrder } from "./column-order.ts";
 import { columnRow, duplicateField, noField } from "./column-state.ts";
 import { seesLinksTo } from "./column-types.ts";
 import { checkLiveLists, checkValuesFit } from "./fields.ts";
+import { refusePastCaps } from "./private-page-caps.ts";
 import { changingPage } from "./private-page-changes.ts";
 import {
   type PageRow,
@@ -141,6 +142,7 @@ export async function addColumns(
     (await readPageColumns(transaction, pageId)).map(({ id }) => id),
   );
   await transaction.insert(fields).values([...rows]);
+  await refusePastCaps(transaction, actor, { columnsOn: [pageId] });
   const added = await checkedColumns(
     transaction,
     actor,

@@ -151,14 +151,17 @@ export function savedAtSameMoment(error: unknown): boolean {
 
 // Runs a change, answering a name already taken plainly.
 export async function refusingDuplicates<Result>(
-  message: string,
+  // The refusal, with the field it names where the page shows it under one.
+  refusal: string | { message: string; field: string },
   change: () => Promise<Result>,
 ): Promise<Result> {
   try {
     return await change();
   } catch (error) {
     if (hasDatabaseCode(error, databaseCodes.uniqueViolation)) {
-      throw new ConflictError(message);
+      throw typeof refusal === "string"
+        ? new ConflictError(refusal)
+        : new ConflictError(refusal.message, refusal.field);
     }
     throw error;
   }

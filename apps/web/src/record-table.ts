@@ -356,6 +356,9 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   // The drafts renaming records the table's values name, such as a feature's release, by the
   // identifier a value holds, which mark those values as a renamed choice's does.
   renamings?: ReadonlyMap<string, Renaming> | undefined;
+  // The most records the table holds, and the refusal of new rows past it, naming how many more fit,
+  // for a table with a cap, such as a private page's rows.
+  recordsAtMost?: { most: number; refusal: (fit: number) => string };
   // What assistive technology calls a new row of a kind, such as "New person".
   newRowLabel: (kind: string) => string;
   // What removing a record is called in its menu, such as "Remove person".

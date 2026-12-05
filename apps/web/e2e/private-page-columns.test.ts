@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of a private page's columns: New column's refusals, with focus where they are, a column
-// added, undone and filled in, and a column changed and removed from its menu.
+// added, undone and filled in, a column changed and removed from its menu, and New column turned
+// off on a page of the most columns.
 
+import {
+  mostColumnsAtOnce,
+  privatePageCaps,
+  tooManyColumns,
+} from "@fathom/shared";
 import { signedInAs } from "./test-accounts.ts";
 import { expect, test } from "./test-fixtures.ts";
 import { openNewPage, removedAfterEach } from "./test-private-pages.ts";
+import { send } from "./test-requests.ts";
 
 test.use({ storageState: signedInAs("featureLead") });
 
@@ -149,4 +156,39 @@ test("renames a column from its menu, and asks before removing it from the dialo
   await edit("Name");
   await expect(dialog.getByRole("button", { name: "Save" })).toBeVisible();
   await expect(remove).toBeHidden();
+});
+
+test("turns off New column on a page of the most columns, saying why", async ({
+  page,
+}) => {
+  // Given a page of as many columns as a page holds, made through the API
+  const columns = Array.from({ length: mostColumnsAtOnce }, (_, index) => ({
+    name: `Column ${String(index + 1)}`,
+    type: "text" as const,
+  }));
+  const { id } = await openNewPage(page, made, pageName(), columns);
+  for (
+    let added = mostColumnsAtOnce;
+    added < privatePageCaps.columns;
+    added++
+  ) {
+    const answer = await send(
+      page,
+      "POST",
+      `/api/private-pages/${id}/columns`,
+      {
+        name: `Column ${String(added + 1)}`,
+        type: "text",
+        visibility: "general",
+      },
+    );
+    expect(answer.ok, JSON.stringify(answer.body)).toBe(true);
+  }
+
+  // When the page is read again
+  await page.reload();
+
+  // Then New column is turned off, with the reason above the table
+  await expect(page.getByRole("button", { name: "New column" })).toBeDisabled();
+  await expect(page.getByText(tooManyColumns)).toBeVisible();
 });

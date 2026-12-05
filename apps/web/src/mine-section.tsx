@@ -7,9 +7,12 @@ import {
   type ListedPrivatePage,
   pageNeeds,
   type Permission,
+  privatePageCaps,
   reaches,
+  roomLeft,
+  tooManyPages,
 } from "@fathom/shared";
-import { UnstyledButton, VisuallyHidden } from "@mantine/core";
+import { Text, UnstyledButton, VisuallyHidden } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -20,8 +23,20 @@ import { NewPageDialog } from "./new-page-dialog.tsx";
 import { privatePagesQuery } from "./private-pages.ts";
 import { RailTip, SidebarGroup } from "./sidebar-group.tsx";
 import { PrivateRing } from "./status-mark.tsx";
+import {
+  HiddenReasonLine,
+  type ReasonLineProps,
+  useTurnedOff,
+} from "./turned-off.tsx";
 
 export const mineLabel = "Mine";
+
+// The line under New page saying why it's turned off, starting where its words do.
+const SidebarReasonLine = ({ id, children }: ReasonLineProps) => (
+  <Text id={id} size="xs" className={classes.sidebarReason}>
+    {children}
+  </Text>
+);
 
 const minePrefix = "/mine/";
 
@@ -83,21 +98,30 @@ export function MineSection({
   const listed = pages.data ?? [];
   const [making, { open, close }] = useDisclosure(false);
   const label = "New page";
+  const reason =
+    roomLeft(privatePageCaps.pages, listed.length) === 0
+      ? tooManyPages
+      : undefined;
+  const { control, line } = useTurnedOff(
+    reason,
+    rail ? HiddenReasonLine : SidebarReasonLine,
+  );
+  const button = (
+    <UnstyledButton className={classes.link} onClick={open} {...control}>
+      <Icon name="plus" />
+      {rail ? <VisuallyHidden>{label}</VisuallyHidden> : <span>{label}</span>}
+    </UnstyledButton>
+  );
   return (
     <SidebarGroup label={mineLabel} rail={rail}>
       {listed.map((page) => (
         <PageItem key={page.id} page={page} rail={rail} />
       ))}
-      <RailTip rail={rail} label={label}>
-        <UnstyledButton className={classes.link} onClick={open}>
-          <Icon name="plus" />
-          {rail ? (
-            <VisuallyHidden>{label}</VisuallyHidden>
-          ) : (
-            <span>{label}</span>
-          )}
-        </UnstyledButton>
+      <RailTip rail={rail} label={reason ?? label}>
+        {/* A turned-off control takes no pointer, so its tip shows from around it. */}
+        {reason === undefined ? button : <div>{button}</div>}
       </RailTip>
+      {line}
       <NewPageDialog
         opened={making}
         pages={listed}

@@ -10,7 +10,13 @@ import {
   mostColumnsAtOnce,
   privateColumnRequestSchema,
   privatePageLengths,
+  pastPrivatePageCaps,
+  privatePageCaps,
   privatePageRequestSchema,
+  roomLeft,
+  tooManyColumns,
+  tooManyPages,
+  tooManyRows,
 } from "./private-pages.ts";
 
 const messages = (result: { error?: { issues: { message: string }[] } }) =>
@@ -185,5 +191,58 @@ describe("privatePageRequestSchema", () => {
         }),
       ),
     ).toEqual(["Give each column its own name"]);
+  });
+});
+
+describe("privatePageCaps", () => {
+  it("caps a person's pages, and a page's columns and rows", () => {
+    expect(privatePageCaps).toEqual({ pages: 50, columns: 100, rows: 5000 });
+  });
+
+  it("lets a page made at once hold no more columns than a page may", () => {
+    expect(mostColumnsAtOnce).toBeLessThanOrEqual(privatePageCaps.columns);
+  });
+
+  it("names each cap in its refusal", () => {
+    expect(tooManyPages).toBe("Each person can have at most 50 private pages.");
+    expect(tooManyColumns).toBe("A page holds at most 100 columns.");
+  });
+
+  it.each([
+    [0, "A page holds at most 5,000 rows."],
+    [1, "A page holds at most 5,000 rows, so 1 more fits."],
+    [3, "A page holds at most 5,000 rows, so 3 more fit."],
+    [1200, "A page holds at most 5,000 rows, so 1,200 more fit."],
+  ])("names the rows that fit when %i more do", (fit, words) => {
+    expect(tooManyRows(fit)).toBe(words);
+  });
+});
+
+describe("pastPrivatePageCaps", () => {
+  const atCaps = { pages: 50, columns: 100, rows: 5000 };
+  it.each([
+    ["nothing at the caps", atCaps, undefined],
+    ["nothing below them", { pages: 0, columns: 1, rows: 0 }, undefined],
+    ["nothing not counted", {}, undefined],
+    ["one page too many", { ...atCaps, pages: 51 }, tooManyPages],
+    ["one column too many", { ...atCaps, columns: 101 }, tooManyColumns],
+    ["one row too many", { ...atCaps, rows: 5001 }, tooManyRows(0)],
+    [
+      "pages before columns and rows",
+      { pages: 51, columns: 101, rows: 5001 },
+      tooManyPages,
+    ],
+  ])("names %s", (_, counts, refusal) => {
+    expect(pastPrivatePageCaps(counts)).toBe(refusal);
+  });
+});
+
+describe("roomLeft", () => {
+  it.each([
+    [100, 98, 2],
+    [100, 100, 0],
+    [100, 101, 0],
+  ])("leaves room under %i with %i held for %i", (most, held, room) => {
+    expect(roomLeft(most, held)).toBe(room);
   });
 });
