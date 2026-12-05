@@ -123,6 +123,19 @@ describe("a change of manager planned for a later day", () => {
     expect((await peopleOn(later)).get(id)?.manager?.id).toBe(second);
   });
 
+  it("credits a taking back on its day to its editor, for the manager it works out too", async () => {
+    const { first, second, id } = await report();
+    await change(id, { managerId: second, managerFrom: later });
+    await approved(id);
+    await change(id, { managerId: first, managerFrom: later });
+
+    const draft = (await peopleOn(later)).get(id)?.draft;
+
+    expect(draft?.changed).toContain("managerId");
+    expect(draft?.changedBy?.managerId).not.toBeNull();
+    expect(draft?.changedBy?.managerId).toBe(draft?.changedBy?.managerFrom);
+  });
+
   it("is refused to a role that may not plan, and after the person leaves", async () => {
     const { second, id } = await report({ endDate: "2026-08-31" });
 
