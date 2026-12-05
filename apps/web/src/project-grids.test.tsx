@@ -6,6 +6,7 @@ import type { RecordDraft } from "@fathom/shared";
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { cellKinds, flagChoice } from "./cell-kinds.tsx";
+import { newRecordProblems } from "./grid-saving.ts";
 import {
   milestoneColumns,
   noColumnActions,
@@ -47,12 +48,23 @@ describe("the milestone table's columns", () => {
       name: "Handover",
     });
   });
+
+  it("asks for a date, not a Due, when a new milestone has none", () => {
+    const problems = newRecordProblems(
+      milestoneColumns(choices()),
+      "record",
+      { name: "Handover" },
+      () => undefined,
+      () => [],
+    );
+    expect(problems).toContainEqual({ message: "Date needed", column: "date" });
+  });
 });
 
 describe("a date typed into a cell", () => {
   it("is refused when laying it out would drop a digit", () => {
     expect(cellKinds.date.problem(milestoneColumn("date"), "2026-101-08")).toBe(
-      "Type a date for Date, such as 2026-10-31",
+      "Type a date for Due, such as 2026-10-31",
     );
   });
 

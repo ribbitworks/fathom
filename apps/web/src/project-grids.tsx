@@ -424,6 +424,8 @@ export function milestoneColumns(
       ...field<Milestone>("date", planColumnNames.date, "date", {
         required: true,
       }),
+      // An empty one asks for a date, as Due needed would not read as a request.
+      choiceNoun: "date",
       // Offered in Metrics, though required, as a date always counts by month there.
       breaksDown: true,
     },

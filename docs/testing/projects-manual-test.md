@@ -78,7 +78,7 @@ To run the test again, run Restore the Seed Data first.
   - **Notes:**
 
 - [ ] `A16F` Select the **Milestones** tab.
-  - **Expected:** A table with **Name**, **Project**, **Date** and **Customer delivery**.
+  - **Expected:** A table with **Name**, **Project**, **Due** and **Customer delivery**.
   - **Notes:**
 
 - [ ] `5FA4` Select the **Projects** tab.
@@ -137,7 +137,7 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
   - **Notes:**
 
 - [ ] `0BF7` Press Tab.
-  - **Expected:** The **Date** cell opens for typing.
+  - **Expected:** The **Due** cell opens for typing.
   - **Notes:**
 
 - [ ] `88A7` Type `20300501`.
@@ -148,7 +148,7 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
   - **Expected:**
     - Focus moves to **Customer delivery**.
     - Its box stays unticked.
-    - The **Date** cell shows the date.
+    - The **Due** cell shows the date.
   - **Notes:**
 
 - [ ] `7CAB` Press Shift+F10.

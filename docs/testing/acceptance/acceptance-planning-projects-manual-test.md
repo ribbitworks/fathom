@@ -208,8 +208,8 @@ Run the test cases in order, in about 30 minutes, straight after [Hiring and Who
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `011F` Type `20300315` in **Date**.
-  - **Expected:** **Date** shows the date typed.
+- [ ] `011F` Type `20300315` in **Due**.
+  - **Expected:** **Due** shows the date typed.
   - **Notes:**
 
 - [ ] `6DCE` Tick **Customer delivery**.
@@ -230,8 +230,8 @@ Run the test cases in order, in about 30 minutes, straight after [Hiring and Who
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `25FE` Type `20300630` in **Date**.
-  - **Expected:** **Date** shows the date typed.
+- [ ] `25FE` Type `20300630` in **Due**.
+  - **Expected:** **Due** shows the date typed.
   - **Notes:**
 
 - [ ] `D763` Leave **Customer delivery** unticked, and select **Add milestone** in the dialog.

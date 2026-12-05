@@ -142,8 +142,8 @@ Run the test cases in order, in about 20 minutes, straight after [Planning Featu
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `DA6C` Type `20300901` in **Date**.
-  - **Expected:** **Date** shows the date typed.
+- [ ] `DA6C` Type `20300901` in **Due**.
+  - **Expected:** **Due** shows the date typed.
   - **Notes:**
 
 - [ ] `559C` Tick **Customer delivery**.

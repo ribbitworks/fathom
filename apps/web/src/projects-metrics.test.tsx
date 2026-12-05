@@ -52,7 +52,7 @@ describe("Metrics on Projects' dates", () => {
     ]);
   });
 
-  it("offers a milestone's Date under Break down by, counting milestones by month", async () => {
+  it("offers a milestone's Due under Break down by, counting milestones by month", async () => {
     // Given milestones in two months, on the Milestones tab with Metrics open
     await openPage(
       `/projects?tab=milestones&${breakdown([])}`,
@@ -80,7 +80,7 @@ describe("Metrics on Projects' dates", () => {
     await userEvent.click(
       within(await metrics()).getByRole("combobox", { name: "Break down by" }),
     );
-    await userEvent.click(await screen.findByRole("option", { name: "Date" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Due" }));
 
     // Then the milestones are counted by month, in date order
     expect(await rowNames()).toEqual(["Mar 2030", "Jun 2030", "All"]);

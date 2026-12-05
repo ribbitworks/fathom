@@ -169,7 +169,7 @@ describe.each(tables)("the columns added to $table", (one) => {
     );
     if (table === "milestones") {
       await userEvent.type(
-        form.getByRole("textbox", { name: "Date" }),
+        form.getByRole("textbox", { name: "Due" }),
         "20300315",
       );
       await userEvent.click(

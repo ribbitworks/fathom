@@ -70,7 +70,7 @@ describe("a schedule's details", () => {
         "Cycle starts",
         "Cycle ends",
         "Next release",
-        "Release date",
+        "Ships on",
         "Cycle length",
         "Schedule ends",
         "Name pattern",

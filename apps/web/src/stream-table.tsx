@@ -359,7 +359,7 @@ export function streamColumns(
         return next === undefined ? null : shownColour(next.release.colour);
       },
     },
-    valueColumn("releaseDate", "Release date", "date"),
+    valueColumn("releaseDate", "Ships on", "date"),
     listColumn("lengthNow", "Cycle length"),
     valueColumn("endsOn", "Schedule ends", "date", "No end date"),
   ];

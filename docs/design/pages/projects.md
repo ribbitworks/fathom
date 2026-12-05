@@ -42,7 +42,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 ## Record Details
 
 - **Milestones:** have no panel of their own; a project's panel lists them, with Add milestone.
-  - **The dialog:** Add milestone and a milestone's Edit… open one dialog: Name, Date and Customer delivery, then, under Columns, those added to Milestones, drawn as the dialog's own fields. Where they don't fit the window, they scroll and the buttons stay in view. Leaving it with anything changed asks first.
+  - **The dialog:** Add milestone and a milestone's Edit… open one dialog: Name, Due and Customer delivery, then, under Columns, those added to Milestones, drawn as the dialog's own fields. Where they don't fit the window, they scroll and the buttons stay in view. Leaving it with anything changed asks first.
   - **Notes:** a Note column isn't in the dialog, since a note opens in a side panel. While a required one is empty, the dialog's main button is turned off, saying notes are added on the Milestones tab.
 - **A new milestone's project:** the Milestones table's empty row's Project picker offers New project, which fills the row with the project once added, as [Adding from a picker](../../standards/ui-conventions/entering-and-saving.md#choices) sets out. A saved milestone's project can't change.
 - **A project:** Name to Next delivery under Details, then Columns, the added ones, then Milestones and its scope history.

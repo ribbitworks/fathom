@@ -56,7 +56,7 @@ describe("a project's milestones in its panel", () => {
       "Pilot",
     );
     await userEvent.type(
-      within(dialog).getByRole("textbox", { name: /^Date/ }),
+      within(dialog).getByRole("textbox", { name: /^Due/ }),
       "20300315",
     );
     await userEvent.click(
@@ -99,7 +99,7 @@ describe("a project's milestones in its panel", () => {
           name: /^Name/,
         }),
         date: within(dialog).getByRole<HTMLInputElement>("textbox", {
-          name: /^Date/,
+          name: /^Due/,
         }),
         submit: () =>
           userEvent.click(
@@ -129,7 +129,7 @@ describe("a project's milestones in its panel", () => {
       await userEvent.type(date, "2030");
       await submit();
       expect(
-        dialog.getByText("Type a date for Date, such as 2026-10-31"),
+        dialog.getByText("Type a date for Due, such as 2026-10-31"),
       ).toBeTruthy();
     });
 

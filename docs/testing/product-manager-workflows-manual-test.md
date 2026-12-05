@@ -131,8 +131,8 @@ Run the test cases in order, in about 35 minutes. Start with Start Fathom, then 
   - **Expected:** **Name** shows what was typed.
   - **Notes:**
 
-- [ ] `CC76` Type `20300315` in **Date**.
-  - **Expected:** **Date** shows the date typed.
+- [ ] `CC76` Type `20300315` in **Due**.
+  - **Expected:** **Due** shows the date typed.
   - **Notes:**
 
 - [ ] `FE62` Tick **Customer delivery**.
