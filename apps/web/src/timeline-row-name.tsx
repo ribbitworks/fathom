@@ -34,6 +34,7 @@ export function TimelineRowName({
   name,
   draft,
   onOpen,
+  opensMenu = false,
   onContextMenu,
   onKeyDown,
   children = name,
@@ -42,7 +43,9 @@ export function TimelineRowName({
   record?: string | undefined;
   name: string;
   draft: DraftLike | undefined;
-  onOpen?: (() => void) | undefined;
+  onOpen?: ((event: MouseEvent<HTMLElement>) => void) | undefined;
+  // Set where opening the name opens its menu, as for a kind with no details.
+  opensMenu?: boolean;
   onContextMenu?: ((event: MouseEvent<HTMLElement>) => void) | undefined;
   onKeyDown?: ((event: KeyboardEvent<HTMLElement>) => void) | undefined;
   // What the name shows, such as its colour's square before it.
@@ -58,6 +61,7 @@ export function TimelineRowName({
             className={timelineClasses.timelineLabelButton}
             {...{ [rowRecordAttribute]: record }}
             onClick={onOpen}
+            aria-haspopup={opensMenu ? "menu" : undefined}
             onContextMenu={onContextMenu}
             onKeyDown={onKeyDown}
           >
