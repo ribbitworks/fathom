@@ -82,6 +82,30 @@ describe("the warning on their end date", () => {
     });
   });
 
+  it("counts reports as approved, as the chart draws them, whatever a draft would change", () => {
+    const drafted = (id: string, managerId: string, liveManagerId: string) =>
+      someone(id, `Fictional Drafted ${id}`, {
+        manager: { id: managerId, preferredName: "Fictional Someone" },
+        draft: {
+          action: "changed",
+          changed: ["managerId"],
+          live: { managerId: liveManagerId, values: {}, links: {} },
+          state: "waiting",
+          madeBy: null,
+          madeAt: null,
+        },
+      });
+    // A draft moves them away, still waiting
+    expect(
+      leavingWarnings([manager, reportTo("1"), drafted("2", "x", "m")])(manager)
+        ?.words,
+    ).toBe("2 reports");
+    // A draft moves them to the manager, still waiting
+    expect(
+      leavingWarnings([manager, drafted("3", "m", "x")])(manager),
+    ).toBeUndefined();
+  });
+
   it("gives none while nobody would be left reporting to them, or with no end date", () => {
     expect(leavingWarnings([manager])(manager)).toBeUndefined();
     const staying = { ...manager, endDate: null };
