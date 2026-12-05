@@ -4,7 +4,7 @@
 // the lists and people decided with them.
 
 import { fields, lists } from "@fathom/db";
-import type { DraftsRequest } from "@fathom/shared";
+import { addedColumnsRefusal, type DraftsRequest } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import {
   type Actor,
@@ -94,6 +94,7 @@ export async function approveColumnDrafts(
   refuseRejected(approved.map((id) => state.fieldDrafts.get(id)));
   const dataClasses = await readDataClasses(transaction);
   const made: Change[] = [];
+  const addedTo = new Set<string>();
   for (const id of approved) {
     const live = state.fields.get(id);
     const field = draftedField(state, id);
@@ -136,6 +137,7 @@ export async function approveColumnDrafts(
     await checkValuesFit(transaction, before, after, undefined);
     if (live === undefined) {
       await transaction.insert(fields).values(after);
+      addedTo.add(after.tableName);
       // Only People's columns have an order kept yet.
       if (after.tableName === "people") await appendColumn(transaction, id);
       if (after.visibility !== null) {
@@ -171,6 +173,14 @@ export async function approveColumnDrafts(
         .where(eq(fields.id, id));
       made.push(...fieldChanges(id, "changed", before, after));
     }
+  }
+  // Drafts made while others were too, or columns made live since, can pass the cap together.
+  for (const tableName of addedTo) {
+    const refusal = addedColumnsRefusal(
+      await transaction.$count(fields, eq(fields.tableName, tableName)),
+      0,
+    );
+    if (refusal !== undefined) throw new ConflictError(refusal);
   }
   await deleteDrafts(transaction, "field", approved);
   return made;

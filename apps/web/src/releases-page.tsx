@@ -3,7 +3,7 @@
 // The Releases page, with its Releases, Cycles and Schedules tabs: a table, a timeline and saved
 // views for each, a record's details beside it, and changes to releases, cycles and schedules.
 
-import { editsColumnsOf } from "@fathom/shared";
+import { addedColumnsRefusal, editsColumnsOf } from "@fathom/shared";
 import type {
   Asking,
   DecidedKind,
@@ -332,6 +332,13 @@ export function ReleasesPage({
     newReleaseReason(query.data?.streams ?? []),
     TableReasonLine,
   );
+  const tabColumns = columnTable === "releases" ? releasesRead : schedulesRead;
+  const columnsFull = useTurnedOff(
+    editsColumns
+      ? addedColumnsRefusal(tabColumns?.fields.length ?? 0)
+      : undefined,
+    TableReasonLine,
+  );
 
   if (query.isPending || effort.loading) {
     return <Loader role="status" aria-label="Loading" />;
@@ -625,7 +632,9 @@ export function ReleasesPage({
             uses={{
               column: {
                 id: newColumnId,
-                disabled: !listsToOffer.isSuccess,
+                ...columnsFull.control,
+                disabled:
+                  !listsToOffer.isSuccess || columnsFull.control.disabled,
                 onClick: () => {
                   // The button shows only where the tab's table takes columns.
                   setDialogTable(columnTable as StreamColumnTable);
@@ -660,6 +669,7 @@ export function ReleasesPage({
         ))}
       />
       <HeadingTabPanel id={tabsId} tab={tab}>
+        {columnsFull.line}
         {/* The tab is always one of the fixed tabs. */}
         {/* eslint-disable-next-line security/detect-object-injection */}
         {tables[tab]()}

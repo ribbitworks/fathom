@@ -4,7 +4,12 @@
 // Part of the data access layer.
 
 import { changes, type Reader } from "@fathom/db";
-import { type ColumnTable, duplicateList, type NewList } from "@fathom/shared";
+import {
+  type ColumnTable,
+  duplicateList,
+  type NewList,
+  newListNameField,
+} from "@fathom/shared";
 import { and, eq, inArray, or } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import type { Actor } from "../access.ts";
@@ -36,7 +41,9 @@ export async function draftNewList(
   { name, choices }: NewList,
   table: ColumnTable,
 ): Promise<{ id: string; changes: Change[] }> {
-  if (listNameTaken(state, name)) throw new ConflictError(duplicateList);
+  if (listNameTaken(state, name)) {
+    throw new ConflictError(duplicateList, newListNameField);
+  }
   const id = randomUUID();
   const list = { name, description: "", visibility: "general", retired: false };
   await writeDraft(transaction, maker.user.id, "list", id, undefined, list);

@@ -97,6 +97,8 @@ To fill in the new column, open a release or schedule, then select the pencil be
 
 To change or remove a column later, select its heading, then **Edit column…**. The same menu has **Copy link**, which copies a link that opens the column on its tab.
 
+Each table can have up to 100 added columns, counting those still drafts. Once it has 100, **New column** is greyed out, saying why, until one is removed.
+
 You're done when the new column shows in the table, with a hollow dot until you publish it.
 
 ### Change or Remove a Release

@@ -15,7 +15,7 @@ People lists everyone employed, one row each, with planned hires beside them. It
 
 ## Heading
 
-- **Table | Timeline:** beside the title, kept in the address, for People's [timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines); then New column and New person at the right.
+- **Table | Timeline:** beside the title, kept in the address, for People's [timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines); then New column and New person at the right. At 100 added columns, drafts included, New column is turned off, with "A table holds at most 100 added columns." above the table.
 
 ## Rows
 

@@ -312,7 +312,10 @@ describe("the column dialog on Features", () => {
     await openWith(withColumns(), {
       [path]: () =>
         Response.json(
-          { error: "There is already a list with that name" },
+          {
+            error: "There is already a list with that name",
+            field: "newList.name",
+          },
           { status: 409 },
         ),
     });
