@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-05"
 ---
 
 # Dates, Timelines and Boards
@@ -54,12 +54,12 @@ Every view with time across it (the Releases timeline, the Plan and the project 
   - **Example:** Today's red line on the Releases timeline.
 - **The shared timeline:** One component draws every view with time across it. Zoom, axis and scrolling work the same on every timeline.
   - **What it draws:** The axis, which stays in view while the rows scroll; the zoom, kept in the browser for each view; today's line; the scrolling; the strip; and schedules' cycles and releases, as a layer a view may show, first.
-  - **What each view gives it:** Each view gives it its rows and their days, and the timeline covers the whole months holding them and the layer's cycles.
+  - **What each view gives it:** Each view gives it its rows and their days, and the timeline covers the whole months holding them, the layer's cycles and today, so today's line and Today always show.
   - **Row labels:** Each row's label, including a name that opens its record, is drawn at the size of the table's text, set once in the shared timeline's styles.
   - **Zoom:** All, Year, 6 months, Quarter, Month, Week and Days show the whole timeline, three years, two years, a year, six months, six weeks or two weeks across the view, never narrower than the view. The zoom starts at Year and is kept for next time.
     - **− and +:** − and + show half as much again, or a third less, from two weeks to the whole timeline.
   - **Axis:** Two rows of dates, each period named above the next smaller one: years over half years, half years over quarters, quarters over months, months over weeks (each named by its Monday), or months over days. A name too long for its period is shortened, such as to Jan or Q1, or left out.
-  - **Scrolling:** The timeline opens with today a sixth of the way across, and Today goes back there. Changing the zoom or the window's width keeps today there. Once the reader has scrolled, it keeps the day in the middle of the view instead.
+  - **Scrolling:** The timeline opens with today a sixth of the way across, as far as the timeline goes, and Today goes back there. Changing the zoom or the window's width keeps today there. Once the reader has scrolled, it keeps the day in the middle of the view instead.
   - **From the keyboard:** Its marks, such as a release's bar or a date's diamond, are one Tab stop: the one last focused, kept after focus leaves the timeline, or else the first. The left and right arrows move along a lane in the marks' order across, up and down to the nearest mark on the next lane, and Home and End to a lane's ends. Each row's name is a Tab stop of its own.
     - **Drawn by:** `useTimelineMark` in `apps/web/src/timeline-marks.ts`, which any mark that takes focus uses, with the moves in `markMove` in `apps/web/src/timeline.ts`.
   - **Many rows:** A row is drawn whole once it nears the view, and stays drawn; until then it stands as its name in words over an empty track of a row's usual height, so every row is read out and found by the browser's Find, and a timeline of many rows opens as fast as one of a screenful.

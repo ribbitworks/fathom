@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-05"
 ---
 
 # Manual Test: Release Timelines and Links
@@ -40,7 +40,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
   - On **Cycles**, each cycle is a block with its name inside, with each release's diamond.
   - On **Schedules**, each cycle is a block, with the schedule's end.
   - Pointing at a mark shows its tip.
-- **Strip:** the row between the timeline's zoom buttons and its rows: **‹**, a box for each quarter of the timeline, **›**, and **Today** while today is on the timeline.
+- **Strip:** the row between the timeline's zoom buttons and its rows: **‹**, a box for each quarter of the timeline, **›**, and **Today**.
 - **Seeded dates in this test:** **This quarter** is the quarter today is in, and **the first half** is Platform's first half-year cycle, three quarters after this quarter. The examples after "such as" are as the seed data is when added on 17 November 2026.
 
 ## Test Cases

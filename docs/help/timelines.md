@@ -11,6 +11,7 @@ The **Releases** timeline is its own, and always shows every schedule. **Drafts*
 
 - **The switch:** **Table** and **Timeline** sit beside the page's heading. On **Features**, the switch reads **Table**, **Board** and **Timeline**.
 - **Rows you choose:** the timeline starts empty. You put rows on it one at a time, or all at once, and take them off again.
+- **Today:** the timeline always reaches today, with its red line, even when every row's dates are later or earlier, and **Today** at the end of the strip goes back to it.
 - **A row's span:** each row runs from its earliest date to its latest, across every **Date** and **Month** column. Each date is a diamond named by its column, such as **Start**. A month's diamond is on its last day, since **Needed by** March means by the end of March, and its tip names the month. A row with one date is a single diamond, and a row with none is an empty lane at the end.
 - **A row's name and colour:** a row is named by the table's first column, and Fathom gives each row a colour of its own.
 - **Read only:** nothing is changed on the timeline. Drafts are marked as on other timelines, with a dot before the name and a **Live** lane where a draft moves the dates.

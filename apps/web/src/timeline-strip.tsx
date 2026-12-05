@@ -116,10 +116,10 @@ export function TimelineStrip({
   // What the view puts at the start of the strip's row, such as its own menus, so it adds no row.
   before?: ReactNode;
   periods: readonly StripPeriod[];
-  // Each arrow is turned off while undefined, and Today left out.
+  // Each arrow is turned off while undefined.
   onPrevious: (() => void) | undefined;
   onNext: (() => void) | undefined;
-  onToday: (() => void) | undefined;
+  onToday: () => void;
 }) {
   const strip = useRef<HTMLDivElement>(null);
   // The period Tab reaches: the one focused while focus is in the strip, or else the first in view.
@@ -224,11 +224,9 @@ export function TimelineStrip({
       >
         ›
       </ActionIcon>
-      {onToday !== undefined && (
-        <Button variant="default" size="compact-sm" onClick={onToday}>
-          Today
-        </Button>
-      )}
+      <Button variant="default" size="compact-sm" onClick={onToday}>
+        Today
+      </Button>
     </Group>
   );
 }

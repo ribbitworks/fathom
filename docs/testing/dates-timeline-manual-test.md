@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Manual Test: A Table's Timeline
 
 ## Scope
 
-Verifies a table's timeline of dates on People, Accounts and Features: the Table | Timeline switch, Add to timeline and its notification, Add all, the rows' spans and named diamonds, moving among the diamonds by the arrow keys, names and diamonds kept whole at the timeline's ends, Remove from timeline and the keyboard's undo, the view keeping the rows, and People's date row hidden on the timeline. [Release Timelines and Links](releases-timeline-manual-test.md) verifies the shared timeline's zoom and strip.
+Verifies a table's timeline of dates on People, Accounts and Features: the Table | Timeline switch, Add to timeline and its notification, Add all, the rows' spans and named diamonds, moving among the diamonds by the arrow keys, names and diamonds kept whole at the timeline's ends, today's line on a timeline whose rows are all later, Remove from timeline and the keyboard's undo, the view keeping the rows, and People's date row hidden on the timeline. [Release Timelines and Links](releases-timeline-manual-test.md) verifies the shared timeline's zoom and strip.
 
 ## Test Environment
 
@@ -191,6 +191,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - **Offline Sync** has a row, with one diamond named **Needed by**.
     - The diamond sits on the last day of the **Needed by** month read in step `1100`.
+    - The timeline reaches today, with today's red line, though the **Needed by** month is later.
+    - **Today** shows after the strip.
   - **Notes:**
 
 - [ ] `BDBA` Open the row's menu, and select **Remove from timeline**.

@@ -46,8 +46,8 @@ export interface TimelineFrame {
   // The timeline's first day, the first of a month, and how many days it covers.
   from: string;
   days: number;
-  // Days from the timeline's first day to the start of today, when today is on the timeline.
-  today: number | undefined;
+  // Days from the timeline's first day to the start of today.
+  today: number;
 }
 
 const monthStart = (day: string) => `${monthOf(day)}-01`;
@@ -67,22 +67,21 @@ export function spannedRanges(
   return ranges.length > 0 || whileEmpty === undefined ? ranges : [whileEmpty];
 }
 
-// The whole months that hold every range given, from the month the first starts in to the month the
-// last ends in, or undefined when none is given.
+// The whole months that hold every range given and today, so the today line and Today always show,
+// or undefined when no range is given.
 export function timelineFrame(
   ranges: readonly DayRange[],
   today: string,
 ): TimelineFrame | undefined {
   if (ranges.length === 0) return undefined;
-  const from = monthStart(earliest(ranges.map(({ first }) => first)));
-  const to = addMonths(monthStart(latest(ranges.map(({ last }) => last))), 1);
-  const days = daysBetween(from, to);
-  const todayAt = daysBetween(from, today);
-  return {
-    from,
-    days,
-    today: todayAt >= 0 && todayAt < days ? todayAt : undefined,
-  };
+  const from = monthStart(
+    earliest([today, ...ranges.map(({ first }) => first)]),
+  );
+  const to = addMonths(
+    monthStart(latest([today, ...ranges.map(({ last }) => last)])),
+    1,
+  );
+  return { from, days: daysBetween(from, to), today: daysBetween(from, today) };
 }
 
 export type ReleaseSpan = Span & {

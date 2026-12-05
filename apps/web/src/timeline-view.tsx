@@ -235,7 +235,6 @@ export function TimelineView({
     ];
   }, [frame, layerRows, rows]);
   const days = frame?.days;
-  const todayAt = frame?.today;
   const shows = days === undefined ? undefined : shownDays(zoom, days);
   const dayWidth =
     room === undefined || shows === undefined ? undefined : room / shows;
@@ -253,22 +252,23 @@ export function TimelineView({
       watching.disconnect();
     };
   }, [shown]);
-  // Opening the page shows today, not the first cycle, which may be years before.
+  // Opening the page shows today, not the first cycle, which may be years before, as far as the
+  // timeline goes.
   const place = (view: HTMLDivElement, width: number, roomNow: number) => {
+    const placedFrame = frame as TimelineFrame;
     const { day, share } =
       anchor.current === undefined
-        ? { day: todayAt as number, share: todayShare }
-        : {
-            day: anchor.current - epochDay((frame as TimelineFrame).from),
-            share: 1 / 2,
-          };
-    view.scrollLeft = Math.max(0, day * width - roomNow * share);
+        ? { day: placedFrame.today, share: todayShare }
+        : { day: anchor.current - epochDay(placedFrame.from), share: 1 / 2 };
+    view.scrollLeft = Math.min(
+      furthestScroll(placedFrame, { px: pxAt(width), room: roomNow }),
+      Math.max(0, day * width - roomNow * share),
+    );
     scrolledTo.current = view.scrollLeft;
   };
   useLayoutEffect(() => {
     const view = scroller.current;
     if (view === null || dayWidth === undefined) return;
-    if (anchor.current === undefined && todayAt === undefined) return;
     place(view, dayWidth, room as number);
   });
   const viewElement = useCallback(() => scroller.current as HTMLDivElement, []);
@@ -355,18 +355,14 @@ export function TimelineView({
           onScrollTo={(at) => {
             scrollToDay(at, placed);
           }}
-          onToday={
-            todayAt === undefined
-              ? undefined
-              : () => {
-                  anchor.current = undefined;
-                  place(
-                    scroller.current as HTMLDivElement,
-                    placed.px.day,
-                    placed.room,
-                  );
-                }
-          }
+          onToday={() => {
+            anchor.current = undefined;
+            place(
+              scroller.current as HTMLDivElement,
+              placed.px.day,
+              placed.room,
+            );
+          }}
         />
       )}
       <Paper withBorder className={timelineClasses.timelinePanel}>
@@ -423,7 +419,7 @@ function QuarterStrip({
   px: Px;
   room: number;
   onScrollTo: (at: number) => void;
-  onToday: (() => void) | undefined;
+  onToday: () => void;
 }) {
   const quarters = useMemo(() => timelineQuarters(frame), [frame]);
   // Where the view is scrolled to, read from it, since the view also scrolls itself.
@@ -480,10 +476,7 @@ function QuarterStrip({
         weight: days,
         inView: px.of(at) < right && px.of(at + days) > left,
         selected: isSelected(day),
-        current:
-          frame.today !== undefined &&
-          frame.today >= at &&
-          frame.today < at + days,
+        current: frame.today >= at && frame.today < at + days,
       }))}
       onPrevious={
         left <= edgeTolerance
@@ -499,14 +492,11 @@ function QuarterStrip({
               scrollTo(next, frame.days);
             }
       }
-      onToday={
-        onToday &&
-        (() => {
-          onToday();
-          setLeft(view().scrollLeft);
-          setChosen(undefined);
-        })
-      }
+      onToday={() => {
+        onToday();
+        setLeft(view().scrollLeft);
+        setChosen(undefined);
+      }}
     />
   );
 }
@@ -565,14 +555,12 @@ function Tracks({
         <div className={timelineClasses.timelineTrack} style={width}>
           {axis.above.length > 0 && tier(axis.above)}
           {tier(axis.ticks, dayMarks)}
-          {frame.today !== undefined && (
-            <div
-              className={timelineClasses.timelineToday}
-              style={{ left: px(frame.today) }}
-            >
-              <VisuallyHidden>Today, {formatDay(today)}</VisuallyHidden>
-            </div>
-          )}
+          <div
+            className={timelineClasses.timelineToday}
+            style={{ left: px(frame.today) }}
+          >
+            <VisuallyHidden>Today, {formatDay(today)}</VisuallyHidden>
+          </div>
         </div>
       </div>
       <div className={timelineClasses.timelineBody}>
@@ -593,15 +581,13 @@ function Tracks({
             ))}
           </ul>
         ))}
-        {frame.today !== undefined && (
-          <div
-            className={timelineClasses.timelineToday}
-            style={{
-              left: `calc(var(--timeline-label) + ${px(frame.today)})`,
-            }}
-            aria-hidden
-          />
-        )}
+        <div
+          className={timelineClasses.timelineToday}
+          style={{
+            left: `calc(var(--timeline-label) + ${px(frame.today)})`,
+          }}
+          aria-hidden
+        />
       </div>
     </div>
   );
