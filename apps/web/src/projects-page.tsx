@@ -12,7 +12,7 @@ import type {
   ProjectPlan,
   ReleaseStream,
 } from "@fathom/shared";
-import { cardPartSchema } from "@fathom/shared";
+import { addedColumnsRefusal, cardPartSchema } from "@fathom/shared";
 import { Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { holdsEffort, useEffortConversions } from "./effort.ts";
@@ -21,6 +21,7 @@ import { useTimelineSwitch } from "./timeline-switch.tsx";
 import { focusCard } from "./feature-card.tsx";
 import { boardFeatures, boardParts } from "./feature-board.ts";
 import { today } from "./today.ts";
+import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
 import {
   Fragment,
   type ReactElement,
@@ -157,6 +158,12 @@ export function ProjectsPage({
       activitiesOf !== undefined ||
       (query.data !== undefined && holdsEffort(fieldsInForms(query.data, tab))),
   });
+  const columnsFull = useTurnedOff(
+    canEditColumns && query.data !== undefined
+      ? addedColumnsRefusal(planned.columns(query.data).fields.length)
+      : undefined,
+    TableReasonLine,
+  );
   const mode = givenMode ?? "table";
   const onBoard = tab === "features" && mode === "board";
   const tableTimeline = useTimelineSwitch(mode);
@@ -664,6 +671,7 @@ export function ProjectsPage({
         canEdit={canEdit}
         show={view.show}
         columnsReady={query.isSuccess && listsToOffer.isSuccess}
+        columnsFull={columnsFull.control}
         newReady={newReady}
         onTab={(next) => {
           leave(() => {
@@ -697,10 +705,14 @@ export function ProjectsPage({
       />
       {page.tabbed ? (
         <HeadingTabPanel key={tab} id={tabsId} tab={tab}>
+          {columnsFull.line}
           {content}
         </HeadingTabPanel>
       ) : (
-        <Fragment key={tab}>{content}</Fragment>
+        <Fragment key={tab}>
+          {columnsFull.line}
+          {content}
+        </Fragment>
       )}
       {question.dialog}
       {views.dialogs}

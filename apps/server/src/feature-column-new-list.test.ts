@@ -518,7 +518,10 @@ describe("a new list drafted with a column on Features", () => {
     });
 
     expect(refused.statusCode).toBe(409);
-    expect(errorOf(refused)).toBe("There is already a list with that name");
+    expect(refused.json()).toEqual({
+      error: "There is already a list with that name",
+      field: "newList.name",
+    });
   });
 
   it("isn't offered on People, whose lists are made on Lists", async () => {

@@ -186,6 +186,17 @@ const lower = (value: unknown) => String(value).trim().toLowerCase();
 const tableOfField = (state: ColumnsState, id: string, draft?: Draft) =>
   state.fields.get(id)?.tableName ?? draft?.fields.tableName;
 
+// The columns added to a table, live or drafted to be added, as the state holds them.
+export const addedColumnsOn = (
+  state: ColumnsState,
+  within: ColumnTable,
+): number =>
+  [...state.fields.values()].filter(({ tableName }) => tableName === within)
+    .length +
+  [...state.fieldDrafts].filter(
+    ([id, draft]) => !state.fields.has(id) && draft.fields.tableName === within,
+  ).length;
+
 // Whether another column on the same table has the name, live or in a draft the editor sees, as
 // for lists' names.
 export function nameTaken(

@@ -131,6 +131,8 @@ A **Record** column names each linked feature or person. In the feature's detail
 
 A column linking to **People** shows only to roles that see People too. Everyone else doesn't see it, its values or its changes.
 
+Each table can have up to 100 added columns, counting those still drafts. Once it has 100, **New column** is greyed out, saying why, until one is removed.
+
 You're done when the new column shows in the table, with a hollow dot until you publish it.
 
 You can fill the new column's cells straight away, before it's approved. Approving a feature with a value in the column approves the column too. Whoever approves features, such as a Product Manager, approves their columns too, with any list made with **New list**.

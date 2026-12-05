@@ -88,6 +88,7 @@ describe("columns", () => {
     expect(taken.statusCode).toBe(409);
     expect(taken.json()).toEqual({
       error: "There is already a column with that name",
+      field: "name",
     });
     const missing = await send(cookie, "POST", "/api/people/columns", {
       name: unique("Column"),

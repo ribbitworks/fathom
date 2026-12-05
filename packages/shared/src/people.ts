@@ -29,13 +29,16 @@ import { paletteColourSchema } from "./palette.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 
 export {
+  addedColumnsRefusal,
   type ColumnTable,
   columnTableOf,
   columnTables,
   columnTableSchema,
+  mostAddedColumns,
   type PlanTable,
   planTables,
   type RecordTable,
+  tooManyAddedColumns,
 } from "./column-tables.ts";
 
 export const personLengths = {
@@ -401,6 +404,11 @@ export const canBeRequired = (type: FieldType): boolean =>
 
 // A General list drafted with the column that draws on it, and its choices, in order, approved with
 // the column; offered only on the plan's tables, whose editors don't make lists on Lists.
+// The fields a column's refusals name, so the column dialog shows each under its own: a name another
+// column has, and a new list's name another list has.
+export const columnNameField = "name";
+export const newListNameField = "newList.name";
+
 export const newListSchema = z.object({
   name: z.string().trim().min(1).max(listLengths.name),
   choices: z
