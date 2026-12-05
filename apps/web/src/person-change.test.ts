@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for a change to a person or planned hire as it is shown before it is saved, and for dating a
-// change of manager made from an earlier day of the org chart.
+// change of manager made from another day.
 
 import { noColumnValues, type Person } from "@fathom/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";

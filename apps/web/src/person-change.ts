@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Saving a change to one person or planned hire, as People's cells and the Person details panel both
-// do: shown at once, then saved as a draft, and dating a change of manager made from an earlier day.
+// do: shown at once, then saved as a draft, and dating a change of manager made from another day.
 
 import { lineChangesFrom, type Person } from "@fathom/shared";
 import { withCellChange, withoutColumnValues } from "./added-columns.ts";
@@ -67,9 +67,9 @@ export function datedChange(
   return typeof managerFrom === "string" ? { ...change, managerFrom } : change;
 }
 
-// Changes made while another day is shown: the day, each person as live today, since the server
-// judges whether a line may change from the day by the line in force today, and each person as live
-// on the line a change is dated against.
+// Changes made while another day is shown. The server judges whether a line may change from the day
+// by each person's line today, and judges a change from an earlier day against it too; a change from
+// a later day is judged against the line live then, which an approved plan may have changed.
 export interface ChangesFrom {
   day: string;
   today: ReadonlyMap<string, Person>;

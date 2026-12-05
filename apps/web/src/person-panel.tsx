@@ -337,8 +337,8 @@ export function PersonPanel({
   // record drafted to be removed or held by another's changes, and a planned hire to those who may
   // not change planned hires. Its values are checked beside everyone else's, as People shows them.
   const live = livePeople(query.data.people).find(({ id }) => id === person.id);
-  // How a change is sent: as made, or, from an earlier day, dated, while the person's line today
-  // can change from it.
+  // How a change is sent: as made, or, from another day, dated, while the person's line today can
+  // change from it.
   const from = changesFromDay(
     changesFrom,
     todays.data?.people,

@@ -207,7 +207,7 @@ export function peopleRecordActions({
       });
     },
     update: (person, given) => {
-      // From another day, a change of manager is dated from it, against the person's line today.
+      // From another day, a change of manager is dated from it, against the person's live line.
       // The details panel dates its changes already, which dating again leaves as they are.
       const change =
         from === undefined ? given : changedFrom(given, person.id, from);

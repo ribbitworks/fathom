@@ -106,6 +106,23 @@ describe("a change of manager planned for a later day", () => {
     expect((await peopleOn(later)).get(id)?.manager?.id).toBe(first);
   });
 
+  it("withdraws a drafted taking back when the plan's manager is chosen again on its day", async () => {
+    // Given an approved plan, and its taking back drafted
+    const { first, second, id } = await report();
+    await change(id, { managerId: second, managerFrom: later });
+    await approved(id);
+    await change(id, { managerId: first, managerFrom: later });
+    expect((await peopleOn(undefined)).get(id)?.draft).toBeDefined();
+
+    // When the plan's manager is chosen again on its day
+    const again = await change(id, { managerId: second, managerFrom: later });
+
+    // Then no draft is left, and the plan stands
+    expect(again.statusCode, again.body).toBe(200);
+    expect((await peopleOn(undefined)).get(id)?.draft).toBeUndefined();
+    expect((await peopleOn(later)).get(id)?.manager?.id).toBe(second);
+  });
+
   it("is refused to a role that may not plan, and after the person leaves", async () => {
     const { second, id } = await report({ endDate: "2026-08-31" });
 
