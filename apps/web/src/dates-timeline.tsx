@@ -163,29 +163,32 @@ function DatesLane({
   );
 }
 
-// A row's label: its coloured name, with its draft's marks, which shows its details, then its menu.
+// A row's label: its coloured name, with its draft's marks, which shows its details, or opens its
+// menu for a kind with no details, then its menu.
 function DatesLabel({
   row,
   onShowDetails,
   onRemove,
 }: {
   row: DatesRow;
-  onShowDetails: (id: string) => void;
+  onShowDetails: ((id: string) => void) | undefined;
   onRemove: (id: string) => void;
 }) {
+  const showDetails =
+    onShowDetails === undefined
+      ? undefined
+      : () => {
+          onShowDetails(row.id);
+        };
   return (
     <CardMenu
       name={row.name}
       inline
       items={
         <>
-          <Menu.Item
-            onClick={() => {
-              onShowDetails(row.id);
-            }}
-          >
-            Show details
-          </Menu.Item>
+          {showDetails !== undefined && (
+            <Menu.Item onClick={showDetails}>Show details</Menu.Item>
+          )}
           <CopyLinkItem record={row.link} />
           <Menu.Divider />
           <Menu.Item
@@ -198,14 +201,13 @@ function DatesLabel({
         </>
       }
     >
-      {({ onContextMenu, onMenuKey }) => (
+      {({ onContextMenu, onMenuKey, onOpenMenu }) => (
         <TimelineRowName
           record={row.id}
           name={row.name}
           draft={row.draft}
-          onOpen={() => {
-            onShowDetails(row.id);
-          }}
+          onOpen={showDetails ?? onOpenMenu}
+          opensMenu={showDetails === undefined}
           onContextMenu={onContextMenu}
           onKeyDown={(event) => {
             onMenuKey(event);
@@ -234,7 +236,8 @@ export function DatesTimeline({
   rows: readonly DatesRow[];
   // What it shows while no rows are on it, such as a way to add them all.
   empty: ReactNode;
-  onShowDetails: (id: string) => void;
+  // Left out for a kind of record with no details, such as a milestone.
+  onShowDetails: ((id: string) => void) | undefined;
   onRemove: (id: string) => void;
 }) {
   const drawn = useMemo(() => {

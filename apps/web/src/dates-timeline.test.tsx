@@ -44,7 +44,7 @@ const avery: DatesRow = {
 function showDates(
   rows: readonly DatesRow[],
   handlers: {
-    onShowDetails?: (id: string) => void;
+    onShowDetails?: ((id: string) => void) | null;
     onRemove?: (id: string) => void;
   } = {},
 ) {
@@ -56,7 +56,11 @@ function showDates(
         today="2027-02-01"
         rows={rows}
         empty={<EmptyLine words="No people on the timeline yet" />}
-        onShowDetails={handlers.onShowDetails ?? vi.fn()}
+        onShowDetails={
+          handlers.onShowDetails === null
+            ? undefined
+            : (handlers.onShowDetails ?? vi.fn())
+        }
         onRemove={handlers.onRemove ?? vi.fn()}
       />
     </MantineProvider>,
@@ -285,6 +289,46 @@ describe("a row's menu", () => {
     await userEvent.keyboard("{Escape}");
     await userEvent.click(name);
     expect(onShowDetails).toHaveBeenCalledWith("p1");
+  });
+});
+
+describe("a row of a kind with no details", () => {
+  const offersNoShowDetails = async () => {
+    const menu = await screen.findByRole("menu");
+    expect(
+      within(menu).queryByRole("menuitem", { name: "Show details" }),
+    ).toBeNull();
+    expect(
+      within(menu).getByRole("menuitem", { name: "Remove from timeline" }),
+    ).toBeDefined();
+  };
+  const name = () => screen.getByRole("button", { name: "Avery Fictional" });
+
+  it("offers no Show details, its name opening its menu instead", async () => {
+    showDates([avery], { onShowDetails: null });
+    await userEvent.click(name());
+    await offersNoShowDetails();
+  });
+
+  it("opens its menu with Enter on its name, marked as opening one", async () => {
+    showDates([avery], { onShowDetails: null });
+    expect(name().getAttribute("aria-haspopup")).toBe("menu");
+    name().focus();
+    await userEvent.keyboard("{Enter}");
+    await offersNoShowDetails();
+  });
+
+  it("opens its menu with Shift+F10 on its name", async () => {
+    showDates([avery], { onShowDetails: null });
+    name().focus();
+    await userEvent.keyboard("{Shift>}{F10}{/Shift}");
+    await offersNoShowDetails();
+  });
+
+  it("opens its menu from a right-click on its name", async () => {
+    showDates([avery], { onShowDetails: null });
+    fireEvent.contextMenu(name());
+    await offersNoShowDetails();
   });
 });
 
