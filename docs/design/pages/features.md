@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/features.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-04"
 ---
 
 # Fathom: Features Page
@@ -33,7 +33,7 @@ Features lists the plan's features in one table, with a board as a second way of
 - **Release:** read only, following from the target cycle; Later is its empty value. In the details, it links to the release's schedule on [Releases](releases.md).
 - **Record columns:** an added Record column links to features or people. In the details, a linked feature opens its details here, and a linked person opens theirs on [People](people.md). A column linking to People is left out, with its values, for roles that don't see People, as the [Domain Model](../domain-model.md#configuration-entities) sets out. [Roles](../../product/roles.md#who-sees-which-people) sets out which linked people each role sees.
 - **Feature team:** a Planned or In progress feature with none shows No feature team, as a [warning on a value](../../standards/ui-conventions/drafts-and-values.md#values). It is changed only by those who edit feature teams, who alone see it in New feature; the server refuses others' changes and their discarding of such a change.
-- **Colour:** no column. In the details, a Colour row under Feature team names the feature's own colour, or shows Team's colour, dimmed, after the team's square; a feature with no team and no colour shows None, and its menu offers No colour. Those who edit feature teams and see features change it from the pencil, with the colour menu a team's Colour row opens, once the feature is approved; it is saved at once with no draft, with Undo in its notification. New feature has a Colour field after Feature team for them alone, reading Team's colour until one is chosen; the draft keeps it, and approval gives it to the feature.
+- **Colour:** no column. A feature's colour, its own or else its feature team's, is the square before its name in the table and in its details' title; in the table, a feature with none keeps the square's place, so names line up. In the details, a Colour row under Feature team names that colour, such as Teal, after its square, however it is set; a feature with no team and no colour shows None. Its menu offers the palette, then the team's colour, named by its colour under a Feature team heading, or No colour for a feature with no team or a team with none. Those who edit feature teams and see features change it from the pencil, with the colour menu a team's Colour row opens, once the feature is approved; it is saved at once with no draft, with Undo in its notification. New feature has a Colour field after Feature team for them alone, naming the chosen feature team's colour, or None, until one is chosen; the draft keeps it, and approval gives it to the feature.
 - **Staffed:** read only; for Planned or In progress features, Yes when any allocation gives them a month, a planned hire's included. It is empty for other statuses, so Not staffed is a plain filter.
 - **Customers:** changed only by those who change the plan, who alone see it in New feature; the server refuses others' changes and their discarding of such a change.
 - **Projects and Proposals:** changed only by those who change the plan; New feature doesn't offer them.

@@ -199,9 +199,15 @@ export interface Column<
   // The colour of a record's value, such as its team's, drawn as the colour's square between a
   // draft's dot and the value's words, in its Live row too, given the record as it is live.
   colour?: (record: Rec) => string | null;
-  // For a new record's form: the colour an empty value stands for, given the form's values so far,
-  // such as the team's colour a record takes until it has its own.
-  emptyColour?: (values: Readonly<Record<string, CellValue>>) => string | null;
+  // Set where most records have a colour, so a record with none keeps its square's place, and the
+  // column's words line up.
+  keepsColourPlace?: boolean;
+  // For a new record's form: the colour an empty value stands for, and its name, given the form's
+  // values so far, such as the team's colour a record takes until it has its own.
+  emptyChoice?: (values: Readonly<Record<string, CellValue>>) => {
+    colour: string | null;
+    label: string;
+  };
   // Set for a column whose content marks each part a draft adds or removes, such as a month's teams,
   // so its cells get no mark, words for an empty value, or Live mark of their own.
   marksParts?: boolean;

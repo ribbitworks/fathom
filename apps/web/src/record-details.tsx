@@ -116,11 +116,15 @@ function Value({
   column,
   value,
   drafted = false,
+  plainEmpty = false,
   onOpenNote,
 }: {
   column: DetailColumn;
   value: unknown;
   drafted?: boolean;
+  // Whether an empty value's words are plain, as where they name what it stands for, such as a team's
+  // colour.
+  plainEmpty?: boolean;
   // Opens a note in its own panel, for Show more under a folded note.
   onOpenNote?: (() => void) | undefined;
 }) {
@@ -132,7 +136,9 @@ function Value({
       {onlyLive && <EmptyLive />}
     </>
   ) : (
-    <Text c="dimmed">{column.emptyLabel ?? "None"}</Text>
+    <Text {...(plainEmpty ? {} : { c: "dimmed" })}>
+      {column.emptyLabel ?? "None"}
+    </Text>
   );
   if (column.kind === "note") {
     return value === "" ? (
@@ -229,6 +235,7 @@ export function RecordPanel({
   nameDraft,
   facts,
   subtitle,
+  colour = null,
   onClose,
   children,
 }: {
@@ -236,6 +243,8 @@ export function RecordPanel({
   titleId: string;
   recordId: string;
   title: string;
+  // The record's colour, as a square before its name, as its table's row shows it.
+  colour?: string | null;
   // The line under the title, such as the record's key.
   subtitle?: ReactNode;
   narrow: boolean;
@@ -265,7 +274,7 @@ export function RecordPanel({
       marked={(heading) => (
         <DraftedItem draft={draft} facts={facts}>
           <DraftedValue draft={nameDraft} fields={["name"]} named="Name">
-            {heading}
+            <ColouredName colour={colour}>{heading}</ColouredName>
           </DraftedValue>
         </DraftedItem>
       )}
@@ -558,6 +567,7 @@ export function Row({
                         column={column}
                         value={value}
                         drafted={drafted}
+                        plainEmpty={emptyColour !== null}
                         onOpenNote={start}
                       />
                     )}

@@ -78,7 +78,7 @@ You're done when **Feature team** shows the team, with a hollow dot.
 A feature is shown in its feature team's colour until it has one of its own. Only a role that edits feature teams chooses it: in **New feature**, under **Feature team**, or later in the details of an approved feature.
 
 1. In the feature's details, select the pencil at the right of **Colour**.
-1. Choose a colour, or **Team's colour** to show the team's again.
+1. Choose a colour, or the colour under **Feature team** to show the team's again.
 
 The colour changes straight away, for everyone, with no draft, and a notification offers **Undo**. One chosen in **New feature** is the feature's once its draft is approved.
 

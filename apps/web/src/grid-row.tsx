@@ -613,6 +613,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                                     ? null
                                     : colourOf(column, row.record)
                                 }
+                                keepsPlace={column.keepsColourPlace === true}
                               >
                                 {row.record && column.content
                                   ? column.content(row.record)

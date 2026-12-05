@@ -51,7 +51,7 @@ You're done when the changed value shows a hollow dot.
 An activity is shown in its feature team's colour until it has one of its own. A role that changes activities chooses it: in **New activity**, or later in the details of an approved activity.
 
 1. In the activity's details, select the pencil at the right of **Colour**.
-1. Choose a colour, or **Team's colour** to show the team's again.
+1. Choose a colour, or the colour under **Feature team** to show the team's again.
 
 The colour changes straight away, for everyone, with no draft, and a notification offers **Undo**. One chosen in **New activity** is the activity's once its draft is approved.
 

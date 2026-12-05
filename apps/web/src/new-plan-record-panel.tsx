@@ -74,6 +74,10 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
     offered: withFormColumns(
       table.columnsFor(added.fields, added.lists, added.order, records),
       table.formColumns,
+    ).map((column) =>
+      column.emptyChoice === undefined
+        ? column
+        : { ...column, emptyLabel: column.emptyChoice(values).label },
     ),
     given: () => values,
     recordProblem: table.recordProblem,
@@ -87,7 +91,7 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
       key={column.key}
       column={column}
       value={valueOf(column)}
-      emptyColour={column.emptyColour?.(shown) ?? null}
+      emptyColour={column.emptyChoice?.(shown).colour ?? null}
       editing={editing(column)}
     />
   );

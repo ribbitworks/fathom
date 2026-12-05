@@ -190,6 +190,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
                             ? null
                             : colourOf(liveColumn(column), liveRecord)
                         }
+                        keepsPlace={column.keepsColourPlace === true}
                       >
                         {(
                           liveColumn(column).liveContent ??

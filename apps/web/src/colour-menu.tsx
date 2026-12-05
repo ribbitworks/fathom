@@ -11,9 +11,9 @@ import {
 } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { describeProblem } from "./api.ts";
-import { AppMenu } from "./app-menu.tsx";
+import { AppMenu, MenuGroup } from "./app-menu.tsx";
 import { Swatch, teamSwatchSize } from "./colour-swatch.tsx";
-import { colourWords, teamsColourWords } from "./colours.ts";
+import { colourWords } from "./colours.ts";
 import { Icon } from "./icons.tsx";
 import { changeButton, Row } from "./record-details.tsx";
 import { changeMade, notifyFailure, notifyUndoable } from "./notices.tsx";
@@ -45,6 +45,8 @@ export function ColourMenu({
 }) {
   const queryClient = useQueryClient();
   const takesTeams = inherited !== undefined;
+  // The colour a record with none of its own shows: its team's, if it takes one.
+  const inheritedShown = inherited ?? null;
   const change = useMutation({
     mutationFn: ({
       colour,
@@ -63,12 +65,11 @@ export function ColourMenu({
     },
     onSuccess: (_, { colour, previous }) => {
       if (previous === undefined) return;
+      const shown = colour ?? inheritedShown;
       const done =
-        colour !== null
-          ? `${name} now has the colour ${colourWords(colour)}.`
-          : takesTeams
-            ? `${name} now has the team's colour.`
-            : `${name} no longer has a colour.`;
+        shown !== null
+          ? `${name} now has the colour ${colourWords(shown)}.`
+          : `${name} no longer has a colour.`;
       notifyUndoable(done, () => {
         change.mutate({ colour: previous });
       });
@@ -130,19 +131,23 @@ export function ColourMenu({
           </Menu.Item>
         ))}
         <Menu.Divider />
-        <Menu.Item
-          leftSection={
-            takesTeams && inherited !== null ? (
-              <Swatch colour={inherited} size={14} alone />
-            ) : undefined
-          }
-          rightSection={ticked(null)}
-          onClick={() => {
-            choose(null);
-          }}
-        >
-          {takesTeams ? teamsColourWords : "No colour"}
-        </Menu.Item>
+        <MenuGroup label={takesTeams ? "Feature team" : undefined}>
+          <Menu.Item
+            leftSection={
+              inheritedShown === null ? undefined : (
+                <Swatch colour={inheritedShown} size={14} alone />
+              )
+            }
+            rightSection={ticked(null)}
+            onClick={() => {
+              choose(null);
+            }}
+          >
+            {inheritedShown === null
+              ? "No colour"
+              : colourWords(inheritedShown)}
+          </Menu.Item>
+        </MenuGroup>
       </AppMenu.Dropdown>
     </AppMenu>
   );
@@ -157,7 +162,7 @@ const colourColumn = {
   required: false,
 } as const satisfies Parameters<typeof Row>[0]["column"];
 
-// A record that takes its team's colour shows that one dimmed, so it isn't read as chosen.
+// A record's colour, or else its team's, named by the colour however it is set.
 export function ColourRow({
   colour,
   inherited,
@@ -167,18 +172,15 @@ export function ColourRow({
   inherited?: PaletteColour | null | undefined;
   menu: ReactNode;
 }) {
+  const shown = colour ?? inherited ?? null;
   return (
     <Row
       column={colourColumn}
       value={colour ?? ""}
-      colour={colour ?? inherited ?? null}
+      colour={shown}
       action={menu}
     >
-      {colour !== null ? (
-        <Text>{colourWords(colour)}</Text>
-      ) : inherited !== undefined ? (
-        <Text c="dimmed">{teamsColourWords}</Text>
-      ) : undefined}
+      {shown === null ? undefined : <Text>{colourWords(shown)}</Text>}
     </Row>
   );
 }
