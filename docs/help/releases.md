@@ -90,10 +90,10 @@ You can add your own columns to **Releases** and **Schedules** if your role chan
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**.
 1. Choose its **Type**, and whatever else it asks for. See [Features](features.md#add-a-column) for each.
-1. To make sure every record has a value in it, tick **Required**. A **Note** or **Checkbox** column can't be required.
+1. To make sure every record has a value in it, tick **Required**. A **Note**, **Checkbox** or **Files** column can't be required.
 1. Select **Add column**.
 
-To fill in the new column, open a release or schedule, then select the pencil beside the column's name, under **Columns**. You can do that straight away, before the column is approved. Approving a record with a value in the column approves the column too.
+To fill in the new column, open a release or schedule, then select the pencil beside the column's name, under **Columns**, or **Add files** for a **Files** column. You can do that straight away, before the column is approved. Approving a record with a value in the column approves the column too.
 
 To change or remove a column later, select its heading, then **Edit column…**. The same menu has **Copy link**, which copies a link that opens the column on its tab.
 

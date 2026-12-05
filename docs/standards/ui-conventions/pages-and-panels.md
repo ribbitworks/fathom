@@ -69,6 +69,12 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
     - **Example:** Crane Control's Activities row and its ⋯ menu.
   - **Drawn by:** The cell's kind in `apps/web/src/cell-kinds.tsx`, its column from `recordsColumn` in `apps/web/src/plan-table.tsx`, and its tip from `TableTips` in `apps/web/src/table-tips.tsx`. In a panel, `RecordLinkList` in `apps/web/src/record-details.tsx`, with `ShortList` in `apps/web/src/short-list.tsx` for a short list, used by `FeatureList` in `apps/web/src/release-features.tsx` for a record's features. A row's name as a link, from its column's `showOn`, drawn by `Row` in `apps/web/src/record-details.tsx`, with `ShowOnItem` there for the menu, and for activities `activitiesShowOn` and `listingActivities` in `apps/web/src/activity-list.tsx`.
   - **Example:** Crane Control's Features cell.
+- **Files:** A Files cell names its files on one line, as Several records in a cell does, and is read only: files are added and removed only in the record's details, its New form, or a dialog that changes it, such as Edit milestone.
+  - **In a details panel:** Its row lists the files one to a line, newest first, or None, dimmed. Each name downloads the file, and its ⋯ offers Download and, for those who may change it, Remove file…, in red, which asks first, as [Removing a file](entering-and-saving.md#saving-and-undo) sets out. Add files, under the list, opens the browser's chooser; every file chosen is checked before any is sent, so one refused adds none, and the row says why.
+  - **In a dialog changing a saved record:** As in its details, and saved with the dialog. A Save that removes a file offers no Undo.
+  - **In a New form:** The record isn't saved yet, so names are plain text, the ⋯ offers Remove file… alone, and it takes the file out without asking.
+  - **Drawn by:** `FilesCell` in `apps/web/src/files-field.tsx`, the cell's kind's `Cell` in `apps/web/src/cell-kinds.tsx`, and `FilesField` there, which `editingOf` in `apps/web/src/record-editing.tsx` draws for a Files column, given the record's `FilesPlace`; `readOnlyInCell` in `apps/web/src/grid-columns.tsx` keeps its cells read only.
+  - **Example:** None in the seed data; add a Files column on Features.
 
 ## History
 

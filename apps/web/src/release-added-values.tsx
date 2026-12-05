@@ -8,6 +8,7 @@ import type { CellChange } from "./cell-kinds.tsx";
 import { ColumnDetails } from "./column-details.tsx";
 import { shownSchema } from "./live-records.ts";
 import type { NoteOpening } from "./note-editing.tsx";
+import type { FilesPlace } from "./files-field.tsx";
 import type { GridRecord } from "./record-table.ts";
 import type { View } from "./table-view.ts";
 
@@ -30,6 +31,7 @@ export function AddedValues({
   canEdit: boolean;
   onChange: (change: CellChange) => void;
   notes: NoteOpening;
+  files: FilesPlace;
 }) {
   const columns = addedColumnsOf<never, CellChange>(
     addedAsShown(added, view.show),

@@ -40,6 +40,8 @@ import {
   durationText,
   parseDuration,
 } from "@fathom/shared";
+import { fileIdsIn, fileNamesIn, filesValue } from "./file-values.ts";
+import { FilesCell } from "./files-field.tsx";
 import type { ReactNode } from "react";
 import { type Adding, ChoicePicker, type Finish } from "./choice-picker.tsx";
 import { FlagCell } from "./flag-field.tsx";
@@ -760,15 +762,15 @@ const record: CellKind = {
   change: (key, value) => ({ linked: { [key]: chosen(value) } }),
 };
 
-// Files, shown by their names, newest first. Nothing here changes them: they are uploaded and
-// removed in the record's details.
+// Files, shown by their names, newest first, each held whole; uploaded and removed in the record's
+// details, never typed in a cell.
 const files: CellKind = {
   empty: [],
   // The key is a column's own.
   // eslint-disable-next-line security/detect-object-injection
-  read: (source, key) => (source.files?.[key] ?? []).map(({ name }) => name),
-  inWords: (_column, value) => chosen(value).join(", "),
-  inDetail: (_column, value) => chosen(value),
+  read: (source, key) => filesValue(source.files?.[key] ?? []),
+  inWords: (_column, value) => fileNamesIn(value).join(", "),
+  inDetail: (_column, value) => fileNamesIn(value),
   changeMark: (before, after, key) => ({
     files: filesChangedIn(before, after, key),
   }),
@@ -776,7 +778,8 @@ const files: CellKind = {
   pasted: (column) => ({
     problem: `Add files to ${column.label} in a record's details`,
   }),
-  change: () => ({}),
+  change: (key, value) => ({ files: { [key]: fileIdsIn(value) } }),
+  Cell: FilesCell,
   width: () => noteCellChars,
   measured: false,
   breaksDown: "never",

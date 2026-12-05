@@ -69,14 +69,14 @@ You can add your own columns to **Projects**, **Proposals**, **Customers** and *
 1. Select the tab whose table needs the column.
 1. Select **New column**, at the right of the page's heading.
 1. Type the column's **Name**.
-1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Calculated date** or **Calculated duration**. The calculated types work out each record's value from its other columns.
+1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Files**, **Calculated date** or **Calculated duration**. The calculated types work out each record's value from its other columns. See [People](people.md#add-files) for adding files.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees the plan sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead.
 1. Type the new list's name.
 1. Type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. The new list is approved with the column.
 1. To let each record hold more than one of the list's choices, tick **Several choices**.
-1. Unless it's a **Checkbox** or calculated column, tick **Required** if every record must have a value in it.
+1. Unless it's a **Checkbox**, **Files** or calculated column, tick **Required** if every record must have a value in it.
 1. Select **Add column**.
 
 See People for how to [type text](people.md#type-text), [a date](people.md#type-a-date), [a length](people.md#type-a-length) or [an amount of work](people.md#type-an-amount-of-work), [tick a box](people.md#tick-a-box), and [work out a date or length](people.md#work-out-a-date-or-length).
@@ -148,6 +148,8 @@ You're done when you see the change you were looking for.
 You're done when the milestone shows in the project's details.
 
 To change a milestone there, select **Edit…** in its **⋯** menu. To remove it, select **Remove milestone** in the same menu.
+
+A milestone's files are in **Edit…** too: select a file's name to download it. A file is added or removed in **New milestone** or **Edit…**, as [People](people.md#add-files) sets out, and saved with **Save**.
 
 You can also type a new milestone in the empty row at the end of the **Milestones** tab. If its project isn't there yet, type the project's name in the row's **Project** list and select **New project** with the name. Add the project in the form that opens, and the row's **Project** then names it.
 

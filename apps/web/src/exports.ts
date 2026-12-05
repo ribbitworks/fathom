@@ -23,6 +23,7 @@ import {
   keyColumnKey,
 } from "@fathom/shared";
 import { sendJsonFor } from "./api.ts";
+import { saveBlob } from "./downloads.ts";
 import { lengthIn } from "./duration-cells.ts";
 import { cellKinds, labels, linkedNames, startingText } from "./cell-kinds.tsx";
 import type { GridRecord } from "./record-table.ts";
@@ -234,9 +235,6 @@ export interface ExportFile {
   text: string;
 }
 
-// How long the browser keeps a downloaded file's text, in milliseconds.
-const keptForSaving = 60_000;
-
 // Writes a file where it was chosen to be saved. A file refused after its place was chosen is not
 // written there, and nothing already there is removed, since it may be a file chosen to be replaced.
 type SavePlace = () => Promise<void>;
@@ -254,18 +252,10 @@ const savePicker = (): SaveFilePicker | undefined =>
 // The browser's own download, which saves where its settings say, asking first if they say so.
 function downloaded({ name, format, text }: ExportFile): SavePlace {
   return async () => {
-    const url = URL.createObjectURL(
+    saveBlob(
+      name,
       new Blob([text], { type: `${mediaTypeOf(format)};charset=utf-8` }),
     );
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = name;
-    link.click();
-    // Let go of the file's text once the browser has had time to start saving it; letting go at
-    // once can stop Safari and Firefox saving it.
-    window.setTimeout(() => {
-      URL.revokeObjectURL(url);
-    }, keptForSaving);
     return Promise.resolve();
   };
 }

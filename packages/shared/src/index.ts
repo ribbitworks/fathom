@@ -438,6 +438,7 @@ export {
   type PageRecordKind,
   pageRecordKinds,
   pageRecordKindSchema,
+  tooManyFiles,
   pieceFitsType,
   signatureBytes,
   startsAsType,

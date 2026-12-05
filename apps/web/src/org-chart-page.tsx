@@ -60,7 +60,7 @@ import { departedChoice, departedOffered } from "./people-departed.ts";
 import { PersonPanel, personPanelId } from "./person-panel.tsx";
 import { usePersonTimeline } from "./person-timeline.tsx";
 import { type PeopleData, peopleQuery, withSavedPeople } from "./people.ts";
-import { useSaving } from "./saving.ts";
+import { undoOffered, useSaving } from "./saving.ts";
 import { useNarrow, WithSidePanel } from "./side-panel.tsx";
 import { DraftView } from "./status-mark.tsx";
 import { useSavedViews } from "./saved-views.tsx";
@@ -454,14 +454,14 @@ export function OrgChartPage({
                         changesFrom={linesChangeOnDay ? day : undefined}
                         onChange={
                           canEdit && !readOnly && (!dated || linesChangeOnDay)
-                            ? (person, change) => {
+                            ? (person, change, saving) => {
                                 save({
                                   ...personUpdate(
                                     person,
                                     change,
                                     person.preferredName,
                                   ),
-                                  onSaved: undoable,
+                                  onSaved: undoOffered(undoable, saving),
                                 });
                               }
                             : undefined

@@ -61,6 +61,7 @@ import type { RecordNode } from "./record-drafts.ts";
 import { RecordKey } from "./record-key.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import type { View } from "./table-view.ts";
+import type { Saving } from "./saving.ts";
 
 export const panelId = "project-record-panel";
 export const panelTitleId = "project-record-panel-title";
@@ -142,6 +143,7 @@ export function recordPanel({
     type: PlanRecordKind,
     record: PlanRecord,
     change: PlanChange,
+    saving?: Saving,
   ) => void;
   // Saves the reason for a draft removing a feature from a proposal.
   changeReason: (
@@ -308,14 +310,15 @@ export function recordPanel({
           ownDraft={ownDraft}
           canEdit={canEdit}
           linkedPageOf={planLinks(follow)}
-          onChange={(change) => {
-            onChange(type, shown, change);
+          onChange={(change, saving) => {
+            onChange(type, shown, change, saving);
           }}
           // The kind is always one of the fixed kinds.
           // eslint-disable-next-line security/detect-object-injection
           sections={columnGroupsOf[type]}
           after={colour === null ? undefined : { featureTeamId: colour }}
           notes={notes}
+          files={{ kind: type, savesAtOnce: false }}
         />
         {extra}
         {scope}

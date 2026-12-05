@@ -1,11 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for reading JSON from the API: the request it makes, and the errors for a failed response
-// and for a response in an unexpected shape; and which failures are refusals of a field.
+// and for a response in an unexpected shape; which failures are refusals of a field; and uploading
+// and reading a file.
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { ApiError, getJson, refusalOf, sendJsonFor } from "./api.ts";
+import {
+  ApiError,
+  fileAddress,
+  getFile,
+  getJson,
+  refusalOf,
+  sendFile,
+  sendJsonFor,
+} from "./api.ts";
 
 const answerSchema = z.object({ answer: z.string() });
 
@@ -101,5 +110,69 @@ describe("a refusal of a field", () => {
     ["an error not from the server", new Error(refused), "members"],
   ])("is none for %s", (_case, error, about) => {
     expect(refusalOf(error, about)).toBeUndefined();
+  });
+});
+
+describe("a file", () => {
+  const uploaded = {
+    id: "0b5f6a3e-8d0c-4f2a-9a51-3c7e2b1d4f60",
+    name: "site survey.pdf",
+    type: "pdf",
+    size: 4,
+  };
+  const place = {
+    kind: "feature" as const,
+    recordId: "r/1",
+    columnId: "c1",
+    fileId: uploaded.id,
+  };
+
+  it("is uploaded as its bytes, its name in a header, and returned as a value names it", async () => {
+    const fetch = serverAnswers(Response.json(uploaded, { status: 201 }));
+    const file = new File(["%PDF"], "site survey.pdf");
+    await expect(sendFile("c/1", file)).resolves.toEqual(uploaded);
+    expect(fetch).toHaveBeenCalledWith("/api/files/c%2F1", {
+      method: "POST",
+      headers: {
+        accept: "application/json",
+        "content-type": "application/octet-stream",
+        "x-file-name": "site%20survey.pdf",
+      },
+      body: file,
+    });
+  });
+
+  it("fails with the server's refusal of an upload", async () => {
+    serverAnswers(
+      Response.json({ error: "Too many files added today" }, { status: 409 }),
+    );
+    await expect(
+      sendFile("c1", new File(["%PDF"], "plan.pdf")),
+    ).rejects.toMatchObject({
+      status: 409,
+      message: "Too many files added today",
+    });
+  });
+
+  it("is read from its record's place, each part of the address kept whole", async () => {
+    const fetch = serverAnswers(new Response("%PDF"));
+    const blob = await getFile(place);
+    await expect(blob.text()).resolves.toBe("%PDF");
+    expect(fetch).toHaveBeenCalledWith(
+      `/api/files/feature/r%2F1/c1/${uploaded.id}`,
+    );
+    expect(fileAddress(place)).toBe(
+      `/api/files/feature/r%2F1/c1/${uploaded.id}`,
+    );
+  });
+
+  it("fails with the server's refusal of a read", async () => {
+    serverAnswers(
+      Response.json({ error: "This file has been deleted" }, { status: 404 }),
+    );
+    await expect(getFile(place)).rejects.toMatchObject({
+      status: 404,
+      message: "This file has been deleted",
+    });
   });
 });
