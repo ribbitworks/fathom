@@ -3,6 +3,7 @@
 // A person's timeline: each day something about them changed, or will, as the reader's role may see
 // it. Part of the data access layer.
 
+import { plansLine } from "./planned-lines.ts";
 import {
   dayIn,
   seesField,
@@ -217,11 +218,13 @@ export function leadingDays(
 // from a later day with Future reorganizations'.
 export function seenLines<Line extends { fromDate: string }>(
   lines: readonly Line[],
-  today: string,
+  { today, start }: { today: string; start: string | null },
   sees: { past: boolean; later: boolean },
 ): Line[] {
   return lines.filter(({ fromDate }) =>
-    fromDate > today ? sees.later : sees.past,
+    plansLine({ managerFrom: fromDate, startDate: start }, today)
+      ? sees.later
+      : sees.past,
   );
 }
 
@@ -232,7 +235,7 @@ async function linesOf(
   reader: Transaction,
   actor: Actor,
   personId: string,
-  today: string,
+  { today, start }: { today: string; start: string | null },
 ): Promise<{ all: TimelineSources["lines"]; seen: ReadonlySet<string> }> {
   const manager = alias(people, "manager");
   const all = await reader
@@ -267,10 +270,14 @@ async function linesOf(
     shared.rows.find(
       (row) => row.from_date === fromDate && row.manager_id === managerId,
     )?.others ?? 0;
-  const seen = seenLines(all, today, {
-    past: seesField(actor, "managerHistory"),
-    later: seesField(actor, "futureReorganizations"),
-  });
+  const seen = seenLines(
+    all,
+    { today, start },
+    {
+      past: seesField(actor, "managerHistory"),
+      later: seesField(actor, "futureReorganizations"),
+    },
+  );
   return {
     all: all.map(({ fromDate, managerId, managerName }) => ({
       fromDate,
@@ -459,7 +466,10 @@ export async function readPersonTimeline(
       const timeZone = await readTimeZone(reader);
       const today = dayIn(timeZone);
       const fills = await fillsOf(reader, actor, personId, timeZone);
-      const lines = await linesOf(reader, actor, personId, today);
+      const lines = await linesOf(reader, actor, personId, {
+        today,
+        start: person.start,
+      });
       const days = timelineDays({
         start: person.start,
         end: person.end,

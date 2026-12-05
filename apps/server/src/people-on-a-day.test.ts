@@ -213,11 +213,17 @@ describe("People on a chosen day", () => {
     },
   );
 
-  it("shows a later day as approved, without drafts, since reporting lines are not dated ahead", async () => {
-    const { first, report } = await draftedReport("2024-03-01");
+  it("lays drafts over a later day for those who may plan reorganizations, and shows it as approved to others", async () => {
+    const { first, second, report } = await draftedReport("2024-03-01");
 
-    const shown = (await peopleOn("2026-07-01")).get(report);
+    // The Workforce Administrator may plan changes of manager
+    expect((await peopleOn("2026-07-01")).get(report)?.manager?.id).toBe(
+      second,
+    );
 
+    // A reader who sees Confidential data but changes no one sees the day as approved
+    const reader = await test.signedIn("engineering-manager");
+    const shown = (await peopleOn("2026-07-01", reader.cookie)).get(report);
     expect(shown?.manager?.id).toBe(first);
     expect(shown?.draft).toBeUndefined();
   });

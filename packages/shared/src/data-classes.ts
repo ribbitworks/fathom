@@ -223,6 +223,12 @@ export const changesField = (
   field: ClassifiedField,
 ): boolean => seesField(access, field) && editsField(access, field);
 
+// Whether a role plans changes of manager for a later day: it changes past managers, and the future
+// reorganizations those plans are.
+export const plansReorganizations = (access: ClassAccess): boolean =>
+  changesField(access, "managerHistory") &&
+  changesField(access, "futureReorganizations");
+
 // Whether a role changes people's reporting lines from a day other than today, as the Org chart and
 // People both let it: it changes people, and may date a change then.
 export const changesLinesOn = (
@@ -231,7 +237,10 @@ export const changesLinesOn = (
   today: string,
 ): boolean =>
   access.permissions.includes("people:edit") &&
-  mayDateLineChange(changesField(access, "managerHistory"), day, today);
+  mayDateLineChange(day, today, {
+    changesDates: changesField(access, "managerHistory"),
+    plansLater: plansReorganizations(access),
+  });
 
 // Whether a role sees the hiring plan, and changes it: the hiring plan is an area of its own, and
 // still kept in a class, so each needs both.

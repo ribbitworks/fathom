@@ -19,6 +19,7 @@ import {
   type OrgChartPerson,
   type PaletteColour,
   inForceOn,
+  seesField,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import {
@@ -43,6 +44,7 @@ import {
   readTeams,
   text,
 } from "./reporting.ts";
+import { withoutPlans } from "./planned-lines.ts";
 import { type KeyNumbers, keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { readToday } from "./settings.ts";
 import { setColourOf } from "./colours.ts";
@@ -202,6 +204,20 @@ export async function readOrgChartOn(
   };
 }
 
+// Each person's start date, by person, which tells a planned line from a first one.
+async function startsOf(
+  reader: Pick<Database, "select">,
+): Promise<(id: string) => string | null | undefined> {
+  const starts = new Map(
+    (
+      await reader
+        .select({ id: people.id, startDate: people.startDate })
+        .from(people)
+    ).map(({ id, startDate }) => [id, startDate]),
+  );
+  return (id) => starts.get(id);
+}
+
 export async function readOrgChart(
   database: Database,
   actor: Actor,
@@ -228,9 +244,12 @@ export async function readOrgChart(
     keys,
   } = await database.transaction(
     async (transaction) => {
-      const drafts = !approvedOnly
+      const draftsAll = !approvedOnly
         ? await readPersonDrafts(transaction, undefined, actor.user.id)
         : new Map<string, Draft>();
+      const drafts = seesField(actor, "futureReorganizations")
+        ? draftsAll
+        : withoutPlans(draftsAll, await startsOf(transaction), today);
       const hires = withHires
         ? await readLiveHires(transaction)
         : new Map<string, Recorded>();

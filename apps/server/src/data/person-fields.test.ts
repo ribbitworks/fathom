@@ -6,7 +6,7 @@ import { valueField } from "@fathom/db";
 import { defaultClasses, type Permission } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import type { Actor } from "../access.ts";
-import { seesPersonField } from "./person-fields.ts";
+import { personTier, seesPersonField } from "./person-fields.ts";
 import type { ColumnInfo, TableColumns } from "./values.ts";
 
 const actor = (permissions: Permission[]): Actor => ({
@@ -26,14 +26,41 @@ const columns = Object.assign(
     positionTier: "general" as const,
     stateTier: "general" as const,
     dataClasses: defaultClasses,
+    today: "2026-06-15",
   },
 ) as TableColumns;
 
+describe("a person's manager's tier", () => {
+  it.each([
+    [
+      "a line by today",
+      [{ managerFrom: "2026-06-15" }],
+      "managerId",
+      "personal",
+    ],
+    [
+      "a later line after the change",
+      [undefined, { managerFrom: "2026-07-01" }],
+      "managerFrom",
+      "confidential",
+    ],
+    [
+      "another detail",
+      [{ managerFrom: "2026-07-01" }],
+      "startDate",
+      "personal",
+    ],
+  ])("is as the class of %s calls for", (_, versions, field, tier) => {
+    expect(personTier(columns, versions)(field)).toBe(tier);
+  });
+});
+
 describe("seesPersonField", () => {
-  const general = seesPersonField(actor(["people:view"]), columns);
+  const general = seesPersonField(actor(["people:view"]), columns, []);
   const personal = seesPersonField(
     actor(["people:view", "personal:view"]),
     columns,
+    [],
   );
 
   it.each([

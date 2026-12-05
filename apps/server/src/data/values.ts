@@ -3,6 +3,7 @@
 // The values of columns on people, planned hires, the plan's records and private rows, and
 // how they are recorded in the change history. Part of the data access layer.
 
+import { readToday } from "./today.ts";
 import { storedTier } from "../access.ts";
 import {
   type LinkedRecords,
@@ -131,9 +132,10 @@ export interface ColumnInfo extends FieldRow {
   listRetired: boolean;
 }
 
-// The People table's columns, carrying the tiers of its built-in details with them, so every tier
-// worked out from the columns read has them.
-export type TableColumns = readonly ColumnInfo[] & BuiltInTiers;
+// A table's columns, carrying the tiers of its built-in details, so every tier worked out from the
+// columns read has them, and the day they're read on, which a planned reporting line's tier needs.
+export type TableColumns = readonly ColumnInfo[] &
+  BuiltInTiers & { readonly today: string };
 
 export async function readBuiltInTiers(reader: Reader): Promise<BuiltInTiers> {
   return {
@@ -176,7 +178,9 @@ export async function readColumns(
       .for("share");
   }
   const columns = await columnsWhere(reader, eq(fields.tableName, table));
-  return Object.assign(columns, await readBuiltInTiers(reader));
+  return Object.assign(columns, await readBuiltInTiers(reader), {
+    today: await readToday(reader),
+  });
 }
 
 // A private page's columns, with the tier of their values.

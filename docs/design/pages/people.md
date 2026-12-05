@@ -42,7 +42,7 @@ The date row sits above the table here and above the [Org chart](org-chart.md), 
   - **The timeline's names:** It names each year's January, or the January of every few years where it's narrow, so the handle on a month shown never sits beside another month's name, such as Nov 2026 beside Feb 2027.
 - **Range:** Without Confidential data, People and Reporting teams stop at today. Feature teams reach future dates with Personal details alone.
 - **Feature teams on future dates:** Draw people as they are today.
-- **On another date:** On an earlier date, only managers can change on People and Reporting teams, for those who may change Past managers; a later date is read only there. On Feature teams, members and leads change on a later date, or on an earlier one for those who may change Feature team dates.
+- **On another date:** On an earlier date, only managers can change on People and Reporting teams, for those who may change Past managers; on a later date, for those who may change Future reorganizations too, as a planned reorganization. Others see a later date read only. On Feature teams, members and leads change on a later date, or on an earlier one for those who may change Feature team dates.
   - Where nothing can change, it is read only: the chart has no Draft menu and shows teams or reporting lines as approved.
   - People lists those employed then, with no New person, New column or row menu.
 - **Planned hires:** Shown today and later. None show on earlier dates, since past plans are not kept.

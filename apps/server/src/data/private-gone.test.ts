@@ -48,6 +48,7 @@ const peopleColumns: TableColumns = Object.assign([], {
   positionTier: "general" as const,
   stateTier: "general" as const,
   dataClasses: defaultClasses,
+  today: "2026-06-15",
 });
 
 const kept = (

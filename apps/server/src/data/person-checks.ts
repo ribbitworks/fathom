@@ -3,7 +3,7 @@
 // The rules a person as a change makes them goes through, and their removal, shared by drafting a
 // change and by publishing a private one. Part of the data access layer.
 
-import { seesField } from "@fathom/shared";
+import { plansReorganizations, seesField } from "@fathom/shared";
 import { type Actor, requireSensitivityEdit } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import { type Change, type Transaction } from "./changes.ts";
@@ -25,11 +25,13 @@ import {
   type Manager,
   readLines,
   refuseLoop,
-  refuseRemovingManagers,
   refuseReportsOutside,
+} from "./reporting.ts";
+import {
+  refuseRemovingManagers,
   refuseTakenTeamNames,
   refuseUnmarkingManagers,
-} from "./reporting.ts";
+} from "./reporting-refusals.ts";
 import { type TableColumns } from "./values.ts";
 
 const duplicateEmployeeId = "Someone already has that ID";
@@ -123,15 +125,16 @@ export async function checkPersonChange(
   if (made.length === 0) return [];
   const lines =
     live === undefined ? [] : (await readLines(transaction, [id])).get(id);
-  await checkLine(
-    transaction,
-    id,
-    after,
-    lines ?? [],
-    today,
+  // A plan already in the draft is kept, not made, by a change that leaves the line as it was.
+  const keepsLine =
+    person !== undefined &&
+    person.managerId === after.managerId &&
+    person.managerFrom === after.managerFrom;
+  await checkLine(transaction, id, after, lines ?? [], today, {
     editor,
-    batch?.managers,
-  );
+    known: batch?.managers,
+    plansLater: keepsLine || plansReorganizations(actor),
+  });
   // Someone added has nobody reporting to them yet, so can't close a loop.
   if (
     person !== undefined &&

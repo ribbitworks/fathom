@@ -76,7 +76,7 @@ export async function columnsWithAdded(
       };
     }),
   ];
-  return Object.assign(all, builtInTiersOf(live));
+  return Object.assign(all, builtInTiersOf(live), { today: live.today });
 }
 
 // The choices given that are live, in list order, then those drafted to be added that the editor

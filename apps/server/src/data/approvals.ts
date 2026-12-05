@@ -56,9 +56,9 @@ import { currentOn, readLive } from "./people-reads.ts";
 import {
   personChanges,
   requiredOf,
-  personTier,
   recordSensitiveChanges,
   seesPersonField,
+  draftTiers,
 } from "./person-fields.ts";
 import {
   approveColumnDrafts,
@@ -82,11 +82,11 @@ import {
   refuseRemovingOnTeams,
 } from "./feature-team-removals.ts";
 import { recordTeamDayChanges } from "./feature-team-days.ts";
+import { applyReporting } from "./reporting.ts";
 import {
-  applyReporting,
   refuseRemovingManagers,
   refuseUnmarkingManagers,
-} from "./reporting.ts";
+} from "./reporting-refusals.ts";
 import {
   approveListDrafts,
   asksForLists,
@@ -143,7 +143,6 @@ async function seenAsked(
     lock: true,
     asOf: today,
   });
-  const seen = seesPersonField(actor, columns);
   // Those who do not see start and end dates see only people current today, as the live dates say.
   const listed = (id: string, draft: Draft) =>
     seesEmployment(actor) || currentOn(live.get(id) ?? draft.fields, today);
@@ -155,7 +154,12 @@ async function seenAsked(
     today,
   );
   for (const [id, draft] of found) {
-    const sight = sightOfDraft(shown, id, seen);
+    const versions = [live.get(id), drafted(live.get(id), draft)];
+    const sight = sightOfDraft(
+      shown,
+      id,
+      seesPersonField(actor, columns, versions),
+    );
     if (sight === "none" || !listed(id, draft)) {
       throw new NotFoundError(noDraft);
     }
@@ -624,17 +628,17 @@ async function rejectPeopleIn(
   { columns, found, live }: Seen,
   reason: string,
 ): Promise<Change[]> {
-  const tierOf = personTier(columns);
   const made: Change[] = [];
   for (const id of ids) {
     const draft = found.get(id) as Draft;
+    const before = live.get(id);
     made.push(
       ...rejectionChange(
         "person",
         id,
         draft,
         reason,
-        draftTier(tierOf, live.get(id), draft),
+        draftTier(draftTiers(columns, before, draft), before, draft),
       ),
     );
   }

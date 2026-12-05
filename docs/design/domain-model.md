@@ -179,9 +179,10 @@ Percentages are whole.
 
 - **Reporting line:** Links a person to their manager, or records that they have none, from a given date until the person's next line starts. People shows the manager as Reports to and the date as Reporting since. A person has at most one manager at a time. Past lines are kept, so past managers are, and future-dated lines represent planned changes.
   - **Manager optional:** for the top of the organization and for anyone whose manager is not in Fathom.
-  - **Rules:** loops are refused, so nobody reports to themselves or to anyone who reports to them. A line's date is on or after the person's start date, and its manager is active on that date.
+  - **Rules:** loops are refused, so nobody reports to themselves or to anyone who reports to them. A line's date is on or after the person's start date and by their end date, and its manager is active on that date.
+  - **One a day:** a person has one line a day, so a line drafted for a day another starts takes its place. A line naming the manager already in force the day before adds nothing, and takes back one on that day, as setting the old manager again takes back a plan. A draft holds one line at a time.
   - **A manager leaving:** a manager whose end date passes while people still report to them is warned about, not blocked.
-  - **Dates:** a change takes effect from today unless an earlier date is given, such as for a change already made in the HR system, and approving it does not move that date. Until planned reporting changes are built, a line's date is today or earlier, except a new employee's first line, which starts on their start date.
+  - **Dates:** a change takes effect from today unless an earlier date is given, such as for a change already made in the HR system, and approving it does not move that date. A line from a later day is a planned reorganization, Confidential in its draft and in the change history, drafted only by those who may change past managers and future reorganizations. A new employee's first line, from their start date, isn't one.
   - **People report to people:** a person's manager is never a planned hire.
 - **Team:** One manager's direct reports, shown on People as Reporting team. Its members follow from their reporting lines.
   - **Name:** optional, up to 60 characters and unique ignoring letter case. It stays with the manager when reports move.

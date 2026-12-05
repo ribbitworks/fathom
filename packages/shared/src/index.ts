@@ -58,6 +58,7 @@ export {
   type ClassAccess,
   changesField,
   changesLinesOn,
+  plansReorganizations,
   changesHiringPlan,
   type ClassifiedField,
   classifiedFieldNames,

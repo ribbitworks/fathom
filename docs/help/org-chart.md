@@ -112,7 +112,7 @@ The chart can show another day, in the past or the future. Your role needs to se
 On any date but today, a change you make starts on the day shown:
 
 - In **Feature teams**, you can change a team's members or lead, or add a team, on a later day, or on an earlier one if your role changes Personal details.
-- In **Reporting teams**, you can change someone's manager on an earlier day, if your role changes Personal details.
+- In **Reporting teams**, you can change someone's manager on an earlier day, if your role changes Personal details, or on a later day, to plan a reorganization, if your role changes Confidential data too.
 - You can change a team's name or colour, or remove a team, only on today's chart.
 
 Where nothing can be changed on the day shown, the chart has no **Draft** menu and shows the teams as they're approved.

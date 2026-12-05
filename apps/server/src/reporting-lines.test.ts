@@ -145,7 +145,6 @@ describe("a reporting line", () => {
 
   it.each([
     ["before the person's start date", "2019-12-31"],
-    ["after today", day(1)],
     ["before the line in force", "2024-01-01"],
   ])("cannot start %s", async (_, from) => {
     const manager = await person();

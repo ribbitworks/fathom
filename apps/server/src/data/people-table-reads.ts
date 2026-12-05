@@ -45,6 +45,7 @@ import { readTeamsOfMembers } from "./feature-team-reads.ts";
 import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { draftedLineOn, readLines, shownReporting, text } from "./reporting.ts";
+import { withoutPlans } from "./planned-lines.ts";
 import { type ColumnInfo, valueField } from "./values.ts";
 import {
   personFields,
@@ -198,10 +199,11 @@ async function readPeopleIn(
   const columns = allColumns.filter((column) =>
     seesColumn(actor.permissions, column),
   );
-  const tierOf = personTier(allColumns);
+  // Plans a reader doesn't see are already left out of the drafts read, so no line needs its own.
+  const tierOf = personTier(allColumns, []);
   // A rejection's reason may name the records a column links to too.
   const unseenLinks = unseenColumnFields(actor, allColumns);
-  const seesDraftField = seesPersonField(actor, allColumns);
+  const seesDraftField = seesPersonField(actor, allColumns, []);
   const approvesPeople = actor.permissions.includes("people:approve");
   const shownFields = new Set<string>([
     "preferredName",
@@ -216,10 +218,13 @@ async function readPeopleIn(
     ...columns.map(({ id }) => valueField(id)),
   ]);
   const withDrafts = on === undefined || changesLinesOn(actor, on, today);
-  const draftsRead = withDrafts
+  const liveRead = await readLive(database, allColumns, { asOf: day });
+  const draftsAll = withDrafts
     ? await readPersonDrafts(database, undefined, actor.user.id)
     : new Map<string, Draft>();
-  const liveRead = await readLive(database, allColumns, { asOf: day });
+  const draftsRead = seesField(access, "futureReorganizations")
+    ? draftsAll
+    : withoutPlans(draftsAll, (id) => text(liveRead.get(id)?.startDate), today);
   const records = await readRecordsShown(
     database,
     { ...actor, dataClasses: access.dataClasses },
