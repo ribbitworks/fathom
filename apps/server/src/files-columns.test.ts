@@ -8,16 +8,26 @@ import { fieldValues, files } from "@fathom/db";
 import {
   type ChangeHistory,
   type FileRef,
+  type Person,
   type PrivatePage,
   type ProjectPlan,
   type ReleaseStreams,
   startingRoles,
 } from "@fathom/shared";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { cleanUpFiles } from "./data/file-clean-up.ts";
 import { giveUpFile } from "./data/files.ts";
-import { errorOf, ok, startTestApp, type TestApp, unique } from "./test-app.ts";
+import {
+  builtInChoice,
+  errorOf,
+  ok,
+  startTestApp,
+  type TestApp,
+  testPosition,
+  unique,
+} from "./test-app.ts";
 import { addedColumnTests, type ColumnKind } from "./test-added-columns.ts";
 import { firstHalf, quarters } from "./test-releases.ts";
 import {
@@ -325,6 +335,95 @@ describe("a file a save names", () => {
     });
   });
 
+  it("may name a file another's published draft added, once taken out of an unpublished change", async () => {
+    const user = await editor();
+    const field = await column(user.cookie);
+    const id = await addedId(user.cookie);
+    await approve({ people: [id] });
+    const file = await uploaded(user.id, field.id);
+    await ok(await changePerson(user.cookie, id, { [field.id]: [file.id] }));
+    const other = await editor();
+    const unpublished = (ids: string[] | null) =>
+      send(
+        other.cookie,
+        "PATCH",
+        `/api/people/${id}`,
+        valued({ [field.id]: ids }),
+        { publish: false },
+      );
+    await ok(await unpublished(null));
+    expect((await unpublished([file.id])).statusCode).toBe(200);
+  });
+
+  it("may name a file another's published draft added to a project, once taken out of an unpublished change", async () => {
+    const user = await editsPlan();
+    const field = await column(user.cookie, { table: "projects" });
+    const name = unique("Fictional Project");
+    const { plan } = await ok<{ plan: ProjectPlan }>(
+      await send(user.cookie, "POST", "/api/projects", {
+        records: [{ name }],
+      }),
+      201,
+    );
+    const projectId = String(
+      plan.projects.find((one) => one.name === name)?.id,
+    );
+    await approvePlan([{ type: "project", id: projectId }]);
+    const file = await uploaded(user.id, field.id);
+    const change = (cookie: string, ids: string[], publish = true) =>
+      send(
+        cookie,
+        "PUT",
+        `/api/projects/${projectId}`,
+        { name, ...valued({ [field.id]: ids }) },
+        { publish },
+      );
+    await ok(await change(user.cookie, [file.id]));
+    const other = await editsPlan();
+    await ok(await change(other.cookie, [], false));
+    expect((await change(other.cookie, [file.id], false)).statusCode).toBe(200);
+  });
+
+  it("goes with a planned hire's other values to the new person filling it", async () => {
+    const user = await editor();
+    const field = await column(user.cookie);
+    const file = await uploaded(user.id, field.id);
+    const { ids } = await ok<{ ids: string[] }>(
+      await send(user.cookie, "POST", "/api/planned-hires", {
+        hires: [
+          {
+            positionId: testPosition,
+            targetDate: "2099-03-15",
+            stateId: await builtInChoice(
+              test.connection,
+              "hiring-states",
+              "open",
+            ),
+            ...valued({ [field.id]: [file.id] }),
+          },
+        ],
+      }),
+      201,
+    );
+    const hireId = String(ids[0]);
+    await approve({ plannedHires: [hireId] });
+    const employeeId = unique("FF");
+    await ok(
+      await send(user.cookie, "POST", `/api/planned-hires/${hireId}/fill`, {
+        by: "new person",
+        preferredName: unique("Fictional Starter"),
+        employeeId,
+        startDate: "2099-04-01",
+      }),
+    );
+    const { people } = await ok<{ people: Person[] }>(
+      await send(user.cookie, "GET", "/api/people"),
+    );
+    expect(
+      valuesOf(people.find((one) => one.employeeId === employeeId)),
+    ).toEqual({ [field.id]: [file] });
+  });
+
   it("may be put back on a project after a draft took it out", async () => {
     const user = await editsPlan();
     const field = await column(user.cookie, { table: "projects" });
@@ -403,7 +502,7 @@ describe("a file a save names", () => {
   });
 });
 
-describe("Undo of a change to a person's files", () => {
+describe("Undo of a change to files", () => {
   const removed = async () => {
     const live = await livePerson(2);
     const { changeSetId } = await ok<{ changeSetId: string }>(
@@ -412,21 +511,46 @@ describe("Undo of a change to a person's files", () => {
     return { ...live, changeSetId };
   };
 
-  // A file drafted for a live person, and the change set discarding that draft.
-  const discarded = async () => {
-    const user = await editor();
-    const field = await column(user.cookie);
-    const id = await addedId(user.cookie);
-    await approve({ people: [id] });
-    const file = await uploaded(user.id, field.id);
-    await ok(await changePerson(user.cookie, id, { [field.id]: [file.id] }));
-    const { changeSetId } = await ok<{ changeSetId: string }>(
-      await send(user.cookie, "DELETE", `/api/people/${id}/draft`),
-    );
-    return { user, field, id, file, changeSetId };
+  const tables = {
+    people: {
+      added: addedId,
+      approval: (id: string) => ({ people: [id] }),
+      read: readPerson,
+    },
+    "planned-hires": {
+      added: (cookie: string) => addedHireId(cookie, {}),
+      approval: (id: string) => ({ plannedHires: [id] }),
+      read: readHire,
+    },
   };
 
-  it("puts them back", async () => {
+  // A file drafted for a live person or planned hire, and the change set discarding that draft.
+  const discarded = async (table: keyof typeof tables) => {
+    // The table is one of those above.
+    // eslint-disable-next-line security/detect-object-injection
+    const { added, approval, read: readRecord } = tables[table];
+    const user = await editor();
+    const field = await column(user.cookie);
+    const id = await added(user.cookie);
+    await approve(approval(id));
+    const file = await uploaded(user.id, field.id);
+    await ok(
+      await send(
+        user.cookie,
+        "PATCH",
+        `/api/${table}/${id}`,
+        valued({ [field.id]: [file.id] }),
+      ),
+    );
+    const { changeSetId } = await ok<{ changeSetId: string }>(
+      await send(user.cookie, "DELETE", `/api/${table}/${id}/draft`),
+    );
+    const undo = () => send(user.cookie, "POST", `/api/undo/${changeSetId}`);
+    const filesShown = async () => valuesOf(await readRecord(user.cookie, id));
+    return { field, file, undo, filesShown };
+  };
+
+  it("puts back files an edit took out", async () => {
     const { user, field, id, held, changeSetId } = await removed();
     await ok(await send(user.cookie, "POST", `/api/undo/${changeSetId}`));
     expect(valuesOf(await readPerson(user.cookie, id))).toEqual({
@@ -434,20 +558,27 @@ describe("Undo of a change to a person's files", () => {
     });
   });
 
-  it("puts back a discarded draft's file", async () => {
-    const { user, field, id, file, changeSetId } = await discarded();
-    await ok(await send(user.cookie, "POST", `/api/undo/${changeSetId}`));
-    expect(valuesOf(await readPerson(user.cookie, id))).toEqual({
-      [field.id]: [file],
-    });
-  });
+  it.each(Object.keys(tables) as (keyof typeof tables)[])(
+    "puts back a discarded draft's file on %s",
+    async (table) => {
+      const { field, file, undo, filesShown } = await discarded(table);
+      await ok(await undo());
+      expect(await filesShown()).toEqual({ [field.id]: [file] });
+    },
+  );
 
-  it("is refused once a discarded file's bytes are gone", async () => {
-    const { user, file, changeSetId } = await discarded();
-    await giveUpFile(test.connection, file.id);
-    const undo = await send(user.cookie, "POST", `/api/undo/${changeSetId}`);
-    expect(undo.statusCode).toBe(409);
-  });
+  it.each(Object.keys(tables) as (keyof typeof tables)[])(
+    "is refused on %s once a discarded file's bytes are gone",
+    async (table) => {
+      const { file, undo } = await discarded(table);
+      await giveUpFile(test.connection, file.id);
+      const response = await undo();
+      expect(response.statusCode).toBe(409);
+      expect(errorOf(response)).toBe(
+        "A file this would put back has been deleted",
+      );
+    },
+  );
 
   it("isn't stopped by a file whose bytes are gone that stays in the cell", async () => {
     const { user, field, id, held } = await livePerson();
@@ -504,36 +635,36 @@ describe("a private page's files", () => {
     expect(await heldFiles(fieldId)).toEqual([]);
   });
 
-  it("come back when removing their row is undone, unless their bytes are gone", async () => {
-    for (const bytesGone of [false, true]) {
+  it.each([
+    ["row", false],
+    ["row", true],
+    ["column", false],
+    ["column", true],
+    ["page", false],
+    ["page", true],
+  ] as const)(
+    "come back when removing their %s is undone, unless their bytes are gone (%s)",
+    async (removing, bytesGone) => {
       const { maker, page, fieldId, file } = await pageWithFile();
-      const { changeSetId } = await sent<SavedPage>(
+      const url = {
+        row: `${pageUrl(page)}/rows/${String(page.rows[0]?.id)}`,
+        column: `${pageUrl(page)}/columns/${fieldId}`,
+        page: pageUrl(page),
+      };
+      const { changeSetId } = await sent<{ changeSetId: string }>(
         maker,
         "DELETE",
-        `${pageUrl(page)}/rows/${String(page.rows[0]?.id)}`,
+        // The place removed is one of those above.
+        // eslint-disable-next-line security/detect-object-injection
+        url[removing],
       );
       if (bytesGone) await giveUpFile(test.connection, file.id);
       await undone(maker, changeSetId);
       expect(filesOf(await read(maker, page), fieldId)).toEqual([
         bytesGone ? undefined : [file],
       ]);
-    }
-  });
-
-  it("come back when removing their column, or the page, is undone", async () => {
-    for (const removing of ["column", "page"] as const) {
-      const { maker, page, fieldId, file } = await pageWithFile();
-      const { changeSetId } = await sent<{ changeSetId: string }>(
-        maker,
-        "DELETE",
-        removing === "page"
-          ? pageUrl(page)
-          : `${pageUrl(page)}/columns/${fieldId}`,
-      );
-      await undone(maker, changeSetId);
-      expect(filesOf(await read(maker, page), fieldId)).toEqual([[file]]);
-    }
-  });
+    },
+  );
 
   it("can't be in a page's first column", async () => {
     const maker = await test.signedIn("workforce-administrator");
@@ -544,6 +675,96 @@ describe("a private page's files", () => {
       { name: unique("Fictional Page"), columns: [filesColumn] },
     );
     expect(response.statusCode).toBe(400);
+  });
+});
+
+describe("clean-up after a decision", () => {
+  // Whether clean-up keeps a file once it's old enough to be given up if nothing names it.
+  async function keptByCleanUp(fileId: string) {
+    await test.connection
+      .update(files)
+      .set({ uploadedAt: sql`now() - interval '2 days'` })
+      .where(eq(files.id, fileId));
+    await cleanUpFiles(test.connection);
+    const [row] = await test.connection
+      .select({ deletedAt: files.deletedAt })
+      .from(files)
+      .where(eq(files.id, fileId));
+    return row !== undefined && row.deletedAt === null;
+  }
+
+  // A live person, and a file uploaded to a new column, drafted for them.
+  async function drafted() {
+    const user = await editor();
+    const field = await column(user.cookie);
+    const id = await addedId(user.cookie);
+    await approve({ people: [id] });
+    const file = await uploaded(user.id, field.id);
+    await ok(await changePerson(user.cookie, id, { [field.id]: [file.id] }));
+    return { user, id, file };
+  }
+
+  it("keeps a file a rejected draft names", async () => {
+    const { id, file } = await drafted();
+    const { cookie } = await test.signedIn("engineering-director");
+    await ok(
+      await send(cookie, "POST", "/api/drafts/rejection", {
+        people: [id],
+        reason: "Fictional reason",
+      }),
+    );
+    expect(await keptByCleanUp(file.id)).toBe(true);
+  });
+
+  it("gives up a file only a discarded draft named", async () => {
+    const { user, id, file } = await drafted();
+    await ok(await send(user.cookie, "DELETE", `/api/people/${id}/draft`));
+    expect(await keptByCleanUp(file.id)).toBe(false);
+  });
+
+  it("gives up a file once its removal is approved", async () => {
+    const { user, field, id, held } = await livePerson();
+    await ok(await changePerson(user.cookie, id, { [field.id]: null }));
+    await approve({ people: [id] });
+    expect(await keptByCleanUp(String(held[0]?.id))).toBe(false);
+  });
+
+  it("gives up a file once its record's removal is approved", async () => {
+    const user = await editor();
+    const field = await column(user.cookie);
+    const file = await uploaded(user.id, field.id);
+    const id = await addedHireId(user.cookie, { [field.id]: [file.id] });
+    await approve({ plannedHires: [id] });
+    await ok(await send(user.cookie, "DELETE", `/api/planned-hires/${id}`));
+    await approve({ plannedHires: [id] });
+    expect(await keptByCleanUp(file.id)).toBe(false);
+  });
+
+  it("gives up a file once its column is removed", async () => {
+    const { user, field, held } = await livePerson();
+    await ok(
+      await send(user.cookie, "DELETE", `/api/people/columns/${field.id}`),
+    );
+    await test.approveLists();
+    expect(await keptByCleanUp(String(held[0]?.id))).toBe(false);
+  });
+});
+
+describe("a Files column", () => {
+  it("can be renamed without saying it takes several files", async () => {
+    const { cookie } = await editor();
+    const field = await column(cookie);
+    const renamed = await send(
+      cookie,
+      "PUT",
+      `/api/people/columns/${field.id}`,
+      {
+        name: unique("Fictional Renamed"),
+        type: "files",
+        visibility: "general",
+      },
+    );
+    expect(renamed.statusCode, renamed.body).toBe(200);
   });
 });
 

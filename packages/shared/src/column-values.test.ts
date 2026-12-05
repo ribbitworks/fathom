@@ -5,11 +5,13 @@
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
+  askedAsShown,
   askedColumnIds,
   columnValueMaps,
   columnValueMapsOf,
   columnValuesIn,
   noColumnValues,
+  noRequestedColumnValues,
   optionalColumnValueMaps,
   requestedColumnValueMapsOf,
   requestedFilesSchema,
@@ -93,5 +95,14 @@ describe("files asked for", () => {
     expect(
       requestedFilesSchema.safeParse({ [column]: ["site-survey.pdf"] }).success,
     ).toBe(false);
+  });
+
+  it("are asked for in a map of their own, empty in a request asking for nothing", () => {
+    expect(noRequestedColumnValues().files).toEqual({});
+  });
+
+  it("leave every other map asked for as it is shown", () => {
+    const asked = { c3: "Ready", c4: null };
+    expect(askedAsShown<"notes">(asked)).toBe(asked);
   });
 });

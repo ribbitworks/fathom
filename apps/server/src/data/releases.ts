@@ -121,14 +121,18 @@ async function valuesAsked(
   maker: Actor,
   table: "releases" | "schedules",
   request: ColumnValuesRequest,
-  changing?: { state: RecordsState; type: RecordType; id: string },
+  changing?: {
+    state: RecordsState;
+    type: RecordType;
+    id: string;
+    current: Recorded;
+  },
 ): Promise<Recorded> {
   const reads = await columnReads(transaction, maker, table, [request]);
   if (changing === undefined) {
     return columnValuesAsked(reads, request, undefined, undefined);
   }
-  const { state, type, id } = changing;
-  const current = changeableRecord(state, type, id);
+  const { state, type, id, current } = changing;
   return columnValuesAsked(
     readsChanging(reads, state, type, id),
     request,
@@ -198,6 +202,7 @@ export async function changeStreamValues(
           state,
           type: "release-stream",
           id,
+          current: stream,
         }),
       ),
     );
@@ -375,6 +380,7 @@ export async function changeReleaseValues(
             state,
             type: "release",
             id,
+            current: release,
           }),
         ),
       );

@@ -2,7 +2,9 @@
 
 // Tests for an added Record column: the records it offers, a pasted name taken or
 // refused, its records saved in the linked map, and its value exported by name; and for an added
-// Effort column: its hours shown, typed, refused, added up and exported in the unit shown.
+// Effort column: its hours shown, typed, refused, added up and exported in the unit shown; and for
+// an added Files column: its files shown, searched, sorted, filtered and exported by name, never
+// changed in a cell.
 
 import {
   type Field,
@@ -10,10 +12,12 @@ import {
   startingEffortConversions,
 } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { addedColumn } from "./added-columns.ts";
+import { addedColumn, withCellChange } from "./added-columns.ts";
 import { type CellChange, cellKinds } from "./cell-kinds.tsx";
 import { exportValue } from "./exports.ts";
 import { breaksDown, shownInView } from "./grid-columns.tsx";
+import { applyView } from "./table-rows.ts";
+import { view } from "./test-table-view.ts";
 
 const mentor: Field = {
   id: "f1",
@@ -174,5 +178,88 @@ describe("an Effort column", () => {
   it("is exported as the amount of the unit shown", () => {
     expect(exportValue(inUnit("person-days"), holding(20))).toBe("2.5");
     expect(exportValue(inUnit("person-days"), holding())).toBe("");
+  });
+});
+
+describe("a Files column", () => {
+  const attachments: Field = {
+    ...mentor,
+    id: "f2",
+    name: "Attachments",
+    type: "files",
+    linkedTable: null,
+    multiple: true,
+  };
+  const fileNamed = (name: string) => ({
+    id: `file-${name}`,
+    name,
+    type: "pdf" as const,
+    size: 1024,
+  });
+  const personWith = (id: string, names: string[]) =>
+    ({
+      ...personLinking([]),
+      id,
+      files: names.length === 0 ? {} : { f2: names.map(fileNamed) },
+    }) as Person;
+  const filesColumn = () => addedColumn<Person, never>(attachments, [], []);
+  const people = [
+    personWith("p1", ["Survey.pdf"]),
+    personWith("p2", []),
+    personWith("p3", ["Plan.pdf", "Offer.pdf"]),
+  ];
+  const shown = (changes: Parameters<typeof view>[0]) =>
+    applyView(people, [filesColumn()], view(changes)).map(({ id }) => id);
+
+  it("shows its files' names, and is never changed in a cell", () => {
+    const column = filesColumn();
+    expect(column.readOnly).toBe(true);
+    expect(column.value(personWith("p1", ["Plan.pdf", "Offer.pdf"]))).toEqual([
+      "Plan.pdf",
+      "Offer.pdf",
+    ]);
+    expect(cellKinds.files.pasted(column, "Plan.pdf")).toEqual({
+      problem: "Add files to Attachments in a record's details",
+    });
+    expect(cellKinds.files.change("f2", ["Plan.pdf"])).toEqual({});
+    expect(cellKinds.files.problem(column, ["Plan.pdf"])).toBeUndefined();
+  });
+
+  it("names each file in a draft's details, and is as wide as a note", () => {
+    const column = filesColumn();
+    expect(cellKinds.files.inDetail(column, ["Plan.pdf", "Offer.pdf"])).toEqual(
+      ["Plan.pdf", "Offer.pdf"],
+    );
+    expect(cellKinds.files.width(column, 3)).toBe(
+      cellKinds.note.width(column, 3),
+    );
+  });
+
+  it("is searched, sorted and filtered by its files' names, empty last", () => {
+    expect(shown({ search: "offer" })).toEqual(["p3"]);
+    expect(shown({ sort: [{ key: "f2", descending: false }] })).toEqual([
+      "p3",
+      "p1",
+      "p2",
+    ]);
+    expect(shown({ filters: { f2: { contains: "survey" } } })).toEqual(["p1"]);
+    expect(shown({ filters: { f2: { empty: true } } })).toEqual(["p2"]);
+  });
+
+  it("is exported by its files' names", () => {
+    expect(
+      exportValue(filesColumn(), personWith("p3", ["Plan.pdf", "Offer.pdf"])),
+    ).toBe("Plan.pdf, Offer.pdf");
+    expect(exportValue(filesColumn(), personWith("p2", []))).toBe("");
+  });
+
+  it("keeps its files when another cell's change is applied", () => {
+    const person = personWith("p1", ["Survey.pdf"]);
+    expect(withCellChange(person, { notes: { f9: "Fictional" } })).toEqual(
+      expect.objectContaining({
+        files: person.files,
+        notes: { f9: "Fictional" },
+      }),
+    );
   });
 });

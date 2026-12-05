@@ -150,22 +150,31 @@ export interface LinksBefore {
 const linksIn = (version: Recorded | undefined, field: string): string[] =>
   linkedPeopleOf(new Map(Object.entries(version ?? {})).get(field));
 
-// A field's links beneath the editor's own change: as the published draft has them, where it changes
-// them, then as they are live.
-async function linksBeneath(
+// A record's published draft, or none.
+export async function publishedDraft(
   reader: Reader,
-  { kind, id, live }: NonNullable<LinksBefore["record"]>,
-  field: string,
-): Promise<string[][]> {
+  { kind, id }: Pick<NonNullable<LinksBefore["record"]>, "kind" | "id">,
+): Promise<Recorded | undefined> {
   const [published] = await reader
     .select({ fields: drafts.fields })
     .from(drafts)
     .where(and(eq(drafts.recordType, kind), eq(drafts.recordId, id)));
+  return published?.fields;
+}
+
+// A field's links beneath the editor's own change: as the published draft has them, where it changes
+// them, then as they are live.
+async function linksBeneath(
+  reader: Reader,
+  record: NonNullable<LinksBefore["record"]>,
+  field: string,
+): Promise<string[][]> {
+  const published = await publishedDraft(reader, record);
   return [
-    ...(Object.hasOwn(published?.fields ?? {}, field)
-      ? [linksIn(published?.fields, field)]
+    ...(Object.hasOwn(published ?? {}, field)
+      ? [linksIn(published, field)]
       : []),
-    linksIn(live, field),
+    linksIn(record.live, field),
   ];
 }
 

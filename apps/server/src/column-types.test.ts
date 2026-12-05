@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for what each type of column on People keeps and holds, apart from the database: the
-// settings, tier, values, and live values of choice, web link, note, number, checkbox, text, date
+// settings, tier, values, and live values of choice, web link, note, number, checkbox, text, date,
 // link and files columns.
 
 import { describe, expect, it } from "vitest";

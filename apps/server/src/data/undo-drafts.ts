@@ -142,13 +142,14 @@ export async function undoPersonDrafts(
       ({ id, listId }) => [id, listId],
     ),
   );
+  await keepFiles(
+    transaction,
+    wanted.map(({ id, person }) => ({
+      wanted: person,
+      now: [drafted(live.get(id), draftsNow.get(id)), live.get(id)],
+    })),
+  );
   for (const { id, person } of wanted) {
-    await keepFiles(
-      transaction,
-      person,
-      [drafted(live.get(id), draftsNow.get(id)), live.get(id)],
-      changedSince,
-    );
     if (person !== undefined) {
       const taken = await takenEmployeeIds(
         transaction,

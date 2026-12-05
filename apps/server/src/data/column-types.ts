@@ -409,6 +409,10 @@ export const filesOf = (value: unknown): FileRef[] | undefined => {
 export const isFiles = (value: unknown): value is { files: FileRef[] } =>
   filesOf(value) !== undefined;
 
+// The identifiers of the files a recorded value holds, none for another type's value.
+export const fileIdsOf = (value: unknown): string[] =>
+  (filesOf(value) ?? []).map(({ id }) => id);
+
 const files: ColumnType = {
   type: "files",
   settings: (field) => ({
@@ -422,14 +426,17 @@ const files: ColumnType = {
   }),
   tier: ({ visibility }) => storedTier(visibility),
   count: (value) => filesOf(value)?.length ?? 0,
-  fits: (_settings, value) =>
-    isNone(value) ||
-    (filesOf(value)?.length ?? fileLimits.perCell + 1) <= fileLimits.perCell,
+  fits: (_settings, value) => {
+    const held = filesOf(value);
+    return (
+      isNone(value) || (held !== undefined && held.length <= fileLimits.perCell)
+    );
+  },
   showLive: (live, columnId, value) => {
     const held = filesOf(value);
     if (held !== undefined) Object.assign(live.files, { [columnId]: held });
   },
-  rows: (value) => (filesOf(value) ?? []).map(({ id }) => ({ fileId: id })),
+  rows: (value) => fileIdsOf(value).map((fileId) => ({ fileId })),
 };
 
 // A length is recorded as its amount and unit, which no other type's value holds.
