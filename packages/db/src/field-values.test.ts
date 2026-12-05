@@ -85,6 +85,8 @@ const links = [
   { column: "linked_release_id", table: "releases" },
   { column: "linked_feature_team_id", table: "feature_teams" },
   { column: "linked_activity_id", table: "activities" },
+  { column: "linked_milestone_id", table: "milestones" },
+  { column: "linked_release_stream_id", table: "release_streams" },
 ] as const;
 
 // A fictional column with the settings given on the owner's table, with a class of its own.
@@ -335,7 +337,12 @@ describe("links to other tables' records", () => {
           const word = `${column} from ${owner.table}`;
           const fieldId = await addColumn(client, owner, word, {
             type: "record",
-            linked_table: table === "planned_hires" ? "people" : table,
+            linked_table:
+              table === "planned_hires"
+                ? "people"
+                : table === "release_streams"
+                  ? "schedules"
+                  : table,
             multiple: true,
           });
           const ownerId = await addRecord(client, owner.table, word);
