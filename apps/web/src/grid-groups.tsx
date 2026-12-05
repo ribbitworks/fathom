@@ -31,14 +31,16 @@ import { applyView, useSteadyOrder } from "./table-rows.ts";
 
 // Each record's groups as the view last placed them, so its rows keep their headings while it is
 // edited, as they keep their places; a record shown since is placed by what it held when first
-// shown, so its rows keep their keys too.
+// shown, so its rows keep their keys too. They are placed afresh when what the records are as of
+// changes, as when the view does.
 function useSteadyGroups<Rec>(
   records: readonly Rec[],
   view: View,
   grouping: RowGrouping<Rec> | undefined,
   idOf: (record: Rec) => string,
+  asOf: string | undefined,
 ): ((record: Rec) => RowGroups) | undefined {
-  const viewKey = JSON.stringify(view);
+  const viewKey = JSON.stringify([view, asOf]);
   const take = () => ({
     view: viewKey,
     groups: new Map(
@@ -203,6 +205,7 @@ export function useShownRows<Rec extends GridRecord, Change, Request>(
     rowView,
     activeGrouping(view, table.groupings),
     stableId,
+    table.rowsAsOf,
   );
   // A page drawing the rows its own way, such as a board, shows the first grouping alone.
   const nests = table.oneLevel !== true && body === undefined;
@@ -213,6 +216,7 @@ export function useShownRows<Rec extends GridRecord, Change, Request>(
     rowView,
     nests ? activeThenBy(view, table.groupings) : undefined,
     stableId,
+    table.rowsAsOf,
   );
   const countedAs = table.countedAs ?? ((record: Rec) => record.id);
   const countedOnce = (rows: readonly Rec[]): readonly Rec[] => [
@@ -232,6 +236,7 @@ export function useShownRows<Rec extends GridRecord, Change, Request>(
       rowsInOrder(rows, viewed(recordsOf(rows)), view.groupsReversed === true),
     ({ key }) => key,
     addedRows,
+    table.rowsAsOf,
   );
   const shownRecords = recordsOf(shownRows);
   const tickedShown =

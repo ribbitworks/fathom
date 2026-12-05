@@ -323,6 +323,9 @@ export const withFormColumns = <Rec extends GridRecord, Change>(
 export interface RecordTable<Rec extends GridRecord, Change, Request> {
   // The table's name, for assistive technology, such as "People".
   label: string;
+  // For a page whose records change with something outside the view, such as People's day: what
+  // they are as of, so changing it filters, sorts and groups them afresh, as changing the view does.
+  rowsAsOf?: string;
   one: string;
   noun: string;
   // What the table says while it has no records, where not "No" and its noun with "yet", such as
@@ -558,7 +561,7 @@ export interface RecordGridProps<Rec extends GridRecord, Change, Request> {
   withDrafts?: boolean;
   // Lines between columns, for a grid read across as well as down, such as one of months.
   columnBorders?: boolean;
-  // Choices of which records the table shows, beyond its filters, such as Show retired, first in
+  // Choices of which records the table shows, beyond its filters, such as Show retired, last in
   // the Views menu.
   viewChoices?: readonly ViewChoice[] | undefined;
   // The count above the table, of its records counted once, where the page names when it counts

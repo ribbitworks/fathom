@@ -331,22 +331,26 @@ interface Snapshot {
 // it or hides it. Rows since deleted drop out. Rows added since come at the end: those the user
 // added, in the order they added them, which stay whether or not they match, then others, in the
 // order given, only if the view shows them. The view's rows are taken afresh whenever the view
-// changes; between changes, `apply` runs only on rows added since.
+// changes; between changes, `apply` runs only on rows added since. The rows are taken afresh too
+// when what they are as of changes, such as People's day, since then their values change though
+// nobody edited them.
 export function useSteadyOrder<Row>(
   all: readonly Row[],
   view: View,
   apply: (rows: readonly Row[]) => Row[],
   idOf: (row: Row) => string,
   added: ReadonlySet<string>,
+  asOf?: string,
 ): Row[] {
+  const viewKey = JSON.stringify([view, asOf]);
   const take = (): Snapshot => ({
-    view: JSON.stringify(view),
+    view: viewKey,
     shown: apply(all).map(idOf),
     known: new Set(all.map(idOf)),
   });
   const [snapshot, setSnapshot] = useState(take);
   let current = snapshot;
-  if (snapshot.view !== JSON.stringify(view)) {
+  if (snapshot.view !== viewKey) {
     current = take();
     setSnapshot(current);
   }
