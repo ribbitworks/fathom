@@ -3,8 +3,14 @@
 // A person's timeline: each day something about them changed, or will, as the reader's role may see
 // it. Part of the data access layer.
 
-import { plansLine } from "./planned-lines.ts";
+import { lineSeen, plansLine } from "./planned-lines.ts";
 import {
+  ledTeamMembers,
+  reportsOf,
+  type TeamChange,
+} from "./manager-timeline.ts";
+import {
+  byName,
   dayIn,
   seesField,
   seesHiringPlan,
@@ -59,6 +65,49 @@ export interface TimelineSources {
   // A person's positions and manager marks, with which of them the reader sees.
   positions: DatedSource<TimelineRecord>;
   managerMarks: DatedSource<boolean>;
+  // For a manager, the reports who joined and left their team, and the members of feature teams they
+  // led then.
+  reports?: readonly TeamChange[];
+  members?: readonly TeamChange[];
+}
+
+// Changes of the same part on the same day, to the same team, as one: the first by name, with how
+// many others; on a day, those added before those removed, then by team.
+export function grouped(
+  field: "reports" | "members",
+  changes: readonly TeamChange[],
+): { day: string; change: TimelineChange }[] {
+  const groups = new Map<string, TeamChange[]>();
+  for (const change of changes) {
+    const key = [change.day, change.part, change.team?.id ?? ""].join(" ");
+    groups.set(key, [...(groups.get(key) ?? []), change]);
+  }
+  // On a day, those added before those removed, then by team.
+  const order = (change: TeamChange) =>
+    [
+      change.day,
+      change.part === "added" ? "0" : "1",
+      change.team?.name ?? "",
+    ].join(" ");
+  return [...groups.values()]
+    .toSorted((a, b) =>
+      order(a[0] as TeamChange).localeCompare(order(b[0] as TeamChange)),
+    )
+    .map((group) => {
+      const [first] = group.toSorted((a, b) => byName(a.person, b.person)) as [
+        TeamChange,
+      ];
+      return {
+        day: first.day,
+        change: {
+          field,
+          value: first.person,
+          part: first.part,
+          ...(group.length > 1 ? { others: group.length - 1 } : {}),
+          ...(first.team === undefined ? {} : { team: first.team }),
+        },
+      };
+    });
 }
 
 // A dated detail's values, the first, which has no day, earliest, with the day the timeline is read
@@ -133,6 +182,8 @@ export function timelineDays({
   leads,
   positions,
   managerMarks,
+  reports = [],
+  members = [],
 }: TimelineSources): TimelineDay[] {
   const byDay = new Map<string, TimelineChange[]>();
   const add = (day: string, change: TimelineChange) => {
@@ -145,6 +196,8 @@ export function timelineDays({
   for (const { day, change } of [
     ...datedChanges("position", positions, start, { showsFirst: true }),
     ...datedChanges("hasReports", managerMarks, start, { showsFirst: false }),
+    ...grouped("reports", reports),
+    ...grouped("members", members),
   ]) {
     add(day, change);
   }
@@ -222,9 +275,7 @@ export function seenLines<Line extends { fromDate: string }>(
   sees: { past: boolean; later: boolean },
 ): Line[] {
   return lines.filter(({ fromDate }) =>
-    plansLine({ managerFrom: fromDate, startDate: start }, today)
-      ? sees.later
-      : sees.past,
+    lineSeen(fromDate, { today, start }, sees),
   );
 }
 
@@ -446,8 +497,8 @@ async function fillsOf(
 }
 
 // A person's timeline as the reader's role may see it, all read at one moment, and whether it named
-// a planned hire or held a planned manager, which the access history records; refused for a person
-// who doesn't exist.
+// a planned hire or held a planned manager, theirs or a report's, which the access history records;
+// refused for a person who doesn't exist.
 export async function readPersonTimeline(
   database: Database,
   actor: Actor,
@@ -471,13 +522,17 @@ export async function readPersonTimeline(
         today,
         start: person.start,
       });
+      const teams = await teamsOf(reader, actor, personId);
+      const reports = await reportsOf(reader, actor, personId, today);
       const days = timelineDays({
         start: person.start,
         end: person.end,
         fills,
         lines: lines.all,
-        ...(await teamsOf(reader, actor, personId)),
+        ...teams,
         ...(await valuesOf(reader, actor, personId, today)),
+        reports: reports.changes,
+        members: await ledTeamMembers(reader, personId, teams.leads),
       });
       // A manager's change shows only on a day whose line the reader sees.
       const shown = days.flatMap((day) => {
@@ -489,9 +544,11 @@ export async function readPersonTimeline(
       return {
         timeline: { days: shown },
         includedHiringPlan: fills.length > 0,
-        includedReorganizations: [...lines.seen].some((day) =>
-          plansLine({ managerFrom: day, startDate: person.start }, today),
-        ),
+        includedReorganizations:
+          reports.planned ||
+          [...lines.seen].some((day) =>
+            plansLine({ managerFrom: day, startDate: person.start }, today),
+          ),
       };
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },

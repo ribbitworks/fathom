@@ -59,6 +59,16 @@ describe("a timeline's change in words", () => {
       "Reports to No manager changed from Fictional Ben",
     ],
     [
+      "reports joining a manager's team together",
+      { field: "reports", value: ana, part: "added", others: 2 },
+      "Direct reports Fictional Ana added, with 2 others",
+    ],
+    [
+      "a member leaving a feature team led",
+      { field: "members", value: ben, part: "removed", team: search },
+      `Members Fictional Ben removed from ${search.name}`,
+    ],
+    [
       "a manager after none",
       { field: "manager", value: ana, was: null },
       "Reports to Fictional Ana changed from no manager",
@@ -119,12 +129,21 @@ describe("a timeline's change in words", () => {
             links,
           )}
         />
+        <PhraseText
+          phrase={timelineWords(
+            { field: "members", value: ben, part: "added", team: search },
+            links,
+          )}
+        />
       </MantineProvider>,
     );
 
     expect(screen.queryByRole("button", { name: ben.name })).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: ana.name }));
-    await userEvent.click(screen.getByRole("button", { name: search.name }));
+    const teams = screen.getAllByRole("button", { name: search.name });
+    // A team led and a member's team both open the org chart.
+    expect(teams).toHaveLength(2);
+    await userEvent.click(teams[1] as HTMLElement);
     expect(person).toHaveBeenCalled();
     expect(team).toHaveBeenCalled();
   });

@@ -63,6 +63,8 @@ const fields: Record<
   hasReports: { name: builtInColumnNames.get("isManager") as string },
   featureTeams: { name: "Feature teams", links: "team" },
   leads: { name: "Leads", links: "team" },
+  reports: { name: "Direct reports", links: "person" },
+  members: { name: "Members", links: "person" },
   end: { name: "End" },
 };
 
@@ -85,8 +87,12 @@ const linkOf = (kind: keyof TimelineLinks, links: TimelineLinks) => {
   }
 };
 
+// A record's link, where it has one.
+const shownBy = (onShow: (() => void) | undefined) =>
+  onShow === undefined ? {} : { onShow };
+
 // A change in words: the field, the new value, then what it changed from; a first value alone; a
-// list's part added or removed; Start and End alone.
+// list's part added or removed, with the team a member joined or left; Start and End alone.
 export function timelineWords(
   change: TimelineChange,
   links: TimelineLinks,
@@ -109,6 +115,12 @@ export function timelineWords(
       : value(change.value),
   ];
   if (change.part !== undefined) words.push(` ${change.part}`);
+  if (change.team !== undefined) {
+    words.push(change.part === "removed" ? " from " : " to ", {
+      value: change.team.name,
+      ...shownBy(links.team(change.team)),
+    });
+  }
   if (change.was !== undefined) {
     words.push(
       ...(change.was === null

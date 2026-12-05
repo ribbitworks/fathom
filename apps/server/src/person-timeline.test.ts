@@ -185,7 +185,7 @@ describe("a person's timeline", () => {
     expect(moved).toMatchObject({ value: { id: second }, others: 1 });
   });
 
-  it("lists only their start, first position and managers for someone with no feature teams or hires", async () => {
+  it("lists only their start, first position, managers and reports for a manager with no feature teams or hires", async () => {
     const { first } = await story();
 
     const { days } = (await timelineOf(first)).json<Timeline>();
@@ -195,10 +195,11 @@ describe("a person's timeline", () => {
     );
     expect(
       [...fields].every((field) =>
-        ["start", "position", "manager"].includes(field),
+        ["start", "position", "manager", "reports"].includes(field),
       ),
     ).toBe(true);
     expect(fields.has("start")).toBe(true);
+    expect(fields.has("reports")).toBe(true);
   });
 
   it("lists a change of position from the day it's approved, with what it changed from", async () => {

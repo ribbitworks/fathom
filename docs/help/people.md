@@ -96,7 +96,7 @@ You're done when the table shows the day you chose.
 
 ### See Someone's Timeline
 
-A person's timeline lists the days something about them changed, or will: the planned hire they filled, their start, each new position and manager, whether they have reports, the feature teams they joined, led and left, and their end. Your role needs to see start and end dates.
+A person's timeline lists the days something about them changed, or will: the planned hire they filled, their start, each new position and manager, whether they have reports, the feature teams they joined, led and left, and their end. A manager's also lists the direct reports who joined and left their team, and the members who joined and left the feature teams they led, such as *Direct reports Simone Jean added, with 2 others*. Your role needs to see start and end dates.
 
 1. Open the person's details. The **Timeline** section at the end shows the next change to come and the latest.
 1. Select **Show timeline**. The timeline opens under the details, newest first, with planned days above the red line that marks today.
