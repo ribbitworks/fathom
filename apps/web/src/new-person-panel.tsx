@@ -25,7 +25,8 @@ import {
   newRecordId,
   NewRecordPanel,
 } from "./new-record-panel.tsx";
-import { RecordSection, Row } from "./record-details.tsx";
+import { RecordSection } from "./record-details.tsx";
+import { Row } from "./record-detail-row.tsx";
 import { type FormUnits, unitEntry } from "./record-editing.tsx";
 import { keptForKind } from "./grid-columns.tsx";
 import type { CellValue } from "./table-view.ts";

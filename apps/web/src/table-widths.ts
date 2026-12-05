@@ -19,6 +19,7 @@ import {
   classMarkChars,
   draftBoxChars,
   draftMarkChars,
+  factBoxChars,
 } from "./status-mark.tsx";
 import { valueOrStandIn } from "./table-view.ts";
 import { textChars } from "./text-width.ts";
@@ -77,6 +78,15 @@ function colourChars<Rec extends GridRecord>(
   return squares * colouredNameChars;
 }
 
+// A warning's box after the value, which its words take the room of in an empty value's place.
+const warningChars = <Rec extends GridRecord>(
+  column: Column<Rec>,
+  record: Rec,
+): number => {
+  const warning = column.status?.(record);
+  return warning === undefined ? 0 : factBoxChars(warning.words);
+};
+
 function longestIn<Rec extends GridRecord>(
   column: Column<Rec>,
   records: readonly Rec[],
@@ -95,7 +105,8 @@ function longestIn<Rec extends GridRecord>(
       words +
       colourChars(column, record) +
       classMarkChars(column.recordClass?.(record)) +
-      (column.trailingChars?.(record) ?? 0);
+      (column.trailingChars?.(record) ?? 0) +
+      warningChars(column, record);
     const draft = cellDraftOf(record.cellDrafts, column) ?? record.draft;
     const later = marked + (cellDraft(draft, column) ? draftMarkChars : 0);
     longest.first = Math.max(

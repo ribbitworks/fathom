@@ -20,7 +20,8 @@ import {
   newRecordFields,
   newRecordId,
 } from "./new-record-panel.tsx";
-import { RecordSection, Row } from "./record-details.tsx";
+import { RecordSection } from "./record-details.tsx";
+import { Row } from "./record-detail-row.tsx";
 import classes from "./record-details.module.css";
 import type { FormUnits } from "./record-editing.tsx";
 import {

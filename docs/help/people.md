@@ -367,6 +367,8 @@ When someone leaves, don't remove them. Give them an **End** date instead, so th
 
 Their **State** follows that date: once it has passed, they show as having left, and the table leaves them out until you choose **Show departed** in the **Views** menu. A state that means Left is only for someone whose **End** date has passed.
 
+If people still report to a manager after their **End** date, a red box after the date says how many, such as **3 reports**, until each has a new manager. Give them one in **Reports to**.
+
 To remove a row:
 
 1. Open the row's **⋯** menu.

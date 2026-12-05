@@ -3,6 +3,7 @@
 // The cards the org chart draws: each person's, with their name, position and team, and the dimmed
 // Live copy of someone a draft moves.
 
+import { reportsCounted } from "./people-leaving.ts";
 import { type PaletteColour } from "@fathom/shared";
 import {
   ActionIcon,
@@ -380,7 +381,7 @@ function PersonCard({ data }: NodeProps<CardNode>) {
                 onToggle(person.id);
               }}
             >
-              {`${collapsed ? "Show" : "Hide"} ${String(reports)} ${members ? (reports === 1 ? "member" : "members") : reports === 1 ? "report" : "reports"}`}{" "}
+              {`${collapsed ? "Show" : "Hide"} ${members ? `${String(reports)} ${reports === 1 ? "member" : "members"}` : reportsCounted(reports)}`}{" "}
               <VisuallyHidden>of {person.preferredName}</VisuallyHidden>
             </UnstyledButton>
           )}

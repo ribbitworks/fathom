@@ -33,9 +33,8 @@ import {
   RecordLinkList,
   RecordPanel,
   RecordSection,
-  Row,
-  ShowOnItem,
 } from "./record-details.tsx";
+import { Row, ShowOnItem } from "./record-detail-row.tsx";
 import { useRecordEditing } from "./record-editing.tsx";
 import { noOthers, noRecordActions } from "./record-table.ts";
 import { AddedValues } from "./release-added-values.tsx";

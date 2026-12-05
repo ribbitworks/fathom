@@ -2,7 +2,8 @@
 
 // The org chart: today's reporting lines as approved, with each person's draft of their manager,
 // position and team's name beside, and the whole chart as drafts make it. It holds everyone current
-// today, and any manager they still report to whose end date has passed. Each person comes with
+// today, and any manager they still report to whose end date has passed, and, with Show departed
+// on, for readers who see Personal details, everyone else who has left. Each person comes with
 // General details only, and a draft's manager and dates, which are Personal, only to readers who
 // see Personal details, and a drafted position only to readers who see the Positions list.
 // Planned hires join it as placeholders, to every reader, and their drafts only to readers who see
@@ -12,10 +13,11 @@
 // only as People names them, by name and team, at the top of their part of the chart.
 
 import { z } from "zod";
-import { daySchema, monthSchema } from "./days.ts";
+import { dayQuerySchema, daySchema, monthSchema } from "./days.ts";
 import { draftStateSchema } from "./drafts.ts";
 import { paletteColourSchema } from "./palette.ts";
 import { keyNumberSchema } from "./record-keys.ts";
+import { shownChoiceSchema } from "./view-tables.ts";
 
 // What a person's draft changes on the chart, as the reader may see it: their manager, or none,
 // their position, by its label, and the name of the team they lead, or none, each left out when the
@@ -80,6 +82,14 @@ export const orgChartSchema = z.object({
   // person starts. Sent only when there is one, to readers of feature teams. Who fills each comes with
   // the teams, judged by their own sight of people, so a card may still read as not yet filled.
   filled: z.array(orgChartPersonSchema).optional(),
+  // How many people who have left by the day the charts leave out without Show departed, for
+  // readers who see Personal details, so Show departed can say how many it adds.
+  departed: z.number().int().nonnegative().optional(),
 });
 
 export type OrgChart = z.infer<typeof orgChartSchema>;
+
+// What a read of the chart asks: its day, and whether to draw everyone who has left by then.
+export const orgChartQuerySchema = dayQuerySchema.extend({
+  departed: shownChoiceSchema.optional(),
+});

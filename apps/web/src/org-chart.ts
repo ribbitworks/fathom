@@ -28,7 +28,8 @@ import { formatDay } from "./day-formats.ts";
 import { shownDay, today } from "./today.ts";
 
 // The chart as it is today, with drafts, or as approved on a chosen day, for readers who see
-// Personal details, with drafts laid over it where reporting lines change from that day.
+// Personal details, with drafts laid over it where reporting lines change from that day; with
+// everyone who has left by then, when Show departed asks.
 export const orgChartQueryOn = dayQuery(
   "org-chart",
   "/api/org-chart",
@@ -552,8 +553,12 @@ export interface ChartSearch {
   show?: Show | undefined;
   // The person whose details are shown beside the chart, by Employee ID.
   open?: string | undefined;
+  // Whether the shown person's timeline is open under their details.
+  timeline?: true | undefined;
   // Which teams the chart draws: managers', or feature teams.
   teams?: "feature" | undefined;
+  // People who have left, shown while set.
+  departed?: "shown" | undefined;
   levels?: ChartLevels | undefined;
   // The saved view the chart's view started from.
   view?: string | undefined;
@@ -577,6 +582,7 @@ export function chartViewSearch(search: ChartSearch) {
     show: search.show,
     view: search.view,
     teams: search.teams,
+    departed: search.departed,
     team: search.team,
     levels:
       search.levels === undefined || search.levels === openLevels
@@ -585,13 +591,13 @@ export function chartViewSearch(search: ChartSearch) {
   };
 }
 
-export const chartChoiceKeys = ["teams", "team", "levels"] as const;
+export const chartChoiceKeys = ["teams", "departed", "team", "levels"] as const;
 
 // A chart view as the address keeps it.
 export function chartAddressOf(
   written: ViewSearch & Record<string, unknown>,
 ): ChartSearch {
-  const { show, view, teams, team, levels } = written;
+  const { show, view, teams, departed, team, levels } = written;
   const counted = chartLevelsSchema.safeParse(levels);
   const shown: ChartLevels | undefined = !counted.success
     ? undefined
@@ -602,6 +608,7 @@ export function chartAddressOf(
     show,
     view,
     teams: teams === "feature" ? teams : undefined,
+    departed: departed === "shown" ? departed : undefined,
     team: typeof team === "string" ? team : undefined,
     levels: shown === openLevels ? undefined : shown,
   };

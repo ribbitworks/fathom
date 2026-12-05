@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**", "packages/fixtures/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/people.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-05"
 ---
 
 # Manual Test: Managers and Teams on People
@@ -18,6 +18,7 @@ Verifies the People table's **Has reports**, **Reports to**, **Reporting since**
 - Team names and their colours.
 - The red **Left** box on a manager who has left.
 - How the rows read grouped by manager.
+- The warning on a manager's **End** while people still report to them after it.
 
 ## Test Environment
 
@@ -316,3 +317,21 @@ Proved by automated tests in `apps/web/src/people-grid-managers.test.tsx` and `a
 - [ ] `D69D` Select **Group by: Reports to**, then **None** under **Group by**.
   - **Expected:** The headings are gone, and the rows show as one list.
   - **Notes:**
+
+### MGR-12: A Manager's End Date Warns While People Still Report to Them
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as MGR-11.
+
+**Preconditions:** **People** page open from the left-hand menu, with the search box cleared and no grouping.
+
+- [ ] `3FEF` Select **Views**, then **Show departed**.
+  - **Expected:** The rows of people who have left join the table, each with **Left** in its **State** cell.
+  - **Notes:**
+
+- [ ] `4434` Type `E10001` in the search box above the table.
+  - **Expected:**
+    - One row shows, 'Viktoria Holmberg'.
+    - Its **End** cell reads "Nov 6, 2026", followed by a red box reading "2 reports".
+  - **Notes:**
+
+**Afterwards:** Clear the search box, then select **Views**, then **Clear view**.

@@ -475,7 +475,12 @@ describe("chartDays", () => {
 
 describe("the chart's view", () => {
   it("keeps the levels as a word in the view, and a count in the address", () => {
-    const search = { teams: "feature" as const, levels: 3, team: "FX-p2" };
+    const search = {
+      teams: "feature" as const,
+      departed: "shown" as const,
+      levels: 3,
+      team: "FX-p2",
+    };
 
     const inView = chartViewSearch(search);
 
@@ -499,10 +504,13 @@ describe("the chart's view", () => {
   });
 
   it("leaves out choices of other kinds than the chart's", () => {
-    expect(chartAddressOf({ teams: "reporting", team: ["FX-p2"] })).toEqual({
+    expect(
+      chartAddressOf({ teams: "reporting", departed: "yes", team: ["FX-p2"] }),
+    ).toEqual({
       show: undefined,
       view: undefined,
       teams: undefined,
+      departed: undefined,
       team: undefined,
       levels: undefined,
     });

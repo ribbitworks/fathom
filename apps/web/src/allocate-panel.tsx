@@ -29,7 +29,7 @@ import { MonthInput, monthNeeded, monthProblem } from "./day-input.tsx";
 import { focusSoon } from "./focus.ts";
 import { matchingGroups } from "./matching-options.ts";
 import { NewRecordPanel } from "./new-record-panel.tsx";
-import { Row, textRow } from "./record-details.tsx";
+import { Row, textRow } from "./record-detail-row.tsx";
 import classes from "./record-details.module.css";
 import { noOthers } from "./record-table.ts";
 import { type Editing, labelId } from "./record-editing.tsx";

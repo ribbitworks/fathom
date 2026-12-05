@@ -39,7 +39,8 @@ import {
   planningSettingsSubject as subject,
   settingsDraftWords,
 } from "./planning-settings.ts";
-import { RecordSection, Row } from "./record-details.tsx";
+import { RecordSection } from "./record-details.tsx";
+import { Row } from "./record-detail-row.tsx";
 import { RecordMenu, type RecordMenuActions } from "./record-menu.tsx";
 import {
   changeId,

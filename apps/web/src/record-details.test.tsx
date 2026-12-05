@@ -14,8 +14,8 @@ import {
   RecordLink,
   RecordPanel,
   RecordSection,
-  Row,
 } from "./record-details.tsx";
+import { Row } from "./record-detail-row.tsx";
 import { testTheme, waiting } from "./test-support.tsx";
 import { type Gadget, gadget, gadgetTable } from "./test-gadgets.tsx";
 
@@ -283,6 +283,43 @@ describe("a value of several coloured choices in a panel", () => {
     renderTeams([]);
     const none = screen.getByText("No feature team").closest("dd");
     expect(none?.querySelector("[data-colour]")).toBeNull();
+  });
+});
+
+describe("a value's warning in a panel", () => {
+  const code = {
+    key: "code",
+    label: "Code",
+    kind: "text" as const,
+    required: false,
+    multiple: false,
+    choices: [],
+    emptyLabel: "None",
+  };
+  const renderWarned = (value: string) =>
+    render(
+      <MantineProvider theme={testTheme}>
+        <dl>
+          <Row
+            column={code}
+            value={value}
+            warning={{ words: "Too short", spoken: "it needs four letters" }}
+          />
+        </dl>
+      </MantineProvider>,
+    );
+
+  it("follows the value, as in its cell", () => {
+    renderWarned("ab");
+    const value = screen.getByText("ab").closest("dd");
+    expect(value?.textContent).toContain("Too short");
+    expect(value?.textContent).toContain("it needs four letters");
+  });
+
+  it("stands in an empty value's place", () => {
+    renderWarned("");
+    const value = screen.getByText("Too short").closest("dd");
+    expect(value?.textContent).not.toContain("None");
   });
 });
 

@@ -53,14 +53,12 @@ import {
 } from "./person-editing.tsx";
 import classes from "./record-details.module.css";
 import {
-  ChoiceRenamings,
-  inUnitsWords,
   RecordLink,
   RecordLinks,
   RecordSection,
-  Row,
   RecordPanel,
 } from "./record-details.tsx";
+import { ChoiceRenamings, inUnitsWords, Row } from "./record-detail-row.tsx";
 import { onRow } from "./grid-columns.tsx";
 import { choiceRenamings, heldBack } from "./grid-drafts.ts";
 import { shownSchema } from "./live-records.ts";
@@ -264,24 +262,31 @@ export function PersonPanel({
   }
   const kind = person.kind ?? personKind;
   const schema = shownSchema(show, query.data.fields, lists.data);
+  const columnsAmong = (among: readonly Person[]) =>
+    columnsFor(
+      schema.fields,
+      schema.lists,
+      query.data.order,
+      showDates,
+      among,
+      {
+        showPosition: query.data.positionHidden !== true,
+        showHireDates,
+        linkedFeatures,
+        effortConversions: effort.conversions,
+      },
+    );
   const allColumns = withTeamColours(
-    [
-      ...columnsFor(
-        schema.fields,
-        schema.lists,
-        query.data.order,
-        showDates,
-        asShown,
-        {
-          showPosition: query.data.positionHidden !== true,
-          showHireDates,
-          linkedFeatures,
-          effortConversions: effort.conversions,
-        },
-      ),
-      teamNameColumn,
-    ],
+    [...columnsAmong(asShown), teamNameColumn],
     teamColourOf,
+  );
+  // Each column's warning among everyone as they are live, for a drafted value's live line, as on
+  // a table's Live row.
+  const liveWarnings = new Map(
+    columnsAmong(livePeople(query.data.people)).map(({ key, status }) => [
+      key,
+      status,
+    ]),
   );
   const columns = allColumns
     .filter((column) => column.offeredOn?.(kind) ?? true)
@@ -451,10 +456,7 @@ export function PersonPanel({
                 liveColour: colourOf(column, { ...person, ...live }),
                 liveFacts: column.facts?.({ ...person, ...live }),
                 draft,
-                warning:
-                  column.key === "managerId" && live?.managerLeft === true
-                    ? leftWarning
-                    : undefined,
+                warning: liveWarnings.get(column.key)?.(live as Person),
               }
         }
         editing={
@@ -464,6 +466,8 @@ export function PersonPanel({
         }
         marked={ownDraft}
         facts={column.facts?.(person)}
+        // Reports to draws its own, Left, with the manager's link.
+        warning={special === undefined ? column.status?.(person) : undefined}
       >
         {special}
       </Row>

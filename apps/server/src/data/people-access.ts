@@ -72,7 +72,10 @@ export interface PeopleAccess {
   // manager and team name beside, and the chart as drafts make it, as the reader may see them.
   // Telling anyone that a manager has left, or showing them a draft's Personal details, such as
   // its manager, its dates, or someone it adds, is recorded in the access history.
-  readOrgChart(actor: Actor, on?: string): Promise<OrgChart>;
+  readOrgChart(
+    actor: Actor,
+    asked?: { on?: string | undefined; departed?: boolean },
+  ): Promise<OrgChart>;
   // A person's timeline, for a role that sees start and end dates; reading it is recorded in the
   // access history, as it holds Personal details.
   readTimeline(actor: Actor, personId: string): Promise<Timeline>;
@@ -360,7 +363,7 @@ export function createPeopleAccess(database: Database): PeopleAccess {
       });
       return timeline;
     },
-    readOrgChart: async (actor, on) => {
+    readOrgChart: async (actor, { on, departed = false } = {}) => {
       requirePermission(actor, "people:view");
       const {
         includedPersonal,
@@ -368,8 +371,8 @@ export function createPeopleAccess(database: Database): PeopleAccess {
         includedReorganizations,
         ...chart
       } = await (on === undefined
-        ? readOrgChart(database, actor)
-        : readOrgChartOn(database, actor, on));
+        ? readOrgChart(database, actor, { departed })
+        : readOrgChartOn(database, actor, on, departed));
       await recordViews(database, actor, {
         personal: includedPersonal,
         hiringPlan: includedHiringPlan,

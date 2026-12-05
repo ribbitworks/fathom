@@ -11,13 +11,12 @@ import type { NoteContext, NoteOpening } from "./note-editing.tsx";
 import { NamerName, partsShown } from "./plan-table.tsx";
 import {
   DetailSections,
-  inUnitsWords,
   RecordLinkList,
   RecordLinks,
   RecordName,
   RecordSection,
-  Row,
 } from "./record-details.tsx";
+import { inUnitsWords, Row } from "./record-detail-row.tsx";
 import {
   changeId,
   type Editing,
@@ -231,6 +230,7 @@ function DetailRow<Change>({
       }
       marked={ownDraft}
       elsewhere={column.changedElsewhere?.(record as never)}
+      warning={column.status?.(record as never)}
       // Closed, the buttons under the list stand in for the pencil.
       editing={listed ? undefined : editing}
       showOn={column.showOn?.(record as never)}

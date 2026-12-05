@@ -66,8 +66,11 @@ describe("the Org chart's choices", () => {
   const fits = (choices: object) =>
     viewChoicesOf("org-chart").safeParse(choices).success;
 
-  it("accepts feature teams, the levels shown and the team shown alone", () => {
-    expect(fits({ teams: "feature", levels: "3", team: lead })).toBe(true);
+  it("accepts feature teams, people who have left, the levels shown and the team shown alone", () => {
+    expect(
+      fits({ teams: "feature", departed: "shown", levels: "3", team: lead }),
+    ).toBe(true);
+    expect(fits({ departed: "hidden" })).toBe(false);
     expect(fits({ levels: "all" })).toBe(true);
     expect(fits({ levels: "999" })).toBe(true);
     expect(fits({})).toBe(true);
