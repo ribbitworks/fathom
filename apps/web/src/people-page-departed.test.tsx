@@ -37,7 +37,9 @@ const withCasey = () =>
 describe("Show departed", () => {
   it("leaves out those who have left until it's chosen, keeping the choice in the address", async () => {
     // Given Casey, who has left, among two who haven't
-    const { history } = await openAt("/people", { "GET /api/people": withCasey });
+    const { history } = await openAt("/people", {
+      "GET /api/people": withCasey,
+    });
     expect(shownNames()).toEqual(["Avery Fictional", "Blake Fictional"]);
 
     // When Show departed is chosen
