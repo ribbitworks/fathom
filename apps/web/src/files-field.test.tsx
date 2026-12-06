@@ -7,17 +7,25 @@
 import { fileLimits } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { filesIn, filesValue } from "./file-values.ts";
-import { choiceRefusal, FilesField, type FilesHolder } from "./files-field.tsx";
+import { choiceRefusal } from "./file-adding.ts";
+import { FilesCell, FilesField, type FilesHolder } from "./files-field.tsx";
 import type { CellValue } from "./table-view.ts";
-import { testTheme } from "./test-support.tsx";
+import {
+  pastedOn,
+  pasting,
+  pinToday,
+  screenshot,
+  testTheme,
+} from "./test-support.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 const survey = {
@@ -323,6 +331,131 @@ describe("adding files", () => {
         .getByRole("menuitem", { name: "Remove file…" })
         .hasAttribute("data-disabled"),
     ).toBe(false);
+  });
+});
+
+describe("files added to a record's", () => {
+  it("are saved beside the files it holds once they are sent, not those it held", async () => {
+    let send: (answer: Response) => void = () => undefined;
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            send = resolve;
+          }),
+      ),
+    );
+    const onFiles = vi.fn();
+    const field = (value: CellValue) => (
+      <MantineProvider theme={testTheme}>
+        <FilesField
+          id="files"
+          column={column}
+          value={value}
+          holder={saved}
+          onFiles={onFiles}
+          onRefused={vi.fn()}
+        />
+      </MantineProvider>
+    );
+    const { rerender } = render(field(filesValue([survey])));
+    await userEvent.upload(chooser(), [fileNamed("plan.pdf")]);
+    const since = { ...survey, id: "6f2d0c1e-8b4a-4c3d-9e5f-7a1b2c3d4e5f" };
+    rerender(field(filesValue([since, survey])));
+    send(Response.json(uploaded, { status: 201 }));
+    await vi.waitFor(() => {
+      expect(onFiles).toHaveBeenCalledWith(
+        filesValue([uploaded, since, survey]),
+        "added",
+      );
+    });
+  });
+});
+
+describe("pasting into a record's files", () => {
+  it("adds a pasted screenshot, named by the day, and a pasted file or image under its own name", async () => {
+    pinToday();
+    const names: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_path: string, init: RequestInit) => {
+        names.push((init.body as File).name);
+        return Promise.resolve(Response.json(uploaded, { status: 201 }));
+      }),
+    );
+    const { onFiles } = renderField();
+    fireEvent.paste(screen.getByRole("button", { name: "Add files" }), {
+      ...pasting([
+        screenshot(),
+        fileNamed("plan.pdf"),
+        new File(["png"], "crane.png", { type: "image/png" }),
+      ]),
+    });
+    await vi.waitFor(() => {
+      expect(onFiles).toHaveBeenCalledTimes(1);
+    });
+    expect(names).toEqual([
+      `Screenshot ${pastedOn}.png`,
+      "plan.pdf",
+      "crane.png",
+    ]);
+  });
+
+  it("takes no paste while files are being added", async () => {
+    const fetch = vi.fn(() => new Promise<Response>(() => undefined));
+    vi.stubGlobal("fetch", fetch);
+    renderField();
+    await userEvent.upload(chooser(), [fileNamed("plan.pdf")]);
+    fireEvent.paste(chooser(), pasting([screenshot()]));
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("leaves pasted text alone", () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    renderField();
+    expect(
+      fireEvent.paste(
+        screen.getByRole("button", { name: "Add files" }),
+        pasting("site-survey.pdf"),
+      ),
+    ).toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("takes nothing pasted by one who may only read them", () => {
+    const fetch = vi.fn();
+    vi.stubGlobal("fetch", fetch);
+    renderField({ editable: false });
+    expect(
+      fireEvent.paste(
+        screen.getByRole("button", { name: survey.name }),
+        pasting([screenshot()]),
+      ),
+    ).toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe("where focus goes to a record's files", () => {
+  it("is the first file for one who may only read them", () => {
+    renderField({ editable: false });
+    expect(screen.getByRole("button", { name: survey.name }).id).toBe("files");
+  });
+});
+
+describe("a Files cell", () => {
+  it("names every file in its tip", () => {
+    render(<FilesCell value={filesValue([survey, uploaded])} />);
+    expect(
+      screen.getByText(`${survey.name}, ${uploaded.name}`).dataset.tip,
+    ).toBe(`${survey.name}\n${uploaded.name}`);
+  });
+
+  it("has no tip while empty", () => {
+    const { container } = render(<FilesCell value={[]} />);
+    expect(container.querySelector("[data-tip]")).toBeNull();
   });
 });
 

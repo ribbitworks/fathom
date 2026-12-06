@@ -14,6 +14,7 @@ import {
   filesChangedIn,
   fileShown,
   type FileType,
+  pastedFileName,
   pieceFitsType,
   signatureBytes,
   startsAsType,
@@ -283,5 +284,29 @@ describe("the files a change adds and removes", () => {
       added: [],
       removed: ["Survey.pdf"],
     });
+  });
+});
+
+describe("the name a pasted file is kept with", () => {
+  it.each([
+    ["image.png", "image/png", "Screenshot 2026-12-03.png"],
+    ["image.jpg", "image/jpeg", "Screenshot 2026-12-03.jpg"],
+    ["image.jpeg", "image/jpeg", "Screenshot 2026-12-03.jpg"],
+    ["image.gif", "image/gif", "Screenshot 2026-12-03.gif"],
+    ["image.webp", "image/webp", "Screenshot 2026-12-03.webp"],
+  ])(
+    "names an image the browser calls %s by the day it was pasted",
+    (name, mediaType, kept) => {
+      expect(pastedFileName(name, mediaType, "2026-12-03")).toBe(kept);
+    },
+  );
+
+  it.each([
+    ["site-plan.png", "image/png"],
+    ["image.png", "image/jpeg"],
+    ["image.pdf", "application/pdf"],
+    ["image.svg", "image/svg+xml"],
+  ])("keeps the name of %s, sent as %s", (name, mediaType) => {
+    expect(pastedFileName(name, mediaType, "2026-12-03")).toBe(name);
   });
 });

@@ -1,9 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for a Files column on Features: its files named in the cell and listed in a feature's
-// details, added there with Undo, and removed after asking, with none.
+// details, added there with Undo, and removed after asking, with none; and the cell, which opens
+// the details at the files, and takes a pasted screenshot.
 
-import { screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -21,9 +28,11 @@ import {
   sidePanel,
 } from "./test-projects-page.tsx";
 import { columnsOf, withColumns } from "./test-feature-columns.tsx";
+import { pasting, pinToday, recordCell, screenshot } from "./test-support.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.useRealTimers();
 });
 
 const attachments = {
@@ -56,9 +65,9 @@ const withFiles = (files: (typeof survey | typeof photo)[]) =>
     features: [{ ...first, files: { [attachments.id]: files } }],
   });
 
-const openFeature = (start: Plan) =>
+const openFeature = (start: Plan, at = `/features?open=${first.id}`) =>
   openPage(
-    `/features?open=${first.id}`,
+    at,
     start,
     {
       ...answers,
@@ -186,6 +195,41 @@ describe("a Files column on Features", () => {
             },
           ],
         },
+      ]);
+    });
+  });
+});
+
+describe("a feature's Files cell", () => {
+  const focusedCell = async () => {
+    const opened = await openFeature(withFiles([survey]), "/features");
+    await screen.findByRole("grid", { name: "Features" });
+    const cell = recordCell(first.id, attachments.id) as HTMLElement;
+    act(() => {
+      cell.focus();
+    });
+    return { ...opened, cell };
+  };
+
+  it("opens the feature's details at Add files from F2", async () => {
+    await focusedCell();
+    await userEvent.keyboard("{F2}");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(sidePanel()).getByRole("button", { name: "Add files" }),
+      );
+    });
+  });
+
+  it("saves a pasted screenshot", async () => {
+    pinToday();
+    const { fetch, cell } = await focusedCell();
+    fireEvent.paste(cell, pasting([screenshot()]));
+    await waitFor(() => {
+      expect(sent(fetch, `PUT /api/features/${first.id}`)).toEqual([
+        expect.objectContaining({
+          files: { [attachments.id]: [photo.id, survey.id] },
+        }),
       ]);
     });
   });

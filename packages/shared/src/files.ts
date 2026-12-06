@@ -255,6 +255,34 @@ export function checkedUpload(
   return { name, type, size };
 }
 
+// The image types a screenshot is pasted as, by the type the browser gives it.
+const pastedImageTypes: ReadonlyMap<string, FileType> = new Map([
+  ["image/png", "png"],
+  ["image/jpeg", "jpeg"],
+  ["image/gif", "gif"],
+  ["image/webp", "webp"],
+]);
+
+// The name a pasted file is kept with: an image under the name the browser gives one copied with
+// none, such as image.png for a screenshot, is named by the day it was pasted and its type's
+// ending, such as Screenshot 2026-12-03.png; any other keeps its own.
+export function pastedFileName(
+  name: string,
+  mediaType: string,
+  day: string,
+): string {
+  const type = pastedImageTypes.get(mediaType);
+  if (type === undefined) return name;
+  // The type is always one of the fixed types.
+  // eslint-disable-next-line security/detect-object-injection
+  const { endings } = fileTypes[type];
+  return (endings as readonly string[]).some(
+    (ending) => name === `image.${ending}`,
+  )
+    ? `Screenshot ${day}.${endings[0]}`
+    : name;
+}
+
 export const tooManyFiles = (called: string) =>
   `${called} takes up to ${String(fileLimits.perCell)} files`;
 

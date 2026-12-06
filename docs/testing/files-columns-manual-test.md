@@ -11,7 +11,7 @@ last_updated: "2026-12-05"
 
 ## Scope
 
-Verifies what only a person can judge of Files columns on the People table: the browser's file chooser, how files read in a person's details and cell, and a downloaded file opening in its own app.
+Verifies what only a person can judge of Files columns on the People table: the browser's file chooser, how files read in a person's details and cell, a downloaded file opening in its own app, and a screenshot pasted from the computer's clipboard.
 
 ## Test Environment
 
@@ -19,6 +19,7 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out, with t
 
 - **A PDF:** any PDF under 10 MB holding nothing real, named `site-survey.pdf`.
 - **An image:** any PNG under 10 MB holding nothing real, named `crane.png`.
+- **A screenshot:** copied to the clipboard just before FIL-05, of a part of the screen holding nothing real, such as the browser's empty new tab page: on a Mac, press Shift+Ctrl+Cmd+4 and drag across it; on Windows, press Windows+Shift+S and drag across it.
 
 ## Test Accounts
 
@@ -122,4 +123,34 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The question closes.
     - The Papers row lists only `site-survey.pdf`.
+  - **Notes:**
+
+### FIL-05: A Pasted Screenshot Is Added
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as FIL-01.
+
+**Preconditions:** As FIL-04, with Samuel Richter's details closed, and the screenshot copied to the clipboard, as [Test Environment](#test-environment) sets out.
+
+- [ ] `93C9` Select Samuel Richter's Papers cell in the table.
+  - **Expected:**
+    - The cell is selected.
+    - A pencil shows at the cell's right.
+  - **Notes:**
+
+- [ ] `22B9` Press Cmd+V on a Mac, or Ctrl+V on Windows.
+  - **Expected:** The cell reads `Screenshot` and today's date as year, month and day, such as `Screenshot 2026-12-03.png`, then `, site-survey.pdf`.
+  - **Notes:**
+
+- [ ] `E078` Press Enter.
+  - **Expected:**
+    - Samuel Richter's details open.
+    - Focus is on **Add files**, in the Papers row.
+    - The Papers row lists the screenshot's name first.
+    - Under it, the row lists `site-survey.pdf`.
+  - **Notes:**
+
+- [ ] `90BF` In the Papers row, select the screenshot's name.
+  - **Expected:**
+    - The browser downloads the screenshot.
+    - It opens as the same picture as the one copied.
   - **Notes:**

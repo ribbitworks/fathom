@@ -441,10 +441,13 @@ export function milestoneColumns(
 
 export function milestoneTable(
   choices: MilestoneChoices,
-  filteredTo?: string,
+  filteredTo: string | undefined,
+  showFiles: NonNullable<
+    RecordTable<Milestone, PlanChange, MilestoneAdding>["showFiles"]
+  >,
   onProject?: (milestone: Milestone) => void,
 ): RecordTable<Milestone, PlanChange, MilestoneAdding> {
-  return planTable<Milestone, MilestoneAdding>({
+  const table = planTable<Milestone, MilestoneAdding>({
     type: "milestone",
     renamings: choices.renamings,
     ...wordsOf("milestones"),
@@ -468,6 +471,7 @@ export function milestoneTable(
         </Menu.Item>
       ),
   });
+  return { ...table, showFiles };
 }
 
 // What a record's actions do to columns where no table shows them, such as from its details.

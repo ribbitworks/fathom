@@ -2,7 +2,7 @@
 
 // The dialog that adds a milestone to a project, or changes one, in the project's details.
 
-import type { Milestone, MilestoneRequest, Project } from "@fathom/shared";
+import type { Milestone, MilestoneRequest } from "@fathom/shared";
 import { Modal } from "@mantine/core";
 import { useMutation } from "@tanstack/react-query";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -16,6 +16,7 @@ import {
   useDiscardQuestion,
   useEscapeLeaves,
 } from "./discard-question.tsx";
+import { focusSoon } from "./focus.ts";
 import { newRecordProblems } from "./grid-saving.ts";
 import { isMilestoneField, MilestoneField } from "./milestone-field.tsx";
 import { checkTyped, useAfterUpdate } from "./new-form-enter.ts";
@@ -31,8 +32,11 @@ import type { CellValue } from "./table-view.ts";
 const { one } = wordsOf("milestones");
 
 interface MilestoneEditing {
-  project: Project;
+  projectId: string;
   milestone?: Milestone;
+  // The element focus goes to once the dialog has opened, such as a Files column's Add files, in
+  // place of its first field.
+  at?: string;
 }
 
 export function MilestoneDialog({
@@ -79,6 +83,9 @@ export function MilestoneDialog({
         closeOnEscape={false}
         onKeyDown={onEscape}
         closeOnClickOutside={!busy}
+        onEnterTransitionEnd={() => {
+          if (editing?.at !== undefined) focusSoon(editing.at);
+        }}
         withCloseButton={!busy}
         title={adding ? "New milestone" : "Edit milestone"}
         classNames={dialogFormModal}
@@ -113,7 +120,7 @@ const milestoneValues = (
   );
 
 function MilestoneForm({
-  project,
+  projectId,
   milestone,
   choices,
   onChanged,
@@ -155,7 +162,7 @@ function MilestoneForm({
   const mutation = useMutation({
     mutationFn: async (request: MilestoneRequest) =>
       (milestone === undefined
-        ? await addRecords("milestone", [{ ...request, projectId: project.id }])
+        ? await addRecords("milestone", [{ ...request, projectId }])
         : await changeMilestone(milestone, request)
       ).changeSetId,
     onMutate: () => {

@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for a milestone's files in Edit milestone: a saved file read from the milestone's place, and
-// one removed after asking, saved with no Undo.
+// one removed after asking, saved with no Undo; and a milestone's Files cell, which opens it there.
 
-import { screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { columnsOf, lists, size } from "./test-feature-columns.tsx";
@@ -17,6 +23,7 @@ import {
   saved,
   sent,
 } from "./test-projects-page.tsx";
+import { pasting, recordCell, screenshot } from "./test-support.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -39,9 +46,15 @@ const survey = {
   type: "pdf" as const,
   size: 2048,
 };
+const photo = {
+  id: "7c1e9d24-5a3b-4e8f-b2d6-91f0a4c3e5b7",
+  name: "crane.png",
+  type: "png" as const,
+  size: 4,
+};
 const changePath = `PUT /api/projects/${projectId}/milestones/${milestoneId}`;
 
-const open = async () => {
+const openAt = (at: string) => {
   const start = plan({
     projects: [
       project({
@@ -50,12 +63,21 @@ const open = async () => {
     ],
     milestoneColumns: columnsOf([papers]),
   });
-  const { fetch } = await openPage(
-    `/projects?open=${projectId}`,
+  return openPage(
+    at,
     start,
-    { "GET /api/lists": lists, [changePath]: saved(() => start) },
+    {
+      "GET /api/lists": lists,
+      [changePath]: saved(() => start),
+      [`POST /api/files/${papers.id}`]: () =>
+        Response.json(photo, { status: 201 }),
+    },
     ["plan:view", "plan:edit", "people:view"],
   );
+};
+
+const open = async () => {
+  const { fetch } = await openAt(`/projects?open=${projectId}`);
   await userEvent.click(
     await screen.findByRole("button", {
       name: "Actions for Fictional Kickoff",
@@ -144,6 +166,42 @@ describe("a milestone's files in Edit milestone", () => {
     expect(screen.getByRole("dialog", { name: "Edit milestone" })).toBe(dialog);
     await waitFor(() => {
       expect(document.activeElement).toBe(actions);
+    });
+  });
+});
+
+describe("a milestone's Files cell", () => {
+  it("opens Edit milestone at Add files from Enter", async () => {
+    await openAt("/projects?tab=milestones");
+    await screen.findByRole("grid", { name: "Milestones" });
+    act(() => {
+      (recordCell(milestoneId, papers.id) as HTMLElement).focus();
+    });
+    await userEvent.keyboard("{Enter}");
+    const dialog = await screen.findByRole("dialog", {
+      name: "Edit milestone",
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(dialog).getByRole("button", { name: "Add files" }),
+      );
+    });
+  });
+
+  it("saves a screenshot pasted into it at once", async () => {
+    const { fetch } = await openAt("/projects?tab=milestones");
+    await screen.findByRole("grid", { name: "Milestones" });
+    const cell = recordCell(milestoneId, papers.id) as HTMLElement;
+    act(() => {
+      cell.focus();
+    });
+    fireEvent.paste(cell, pasting([screenshot()]));
+    await waitFor(() => {
+      expect(sent(fetch, changePath)).toEqual([
+        expect.objectContaining({
+          files: { [papers.id]: [photo.id, survey.id] },
+        }),
+      ]);
     });
   });
 });

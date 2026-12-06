@@ -69,6 +69,7 @@ import {
   recorded,
   reportingOf,
 } from "./seed-records.ts";
+import { seedFiles, unseedFiles } from "./seeded-files.ts";
 import { unseed } from "./unseed.ts";
 
 // The development data set's size.
@@ -365,6 +366,10 @@ export async function seedCommand(
       }
       const accounts = await seedAccounts(auth, database, password);
       for (const email of accounts) console.log(`Account ready: ${email}`);
+      // After the accounts, since a persona uploads them.
+      if (await seedFiles(database)) {
+        console.log("Added fictional files to a project");
+      }
       if (await seedDrafts(database, organization)) {
         console.log("Added drafts made by the personas");
       }
@@ -425,6 +430,7 @@ export async function seedCommand(
       // Allocations before the people, planned hires, and features they name, features before the
       // release streams and feature teams they name, and projects and proposals before people, whom
       // they name as owners.
+      await unseedFiles(database);
       await unseedAllocations(database, organization);
       const keptWithFeatures = await unseedFeatures(
         database,

@@ -15,6 +15,7 @@ import {
 import { EmptyTableRow, leavesOutRecords } from "./empty-table.tsx";
 import { useGridTimeline } from "./grid-timeline.tsx";
 import { gridEditing } from "./grid-editing.tsx";
+import { useFilePasting } from "./grid-file-pasting.ts";
 import { useShownRows } from "./grid-groups.tsx";
 import { useGridLayout } from "./grid-layout.ts";
 import { gridProps, useGridModel } from "./grid-model.tsx";
@@ -121,7 +122,8 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
     ...withSelection,
     ...useGridLayout(withSelection),
   };
-  const withSaving = { ...withLayout, ...gridSaving(withLayout) };
+  const saving = { ...withLayout, ...gridSaving(withLayout) };
+  const withSaving = { ...saving, ...useFilePasting(saving) };
   const withMenus = {
     ...withSaving,
     ...rowMenus({ ...withSaving, publishDraft: usePublishDraft() }),

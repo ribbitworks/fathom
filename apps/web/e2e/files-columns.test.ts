@@ -2,7 +2,8 @@
 
 // UI tests of a Files column: files added in a person's details stay after a reload and download
 // whole, a choice holding one file too large adds none, a removal asks first, and on a private
-// page a removed row comes back with its file through Cmd+Z.
+// page a removed row comes back with its file through Cmd+Z; Enter on a person's Files cell opens
+// their details at Add files, wide or narrow, and a screenshot pasted into the cell is saved.
 
 import { readFile } from "node:fs/promises";
 
@@ -33,10 +34,24 @@ const plan = {
   buffer: Buffer.from("room,area\nlab,42\n"),
 };
 
-// A Files column added to People, and Samuel Richter's details opened.
-async function samuelsFiles(page: Page): Promise<{
+// The page's own classes a paste is made of, which the UI tests' types, made for Node, don't name.
+declare const DataTransfer: new () => {
+  items: { add: (file: unknown) => void };
+};
+declare const ClipboardEvent: new (
+  type: string,
+  init: { clipboardData: unknown; bubbles: boolean },
+) => unknown;
+declare const File: new (
+  parts: unknown[],
+  name: string,
+  init: { type: string },
+) => unknown;
+
+// A Files column added to People, with focus on Samuel Richter's cell in it.
+async function samuelsCell(page: Page): Promise<{
   label: string;
-  panel: Locator;
+  cell: Locator;
 }> {
   await page.goto("/people");
   await expect(page.getByRole("grid", { name: "People" })).toBeVisible();
@@ -47,7 +62,16 @@ async function samuelsFiles(page: Page): Promise<{
   await dialog.getByLabel("Type").click();
   await page.getByRole("option", { name: "Files" }).click();
   const { id } = await addedColumn(page, dialog, made);
-  await (await focusedCell(page, id, made)).hover();
+  return { label, cell: await focusedCell(page, id, made) };
+}
+
+// A Files column added to People, and Samuel Richter's details opened.
+async function samuelsFiles(page: Page): Promise<{
+  label: string;
+  panel: Locator;
+}> {
+  const { label, cell } = await samuelsCell(page);
+  await cell.hover();
   await page
     .getByRole("button", { name: "Show details of Samuel Richter" })
     .click();
@@ -199,4 +223,62 @@ test("brings back a removed row on a private page with its file, through Cmd+Z",
   expect(await readFile(await (await downloading).path())).toEqual(
     survey.buffer,
   );
+});
+
+// Presses Enter on Samuel Richter's Files cell, and gives his details, beside the table or, on a
+// narrow screen, over it.
+async function enterOnCell(
+  page: Page,
+  shown: "region" | "dialog",
+): Promise<Locator> {
+  await samuelsCell(page);
+  await page.keyboard.press("Enter");
+  return page.getByRole(shown, { name: "Samuel Richter" });
+}
+
+test("opens a person's details at Add files from Enter on their Files cell", async ({
+  page,
+}) => {
+  const panel = await enterOnCell(page, "region");
+  await expect(panel.getByRole("button", { name: "Add files" })).toBeFocused();
+});
+
+test("opens a person's details at Add files, in view, from Enter on a narrow screen", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 760, height: 900 });
+  const panel = await enterOnCell(page, "dialog");
+  const addFiles = panel.getByRole("button", { name: "Add files" });
+  await expect(addFiles).toBeFocused();
+  await expect(addFiles).toBeInViewport();
+});
+
+test("saves a screenshot pasted into a person's Files cell, named by the day", async ({
+  page,
+}) => {
+  // Given Samuel Richter's Files cell, with focus
+  const { cell } = await samuelsCell(page);
+
+  // When a PNG the browser names image.png is pasted into it
+  const saved = page.waitForResponse(
+    (response) =>
+      response.request().method() === "PATCH" &&
+      response.url().includes("/api/people/"),
+  );
+  await cell.evaluate(
+    (target: { dispatchEvent: (event: unknown) => boolean }) => {
+      const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0];
+      const data = new DataTransfer();
+      data.items.add(
+        new File([new Uint8Array(png)], "image.png", { type: "image/png" }),
+      );
+      target.dispatchEvent(
+        new ClipboardEvent("paste", { clipboardData: data, bubbles: true }),
+      );
+    },
+  );
+  expect((await saved).ok()).toBe(true);
+
+  // Then the cell names it by the day
+  await expect(cell).toContainText(/Screenshot \d{4}-\d{2}-\d{2}\.png/u);
 });

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for a Files column on a private page: a row's file read from the row's place, and removed
-// after asking, live at once, with no way to bring it back.
+// after asking, live at once, with no way to bring it back; and the row's Files cell, which opens
+// its details at the files.
 
 import type { PrivatePage } from "@fathom/shared";
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -14,7 +15,12 @@ import {
   pagePath,
   row,
 } from "./test-private-pages.ts";
-import { bodyOf, renderApp, serverAnswers } from "./test-support.tsx";
+import {
+  bodyOf,
+  recordCell,
+  renderApp,
+  serverAnswers,
+} from "./test-support.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -113,5 +119,25 @@ describe("a Files column on a private page", () => {
     expect(
       fetch.mock.calls.filter(([url]) => url.startsWith("/api/undo/")),
     ).toEqual([]);
+  });
+});
+
+describe("a private page's Files cell", () => {
+  it("opens the row's details at Add files from Enter", async () => {
+    serverAnswers(pageAnswers(withFiles([survey])));
+    renderApp(`/mine/${pageId}`);
+    await screen.findByRole("grid");
+    act(() => {
+      (recordCell(rowId, filesField) as HTMLElement).focus();
+    });
+    await userEvent.keyboard("{Enter}");
+    const panel = await screen.findByRole("region", {
+      name: "Check offline conflicts",
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(panel).getByRole("button", { name: "Add files" }),
+      );
+    });
   });
 });

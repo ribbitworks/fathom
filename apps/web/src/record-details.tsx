@@ -5,10 +5,10 @@
 
 import type { RecordKeyOf } from "@fathom/shared";
 import { ActionIcon, Anchor, Group, Stack, Text } from "@mantine/core";
-import { type ReactNode, useEffect, useLayoutEffect, useRef } from "react";
+import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { ColouredName } from "./colour-swatch.tsx";
 import type { Identified } from "./identified.ts";
-import { focusSoon } from "./focus.ts";
+import { useDetailsFocus } from "./details-focus.ts";
 import { usePanelMenu } from "./panel-menu.tsx";
 import { RecordKey } from "./record-key.tsx";
 import classes from "./record-details.module.css";
@@ -23,7 +23,8 @@ import type { DraftLike } from "./draft-marks.ts";
 
 // A record's details beside its table: its name as the panel's heading, marked with the draft of the
 // record as a whole and its facts, and with its name's draft, then the ⋯ of the
-// record's menu, where the table beside offers one; focus goes to the name as each record opens.
+// record's menu, where the table beside offers one; focus goes to the name as each record opens,
+// or to the value it was opened at.
 // Its sections scroll under the heading.
 export function RecordPanel({
   id,
@@ -55,9 +56,7 @@ export function RecordPanel({
   onClose: () => void;
   children: ReactNode;
 }) {
-  useEffect(() => {
-    focusSoon(titleId);
-  }, [recordId, titleId]);
+  useDetailsFocus(recordId, titleId);
   // The box that scrolls stays for the next record, such as one a link opens.
   const scrolls = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {

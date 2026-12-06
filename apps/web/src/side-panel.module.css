@@ -293,6 +293,8 @@
   overflow: auto;
   padding: var(--fathom-focus-room);
   margin: calc(-1 * var(--fathom-focus-room));
+  /* So a control scrolled into view as it takes focus shows its ring whole. */
+  scroll-padding: var(--fathom-focus-room);
 }
 
 /* What it holds scrolls rather than shrinking, which would clip a panel that hides its overflow. */

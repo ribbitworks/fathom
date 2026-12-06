@@ -308,6 +308,17 @@ export const readOnlyFor = (column: AnyColumn, kind: string) =>
 export const readOnlyInCell = (column: AnyColumn, kind: string) =>
   readOnlyFor(column, kind) || column.kind === "files";
 
+// Whether a table's Files cell takes files, from its pencil or a paste, for one who may change its
+// record: not where its kind of record can't change the column, nor where the record says why not.
+export const takesFiles = <Rec extends GridRecord, Change>(
+  column: Column<Rec, Change>,
+  kind: string,
+  record: Rec,
+) =>
+  column.kind === "files" &&
+  !readOnlyFor(column, kind) &&
+  column.readOnlyIn?.(record) === undefined;
+
 // The columns a kind of record has, each required as it is for that kind.
 export function columnsOn<Col extends AnyColumn>(
   columns: readonly Col[],
