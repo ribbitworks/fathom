@@ -14,6 +14,8 @@ export const mentionLimits = {
   message: 20,
   // Accounts the picker offers at once.
   offered: 10,
+  // Characters typed to find an account, more than any name or sign-in needs.
+  typed: 200,
   // Accounts named at once, as the messages on screen mention them.
   named: 200,
   // Mentions listed at once.

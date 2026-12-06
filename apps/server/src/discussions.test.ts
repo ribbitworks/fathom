@@ -16,11 +16,12 @@ import {
 import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { noDiscussion, noMessage } from "./data/discussion-access.ts";
-import { addingOne, errorOf, missingRecord, ok, unique } from "./test-app.ts";
+import { errorOf, missingRecord, ok, unique } from "./test-app.ts";
 import {
   caseOf,
   closeDiscussionTests,
   discussion,
+  draftedCustomer,
   edited,
   idOf,
   logLines,
@@ -376,18 +377,8 @@ describe("posting and reading", () => {
 
   it("has a discussion for a record only drafted to be added, read by its draft's readers", async () => {
     const drafter = await test.signedIn("product-manager");
-    const name = unique("Fictional Customer");
-    const added = await test.request(
-      drafter.cookie,
-      "POST",
-      "/api/customers",
-      addingOne({ name }),
-      { publish: false },
-    );
-    const id = added
-      .json<{ plan: { customers: { id: string; name: string }[] } }>()
-      .plan.customers.find((customer) => customer.name === name)?.id;
-    const url = discussion("customer", String(id));
+    const { id } = await draftedCustomer(drafter.cookie);
+    const url = discussion("customer", id);
     await posted(drafter.cookie, url, undefined, { publish: false });
     const other = await test.signedIn("product-manager");
     expect((await read(drafter.cookie, url)).messages).toHaveLength(1);

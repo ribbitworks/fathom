@@ -57,6 +57,7 @@ export {
   listItems,
   lastViews,
   lists,
+  mentions,
   messages,
   milestones,
   people,

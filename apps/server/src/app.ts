@@ -31,6 +31,7 @@ import { roleRoutes } from "./routes/roles.ts";
 import { authRoutes, readActor } from "./routes/auth.ts";
 import { dataClassRoutes } from "./routes/data-classes.ts";
 import { discussionRoutes } from "./routes/discussions.ts";
+import { mentionRoutes } from "./routes/mentions.ts";
 import { draftRoutes } from "./routes/drafts.ts";
 import { fileRoutes } from "./routes/files.ts";
 import { greetingRoutes } from "./routes/greeting.ts";
@@ -234,6 +235,7 @@ export async function buildApp(options: AppOptions) {
   await app.register(privatePageRoutes(options.data.privatePages));
   await app.register(fileRoutes(options.data.files));
   await app.register(discussionRoutes(options.data.discussions));
+  await app.register(mentionRoutes(options.data.mentions));
   await app.register(hireRoutes(options.data.hires));
   await app.register(featureTeamRoutes(options.data.featureTeams));
   await app.register(
