@@ -6,6 +6,7 @@
 import { leftBy, type Person, type Show } from "@fathom/shared";
 import { useMemo } from "react";
 import { livePeople, peopleAsShown } from "./people-live.ts";
+import { namedBy } from "./person-editing.tsx";
 import type { ViewChoice } from "./views-menu.tsx";
 import { emptyView, type View } from "./table-view.ts";
 import {
@@ -37,6 +38,20 @@ export const departedIds = (
       leftBy(person, day) ? [person.id] : [],
     ),
   );
+
+// Someone who has left by another day, from today's people, so their details can show them there
+// although the day lists only those employed then; nobody for a day not given or a person still
+// employed, or not yet started, then.
+export const departedOn = (
+  todays: readonly Person[] | undefined,
+  employeeId: string,
+  day: string | undefined,
+): Person | undefined => {
+  const person = namedBy(todays, employeeId);
+  return day !== undefined && person !== undefined && leftBy(person, day)
+    ? person
+    : undefined;
+};
 
 export function useShownPeople(
   people: readonly Person[],

@@ -43,6 +43,7 @@ import { useEffortConversions } from "./effort.ts";
 import { useChosenUnits } from "./record-editing.tsx";
 import { peopleQueryOn, useLinkedFeatures } from "./people.ts";
 import { planAddress } from "./projects.ts";
+import { departedOn } from "./people-departed.ts";
 import {
   personPanelId,
   type EditingContext,
@@ -162,17 +163,28 @@ export function PersonPanel({
   // A column that offers units is edited in the unit People shows at first, and the unit can be
   // changed while editing without changing the table.
   const editUnits = useChosenUnits(units.units);
-  const people = query.data?.people ?? [];
-  const found = namedBy(people, employeeId);
+  const onDay = query.data?.people ?? [];
+  const found = namedBy(onDay, employeeId);
   const todays = useTodaysPeople({
     day: shownOn,
     changesFrom,
     people: query.data?.people,
     open: employeeId,
   });
-  const shownId = useShownId(employeeId, query.data?.people);
+  // Someone who has left by another day isn't among its people, so they are shown as they are
+  // today, only read, beside those still reporting to them then.
+  const departed =
+    found === undefined
+      ? departedOn(todays.data?.people, employeeId, shownOn)
+      : undefined;
+  const people = departed === undefined ? onDay : [...onDay, departed];
+  const shownId = useShownId(
+    employeeId,
+    query.data === undefined ? undefined : people,
+  );
   const drafted = people.find(({ id }) => id === shownId);
-  const renamed = found === undefined ? drafted?.employeeId : undefined;
+  const renamed =
+    namedBy(people, employeeId) === undefined ? drafted?.employeeId : undefined;
   const follow = useEffectEvent(onFollow);
   useEffect(() => {
     if (renamed !== undefined) follow(renamed);
@@ -198,10 +210,20 @@ export function PersonPanel({
       {content}
     </RecordPanel>
   );
-  if (query.isPending || lists.isPending || effort.loading) {
+  if (
+    query.isPending ||
+    lists.isPending ||
+    effort.loading ||
+    (found === undefined && todays.isLoading)
+  ) {
     return frame("Details", <Loader role="status" aria-label="Loading" />);
   }
-  if (query.isError || lists.isError || effort.failed) {
+  if (
+    query.isError ||
+    lists.isError ||
+    effort.failed ||
+    (found === undefined && todays.isError)
+  ) {
     return frame(
       "Details",
       <Alert color="red" role="alert">
@@ -214,6 +236,7 @@ export function PersonPanel({
             onClick={() => {
               void query.refetch();
               void lists.refetch();
+              if (todays.isError) void todays.refetch();
               effort.retry();
             }}
           >
@@ -223,7 +246,7 @@ export function PersonPanel({
       </Alert>,
     );
   }
-  const asShown = peopleAsShown(query.data.people, show);
+  const asShown = peopleAsShown(people, show);
   const person = asShown.find(({ id }) => id === drafted?.id);
   if (person === undefined) {
     if (drafted === undefined) {
@@ -283,10 +306,7 @@ export function PersonPanel({
   // Each column's warning among everyone as they are live, for a drafted value's live line, as on
   // a table's Live row.
   const liveWarnings = new Map(
-    columnsAmong(livePeople(query.data.people)).map(({ key, status }) => [
-      key,
-      status,
-    ]),
+    columnsAmong(livePeople(people)).map(({ key, status }) => [key, status]),
   );
   const columns = allColumns
     .filter((column) => column.offeredOn?.(kind) ?? true)
@@ -315,17 +335,13 @@ export function PersonPanel({
   const shownIds = new Set(reportsAmong(asShown).map(({ id }) => id));
   // Beside live, a report drafted in is marked as a draft, and one drafted away stays, dimmed and
   // marked Live, as a drafted value is.
-  const allLiveReports = reportsAmong(livePeople(query.data.people));
+  const allLiveReports = reportsAmong(livePeople(people));
   const liveReports = besideLive(show) ? allLiveReports : [];
   const liveIds = new Set(allLiveReports.map(({ id }) => id));
-  const draftedIds = new Set(
-    reportsAmong(query.data.people).map(({ id }) => id),
-  );
+  const draftedIds = new Set(reportsAmong(people).map(({ id }) => id));
   // A report a draft brings in, or takes away to another manager, as a part of the person a draft
   // adds or removes, in any Draft view, which decides how it shows.
-  const draftOf = new Map(
-    query.data.people.map(({ id, draft }) => [id, draft]),
-  );
+  const draftOf = new Map(people.map(({ id, draft }) => [id, draft]));
   const partOf = (id: string) =>
     !draftedIds.has(id)
       ? ("removed" as const)
@@ -346,14 +362,10 @@ export function PersonPanel({
   // The live values alone are only read, as on People, since every change makes a draft; so is a
   // record drafted to be removed or held by another's changes, and a planned hire to those who may
   // not change planned hires. Its values are checked beside everyone else's, as People shows them.
-  const live = livePeople(query.data.people).find(({ id }) => id === person.id);
+  const live = livePeople(people).find(({ id }) => id === person.id);
   // How a change is sent: as made, or, from another day, dated, while the person's line today can
   // change from it.
-  const from = changesFromDay(
-    changesFrom,
-    todays.data?.people,
-    query.data.people,
-  );
+  const from = changesFromDay(changesFrom, todays.data?.people, people);
   const sent: ((change: RowChange) => RowChange) | undefined =
     from === undefined
       ? (change) => change
@@ -367,6 +379,7 @@ export function PersonPanel({
     values: valuesOf(person),
     save:
       onChange === undefined ||
+      departed !== undefined ||
       show === "live" ||
       heldBack(person) ||
       (isHire(person) && !canEditHires) ||

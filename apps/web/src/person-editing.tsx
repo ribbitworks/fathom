@@ -39,8 +39,9 @@ export const namedBy = (
     (person) => person.employeeId.toLowerCase() === employeeId?.toLowerCase(),
   );
 
-// Today's people, while another day is shown: to judge a change from it by the line today, and to
-// name someone open who isn't employed then, whose timeline still follows them.
+// Today's people, while another day is shown: to judge a change from it by the line today, to
+// show someone open who has left by then, and to name someone open not yet employed then, whose
+// timeline still follows them.
 export const useTodaysPeople = ({
   day,
   changesFrom,

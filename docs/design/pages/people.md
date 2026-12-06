@@ -74,7 +74,8 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
 - **Who gets it:** Readers who see the chart but not people have no panel.
 - **Following:** Choosing a manager, a report, or a person a Record column links to shows them in the panel. A feature a Record column links to opens on Features.
 - **Editing:** A value the reader may change on People has a pencil opening its cell's editor, and so does Team name. Reporting team, Feature teams and Direct reports have none.
-- **Another date:** The panel shows the person then, or says they aren't employed then. Only Reports to has a pencil.
+- **Another date:** The panel shows the person then. Only Reports to has a pencil.
+  - **Someone who has left by then:** shown as they are today, marked Left, with End's warning while people still report to them then, and no pencil.
 - **Timeline:** Show timeline opens the person's timeline in its own panel under the details, as a note's does, kept in the address (`timeline`). The details then take only the height they need, and the timeline the rest. On a narrow screen it covers the details, opened from them or from an address naming both.
   - **Its days:** newest first, one row a day: planned days in grey above Today's line, drawn across as a timeline draws Today, then the past; six on each side, the rest under Later dates and Earlier dates.
   - **Its changes:** Filled and the hire, Start, Position, Reports to, Has reports, Feature teams and Leads added or removed, Direct reports and Members added or removed, and End, one to a line in that order, in one form: the field, the new value, then changed from the old; with how many others the same new manager came to that day.
@@ -88,7 +89,7 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
     - **The rest:** feature teams with their dates' class, and the hire filled with the hiring plan.
   - **Links:** a manager links to their details when People lists them on the day shown; a team to the Org chart's feature teams for readers who see feature teams; a filled hire to its key's link.
   - **Following a link:** opening another person's details closes the timeline; moving to another day keeps it open.
-  - **A day someone isn't employed:** the details say so, then end with the Timeline section employed people's details have, its next and latest days and Show timeline; an open timeline stays open, still listing every day of their changes.
+  - **A day before someone starts:** the details say they aren't employed then, then end with the Timeline section employed people's details have, its next and latest days and Show timeline; an open timeline stays open, still listing every day of their changes.
 - **Notes:** A note opens in its own panel under the details, sharing the height, kept in the address as [Kept in the address](../../standards/ui-conventions/tables.md#the-address) sets out, and can be maximized, as [Maximizing](../../standards/ui-conventions/pages-and-panels.md#panels-and-focus) sets out.
 
 ### Planned Hires

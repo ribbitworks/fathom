@@ -2,7 +2,7 @@
 
 // Tests for changing a person's manager on an earlier day, from their panel beside the org chart.
 
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import {
@@ -105,6 +105,60 @@ describe("changing a manager beside the org chart on an earlier day", () => {
       ).toBeDefined();
     },
   );
+
+  describe("a manager who has left by that day", () => {
+    // Sasha left before the day, and Uma still reports to her then.
+    const gone = person("2", "Sasha Fictional", {
+      manager: { id: "1", preferredName: "Robin Fictional" },
+      isManager: true,
+      endDate: "2024-12-31",
+    });
+
+    it("shows their details, marked Left", async () => {
+      onDay(changesDates, day, [robin, gone, uma], [robin, uma]);
+      renderApp(`/org-chart?open=E2&day=${day}`);
+      const details = await panel("Sasha Fictional");
+      expect(within(details).getByText("Left")).toBeDefined();
+    });
+
+    it("warns on End of those still reporting to them", async () => {
+      onDay(changesDates, day, [robin, gone, uma], [robin, uma]);
+      renderApp(`/org-chart?open=E2&day=${day}`);
+      const details = await panel("Sasha Fictional");
+      expect(within(details).getByText("1 report")).toBeDefined();
+    });
+
+    it("offers nothing to change", async () => {
+      onDay(changesDates, day, [robin, gone, uma], [robin, uma]);
+      renderApp(`/org-chart?open=E2&day=${day}`);
+      await panel("Sasha Fictional");
+      expect(change("Reports to")).toBeNull();
+    });
+
+    it("says the details could not load while today's people fail to, and shows them after Try again", async () => {
+      let failing = true;
+      serverAnswers({
+        "GET /api/session": session(changesDates),
+        "GET /api/people": () =>
+          failing
+            ? new Response(null, { status: 500 })
+            : peopleAnswer([robin, gone, uma])(),
+        [`GET /api/people?on=${day}`]: peopleAnswer([robin, uma]),
+        "GET /api/lists": () => Response.json({ lists: [positions] }),
+        "GET /api/unpublished": () => Response.json({ changes: [] }),
+        [`GET /api/org-chart?on=${day}`]: () =>
+          Response.json({ people: chart, drafted: chart }),
+      });
+      renderApp(`/org-chart?open=E2&day=${day}`);
+      expect(
+        await screen.findByText("Fathom could not load this person."),
+      ).toBeDefined();
+      expect(screen.queryByText(/isn't employed/u)).toBeNull();
+      failing = false;
+      await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+      expect(await panel("Sasha Fictional")).toBeDefined();
+    });
+  });
 
   it("withdraws a drafted move when the live manager is chosen again, keeping the live line's date", async () => {
     // Given Uma drafted from Sasha, since 2024-05-01, to Robin
