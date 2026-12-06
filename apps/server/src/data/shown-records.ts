@@ -50,9 +50,17 @@ type ShownReader<Kind extends ShownKind> = (
   id: string,
 ) => Promise<ShownRows[Kind] | undefined>;
 
+// The pages read for one request, each read once however many of its kinds are asked for.
+export interface PageReads {
+  plan?: Promise<PlanRecords>;
+  streams?: Promise<ReleaseStream[]>;
+  people?: Promise<readonly Person[]>;
+}
+
 type PageReader<Kind extends PageRecordKind> = (
   database: Database,
   actor: Actor,
+  reads: PageReads,
 ) => Promise<readonly ShownRows[Kind][]>;
 
 // Whether text could be a record's ID, so anything else is answered as missing unread.
@@ -80,23 +88,33 @@ const inPlan =
   <Kind extends PageRecordKind>(
     rowsOf: (plan: PlanRecords) => readonly ShownRows[Kind][],
   ): PageReader<Kind> =>
-  async (database, actor) =>
-    rowsOf(await seenPlan(database, actor));
+  async (database, actor, reads) =>
+    rowsOf(await (reads.plan ??= seenPlan(database, actor)));
 
 const inStreams =
   <Kind extends PageRecordKind>(
     rowsOf: (streams: ReleaseStream[]) => readonly ShownRows[Kind][],
   ): PageReader<Kind> =>
-  async (database, actor) =>
-    rowsOf((await seenStreams(database, actor)).streams);
+  async (database, actor, reads) =>
+    rowsOf(
+      await (reads.streams ??= seenStreams(database, actor).then(
+        ({ streams }) => streams,
+      )),
+    );
 
 // People's rows hold planned hires beside people.
 const onPeople =
   (hires: boolean) =>
-  async (database: Database, actor: Actor): Promise<readonly Person[]> =>
-    (await seenPeople(database, actor)).people.filter(
-      (row) => (row.kind === "planned-hire") === hires,
-    );
+  async (
+    database: Database,
+    actor: Actor,
+    reads: PageReads,
+  ): Promise<readonly Person[]> =>
+    (
+      await (reads.people ??= seenPeople(database, actor).then(
+        ({ people }) => people,
+      ))
+    ).filter((row) => (row.kind === "planned-hire") === hires);
 
 // How each kind's rows are read, which the compiler checks names every kind.
 const pageReaders: { [Kind in PageRecordKind]: PageReader<Kind> } = {
@@ -115,14 +133,17 @@ const pageReaders: { [Kind in PageRecordKind]: PageReader<Kind> } = {
 };
 
 // The rows of a kind as the reader's page shows them, or none where the reader may not open it.
-const shownRows = async <Kind extends PageRecordKind>(
+export const shownRows = async <Kind extends PageRecordKind>(
   database: Database,
   actor: Actor,
   kind: Kind,
+  reads: PageReads = {},
 ): Promise<readonly ShownRows[Kind][]> =>
-  // The kind is always one of the fixed kinds.
-  // eslint-disable-next-line security/detect-object-injection
-  (await unlessRefused(async () => pageReaders[kind](database, actor))) ?? [];
+  (await unlessRefused(async () =>
+    // The kind is always one of the fixed kinds.
+    // eslint-disable-next-line security/detect-object-injection
+    pageReaders[kind](database, actor, reads),
+  )) ?? [];
 
 // The IDs of every record of a kind the reader's page shows, read once.
 export const shownRecords = async (

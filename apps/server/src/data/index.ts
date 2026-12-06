@@ -41,7 +41,9 @@ import type {
   TimeZoneSetting,
   Unpublished,
   CodedRecordKey,
+  NamedKey,
   RecordKeyKind,
+  RecordKeyOf,
   RecordLookup,
 } from "@fathom/shared";
 import {
@@ -101,6 +103,7 @@ import {
 } from "./account-settings.ts";
 import * as views from "./views.ts";
 import { createRecordFinders, findKeyedRecord } from "./record-links.ts";
+import { createRecordNamers, nameRecords } from "./record-names.ts";
 import { recordEditor } from "./draft-editors.ts";
 import {
   createReleaseAccess,
@@ -153,6 +156,8 @@ export interface DataAccess {
   ): Promise<RecordLookup>;
   // The private page or row a random key names, to its maker alone, or nothing to anyone else.
   findPrivateRecord(actor: Actor, key: CodedRecordKey): Promise<RecordLookup>;
+  // Each key's kind, with its record's name where the actor is shown the record, in the order asked.
+  nameRecords(actor: Actor, keys: readonly RecordKeyOf[]): Promise<NamedKey[]>;
   readGreeting(actor: Actor): Promise<string>;
   // Settings for the whole of Fathom, which every signed-in user's screens follow, so reading them
   // checks no permission.
@@ -312,6 +317,7 @@ export function createDataAccess(
   fileStorageBytes = fileLimits.storageGigabytes * bytesInGigabyte,
 ): DataAccess {
   const finders = createRecordFinders(database);
+  const namers = createRecordNamers(database);
   return {
     async checkConnection() {
       try {
@@ -328,6 +334,7 @@ export function createDataAccess(
     findRecord: (actor, kind, keyNumber) =>
       findKeyedRecord(database, finders, actor, kind, keyNumber),
     findPrivateRecord: (actor, key) => findPrivateRecord(database, actor, key),
+    nameRecords: (actor, keys) => nameRecords(database, namers, actor, keys),
     switchRole: (actor, sessionId, roleId) =>
       switchRole(database, actor.user.id, sessionId, roleId),
     keepSessionRole: (token, roleId) =>
