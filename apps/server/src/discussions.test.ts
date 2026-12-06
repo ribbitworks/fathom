@@ -361,7 +361,7 @@ describe("posting and reading", () => {
     const around = await read(
       writer.cookie,
       url,
-      `?at=${String(sent[middle]?.id)}`,
+      `?at=${String(sent.at(middle)?.id)}`,
     );
 
     // Then a whole page shows, the message and those after it taking the larger half
