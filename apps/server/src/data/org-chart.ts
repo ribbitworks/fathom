@@ -20,6 +20,7 @@ import {
   type OrgChartPerson,
   type PaletteColour,
   inForceOn,
+  seesEmployment,
   seesField,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
@@ -35,6 +36,7 @@ import { readPersonDrafts } from "./drafts.ts";
 import { showsFillsAbovePersonal } from "./feature-team-sight.ts";
 import { expectedMonth, undatedMark, hireIdOf } from "./hire-fields.ts";
 import { readHireDrafts, readLiveHires } from "./hire-reads.ts";
+import { hiddenFrom } from "./listed-people.ts";
 import { currentOn, notStarted } from "./people-reads.ts";
 import { personalDetailFields } from "./person-fields.ts";
 import {
@@ -100,6 +102,8 @@ type ChartRecord = PersonRecord | HireRecord;
 // What a reader of the chart may see.
 interface Reader {
   seesPersonal: boolean;
+  // Whether the reader sees start and end dates, and so everyone People lists to them.
+  seesDates: boolean;
   seesPositions: boolean;
   seesFeatureTeams: boolean;
   today: string;
@@ -133,16 +137,28 @@ function hireCard(
 }
 
 // The chart the records give: everyone current today, with each manager they still report to, up
-// the chain, even one whose end date has passed, marked as having left only for readers who see
-// end dates. With Show departed on, those readers get everyone else who has left too, marked; and
+// the chain, even one whose end date has passed, for readers People lists them to, marked as having
+// left only for readers who see end dates. A report whose manager isn't drawn is drawn at the top. With Show departed on, those readers get everyone else who has left too, marked; and
 // the ids of those Show departed adds, for its count.
 function chartOf(
   records: ReadonlyMap<string, ChartRecord>,
   colours: ReadonlyMap<string, string | null>,
-  { seesPersonal, seesPositions, today, keys, departed }: Reader,
+  { seesPersonal, seesDates, seesPositions, today, keys, departed }: Reader,
 ): { people: OrgChartPerson[]; departedIds: string[] } {
   // Every person on the chart is among the records.
   const recordOf = (id: string) => records.get(id) as ChartRecord;
+  const hidden = (id: string): boolean => {
+    const record = recordOf(id);
+    return (
+      record.kind === "person" &&
+      hiddenFrom(
+        seesDates,
+        { startDate: record.startDate, endDate: record.endDate },
+        "people",
+        today,
+      )
+    );
+  };
   const left = (record: ChartRecord): boolean =>
     seesPersonal && record.kind === "person" && leftBy(record, today);
   const current = (record: ChartRecord): boolean => {
@@ -163,7 +179,7 @@ function chartOf(
       if (!first(record)) continue;
       // Up the chain until someone already shown, so a loop, which the rules never let in, ends.
       let id: string | null = start;
-      while (id !== null && !shown.has(id) && records.has(id)) {
+      while (id !== null && !shown.has(id) && records.has(id) && !hidden(id)) {
         shown.add(id);
         id = recordOf(id).managerId;
       }
@@ -199,7 +215,12 @@ function chartOf(
       // A team whose name is removed loses its colour.
       teamColour:
         record.teamName === null ? null : knownColour(colours.get(id)),
-      managerId: record.managerId,
+      managerId:
+        record.managerId !== null &&
+        records.has(record.managerId) &&
+        hidden(record.managerId)
+          ? null
+          : record.managerId,
       ...(seesPersonal && gone ? { left: true } : {}),
     };
   };
@@ -371,6 +392,7 @@ export async function readOrgChart(
   );
   const reader: Reader = {
     seesPersonal,
+    seesDates: seesEmployment(actor),
     seesPositions:
       positionTier === "general" || seesSensitivity(actor, positionTier),
     seesFeatureTeams: holdsAnyPermission(actor, ["feature-teams:view"]),

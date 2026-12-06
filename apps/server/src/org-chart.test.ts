@@ -388,16 +388,14 @@ describe("the org chart", () => {
     expect(await personalViews(viewer.id)).toHaveLength(1);
   });
 
-  it("draws the whole chain for anyone else, without saying who has left", async () => {
+  it("leaves out managers who have left for anyone else, as People does, drawing their reports at the top", async () => {
     const { top, middle, report } = await leftChain();
     const generalViewer = await test.signedIn(generalReader);
     const shown = await chart(generalViewer.cookie);
-    expect(shown.get(report)?.managerId).toBe(middle);
-    expect(shown.get(middle)?.managerId).toBe(top);
-    expect(shown.get(middle)).not.toHaveProperty("left");
-    expect(shown.get(middle)?.employeeId).toBeNull();
+    expect(shown.has(middle)).toBe(false);
+    expect(shown.has(top)).toBe(false);
+    expect(shown.get(report)?.managerId).toBeNull();
     expect(shown.get(report)?.employeeId).not.toBeNull();
-    expect(shown.has(top)).toBe(true);
     expect(await personalViews(generalViewer.id)).toHaveLength(0);
   });
 
@@ -523,18 +521,16 @@ describe("the org chart", () => {
           return;
         }
         expect(response.statusCode).toBe(200);
-        const everyone = response.json<{ people: OrgChartPerson[] }>().people;
-        const shown = everyone.find((one) => one.id === middle);
+        const shown = response
+          .json<{ people: OrgChartPerson[] }>()
+          .people.find((one) => one.id === middle);
         const seesPersonal = rolesGranting("personal:view").includes(role);
-        expect(shown?.left).toBe(seesPersonal ? true : undefined);
-        expect(shown?.employeeId === null).toBe(
-          !rolesGranting("people:view").includes(role) || !seesPersonal,
-        );
-        // Those who do not see people see names, positions, and teams, but no Employee IDs.
-        if (!rolesGranting("people:view").includes(role)) {
-          expect(everyone.every((one) => one.employeeId === null)).toBe(true);
-          expect(everyone.some((one) => one.position !== null)).toBe(true);
+        if (!seesPersonal) {
+          expect(shown).toBeUndefined();
+          return;
         }
+        expect(shown?.left).toBe(true);
+        expect(shown?.employeeId).not.toBeNull();
       },
     );
   });

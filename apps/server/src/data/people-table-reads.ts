@@ -81,6 +81,7 @@ import {
   seesPersonField,
   unseenColumnFields,
 } from "./person-tiers.ts";
+import { hiddenFrom } from "./listed-people.ts";
 import { currentOn, readLive } from "./people-reads.ts";
 
 export interface PeopleRead {
@@ -429,11 +430,14 @@ async function readPeopleIn(
     const draft = draftsNow.get(id);
     // A draft that removes someone shows them as they are; one that adds nobody is never kept.
     const person = drafted(before, draft) ?? before;
-    // Those who do not see start and end dates see only people current today, judged by the live
-    // dates while a draft waits, so a draft changing only Personal dates reveals nothing.
+    if (person === undefined) return [];
+    // Another day lists those employed then. Today, judged by the live dates while a draft waits,
+    // so a draft changing only Personal dates reveals nothing.
+    const dates = before ?? person;
     if (
-      person === undefined ||
-      ((on !== undefined || !seesPersonal) && !currentOn(before ?? person, day))
+      on === undefined
+        ? hiddenFrom(seesPersonal, dates, "people", day)
+        : !currentOn(dates, day)
     ) {
       return [];
     }
