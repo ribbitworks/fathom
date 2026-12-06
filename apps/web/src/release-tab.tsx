@@ -352,7 +352,8 @@ export function ReleasesTable({
   ) => void;
   run: (work: () => Promise<unknown>, done: string) => void;
   decide: (asking: Asking, selection: DraftSelection, all?: boolean) => void;
-  // Why New release is turned off, drawn above the table, since the heading stays one line.
+  // Why New release or New column is turned off, drawn above the table, since the heading stays one
+  // line.
   reason?: ReactNode;
   onMakeSchedule?: (() => void) | undefined;
 }) {

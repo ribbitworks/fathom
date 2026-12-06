@@ -49,7 +49,6 @@ export function PlanPageHeading({
   canEdit: boolean;
   show: Show;
   columnsReady: boolean;
-  // New column turned off while the table holds as many added columns as it may.
   columnsFull: TurnedOffControl;
   newReady: boolean;
   onTab: (next: PlanTab) => void;

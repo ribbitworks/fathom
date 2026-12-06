@@ -332,15 +332,13 @@ export function ReleasesPage({
     newReleaseReason(query.data?.streams ?? []),
     TableReasonLine,
   );
-  const tabColumns =
-    columnTable === "releases"
-      ? releasesRead
-      : columnTable === "schedules"
-        ? schedulesRead
-        : undefined;
   const columnsFull = useTurnedOff(
     editsColumns
-      ? addedColumnsRefusal(columnTable, tabColumns?.fields.length ?? 0)
+      ? addedColumnsRefusal(
+          columnTable,
+          (columnTable === "releases" ? releasesRead : schedulesRead)?.fields
+            .length ?? 0,
+        )
       : undefined,
     TableReasonLine,
   );
@@ -541,7 +539,12 @@ export function ReleasesPage({
         }}
         run={actions.run}
         decide={decide}
-        reason={addsReleases ? newRelease.line : undefined}
+        reason={
+          <>
+            {addsReleases && newRelease.line}
+            {columnsFull.line}
+          </>
+        }
         onMakeSchedule={
           offersFirstSchedule(all, canEditStreams, show)
             ? () => {
@@ -576,6 +579,7 @@ export function ReleasesPage({
     ),
     schedules: () => (
       <SchedulesTable
+        reason={columnsFull.line}
         streams={all}
         columns={columnsOn("schedules")}
         onValue={(stream, change) => {
@@ -674,7 +678,6 @@ export function ReleasesPage({
         ))}
       />
       <HeadingTabPanel id={tabsId} tab={tab}>
-        {columnsFull.line}
         {/* The tab is always one of the fixed tabs. */}
         {/* eslint-disable-next-line security/detect-object-injection */}
         {tables[tab]()}

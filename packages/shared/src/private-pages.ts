@@ -4,6 +4,7 @@
 // receive them and requests change them.
 
 import { z } from "zod";
+import { capped, passesCap } from "./caps.ts";
 import { isCalculatedType } from "./calculations.ts";
 import { durationUnitSchema } from "./durations.ts";
 import { type Permission, tierSchema } from "./access.ts";
@@ -32,8 +33,6 @@ export const privatePageCaps: Readonly<{
   rows: number;
 }> = { pages: 50, columns: 100, rows: 5000 };
 
-const capped = (count: number) => count.toLocaleString("en");
-
 export const tooManyPages = `Each person can have at most ${capped(privatePageCaps.pages)} private pages.`;
 
 export const tooManyColumns = `A page holds at most ${capped(privatePageCaps.columns)} columns.`;
@@ -45,16 +44,13 @@ export function tooManyRows(fit: number): string {
   return `${most}, so ${capped(fit)} more ${fit === 1 ? "fits" : "fit"}.`;
 }
 
-// How many more fit under a cap, with as many already held.
-export const roomLeft = (most: number, held: number): number =>
-  Math.max(0, most - held);
-
 // The refusal of the counts given, of a person's pages, or the most columns or rows on a page,
 // once past their caps, or none.
 export function pastPrivatePageCaps(
   counts: Partial<Record<keyof typeof privatePageCaps, number>>,
 ): string | undefined {
-  const past = (held: number | undefined, most: number) => (held ?? 0) > most;
+  const past = (held: number | undefined, most: number) =>
+    passesCap(most, held ?? 0);
   if (past(counts.pages, privatePageCaps.pages)) return tooManyPages;
   if (past(counts.columns, privatePageCaps.columns)) return tooManyColumns;
   if (past(counts.rows, privatePageCaps.rows)) return tooManyRows(0);

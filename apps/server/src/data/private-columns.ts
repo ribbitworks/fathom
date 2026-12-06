@@ -5,6 +5,7 @@
 
 import { type Database, fields } from "@fathom/db";
 import {
+  columnNameField,
   type PrivateColumnRequest,
   type PrivatePage,
   seesClass,
@@ -179,7 +180,7 @@ const savingColumn = (
   pageId: string,
   change: (transaction: Transaction, page: PageRow) => Promise<Change[]>,
 ) =>
-  refusingDuplicates(duplicateField, () =>
+  refusingDuplicates({ message: duplicateField, field: columnNameField }, () =>
     changingPage(database, actor, pageId, change),
   );
 

@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for New column on a table holding as many added columns as it may, with the server's
-// responses simulated: turned off, with the line above the table saying why, on People, Features
-// and Schedules.
+// responses simulated: turned off, saying why, on People, Features and Schedules, and no line where
+// New column isn't offered.
 
 import {
   type ColumnTable,
   mostAddedColumns,
   tooManyAddedColumns,
 } from "@fathom/shared";
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
   columnsOf,
@@ -17,7 +17,7 @@ import {
   size,
   withColumns,
 } from "./test-feature-columns.tsx";
-import { openPeople, site } from "./test-people-page.tsx";
+import { editor, openPeople, site, viewer } from "./test-people-page.tsx";
 import { setUpEachTest, streamsGrid } from "./test-releases-page.tsx";
 import { fictionalStream, streamsAnswer } from "./test-releases.ts";
 import {
@@ -91,5 +91,51 @@ describe("New column on a full table", () => {
     renderApp("/releases?tab=schedules");
     await streamsGrid();
     expectTurnedOff("schedules");
+  });
+});
+
+describe("a full table where New column isn't offered", () => {
+  const full = asMany(site);
+  const fullPeople = () =>
+    Response.json({
+      people: [],
+      fields: full,
+      order: full.map(({ id }) => id),
+    });
+
+  it("shows no line on People for a role that can't change columns", async () => {
+    await openPeople({
+      "GET /api/people": fullPeople,
+      "GET /api/session": viewer,
+    });
+    expect(screen.queryByRole("button", { name: "New column" })).toBeNull();
+    expect(screen.queryByText(tooManyAddedColumns("people"))).toBeNull();
+  });
+
+  it("shows no line on People on another day", async () => {
+    const onDay = "2025-03-01";
+    serverAnswers({
+      "GET /api/session": editor,
+      "GET /api/people": fullPeople,
+      [`GET /api/people?on=${onDay}`]: fullPeople,
+      "GET /api/lists": () => Response.json({ lists: [] }),
+    });
+    renderApp(`/people?day=${onDay}`);
+    await screen.findByRole("grid", { name: "People" });
+    await waitFor(() => {
+      expect(screen.queryByRole("button", { name: "New column" })).toBeNull();
+    });
+    expect(screen.queryByText(tooManyAddedColumns("people"))).toBeNull();
+  });
+
+  it("shows no line on Features for a role that can't edit features", async () => {
+    await openWith(
+      withColumns({ featureColumns: columnsOf(asMany(size)) }),
+      {},
+      ["plan:view", "features:view", "people:view"],
+    );
+    await screen.findByRole("grid", { name: "Features" });
+    expect(screen.queryByRole("button", { name: "New column" })).toBeNull();
+    expect(screen.queryByText(tooManyAddedColumns("features"))).toBeNull();
   });
 });

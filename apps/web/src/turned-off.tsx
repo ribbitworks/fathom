@@ -10,7 +10,7 @@ import {
   type TextProps,
   VisuallyHidden,
 } from "@mantine/core";
-import { type ComponentType, type ReactNode, useId } from "react";
+import { type ComponentType, type ReactNode, useId, useMemo } from "react";
 
 // The room between a control and its reason line, so the line reads as the control's.
 export const reasonGap = 2;
@@ -75,17 +75,19 @@ export interface AddButtonUse extends TurnedOffControl {
 }
 
 // The props that turn the control off and tie it to its line, and the line, or none while there is
-// no reason.
+// no reason. The line is kept while the reason is the same, so a table drawing it above its rows
+// needn't draw them again.
 export function useTurnedOff(
   reason: string | undefined,
   Line: ComponentType<ReasonLineProps> = ReasonLine,
 ): { control: TurnedOffControl; line: ReactNode } {
   const id = useId();
-  if (reason === undefined) return { control: { disabled: false }, line: null };
-  return {
-    control: { disabled: true, "aria-describedby": id },
-    line: <Line id={id}>{reason}</Line>,
-  };
+  const line = useMemo(
+    () => (reason === undefined ? null : <Line id={id}>{reason}</Line>),
+    [reason, Line, id],
+  );
+  if (reason === undefined) return { control: { disabled: false }, line };
+  return { control: { disabled: true, "aria-describedby": id }, line };
 }
 
 // A button turned off while it has a reason, with the reason in a line under it.

@@ -249,16 +249,23 @@ describe("addedColumnsRefusal", () => {
   it("caps each table's added columns at 100, naming the table in its refusal", () => {
     expect(mostAddedColumns).toBe(100);
     expect(tooManyAddedColumns("features")).toBe(
-      "Features holds at most 100 added columns.",
+      "The Features table holds at most 100 added columns.",
     );
   });
 
   it.each([
-    ["one more to a table a column short", 99, 1, undefined],
-    ["one more to a full table", 100, 1, tooManyAddedColumns("people")],
-    ["none more to a full table", 100, 0, undefined],
-    ["none more to a table past it", 101, 0, tooManyAddedColumns("people")],
-  ])("refuses %s only once past the cap", (_, held, adding, refusal) => {
+    ["allows one more on a table a column short", 99, 1, undefined],
+    ["refuses one more on a full table", 100, 1, tooManyAddedColumns("people")],
+    ["allows none more on a full table", 100, 0, undefined],
+    ["refuses a table already past it", 101, 0, tooManyAddedColumns("people")],
+  ])("%s", (_, held, adding, refusal) => {
     expect(addedColumnsRefusal("people", held, adding)).toBe(refusal);
+  });
+
+  it("adds one column unless told otherwise", () => {
+    expect(addedColumnsRefusal("people", 99)).toBeUndefined();
+    expect(addedColumnsRefusal("people", 100)).toBe(
+      tooManyAddedColumns("people"),
+    );
   });
 });

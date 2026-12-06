@@ -58,6 +58,7 @@ import {
   readPrivateBefore,
 } from "./private-gone.ts";
 import { withoutRemovedColumns } from "./private-removed-columns.ts";
+import { refuseColumnsPastCap } from "./column-checks.ts";
 
 // The user's unpublished changes, newest first: by the last change made to each record.
 export async function readUnpublished(
@@ -263,6 +264,7 @@ export async function publishUnpublished(
           set: draft,
         });
     }
+    await refuseColumnsPastCap(transaction, kept.rows);
     await removeRows(transaction, userId, rows);
     await keepOverTeamsPublished(transaction, going.versions.teams, kept.rows);
     // In a subselect, clock_timestamp() is read once, so every set published together has one time.

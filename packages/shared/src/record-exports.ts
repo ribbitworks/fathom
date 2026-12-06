@@ -242,13 +242,13 @@ export {
   type PrivateRowRequest,
   privateRowRequestSchema,
   privateRowSchema,
-  roomLeft,
   rowNamingTypes,
   savedPrivatePageSchema,
   tooManyColumns,
   tooManyPages,
   tooManyRows,
 } from "./private-pages.ts";
+export { roomLeft } from "./caps.ts";
 export {
   columnWidths,
   type Filter,

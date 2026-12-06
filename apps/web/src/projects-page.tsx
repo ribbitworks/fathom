@@ -27,6 +27,7 @@ import {
   type ReactElement,
   type ReactNode,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -163,6 +164,10 @@ export function ProjectsPage({
       ? addedColumnsRefusal(tab, planned.columns(query.data).fields.length)
       : undefined,
     TableReasonLine,
+  );
+  const fullAbove = useMemo(
+    () => (columnsFull.line === null ? undefined : () => columnsFull.line),
+    [columnsFull.line],
   );
   const mode = givenMode ?? "table";
   const onBoard = tab === "features" && mode === "board";
@@ -547,6 +552,7 @@ export function ProjectsPage({
           key={key}
           {...shared}
           {...parts}
+          above={fullAbove}
           columnsOf={columnsOf}
           plan={plan}
           changes={changes}
@@ -705,14 +711,10 @@ export function ProjectsPage({
       />
       {page.tabbed ? (
         <HeadingTabPanel key={tab} id={tabsId} tab={tab}>
-          {columnsFull.line}
           {content}
         </HeadingTabPanel>
       ) : (
-        <Fragment key={tab}>
-          {columnsFull.line}
-          {content}
-        </Fragment>
+        <Fragment key={tab}>{content}</Fragment>
       )}
       {question.dialog}
       {views.dialogs}
