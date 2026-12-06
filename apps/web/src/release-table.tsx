@@ -325,7 +325,7 @@ export const releaseDetailColumns = (
   ...releaseColumns(streams, withLiveCopies(records), planned, activities).map(
     (each) =>
       each.key === "name"
-        ? { ...each, ...column("name", "Release", "text") }
+        ? { ...each, ...column("name", releaseColumnNames.name, "text") }
         : each,
   ),
   { ...column("colour", "Colour", "text"), colour: releaseColour },

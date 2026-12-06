@@ -13,7 +13,7 @@ test.use({ storageState: signedInAs("featureLead") });
 
 const made = removedAfterEach();
 
-test("refuses a missing name and a column named twice, then makes the page and saves its rows at once", async ({
+test("refuses a missing name, a column named twice and one called Key, then makes the page and saves its rows at once", async ({
   page,
 }) => {
   // Given the Feature Lead's New page
@@ -40,6 +40,12 @@ test("refuses a missing name and a column named twice, then makes the page and s
   await dialog.getByRole("button", { name: "Add page" }).click();
   await expect(dialog.getByText("Another column has that name")).toBeVisible();
   const second = dialog.getByRole("textbox", { name: "Column name" }).nth(1);
+  await expect(second).toBeFocused();
+
+  // And one called Key, the name of the column of row keys, is refused the same way
+  await second.fill("Key");
+  await dialog.getByRole("button", { name: "Add page" }).click();
+  await expect(dialog.getByText("Another column has that name")).toBeVisible();
   await expect(second).toBeFocused();
 
   // Then a page with a name of its own is made and opened

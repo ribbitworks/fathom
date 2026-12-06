@@ -92,25 +92,20 @@ const requestedRow = (
   pageId: string,
   request: PrivateColumnRequest,
   required: boolean,
-): FieldRow => {
-  if (builtInHeadingTaken(privateTable, request.name)) {
-    throw new ConflictError(duplicateField, columnNameField);
-  }
-  return {
-    ...columnRow(id, {
-      tableName: privateTable,
-      name: request.name,
-      type: request.type,
-      listId: request.listId ?? null,
-      visibility: request.visibility ?? null,
-      linkedTable: request.linkedTable ?? null,
-      multiple: request.multiple,
-      required,
-      unit: request.unit ?? null,
-    }),
-    pageId,
-  };
-};
+): FieldRow => ({
+  ...columnRow(id, {
+    tableName: privateTable,
+    name: request.name,
+    type: request.type,
+    listId: request.listId ?? null,
+    visibility: request.visibility ?? null,
+    linkedTable: request.linkedTable ?? null,
+    multiple: request.multiple,
+    required,
+    unit: request.unit ?? null,
+  }),
+  pageId,
+});
 
 // The columns given that still exist, read back with their classes as they are now, refusing any
 // of a class, or linking to a table, the actor's role does not see.
@@ -178,6 +173,13 @@ export const columnsAsked = (
     requestedRow(randomUUID(), pageId, request, index === 0),
   );
 
+// A column added or renamed on a page can't take the name of its Key column.
+function refuseKeyName(request: PrivateColumnRequest): void {
+  if (builtInHeadingTaken(privateTable, request.name)) {
+    throw new ConflictError(duplicateField, columnNameField);
+  }
+}
+
 const savingColumn = (
   database: Database,
   actor: Actor,
@@ -194,6 +196,7 @@ export async function addColumn(
   pageId: string,
   request: PrivateColumnRequest,
 ): Promise<Saved<PrivatePage>> {
+  refuseKeyName(request);
   return savingColumn(database, actor, pageId, async (transaction, page) =>
     addColumns(transaction, actor, page.id, [
       requestedRow(randomUUID(), page.id, request, false),
@@ -225,6 +228,7 @@ export async function changeColumn(
   id: string,
   request: PrivateColumnRequest,
 ): Promise<Saved<PrivatePage>> {
+  refuseKeyName(request);
   return savingColumn(database, actor, pageId, async (transaction, page) => {
     const before = await seenColumn(transaction, actor, page, id);
     if (request.type !== before.type) throw new BadRequestError(sameType);

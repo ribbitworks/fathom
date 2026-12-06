@@ -277,7 +277,7 @@ export function featureTable(
       featureColumns(choicesAs(choices, asLive), { shown, ...edits }),
     groupings: [
       ...(board ? [] : [byCycle(choices.cycles)]),
-      byTarget("release", "Release", choices.releaseOfCycle),
+      byTarget("release", shownColumnNames.release, choices.releaseOfCycle),
       byNeededBy,
       ...byListed,
     ],

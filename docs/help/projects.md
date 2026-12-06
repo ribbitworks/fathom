@@ -68,7 +68,7 @@ You can add your own columns to **Projects**, **Proposals**, **Customers** and *
 
 1. Select the tab whose table needs the column.
 1. Select **New column**, at the right of the page's heading.
-1. Type the column's **Name**. No two columns on a table share a name, built-in columns such as **Name** and **Key** included.
+1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
 1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Web link**, **Note**, **Files**, **Calculated date** or **Calculated duration**. The calculated types work out each record's value from its other columns. See [People](people.md#add-files) for adding files.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees the plan sees these columns.
