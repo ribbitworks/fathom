@@ -54,7 +54,7 @@ export interface SidebarEntry {
 
 // A section's items under its heading, which folds them for the account. Folded, only the current
 // page shows; what comes after the items, such as New page, goes too. The rail has no words to fold
-// by, so it shows every section whole.
+// by, so it ignores the folds.
 export function SidebarGroup({
   section,
   label,
