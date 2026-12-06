@@ -99,9 +99,19 @@ export async function datesOf(
   return dates;
 }
 
-// The people among those given whom a table hides from a reader who doesn't see start and end dates:
-// those not yet started, and, on People and the planned hires it lists, those who have left, whom the
-// plan names as retired.
+// Whether a table hides a person from a reader who doesn't see start and end dates: those not yet
+// started, and, on People and the planned hires it lists, those who have left, whom the plan names as
+// retired. The Org chart draws whom People lists.
+export const hiddenFrom = (
+  seesDates: boolean,
+  person: Recorded,
+  table: ColumnTable,
+  today: string,
+): boolean =>
+  !seesDates &&
+  (table === "people" ? !currentOn(person, today) : notStarted(person, today));
+
+// The people among those given whom a table hides from a reader, as hiddenFrom sets out.
 export async function hiddenPeople(
   reader: Reader,
   viewer: Actor,
@@ -110,11 +120,9 @@ export async function hiddenPeople(
   today: string,
 ): Promise<Set<string>> {
   if (ids.length === 0 || seesEmployment(viewer)) return new Set();
-  const hides = (person: Recorded) =>
-    table === "people" ? !currentOn(person, today) : notStarted(person, today);
   return new Set(
     [...(await datesOf(reader, viewer, ids))].flatMap(([id, person]) =>
-      hides(person) ? [id] : [],
+      hiddenFrom(false, person, table, today) ? [id] : [],
     ),
   );
 }
