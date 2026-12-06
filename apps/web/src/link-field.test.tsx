@@ -69,15 +69,18 @@ describe("a link's cell holding a link to a record", () => {
       '[role="gridcell"] *',
     );
 
-  it("shows the key and the record's name, opening it in the same tab", async () => {
+  it("shows the key and the record's name, the name opening it in the same tab", async () => {
     serverNames();
     await cellInFathom({ address, text: "" });
     const link = await screen.findByRole("link", {
-      name: "#FEATURE-9 Fictional Offline Sync",
+      name: "Fictional Offline Sync",
     });
     expect(linksDrawn()).toEqual([
-      ["#FEATURE-9 Fictional Offline Sync", "/go/feature/9", null],
+      ["Fictional Offline Sync", "/go/feature/9", null],
     ]);
+    expect(screen.getByRole("gridcell").textContent).toBe(
+      "#FEATURE-9\u00a0Fictional Offline Sync",
+    );
     expect(link.tabIndex).toBe(-1);
     fireEvent.click(link);
     expect(document.activeElement).toBe(screen.getByRole("gridcell"));
@@ -87,7 +90,7 @@ describe("a link's cell holding a link to a record", () => {
     serverNames();
     await cellInFathom({ address, text: "" }, false);
     const link = await screen.findByRole("link", {
-      name: "#FEATURE-9 Fictional Offline Sync",
+      name: "Fictional Offline Sync",
     });
     expect(link.hasAttribute("tabindex")).toBe(false);
   });
