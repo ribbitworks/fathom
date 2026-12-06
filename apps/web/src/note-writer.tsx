@@ -296,16 +296,16 @@ export function useNoteWriter({
   // Caught before the editor hears them, so Cmd or Ctrl+Enter makes no line break.
   const keys = (event: KeyboardEvent) => {
     if (composingWord(event)) return;
-    const submits =
-      onSubmit !== undefined &&
-      event.key === "Enter" &&
-      (event.metaKey || event.ctrlKey);
-    const closes =
-      onEmptyEscape !== undefined && event.key === "Escape" && current() === "";
-    if (!submits && !closes) return;
+    const answer =
+      event.key === "Enter" && (event.metaKey || event.ctrlKey)
+        ? onSubmit
+        : event.key === "Escape" && current() === ""
+          ? onEmptyEscape
+          : undefined;
+    if (answer === undefined) return;
     event.preventDefault();
     event.stopPropagation();
-    (submits ? onSubmit : onEmptyEscape)();
+    answer();
   };
   const writer: ReactNode = (
     <Stack gap="sm" onKeyDownCapture={keys}>
