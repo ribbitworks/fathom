@@ -21,6 +21,7 @@ import {
 } from "./drafts.ts";
 import { addressProblem, linkLengths, webAddress } from "./links.ts";
 import { paletteColourSchema } from "./palette.ts";
+import { unseenKeyKinds } from "./record-keys.ts";
 import type { PlanTable, RecordTable } from "./column-tables.ts";
 import { changeSetIdSchema, fieldSchema } from "./people.ts";
 import {
@@ -81,7 +82,7 @@ export const planColumnKinds = [
 ] as const;
 
 // What a reader who doesn't see a project is told one is.
-export const unseenProject = "a project";
+export const unseenProject = unseenKeyKinds.project;
 
 export const projectSubjects = {
   customer: (customer: string) => `the customer ${customer}`,

@@ -35,6 +35,34 @@ export const randomKeyKindSchema = z.enum(["page", "row"]);
 
 export type RandomKeyKind = z.infer<typeof randomKeyKindSchema>;
 
+export const keyKindSchema = z.union([
+  recordKeyKindSchema,
+  randomKeyKindSchema,
+]);
+
+export type KeyKind = z.infer<typeof keyKindSchema>;
+
+// What a reader who isn't shown a record is told it is, as "a planned hire" stands for its name.
+export const unseenKeyKinds: Record<KeyKind, string> = {
+  feature: "a feature",
+  activity: "an activity",
+  project: "a project",
+  proposal: "a proposal",
+  customer: "a customer",
+  milestone: "a milestone",
+  release: "a release",
+  schedule: "a schedule",
+  person: "a person",
+  hire: "a planned hire",
+  team: "a feature team",
+  list: "a list",
+  column: "a column",
+  account: "an account",
+  role: "a role",
+  page: "a private page",
+  row: "a private row",
+};
+
 // Four or five of the thirty characters that can't be taken for one another, as the database makes
 // them.
 const randomCodePattern = /^[2-9ABCDEFGHJKMNPQRSTVWXYZ]{4,5}$/u;
