@@ -353,6 +353,7 @@ export async function seedCommand(
             .filter(({ isManager, endDate }) => isManager && endDate === null)
             .map(({ id }) => id),
           organization.featureTeams.map(({ id }) => id),
+          organization.hires.map(({ id }) => id),
         )
       ) {
         console.log(

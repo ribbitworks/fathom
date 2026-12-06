@@ -3,6 +3,7 @@
 // Tests for the seed command, each on a database of its own, and for how it describes a failure.
 
 import {
+  customers,
   drafts,
   listItems,
   lists,
@@ -10,11 +11,19 @@ import {
   privateChanges,
   privateSetOf,
   recordChanges,
+  recordKeys,
   reportingLines,
   users,
 } from "@fathom/db";
 import { fictionalOrganization } from "@fathom/fixtures";
-import { dayIn, defaultTimeZone } from "@fathom/shared";
+import {
+  dayIn,
+  defaultTimeZone,
+  keysInText,
+  noteProblem,
+  type RecordKeyKind,
+  recordKey,
+} from "@fathom/shared";
 import { and, eq, inArray } from "drizzle-orm";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -29,6 +38,8 @@ import {
   rejection,
   reportingDrafts as seedReportingDrafts,
 } from "./drafts.ts";
+import { customerId, featureId } from "./projects.ts";
+import { releaseId } from "./releases.ts";
 import { describeFailure, seedCommand } from "./seed.ts";
 import {
   organization,
@@ -504,6 +515,48 @@ describe("the seed command", () => {
         personaAccounts.map(({ email }) => `Account ready: ${email}`),
       );
       expect(await totalOf(connection, people)).toBe(before);
+    },
+  );
+
+  ownDatabaseTest(
+    "names a feature, a release and a planned hire by their keys in customers' notes",
+    async ({ own }) => {
+      const { connection, command } = own;
+      vi.spyOn(console, "log").mockImplementation(() => undefined);
+      expect(await seedCommand(["seed"], command.environment())).toBe(0);
+      const keysIn = async (customer: string) => {
+        const [found] = await connection
+          .select({ note: customers.note })
+          .from(customers)
+          .where(eq(customers.id, customerId(customer)));
+        const note = String(found?.note);
+        expect(noteProblem(note)).toBeUndefined();
+        return keysInText(note, "https://fathom.example.test").map(({ key }) =>
+          recordKey(key),
+        );
+      };
+      const keysOf = async (kind: RecordKeyKind, ids?: readonly string[]) =>
+        (
+          await connection
+            .select()
+            .from(recordKeys)
+            .where(
+              and(
+                eq(recordKeys.kind, kind),
+                ids === undefined
+                  ? undefined
+                  : inArray(recordKeys.recordId, [...ids]),
+              ),
+            )
+        ).map(({ keyNumber }) => recordKey({ kind, keyNumber }));
+      expect(await keysIn("harbour")).toEqual([
+        ...(await keysOf("feature", [featureId("offline-sync")])),
+        ...(await keysOf("release", [
+          releaseId({ name: "Platform" }, "harbor-3"),
+        ])),
+      ]);
+      const [hire] = await keysIn("clinics");
+      expect(await keysOf("hire")).toContain(hire);
     },
   );
 });

@@ -20,10 +20,11 @@ import {
   proposals,
   type Reader,
   recordChanges,
+  recordKeys,
   releases,
 } from "@fathom/db";
 import { fictionalId } from "@fathom/fixtures";
-import { addDays } from "@fathom/shared";
+import { addDays, type RecordKeyKind, shownRecordKey } from "@fathom/shared";
 import { and, asc, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import {
   activityId,
@@ -35,7 +36,7 @@ import {
   seededReleaseActivities,
 } from "./activities.ts";
 import { filledIn, recorded, type SeededChange } from "./recorded.ts";
-import { releaseId } from "./releases.ts";
+import { releaseId, seededKeys } from "./releases.ts";
 import { planningColumns } from "./seeded-planning.ts";
 
 // Each record has a key of its own, which its identifier is made from. One customer has neither a
@@ -332,6 +333,60 @@ async function readOwners(
   return (place) => (place === null ? null : (owners.at(place) ?? null));
 }
 
+// A record a seeded note names by its key.
+interface KeyedRecord {
+  kind: RecordKeyKind;
+  id: string;
+}
+
+// Lines that end customers' notes, naming records by their keys, each added only once every record
+// it names is there, so a reader sees keys shown as the records, or as their kinds alone.
+const keyedLines = (
+  hireIds: readonly string[],
+): Partial<
+  Record<
+    (typeof seededCustomers)[number]["key"],
+    { names: KeyedRecord[]; line: (keys: readonly string[]) => string }
+  >
+> => {
+  const [platform] = seededKeys;
+  const hireId = hireIds[0];
+  return {
+    harbour: {
+      names: [
+        { kind: "feature", id: featureId("offline-sync") },
+        {
+          kind: "release",
+          id: releaseId(platform, platform.releases[2]),
+        },
+      ],
+      line: ([feature, release]) =>
+        `Offline sync for the yard is ${String(feature)}, planned for ${String(release)}.`,
+    },
+    clinics: {
+      names: hireId === undefined ? [] : [{ kind: "hire", id: hireId }],
+      line: ([hire]) => `Their rollout waits on ${String(hire)}.`,
+    },
+  };
+};
+
+// The key of each record named, as Fathom shows it, or nothing when any of them isn't there.
+async function keysOf(
+  transaction: Reader,
+  named: readonly KeyedRecord[],
+): Promise<string[] | undefined> {
+  const keys: string[] = [];
+  for (const { kind, id } of named) {
+    const [found] = await transaction
+      .select({ keyNumber: recordKeys.keyNumber })
+      .from(recordKeys)
+      .where(and(eq(recordKeys.kind, kind), eq(recordKeys.recordId, id)));
+    if (found === undefined) return undefined;
+    keys.push(shownRecordKey({ kind, keyNumber: found.keyNumber }));
+  }
+  return keys;
+}
+
 // Adds the customers, proposals, and projects unless any is already there. Returns whether it
 // added them.
 export async function seedProjects(
@@ -339,6 +394,7 @@ export async function seedProjects(
   today: string,
   managerIds: readonly string[],
   teamIds: readonly string[],
+  hireIds: readonly string[] = [],
 ): Promise<boolean> {
   return database.transaction(async (transaction) => {
     const [present] = await transaction
@@ -372,12 +428,25 @@ export async function seedProjects(
     };
     // Features removed from proposals, recorded after the proposals were added, as an edit is.
     const removals: ChangeRecord[] = [];
+    const keyed = keyedLines(hireIds);
     for (const { key, name, description, note } of seededCustomers) {
       const id = customerId(key);
+      // The key is always one of the seeded customers'.
+      // eslint-disable-next-line security/detect-object-injection
+      const lines = keyed[key];
+      const keys =
+        lines === undefined || lines.names.length === 0
+          ? undefined
+          : await keysOf(transaction, lines.names);
       const fields = {
         name,
         description: description ?? null,
-        note: note ?? null,
+        note:
+          keys === undefined || lines === undefined
+            ? (note ?? null)
+            : [note, lines.line(keys)]
+                .filter((part) => part !== undefined)
+                .join("\n\n"),
       };
       await transaction.insert(customers).values({ id, ...fields });
       made.push(...recorded("customer", id, "created", filledIn(fields)));
