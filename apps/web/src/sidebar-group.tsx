@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A group of the sidebar's items under its heading, and the tip naming an item in the collapsed rail.
+// A group of the sidebar's items under its heading, which folds it, and the tip naming an item in
+// the collapsed rail.
 
-import { Stack, Text, Tooltip } from "@mantine/core";
-import type { ReactElement, ReactNode } from "react";
+import type { SidebarSection } from "@fathom/shared";
+import { Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
+import { Fragment, type ReactElement, type ReactNode } from "react";
+import { useFolds } from "./account-settings.ts";
+import { Icon } from "./icons.tsx";
 import classes from "./layout.module.css";
 
 export const sidebarId = "sections";
@@ -31,16 +35,35 @@ export function RailTip({
   );
 }
 
+// One of a section's items, and whether it is the current page, which shows even while the
+// section is folded.
+export interface SidebarEntry {
+  key: string;
+  current: boolean;
+  node: ReactNode;
+}
+
+// A section's items under its heading, which folds them for the account. Folded, only the current
+// page shows; what comes after the items, such as New page, goes too. The rail has no words to fold
+// by, so it shows every section whole.
 export function SidebarGroup({
+  section,
   label,
   rail,
-  children,
+  entries,
+  after,
 }: {
+  section: SidebarSection;
   label: string;
   rail: boolean;
-  children: ReactNode;
+  entries: readonly SidebarEntry[];
+  after?: ReactNode;
 }) {
+  const { folded, flip } = useFolds();
+  const isFolded = !rail && folded(section);
   const headingId = `${sidebarId}-${label}`;
+  const itemsId = `${headingId}-items`;
+  const shown = isFolded ? entries.filter(({ current }) => current) : entries;
   return (
     <Stack
       gap={2}
@@ -48,13 +71,39 @@ export function SidebarGroup({
       role="group"
       aria-labelledby={headingId}
     >
-      <Text
-        id={headingId}
-        className={[classes.section, rail ? classes.railHeading : ""].join(" ")}
+      {rail ? (
+        <Text
+          id={headingId}
+          className={[classes.section, classes.railHeading].join(" ")}
+        >
+          {label}
+        </Text>
+      ) : (
+        <UnstyledButton
+          id={headingId}
+          className={[classes.section, classes.sectionButton].join(" ")}
+          aria-expanded={!isFolded}
+          aria-controls={itemsId}
+          onClick={() => {
+            flip(section);
+          }}
+        >
+          <span>{label}</span>
+          <span className={classes.chevron}>
+            <Icon name="chevron" size={12} />
+          </span>
+        </UnstyledButton>
+      )}
+      <Stack
+        gap={2}
+        id={itemsId}
+        className={rail ? classes.railSection : undefined}
       >
-        {label}
-      </Text>
-      {children}
+        {shown.map(({ key, node }) => (
+          <Fragment key={key}>{node}</Fragment>
+        ))}
+        {!isFolded && after}
+      </Stack>
     </Stack>
   );
 }

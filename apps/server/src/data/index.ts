@@ -30,6 +30,8 @@ import type {
   SavedViewChange,
   LastViews,
   LastViewRequest,
+  AccountSettings,
+  AccountSettingsChange,
   SavedViewRequest,
   ViewPage,
   ViewTable,
@@ -93,6 +95,10 @@ import {
   readTimeZone,
 } from "./settings.ts";
 import { readLastViews, saveLastView } from "./last-views.ts";
+import {
+  changeAccountSettings,
+  readAccountSettings,
+} from "./account-settings.ts";
 import * as views from "./views.ts";
 import { createRecordFinders, findKeyedRecord } from "./record-links.ts";
 import { recordEditor } from "./draft-editors.ts";
@@ -197,6 +203,7 @@ export interface DataAccess {
   // People, and the columns on the People table.
   people: PeopleAccess;
   views: ViewAccess;
+  accountSettings: AccountSettingsAccess;
   // Each person's own pages under Mine, which only their maker reads and changes.
   privatePages: PrivatePageAccess;
   // Uploading a file to a Files column, and opening one a record shows.
@@ -291,6 +298,12 @@ export interface ViewAccess {
     page: ViewPage,
     request: LastViewRequest,
   ): Promise<void>;
+}
+
+// The settings the actor's own account keeps.
+export interface AccountSettingsAccess {
+  read(actor: Actor): Promise<AccountSettings>;
+  change(actor: Actor, change: AccountSettingsChange): Promise<AccountSettings>;
 }
 
 // Files share the room whoever runs Fathom sets.
@@ -392,6 +405,11 @@ export function createDataAccess(
       readLast: async (actor) => readLastViews(database, actor),
       saveLast: async (actor, page, request) =>
         saveLastView(database, actor, page, request),
+    },
+    accountSettings: {
+      read: async (actor) => readAccountSettings(database, actor),
+      change: async (actor, change) =>
+        changeAccountSettings(database, actor, change),
     },
     privatePages: createPrivatePageAccess(database),
     files: createFileAccess(database, fileStorageBytes),

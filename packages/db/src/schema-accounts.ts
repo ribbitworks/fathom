@@ -41,6 +41,19 @@ export const users = fathomSchema.table("users", {
   updatedAt: updatedAt(),
 });
 
+// The settings each account keeps for itself, such as the sidebar's folded sections. They are its
+// own, so the change history doesn't record them; an account with no row has the defaults.
+export const accountSettings = fathomSchema.table("account_settings", {
+  userId: text("user_id")
+    .primaryKey()
+    .references(() => users.id, { onDelete: "cascade" }),
+  // The sidebar's folded sections, by their keys, checked by the server.
+  foldedSections: text("folded_sections")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+});
+
 // Signed-in sessions. Each records the address and browser it was signed in from, for
 // investigating security problems.
 export const sessions = fathomSchema.table(

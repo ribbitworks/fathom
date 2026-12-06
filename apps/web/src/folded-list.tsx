@@ -7,6 +7,7 @@ import { capitalized } from "@fathom/shared";
 import { Anchor } from "@mantine/core";
 import { type ReactNode, useState } from "react";
 import { foldControl } from "./folded-note.tsx";
+import { showAllWords } from "./folds.ts";
 
 // A fold's control, on a line of its own, drawn as a note's Show more is: its words as a link, in
 // the folds' one style, with nothing around them.
@@ -106,9 +107,7 @@ export function FoldedList<Item>({
             ? all
               ? `Hide ${below} ${noun}`
               : `${capitalized(below)} ${noun} (${String(after.length - first)})`
-            : all
-              ? "Show less"
-              : `Show all (${String(after.length)})`}
+            : showAllWords(all, after.length)}
         </FoldControl>
       )}
     </>

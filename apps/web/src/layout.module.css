@@ -24,6 +24,83 @@
   color: var(--fathom-sidebar-muted);
 }
 
+/* A section's heading, a button that folds it. Its chevron points right while folded and down while
+   open, and shows while folded, while the sidebar is pointed at or the heading has focus, and
+   always where nothing can be pointed at. */
+.sectionButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 22px;
+  margin-bottom: 4px;
+  padding: 2px 6px 2px 10px;
+  border-radius: 6px;
+}
+
+.sectionButton:hover {
+  background: var(--fathom-sidebar-active);
+  color: var(--fathom-sidebar-strong);
+}
+
+.sectionButton:focus-visible {
+  outline: 2px solid var(--fathom-sidebar-accent);
+  outline-offset: 1px;
+}
+
+.chevron {
+  display: inline-flex;
+  margin-left: auto;
+  opacity: 0;
+}
+
+.chevron svg {
+  transition: transform 0.12s;
+}
+
+.sectionButton[aria-expanded="true"] .chevron svg {
+  transform: rotate(90deg);
+}
+
+.sidebar:hover .chevron,
+.sectionButton:focus-visible .chevron,
+.sectionButton[aria-expanded="false"] .chevron {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .chevron {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chevron svg {
+    transition: none;
+  }
+}
+
+/* Show all under a section's first few: the folds' one control, in the sidebar's accent, lined up
+   with the names. */
+.more {
+  composes: control from "./folded-note.module.css";
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 4px 10px 4px 36px;
+  border-radius: 6px;
+  color: var(--fathom-sidebar-accent);
+}
+
+.more:hover {
+  background: var(--fathom-sidebar-active);
+}
+
+.more:focus-visible {
+  outline: 2px solid var(--fathom-sidebar-accent);
+  outline-offset: 1px;
+}
+
 /* As tall with its name as the rail's icon alone, so pages stay put as the sidebar opens and closes. */
 .link {
   display: flex;

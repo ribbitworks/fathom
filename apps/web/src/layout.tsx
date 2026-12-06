@@ -37,6 +37,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Link,
   Outlet,
+  useMatchRoute,
   useNavigate,
   useRouter,
   useRouterState,
@@ -193,6 +194,11 @@ function AboutItem({ item, rail }: { item: Item; rail: boolean }) {
 const mineBefore = "Administration";
 
 function Sidebar({ access, rail }: { access: ClassAccess; rail: boolean }) {
+  const matchRoute = useMatchRoute();
+  // Marked as its link is: any address below a nested page, and the page's own otherwise.
+  const isCurrent = (item: Item) =>
+    item.to !== undefined &&
+    matchRoute({ to: item.to, fuzzy: item.nested === true }) !== false;
   return (
     <Stack gap={22}>
       {sections.map((section) => {
@@ -209,29 +215,36 @@ function Sidebar({ access, rail }: { access: ClassAccess; rail: boolean }) {
         if (items.length === 0) return mine;
         return [
           mine,
-          <SidebarGroup key={section.label} label={section.label} rail={rail}>
-            {items.map((item) =>
-              item.box === "about" ? (
-                <AboutItem key={item.label} item={item} rail={rail} />
-              ) : (
-                <RailTip key={item.label} rail={rail} label={item.label}>
-                  <Link
-                    to={item.to}
-                    state={(previous) => ({ ...previous, ...menuChoice })}
-                    className={classes.link}
-                    // The current page stays marked whatever its address shows, such as a
-                    // record's details or a grouping.
-                    activeOptions={{
-                      exact: item.nested !== true,
-                      includeSearch: false,
-                    }}
-                  >
-                    <ItemContent item={item} rail={rail} />
-                  </Link>
-                </RailTip>
-              ),
-            )}
-          </SidebarGroup>,
+          <SidebarGroup
+            key={section.label}
+            section={section.key}
+            label={section.label}
+            rail={rail}
+            entries={items.map((item) => ({
+              key: item.label,
+              current: isCurrent(item),
+              node:
+                item.box === "about" ? (
+                  <AboutItem item={item} rail={rail} />
+                ) : (
+                  <RailTip rail={rail} label={item.label}>
+                    <Link
+                      to={item.to}
+                      state={(previous) => ({ ...previous, ...menuChoice })}
+                      className={classes.link}
+                      // The current page stays marked whatever its address shows, such as a
+                      // record's details or a grouping.
+                      activeOptions={{
+                        exact: item.nested !== true,
+                        includeSearch: false,
+                      }}
+                    >
+                      <ItemContent item={item} rail={rail} />
+                    </Link>
+                  </RailTip>
+                ),
+            }))}
+          />,
         ];
       })}
     </Stack>

@@ -28,6 +28,7 @@ export { privateSetOf } from "./private-sets.ts";
 export {
   accessHistory,
   accounts,
+  accountSettings,
   activities,
   allocations,
   appInfo,

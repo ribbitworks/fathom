@@ -28,6 +28,17 @@ export {
   samePasswordMessage,
 } from "./accounts.ts";
 export {
+  type AccountSettings,
+  type AccountSettingsChange,
+  accountSettingsChangeSchema,
+  accountSettingsSchema,
+  defaultAccountSettings,
+  inSidebarOrder,
+  type SidebarSection,
+  sidebarSectionSchema,
+  sidebarSections,
+} from "./account-settings.ts";
+export {
   changeHistoryViews,
   keptPermissions,
   draftingPermissions,
