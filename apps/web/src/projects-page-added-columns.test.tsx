@@ -229,7 +229,7 @@ describe.each(tables.filter(({ table }) => table !== "milestones"))(
 );
 
 describe("a project's details", () => {
-  it("list its own rows under Details, its dates last, before Columns and Milestones", async () => {
+  it("list its own rows under Details, its dates, then Discussion, before Columns and Milestones", async () => {
     const [projects] = tables;
     await openTab(`/projects?open=${projectId}`, withTier(projects, {}));
     const headings = (await within(sidePanel()).findAllByRole("heading")).map(
@@ -253,6 +253,7 @@ describe("a project's details", () => {
       "First milestone",
       "Last milestone",
       "Next delivery",
+      "Discussion",
     ]);
   });
 });

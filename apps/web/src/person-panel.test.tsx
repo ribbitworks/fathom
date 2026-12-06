@@ -84,6 +84,7 @@ describe("a person's details", () => {
       "Reports to",
       "Reporting since",
       "Reporting team",
+      "Discussion, Personal",
     ]);
     expect(
       [

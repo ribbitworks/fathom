@@ -70,6 +70,7 @@ import {
 import { releaseColumnKey } from "./feature-table.tsx";
 import { cycleChoiceId, releaseGroupKey } from "./projects.ts";
 import type { SidePanel } from "./side-panel.tsx";
+import { DiscussionRow } from "./discussion-opening.tsx";
 import type { ChangeView } from "./table-view-changes.ts";
 import type { SavedViews } from "./views-menu.tsx";
 import type { View } from "./table-view.ts";
@@ -200,6 +201,7 @@ function ReleaseDetails({
         }
         editing={editingOf(note)(releaseNoteColumn)}
       />
+      <DiscussionRow subject={{ kind: "release", id: shown.release.id }} />
     </RecordSection>
   );
 }
@@ -303,7 +305,7 @@ export function ReleasesTable({
   onFeatures,
   showIn,
   notes,
-  notePanel,
+  under,
   addingPanel,
   onChange,
   run,
@@ -341,9 +343,10 @@ export function ReleasesTable({
   activities?: ReleaseActivities | undefined;
   onFeatures: (at: FeaturesAt) => void;
   showIn: ShowIn;
-  // Opens a release's note, which the page holds, and its panel while one is open.
+  // Opens a release's note, which the page holds.
   notes: NoteOpening;
-  notePanel: SidePanel | undefined;
+  // The panels stacked under the details while open, which the page holds: a note, a discussion.
+  under: readonly SidePanel[];
   // New activity, stacked under the release's details, while one is being added.
   addingPanel?: SidePanel | undefined;
   onChange: (
@@ -543,7 +546,7 @@ export function ReleasesTable({
             ),
           },
           ...(addingPanel === undefined ? [] : [addingPanel]),
-          ...(notePanel === undefined ? [] : [notePanel]),
+          ...under,
         ];
 
   return (

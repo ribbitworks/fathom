@@ -21,6 +21,11 @@ export const noteQuestion = {
   keep: "Keep writing",
 };
 
+export const messageQuestion = {
+  title: "Discard the message?",
+  keep: "Keep writing",
+};
+
 export const passwordQuestion = {
   title: "Discard the generated password?",
   keep: "Keep open",

@@ -148,6 +148,7 @@ export const releasesRoute = createRoute({
     const kept = { tab: tab === "releases" ? undefined : tab, open };
     return (
       <ReleasesPage
+        access={access}
         tab={tab}
         editsFeatureTeams={editsFeatureTeams(permissions)}
         onTab={(next, { open: record, schedule } = {}) => {
@@ -364,7 +365,7 @@ export const featuresRoute = createRoute({
     );
   },
   component: function Features() {
-    const { permissions } = signedIn.useRouteContext();
+    const { permissions, access } = signedIn.useRouteContext();
     const navigate = featuresRoute.useNavigate();
     // Table or Board, and the cycle the Board starts from, are kept in the address but not the
     // view, which the table and the Board share.
@@ -378,6 +379,7 @@ export const featuresRoute = createRoute({
         linkedColumn={linkedColumn}
         tab="features"
         permissions={permissions}
+        access={access}
         canEditColumns={editsColumnsOf(permissions, "features")}
         editsFeatureTeams={editsFeatureTeams(permissions)}
         canShareViews={sharesViews("features", permissions)}
@@ -464,7 +466,7 @@ export const activitiesRoute = createRoute({
     );
   },
   component: function Activities() {
-    const { permissions } = signedIn.useRouteContext();
+    const { permissions, access } = signedIn.useRouteContext();
     const navigate = activitiesRoute.useNavigate();
     const { open, note, tableNote, file, column, mode, ...search } =
       activitiesRoute.useSearch();
@@ -475,6 +477,7 @@ export const activitiesRoute = createRoute({
         linkedColumn={linkedColumn}
         tab="activities"
         permissions={permissions}
+        access={access}
         canEditColumns={editsColumnsOf(permissions, "activities")}
         editsFeatureTeams={editsFeatureTeams(permissions)}
         canShareViews={sharesViews("activities", permissions)}
@@ -535,6 +538,7 @@ export const projectsRoute = createRoute({
         linkedColumn={linkedColumn}
         tab={tab ?? "projects"}
         permissions={permissions}
+        access={access}
         canEditColumns={editsColumnsOf(permissions, tab ?? "projects")}
         canShareViews={sharesViews(tab ?? "projects", permissions)}
         editsFeatureTeams={editsFeatureTeams(permissions)}

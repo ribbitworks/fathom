@@ -651,7 +651,7 @@ describe("a customer's description and notes", () => {
     expect(within(grid).getByText("Island ferry line")).toBeDefined();
   });
 
-  it("lists them under Details in a customer's details, Notes last, as a feature's are", async () => {
+  it("lists them under Details in a customer's details, Notes, then Discussion, as a feature's are", async () => {
     await openPage(`/projects?tab=customers&open=${customerId}`, described);
     await screen.findByRole("heading", { name: /Fictional Customer/u });
 
@@ -659,7 +659,7 @@ describe("a customer's description and notes", () => {
       within(within(sidePanel()).getByRole("region", { name: "Details" }))
         .getAllByRole("term")
         .map(({ textContent }) => textContent),
-    ).toEqual(["Name", "Description", "Notes"]);
+    ).toEqual(["Name", "Description", "Notes", "Discussion"]);
     expect(within(sidePanel()).getByText("Island ferry line")).toBeDefined();
     expect(within(sidePanel()).getByText("Pilot")).toBeDefined();
   });

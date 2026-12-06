@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What changing a person or planned hire needs beyond any record's editing: its notes, written in a
-// panel of their own under the details, and which person the address names.
+// What changing a person or planned hire needs beyond any record's editing: its notes and discussion,
+// each in a panel of its own under the details, and which person the address names.
 
-import type { Person } from "@fathom/shared";
+import type { ClassAccess, Person } from "@fathom/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
@@ -11,6 +11,7 @@ import {
   type NoteOpening,
   useNoteEditing,
 } from "./note-editing.tsx";
+import { useDiscussionOpening } from "./discussion-opening.tsx";
 import { peopleQuery } from "./people.ts";
 import type { RowChange } from "./people-rows.ts";
 import {
@@ -26,6 +27,9 @@ export type EditingContext = NoteContext<Person, RowChange>;
 const titleOfDetails = `${personPanelId}-title`;
 
 export const usePersonNotes = () => useNoteEditing(titleOfDetails);
+
+export const usePersonDiscussion = (access: ClassAccess) =>
+  useDiscussionOpening(access, titleOfDetails);
 
 export const usePersonEditing = (notes: NoteOpening) =>
   useRecordEditing<Person, RowChange, EditingContext>(notes);

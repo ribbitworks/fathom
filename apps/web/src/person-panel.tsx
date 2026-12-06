@@ -48,6 +48,7 @@ import {
   useTodaysPeople,
   useShownId,
 } from "./person-editing.tsx";
+import { DiscussionRow } from "./discussion-opening.tsx";
 import classes from "./record-details.module.css";
 import {
   factsInDetails,
@@ -539,6 +540,12 @@ export function PersonPanel({
         <>
           <RecordSection id="person-details" title="Details">
             {details.map(rowOf)}
+            <DiscussionRow
+              subject={{
+                kind: isHire(person) ? "hire" : "person",
+                id: person.id,
+              }}
+            />
           </RecordSection>
           {added.length > 0 && (
             <RecordSection id="person-columns" title="Columns">

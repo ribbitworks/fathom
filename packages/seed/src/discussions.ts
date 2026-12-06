@@ -1,95 +1,270 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A fictional discussion on a feature, its messages posted through the data access layer as the
-// personas would, some of them mentioning another persona.
+// Fictional discussions on seeded records, posted through the server's data access layer as the
+// personas who would write them, so each is recorded as in use: on the plan's records by the
+// planning roles, and on a person and a planned hire by those who see Person discussions. One is
+// edited and one deleted after it is posted, and two mention another persona.
 
-import { type Database, messages, users } from "@fathom/db";
+import { type Database, discussionReads, messages, users } from "@fathom/db";
+import type { FictionalOrganization } from "@fathom/fixtures";
+import { type DiscussedKind, mentionMarkdown } from "@fathom/shared";
 import { createDataAccess } from "@fathom/server/data";
-import { mentionMarkdown } from "@fathom/shared";
-import { and, eq, inArray } from "drizzle-orm";
-import { accountDomain } from "./accounts.ts";
+import { and, eq, inArray, isNull, or } from "drizzle-orm";
+import { accountDomain, personaAccounts } from "./accounts.ts";
 import { actorOf } from "./drafts.ts";
-import { featureId } from "./projects.ts";
+import { present } from "./plan-drafts.ts";
+import { customerId, featureId, projectId } from "./projects.ts";
+import { releaseId, streamId } from "./releases.ts";
 
-const discussed = { kind: "feature", id: featureId("offline-sync") } as const;
+const by = (persona: string) => `${persona}@${accountDomain}`;
+const productManager = by("product.manager");
+const projectManager = by("project.manager");
+const engineeringManager = by("engineering.manager");
+const featureLead = by("feature.lead");
+const director = by("engineering.director");
+const operations = by("engineering.operations.manager");
+const teamMember = by("team.member");
 
-const persona = (name: string) => `${name}@${accountDomain}`;
+// What its author did to a message once it was posted: changed its words, or deleted it.
+type Afterwards = { editedTo: string } | "deleted";
 
-// Each message by its writer, with the persona it mentions, if any, put where the words name them.
-const seededMessages = [
-  {
-    writer: persona("product.manager"),
-    mentions: persona("team.member"),
-    words: (mention: string) =>
-      `The yard tablets lose signal near the cranes. ${mention}, can sync hold a full day's changes?`,
-  },
-  {
-    writer: persona("team.member"),
-    mentions: persona("feature.lead"),
-    words: (mention: string) =>
-      `It holds a day's changes in testing. ${mention}, the conflict screen still needs a decision.`,
-  },
-  {
-    writer: persona("feature.lead"),
-    mentions: undefined,
-    words: () => "Agreed; I'll bring two options to Thursday's review.",
-  },
-] as const;
+// A message's words, or words mentioning a persona, by email address, where they name them.
+type Words = string | { mentions: string; words: (mention: string) => string };
 
-// Each seeded message's writer and words, the mentions naming their personas' accounts.
-async function seededWords(database: Database) {
+interface SeededDiscussion {
+  kind: DiscussedKind;
+  id: string;
+  // Each message's author, by email address, and words, oldest first, with any change after.
+  messages: readonly (readonly [string, Words, Afterwards?])[];
+}
+
+function seededDiscussions(
+  organization: FictionalOrganization,
+): SeededDiscussion[] {
+  const platform = { name: "Platform" };
+  // The fixtures have people still working and hires not yet filled. The last open hire is one the
+  // seed's drafts leave alone.
+  const person = present(
+    organization.people.find(
+      ({ endDate, isManager }) => endDate === null && !isManager,
+    ),
+    "person still working",
+  );
+  const hire = present(
+    organization.hires
+      .filter(
+        ({ filledBy, meaning }) => filledBy === null && meaning === "open",
+      )
+      .at(-1),
+    "open planned hire",
+  );
+  return [
+    {
+      kind: "feature",
+      id: featureId("offline-sync"),
+      messages: [
+        [
+          projectManager,
+          "Field crews asked whether photos sync too. Out of scope for now?",
+        ],
+        [
+          engineeringManager,
+          {
+            mentions: teamMember,
+            words: (mention) =>
+              `Out of scope. ${mention}, can sync hold a full day's changes without them?`,
+          },
+        ],
+        [
+          projectManager,
+          {
+            mentions: featureLead,
+            words: (mention) =>
+              `${mention}, conflict handling needs a decision before the release locks. Last change wins, or ask?`,
+          },
+        ],
+        [
+          engineeringManager,
+          "**Ask.** Crews change the same work order offline more often than we thought:\n\n- two crews on one berth\n- a supervisor closing it from the office",
+        ],
+        [director, "Agreed. Raise the effort and draft it for approval."],
+      ],
+    },
+    {
+      kind: "feature",
+      id: featureId("mobile-approvals"),
+      messages: [
+        [featureLead, "Mobile apps can take this from the second week."],
+        [productManager, "Thanks. The customer asked for it by spring."],
+      ],
+    },
+    {
+      kind: "project",
+      id: projectId("crane-control"),
+      messages: [
+        [projectManager, "The harbour wants a demo before the summer peak."],
+        [engineeringManager, "A demo in May works if the sync lands first."],
+        [
+          projectManager,
+          "I'll set the milestone for early May.",
+          { editedTo: "I'll set the milestone for mid-May." },
+        ],
+      ],
+    },
+    {
+      kind: "customer",
+      id: customerId("harbour"),
+      messages: [
+        [productManager, "Their IT team tests on a copy for two weeks first."],
+        [projectManager, "Meant for another customer, sorry.", "deleted"],
+        [projectManager, "Noted in the plan; releases go out on Tuesdays."],
+      ],
+    },
+    {
+      kind: "release",
+      id: releaseId(platform, "harbor-2"),
+      messages: [
+        [director, "Is the scope settled for this release?"],
+        [productManager, "Settled, but for the reporting fix, which may move."],
+      ],
+    },
+    {
+      kind: "schedule",
+      id: streamId(platform),
+      messages: [
+        [engineeringManager, "Should the halves pattern start next quarter?"],
+        [director, "Yes, once this quarter's release ships."],
+      ],
+    },
+    {
+      kind: "person",
+      id: person.id,
+      messages: [
+        [operations, "Moving to the platform team next month, as agreed."],
+        [director, "Confirmed. Their manager knows."],
+      ],
+    },
+    {
+      kind: "hire",
+      id: hire.id,
+      messages: [
+        [director, "Interviews start once the role is approved."],
+        [operations, "The posting goes up on Monday."],
+      ],
+    },
+  ];
+}
+
+// The seeded discussions with each message's words as posted, the mentions naming their personas'
+// accounts.
+async function seededWords(
+  database: Database,
+  organization: FictionalOrganization,
+) {
+  const discussions = seededDiscussions(organization);
+  const mentioned = discussions.flatMap(({ messages: posted }) =>
+    posted.flatMap(([, words]) =>
+      typeof words === "string" ? [] : [words.mentions],
+    ),
+  );
   const named = new Map(
     (
       await database
         .select({ id: users.id, email: users.email, name: users.name })
         .from(users)
-        .where(
-          inArray(
-            users.email,
-            seededMessages.flatMap(({ mentions }) => mentions ?? []),
-          ),
-        )
+        .where(inArray(users.email, mentioned))
     ).map((user) => [user.email, user]),
   );
-  return seededMessages.map(({ writer, mentions, words }) => {
-    const mentioned = mentions === undefined ? undefined : named.get(mentions);
-    return {
-      writer,
-      body: words(
-        mentioned === undefined
-          ? ""
-          : mentionMarkdown(mentioned.id, mentioned.name),
-      ),
-    };
-  });
+  const wordsOf = (words: Words) => {
+    if (typeof words === "string") return words;
+    const persona = present(named.get(words.mentions), "persona mentioned");
+    return words.words(mentionMarkdown(persona.id, persona.name));
+  };
+  return discussions.map((discussion) => ({
+    ...discussion,
+    messages: discussion.messages.map(
+      ([email, words, afterwards]) =>
+        [email, wordsOf(words), afterwards] as const,
+    ),
+  }));
 }
 
-const seeded = (bodies: readonly string[]) =>
-  and(
-    eq(messages.subjectKind, discussed.kind),
-    eq(messages.subjectId, discussed.id),
-    inArray(messages.body, [...bodies]),
+// The seed's messages on a seeded record: written by a persona in the seed's words, as posted or as
+// changed after, or deleted. Any other, such as one written by hand, isn't the seed's.
+function seededOn(
+  discussion: Awaited<ReturnType<typeof seededWords>>[number],
+  personas: ReturnType<typeof personaIds>,
+) {
+  const bodies = discussion.messages.flatMap(([, body, afterwards]) =>
+    afterwards === undefined || afterwards === "deleted"
+      ? [body]
+      : [body, afterwards.editedTo],
   );
-
-// Posts the discussion unless its messages are already there. Returns whether it posted it.
-export async function seedDiscussions(database: Database): Promise<boolean> {
-  const posting = await seededWords(database);
-  const bodies = posting.map(({ body }) => body);
-  if ((await database.$count(messages, seeded(bodies))) > 0) return false;
-  const data = createDataAccess(database);
-  for (const { writer, body } of posting) {
-    await data.discussions.post(
-      await actorOf(database, writer),
-      discussed,
-      body,
-    );
-  }
-  return true;
+  return and(
+    eq(messages.subjectKind, discussion.kind),
+    eq(messages.subjectId, discussion.id),
+    inArray(messages.authorId, personas),
+    or(inArray(messages.body, bodies), isNull(messages.body)),
+  );
 }
 
-// Removes the seeded messages, with their mentions, leaving any others on the feature; the change
-// history keeps their entries.
-export async function unseedDiscussions(database: Database): Promise<void> {
-  const bodies = (await seededWords(database)).map(({ body }) => body);
-  await database.delete(messages).where(seeded(bodies));
+const personaIds = (database: Database) =>
+  database
+    .select({ id: users.id })
+    .from(users)
+    .where(
+      inArray(
+        users.email,
+        personaAccounts.map(({ email }) => email),
+      ),
+    );
+
+// Posts each seeded discussion whose messages aren't there yet. Returns whether it posted any.
+export async function seedDiscussions(
+  database: Database,
+  organization: FictionalOrganization,
+): Promise<boolean> {
+  const data = createDataAccess(database);
+  let posted = false;
+  for (const discussion of await seededWords(database, organization)) {
+    if (
+      (await database.$count(
+        messages,
+        seededOn(discussion, personaIds(database)),
+      )) > 0
+    )
+      continue;
+    for (const [email, body, afterwards] of discussion.messages) {
+      const actor = await actorOf(database, email);
+      const answer = await data.discussions.post(
+        actor,
+        { kind: discussion.kind, id: discussion.id },
+        body,
+      );
+      if (afterwards === undefined) continue;
+      const { id } = present(answer.messages.at(-1), "message posted");
+      await (afterwards === "deleted"
+        ? data.discussions.remove(actor, id)
+        : data.discussions.edit(actor, id, afterwards.editedTo));
+    }
+    posted = true;
+  }
+  return posted;
+}
+
+// Removes the seed's messages, with their mentions, and how far the personas had read, before
+// their accounts are deactivated, leaving any other message. The change history keeps the words,
+// as it keeps every change.
+export async function unseedDiscussions(
+  database: Database,
+  organization: FictionalOrganization,
+): Promise<void> {
+  for (const discussion of await seededWords(database, organization)) {
+    await database
+      .delete(messages)
+      .where(seededOn(discussion, personaIds(database)));
+  }
+  await database
+    .delete(discussionReads)
+    .where(inArray(discussionReads.userId, personaIds(database)));
 }

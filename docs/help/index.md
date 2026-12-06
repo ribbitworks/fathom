@@ -8,6 +8,7 @@ Help explains how to use each page of Fathom, and the work each role does most. 
 - [Pages](pages.md): every page of Fathom, where it is in the left-hand menu, and the permission that shows it.
 - [Keys and links](keys-and-links.md): each record's key, copying a link to it, and finding it by its key.
 - [A table's timeline](timelines.md): the rows you choose from a table with dates, each spanning its dates.
+- [Discussions](discussions.md): a record's messages, read and written beside its details.
 - [Saved views](saved-views.md): saving, sharing and applying a table's views, on People, Features, Activities, Projects, Releases, Lists, Org chart, Capacity, Accounts, Roles, Data classes and Drafts.
 
 ## Working in Fathom

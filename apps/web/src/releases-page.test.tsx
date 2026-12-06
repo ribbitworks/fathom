@@ -116,6 +116,7 @@ describe("a stream's panel", () => {
       "Close details",
       "#SCHEDULE-1, copy link or key",
       "Fictional One",
+      "Open Discussion",
       "Show its releases",
       "Show its cycles",
     ]);

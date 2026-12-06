@@ -63,6 +63,7 @@ The Releases page holds releases, their cycles and the schedules they belong to,
 - **Note:** Each release has one built-in note, and schedules have none. Those who see releases read it, and those who change releases write it.
   - **Opening:** The note opens in a panel beside the details, from the Note row's open button, or from **Add note…** in the row's menu while empty.
   - **Kept open:** An open note is kept in the address as [Kept in the address](../../standards/ui-conventions/tables.md#the-address) sets out.
+- **Discussion:** A release's and a schedule's details end their Details with the Discussion row, as [A record's discussion](../../standards/ui-conventions/pages-and-panels.md#details-panels) sets out.
 
 ## Cycles Tab
 

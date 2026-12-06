@@ -233,7 +233,7 @@ export function SchedulesTable({
   columns,
   onValue,
   notes,
-  notePanel,
+  under,
   reason,
 }: {
   // Why the heading's New column is turned off, above the table.
@@ -241,9 +241,10 @@ export function SchedulesTable({
   // The columns added to Schedules, and what those who may do to them.
   columns: AddedToTable;
   onValue: (stream: ReleaseStream, change: CellChange) => void;
-  // Opens a schedule's note, which the page holds, and its panel while one is open.
+  // Opens a schedule's note, which the page holds.
   notes: NoteOpening;
-  notePanel: SidePanel | undefined;
+  // The panels stacked under the details while open, which the page holds: a note, a discussion.
+  under: readonly SidePanel[];
   // Every schedule, with its drafts, whatever the view.
   streams: readonly ReleaseStream[];
   day: string;
@@ -337,7 +338,7 @@ export function SchedulesTable({
               />
             ),
           },
-          ...(notePanel === undefined ? [] : [notePanel]),
+          ...under,
         ]
       : [];
   return (
