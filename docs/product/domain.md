@@ -70,6 +70,7 @@ The terms Fathom uses, defined so they fit any software organization, whatever i
 
 - **Discussion:** A record's messages, written by whoever is shown the record.
 - **New message:** Someone else's message, new to a reader until they read the discussion up to it.
+- **Mention:** An account named in a message with @, which the account sees in its own list of mentions.
 
 ## Access Terms
 

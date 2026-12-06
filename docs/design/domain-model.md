@@ -403,6 +403,8 @@ Messages about a record, written by whoever is shown it, as [Roles](../product/r
 erDiagram
   ACCOUNT ||--o{ MESSAGE : writes
   ACCOUNT ||--o{ DISCUSSION_READ : "has read"
+  ACCOUNT ||--o{ MENTION : "mentioned in"
+  MESSAGE ||--o{ MENTION : names
   RECORD ||--o{ MESSAGE : "discussion of"
 ```
 
@@ -412,6 +414,10 @@ erDiagram
   - **Edited and deleted:** by its author alone, while they still read its discussion. A deleted message keeps its row and its place, with no words; its words stay in the change history.
   - **Recorded:** each post, edit and deletion is a change set in the change history, with the words, at its discussion's class: Person discussions' for a person's or planned hire's, General for the rest. Its author may undo each, while they still read the discussion: undoing a post deletes the message, and undoing a deletion puts its words back.
   - **A filled hire's:** once the fill is approved, a planned hire's messages, and how far each account had read them, move to the person who fills it.
+- **Mention:** an account a message names, kept as a link to `mention:` and the account's ID in its words, and as a row with the time the post or edit that named it was saved. A message may mention 20 accounts, each holding a role that reads its discussion, and only once its record is shown to the writer's role, not only through their own draft. A message never mentions its own writer.
+  - **New:** until the account reads the discussion past it, and never once its message is deleted.
+  - **Edits:** an edit that takes a mention out removes it, and one that adds a mention makes it new, even on an old message; a mention an edit leaves in stays without being checked again. A deleted message keeps its mentions, and Undo brings each back as it was.
+  - **Shown:** to the account mentioned only while its active role reads the discussion.
 - **Discussion read:** when an account last read a discussion, as the time of the newest message it was shown. A message is new to an account when someone else posted it later, and it isn't deleted.
 
 ## Change and History Entities
