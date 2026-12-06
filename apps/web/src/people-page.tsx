@@ -53,8 +53,10 @@ import {
 } from "./new-person-panel.tsx";
 import { entered, newRecordId } from "./new-record-panel.tsx";
 import { afterNote } from "./note-editing.tsx";
+import { DiscussionProvider } from "./discussion-opening.tsx";
 import {
   namedBy,
+  usePersonDiscussion,
   usePersonNotes,
   useShownId,
   useTodaysPeople,
@@ -291,6 +293,10 @@ export function PeoplePage({
   }
   const shownRecord = query.data?.people.find(({ id }) => id === shownId);
   const note = notes.note(beingAdded === undefined ? shownId : newRecordId);
+  const discussion = usePersonDiscussion(access);
+  const discussed = discussion.panel(
+    beingAdded === undefined ? shownId : undefined,
+  );
   const question = useDiscardQuestion();
   // What showing another record, or adding one, would discard, if anything: a note changed, or a
   // record being added that holds something.
@@ -301,10 +307,12 @@ export function PeoplePage({
         ? fillQuestion
         : notes.changing
           ? noteQuestion
-          : undefined;
+          : discussion.leaving.question;
   const leave = (go: () => void) => {
+    if (discussion.leaving.saving) return;
     question.ask(leaving(), () => {
       notes.discard();
+      discussion.leaving.close();
       submitted.current = undefined;
       setBeingAdded(undefined);
       setFilling(undefined);
@@ -687,6 +695,7 @@ export function PeoplePage({
                     },
                   ]),
               ...(note === undefined ? [] : [note]),
+              ...(discussed === undefined ? [] : [discussed]),
             ])}
             people={query.data.people}
             fields={query.data.fields}
@@ -728,56 +737,58 @@ export function PeoplePage({
   }
 
   return (
-    <Stack gap="md" className={tablePageClasses.tablePage}>
-      <PageHeader
-        title="People"
-        beside={
-          onMode && (
-            <TableModeSwitch
-              offered={tableTimeline.offered}
-              mode={mode}
-              onMode={onMode}
-            />
-          )
-        }
-        action={
-          // Changing People's columns takes changing people, so needs these rows too.
-          changesRows && (
-            <Group gap="xs">
-              {canEditColumns && (
-                <Button
-                  id={newColumnId}
-                  variant="default"
-                  {...columnsFull.control}
-                  onClick={() => {
-                    columnDialog.open({ kind: "new" });
-                  }}
-                >
-                  New column
-                </Button>
-              )}
-              {/* The live people alone are read only. */}
-              {view.show !== "live" && (
-                <Button
-                  id={newRecordButtonId}
-                  variant="filled"
-                  {...addButton}
-                  onClick={() => {
-                    leave(() => {
-                      onOpen?.(undefined);
-                      setForms((count) => count + 1);
-                      setBeingAdded(newRecord(view.units));
-                    });
-                  }}
-                >
-                  New person
-                </Button>
-              )}
-            </Group>
-          )
-        }
-      />
-      {content}
-    </Stack>
+    <DiscussionProvider value={discussion.opening}>
+      <Stack gap="md" className={tablePageClasses.tablePage}>
+        <PageHeader
+          title="People"
+          beside={
+            onMode && (
+              <TableModeSwitch
+                offered={tableTimeline.offered}
+                mode={mode}
+                onMode={onMode}
+              />
+            )
+          }
+          action={
+            // Changing People's columns takes changing people, so needs these rows too.
+            changesRows && (
+              <Group gap="xs">
+                {canEditColumns && (
+                  <Button
+                    id={newColumnId}
+                    variant="default"
+                    {...columnsFull.control}
+                    onClick={() => {
+                      columnDialog.open({ kind: "new" });
+                    }}
+                  >
+                    New column
+                  </Button>
+                )}
+                {/* The live people alone are read only. */}
+                {view.show !== "live" && (
+                  <Button
+                    id={newRecordButtonId}
+                    variant="filled"
+                    {...addButton}
+                    onClick={() => {
+                      leave(() => {
+                        onOpen?.(undefined);
+                        setForms((count) => count + 1);
+                        setBeingAdded(newRecord(view.units));
+                      });
+                    }}
+                  >
+                    New person
+                  </Button>
+                )}
+              </Group>
+            )
+          }
+        />
+        {content}
+      </Stack>
+    </DiscussionProvider>
   );
 }

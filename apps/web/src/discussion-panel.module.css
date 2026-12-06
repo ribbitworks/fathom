@@ -1,0 +1,32 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* A discussion's messages, oldest first, each under its author and time. */
+
+.messages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message {
+  padding: var(--mantine-spacing-xs) 0;
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  overflow-wrap: anywhere;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xs);
+  align-items: baseline;
+}
+
+.author {
+  font-weight: 600;
+}
+
+/* A row's value naming messages new to the reader. */
+.fresh {
+  color: var(--mantine-color-anchor);
+  font-weight: 600;
+}

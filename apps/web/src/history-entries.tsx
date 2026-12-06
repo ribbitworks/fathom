@@ -6,13 +6,9 @@
 
 import { Group, Text, VisuallyHidden } from "@mantine/core";
 import type { ReactNode } from "react";
+import { formatMoment } from "./day-formats.ts";
 import { pageClasses } from "./page-styles.ts";
 import { FactBox } from "./status-mark.tsx";
-
-const when = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 
 export function EntryList({ children }: { children: ReactNode }) {
   return <ul className={pageClasses.entries}>{children}</ul>;
@@ -43,7 +39,7 @@ export function EntryRow({
         w={168}
         className={pageClasses.entryTime}
       >
-        {when.format(new Date(at))}
+        {formatMoment(at)}
       </Text>
       <div>{children}</div>
     </Group>

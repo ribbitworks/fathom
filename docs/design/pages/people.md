@@ -93,6 +93,7 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
   - **Following a link:** opening another person's details closes the timeline; moving to another day keeps it open.
   - **A day before someone starts:** the details say they aren't employed then, then end with the Timeline section employed people's details have, its next and latest days and Show timeline; an open timeline stays open, still listing every day of their changes.
 - **Notes:** A note opens in its own panel under the details, sharing the height, kept in the address as [Kept in the address](../../standards/ui-conventions/tables.md#the-address) sets out, and can be maximized, as [Maximizing](../../standards/ui-conventions/pages-and-panels.md#panels-and-focus) sets out.
+- **Discussion:** A person's and a planned hire's details end their Details with the Discussion row, for roles that read Person discussions, as [A record's discussion](../../standards/ui-conventions/pages-and-panels.md#details-panels) sets out. Its panel stacks after any note's. The Org chart's person details have the same row.
 
 ### Planned Hires
 

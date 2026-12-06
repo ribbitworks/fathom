@@ -2,9 +2,11 @@
 
 // The values of a record open beside its table, in its columns, whatever the table.
 
+import type { DiscussedKind } from "@fathom/shared";
 import { Button, Group, Stack, Text } from "@mantine/core";
 import { Fragment, type ReactNode } from "react";
 import { addedColumnsTitle } from "./added-columns.ts";
+import { DiscussionRow } from "./discussion-opening.tsx";
 import type { FilesPlace } from "./files-field.tsx";
 import { focusSoon } from "./focus.ts";
 import { heldBack } from "./grid-drafts.ts";
@@ -62,6 +64,7 @@ export function ColumnDetails<Change>({
   after = {},
   notes,
   files,
+  discussion,
 }: {
   columns: readonly Column<never, Change>[];
   units: Pick<View, "units" | "places">;
@@ -81,6 +84,8 @@ export function ColumnDetails<Change>({
   notes: NoteOpening;
   // Where the record's files are kept.
   files: FilesPlace;
+  // The kind of discussion its first part ends with, for a record that has one.
+  discussion?: DiscussedKind | undefined;
 }) {
   const { closeStale, editingOf } = useRecordEditing<
     never,
@@ -149,6 +154,9 @@ export function ColumnDetails<Change>({
           >
             {shown.map(rowOf)}
             {index === sections.length - 1 && ownRows}
+            {index === 0 && discussion !== undefined && (
+              <DiscussionRow subject={{ kind: discussion, id: record.id }} />
+            )}
           </RecordSection>
         );
       })}

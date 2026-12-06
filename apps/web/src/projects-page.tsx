@@ -97,6 +97,10 @@ import {
   addingActivity,
 } from "./activity-list.tsx";
 import { afterNote, leavingForms, useNoteEditing } from "./note-editing.tsx";
+import {
+  DiscussionProvider,
+  useDiscussionOpening,
+} from "./discussion-opening.tsx";
 import { NewPlanRecordPanel } from "./new-plan-record-panel.tsx";
 import { focusSoon } from "./focus.ts";
 import { addingTo, useAddFromPanel } from "./add-from-panel.tsx";
@@ -115,6 +119,7 @@ export function ProjectsPage({
   onTab,
   approves = [],
   permissions = [],
+  access,
   canEditColumns = false,
   editsFeatureTeams = false,
   view,
@@ -201,6 +206,8 @@ export function ProjectsPage({
   const form = beingAdded?.tab === tab ? beingAdded : undefined;
   const notes = useNoteEditing(panelTitleId);
   const note = notes.note(form === undefined ? open : newRecordId);
+  const discussion = useDiscussionOpening(access, panelTitleId);
+  const discussed = discussion.panel(form === undefined ? open : undefined);
   // The record just added, whose details show once the plan has it.
   const [justAdded, setJustAdded] = useState<string>();
   const openedAdded = useRef<string>(undefined);
@@ -287,6 +294,7 @@ export function ProjectsPage({
           },
         },
         linked,
+        discussion.leaving,
       ],
       notes,
       question.ask,
@@ -443,6 +451,7 @@ export function ProjectsPage({
     ): SidePanel[] {
       const writing = note === undefined ? [] : [note];
       if (form === undefined) {
+        const discussing = discussed === undefined ? [] : [discussed];
         const adding = linked.panel({
           plan,
           choices,
@@ -455,6 +464,7 @@ export function ProjectsPage({
           ...(panel === undefined ? [] : [panel]),
           ...(adding === undefined ? [] : [adding]),
           ...writing,
+          ...discussing,
         ];
       }
       return [
@@ -675,90 +685,92 @@ export function ProjectsPage({
   }
 
   return (
-    <Stack gap="md" className={tablePageClasses.tablePage}>
-      <PlanPageHeading
-        title={page.title}
-        tabbed={page.tabbed}
-        tab={tab}
-        mode={mode}
-        onMode={onMode}
-        timeline={tableTimeline}
-        canEditColumns={canEditColumns}
-        canEdit={canEdit}
-        show={view.show}
-        columnsReady={query.isSuccess && listsToOffer.isSuccess}
-        columnsFull={columnsFull.control}
-        newReady={newReady}
-        onTab={(next) => {
-          leave(() => {
-            onTab?.(next);
-          });
-        }}
-        onNewColumn={() => {
-          columnDialog.open({ kind: "new" });
-        }}
-        onNew={() => {
-          leave(() => {
-            onOpen?.(undefined);
-            setForms((count) => count + 1);
-            const starting =
-              tab === "activities"
-                ? // New shows only once the plan is read.
-                  newActivityStart(
-                    view.filters,
-                    (query.data as ProjectPlan).projects,
-                    streams,
-                  )
-                : {};
-            setBeingAdded({
-              tab,
-              values: starting,
-              starting,
-              units: view.units,
+    <DiscussionProvider value={discussion.opening}>
+      <Stack gap="md" className={tablePageClasses.tablePage}>
+        <PlanPageHeading
+          title={page.title}
+          tabbed={page.tabbed}
+          tab={tab}
+          mode={mode}
+          onMode={onMode}
+          timeline={tableTimeline}
+          canEditColumns={canEditColumns}
+          canEdit={canEdit}
+          show={view.show}
+          columnsReady={query.isSuccess && listsToOffer.isSuccess}
+          columnsFull={columnsFull.control}
+          newReady={newReady}
+          onTab={(next) => {
+            leave(() => {
+              onTab?.(next);
             });
-          });
-        }}
-      />
-      {page.tabbed ? (
-        <HeadingTabPanel key={tab} id={tabsId} tab={tab}>
-          {content}
-        </HeadingTabPanel>
-      ) : (
-        <Fragment key={tab}>{content}</Fragment>
-      )}
-      {question.dialog}
-      {views.dialogs}
-      <DecisionModal
-        decision={decision}
-        opened={deciding}
-        onClose={() => {
-          setDeciding(false);
-        }}
-        onDone={() => {
-          setDeciding(false);
-        }}
-      />
-      {planShown && (
-        <MilestoneDialog
-          opened={dialogOpened}
-          editing={milestoneDialog}
-          choices={planShown.choices}
-          onClose={() => {
-            setDialogOpened(false);
           }}
-          onSaved={(changeSetId) => {
-            setDialogOpened(false);
-            const before = query.data as ProjectPlan;
-            shown(
-              (plan) => plan,
-              changeSetId,
-              () => {
-                undoable(changeSetId, before);
-              },
-            );
+          onNewColumn={() => {
+            columnDialog.open({ kind: "new" });
+          }}
+          onNew={() => {
+            leave(() => {
+              onOpen?.(undefined);
+              setForms((count) => count + 1);
+              const starting =
+                tab === "activities"
+                  ? // New shows only once the plan is read.
+                    newActivityStart(
+                      view.filters,
+                      (query.data as ProjectPlan).projects,
+                      streams,
+                    )
+                  : {};
+              setBeingAdded({
+                tab,
+                values: starting,
+                starting,
+                units: view.units,
+              });
+            });
           }}
         />
-      )}
-    </Stack>
+        {page.tabbed ? (
+          <HeadingTabPanel key={tab} id={tabsId} tab={tab}>
+            {content}
+          </HeadingTabPanel>
+        ) : (
+          <Fragment key={tab}>{content}</Fragment>
+        )}
+        {question.dialog}
+        {views.dialogs}
+        <DecisionModal
+          decision={decision}
+          opened={deciding}
+          onClose={() => {
+            setDeciding(false);
+          }}
+          onDone={() => {
+            setDeciding(false);
+          }}
+        />
+        {planShown && (
+          <MilestoneDialog
+            opened={dialogOpened}
+            editing={milestoneDialog}
+            choices={planShown.choices}
+            onClose={() => {
+              setDialogOpened(false);
+            }}
+            onSaved={(changeSetId) => {
+              setDialogOpened(false);
+              const before = query.data as ProjectPlan;
+              shown(
+                (plan) => plan,
+                changeSetId,
+                () => {
+                  undoable(changeSetId, before);
+                },
+              );
+            }}
+          />
+        )}
+      </Stack>
+    </DiscussionProvider>
   );
 }

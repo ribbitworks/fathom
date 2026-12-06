@@ -33,6 +33,17 @@ export function formatDayRange(first: string, last: string): string {
 
 const momentDay = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" });
 
+const moment = new Intl.DateTimeFormat(undefined, {
+  dateStyle: "medium",
+  timeStyle: "short",
+});
+
+// A moment, such as when something was saved, as people read it where they are, with its year and
+// time.
+export function formatMoment(value: string): string {
+  return moment.format(new Date(value));
+}
+
 // The day of a moment, such as when something was saved, as people read it where they are, with its
 // year.
 export function formatMomentDay(moment: string): string {

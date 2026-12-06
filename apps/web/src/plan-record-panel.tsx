@@ -319,6 +319,7 @@ export function recordPanel({
           after={colour === null ? undefined : { featureTeamId: colour }}
           notes={notes}
           files={{ kind: type, savesAtOnce: false }}
+          discussion={type}
         />
         {extra}
         {scope}

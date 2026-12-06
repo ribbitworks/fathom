@@ -371,8 +371,8 @@ export async function seedCommand(
       if (await seedFiles(database)) {
         console.log("Added fictional files to a project");
       }
-      if (await seedDiscussions(database)) {
-        console.log("Added a fictional discussion with mentions");
+      if (await seedDiscussions(database, organization)) {
+        console.log("Added discussions written by the personas");
       }
       if (await seedDrafts(database, organization)) {
         console.log("Added drafts made by the personas");
@@ -399,6 +399,7 @@ export async function seedCommand(
         console.log("Added unpublished changes made by the personas");
       }
     } else {
+      await unseedDiscussions(database, organization);
       const unpublished = await unseedUnpublished(database, organization);
       if (unpublished > 0) {
         console.log(
@@ -436,7 +437,6 @@ export async function seedCommand(
       // they name as owners.
       await unseedFiles(database);
       await unseedAllocations(database, organization);
-      await unseedDiscussions(database);
       const keptWithFeatures = await unseedFeatures(
         database,
         organization.featureTeams.map(({ id }) => id),

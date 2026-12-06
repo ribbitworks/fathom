@@ -148,7 +148,7 @@ describe("the seed command", () => {
       );
       expect(await seedCommand(["seed"], command.environment())).toBe(0);
       expect(await totalOf(connection, people)).toBe(150);
-      // One discussion, posted once, its messages mentioning two personas.
+      // The discussions, posted once, two messages mentioning a persona.
       const mentioned = await connection
         .select({ email: users.email })
         .from(mentions)
@@ -156,7 +156,7 @@ describe("the seed command", () => {
       expect([
         await connection.$count(messages),
         mentioned.map(({ email }) => email).sort(),
-      ]).toEqual([3, ["feature.lead@fathom.test", "team.member@fathom.test"]]);
+      ]).toEqual([21, ["feature.lead@fathom.test", "team.member@fathom.test"]]);
       expect(await ofPeopleAndLists()).toHaveLength(31);
       const reportingDrafts = made.filter(
         ({ recordType, fields }) =>
@@ -297,7 +297,7 @@ describe("the seed command", () => {
         "Added fictional allocations",
         ...addresses.map((email) => `Account ready: ${email}`),
         "Added fictional files to a project",
-        "Added a fictional discussion with mentions",
+        "Added discussions written by the personas",
         "Added drafts made by the personas",
         "Added drafts of planned hires made by the personas",
         "Added drafts of lists and columns made by the personas",

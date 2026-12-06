@@ -62,7 +62,7 @@ const noSavedViews: SavedViews = {
 };
 
 describe("a release's details", () => {
-  it("show the table's values in its order, then its colour and note, with Not shipped for a release to come", async () => {
+  it("show the table's values in its order, then its colour, note and discussion, with Not shipped for a release to come", async () => {
     await openRelease(
       inStream(fictionalRelease({ colour: "grape", note: "Fictional words" })),
     );
@@ -77,9 +77,10 @@ describe("a release's details", () => {
       "Status",
       "Colour",
       "Note",
+      "Discussion",
     ]);
     expect(
-      labels.slice(0, -1).map((label) => detailValue(label, releasePanel())),
+      labels.slice(0, -2).map((label) => detailValue(label, releasePanel())),
     ).toEqual([
       "Fictional One",
       "Fictional Majors",
@@ -286,7 +287,7 @@ describe("a release's note", () => {
               asking: undefined,
               saving: false,
             }}
-            notePanel={undefined}
+            under={[]}
             onChange={vi.fn()}
             run={vi.fn()}
             decide={vi.fn()}

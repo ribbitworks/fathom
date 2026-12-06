@@ -5,6 +5,7 @@
 import {
   type Customer,
   type DecidedKind,
+  type ClassAccess,
   type Permission,
   type PlanColumnsHeld,
   planColumnsIn,
@@ -83,6 +84,8 @@ export const fieldsInForms = (plan: PlanColumnsHeld, tab: PlanTab) =>
 export interface ProjectsPageProps {
   // The role's permissions, which decide the tables a new column may link to.
   permissions?: readonly Permission[];
+  // What the role sees, which decides the discussions it reads.
+  access: ClassAccess;
   // An added column a link opens, whose menu the table opens with open.
   linkedColumn?: LinkedColumn | undefined;
   tab: PlanTab;

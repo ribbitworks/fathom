@@ -655,6 +655,7 @@ const orgChartRoute = createRoute({
     );
     return (
       <OrgChartPage
+        access={access}
         showDates={seesEmployment(access)}
         otherDates={seesView("orgChartOtherDates", access)}
         futureDates={seesView("orgChartFutureDates", access)}

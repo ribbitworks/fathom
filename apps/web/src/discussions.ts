@@ -1,0 +1,66 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// A record's discussion as the browser reads it: a page of messages at a time, how many each record
+// of a kind has, posting to it and marking it read.
+
+import {
+  type Discussion,
+  type DiscussedKind,
+  discussionSchema,
+  messageCountsSchema,
+} from "@fathom/shared";
+import {
+  infiniteQueryOptions,
+  type InfiniteData,
+  queryOptions,
+} from "@tanstack/react-query";
+import { getJson, sendJson, sendJsonFor } from "./api.ts";
+
+// The record a discussion is about.
+export interface Subject {
+  kind: DiscussedKind;
+  id: string;
+}
+
+const discussionPath = ({ kind, id }: Subject) =>
+  `/api/discussions/${kind}/${id}`;
+
+export const countsQuery = (kind: DiscussedKind) =>
+  queryOptions({
+    queryKey: ["discussions", "counts", kind],
+    queryFn: () =>
+      getJson(`/api/discussions/counts/${kind}`, messageCountsSchema),
+  });
+
+// The newest page first, then each page of the messages before it.
+export const discussionQuery = (subject: Subject) =>
+  infiniteQueryOptions({
+    queryKey: ["discussions", subject.kind, subject.id],
+    queryFn: ({ pageParam }: { pageParam: string | null }) =>
+      getJson(
+        pageParam === null
+          ? discussionPath(subject)
+          : `${discussionPath(subject)}?before=${pageParam}`,
+        discussionSchema,
+      ),
+    initialPageParam: null as string | null,
+    getNextPageParam: (page) =>
+      page.olderBefore ? page.messages[0]?.id : undefined,
+  });
+
+// The messages read so far, oldest first.
+export const messagesOf = (data: InfiniteData<Discussion> | undefined) =>
+  (data?.pages ?? []).toReversed().flatMap(({ messages }) => messages);
+
+// Posts a message, answering the discussion's newest page, the message last in it.
+export const postMessage = (subject: Subject, body: string) =>
+  sendJsonFor(
+    "POST",
+    `${discussionPath(subject)}/messages`,
+    { body },
+    discussionSchema,
+  );
+
+// Marks the discussion read up to the newest message shown, so one posted meanwhile stays new.
+export const markRead = (subject: Subject, messageId: string) =>
+  sendJson("PUT", `${discussionPath(subject)}/read`, { messageId });
