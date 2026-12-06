@@ -133,7 +133,11 @@ describe("a Files column on People", () => {
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Remove file…" }),
     );
-    await screen.findByRole("dialog", { name: `Remove ${survey.name}?` });
+    const question = await screen.findByRole("dialog", {
+      name: `Remove ${survey.name}?`,
+    });
+    await userEvent.keyboard("{Shift}");
+    expect(question.isConnected).toBe(true);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => {
       expect(screen.queryByRole("dialog")).toBeNull();
