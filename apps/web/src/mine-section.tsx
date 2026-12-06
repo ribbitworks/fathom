@@ -17,13 +17,19 @@ import { useDisclosure } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import { useState } from "react";
+import { useFolds } from "./account-settings.ts";
 import { firstFewShown, showAllWords } from "./folds.ts";
 import { Icon } from "./icons.tsx";
 import classes from "./layout.module.css";
 import { menuChoice } from "./last-views.ts";
 import { NewPageDialog } from "./new-page-dialog.tsx";
 import { privatePagesQuery } from "./private-pages.ts";
-import { currentWhen, RailTip, SidebarGroup } from "./sidebar-group.tsx";
+import {
+  currentWhen,
+  RailTip,
+  SidebarGroup,
+  sidebarLinkProps,
+} from "./sidebar-group.tsx";
 import { PrivateRing } from "./status-mark.tsx";
 import {
   HiddenReasonLine,
@@ -64,8 +70,7 @@ function PageItem({ page, rail }: { page: ListedPrivatePage; rail: boolean }) {
         to="/mine/$pageId"
         params={{ pageId: page.id }}
         state={(previous) => ({ ...previous, ...menuChoice })}
-        className={classes.link}
-        activeOptions={currentWhen(false)}
+        {...sidebarLinkProps(false)}
       >
         {rail ? (
           // In the rail, the ring and the first character stand together for the page, centred as
@@ -142,7 +147,11 @@ export function MineSection({
       ...currentWhen(false),
     }) !== false;
   const [open, setOpen] = useState(false);
-  const { shown, folds } = firstFewShown(listed, mineFirst, open, isCurrent);
+  const { folded, lastPage } = useFolds();
+  // Folded, Mine keeps its last page shown even when it is past the first few.
+  const kept = (page: ListedPrivatePage) =>
+    isCurrent(page) || (folded("mine") && page.id === lastPage("mine"));
+  const { shown, folds } = firstFewShown(listed, mineFirst, open, kept);
   const [making, { open: startMaking, close }] = useDisclosure(false);
   const label = "New page";
   const reason =

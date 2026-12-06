@@ -222,6 +222,8 @@ export const cssVariables: CSSVariablesResolver = (mantine) => ({
     // Room for a focus ring, which Mantine draws 2px out with a 2px outline, inside an edge that clips.
     "--fathom-focus-room": "4px",
     "--fathom-selected-bar-width": "3px",
+    // A selected row's bar on a dark surface, where the filled shade is too dark to see.
+    "--fathom-selected-bar-on-dark": "var(--mantine-color-sea-4)",
     // A draft's dot, the gap after a mark, and the room a rejected dot's ring takes around it.
     "--fathom-dot-size": "7px",
     "--fathom-mark-gap": "6px",

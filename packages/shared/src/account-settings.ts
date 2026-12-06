@@ -19,16 +19,28 @@ export const sidebarSectionSchema = z.enum(sidebarSections);
 
 export type SidebarSection = z.infer<typeof sidebarSectionSchema>;
 
+// The longest page key kept, ample for a page's address or id, so a row can't grow without limit.
+const longestPageKey = 200;
+
+// A page in a section of the sidebar, by the key its entry is shown under.
+const pageKeySchema = z.string().min(1).max(longestPageKey);
+
 export const accountSettingsSchema = z.object({
   foldedSections: z.array(sidebarSectionSchema),
+  // The last page opened in each section, which stays under its heading while it is folded.
+  lastPages: z.partialRecord(sidebarSectionSchema, pageKeySchema),
 });
 
 export type AccountSettings = z.infer<typeof accountSettingsSchema>;
 
 // An account's settings before it changes any.
-export const defaultAccountSettings: AccountSettings = { foldedSections: [] };
+export const defaultAccountSettings: AccountSettings = {
+  foldedSections: [],
+  lastPages: {},
+};
 
-// A change to some of an account's settings, the rest kept as they are.
+// A change to some of an account's settings, the rest kept as they are. Its last pages are added to
+// those kept, so a change from one browser never drops a page another kept.
 export const accountSettingsChangeSchema = accountSettingsSchema
   .partial()
   .strict();
@@ -40,3 +52,26 @@ export const inSidebarOrder = (
   sections: readonly SidebarSection[],
 ): SidebarSection[] =>
   sidebarSections.filter((section) => sections.includes(section));
+
+// The settings as stored, keeping only the sidebar's sections and their pages' keys, in its order,
+// so a section the sidebar lost, or a value kept before a rule changed, never breaks the sidebar.
+export function knownAccountSettings(stored: {
+  foldedSections: readonly string[];
+  lastPages: Readonly<Record<string, unknown>>;
+}): AccountSettings {
+  return {
+    foldedSections: inSidebarOrder(
+      stored.foldedSections.flatMap((section) => {
+        const known = sidebarSectionSchema.safeParse(section);
+        return known.success ? [known.data] : [];
+      }),
+    ),
+    lastPages: Object.fromEntries(
+      Object.entries(stored.lastPages).filter(
+        ([section, page]) =>
+          sidebarSectionSchema.safeParse(section).success &&
+          pageKeySchema.safeParse(page).success,
+      ),
+    ),
+  };
+}

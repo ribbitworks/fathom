@@ -469,7 +469,10 @@ describe("switching role", () => {
     const fetch = serverAnswers({
       "GET /api/session": () => session(),
       "GET /api/account-settings": () =>
-        Response.json({ foldedSections: ["help"] }),
+        Response.json({
+          foldedSections: ["help"],
+          lastPages: { plan: "/" },
+        }),
       "PUT /api/session/role": () => {
         session = actingAs(keepers);
         return new Response(null, { status: 204 });

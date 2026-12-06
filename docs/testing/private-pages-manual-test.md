@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/sidebar-group.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/pages/mine.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-06"
 ---
 
 # Manual Test: Private Pages
@@ -230,7 +230,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `8283` Select **Collapse sidebar** at the top of the left-hand menu.
   - **Expected:**
     - Under the line where **Mine** was, a violet ring then "F" stands for **Follow-ups**, marked as the current page.
-    - Under it, a **+** stands for **New page**.
+    - No **+** for **New page** is under it, since **Mine** is folded, as in the open menu.
   - **Notes:**
 
 - [ ] `8758` Point at the "F".
@@ -241,8 +241,24 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** **Mine** is still folded, showing only **Follow-ups**.
   - **Notes:**
 
+- [ ] `4B9E` Select **Help pages** under **Help**.
+  - **Expected:** **Mine** is still folded, showing **Follow-ups**, no longer marked as the current page.
+  - **Notes:**
+
+- [ ] `E2D7` Select **Follow-ups** under **Mine**.
+  - **Expected:** **Follow-ups** opens, marked as the current page.
+  - **Notes:**
+
 - [ ] `5519` Select the **Mine** heading.
   - **Expected:** **Mine** lists **Follow-ups**, after its violet ring, then **New page**.
+  - **Notes:**
+
+- [ ] `7C41` Select **Collapse sidebar**.
+  - **Expected:** Under the line where **Mine** was, the "F" for **Follow-ups**, then a **+** for **New page**.
+  - **Notes:**
+
+- [ ] `DACE` Select **Expand sidebar**.
+  - **Expected:** **Mine** lists **Follow-ups**, then **New page**.
   - **Notes:**
 
 ### PRIV-06: Nobody Else Sees Mine

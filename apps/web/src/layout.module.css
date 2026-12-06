@@ -132,10 +132,18 @@
   color: var(--fathom-sidebar-strong);
 }
 
-.link[data-status="active"] {
-  background: var(--fathom-sidebar-active);
+/* The current page takes a selected row's mark, on the sidebar's own colours: its hover fill, and
+   the bar a selection has on a dark surface, since the sidebar is dark in light and dark alike. */
+.current {
+  composes: selectedRow from "./lists.module.css";
+}
+
+.sidebar .current {
+  --selected-tint: var(--fathom-sidebar-active);
+  --selected-bar-colour: var(--fathom-selected-bar-on-dark);
+
+  border-radius: 0;
   color: var(--fathom-sidebar-strong);
-  box-shadow: inset 3px 0 0 var(--fathom-sidebar-accent);
 }
 
 .link:disabled {

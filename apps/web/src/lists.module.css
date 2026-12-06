@@ -9,14 +9,13 @@
   --selected-bar-colour: var(--mantine-primary-color-filled);
   --selected-tint: var(--mantine-color-default-hover);
 
-  background: var(--mantine-color-default-hover);
+  background: var(--selected-tint);
   box-shadow: inset var(--fathom-selected-bar-width) 0 0
     var(--selected-bar-colour);
 }
 
-/* The filled shade is too dark to see on the dark panel. */
 :global([data-mantine-color-scheme="dark"]) .selectedRow {
-  --selected-bar-colour: var(--mantine-color-sea-4);
+  --selected-bar-colour: var(--fathom-selected-bar-on-dark);
 }
 
 .listCount {

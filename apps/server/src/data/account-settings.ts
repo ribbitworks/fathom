@@ -9,31 +9,23 @@ import {
   type AccountSettingsChange,
   defaultAccountSettings,
   inSidebarOrder,
-  sidebarSectionSchema,
+  knownAccountSettings,
 } from "@fathom/shared";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Actor } from "../access.ts";
-
-// A section kept before the sidebar lost it is left out rather than refused.
-const knownSections = (stored: readonly string[]) =>
-  inSidebarOrder(
-    stored.flatMap((section) => {
-      const known = sidebarSectionSchema.safeParse(section);
-      return known.success ? [known.data] : [];
-    }),
-  );
 
 export async function readAccountSettings(
   reader: Reader,
   actor: Actor,
 ): Promise<AccountSettings> {
   const [row] = await reader
-    .select({ foldedSections: accountSettings.foldedSections })
+    .select({
+      foldedSections: accountSettings.foldedSections,
+      lastPages: accountSettings.lastPages,
+    })
     .from(accountSettings)
     .where(eq(accountSettings.userId, actor.user.id));
-  return row === undefined
-    ? defaultAccountSettings
-    : { foldedSections: knownSections(row.foldedSections) };
+  return row === undefined ? defaultAccountSettings : knownAccountSettings(row);
 }
 
 export async function changeAccountSettings(
@@ -41,15 +33,26 @@ export async function changeAccountSettings(
   actor: Actor,
   change: AccountSettingsChange,
 ): Promise<AccountSettings> {
-  const values =
+  const foldedSections =
     change.foldedSections === undefined
       ? {}
       : { foldedSections: inSidebarOrder(change.foldedSections) };
-  if (Object.keys(values).length > 0) {
+  const lastPages = change.lastPages;
+  if (change.foldedSections !== undefined || lastPages !== undefined) {
     await database
       .insert(accountSettings)
-      .values({ userId: actor.user.id, ...values })
-      .onConflictDoUpdate({ target: accountSettings.userId, set: values });
+      .values({ userId: actor.user.id, ...foldedSections, lastPages })
+      .onConflictDoUpdate({
+        target: accountSettings.userId,
+        set: {
+          ...foldedSections,
+          ...(lastPages === undefined
+            ? {}
+            : {
+                lastPages: sql`${accountSettings.lastPages} || ${JSON.stringify(lastPages)}::jsonb`,
+              }),
+        },
+      });
   }
   return readAccountSettings(database, actor);
 }
