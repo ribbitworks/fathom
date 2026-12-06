@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-06"
 ---
 
 # Manual Test: Record Keys and Links
@@ -18,6 +18,7 @@ Verifies records' keys and links, as the [Domain Model](../design/domain-model.m
 - The key and menu on the Features Board's cards, and finding a person on the Org chart by key.
 - Following a link to the record, Back after it, and signing in first, with a release's and a schedule's links opening on their own tabs.
 - A link a role may not follow.
+- Keys in a note shown as their records, and following them.
 
 ## Test Environment
 
@@ -338,4 +339,50 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The **Releases** page opens, with the **Schedules** tab chosen.
     - 'Platform''s details are beside the table, with the key written down in `7FD4` under the title.
+  - **Notes:**
+
+### KEY-11: Keys in a Note Show and Open Their Records
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, the account KEY-10 ended with.
+
+**Preconditions:** **Projects** page open from the left-hand menu, on the **Customers** tab.
+
+- [ ] `85EE` Select the details button over 'Bluefin Harbour Authority''s **Name** cell.
+  - **Expected:** The details open beside the table, titled **Bluefin Harbour Authority**.
+  - **Notes:**
+
+- [ ] `B8F7` Select **Show more** under its **Notes**.
+  - **Expected:** A panel titled **Notes for Bluefin Harbour Authority** opens under the details.
+  - **Notes:**
+
+- [ ] `439E` Scroll to the note's last line.
+  - **Expected:**
+    - The line reads "Offline sync for the yard is", a key, **Offline Sync**, ", planned for", a key, then **Harbor 3**.
+    - Each key, starting **#FEATURE-** or **#RELEASE-**, is in grey and not underlined.
+    - **Offline Sync** and **Harbor 3** are underlined links.
+    - Each key is on the same line as the name after it.
+  - **Notes:**
+
+- [ ] `188D` Select **Offline Sync**.
+  - **Expected:**
+    - The **Features** page opens in the same tab.
+    - 'Offline Sync''s details are beside the table.
+  - **Notes:**
+
+- [ ] `E21C` Select the **Projects** page in the left-hand menu, then the **Customers** tab.
+  - **Expected:** The **Customers** tab is chosen.
+  - **Notes:**
+
+- [ ] `0240` Select the details button over 'Cedar Valley Clinics''s **Name** cell.
+  - **Expected:** The details open beside the table, titled **Cedar Valley Clinics**.
+  - **Notes:**
+
+- [ ] `3C71` Select **Show more** under its **Notes**.
+  - **Expected:** The note's last line reads "Their rollout waits on", a key in grey starting **#HIRE-**, then **Backend engineer 1** as an underlined link.
+  - **Notes:**
+
+- [ ] `410A` Select **Backend engineer 1**.
+  - **Expected:**
+    - The **People** page opens in the same tab.
+    - 'Backend engineer 1''s details are beside the table, with a key starting **#HIRE-** under the title.
   - **Notes:**
