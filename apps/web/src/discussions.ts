@@ -52,6 +52,9 @@ export const discussionQuery = (subject: Subject) =>
 export const messagesOf = (data: InfiniteData<Discussion> | undefined) =>
   (data?.pages ?? []).toReversed().flatMap(({ messages }) => messages);
 
+// Marks a post's mutation, so a page knows one is under way even once its panel is closed.
+export const postingKey = ["discussions", "post"] as const;
+
 // Posts a message, answering the discussion's newest page, the message last in it.
 export const postMessage = (subject: Subject, body: string) =>
   sendJsonFor(

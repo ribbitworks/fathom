@@ -39,7 +39,7 @@ You can also make changes in a feature's details, which open beside the table:
 
 Instead of the details button, you can also right-click the row and select **Show details**.
 
-The details group the values under **Details**, **Customers and commitments**, **Planning** and **Columns**, in the order the table starts with.
+The details group the values under **Details**, **Customers and commitments**, **Planning** and **Columns**, in the order the table starts with. **Discussion**, the last row under **Details**, opens the feature's [discussion](discussions.md).
 
 You're done when the changed value shows a hollow dot.
 

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the seed's discussions: posted by the personas on each kind of record, once, and removed
-// with the seed data.
+// Tests for the seed's discussions: posted by the personas on records of the kinds seeded, once, one
+// edited and one deleted, and removed with the seed data.
 
 import { type Database, discussionReads, messages } from "@fathom/db";
 import { createDataAccess } from "@fathom/server/data";
+import { isNotNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { actorOf } from "./drafts.ts";
 import { seedCommand } from "./seed.ts";
@@ -31,13 +32,13 @@ const held = () =>
     .from(messages);
 
 describe("the seed's discussions", () => {
-  it("are posted once on each kind of record, and removed with the seed data", async () => {
+  it("are posted once on records of the kinds seeded, and removed with the seed data", async () => {
     const { command } = database;
     await command.startClean();
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     // When the seed data is added
     expect(await seedCommand(["seed"], command.environment())).toBe(0);
-    // Then each kind has a discussion, said so
+    // Then each kind seeded has a discussion, said so
     const posted = await held();
     expect(new Set(posted.map(({ kind }) => kind))).toEqual(
       new Set([
@@ -53,6 +54,19 @@ describe("the seed's discussions", () => {
     expect(log).toHaveBeenCalledWith(
       "Added discussions written by the personas",
     );
+    // And one message is edited, and one deleted
+    expect(
+      await connection
+        .select({ body: messages.body })
+        .from(messages)
+        .where(isNotNull(messages.editedAt)),
+    ).toEqual([{ body: "I'll set the milestone for mid-May." }]);
+    expect(
+      await connection
+        .select({ id: messages.id })
+        .from(messages)
+        .where(isNotNull(messages.deletedAt)),
+    ).toHaveLength(1);
     // And a persona reading one is kept
     const reader = await actorOf(
       connection,

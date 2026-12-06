@@ -60,10 +60,8 @@ import { EndsDialog } from "./schedule-end-dialog.tsx";
 import { useDiscardQuestion, useEscapeLeaves } from "./discard-question.tsx";
 import { useActivityAdding } from "./activity-adding.tsx";
 import { leavingForms, useNoteEditing } from "./note-editing.tsx";
-import {
-  DiscussionProvider,
-  useDiscussionOpening,
-} from "./discussion-opening.tsx";
+import { useDiscussionOpening } from "./discussion-opening.tsx";
+import { DiscussionProvider } from "./discussion-row.tsx";
 import {
   columnsWithReleases,
   saveReleaseValues,

@@ -70,7 +70,7 @@ import {
 import { releaseColumnKey } from "./feature-table.tsx";
 import { cycleChoiceId, releaseGroupKey } from "./projects.ts";
 import type { SidePanel } from "./side-panel.tsx";
-import { DiscussionRow } from "./discussion-opening.tsx";
+import { DiscussionRow } from "./discussion-row.tsx";
 import type { ChangeView } from "./table-view-changes.ts";
 import type { SavedViews } from "./views-menu.tsx";
 import type { View } from "./table-view.ts";

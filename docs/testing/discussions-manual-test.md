@@ -13,8 +13,9 @@ last_updated: "2026-12-06"
 
 Verifies what only a person can judge of a record's discussion:
 
-- How the Discussion row and the discussion's panel look, stacked under a record's details, in light and dark and on a narrow screen.
+- How the Discussion row and the discussion's panel look, stacked under a record's details and on a narrow screen. The [Dark Mode](dark-mode-manual-test.md) manual test checks them in dark mode.
 - Writing and posting a message with formatting, and how it reads.
+- How an edited and a deleted message read.
 - The keyboard and focus, and the question before words typed are lost.
 - New messages, as one account posts and another reads.
 - A person's discussion, seen only by roles that see Personal details.
@@ -27,8 +28,8 @@ As [Manual Test Basics](manual-test-basics.md#test-environment) sets out.
 
 As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test uses:
 
-- **Engineering Director:** `engineering.director@fathom.test`
 - **Product Manager:** `product.manager@fathom.test`
+- **Engineering Director:** `engineering.director@fathom.test`
 - **Workforce Administrator:** `engineering.operations.manager@fathom.test`, shown in Fathom as "Engineering Operations Manager"
 - **Feature Lead:** `feature.lead@fathom.test`
 
@@ -45,15 +46,15 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 ## Test Cases
 
-Run the test cases in order, in about 25 minutes. Start with Start Fathom, then Restore the Seed Data. Record each step's result as [Manual Test Basics](manual-test-basics.md#recording-results) sets out. To run the test again, restore the seed data first.
+Run the test cases in order, in about 30 minutes. Start with Start Fathom, then Restore the Seed Data. Record each step's result as [Manual Test Basics](manual-test-basics.md#recording-results) sets out. To run the test again, restore the seed data first.
 
 ### DISC-01: A Feature's Discussion Is Read
 
-**Account:** Engineering Director, `engineering.director@fathom.test`.
+**Account:** Product Manager, `product.manager@fathom.test`; the first test case.
 
 **Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
 
-- [ ] `7C41` Open the side panel of `Offline Sync`.
+- [ ] `7C41` Open the side panel of 'Offline Sync'.
   - **Expected:**
     - The last row under **Details** is **Discussion**, reading "5 messages".
     - "5 messages" is semibold, in the link colour.
@@ -61,7 +62,7 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
 
 - [ ] `A2D8` Point at the Discussion row.
   - **Expected:**
-    - The row turns grey, as a note's row does.
+    - The row turns grey.
     - An open button shows at its right.
   - **Notes:**
 
@@ -86,45 +87,67 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
   - **Expected:** The side panel and the Discussion panel share the height again.
   - **Notes:**
 
-- [ ] `46CD` Select **Dark** in the account menu's **Appearance**.
-  - **Expected:**
-    - The Discussion panel's authors, times and words read clearly on the dark background.
-    - The bold and the bullet list read as they did in light.
-  - **Notes:**
-
-- [ ] `C8E1` Select **Light** in the account menu's **Appearance**.
-  - **Expected:** Fathom is light again.
-  - **Notes:**
-
 ### DISC-02: A Message Is Written and Posted
 
-**Account:** Engineering Director, `engineering.director@fathom.test`.
+**Account:** Product Manager, `product.manager@fathom.test`, the same as DISC-01. Step `5D2E` signs in as another account.
 
-**Preconditions:** Continues from DISC-01: the Discussion panel of `Offline Sync` open.
+**Preconditions:** DISC-01 done.
+
+- [ ] `5D2E` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.
+  - **Expected:** The top bar's right end reads "Engineering Director".
+  - **Notes:**
+
+- [ ] `7B9C` Select the **Features** page in the left-hand menu.
+  - **Expected:** The Features table shows.
+  - **Notes:**
+
+- [ ] `3E8F` Open the side panel of 'Offline Sync'.
+  - **Expected:** The Discussion row reads "5 messages".
+  - **Notes:**
+
+- [ ] `9A4D` Select the Discussion row.
+  - **Expected:** The Discussion panel opens under the side panel.
+  - **Notes:**
 
 - [ ] `3D90` Select **Add message**.
   - **Expected:**
     - An editor opens in the bottom of the panel, with **Editor** and **Markdown** above it, a toolbar, and **Cancel** and **Post** under it.
     - The cursor is in the editor.
-    - The messages still show above it.
+    - The messages still show above it, at least a few lines of them.
   - **Notes:**
 
 - [ ] `B714` Select **Post** with nothing typed.
-  - **Expected:** "Message needed" shows in red under the editor.
+  - **Expected:**
+    - "Message needed" shows in red under the editor.
+    - The editor is outlined in red.
   - **Notes:**
 
-- [ ] `6A25` Type `Approved the plan`, select the toolbar's bold button, then type ` for now`.
-  - **Expected:** The editor shows "Approved the plan **for now**", the last two words in bold.
+- [ ] `6A25` Select the toolbar's bold button.
+  - **Expected:** "Message needed" and the red outline are still there.
   - **Notes:**
 
-- [ ] `F042` Press Enter, select the toolbar's bullet list button, and type `week 2 works`.
+- [ ] `C61B` Type `Approved`.
+  - **Expected:**
+    - "Approved" shows in bold.
+    - "Message needed" and the red outline are gone.
+  - **Notes:**
+
+- [ ] `F042` Press Enter.
+  - **Expected:** The cursor moves to a new line.
+  - **Notes:**
+
+- [ ] `2F7A` Select the toolbar's bullet list button.
+  - **Expected:** A bullet shows on the new line.
+  - **Notes:**
+
+- [ ] `E5C3` Type `week 2 works`.
   - **Expected:** A bullet list with one item, "week 2 works", is under the first line.
   - **Notes:**
 
 - [ ] `28BF` Press Cmd+Enter on a Mac, or Ctrl+Enter elsewhere.
   - **Expected:**
     - The editor closes, and **Add message** is back, with focus on it.
-    - The new message is last in the list, from Engineering Director, with its bold words and bullet item as typed.
+    - The new message is last in the list, from Engineering Director, with its bold word and bullet item as typed.
   - **Notes:**
 
 - [ ] `D5A3` Press Enter.
@@ -137,11 +160,15 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
 
 ### DISC-03: Words Typed Aren't Lost Unasked
 
-**Account:** Engineering Director, `engineering.director@fathom.test`.
+**Account:** Engineering Director, `engineering.director@fathom.test`, the same as DISC-02.
 
 **Preconditions:** Continues from DISC-02.
 
-- [ ] `8A4E` Select **Add message**, then type `Still deciding`.
+- [ ] `8A4E` Select **Add message**.
+  - **Expected:** The editor opens, with the cursor in it.
+  - **Notes:**
+
+- [ ] `8D1F` Type `Still deciding`.
   - **Expected:** The editor holds "Still deciding".
   - **Notes:**
 
@@ -149,29 +176,37 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
   - **Expected:** Nothing happens; the editor still holds "Still deciding".
   - **Notes:**
 
-- [ ] `5F17` Select **×** at the top right of `Offline Sync`'s side panel.
+- [ ] `5F17` Select **×** at the top right of the side panel of 'Offline Sync'.
   - **Expected:** A dialog asks "Discard the message?", with **Keep writing** and **Discard**.
   - **Notes:**
 
 - [ ] `E8B0` Select **Keep writing**.
-  - **Expected:** The dialog closes, `Offline Sync`'s side panel stays, and the editor still holds "Still deciding".
+  - **Expected:** The dialog closes, the side panel of 'Offline Sync' stays, and the editor still holds "Still deciding".
   - **Notes:**
 
-- [ ] `74A1` Select **×** at the top right of the Discussion panel, then **Discard**.
+- [ ] `74A1` Select **×** at the top right of the Discussion panel.
+  - **Expected:** A dialog asks "Discard the message?".
+  - **Notes:**
+
+- [ ] `4B6E` Select **Discard**.
   - **Expected:** The Discussion panel closes, and focus is on the Discussion row's open button.
   - **Notes:**
 
 ### DISC-04: New Messages Show to Another Account
 
-**Account:** Product Manager, `product.manager@fathom.test`.
+**Account:** Engineering Director, `engineering.director@fathom.test`, the same as DISC-03. Step `0B3C` signs in as another account.
 
 **Preconditions:** DISC-02 done.
 
-- [ ] `0B3C` Sign in as the Product Manager, `product.manager@fathom.test`, and open the **Features** page.
+- [ ] `0B3C` Sign out, and sign in as the Product Manager, `product.manager@fathom.test`.
   - **Expected:** The top bar's right end reads "Product Manager".
   - **Notes:**
 
-- [ ] `9E58` Open the side panel of `Offline Sync`.
+- [ ] `A3C9` Select the **Features** page in the left-hand menu.
+  - **Expected:** The Features table shows.
+  - **Notes:**
+
+- [ ] `9E58` Open the side panel of 'Offline Sync'.
   - **Expected:** The Discussion row reads "6 messages", semibold in the link colour.
   - **Notes:**
 
@@ -181,19 +216,59 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
     - The Discussion row's "6 messages" turns plain.
   - **Notes:**
 
-### DISC-05: A Person's Discussion Needs Personal Details
+### DISC-05: An Edited and a Deleted Message Read Plainly
 
-**Account:** Workforce Administrator, then Feature Lead.
+**Account:** Product Manager, `product.manager@fathom.test`, the same as DISC-04.
+
+**Preconditions:** Continues from DISC-04.
+
+- [ ] `6E2D` Select the **Projects** page in the left-hand menu.
+  - **Expected:** The Projects table shows.
+  - **Notes:**
+
+- [ ] `F7B1` Open the side panel of 'Crane Control'.
+  - **Expected:** The Discussion row reads "3 messages".
+  - **Notes:**
+
+- [ ] `1C8A` Select the Discussion row.
+  - **Expected:**
+    - The last message reads "I'll set the milestone for mid-May."
+    - ", edited" follows its date and time, dimmed.
+  - **Notes:**
+
+- [ ] `B5D8` Select the **Customers** tab.
+  - **Expected:** The Customers table shows.
+  - **Notes:**
+
+- [ ] `6C1E` Open the side panel of 'Bluefin Harbour Authority'.
+  - **Expected:** The Discussion row reads "2 messages".
+  - **Notes:**
+
+- [ ] `D93A` Select the Discussion row.
+  - **Expected:**
+    - The message from Project Manager between "Their IT team tests on a copy for two weeks first." and "Noted in the plan; releases go out on Tuesdays." reads "Message deleted", dimmed and in italics, in place of its words.
+  - **Notes:**
+
+### DISC-06: A Person's Discussion Needs Personal Details
+
+**Account:** Product Manager, `product.manager@fathom.test`, the same as DISC-05. Steps `A9F3` and `F3C5` sign in as other accounts.
 
 **Preconditions:** None.
 
-- [ ] `A9F3` Sign in as the Workforce Administrator, `engineering.operations.manager@fathom.test`, and open the **People** page.
+- [ ] `A9F3` Sign out, and sign in as the Workforce Administrator, `engineering.operations.manager@fathom.test`.
   - **Expected:** The top bar's right end reads "Engineering Operations Manager".
   - **Notes:**
 
-- [ ] `3C70` Type `E10002` in the table's search, and open the side panel of the one person shown.
-  - **Expected:**
-    - The last row under **Details** is **Discussion**, with the Personal class mark before it, reading "2 messages".
+- [ ] `52B7` Select the **People** page in the left-hand menu.
+  - **Expected:** The People table shows.
+  - **Notes:**
+
+- [ ] `3C70` Type `E10002` in the table's search.
+  - **Expected:** One person shows.
+  - **Notes:**
+
+- [ ] `E4A6` Open the side panel of the person shown.
+  - **Expected:** The last row under **Details** is **Discussion**, with the Personal class mark before it, reading "2 messages".
   - **Notes:**
 
 - [ ] `D1E4` Point at the class mark before **Discussion**.
@@ -204,21 +279,45 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
   - **Expected:** The Discussion panel opens, with the Personal class mark before its title, and two messages.
   - **Notes:**
 
-- [ ] `F3C5` Sign in as the Feature Lead, `feature.lead@fathom.test`, open the **People** page, type `E10002` in the search, and open the side panel of the one person shown.
+- [ ] `F3C5` Sign out, and sign in as the Feature Lead, `feature.lead@fathom.test`.
+  - **Expected:** The top bar's right end reads "Feature Lead".
+  - **Notes:**
+
+- [ ] `0D7B` Select the **People** page in the left-hand menu.
+  - **Expected:** The People table shows.
+  - **Notes:**
+
+- [ ] `9F2C` Type `E10002` in the table's search.
+  - **Expected:** One person shows.
+  - **Notes:**
+
+- [ ] `7A3E` Open the side panel of the person shown.
   - **Expected:** The side panel has no **Discussion** row.
   - **Notes:**
 
-### DISC-06: A Discussion Reads on a Narrow Screen
+### DISC-07: A Discussion Reads on a Narrow Screen
 
-**Account:** Engineering Director, `engineering.director@fathom.test`.
+**Account:** Feature Lead, `feature.lead@fathom.test`, the same as DISC-06. Step `2A6F` signs in as another account.
 
 **Preconditions:** None.
 
-- [ ] `2A6F` Sign in as the Engineering Director, open the **Features** page, and narrow the window to about the width of a phone.
+- [ ] `2A6F` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.
+  - **Expected:** The top bar's right end reads "Engineering Director".
+  - **Notes:**
+
+- [ ] `C4E9` Select the **Features** page in the left-hand menu.
+  - **Expected:** The Features table shows.
+  - **Notes:**
+
+- [ ] `8E5B` Narrow the window to about the width of a phone.
   - **Expected:** The table fits the narrow window.
   - **Notes:**
 
-- [ ] `85CD` Open the side panel of `Offline Sync`, then select its Discussion row.
+- [ ] `85CD` Open the side panel of 'Offline Sync'.
+  - **Expected:** The side panel covers the screen.
+  - **Notes:**
+
+- [ ] `B07F` Select the Discussion row.
   - **Expected:**
     - The Discussion panel covers the screen, with **×** and no **Maximize**.
     - Each message's words wrap within the screen, with no sideways scrolling.
@@ -228,6 +327,10 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
   - **Expected:** The editor, its toolbar, **Cancel** and **Post** fit the screen's width.
   - **Notes:**
 
-- [ ] `7E12` Select **Cancel**, then **×** at the top right of the Discussion panel.
-  - **Expected:** `Offline Sync`'s side panel shows again.
+- [ ] `7E12` Select **Cancel**.
+  - **Expected:** The editor closes, with focus on **Add message**.
+  - **Notes:**
+
+- [ ] `5A8D` Select **×** at the top right of the Discussion panel.
+  - **Expected:** The side panel of 'Offline Sync' shows again.
   - **Notes:**

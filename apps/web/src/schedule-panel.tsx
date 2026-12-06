@@ -37,7 +37,7 @@ import {
   type ShowIn,
 } from "./release-tabs.ts";
 import { formatDay } from "./day-formats.ts";
-import { DiscussionRow } from "./discussion-opening.tsx";
+import { DiscussionRow } from "./discussion-row.tsx";
 import type { AnyRecordDraft } from "./record-drafts.ts";
 
 // What a schedule's details open to change it.

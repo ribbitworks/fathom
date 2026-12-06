@@ -6,7 +6,7 @@ import type { DiscussedKind } from "@fathom/shared";
 import { Button, Group, Stack, Text } from "@mantine/core";
 import { Fragment, type ReactNode } from "react";
 import { addedColumnsTitle } from "./added-columns.ts";
-import { DiscussionRow } from "./discussion-opening.tsx";
+import { DiscussionRow } from "./discussion-row.tsx";
 import type { FilesPlace } from "./files-field.tsx";
 import { focusSoon } from "./focus.ts";
 import { heldBack } from "./grid-drafts.ts";

@@ -218,11 +218,21 @@ export const messageWriting: WritingSetup = {
   grows: true,
 };
 
-// How many lines the Markdown shows at first: a note's as many as its editor, a message's about four.
+// How many lines the Markdown shows: a note's at first as many as its editor, a message's three
+// to six, as its editor shows, so the messages above it keep their room.
 const noteRows = 10;
-const messageRows = 4;
+const messageRows = { min: 3, max: 6 };
 
 type View = "note" | "editor" | "markdown";
+
+// The editor's own attributes, named for the place writing, and marked while what is written is
+// refused.
+const editorAttributes = (id: string, name: string, refused: boolean) => ({
+  id,
+  "aria-label": name,
+  role: "textbox",
+  ...(refused ? { "aria-invalid": "true" } : {}),
+});
 
 const allViews: { value: View; label: string }[] = [
   { value: "note", label: "Note" },
@@ -246,11 +256,14 @@ export function useNoteWriter({
   setup,
   onSubmit,
   onEmptyEscape,
+  refused = false,
 }: {
   // Where focus goes in the editor.
   id: string;
   note: string;
   setup: WritingSetup;
+  // Whether what is written was refused, outlining it in red.
+  refused?: boolean;
 } & WritingKeys) {
   // A note opens as it reads, with its links to follow, and an empty one ready to write.
   const [view, setView] = useState<View>(
@@ -266,11 +279,14 @@ export function useNoteWriter({
     extensions: noteExtensions,
     content: noteToDoc(note),
     immediatelyRender: true,
-    editorProps: {
-      attributes: { id, "aria-label": setup.name, role: "textbox" },
-    },
+    editorProps: { attributes: editorAttributes(id, setup.name, refused) },
     shouldRerenderOnTransaction: false,
   });
+  useEffect(() => {
+    editor.setOptions({
+      editorProps: { attributes: editorAttributes(id, setup.name, refused) },
+    });
+  }, [editor, id, setup.name, refused]);
   const current = (): string =>
     cleanNote(view === "editor" ? docToNote(editor.getJSON()) : markdown);
   // The note as it reads and the Markdown view both show the Markdown kept here.
@@ -349,7 +365,10 @@ export function useNoteWriter({
         {/* @mantine/tiptap's types load Tiptap's CommonJS declarations of the same editor. */}
         <RichTextEditor
           editor={editor as never}
-          className={setup.grows ? classes.growingEditor : classes.editor}
+          className={[
+            setup.grows ? classes.growingEditor : classes.editor,
+            refused ? classes.refused : "",
+          ].join(" ")}
         >
           {/* Stays in sight as a long note scrolls under it. */}
           <RichTextEditor.Toolbar sticky stickyOffset={0}>
@@ -388,14 +407,14 @@ export function useNoteWriter({
       </div>
       {view === "markdown" && (
         <Textarea
+          id={`${id}-markdown`}
           aria-label="Markdown"
           autosize
-          minRows={setup.grows ? messageRows : noteRows}
-          classNames={{
-            input: setup.grows
-              ? [classes.markdown, classes.growingMarkdown].join(" ")
-              : classes.markdown,
-          }}
+          {...(setup.grows
+            ? { minRows: messageRows.min, maxRows: messageRows.max }
+            : { minRows: noteRows })}
+          error={refused}
+          classNames={{ input: classes.markdown }}
           value={markdown}
           onChange={(event) => {
             setMarkdown(event.currentTarget.value);
@@ -406,6 +425,8 @@ export function useNoteWriter({
   );
   return {
     writer,
+    // Where focus goes to write: the Markdown when it shows, otherwise the editor.
+    focusId: view === "markdown" ? `${id}-markdown` : id,
     current,
     clear,
     changed,

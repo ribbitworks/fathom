@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/projects.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-06"
 ---
 
 # Fathom: Projects Page
@@ -45,7 +45,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
   - **The dialog:** Add milestone and a milestone's Edit… open one dialog: Name, Due and Customer delivery, then, under Columns, those added to Milestones, drawn as the dialog's own fields. Where they don't fit the window, they scroll and the buttons stay in view. Leaving it with anything changed asks first.
   - **Notes:** a Note column isn't in the dialog, since a note opens in a side panel. While a required one is empty, the dialog's main button is turned off, saying notes are added on the Milestones tab.
 - **A new milestone's project:** the Milestones table's empty row's Project picker offers New project, which fills the row with the project once added, as [Adding from a picker](../../standards/ui-conventions/entering-and-saving.md#choices) sets out. A saved milestone's project can't change.
-- **A project:** Name to Next delivery under Details, then Columns, the added ones, then Milestones and its scope history.
+- **A project:** Name to Next delivery, then Discussion, under Details, then Columns, the added ones, then Milestones and its scope history.
 - **A project's dates:** come from its milestones, so they have no pencil.
 - **Linked records:** customers and proposals open in their own tab's panel; features open on [Features](features.md).
 - **A customer:** Name, Description, Notes and Discussion under Details, then Projects, Proposals and Features under Commitments, drawn as a feature's details draw its customers and commitments: links one to a line, ID first, None when empty; then Columns, the added ones. Features shows only to those who see features. The owner chose this on 2026-11-24 over a customer-only layout with each project's next delivery and features nested under it, which an earlier mockup showed.
@@ -53,7 +53,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 - **Activities:** for those who see features, a project's Activities row lists them one to a line, folded past the first five, each opening on [Activities](activities.md), or None. An activity a draft adds to the project, or takes from it, carries that draft's mark, as the Draft view shows it, as a milestone does in Milestones.
   - **Show on Activities:** whenever the project has an activity, the row's name, Activities, is a link opening Activities filtered to the project, read as "Activities, show on Activities"; the project's ⋯ menu, on its row and in its details, offers Show on Activities too, whenever the link shows.
   - **Add activity:** under the list for those who edit features, opening New activity stacked under the project's details, on Projects, with the project set, as [Adding from a record's details](../../standards/ui-conventions/entering-and-saving.md#choices) sets out; once added, the details list it, and focus goes back to Add activity.
-- **A proposal:** Name to Features under Details, then Columns, the added ones.
+- **A proposal:** Name to Features, then Discussion, under Details, then Columns, the added ones.
 - **A proposal's Features:** in its details, Choose features and New feature sit under the list, in place of the row's pencil, as [Actions on a list in a panel](../../standards/ui-conventions/pages-and-panels.md#details-panels) sets out. Choose features opens the picker the pencil opened. New feature, shown only to a role that may add features, opens the New feature form stacked under the details; the feature is added as a draft and linked as a draft of the proposal that uses it, so the two are approved together. The proposal's Features cell offers New feature in its picker too.
   - **Show on Features:** whenever the proposal names a feature, the row's name, Features, is a link opening Features filtered to the proposal, read as "Features, show on Features", as the proposal's ⋯ menu's Show on Features does.
 

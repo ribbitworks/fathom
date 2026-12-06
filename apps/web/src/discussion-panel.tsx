@@ -7,10 +7,11 @@ import { type Message, messageProblem, type Tier } from "@fathom/shared";
 import { Alert, Button, Group, Loader, Stack, Text } from "@mantine/core";
 import {
   useInfiniteQuery,
+  useIsMutating,
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { describeProblem } from "./api.ts";
 import { formatMoment } from "./day-formats.ts";
 import { messageQuestion, useDiscardQuestion } from "./discard-question.tsx";
@@ -20,6 +21,7 @@ import {
   discussionQuery,
   markRead,
   messagesOf,
+  postingKey,
   postMessage,
   type Subject,
 } from "./discussions.ts";
@@ -65,19 +67,18 @@ function MessageItem({ message }: { message: Message }) {
 function MessageWriter({
   subject,
   onChanged,
-  onPosting,
   onPosted,
   onCancel,
 }: {
   subject: Subject;
   onChanged: (changed: boolean) => void;
-  onPosting: (posting: boolean) => void;
   onPosted: () => void;
   onCancel: () => void;
 }) {
   const queryClient = useQueryClient();
   const [problem, setProblem] = useState<string>();
   const post = useMutation({
+    mutationKey: postingKey,
     mutationFn: (body: string) => postMessage(subject, body),
     // The answer is the newest page, which the list starts again from, so no message is left out
     // between it and the older pages read before.
@@ -94,8 +95,10 @@ function MessageWriter({
     const body = current();
     const found = messageProblem(body);
     setProblem(found);
-    if (found !== undefined) return;
-    onPosting(true);
+    if (found !== undefined) {
+      focusSoon(focusId);
+      return;
+    }
     post.mutate(body, {
       onSuccess: onPosted,
       onError: (error) => {
@@ -106,18 +109,22 @@ function MessageWriter({
           ),
         );
       },
-      onSettled: () => {
-        onPosting(false);
-      },
     });
   };
-  const { writer, current, changed } = useNoteWriter({
+  const { writer, focusId, current, changed } = useNoteWriter({
     id: writerId,
     note: "",
     setup: messageWriting,
     onSubmit: send,
     onEmptyEscape: onCancel,
+    refused: problem !== undefined,
   });
+  // An empty message's refusal goes once words are typed; the server's stays until posted again.
+  const [wasChanged, setWasChanged] = useState(changed);
+  if (wasChanged !== changed) {
+    setWasChanged(changed);
+    if (changed && problem === messageProblem("")) setProblem(undefined);
+  }
   useEffect(() => {
     onChanged(changed);
   }, [changed, onChanged]);
@@ -137,7 +144,7 @@ function MessageWriter({
         </Text>
       )}
       <Group justify="flex-end" gap="xs">
-        <Button variant="default" onClick={onCancel}>
+        <Button variant="default" disabled={post.isPending} onClick={onCancel}>
           Cancel
         </Button>
         <Button loading={post.isPending} onClick={send}>
@@ -159,6 +166,16 @@ function useMarkingRead(subject: Subject, newest: readonly Message[]) {
   useEffect(() => {
     if (unread === undefined || marked.current === unread) return;
     marked.current = unread;
+    // The row turns plain at once, rather than once the counts are read again.
+    queryClient.setQueryData(countsQuery(subject.kind).queryKey, (held) =>
+      held === undefined
+        ? undefined
+        : {
+            counts: held.counts.map((counted) =>
+              counted.id === subject.id ? { ...counted, new: 0 } : counted,
+            ),
+          },
+    );
     markRead(subject, unread).then(
       () => queryClient.invalidateQueries(countsQuery(subject.kind)),
       // New counts are a guide, read again later, so a failure to mark them is left unsaid.
@@ -172,7 +189,6 @@ export function DiscussionPanel({
   dataClass,
   narrow,
   onChanged,
-  onPosting,
   onClose,
 }: {
   subject: Subject;
@@ -181,7 +197,6 @@ export function DiscussionPanel({
   narrow: boolean;
   // Whether a message is being written, with words in it.
   onChanged: (changed: boolean) => void;
-  onPosting: (posting: boolean) => void;
   onClose: () => void;
 }) {
   const discussion = useInfiniteQuery(discussionQuery(subject));
@@ -192,15 +207,20 @@ export function DiscussionPanel({
   const [changed, setChanged] = useState(false);
   const question = useDiscardQuestion();
   const list = useRef<HTMLDivElement>(null);
-  // Opens at the newest message, and moves to the newest posted, but stays put as earlier ones load.
+  // Opens at the newest message, and moves to the newest posted, or back to it as the editor opens
+  // and the list shrinks, but stays put as earlier ones load.
   useEffect(() => {
     if (newestId === undefined || list.current === null) return;
     list.current.scrollTop = list.current.scrollHeight;
-  }, [newestId]);
-  const noteChanged = (now: boolean) => {
-    setChanged(now);
-    onChanged(now);
-  };
+  }, [newestId, writing]);
+  const posting = useIsMutating({ mutationKey: postingKey }) > 0;
+  const noteChanged = useCallback(
+    (now: boolean) => {
+      setChanged(now);
+      onChanged(now);
+    },
+    [onChanged],
+  );
   const stopWriting = () => {
     setWriting(false);
     focusSoon(addMessageId);
@@ -222,8 +242,9 @@ export function DiscussionPanel({
       // Esc, pressed easily by mistake, closes only an empty editor, which the editor answers.
       close={{
         label: "Close Discussion",
+        // Does nothing while a message posts, so the panel stays open until it is posted.
         onClose: () => {
-          asked(onClose);
+          if (!posting) asked(onClose);
         },
         byEscape: !writing,
       }}
@@ -232,7 +253,6 @@ export function DiscussionPanel({
           <MessageWriter
             subject={subject}
             onChanged={noteChanged}
-            onPosting={onPosting}
             onPosted={stopWriting}
             onCancel={() => {
               asked(stopWriting);
