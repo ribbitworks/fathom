@@ -138,6 +138,34 @@ describe("a section's heading", () => {
     );
   });
 
+  it("goes back to the folds last kept when the server can't be reached to read them again", async () => {
+    // Given the server answering the first read, then nothing more
+    let reads = 0;
+    serverAnswers({
+      ...pageAnswers(followUps([])),
+      "GET /api/private-pages": () => Response.json(pages(2)),
+      [`GET ${settingsPath}`]: () => {
+        reads += 1;
+        return reads === 1
+          ? Response.json({ foldedSections: [] })
+          : new Response(null, { status: 503 });
+      },
+      [`PATCH ${settingsPath}`]: () => new Response(null, { status: 503 }),
+    });
+    renderApp("/help");
+    const plan = await heading("Plan");
+
+    // When a fold is refused
+    await userEvent.click(plan);
+
+    // Then the heading is open again, as last kept, though the folds can't be read again
+    await screen.findByText("Fathom could not keep the sidebar's folds.");
+    await waitFor(() => {
+      expect(reads).toBe(2);
+    });
+    expect(plan.getAttribute("aria-expanded")).toBe("true");
+  });
+
   it("sends quick changes one at a time, in order, each with every fold", async () => {
     // Given the server slow to answer the first change
     let answerFirst: () => void = () => undefined;
@@ -215,7 +243,7 @@ describe("a section's heading", () => {
     ).toBeNull();
   });
 
-  it("doesn't fold before the account's folds are read, so none is lost", async () => {
+  it("doesn't fold before the account's folds are read, so none is lost, saying so", async () => {
     const fetch = serverAnswers({
       ...pageAnswers(followUps([])),
       "GET /api/private-pages": () => Response.json(pages(2)),
@@ -228,6 +256,11 @@ describe("a section's heading", () => {
 
     expect(plan.getAttribute("aria-expanded")).toBe("true");
     expect(bodyOf(fetch, "PATCH", settingsPath)).toEqual([]);
+    expect(
+      await screen.findByText(
+        "Fathom could not read the sidebar's folds. Try again.",
+      ),
+    ).toBeDefined();
   });
 });
 

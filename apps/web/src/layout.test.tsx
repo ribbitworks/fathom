@@ -464,6 +464,34 @@ describe("switching role", () => {
     expect(history.location.pathname).toBe("/help/roles");
   });
 
+  it("keeps the account's folds through a change of role, reading them once", async () => {
+    let session = actingAs(teamMember);
+    const fetch = serverAnswers({
+      "GET /api/session": () => session(),
+      "GET /api/account-settings": () =>
+        Response.json({ foldedSections: ["help"] }),
+      "PUT /api/session/role": () => {
+        session = actingAs(keepers);
+        return new Response(null, { status: 204 });
+      },
+    });
+    renderApp("/");
+    await screen.findByText(overviewGreeting);
+    await userEvent.click(accountMenu());
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Fictional Keepers" }),
+    );
+    await within(sidebar()).findByRole("link", { name: "Accounts" });
+    expect(
+      within(sidebar())
+        .getByRole("button", { name: "Help" })
+        .getAttribute("aria-expanded"),
+    ).toBe("false");
+    expect(
+      fetch.mock.calls.filter(([url]) => url === "/api/account-settings"),
+    ).toHaveLength(1);
+  });
+
   it("sends nothing when the role acted as is chosen again", async () => {
     const fetch = serverAnswers({
       "GET /api/session": actingAs(teamMember),

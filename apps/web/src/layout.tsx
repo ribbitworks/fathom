@@ -4,6 +4,7 @@
 // bar with the user's account menu and its dialogs.
 
 import { AboutBox, build } from "./about.tsx";
+import { accountSettingsQuery } from "./account-settings.ts";
 import { AppMenu, MenuChoices } from "./app-menu.tsx";
 import {
   type AccountRole,
@@ -341,7 +342,11 @@ export function Layout({
       ) {
         await navigate({ to: "/" });
       }
-      await queryClient.resetQueries();
+      // The folds are the account's, whatever its role, so they stay as they are.
+      await queryClient.resetQueries({
+        predicate: ({ queryKey }) =>
+          queryKey[0] !== accountSettingsQuery.queryKey[0],
+      });
       await router.invalidate();
       setProblem(undefined);
     } catch {
