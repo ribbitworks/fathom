@@ -42,6 +42,15 @@ type RecordAddress =
     }
   | { to: "/accounts" | "/roles"; search: { open: string } };
 
+// The router's address of a link to a record by its key, which opens the page that shows it.
+export const goLink = (key: RecordKeyOf) =>
+  isCodedKey(key)
+    ? ({ to: "/go/$key", params: { key: recordKey(key) } } as const)
+    : ({
+        to: "/go/$kind/$keyNumber",
+        params: { kind: key.kind, keyNumber: String(key.keyNumber) },
+      } as const);
+
 // A private page's address, or the page's with a row's details open.
 export const privatePagePath = ({ kind, id, pageId }: FoundPrivateRecord) =>
   kind === "page"

@@ -4,6 +4,7 @@
 // cell that edits its address and the text to show.
 
 import {
+  fathomLinkKey,
   keptAddress,
   type Link,
   linkLabel,
@@ -13,12 +14,15 @@ import {
   webAddress,
 } from "@fathom/shared";
 import { Button, Group, Menu, Popover, Stack, Text } from "@mantine/core";
+import { Link as PageLink } from "@tanstack/react-router";
 import { type KeyboardEvent, type MouseEvent, useState } from "react";
 import { type Finish, useTypedBeforeFocus } from "./choice-picker.tsx";
 import { composingWord } from "./composing.ts";
 import { CountedInput } from "./counted-input.tsx";
 import { caretToEnd, focusAsDrawn } from "./editor-focus.ts";
 import { cellClasses } from "./page-styles.ts";
+import { RecordKeyName } from "./record-key-name.tsx";
+import { goLink } from "./record-links.ts";
 
 // Clicking a link in a cell leaves focus on the cell, so the keys that move around the table still
 // work.
@@ -29,14 +33,29 @@ const focusCell = (event: MouseEvent<HTMLElement>) => {
 // The address is checked again here, so a link that reached the browser some other way can never
 // run anything. Opening without the referrer keeps the page address, which holds the table's search
 // and filters, from reaching the linked site. Outside a table, as in a person's details, it is an
-// ordinary link, reached with Tab.
+// ordinary link, reached with Tab. A link to a record opens it in the same tab, shown as the record
+// unless the link has text of its own, as in a note.
 export function LinkCell({
   link,
   inTable = true,
 }: {
   link: Link;
-  inTable?: boolean;
+  inTable?: boolean | undefined;
 }) {
+  const reached = {
+    className: cellClasses.cellLink,
+    ...(inTable ? { tabIndex: -1, onClick: focusCell } : {}),
+  };
+  const record = fathomLinkKey(link.address, window.location.origin);
+  if (record !== undefined) {
+    return link.text === "" ? (
+      <RecordKeyName record={record} link={reached} />
+    ) : (
+      <PageLink {...goLink(record)} {...reached}>
+        {link.text}
+      </PageLink>
+    );
+  }
   const href = webAddress(link.address);
   const label = linkLabel(link);
   if (href === null) return <span title={link.address}>{label}</span>;
@@ -47,8 +66,7 @@ export function LinkCell({
       rel="noopener noreferrer"
       title={href}
       // Tab moves between cells; the row's menu opens the link from the keyboard.
-      {...(inTable ? { tabIndex: -1, onClick: focusCell } : {})}
-      className={cellClasses.cellLink}
+      {...reached}
     >
       {label}
     </a>

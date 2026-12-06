@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for Help in Fathom, with the server simulated: every user reaches the index from the
-// sidebar; a page shows its title, its headings as anchors and its diagrams; links between pages
+// sidebar; a page shows its title, its headings as anchors, its diagrams and its keys as typed; links between pages
 // stay in Fathom, at the heading named; and an address naming no page says there's no such page.
 
 import { screen, within } from "@testing-library/react";
@@ -49,6 +49,19 @@ describe("Help", () => {
     expect(screen.getByRole("heading", { name: "Group the Table" }).id).toBe(
       "group-the-table",
     );
+  });
+
+  it("shows its example keys as typed, without asking what they name", async () => {
+    const fetch = serverAnswers({
+      "GET /api/session": () => Response.json(fictionalUser),
+    });
+    renderApp("/help/releases");
+    await screen.findByRole("heading", { name: "Releases", level: 1 });
+    expect(screen.getByText("#RELEASE-3").tagName).toBe("STRONG");
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(
+      fetch.mock.calls.filter(([url]) => url === "/api/records/named"),
+    ).toEqual([]);
   });
 
   it("draws a page's diagram, named by its title", async () => {
