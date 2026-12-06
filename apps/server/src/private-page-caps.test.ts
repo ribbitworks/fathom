@@ -140,10 +140,13 @@ describe("a page's columns", () => {
   });
 
   it("refuses undoing a column's removal once another took its place", async () => {
-    // Given a page at the cap, whose last column was removed and another added
+    // Given a page at the cap, one of whose columns was removed and another added; not its first,
+    // whose removal is refused, wherever the order puts it
     const as = await maker();
     const page = await storedWith(as.id, as, privatePageCaps.columns);
-    const removed = String(page.columns.at(-1)?.id);
+    const removed = String(
+      page.columns.find(({ id }) => id !== page.firstFieldId)?.id,
+    );
     const { changeSetId } = await sent<SavedPage>(
       as,
       "DELETE",
