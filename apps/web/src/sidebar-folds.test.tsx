@@ -3,7 +3,7 @@
 // Tests for the sidebar's folds, kept for the account, and for Mine's first pages and Show all,
 // with the server's responses simulated.
 
-import type { SidebarSection } from "@fathom/shared";
+import type { AccountSettings, SidebarSection } from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -22,10 +22,30 @@ afterEach(() => {
 
 const settingsPath = "/api/account-settings";
 
-const keptFolds =
-  (foldedSections: SidebarSection[] = []) =>
-  () =>
-    Response.json({ foldedSections });
+// The last page kept for the page most tests open, so opening it sends nothing.
+const opened: AccountSettings["lastPages"] = { help: "/help" };
+
+const settings = (
+  foldedSections: SidebarSection[] = [],
+  lastPages = opened,
+): AccountSettings => ({ foldedSections, lastPages });
+
+// The server keeping each change as it does: the folds sent replace those kept, and the last pages
+// sent are added to them.
+function keptByServer(start: AccountSettings) {
+  let kept = start;
+  return {
+    read: () => Response.json(kept),
+    change: (init?: RequestInit) => {
+      const sent = JSON.parse(init?.body as string) as Partial<AccountSettings>;
+      kept = {
+        foldedSections: sent.foldedSections ?? kept.foldedSections,
+        lastPages: { ...kept.lastPages, ...sent.lastPages },
+      };
+      return Response.json(kept);
+    },
+  };
+}
 
 // Fictional pages under Mine, the first of them the one pageAnswers opens.
 const pages = (count: number) =>
@@ -40,18 +60,21 @@ const pages = (count: number) =>
 
 function answers({
   folded = [],
+  last = opened,
   listed = pages(2),
-  change = keptFolds(["plan"]),
+  change,
 }: {
   folded?: SidebarSection[];
+  last?: AccountSettings["lastPages"];
   listed?: ReturnType<typeof pages>;
-  change?: () => Response | Promise<Response>;
+  change?: (init?: RequestInit) => Response | Promise<Response>;
 } = {}) {
+  const server = keptByServer(settings(folded, last));
   return serverAnswers({
     ...pageAnswers(followUps([])),
     "GET /api/private-pages": () => Response.json(listed),
-    [`GET ${settingsPath}`]: keptFolds(folded),
-    [`PATCH ${settingsPath}`]: change,
+    [`GET ${settingsPath}`]: server.read,
+    [`PATCH ${settingsPath}`]: change ?? server.change,
   });
 }
 
@@ -87,7 +110,7 @@ describe("a section's heading", () => {
   });
 
   it("opens a folded section again", async () => {
-    answers({ folded: ["plan"], change: keptFolds() });
+    answers({ folded: ["plan"] });
     renderApp("/help");
     const plan = await heading("Plan");
     await waitFor(() => {
@@ -100,7 +123,7 @@ describe("a section's heading", () => {
   });
 
   it("starts folded where the account folded it", async () => {
-    answers({ folded: ["help"] });
+    answers({ folded: ["help"], last: {} });
     renderApp("/");
     await waitFor(async () => {
       expect((await heading("Help")).getAttribute("aria-expanded")).toBe(
@@ -121,6 +144,147 @@ describe("a section's heading", () => {
     });
     expect(link("Projects")?.getAttribute("aria-current")).toBe("page");
     expect(link("Features")).toBeNull();
+  });
+
+  it("keeps the last page opened shown under it, unmarked, until another of its pages is opened", async () => {
+    // Given Plan folded with Projects open
+    const fetch = answers({
+      folded: ["plan"],
+      last: { ...opened, plan: "/projects" },
+    });
+    const history = renderApp("/projects");
+    await waitFor(async () => {
+      expect((await heading("Plan")).getAttribute("aria-expanded")).toBe(
+        "false",
+      );
+    });
+
+    // When a page in another section is opened
+    await userEvent.click(
+      await screen.findByRole("link", { name: "Help pages" }),
+    );
+
+    // Then Projects stays under Plan, no longer marked as the current page
+    await waitFor(() => {
+      expect(link("Help pages")?.getAttribute("aria-current")).toBe("page");
+    });
+    expect(link("Projects")?.getAttribute("aria-current")).toBeNull();
+    expect(link("Features")).toBeNull();
+
+    // And when another of Plan's pages is opened, it takes Projects' place, kept for the account
+    history.push("/features");
+    await waitFor(() => {
+      expect(link("Projects")).toBeNull();
+    });
+    expect(link("Features")?.getAttribute("aria-current")).toBe("page");
+    await waitFor(() => {
+      expect(bodyOf(fetch, "PATCH", settingsPath)).toEqual([
+        { lastPages: { plan: "/features" } },
+      ]);
+    });
+  });
+
+  it("starts with the account's last page under a folded heading", async () => {
+    answers({ folded: ["plan"], last: { ...opened, plan: "/features" } });
+    renderApp("/help");
+    await waitFor(() => {
+      expect(link("Features")).not.toBeNull();
+    });
+    expect(link("Features")?.getAttribute("aria-current")).toBeNull();
+    expect(link("Projects")).toBeNull();
+  });
+
+  it("says nothing when the server refuses a last page, and doesn't send it again", async () => {
+    // Given the server refusing every change
+    const fetch = answers({
+      last: {},
+      change: () => new Response(null, { status: 500 }),
+    });
+
+    // When a page is opened
+    renderApp("/help");
+
+    // Then its last page is sent once, refused, read again, and nothing is said
+    await waitFor(() => {
+      expect(
+        fetch.mock.calls.filter(([url]) => url === settingsPath),
+      ).toHaveLength(3);
+    });
+    expect(bodyOf(fetch, "PATCH", settingsPath)).toEqual([
+      { lastPages: { help: "/help" } },
+    ]);
+    expect(link("Help pages")?.getAttribute("aria-current")).toBe("page");
+    expect(
+      screen.queryByText("Fathom could not keep the sidebar's folds."),
+    ).toBeNull();
+  });
+
+  it("keeps a page opened before the folds were read once they are", async () => {
+    // Given the folds unread at first
+    let reads = 0;
+    const server = keptByServer(settings());
+    const fetch = serverAnswers({
+      ...pageAnswers(followUps([])),
+      "GET /api/private-pages": () => Response.json(pages(2)),
+      [`GET ${settingsPath}`]: () => {
+        reads += 1;
+        return reads === 1
+          ? new Response(null, { status: 500 })
+          : server.read();
+      },
+      [`PATCH ${settingsPath}`]: server.change,
+    });
+    renderApp("/projects");
+
+    // When they are read again
+    await userEvent.click(await heading("Plan"));
+
+    // Then the page opened is kept
+    await waitFor(() => {
+      expect(bodyOf(fetch, "PATCH", settingsPath)).toContainEqual({
+        lastPages: { plan: "/projects" },
+      });
+    });
+  });
+
+  it("sends a page opened after a fold still on its way", async () => {
+    // Given the server slow to keep a fold
+    let answerFirst: () => void = () => undefined;
+    const server = keptByServer(settings());
+    let sent = 0;
+    const fetch = answers({
+      change: (init) => {
+        sent += 1;
+        const answer = server.change(init);
+        return sent === 1
+          ? new Promise<Response>((resolve) => {
+              answerFirst = () => {
+                resolve(answer);
+              };
+            })
+          : answer;
+      },
+    });
+    const history = renderApp("/help");
+    const plan = await heading("Plan");
+
+    // When Plan is folded, and Features opened before the fold is kept
+    await userEvent.click(plan);
+    history.push("/features");
+    await waitFor(() => {
+      expect(link("Features")?.getAttribute("aria-current")).toBe("page");
+    });
+    answerFirst();
+
+    // Then both are kept, in order, and Plan stays folded with Features under it
+    await waitFor(() => {
+      expect(bodyOf(fetch, "PATCH", settingsPath)).toEqual([
+        { foldedSections: ["plan"] },
+        { lastPages: { plan: "/features" } },
+      ]);
+    });
+    expect(plan.getAttribute("aria-expanded")).toBe("false");
+    expect(link("Projects")).toBeNull();
   });
 
   it("goes back to the folds kept when the server refuses a change, saying so", async () => {
@@ -147,7 +311,7 @@ describe("a section's heading", () => {
       [`GET ${settingsPath}`]: () => {
         reads += 1;
         return reads === 1
-          ? Response.json({ foldedSections: [] })
+          ? Response.json(settings())
           : new Response(null, { status: 503 });
       },
       [`PATCH ${settingsPath}`]: () => new Response(null, { status: 503 }),
@@ -171,19 +335,17 @@ describe("a section's heading", () => {
     let answerFirst: () => void = () => undefined;
     const first = new Promise<Response>((resolve) => {
       answerFirst = () => {
-        resolve(Response.json({ foldedSections: ["plan"] }));
+        resolve(Response.json(settings(["plan"])));
       };
     });
     let sent = 0;
     const fetch = answers({
       change: () => {
         sent += 1;
-        return sent === 1
-          ? first
-          : Response.json({ foldedSections: ["plan", "help"] });
+        return sent === 1 ? first : Response.json(settings(["plan", "help"]));
       },
     });
-    renderApp("/projects");
+    renderApp("/help");
     const plan = await heading("Plan");
     const help = await heading("Help");
 
@@ -216,9 +378,7 @@ describe("a section's heading", () => {
     answers({
       change: () => {
         sent += 1;
-        return sent === 1
-          ? first
-          : Response.json({ foldedSections: ["plan", "help"] });
+        return sent === 1 ? first : Response.json(settings(["plan", "help"]));
       },
     });
     renderApp("/help");
@@ -265,17 +425,26 @@ describe("a section's heading", () => {
 });
 
 describe("the collapsed rail", () => {
-  it("shows every section whole, whatever is folded", async () => {
+  it("follows the folds, keeping the current page under a folded heading", async () => {
+    // Given Plan, Mine and Help folded, with Help's page open, in the rail
     localStorage.setItem("fathom-sidebar-collapsed", "true");
-    answers({ folded: ["plan", "mine"] });
+    answers({ folded: ["plan", "mine", "help"] });
     renderApp("/help");
     const sidebar = await findSidebar();
+
+    // Then the folded sections show nothing but the current page, as the open sidebar does
     expect(
-      await within(sidebar).findByRole("link", { name: "Projects" }),
+      await within(sidebar).findByRole("link", { name: "Help pages" }),
     ).toBeDefined();
+    await waitFor(() => {
+      expect(
+        within(sidebar).queryByRole("link", { name: "Projects" }),
+      ).toBeNull();
+    });
     expect(
-      await within(sidebar).findByRole("link", { name: "Fictional page 2" }),
-    ).toBeDefined();
+      within(sidebar).queryByRole("link", { name: "Fictional page 2" }),
+    ).toBeNull();
+    expect(within(sidebar).getByRole("link", { name: "Drafts" })).toBeDefined();
     expect(within(sidebar).queryByRole("button", { name: "Plan" })).toBeNull();
   });
 });
@@ -339,6 +508,20 @@ describe("Mine's pages", () => {
     expect(link("Fictional page 9")).toBeNull();
   });
 
+  it("keeps a last page past the first 8 shown alone while folded", async () => {
+    const listed = pages(10);
+    answers({
+      listed,
+      folded: ["mine"],
+      last: { ...opened, mine: String(listed[9]?.id) },
+    });
+    renderApp("/help");
+    await waitFor(() => {
+      expect(link("Fictional page 10")).not.toBeNull();
+    });
+    expect(link("Fictional page 1")).toBeNull();
+  });
+
   it("hides Show all and New page while folded", async () => {
     answers({ listed: pages(10), folded: ["mine"] });
     renderApp("/help");
@@ -359,7 +542,7 @@ describe("Mine's pages", () => {
 
   it("shows the first 8 in the rail, then a ⋯ named Show all", async () => {
     localStorage.setItem("fathom-sidebar-collapsed", "true");
-    answers({ listed: pages(10), folded: ["mine"] });
+    answers({ listed: pages(10) });
     renderApp("/help");
     const sidebar = await findSidebar();
     const more = await within(sidebar).findByRole("button", {

@@ -52,6 +52,11 @@ export const accountSettings = fathomSchema.table("account_settings", {
     .array()
     .notNull()
     .default(sql`'{}'::text[]`),
+  // The last page opened in each section, by its section's and entry's keys, checked by the server.
+  lastPages: jsonb("last_pages")
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default({}),
 });
 
 // Signed-in sessions. Each records the address and browser it was signed in from, for

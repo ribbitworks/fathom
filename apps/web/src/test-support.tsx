@@ -38,14 +38,17 @@ import { theme } from "./theme.ts";
 
 type Answer = Response | Promise<Response>;
 
-// Simulates the server: each request is answered by the first matching answer, and recorded.
-export function serverAnswers(answers: Record<string, () => Answer>) {
+// Simulates the server: each request is answered by the first matching answer, given the request,
+// and recorded.
+export function serverAnswers(
+  answers: Record<string, (init?: RequestInit) => Answer>,
+) {
   const byRequest = new Map(Object.entries(answers));
   const fetch = vi.fn((url: string, init?: RequestInit) => {
     const key = `${init?.method ?? "GET"} ${url}`;
     const answer = byRequest.get(key);
     if (answer === undefined) throw new Error(`No answer for ${key}`);
-    return Promise.resolve(answer());
+    return Promise.resolve(answer(init));
   });
   vi.stubGlobal("fetch", fetch);
   return fetch;

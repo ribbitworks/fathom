@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-06"
 ---
 
 # Fathom: Visual Design
@@ -30,6 +30,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
 ## Layout
 
 - **Frame:** A deep-water sidebar on the left, the same in light and dark mode, groups pages into sections. It shows only the pages the user's role allows.
+  - **The current page:** Marked as a selected row is, a thin bar at its left edge on the sidebar's hover fill, as [The Sidebar](../standards/ui-conventions/pages-and-panels.md#the-sidebar) sets out.
   - **Folds:** Each section's heading folds its pages, kept for the account, as [The Sidebar](../standards/ui-conventions/pages-and-panels.md#the-sidebar) sets out.
   - **First page:** Fathom opens on the Overview for every role.
   - **Overview:** A greeting by the time of day and full name, with the role acted as under it, small and dimmed. Then, in one bordered section, every job the role's permissions allow, from every starting role's Help page, under its area's name, in the sidebar's order: Plan, People, Capacity, Administration, Drafts and History, with no heading over them. Each job, small, is a row of a chevron button and its name, the page and part where it's done, the part dimmed after ›, and its Help link at the right, dimmed. On a narrow screen the page and part go under the name. A job opens to its tasks, laid out the same and indented under its name. No numbers. A role allowed none reads No jobs, dimmed.
@@ -38,7 +39,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   - **Account menu:** The email address, then the role acted as, then Change name…, Change password…, Appearance (System, Light, Dark), and Sign out.
   - **Several roles:** A Role group ticks the role acted as. Choosing another switches at once, without signing in again; a page the new role doesn't allow gives way to the first one it does.
   - **Mine:** After People, for a role that makes private pages: the user's own pages, each after the private ring, the first 8 then Show all (n), then New page, as [Mine](pages/mine.md#the-sidebar) sets out.
-- **Collapsed sidebar:** A rail of icons, each naming its page on hover or focus. A private page shows its first character after its ring in place of an icon. Each item keeps its height, and a section's heading becomes a thin line of the same height, so nothing moves. It ignores the folds; Mine still shows its first 8, then a ⋯. The choice is remembered.
+- **Collapsed sidebar:** A rail of icons, each naming its page on hover or focus. A private page shows its first character after its ring in place of an icon. Each item keeps its height, and a section's heading becomes a thin line of the same height, so nothing moves. It follows the folds, as the open sidebar does; an open Mine shows its first 8, then a ⋯. The choice is remembered.
 - **Narrow screens:** The sidebar opens from a menu button, and closes when the user moves to another page.
 - **Pages:** Each starts with its heading, as [The Page Heading](../standards/ui-conventions/pages-and-panels.md#the-page-heading) sets out. The main action is at the right, after the Export icon where the table exports, as [Exporting](../standards/ui-conventions/tables.md#exporting) sets out. Content sits in bordered panels on a canvas a shade darker than them.
 - **Help pages:** Help pages opens Help's index, `docs/help/index.md`. Each Help page has its own address, open to every role, as [Help](../standards/ui-conventions/pages-and-panels.md#help) sets out.

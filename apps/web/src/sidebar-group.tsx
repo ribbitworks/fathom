@@ -5,8 +5,15 @@
 
 import type { SidebarSection } from "@fathom/shared";
 import { Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
-import { Fragment, type ReactElement, type ReactNode } from "react";
+import {
+  Fragment,
+  type ReactElement,
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+} from "react";
 import { useFolds } from "./account-settings.ts";
+import { foldedShown } from "./folds.ts";
 import { Icon } from "./icons.tsx";
 import classes from "./layout.module.css";
 
@@ -35,6 +42,13 @@ export function RailTip({
   );
 }
 
+// A sidebar link's look, marked as a selected row is while it is the current page.
+export const sidebarLinkProps = (nested: boolean) => ({
+  className: classes.link,
+  activeOptions: currentWhen(nested),
+  activeProps: { className: classes.current },
+});
+
 // When an item's link marks it as the current page, which a folded section keeps shown: any
 // address below a nested page, and the page's own otherwise, whatever its search holds, such as a
 // record's details or a grouping. Its links' activeOptions and the fold's useMatchRoute share it.
@@ -44,8 +58,8 @@ export const currentWhen = (nested: boolean) => ({
   includeSearch: false,
 });
 
-// One of a section's items, and whether it is the current page, which shows even while the
-// section is folded.
+// One of a section's items, by the key kept for it as the section's last page, and whether it is
+// the current page.
 export interface SidebarEntry {
   key: string;
   current: boolean;
@@ -53,8 +67,9 @@ export interface SidebarEntry {
 }
 
 // A section's items under its heading, which folds them for the account. Folded, only the current
-// page shows; what comes after the items, such as New page, goes too. The rail has no words to fold
-// by, so it ignores the folds.
+// page shows, or else the last page opened in the section, unmarked; what comes after the items,
+// such as New page, goes too. The rail follows the folds, though its heading, a line, can't fold
+// them.
 export function SidebarGroup({
   section,
   label,
@@ -68,11 +83,19 @@ export function SidebarGroup({
   entries: readonly SidebarEntry[];
   after?: ReactNode;
 }) {
-  const { folded, flip } = useFolds();
-  const isFolded = !rail && folded(section);
+  const { read, folded, lastPage, flip, keepLast } = useFolds();
+  const isFolded = folded(section);
+  const currentKey = entries.find(({ current }) => current)?.key;
+  const keep = useEffectEvent((page: string) => {
+    keepLast(section, page);
+  });
+  // Once the folds are read, so a page opened before then is kept too.
+  useEffect(() => {
+    if (currentKey !== undefined) keep(currentKey);
+  }, [read, currentKey]);
   const headingId = `${sidebarId}-${label}`;
   const itemsId = `${headingId}-items`;
-  const shown = isFolded ? entries.filter(({ current }) => current) : entries;
+  const shown = isFolded ? foldedShown(entries, lastPage(section)) : entries;
   return (
     <Stack
       gap={2}

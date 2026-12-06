@@ -70,6 +70,7 @@ import {
   RailTip,
   SidebarGroup,
   sidebarId,
+  sidebarLinkProps,
 } from "./sidebar-group.tsx";
 import {
   type SignedInUser,
@@ -226,7 +227,7 @@ function Sidebar({ access, rail }: { access: ClassAccess; rail: boolean }) {
             label={section.label}
             rail={rail}
             entries={items.map((item) => ({
-              key: item.label,
+              key: item.to ?? item.label,
               current: isCurrent(item),
               node:
                 item.box === "about" ? (
@@ -236,8 +237,7 @@ function Sidebar({ access, rail }: { access: ClassAccess; rail: boolean }) {
                     <Link
                       to={item.to}
                       state={(previous) => ({ ...previous, ...menuChoice })}
-                      className={classes.link}
-                      activeOptions={currentWhen(item.nested === true)}
+                      {...sidebarLinkProps(item.nested === true)}
                     >
                       <ItemContent item={item} rail={rail} />
                     </Link>

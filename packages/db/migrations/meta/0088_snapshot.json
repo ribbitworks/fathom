@@ -1,5 +1,5 @@
 {
-  "id": "722a7215-d1d3-4fb2-992e-61f24fd13270",
+  "id": "124c2903-7dd0-4c1d-80f2-0b47959ae329",
   "prevId": "45aae59e-45a3-472e-9a4a-5221e72fb687",
   "version": "7",
   "dialect": "postgresql",
@@ -137,6 +137,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'{}'::text[]"
+        },
+        "last_pages": {
+          "name": "last_pages",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'{}'::jsonb"
         }
       },
       "indexes": {},

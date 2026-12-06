@@ -7,7 +7,7 @@ This page lists every page of Fathom. It says what each is for, where it is, and
 ## What to Know First
 
 - **Sections:** the left-hand menu groups the pages into sections: **Plan**, **People**, **Mine**, **Administration**, **History** and **Help**.
-  - **Folding:** select a section's name to fold its pages away, and again to open them. Fathom keeps your folds for your account, on any browser. The page you're on still shows under a folded section.
+  - **Folding:** select a section's name to fold its pages away, and again to open them. Fathom keeps your folds for your account, on any browser. The page you're on still shows under a folded section, and the last one you opened there stays until you open another of its pages. The collapsed menu shows the same folds.
 - **Permissions:** a role is a set of permissions. Each one is a box in the grid on the [Roles](roles.md) page.
   - **View Plan**, for example, is the **View** box in the **Plan** row.
   - **Edit** brings **View** with it, so a role that edits an area sees it too.

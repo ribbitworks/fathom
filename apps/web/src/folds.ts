@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A long list that shows its first few, then a control for the rest: which items it shows, and the
-// control's words.
+// control's words; and what a folded section of the sidebar shows.
 
 // The control's words, counting every item, as each long list's control reads.
 export const showAllWords = (open: boolean, count: number): string =>
@@ -23,4 +23,15 @@ export function firstFewShown<Item>(
         : [...items.slice(0, first), ...items.slice(first).filter(kept)],
     folds,
   };
+}
+
+// What a folded section of the sidebar shows: its current page, or else the last page opened in it.
+export function foldedShown<Entry extends { key: string; current: boolean }>(
+  entries: readonly Entry[],
+  last: string | undefined,
+): readonly Entry[] {
+  const current = entries.filter((entry) => entry.current);
+  return current.length > 0
+    ? current
+    : entries.filter((entry) => entry.key === last);
 }
