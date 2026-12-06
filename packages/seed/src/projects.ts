@@ -339,8 +339,8 @@ interface KeyedRecord {
   id: string;
 }
 
-// Lines that end customers' notes, naming records by their keys, each added only once every record
-// it names is there, so a reader sees keys shown as the records, or as their kinds alone.
+// Lines in customers' notes naming records by their keys, each added only once every record it names
+// is there, so a reader sees keys shown as the records, or as their kinds alone.
 const keyedLines = (
   hireIds: readonly string[],
 ): Partial<
@@ -368,6 +368,16 @@ const keyedLines = (
       line: ([hire]) => `Their rollout waits on ${String(hire)}.`,
     },
   };
+};
+
+// A note with a line after its first paragraph, so its details show the line before Show more.
+const secondIn = (note: string | undefined, line: string): string => {
+  const [first, ...rest] = [note]
+    .filter((part) => part !== undefined)
+    .flatMap((part) => part.split("\n\n"));
+  return [first, line, ...rest]
+    .filter((part) => part !== undefined)
+    .join("\n\n");
 };
 
 // The key of each record named, as Fathom shows it, or nothing when any of them isn't there.
@@ -444,9 +454,7 @@ export async function seedProjects(
         note:
           keys === undefined || lines === undefined
             ? (note ?? null)
-            : [note, lines.line(keys)]
-                .filter((part) => part !== undefined)
-                .join("\n\n"),
+            : secondIn(note, lines.line(keys)),
       };
       await transaction.insert(customers).values({ id, ...fields });
       made.push(...recorded("customer", id, "created", filledIn(fields)));
