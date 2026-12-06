@@ -51,6 +51,7 @@ import { releaseRoutes } from "./routes/releases.ts";
 import { undoRoutes } from "./routes/undo.ts";
 import { privatePageRoutes } from "./routes/private-pages.ts";
 import { viewRoutes } from "./routes/views.ts";
+import { accountSettingsRoutes } from "./routes/account-settings.ts";
 import { unpublishedRoutes } from "./routes/unpublished.ts";
 import { pageFallback, webRoutes } from "./routes/web.ts";
 
@@ -227,6 +228,7 @@ export async function buildApp(options: AppOptions) {
   await app.register(draftRoutes(options.data.drafts));
   await app.register(peopleRoutes(options.data.people));
   await app.register(viewRoutes(options.data.views));
+  await app.register(accountSettingsRoutes(options.data.accountSettings));
   await app.register(privatePageRoutes(options.data.privatePages));
   await app.register(fileRoutes(options.data.files));
   await app.register(discussionRoutes(options.data.discussions));

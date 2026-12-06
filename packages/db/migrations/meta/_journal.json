@@ -617,6 +617,13 @@
       "when": 1796531806546,
       "tag": "0087_more_linked_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 88,
+      "version": "7",
+      "when": 1796569742102,
+      "tag": "0088_account_settings",
+      "breakpoints": true
     }
   ]
 }

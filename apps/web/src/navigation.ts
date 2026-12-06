@@ -7,6 +7,7 @@ import {
   type GuardedPage,
   opensWith,
   pageNeeds,
+  type SidebarSection,
 } from "@fathom/shared";
 import { shownHelpPage } from "./help-pages.ts";
 import type { IconName } from "./icons.tsx";
@@ -45,8 +46,13 @@ export type Item = {
   detailOf?: (below: string) => string | undefined;
 } & ({ to: Page; box?: undefined } | { box: "about"; to?: undefined });
 
-export const sections: { label: string; items: Item[] }[] = [
+export const sections: {
+  key: SidebarSection;
+  label: string;
+  items: Item[];
+}[] = [
   {
+    key: "plan",
     label: "Plan",
     items: [
       {
@@ -82,6 +88,7 @@ export const sections: { label: string; items: Item[] }[] = [
     ],
   },
   {
+    key: "people",
     label: "People",
     items: [
       {
@@ -105,6 +112,7 @@ export const sections: { label: string; items: Item[] }[] = [
     ],
   },
   {
+    key: "administration",
     label: "Administration",
     items: [
       {
@@ -147,6 +155,7 @@ export const sections: { label: string; items: Item[] }[] = [
     ],
   },
   {
+    key: "history",
     label: "History",
     items: [
       {
@@ -170,6 +179,7 @@ export const sections: { label: string; items: Item[] }[] = [
     ],
   },
   {
+    key: "help",
     label: "Help",
     items: [
       {

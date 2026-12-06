@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Mine, in the sidebar after People: the signed-in person's own pages, each after the private
-// ring, in their order, then New page.
+// ring, in their order, the first few then Show all, then New page.
 
 import {
   type ListedPrivatePage,
@@ -15,7 +15,9 @@ import {
 import { Text, UnstyledButton, VisuallyHidden } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useMatchRoute } from "@tanstack/react-router";
+import { useState } from "react";
+import { firstFewShown, showAllWords } from "./folds.ts";
 import { Icon } from "./icons.tsx";
 import classes from "./layout.module.css";
 import { menuChoice } from "./last-views.ts";
@@ -87,6 +89,42 @@ function PageItem({ page, rail }: { page: ListedPrivatePage; rail: boolean }) {
   );
 }
 
+// How many pages Mine shows before the rest fold behind Show all.
+export const mineFirst = 8;
+
+// Show all's control: its words in the full sidebar, a ⋯ named by them in the rail.
+function ShowAllControl({
+  open,
+  count,
+  rail,
+  onFlip,
+}: {
+  open: boolean;
+  count: number;
+  rail: boolean;
+  onFlip: () => void;
+}) {
+  const words = showAllWords(open, count);
+  return (
+    <RailTip rail={rail} label={words}>
+      <UnstyledButton
+        className={rail ? classes.link : classes.more}
+        aria-expanded={open}
+        onClick={onFlip}
+      >
+        {rail ? (
+          <>
+            <Icon name="more" />
+            <VisuallyHidden>{words}</VisuallyHidden>
+          </>
+        ) : (
+          words
+        )}
+      </UnstyledButton>
+    </RailTip>
+  );
+}
+
 export function MineSection({
   rail,
   permissions,
@@ -96,7 +134,12 @@ export function MineSection({
 }) {
   const pages = useQuery(privatePagesQuery);
   const listed = pages.data ?? [];
-  const [making, { open, close }] = useDisclosure(false);
+  const matchRoute = useMatchRoute();
+  const isCurrent = (page: ListedPrivatePage) =>
+    matchRoute({ to: "/mine/$pageId", params: { pageId: page.id } }) !== false;
+  const [open, setOpen] = useState(false);
+  const { shown, folds } = firstFewShown(listed, mineFirst, open, isCurrent);
+  const [making, { open: startMaking, close }] = useDisclosure(false);
   const label = "New page";
   const reason =
     roomLeft(privatePageCaps.pages, listed.length) === 0
@@ -107,28 +150,49 @@ export function MineSection({
     rail ? HiddenReasonLine : SidebarReasonLine,
   );
   const button = (
-    <UnstyledButton className={classes.link} onClick={open} {...control}>
+    <UnstyledButton className={classes.link} onClick={startMaking} {...control}>
       <Icon name="plus" />
       {rail ? <VisuallyHidden>{label}</VisuallyHidden> : <span>{label}</span>}
     </UnstyledButton>
   );
   return (
-    <SidebarGroup label={mineLabel} rail={rail}>
-      {listed.map((page) => (
-        <PageItem key={page.id} page={page} rail={rail} />
-      ))}
-      <RailTip rail={rail} label={reason ?? label}>
-        {/* A turned-off control takes no pointer, so its tip shows from around it. */}
-        {reason === undefined ? button : <div>{button}</div>}
-      </RailTip>
-      {line}
+    <>
+      <SidebarGroup
+        section="mine"
+        label={mineLabel}
+        rail={rail}
+        entries={shown.map((page) => ({
+          key: page.id,
+          current: isCurrent(page),
+          node: <PageItem page={page} rail={rail} />,
+        }))}
+        after={
+          <>
+            {folds && (
+              <ShowAllControl
+                open={open}
+                count={listed.length}
+                rail={rail}
+                onFlip={() => {
+                  setOpen((was) => !was);
+                }}
+              />
+            )}
+            <RailTip rail={rail} label={reason ?? label}>
+              {/* A turned-off control takes no pointer, so its tip shows from around it. */}
+              {reason === undefined ? button : <div>{button}</div>}
+            </RailTip>
+            {line}
+          </>
+        }
+      />
       <NewPageDialog
         opened={making}
         pages={listed}
         permissions={permissions}
         onClose={close}
       />
-    </SidebarGroup>
+    </>
   );
 }
 
