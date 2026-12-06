@@ -5,12 +5,12 @@
 
 import { count } from "./numbers.ts";
 import {
-  hireCalled,
   type List,
   type Person,
   type PersonChange,
   type PersonRequest,
   type RecordKeyOf,
+  rowCalled,
   type RowKind,
 } from "@fathom/shared";
 
@@ -55,13 +55,7 @@ export const personKeyOf = ({
   keyNumber,
 });
 
-export const positionLabel = (
-  lists: readonly List[],
-  positionId: string | null | undefined,
-): string | undefined =>
-  lists
-    .find(({ builtIn }) => builtIn === "positions")
-    ?.choices.find(({ id }) => id === positionId)?.label;
+export { positionLabel } from "@fathom/shared";
 
 // Which team someone is on, in words: its name, or whom they report to while it has none. Never
 // "their manager's team": under a manager's name, that reads as the team they lead.
@@ -113,10 +107,7 @@ export const stateMeaning = (
     .find(({ builtIn }) => builtIn === "hiring-states")
     ?.choices.find(({ id }) => id === stateId)?.meaning;
 
-export function rowName(row: Person, lists: readonly List[]): string {
-  if (!isHire(row) || row.preferredName !== "") return row.preferredName;
-  return hireCalled(null, row.employeeId, positionLabel(lists, row.positionId));
-}
+export const rowName = rowCalled;
 
 export const plannedHireName = (hire: Person, lists: readonly List[]) =>
   `the planned hire ${rowName(hire, lists)}`;

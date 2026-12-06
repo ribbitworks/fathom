@@ -174,6 +174,8 @@ export {
   type HiringMeaning,
   hireCalled,
   hiringMeaningSchema,
+  positionLabel,
+  rowCalled,
   temporaryId,
 } from "./hires.ts";
 export {

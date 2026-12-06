@@ -5,7 +5,7 @@
 import { z } from "zod";
 import { daySchema, monthSchema } from "./days.ts";
 import { draftActionSchema, draftShape } from "./drafts.ts";
-import { meaningSchema } from "./lists.ts";
+import { type List, meaningSchema } from "./lists.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 import {
   changedColumnValues,
@@ -16,6 +16,7 @@ import {
 import {
   hireNameSchema,
   preferredNameSchema,
+  type Person,
   recordIdSchema,
   temporaryIdPrefix,
 } from "./people.ts";
@@ -41,6 +42,26 @@ export function hireCalled(
 ): string {
   if (name !== null) return name;
   return position === undefined ? shownId : `${position}, ${shownId}`;
+}
+
+// A position's label, for those who see the Positions list.
+export const positionLabel = (
+  lists: readonly List[],
+  positionId: string | null | undefined,
+): string | undefined =>
+  lists
+    .find(({ builtIn }) => builtIn === "positions")
+    ?.choices.find(({ id }) => id === positionId)?.label;
+
+// What People calls a row: a person by their preferred name, and a planned hire as it is called.
+export function rowCalled(
+  row: Pick<Person, "kind" | "preferredName" | "employeeId" | "positionId">,
+  lists: readonly List[],
+): string {
+  if (row.kind !== "planned-hire" || row.preferredName !== "") {
+    return row.preferredName;
+  }
+  return hireCalled(null, row.employeeId, positionLabel(lists, row.positionId));
 }
 
 const day = daySchema;

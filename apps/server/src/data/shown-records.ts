@@ -25,6 +25,7 @@ import type { Actor } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
 import { seenPeople, seenPlan, seenStreams } from "./page-reads.ts";
 import type { PlanRecords } from "./project-reads.ts";
+import type { StreamRecords } from "./releases.ts";
 import { mayRead, pageOut } from "./private-page-reads.ts";
 
 // Each kind of record that holds values, with its row as its page shows it.
@@ -53,7 +54,7 @@ type ShownReader<Kind extends ShownKind> = (
 // The pages read for one request, each read once however many of its kinds are asked for.
 export interface PageReads {
   plan?: Promise<PlanRecords>;
-  streams?: Promise<ReleaseStream[]>;
+  streams?: Promise<StreamRecords>;
   people?: Promise<readonly Person[]>;
 }
 
@@ -96,11 +97,7 @@ const inStreams =
     rowsOf: (streams: ReleaseStream[]) => readonly ShownRows[Kind][],
   ): PageReader<Kind> =>
   async (database, actor, reads) =>
-    rowsOf(
-      await (reads.streams ??= seenStreams(database, actor).then(
-        ({ streams }) => streams,
-      )),
-    );
+    rowsOf((await (reads.streams ??= seenStreams(database, actor))).streams);
 
 // People's rows hold planned hires beside people.
 const onPeople =

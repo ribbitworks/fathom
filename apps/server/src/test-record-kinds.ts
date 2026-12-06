@@ -54,7 +54,7 @@ export async function recordOfEveryKind(
     schedule: unique("Fictional Stream"),
     release: unique("Fictional Release"),
     person: unique("Fictional Person"),
-    hire: unique("REQ-KEY"),
+    hire: unique("Fictional Hire"),
     team: unique("Fictional Team"),
     list: unique("Fictional List"),
     peopleColumn: unique("Fictional Column"),
@@ -135,7 +135,8 @@ export async function recordOfEveryKind(
   ]);
   await connection.insert(plannedHires).values({
     id: ids.hire,
-    requisition: names.hire,
+    name: names.hire,
+    requisition: unique("REQ-KEY"),
     positionId: testPosition,
     stateId: await builtInChoice(connection, "hiring-states", "open"),
   });

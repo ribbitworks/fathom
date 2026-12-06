@@ -135,6 +135,7 @@ export async function namePrivateRecords(
     else rowPages.set(page.id, page);
   }
   if (rowPages.size === 0) return names;
+  const asked = new Map(records.map((record) => [record.id, record]));
   await database.transaction(
     async (transaction) => {
       for (const found of rowPages.values()) {
@@ -142,9 +143,9 @@ export async function namePrivateRecords(
         const naming = page.columns.find(({ id }) => id === page.firstFieldId);
         if (naming?.visibility !== "general") continue;
         for (const row of page.rows) {
-          const name = row.texts[naming.id];
-          const record = records.find(({ id }) => id === row.id);
-          if (record !== undefined && name !== undefined && name !== "") {
+          const record = asked.get(row.id);
+          const name = row.texts[naming.id] ?? "";
+          if (record !== undefined && name !== "") {
             names.set(recordKey(record), name);
           }
         }

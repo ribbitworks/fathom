@@ -7,6 +7,7 @@
 import {
   accessHistory,
   cyclePatterns,
+  listItems,
   plannedHires,
   recordKeys,
 } from "@fathom/db";
@@ -23,7 +24,13 @@ import {
 } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { errorOf, startTestApp, type TestApp } from "./test-app.ts";
+import {
+  errorOf,
+  startTestApp,
+  type TestApp,
+  testPosition,
+  unique,
+} from "./test-app.ts";
 import { type KindCase, recordOfEveryKind } from "./test-record-kinds.ts";
 
 let test: TestApp;
@@ -157,13 +164,71 @@ describe("naming every kind of record for each starting role", () => {
     }
   });
 
-  it("records nothing in the access history", async () => {
-    const before = await test.connection.$count(accessHistory);
+  it("names a planned hire with no name as People does, by its position and ID", async () => {
+    const hire = cases.find(({ kind }) => kind === "hire");
+    const id = String(hire?.id);
+    await test.connection
+      .update(plannedHires)
+      .set({ name: null })
+      .where(eq(plannedHires.id, id));
+    try {
+      const [{ requisition } = { requisition: null }] = await test.connection
+        .select({ requisition: plannedHires.requisition })
+        .from(plannedHires)
+        .where(eq(plannedHires.id, id));
+      const [{ label } = { label: "" }] = await test.connection
+        .select({ label: listItems.label })
+        .from(listItems)
+        .where(eq(listItems.id, testPosition));
+      const key = await keyOf("hire", id);
+      expect(await named(everything, [key])).toEqual([
+        { key, kind: "hire", name: `${label}, ${String(requisition)}` },
+      ]);
+    } finally {
+      await test.connection
+        .update(plannedHires)
+        .set({ name: String(hire?.name) })
+        .where(eq(plannedHires.id, id));
+    }
+  });
+
+  // What the access history holds of an account's, in no order, but its signing in, recorded with
+  // its first request.
+  const actionsOf = async (actorId: string) =>
+    (
+      await test.connection
+        .select({ action: accessHistory.action })
+        .from(accessHistory)
+        .where(eq(accessHistory.actorId, actorId))
+    )
+      .map(({ action }) => action)
+      .filter((action) => action !== "signed-in");
+
+  it("records nothing in the access history naming any record but a planned hire", async () => {
+    const reader = await test.signedIn(permissionSchema.options);
+    const before = await actionsOf(reader.id);
     const keys = await Promise.all(
-      cases.map(({ kind, id }) => keyOf(kind, id)),
+      cases
+        .filter(({ kind }) => kind !== "hire")
+        .map(({ kind, id }) => keyOf(kind, id)),
     );
-    await named(everything, keys);
-    expect(await test.connection.$count(accessHistory)).toBe(before);
+    expect((await named(reader.cookie, keys)).length).toBe(keys.length);
+    expect(await actionsOf(reader.id)).toEqual(before);
+  });
+
+  it("records a read of the hiring plan when it names a planned hire, as People does", async () => {
+    const reader = await test.signedIn(permissionSchema.options);
+    const before = await actionsOf(reader.id);
+    const hire = cases.find(({ kind }) => kind === "hire");
+    const key = await keyOf("hire", String(hire?.id));
+    await named(reader.cookie, [key]);
+    expect(await actionsOf(reader.id)).toEqual([
+      ...before,
+      "hiring-plan-viewed",
+    ]);
+    const unseeing = await test.signedIn([]);
+    await named(unseeing.cookie, [key]);
+    expect(await actionsOf(unseeing.id)).toEqual([]);
   });
 });
 
@@ -207,6 +272,78 @@ describe("naming a private page and its rows", () => {
       { key: keys[0], kind: "page" },
       { key: keys[1], kind: "row" },
     ]);
+  });
+
+  // A page of the maker's whose naming column is of the class given, with a row for each title.
+  async function pageOf(
+    cookie: string,
+    visibility: "general" | "personal",
+    titles: readonly string[],
+  ): Promise<PrivatePage> {
+    const made = await test.request(cookie, "POST", "/api/private-pages", {
+      name: unique("Fictional page"),
+      columns: [{ name: "Title", type: "text", visibility }],
+    });
+    expect(made.statusCode, made.body).toBe(201);
+    let { page } = made.json<SavedPage>();
+    for (const title of titles) {
+      const added = await test.request(
+        cookie,
+        "POST",
+        `/api/private-pages/${page.id}/rows`,
+        { texts: { [String(page.firstFieldId)]: title } },
+      );
+      expect(added.statusCode, added.body).toBe(201);
+      ({ page } = added.json<SavedPage>());
+    }
+    return page;
+  }
+
+  it("names a row only by a General naming column, among rows not asked for", async () => {
+    // Given a maker shown every class, with a page named by a General column and one by a Personal
+    const maker = await test.signedIn(permissionSchema.options);
+    const general = await pageOf(maker.cookie, "general", [
+      "Fictional first",
+      "Fictional second",
+    ]);
+    const personal = await pageOf(maker.cookie, "personal", [
+      "Fictional private",
+    ]);
+    const rowKey = (page: PrivatePage) =>
+      `ROW-${String(page.rows.at(-1)?.key)}`;
+
+    // When the maker asks for the last row of each page
+    const keys = [rowKey(general), rowKey(personal)];
+
+    // Then only the row the General column names is named
+    expect(await named(maker.cookie, keys)).toEqual([
+      { key: keys[0], kind: "row", name: "Fictional second" },
+      { key: keys[1], kind: "row" },
+    ]);
+  });
+
+  it("answers a row whose naming column holds a number by its kind alone", async () => {
+    const maker = await test.signedIn(permissionSchema.options);
+    const made = await test.request(
+      maker.cookie,
+      "POST",
+      "/api/private-pages",
+      {
+        name: unique("Fictional page"),
+        columns: [{ name: "Count", type: "number", visibility: "general" }],
+      },
+    );
+    expect(made.statusCode, made.body).toBe(201);
+    const { page } = made.json<SavedPage>();
+    const added = await test.request(
+      maker.cookie,
+      "POST",
+      `/api/private-pages/${page.id}/rows`,
+      { numbers: { [String(page.firstFieldId)]: 7 } },
+    );
+    expect(added.statusCode, added.body).toBe(201);
+    const key = `ROW-${String(added.json<SavedPage>().page.rows.at(-1)?.key)}`;
+    expect(await named(maker.cookie, [key])).toEqual([{ key, kind: "row" }]);
   });
 
   it("answers a code naming nothing by its kind alone", async () => {

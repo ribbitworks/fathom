@@ -42,7 +42,7 @@ export function serverNames() {
   return fetch;
 }
 
-// Draws what is given inside Fathom, once it has drawn.
+// Draws what is given inside Fathom, once it has drawn, giving back the router it is drawn in.
 export async function inFathom(drawn: ReactNode, selector: string) {
   const root = createRootRoute({
     component: () => (
@@ -70,7 +70,19 @@ export async function inFathom(drawn: ReactNode, selector: string) {
   await waitFor(() => {
     expect(document.querySelector(selector)).not.toBeNull();
   });
+  return router;
 }
+
+// Every key asked for, across every request.
+export const keysSent = (fetch: ReturnType<typeof serverNames>) =>
+  fetch.mock.calls.flatMap(
+    ([, init]) => (JSON.parse(init?.body as string) as { keys: string[] }).keys,
+  );
+
+// A key whose record the reader is shown, drawn beside what is tested so a test can wait for its
+// request before checking what else was asked; and that record as drawn once named.
+export const knownKey = "#PAGE-4X9T";
+export const knownRecord = "#PAGE-4X9T Fictional reading list";
 
 // Each link drawn: its words, its address and the tab it opens in.
 export const linksDrawn = () =>
