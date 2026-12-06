@@ -63,6 +63,15 @@ export const viewAndPageRoutes: Route[] = [
   // Every signed-in account reads its own last views, only of the pages its role opens, which the
   // last views tests check.
   { method: "GET", pattern: "/api/last-views", needs: signedIn },
+  // Every signed-in account reads and changes only its own settings, which the account settings
+  // tests check.
+  { method: "GET", pattern: "/api/account-settings", needs: signedIn },
+  {
+    method: "PATCH",
+    pattern: "/api/account-settings",
+    needs: signedIn,
+    body: () => ({ foldedSections: [] }),
+  },
   // Only a role that makes private pages lists or makes them. A page, which a random ID never
   // names, is not found for everyone, so the page's own tests check who reads and changes one.
   {
