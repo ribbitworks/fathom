@@ -34,6 +34,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   useEffect,
   useId,
+  useRef,
   useState,
 } from "react";
 import { ApiError, describeProblem } from "./api.ts";
@@ -48,7 +49,7 @@ import {
   newRecordQuestion,
   useDiscardQuestion,
 } from "./discard-question.tsx";
-import { focusSoon, holdKeys } from "./focus.ts";
+import { focusRefusedSoon, focusSoon, holdKeys } from "./focus.ts";
 import { Icon } from "./icons.tsx";
 import { listsQuery, liveLists, nameProblem, nameTaken } from "./lists.ts";
 import {
@@ -203,6 +204,7 @@ function NewPageSteps({
   onMade: () => void;
 }) {
   const ids = useId();
+  const form = useRef<HTMLFormElement>(null);
   const [name, setName] = useState("");
   const [step, setStep] = useState<Step>("name");
   const [nextKey, setNextKey] = useState(1);
@@ -245,6 +247,8 @@ function NewPageSteps({
       if (refusedAsTaken(error)) {
         setStep("name");
         focusSoon(`${ids}-name`);
+      } else {
+        focusRefusedSoon(form.current as HTMLFormElement);
       }
     },
   });
@@ -329,6 +333,7 @@ function NewPageSteps({
 
   return (
     <form
+      ref={form}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();

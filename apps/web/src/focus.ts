@@ -102,10 +102,12 @@ export function selectSoon(id: string): void {
 }
 
 // Focuses the first field a refused save marked, once drawn, so the person can put it right
-// rather than being left on the button that saves.
+// rather than being left on the button that saves. A refusal marking no field leaves focus on that
+// button, which the save turned off while it ran, dropping focus to the page.
 export function focusRefusedSoon(form: HTMLElement): void {
   focusFoundSoon(
     () => form.querySelector<HTMLElement>('[aria-invalid="true"]') ?? undefined,
+    () => form.querySelector<HTMLElement>('button[type="submit"]'),
   );
 }
 
