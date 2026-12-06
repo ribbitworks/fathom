@@ -15,8 +15,8 @@ import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
 import { liftedWhileDragging } from "./choice-drag.ts";
 import type { Field } from "./choice-fields.tsx";
 import { rowId } from "./choice-ids.ts";
-import { Icon } from "./icons.tsx";
 import { draftRowClass, ordinal } from "./list-drafts.tsx";
+import { Grip } from "./move-items.tsx";
 import { withRetiring } from "./lists.ts";
 import { decimal } from "./numbers.ts";
 import { listClasses } from "./page-styles.ts";
@@ -164,16 +164,7 @@ export function ChoiceRow({
 }) {
   const content = (handle?: object | null) => (
     <>
-      {draggable && (
-        <span
-          {...handle}
-          className={listClasses.grip}
-          tabIndex={-1}
-          aria-hidden
-        >
-          <Icon name="grip" size={14} />
-        </span>
-      )}
+      {draggable && <Grip handle={handle} className={listClasses.grip} />}
       {children}
     </>
   );

@@ -4,6 +4,7 @@
 // the collapsed rail.
 
 import type { SidebarSection } from "@fathom/shared";
+import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
 import {
   Fragment,
@@ -16,6 +17,8 @@ import { useFolds } from "./account-settings.ts";
 import { foldedShown } from "./folds.ts";
 import { Icon } from "./icons.tsx";
 import classes from "./layout.module.css";
+import { Grip } from "./move-items.tsx";
+import { droppedPlaces, stepOf } from "./moving.ts";
 
 export const sidebarId = "sections";
 
@@ -66,6 +69,77 @@ export interface SidebarEntry {
   node: ReactNode;
 }
 
+// Moving a section's items, where people set their order, such as Mine's pages.
+export interface SidebarMoving {
+  // Moves the item with the first key to the place of the item with the second, as dropped there.
+  move: (key: string, to: string) => void;
+  // Moves the item one place up or down among all the section's items, shown or not.
+  step: (key: string, by: -1 | 1) => void;
+}
+
+// The items shown, each draggable by its grip on a wide screen, and moved a place by Alt with the
+// up or down arrow while it has focus.
+function MovableEntries({
+  section,
+  shown,
+  moving,
+}: {
+  section: SidebarSection;
+  shown: readonly SidebarEntry[];
+  moving: SidebarMoving;
+}) {
+  return (
+    <DragDropContext
+      onDragEnd={(result) => {
+        const places = droppedPlaces(result);
+        const from = places && shown[places.from];
+        const to = places && shown[places.to];
+        if (from !== undefined && to !== undefined)
+          moving.move(from.key, to.key);
+      }}
+    >
+      <Droppable droppableId={section}>
+        {(list) => (
+          <div
+            ref={list.innerRef}
+            {...list.droppableProps}
+            className={classes.movables}
+          >
+            {shown.map(({ key, node }, index) => (
+              <Draggable key={key} draggableId={key} index={index}>
+                {(item, snapshot) => (
+                  <div
+                    ref={item.innerRef}
+                    {...item.draggableProps}
+                    className={
+                      snapshot.isDragging
+                        ? [classes.movable, classes.lifted].join(" ")
+                        : classes.movable
+                    }
+                    onKeyDown={(event) => {
+                      const by = stepOf(event);
+                      if (by === undefined) return;
+                      event.preventDefault();
+                      moving.step(key, by);
+                    }}
+                  >
+                    {node}
+                    <Grip
+                      handle={item.dragHandleProps}
+                      className={classes.grip}
+                    />
+                  </div>
+                )}
+              </Draggable>
+            ))}
+            {list.placeholder}
+          </div>
+        )}
+      </Droppable>
+    </DragDropContext>
+  );
+}
+
 // A section's items under its heading, which folds them for the account. Folded, only the current
 // page shows, or else the last page opened in the section, unmarked; what comes after the items,
 // such as New page, goes too. The rail follows the folds, though its heading, a line, can't fold
@@ -76,12 +150,15 @@ export function SidebarGroup({
   rail,
   entries,
   after,
+  moving,
 }: {
   section: SidebarSection;
   label: string;
   rail: boolean;
   entries: readonly SidebarEntry[];
   after?: ReactNode;
+  // The rail and a folded section move nothing; their items move from the section opened.
+  moving?: SidebarMoving | undefined;
 }) {
   const { read, folded, lastPage, flip, keepLast } = useFolds();
   const isFolded = folded(section);
@@ -133,9 +210,11 @@ export function SidebarGroup({
           rail ? [classes.items, classes.railSection].join(" ") : classes.items
         }
       >
-        {shown.map(({ key, node }) => (
-          <Fragment key={key}>{node}</Fragment>
-        ))}
+        {moving !== undefined && !rail && !isFolded ? (
+          <MovableEntries section={section} shown={shown} moving={moving} />
+        ) : (
+          shown.map(({ key, node }) => <Fragment key={key}>{node}</Fragment>)
+        )}
         {!isFolded && after}
       </Stack>
     </Stack>

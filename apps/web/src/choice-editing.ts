@@ -23,6 +23,7 @@ import {
 } from "./choice-rules.ts";
 import { composingWord } from "./composing.ts";
 import { focusSoon } from "./focus.ts";
+import { stepOf } from "./moving.ts";
 import type { ChoiceActions } from "./list-panel.tsx";
 import { opensMenu } from "./row-controls.tsx";
 
@@ -217,17 +218,8 @@ export function useChoiceEditing({
     edit: () => {
       startEdit(choice);
     },
-    moveToTop: () => {
-      moveTo(choice, null);
-    },
-    moveUp: () => {
-      moveBy(choice, -1);
-    },
-    moveDown: () => {
-      moveBy(choice, 1);
-    },
-    moveToBottom: () => {
-      moveTo(choice, followingAfterMove(offered, index, offered.length - 1));
+    move: (to) => {
+      moveTo(choice, followingAfterMove(offered, index, to));
     },
     retireOrRestore: () => {
       retireOrRestore(choice);
@@ -243,12 +235,10 @@ export function useChoiceEditing({
     const handled = () => {
       event.preventDefault();
     };
-    if (event.altKey && event.key === "ArrowUp") {
+    const step = stepOf(event);
+    if (step !== undefined) {
       handled();
-      moveBy(choice, -1);
-    } else if (event.altKey && event.key === "ArrowDown") {
-      handled();
-      moveBy(choice, 1);
+      moveBy(choice, step);
     } else if (onRowsKey(event, order, choice, { select, remove })) {
       return;
     } else if (plain && event.key === "Enter") {

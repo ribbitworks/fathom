@@ -234,6 +234,7 @@ export {
   privatePageCaps,
   privatePageLengths,
   privatePagePositionSchema,
+  type PrivatePagePosition,
   privatePageRenameSchema,
   type PrivatePageRequest,
   privatePageRequestSchema,
