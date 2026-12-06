@@ -5,17 +5,16 @@
 
 import type { Database } from "@fathom/db";
 import {
+  type ColumnTable,
   type FoundRecord,
   opensWith,
   type PageRecordKind,
   pageNeeds,
-  type PlanColumns,
   planColumnsIn,
   planTables,
   type RecordKeyKind,
   type RecordLookup,
   recordPage,
-  type RecordTable,
 } from "@fathom/shared";
 import type { Actor } from "../access.ts";
 import { accountExists } from "./accounts.ts";
@@ -30,7 +29,7 @@ import {
 } from "./page-reads.ts";
 import { readKeyedRecord } from "./record-keys.ts";
 import { createRoleAdministration } from "./role-administration.ts";
-import { shownRecord, unlessRefused } from "./shown-records.ts";
+import { type PageReads, shownRecord, unlessRefused } from "./shown-records.ts";
 
 // What a link to a record opens, when the reader may see the record, as its page reads it.
 export type Found = Omit<FoundRecord, "result">;
@@ -44,6 +43,51 @@ const nothing: RecordLookup = { result: "nothing" };
 
 const among = (records: readonly { id: string }[], id: string) =>
   records.some((record) => record.id === id);
+
+interface ShownColumns {
+  table: ColumnTable;
+  fields: readonly { id: string; name: string }[];
+}
+
+// Each table's columns the reader's pages show, with none of a page the reader may not open.
+export async function shownColumns(
+  database: Database,
+  actor: Actor,
+  reads: PageReads = {},
+): Promise<ShownColumns[]> {
+  const plan = await unlessRefused(
+    async () => (reads.plan ??= seenPlan(database, actor)),
+  );
+  const schedules = await unlessRefused(async () =>
+    seenStreams(database, actor),
+  );
+  const people = await unlessRefused(async () =>
+    seenPeopleColumns(database, actor),
+  );
+  return [
+    ...(plan === undefined
+      ? []
+      : planTables.map((table): ShownColumns => ({
+          table,
+          fields: planColumnsIn(plan, table).fields,
+        }))),
+    ...(schedules === undefined
+      ? []
+      : [
+          {
+            table: "releases" as const,
+            fields: schedules.releaseColumns.fields,
+          },
+          {
+            table: "schedules" as const,
+            fields: schedules.scheduleColumns.fields,
+          },
+        ]),
+    ...(people === undefined
+      ? []
+      : [{ table: "people" as const, fields: people.fields }]),
+  ];
+}
 
 // How a link finds each kind of record: in the read of the page that shows it.
 export function createRecordFinders(database: Database): Finders {
@@ -85,29 +129,12 @@ export function createRecordFinders(database: Database): Finders {
         ? { kind: "list", id }
         : undefined,
     column: async (actor, id) => {
-      const plan = await unlessRefused(async () => seenPlan(database, actor));
-      const schedules = await unlessRefused(async () =>
-        seenStreams(database, actor),
+      const on = (await shownColumns(database, actor)).find(({ fields }) =>
+        among(fields, id),
       );
-      const held: (readonly [RecordTable, PlanColumns])[] = [
-        ...(plan === undefined
-          ? []
-          : planTables.map(
-              (table) => [table, planColumnsIn(plan, table)] as const,
-            )),
-        ...(schedules === undefined
-          ? []
-          : ([
-              ["releases", schedules.releaseColumns],
-              ["schedules", schedules.scheduleColumns],
-            ] as const)),
-      ];
-      const on = held.find(([, { fields }]) => among(fields, id));
-      if (on !== undefined) return { kind: "column", id, table: on[0] };
-      const people = await seenPeopleColumns(database, actor);
-      return among(people.fields, id)
-        ? { kind: "column", id, table: "people" }
-        : undefined;
+      return on === undefined
+        ? undefined
+        : { kind: "column", id, table: on.table };
     },
     account: async (_actor, id) =>
       (await accountExists(database, id)) ? { kind: "account", id } : undefined,

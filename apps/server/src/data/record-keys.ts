@@ -5,7 +5,7 @@
 
 import type { Reader } from "@fathom/db";
 import { recordKeys } from "@fathom/db";
-import type { RecordKeyKind } from "@fathom/shared";
+import type { NumberedRecordKey, RecordKeyKind } from "@fathom/shared";
 import { and, eq, inArray } from "drizzle-orm";
 
 // Each record's key number, by its identifier.
@@ -68,6 +68,34 @@ export async function readKeyedRecord(
     .from(recordKeys)
     .where(and(eq(recordKeys.kind, kind), eq(recordKeys.keyNumber, keyNumber)));
   return row?.recordId;
+}
+
+// The record each key names, whether or not it is still kept, read in one query for every key, or
+// undefined for a key no record has had.
+export async function readKeyedRecords(
+  reader: Reader,
+  keys: readonly NumberedRecordKey[],
+): Promise<(key: NumberedRecordKey) => string | undefined> {
+  const kinds = [...new Set(keys.map(({ kind }) => kind))];
+  const numbers = [...new Set(keys.map(({ keyNumber }) => keyNumber))];
+  const rows =
+    keys.length === 0
+      ? []
+      : await reader
+          .select()
+          .from(recordKeys)
+          .where(
+            and(
+              inArray(recordKeys.kind, kinds),
+              inArray(recordKeys.keyNumber, numbers),
+            ),
+          );
+  const placeOf = (kind: string, keyNumber: number) =>
+    `${kind} ${String(keyNumber)}`;
+  const records = new Map(
+    rows.map((row) => [placeOf(row.kind, row.keyNumber), row.recordId]),
+  );
+  return ({ kind, keyNumber }) => records.get(placeOf(kind, keyNumber));
 }
 
 // A record's key number. Every record of a kind with keys has one from the moment it's added or

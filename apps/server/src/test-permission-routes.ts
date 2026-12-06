@@ -168,6 +168,12 @@ export const routes: Route[] = [
   // the record keys tests cover.
   { method: "GET", pattern: "/api/go/:kind/:keyNumber", needs: signedIn },
   { method: "GET", pattern: "/api/go/:key", needs: signedIn },
+  {
+    method: "POST",
+    pattern: "/api/records/named",
+    needs: signedIn,
+    body: () => ({ keys: ["FEATURE-1"] }),
+  },
   // Who may add or open a file depends on its column and record, which the file transfer tests
   // cover for each starting role.
   { method: "POST", pattern: "/api/files/:columnId", needs: signedIn },
