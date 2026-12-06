@@ -168,13 +168,12 @@ export function columnWidth(
     column.cellChars ??
     Math.max(
       kindOf(column).width(column, holds),
-      column.roomChars ?? 0,
       first ? 0 : (longest?.fitting ?? 0),
     );
   const cells =
     name && column.cellChars === undefined
       ? nameCellChars(column, fits)
-      : Math.min(fits, column.widestChars ?? widestChars);
+      : Math.min(fits, widestChars);
   const header = Math.min(
     Math.max(
       column.label.length +
@@ -271,8 +270,6 @@ export function widthsKey<Rec extends GridRecord, Change>(
       column.key,
       column.kind,
       column.cellChars,
-      column.widestChars,
-      column.roomChars,
       column.label,
       column.dataClass,
       column.field?.draft !== undefined,

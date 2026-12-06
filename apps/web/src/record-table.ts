@@ -233,6 +233,9 @@ export interface Column<
   recordClass?: (record: Rec) => Tier;
   // Facts about a record, such as Built in, in boxes after its value and before its draft's box.
   facts?: (record: Rec) => ReactNode;
+  // Facts shown only in a record's details, after its value, never in a table's cells, such as a
+  // value planned for a later day, which a glance at the table shouldn't show.
+  detailFacts?: (record: Rec) => ReactNode;
   // How many characters a record's mark and facts take, which a column measured from its values
   // starts wide enough for, as `factBoxes` in `status-mark.tsx` counts boxes.
   trailingChars?: (record: Rec) => number;
@@ -252,12 +255,6 @@ export interface Column<
   // The value before a record's draft, in words, for a draft's tip, where the draft changes what
   // the column shows besides its value, such as a person's coming manager.
   liveWords?: (record: Rec) => string | undefined;
-  // The most characters the column's cells start wide enough for, past every other column's, for
-  // one whose cells hold a fact after the value that is cut short no other way, such as when a
-  // coming manager comes.
-  widestChars?: number;
-  // Room kept for a fact a change may add after a value, since columns are measured only as they open.
-  roomChars?: number;
   // For a table with several kinds of record: whether a kind has the column, which is otherwise
   // empty and read only on its rows, and whether it needs a value there. Every kind has it, and
   // needs a value when the column is required, unless told otherwise.

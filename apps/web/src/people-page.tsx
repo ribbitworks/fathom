@@ -14,7 +14,6 @@ import {
   addedColumnsRefusal,
   defaultClasses,
   leftBy,
-  seesField,
   sharesViews,
 } from "@fathom/shared";
 import { Anchor, Button, Group, Loader, Stack } from "@mantine/core";
@@ -234,13 +233,6 @@ export function PeoplePage({
         changingKey?.split(" "),
       ),
     [changesFrom, todays.data, query.data, changingKey],
-  );
-  // Kept the same while the role's classes are, so the table isn't made again on each drawing.
-  const seesManagers = seesField(access, "futureReorganizations");
-  const seesValues = seesField(access, "plannedValues");
-  const seesComing = useMemo(
-    () => ({ managers: seesManagers, values: seesValues }),
-    [seesManagers, seesValues],
   );
   const narrow = useNarrow();
   const positionHidden = query.data?.positionHidden === true;
@@ -501,7 +493,6 @@ export function PeoplePage({
             day={shownDay ?? opened}
             count={countOn}
             dataClasses={access.dataClasses}
-            seesComing={seesComing}
             // On a day where nothing can be changed, People is read as approved, as the Org chart is.
             withDrafts={shownDay === undefined || changesFrom !== undefined}
             onOpen={

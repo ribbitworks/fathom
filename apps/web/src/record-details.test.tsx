@@ -14,6 +14,7 @@ import {
   RecordLink,
   RecordPanel,
   RecordSection,
+  factsInDetails,
 } from "./record-details.tsx";
 import { Row } from "./record-detail-row.tsx";
 import { testTheme, waiting } from "./test-support.tsx";
@@ -357,5 +358,16 @@ describe("a record's details panel", () => {
     rerender(panel("First", "First renamed"));
 
     expect(scrolling().scrollTop).toBe(120);
+  });
+});
+
+describe("a column's facts in a record's details", () => {
+  it("are those its cells show, then those only the details do", () => {
+    const column = {
+      facts: () => "Built in",
+      detailFacts: () => " from Mar 1, 2027",
+    };
+    render(<p>{factsInDetails(column, gadget("a"))}</p>);
+    expect(screen.getByText("Built in from Mar 1, 2027")).toBeDefined();
   });
 });

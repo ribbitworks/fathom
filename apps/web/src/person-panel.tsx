@@ -50,6 +50,7 @@ import {
 } from "./person-editing.tsx";
 import classes from "./record-details.module.css";
 import {
+  factsInDetails,
   RecordLink,
   RecordLinks,
   RecordSection,
@@ -476,7 +477,7 @@ export function PersonPanel({
                 liveColour: colourOf(column, { ...person, ...live }),
                 // The live record's own facts, such as a coming value, since the drafted record's
                 // shouldn't show through where the live one has none.
-                liveFacts: column.facts?.(live as Person),
+                liveFacts: factsInDetails(column, live as Person),
                 draft,
                 warning: liveWarnings.get(column.key)?.(live as Person),
               }
@@ -487,7 +488,7 @@ export function PersonPanel({
             : undefined
         }
         marked={ownDraft}
-        facts={column.facts?.(person)}
+        facts={factsInDetails(column, person)}
         // Reports to draws its own, Left, with the manager's link.
         warning={special === undefined ? column.status?.(person) : undefined}
       >

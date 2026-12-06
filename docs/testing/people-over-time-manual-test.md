@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/people-page.tsx", "apps/web/src/people-actions.ts", "apps/web/src/people-grid.tsx", "apps/web/src/person-panel.tsx", "apps/web/src/date-control.tsx", "apps/server/src/data/people.ts", "apps/server/src/data/people-reads.ts", "apps/server/src/data/people-table-reads.ts", "apps/server/src/data/person-fields.ts", "packages/seed/src/**", "packages/fixtures/src/**", "apps/web/src/person-timeline.tsx", "apps/web/src/record-timeline.tsx", "apps/server/src/data/person-timeline.ts", "apps/web/src/coming-manager.tsx", "apps/web/src/draft-details.tsx", "apps/server/src/data/planned-lines.ts"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/org-chart-manual-test.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-06"
 ---
 
 # Manual Test: People Over Time
 
 ## Scope
 
-Verifies reading the **People** page on another date: the date row above its table, who is listed on an earlier and a later date, planned hires on later dates, a person's details beside the table on that date, changing a manager from an earlier date in the table, a role that sees no other dates, a person's timeline: its preview, its panel, a day chosen from it, closing it, and a leaver's details and timeline on a day after they left; and a change of manager planned for a later date: drafted, shown in grey on today, approved, read on its date, seen only by roles that see future reorganizations, and taken back; a manager's timeline listing their reports joining and leaving; and a change of Position planned for a later date.
+Verifies reading the **People** page on another date: the date row above its table, who is listed on an earlier and a later date, planned hires on later dates, a person's details beside the table on that date, changing a manager from an earlier date in the table, a role that sees no other dates, a person's timeline: its preview, its panel, a day chosen from it, closing it, and a leaver's details and timeline on a day after they left; and a change of manager planned for a later date: drafted, shown in grey in the details on today, approved, read on its date, seen only by roles that see future reorganizations, and taken back; a manager's timeline listing their reports joining and leaving; and a change of Position planned for a later date.
 
 ## Test Environment
 
@@ -315,8 +315,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `693B` Select **Today** in the date row.
   - **Expected:**
-    - **Reports to** reads 'Lorenza Thiel', after a hollow yellow dot, then in grey 'Max Munk from' the date chosen.
+    - **Reports to** reads 'Lorenza Thiel' alone, after a hollow yellow dot.
     - **Reporting since** reads the date noted in `F7A0`.
+  - **Notes:**
+
+- [ ] `FDED` Select the details button of 'Candice Swift'.
+  - **Expected:** In the details, **Reports to**:
+    - Reads 'Lorenza Thiel', after a hollow yellow dot.
+    - Then, in grey, 'Max Munk from' the date chosen.
   - **Notes:**
 
 - [ ] `9A40` Open **Drafts** from the left-hand menu, then **Not published**.
@@ -348,12 +354,16 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `5CC7` Type `Candice` in the search box.
-  - **Expected:** **Reports to** of 'Candice Swift' reads 'Lorenza Thiel', then in grey 'Max Munk from' the date chosen, with no dot.
+  - **Expected:** **Reports to** of 'Candice Swift' reads 'Lorenza Thiel' alone, with no dot.
+  - **Notes:**
+
+- [ ] `130E` Select the details button of 'Candice Swift'.
+  - **Expected:** In the details, **Reports to** reads 'Lorenza Thiel', then in grey 'Max Munk from' the date chosen, with no dot.
   - **Notes:**
 
 - [ ] `57BF` In the date row, select the right arrow three times.
   - **Expected:**
-    - **Reports to** reads 'Max Munk', with no dot and no grey text.
+    - The **Reports to** cell of 'Candice Swift' reads 'Max Munk', with no dot.
     - **Reporting since** reads the date shown.
   - **Notes:**
 
@@ -372,11 +382,19 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** PEOPLE-TIME-09 has been run. Signed in with this account. **People** page open from the left-hand menu, showing today.
 
 - [ ] `08F4` Type `Candice` in the search box.
-  - **Expected:** **Reports to** of 'Candice Swift' reads 'Lorenza Thiel', then in grey 'Max Munk from' the date chosen.
+  - **Expected:** **Reports to** of 'Candice Swift' reads 'Lorenza Thiel' alone.
+  - **Notes:**
+
+- [ ] `414F` Select the details button of 'Candice Swift'.
+  - **Expected:** In the details, **Reports to** reads 'Lorenza Thiel', then in grey 'Max Munk from' the date chosen.
   - **Notes:**
 
 - [ ] `B149` Sign out, sign in as the Feature Lead, `feature.lead@fathom.test`, open **People**, and type `Candice` in the search box.
-  - **Expected:** **Reports to** reads 'Lorenza Thiel', with no grey text after it.
+  - **Expected:** One row shows, 'Candice Swift'.
+  - **Notes:**
+
+- [ ] `462B` Select the details button of 'Candice Swift'.
+  - **Expected:** In the details, **Reports to** reads 'Lorenza Thiel', with no grey text after it.
   - **Notes:**
 
 - [ ] `B6E2` Sign out, sign in as the Workforce Administrator, `engineering.operations.manager@fathom.test`, and open **People**.
@@ -431,12 +449,18 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The **Date** box shows the first day of the month three months from now.
   - **Notes:**
 
-- [ ] `09DB` Select the **Position** cell of 'Candice Swift', press Enter, and choose another position, such as 'SDET'.
+- [ ] `09DB` Select the **Position** cell of 'Candice Swift', press Enter, and choose another position, such as 'Test Engineer'.
   - **Expected:** **Position** reads the position chosen, after a hollow yellow dot.
   - **Notes:**
 
 - [ ] `E955` Select **Today** in the date row.
-  - **Expected:** **Position** reads the position noted in `294A`, after a hollow yellow dot, then in grey the position chosen and "from" the date chosen.
+  - **Expected:** **Position** reads the position noted in `294A` alone, after a hollow yellow dot.
+  - **Notes:**
+
+- [ ] `A288` Select the details button of 'Candice Swift'.
+  - **Expected:** In the details, **Position**:
+    - Reads the position noted in `294A`, after a hollow yellow dot.
+    - Then, in grey, the position chosen and "from" the date chosen.
   - **Notes:**
 
 - [ ] `26A5` Open **Drafts** from the left-hand menu, then **Not published**.

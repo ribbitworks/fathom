@@ -11,13 +11,7 @@ import { userEvent } from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import {
-  columnsFor,
-  type ComingSeen,
-  PeopleGrid,
-  peopleKeys,
-} from "./people-grid.tsx";
-import { comingWidestChars } from "./coming-manager.tsx";
+import { columnsFor, PeopleGrid, peopleKeys } from "./people-grid.tsx";
 import { columnWidth } from "./table-widths.ts";
 import { emptyView } from "./table-view.ts";
 import { formatDay } from "./day-formats.ts";
@@ -137,42 +131,6 @@ describe("how wide each column is", () => {
     );
     return column && columnWidth(column, new Map());
   };
-
-  it("starts Reports to and Position wide enough for a coming value for a reader who sees them, before anyone has one", () => {
-    const widthOf = (header: string, seesComing: ComingSeen) => {
-      const { unmount } = render(
-        <MantineProvider theme={testTheme}>
-          <PeopleGrid
-            people={[person("p1", "Hana Fictional")]}
-            fields={[]}
-            order={[]}
-            lists={[positions]}
-            canEdit={false}
-            canEditColumns={false}
-            showDates
-            seesHiringPlan
-            seesComing={seesComing}
-            view={emptyView}
-            onView={noop}
-            actions={peopleActions()}
-          />
-        </MantineProvider>,
-      );
-      const headers = screen
-        .getAllByRole("columnheader")
-        .map(({ textContent }) => textContent);
-      const width =
-        startingWidths()[headers.findIndex((text) => text.startsWith(header))];
-      unmount();
-      return width;
-    };
-    const room = `${String(comingWidestChars)}ch`;
-    const none = { managers: false, values: false };
-    expect(widthOf("Reports to", { ...none, managers: true })).toContain(room);
-    expect(widthOf("Reports to", none)).not.toContain(room);
-    expect(widthOf("Position", { ...none, values: true })).toContain(room);
-    expect(widthOf("Position", none)).not.toContain(room);
-  });
 
   it("fits a text column to the longest value it held when the page opened, and keeps it while values change", () => {
     const { rerender } = render(
@@ -463,5 +421,103 @@ describe("what People has", () => {
       ["preferredName", "f1", "gone"].map((key) => keys?.column(key)),
     ).toEqual([true, true, false]);
     expect(peopleKeys(undefined)).toBeUndefined();
+  });
+});
+
+describe("the cells of a person with changes planned for a later day", () => {
+  it("draws no coming manager, Position or Has reports in its cells", () => {
+    // Given someone with a change of each planned for a later day
+    const planned: Person = {
+      id: "p1",
+      keyNumber: 1,
+      preferredName: "Hana Fictional",
+      employeeId: "E1",
+      positionId: "position-1",
+      startDate: null,
+      endDate: null,
+      values: {},
+      links: {},
+      isManager: false,
+      manager: { id: "p2", preferredName: "Ian Fictional" },
+      comingManager: { id: "p3", preferredName: "Jo Fictional" },
+      comingFrom: "2027-03-01",
+      comingPositionId: "position-1",
+      comingPositionFrom: "2027-03-01",
+      comingIsManager: true,
+      comingIsManagerFrom: "2027-03-01",
+    };
+
+    // When People shows them
+    render(
+      <MantineProvider theme={testTheme}>
+        <PeopleGrid
+          people={[planned]}
+          fields={[]}
+          order={[]}
+          lists={[positions]}
+          canEdit={false}
+          canEditColumns={false}
+          showDates
+          seesHiringPlan
+          view={emptyView}
+          onView={noop}
+          actions={peopleActions()}
+        />
+      </MantineProvider>,
+    );
+
+    // Then their cells show today's values alone
+    expect(document.getElementById("cell-p1-managerId")?.textContent).toBe(
+      "Ian Fictional",
+    );
+    expect(screen.queryByText(/from Mar 1, 2027/u)).toBeNull();
+  });
+});
+
+describe("Reports to on an earlier day", () => {
+  it("is read only, saying why, for someone whose current line starts later", () => {
+    // Given someone reporting to their manager since after the day shown
+    const reporting: Person = {
+      id: "p1",
+      keyNumber: 1,
+      preferredName: "Hana Fictional",
+      employeeId: "E1",
+      positionId: "position-1",
+      startDate: "2020-01-01",
+      endDate: null,
+      managerFrom: "2025-01-01",
+      values: {},
+      links: {},
+    };
+
+    // When People shows a day before it
+    render(
+      <MantineProvider theme={testTheme}>
+        <PeopleGrid
+          people={[reporting]}
+          fields={[]}
+          order={[]}
+          lists={[positions]}
+          canEdit
+          canEditColumns={false}
+          showDates
+          seesHiringPlan
+          changesFrom={{
+            day: "2024-06-01",
+            today: new Map([["p1", reporting]]),
+            lines: new Map([["p1", reporting]]),
+            changing: ["managerId"],
+          }}
+          view={emptyView}
+          onView={noop}
+          actions={peopleActions()}
+        />
+      </MantineProvider>,
+    );
+
+    // Then their Reports to cell says why it can't change
+    expect(
+      document.getElementById("cell-p1-managerId")?.getAttribute("data-tip"),
+    ).toBe("Their manager can change only from their Reporting since day");
   });
 });

@@ -67,7 +67,6 @@ import {
   hiresOnly,
   reportingColumns,
 } from "./people-reporting.tsx";
-import { comingWidestChars } from "./coming-manager.tsx";
 import { leavingWarnings } from "./people-leaving.ts";
 import { withComingValue } from "./coming-values.tsx";
 import { liveAmong, useShownPeople } from "./people-departed.ts";
@@ -113,22 +112,12 @@ function featureTeamsColumn(people: readonly Person[]): Column | undefined {
   };
 }
 
-export interface ComingSeen {
-  managers: boolean;
-  values: boolean;
-}
-
-const noComing: ComingSeen = { managers: false, values: false };
-
 export interface PeopleColumnOptions {
   showPosition?: boolean;
   showHireDates?: boolean;
   canAddHires?: boolean;
   linkedFeatures?: readonly Choice[];
   effortConversions?: EffortConversions | undefined;
-  // Which coming changes the reader sees, which a plan can add after the table opens: managers, and
-  // Position and Has reports.
-  seesComing?: ComingSeen;
 }
 
 // The People table's columns, in the order given by their keys: each row's name, optional for a
@@ -149,7 +138,6 @@ export function columnsFor(
     canAddHires = false,
     linkedFeatures = [],
     effortConversions,
-    seesComing = noComing,
   }: PeopleColumnOptions = {},
 ): Column[] {
   const builtIn = (
@@ -172,9 +160,6 @@ export function columnsFor(
     offeredOn: peopleOnly,
   });
   const [reportsTo, team] = reportingColumns(people, lists, today());
-  const manager = seesComing.managers
-    ? { ...reportsTo, roomChars: comingWidestChars }
-    : reportsTo;
   const linkable = {
     people: linkablePeople(people, lists, today()),
     features: linkedFeatures,
@@ -255,8 +240,8 @@ export function columnsFor(
         // Cleared, a planned hire's ID is a temporary one.
         requiredOn: peopleOnly,
       },
-      ...(showPosition ? [withComingValue(position, seesComing.values)] : []),
-      withComingValue(builtIn("isManager", "flag"), seesComing.values),
+      ...(showPosition ? [withComingValue(position)] : []),
+      withComingValue(builtIn("isManager", "flag")),
       ...(statesList === undefined ? [] : [state]),
       ...start,
       ...(showDates
@@ -267,7 +252,7 @@ export function columnsFor(
             }),
           ]
         : []),
-      manager,
+      reportsTo,
       ...(showDates
         ? [
             // Fathom takes today, or a new person's start date, when no date is given.
@@ -420,7 +405,6 @@ function peopleTable(
   asOn: string,
   linkedFeatures: readonly Choice[],
   effortConversions: EffortConversions | undefined,
-  seesComing: ComingSeen,
 ): RecordTable<Person, RowChange, RowRequest> {
   const kindOf = (row: Person) => row.kind ?? personKind;
   // Each built-in column's class, as the server decides who is sent it. A Start column showing
@@ -454,7 +438,6 @@ function peopleTable(
         canAddHires: canEditHires,
         linkedFeatures,
         effortConversions,
-        seesComing,
       }),
       teamColourOf,
     );
@@ -525,7 +508,7 @@ function peopleTable(
                     readOnlyIn: (row: Person) =>
                       managerChangesFrom(row.id, changesFrom)
                         ? undefined
-                        : "Their manager changes only from the current line's day or later",
+                        : "Their manager can change only from their Reporting since day",
                   }
                 : column,
         )
@@ -598,9 +581,6 @@ type PeopleGridProps = Omit<
   linkedFeatures?: readonly Choice[];
   // What an Effort column is shown in other units by, where the role is sent it.
   effortConversions?: EffortConversions | undefined;
-  // Which coming changes the reader sees, which a plan can add after the table opens: managers, and
-  // Position and Has reports.
-  seesComing?: ComingSeen;
 };
 
 export function PeopleGrid({
@@ -617,7 +597,6 @@ export function PeopleGrid({
   day,
   linkedFeatures = [],
   effortConversions,
-  seesComing = noComing,
   ...props
 }: PeopleGridProps) {
   // Its handlers the same while given, so the table is made again only when what it shows changes.
@@ -646,7 +625,6 @@ export function PeopleGrid({
         shownDay,
         linkedFeatures,
         effortConversions,
-        seesComing,
       ),
     [
       show,
@@ -665,7 +643,6 @@ export function PeopleGrid({
       shownDay,
       linkedFeatures,
       effortConversions,
-      seesComing,
     ],
   );
   const shown = useShownPeople(people, show, shownDay, props.view);

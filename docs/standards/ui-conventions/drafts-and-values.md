@@ -63,7 +63,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **Live:** Beside live, a record or value as it is now is drawn under its draft, after a green dot whose tip is Live. It is a light green Live row under a table's row, a Live line under a panel's value or a column's name, and a Live card on the org chart.
   - **A Live row:** A Live row is read only and skipped when moving between cells. It marks each live value under a changed one, rejected drafts' included.
   - **Its facts:** A Live row or line shows the live value's facts, such as Expected after a planned hire's Start, as its draft does.
-  - **Drawn by:** `LiveRowMarks` and `LiveLine` in `apps/web/src/status-mark.tsx`, `LiveValue` in `apps/web/src/drafted-value.tsx`, the table's rows in `apps/web/src/grid-row.tsx`, and `Row`'s `liveFacts` in `apps/web/src/record-details.tsx`, each from the column's `facts` of the live record.
+  - **Drawn by:** `LiveRowMarks` and `LiveLine` in `apps/web/src/status-mark.tsx`, `LiveValue` in `apps/web/src/drafted-value.tsx`, the table's rows in `apps/web/src/grid-row.tsx`, and `Row`'s `liveFacts` in `apps/web/src/record-details.tsx`, each from the column's `facts` of the live record, and in a panel its `detailFacts` too, through `factsInDetails` there.
   - **Example:** The Live row under 西尾 亮 on People.
 - **A column's draft:** A column a draft adds, removes or changes has its dot before its name. A draft that changes only its heading, such as its name, keeps one column, with the live name on a Live line under the drafted one. A draft that changes what its cells show puts the live column beside it.
   - **Drawn by:** `columnHeaders` in `apps/web/src/column-header.tsx`, with the live column beside it from `useGridModel` in `apps/web/src/grid-model.tsx`.
@@ -93,6 +93,9 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **On an org chart card:** An org chart card has too little room, so its From and the day sit on their own line under the name, a recorded exception.
   - **Drawn by:** The `from` of `DraftedItem`, and the card in `apps/web/src/org-chart-cards.tsx`.
   - **Example:** On the Org chart, move to next month and add someone to a feature team.
+- **A value planned for a later day:** A value planned to take effect after the day shown, such as a coming Position or manager, shows only in the record's details, in grey after today's value, such as Test Engineer from Mar 1, 2027. A table's cells show today's value alone, so a glance at a table never shows a plan. A draft changing only the planned value still marks the cell with its dot, its tip naming both.
+  - **Drawn by:** A column's `detailFacts` in `apps/web/src/record-table.ts`, drawn only by `factsInDetails` in `apps/web/src/record-details.tsx`.
+  - **Example:** On People, as the Engineering Operations Manager, open Bhargava Pandey's details: Reports to.
 - **Approving several:** Approving several drafts at once, all those waiting from the Draft menu or those ticked on the Drafts page, approves those the user may approve and leaves the rest waiting: drafts the user changed and may not approve, drafts of an area the role doesn't approve, and drafts that use either.
   - **The dialog:** The dialog asking first names the drafts it approves, up to five, then how many others, such as and 2 others, and names those left under This needs another approver and stays waiting, or These need another approver and stay waiting.
   - **The notification:** The notification after it adds how many, such as Approved 4 drafts. 2 need another approver.

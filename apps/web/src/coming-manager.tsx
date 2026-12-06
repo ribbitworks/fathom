@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A person's coming manager, the first change of manager planned for a later day, shown in grey
-// after today's manager, as a direct report not yet started shows when they start.
+// A person's coming manager, the first change of manager planned for a later day, in words and as
+// Reports to shows it.
 
 import type { Person } from "@fathom/shared";
 import { Text } from "@mantine/core";
@@ -75,18 +75,3 @@ export function liveWithComing(
     .filter((part) => part !== undefined)
     .join(", ");
 }
-
-// Room for a manager's name and a coming one with its whole day, unless their names are long.
-export const comingWidestChars = 48;
-
-// The room the coming manager takes after the manager's name, the margin included, as drafted or
-// live, whichever is longer, since the live one shows in the Live row.
-export const comingChars =
-  (people: readonly Person[]) =>
-  (person: Person): number => {
-    const longest = Math.max(
-      comingWords(person)?.length ?? 0,
-      liveComing(person, people)?.length ?? 0,
-    );
-    return longest === 0 ? 0 : longest + 1;
-  };

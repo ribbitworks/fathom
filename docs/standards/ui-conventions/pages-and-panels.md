@@ -170,6 +170,10 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Panels listing records:** A panel listing records, such as the Org chart's Teams, is also a side panel at its own address, never a drawer.
   - **Drawn by:** `WithSidePanel` and `SidePanelFrame` in `apps/web/src/side-panel.tsx`.
   - **Example:** Offline Sync's details on Features.
+- **Resizing a stack:** Panels stacked in the side column, such as a record's details over its note, its timeline or Metrics, share the column's height, with an edge between each two that drags their shares, as the side column's own edge drags its width. Each keeps at least a fifth of the height it shares with the panel beside it, and the shares are kept in the browser, as widths are. No stack opts out, since one that did couldn't be resized.
+  - **A New form:** The one exception: a New form stacked under a record's details is as tall as what it holds, since it is filled in and closed.
+  - **Drawn by:** `PanelStack` in `apps/web/src/side-panel.tsx`, its shares kept by `useStackHeights` there, with the least and the step in `stackShares`, and the edge by `ResizeEdge` in `apps/web/src/resize-edge.tsx`; a New form's height by its panel's `fits`, set by `apps/web/src/add-from-panel.tsx`.
+  - **Example:** On People, open Jarrod Mante's details, then Show timeline, and drag the edge between them.
 - **Maximizing:** A panel stacked under another, such as a note under a record's details or Metrics, has a Maximize button before its close button, showing four corners pointing out. It gives the panel the side column's whole height, folding away the panels above it, which keep what they hold.
   - **Restoring:** The button then shows the corners pointing in, named Restore, and brings them back as they were. Opening or closing any panel restores the stack too, so a panel opened shows.
   - **Not kept:** Maximizing is layout, as the panels' heights are, so the address doesn't keep it, and neither does the browser.
