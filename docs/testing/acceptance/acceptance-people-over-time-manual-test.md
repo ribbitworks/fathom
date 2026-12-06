@@ -16,6 +16,7 @@ Verifies that a person's changes are kept from the day they take effect:
 - The Engineering Director makes `Dara Finch` an Engineering Manager, ticks her **Has reports**, and approves both.
 - Her timeline shows what changed today and what it changed from, and People on an earlier day shows her as she was.
 - The Engineering Director plans `Emil Stone`'s move to her on a later day and approves it; People and his timeline show it coming.
+- `Freya Holt` given an end date of yesterday leaves People until **Show departed** brings her back, and stays once it is cleared.
 
 ## Test Environment
 
@@ -38,6 +39,7 @@ This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../man
 - **Date row:** the row above the **People** table holding the **Date** box, the left arrow, a timeline of months, the right arrow and **Today**.
 - **Six months ago:** the first day of the month six months before the current one, such as `20260601` in a run in December 2026.
 - **Three months ahead:** the first day of the month three months after the current one, such as `20270301` in a run in December 2026.
+- **Yesterday:** the day before the run, such as `20261204` in a run on December 5, 2026.
 
 ## Test Cases
 
@@ -155,7 +157,7 @@ Run the test cases in order, in about 25 minutes, straight after [Private Pages]
   - **Expected:**
     - The **Date** box shows today.
     - The **Reports to** cell of `Emil Stone` reads `Ada Quill`, with a hollow yellow dot before it.
-    - After it, in grey: `Dara Finch` from the day three months ahead, such as "Dara Finch from Mar 1, 2027". The cell may cut it short until the page is next opened.
+    - After it, in grey and in full: `Dara Finch` from the day three months ahead, such as "Dara Finch from Mar 1, 2027".
     - A Live row under it reads `Ada Quill`, with nothing after it.
   - **Notes:**
 
@@ -207,6 +209,46 @@ Run the test cases in order, in about 25 minutes, straight after [Private Pages]
 
 - [ ] `9746` Select the timeline's **×**.
   - **Expected:** The timeline closes, and the details stay open.
+  - **Notes:**
+
+### TIME-06: Freya Holt Leaves People Until Show Departed
+
+**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as TIME-05.
+
+**Preconditions:** TIME-05 done. **People** page open on today.
+
+- [ ] `2F1D` Open the Views menu.
+  - **Expected:** There is no **Show departed** item.
+  - **Notes:**
+
+- [ ] `F264` Press Esc, then select the **End** cell of `Freya Holt`, press Enter, type yesterday's date, and press Enter.
+  - **Expected:**
+    - `Freya Holt`'s row leaves the table.
+    - The Publish button reads **Publish 1 change**.
+  - **Notes:**
+
+- [ ] `0F70` Open the Views menu.
+  - **Expected:** Its last item, after a line, is **Show departed (1)**.
+  - **Notes:**
+
+- [ ] `1DC3` Select **Show departed (1)**.
+  - **Expected:**
+    - `Freya Holt`'s row is back, with **State** reading **Left**.
+    - Her **End** reads yesterday, with a hollow yellow dot before it.
+  - **Notes:**
+
+- [ ] `7A06` Select her **End** cell, and press Delete.
+  - **Expected:**
+    - **End** is empty, and **State** reads **Hired**.
+    - The Publish button is gone.
+  - **Notes:**
+
+- [ ] `8F8F` Open the Views menu, and select **Show departed**.
+  - **Expected:** `Freya Holt`'s row stays.
+  - **Notes:**
+
+- [ ] `06FA` Open the Views menu.
+  - **Expected:** There is no **Show departed** item.
   - **Notes:**
 
 **Afterwards:** Run [Feature Colours](acceptance-feature-colours-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
