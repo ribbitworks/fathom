@@ -16,6 +16,7 @@ import {
   discussedKindSchema,
   discussionClass,
   messageProblem,
+  mentionsIn,
 } from "@fathom/shared";
 import { and, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -38,6 +39,7 @@ import {
   requireDiscussion,
   type Subject,
 } from "./discussion-access.ts";
+import { checkMentions, keepMentions, mentionedBy } from "./mention-changes.ts";
 import { isId } from "./shown-records.ts";
 import { readTimeZone, startOfToday } from "./today.ts";
 import { changedSince, onlyMakerUndoes, reversed } from "./undo-records.ts";
@@ -151,6 +153,7 @@ export async function postMessage(
 ): Promise<string | null> {
   refuseProblem(body);
   await requireDiscussion(database, actor, subject);
+  const named = await checkMentions(database, actor, subject, body);
   return changingMessages(database, actor, async (transaction) => {
     await refuseFilledHire(transaction, subject);
     const id = randomUUID();
@@ -161,6 +164,7 @@ export async function postMessage(
       authorId: actor.user.id,
       body,
     });
+    await keepMentions(transaction, id, named);
     return recordChanges(transaction, actor, [
       wordsChanged(actor, subject, id, "created", null, body),
     ]);
@@ -219,66 +223,88 @@ function ownMessage(
   return { subject: found.subject, body };
 }
 
-// Changes the actor's own message, while they read its discussion. The one rule reads the reader's
-// pages, so it is checked before the transaction, never in it; the message is then locked and
-// refused as missing if it has moved to another record since.
-async function changingOwnMessage(
+// The record the actor's own message is about, while they read its discussion. The one rule reads
+// the reader's pages, so it is checked before the transaction, never in it, as is anything else the
+// change first needs checked.
+async function ownMessageSubject(
   database: Database,
   actor: Actor,
   messageId: string,
-  change: (
-    transaction: Transaction,
-    message: { subject: Subject; body: string },
-  ) => Promise<string | null>,
-): Promise<string | null> {
+): Promise<Subject> {
   const { subject } = ownMessage(
     actor,
     isId(messageId) ? await readMessage(database, messageId) : undefined,
   );
   await requireDiscussion(database, actor, subject);
-  return changingMessages(database, actor, async (transaction) =>
+  return subject;
+}
+
+// Changes the actor's own message, locked, refused as missing if it has moved to another record
+// since its discussion was checked.
+const changingOwnMessage = async (
+  database: Database,
+  actor: Actor,
+  messageId: string,
+  subject: Subject,
+  change: (
+    transaction: Transaction,
+    message: { subject: Subject; body: string },
+  ) => Promise<string | null>,
+): Promise<string | null> =>
+  changingMessages(database, actor, async (transaction) =>
     change(
       transaction,
       ownMessage(actor, await readMessage(transaction, messageId, subject)),
     ),
   );
-}
 
-export const editMessage = async (
+export async function editMessage(
   database: Database,
   actor: Actor,
   messageId: string,
   body: string,
-): Promise<string | null> => {
+): Promise<string | null> {
   refuseProblem(body);
+  const subject = await ownMessageSubject(database, actor, messageId);
+  const named = await checkMentions(
+    database,
+    actor,
+    subject,
+    body,
+    await mentionedBy(database, messageId),
+  );
   return changingOwnMessage(
     database,
     actor,
     messageId,
-    async (transaction, { subject, body: before }) => {
+    subject,
+    async (transaction, { body: before }) => {
       if (before === body) return null;
       await transaction
         .update(messages)
         .set({ body, editedAt: sql`clock_timestamp()` })
         .where(eq(messages.id, messageId));
+      await keepMentions(transaction, messageId, named);
       return recordChanges(transaction, actor, [
         wordsChanged(actor, subject, messageId, "changed", before, body),
       ]);
     },
   );
-};
+}
 
 // Deletes a message, keeping its row and place; its words stay only in the change history.
-export const deleteMessage = async (
+export async function deleteMessage(
   database: Database,
   actor: Actor,
   messageId: string,
-): Promise<string | null> =>
-  changingOwnMessage(
+): Promise<string | null> {
+  const subject = await ownMessageSubject(database, actor, messageId);
+  return changingOwnMessage(
     database,
     actor,
     messageId,
-    async (transaction, { subject, body: before }) => {
+    subject,
+    async (transaction, { body: before }) => {
       await transaction
         .update(messages)
         .set({ body: null, deletedAt: sql`clock_timestamp()` })
@@ -288,6 +314,7 @@ export const deleteMessage = async (
       ]);
     },
   );
+}
 
 // The message's words a change undone puts back, and how its row records that: a post undone
 // deletes the message, and a deletion undone puts its words back from the history.
@@ -341,10 +368,15 @@ export async function undoMessageChange(
       ...reverse,
       tier: discussionClass(actor.dataClasses, subject.kind),
     }));
+    const words = undoneWords(change);
     await transaction
       .update(messages)
-      .set(undoneWords(change))
+      .set(words)
       .where(eq(messages.id, change.recordId));
+    // Words put back bring back the mentions they name; a message deleted keeps its own.
+    if (words.body !== null) {
+      await keepMentions(transaction, change.recordId, mentionsIn(words.body));
+    }
     return recordChanges(
       transaction,
       actor,

@@ -61,6 +61,20 @@ export function actorWith(
   };
 }
 
+// A reader holding no account's unpublished changes, so a record shown only through someone's own
+// draft reads as unshown to them. No account has this ID, since every account's is a UUID.
+export const noAccount: SignedInUser = {
+  id: "fathom:no-account",
+  name: "",
+  email: "",
+};
+
+// The actor's role alone, without the actor's own drafts.
+export const roleAlone = (actor: Actor): Actor => ({
+  ...actor,
+  user: noAccount,
+});
+
 // An actor holding a starting role as Fathom first grants it, for tests and seed data.
 export function actorFor(user: SignedInUser, role: Role): Actor {
   // The role is always one of the fixed roles.

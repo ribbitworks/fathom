@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Discussions on records: their messages, and when each account last read each discussion.
+// Discussions on records: their messages, the accounts each mentions, and when each account last read
+// each discussion.
 
 import { sql } from "drizzle-orm";
 import {
@@ -71,6 +72,34 @@ export const discussionReads = fathomSchema.table(
     check(
       "discussion_reads_kind",
       sql`${table.subjectKind} IN ${discussedKinds}`,
+    ),
+  ],
+);
+
+// An account a message mentions, from when the post or edit that named them was saved, new until
+// the account reads the discussion up to the message. A deleted message keeps its mentions, so Undo
+// brings them back as they were.
+export const mentions = fathomSchema.table(
+  "mentions",
+  {
+    messageId: uuid("message_id")
+      .notNull()
+      .references(() => messages.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    mentionedAt: timestamp("mentioned_at", { withTimezone: true })
+      .notNull()
+      .default(sql`clock_timestamp()`),
+    // When the account read the discussion up to the message; null while the mention is new.
+    seenAt: timestamp("seen_at", { withTimezone: true }),
+  },
+  (table) => [
+    primaryKey({ columns: [table.messageId, table.userId] }),
+    index("mentions_account_index").on(
+      table.userId,
+      table.mentionedAt,
+      table.messageId,
     ),
   ],
 );

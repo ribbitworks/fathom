@@ -32,6 +32,7 @@ import {
   signedIn,
   teamMember,
 } from "./test-permission-needs.ts";
+import { recordRoutes } from "./test-permission-records.ts";
 import { viewAndPageRoutes } from "./test-permission-views.ts";
 
 export const routes: Route[] = [
@@ -164,52 +165,7 @@ export const routes: Route[] = [
     body: () => startingPlanningSettings,
   },
   { method: "GET", pattern: "/api/greeting", needs: allOf("plan:view") },
-  // Any signed-in account may follow a link; what it finds depends on what the role sees, which
-  // the record keys tests cover.
-  { method: "GET", pattern: "/api/go/:kind/:keyNumber", needs: signedIn },
-  { method: "GET", pattern: "/api/go/:key", needs: signedIn },
-  {
-    method: "POST",
-    pattern: "/api/records/named",
-    needs: signedIn,
-    body: () => ({ keys: ["FEATURE-1"] }),
-  },
-  // Who may add or open a file depends on its column and record, which the file transfer tests
-  // cover for each starting role.
-  { method: "POST", pattern: "/api/files/:columnId", needs: signedIn },
-  {
-    method: "GET",
-    pattern: "/api/files/:kind/:recordId/:columnId/:fileId",
-    needs: signedIn,
-  },
-  // Who reads a discussion depends on its record and the classes its kind needs, which the
-  // discussion tests cover for each starting role.
-  {
-    method: "GET",
-    pattern: "/api/discussions/counts/:kind",
-    needs: signedIn,
-  },
-  { method: "GET", pattern: "/api/discussions/:kind/:id", needs: signedIn },
-  {
-    method: "POST",
-    pattern: "/api/discussions/:kind/:id/messages",
-    needs: signedIn,
-    body: () => ({ body: "Hello" }),
-  },
-  {
-    method: "PUT",
-    pattern: "/api/discussions/:kind/:id/read",
-    needs: signedIn,
-    body: () => ({ messageId: randomUUID() }),
-  },
-  // Only a message's author edits or deletes it, which the discussion tests cover.
-  {
-    method: "PATCH",
-    pattern: "/api/messages/:id",
-    needs: signedIn,
-    body: () => ({ body: "Hello" }),
-  },
-  { method: "DELETE", pattern: "/api/messages/:id", needs: signedIn },
+  ...recordRoutes,
   {
     method: "GET",
     pattern: "/api/allocations",

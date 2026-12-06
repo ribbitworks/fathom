@@ -21,6 +21,7 @@ import {
   requireDiscussion,
   type Subject,
 } from "./discussion-access.ts";
+import { markMentionsSeen } from "./mention-changes.ts";
 import { deleteMessage, editMessage, postMessage } from "./message-changes.ts";
 import { recordSensitiveRead } from "./record-views.ts";
 import { isId, shownRecords } from "./shown-records.ts";
@@ -200,8 +201,8 @@ async function readPage(
     : readBefore(database, actor, subject, messageId, page);
 }
 
-// Read up to a message of the discussion, by its own time in the database; never back to an
-// earlier one.
+// Read up to a message of the discussion, by its own time in the database, never back to an
+// earlier one, with the reader's mentions up to it seen.
 async function markRead(
   database: Database,
   actor: Actor,
@@ -209,6 +210,7 @@ async function markRead(
   messageId: string,
 ): Promise<void> {
   await requireMessage(database, subject, messageId);
+  await markMentionsSeen(database, actor, subject, placeOf(messageId));
   await database
     .insert(discussionReads)
     .select(

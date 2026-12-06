@@ -39,3 +39,13 @@ export function matchesWords(text: string, words: readonly string[]): boolean {
   const haystack = folded(text);
   return words.every((word) => haystack.includes(word));
 }
+
+// Whether text has a word starting with what was typed, which may run on over the words after it.
+export function startsAWord(text: string, typed: string): boolean {
+  const wanted = searchWords(typed).join(" ");
+  const words = searchWords(text);
+  return (
+    wanted === "" ||
+    words.some((_, at) => words.slice(at).join(" ").startsWith(wanted))
+  );
+}

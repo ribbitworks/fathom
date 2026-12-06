@@ -255,7 +255,7 @@ export {
   markdownWords,
   writeNote,
 } from "./notes.ts";
-export { folded, matchesWords, searchWords } from "./search.ts";
+export { folded, matchesWords, searchWords, startsAWord } from "./search.ts";
 export {
   type AccessAction,
   accessActionSchema,

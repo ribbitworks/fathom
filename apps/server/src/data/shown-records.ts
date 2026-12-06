@@ -147,8 +147,9 @@ export const shownRecords = async (
   database: Database,
   actor: Actor,
   kind: PageRecordKind,
+  reads: PageReads = {},
 ): Promise<ReadonlySet<string>> =>
-  new Set((await shownRows(database, actor, kind)).map((row) => row.id));
+  new Set((await shownRows(database, actor, kind, reads)).map((row) => row.id));
 
 const onPage =
   <Kind extends PageRecordKind>(kind: Kind): ShownReader<Kind> =>

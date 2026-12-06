@@ -8,6 +8,7 @@ import type { DiscussedKind, Discussion, Message } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import {
+  addingOne,
   approvedPerson,
   ok,
   startTestApp,
@@ -96,6 +97,24 @@ export async function newRecord(
     // eslint-disable-next-line security/detect-object-injection
     .values({ ...record, id, ...madeUnique[kind]() });
   return id;
+}
+
+// A customer only drafted to be added, by its drafter, unpublished.
+export async function draftedCustomer(
+  cookie: string,
+): Promise<{ id: string; name: string }> {
+  const name = unique("Fictional Customer");
+  const added = await test.request(
+    cookie,
+    "POST",
+    "/api/customers",
+    addingOne({ name }),
+    { publish: false },
+  );
+  const id = added
+    .json<{ plan: { customers: { id: string; name: string }[] } }>()
+    .plan.customers.find((customer) => customer.name === name)?.id;
+  return { id: String(id), name };
 }
 
 // Approves the drafts of the records given, as an approver who sees Personal data.

@@ -12,7 +12,12 @@ import {
 import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { NotFoundError } from "../errors.ts";
-import { isId, shownRecord, shownRecords } from "./shown-records.ts";
+import {
+  isId,
+  type PageReads,
+  shownRecord,
+  shownRecords,
+} from "./shown-records.ts";
 
 export const noDiscussion = "There is no such discussion";
 
@@ -63,14 +68,16 @@ export async function subjectsOf(
 }
 
 // The same rule for many records at once, reading each kind's page once for all the reads it
-// answers, such as every batch of one read of the change history.
+// answers, such as every batch of one read of the change history, and sharing those reads with
+// anything else the request reads, such as the records' names.
 export function discussionReader(
   database: Database,
   actor: Actor,
+  reads: PageReads = {},
 ): (subject: Subject) => Promise<boolean> {
   const pages = new Map<DiscussedKind, Promise<ReadonlySet<string>>>();
   const pageOf = (kind: DiscussedKind) => {
-    const read = pages.get(kind) ?? shownRecords(database, actor, kind);
+    const read = pages.get(kind) ?? shownRecords(database, actor, kind, reads);
     pages.set(kind, read);
     return read;
   };
