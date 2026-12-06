@@ -229,6 +229,19 @@ describe("people's states", () => {
     await send("DELETE", `/api/people/${leaver}/draft`);
   });
 
+  it("shows the state a drafted end date gives beside the live one", async () => {
+    const current = await addPerson({});
+    const changed = await send("PATCH", `/api/people/${current}`, {
+      endDate: "2021-01-01",
+    });
+    expect(changed.statusCode, changed.body).toBe(200);
+    const row = await seenBy(editor, current);
+    expect(row?.stateId).toBe(await firstOf("left"));
+    expect(row?.draft?.changed).toContain("stateId");
+    expect(row?.draft?.live.stateId).toBe(await firstOf("hired"));
+    await send("DELETE", `/api/people/${current}/draft`);
+  });
+
   it("keeps a state people have, live or in a draft, from being removed, and keeps it on them once retired", async () => {
     const kept = await addLeftState();
     const leaver = await addPerson({ endDate: "2021-01-01", stateId: kept });

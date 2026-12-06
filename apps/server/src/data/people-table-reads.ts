@@ -485,7 +485,15 @@ async function readPeopleIn(
       const at = fieldOrder.indexOf(field);
       return at === -1 ? fieldOrder.length : at;
     };
-    const held = draftFields(before, draft);
+    const drafts = draftFields(before, draft);
+    const after = drafted(before, draft);
+    // A drafted end date can change the state shown, so the live row shows its own.
+    const stateMoved =
+      before !== undefined &&
+      after !== undefined &&
+      !drafts.includes("stateId") &&
+      shownState(after, before) !== shownState(before, before);
+    const held = stateMoved ? [...drafts, "stateId"] : drafts;
     const fields = held
       .filter((field) => shownFields.has(field))
       .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
