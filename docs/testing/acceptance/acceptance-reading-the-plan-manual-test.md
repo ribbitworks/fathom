@@ -111,6 +111,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Colour
   - **Expected:**
     - Each of the three features has a row.
     - Only `Fictional Tide Tables` has a diamond, named **Needed by**, at the end of March next year.
+    - The timeline starts at this month, with a red line at today and **Today** after the strip of periods.
   - **Notes:**
 
 - [ ] `85BE` Point at the diamond.
@@ -171,6 +172,7 @@ Run the test cases in order, in about 30 minutes, straight after [Feature Colour
   - **Expected:**
     - `Lamp trial`, `Lamps lit` and `Keepers trained` each have a row, with one diamond named **Due**.
     - The diamonds run from left to right in that order, in March, June and September 2030.
+    - The timeline starts at this month, with a red line at today and **Today** after the strip of periods.
   - **Notes:**
 
 ### READ-05: The Team Member Applies the Shared View of People
