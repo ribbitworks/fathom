@@ -397,7 +397,7 @@ describe("removing a file", () => {
       within(menu)
         .getAllByRole("menuitem")
         .map(({ textContent }) => textContent),
-    ).toEqual(["Remove file…"]);
+    ).toEqual(["Remove file"]);
     await userEvent.click(within(menu).getByRole("menuitem"));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(filesIn((onFiles.mock.calls[0] as [CellValue])[0])).toEqual([]);
