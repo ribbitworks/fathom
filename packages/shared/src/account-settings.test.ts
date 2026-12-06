@@ -5,30 +5,57 @@
 import { describe, expect, it } from "vitest";
 import {
   accountSettingsChangeSchema,
+  withSettingsChange,
   inSidebarOrder,
   knownAccountSettings,
+  type SidebarSection,
 } from "./account-settings.ts";
 
 describe("a change to an account's settings", () => {
   it.each([
-    ["the folded sections", { foldedSections: ["mine", "help"] }],
-    ["no section folded", { foldedSections: [] }],
-    ["the last pages", { lastPages: { plan: "Features", mine: "page-1" } }],
-    ["no last page", { lastPages: {} }],
+    ["sections folded and opened", { folds: { mine: true, help: false } }],
+    ["the last pages", { lastPages: { plan: "/features", mine: "page-1" } }],
+    ["no fold", { folds: {} }],
     ["nothing", {}],
   ])("takes %s", (_, change) => {
     expect(accountSettingsChangeSchema.safeParse(change).success).toBe(true);
   });
 
   it.each([
-    ["a section the sidebar doesn't have", { foldedSections: ["reports"] }],
+    ["a section the sidebar doesn't have", { folds: { reports: true } }],
+    ["a fold that isn't yes or no", { folds: { mine: "yes" } }],
+    ["every fold as a list", { foldedSections: ["mine"] }],
     ["a setting there isn't", { theme: "dark" }],
-    ["sections not in a list", { foldedSections: "mine" }],
-    ["a last page in no section", { lastPages: { reports: "Features" } }],
+    ["a last page in no section", { lastPages: { reports: "/reports" } }],
     ["an empty last page", { lastPages: { plan: "" } }],
     ["a last page too long", { lastPages: { plan: "x".repeat(201) } }],
   ])("refuses %s", (_, change) => {
     expect(accountSettingsChangeSchema.safeParse(change).success).toBe(false);
+  });
+});
+
+describe("a change applied to the settings kept", () => {
+  const kept = {
+    foldedSections: ["plan", "history"] as SidebarSection[],
+    lastPages: { plan: "/projects", help: "/help" },
+  };
+
+  it("folds and opens only the sections it names, keeping the rest, in the sidebar's order", () => {
+    expect(
+      withSettingsChange(kept, {
+        folds: { help: true, plan: false, mine: false },
+      }).foldedSections,
+    ).toEqual(["history", "help"]);
+  });
+
+  it("adds its last pages to those kept", () => {
+    expect(
+      withSettingsChange(kept, { lastPages: { plan: "/features" } }).lastPages,
+    ).toEqual({ plan: "/features", help: "/help" });
+  });
+
+  it("keeps everything for a change of nothing", () => {
+    expect(withSettingsChange(kept, {})).toEqual(kept);
   });
 });
 

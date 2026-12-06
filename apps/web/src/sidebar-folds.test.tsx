@@ -3,7 +3,12 @@
 // Tests for the sidebar's folds, kept for the account, and for Mine's first pages and Show all,
 // with the server's responses simulated.
 
-import type { AccountSettings, SidebarSection } from "@fathom/shared";
+import {
+  type AccountSettings,
+  type AccountSettingsChange,
+  withSettingsChange,
+  type SidebarSection,
+} from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -30,18 +35,16 @@ const settings = (
   lastPages = opened,
 ): AccountSettings => ({ foldedSections, lastPages });
 
-// The server keeping each change as it does: the folds sent replace those kept, and the last pages
-// sent are added to them.
+// The server keeping each change as it does, applied to what it keeps.
 function keptByServer(start: AccountSettings) {
   let kept = start;
   return {
     read: () => Response.json(kept),
     change: (init?: RequestInit) => {
-      const sent = JSON.parse(init?.body as string) as Partial<AccountSettings>;
-      kept = {
-        foldedSections: sent.foldedSections ?? kept.foldedSections,
-        lastPages: { ...kept.lastPages, ...sent.lastPages },
-      };
+      kept = withSettingsChange(
+        kept,
+        JSON.parse(init?.body as string) as AccountSettingsChange,
+      );
       return Response.json(kept);
     },
   };
@@ -104,9 +107,36 @@ describe("a section's heading", () => {
     expect(plan.getAttribute("aria-expanded")).toBe("false");
     await waitFor(() => {
       expect(bodyOf(fetch, "PATCH", settingsPath)).toEqual([
-        { foldedSections: ["plan"] },
+        { folds: { plan: true } },
       ]);
     });
+  });
+
+  it("sends only the section folded, keeping a fold made in another browser", async () => {
+    // Given History folded in another browser since this one read the folds
+    const server = keptByServer(settings());
+    const fetch = serverAnswers({
+      ...pageAnswers(followUps([])),
+      "GET /api/private-pages": () => Response.json(pages(2)),
+      [`GET ${settingsPath}`]: server.read,
+      [`PATCH ${settingsPath}`]: server.change,
+    });
+    renderApp("/help");
+    const plan = await heading("Plan");
+    server.change({ body: JSON.stringify({ folds: { history: true } }) });
+
+    // When Plan is folded here
+    await userEvent.click(plan);
+
+    // Then only Plan is sent, and History stays folded, shown once the server answers
+    await waitFor(async () => {
+      expect((await heading("History")).getAttribute("aria-expanded")).toBe(
+        "false",
+      );
+    });
+    expect(bodyOf(fetch, "PATCH", settingsPath)).toEqual([
+      { folds: { plan: true } },
+    ]);
   });
 
   it("opens a folded section again", async () => {
@@ -279,7 +309,7 @@ describe("a section's heading", () => {
     // Then both are kept, in order, and Plan stays folded with Features under it
     await waitFor(() => {
       expect(bodyOf(fetch, "PATCH", settingsPath)).toEqual([
-        { foldedSections: ["plan"] },
+        { folds: { plan: true } },
         { lastPages: { plan: "/features" } },
       ]);
     });
@@ -358,8 +388,8 @@ describe("a section's heading", () => {
     answerFirst();
     await waitFor(() => {
       expect(bodyOf(fetch, "PATCH", settingsPath)).toEqual([
-        { foldedSections: ["plan"] },
-        { foldedSections: ["plan", "help"] },
+        { folds: { plan: true } },
+        { folds: { help: true } },
       ]);
     });
     expect(plan.getAttribute("aria-expanded")).toBe("false");

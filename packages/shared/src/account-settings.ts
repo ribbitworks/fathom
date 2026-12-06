@@ -39,9 +39,13 @@ export const defaultAccountSettings: AccountSettings = {
   lastPages: {},
 };
 
-// A change to some of an account's settings, the rest kept as they are. Its last pages are added to
-// those kept, so a change from one browser never drops a page another kept.
-export const accountSettingsChangeSchema = accountSettingsSchema
+// A change to some of an account's settings: each section folded or opened, and each section's last
+// page, applied to those kept, so a change from one browser never undoes another's.
+export const accountSettingsChangeSchema = z
+  .object({
+    folds: z.partialRecord(sidebarSectionSchema, z.boolean()),
+    lastPages: z.partialRecord(sidebarSectionSchema, pageKeySchema),
+  })
   .partial()
   .strict();
 
@@ -73,5 +77,20 @@ export function knownAccountSettings(stored: {
           pageKeySchema.safeParse(page).success,
       ),
     ),
+  };
+}
+
+// The settings kept with a change applied: its sections folded or opened, and its last pages added.
+export function withSettingsChange(
+  kept: AccountSettings,
+  change: AccountSettingsChange,
+): AccountSettings {
+  const folds = Object.entries(change.folds ?? {});
+  const folded = (section: SidebarSection) =>
+    folds.find(([changed]) => changed === section)?.[1] ??
+    kept.foldedSections.includes(section);
+  return {
+    foldedSections: sidebarSections.filter(folded),
+    lastPages: { ...kept.lastPages, ...change.lastPages },
   };
 }
