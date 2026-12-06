@@ -3,7 +3,7 @@
 // Tests for the settings each account keeps for itself, against a PostgreSQL server of its own.
 // Which changes are taken is in packages/shared's account-settings.test.ts.
 
-import { changeSets } from "@fathom/db";
+import { accountSettings, changeSets } from "@fathom/db";
 import { type AccountSettings, roleSchema } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startTestApp, type TestApp } from "./test-app.ts";
@@ -51,6 +51,19 @@ describe("an account's own settings", () => {
       expect(await settingsOf(other.cookie)).toEqual({ foldedSections: [] });
     },
   );
+
+  it("leaves out a kept section the sidebar no longer has", async () => {
+    // Given a section kept before the sidebar lost it
+    const { cookie, id } = await test.signedIn("administrator");
+    await test.connection
+      .insert(accountSettings)
+      .values({ userId: id, foldedSections: ["help", "fictional", "plan"] });
+
+    // When the settings are read, then only the sidebar's sections come back, in its order
+    expect(await settingsOf(cookie)).toEqual({
+      foldedSections: ["plan", "help"],
+    });
+  });
 
   it("replaces the folded sections, and keeps them through a change of nothing", async () => {
     const { cookie } = await test.signedIn("administrator");
