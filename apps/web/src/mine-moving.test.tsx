@@ -5,7 +5,7 @@
 // test-drag.ts sets out.
 
 import type { SidebarSection } from "@fathom/shared";
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { drop } from "./test-drag.ts";
@@ -190,10 +190,11 @@ describe("moving a page under Mine from the keyboard", () => {
     if (collapsed) localStorage.setItem("fathom-sidebar-collapsed", "true");
     const { fetch } = answers(setting);
     const first = await openFirst();
-    first.focus();
 
-    await userEvent.keyboard("{Alt>}{ArrowDown}{/Alt}");
-
+    // A move takes the key press as it is made, before its save is sent.
+    expect(fireEvent.keyDown(first, { key: "ArrowDown", altKey: true })).toBe(
+      true,
+    );
     expect(
       fetch.mock.calls.filter(([, init]) => init?.method === "PUT"),
     ).toEqual([]);

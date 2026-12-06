@@ -23,7 +23,7 @@ Mine holds a person's own pages, each a table of free rows typed in like a sprea
   - **The keys:** Alt (Option on a Mac) with the up or down arrow moves the page whose link has focus.
   - **The page's ⋯:** Move to top, Move up, Move down and Move to bottom, with no keys beside them, since the keys move a page only from its link. The ⋯ moves the page even while Mine is folded or the menu is collapsed.
   - **Only while open:** the grip and the keys work only while Mine is open, never in the collapsed menu.
-  - **Past the first 8:** a page moved past the first 8 while Show all is closed opens Show all, so it stays in sight, its link keeping focus.
+  - **Past the first 8:** a page moved past the first 8 by its grip or keys while Show all is closed opens Show all, so it stays in sight, its link keeping focus.
   - **Saving:** each move is saved at once, with no notification, since it is seen in place. Cmd+Z or Ctrl+Z undoes it, focus going back to where the move was made.
   - **Drawn by:** `MovableEntries` in `apps/web/src/sidebar-group.tsx` draws the grips and keys, given `SidebarMoving` by `MineSection`, and `MoveItems` in `apps/web/src/move-items.tsx` the menu's moves.
 - **New page:** last, hidden while Mine is folded, with a + icon, opening the New page dialog. It has no "…", as every button starting with New.
