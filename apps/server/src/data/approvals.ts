@@ -347,7 +347,11 @@ async function approvePeopleIn(
   // A required column is required only of a draft whose author sees it.
   const authors = await readDraftAuthors(transaction, "person", ids);
   for (const [id, { person }] of wanted) {
-    const author = authors.get(id) as Pick<Actor, "permissions">;
+    // The classes are the organization's, so the same for the author as for the approver.
+    const author = {
+      ...(authors.get(id) as Pick<Actor, "permissions">),
+      dataClasses: actor.dataClasses,
+    };
     if (
       person !== undefined &&
       !fitsColumns(columns, listOf, person, requiredOf(author, columns))

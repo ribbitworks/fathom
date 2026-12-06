@@ -187,26 +187,47 @@ interface FollowLinked {
   showPerson: (personId: string) => void;
 }
 
-// How a Record column's records are followed: to Features, or to the person on People.
+const onTab =
+  (tab: PlanTab) =>
+  (follow: FollowLinked, id: string): void => {
+    follow.showRecord(tab, id);
+  };
+
+const toPerson = (follow: FollowLinked, id: string): void => {
+  follow.showPerson(id);
+};
+
+// How a Record column's records are followed: to the plan's pages, or to the person or planned hire
+// on People. Releases, schedules and feature teams have no tab of the plan to open on, so aren't
+// followed.
 const linkedTablePages: Record<
   LinkedTable,
-  (follow: FollowLinked, id: string) => void
+  ((follow: FollowLinked, id: string) => void) | undefined
 > = {
-  features: (follow, id) => {
-    follow.showRecord("features", id);
-  },
-  people: (follow, id) => {
-    follow.showPerson(id);
-  },
+  people: toPerson,
+  features: onTab("features"),
+  projects: onTab("projects"),
+  proposals: onTab("proposals"),
+  customers: onTab("customers"),
+  milestones: onTab("milestones"),
+  releases: undefined,
+  schedules: undefined,
+  feature_teams: undefined,
+  activities: onTab("activities"),
+  planned_hires: toPerson,
 };
 
 // The pages an added Record column's values are followed to.
 export const linkedRecords =
   (follow: FollowLinked): LinkedPageOf =>
-  ({ linksTo }) =>
-    linksTo &&
-    ((id) => {
-      // The table is always one of the fixed tables.
-      // eslint-disable-next-line security/detect-object-injection
-      linkedTablePages[linksTo](follow, id);
-    });
+  ({ linksTo }) => {
+    // The table is always one of the fixed tables.
+    // eslint-disable-next-line security/detect-object-injection
+    const page = linksTo && linkedTablePages[linksTo];
+    return (
+      page &&
+      ((id) => {
+        page(follow, id);
+      })
+    );
+  };

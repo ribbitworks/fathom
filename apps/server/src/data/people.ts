@@ -52,10 +52,10 @@ import {
   valuesOf,
   personChanges,
   recordSensitiveChanges,
+  type PersonRow,
   choicesAskedFor,
   checkedValues,
   checkedColumnValues,
-  type PersonRow,
 } from "./person-fields.ts";
 import { draftTiers } from "./person-tiers.ts";
 import { refuseChangingFilled } from "./hire-checks.ts";

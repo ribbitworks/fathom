@@ -36,10 +36,10 @@ import {
   tidy,
 } from "./draft-records.ts";
 import {
+  valuesOf,
   checkedColumnValues,
   checkedValues,
   choicesAskedFor,
-  valuesOf,
 } from "./person-fields.ts";
 import { text } from "./reporting.ts";
 import {

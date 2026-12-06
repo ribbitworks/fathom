@@ -5,10 +5,16 @@
 import { holdsAny, type Permission, type Tier } from "./access.ts";
 import { capped, passesCap } from "./caps.ts";
 import type { ColumnTable } from "./column-tables.ts";
-import { editsClass, seesClass } from "./data-classes.ts";
+import {
+  type ClassAccess,
+  editsClass,
+  seesClass,
+  seesHiringPlan,
+} from "./data-classes.ts";
 import type { ApprovePermission } from "./drafts.ts";
 import { canBeRequired, type FieldType, type LinkedTable } from "./people.ts";
 import { mayEditPrivatePage } from "./private-pages.ts";
+import type { RecordKeyKind } from "./record-keys.ts";
 
 // What changing or deciding any table's columns also needs: the sight of people that General lists
 // and columns take, since their values are people's details.
@@ -120,26 +126,81 @@ export const seesColumnTable = (
   // eslint-disable-next-line security/detect-object-injection
   holdsAny(permissions, columnTablePolicies[table].readWith);
 
-// Whether permissions let a role see a column's links: none, or a table the role sees.
-export const seesLinkedTable = (
-  permissions: readonly string[],
-  linkedTable: LinkedTable | null,
-): boolean => linkedTable === null || seesColumnTable(permissions, linkedTable);
+// A table a Record column links to: its name, the kind of record its links open, and whether a role
+// sees its records, so sees links to them.
+interface LinkedTablePolicy {
+  name: string;
+  kind: RecordKeyKind;
+  sees: (access: ClassAccess) => boolean;
+}
 
-// Whether permissions let a role see an added column and its values: its own table, its class, and
-// the table it links to, if any, so a column linking to another table is seen only by those who see
-// both.
-export const seesColumnOf = (
+// A linked table that has columns of its own, seen as it is.
+const ofColumnTable = (
+  table: ColumnTable,
+  kind: RecordKeyKind,
+): LinkedTablePolicy => ({
+  // The table is always one of the fixed tables.
+  // eslint-disable-next-line security/detect-object-injection
+  name: columnTablePolicies[table].name,
+  kind,
+  sees: ({ permissions }) => seesColumnTable(permissions, table),
+});
+
+export const linkedTablePolicies: Readonly<
+  Record<LinkedTable, LinkedTablePolicy>
+> = {
+  people: ofColumnTable("people", "person"),
+  features: ofColumnTable("features", "feature"),
+  projects: ofColumnTable("projects", "project"),
+  proposals: ofColumnTable("proposals", "proposal"),
+  customers: ofColumnTable("customers", "customer"),
+  milestones: ofColumnTable("milestones", "milestone"),
+  releases: ofColumnTable("releases", "release"),
+  schedules: ofColumnTable("schedules", "schedule"),
+  feature_teams: {
+    name: "Feature teams",
+    kind: "team",
+    sees: ({ permissions }) => permissions.includes("feature-teams:view"),
+  },
+  activities: ofColumnTable("activities", "activity"),
+  // Planned hires are shown on People, and are the hiring plan.
+  planned_hires: {
+    name: "Planned hires",
+    kind: "hire",
+    sees: (access) =>
+      access.permissions.includes("people:view") && seesHiringPlan(access),
+  },
+};
+
+// Whether a role sees a column's links: none, or to a table the role sees.
+export const seesLinkedTable = (
+  access: ClassAccess,
+  linkedTable: LinkedTable | null,
+): boolean =>
+  // The table is always one of the fixed linked tables.
+  // eslint-disable-next-line security/detect-object-injection
+  linkedTable === null || linkedTablePolicies[linkedTable].sees(access);
+
+// Whether permissions let a role see an added column's table and class.
+const seesColumnClassOf = (
   permissions: readonly Permission[],
+  column: { table: ColumnTable; dataClass: Tier },
+): boolean =>
+  seesColumnTable(permissions, column.table) &&
+  seesClass(permissions, column.dataClass);
+
+// Whether a role sees an added column and its values: its own table, its class, and the table it
+// links to, if any, so a column linking to another table is seen only by those who see both.
+export const seesColumnOf = (
+  access: ClassAccess,
   column: {
     table: ColumnTable;
     dataClass: Tier;
     linkedTable: LinkedTable | null;
   },
 ): boolean =>
-  seesColumnTable(permissions, column.table) &&
-  seesClass(permissions, column.dataClass) &&
-  seesLinkedTable(permissions, column.linkedTable);
+  seesColumnClassOf(access.permissions, column) &&
+  seesLinkedTable(access, column.linkedTable);
 
 // Whether permissions let a role add, change and remove a table's columns: those that edit the table,
 // which need not grant seeing it.
@@ -173,7 +234,7 @@ export const mayUploadTo = (
     );
   }
   return (
-    seesColumnOf(permissions, { ...column, linkedTable: null }) &&
+    seesColumnClassOf(permissions, column) &&
     holdsAny(permissions, columnTablePolicies[column.table].editWith) &&
     editsClass(permissions, column.dataClass)
   );

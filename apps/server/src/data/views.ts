@@ -141,11 +141,11 @@ export const seesViewColumn = (actor: Actor, table: Table, key: string) => {
     column === undefined ||
     (seesBuiltInColumn(actor.permissions, key) &&
       (column.table === "private"
-        ? seesPrivateColumn(actor.permissions, {
+        ? seesPrivateColumn(actor, {
             tier: column.tier,
             linkedTable: column.linkedTable,
           })
-        : seesColumn(actor.permissions, {
+        : seesColumn(actor, {
             tableName: column.table,
             tier: column.tier,
             linkedTable: column.linkedTable,

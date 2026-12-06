@@ -205,9 +205,7 @@ export async function readHiresIn(
   const seesPositions = seesSensitivity(actor, tierOf("positionId"));
   const seesStates = seesSensitivity(actor, tierOf("stateId"));
   // The columns whose values the reader sees on hires.
-  const shownColumns = columns.filter((column) =>
-    seesColumn(actor.permissions, column),
-  );
+  const shownColumns = columns.filter((column) => seesColumn(actor, column));
   const shownValue = new Set(shownColumns.map(({ id }) => id));
   // A draft's makers are named only for the changes the reader sees.
   const makers = await draftMakers(

@@ -159,8 +159,9 @@ export function personDraftFields(
   // The features a Record column may link to, for a role that sees them.
   features: readonly Choice[] = [],
 ): DraftField[] {
-  // The records a Record column offers, by the table it links to.
-  const linkedChoices: Record<LinkedTable, () => readonly Choice[]> = {
+  // The records a Record column offers, by the table it links to. A change to a column linking to
+  // another table is left out, since its records can't be named here.
+  const linkedChoices: Partial<Record<LinkedTable, () => readonly Choice[]>> = {
     people: () => linkablePeople(people ?? [], lists, today()),
     features: () => features,
   };
@@ -246,12 +247,12 @@ export function personDraftFields(
     }
     const field = fields.find(({ id }) => id === key);
     // A choice may come from any list, as the column's may have changed.
-    const column = {
-      choices:
-        field?.linkedTable == null
-          ? lists.flatMap(({ choices }) => choices)
-          : linkedChoices[field.linkedTable](),
-    };
+    const choicesOf =
+      field?.linkedTable == null
+        ? () => lists.flatMap(({ choices }) => choices)
+        : linkedChoices[field.linkedTable];
+    if (choicesOf === undefined) return [];
+    const column = { choices: choicesOf() };
     const kind = cellKinds[kindOf(field?.type ?? "choice")];
     // An effort is held in hours, in its own map, and shown in them.
     const words = (from: PersonDraft["live"]) =>

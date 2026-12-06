@@ -6,6 +6,7 @@
 import {
   type Calculation,
   calculationSchema,
+  type ClassAccess,
   type ColumnValue,
   type Duration,
   durationSchema,
@@ -26,14 +27,13 @@ import {
   linkedTableSchema,
   noColumnValues,
   columnTableOf,
-  type Permission,
   seesClass,
   seesColumnOf,
   seesLinkedTable,
   textProblem,
   type Tier,
 } from "@fathom/shared";
-import type { fieldValues } from "@fathom/db";
+import { type fieldValues, linkedTableRows } from "@fathom/db";
 import { storedTier } from "../access.ts";
 
 // The settings a column keeps that depend on its type.
@@ -287,11 +287,15 @@ export const linkedRecordsOf = (
 
 export type LinkedRecords = Partial<Record<LinkedTable, string[]>>;
 
-// The people a recorded value links to, none for a value of any other kind.
-export const linkedPeopleOf = (value: unknown): string[] => {
-  const linked = linkedRecordsOf(value);
-  return linked?.table === "people" ? linked.ids : [];
-};
+// The records of a table a recorded value links to, none for a value of any other kind.
+export const linkedIdsOf =
+  (table: LinkedTable) =>
+  (value: unknown): string[] => {
+    const linked = linkedRecordsOf(value);
+    return linked?.table === table ? linked.ids : [];
+  };
+
+export const linkedPeopleOf = linkedIdsOf("people");
 
 // The people a change to a recorded value links or no longer links, leaving out those it keeps.
 export const linkedPeopleChanged = (
@@ -309,11 +313,11 @@ export const linkedPeopleChanged = (
 export const isLinkedRecords = (value: unknown): value is LinkedRecords =>
   linkedRecordsOf(value) !== undefined;
 
-// The values table's column that holds a link to a record of each table.
-export const linkedValueColumns = {
-  people: "linkedPersonId",
-  features: "linkedFeatureId",
-} as const satisfies Record<LinkedTable, keyof ValueColumns>;
+// The values table's column that holds a link to a record of the table.
+export const linkedValueColumn = (table: LinkedTable) =>
+  // The table is always one of the fixed linked tables.
+  // eslint-disable-next-line security/detect-object-injection
+  linkedTableRows[table].linked;
 
 // The table a column links to as stored: none, a linked table, or, for one Fathom doesn't know,
 // undefined, which is taken as unseen rather than trusted.
@@ -326,32 +330,32 @@ const storedLinkedTable = (
 
 // Whether a role sees a column given the table it links to as stored: none, or one the role sees.
 export const seesLinksTo = (
-  permissions: readonly string[],
+  access: ClassAccess,
   linkedTable: unknown,
 ): boolean => {
   const table = storedLinkedTable(linkedTable);
-  return table !== undefined && seesLinkedTable(permissions, table);
+  return table !== undefined && seesLinkedTable(access, table);
 };
 
 // Whether a role sees a private page's column and its values, once it may read the page: its class
 // and the table it links to.
 export const seesPrivateColumn = (
-  permissions: readonly Permission[],
+  access: ClassAccess,
   column: { tier: Tier; linkedTable: unknown },
 ): boolean =>
-  seesClass(permissions, column.tier) &&
-  seesLinksTo(permissions, column.linkedTable);
+  seesClass(access.permissions, column.tier) &&
+  seesLinksTo(access, column.linkedTable);
 
 // Whether a role sees a column of People, Features or Activities and its values, as stored, by the
 // shared rule: its table, its class and the table it links to.
 export const seesColumn = (
-  permissions: readonly Permission[],
+  access: ClassAccess,
   column: { tableName: unknown; tier: Tier; linkedTable: unknown },
 ): boolean => {
   const linkedTable = storedLinkedTable(column.linkedTable);
   return (
     linkedTable !== undefined &&
-    seesColumnOf(permissions, {
+    seesColumnOf(access, {
       table: columnTableOf(column.tableName),
       dataClass: column.tier,
       linkedTable,
@@ -391,7 +395,7 @@ const record: ColumnType = {
     const linked = linkedRecordsOf(value);
     return linked === undefined
       ? []
-      : linked.ids.map((id) => ({ [linkedValueColumns[linked.table]]: id }));
+      : linked.ids.map((id) => ({ [linkedValueColumn(linked.table)]: id }));
   },
 };
 // Files, recorded as an object holding each file's details, such as { files: [{ id, name, type,

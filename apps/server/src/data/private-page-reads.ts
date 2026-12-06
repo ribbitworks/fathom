@@ -110,7 +110,7 @@ export async function seenColumns(
   pageId: string,
 ): Promise<ColumnInfo[]> {
   const seen = (await readPageColumns(reader, pageId)).filter((column) =>
-    seesPrivateColumn(actor.permissions, column),
+    seesPrivateColumn(actor, column),
   );
   const order = await readPageColumnOrder(
     reader,

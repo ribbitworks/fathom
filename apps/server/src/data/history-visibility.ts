@@ -314,7 +314,7 @@ export async function visibleRows(
       facts.linkedTables.get(columnId) ??
       linkedRecordsOf(row.newValue)?.table ??
       linkedRecordsOf(row.oldValue)?.table;
-    return seesLinksTo(actor.permissions, linkedTable);
+    return seesLinksTo(actor, linkedTable);
   };
   const tiersNow = (row: StoredChange): Tier[] => [
     ...(row.recordType === "person" || row.recordType === "private-row"

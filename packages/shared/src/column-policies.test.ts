@@ -16,6 +16,7 @@ import {
   columnTablePolicies,
   editsColumnsOf,
   firstLinkedTables,
+  linkedTablePolicies,
   mayUploadTo,
   mostAddedColumns,
   seesColumnOf,
@@ -24,6 +25,7 @@ import {
   tooManyAddedColumns,
 } from "./column-policies.ts";
 import { type ColumnTable, columnTableSchema } from "./column-tables.ts";
+import { type ClassAccess, defaultClasses } from "./data-classes.ts";
 import { type LinkedTable, linkedTableSchema } from "./people.ts";
 
 describe("seesColumnTable", () => {
@@ -84,28 +86,113 @@ describe("editsColumnsOf", () => {
   });
 });
 
+// A role holding the permissions given, with the classes Fathom starts with.
+const holding = (permissions: readonly Permission[]): ClassAccess => ({
+  permissions,
+  dataClasses: defaultClasses,
+});
+
+// Each table a Record column links to, with the least a role holds to see it.
+const sightOf: readonly (readonly [LinkedTable, readonly Permission[]])[] = [
+  ["people", ["people:view"]],
+  ["features", ["features:view"]],
+  ["projects", ["plan:view"]],
+  ["proposals", ["plan:view"]],
+  ["customers", ["plan:view"]],
+  ["milestones", ["plan:view"]],
+  ["releases", ["features:view"]],
+  ["schedules", ["configuration:view"]],
+  ["feature_teams", ["feature-teams:view"]],
+  ["activities", ["features:view"]],
+  ["planned_hires", ["people:view", "hiring-plan:view", "confidential:view"]],
+];
+
+describe("linkedTablePolicies", () => {
+  it.each([
+    ["people", "People", "person"],
+    ["features", "Features", "feature"],
+    ["projects", "Projects", "project"],
+    ["proposals", "Proposals", "proposal"],
+    ["customers", "Customers", "customer"],
+    ["milestones", "Milestones", "milestone"],
+    ["releases", "Releases", "release"],
+    ["schedules", "Schedules", "schedule"],
+    ["feature_teams", "Feature teams", "team"],
+    ["activities", "Activities", "activity"],
+    ["planned_hires", "Planned hires", "hire"],
+  ] as const)("names %s as %s, its links opening a %s", (table, name, kind) => {
+    // eslint-disable-next-line security/detect-object-injection
+    expect(linkedTablePolicies[table]).toMatchObject({ name, kind });
+  });
+
+  it("names the least sight of every table", () => {
+    expect(sightOf.map(([table]) => table).sort()).toEqual(
+      [...linkedTableSchema.options].sort(),
+    );
+  });
+
+  it.each(sightOf)(
+    "shows links to %s with %j and without any one of them",
+    (table, permissions) => {
+      expect(seesLinkedTable(holding(permissions), table)).toBe(true);
+      for (const missing of permissions) {
+        expect(
+          seesLinkedTable(
+            holding(permissions.filter((held) => held !== missing)),
+            table,
+          ),
+        ).toBe(false);
+      }
+    },
+  );
+
+  it("shows links to planned hires by the hiring plan's class", () => {
+    const hiringPlan = holding(["people:view", "hiring-plan:view"]);
+    expect(seesLinkedTable(hiringPlan, "planned_hires")).toBe(false);
+    expect(
+      seesLinkedTable(
+        {
+          ...hiringPlan,
+          dataClasses: { ...defaultClasses, hiringPlan: "general" },
+        },
+        "planned_hires",
+      ),
+    ).toBe(true);
+  });
+});
+
 describe("seesColumnOf", () => {
   // Whether a role sees a General column on a table linking to another.
   const seesColumn = (
     permissions: readonly Permission[],
     table: ColumnTable,
     linkedTable: LinkedTable | null,
-  ) => seesColumnOf(permissions, { table, dataClass: "general", linkedTable });
+  ) =>
+    seesColumnOf(holding(permissions), {
+      table,
+      dataClass: "general",
+      linkedTable,
+    });
 
-  // Each table whose columns may link to records, with each table it may link to.
+  // Each table whose columns may link to records, with each table it may link to and the least a
+  // role holds to see that one.
   const pairs = columnTableSchema.options
     // eslint-disable-next-line security/detect-object-injection
     .filter((table) => firstLinkedTables[table] !== undefined)
     .flatMap((table) =>
-      linkedTableSchema.options.map((linked) => [table, linked] as const),
+      sightOf.map(([linked, sight]) => [table, linked, sight] as const),
     );
 
   it.each(pairs)(
     "shows a column on %s linking to %s to a role seeing both",
-    (table, linked) => {
-      expect(seesColumn(["people:view", "features:view"], table, linked)).toBe(
-        true,
-      );
+    (table, linked, sight) => {
+      const seeing = [
+        // The table is always one of the fixed tables.
+        // eslint-disable-next-line security/detect-object-injection
+        ...columnTablePolicies[table].readWith,
+        ...sight,
+      ];
+      expect(seesColumn(seeing, table, linked)).toBe(true);
     },
   );
 
@@ -120,6 +207,13 @@ describe("seesColumnOf", () => {
     ["features", "people", ["people:view"], false],
     ["people", null, ["features:view"], false],
     ["features", null, ["features:view"], true],
+    ["features", "feature_teams", ["features:view"], false],
+    [
+      "features",
+      "feature_teams",
+      ["features:view", "feature-teams:view"],
+      true,
+    ],
   ] as const)(
     "shows a column on %s linking to %s, with %j, %s",
     (table, linked, permissions, expected) => {
@@ -128,14 +222,15 @@ describe("seesColumnOf", () => {
   );
 
   it.each(roleSchema.options)(
-    "shows a %s every column on each table it sees",
+    "shows a %s every column on each table it sees, linking to a table it sees",
     (role) => {
       // The role is always one of the starting roles.
       // eslint-disable-next-line security/detect-object-injection
       const permissions = withImplied(startingRoles[role].permissions);
       for (const [table, linked] of pairs) {
         expect(seesColumn(permissions, table, linked)).toBe(
-          seesColumn(permissions, table, null),
+          seesColumn(permissions, table, null) &&
+            seesLinkedTable(holding(permissions), linked),
         );
       }
     },
@@ -149,7 +244,7 @@ describe("seesColumnOf", () => {
     "shows a %s column on People, with %j, %s",
     (dataClass, permissions, expected) => {
       expect(
-        seesColumnOf(permissions, {
+        seesColumnOf(holding(permissions), {
           table: "people",
           dataClass,
           linkedTable: null,
@@ -161,12 +256,12 @@ describe("seesColumnOf", () => {
   it.each(linkedTableSchema.options)(
     "hides links to %s from a role with no permissions",
     (linked) => {
-      expect(seesLinkedTable([], linked)).toBe(false);
+      expect(seesLinkedTable(holding([]), linked)).toBe(false);
     },
   );
 
   it("shows a column linking to no table, by its links, to anyone", () => {
-    expect(seesLinkedTable([], null)).toBe(true);
+    expect(seesLinkedTable(holding([]), null)).toBe(true);
   });
 });
 

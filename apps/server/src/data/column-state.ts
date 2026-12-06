@@ -27,6 +27,7 @@ import {
   proposalColumnKeys,
   type Field,
   type FieldDraft,
+  linkedTablePolicies,
   linkedTableSchema,
   seesLinkedTable,
   type Tier,
@@ -53,6 +54,7 @@ import {
 import { readDrafts } from "./drafts.ts";
 import { seesLinksTo, typeOf } from "./column-types.ts";
 import { fieldFields } from "./fields.ts";
+import { refuseUnremovableLinks } from "./linked-records.ts";
 import {
   keptList,
   listExists,
@@ -312,7 +314,7 @@ export const toFieldOut = (
 };
 
 // Refuses a Record column on a table whose columns link to none, or linking to a table the editor
-// can't see.
+// can't see or whose records' removal doesn't free them of links.
 export function refuseUnseenLinkedTable(editor: Actor, field: Recorded) {
   const table = linkedTableSchema.safeParse(field.linkedTable);
   if (!table.success) return;
@@ -320,11 +322,12 @@ export function refuseUnseenLinkedTable(editor: Actor, field: Recorded) {
   if (firstLinkedTables[columnTableOf(field.tableName)] === undefined) {
     throw new BadRequestError(`${name} columns can't link to records`);
   }
-  if (!seesLinkedTable(editor.permissions, table.data)) {
+  if (!seesLinkedTable(editor, table.data)) {
     throw new BadRequestError(
-      `This role can't see ${columnTablePolicies[table.data].name}`,
+      `This role can't see ${linkedTablePolicies[table.data].name}`,
     );
   }
+  refuseUnremovableLinks(table.data);
 }
 
 // Refuses a required note column on a table whose records are added where no note can be written.
@@ -350,7 +353,7 @@ export const seesLinksOf = (
   id: string,
 ): boolean =>
   seesLinksTo(
-    actor.permissions,
+    actor,
     (state.fields.get(id) ?? state.fieldDrafts.get(id)?.fields)?.linkedTable,
   );
 

@@ -47,6 +47,7 @@ import { changeAsToday, teamRowShowsNoOne } from "./feature-team-told.ts";
 import { readToday } from "./settings.ts";
 import { personTier } from "./person-tiers.ts";
 import { columnsWithAdded } from "./added-columns.ts";
+import { linkedIdsOf } from "./column-types.ts";
 import {
   belonging,
   type HistoryReader,
@@ -212,7 +213,8 @@ async function namedRows(
     ...rows.map((row) => row.recordId),
     ...judged.flatMap((row) => referencedIds(row)),
   ]);
-  // A hire's manager, and a team's members and lead, may be planned hires too, named as any hire is.
+  // A hire's manager, and a team's members and lead, may be planned hires too, named as any hire is,
+  // as are the hires a value links to.
   const hireRows = rows.filter((row) => row.recordType === "planned-hire");
   await nameHires(
     database,
@@ -226,6 +228,9 @@ async function namedRows(
       ...rows
         .filter((row) => row.recordType === "feature-team")
         .flatMap(peopleNamedBy),
+      ...judged
+        .flatMap((row) => [row.oldValue, row.newValue])
+        .flatMap(linkedIdsOf("planned_hires")),
     ],
     facts,
   );

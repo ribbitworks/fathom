@@ -264,7 +264,7 @@ const readsColumn = (actor: Actor, versions: Versions, id: string) => {
   const column = versionOf(versions, "field", id);
   return (
     seesColumnTable(actor.permissions, columnTableOf(column?.tableName)) &&
-    seesLinksTo(actor.permissions, column?.linkedTable)
+    seesLinksTo(actor, column?.linkedTable)
   );
 };
 

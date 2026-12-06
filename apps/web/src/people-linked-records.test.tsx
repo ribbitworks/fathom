@@ -166,6 +166,33 @@ describe("a link column on People linking to Features", () => {
   });
 });
 
+describe("a link column on People linking to Releases", () => {
+  it("offers no record to open in a person's details, only the change", async () => {
+    const release = {
+      ...mentor,
+      id: "f5",
+      name: "Release",
+      linkedTable: "releases",
+    };
+    await openPeopleWith(
+      peopleHolding(
+        [personWith("p1", "Avery Fictional", "linked", { f5: ["r1"] })],
+        [release],
+      ),
+      {},
+      "/people?open=p1",
+    );
+    const details = await screen.findByRole("region", {
+      name: "Avery Fictional",
+    });
+    expect(
+      within(detailRow("Release", details))
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label")),
+    ).toEqual(["Change Release"]);
+  });
+});
+
 describe("a link column's filter", () => {
   it("narrows its many records by typing, named for the column alone", async () => {
     const many = Array.from({ length: 9 }, (_, index) =>
