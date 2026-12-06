@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-private-pages-manual-test.md", "docs/help/people.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-06"
 ---
 
 # Manual Test: Acceptance, People Over Time
@@ -15,7 +15,7 @@ Verifies that a person's changes are kept from the day they take effect:
 
 - The Engineering Director makes `Dara Finch` an Engineering Manager, ticks her **Has reports**, and approves both.
 - Her timeline shows what changed today and what it changed from, and People on an earlier day shows her as she was.
-- The Engineering Director plans `Emil Stone`'s move to her on a later day and approves it; People and his timeline show it coming.
+- The Engineering Director plans `Emil Stone`'s move to her on a later day and approves it; his details and his timeline show it coming, while People's cells show today's manager alone.
 - `Freya Holt`, given an end date of yesterday, leaves People until **Show departed** brings her back; once her end date is cleared, she stays.
 
 ## Test Environment
@@ -156,8 +156,7 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
 - [ ] `2F3A` Select **Today** in the date row.
   - **Expected:**
     - The **Date** box shows today.
-    - The **Reports to** cell of `Emil Stone` reads `Ada Quill`, with a hollow yellow dot before it.
-    - After it, in grey and in full: `Dara Finch` from the day three months ahead, such as "Dara Finch from Mar 1, 2027".
+    - The **Reports to** cell of `Emil Stone` reads `Ada Quill` alone, with a hollow yellow dot before it.
     - A Live row under it reads `Ada Quill`, with nothing after it.
   - **Notes:**
 
@@ -185,8 +184,7 @@ Run the test cases in order, in about 30 minutes, straight after [Private Pages]
 
 - [ ] `86D7` Select the **People** page in the left-hand menu.
   - **Expected:**
-    - The **Reports to** cell of `Emil Stone` reads `Ada Quill`, with no dot.
-    - After it, in grey: `Dara Finch` from the day three months ahead.
+    - The **Reports to** cell of `Emil Stone` reads `Ada Quill` alone, with no dot.
   - **Notes:**
 
 ### TIME-05: His Timeline Shows the Planned Day

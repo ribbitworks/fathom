@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a person's coming Position and Has reports: in grey after today's value in their columns,
+// Tests for a person's coming Position and Has reports: in grey after today's value in their details,
 // live beside a draft changing them, and as the Drafts page words that change.
 
 import type { List, Person, PersonDraft } from "@fathom/shared";
@@ -68,12 +68,12 @@ const planned = person({
 });
 
 describe("a coming Position and Has reports in their columns", () => {
-  it("draws the coming value in grey after today's, with room for it", () => {
+  it("draws the coming value in grey after today's in the details alone", () => {
     render(
       <MantineProvider theme={testTheme}>
         <p>
-          {column("positionId").facts?.(planned)}
-          {column("isManager").facts?.(
+          {column("positionId").detailFacts?.(planned)}
+          {column("isManager").detailFacts?.(
             person({ comingIsManager: true, comingIsManagerFrom: day }),
           )}
         </p>
@@ -81,10 +81,8 @@ describe("a coming Position and Has reports in their columns", () => {
     );
     expect(screen.getByText("Senior Engineer from Mar 1, 2027")).toBeDefined();
     expect(screen.getByText("Yes from Mar 1, 2027")).toBeDefined();
-    expect(column("positionId").trailingChars?.(planned)).toBe(
-      "Senior Engineer from Mar 1, 2027".length + 1,
-    );
-    expect(column("positionId").trailingChars?.(person())).toBe(0);
+    expect(column("positionId").facts).toBeUndefined();
+    expect(column("isManager").facts).toBeUndefined();
   });
 
   it("keeps today's value live beside a draft changing only the coming one, and names both for its tip", () => {
@@ -123,9 +121,14 @@ describe("a coming Position and Has reports in their columns", () => {
       comingPositionId: "gone",
       comingPositionFrom: day,
     });
-    expect(column("positionId").trailingChars?.(unseen)).toBe(
-      "A position not shown from Mar 1, 2027".length + 1,
+    render(
+      <MantineProvider theme={testTheme}>
+        <p>{column("positionId").detailFacts?.(unseen)}</p>
+      </MantineProvider>,
     );
+    expect(
+      screen.getByText("A position not shown from Mar 1, 2027"),
+    ).toBeDefined();
     const empty = person({
       draft: draft(["comingPositionFrom"], {
         comingPositionId: null,

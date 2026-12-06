@@ -375,8 +375,7 @@ export function usePersonTimeline({
     // there it goes above.
     stacked: (panels) => {
       if (panel === undefined) return panels;
-      const fitted = panels.map((details) => ({ ...details, fits: true }));
-      return narrow ? [panel, ...fitted] : [...fitted, panel];
+      return narrow ? [panel, ...panels] : [...panels, panel];
     },
     details: {
       links,

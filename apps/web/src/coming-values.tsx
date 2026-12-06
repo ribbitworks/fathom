@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A person's coming Position and Has reports, the first planned for a later day, shown in grey after
-// today's value, as the coming manager is.
+// A person's coming Position and Has reports, the first planned for a later day, for their columns.
 
 import type { Choice, Person } from "@fathom/shared";
-import { ComingText, comingWidestChars } from "./coming-manager.tsx";
+import { ComingText } from "./coming-manager.tsx";
 import { formatDay } from "./day-formats.ts";
 import type { Column } from "./people-grid.tsx";
 
@@ -36,8 +35,6 @@ interface Detail {
   words: (value: string | boolean, choices: readonly Choice[]) => string;
   // Today's value of a person, as held.
   today: (person: Person) => string | boolean | undefined;
-  // The room a cell keeps for a value to come, drafted after the table opens.
-  room: number;
 }
 
 const details: Detail[] = [
@@ -48,7 +45,6 @@ const details: Detail[] = [
     words: (value, choices) =>
       choices.find(({ id }) => id === value)?.label ?? "A position not shown",
     today: ({ positionId }) => positionId,
-    room: comingWidestChars,
   },
   {
     key: "isManager",
@@ -56,8 +52,6 @@ const details: Detail[] = [
     coming: comingMark,
     words: (value) => (value === true ? "Yes" : "No"),
     today: ({ isManager }) => isManager === true,
-    // A box, then Yes or No from a day.
-    room: 24,
   },
 ];
 
@@ -73,11 +67,10 @@ function inWords(
   return `${detail.words(value, choices)} from ${formatDay(from)}`;
 }
 
-// A column of a dated detail with its coming value: in grey after the value, with room for it, kept
-// from the start for a reader who sees planned values, a
-// draft changing only the coming value marking the cell and leaving today's value live, and the tip
-// of that draft naming today's value and the coming one before it.
-export function withComingValue(column: Column, roomKept = false): Column {
+// A column of a dated detail with its coming value: in grey after the value in the person's details,
+// never in a table's cells, a draft changing only the coming value marking the cell and leaving
+// today's value live, and the tip of that draft naming today's value and the coming one before it.
+export function withComingValue(column: Column): Column {
   const detail = details.find(({ key }) => key === column.key);
   if (detail === undefined) return column;
   const drafted = (person: Person) =>
@@ -95,17 +88,7 @@ export function withComingValue(column: Column, roomKept = false): Column {
       person !== undefined && comingOnly(person)
         ? column.value(person)
         : column.live(draft, person),
-    facts: (person) => <ComingText words={drafted(person)} />,
-    // The words and the margin before them, when either is shown.
-    trailingChars: (person) => {
-      const longest = Math.max(
-        drafted(person)?.length ?? 0,
-        live(person)?.length ?? 0,
-      );
-      return longest === 0 ? 0 : longest + 1;
-    },
-    widestChars: comingWidestChars,
-    ...(roomKept ? { roomChars: detail.room } : {}),
+    detailFacts: (person) => <ComingText words={drafted(person)} />,
     liveWords: (person) => {
       if (!comingOnly(person)) return undefined;
       const now = detail.today(person);

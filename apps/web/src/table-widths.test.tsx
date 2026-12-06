@@ -64,12 +64,6 @@ describe("how wide a column starts", () => {
     expect(columnWidth(text, holding(60)).cells).toBe(30);
   });
 
-  it("starts a column that asks for more room as wide as it asks, at most", () => {
-    const roomy = { ...text, widestChars: 48 };
-    expect(columnWidth(roomy, holding(60)).cells).toBe(48);
-    expect(columnWidth(roomy, holding(40)).cells).toBe(40);
-  });
-
   it("starts a name column narrower, so the columns after it get the room", () => {
     const name = nameColumn(gadgetColumns([], [], []));
     const longest = longestTexts(

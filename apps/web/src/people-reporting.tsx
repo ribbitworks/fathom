@@ -8,9 +8,7 @@ import { builtInColumnNames, leftBy, removedWhenApplied } from "@fathom/shared";
 import { noLongerOffered } from "./added-columns.ts";
 import {
   ComingManager,
-  comingChars,
   comingKeys,
-  comingWidestChars,
   liveWithComing,
 } from "./coming-manager.tsx";
 import { isPending } from "./grid-drafts.ts";
@@ -177,9 +175,7 @@ function makeReportingColumns(
       // Gone by today while someone still reports to them, for readers who may see when people leave.
       status: (person) =>
         person.managerLeft === true ? leftWarning : undefined,
-      facts: (person) => <ComingManager person={person} />,
-      trailingChars: comingChars(people),
-      widestChars: comingWidestChars,
+      detailFacts: (person) => <ComingManager person={person} />,
       liveWords: (person) => liveWithComing(person, people),
     },
     {

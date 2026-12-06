@@ -21,6 +21,18 @@ import { DraftedValue } from "./drafted-value.tsx";
 import { changeButton, Row } from "./record-detail-row.tsx";
 import type { DraftLike } from "./draft-marks.ts";
 
+// A column's facts about a record as its details show them: those its cells show, then those only
+// its details do.
+export const factsInDetails = <Rec extends GridRecord>(
+  column: Pick<Column<Rec, never>, "facts" | "detailFacts">,
+  record: Rec,
+): ReactNode => (
+  <>
+    {column.facts?.(record)}
+    {column.detailFacts?.(record)}
+  </>
+);
+
 // A record's details beside its table: its name as the panel's heading, marked with the draft of the
 // record as a whole and its facts, and with its name's draft, then the ⋯ of the
 // record's menu, where the table beside offers one; focus goes to the name as each record opens,
@@ -213,7 +225,7 @@ export function ColumnRows<Rec extends GridRecord, Change>({
                 ? {
                     live: column.live(draft),
                     liveColour: colourOf(column, live),
-                    liveFacts: column.facts?.(live),
+                    liveFacts: factsInDetails(column, live),
                     // A value another record's draft changes is marked by that draft.
                     draft: cellDraftOf(shown.cellDrafts, column) ?? draft,
                   }
@@ -221,7 +233,7 @@ export function ColumnRows<Rec extends GridRecord, Change>({
             }
             marked={cellDraftOf(shown.cellDrafts, column) ?? draft}
             elsewhere={column.changedElsewhere?.(shown)}
-            facts={column.facts?.(shown)}
+            facts={factsInDetails(column, shown)}
             action={
               change === undefined ? (
                 actionOf(column)

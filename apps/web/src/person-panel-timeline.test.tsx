@@ -212,15 +212,18 @@ describe("a person's timeline", () => {
     expect(inPanel.queryByRole("button", { name: "Mar 1, 2024" })).toBeNull();
   });
 
-  it("takes the rest of the column under the details, which take only the height they need", async () => {
+  it("shares the column with the details, with the drag edge every stack has", async () => {
     await openedTimeline();
 
     expect(
       stackItemOf(document.getElementById(personPanelId)).className,
-    ).toMatch(/stackItemFitted/u);
+    ).not.toMatch(/stackItemFitted/u);
     expect(stackItemOf(timelinePanel()).className).not.toMatch(
       /stackItemFitted/u,
     );
+    expect(
+      screen.getByRole("separator", { name: /^Resize heights of/u }),
+    ).toBeDefined();
   });
 
   it("covers the details on a narrow screen, opened from an address naming both", async () => {

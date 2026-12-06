@@ -7,7 +7,7 @@ import type { Person, PersonDraft } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { comingChars, comingWords, liveWithComing } from "./coming-manager.tsx";
+import { comingWords, liveWithComing } from "./coming-manager.tsx";
 import { fieldPhrase, notShown, personDraftFields } from "./draft-details.tsx";
 import { livePeople } from "./people-live.ts";
 import { columnsFor } from "./people-grid.tsx";
@@ -44,20 +44,16 @@ const reporting = (details: Partial<Person>) =>
   });
 
 describe("a person's coming manager", () => {
-  it("is worded with its day, or as no manager, and takes room only when coming", () => {
+  it("is worded with its day, or as no manager", () => {
     const coming = reporting({
       comingManager: { id: "ana", preferredName: "Ana Fictional" },
       comingFrom: day,
     });
     expect(comingWords(coming)).toBe("Ana Fictional from Mar 1, 2027");
-    expect(comingChars([])(coming)).toBe(
-      "Ana Fictional from Mar 1, 2027".length + 1,
-    );
     expect(
       comingWords(reporting({ comingManager: null, comingFrom: day })),
     ).toBe("No manager from Mar 1, 2027");
     expect(comingWords(reporting({}))).toBeUndefined();
-    expect(comingChars([])(reporting({}))).toBe(0);
   });
 
   it("is named with today's manager before a draft changing only it, for the draft's tip", () => {
@@ -66,9 +62,6 @@ describe("a person's coming manager", () => {
     });
     expect(liveWithComing(takenBack, [lena, ana])).toBe(
       "Lena Fictional, Ana Fictional from Mar 1, 2027",
-    );
-    expect(comingChars([lena, ana])(takenBack)).toBe(
-      "Ana Fictional from Mar 1, 2027".length + 1,
     );
     const planned = reporting({
       draft: draft({ comingManagerId: null, comingFrom: null }),
@@ -195,18 +188,19 @@ describe("the Reports to column with a coming manager", () => {
     return column;
   };
 
-  it("draws the coming manager in grey after today's, and nothing with none coming", () => {
+  it("draws the coming manager in grey after today's in the details alone, and nothing with none coming", () => {
     const column = reportsTo();
+    expect(column.facts).toBeUndefined();
     render(
       <MantineProvider theme={testTheme}>
         <p>
-          {column.facts?.(
+          {column.detailFacts?.(
             reporting({
               comingManager: { id: "ana", preferredName: "Ana Fictional" },
               comingFrom: day,
             }),
           )}
-          {column.facts?.(reporting({}))}
+          {column.detailFacts?.(reporting({}))}
         </p>
       </MantineProvider>,
     );
