@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Renaming and removing a page under Mine, with Undo. They're kept above every page, since removing
+// Renaming, moving and removing a page under Mine, with Undo. They're kept above every page, since removing
 // the page that's open leaves it, and its Undo opens it again.
 
 import type { ListedPrivatePage } from "@fathom/shared";
@@ -12,6 +12,9 @@ import { focusSoon } from "./focus.ts";
 import { pageHeadingId } from "./page-header.tsx";
 import {
   landingAfter,
+  minePageLinkId,
+  movePrivatePage,
+  pagesMoved,
   privatePagesQuery,
   removePrivatePage,
 } from "./private-pages.ts";
@@ -30,6 +33,8 @@ interface MineChanges {
   // renamed; removing the page lands elsewhere.
   rename: (page: Page, kept: () => void) => void;
   remove: (page: Page, kept: () => void) => void;
+  // Moves a page to a place among the maker's pages, counting from the first.
+  move: (page: Page, to: number, kept: () => void) => void;
 }
 
 // Every page is drawn inside the provider, which the layout gives, so nothing is done without it.
@@ -37,6 +42,7 @@ const nothing = () => undefined;
 const MineChangesContext = createContext<MineChanges>({
   rename: nothing,
   remove: nothing,
+  move: nothing,
 });
 
 export const useMineChanges = () => useContext(MineChangesContext);
@@ -92,6 +98,19 @@ export function MineChangesProvider({ children }: { children: ReactNode }) {
     );
   };
 
+  // Seen in place, so it shows no notification; Cmd+Z or Ctrl+Z undoes it.
+  const move = (page: Page, to: number, kept: () => void) => {
+    changes.save({
+      next: (pages) => pagesMoved(pages, page.id, to),
+      save: async () => (await movePrivatePage(page.id, to)).changeSetId,
+      failure: `Fathom could not move ${page.name}.`,
+      onSaved: (changeSetId, before) => {
+        changes.undoable(changeSetId, before, minePageLinkId(page.id));
+      },
+    });
+    kept();
+  };
+
   return (
     <MineChangesContext.Provider
       value={{
@@ -99,6 +118,7 @@ export function MineChangesProvider({ children }: { children: ReactNode }) {
           renaming.open({ page, kept });
         },
         remove,
+        move,
       }}
     >
       {children}

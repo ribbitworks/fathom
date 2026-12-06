@@ -18,12 +18,14 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useFolds } from "./account-settings.ts";
+import { focusSoon } from "./focus.ts";
 import { firstFewShown, showAllWords } from "./folds.ts";
 import { Icon } from "./icons.tsx";
 import classes from "./layout.module.css";
 import { menuChoice } from "./last-views.ts";
 import { NewPageDialog } from "./new-page-dialog.tsx";
-import { privatePagesQuery } from "./private-pages.ts";
+import { useMineChanges } from "./mine-changes.tsx";
+import { minePageLinkId, privatePagesQuery } from "./private-pages.ts";
 import {
   currentWhen,
   RailTip,
@@ -67,6 +69,7 @@ function PageItem({ page, rail }: { page: ListedPrivatePage; rail: boolean }) {
   return (
     <RailTip rail={rail} label={page.name}>
       <Link
+        id={minePageLinkId(page.id)}
         to="/mine/$pageId"
         params={{ pageId: page.id }}
         state={(previous) => ({ ...previous, ...menuChoice })}
@@ -152,6 +155,17 @@ export function MineSection({
   const kept = (page: ListedPrivatePage) =>
     isCurrent(page) || (folded("mine") && page.id === lastPage("mine"));
   const { shown, folds } = firstFewShown(listed, mineFirst, open, kept);
+  const changes = useMineChanges();
+  const placeOf = (pageId: string) =>
+    listed.findIndex(({ id }) => id === pageId);
+  const moveTo = (pageId: string, to: number) => {
+    const page = listed[placeOf(pageId)];
+    if (page === undefined || to < 0 || to >= listed.length) return;
+    // The page's link moves with it, keeping focus.
+    changes.move(page, to, () => {
+      focusSoon(minePageLinkId(page.id));
+    });
+  };
   const [making, { open: startMaking, close }] = useDisclosure(false);
   const label = "New page";
   const reason =
@@ -179,6 +193,14 @@ export function MineSection({
           current: isCurrent(page),
           node: <PageItem page={page} rail={rail} />,
         }))}
+        moving={{
+          move: (pageId, to) => {
+            moveTo(pageId, placeOf(to));
+          },
+          step: (pageId, by) => {
+            moveTo(pageId, placeOf(pageId) + by);
+          },
+        }}
         after={
           <>
             {folds && (

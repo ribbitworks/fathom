@@ -14,6 +14,7 @@ import {
   sameName,
   savedSchema,
   privatePageCaps,
+  type PrivatePagePosition,
   roomLeft,
   tooManyColumns,
 } from "@fathom/shared";
@@ -22,6 +23,7 @@ import { z } from "zod";
 import type { CellChange } from "./cell-kinds.tsx";
 import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
 import { takenNameProblem } from "./lists.ts";
+import { movedItem } from "./table-view.ts";
 import type { Saved } from "./saving.ts";
 
 const pagesPath = "/api/private-pages";
@@ -105,6 +107,33 @@ export const renamePrivatePage = (pageId: string, name: string) =>
 
 export const removePrivatePage = (pageId: string) =>
   sendDeleteFor(pagePath(pageId), savedSchema);
+
+// Moves a page to a place among its maker's pages, counting from the first.
+export const movePrivatePage = (pageId: string, position: number) =>
+  sendJsonFor(
+    "PUT",
+    `${pagePath(pageId)}/position`,
+    { position } satisfies PrivatePagePosition,
+    savedSchema,
+  );
+
+// The pages in their new order once one moves to a place, each with its place.
+export const pagesMoved = (
+  pages: readonly ListedPrivatePage[],
+  pageId: string,
+  to: number,
+): ListedPrivatePage[] => {
+  const from = pages.findIndex(({ id }) => id === pageId);
+  return from < 0
+    ? [...pages]
+    : movedItem(pages, from, to).map((page, position) => ({
+        ...page,
+        position,
+      }));
+};
+
+// The id of a page's link under Mine, which keeps focus as the page moves.
+export const minePageLinkId = (pageId: string) => `mine-page-${pageId}`;
 
 // Where removing a page leaves its maker: the page after it under Mine, or else the one before, or
 // none, for the Overview, once Mine is empty.

@@ -382,216 +382,223 @@ export function Layout({
   });
 
   return (
-    <AppShell
-      header={{ height: headerHeight }}
-      navbar={{
-        width: rail ? railWidth : sidebarWidth,
-        breakpoint: "sm",
-        collapsed: { mobile: !opened },
-      }}
-      padding="lg"
-    >
-      <AppShell.Header>
-        <Group h="100%" px="lg" gap="sm" wrap="nowrap" className={classes.bar}>
-          <Burger
-            opened={opened}
-            onClick={toggle}
-            hiddenFrom="sm"
-            size="sm"
-            aria-label="Show sections"
-            aria-expanded={opened}
-            aria-controls={sidebarId}
-          />
-          {minePlace && (
-            <Breadcrumbs
-              separator="/"
-              fz="sm"
-              c="dimmed"
-              className={[classes.place, classes.minePlace].join(" ")}
-            >
-              <span>{minePlace.section}</span>
-              <Tooltip label={minePlace.label} opened={pageTipShown}>
-                <Text
-                  span
-                  fz="sm"
-                  fw={500}
-                  c="var(--mantine-color-text)"
-                  ref={pageWords}
-                  className={classes.cutShort}
-                  onMouseEnter={pageTipTarget.onMouseEnter}
-                  onMouseLeave={pageTipTarget.onMouseLeave}
+    // Mine's pages move from the sidebar and from a page's ⋯, and its Undo reaches either.
+    <MineChangesProvider>
+      <AppShell
+        header={{ height: headerHeight }}
+        navbar={{
+          width: rail ? railWidth : sidebarWidth,
+          breakpoint: "sm",
+          collapsed: { mobile: !opened },
+        }}
+        padding="lg"
+      >
+        <AppShell.Header>
+          <Group
+            h="100%"
+            px="lg"
+            gap="sm"
+            wrap="nowrap"
+            className={classes.bar}
+          >
+            <Burger
+              opened={opened}
+              onClick={toggle}
+              hiddenFrom="sm"
+              size="sm"
+              aria-label="Show sections"
+              aria-expanded={opened}
+              aria-controls={sidebarId}
+            />
+            {minePlace && (
+              <Breadcrumbs
+                separator="/"
+                fz="sm"
+                c="dimmed"
+                className={[classes.place, classes.minePlace].join(" ")}
+              >
+                <span>{minePlace.section}</span>
+                <Tooltip label={minePlace.label} opened={pageTipShown}>
+                  <Text
+                    span
+                    fz="sm"
+                    fw={500}
+                    c="var(--mantine-color-text)"
+                    ref={pageWords}
+                    className={classes.cutShort}
+                    onMouseEnter={pageTipTarget.onMouseEnter}
+                    onMouseLeave={pageTipTarget.onMouseLeave}
+                  >
+                    {minePlace.label}
+                  </Text>
+                </Tooltip>
+              </Breadcrumbs>
+            )}
+            {place && (
+              <Breadcrumbs
+                separator="/"
+                fz="sm"
+                c="dimmed"
+                className={classes.place}
+              >
+                <span>{place.section}</span>
+                {place.detail === undefined ? (
+                  <Text span fz="sm" fw={500} c="var(--mantine-color-text)">
+                    {place.item.label}
+                  </Text>
+                ) : (
+                  <Anchor component={Link} to={place.base} fz="sm" c="dimmed">
+                    {place.item.label}
+                  </Anchor>
+                )}
+                {place.detail !== undefined && (
+                  <Text span fz="sm" fw={500} c="var(--mantine-color-text)">
+                    {place.detail}
+                  </Text>
+                )}
+              </Breadcrumbs>
+            )}
+            <div className={classes.barMiddle}>
+              <DevBadge label={devLabel} />
+            </div>
+            {makesDrafts && <UnpublishedControl />}
+            <AppMenu position="bottom-end" width="max-content">
+              <AppMenu.Target>
+                <Tooltip label={user.name} opened={nameTipShown}>
+                  <UnstyledButton
+                    aria-label={`Account, ${user.name}`}
+                    className={classes.account}
+                    // Never narrower than its avatar, so its menu stays in reach however full the bar.
+                    miw={avatarSize}
+                    {...nameTipTarget}
+                  >
+                    <Group gap="xs" wrap="nowrap">
+                      <Text
+                        component="div"
+                        fz="sm"
+                        visibleFrom="xs"
+                        className={classes.accountName}
+                      >
+                        <span ref={nameWords} className={classes.cutShort}>
+                          {user.name}
+                        </span>
+                      </Text>
+                      <Avatar size={avatarSize} color="sea" radius="xl">
+                        {initials(user.name)}
+                      </Avatar>
+                    </Group>
+                  </UnstyledButton>
+                </Tooltip>
+              </AppMenu.Target>
+              <AppMenu.Dropdown miw={200} maw="calc(100vw - 2rem)">
+                <Menu.Label>{user.email}</Menu.Label>
+                {roles.length > 1 ? (
+                  <MenuChoices
+                    label="Role"
+                    choices={roles.map(({ id, name }) => ({
+                      value: id,
+                      label: name,
+                    }))}
+                    chosen={role?.id}
+                    onChoose={(roleId) => void handleSwitch(roleId)}
+                  />
+                ) : (
+                  role !== null && <Menu.Label>{role.name}</Menu.Label>
+                )}
+                <Menu.Divider />
+                <Menu.Item
+                  onClick={() => {
+                    setChangingName(true);
+                  }}
                 >
-                  {minePlace.label}
-                </Text>
-              </Tooltip>
-            </Breadcrumbs>
-          )}
-          {place && (
-            <Breadcrumbs
-              separator="/"
-              fz="sm"
-              c="dimmed"
-              className={classes.place}
+                  Change name…
+                </Menu.Item>
+                <Menu.Item
+                  onClick={() => {
+                    setChangingPassword(true);
+                  }}
+                >
+                  Change password…
+                </Menu.Item>
+                <AppearanceChoices />
+                <Menu.Divider />
+                <Menu.Item onClick={() => void handleSignOut()}>
+                  Sign out
+                </Menu.Item>
+              </AppMenu.Dropdown>
+            </AppMenu>
+          </Group>
+        </AppShell.Header>
+        <AppShell.Navbar
+          id={sidebarId}
+          aria-label="Sections"
+          className={classes.sidebar}
+          py="md"
+          px={rail ? "xs" : "md"}
+          // Hidden off screen on narrow screens until opened, so it must not be reachable either.
+          inert={narrow && !opened}
+        >
+          <Stack gap={24}>
+            <Group
+              px={rail ? 0 : 8}
+              justify={rail ? "center" : "space-between"}
+              wrap="nowrap"
+              gap={rail ? 10 : 8}
+              className={[classes.brandRow, rail ? classes.railBrand : ""].join(
+                " ",
+              )}
             >
-              <span>{place.section}</span>
-              {place.detail === undefined ? (
-                <Text span fz="sm" fw={500} c="var(--mantine-color-text)">
-                  {place.item.label}
-                </Text>
-              ) : (
-                <Anchor component={Link} to={place.base} fz="sm" c="dimmed">
-                  {place.item.label}
-                </Anchor>
-              )}
-              {place.detail !== undefined && (
-                <Text span fz="sm" fw={500} c="var(--mantine-color-text)">
-                  {place.detail}
-                </Text>
-              )}
-            </Breadcrumbs>
-          )}
-          <div className={classes.barMiddle}>
-            <DevBadge label={devLabel} />
-          </div>
-          {makesDrafts && <UnpublishedControl />}
-          <AppMenu position="bottom-end" width="max-content">
-            <AppMenu.Target>
-              <Tooltip label={user.name} opened={nameTipShown}>
+              <Brand onDark markOnly={rail} />
+              <Tooltip
+                label={rail ? "Expand sidebar" : "Collapse sidebar"}
+                position="right"
+                events={{ hover: true, focus: true, touch: false }}
+              >
                 <UnstyledButton
-                  aria-label={`Account, ${user.name}`}
-                  className={classes.account}
-                  // Never narrower than its avatar, so its menu stays in reach however full the bar.
-                  miw={avatarSize}
-                  {...nameTipTarget}
+                  visibleFrom="sm"
+                  className={classes.railToggle}
+                  aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
+                  aria-expanded={!rail}
+                  aria-controls={sidebarId}
+                  onClick={() => {
+                    setCollapsed(!collapsed);
+                  }}
                 >
-                  <Group gap="xs" wrap="nowrap">
-                    <Text
-                      component="div"
-                      fz="sm"
-                      visibleFrom="xs"
-                      className={classes.accountName}
-                    >
-                      <span ref={nameWords} className={classes.cutShort}>
-                        {user.name}
-                      </span>
-                    </Text>
-                    <Avatar size={avatarSize} color="sea" radius="xl">
-                      {initials(user.name)}
-                    </Avatar>
-                  </Group>
+                  <Icon name="rail" />
                 </UnstyledButton>
               </Tooltip>
-            </AppMenu.Target>
-            <AppMenu.Dropdown miw={200} maw="calc(100vw - 2rem)">
-              <Menu.Label>{user.email}</Menu.Label>
-              {roles.length > 1 ? (
-                <MenuChoices
-                  label="Role"
-                  choices={roles.map(({ id, name }) => ({
-                    value: id,
-                    label: name,
-                  }))}
-                  chosen={role?.id}
-                  onChoose={(roleId) => void handleSwitch(roleId)}
-                />
-              ) : (
-                role !== null && <Menu.Label>{role.name}</Menu.Label>
-              )}
-              <Menu.Divider />
-              <Menu.Item
-                onClick={() => {
-                  setChangingName(true);
-                }}
-              >
-                Change name…
-              </Menu.Item>
-              <Menu.Item
-                onClick={() => {
-                  setChangingPassword(true);
-                }}
-              >
-                Change password…
-              </Menu.Item>
-              <AppearanceChoices />
-              <Menu.Divider />
-              <Menu.Item onClick={() => void handleSignOut()}>
-                Sign out
-              </Menu.Item>
-            </AppMenu.Dropdown>
-          </AppMenu>
-        </Group>
-      </AppShell.Header>
-      <AppShell.Navbar
-        id={sidebarId}
-        aria-label="Sections"
-        className={classes.sidebar}
-        py="md"
-        px={rail ? "xs" : "md"}
-        // Hidden off screen on narrow screens until opened, so it must not be reachable either.
-        inert={narrow && !opened}
-      >
-        <Stack gap={24}>
-          <Group
-            px={rail ? 0 : 8}
-            justify={rail ? "center" : "space-between"}
-            wrap="nowrap"
-            gap={rail ? 10 : 8}
-            className={[classes.brandRow, rail ? classes.railBrand : ""].join(
-              " ",
-            )}
-          >
-            <Brand onDark markOnly={rail} />
-            <Tooltip
-              label={rail ? "Expand sidebar" : "Collapse sidebar"}
-              position="right"
-              events={{ hover: true, focus: true, touch: false }}
-            >
-              <UnstyledButton
-                visibleFrom="sm"
-                className={classes.railToggle}
-                aria-label={rail ? "Expand sidebar" : "Collapse sidebar"}
-                aria-expanded={!rail}
-                aria-controls={sidebarId}
-                onClick={() => {
-                  setCollapsed(!collapsed);
-                }}
-              >
-                <Icon name="rail" />
-              </UnstyledButton>
-            </Tooltip>
-          </Group>
-          <Sidebar access={{ permissions, dataClasses }} rail={rail} />
-        </Stack>
-      </AppShell.Navbar>
-      <AppShell.Main className={classes.main}>
-        {problem !== undefined && (
-          <Alert color="red" role="alert" mb="md">
-            {problem}
-          </Alert>
-        )}
-        <PageExportProvider person={user.name}>
-          <PublishDraftProvider publishes={makesDrafts}>
-            <MineChangesProvider>
+            </Group>
+            <Sidebar access={{ permissions, dataClasses }} rail={rail} />
+          </Stack>
+        </AppShell.Navbar>
+        <AppShell.Main className={classes.main}>
+          {problem !== undefined && (
+            <Alert color="red" role="alert" mb="md">
+              {problem}
+            </Alert>
+          )}
+          <PageExportProvider person={user.name}>
+            <PublishDraftProvider publishes={makesDrafts}>
               <Outlet />
-            </MineChangesProvider>
-          </PublishDraftProvider>
-        </PageExportProvider>
-      </AppShell.Main>
-      <ChangeNameDialog
-        name={user.name}
-        opened={changingName}
-        onClose={() => {
-          setChangingName(false);
-        }}
-      />
-      <ChangePasswordDialog
-        rules={passwordRules}
-        owner={user}
-        opened={changingPassword}
-        onClose={() => {
-          setChangingPassword(false);
-        }}
-      />
-    </AppShell>
+            </PublishDraftProvider>
+          </PageExportProvider>
+        </AppShell.Main>
+        <ChangeNameDialog
+          name={user.name}
+          opened={changingName}
+          onClose={() => {
+            setChangingName(false);
+          }}
+        />
+        <ChangePasswordDialog
+          rules={passwordRules}
+          owner={user}
+          opened={changingPassword}
+          onClose={() => {
+            setChangingPassword(false);
+          }}
+        />
+      </AppShell>
+    </MineChangesProvider>
   );
 }

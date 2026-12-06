@@ -351,3 +351,49 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Items whose order people set, such as Mine's pages: each dragged by a grip at its right, shown
+   while the item is pointed at or has focus, and never on a touch screen, where the page's ⋯ moves
+   it instead. */
+.movables {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.movable {
+  position: relative;
+  border-radius: 6px;
+}
+
+.movable .link {
+  padding-right: 30px;
+}
+
+.lifted {
+  background: var(--fathom-sidebar-active);
+  box-shadow: var(--mantine-shadow-md);
+}
+
+.grip {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: inline-flex;
+  color: var(--fathom-sidebar-muted);
+  cursor: grab;
+  opacity: 0;
+  transform: translateY(-50%);
+}
+
+.movable:hover .grip,
+.movable:focus-within .grip,
+.lifted .grip {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .grip {
+    display: none;
+  }
+}

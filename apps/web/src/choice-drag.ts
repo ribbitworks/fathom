@@ -4,6 +4,7 @@
 
 import type { Choice } from "@fathom/shared";
 import type { DropResult } from "@hello-pangea/dnd";
+import { droppedPlaces } from "./moving.ts";
 import { listClasses } from "./page-styles.ts";
 import { movedItem } from "./table-view.ts";
 
@@ -22,11 +23,10 @@ export function droppedMove(
   offered: readonly Choice[],
   result: Pick<DropResult, "source" | "destination">,
 ): { choice: Choice; after: string | null } | undefined {
-  const from = result.source.index;
-  const to = result.destination?.index ?? from;
-  const [choice] = offered.slice(from, from + 1);
-  if (to === from || choice === undefined) return undefined;
-  return { choice, after: followingAfterMove(offered, from, to) };
+  const places = droppedPlaces(result);
+  const choice = places && offered[places.from];
+  if (places === undefined || choice === undefined) return undefined;
+  return { choice, after: followingAfterMove(offered, places.from, places.to) };
 }
 
 // A row's classes, lifted while it is being dragged.

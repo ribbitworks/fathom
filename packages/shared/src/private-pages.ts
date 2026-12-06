@@ -194,6 +194,8 @@ export const privatePagePositionSchema = z.object({
   position: z.number().int().min(0),
 });
 
+export type PrivatePagePosition = z.infer<typeof privatePagePositionSchema>;
+
 // A new row's values, or a change to a row's: each column named is replaced, and null removes its
 // value. A row always holds a value in its first column.
 export const privateRowRequestSchema = z.object(changedColumnValues);

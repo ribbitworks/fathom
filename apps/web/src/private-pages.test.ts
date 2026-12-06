@@ -9,10 +9,31 @@ import {
   landingAfter,
   newColumnTurnedOff,
   pageNameProblem,
+  pagesMoved,
 } from "./private-pages.ts";
 import { followUps } from "./test-private-pages.ts";
 
 const pages = [{ id: "a" }, { id: "b" }, { id: "c" }];
+
+describe("pagesMoved", () => {
+  const listed = ["a", "b", "c"].map((id, position) => ({
+    id,
+    name: `Fictional ${id}`,
+    position,
+  }));
+
+  it("puts the page at its new place, renumbering every place", () => {
+    expect(pagesMoved(listed, "a", 2)).toEqual([
+      { id: "b", name: "Fictional b", position: 0 },
+      { id: "c", name: "Fictional c", position: 1 },
+      { id: "a", name: "Fictional a", position: 2 },
+    ]);
+  });
+
+  it("leaves the pages as they are when the page isn't among them", () => {
+    expect(pagesMoved(listed, "z", 0)).toEqual(listed);
+  });
+});
 
 describe("landingAfter", () => {
   it("is the page after the one removed", () => {

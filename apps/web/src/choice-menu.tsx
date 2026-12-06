@@ -25,6 +25,7 @@ import type { ListDraftActions } from "./list-drafts.tsx";
 import { withRetiring } from "./lists.ts";
 import { draftOffer, offersDraft } from "./menu-offer.ts";
 import { shortcutsFor } from "./menu-shortcuts.ts";
+import { MoveItems } from "./move-items.tsx";
 import { actionsFor, MoreButton } from "./row-controls.tsx";
 
 const shortcuts = shortcutsFor(navigator.userAgent);
@@ -52,10 +53,8 @@ export function useChoiceMenus() {
 
 export interface ChoiceMenuActions {
   edit: () => void;
-  moveToTop: () => void;
-  moveUp: () => void;
-  moveDown: () => void;
-  moveToBottom: () => void;
+  // Moves the choice to a place among those offered, counting from the first.
+  move: (to: number) => void;
   retireOrRestore: () => void;
   remove: () => void;
 }
@@ -167,32 +166,15 @@ export function ChoiceMenu({
             {!amongRetired && canMove && (
               <>
                 <Menu.Divider />
-                <Menu.Item
-                  disabled={index === 0}
-                  onClick={act(actions.moveToTop)}
-                >
-                  Move to top
-                </Menu.Item>
-                <Menu.Item
-                  disabled={index === 0}
-                  rightSection={<kbd>{shortcuts.up}</kbd>}
-                  onClick={act(actions.moveUp)}
-                >
-                  Move up
-                </Menu.Item>
-                <Menu.Item
-                  disabled={index === offeredCount - 1}
-                  rightSection={<kbd>{shortcuts.down}</kbd>}
-                  onClick={act(actions.moveDown)}
-                >
-                  Move down
-                </Menu.Item>
-                <Menu.Item
-                  disabled={index === offeredCount - 1}
-                  onClick={act(actions.moveToBottom)}
-                >
-                  Move to bottom
-                </Menu.Item>
+                <MoveItems
+                  index={index}
+                  count={offeredCount}
+                  onMove={(to) => {
+                    act(() => {
+                      actions.move(to);
+                    })();
+                  }}
+                />
               </>
             )}
             <Menu.Divider />
