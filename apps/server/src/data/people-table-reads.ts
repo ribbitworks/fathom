@@ -51,7 +51,11 @@ import { readTeamsOfMembers } from "./feature-team-reads.ts";
 import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { draftedLineOn, readLines, shownReporting, text } from "./reporting.ts";
-import { datedFieldsOn } from "./dated-changes.ts";
+import {
+  datedDayFieldsOf,
+  datedFieldsOn,
+  type DayFields,
+} from "./dated-changes.ts";
 import {
   comingValueFields,
   comingValuesShown,
@@ -147,7 +151,7 @@ async function draftsOn(
   reader: Transaction,
   drafts: ReadonlyMap<string, Draft>,
   live: ReadonlyMap<string, Recorded>,
-  { today, day }: { today: string; day: string },
+  { today, day, dayFields }: { today: string; day: string; dayFields: DayFields },
 ): Promise<Map<string, Draft>> {
   const planned = await readPlannedValues(reader, today);
   const changesLine = (draft: Draft) =>
@@ -161,11 +165,11 @@ async function draftsOn(
     [...drafts].flatMap(([id, draft]): [string, Draft][] => {
       const before = live.get(id);
       if (before === undefined) return [[id, draft]];
-      const dated = datedFieldsOn(draft.fields, {
-        day,
-        today,
-        planned: planned.get(id),
-      });
+      const dated = datedFieldsOn(
+        draft.fields,
+        { day, today, planned: planned.get(id) },
+        dayFields,
+      );
       if (!changesLine(draft)) {
         return draft.action !== "changed" || Object.keys(dated).length > 0
           ? [[id, { ...draft, fields: dated }]]
@@ -381,7 +385,11 @@ async function readPeopleIn(
       drafts:
         on === undefined
           ? draftsRead
-          : await draftsOn(database, draftsRead, liveRead, { today, day }),
+          : await draftsOn(database, draftsRead, liveRead, {
+              today,
+              day,
+              dayFields: datedDayFieldsOf(allColumns),
+            }),
     },
     "people",
     day,

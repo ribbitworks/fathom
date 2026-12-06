@@ -119,6 +119,8 @@ export const fieldSchema = z.object({
   unit: durationUnitSchema.nullish(),
   // How a calculated column works out its values; none for every other type.
   calculation: calculationSchema.nullish(),
+  // Whether a People column's values change over time, each from a day; not when left out.
+  dated: z.boolean().optional(),
   // The table it is on, whose Approvers decide its drafts; one read without it is on People.
   table: columnTableSchema.optional(),
   draft: fieldDraftSchema.optional(),
@@ -350,6 +352,8 @@ export const personChangeSchema = z.object({
   // The day a new Position or Has reports takes effect from, given only with it; today when not given.
   positionFrom: day.optional(),
   isManagerFrom: day.optional(),
+  // The day each changed column that changes over time takes its new value from, by column.
+  valuesFrom: z.record(z.uuid(), day).optional(),
   startDate: day.nullable().optional(),
   endDate: day.nullable().optional(),
   stateId: z.uuid().optional(),
@@ -417,6 +421,11 @@ export const canBeRequired = (type: FieldType): boolean =>
 export const columnNameField = "name";
 export const newListNameField = "newList.name";
 
+// Whether a People column of a type may change over time: dated values hold every type but notes and
+// files, and a calculated column follows the columns it's worked out from.
+export const canChangeOverTime = (type: FieldType): boolean =>
+  !["note", "files", "calculated_date", "calculated_duration"].includes(type);
+
 // A General list drafted with the column that draws on it, and its choices, in order, approved with
 // the column; offered only on the plan's tables, whose editors don't make lists on Lists.
 export const newListSchema = z.object({
@@ -450,6 +459,8 @@ export const fieldRequestSchema = z
     required: z.boolean().default(false),
     unit: durationUnitSchema.optional(),
     calculation: calculationSchema.optional(),
+    // Set only when the column is added; a change keeping it may leave it out.
+    dated: z.boolean().optional(),
   })
   .superRefine((request, context) => {
     const issue = (message: string) => {
@@ -496,6 +507,11 @@ export const fieldRequestSchema = z
     } else {
       const problem = calculationProblem(request.type, request.calculation);
       if (problem !== undefined) issue(problem);
+    }
+    if (request.dated === true && !canChangeOverTime(request.type)) {
+      issue(
+        `${heldAlone[request.type as Exclude<FieldType, "choice">].column} doesn't change over time`,
+      );
     }
   })
   .transform((request) => {

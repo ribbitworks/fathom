@@ -4,7 +4,11 @@
 // the data access layer.
 
 import { type Database } from "@fathom/db";
-import { type PersonChange, type PersonRequest } from "@fathom/shared";
+import {
+  askedColumnIds,
+  type PersonChange,
+  type PersonRequest,
+} from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import {
   type Actor,
@@ -12,7 +16,12 @@ import {
   requireSensitivityEdit,
   seesSensitivity,
 } from "../access.ts";
-import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
+import {
+  BadRequestError,
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+} from "../errors.ts";
 import { type Change, recordChanges, type Transaction } from "./changes.ts";
 import {
   addPersonDrafts,
@@ -38,7 +47,11 @@ import { columnsWithAdded } from "./added-columns.ts";
 import { readToday } from "./settings.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import { changedReporting, defaultFrom, readLines, text } from "./reporting.ts";
-import { datedDays } from "./dated-changes.ts";
+import {
+  datedDayFieldsOf,
+  datedDays,
+  valueFromField,
+} from "./dated-changes.ts";
 import { currentDays } from "./dated-values.ts";
 import { readPlannedValues, withoutSameValues } from "./coming-values.ts";
 import { withoutSameLines } from "./planned-lines.ts";
@@ -292,9 +305,28 @@ export async function draftPersonChange(
       change[field] === undefined ? [] : [[field, change[field]]],
     ),
   );
+  const columnDays = change.valuesFrom ?? {};
+  if (
+    Object.keys(columnDays).some(
+      (fieldId) => columns.find(({ id: column }) => column === fieldId)?.dated !== true,
+    )
+  ) {
+    throw new BadRequestError("This column doesn't change over time");
+  }
   const days = datedDays(
     actor,
-    change,
+    {
+      ...change,
+      ...Object.fromEntries(
+        askedColumnIds(change).map((fieldId) => [valueField(fieldId), true]),
+      ),
+      ...Object.fromEntries(
+        Object.entries(columnDays).map(([fieldId, day]) => [
+          valueFromField(fieldId),
+          day,
+        ]),
+      ),
+    },
     {
       start: text(person.startDate),
       end: text(person.endDate),
@@ -302,6 +334,7 @@ export async function draftPersonChange(
       current: await currentDays(transaction, id, today),
     },
     today,
+    datedDayFieldsOf(columns),
   );
   // Columns left with nothing chosen are left out.
   const marked = withMark(

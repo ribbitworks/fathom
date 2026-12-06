@@ -4,7 +4,7 @@
 // told of. Part of the data access layer.
 
 import { type ClassAccess, seesField } from "@fathom/shared";
-import { datedDayFields } from "./dated-changes.ts";
+import { dayFieldsIn } from "./dated-changes.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
 import {
   draftedLine,
@@ -78,7 +78,7 @@ export function withoutUnseenDays(
         !seenOn(lineFrom, sees.futureReorganizations, sees.managerHistory)
           ? lineFields
           : []),
-        ...datedDayFields.flatMap(([field, dayField]) => {
+        ...dayFieldsIn(draft.fields).flatMap(([field, dayField]) => {
           // The fields are the dated details' own.
           // eslint-disable-next-line security/detect-object-injection
           const day = text(draft.fields[dayField]);

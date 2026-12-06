@@ -3,15 +3,16 @@
 // Each person's coming Position and Has reports, the first planned for a later day, live and as a
 // draft planning one makes them, for readers who see planned values. Part of the data access layer.
 
-import { datedValues } from "@fathom/db";
-import { and, eq, gt, isNotNull } from "drizzle-orm";
+import { datedValues, valueField } from "@fathom/db";
+import { and, eq, gt } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
 
-// A dated detail's value from a later day: a Position's choice, or whether someone has reports.
+// A dated detail's value from a later day: a Position's choice, or whether someone has reports. A
+// column's rows give only their day, which a draft of the column on a day before gives way to.
 interface PlannedRow {
   fromDate: string;
-  value: string | boolean;
+  value: string | boolean | null;
 }
 
 // Each dated detail, its day field, and the fields its coming value is sent in.
@@ -38,7 +39,8 @@ export const comingValueFields = dated.flatMap(({ coming, comingFrom }) => [
   comingFrom,
 ]);
 
-// Every person's dated details kept from a later day, earliest first, by person and detail.
+// Every person's dated details kept from a later day, earliest first, by person and detail, a column
+// by its value field.
 export async function readPlannedValues(
   reader: Pick<Transaction, "select">,
   today: string,
@@ -48,6 +50,7 @@ export async function readPlannedValues(
     .select({
       personId: datedValues.personId,
       builtIn: datedValues.builtIn,
+      fieldId: datedValues.fieldId,
       fromDate: datedValues.fromDate,
       choiceId: datedValues.choiceId,
       flag: datedValues.flag,
@@ -55,22 +58,21 @@ export async function readPlannedValues(
     .from(datedValues)
     .where(
       and(
-        isNotNull(datedValues.builtIn),
         gt(datedValues.fromDate, today),
         personId === undefined ? undefined : eq(datedValues.personId, personId),
       ),
     )
     .orderBy(datedValues.fromDate);
   const planned = new Map<string, Map<string, PlannedRow[]>>();
-  for (const { personId, builtIn, fromDate, choiceId, flag } of rows) {
+  for (const { personId, builtIn, fieldId, fromDate, choiceId, flag } of rows) {
     const own = planned.get(personId) ?? new Map<string, PlannedRow[]>();
-    // Built-in rows from a later day always name their detail and hold its value.
-    const detail = builtIn as string;
+    const detail = builtIn ?? valueField(String(fieldId));
     own.set(detail, [
       ...(own.get(detail) ?? []),
       {
+        // Rows from a later day always have a day.
         fromDate: fromDate as string,
-        value: (choiceId ?? flag) as string | boolean,
+        value: builtIn === null ? null : (choiceId ?? flag),
       },
     ]);
     planned.set(personId, own);

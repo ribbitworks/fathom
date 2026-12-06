@@ -3,15 +3,45 @@
 // The days a change to a person gives the details that change over time, Position and Has reports,
 // checked as a change of manager's day is. Part of the data access layer.
 
+import { valueField } from "@fathom/db";
 import { changesValuesOn, type ClassAccess } from "@fathom/shared";
 import { BadRequestError } from "../errors.ts";
 import type { Recorded } from "./draft-records.ts";
 
-// Each detail that changes over time, with the field its day is kept in.
-export const datedDayFields = [
+// A detail that changes over time, with the field its day is kept in.
+export type DayFields = readonly (readonly [string, string])[];
+
+// The built-in details that change over time, with the fields their days are kept in.
+export const datedDayFields: DayFields = [
   ["positionId", "positionFrom"],
   ["isManager", "isManagerFrom"],
-] as const;
+];
+
+// The field a dated column's day is kept in, beside its value's.
+export const valueFromField = (fieldId: string) => `valueFrom:${fieldId}`;
+
+// The column a day field keeps the day of, or null for a built-in detail's or another field.
+export const fieldOfDay = (field: string): string | null =>
+  field.startsWith("valueFrom:") ? field.slice("valueFrom:".length) : null;
+
+// Every detail that changes over time: the built-in ones, and each column that does.
+export const datedDayFieldsOf = (
+  columns: readonly { id: string; dated: boolean }[],
+): DayFields => [
+  ...datedDayFields,
+  ...columns.flatMap(({ id, dated }): (readonly [string, string])[] =>
+    dated ? [[valueField(id), valueFromField(id)]] : [],
+  ),
+];
+
+// The dated details a draft's fields give a day for: the built-in ones, and each column's day kept.
+export const dayFieldsIn = (fields: Readonly<Record<string, unknown>>): DayFields => [
+  ...datedDayFields,
+  ...Object.keys(fields).flatMap((field): (readonly [string, string])[] => {
+    const fieldId = fieldOfDay(field);
+    return fieldId === null ? [] : [[valueField(fieldId), field]];
+  }),
+];
 
 // The days a change gives its dated details, to keep in the draft: a detail changed with no day, or
 // with today, takes effect today and keeps none, so a day kept from an earlier change goes. A day comes
@@ -33,9 +63,10 @@ export function datedDays(
     current?: ReadonlyMap<string, string | null>;
   },
   today: string,
+  dayFields: DayFields = datedDayFields,
 ): Recorded {
   const days: Recorded = {};
-  for (const [field, dayField] of datedDayFields) {
+  for (const [field, dayField] of dayFields) {
     // The fields are the fixed ones named above.
     /* eslint-disable security/detect-object-injection */
     const day = change[dayField];
@@ -98,9 +129,10 @@ export function datedFieldsOn(
     today: string;
     planned?: ReadonlyMap<string, readonly { fromDate: string }[]> | undefined;
   },
+  dayFields: DayFields = datedDayFields,
 ): Recorded {
   const notInForce = new Set<string>(
-    datedDayFields.flatMap(([field, dayField]) => {
+    dayFields.flatMap(([field, dayField]) => {
       // The fields are the dated details' own.
       // eslint-disable-next-line security/detect-object-injection
       const given = fields[dayField];

@@ -16,7 +16,8 @@ import type { Recorded } from "./draft-records.ts";
 import { notStarted } from "./listed-people.ts";
 import { readToday } from "./settings.ts";
 import { readLines, readTeams, reportingOf } from "./reporting.ts";
-import { type ColumnInfo, readValues } from "./values.ts";
+import type { ColumnInfo } from "./values.ts";
+import { readPersonValues } from "./dated-columns.ts";
 import { recorded, type PersonRow } from "./person-fields.ts";
 
 export { currentOn, notStarted } from "./listed-people.ts";
@@ -52,11 +53,11 @@ export async function readLive(
   };
   if (ids === undefined) await read();
   else for (const chunk of inChunks([...ids])) await read(chunk);
-  const values = await readValues(
+  const values = await readPersonValues(
     reader,
     rows.map(({ id }) => id),
-    columns.map(({ id }) => id),
-    "person",
+    columns,
+    today,
   );
   const lines = await readLines(reader, ids);
   const teams = await readTeams(reader, ids);

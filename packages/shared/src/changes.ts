@@ -58,10 +58,10 @@ export const filesChangeSchema = z.object({
 export type FilesChange = z.infer<typeof filesChangeSchema>;
 
 export const changedFieldSchema = z.object({
-  // The field as the history names it, such as "name" or "order", or "value" for a person's choices
-  // in a column.
+  // The field as the history names it, such as "name" or "order", "value" for a person's choices
+  // in a column, or "valueFrom" for the day a column that changes over time takes them from.
   field: z.string(),
-  // For a person's choices, the name of the column they are in.
+  // For a person's choices or their day, the name of the column they are in.
   column: z.string().optional(),
   oldValue: changeValueSchema,
   newValue: changeValueSchema,

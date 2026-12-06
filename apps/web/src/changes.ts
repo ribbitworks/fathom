@@ -154,6 +154,7 @@ export function fieldName(
   kind?: string,
 ): string {
   if (field === "value") return column ?? "A removed column";
+  if (field === "valueFrom") return `${column ?? "A removed column"} since`;
   return (
     kindFieldNames.get(kind ?? "")?.get(field) ??
     builtInFieldNames.get(field) ??
@@ -194,6 +195,7 @@ const dayFields = [
   "managerFrom",
   "positionFrom",
   "isManagerFrom",
+  "valueFrom",
   "targetDate",
   "startsOn",
   "endsOn",

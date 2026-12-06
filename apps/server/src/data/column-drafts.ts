@@ -116,11 +116,14 @@ const requested = (request: FieldRequest, tableName: unknown): Recorded => ({
   required: request.required,
   unit: request.unit ?? null,
   calculation: request.calculation ?? null,
+  ...(request.dated === undefined ? {} : { dated: request.dated }),
 });
 
 const sameType = "A column's type cannot change";
 
 const sameTable = "A Record column's table cannot change";
+
+const sameDated = "Whether a column changes over time is set when it's added";
 
 const listsOnLists = "A list for this table's columns is made on Lists";
 
@@ -341,6 +344,9 @@ export async function checkColumnSettings(
     throw new ConflictError(duplicateField, columnNameField);
   }
   refuseRequiredNote(after);
+  if (after.dated === true && after.tableName !== "people") {
+    throw new BadRequestError("Only a People column changes over time");
+  }
   const wanted = columnRow(id, after);
   // The live values are checked against the live column, so a change already drafted is checked
   // again here.
@@ -373,6 +379,9 @@ async function changeField(
   }
   if (kept.linkedTable !== (request.linkedTable ?? null)) {
     throw new BadRequestError(sameTable);
+  }
+  if (request.dated !== undefined && request.dated !== kept.dated) {
+    throw new BadRequestError(sameDated);
   }
   const after = { ...field, ...requested(request, field.tableName) };
   await checkColumnSettings(

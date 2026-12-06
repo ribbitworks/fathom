@@ -86,6 +86,9 @@ export const fields = fathomSchema.table(
     // How a calculated column works out its values, as the server checks it: its start, and the
     // length it adds or the end it runs to.
     calculation: jsonb("calculation"),
+    // Whether a People column's values change over time, kept in dated_values from a day, set only
+    // when the column is added.
+    dated: boolean("dated").notNull().default(false),
   },
   (table) => [
     uniqueIndex("fields_table_name_index")
@@ -104,6 +107,12 @@ export const fields = fathomSchema.table(
     check(
       "fields_type_settings",
       sql`((${table.linkedTable} IS NOT NULL) = (${table.type} = 'record')) AND (${table.linkedTable} IS NULL OR ${table.linkedTable} IN (${sql.raw(linkableTables.map((name) => `'${name}'`).join(", "))})) AND ((${table.type} = 'choice' AND ${table.listId} IS NOT NULL AND ${table.visibility} IS NULL) OR (${table.type} = 'record' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL) OR (${table.type} IN ('link', 'note', 'number', 'flag', 'text', 'date', 'duration', 'effort', 'calculated_date', 'calculated_duration') AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND NOT ${table.multiple}) OR (${table.type} = 'files' AND ${table.listId} IS NULL AND ${table.visibility} IS NOT NULL AND ${table.multiple}))`,
+    ),
+    // Only a People column changes over time, and only one holding values dated_values keeps: never
+    // a note, files or a calculated column.
+    check(
+      "fields_dated",
+      sql`NOT ${table.dated} OR (${table.tableName} = 'people' AND ${table.type} NOT IN ('note', 'files', 'calculated_date', 'calculated_duration'))`,
     ),
     // A Duration column, and only it, has a unit a bare number takes.
     check(

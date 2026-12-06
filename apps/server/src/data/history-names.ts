@@ -3,6 +3,7 @@
 // Naming what the change history refers to: each record by the latest name the reader may see, and
 // each value as it shows. Part of the data access layer.
 
+import { fieldOfDay } from "./dated-changes.ts";
 import {
   changes,
   changeSets,
@@ -141,6 +142,8 @@ export function referencedIds(row: StoredChange): string[] {
       ...values.flatMap(namedInColumn),
     ];
   }
+  const dayOf = fieldOfDay(row.field);
+  if (dayOf !== null) return [dayOf];
   if (row.recordType === "choice-order" || namesMembers(row)) {
     return values.flatMap(strings);
   }

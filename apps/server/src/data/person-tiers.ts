@@ -3,6 +3,7 @@
 // The classes of a person's fields, and which of them a reader sees. Part of the data access layer.
 
 import { fieldOfValue } from "@fathom/db";
+import { fieldOfDay, valueFromField } from "./dated-changes.ts";
 import { type ClassAccess, mostSensitive, type Tier } from "@fathom/shared";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
@@ -61,10 +62,13 @@ export function personTier(
     ["comingPositionFrom", plannedValues],
     ["comingIsManager", plannedValues],
     ["comingIsManagerFrom", plannedValues],
-    ...columns.map((column): [string, Tier] => [
-      valueField(column.id),
-      column.tier,
-    ]),
+    ...columns.flatMap((column): [string, Tier][] => {
+      const tier = datedTier(valueFromField(column.id), column.tier);
+      return [
+        [valueField(column.id), tier],
+        [valueFromField(column.id), tier],
+      ];
+    }),
   ]);
   return (field: string): Tier => tiers.get(field) ?? "general";
 }
@@ -115,7 +119,12 @@ export function seesPersonField(
       .map(({ id }) => valueField(id))
       .filter((field) => !unseen.has(field)),
   );
-  return (field: string): boolean =>
-    (fieldOfValue(field) === null || shown.has(field)) &&
-    seesSensitivity(actor, tierOf(field));
+  return (field: string): boolean => {
+    const dayOf = fieldOfDay(field);
+    const valueOf = dayOf === null ? field : valueField(dayOf);
+    return (
+      (fieldOfValue(valueOf) === null || shown.has(valueOf)) &&
+      seesSensitivity(actor, tierOf(field))
+    );
+  };
 }

@@ -3,6 +3,7 @@
 // Reading the change history: the change sets saved, newest first, each holding only the changes
 // the reader may see. Part of the data access layer.
 
+import { fieldOfDay } from "./dated-changes.ts";
 import {
   changes,
   changeSets,
@@ -129,10 +130,11 @@ function changedField(
   ) {
     return undefined;
   }
-  const columnId = fieldOfValue(row.field);
+  const dayOf = fieldOfDay(row.field);
+  const columnId = fieldOfValue(row.field) ?? dayOf;
   const column = columnId === null ? undefined : names.get(columnId);
   return {
-    field: columnId === null ? row.field : "value",
+    field: columnId === null ? row.field : dayOf === null ? "value" : "valueFrom",
     ...(column === undefined ? {} : { column }),
     oldValue: shown(row, row.oldValue, valueName),
     newValue: shown(row, row.newValue, valueName),

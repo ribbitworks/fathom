@@ -57,13 +57,14 @@ import { type LinksBefore, linksAsked } from "./linked-records.ts";
 import type { HiddenReader } from "./listed-people.ts";
 import { keptNote } from "./records.ts";
 import { reportingFields } from "./reporting.ts";
+import { readPersonValues } from "./dated-columns.ts";
+import { readToday } from "./today.ts";
 import {
   type ColumnInfo,
   type TableColumns,
   type FieldValue,
   inListOrder,
   readColumns,
-  readValues,
   recordedValues,
   valueField,
   valueFieldsIn,
@@ -693,11 +694,11 @@ export async function peopleFitColumns(
     .where(inArray(people.id, [...personIds]));
   if (present.length === 0) return true;
   const columns = await readColumns(transaction);
-  const values = await readValues(
+  const values = await readPersonValues(
     transaction,
     present.map(({ id }) => id),
-    columns.map(({ id }) => id),
-    "person",
+    columns,
+    await readToday(transaction),
   );
   const choices = await inListOrder(
     transaction,

@@ -3,6 +3,7 @@
 // The records a change set changed, and putting back the live ones as they were. Part of the data
 // access layer.
 
+import { keepDatedValues, readDatedColumns } from "./dated-columns.ts";
 import {
   fields,
   fieldValues,
@@ -106,6 +107,7 @@ const columnsOf: Record<
     visibility: sensitiveTier,
     multiple: flag,
     required: flag,
+    dated: flag,
   },
   // A person's position and manager mark are kept by day, and change only on approving, which can't
   // be undone, so they are never put back here; nor is a removed person, who has no position to have.
@@ -253,10 +255,15 @@ async function putBackPlaceAndValues(
       );
     }
   }
+  const dated = await readDatedColumns(transaction);
   for (const [field, value] of old) {
     const fieldId = fieldOfValue(field);
-    if (fieldId !== null) {
-      // Only people's values change live outside approving; a hire's change only in its draft.
+    if (fieldId === null) continue;
+    // Only people's values change live outside approving; a hire's change only in its draft. The
+    // history records a dated column's value without its days, so it's put back from the start.
+    if (dated.has(fieldId)) {
+      await keepDatedValues(transaction, [{ personId: id, fieldId, value }], null);
+    } else {
       await writeValues(transaction, id, fieldId, value, "person");
     }
   }

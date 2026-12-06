@@ -105,6 +105,7 @@ export const fieldRecord = (row: FieldRow): Recorded => ({
   required: row.required,
   unit: row.unit,
   calculation: row.calculation,
+  dated: row.dated,
 });
 
 // Every table's added columns, live and in drafts, and the live order of the People table's columns,
@@ -286,6 +287,7 @@ export const columnRow = (id: string, field: Recorded): FieldRow => ({
   name: String(field.name),
   ...typeOf(field).settings(field),
   required: field.required === true,
+  dated: field.dated === true,
 });
 
 export const toFieldOut = (
@@ -307,6 +309,7 @@ export const toFieldOut = (
     required: field.required === true,
     unit,
     calculation,
+    dated: field.dated === true,
     table: columnTableOf(field.tableName),
   };
 };

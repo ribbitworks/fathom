@@ -3,6 +3,12 @@
 // Approving and rejecting drafts, one at a time or several at once, all in one change set. Part of
 // the data access layer.
 
+import {
+  type DatedValue,
+  keepDatedValues,
+  readDatedColumns,
+} from "./dated-columns.ts";
+import { valueFromField } from "./dated-changes.ts";
 import { checkAllocationsAsked, removeAllocationsOf } from "./allocations.ts";
 import { checkRecordsAsked } from "./projects.ts";
 import {
@@ -230,6 +236,12 @@ async function apply(
   const removed: string[] = [];
   const replaced: { personId: string; fieldId: string }[] = [];
   const chosen: ReturnType<typeof valueRows> = [];
+  const datedColumns = await readDatedColumns(transaction);
+  // Each dated column's values, by the day they take effect from, the start's as null.
+  const datedSet = new Map<string | null, DatedValue[]>();
+  const keepValue = (day: string | null, value: DatedValue) => {
+    datedSet.set(day, [...(datedSet.get(day) ?? []), value]);
+  };
   for (const [id, { draft, person }] of wanted) {
     if (person === undefined) {
       removed.push(id);
@@ -268,6 +280,16 @@ async function apply(
       }
     }
     for (const [fieldId, value] of valuesSet(draft, person)) {
+      if (datedColumns.has(fieldId)) {
+        // Someone added has their values from their start.
+        keepValue(
+          draft.action === "created"
+            ? null
+            : (datedDay(person[valueFromField(fieldId)]) ?? today),
+          { personId: id, fieldId, value },
+        );
+        continue;
+      }
       replaced.push({ personId: id, fieldId });
       chosen.push(...valueRows(id, fieldId, value, "person"));
     }
@@ -282,9 +304,18 @@ async function apply(
   for (const [day, details] of changed) {
     await keepDatedDetails(transaction, details, day);
   }
+  for (const [day, values] of datedSet) {
+    await keepDatedValues(transaction, values, day);
+  }
   await dropRepeatedPlans(
     transaction,
-    [...changed.values()].flat().map(({ personId }) => personId),
+    [
+      ...new Set(
+        [...changed.values(), ...datedSet.values()]
+          .flat()
+          .map(({ personId }) => personId),
+      ),
+    ],
     today,
   );
   for (const chunk of inChunks(replaced)) {
