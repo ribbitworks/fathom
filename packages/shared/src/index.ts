@@ -442,6 +442,31 @@ export {
   tooManyMessagesToday,
 } from "./discussions.ts";
 export {
+  accountIdPattern,
+  mentionAddress,
+  mentionedAccount,
+  mentionMarkdown,
+} from "./mention-links.ts";
+export {
+  type Mention,
+  type MentionCount,
+  mentionCountSchema,
+  mentionLimits,
+  type Mentionable,
+  mentionableSchema,
+  mentionOutsider,
+  mentionSchema,
+  type Mentions,
+  mentionsIn,
+  mentionsSchema,
+  type NamedAccounts,
+  type NamedAccountsRequest,
+  namedAccountsRequestSchema,
+  namedAccountsSchema,
+  publishBeforeMentioning,
+  tooManyMentions,
+} from "./mentions.ts";
+export {
   bytesInGigabyte,
   bytesInMegabyte,
   checkedUpload,

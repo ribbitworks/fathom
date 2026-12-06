@@ -18,6 +18,7 @@ import remarkParse from "remark-parse";
 import remarkStringify from "remark-stringify";
 import { unified } from "unified";
 import { noteAddress, shownLinkText } from "./links.ts";
+import { mentionedAccount } from "./mention-links.ts";
 import { paletteColours } from "./palette.ts";
 
 export const noteLength = 10_000;
@@ -89,6 +90,14 @@ const phrasingTypes = new Set([
 
 const hasChildren = (node: Nodes): node is Nodes & Parent => "children" in node;
 
+// The address a link keeps: a web address or a Help page, and in a message a mention too, which a
+// note never holds, so no note holds a mention no check has seen.
+const keptAddress = (address: string, noun: NoteNoun): string | null =>
+  noteAddress(address) ??
+  (noun === "message" && mentionedAccount(address) !== undefined
+    ? address
+    : null);
+
 // Every node the parser gives that a note may not hold is named below.
 const cannotHold = (node: Nodes, noun: NoteNoun) =>
   `A ${noun} can't hold ${nodeNames[node.type] as string}.`;
@@ -121,7 +130,7 @@ function inlineProblem(
     if (!phrasingTypes.has(node.type)) return cannotHold(node, noun);
     if (
       node.type === "link" &&
-      (noteAddress(node.url) !== node.url ||
+      (keptAddress(node.url, noun) !== node.url ||
         (node.title !== null && node.title !== undefined))
     ) {
       return `A ${noun}'s links must be web addresses, starting with http or https, or Help pages, such as lists.md.`;
@@ -236,7 +245,10 @@ function balancedColours(children: PhrasingContent[]): PhrasingContent[] {
 
 // Inline content as a note allows it: links only to web addresses and Help pages, without titles,
 // and only the palette's colour tags; anything else becomes its text, or goes.
-function cleanInline(nodes: readonly Nodes[]): PhrasingContent[] {
+function cleanInline(
+  nodes: readonly Nodes[],
+  noun: NoteNoun,
+): PhrasingContent[] {
   const cleaned = nodes.flatMap((node): PhrasingContent[] => {
     switch (node.type) {
       case "text":
@@ -246,10 +258,10 @@ function cleanInline(nodes: readonly Nodes[]): PhrasingContent[] {
       case "strong":
       case "emphasis":
       case "delete":
-        return [{ ...node, children: cleanInline(node.children) }];
+        return [{ ...node, children: cleanInline(node.children, noun) }];
       case "link": {
-        const url = noteAddress(node.url);
-        const children = cleanInline(node.children);
+        const url = keptAddress(node.url, noun);
+        const children = cleanInline(node.children, noun);
         return url === null
           ? children
           : [{ type: "link", url, title: null, children }];
@@ -261,7 +273,7 @@ function cleanInline(nodes: readonly Nodes[]): PhrasingContent[] {
         return node.alt ? [text(node.alt)] : [];
       default:
         // Reference links keep their text; footnote references hold none.
-        return hasChildren(node) ? cleanInline(node.children) : [];
+        return hasChildren(node) ? cleanInline(node.children, noun) : [];
     }
   });
   return balancedColours(cleaned);
@@ -276,13 +288,14 @@ const paragraph = (children: PhrasingContent[]): RootContent[] =>
 function cleanBlocks(
   nodes: readonly Nodes[],
   headings: boolean,
+  noun: NoteNoun,
 ): RootContent[] {
   return nodes.flatMap((node): RootContent[] => {
     switch (node.type) {
       case "paragraph":
-        return paragraph(cleanInline(node.children));
+        return paragraph(cleanInline(node.children, noun));
       case "heading": {
-        const children = cleanInline(node.children);
+        const children = cleanInline(node.children, noun);
         if (!headings) return paragraph(children);
         const depth = Math.min(node.depth, deepestHeading) as 1 | 2 | 3;
         return children.length === 0
@@ -299,6 +312,7 @@ function cleanBlocks(
           const children = cleanBlocks(
             item.children,
             false,
+            noun,
           ) as ListItem["children"];
           // An empty item, which could not keep its checkbox, goes.
           return children.length === 0
@@ -331,12 +345,12 @@ function cleanBlocks(
           paragraph(
             row.children.flatMap((cell, at) => [
               ...(at === 0 ? [] : [text(" ")]),
-              ...cleanInline(cell.children),
+              ...cleanInline(cell.children, noun),
             ]),
           ),
         );
       case "blockquote":
-        return cleanBlocks(node.children, headings);
+        return cleanBlocks(node.children, headings, noun);
       default:
         // HTML blocks, lines across, reference definitions, and footnotes go.
         return [];
@@ -344,12 +358,12 @@ function cleanBlocks(
   });
 }
 
-// A note as typed or pasted, cleaned to what notes allow and written as Fathom writes every note,
-// so it passes noteProblem unless it is too long.
-export const cleanNote = (markdown: string): string =>
+// A note or message as typed or pasted, cleaned to what it allows and written as Fathom writes every
+// note, so it passes noteProblem unless it is too long.
+export const cleanNote = (markdown: string, noun: NoteNoun = "note"): string =>
   writeNote({
     type: "root",
-    children: cleanBlocks(parseNote(markdown).children, true),
+    children: cleanBlocks(parseNote(markdown).children, true, noun),
   });
 
 // A note with one checkbox ticked or unticked: the one at the given place, counting from the first
