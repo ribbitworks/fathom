@@ -99,6 +99,7 @@ export function PersonPanel({
   onClose,
   onChange,
   changesFrom,
+  changing = [datedKey],
   notes,
   hireFill,
   shownOn,
@@ -116,6 +117,8 @@ export function PersonPanel({
   shownOn?: string | undefined;
   // The earlier day the page beside shows, from which only a change of manager is made.
   changesFrom?: string | undefined;
+  // The columns that change from that day.
+  changing?: readonly string[] | undefined;
   employeeId: string;
   // What the Draft menu of the page beside it shows.
   show: Show;
@@ -367,11 +370,21 @@ export function PersonPanel({
   const live = livePeople(people).find(({ id }) => id === person.id);
   // How a change is sent: as made, or, from another day, dated, while the person's line today can
   // change from it.
-  const from = changesFromDay(changesFrom, todays.data?.people, people);
+  const from = changesFromDay(
+    changesFrom,
+    todays.data?.people,
+    people,
+    changing,
+  );
+  // On another day, a person's manager changes only while their line can, and Position and Has reports
+  // where the role may change values then.
+  const lineChanges = from !== undefined && managerChangesFrom(person.id, from);
+  const changesOnDay = (key: string) =>
+    changing.includes(key) && (key !== datedKey || lineChanges);
   const sent: ((change: RowChange) => RowChange) | undefined =
     from === undefined
       ? (change) => change
-      : !isHire(person) && managerChangesFrom(person.id, from)
+      : !isHire(person) && changing.some(changesOnDay)
         ? (change) => changedFrom(change, person.id, from)
         : undefined;
   const context: EditingContext = {
@@ -470,13 +483,15 @@ export function PersonPanel({
                 live: column.live(draft, person),
                 // Only a record drafted to be added has no live copy, and its draft changes no value.
                 liveColour: colourOf(column, { ...person, ...live }),
-                liveFacts: column.facts?.({ ...person, ...live }),
+                // The live record's own facts, such as a coming value, since the drafted record's
+                // shouldn't show through where the live one has none.
+                liveFacts: column.facts?.(live as Person),
                 draft,
                 warning: liveWarnings.get(column.key)?.(live as Person),
               }
         }
         editing={
-          changesFrom === undefined || column.key === datedKey
+          changesFrom === undefined || changesOnDay(column.key)
             ? editing(edited(column))
             : undefined
         }

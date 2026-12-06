@@ -209,6 +209,19 @@ describe("changing a manager beside the org chart on an earlier day", () => {
     expect(change("Reports to")).toBeNull();
   });
 
+  it("offers Position on People where the manager can't change, for a role that may change past values", async () => {
+    onDay(
+      changesDates,
+      "2024-02-29",
+      [robin, sasha, uma],
+      [robin, { ...sasha, managerFrom: "2023-01-01" }, uma],
+    );
+    renderApp("/people?open=E2&day=2024-02-29");
+    await panel("Sasha Fictional");
+    expect(change("Reports to")).toBeNull();
+    expect(change("Position")).not.toBeNull();
+  });
+
   it("offers no change to those who may not change Personal details", async () => {
     onDay(changesDates.filter((one) => one !== "personal:edit"));
     renderApp(`/org-chart?open=E3&day=${day}`);

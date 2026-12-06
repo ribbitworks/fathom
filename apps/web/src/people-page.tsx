@@ -151,6 +151,8 @@ export function PeoplePage({
         day: string | undefined;
         laterDays: boolean;
         changes: boolean;
+        // The columns that change from the day, when any do.
+        changing?: readonly string[];
         onDay: (day: string | undefined) => void;
       }
     | undefined;
@@ -221,9 +223,24 @@ export function PeoplePage({
     people: query.data?.people,
     open,
   });
+  // Kept the same while the same columns change, though the route gives them anew each drawing.
+  const changingKey = dates?.changing?.join(" ");
   const from = useMemo(
-    () => changesFromDay(changesFrom, todays.data?.people, query.data?.people),
-    [changesFrom, todays.data, query.data],
+    () =>
+      changesFromDay(
+        changesFrom,
+        todays.data?.people,
+        query.data?.people,
+        changingKey?.split(" "),
+      ),
+    [changesFrom, todays.data, query.data, changingKey],
+  );
+  // Kept the same while the role's classes are, so the table isn't made again on each drawing.
+  const seesManagers = seesField(access, "futureReorganizations");
+  const seesValues = seesField(access, "plannedValues");
+  const seesComing = useMemo(
+    () => ({ managers: seesManagers, values: seesValues }),
+    [seesManagers, seesValues],
   );
   const narrow = useNarrow();
   const positionHidden = query.data?.positionHidden === true;
@@ -484,7 +501,7 @@ export function PeoplePage({
             day={shownDay ?? opened}
             count={countOn}
             dataClasses={access.dataClasses}
-            seesComing={seesField(access, "futureReorganizations")}
+            seesComing={seesComing}
             // On a day where nothing can be changed, People is read as approved, as the Org chart is.
             withDrafts={shownDay === undefined || changesFrom !== undefined}
             onOpen={
@@ -615,6 +632,7 @@ export function PeoplePage({
                               : undefined
                           }
                           changesFrom={changesFrom}
+                          changing={dates?.changing}
                           notes={notes}
                           hireFill={(hire, shownPeople, columns) =>
                             filling?.hireId === hire.id

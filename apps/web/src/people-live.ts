@@ -48,10 +48,16 @@ export function changesFromDay(
   day: string | undefined,
   todays: readonly Person[] | undefined,
   shown: readonly Person[] | undefined,
+  changing: readonly string[] = ["managerId"],
 ): ChangesFrom | undefined {
   if (day === undefined) return undefined;
   const live = liveById(todays);
-  return { day, today: live, lines: day > today() ? liveById(shown) : live };
+  return {
+    day,
+    today: live,
+    lines: day > today() ? liveById(shown) : live,
+    changing,
+  };
 }
 
 // Everyone as the Draft menu's choice shows them: as drafted, with the drafts applied, where a
@@ -86,10 +92,38 @@ function makeLivePeople(people: readonly Person[]): Person[] {
           : null,
     };
   };
+  // And the live coming Position and Has reports, beside a draft changing them.
+  const withLiveComingValues = (person: Person, draft: PersonDraft): Person => {
+    const back: Person = { ...person };
+    const { live: was } = draft;
+    if (draft.changed.includes("comingPositionFrom")) {
+      delete back.comingPositionId;
+      delete back.comingPositionFrom;
+      if (
+        typeof was.comingPositionFrom === "string" &&
+        typeof was.comingPositionId === "string"
+      ) {
+        back.comingPositionId = was.comingPositionId;
+        back.comingPositionFrom = was.comingPositionFrom;
+      }
+    }
+    if (draft.changed.includes("comingIsManagerFrom")) {
+      delete back.comingIsManager;
+      delete back.comingIsManagerFrom;
+      if (
+        typeof was.comingIsManagerFrom === "string" &&
+        typeof was.comingIsManager === "boolean"
+      ) {
+        back.comingIsManager = was.comingIsManager;
+        back.comingIsManagerFrom = was.comingIsManagerFrom;
+      }
+    }
+    return back;
+  };
   const live = liveRecordsOf(people, detailKeys).map((shown): Person => {
     const draft = drafted.get(shown.id);
     if (draft?.action !== "changed") return shown;
-    const person = withLiveComing(shown, draft);
+    const person = withLiveComingValues(withLiveComing(shown, draft), draft);
     if (!draft.changed.includes("managerId")) return person;
     const id = draft.live.managerId;
     // Whether the manager has left is sent of the drafted manager, so the live one's is worked out
