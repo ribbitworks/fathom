@@ -2,6 +2,7 @@
 
 // Tests for who may read a private page, and the requests that make and change one.
 
+import { keyColumnTaken } from "./column-headings.ts";
 import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
@@ -190,6 +191,17 @@ describe("privatePageRequestSchema", () => {
         }),
       ),
     ).toEqual(["Give each column its own name"]);
+  });
+
+  it("refuses a column called Key, the name of the rows' key column", () => {
+    expect(
+      messages(
+        privatePageRequestSchema.safeParse({
+          name: "Keys",
+          columns: [numberColumn("Count"), numberColumn(" key")],
+        }),
+      ),
+    ).toEqual([keyColumnTaken]);
   });
 });
 

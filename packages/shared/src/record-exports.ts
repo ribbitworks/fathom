@@ -351,6 +351,7 @@ export {
 export {
   builtInHeadingTaken,
   builtInHeadings,
+  keyColumnTaken,
   keyColumnName,
   releaseColumnNames,
   scheduleColumnNames,

@@ -7,6 +7,7 @@ import { activityColumnKeys } from "./activities.ts";
 import { builtInColumnNames } from "./changes.ts";
 import type { ColumnTable } from "./column-tables.ts";
 import { featureColumnKeys } from "./features.ts";
+import { sameName } from "./lists.ts";
 import {
   customerColumnKeys,
   milestoneColumnKeys,
@@ -19,6 +20,8 @@ import { releaseColumnKeys, scheduleColumnKeys } from "./releases.ts";
 
 // The column every table can show, of its records' keys.
 export const keyColumnName = "Key";
+
+export const keyColumnTaken = `No column can be called ${keyColumnName}`;
 
 // The plan's columns worked out from other records, not kept on the record itself.
 export const shownColumnNames = {
@@ -34,11 +37,11 @@ export const releaseColumnNames: Record<
   (typeof releaseColumnKeys)[number],
   string
 > = {
-  name: "Release",
+  name: shownColumnNames.release,
   schedule: "Schedule",
   shipsOn: "Ships on",
   cycles: "Cycles",
-  features: "Features",
+  features: planColumnNames.featureIds,
   activityIds: shownColumnNames.activityIds,
   status: "Status",
 };
@@ -47,13 +50,13 @@ export const scheduleColumnNames: Record<
   (typeof scheduleColumnKeys)[number],
   string
 > = {
-  name: "Schedule",
+  name: releaseColumnNames.schedule,
   currentCycle: "Current cycle",
   cycleStarts: "Cycle starts",
   cycleEnds: "Cycle ends",
   features: "Features this cycle",
   nextRelease: "Next release",
-  releaseDate: "Ships on",
+  releaseDate: releaseColumnNames.shipsOn,
   lengthNow: "Cycle length",
   endsOn: "Schedule ends",
 };
@@ -108,17 +111,14 @@ export const builtInHeadings: Record<ColumnTable, readonly string[]> = {
   schedules: [...Object.values(scheduleColumnNames), keyColumnName],
 };
 
-const folded = (name: string) => name.trim().toLowerCase();
-
 // Whether a built-in column on the table, or on a private page, whose only one is Key, is named so,
 // case and spaces at either end ignored.
 export function builtInHeadingTaken(
   table: ColumnTable | "private",
   name: string,
 ): boolean {
-  const wanted = folded(name);
   const headings =
     // eslint-disable-next-line security/detect-object-injection -- the table is one of columnTables
     table === "private" ? [keyColumnName] : builtInHeadings[table];
-  return headings.some((heading) => folded(heading) === wanted);
+  return headings.some((heading) => sameName(heading, name));
 }

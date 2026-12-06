@@ -139,7 +139,7 @@ You're done once the fill is approved. The person then takes the hire's place.
 ### Add a Column
 
 1. Select **New column**.
-1. Type the column's **Name**. No two columns on a table share a name, built-in columns such as **Name** and **Key** included.
+1. Type the column's **Name**. It can't be the name of another column on the table, including built-in ones such as **Name** and **Key**.
 1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Files**, **Calculated date** or **Calculated duration**.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose a calculated type, choose what it works out from, as **Work Out a Date or Length**, below, sets out.

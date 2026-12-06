@@ -33,6 +33,8 @@ import {
   weekdayNames,
   weekdaySchema,
   weekdayShortNames,
+  releaseColumnNames,
+  scheduleColumnNames,
 } from "@fathom/shared";
 import { infiniteQueryOptions, keepPreviousData } from "@tanstack/react-query";
 import { getJson } from "./api.ts";
@@ -116,10 +118,10 @@ const fieldNames = new Map([
   ["removalReasons", "Reasons for removing features"],
   ["externalId", "ID"],
   ["targetStreamId", "Target schedule"],
-  ["streamId", "Schedule"],
-  ["shipsOn", "Ships on"],
+  ["streamId", releaseColumnNames.schedule],
+  ["shipsOn", releaseColumnNames.shipsOn],
   ["cyclesUntil", "Cycles until"],
-  ["endsOn", "Schedule ends"],
+  ["endsOn", scheduleColumnNames.endsOn],
   ["personId", "Person"],
   ["plannedHireId", "Planned hire"],
   ["featureId", "Feature"],
