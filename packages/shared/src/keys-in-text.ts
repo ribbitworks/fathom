@@ -25,7 +25,15 @@ const keyPattern =
 const addressPattern = /(?:https?:\/\/|(?<![^\s(])\/go\/)[^\s<>()]+/giu;
 
 // Marks that end a sentence rather than an address.
-const sentenceEnd = /[.,;:!?)]+$/u;
+const sentenceEnds = new Set(".,;:!?)");
+
+// The address without the marks ending the sentence it is in, found by a loop rather than a pattern,
+// which a long run of marks inside an address would slow.
+function withoutSentenceEnd(address: string): string {
+  let end = address.length;
+  while (sentenceEnds.has(address.charAt(end - 1))) end -= 1;
+  return address.slice(0, end);
+}
 
 // The record a link names, when it is Fathom's own link to one: at the address Fathom is open at,
 // to a record's path alone, with nothing after it.
@@ -56,7 +64,7 @@ export function keysInText(text: string, origin: string): KeyInText[] {
   const links: KeyInText[] = [];
   const addresses: [number, number][] = [];
   for (const match of text.matchAll(addressPattern)) {
-    const address = match[0].replace(sentenceEnd, "");
+    const address = withoutSentenceEnd(match[0]);
     const start = match.index;
     const end = start + address.length;
     addresses.push([start, start + match[0].length]);
