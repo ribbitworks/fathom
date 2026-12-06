@@ -5,6 +5,7 @@
 
 import {
   accessHistory,
+  accountSettings,
   accounts,
   createDatabase,
   createPool,
@@ -300,6 +301,23 @@ describe("removing the accounts", () => {
     await unseedAccounts(auth, connection);
     expect(
       await connection.select({ userId: lastViews.userId }).from(lastViews),
+    ).toEqual([{ userId: handId }]);
+  });
+
+  it("forgets the seeded accounts' settings, and no other account's", async () => {
+    await seedAccounts(auth, connection, password);
+    const seededId = await idOf(String(addresses[0]));
+    const handId = await idOf(handMade.email);
+    for (const userId of [seededId, handId]) {
+      await connection
+        .insert(accountSettings)
+        .values({ userId, foldedSections: ["plan"] });
+    }
+    await unseedAccounts(auth, connection);
+    expect(
+      await connection
+        .select({ userId: accountSettings.userId })
+        .from(accountSettings),
     ).toEqual([{ userId: handId }]);
   });
 

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["docs/testing/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-05"
 ---
 
 # Manual Test Basics
@@ -85,6 +85,7 @@ Run after Start Fathom, before the first test case unless the test starts anothe
 - Removes and adds: the [Fictional Data](../design/development-setup.md#fictional-data) and every draft of it, including drafts made during the test, then adds the seed data again.
 - Keeps: accounts and anything else added by hand.
 - Forgets views: the view each development account last showed on each page, so every page opens on its own view.
+- Opens the menu: every section of the left-hand menu a development account folded opens again.
 - Doesn't remake approved seed drafts: the seed data's own drafts that were approved since it was added are not made again; run Reset the Database to have them back.
 
 1. In the second terminal, run:
@@ -172,6 +173,7 @@ This deletes the installation's containers, its database, its secrets and its fo
 ## Terms
 
 - **Page and left-hand menu:** Fathom's pages are listed in the left-hand menu, the dark sidebar down the left of the window, in sections such as **Plan** and **People**. "Select the **Features** page" means selecting **Features** there.
+  - Folded section: select a section's heading, such as **Plan**, to fold its pages away, and again to show them. Fathom keeps the folds for each account.
   - Collapsed menu: when the menu is collapsed to a narrow rail of icons, point at an icon to see its page's name, or select the button at the top of the rail, **Expand sidebar**, to show the names again.
   - Last view: opening a page from the menu shows it as that account last left it, with the tab, search, filters, sorting and grouping it had.
 - **Top bar and account menu:** the bar across the top of the window. The account menu opens from the account's name and initials at its right.

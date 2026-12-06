@@ -4,6 +4,7 @@
 // Superuser: seeding them, and removing the seed data, which deactivates them. Development only.
 
 import {
+  accountSettings,
   type Database,
   lastViews,
   rolePermissions,
@@ -195,8 +196,8 @@ export async function seedAccounts(
 
 // Deactivates the active seeded accounts and signs them out, through the server's own account code,
 // recording each in the access history as done by the server's operators, and forgets the views
-// every seeded account last showed. Returns the addresses it deactivated, in the order of the
-// accounts.
+// every seeded account last showed and its settings, such as the sidebar's folds. Returns the
+// addresses it deactivated, in the order of the accounts.
 export async function unseedAccounts(
   auth: Auth,
   database: Database,
@@ -207,6 +208,9 @@ export async function unseedAccounts(
     .from(users)
     .where(inArray(users.email, emails(accounts)));
   await database.delete(lastViews).where(inArray(lastViews.userId, seeded));
+  await database
+    .delete(accountSettings)
+    .where(inArray(accountSettings.userId, seeded));
   const active = await database
     .select({ id: users.id, email: users.email })
     .from(users)
