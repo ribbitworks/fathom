@@ -38,6 +38,10 @@
   border-radius: 6px;
 }
 
+.sectionButton[aria-expanded="false"] {
+  margin-bottom: 0;
+}
+
 .sectionButton:hover {
   background: var(--fathom-sidebar-active);
   color: var(--fathom-sidebar-strong);
