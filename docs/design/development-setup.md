@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/**"]
 dependencies: ["docs/design/architecture.md", "docs/standards/testing.md", "docs/design/checks-and-ci.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Fathom: Development Setup
@@ -211,7 +211,7 @@ The copy gets new names, and so a new, empty database.
 | `pnpm db:migrate` | Apply the migrations, as the migration role |
 | `pnpm db:reset` | Delete the database, create it again and apply the migrations |
 | `pnpm db:seed` | Add the fictional data and the development accounts, unless they're there, and print the accounts' password |
-| `pnpm db:unseed` | Remove the fictional data, keeping what was added by hand, as [Seed Data](#fictional-data) sets out, deactivate the accounts and forget the views they last showed |
+| `pnpm db:unseed` | Remove the fictional data, keeping what was added by hand, as [Seed Data](#fictional-data) sets out, deactivate the accounts and forget the views they last showed and their settings |
 | `pnpm db:reseed` | `pnpm db:unseed`, then `pnpm db:seed`, stopping if removing fails |
 | `pnpm db:seed:accounts` | Add only the [development accounts](#development-accounts), to try Fathom as a new organization would |
 | `pnpm files:space` | Print the room files use, by table and by person, in amounts only, as `scripts/file-space.sh` runs it |
@@ -334,7 +334,7 @@ See [Releases](#releases) for the steps.
   - A planned reorganization: two people moving to the manager at the top from the first day of next quarter, one approved and one waiting.
 - **New seed data:** A database seeded before the seed data changed keeps its old data. `pnpm db:reseed` or `pnpm dev:reset` brings in the new.
 - **New PostgreSQL version:** A database made with another major version doesn't start. `pnpm dev:reset` deletes it and makes a new one.
-- **Removing it:** `pnpm db:unseed` removes the seed's records and every draft of them, keeps what was added by hand, unless it only changes a seed record, deactivates the accounts and forgets the view each last showed on each page. It keeps a seed record that something added by hand still uses, and says so.
+- **Removing it:** `pnpm db:unseed` removes the seed's records and every draft of them, keeps what was added by hand, unless it only changes a seed record, deactivates the accounts and forgets the view each last showed on each page and its settings, such as the sidebar's folds. It keeps a seed record that something added by hand still uses, and says so.
 
 ## Development Accounts
 
