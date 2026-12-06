@@ -7,6 +7,7 @@ This page lists every page of Fathom. It says what each is for, where it is, and
 ## What to Know First
 
 - **Sections:** the left-hand menu groups the pages into sections: **Plan**, **People**, **Mine**, **Administration**, **History** and **Help**.
+  - **Folding:** select a section's name to fold its pages away, and again to open them. Fathom keeps your folds for your account, on any browser. The page you're on still shows under a folded section.
 - **Permissions:** a role is a set of permissions. Each one is a box in the grid on the [Roles](roles.md) page.
   - **View Plan**, for example, is the **View** box in the **Plan** row.
   - **Edit** brings **View** with it, so a role that edits an area sees it too.
@@ -51,7 +52,7 @@ The Product Manager doesn't see Capacity, since the role doesn't hold **View Per
 
 ## Mine
 
-**Mine** comes after **People** in the left-hand menu. It lists the pages you made yourself, each after a violet ring, then **New page**. Nobody else sees them. See [Private pages](private-pages.md).
+**Mine** comes after **People** in the left-hand menu. It lists the pages you made yourself, each after a violet ring, then **New page**. With more than 8, it shows the first 8, then **Show all**; **Show less** folds them again. Nobody else sees them. See [Private pages](private-pages.md).
 
 - **Shown with:** **Make private pages**
 - **Starting roles that see it:** Product Manager, Feature Lead, Project Manager, Engineering Manager, Engineering Director, Workforce Administrator

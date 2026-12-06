@@ -198,7 +198,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
 - **Back to another page:** The browser's Back is the way back. A Back to button is offered only where Fathom itself jumps to another page.
   - **Drawn by:** No page offers one.
   - **Example:** None.
-- **Kept in this browser:** A person's own settings for how Fathom looks are kept in the browser, not the address: Light or Dark, the collapsed sidebar, side panel widths and shares, the timeline's zoom, and the role last acted as, which the server remembers for each browser.
+- **Kept in this browser:** A person's own settings for how Fathom looks are kept in the browser, not the address: Light or Dark, the collapsed sidebar, side panel widths and shares, the timeline's zoom, and the role last acted as, which the server remembers for each browser. The sidebar's folded sections are the exception: they are kept with the account, as [The Sidebar](pages-and-panels.md#the-sidebar) sets out.
   - **Drawn by:** The piece that owns each, such as `apps/web/src/side-panel.tsx` for panel widths.
   - **Example:** On the Releases page, choose Quarter on the timeline and reload.
 

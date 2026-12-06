@@ -2,9 +2,9 @@
 title: "Manual Test: Private Pages"
 category: "How-To"
 audience: "Contributors"
-applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts"]
+applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/sidebar-group.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/pages/mine.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-05"
 ---
 
 # Manual Test: Private Pages
@@ -13,7 +13,7 @@ last_updated: "2026-12-04"
 
 Verifies how a person's own pages under **Mine** look and work:
 
-- **Mine** in the left-hand menu, open and collapsed, with the violet ring before each page.
+- **Mine** in the left-hand menu, open and collapsed, with the violet ring before each page, and folding it, kept after a reload.
 - Making a page with **New page**, in two steps, from the keyboard.
 - Typing rows in a page's table like a spreadsheet, undoing a change, and removing a row with **Undo**.
 - That another account doesn't see **Mine**.
@@ -62,6 +62,20 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The left-hand menu has a section headed **Mine**, before **History**.
     - Under **Mine**, the only item is **New page**, after a **+**.
+  - **Notes:**
+
+- [ ] `F7AB` Select the **Mine** heading.
+  - **Expected:**
+    - **New page** is gone from under **Mine**.
+    - The chevron after **Mine** points right.
+  - **Notes:**
+
+- [ ] `3F26` Reload the page.
+  - **Expected:** **Mine** is still folded, with nothing under it.
+  - **Notes:**
+
+- [ ] `717C` Select the **Mine** heading.
+  - **Expected:** **New page** shows under **Mine** again, and the chevron points down.
   - **Notes:**
 
 ### PRIV-02: New Page Makes a Page in Two Steps, from the Keyboard
@@ -209,6 +223,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Preconditions:** The **Follow-ups** page open, as PRIV-04 ends.
 
+- [ ] `7382` Select the **Mine** heading.
+  - **Expected:** Under **Mine**, only **Follow-ups** shows, marked as the current page, with no **New page**.
+  - **Notes:**
+
 - [ ] `8283` Select **Collapse sidebar** at the top of the left-hand menu.
   - **Expected:**
     - Under the line where **Mine** was, a violet ring then "F" stands for **Follow-ups**, marked as the current page.
@@ -220,6 +238,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `8A56` Select **Expand sidebar**.
+  - **Expected:** **Mine** is still folded, showing only **Follow-ups**.
+  - **Notes:**
+
+- [ ] `5519` Select the **Mine** heading.
   - **Expected:** **Mine** lists **Follow-ups**, after its violet ring, then **New page**.
   - **Notes:**
 
