@@ -9,6 +9,7 @@ import {
   changesField,
   changesHiringPlan,
   changesLinesOn,
+  changesValuesOn,
   plansReorganizations,
   chartLevelsSchema,
   classifiedFieldSchema,
@@ -552,7 +553,20 @@ const peopleRoute = createRoute({
                 day,
                 laterDays: futureDates,
                 changes:
-                  day !== undefined && changesLinesOn(access, day, today()),
+                  day !== undefined &&
+                  (changesLinesOn(access, day, today()) ||
+                    changesValuesOn(access, day, today())),
+                changing:
+                  day === undefined
+                    ? []
+                    : [
+                        ...(changesLinesOn(access, day, today())
+                          ? ["managerId"]
+                          : []),
+                        ...(changesValuesOn(access, day, today())
+                          ? ["positionId", "isManager"]
+                          : []),
+                      ],
                 onDay: (next) => {
                   void navigate({
                     search: { ...search, open, day: next, timeline, mode },

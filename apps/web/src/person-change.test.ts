@@ -41,6 +41,24 @@ describe("a change of manager from an earlier day", () => {
     ).toEqual({ managerId: "2", managerFrom: "2024-05-01" });
   });
 
+  it("dates a new Position or Has reports from that day, and moves no line for them", () => {
+    expect(
+      datedChange(
+        { positionId: "p2", isManager: true },
+        live({
+          manager: { id: "2", preferredName: "Sasha Fictional" },
+          managerFrom: "2024-05-01",
+        }),
+        day,
+      ),
+    ).toEqual({
+      positionId: "p2",
+      positionFrom: day,
+      isManager: true,
+      isManagerFrom: day,
+    });
+  });
+
   it("gives no date when no manager is chosen for someone with no live line", () => {
     expect(
       datedChange({ managerId: null }, live({ manager: null }), day),
