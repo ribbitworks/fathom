@@ -10,6 +10,7 @@ import {
   type ReleaseStream,
   type Show,
   withoutRemovals,
+  releaseColumnNames,
 } from "@fathom/shared";
 import { noDrafts } from "./drafts.ts";
 import type { ReactNode } from "react";
@@ -40,7 +41,7 @@ export const scheduleColumn = <
   streams: readonly ReleaseStream[],
 ): Column<Rec, never> =>
   fieldColumn<Rec, never>("schedule", "choice", {
-    label: "Schedule",
+    label: releaseColumnNames.schedule,
     required: true,
     multiple: false,
     choices: streams.map(({ id, name }) => choice(id, name, false)),

@@ -9,6 +9,7 @@ import {
   type RecordRef,
   type ReleaseStream,
   type Show,
+  scheduleColumnNames,
 } from "@fathom/shared";
 import {
   creditedBy,
@@ -332,20 +333,25 @@ export function streamColumns(
   const ended = factBoxes<StreamRow>((row) => endedFacts(row.stream, day));
   return [
     {
-      ...wordsColumn<StreamRow, never>("name", "Schedule", records, {
-        required: true,
-      }),
+      ...wordsColumn<StreamRow, never>(
+        "name",
+        scheduleColumnNames.name,
+        records,
+        {
+          required: true,
+        },
+      ),
       mark: ended.boxes,
       trailingChars: ended.trailingChars,
     },
-    listColumn("currentCycle", "Current cycle"),
-    valueColumn("cycleStarts", "Cycle starts", "date"),
-    valueColumn("cycleEnds", "Cycle ends", "date"),
+    listColumn("currentCycle", scheduleColumnNames.currentCycle),
+    valueColumn("cycleStarts", scheduleColumnNames.cycleStarts, "date"),
+    valueColumn("cycleEnds", scheduleColumnNames.cycleEnds, "date"),
     ...(planned === undefined
       ? []
       : [
           featuresColumn<StreamValues, StreamRow>(
-            "Features this cycle",
+            scheduleColumnNames.features,
             planned,
             ({ currentCycleId }) => [currentCycleId],
             // A draft moving the current cycle moves its first day.
@@ -353,15 +359,15 @@ export function streamColumns(
           ),
         ]),
     {
-      ...listColumn("nextRelease", "Next release"),
+      ...listColumn("nextRelease", scheduleColumnNames.nextRelease),
       colour: (row) => {
         const next = nextRelease(row.stream, day);
         return next === undefined ? null : shownColour(next.release.colour);
       },
     },
-    valueColumn("releaseDate", "Ships on", "date"),
-    listColumn("lengthNow", "Cycle length"),
-    valueColumn("endsOn", "Schedule ends", "date", "No end date"),
+    valueColumn("releaseDate", scheduleColumnNames.releaseDate, "date"),
+    listColumn("lengthNow", scheduleColumnNames.lengthNow),
+    valueColumn("endsOn", scheduleColumnNames.endsOn, "date", "No end date"),
   ];
 }
 

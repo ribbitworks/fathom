@@ -8,6 +8,7 @@ import {
   type Removable,
   removedWhenApplied,
   type Show,
+  shownColumnNames,
 } from "@fathom/shared";
 import {
   listParts,
@@ -53,11 +54,16 @@ export const activitiesColumn = <
   owner: ActivityOwner,
   idOf: (row: Rec) => string,
 ): Column<Rec, Change> =>
-  recordsColumn<Rec, Change>(activitiesColumnKey, "Activities", activities, {
-    namedBy: (row) =>
-      activitiesIn(activities, owner, idOf(row)).map(({ id }) => id),
-    readOnly: true,
-  });
+  recordsColumn<Rec, Change>(
+    activitiesColumnKey,
+    shownColumnNames.activityIds,
+    activities,
+    {
+      namedBy: (row) =>
+        activitiesIn(activities, owner, idOf(row)).map(({ id }) => id),
+      readOnly: true,
+    },
+  );
 
 // What New activity starts with on Activities filtered to exactly one project or one release that
 // takes activities: that record, as Add activity in its details sets it; otherwise nothing. What it

@@ -7,6 +7,7 @@
 import { changes, fields, lists, type Reader } from "@fathom/db";
 import {
   addedColumnsRefusal,
+  builtInHeadingTaken,
   builtInColumnTiers,
   seesBuiltInColumn,
   type ColumnTable,
@@ -211,8 +212,8 @@ export function refuseAddedColumnsPast(
   if (refusal !== undefined) throw new ConflictError(refusal);
 }
 
-// Whether another column on the same table has the name, live or in a draft the editor sees, as
-// for lists' names.
+// Whether another column on the same table has the name: a built-in one, or an added one live or in
+// a draft the editor sees, as for lists' names.
 export function nameTaken(
   state: ColumnsState,
   name: string,
@@ -221,6 +222,7 @@ export function nameTaken(
 ): boolean {
   const wanted = lower(name);
   return (
+    builtInHeadingTaken(columnTableOf(within), name) ||
     [...state.fields].some(
       ([id, field]) =>
         id !== except &&

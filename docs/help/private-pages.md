@@ -71,7 +71,7 @@ You're done when the row is gone from the table.
 ### Add a Column to a Page
 
 1. Select **New column**, at the right of the page's heading.
-1. Type the column's **Name**.
+1. Type the column's **Name**. No two columns on the page share a name, and none is called **Key**, after the column of row keys.
 1. Choose its **Type**.
 1. If you chose **Duration**, choose its **Unit**. A number typed alone is taken in it.
 1. If you chose **Choice from a list**, choose the **List**.

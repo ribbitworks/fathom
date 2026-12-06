@@ -5,6 +5,7 @@
 
 import { type Database, fields } from "@fathom/db";
 import {
+  builtInHeadingTaken,
   columnNameField,
   type PrivateColumnRequest,
   type PrivatePage,
@@ -91,20 +92,25 @@ const requestedRow = (
   pageId: string,
   request: PrivateColumnRequest,
   required: boolean,
-): FieldRow => ({
-  ...columnRow(id, {
-    tableName: privateTable,
-    name: request.name,
-    type: request.type,
-    listId: request.listId ?? null,
-    visibility: request.visibility ?? null,
-    linkedTable: request.linkedTable ?? null,
-    multiple: request.multiple,
-    required,
-    unit: request.unit ?? null,
-  }),
-  pageId,
-});
+): FieldRow => {
+  if (builtInHeadingTaken(privateTable, request.name)) {
+    throw new ConflictError(duplicateField, columnNameField);
+  }
+  return {
+    ...columnRow(id, {
+      tableName: privateTable,
+      name: request.name,
+      type: request.type,
+      listId: request.listId ?? null,
+      visibility: request.visibility ?? null,
+      linkedTable: request.linkedTable ?? null,
+      multiple: request.multiple,
+      required,
+      unit: request.unit ?? null,
+    }),
+    pageId,
+  };
+};
 
 // The columns given that still exist, read back with their classes as they are now, refusing any
 // of a class, or linking to a table, the actor's role does not see.

@@ -88,7 +88,7 @@ You can add your own columns to **Releases** and **Schedules** if your role chan
 
 1. Select the **Releases** or **Schedules** tab.
 1. Select **New column**, at the right of the page's heading.
-1. Type the column's **Name**.
+1. Type the column's **Name**. No two columns on a table share a name, built-in columns such as **Name** and **Key** included.
 1. Choose its **Type**, and whatever else it asks for. See [Features](features.md#add-a-column) for each.
 1. To make sure every record has a value in it, tick **Required**. A **Note**, **Checkbox** or **Files** column can't be required.
 1. Select **Add column**.

@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// The headings of each table's built-in columns, which an added column can't take, so no table
+// shows two columns by one name.
+
+import { activityColumnKeys } from "./activities.ts";
+import { builtInColumnNames } from "./changes.ts";
+import type { ColumnTable } from "./column-tables.ts";
+import { featureColumnKeys } from "./features.ts";
+import {
+  customerColumnKeys,
+  milestoneColumnKeys,
+  planColumnNames,
+  planIdNames,
+  projectColumnKeys,
+  proposalColumnKeys,
+} from "./projects.ts";
+import { releaseColumnKeys, scheduleColumnKeys } from "./releases.ts";
+
+// The column every table can show, of its records' keys.
+export const keyColumnName = "Key";
+
+// The plan's columns worked out from other records, not kept on the record itself.
+export const shownColumnNames = {
+  release: "Release",
+  staffed: "Staffed",
+  activityIds: "Activities",
+  first: "First milestone",
+  last: "Last milestone",
+  nextDelivery: "Next delivery",
+} as const;
+
+export const releaseColumnNames: Record<
+  (typeof releaseColumnKeys)[number],
+  string
+> = {
+  name: "Release",
+  schedule: "Schedule",
+  shipsOn: "Ships on",
+  cycles: "Cycles",
+  features: "Features",
+  activityIds: shownColumnNames.activityIds,
+  status: "Status",
+};
+
+export const scheduleColumnNames: Record<
+  (typeof scheduleColumnKeys)[number],
+  string
+> = {
+  name: "Schedule",
+  currentCycle: "Current cycle",
+  cycleStarts: "Cycle starts",
+  cycleEnds: "Cycle ends",
+  features: "Features this cycle",
+  nextRelease: "Next release",
+  releaseDate: "Ships on",
+  lengthNow: "Cycle length",
+  endsOn: "Schedule ends",
+};
+
+type PlanKey = keyof typeof planColumnNames;
+
+const planned = (keys: readonly PlanKey[]) =>
+  // eslint-disable-next-line security/detect-object-injection -- the keys are the plan's own
+  keys.map((key) => planColumnNames[key]);
+
+// A project's or proposal's own ID is named for its kind.
+const withId = (
+  keys: readonly (PlanKey | "externalId")[],
+  id: string,
+): string[] =>
+  // eslint-disable-next-line security/detect-object-injection -- the keys are the plan's own
+  keys.map((key) => (key === "externalId" ? id : planColumnNames[key]));
+
+export const builtInHeadings: Record<ColumnTable, readonly string[]> = {
+  people: [...builtInColumnNames.values(), keyColumnName],
+  features: [
+    ...planned(featureColumnKeys),
+    ...planned(["projectIds", "proposalIds"]),
+    shownColumnNames.release,
+    shownColumnNames.staffed,
+    keyColumnName,
+  ],
+  activities: [
+    ...planned(activityColumnKeys),
+    shownColumnNames.staffed,
+    keyColumnName,
+  ],
+  proposals: [
+    ...withId(proposalColumnKeys, planIdNames.proposal),
+    keyColumnName,
+  ],
+  projects: [
+    ...withId(projectColumnKeys, planIdNames.project),
+    shownColumnNames.activityIds,
+    shownColumnNames.first,
+    shownColumnNames.last,
+    shownColumnNames.nextDelivery,
+    keyColumnName,
+  ],
+  customers: [
+    ...planned(customerColumnKeys),
+    ...planned(["projectIds", "proposalIds", "featureIds"]),
+    keyColumnName,
+  ],
+  milestones: [...planned(milestoneColumnKeys), keyColumnName],
+  releases: [...Object.values(releaseColumnNames), keyColumnName],
+  schedules: [...Object.values(scheduleColumnNames), keyColumnName],
+};
+
+const folded = (name: string) => name.trim().toLowerCase();
+
+// Whether a built-in column on the table, or on a private page, whose only one is Key, is named so,
+// case and spaces at either end ignored.
+export function builtInHeadingTaken(
+  table: ColumnTable | "private",
+  name: string,
+): boolean {
+  const wanted = folded(name);
+  const headings =
+    // eslint-disable-next-line security/detect-object-injection -- the table is one of columnTables
+    table === "private" ? [keyColumnName] : builtInHeadings[table];
+  return headings.some((heading) => folded(heading) === wanted);
+}

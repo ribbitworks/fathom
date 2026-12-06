@@ -11,6 +11,7 @@ import {
   shownRecordKey,
   type Tier,
   keyColumnKey,
+  keyColumnName,
 } from "@fathom/shared";
 import {
   type CellChange,
@@ -397,7 +398,7 @@ export function keyColumn<Rec extends GridRecord, Change>(
   keyOf: (record: Rec) => RecordKeyOf | undefined,
   records: readonly Rec[],
 ): Column<Rec, Change> {
-  const label = "Key";
+  const label = keyColumnName;
   const savedKey = (record: Rec) => {
     const key = keyOf(record);
     return key !== undefined && isSaved(key) ? key : undefined;

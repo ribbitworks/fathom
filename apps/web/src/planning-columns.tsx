@@ -15,6 +15,7 @@ import {
   paletteColours,
   planColumnNames,
   shownColourOf,
+  shownColumnNames,
 } from "@fathom/shared";
 import { formatMonth } from "./day-formats.ts";
 import { effortColumn } from "./effort-column.tsx";
@@ -69,7 +70,7 @@ function staffedColumn<Rec extends Planned>(
     return [staffed ? staffedChoices.yes : staffedChoices.no];
   };
   return {
-    ...field<Rec>(staffedColumnKey, "Staffed", "choice", {
+    ...field<Rec>(staffedColumnKey, shownColumnNames.staffed, "choice", {
       readOnly: true,
       emptyLabel: "Not committed",
       choices: [

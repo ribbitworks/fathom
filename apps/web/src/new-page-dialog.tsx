@@ -3,6 +3,7 @@
 // New page under Mine: the dialog that makes a private page from its name and columns.
 
 import {
+  builtInHeadingTaken,
   type FieldType,
   type ListedPrivatePage,
   fieldTypeSchema,
@@ -93,9 +94,11 @@ export function columnProblems(
   columns: readonly TypedColumn[],
 ): { name?: string; list?: string }[] {
   return columns.map((column, index) => {
-    const taken = columns
-      .slice(0, index)
-      .some((other) => isTyped(other) && sameName(other.name, column.name));
+    const taken =
+      builtInHeadingTaken("private", column.name) ||
+      columns
+        .slice(0, index)
+        .some((other) => isTyped(other) && sameName(other.name, column.name));
     const name = nameProblem(
       column.name,
       personLengths.column,

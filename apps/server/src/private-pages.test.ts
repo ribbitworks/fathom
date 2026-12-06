@@ -559,6 +559,35 @@ describe("a page's columns", () => {
     ).toBe(201);
   });
 
+  it("refuses the Key column's name for a column added or renamed, case ignored", async () => {
+    const { page } = await makePage();
+    const taken = {
+      error: "There is already a column with that name",
+      field: "name",
+    };
+    const added = await send(
+      "POST",
+      `${pageUrl(page)}/columns`,
+      numberColumn("key"),
+    );
+    expect([added.statusCode, added.json()]).toEqual([409, taken]);
+    const pages = columnOf(
+      (
+        await ok<SavedPage>(
+          await send("POST", `${pageUrl(page)}/columns`, numberColumn("Pages")),
+          201,
+        )
+      ).page,
+      "Pages",
+    );
+    const renamed = await send(
+      "PUT",
+      `${pageUrl(page)}/columns/${pages}`,
+      numberColumn("KEY"),
+    );
+    expect([renamed.statusCode, renamed.json()]).toEqual([409, taken]);
+  });
+
   it("refuses removing the first column, changing a type, and a column of another page", async () => {
     const { page } = await makePage();
     const other = (await makePage()).page;
