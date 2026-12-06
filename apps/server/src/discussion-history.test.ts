@@ -126,7 +126,7 @@ describe("the change history", () => {
   it("names a message on a planned hire by the hire, for readers of the hiring plan", async () => {
     const writer = await test.signedIn("workforce-administrator");
     const [hire] = await test.connection
-      .select({ requisition: plannedHires.requisition })
+      .select({ name: plannedHires.name })
       .from(plannedHires)
       .where(eq(plannedHires.id, idOf("hire")));
     const message = await posted(writer.cookie, discussion("hire"));
@@ -134,7 +134,7 @@ describe("the change history", () => {
     const [record] =
       (await changeEntry(test, writer.cookie, changeSetId))?.records ?? [];
     expect(record?.kind).toBe("message");
-    expect(record?.name).toContain(String(hire?.requisition));
+    expect(record?.name).toContain(String(hire?.name));
   });
 
   it("hides a message on a person who has left from a reader who doesn't see end dates", async () => {
