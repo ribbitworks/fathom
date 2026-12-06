@@ -415,7 +415,7 @@ describe("New page at the most pages", () => {
     expect(newPage.getAttribute("aria-describedby")).toBe(reason.id);
   });
 
-  it("names the server's refusal at the cap, keeping the columns", async () => {
+  it("names the server's refusal at the cap, keeping the columns and the focus on Add page", async () => {
     serverAnswers({
       ...pageAnswers(followUps([])),
       "POST /api/private-pages": () =>
@@ -433,6 +433,11 @@ describe("New page at the most pages", () => {
     expect(
       dialog.getByRole("textbox", { name: "New column name" }),
     ).toBeDefined();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        dialog.getByRole("button", { name: "Add page" }),
+      );
+    });
   });
 });
 

@@ -208,6 +208,21 @@ describe("focusing the field a save refused", () => {
     expect(document.activeElement).toBe(fields[1]);
   });
 
+  it("puts focus back on the button that saves when no field is marked refused and the save dropped it", () => {
+    vi.useFakeTimers();
+    const form = document.createElement("form");
+    const save = document.createElement("button");
+    save.type = "submit";
+    form.append(document.createElement("input"), save);
+    document.body.append(form);
+    (document.activeElement as HTMLElement | null)?.blur();
+
+    focusRefusedSoon(form);
+    vi.runAllTimers();
+
+    expect(document.activeElement).toBe(save);
+  });
+
   it("leaves focus where it was when no field is marked refused", () => {
     vi.useFakeTimers();
     const form = document.createElement("form");

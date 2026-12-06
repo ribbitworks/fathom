@@ -55,10 +55,12 @@ test("shows the server's refusal at the cap at the dialog's foot, leaving Name a
   // When it is added
   await dialog.getByRole("button", { name: "Add column" }).click();
 
-  // Then the reason shows at the foot, and Name isn't marked
+  // Then the reason shows at the foot, Name isn't marked, and Add column keeps the focus
   await expect(dialog.getByRole("alert")).toHaveText(
     tooManyAddedColumns("features"),
   );
   await expect(name).not.toHaveAttribute("aria-invalid", "true");
-  await expect(dialog).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Add column" }),
+  ).toBeFocused();
 });

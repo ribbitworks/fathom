@@ -180,7 +180,7 @@ describe("a refused Save puts focus in the field refused", () => {
     await expectFocusIn(box("Name"));
   });
 
-  it("shows the server's refusal at the cap at the foot, leaving Name as it is", async () => {
+  it("shows the server's refusal at the cap at the foot, leaving Name as it is and the focus on Add column", async () => {
     // Given a note column the server refuses, since its table holds as many as it may
     serverAnswers({
       "POST /api/people/columns": refusedAs(tooManyAddedColumns("people")),
@@ -193,13 +193,13 @@ describe("a refused Save puts focus in the field refused", () => {
     // When it is added
     await press("Add column");
 
-    // Then the reason is at the foot, not under Name
+    // Then the reason is at the foot, not under Name, and Add column keeps the focus
     expect((await screen.findByRole("alert")).textContent).toBe(
       tooManyAddedColumns("people"),
     );
     expect(screen.queryByText("Another column has that name")).toBeNull();
     expect(box("Name").getAttribute("aria-invalid")).not.toBe("true");
-    expect(document.activeElement).not.toBe(box("Name"));
+    await expectFocusIn(screen.getByRole("button", { name: "Add column" }));
   });
 
   it("names a schedule", async () => {
