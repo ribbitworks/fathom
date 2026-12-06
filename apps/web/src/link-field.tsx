@@ -4,25 +4,25 @@
 // cell that edits its address and the text to show.
 
 import {
-  fathomLinkKey,
   keptAddress,
   type Link,
   linkLabel,
   type LinkPlace,
   linkLengths,
   linkProblems,
+  type RecordKeyOf,
   webAddress,
 } from "@fathom/shared";
 import { Button, Group, Menu, Popover, Stack, Text } from "@mantine/core";
-import { Link as PageLink } from "@tanstack/react-router";
-import { type KeyboardEvent, type MouseEvent, useState } from "react";
+import { Link as PageLink, useNavigate } from "@tanstack/react-router";
+import { type KeyboardEvent, type MouseEvent, useMemo, useState } from "react";
 import { type Finish, useTypedBeforeFocus } from "./choice-picker.tsx";
 import { composingWord } from "./composing.ts";
 import { CountedInput } from "./counted-input.tsx";
 import { caretToEnd, focusAsDrawn } from "./editor-focus.ts";
 import { cellClasses } from "./page-styles.ts";
 import { RecordKeyName } from "./record-key-name.tsx";
-import { goLink } from "./record-links.ts";
+import { fathomLinkOf, goLink } from "./record-links.ts";
 
 // Clicking a link in a cell leaves focus on the cell, so the keys that move around the table still
 // work.
@@ -46,7 +46,7 @@ export function LinkCell({
     className: cellClasses.cellLink,
     ...(inTable ? { tabIndex: -1, onClick: focusCell } : {}),
   };
-  const record = fathomLinkKey(link.address, window.location.origin);
+  const record = useMemo(() => fathomLinkOf(link.address), [link.address]);
   if (record !== undefined) {
     return link.text === "" ? (
       <RecordKeyName record={record} link={reached} />
@@ -73,10 +73,28 @@ export function LinkCell({
   );
 }
 
-// The item in a row's menu that opens a link in a new tab, or nothing for an address Fathom does
-// not accept.
+function RecordMenuItem({
+  name,
+  record,
+}: {
+  name: string;
+  record: RecordKeyOf;
+}) {
+  const navigate = useNavigate();
+  return (
+    <Menu.Item onClick={() => void navigate(goLink(record))}>
+      Open {name}
+    </Menu.Item>
+  );
+}
+
+// The item in a row's menu that opens a link in a new tab, or a link to a record in the same tab, as
+// the cell does, or nothing for an address Fathom does not accept.
 export function LinkMenuItem({ name, link }: { name: string; link: Link }) {
+  const record = useMemo(() => fathomLinkOf(link.address), [link.address]);
   const href = webAddress(link.address);
+  if (record !== undefined)
+    return <RecordMenuItem name={name} record={record} />;
   if (href === null) return null;
   return (
     <Menu.Item

@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Naming the records keys name, as the pages that show them name them, for a page's notes and
-// messages. A record the reader isn't shown, one removed and a key naming nothing are all answered
-// by their kind alone, and naming records nothing in the access history. Part of the data access
-// layer.
+// Naming the records keys name, as their pages name them, for notes and messages; a record not shown,
+// one removed and a key naming nothing are all answered by kind alone. Part of the data access layer.
 
 import { type Database, users } from "@fathom/db";
 import {
@@ -13,11 +11,11 @@ import {
   opensWith,
   type PageRecordKind,
   pageNeeds,
-  type Person,
   type RecordKeyKind,
   type RecordKeyOf,
   recordKey,
   recordPage,
+  rowCalled,
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
@@ -25,6 +23,7 @@ import { readFeatureTeams } from "./feature-team-reads.ts";
 import { readLiveHires } from "./hire-reads.ts";
 import { seenLists } from "./page-reads.ts";
 import { findPrivateRecords, namePrivateRecords } from "./private-keys.ts";
+import { recordSensitiveRead } from "./record-views.ts";
 import { type Found, shownColumns } from "./record-links.ts";
 import { readKeyedRecords } from "./record-keys.ts";
 import { createRoleAdministration } from "./role-administration.ts";
@@ -47,16 +46,14 @@ const namedAmong = (
   kind: RecordKeyKind,
   records: readonly { id: string; name: string }[],
   ids: readonly string[],
-): Map<string, Named> =>
-  new Map(
+): Map<string, Named> => {
+  const asked = new Set(ids);
+  return new Map(
     records
-      .filter(({ id }) => ids.includes(id))
+      .filter(({ id }) => asked.has(id))
       .map(({ id, name }) => [id, { found: { kind, id }, name }]),
   );
-
-// People shows a planned hire with no name by its ID.
-const personName = ({ preferredName, employeeId }: Person) =>
-  preferredName === "" ? employeeId : preferredName;
+};
 
 // How each kind's records are named, which the compiler checks names every kind.
 export function createRecordNamers(
@@ -66,17 +63,22 @@ export function createRecordNamers(
     (kind: Exclude<PageRecordKind, "person" | "hire">): Namer =>
     async (actor, ids, reads) =>
       namedAmong(kind, await shownRows(database, actor, kind, reads), ids);
+  // A row is named as People names it, a planned hire by its position where it has no name.
   const onPeople =
     (kind: "person" | "hire"): Namer =>
-    async (actor, ids, reads) =>
-      namedAmong(
+    async (actor, ids, reads) => {
+      const rows = await shownRows(database, actor, kind, reads);
+      const lists =
+        kind === "hire"
+          ? ((await unlessRefused(async () => seenLists(database, actor))) ??
+            [])
+          : [];
+      return namedAmong(
         kind,
-        (await shownRows(database, actor, kind, reads)).map((row) => ({
-          id: row.id,
-          name: personName(row),
-        })),
+        rows.map((row) => ({ id: row.id, name: rowCalled(row, lists) })),
         ids,
       );
+    };
   const roleAdministration = createRoleAdministration(database);
   return {
     feature: shown("feature"),
@@ -156,6 +158,7 @@ export async function nameRecords(
   const recordOf = await readKeyedRecords(database, numbered);
   const reads: PageReads = {};
   const names = new Map<string, string>();
+  let hire: string | undefined;
   // Every kind asked for is named, whether or not its keys name a record, so the time taken tells
   // nothing more than the answer does.
   for (const kind of new Set(numbered.map((key) => key.kind))) {
@@ -173,8 +176,19 @@ export async function nameRecords(
         opensWith(pageNeeds[recordPage(record.found)], actor)
       ) {
         names.set(recordKey(key), record.name);
+        if (record.found.kind === "hire") hire ??= record.found.id;
       }
     }
+  }
+  // A planned hire named is a read of the hiring plan, recorded as People records one.
+  if (hire !== undefined) {
+    await recordSensitiveRead(
+      database,
+      actor,
+      { kind: "hire", id: hire },
+      actor.dataClasses.hiringPlan,
+      "personal-viewed",
+    );
   }
   const coded = asked.filter(isCodedKey);
   const privateNames = await namePrivateRecords(

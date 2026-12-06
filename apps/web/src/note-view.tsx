@@ -4,7 +4,6 @@
 // checkboxes named by their items' words, and its keys and links to records shown as the records.
 
 import {
-  fathomLinkKey,
   helpLink,
   isNoteColour,
   parseRecordKey,
@@ -28,7 +27,7 @@ import classes from "./note-editor.module.css";
 import { colourText, shownAddress, shownOnly } from "./note-format.ts";
 import { rehypeRecordKeys } from "./note-keys.ts";
 import { RecordKeyName } from "./record-key-name.tsx";
-import { goLink } from "./record-links.ts";
+import { fathomLinkOf, fathomOrigin, goLink } from "./record-links.ts";
 
 type ShownElement = NonNullable<ExtraProps["node"]>;
 
@@ -82,9 +81,7 @@ function NoteLink({
   namesKeys: boolean;
   children: ReactNode;
 }) {
-  const record = namesKeys
-    ? fathomLinkKey(href, window.location.origin)
-    : undefined;
+  const record = namesKeys ? fathomLinkOf(href) : undefined;
   if (record !== undefined) {
     return children === href ? (
       <RecordKeyName record={record} />
@@ -139,7 +136,7 @@ export function NoteView({
           ...(anchors ? [rehypeSlug] : []),
           ...(namesKeys
             ? [
-                [rehypeRecordKeys, { origin: window.location.origin }] as [
+                [rehypeRecordKeys, { origin: fathomOrigin() }] as [
                   typeof rehypeRecordKeys,
                   { origin: string },
                 ],

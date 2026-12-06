@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for planned hires: what a request to add or change a hire accepts, and how a hire's
-// temporary ID is written.
+// Tests for planned hires: what a request to add or change a hire accepts, how a hire's temporary
+// ID is written, and what People calls a row.
 
 import { describe, expect, it } from "vitest";
 import {
@@ -9,9 +9,11 @@ import {
   hireRequestSchema,
   hiringMeaningSchema,
   hireCalled,
+  positionLabel,
+  rowCalled,
   temporaryId,
 } from "./hires.ts";
-import { meaningsOf } from "./lists.ts";
+import { type List, meaningsOf } from "./lists.ts";
 import { personLengths } from "./people.ts";
 
 const position = "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
@@ -114,5 +116,49 @@ describe("changing a hire", () => {
     expect(
       hireChangeSchema.parse({ requisition: null, targetDate: null }),
     ).toEqual({ requisition: null, targetDate: null });
+  });
+});
+
+describe("what People calls a row", () => {
+  const positions = {
+    id: "positions",
+    keyNumber: 1,
+    name: "Positions",
+    description: "",
+    visibility: "general",
+    retired: false,
+    builtIn: "positions",
+    choices: [
+      {
+        id: "engineer",
+        label: "Fictional Engineer",
+        description: "",
+        retired: false,
+      },
+    ],
+  } satisfies List;
+  const hire = {
+    kind: "planned-hire",
+    preferredName: "",
+    employeeId: "TBD-7",
+    positionId: "engineer",
+  } as const;
+
+  it("calls a person by their preferred name, and a named hire by its name", () => {
+    expect(
+      rowCalled(
+        { ...hire, kind: undefined, preferredName: "Fictional Person" },
+        [],
+      ),
+    ).toBe("Fictional Person");
+    expect(
+      rowCalled({ ...hire, preferredName: "Fictional opening" }, [positions]),
+    ).toBe("Fictional opening");
+  });
+
+  it("calls a hire with no name by its position and ID, or its ID alone without positions", () => {
+    expect(rowCalled(hire, [positions])).toBe("Fictional Engineer, TBD-7");
+    expect(rowCalled(hire, [])).toBe("TBD-7");
+    expect(positionLabel([positions], "unknown")).toBeUndefined();
   });
 });

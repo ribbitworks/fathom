@@ -28,22 +28,22 @@ export function createNameBatcher(
   const sendWaiting = () => {
     const asked = waiting;
     waiting = new Map();
-    const keys = [...asked.keys()];
-    for (let start = 0; start < keys.length; start += mostNamedKeys) {
-      const some = keys.slice(start, start + mostNamedKeys);
-      send(some).then(
+    const entries = [...asked];
+    for (let start = 0; start < entries.length; start += mostNamedKeys) {
+      const some = entries.slice(start, start + mostNamedKeys);
+      send(some.map(([key]) => key)).then(
         (answers) => {
-          for (const key of some) {
+          for (const [key, waiters] of some) {
             const named = answers.find((answer) => answer.key === key);
-            for (const { resolve, reject } of asked.get(key) ?? []) {
+            for (const { resolve, reject } of waiters) {
               if (named === undefined) reject(new Error(`${key} wasn't named`));
               else resolve(named);
             }
           }
         },
         (error: unknown) => {
-          for (const key of some) {
-            for (const { reject } of asked.get(key) ?? []) reject(error);
+          for (const [, waiters] of some) {
+            for (const { reject } of waiters) reject(error);
           }
         },
       );

@@ -173,8 +173,8 @@ export const columnsAsked = (
     requestedRow(randomUUID(), pageId, request, index === 0),
   );
 
-// A column added or renamed on a page can't take the name of its Key column.
-function refuseKeyName(request: PrivateColumnRequest): void {
+// A column added or renamed on a page can't take the name of one of its own, Key or Actions.
+function refuseBuiltInName(request: PrivateColumnRequest): void {
   if (builtInHeadingTaken(privateTable, request.name)) {
     throw new ConflictError(duplicateField, columnNameField);
   }
@@ -196,7 +196,7 @@ export async function addColumn(
   pageId: string,
   request: PrivateColumnRequest,
 ): Promise<Saved<PrivatePage>> {
-  refuseKeyName(request);
+  refuseBuiltInName(request);
   return savingColumn(database, actor, pageId, async (transaction, page) =>
     addColumns(transaction, actor, page.id, [
       requestedRow(randomUUID(), page.id, request, false),
@@ -228,7 +228,7 @@ export async function changeColumn(
   id: string,
   request: PrivateColumnRequest,
 ): Promise<Saved<PrivatePage>> {
-  refuseKeyName(request);
+  refuseBuiltInName(request);
   return savingColumn(database, actor, pageId, async (transaction, page) => {
     const before = await seenColumn(transaction, actor, page, id);
     if (request.type !== before.type) throw new BadRequestError(sameType);

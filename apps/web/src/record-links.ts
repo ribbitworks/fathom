@@ -5,6 +5,7 @@
 
 import {
   type ColumnTable,
+  fathomLinkKey,
   type FoundPrivateRecord,
   type FoundRecord,
   isCodedKey,
@@ -41,6 +42,13 @@ type RecordAddress =
       };
     }
   | { to: "/accounts" | "/roles"; search: { open: string } };
+
+// The address Fathom is open at, which its own links to records start with.
+export const fathomOrigin = (): string => window.location.origin;
+
+// The record a link names, when it is Fathom's own link to one.
+export const fathomLinkOf = (address: string): RecordKeyOf | undefined =>
+  fathomLinkKey(address, fathomOrigin());
 
 // The router's address of a link to a record by its key, which opens the page that shows it.
 export const goLink = (key: RecordKeyOf) =>

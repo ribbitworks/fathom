@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a web link's cell, one holding a link to a record among them, and menu item, and the form that edits it, from the keyboard and the
-// mouse. Which addresses Fathom accepts is tested in the shared package's links.test.ts, and the
+// Tests for a web link's cell and menu item, a link to a record among them, and the form that edits
+// it, from the keyboard and the mouse. Which addresses Fathom accepts is tested in the shared package's links.test.ts, and the
 // People table's web link columns in people-links.test.tsx.
 
 import { addressProblem, type Link } from "@fathom/shared";
@@ -10,7 +10,13 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LinkCell, LinkEditor, LinkMenuItem } from "./link-field.tsx";
-import { inFathom, linksDrawn, serverNames } from "./test-record-names.tsx";
+import {
+  inFathom,
+  keysSent,
+  knownRecord,
+  linksDrawn,
+  serverNames,
+} from "./test-record-names.tsx";
 
 const web = "https://proposals.example.test/P-1";
 const proposal = { address: web, text: "P-1 proposal" };
@@ -88,10 +94,25 @@ describe("a link's cell holding a link to a record", () => {
 
   it("keeps the text given, opening the record in the same tab without asking its name", async () => {
     const fetch = serverNames();
-    await cellInFathom({ address, text: "Sync work" });
-    expect(linksDrawn()).toEqual([["Sync work", "/go/feature/9", null]]);
-    expect(screen.getByRole("link").tabIndex).toBe(-1);
-    expect(fetch).not.toHaveBeenCalled();
+    await inFathom(
+      <>
+        <div role="gridcell" tabIndex={-1}>
+          <LinkCell link={{ address, text: "Sync work" }} />
+        </div>
+        <LinkCell
+          link={{ address: `${window.location.origin}/go/PAGE-4X9T`, text: "" }}
+        />
+      </>,
+      '[role="gridcell"] *',
+    );
+    await screen.findByRole("link", { name: knownRecord });
+    const link = screen.getByRole("link", { name: "Sync work" });
+    expect([link.getAttribute("href"), link.getAttribute("target")]).toEqual([
+      "/go/feature/9",
+      null,
+    ]);
+    expect(link.tabIndex).toBe(-1);
+    expect(keysSent(fetch)).toEqual(["PAGE-4X9T"]);
   });
 });
 
@@ -115,6 +136,33 @@ describe("a link's menu item", () => {
     const item = screen.getByRole("menuitem", { name: "Open Proposal" });
     expect(item.getAttribute("href")).toBe(web);
     expect(item.getAttribute("rel")).toBe("noopener noreferrer");
+  });
+
+  it("opens a link to a record in the same tab, as its cell does", async () => {
+    serverNames();
+    const router = await inFathom(
+      <Menu opened>
+        <Menu.Target>
+          <button type="button">Actions</button>
+        </Menu.Target>
+        <Menu.Dropdown>
+          <LinkMenuItem
+            name="Spec"
+            link={{
+              address: `${window.location.origin}/go/feature/9`,
+              text: "",
+            }}
+          />
+        </Menu.Dropdown>
+      </Menu>,
+      '[role="menuitem"]',
+    );
+    const item = screen.getByRole("menuitem", { name: "Open Spec" });
+    expect(item.getAttribute("target")).toBeNull();
+    fireEvent.click(item);
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/go/feature/9");
+    });
   });
 
   it("is not offered for an address Fathom does not accept", () => {

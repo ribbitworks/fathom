@@ -9,6 +9,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NoteView } from "./note-view.tsx";
 import {
   inFathom,
+  keysSent,
+  knownKey,
+  knownRecord,
   linksDrawn as links,
   serverNames,
 } from "./test-record-names.tsx";
@@ -83,18 +86,29 @@ describe("keys in a note", () => {
   it("leaves a key in code, or in a link's words, as typed", async () => {
     const fetch = serverNames();
     await viewInFathom([
-      "`#FEATURE-9` and [#FEATURE-9](https://example.com/) and\n\n    #RELEASE-4",
+      `\`#FEATURE-9\` and [#FEATURE-9](https://example.com/) and ${knownKey}\n\n    #RELEASE-4`,
     ]);
+    await screen.findByRole("link", { name: knownRecord });
     expect(screen.getAllByText("#FEATURE-9")).toHaveLength(2);
     expect(screen.getByText("#RELEASE-4")).toBeDefined();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(keysSent(fetch)).toEqual(["PAGE-4X9T"]);
   });
 
   it("leaves keys as typed where keys aren't looked up", async () => {
     const fetch = serverNames();
-    await viewInFathom([`#FEATURE-9 and ${origin}/go/feature/9`], false);
+    await inFathom(
+      <>
+        <NoteView
+          note={`#FEATURE-9 and ${origin}/go/feature/9`}
+          namesKeys={false}
+        />
+        <NoteView note={knownKey} />
+      </>,
+      "p",
+    );
+    await screen.findByRole("link", { name: knownRecord });
     expect(screen.getByText(/#FEATURE-9 and/u)).toBeDefined();
-    expect(fetch).not.toHaveBeenCalled();
+    expect(keysSent(fetch)).toEqual(["PAGE-4X9T"]);
   });
 });
 
@@ -114,20 +128,22 @@ describe("links to records in a note", () => {
 
   it("keeps a link's own words, opening the record in the same tab without asking its name", async () => {
     const fetch = serverNames();
-    await viewInFathom([`[the sync work](${origin}/go/FEATURE-9)`]);
-    expect(links()).toEqual([["the sync work", "/go/feature/9", null]]);
-    expect(fetch).not.toHaveBeenCalled();
+    await viewInFathom([`[the sync work](${origin}/go/FEATURE-9) ${knownKey}`]);
+    await screen.findByRole("link", { name: knownRecord });
+    expect(links()[0]).toEqual(["the sync work", "/go/feature/9", null]);
+    expect(keysSent(fetch)).toEqual(["PAGE-4X9T"]);
   });
 
   it("opens a link to another site, or one with more than a record's address, as before", async () => {
     const fetch = serverNames();
     await viewInFathom([
-      `[site](https://example.com/go/feature/9) [board](${origin}/go/feature/9?view=board)`,
+      `[site](https://example.com/go/feature/9) [board](${origin}/go/feature/9?view=board) ${knownKey}`,
     ]);
-    expect(links()).toEqual([
+    await screen.findByRole("link", { name: knownRecord });
+    expect(links().slice(0, 2)).toEqual([
       ["site", "https://example.com/go/feature/9", "_blank"],
       ["board", `${origin}/go/feature/9?view=board`, "_blank"],
     ]);
-    expect(fetch).not.toHaveBeenCalled();
+    expect(keysSent(fetch)).toEqual(["PAGE-4X9T"]);
   });
 });

@@ -58,8 +58,8 @@ export async function shownColumns(
   const plan = await unlessRefused(
     async () => (reads.plan ??= seenPlan(database, actor)),
   );
-  const schedules = await unlessRefused(async () =>
-    seenStreams(database, actor),
+  const schedules = await unlessRefused(
+    async () => (reads.streams ??= seenStreams(database, actor)),
   );
   const people = await unlessRefused(async () =>
     seenPeopleColumns(database, actor),

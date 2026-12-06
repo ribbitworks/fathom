@@ -70,9 +70,9 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Example:** The key under Offline Sync's title in its details beside Features.
 - **A key in text:** A key in a note's or message's words, such as #FEATURE-123, or a link to a record whose words are its address, shows as the key, dimmed, then the record's name, linked to the record's details on its own page in the same tab. A reader not shown the record sees its kind alone, dimmed and not a link, such as a planned hire, the same for a removed record and a key naming nothing. Until the name comes, and if it can't, the key shows as typed.
   - **Its own words:** A link to a record with words of its own keeps them, and opens the record in the same tab.
-  - **Left as typed:** A key in code or in a link's words, and every key on a Help page.
+  - **Left as typed:** A key in code or in a link's words, in a Notes cell's first words, and every key on a Help page.
   - **In a Web link cell:** A cell whose address is a link to a record shows it the same way, unless the link has text of its own.
-  - **One request:** Every key on a page or panel is named in one request.
+  - **Together:** Every key on a page or panel is named at once, 200 to a request.
   - **Drawn by:** `RecordKeyName` in `apps/web/src/record-key-name.tsx`, for keys `rehypeRecordKeys` in `apps/web/src/note-keys.ts` finds for `NoteView`, and for `LinkCell` in `apps/web/src/link-field.tsx`; names from `useRecordName` in `apps/web/src/record-names.ts`, given by the server's `nameRecords` in `apps/server/src/data/record-names.ts`.
   - **Example:** Cedar Valley Clinics' note on Projects' Customers tab.
 - **Following a link:** A record named in a details panel links to its details, on its own page or tab, and the browser's back button goes back.
