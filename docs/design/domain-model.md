@@ -431,6 +431,7 @@ erDiagram
   - **Numbers:** they count up from 1 for each kind and are never reused, even when a draft is discarded. Each kind keeps the last number it gave.
   - **Kinds:** FEATURE, ACTIVITY, PROJECT, PROPOSAL, CUSTOMER, MILESTONE, RELEASE, SCHEDULE, PERSON, HIRE, TEAM (a feature team), LIST, COLUMN, ACCOUNT and ROLE, each whole, never shortened. Cycles have none, since they are named with their schedule.
   - **Reading:** a key is read in any letter case, with or without the #. It is General data, telling nothing about its record, and stands beside an organization's own IDs rather than replacing them.
+  - **In words:** a note or message names a record by its key with its #, or by a link to it, and is stored as written; the record's name is read when the words are shown, for a reader shown the record.
   - **Private records:** pages and rows have [random keys](#private-pages) instead, so their keys don't count them.
 - **Snapshot:** A point-in-time copy of the plan, taken by hand or on a schedule, holding projects, features, and allocations only, with their custom field values. Not built yet.
 
