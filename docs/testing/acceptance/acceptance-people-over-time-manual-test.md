@@ -16,7 +16,7 @@ Verifies that a person's changes are kept from the day they take effect:
 - The Engineering Director makes `Dara Finch` an Engineering Manager, ticks her **Has reports**, and approves both.
 - Her timeline shows what changed today and what it changed from, and People on an earlier day shows her as she was.
 - The Engineering Director plans `Emil Stone`'s move to her on a later day and approves it; People and his timeline show it coming.
-- `Freya Holt` given an end date of yesterday leaves People until **Show departed** brings her back, and stays once it is cleared.
+- `Freya Holt`, given an end date of yesterday, leaves People until **Show departed** brings her back; once her end date is cleared, she stays.
 
 ## Test Environment
 
@@ -43,7 +43,7 @@ This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../man
 
 ## Test Cases
 
-Run the test cases in order, in about 25 minutes, straight after [Private Pages](acceptance-private-pages-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
+Run the test cases in order, in about 30 minutes, straight after [Private Pages](acceptance-private-pages-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
 
 ### TIME-01: Dara Finch Becomes an Engineering Manager
 
@@ -215,13 +215,21 @@ Run the test cases in order, in about 25 minutes, straight after [Private Pages]
 
 **Account:** Engineering Director, `odile.brandt@fathom.test`, the same as TIME-05.
 
-**Preconditions:** TIME-05 done. **People** page open on today.
+**Preconditions:** TIME-05 done. **People** page open on today, with the details of `Emil Stone` beside the table.
+
+- [ ] `5B70` Close the side panel with the **×** at its top right.
+  - **Expected:** The side panel closes.
+  - **Notes:**
 
 - [ ] `2F1D` Open the Views menu.
   - **Expected:** There is no **Show departed** item.
   - **Notes:**
 
-- [ ] `F264` Press Esc, then select the **End** cell of `Freya Holt`, press Enter, type yesterday's date, and press Enter.
+- [ ] `19DD` Press Esc.
+  - **Expected:** The Views menu closes.
+  - **Notes:**
+
+- [ ] `F264` Select the **End** cell of `Freya Holt`, press Enter, type yesterday's date, and press Enter.
   - **Expected:**
     - `Freya Holt`'s row leaves the table.
     - The Publish button reads **Publish 1 change**.
@@ -233,17 +241,20 @@ Run the test cases in order, in about 25 minutes, straight after [Private Pages]
 
 - [ ] `1DC3` Select **Show departed (1)**.
   - **Expected:**
-    - `Freya Holt`'s row is back, with **State** reading **Left**.
+    - `Freya Holt`'s row is back, with **State** reading "Left".
     - Her **End** reads yesterday, with a hollow yellow dot before it.
+    - A Live row under it has an empty **End**.
   - **Notes:**
 
-- [ ] `7A06` Select her **End** cell, and press Delete.
+- [ ] `7A06` Select her **End** cell, above its Live row, and press Delete.
   - **Expected:**
-    - **End** is empty, and **State** reads **Hired**.
+    - **End** is empty.
+    - **State** reads "Hired".
+    - The Live row is gone.
     - The Publish button is gone.
   - **Notes:**
 
-- [ ] `8F8F` Open the Views menu, and select **Show departed**.
+- [ ] `8F8F` Open the Views menu, and select **Show departed (0)**.
   - **Expected:** `Freya Holt`'s row stays.
   - **Notes:**
 
