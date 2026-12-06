@@ -54,7 +54,7 @@ RUN if ls node_modules/.pnpm | grep -E '^(esbuild|@esbuild|drizzle-kit|vite|vite
     echo "error: development tools were installed as runtime packages" >&2; exit 1; \
   fi
 
-FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:8beef58914f2d015cc01f24e8b004761363b7613163049cb7b751eb475cfe5a7
+FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:205ca5a5517c7c6177471aa27774daa918e87e291796688877eded3b01e3f8b6
 WORKDIR /app
 COPY --from=server /app/package.json ./
 COPY --from=server /app/node_modules node_modules
