@@ -355,6 +355,9 @@ export {
   recordLinkPath,
   sameRecordKey,
   shownRecordKey,
+  type KeyKind,
+  keyKindSchema,
+  unseenKeyKinds,
 } from "./record-keys.ts";
 export * from "./record-exports.ts";
 export {

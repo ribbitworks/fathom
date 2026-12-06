@@ -17,6 +17,7 @@ import { daySchema } from "./days.ts";
 import { recordDraftSchema } from "./drafts.ts";
 import { valuedRecordShape } from "./features.ts";
 import { paletteColourSchema } from "./palette.ts";
+import { unseenKeyKinds } from "./record-keys.ts";
 import { planColumnsSchema } from "./projects.ts";
 
 export const releaseLengths = {
@@ -39,7 +40,7 @@ export const planSubjects = {
 };
 
 // What a reader who doesn't see a release is told one is.
-export const unseenRelease = "a release";
+export const unseenRelease = unseenKeyKinds.release;
 
 export const shipsBeforeStart =
   "A release cannot ship before its first cycle starts";
