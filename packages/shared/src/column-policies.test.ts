@@ -11,14 +11,17 @@ import {
   withImplied,
 } from "./access.ts";
 import {
+  addedColumnsRefusal,
   canBeRequiredOn,
   columnTablePolicies,
   editsColumnsOf,
   firstLinkedTables,
   mayUploadTo,
+  mostAddedColumns,
   seesColumnOf,
   seesColumnTable,
   seesLinkedTable,
+  tooManyAddedColumns,
 } from "./column-policies.ts";
 import { type ColumnTable, columnTableSchema } from "./column-tables.ts";
 import { type LinkedTable, linkedTableSchema } from "./people.ts";
@@ -239,5 +242,23 @@ describe("mayUploadTo", () => {
         { ...page, dataClass: "confidential" },
       ),
     ).toBe(false);
+  });
+});
+
+describe("addedColumnsRefusal", () => {
+  it("caps each table's added columns at 100, naming the table in its refusal", () => {
+    expect(mostAddedColumns).toBe(100);
+    expect(tooManyAddedColumns("features")).toBe(
+      "Features holds at most 100 added columns.",
+    );
+  });
+
+  it.each([
+    ["one more to a table a column short", 99, 1, undefined],
+    ["one more to a full table", 100, 1, tooManyAddedColumns("people")],
+    ["none more to a full table", 100, 0, undefined],
+    ["none more to a table past it", 101, 0, tooManyAddedColumns("people")],
+  ])("refuses %s only once past the cap", (_, held, adding, refusal) => {
+    expect(addedColumnsRefusal("people", held, adding)).toBe(refusal);
   });
 });

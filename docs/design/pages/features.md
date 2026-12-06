@@ -15,7 +15,7 @@ Features lists the plan's features in one table, with a board as a second way of
 
 ## Layout
 
-- **Heading:** Table | Board beside the title, kept in the address, with Timeline after Board, from Needed by or any Date or Month column the reader sees ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)); at the right, New column for those who edit features and see people, then New feature. At 100 added columns, drafts included, New column is turned off, with "A table holds at most 100 added columns." above the table.
+- **Heading:** Table | Board beside the title, kept in the address, with Timeline after Board, from Needed by or any Date or Month column the reader sees ([A table's timeline](../../standards/ui-conventions/dates-timelines-and-boards.md#timelines)); at the right, New column for those who edit features and see people, then New feature. At 100 added columns, drafts included, New column is turned off, with "Features holds at most 100 added columns." above the table.
 - **A customer's features:** a page filter, kept in the view and the address as `customer`, showing the features the customer gets or asks for: those naming it, needed by one of its projects or proposed by one of its proposals, as the Customers tab's Features column lists them.
   - Its pill names it, such as For Bluefin Harbour Authority, before the column filters' pills, which narrow it further. Its × takes it away, as Clear all does.
   - Save view names it under Filter. A customer the reader isn't sent is left out, and the page shows every feature.

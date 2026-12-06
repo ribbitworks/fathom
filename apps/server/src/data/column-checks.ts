@@ -12,7 +12,13 @@ import {
   refuseIfDraftsFill,
   refuseUnseenColumn,
 } from "./column-drafts.ts";
-import { type ColumnsState, draftedField, noField } from "./column-state.ts";
+import {
+  type ColumnsState,
+  draftedField,
+  noField,
+  refuseAddedColumnsPast,
+} from "./column-state.ts";
+import { columnTableOf } from "@fathom/shared";
 import { type Recorded, wantsNoDraft } from "./draft-records.ts";
 
 const conflict = (message: string) => new ConflictError(message);
@@ -41,6 +47,10 @@ export async function checkColumnDraft(
     if (live === undefined) throw new NotFoundError(noField);
     await checkColumnRemoval(transaction, actor, mine, id, live, live);
     return;
+  }
+  // Columns others drafted while this one was private can fill the table first.
+  if (live === undefined && draftedField(theirs, id) === undefined) {
+    refuseAddedColumnsPast(theirs, columnTableOf(after.tableName), 1);
   }
   // Where someone else's published draft removes the column, a change kept over it changes it live.
   const before = draftedField(theirs, id) ?? live;

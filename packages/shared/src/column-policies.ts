@@ -177,3 +177,21 @@ export const mayUploadTo = (
     editsClass(permissions, column.dataClass)
   );
 };
+
+// Room for every column a table's work needs, while no table's columns can grow without end.
+export const mostAddedColumns = 100;
+
+// The refusal of a table's added columns past their cap, naming the table, so an approver deciding
+// drafts on several tables knows which.
+export const tooManyAddedColumns = (table: ColumnTable): string =>
+  // The table is always one of those that take added columns.
+  // eslint-disable-next-line security/detect-object-injection
+  `${columnTablePolicies[table].name} holds at most ${mostAddedColumns.toLocaleString("en")} added columns.`;
+
+// The refusal of adding columns to a table that holds as many as given, or none while they fit.
+export const addedColumnsRefusal = (
+  table: ColumnTable,
+  held: number,
+  adding = 1,
+): string | undefined =>
+  held + adding > mostAddedColumns ? tooManyAddedColumns(table) : undefined;

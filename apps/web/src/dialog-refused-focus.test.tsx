@@ -2,9 +2,10 @@
 
 // Tests for where focus goes when a dialog refuses Save: into the field the reason is under, in the
 // dialogs naming views, lists, columns, schedules and releases, and where the server refuses a name
-// as taken. The schedule's end, the milestone, the account and the reject dialogs are tested with
-// the rest of their own tests.
+// as taken, but not where it refuses a column past its table's cap. The schedule's end, the
+// milestone, the account and the reject dialogs are tested with the rest of their own tests.
 
+import { tooManyAddedColumns } from "@fathom/shared";
 import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -177,6 +178,27 @@ describe("a refused Save puts focus in the field refused", () => {
       await screen.findByText("Another column has that name"),
     ).toBeDefined();
     await expectFocusIn(box("Name"));
+  });
+
+  it("shows the server's refusal at the cap at the foot, leaving Name as it is", async () => {
+    // Given a note column the server refuses, since its table holds as many as it may
+    serverAnswers({
+      "POST /api/people/columns": takenAs(tooManyAddedColumns("people")),
+    });
+    columnDialog();
+    await userEvent.type(box("Name"), "Fictional column");
+    await userEvent.click(screen.getByRole("combobox", { name: "Type" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Note" }));
+
+    // When it is added
+    await press("Add column");
+
+    // Then the reason is at the foot, not under Name
+    expect((await screen.findByRole("alert")).textContent).toBe(
+      tooManyAddedColumns("people"),
+    );
+    expect(screen.queryByText("Another column has that name")).toBeNull();
+    expect(box("Name").getAttribute("aria-invalid")).not.toBe("true");
   });
 
   it("names a schedule", async () => {

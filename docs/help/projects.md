@@ -85,7 +85,7 @@ You can fill the new column's cells straight away, before it's approved. A proje
 
 To change or remove a column later, select its heading, then **Edit column…**. The same menu has **Copy link**, which copies a link that opens the column on its tab.
 
-Each table can have up to 100 added columns, counting those still drafts. Once it has 100, **New column** is greyed out, saying why, until one is removed.
+Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 
 You're done when the new column shows in the table, with a hollow dot until you publish it.
 

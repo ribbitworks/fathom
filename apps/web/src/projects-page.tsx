@@ -160,7 +160,7 @@ export function ProjectsPage({
   });
   const columnsFull = useTurnedOff(
     canEditColumns && query.data !== undefined
-      ? addedColumnsRefusal(planned.columns(query.data).fields.length)
+      ? addedColumnsRefusal(tab, planned.columns(query.data).fields.length)
       : undefined,
     TableReasonLine,
   );

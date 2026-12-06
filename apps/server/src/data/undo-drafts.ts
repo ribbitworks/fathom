@@ -3,7 +3,11 @@
 // Undoing a change set's changes to drafts of people, lists, columns and the planning settings.
 // Part of the data access layer.
 
-import { planningSettingFields, type Tier } from "@fathom/shared";
+import {
+  columnTableOf,
+  planningSettingFields,
+  type Tier,
+} from "@fathom/shared";
 import { type Actor, seesSensitivity, storedTier } from "../access.ts";
 import { choicesWithAdded } from "./added-columns.ts";
 import { ConflictError, ForbiddenError } from "../errors.ts";
@@ -26,6 +30,7 @@ import {
   refuseSensitivePlanColumn,
   nameTaken,
   readColumnsState,
+  refuseAddedColumnsPast,
 } from "./column-state.ts";
 import { classifyDraft } from "./data-classes.ts";
 import { checkValuesFit } from "./fields.ts";
@@ -437,6 +442,9 @@ export async function undoColumnDrafts(
         throw new ConflictError(changedSince);
       }
       refuseSensitivePlanColumn(state, wanted);
+      if (live === undefined && draft === undefined) {
+        refuseAddedColumnsPast(state, columnTableOf(wanted.tableName), 1);
+      }
       const { listId, visibility } = typeOf(wanted).settings(wanted);
       const before = drafted(live, draft);
       if (visibility !== null && live === undefined) {

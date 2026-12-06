@@ -332,10 +332,15 @@ export function ReleasesPage({
     newReleaseReason(query.data?.streams ?? []),
     TableReasonLine,
   );
-  const tabColumns = columnTable === "releases" ? releasesRead : schedulesRead;
+  const tabColumns =
+    columnTable === "releases"
+      ? releasesRead
+      : columnTable === "schedules"
+        ? schedulesRead
+        : undefined;
   const columnsFull = useTurnedOff(
     editsColumns
-      ? addedColumnsRefusal(tabColumns?.fields.length ?? 0)
+      ? addedColumnsRefusal(columnTable, tabColumns?.fields.length ?? 0)
       : undefined,
     TableReasonLine,
   );

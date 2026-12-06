@@ -156,7 +156,7 @@ A required column is required only of those whose role sees it, such as one link
 
 Every column you add has a cell on planned hires too. A planned hire can leave any column empty, even a required one. Fathom asks for the value when you fill the hire with a new person.
 
-Each table can have up to 100 added columns, counting those still drafts. Once it has 100, **New column** is greyed out, saying why, until one is removed.
+Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 
 You're done when the new column shows in the table, with a hollow dot until you publish it.
 
