@@ -83,6 +83,15 @@ describe("links to records in words", () => {
     ]);
   });
 
+  it("reads an address holding a long run of marks in time linear in its length", () => {
+    const marks = "!".repeat(100_000);
+    const started = performance.now();
+    expect(
+      found(`${origin}/go/feature/9${marks}a ${origin}/go/feature/8${marks}`),
+    ).toEqual([["FEATURE-8", `${origin}/go/feature/8`]]);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   it("finds a key before an address and after it", () => {
     expect(found("#FEATURE-1 https://example.com/a #FEATURE-2")).toEqual([
       ["FEATURE-1", "#FEATURE-1"],
