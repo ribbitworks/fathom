@@ -7,16 +7,17 @@
   min-height: 15rem;
 }
 
-/* A message starts about four lines high and grows as it is typed in, up to about half the panel,
-   then scrolls. */
+/* A message starts three lines high and grows as it is typed in, up to six, then scrolls, so the
+   messages above it keep their room in a panel sharing the height. */
 .growingEditor :global(.ProseMirror) {
-  min-height: 4lh;
+  min-height: 3lh;
+  max-height: 6lh;
   overflow-y: auto;
 }
 
-.growingEditor :global(.ProseMirror),
-.growingMarkdown {
-  max-height: 45dvh;
+/* Outlined as a refused field is. */
+.refused {
+  border-color: var(--mantine-color-error);
 }
 
 /* The note as it reads in the panel, framed as the editor is. */

@@ -224,13 +224,12 @@ export function useNoteEditing(detailsTitleId: string) {
       setBeside({ ...beside, inAddress: true });
     }
     const stillShown = shown === beside.recordId;
-    // Focus goes back to what opened it, or, with another record shown, to the record's name.
     const close = () => {
       forget();
       if (beside.address !== undefined && beside.address === address.note) {
         address.onNote(undefined, false);
       }
-      focusSoon(stillShown ? openedFrom(beside) : detailsTitleId);
+      focusAfterBeside(stillShown, openedFrom(beside), detailsTitleId);
     };
     if (beside.kind === "file") {
       return {
@@ -354,6 +353,16 @@ export interface LeftForm {
   question: { title: string; keep: string } | undefined;
   close: () => void;
 }
+
+// Puts focus back, as a panel opened beside a record's details closes, on what opened it, or, with
+// another record shown, on the details' title.
+export const focusAfterBeside = (
+  stillShown: boolean,
+  openerId: string,
+  detailsTitleId: string,
+) => {
+  focusSoon(stillShown ? openerId : detailsTitleId);
+};
 
 // Goes on once the page's forms and any note being changed have been given up, asking first about
 // the first holding something; nothing goes on while a form is saving.

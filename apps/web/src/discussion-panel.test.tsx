@@ -165,6 +165,13 @@ describe("marking a discussion read", () => {
     await waitFor(() => {
       expect(bodyOf(fetch, "PUT", `${sashasDiscussion}/read`)).toHaveLength(1);
     });
+    // Opening the editor after it gives the refusal time to be answered.
+    await userEvent.click(button("Add message"));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("textbox", { name: "Message" }),
+      );
+    });
     expect(screen.queryByRole("alert")).toBeNull();
     expect(timesAsked(fetch, personCounts)).toBe(1);
   });
@@ -194,6 +201,31 @@ describe("writing a message", () => {
     );
     expect(bodyOf(fetch, "POST", `${sashasDiscussion}/messages`)).toEqual([]);
   });
+
+  it.each(["Editor", "Markdown"])(
+    "outlines an empty message refused in the %s view, until words are typed",
+    async (view) => {
+      discussionAnswers();
+      await openSashas();
+      await userEvent.click(button("Add message"));
+      await userEvent.click(await screen.findByRole("radio", { name: view }));
+      const words = () =>
+        screen.getByRole("textbox", {
+          name: view === "Editor" ? "Message" : "Markdown",
+        });
+      await userEvent.click(button("Post"));
+      await screen.findByRole("alert");
+      await waitFor(() => {
+        expect(document.activeElement).toBe(words());
+      });
+      expect(words().getAttribute("aria-invalid")).toBe("true");
+      await userEvent.keyboard("Fictional words");
+      await waitFor(() => {
+        expect(screen.queryByRole("alert")).toBeNull();
+      });
+      expect(words().getAttribute("aria-invalid")).not.toBe("true");
+    },
+  );
 
   it("posts it, closing the editor, showing it last, with focus on Add message", async () => {
     const fetch = discussionAnswers({
@@ -243,6 +275,29 @@ describe("writing a message", () => {
     });
   });
 
+  it("keeps the panel open, and Cancel turned off, until a message is posted", async () => {
+    let answer: (response: Response) => void = () => undefined;
+    discussionAnswers({
+      [`POST ${sashasDiscussion}/messages`]: () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    });
+    await openSashas();
+    await typeMessage("Fictional words");
+    await userEvent.click(button("Post"));
+    await waitFor(() => {
+      expect(button("Cancel")).toHaveProperty("disabled", true);
+    });
+    await userEvent.click(button("Close Discussion"));
+    answer(Response.json(posted, { status: 201 }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(button("Add message"));
+    });
+    expect(screen.getByRole("region", { name: "Discussion" })).toBeDefined();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
   it("names the server's refusal under the editor, keeping the message", async () => {
     discussionAnswers({
       [`POST ${sashasDiscussion}/messages`]: refused("Too many messages today"),
@@ -283,7 +338,14 @@ describe("writing a message", () => {
     discussionAnswers();
     await openSashas();
     await typeMessage("Fictional words{Escape}");
-    expect(screen.getByRole("textbox", { name: "Markdown" })).toBeDefined();
+    // Words typed after Esc reach the editor, so no question took focus from it.
+    await userEvent.keyboard("!");
+    await waitFor(() => {
+      expect(screen.getByRole("textbox", { name: "Markdown" })).toHaveProperty(
+        "value",
+        "Fictional words!",
+      );
+    });
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -315,10 +377,10 @@ describe("writing a message", () => {
     await openSashas();
     await userEvent.click(button("Add message"));
     await userEvent.click(button("Cancel"));
-    expect(screen.queryByRole("dialog")).toBeNull();
     await waitFor(() => {
       expect(document.activeElement).toBe(button("Add message"));
     });
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("asks before the panel's close gives up the words", async () => {

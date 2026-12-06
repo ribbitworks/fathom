@@ -48,7 +48,7 @@ import {
   useTodaysPeople,
   useShownId,
 } from "./person-editing.tsx";
-import { DiscussionRow } from "./discussion-opening.tsx";
+import { DiscussionRow } from "./discussion-row.tsx";
 import classes from "./record-details.module.css";
 import {
   factsInDetails,

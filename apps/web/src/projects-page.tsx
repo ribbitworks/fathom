@@ -97,10 +97,8 @@ import {
   addingActivity,
 } from "./activity-list.tsx";
 import { afterNote, leavingForms, useNoteEditing } from "./note-editing.tsx";
-import {
-  DiscussionProvider,
-  useDiscussionOpening,
-} from "./discussion-opening.tsx";
+import { useDiscussionOpening } from "./discussion-opening.tsx";
+import { DiscussionProvider } from "./discussion-row.tsx";
 import { NewPlanRecordPanel } from "./new-plan-record-panel.tsx";
 import { focusSoon } from "./focus.ts";
 import { addingTo, useAddFromPanel } from "./add-from-panel.tsx";

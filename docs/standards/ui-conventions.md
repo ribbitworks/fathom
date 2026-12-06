@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/code-review.md", "docs/standards/ui-conventions/drafts-and-values.md", "docs/standards/ui-conventions/dates-timelines-and-boards.md", "docs/standards/ui-conventions/pages-and-panels.md", "docs/standards/ui-conventions/entering-and-saving.md", "docs/standards/ui-conventions/tables.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-06"
 ---
 
 # UI Conventions
@@ -114,5 +114,5 @@ Where Fathom doesn't yet follow the conventions, by the section that sets each o
 - **[Refusals](ui-conventions/entering-and-saving.md#refusals):** A table's empty row, which names the server's refusal of a new record in a notification, not under the row ([issue #947](https://github.com/ribbitworks/fathom/issues/947)); and the Fill form, whose Fill can miss a click when leaving a field shows or takes away the reason under it ([issue #941](https://github.com/ribbitworks/fathom/issues/941)).
 - **[Leaving Unsaved Work](ui-conventions/entering-and-saving.md#leaving-unsaved-work):** Leaving a fill, which asks Stop filling this planned hire? with Keep filling ([issue #141](https://github.com/ribbitworks/fathom/issues/141)); and these, left without asking: the role and account dialogs ([issue #242](https://github.com/ribbitworks/fathom/issues/242)), the list dialog ([issue #71](https://github.com/ribbitworks/fathom/issues/71)), the view dialog ([issue #129](https://github.com/ribbitworks/fathom/issues/129)) and New feature team ([issue #150](https://github.com/ribbitworks/fathom/issues/150)).
 - **[Controls turned off](ui-conventions/entering-and-saving.md#refusals):** The lines under turned-off menu items, such as Retire and Remove in a list's choices, not yet tied to their items, nor drawn by `useTurnedOff` ([issue #464](https://github.com/ribbitworks/fathom/issues/464)).
-- **[The Address](ui-conventions/tables.md#the-address):** The New and Fill forms, and a note in a form, all still kept in the page alone ([issue #138](https://github.com/ribbitworks/fathom/issues/138)).
+- **[The Address](ui-conventions/tables.md#the-address):** The New and Fill forms, and a note in a form, all still kept in the page alone ([issue #138](https://github.com/ribbitworks/fathom/issues/138)); and a record's discussion, also kept in the page alone.
 - **[Panels and Focus](ui-conventions/pages-and-panels.md#panels-and-focus):** The Org chart's Teams, still a drawer kept out of the address ([issue #146](https://github.com/ribbitworks/fathom/issues/146)).

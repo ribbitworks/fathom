@@ -52,8 +52,8 @@ import {
   recordQuestion,
 } from "./new-person-panel.tsx";
 import { entered, newRecordId } from "./new-record-panel.tsx";
-import { afterNote } from "./note-editing.tsx";
-import { DiscussionProvider } from "./discussion-opening.tsx";
+import { afterNote, leavingForms } from "./note-editing.tsx";
+import { DiscussionProvider } from "./discussion-row.tsx";
 import {
   namedBy,
   usePersonDiscussion,
@@ -61,7 +61,7 @@ import {
   useShownId,
   useTodaysPeople,
 } from "./person-editing.tsx";
-import { noteQuestion, useDiscardQuestion } from "./discard-question.tsx";
+import { useDiscardQuestion } from "./discard-question.tsx";
 import { PersonPanel, personPanelId } from "./person-panel.tsx";
 import { useNarrow } from "./side-panel.tsx";
 import { tablePageClasses } from "./page-styles.ts";
@@ -298,26 +298,39 @@ export function PeoplePage({
     beingAdded === undefined ? shownId : undefined,
   );
   const question = useDiscardQuestion();
-  // What showing another record, or adding one, would discard, if anything: a note changed, or a
-  // record being added that holds something.
-  const leaving = () =>
-    beingAdded !== undefined && entered(beingAdded)
-      ? recordQuestion(beingAdded.kind)
-      : filling !== undefined && entered(filling)
-        ? fillQuestion
-        : notes.changing
-          ? noteQuestion
-          : discussion.leaving.question;
+  // Showing another record, or adding one, gives up a record being added or filled that holds
+  // something, a note changed, and a message being written, asking first.
   const leave = (go: () => void) => {
-    if (discussion.leaving.saving) return;
-    question.ask(leaving(), () => {
-      notes.discard();
-      discussion.leaving.close();
-      submitted.current = undefined;
-      setBeingAdded(undefined);
-      setFilling(undefined);
-      go();
-    });
+    leavingForms(
+      [
+        // An add being saved is let go: once its form is closed, its outcome changes nothing.
+        {
+          saving: false,
+          question:
+            beingAdded !== undefined && entered(beingAdded)
+              ? recordQuestion(beingAdded.kind)
+              : undefined,
+          close: () => {
+            submitted.current = undefined;
+            setBeingAdded(undefined);
+          },
+        },
+        {
+          saving: false,
+          question:
+            filling !== undefined && entered(filling)
+              ? fillQuestion
+              : undefined,
+          close: () => {
+            setFilling(undefined);
+          },
+        },
+        discussion.leaving,
+      ],
+      notes,
+      question.ask,
+      go,
+    );
   };
   // The person whose details are open, with someone the day doesn't list read from today.
   const shownPerson =

@@ -6,7 +6,7 @@
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
-import { renderApp } from "./test-support.tsx";
+import { bodyOf, renderApp } from "./test-support.tsx";
 import {
   counted,
   discussionAnswers,
@@ -16,6 +16,8 @@ import {
   openSashas,
   page,
   personCounts,
+  refused,
+  sashaId,
   sashasDiscussion,
   showSasha,
   typeMessage,
@@ -48,6 +50,37 @@ describe("the Discussion row", () => {
     await showSasha();
     await waitFor(() => {
       expect(rowValue()).toBe("1 message");
+    });
+  });
+
+  it("turns plain as the discussion opens, before the counts are read again", async () => {
+    // Given marking the discussion read hasn't been answered, and Uma's discussion is counted too
+    discussionAnswers({
+      [`GET ${personCounts}`]: () =>
+        Response.json({
+          counts: [
+            { id: umaId, messages: 1, new: 1 },
+            { id: sashaId, messages: 2, new: 1 },
+          ],
+        }),
+      [`PUT ${sashasDiscussion}/read`]: () =>
+        new Promise<Response>(() => undefined),
+    });
+    // When it opens
+    await openSashas();
+    // Then the row reads nothing new
+    await waitFor(() => {
+      expect(rowValue()).toBe("2 messages");
+    });
+  });
+
+  it("still marks a discussion read when the counts couldn't be read", async () => {
+    const fetch = discussionAnswers({
+      [`GET ${personCounts}`]: refused("Fictional failure", 500),
+    });
+    await openSashas();
+    await waitFor(() => {
+      expect(bodyOf(fetch, "PUT", `${sashasDiscussion}/read`)).toHaveLength(1);
     });
   });
 
@@ -162,18 +195,33 @@ describe("showing another record", () => {
 
   it("does nothing while a message is being posted", async () => {
     // Given a post the server hasn't answered yet
+    let answer: (response: Response) => void = () => undefined;
     discussionAnswers({
       [`POST ${sashasDiscussion}/messages`]: () =>
-        new Promise<Response>(() => undefined),
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
     });
     await openSashas();
     await typeMessage("Fictional words");
     await userEvent.click(screen.getByRole("button", { name: "Post" }));
-    // When the details are closed
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Cancel" })).toHaveProperty(
+        "disabled",
+        true,
+      );
+    });
+    // When the details are closed, and then the post is answered
     await userEvent.click(
       screen.getByRole("button", { name: "Close details" }),
     );
-    // Then nothing is asked, and both stay
+    answer(Response.json(page([message(3, { own: true })]), { status: 201 }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("button", { name: "Add message" }),
+      );
+    });
+    // Then nothing was asked, and both stay
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(
       screen.getByRole("region", { name: "Sasha Fictional" }),

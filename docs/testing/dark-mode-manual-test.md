@@ -552,6 +552,29 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The menu closes.
   - **Notes:**
 
+- [ ] `7F4B` Look at the **Discussion** row, the last under **Details**.
+  - **Expected:** Its "5 messages", semibold in the link colour, is easy to read.
+  - **Notes:**
+
+- [ ] `4D2A` Select the **Discussion** row.
+  - **Expected:**
+    - The Discussion panel opens under the side panel.
+    - Its authors, times and words are easy to read.
+    - The bold "Ask." and the bullet list under it are easy to read.
+  - **Notes:**
+
+- [ ] `E61C` Select **Add message** at the bottom of the Discussion panel.
+  - **Expected:** The editor, its toolbar, **Cancel** and **Post** are easy to read.
+  - **Notes:**
+
+- [ ] `2B9F` Select **Cancel**.
+  - **Expected:** The editor closes.
+  - **Notes:**
+
+- [ ] `9C3D` Select **×** at the top right of the Discussion panel.
+  - **Expected:** The Discussion panel closes.
+  - **Notes:**
+
 - [ ] `AFE9` Close the side panel with the **×** at its top right.
   - **Expected:** The side panel closes.
   - **Notes:**

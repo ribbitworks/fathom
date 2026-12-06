@@ -61,7 +61,7 @@ import {
   useShownId,
 } from "./person-editing.tsx";
 import { useDiscardQuestion } from "./discard-question.tsx";
-import { DiscussionProvider } from "./discussion-opening.tsx";
+import { DiscussionProvider } from "./discussion-row.tsx";
 import { leavingForms } from "./note-editing.tsx";
 import { departedChoice, departedOffered } from "./people-departed.ts";
 import { PersonPanel, personPanelId } from "./person-panel.tsx";

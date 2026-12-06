@@ -1,0 +1,86 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// The last row under a record's Details, opening its discussion beside them: how many messages it
+// holds, marked while any are new.
+
+import { discussionClass, readsDiscussionsOf } from "@fathom/shared";
+import { Text, VisuallyHidden } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
+import { createContext, useContext } from "react";
+import type { DiscussionOpening } from "./discussion-opening.tsx";
+import classes from "./discussion-panel.module.css";
+import { countsQuery, type Subject } from "./discussions.ts";
+import { Row, textRow } from "./record-detail-row.tsx";
+import { changeId } from "./record-editing.tsx";
+
+// Drawn as a note's row is, opening beside the details.
+const discussionColumn = {
+  ...textRow("discussion", "Discussion"),
+  kind: "note" as const,
+};
+
+export const discussionOpenId = changeId(discussionColumn);
+
+// Given by a page that stacks a discussion under a record's details; without it, details show no
+// Discussion row.
+const DiscussionContext = createContext<DiscussionOpening | undefined>(
+  undefined,
+);
+
+export const DiscussionProvider = DiscussionContext.Provider;
+
+// How many messages a discussion holds, and how many are new to the reader.
+function CountWords({ messages, fresh }: { messages: number; fresh: number }) {
+  const said = `${String(messages)} ${messages === 1 ? "message" : "messages"}`;
+  return fresh === 0 ? (
+    <Text inherit>{said}</Text>
+  ) : (
+    <Text inherit className={classes.fresh}>
+      {said}
+      <VisuallyHidden>, {String(fresh)} new</VisuallyHidden>
+    </Text>
+  );
+}
+
+function CountedRow({
+  subject,
+  opening: { access, open },
+}: {
+  subject: Subject;
+  opening: DiscussionOpening;
+}) {
+  const counts = useQuery(countsQuery(subject.kind));
+  const counted = counts.data?.counts.find(({ id }) => id === subject.id);
+  return (
+    <Row
+      column={discussionColumn}
+      value=""
+      dataClass={discussionClass(access.dataClasses, subject.kind)}
+      editing={{
+        scope: "record",
+        open: false,
+        editor: null,
+        problem: undefined,
+        onStart: () => {
+          open(subject);
+        },
+      }}
+    >
+      {counted === undefined ? (
+        // A record with no messages isn't counted; nothing is said until the counts are read.
+        <Text c="dimmed">{counts.isSuccess ? "None" : ""}</Text>
+      ) : (
+        <CountWords messages={counted.messages} fresh={counted.new} />
+      )}
+    </Row>
+  );
+}
+
+// Nothing for a kind whose discussions the role doesn't read.
+export function DiscussionRow({ subject }: { subject: Subject }) {
+  const opening = useContext(DiscussionContext);
+  return opening !== undefined &&
+    readsDiscussionsOf(opening.access, subject.kind) ? (
+    <CountedRow subject={subject} opening={opening} />
+  ) : null;
+}

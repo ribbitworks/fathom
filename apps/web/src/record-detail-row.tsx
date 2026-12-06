@@ -4,7 +4,7 @@
 // with a draft's live value under it, its warning after it, and a link to another record that shows
 // it instead.
 
-import type { Link as WebLink } from "@fathom/shared";
+import type { Tier, Link as WebLink } from "@fathom/shared";
 import { ActionIcon, Anchor, Group, Menu, Stack, Text } from "@mantine/core";
 import {
   createContext,
@@ -248,6 +248,7 @@ export function Row({
   elsewhere,
   facts,
   warning,
+  dataClass,
 }: {
   column: DetailColumn;
   value: CellValue;
@@ -290,6 +291,8 @@ export function Row({
   // A warning about the value, after it, as its cell shows it, such as a manager's end date while
   // people would still report to them after it.
   warning?: { words: string; spoken?: string } | undefined;
+  // The class the value is kept in, where it isn't its record's, marked before its label.
+  dataClass?: Tier | undefined;
 }) {
   const renamings = useContext(ChoiceRenamings);
   const show = useDraftView();
@@ -323,6 +326,22 @@ export function Row({
   const onClick = opensOnClick(start);
   const checkbox = editing !== undefined && editing.onStart === undefined;
   const scope = editing?.scope;
+  const label =
+    showOn === undefined ? (
+      column.label
+    ) : (
+      <Anchor
+        component="button"
+        type="button"
+        ta="start"
+        fz="inherit"
+        lh="inherit"
+        aria-label={`${column.label}, show on ${showOn.page}`}
+        onClick={showOn.onShow}
+      >
+        {column.label}
+      </Anchor>
+    );
   return (
     <div
       className={[
@@ -333,20 +352,12 @@ export function Row({
       onClick={onClick}
     >
       <dt id={labelId(column, scope)} className={classes.label}>
-        {showOn === undefined ? (
-          column.label
+        {dataClass === undefined ? (
+          label
         ) : (
-          <Anchor
-            component="button"
-            type="button"
-            ta="start"
-            fz="inherit"
-            lh="inherit"
-            aria-label={`${column.label}, show on ${showOn.page}`}
-            onClick={showOn.onShow}
-          >
-            {column.label}
-          </Anchor>
+          <MarkRow>
+            <DraftedItem dataClass={dataClass}>{label}</DraftedItem>
+          </MarkRow>
         )}
       </dt>
       <dd className={classes.value}>
