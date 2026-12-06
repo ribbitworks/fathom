@@ -293,5 +293,4 @@ Designs agreed but not built yet:
 
 - **A page that can't load:** every page and part of one that can't load its data showing `LoadProblem` ([issue #194](https://github.com/ribbitworks/fathom/issues/194)).
 - **[Private pages](pages/mine.md):** as the [private tables design](https://github.com/ribbitworks/fathom/issues/230) sets out, still to come:
-  - Moving pages under Mine.
   - Lookup columns, with Metrics breaking down by a lookup.

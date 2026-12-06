@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-06"
 ---
 
 # Entering and Saving Data
@@ -89,8 +89,8 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **Drawn by:** `gridSaving` in `apps/web/src/grid-saving.ts`, Tab's next cell by `tabStop` in `apps/web/src/grid-editing.tsx`, with its mark in `apps/web/src/grid-row.tsx` and Clear row in `apps/web/src/row-menus.tsx`.
   - **Example:** Type a name in the empty row at the end of Features.
 - **Moving items:** Where people set an order, items have a grip for dragging on wide screens, shown on hover or focus. Alt with the arrow keys moves the selected item. Its menu offers the same moves, with their keys.
-  - **Drawn by:** `ChoiceRow` in `apps/web/src/choice-row.tsx`, `ChoiceMenu` in `apps/web/src/choice-menu.tsx` and `useChoiceEditing` in `apps/web/src/choice-editing.ts` for a list's choices, and the column menu in `apps/web/src/column-header.tsx` for moving a column.
-  - **Example:** The choices of Sites on the Lists page.
+  - **Drawn by:** the shared moves, keys, drop and grip: `MoveItems` and `Grip` in `apps/web/src/move-items.tsx`, and `stepOf` and `droppedPlaces` in `apps/web/src/moving.ts`. They are used by `ChoiceRow` in `apps/web/src/choice-row.tsx`, `ChoiceMenu` in `apps/web/src/choice-menu.tsx` and `useChoiceEditing` in `apps/web/src/choice-editing.ts` for a list's choices, by `MovableEntries` in `apps/web/src/sidebar-group.tsx` and the page's ⋯ in `apps/web/src/page-menu.tsx` for pages under Mine, and the column menu in `apps/web/src/column-header.tsx` for moving a column.
+  - **Example:** The choices of Sites on the Lists page, or the pages under Mine.
 
 ## Saving and Undo
 
