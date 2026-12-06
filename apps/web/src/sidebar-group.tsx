@@ -35,6 +35,15 @@ export function RailTip({
   );
 }
 
+// When an item's link marks it as the current page, which a folded section keeps shown: any
+// address below a nested page, and the page's own otherwise, whatever its search holds, such as a
+// record's details or a grouping. Its links' activeOptions and the fold's useMatchRoute share it.
+export const currentWhen = (nested: boolean) => ({
+  exact: !nested,
+  fuzzy: nested,
+  includeSearch: false,
+});
+
 // One of a section's items, and whether it is the current page, which shows even while the
 // section is folded.
 export interface SidebarEntry {
@@ -97,7 +106,9 @@ export function SidebarGroup({
       <Stack
         gap={2}
         id={itemsId}
-        className={rail ? classes.railSection : undefined}
+        className={
+          rail ? [classes.items, classes.railSection].join(" ") : classes.items
+        }
       >
         {shown.map(({ key, node }) => (
           <Fragment key={key}>{node}</Fragment>

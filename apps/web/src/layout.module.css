@@ -42,6 +42,12 @@
   margin-bottom: 0;
 }
 
+/* A folded section with nothing shown keeps its items' element for the heading's aria-controls,
+   without the group's gap under the heading. */
+.items:empty {
+  display: none;
+}
+
 /* A touch screen keeps :hover after a tap, which would leave a folded heading lit. */
 @media (hover: hover) {
   .sectionButton:hover {

@@ -64,7 +64,12 @@ import {
 } from "./mine-section.tsx";
 import { initials } from "./names.ts";
 import { useCutTip } from "./cut-tip.ts";
-import { RailTip, SidebarGroup, sidebarId } from "./sidebar-group.tsx";
+import {
+  currentWhen,
+  RailTip,
+  SidebarGroup,
+  sidebarId,
+} from "./sidebar-group.tsx";
 import {
   type SignedInUser,
   sessionQuery,
@@ -195,10 +200,9 @@ const mineBefore = "Administration";
 
 function Sidebar({ access, rail }: { access: ClassAccess; rail: boolean }) {
   const matchRoute = useMatchRoute();
-  // Marked as its link is: any address below a nested page, and the page's own otherwise.
   const isCurrent = (item: Item) =>
     item.to !== undefined &&
-    matchRoute({ to: item.to, fuzzy: item.nested === true }) !== false;
+    matchRoute({ to: item.to, ...currentWhen(item.nested === true) }) !== false;
   return (
     <Stack gap={22}>
       {sections.map((section) => {
@@ -232,12 +236,7 @@ function Sidebar({ access, rail }: { access: ClassAccess; rail: boolean }) {
                       to={item.to}
                       state={(previous) => ({ ...previous, ...menuChoice })}
                       className={classes.link}
-                      // The current page stays marked whatever its address shows, such as a
-                      // record's details or a grouping.
-                      activeOptions={{
-                        exact: item.nested !== true,
-                        includeSearch: false,
-                      }}
+                      activeOptions={currentWhen(item.nested === true)}
                     >
                       <ItemContent item={item} rail={rail} />
                     </Link>

@@ -7,7 +7,7 @@ import { capitalized } from "@fathom/shared";
 import { Anchor } from "@mantine/core";
 import { type ReactNode, useState } from "react";
 import { foldControl } from "./folded-note.tsx";
-import { showAllWords } from "./folds.ts";
+import { firstFewShown, showAllWords } from "./folds.ts";
 
 // A fold's control, on a line of its own, drawn as a note's Show more is: its words as a link, in
 // the folds' one style, with nothing around them.
@@ -76,11 +76,9 @@ export function FoldedList<Item>({
     ? ["later", "earlier"]
     : ["earlier", "later"];
   const before = items.slice(0, start);
-  const after = items.slice(start);
-  const shown = [
-    ...(showsEarlier ? before : []),
-    ...(all ? after : after.slice(0, first)),
-  ];
+  const from = items.slice(start);
+  const after = firstFewShown(from, first, all, () => false);
+  const shown = [...(showsEarlier ? before : []), ...after.shown];
   return (
     <>
       {before.length > 0 && (
@@ -96,7 +94,7 @@ export function FoldedList<Item>({
         </FoldControl>
       )}
       {children(shown)}
-      {after.length > first && (
+      {after.folds && (
         <FoldControl
           open={all}
           onFlip={() => {
@@ -106,8 +104,8 @@ export function FoldedList<Item>({
           {before.length > 0 || newestFirst
             ? all
               ? `Hide ${below} ${noun}`
-              : `${capitalized(below)} ${noun} (${String(after.length - first)})`
-            : showAllWords(all, after.length)}
+              : `${capitalized(below)} ${noun} (${String(from.length - first)})`
+            : showAllWords(all, from.length)}
         </FoldControl>
       )}
     </>
