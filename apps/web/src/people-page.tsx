@@ -438,6 +438,12 @@ export function PeoplePage({
         ? undefined
         : () => (
             <>
+              {cannotAdd && (
+                <TableReasonLine id={cannotAddId}>
+                  This role can't add people, since it can't see positions.
+                </TableReasonLine>
+              )}
+              {columnsFull.line}
               {laterDays !== undefined && (
                 <DateControl
                   day={day}
@@ -445,12 +451,6 @@ export function PeoplePage({
                   onDay={choosesDay}
                 />
               )}
-              {cannotAdd && (
-                <TableReasonLine id={cannotAddId}>
-                  This role can't add people, since it can't see positions.
-                </TableReasonLine>
-              )}
-              {columnsFull.line}
             </>
           ),
     [day, laterDays, choosesDay, cannotAdd, columnsFull.line],
