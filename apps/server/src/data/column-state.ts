@@ -195,8 +195,7 @@ export const addedColumnsOn = (
   [...state.fields.values()].filter(({ tableName }) => tableName === within)
     .length + addedFields(state, within).length;
 
-// Refuses adding columns to a table past its cap, counted as the state holds them, as drafting,
-// publishing and undoing a discard each do.
+// Refuses adding columns to a table past its cap, counted as the state holds them.
 export function refuseAddedColumnsPast(
   state: ColumnsState,
   within: ColumnTable,

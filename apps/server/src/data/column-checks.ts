@@ -3,6 +3,7 @@
 // The rules a change to a column goes through, checked again on publishing a private change of it,
 // against the data as it is now. Part of the data access layer.
 
+import { columnTableOf } from "@fathom/shared";
 import { ConflictError, NotFoundError } from "../errors.ts";
 import { type Transaction } from "./changes.ts";
 import { type Actor } from "../access.ts";
@@ -16,9 +17,9 @@ import {
   type ColumnsState,
   draftedField,
   noField,
+  readColumnsState,
   refuseAddedColumnsPast,
 } from "./column-state.ts";
-import { columnTableOf } from "@fathom/shared";
 import { type Recorded, wantsNoDraft } from "./draft-records.ts";
 
 const conflict = (message: string) => new ConflictError(message);
@@ -48,10 +49,6 @@ export async function checkColumnDraft(
     await checkColumnRemoval(transaction, actor, mine, id, live, live);
     return;
   }
-  // Columns others drafted while this one was private can fill the table first.
-  if (live === undefined && draftedField(theirs, id) === undefined) {
-    refuseAddedColumnsPast(theirs, columnTableOf(after.tableName), 1);
-  }
   // Where someone else's published draft removes the column, a change kept over it changes it live.
   const before = draftedField(theirs, id) ?? live;
   if (before !== undefined) refuseUnseenColumn(actor, mine, id, before);
@@ -64,4 +61,24 @@ export async function checkColumnDraft(
     after,
     conflict,
   );
+}
+
+// Refuses a publish once the drafts it published leave a table it adds columns to past the cap.
+// Counted after they are in, so several added at once, and any taken back, count as they end up,
+// with drafts others published first.
+export async function refuseColumnsPastCap(
+  transaction: Transaction,
+  rows: readonly { recordType: string; action: string; fields: Recorded }[],
+): Promise<void> {
+  const tables = new Set(
+    rows
+      .filter(
+        ({ recordType, action }) =>
+          recordType === "field" && action === "created",
+      )
+      .map(({ fields }) => columnTableOf(fields.tableName)),
+  );
+  if (tables.size === 0) return;
+  const published = await readColumnsState(transaction);
+  for (const table of tables) refuseAddedColumnsPast(published, table, 0);
 }

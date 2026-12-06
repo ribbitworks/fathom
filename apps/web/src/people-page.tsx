@@ -99,7 +99,7 @@ import { peopleRecordActions } from "./people-actions.ts";
 import { useSaving } from "./saving.ts";
 import { useSteady } from "./steady.ts";
 import type { ChangeView } from "./table-view-changes.ts";
-import { TableReasonLine } from "./turned-off.tsx";
+import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import { formatDay } from "./day-formats.ts";
 import type { View } from "./table-view.ts";
@@ -116,7 +116,6 @@ const withPeopleColumns = (
 ): PeopleData => ({ ...data, ...change(data) });
 
 const cannotAddId = "people-cannot-add";
-const columnsFullId = "people-columns-full";
 const newRecordButtonId = "people-new";
 
 export function PeoplePage({
@@ -426,14 +425,16 @@ export function PeoplePage({
   // The timeline shows People as they are today, so offers no other day.
   const laterDays = tableTimeline.shows ? undefined : dates?.laterDays;
   const cannotAdd = changesRows && positionHidden;
-  const columnsFull =
+  const columnsFull = useTurnedOff(
     changesRows && canEditColumns
       ? addedColumnsRefusal("people", query.data?.fields.length ?? 0)
-      : undefined;
+      : undefined,
+    TableReasonLine,
+  );
   // Kept while what it draws is the same, as the table draws its rows again when it isn't.
   const above = useMemo(
     () =>
-      laterDays === undefined && !cannotAdd && columnsFull === undefined
+      laterDays === undefined && !cannotAdd && columnsFull.line === null
         ? undefined
         : () => (
             <>
@@ -449,14 +450,10 @@ export function PeoplePage({
                   This role can't add people, since it can't see positions.
                 </TableReasonLine>
               )}
-              {columnsFull !== undefined && (
-                <TableReasonLine id={columnsFullId}>
-                  {columnsFull}
-                </TableReasonLine>
-              )}
+              {columnsFull.line}
             </>
           ),
-    [day, laterDays, choosesDay, cannotAdd, columnsFull],
+    [day, laterDays, choosesDay, cannotAdd, columnsFull.line],
   );
   let content: ReactNode;
   if (query.isPending || lists.isPending || effort.loading) {
@@ -740,10 +737,7 @@ export function PeoplePage({
                 <Button
                   id={newColumnId}
                   variant="default"
-                  disabled={columnsFull !== undefined}
-                  aria-describedby={
-                    columnsFull === undefined ? undefined : columnsFullId
-                  }
+                  {...columnsFull.control}
                   onClick={() => {
                     columnDialog.open({ kind: "new" });
                   }}

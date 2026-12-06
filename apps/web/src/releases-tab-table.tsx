@@ -48,7 +48,7 @@ export function ReleasesTabTable<Rec extends GridRecord>({
 }: Omit<GridProps<Rec>, "above"> & {
   // Whether the tab has no records at all, when an empty timeline would show nothing.
   empty: boolean;
-  // Why the page's New button is turned off, above the table.
+  // Why a heading button is turned off, above the table.
   reason?: ReactNode;
   day: string;
   layerForm: ReleaseLayerForm;

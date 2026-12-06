@@ -13,7 +13,6 @@ import {
   pastPrivatePageCaps,
   privatePageCaps,
   privatePageRequestSchema,
-  roomLeft,
   tooManyColumns,
   tooManyPages,
   tooManyRows,
@@ -234,15 +233,5 @@ describe("pastPrivatePageCaps", () => {
     ],
   ])("names %s", (_, counts, refusal) => {
     expect(pastPrivatePageCaps(counts)).toBe(refusal);
-  });
-});
-
-describe("roomLeft", () => {
-  it.each([
-    [100, 98, 2],
-    [100, 100, 0],
-    [100, 101, 0],
-  ])("leaves room under %i with %i held for %i", (most, held, room) => {
-    expect(roomLeft(most, held)).toBe(room);
   });
 });

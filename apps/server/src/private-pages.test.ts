@@ -544,7 +544,10 @@ describe("a page's columns", () => {
       numberColumn("note"),
     );
     expect(taken.statusCode).toBe(409);
-    expect(errorOf(taken)).toBe("There is already a column with that name");
+    expect(taken.json()).toEqual({
+      error: "There is already a column with that name",
+      field: "name",
+    });
     const other = (await makePage()).page;
     expect(
       (await send("POST", `${pageUrl(other)}/columns`, numberColumn("Pages")))

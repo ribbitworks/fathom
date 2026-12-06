@@ -43,7 +43,7 @@ const dialogProps = {
   onBusy: () => undefined,
 };
 
-const takenAs = (error: string, field?: string) => () =>
+const refusedAs = (error: string, field?: string) => () =>
   Response.json({ error, field }, { status: 409 });
 
 describe("a refused Save puts focus in the field refused", () => {
@@ -107,7 +107,7 @@ describe("a refused Save puts focus in the field refused", () => {
   it("names a list the server refuses as taken, and sends it again once the name changes", async () => {
     // Given a list's name the server answers is taken
     const fetch = serverAnswers({
-      "POST /api/lists": takenAs("There is already a list with that name"),
+      "POST /api/lists": refusedAs("There is already a list with that name"),
     });
     listDialog();
     await userEvent.type(box("Name"), "Fictional list");
@@ -160,7 +160,7 @@ describe("a refused Save puts focus in the field refused", () => {
   it("names a column the server refuses as taken", async () => {
     // Given a note column whose name the server answers is taken
     serverAnswers({
-      "POST /api/people/columns": takenAs(
+      "POST /api/people/columns": refusedAs(
         "There is already a column with that name",
         "name",
       ),
@@ -183,7 +183,7 @@ describe("a refused Save puts focus in the field refused", () => {
   it("shows the server's refusal at the cap at the foot, leaving Name as it is", async () => {
     // Given a note column the server refuses, since its table holds as many as it may
     serverAnswers({
-      "POST /api/people/columns": takenAs(tooManyAddedColumns("people")),
+      "POST /api/people/columns": refusedAs(tooManyAddedColumns("people")),
     });
     columnDialog();
     await userEvent.type(box("Name"), "Fictional column");
@@ -199,6 +199,7 @@ describe("a refused Save puts focus in the field refused", () => {
     );
     expect(screen.queryByText("Another column has that name")).toBeNull();
     expect(box("Name").getAttribute("aria-invalid")).not.toBe("true");
+    expect(document.activeElement).not.toBe(box("Name"));
   });
 
   it("names a schedule", async () => {

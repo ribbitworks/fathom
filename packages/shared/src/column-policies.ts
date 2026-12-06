@@ -3,6 +3,7 @@
 // Who sees, changes and decides the columns added to each table.
 
 import { holdsAny, type Permission, type Tier } from "./access.ts";
+import { capped, passesCap } from "./caps.ts";
 import type { ColumnTable } from "./column-tables.ts";
 import { editsClass, seesClass } from "./data-classes.ts";
 import type { ApprovePermission } from "./drafts.ts";
@@ -186,7 +187,7 @@ export const mostAddedColumns = 100;
 export const tooManyAddedColumns = (table: ColumnTable): string =>
   // The table is always one of those that take added columns.
   // eslint-disable-next-line security/detect-object-injection
-  `${columnTablePolicies[table].name} holds at most ${mostAddedColumns.toLocaleString("en")} added columns.`;
+  `The ${columnTablePolicies[table].name} table holds at most ${capped(mostAddedColumns)} added columns.`;
 
 // The refusal of adding columns to a table that holds as many as given, or none while they fit.
 export const addedColumnsRefusal = (
@@ -194,4 +195,6 @@ export const addedColumnsRefusal = (
   held: number,
   adding = 1,
 ): string | undefined =>
-  held + adding > mostAddedColumns ? tooManyAddedColumns(table) : undefined;
+  passesCap(mostAddedColumns, held, adding)
+    ? tooManyAddedColumns(table)
+    : undefined;

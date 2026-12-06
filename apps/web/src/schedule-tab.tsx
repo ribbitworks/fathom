@@ -10,7 +10,7 @@ import {
   type ReleaseStream,
 } from "@fathom/shared";
 import { Button, Group, Menu } from "@mantine/core";
-import { useMemo } from "react";
+import { type ReactNode, useMemo } from "react";
 import type { DraftSelection } from "./drafts.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import type { NoteOpening } from "./note-editing.tsx";
@@ -234,7 +234,10 @@ export function SchedulesTable({
   onValue,
   notes,
   notePanel,
+  reason,
 }: {
+  // Why the heading's New column is turned off, above the table.
+  reason?: ReactNode;
   // The columns added to Schedules, and what those who may do to them.
   columns: AddedToTable;
   onValue: (stream: ReleaseStream, change: CellChange) => void;
@@ -339,6 +342,7 @@ export function SchedulesTable({
       : [];
   return (
     <ReleasesTabTable
+      reason={reason}
       empty={all.length === 0}
       day={day}
       layerForm="schedules"

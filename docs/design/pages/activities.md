@@ -25,7 +25,7 @@ Activities lists the work releases and projects need that isn't a feature, such 
 ## Columns
 
 - **Order:** Name, Status, Description, Notes, Release, Project, Priority, Needed by, Effort, Size, Risk, Feature team, Staffed, then added columns.
-- **Added columns:** Activities' own, added with its own New column in the shared column dialog, with New list last in a choice column's List picker, and approved by those who approve features. An added Effort column is as on [Features](features.md#columns). At 100 added columns, drafts included, New column is turned off, with "Activities holds at most 100 added columns." above the table.
+- **Added columns:** Activities' own, added with its own New column in the shared column dialog, with New list last in a choice column's List picker, and approved by those who approve features. An added Effort column is as on [Features](features.md#columns). At 100 added columns, drafts included, New column is turned off, with "The Activities table holds at most 100 added columns." above the table. It counts only the columns the reader's role sees; the server counts every one, and its refusal shows at the foot of the column dialog.
 - **Shared with Features:** every column but Release and Project is Features' own, drawn by the same code, with the same rules, such as No feature team for a Planned or In progress activity with none.
 - **Colour:** as a feature's: its square before its name in the table and the details' title, named in the details under Feature team and in New activity, and changed by those who edit activities.
 - **Staffed:** read only, as a feature's is: for Planned or In progress activities, Yes when any allocation gives them a month, a planned hire's included.

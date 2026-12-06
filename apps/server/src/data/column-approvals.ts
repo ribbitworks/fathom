@@ -178,7 +178,8 @@ export async function approveColumnDrafts(
       made.push(...fieldChanges(id, "changed", before, after));
     }
   }
-  // Drafts made while others were too, or columns made live since, can pass the cap together.
+  // Drafting, publishing and undo each count drafts already, so this holds the live table to the
+  // cap should drafts get past them.
   for (const tableName of addedTo) {
     const refusal = addedColumnsRefusal(
       columnTableOf(tableName),
