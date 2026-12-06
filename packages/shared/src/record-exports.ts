@@ -351,7 +351,8 @@ export {
 export {
   builtInHeadingTaken,
   builtInHeadings,
-  keyColumnTaken,
+  actionsColumnName,
+  privateHeadingProblem,
   keyColumnName,
   releaseColumnNames,
   scheduleColumnNames,

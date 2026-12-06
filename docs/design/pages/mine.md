@@ -33,7 +33,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
   - **Lists:** Choice from a list offers the lists on Lists as they are live, with their drafts undone, leaving out a retired list and one only drafted to be added, since a page saves at once and its own lists wait for #215.
   - **Record:** offered to a role that sees People or Features, and Table offers those it sees.
   - **Class:** every column made here is General.
-  - **Refusals:** under its field, with focus on the first: Name needed, Another column has that name for the later of two and for one called Key, the name of the column of row keys, and List needed.
+  - **Refusals:** under its field, with focus on the first: Name needed, Another column has that name for the later of two and for one called Key or Actions, the names of the column of row keys and of the hidden column of row menus, and List needed.
 - **Back:** returns to the name, keeping the columns.
 - **Add page:** makes the page and its columns at once, with no draft, opens it, and puts it last under Mine.
 - **Leaving:** Cancel, ×, or Esc with anything typed asks Discard the new page?, with Keep adding; with nothing typed it closes at once.

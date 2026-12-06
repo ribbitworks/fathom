@@ -21,7 +21,11 @@ import { releaseColumnKeys, scheduleColumnKeys } from "./releases.ts";
 // The column every table can show, of its records' keys.
 export const keyColumnName = "Key";
 
-export const keyColumnTaken = `No column can be called ${keyColumnName}`;
+// The hidden heading of every table's column of row menus, which screen readers read.
+export const actionsColumnName = "Actions";
+
+// The columns every table, a private page's among them, has.
+const everyTable = [keyColumnName, actionsColumnName];
 
 // The plan's columns worked out from other records, not kept on the record itself.
 export const shownColumnNames = {
@@ -76,22 +80,22 @@ const withId = (
   keys.map((key) => (key === "externalId" ? id : planColumnNames[key]));
 
 export const builtInHeadings: Record<ColumnTable, readonly string[]> = {
-  people: [...builtInColumnNames.values(), keyColumnName],
+  people: [...builtInColumnNames.values(), ...everyTable],
   features: [
     ...planned(featureColumnKeys),
     ...planned(["projectIds", "proposalIds"]),
     shownColumnNames.release,
     shownColumnNames.staffed,
-    keyColumnName,
+    ...everyTable,
   ],
   activities: [
     ...planned(activityColumnKeys),
     shownColumnNames.staffed,
-    keyColumnName,
+    ...everyTable,
   ],
   proposals: [
     ...withId(proposalColumnKeys, planIdNames.proposal),
-    keyColumnName,
+    ...everyTable,
   ],
   projects: [
     ...withId(projectColumnKeys, planIdNames.project),
@@ -99,26 +103,35 @@ export const builtInHeadings: Record<ColumnTable, readonly string[]> = {
     shownColumnNames.first,
     shownColumnNames.last,
     shownColumnNames.nextDelivery,
-    keyColumnName,
+    ...everyTable,
   ],
   customers: [
     ...planned(customerColumnKeys),
     ...planned(["projectIds", "proposalIds", "featureIds"]),
-    keyColumnName,
+    ...everyTable,
   ],
-  milestones: [...planned(milestoneColumnKeys), keyColumnName],
-  releases: [...Object.values(releaseColumnNames), keyColumnName],
-  schedules: [...Object.values(scheduleColumnNames), keyColumnName],
+  milestones: [...planned(milestoneColumnKeys), ...everyTable],
+  releases: [...Object.values(releaseColumnNames), ...everyTable],
+  schedules: [...Object.values(scheduleColumnNames), ...everyTable],
 };
 
-// Whether a built-in column on the table, or on a private page, whose only one is Key, is named so,
-// case and spaces at either end ignored.
-export function builtInHeadingTaken(
+// The built-in column on the table, or on a private page, whose only ones are Key and Actions, named
+// so, case and spaces at either end ignored.
+const builtInHeadingOf = (table: ColumnTable | "private", name: string) =>
+  // eslint-disable-next-line security/detect-object-injection -- the table is one of columnTables
+  (table === "private" ? everyTable : builtInHeadings[table]).find((heading) =>
+    sameName(heading, name),
+  );
+
+export const builtInHeadingTaken = (
   table: ColumnTable | "private",
   name: string,
-): boolean {
-  const headings =
-    // eslint-disable-next-line security/detect-object-injection -- the table is one of columnTables
-    table === "private" ? [keyColumnName] : builtInHeadings[table];
-  return headings.some((heading) => sameName(heading, name));
+): boolean => builtInHeadingOf(table, name) !== undefined;
+
+// Why a column on a private page can't be named so, if it can't.
+export function privateHeadingProblem(name: string): string | undefined {
+  const heading = builtInHeadingOf("private", name);
+  return heading === undefined
+    ? undefined
+    : `No column can be called ${heading}`;
 }

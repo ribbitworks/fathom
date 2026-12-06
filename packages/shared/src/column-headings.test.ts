@@ -21,6 +21,9 @@ describe("a built-in column's heading", () => {
     ["schedules", "Features this cycle"],
     ["schedules", "key"],
     ["private", " Key"],
+    ["projects", "actions"],
+    ["people", "Actions"],
+    ["private", "ACTIONS "],
   ] as const)(
     "is taken on %s by %j, case and spaces ignored",
     (table, name) => {
@@ -39,12 +42,13 @@ describe("a built-in column's heading", () => {
     expect(builtInHeadingTaken(table, name)).toBe(false);
   });
 
-  it("names every table's columns once each, Key among them", () => {
+  it("names every table's columns once each, Key and Actions among them", () => {
     for (const headings of Object.values(builtInHeadings).map((names) =>
       names.map((heading) => heading.toLowerCase()),
     )) {
       expect(new Set(headings).size).toBe(headings.length);
       expect(headings).toContain("key");
+      expect(headings).toContain("actions");
     }
   });
 });

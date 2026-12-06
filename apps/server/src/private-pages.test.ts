@@ -4,11 +4,7 @@
 // moving and removing a page, and adding, changing and removing its columns and rows.
 
 import { accessHistory, columnOrders } from "@fathom/db";
-import {
-  keyColumnTaken,
-  type ListedPrivatePage,
-  type PrivatePage,
-} from "@fathom/shared";
+import { type ListedPrivatePage, type PrivatePage } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -571,7 +567,7 @@ describe("a page's columns", () => {
     });
     expect([refused.statusCode, refused.json()]).toEqual([
       400,
-      { error: `body/columns ${keyColumnTaken}` },
+      { error: "body/columns No column can be called Key" },
     ]);
     const pages = (await send("GET", "/api/private-pages")).json<
       { name: string }[]
