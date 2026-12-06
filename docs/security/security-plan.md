@@ -222,7 +222,7 @@ flowchart LR
 - **Files:** a file may be up to 10 MB, refused by its declared size before any of it is read, and every file together up to 5 GB, or the room whoever runs Fathom sets. Each user may add 500 MB, or 500 files, a day, failed uploads included, whose rows clean-up keeps for a day to count them, and have 10 uploads and downloads under way at once. A file is stored and sent a piece at a time, never held whole.
 - **Private pages:** each user may have 50 pages, each with 100 columns and 5,000 rows, so no one user's own pages can grow without end.
 - **Messages:** a message may be up to 10,000 characters, and each account may make 1,000 changes to messages a day, counted under a lock on the account, so two at once can't pass the limit.
-- **Added columns:** each table may have 100 added columns, drafts included, so no table's columns can grow without end.
+- **Added columns:** each table may have 100 added columns, drafts included, so no table's columns can grow without end. **New column** counts only the columns the reader's role sees, while the server counts every one, so a refusal at the cap can show that columns the reader can't see exist; their names, classes and values stay hidden, so this is accepted.
 - **Resource exhaustion:** Every container has memory and process limits, and Docker keeps only its latest logs, so they can't fill the host's disk. Accepted: there are no processor limits.
 - **Locking out administrators:** At least one active account can always administer accounts.
 

@@ -7,7 +7,7 @@ import type { PlanMode, Show } from "@fathom/shared";
 import { Button } from "@mantine/core";
 import { planModes } from "./feature-board.ts";
 import { HeadingTabs, ModeSwitch, PageHeader } from "./page-header.tsx";
-import type { TurnedOffControl } from "./turned-off.tsx";
+import type { AddButtonUse, TurnedOffControl } from "./turned-off.tsx";
 import { wordsOf } from "./plan-table.tsx";
 import { type PlanTab, projectTabs } from "./projects.ts";
 import {
@@ -49,7 +49,7 @@ export function PlanPageHeading({
   canEdit: boolean;
   show: Show;
   columnsReady: boolean;
-  // New column turned off, with its line, while the table holds as many added columns as it may.
+  // New column turned off while the table holds as many added columns as it may.
   columnsFull: TurnedOffControl;
   newReady: boolean;
   onTab: (next: PlanTab) => void;
@@ -124,11 +124,6 @@ export function PlanPageHeading({
   );
 }
 
-interface ButtonUse extends TurnedOffControl {
-  id: string;
-  onClick: () => void;
-}
-
 // The buttons that add a column or a record on a tab, given with no ids or handlers where they are
 // only measured. Given as they are, with no wrapper, since an empty one would add the heading's gap
 // after the Export icon.
@@ -144,8 +139,8 @@ function PlanActions({
   editsColumns: boolean;
   canEdit: boolean;
   addsRecords: boolean;
-  column?: ButtonUse;
-  add?: ButtonUse;
+  column?: AddButtonUse;
+  add?: AddButtonUse;
 }) {
   return (
     <>

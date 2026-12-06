@@ -6,6 +6,7 @@
 
 import { changes, fields, lists, type Reader } from "@fathom/db";
 import {
+  addedColumnsRefusal,
   builtInColumnTiers,
   seesBuiltInColumn,
   type ColumnTable,
@@ -32,7 +33,7 @@ import {
 } from "@fathom/shared";
 import { and, asc, eq, inArray, min } from "drizzle-orm";
 import { type Actor, mostSensitive, seesSensitivity } from "../access.ts";
-import { BadRequestError, ForbiddenError } from "../errors.ts";
+import { BadRequestError, ConflictError, ForbiddenError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import { readColumnOrder } from "./column-order.ts";
 import {
@@ -186,16 +187,28 @@ const lower = (value: unknown) => String(value).trim().toLowerCase();
 const tableOfField = (state: ColumnsState, id: string, draft?: Draft) =>
   state.fields.get(id)?.tableName ?? draft?.fields.tableName;
 
-// The columns added to a table, live or drafted to be added, as the state holds them.
+// The columns added to a table: those live, and those drafted to be added, as the state holds them.
 export const addedColumnsOn = (
   state: ColumnsState,
   within: ColumnTable,
 ): number =>
   [...state.fields.values()].filter(({ tableName }) => tableName === within)
-    .length +
-  [...state.fieldDrafts].filter(
-    ([id, draft]) => !state.fields.has(id) && draft.fields.tableName === within,
-  ).length;
+    .length + addedFields(state, within).length;
+
+// Refuses adding columns to a table past its cap, counted as the state holds them, as drafting,
+// publishing and undoing a discard each do.
+export function refuseAddedColumnsPast(
+  state: ColumnsState,
+  within: ColumnTable,
+  adding: number,
+): void {
+  const refusal = addedColumnsRefusal(
+    within,
+    addedColumnsOn(state, within),
+    adding,
+  );
+  if (refusal !== undefined) throw new ConflictError(refusal);
+}
 
 // Whether another column on the same table has the name, live or in a draft the editor sees, as
 // for lists' names.

@@ -6,7 +6,6 @@
 
 import { type Database, fields } from "@fathom/db";
 import {
-  addedColumnsRefusal,
   columnNameField,
   type ColumnTable,
   columnTableOf,
@@ -71,7 +70,7 @@ import { unseenDetails } from "./lists.ts";
 import { discardingNewList, draftNewList } from "./new-lists.ts";
 import { readKeyNumber } from "./record-keys.ts";
 import {
-  addedColumnsOn,
+  refuseAddedColumnsPast,
   badRequest,
   checkList,
   columnRow,
@@ -214,8 +213,7 @@ export async function createField(
     if (nameTaken(state, request.name, undefined, tableName)) {
       throw new ConflictError(duplicateField, columnNameField);
     }
-    const refusal = addedColumnsRefusal(addedColumnsOn(state, tableName));
-    if (refusal !== undefined) throw new ConflictError(refusal);
+    refuseAddedColumnsPast(state, tableName, 1);
     if (request.listId !== undefined) {
       await checkList(transaction, state, request.listId, badRequest);
     }

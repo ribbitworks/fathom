@@ -5,12 +5,7 @@
 import { editsColumnsOf, type Permission } from "@fathom/shared";
 import { Button } from "@mantine/core";
 import type { ReleasesTab } from "./releases-page.tsx";
-import type { TurnedOffControl } from "./turned-off.tsx";
-
-interface ButtonUse extends TurnedOffControl {
-  id?: string;
-  onClick: () => void;
-}
+import type { AddButtonUse } from "./turned-off.tsx";
 
 // The buttons that add a column and a record on a tab, given with no ids, reasons or handlers where
 // they are only measured.
@@ -25,7 +20,11 @@ export function NewButtons({
   addsReleases: boolean;
   addsSchedules: boolean;
   permissions: readonly Permission[];
-  uses?: { release: ButtonUse; schedule: ButtonUse; column: ButtonUse };
+  uses?: {
+    release: AddButtonUse;
+    schedule: AddButtonUse;
+    column: AddButtonUse;
+  };
 }) {
   // Cycles come from their schedules.
   if (tab === "cycles") return null;

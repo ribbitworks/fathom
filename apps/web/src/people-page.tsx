@@ -426,9 +426,10 @@ export function PeoplePage({
   // The timeline shows People as they are today, so offers no other day.
   const laterDays = tableTimeline.shows ? undefined : dates?.laterDays;
   const cannotAdd = changesRows && positionHidden;
-  const columnsFull = canEditColumns
-    ? addedColumnsRefusal(query.data?.fields.length ?? 0)
-    : undefined;
+  const columnsFull =
+    changesRows && canEditColumns
+      ? addedColumnsRefusal("people", query.data?.fields.length ?? 0)
+      : undefined;
   // Kept while what it draws is the same, as the table draws its rows again when it isn't.
   const above = useMemo(
     () =>

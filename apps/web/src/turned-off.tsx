@@ -68,6 +68,12 @@ export interface TurnedOffControl {
   "aria-describedby"?: string;
 }
 
+// A heading's button that adds something, given with no id or reason where it is only measured.
+export interface AddButtonUse extends TurnedOffControl {
+  id?: string;
+  onClick: () => void;
+}
+
 // The props that turn the control off and tie it to its line, and the line, or none while there is
 // no reason.
 export function useTurnedOff(

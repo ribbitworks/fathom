@@ -4,7 +4,11 @@
 // the lists and people decided with them.
 
 import { fields, lists } from "@fathom/db";
-import { addedColumnsRefusal, type DraftsRequest } from "@fathom/shared";
+import {
+  addedColumnsRefusal,
+  columnTableOf,
+  type DraftsRequest,
+} from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import {
   type Actor,
@@ -177,6 +181,7 @@ export async function approveColumnDrafts(
   // Drafts made while others were too, or columns made live since, can pass the cap together.
   for (const tableName of addedTo) {
     const refusal = addedColumnsRefusal(
+      columnTableOf(tableName),
       await transaction.$count(fields, eq(fields.tableName, tableName)),
       0,
     );

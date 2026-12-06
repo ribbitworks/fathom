@@ -131,7 +131,7 @@ A **Record** column names each linked feature or person. In the feature's detail
 
 A column linking to **People** shows only to roles that see People too. Everyone else doesn't see it, its values or its changes.
 
-Each table can have up to 100 added columns, counting those still drafts. Once it has 100, **New column** is greyed out, saying why, until one is removed.
+Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 
 You're done when the new column shows in the table, with a hollow dot until you publish it.
 

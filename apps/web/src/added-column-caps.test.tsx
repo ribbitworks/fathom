@@ -4,7 +4,11 @@
 // responses simulated: turned off, with the line above the table saying why, on People, Features
 // and Schedules.
 
-import { mostAddedColumns, tooManyAddedColumns } from "@fathom/shared";
+import {
+  type ColumnTable,
+  mostAddedColumns,
+  tooManyAddedColumns,
+} from "@fathom/shared";
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import {
@@ -35,11 +39,11 @@ const asMany = <Column extends { id: string; name: string }>(column: Column) =>
   }));
 
 // New column, turned off, described by the line saying why.
-function expectTurnedOff() {
+function expectTurnedOff(table: ColumnTable) {
   const newColumn = screen.getByRole("button", { name: "New column" });
   expect(newColumn).toHaveProperty("disabled", true);
   expect(newColumn.getAttribute("aria-describedby")).toBe(
-    screen.getByText(tooManyAddedColumns).id,
+    screen.getByText(tooManyAddedColumns(table)).id,
   );
 }
 
@@ -54,13 +58,13 @@ describe("New column on a full table", () => {
           order: fields.map(({ id }) => id),
         }),
     });
-    expectTurnedOff();
+    expectTurnedOff("people");
   });
 
   it("is turned off on Features, saying why", async () => {
     await openWith(withColumns({ featureColumns: columnsOf(asMany(size)) }));
-    await screen.findByText(tooManyAddedColumns);
-    expectTurnedOff();
+    await screen.findByText(tooManyAddedColumns("features"));
+    expectTurnedOff("features");
   });
 
   it("is turned off on Schedules, saying why", async () => {
@@ -86,6 +90,6 @@ describe("New column on a full table", () => {
     });
     renderApp("/releases?tab=schedules");
     await streamsGrid();
-    expectTurnedOff();
+    expectTurnedOff("schedules");
   });
 });
