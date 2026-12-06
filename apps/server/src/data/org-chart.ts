@@ -46,7 +46,7 @@ import {
   text,
 } from "./reporting.ts";
 import { daysSeen, withoutUnseenDays } from "./planned-lines.ts";
-import { datedFieldsOn } from "./dated-changes.ts";
+import { datedFieldsOn, withTodaysDetails } from "./dated-changes.ts";
 import { readPlannedValues } from "./coming-values.ts";
 import { type KeyNumbers, keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { readToday } from "./settings.ts";
@@ -273,14 +273,17 @@ export async function readOrgChart(
         : new Map<string, Draft>();
       const planned = await readPlannedValues(transaction, today);
       // A Position or Has reports drafted from a day counts from it on the chart, as in People.
+      const seenDrafts = withoutUnseenDays(
+        draftsRead,
+        await startsOf(transaction),
+        today,
+        daysSeen(actor),
+      );
       const drafts = new Map(
         [
-          ...withoutUnseenDays(
-            draftsRead,
-            await startsOf(transaction),
-            today,
-            daysSeen(actor),
-          ),
+          ...(day === undefined || day === today
+            ? seenDrafts
+            : await withTodaysDetails(transaction, seenDrafts, today)),
         ].flatMap(([id, draft]): [string, Draft][] => {
           if (draft.action !== "changed") return [[id, draft]];
           const fields = datedFieldsOn(draft.fields, {

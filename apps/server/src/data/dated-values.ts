@@ -10,9 +10,13 @@ import {
   datedRows,
   datedValues,
   inChunks,
+  managerMarkOn,
+  people,
+  positionOn,
 } from "@fathom/db";
 import { and, eq, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
+import type { Recorded } from "./draft-records.ts";
 
 // Keeps each person's details given from the day given, or from the start, in place of any of the
 // same detail kept from that same day.
@@ -118,4 +122,25 @@ export async function currentDays(
   return new Map(
     rows.map(({ builtIn, fromDate }) => [String(builtIn), fromDate]),
   );
+}
+
+// Each of the people's dated details in force today, by person.
+export async function todaysDetails(
+  reader: Pick<Transaction, "select">,
+  personIds: readonly string[],
+  today: string,
+): Promise<Map<string, Recorded>> {
+  const found = new Map<string, Recorded>();
+  for (const chunk of inChunks([...personIds])) {
+    const rows = await reader
+      .select({
+        id: people.id,
+        positionId: positionOn(people.id, today),
+        isManager: managerMarkOn(people.id, today),
+      })
+      .from(people)
+      .where(inArray(people.id, chunk));
+    for (const { id, ...details } of rows) found.set(id, details);
+  }
+  return found;
 }

@@ -51,7 +51,11 @@ import { readTeamsOfMembers } from "./feature-team-reads.ts";
 import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { draftedLineOn, readLines, shownReporting, text } from "./reporting.ts";
-import { datedFieldsOn } from "./dated-changes.ts";
+import {
+  datedFieldsOn,
+  detailOfField,
+  withTodaysDetails,
+} from "./dated-changes.ts";
 import {
   comingValueFields,
   comingValuesShown,
@@ -145,11 +149,12 @@ export async function readPeopleOn(
 // draws it, so a manager changed from a later day is no draft on the days before.
 async function draftsOn(
   reader: Transaction,
-  drafts: ReadonlyMap<string, Draft>,
+  stored: ReadonlyMap<string, Draft>,
   live: ReadonlyMap<string, Recorded>,
   { today, day }: { today: string; day: string },
 ): Promise<Map<string, Draft>> {
   const planned = await readPlannedValues(reader, today);
+  const drafts = await withTodaysDetails(reader, stored, today);
   const changesLine = (draft: Draft) =>
     draft.action === "changed" &&
     ("managerId" in draft.fields || "managerFrom" in draft.fields);
@@ -390,7 +395,7 @@ async function readPeopleIn(
     "person",
     [...draftsNow.keys()],
     (field, tier) =>
-      shownFields.has(field) &&
+      shownFields.has(detailOfField(field)) &&
       seesSensitivity(actor, mostSensitive([tier, tierOf(field)])),
     actor,
   );
