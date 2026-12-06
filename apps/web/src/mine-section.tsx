@@ -18,7 +18,6 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { useFolds } from "./account-settings.ts";
-import { focusSoon } from "./focus.ts";
 import { firstFewShown, showAllWords } from "./folds.ts";
 import { Icon } from "./icons.tsx";
 import classes from "./layout.module.css";
@@ -158,13 +157,12 @@ export function MineSection({
   const changes = useMineChanges();
   const placeOf = (pageId: string) =>
     listed.findIndex(({ id }) => id === pageId);
+  // A page moved past the first few opens Show all, so it stays in sight with its link focused.
   const moveTo = (pageId: string, to: number) => {
     const page = listed[placeOf(pageId)];
     if (page === undefined || to < 0 || to >= listed.length) return;
-    // The page's link moves with it, keeping focus.
-    changes.move(page, to, () => {
-      focusSoon(minePageLinkId(page.id));
-    });
+    if (to >= mineFirst) setOpen(true);
+    changes.move(page, to, minePageLinkId(page.id));
   };
   const [making, { open: startMaking, close }] = useDisclosure(false);
   const label = "New page";

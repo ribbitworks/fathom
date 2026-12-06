@@ -106,11 +106,8 @@
   top: 9px;
   left: 6px;
   color: var(--mantine-color-dimmed);
-  cursor: grab;
-  opacity: 0;
 }
 
-.choice:hover .grip,
 .choice.selectedRow .grip {
   opacity: 1;
 }

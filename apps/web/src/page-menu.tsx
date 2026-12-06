@@ -48,8 +48,9 @@ export function PageMenu({
           <MoveItems
             index={place}
             count={listed.length}
+            keys={false}
             onMove={(to) => {
-              changes.move(page, to, back);
+              changes.move(page, to, pageMenuId);
             }}
           />
         </>

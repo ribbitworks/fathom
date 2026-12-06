@@ -345,7 +345,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `6F37` Select the **⋯** at the right of the page's heading, after **New column**.
   - **Expected:**
-    - A menu opens with **Rename page…**, **Copy link** and **Copy key**, a line, then **Remove page…** in red.
+    - A menu opens with **Rename page…**, **Copy link** and **Copy key**, a line, **Move to top**, **Move up**, **Move down** and **Move to bottom**, all greyed out, another line, then **Remove page…** in red.
     - The heading is still one line.
   - **Notes:**
 
@@ -450,10 +450,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 **Account:** Feature Lead, `feature.lead@fathom.test`, in the main window, as PRIV-12 ends.
 
-**Preconditions:** The **Follow-ups** page open in the main window, as PRIV-12 leaves it, the left-hand menu not collapsed, and the window at least 1,024 pixels wide.
+**Preconditions:** The **Follow-ups** page open in the main window, as PRIV-12 leaves it, the left-hand menu not collapsed, on a computer with a mouse or trackpad.
 
 - [ ] `9C24` Under **Mine**, select **New page**, type `Contacts`, press Enter, then select **Add page**.
-  - **Expected:** The **Contacts** page opens, and **Mine** lists **Follow-ups**, then **Contacts**.
+  - **Expected:**
+    - The **Contacts** page opens.
+    - **Mine** lists **Follow-ups**, then **Contacts**.
   - **Notes:**
 
 - [ ] `B65E` Point at **Contacts** under **Mine**.
@@ -461,11 +463,17 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `1F8D` Drag **Contacts** by its grip above **Follow-ups**, and drop it.
-  - **Expected:** **Mine** lists **Contacts**, then **Follow-ups**, and still does after a reload.
+  - **Expected:** **Mine** lists **Contacts**, then **Follow-ups**.
   - **Notes:**
 
-- [ ] `5E02` Press Tab until **Contacts** under **Mine** has focus, then press Alt and the down arrow.
-  - **Expected:** **Mine** lists **Follow-ups**, then **Contacts**, and **Contacts** keeps focus.
+- [ ] `A61C` Reload the page.
+  - **Expected:** **Mine** still lists **Contacts**, then **Follow-ups**.
+  - **Notes:**
+
+- [ ] `5E02` Press Tab until **Contacts** under **Mine** has focus, then press Alt and the down arrow (Option and the down arrow on a Mac).
+  - **Expected:**
+    - **Mine** lists **Follow-ups**, then **Contacts**.
+    - **Contacts** keeps focus.
   - **Notes:**
 
 - [ ] `74D6` Press Cmd+Z on a Mac, or Ctrl+Z elsewhere.
@@ -473,9 +481,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `E9A3` Select the **⋯** at the right of the page's heading.
-  - **Expected:** The menu offers **Move to top** and **Move up**, both greyed out, then **Move down** and **Move to bottom**, before **Remove page…**.
+  - **Expected:**
+    - The menu offers **Move to top** and **Move up**, both greyed out, then **Move down** and **Move to bottom**, before **Remove page…**.
+    - No keys show beside the moves.
   - **Notes:**
 
 - [ ] `4D86` Select **Move to bottom**.
-  - **Expected:** **Mine** lists **Follow-ups**, then **Contacts**, and the **⋯** has focus.
+  - **Expected:**
+    - **Mine** lists **Follow-ups**, then **Contacts**.
+    - The **⋯** has focus.
   - **Notes:**

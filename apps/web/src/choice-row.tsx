@@ -3,7 +3,10 @@
 // A choice's row in a list's panel: its cells, marked where drafts change them, and how the row is
 // selected, edited and dragged.
 
-import { Draggable } from "@hello-pangea/dnd";
+import {
+  Draggable,
+  type DraggableProvidedDragHandleProps,
+} from "@hello-pangea/dnd";
 import {
   type Choice,
   type List,
@@ -12,11 +15,11 @@ import {
 } from "@fathom/shared";
 import { VisuallyHidden } from "@mantine/core";
 import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
-import { liftedWhileDragging } from "./choice-drag.ts";
 import type { Field } from "./choice-fields.tsx";
 import { rowId } from "./choice-ids.ts";
 import { draftRowClass, ordinal } from "./list-drafts.tsx";
-import { Grip } from "./move-items.tsx";
+import { Grip, gripHolder } from "./move-items.tsx";
+import { liftedWhileDragging } from "./moving.ts";
 import { withRetiring } from "./lists.ts";
 import { decimal } from "./numbers.ts";
 import { listClasses } from "./page-styles.ts";
@@ -37,6 +40,7 @@ export const choiceRowFields = new Set(["label", "description"]);
 
 export const choiceShape = (meanings: readonly Meaning[], weighed: boolean) => [
   listClasses.choice,
+  gripHolder,
   meanings.length > 0 ? listClasses.choiceWithMeaning : "",
   weighed ? listClasses.choiceWithWeight : "",
 ];
@@ -162,7 +166,7 @@ export function ChoiceRow({
   onLeave: (event: FocusEvent) => void;
   children: ReactNode;
 }) {
-  const content = (handle?: object | null) => (
+  const content = (handle?: DraggableProvidedDragHandleProps | null) => (
     <>
       {draggable && <Grip handle={handle} className={listClasses.grip} />}
       {children}
@@ -228,6 +232,7 @@ export function ChoiceRow({
           className={liftedWhileDragging(
             rowProps.className,
             snapshot.isDragging,
+            listClasses.choiceLifted,
           )}
         >
           {content(provided.dragHandleProps)}

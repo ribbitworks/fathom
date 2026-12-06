@@ -147,14 +147,23 @@ describe("Remove column… on a page under Mine", () => {
 });
 
 describe("a page's ⋯", () => {
-  it("offers Rename page…, Copy link, Copy key and Remove page…", async () => {
+  it("offers Rename page…, Copy link, Copy key, the moves and Remove page…", async () => {
     await openPage();
     await pageMenu();
     expect(
       (await screen.findAllByRole("menuitem")).map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["Rename page…", "Copy link", "Copy key", "Remove page…"]);
+    ).toEqual([
+      "Rename page…",
+      "Copy link",
+      "Copy key",
+      "Move to top",
+      "Move up",
+      "Move down",
+      "Move to bottom",
+      "Remove page…",
+    ]);
   });
 
   it("copies the page's key and its link", async () => {
@@ -187,7 +196,14 @@ describe("a page's ⋯", () => {
       (await screen.findAllByRole("menuitem")).map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["Rename page…", "Remove page…"]);
+    ).toEqual([
+      "Rename page…",
+      "Move to top",
+      "Move up",
+      "Move down",
+      "Move to bottom",
+      "Remove page…",
+    ]);
   });
 
   it("renames the page, refusing another page's name, and Cmd+Z undoes it", async () => {

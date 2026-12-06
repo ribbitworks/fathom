@@ -5,7 +5,6 @@
 import type { Choice } from "@fathom/shared";
 import type { DropResult } from "@hello-pangea/dnd";
 import { droppedPlaces } from "./moving.ts";
-import { listClasses } from "./page-styles.ts";
 import { movedItem } from "./table-view.ts";
 
 // The choice a moved one should follow, or null for the top, once it moves from one place in the
@@ -27,9 +26,4 @@ export function droppedMove(
   const choice = places && offered[places.from];
   if (places === undefined || choice === undefined) return undefined;
   return { choice, after: followingAfterMove(offered, places.from, places.to) };
-}
-
-// A row's classes, lifted while it is being dragged.
-export function liftedWhileDragging(base: string, dragging: boolean): string {
-  return dragging ? `${base} ${String(listClasses.choiceLifted)}` : base;
 }
