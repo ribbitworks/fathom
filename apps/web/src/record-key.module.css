@@ -23,3 +23,7 @@
   border-color: var(--mantine-color-default-border);
   color: var(--mantine-color-text);
 }
+
+.unseen {
+  color: var(--mantine-color-dimmed);
+}

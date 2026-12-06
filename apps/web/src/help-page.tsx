@@ -18,7 +18,12 @@ export function HelpPageView({ page }: { page: HelpPage }) {
         <Stack gap="md">
           {page.parts.map((part, at) =>
             part.kind === "text" ? (
-              <NoteView key={at} note={part.markdown} anchors />
+              <NoteView
+                key={at}
+                note={part.markdown}
+                anchors
+                namesKeys={false}
+              />
             ) : (
               <div
                 key={at}

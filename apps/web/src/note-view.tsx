@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A note as it reads: its Markdown shown with only what notes allow, its links followed safely and
-// its checkboxes named by their items' words.
+// A note as it reads: its Markdown shown with only what notes allow, its links followed safely, its
+// checkboxes named by their items' words, and its keys and links to records shown as the records.
 
-import { helpLink, isNoteColour, shownLinkText } from "@fathom/shared";
+import {
+  fathomLinkKey,
+  helpLink,
+  isNoteColour,
+  parseRecordKey,
+  shownLinkText,
+} from "@fathom/shared";
 import { Link as PageLink } from "@tanstack/react-router";
 import {
   type ChangeEvent,
@@ -20,6 +26,9 @@ import remarkGfm from "remark-gfm";
 import { helpDestination, helpPage } from "./help-pages.ts";
 import classes from "./note-editor.module.css";
 import { colourText, shownAddress, shownOnly } from "./note-format.ts";
+import { rehypeRecordKeys } from "./note-keys.ts";
+import { RecordKeyName } from "./record-key-name.tsx";
+import { goLink } from "./record-links.ts";
 
 type ShownElement = NonNullable<ExtraProps["node"]>;
 
@@ -61,9 +70,28 @@ function NoteCheckbox({
 }
 
 // A link in a note as it reads: to a Help page, it stays in Fathom, named by the page's title when
-// it has no text of its own; to a web address, it opens in a new tab, without telling the site
-// which page it came from.
-function NoteLink({ href, children }: { href: string; children: ReactNode }) {
+// it has no text of its own; to a record, where keys are looked up, it stays in Fathom too, shown as
+// the record when it has no text of its own; to a web address, it opens in a new tab, without
+// telling the site which page it came from.
+function NoteLink({
+  href,
+  namesKeys,
+  children,
+}: {
+  href: string;
+  namesKeys: boolean;
+  children: ReactNode;
+}) {
+  const record = namesKeys
+    ? fathomLinkKey(href, window.location.origin)
+    : undefined;
+  if (record !== undefined) {
+    return children === href ? (
+      <RecordKeyName record={record} />
+    ) : (
+      <PageLink {...goLink(record)}>{children}</PageLink>
+    );
+  }
   const help = helpLink(href);
   if (help !== undefined) {
     // A link that only repeats its address shows the page's title instead.
@@ -84,16 +112,19 @@ function NoteLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 // A note as it reads, from its Markdown, with checkboxes ticked by clicking them where the note may
-// change, and, on a Help page, its headings as anchors that links can lead to.
+// change, and, on a Help page, its headings as anchors that links can lead to, and its keys as they
+// were typed.
 export function NoteView({
   note,
   onToggle,
   anchors = false,
+  namesKeys = true,
 }: {
   note: string;
   // Ticks or unticks a checkbox, by its place among the note's checkboxes.
   onToggle?: (at: number) => void;
   anchors?: boolean;
+  namesKeys?: boolean | undefined;
 }) {
   const view = useRef<HTMLDivElement>(null);
   return (
@@ -106,6 +137,14 @@ export function NoteView({
           rehypeRaw,
           [rehypeSanitize, shownOnly],
           ...(anchors ? [rehypeSlug] : []),
+          ...(namesKeys
+            ? [
+                [rehypeRecordKeys, { origin: window.location.origin }] as [
+                  typeof rehypeRecordKeys,
+                  { origin: string },
+                ],
+              ]
+            : []),
         ]}
         components={{
           li: ({ node, className, children }) => (
@@ -134,10 +173,18 @@ export function NoteView({
             />
           ),
           a: ({ href = "", children }) => (
-            <NoteLink href={href}>{children}</NoteLink>
+            <NoteLink href={href} namesKeys={namesKeys}>
+              {children}
+            </NoteLink>
           ),
           span: ({ children, ...props }) => {
-            const colour = (props as { "data-colour"?: string })["data-colour"];
+            const marks = props as {
+              "data-colour"?: string;
+              "data-record-key"?: string;
+            };
+            const record = parseRecordKey(marks["data-record-key"] ?? "");
+            if (record !== undefined) return <RecordKeyName record={record} />;
+            const colour = marks["data-colour"];
             return (
               <span
                 style={

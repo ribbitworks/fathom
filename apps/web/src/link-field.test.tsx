@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a web link's cell and menu item, and the form that edits it, from the keyboard and the
+// Tests for a web link's cell, one holding a link to a record among them, and menu item, and the form that edits it, from the keyboard and the
 // mouse. Which addresses Fathom accepts is tested in the shared package's links.test.ts, and the
 // People table's web link columns in people-links.test.tsx.
 
@@ -8,8 +8,9 @@ import { addressProblem, type Link } from "@fathom/shared";
 import { MantineProvider, Menu } from "@mantine/core";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { LinkCell, LinkEditor, LinkMenuItem } from "./link-field.tsx";
+import { inFathom, linksDrawn, serverNames } from "./test-record-names.tsx";
 
 const web = "https://proposals.example.test/P-1";
 const proposal = { address: web, text: "P-1 proposal" };
@@ -45,6 +46,52 @@ describe("a link's cell", () => {
       "javascript:alert(1)",
     );
     expect(screen.queryByRole("link")).toBeNull();
+  });
+});
+
+describe("a link's cell holding a link to a record", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const address = `${window.location.origin}/go/feature/9`;
+  const cellInFathom = (link: Link, inTable?: boolean) =>
+    inFathom(
+      <div role="gridcell" tabIndex={-1}>
+        <LinkCell link={link} inTable={inTable} />
+      </div>,
+      '[role="gridcell"] *',
+    );
+
+  it("shows the key and the record's name, opening it in the same tab", async () => {
+    serverNames();
+    await cellInFathom({ address, text: "" });
+    const link = await screen.findByRole("link", {
+      name: "#FEATURE-9 Fictional Offline Sync",
+    });
+    expect(linksDrawn()).toEqual([
+      ["#FEATURE-9 Fictional Offline Sync", "/go/feature/9", null],
+    ]);
+    expect(link.tabIndex).toBe(-1);
+    fireEvent.click(link);
+    expect(document.activeElement).toBe(screen.getByRole("gridcell"));
+  });
+
+  it("is reached with Tab outside a table", async () => {
+    serverNames();
+    await cellInFathom({ address, text: "" }, false);
+    const link = await screen.findByRole("link", {
+      name: "#FEATURE-9 Fictional Offline Sync",
+    });
+    expect(link.hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("keeps the text given, opening the record in the same tab without asking its name", async () => {
+    const fetch = serverNames();
+    await cellInFathom({ address, text: "Sync work" });
+    expect(linksDrawn()).toEqual([["Sync work", "/go/feature/9", null]]);
+    expect(screen.getByRole("link").tabIndex).toBe(-1);
+    expect(fetch).not.toHaveBeenCalled();
   });
 });
 
