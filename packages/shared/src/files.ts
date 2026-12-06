@@ -264,12 +264,12 @@ const pastedImageTypes: ReadonlyMap<string, FileType> = new Map([
 ]);
 
 // The name a pasted file is kept with: an image under the name the browser gives one copied with
-// none, such as image.png for a screenshot, is named by the day it was pasted and its type's
-// ending, such as Screenshot 2026-12-03.png; any other keeps its own.
+// none, such as image.png for a screenshot, is named by when it was pasted and its type's
+// ending, such as Screenshot 2026-12-03 at 14.05.32.png; any other keeps its own.
 export function pastedFileName(
   name: string,
   mediaType: string,
-  day: string,
+  pasted: string,
 ): string {
   const type = pastedImageTypes.get(mediaType);
   if (type === undefined) return name;
@@ -279,7 +279,7 @@ export function pastedFileName(
   return (endings as readonly string[]).some(
     (ending) => name === `image.${ending}`,
   )
-    ? `Screenshot ${day}.${endings[0]}`
+    ? `Screenshot ${pasted}.${endings[0]}`
     : name;
 }
 

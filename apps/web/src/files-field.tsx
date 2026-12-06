@@ -25,7 +25,6 @@ import { PanelMoreMenu } from "./panel-menu.tsx";
 import { useRemovalQuestion } from "./removal-question.tsx";
 import { actionsFor } from "./row-controls.tsx";
 import { tipAttribute } from "./table-tips.tsx";
-import { today } from "./today.ts";
 import type { CellValue } from "./table-view.ts";
 
 // Where a record's files are kept: its kind as a download names it, its own ID, and whether a change
@@ -187,7 +186,7 @@ export function FilesField({
       align="flex-start"
       miw={0}
       onPaste={(event) => {
-        const pasted = pastedFiles(event.clipboardData, today());
+        const pasted = pastedFiles(event.clipboardData);
         if (onFiles === undefined || pasted.length === 0) return;
         event.preventDefault();
         // An upload under way saves the files as they were, so another waits for it.

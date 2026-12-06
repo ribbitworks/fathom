@@ -3,7 +3,7 @@
 // The shared table of records changed only in their dialogs, never in the table, with no drafts, as
 // Accounts' and Roles' are, with one record's details beside it.
 
-import { focusRecordCell } from "./grid-row.tsx";
+import { focusWhereOpened } from "./details-focus.ts";
 import { RecordGrid } from "./record-grid.tsx";
 import {
   type GridRecord,
@@ -42,9 +42,8 @@ export function LiveRecordGrid<Rec extends GridRecord>({
   timeline?: TableTimeline | undefined;
 }) {
   const shown = records.find(({ id }) => id === open);
-  // Closing a record's details puts focus back on its name.
   const close = (id: string) => {
-    focusRecordCell(id, table.nameColumn);
+    focusWhereOpened(id, table.nameColumn);
     onOpen(undefined);
   };
   return (

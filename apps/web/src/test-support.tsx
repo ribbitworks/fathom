@@ -732,9 +732,12 @@ export const screenshot = () =>
 // Today, as a test pins it, for what is named by the day, such as a pasted screenshot.
 export const pastedOn = "2026-12-03";
 
+// When a pasted screenshot is named as, by the computer's clock that pinToday pins.
+export const pastedWhen = `${pastedOn} at 14.05.32`;
+
 export const pinToday = () => {
   vi.useFakeTimers({
-    now: new Date(`${pastedOn}T12:00:00Z`),
+    now: new Date(2026, 11, 3, 14, 5, 32),
     toFake: ["Date"],
   });
 };

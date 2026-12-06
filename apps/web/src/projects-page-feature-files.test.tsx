@@ -221,6 +221,17 @@ describe("a feature's Files cell", () => {
     });
   });
 
+  it("puts focus back on the cell as the details it opened close", async () => {
+    const { cell } = await focusedCell();
+    await userEvent.keyboard("{F2}");
+    await userEvent.click(
+      await within(sidePanel()).findByRole("button", { name: /^Close / }),
+    );
+    await waitFor(() => {
+      expect(document.activeElement).toBe(cell);
+    });
+  });
+
   it("saves a pasted screenshot", async () => {
     pinToday();
     const { fetch, cell } = await focusedCell();

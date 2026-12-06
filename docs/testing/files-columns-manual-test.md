@@ -138,7 +138,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `22B9` Press Cmd+V on a Mac, or Ctrl+V on Windows.
-  - **Expected:** The cell reads `Screenshot` and today's date as year, month and day, such as `Screenshot 2026-12-03.png`, then `, site-survey.pdf`.
+  - **Expected:** The cell reads `Screenshot`, today's date as year, month and day, `at`, and the time of the paste as hours, minutes and seconds, such as `Screenshot 2026-12-03 at 14.05.32.png`, then `, site-survey.pdf`.
   - **Notes:**
 
 - [ ] `E078` Press Enter.

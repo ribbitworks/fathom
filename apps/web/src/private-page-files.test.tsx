@@ -140,4 +140,20 @@ describe("a private page's Files cell", () => {
       );
     });
   });
+
+  it("puts focus back on the cell as the details it opened close", async () => {
+    serverAnswers(pageAnswers(withFiles([survey])));
+    renderApp(`/mine/${pageId}`);
+    await screen.findByRole("grid");
+    const cell = recordCell(rowId, filesField) as HTMLElement;
+    act(() => {
+      cell.focus();
+    });
+    await userEvent.keyboard("{Enter}");
+    await screen.findByRole("region", { name: "Check offline conflicts" });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(recordCell(rowId, filesField));
+    });
+  });
 });

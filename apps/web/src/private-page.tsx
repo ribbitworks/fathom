@@ -17,7 +17,7 @@ import { useDiscardQuestion } from "./discard-question.tsx";
 import { ColumnModal, useColumnDialog } from "./column-editing.tsx";
 import { useEffortConversions } from "./effort.ts";
 import { focusSoon } from "./focus.ts";
-import { focusRecordCell } from "./grid-row.tsx";
+import { focusWhereOpened } from "./details-focus.ts";
 import { linkablePeople } from "./linkable-records.ts";
 import { listsQuery, liveLists } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
@@ -238,7 +238,7 @@ export function PrivatePageScreen({
   const closeRow = () => {
     leave(() => {
       onOpen(undefined);
-      focusRecordCell(String(open), table.nameColumn);
+      focusWhereOpened(String(open), table.nameColumn);
     });
   };
   const panel =
