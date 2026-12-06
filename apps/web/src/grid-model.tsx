@@ -3,6 +3,7 @@
 // The shared table's columns and records as the view and the Draft menu show them, and what the
 // user's role may do with each record.
 
+import { filesOpening } from "./files-opening.ts";
 import {
   type DecidedKind,
   type Field,
@@ -24,6 +25,7 @@ import {
   inViewUnits,
   keyColumn,
   shown,
+  takesFiles,
 } from "./grid-columns.tsx";
 import {
   changedIn,
@@ -524,12 +526,17 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     row.newRow
       ? (row.newRow.kind ?? defaultKind)
       : (table.kindOf?.(row.record) ?? defaultKind);
+  // Whether the user may add files to a record's Files cell from the table.
+  const changesFiles = (record: Rec, column: Column<Rec, Change>) =>
+    !locked(record) &&
+    takesFiles(column, table.kindOf?.(record) ?? defaultKind, record);
+  const opensFiles = filesOpening(table, changesFiles);
   return {
     fields,
     liveColumn,
-    allColumns,
+    allColumns: allColumns.map(opensFiles),
     known,
-    columns,
+    columns: columns.map(opensFiles),
     liveOnly,
     view,
     records,
@@ -560,6 +567,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
     decidesOwnDraft,
     ownItemsOf,
     locked,
+    changesFiles,
     defaultKind,
     rowKind,
   };

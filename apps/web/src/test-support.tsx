@@ -715,3 +715,26 @@ export const fictionalFile = (name: string): FileRef => ({
   type: "pdf",
   size: 1024,
 });
+
+// What a paste carries, as fireEvent.paste takes it: files, as a screenshot is, or else text.
+export const pasting = (carried: readonly File[] | string) => ({
+  clipboardData: {
+    files: typeof carried === "string" ? [] : carried,
+    getData: (type: string) =>
+      type === "text/plain" && typeof carried === "string" ? carried : "",
+  },
+});
+
+// A screenshot as the browser pastes it, under a name of its own.
+export const screenshot = () =>
+  new File(["png"], "image.png", { type: "image/png" });
+
+// Today, as a test pins it, for what is named by the day, such as a pasted screenshot.
+export const pastedOn = "2026-12-03";
+
+export const pinToday = () => {
+  vi.useFakeTimers({
+    now: new Date(`${pastedOn}T12:00:00Z`),
+    toFake: ["Date"],
+  });
+};

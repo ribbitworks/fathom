@@ -100,7 +100,7 @@ import { afterNote, leavingForms, useNoteEditing } from "./note-editing.tsx";
 import { NewPlanRecordPanel } from "./new-plan-record-panel.tsx";
 import { focusSoon } from "./focus.ts";
 import { addingTo, useAddFromPanel } from "./add-from-panel.tsx";
-import type { FormUnits } from "./record-editing.tsx";
+import { changeId, type FormUnits } from "./record-editing.tsx";
 import { releaseStreamsQuery } from "./releases.ts";
 import { useSavedViews } from "./saved-views.tsx";
 import { useSaving } from "./saving.ts";
@@ -221,7 +221,7 @@ export function ProjectsPage({
   const [deciding, setDeciding] = useState(false);
   // A milestone being added to a project, or changed, in the project's panel.
   const [milestoneDialog, setMilestoneDialog] = useState<
-    { project: Project; milestone?: Milestone } | undefined
+    { projectId: string; milestone?: Milestone; at?: string } | undefined
   >();
   const [dialogOpened, setDialogOpened] = useState(false);
   // Each tab, and Features, keeps saved views of its own.
@@ -383,7 +383,9 @@ export function ProjectsPage({
       onClose: closeOpen,
       menu: milestoneMenu((project, milestone) => {
         setMilestoneDialog(
-          milestone === undefined ? { project } : { project, milestone },
+          milestone === undefined
+            ? { projectId: project.id }
+            : { projectId: project.id, milestone },
         );
         setDialogOpened(true);
       }),
@@ -643,6 +645,14 @@ export function ProjectsPage({
               leave(() => {
                 onTab?.("projects", milestone.projectId);
               });
+            },
+            onFiles: (milestone, column) => {
+              setMilestoneDialog({
+                projectId: milestone.projectId,
+                milestone,
+                at: changeId(column, "new-record"),
+              });
+              setDialogOpened(true);
             },
           }),
           planShown.milestones,

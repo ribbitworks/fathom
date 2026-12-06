@@ -2,14 +2,7 @@
 
 // A Files value in a record's details or a form, and in a table's cell.
 
-import {
-  checkedUpload,
-  type FileRecordKind,
-  type FileRef,
-  fileLimits,
-  fileTypes,
-  tooManyFiles,
-} from "@fathom/shared";
+import { type FileRecordKind, type FileRef, fileTypes } from "@fathom/shared";
 import {
   Anchor,
   Button,
@@ -20,9 +13,10 @@ import {
   Text,
   Tooltip,
 } from "@mantine/core";
-import { useRef, useState } from "react";
-import { describeProblem, getFile, sendFile } from "./api.ts";
+import { useLayoutEffect, useRef, useState } from "react";
+import { describeProblem, getFile } from "./api.ts";
 import { saveBlob } from "./downloads.ts";
+import { addFiles, pastedFiles } from "./file-adding.ts";
 import { fileNamesIn, filesIn, filesValue } from "./file-values.ts";
 import { useCutTip } from "./cut-tip.ts";
 import { focusSoon } from "./focus.ts";
@@ -31,6 +25,7 @@ import { PanelMoreMenu } from "./panel-menu.tsx";
 import { useRemovalQuestion } from "./removal-question.tsx";
 import { actionsFor } from "./row-controls.tsx";
 import { tipAttribute } from "./table-tips.tsx";
+import { today } from "./today.ts";
 import type { CellValue } from "./table-view.ts";
 
 // Where a record's files are kept: its kind as a download names it, its own ID, and whether a change
@@ -51,43 +46,32 @@ const offeredEndings = Object.values(fileTypes)
   .flatMap(({ endings }) => endings.map((ending) => `.${ending}`))
   .join(",");
 
-// The first refusal of the files chosen, beside those already held, before any is sent.
-export function choiceRefusal(
-  called: string,
-  held: readonly FileRef[],
-  chosen: readonly Pick<File, "name" | "size">[],
-): string | undefined {
-  if (held.length + chosen.length > fileLimits.perCell) {
-    return tooManyFiles(called);
-  }
-  for (const file of chosen) {
-    const checked = checkedUpload(called, file.name, file.size);
-    if ("refusal" in checked) return checked.refusal;
-  }
-  return undefined;
-}
-
 // A cell's files, by name on one line, cut short where they don't fit, so its tip names every one,
 // one to a line.
 export function FilesCell({ value }: { value: CellValue }) {
   const names = fileNamesIn(value);
   return (
-    <span {...{ [tipAttribute]: names.join("\n") }}>{names.join(", ")}</span>
+    <span {...(names.length > 0 && { [tipAttribute]: names.join("\n") })}>
+      {names.join(", ")}
+    </span>
   );
 }
 
 // A file's name, cut short where it doesn't fit beside its ⋯, with all of it in a tip; a saved
 // file's downloads it.
 function FileName({
+  id,
   name,
   onOpen,
 }: {
+  id: string | undefined;
   name: string;
   onOpen: (() => void) | undefined;
 }) {
   const { words, shown, target } = useCutTip();
   const shared = {
     ref: words,
+    id,
     inherit: true,
     truncate: "end",
     miw: 0,
@@ -111,7 +95,7 @@ const menuId = (fieldId: string, file: FileRef) => `${fieldId}-${file.id}-menu`;
 type SaveFiles = (files: CellValue, how: "added" | "removed") => void;
 
 export interface FilesFieldProps {
-  // The field's own, which Add files takes, for focus to go to.
+  // The field's own, which Add files takes, or else the first file, for focus to go to.
   id: string;
   column: { key: string; label: string };
   value: CellValue;
@@ -133,43 +117,24 @@ export function FilesField({
   onRefused,
 }: FilesFieldProps) {
   const files = filesIn(value);
+  // The files as last drawn, which those sent are added to, since others may come while they are.
+  const latest = useRef(files);
+  useLayoutEffect(() => {
+    latest.current = files;
+  });
   const [adding, setAdding] = useState(false);
   const clearChooser = useRef<() => void>(null);
   const removal = useRemovalQuestion();
 
-  const add = async (save: SaveFiles, chosen: File[]) => {
+  const add = async (save: SaveFiles, given: File[]) => {
     // Choosing the same file again chooses it again.
     clearChooser.current?.();
-    const refused = choiceRefusal(column.label, files, chosen);
-    if (refused !== undefined) {
-      onRefused(refused);
-      return;
-    }
-    setAdding(true);
-    const added: FileRef[] = [];
-    let sending = "";
-    try {
-      for (const file of chosen) {
-        sending = file.name;
-        // One at a time, so the last chosen is uploaded last, and comes first, as the newest.
-        added.unshift(await sendFile(column.key, file));
-      }
-      save(filesValue([...added, ...files]), "added");
-    } catch (error) {
-      // None is saved unless all are sent.
-      const fallback =
-        chosen.length === 1
-          ? `${sending} couldn't be added. Try again.`
-          : `${sending} couldn't be sent, so no file was added. Try again.`;
-      const reason = describeProblem(error, fallback);
-      onRefused(
-        chosen.length === 1 || reason === fallback
-          ? reason
-          : `${reason}, so no file was added`,
-      );
-    } finally {
-      setAdding(false);
-    }
+    const added = await addFiles(column, files, given, () => {
+      setAdding(true);
+    });
+    setAdding(false);
+    if ("refusal" in added) onRefused(added.refusal);
+    else save(filesValue([...added.added, ...latest.current]), "added");
   };
 
   const download = async (saved: FilesHolder, file: FileRef) => {
@@ -217,11 +182,24 @@ export function FilesField({
   };
 
   return (
-    <Stack gap={4} align="flex-start" miw={0}>
+    <Stack
+      gap={4}
+      align="flex-start"
+      miw={0}
+      onPaste={(event) => {
+        const pasted = pastedFiles(event.clipboardData, today());
+        if (onFiles === undefined || pasted.length === 0) return;
+        event.preventDefault();
+        // An upload under way saves the files as they were, so another waits for it.
+        if (!adding) void add(onFiles, pasted);
+      }}
+    >
       {files.length === 0 && <Text c="dimmed">None</Text>}
-      {files.map((file) => (
+      {files.map((file, index) => (
         <Group key={file.id} gap={4} wrap="nowrap" maw="100%">
           <FileName
+            // With no Add files, the first file is where focus goes to the field.
+            id={onFiles === undefined && index === 0 ? id : undefined}
             name={file.name}
             onOpen={
               holder === undefined

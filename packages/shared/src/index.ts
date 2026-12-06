@@ -454,6 +454,7 @@ export {
   isFileRecordKind,
   notTakenType,
   type PageRecordKind,
+  pastedFileName,
   pageRecordKinds,
   pageRecordKindSchema,
   tooManyFiles,

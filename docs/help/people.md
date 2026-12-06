@@ -196,7 +196,9 @@ A **Files** column holds up to 10 files for each person, such as a signed offer 
 
 If any file chosen is refused, such as one over 10 MB, none is added, and the row says why.
 
-The cell names the person's files. Point at it to see each name on a line of its own. A file is added or removed only in the details, or in **New person**.
+The cell names the person's files. Point at it to see each name on a line of its own. A file is added or removed only in the details, or in **New person**. To open the details at the files, select the cell and press Enter or F2, or select the pencil at the cell's right.
+
+To add a screenshot, copy it, then select the person's cell in the column, or **Add files** in their details, and paste it with Cmd+V on a Mac or Ctrl+V elsewhere. A screenshot is added as a file named by the day, such as `Screenshot 2026-12-03.png`; an image copied from a file keeps its name. Each is checked as a file you choose is. If it's refused, the row says why.
 
 To download a file, select its name in the details, or choose **Download** from the **⋯** button beside it.
 
