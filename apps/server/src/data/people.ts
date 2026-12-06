@@ -37,7 +37,10 @@ import { hiddenReader } from "./listed-people.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import { readToday } from "./settings.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
-import { changedReporting, defaultFrom, readLines } from "./reporting.ts";
+import { changedReporting, defaultFrom, readLines, text } from "./reporting.ts";
+import { datedDays } from "./dated-changes.ts";
+import { currentDays } from "./dated-values.ts";
+import { readPlannedValues, withoutSameValues } from "./coming-values.ts";
 import { withoutSameLines } from "./planned-lines.ts";
 import {} from "./reporting-refusals.ts";
 import { type ColumnInfo, valueField } from "./values.ts";
@@ -53,8 +56,8 @@ import {
   checkedValues,
   checkedColumnValues,
   type PersonRow,
-  draftTiers,
 } from "./person-fields.ts";
+import { draftTiers } from "./person-tiers.ts";
 import { refuseChangingFilled } from "./hire-checks.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import { readManagers } from "./reporting.ts";
@@ -289,6 +292,17 @@ export async function draftPersonChange(
       change[field] === undefined ? [] : [[field, change[field]]],
     ),
   );
+  const days = datedDays(
+    actor,
+    change,
+    {
+      start: text(person.startDate),
+      end: text(person.endDate),
+      added: before === undefined,
+      current: await currentDays(transaction, id, today),
+    },
+    today,
+  );
   // Columns left with nothing chosen are left out.
   const marked = withMark(
     tidy({
@@ -306,16 +320,31 @@ export async function draftPersonChange(
         record: { kind: "person", id, live: before },
       })),
       ...changedReporting(person, change, today),
+      ...days,
     }),
     before,
   );
+  // A detail changed from today keeps no day from an earlier change.
+  const undated = new Set(
+    Object.entries(days).flatMap(([field, day]) =>
+      day === undefined ? [field] : [],
+    ),
+  );
+  const dated = Object.fromEntries(
+    Object.entries(marked).filter(([field]) => !undated.has(field)),
+  );
   const after =
     before === undefined
-      ? marked
-      : withoutSameLines(
-          marked,
+      ? dated
+      : withoutSameValues(
+          withoutSameLines(
+            dated,
+            before,
+            (await readLines(transaction, [id])).get(id) ?? [],
+            today,
+          ),
           before,
-          (await readLines(transaction, [id])).get(id) ?? [],
+          (await readPlannedValues(transaction, today, id)).get(id),
           today,
         );
   const made = await checkPersonChange({

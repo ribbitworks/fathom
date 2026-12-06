@@ -47,7 +47,8 @@ import {
 } from "./list-state.ts";
 import { refuseUnseenList, unseenDetails } from "./lists.ts";
 import { refuseLosingHidden } from "./linked-records.ts";
-import { requiredOf, withMark } from "./person-fields.ts";
+import { withMark } from "./person-fields.ts";
+import { requiredOf } from "./person-tiers.ts";
 import { readLive } from "./people-reads.ts";
 import { notMarked, readManagers, refuseLoop } from "./reporting.ts";
 import {

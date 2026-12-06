@@ -144,6 +144,10 @@ export const personDraftSchema = z.object({
     managerFrom: day.nullable().optional(),
     comingManagerId: z.string().nullable().optional(),
     comingFrom: day.nullable().optional(),
+    comingPositionId: z.string().nullable().optional(),
+    comingPositionFrom: day.nullable().optional(),
+    comingIsManager: z.boolean().nullable().optional(),
+    comingIsManagerFrom: day.nullable().optional(),
     teamName: z.string().nullable().optional(),
     isManager: z.boolean().optional(),
     stateId: z.string().optional(),
@@ -228,6 +232,12 @@ export const personSchema = z.object({
     .nullable()
     .optional(),
   comingFrom: day.optional(),
+  // On today, for users who see planned values, the first Position and Has reports planned for a
+  // later day, from that day.
+  comingPositionId: z.string().optional(),
+  comingPositionFrom: day.optional(),
+  comingIsManager: z.boolean().optional(),
+  comingIsManagerFrom: day.optional(),
   // The name of the manager's team, the team the person is on; null while it has none, when it is
   // shown by its manager's name.
   team: z.string().nullable().optional(),
@@ -337,6 +347,9 @@ export const personChangeSchema = z.object({
   preferredName: preferredNameSchema.optional(),
   employeeId: employeeId.optional(),
   positionId: z.uuid().optional(),
+  // The day a new Position or Has reports takes effect from, given only with it; today when not given.
+  positionFrom: day.optional(),
+  isManagerFrom: day.optional(),
   startDate: day.nullable().optional(),
   endDate: day.nullable().optional(),
   stateId: z.uuid().optional(),

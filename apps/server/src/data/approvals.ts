@@ -53,13 +53,8 @@ import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { unlinkRemovals } from "./linked-records.ts";
 import { readDecided, refuseBeyondRole } from "./draft-deciders.ts";
 import { currentOn, readLive } from "./people-reads.ts";
-import {
-  personChanges,
-  requiredOf,
-  recordSensitiveChanges,
-  seesPersonField,
-  draftTiers,
-} from "./person-fields.ts";
+import { personChanges, recordSensitiveChanges } from "./person-fields.ts";
+import { requiredOf, seesPersonField, draftTiers } from "./person-tiers.ts";
 import {
   approveColumnDrafts,
   asksForColumns,
@@ -117,7 +112,7 @@ import {
   publishedDraftsOf,
   readPrivateBefore,
 } from "./private-gone.ts";
-import { keepDatedDetails } from "./dated-values.ts";
+import { dropRepeatedPlans, keepDatedDetails } from "./dated-values.ts";
 import { keepTeamsUpToDate } from "./feature-team-scheduled.ts";
 import { keepOverApproved } from "./private-approved.ts";
 
@@ -205,6 +200,10 @@ function valuesSet(draft: Draft, person: Recorded): [string, unknown][] {
   });
 }
 
+// The day a drafted detail takes effect from, when the draft gives one.
+const datedDay = (value: unknown): string | undefined =>
+  typeof value === "string" ? value : undefined;
+
 const detailNames = new Set([
   "preferredName",
   "employeeId",
@@ -223,7 +222,11 @@ async function apply(
   { live, today }: { live: ReadonlyMap<string, Recorded>; today: string },
 ): Promise<void> {
   const added: PersonAdded[] = [];
-  const changed: DatedDetails[] = [];
+  // Each detail that changes over time, by the day it takes effect from.
+  const changed = new Map<string, DatedDetails[]>();
+  const keep = (day: string, details: DatedDetails) => {
+    changed.set(day, [...(changed.get(day) ?? []), details]);
+  };
   const removed: string[] = [];
   const replaced: { personId: string; fieldId: string }[] = [];
   const chosen: ReturnType<typeof valueRows> = [];
@@ -247,15 +250,22 @@ async function apply(
           .set({ preferredName, employeeId, startDate, endDate, stateId })
           .where(eq(people.id, id));
       }
-      // A detail kept as it is gives no new value, so its history shows no change.
+      // A detail kept as it is gives no new value, so its history shows no change, unless it's dated
+      // from another day, as setting the value in force the day before takes a plan back.
       const was = live.get(id);
       const positionId = String(person.positionId);
       const isManager = person.isManager === true;
-      changed.push({
-        personId: id,
-        ...(positionId === was?.positionId ? {} : { positionId }),
-        ...(isManager === (was?.isManager === true) ? {} : { isManager }),
-      });
+      const positionFrom = datedDay(person.positionFrom);
+      const isManagerFrom = datedDay(person.isManagerFrom);
+      if (positionFrom !== undefined || positionId !== was?.positionId) {
+        keep(positionFrom ?? today, { personId: id, positionId });
+      }
+      if (
+        isManagerFrom !== undefined ||
+        isManager !== (was?.isManager === true)
+      ) {
+        keep(isManagerFrom ?? today, { personId: id, isManager });
+      }
     }
     for (const [fieldId, value] of valuesSet(draft, person)) {
       replaced.push({ personId: id, fieldId });
@@ -269,7 +279,14 @@ async function apply(
   for (const chunk of inChunks(added)) {
     await insertPeople(transaction, chunk);
   }
-  await keepDatedDetails(transaction, changed, today);
+  for (const [day, details] of changed) {
+    await keepDatedDetails(transaction, details, day);
+  }
+  await dropRepeatedPlans(
+    transaction,
+    [...changed.values()].flat().map(({ personId }) => personId),
+    today,
+  );
   for (const chunk of inChunks(replaced)) {
     await transaction
       .delete(fieldValues)

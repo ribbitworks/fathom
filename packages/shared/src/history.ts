@@ -36,6 +36,10 @@ export const accessActionSchema = z.enum([
   // managers, or a person's planned managers. Recorded at most once a day for each user, as Personal
   // views are.
   "reorganizations-viewed",
+  // Someone saw planned values, such as a promotion: People or the Org chart on a later day, people's
+  // coming Position or Has reports, or a person's planned ones. Recorded at most once a day for each
+  // user, as Personal views are.
+  "planned-values-viewed",
   // Someone created a role, or changed a role's name, description, or what it grants, naming the
   // role and the permissions granted or withdrawn.
   "role-created",

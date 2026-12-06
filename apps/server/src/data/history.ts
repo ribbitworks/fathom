@@ -67,6 +67,7 @@ export type PrivateView =
   | "personal-viewed"
   | "hiring-plan-viewed"
   | "reorganizations-viewed"
+  | "planned-values-viewed"
   | "file-opened"
   | "discussion-read";
 

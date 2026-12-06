@@ -33,6 +33,9 @@ export const builtInColumnOrder: readonly string[] = [
 export const builtInFieldNames: ReadonlyMap<string, string> = new Map([
   ...builtInColumnNames,
   ["teamName", "Team name"],
+  // The day a dated detail's change takes effect from, as Reporting since is a line's.
+  ["positionFrom", "Position since"],
+  ["isManagerFrom", "Has reports since"],
 ]);
 
 // A value as the history shows it: text, such as a name or a date, yes or no, the names of several

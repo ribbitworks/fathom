@@ -29,7 +29,7 @@ import { fillerGone } from "./hire-draft-checks.ts";
 import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { peoplesMeaning } from "./list-rules.ts";
 import { fieldOfValue, readColumns, valueRows } from "./values.ts";
-import { unseenColumnFields } from "./person-fields.ts";
+import { unseenColumnFields } from "./person-tiers.ts";
 import { type Change, type Transaction } from "./changes.ts";
 import {
   type Draft,

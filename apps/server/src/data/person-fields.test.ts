@@ -6,7 +6,7 @@ import { valueField } from "@fathom/db";
 import { defaultClasses, type Permission } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import type { Actor } from "../access.ts";
-import { personTier, seesPersonField } from "./person-fields.ts";
+import { personTier, seesPersonField } from "./person-tiers.ts";
 import type { ColumnInfo, TableColumns } from "./values.ts";
 
 const actor = (permissions: Permission[]): Actor => ({

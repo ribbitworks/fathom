@@ -6,6 +6,7 @@
 import { type Database, fieldOfValue, type Reader } from "@fathom/db";
 import {
   changesLinesOn,
+  changesValuesOn,
   draftKey,
   unseenMark,
   seesBuiltInColumn,
@@ -50,21 +51,32 @@ import { readTeamsOfMembers } from "./feature-team-reads.ts";
 import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { draftedLineOn, readLines, shownReporting, text } from "./reporting.ts";
+import { datedFieldsOn } from "./dated-changes.ts";
+import {
+  comingValueFields,
+  comingValuesShown,
+  plannedValuesAsComing,
+  readPlannedValues,
+  withComingValues,
+} from "./coming-values.ts";
 import {
   plannedAsComing,
   withComingLine,
-  withoutPlans,
+  daysSeen,
+  withoutUnseenDays,
 } from "./planned-lines.ts";
 import { type ColumnInfo, valueField } from "./values.ts";
 import {
   personFields,
   personalDetailFields,
-  personTier,
   meaningOn,
-  seesPersonField,
-  unseenColumnFields,
   shownValuesOf,
 } from "./person-fields.ts";
+import {
+  personTier,
+  seesPersonField,
+  unseenColumnFields,
+} from "./person-tiers.ts";
 import { currentOn, readLive } from "./people-reads.ts";
 
 export interface PeopleRead {
@@ -79,6 +91,8 @@ export interface PeopleRead {
   hiringPlanViewed: boolean;
   // Whether what was read included planned reorganizations, which the access history records apart.
   reorganizationsViewed: boolean;
+  // Whether it included planned values, such as a coming Position, which it records apart too.
+  plannedValuesViewed: boolean;
 }
 
 const byName = new Intl.Collator("en", { sensitivity: "base" });
@@ -135,6 +149,7 @@ async function draftsOn(
   live: ReadonlyMap<string, Recorded>,
   { today, day }: { today: string; day: string },
 ): Promise<Map<string, Draft>> {
+  const planned = await readPlannedValues(reader, today);
   const changesLine = (draft: Draft) =>
     draft.action === "changed" &&
     ("managerId" in draft.fields || "managerFrom" in draft.fields);
@@ -145,9 +160,19 @@ async function draftsOn(
   return new Map(
     [...drafts].flatMap(([id, draft]): [string, Draft][] => {
       const before = live.get(id);
-      if (before === undefined || !changesLine(draft)) return [[id, draft]];
+      if (before === undefined) return [[id, draft]];
+      const dated = datedFieldsOn(draft.fields, {
+        day,
+        today,
+        planned: planned.get(id),
+      });
+      if (!changesLine(draft)) {
+        return draft.action !== "changed" || Object.keys(dated).length > 0
+          ? [[id, { ...draft, fields: dated }]]
+          : [];
+      }
       const rest = Object.fromEntries(
-        Object.entries(draft.fields).filter(
+        Object.entries(dated).filter(
           ([field]) => field !== "managerId" && field !== "managerFrom",
         ),
       );
@@ -172,19 +197,26 @@ async function draftsOn(
   );
 }
 
-// A line's manager and day are one change, and so are its coming manager and day today: a field the
-// stored draft doesn't name, worked out for the day shown, is credited to whoever changed the line.
-const lineKeys = ["managerId", "managerFrom", "comingManagerId", "comingFrom"];
+// A line's manager and day are one change, and so are its coming manager and day today, and the same
+// for Position and Has reports: a field the stored draft doesn't name, worked out for the day shown,
+// is credited to whoever changed the others.
+const changedTogether = [
+  ["managerId", "managerFrom", "comingManagerId", "comingFrom"],
+  ["positionId", "positionFrom", "comingPositionId", "comingPositionFrom"],
+  ["isManager", "isManagerFrom", "comingIsManager", "comingIsManagerFrom"],
+];
 
 function withLineEditors(maker: Maker | undefined): Maker | undefined {
   if (maker === undefined) return undefined;
   const editors = new Map(maker.fieldEditors);
-  const editor = lineKeys.find((field) => editors.has(field));
-  if (editor === undefined) return maker;
-  for (const field of lineKeys) {
-    // The editor is one of the fields held, just found.
-    if (!editors.has(field)) {
-      editors.set(field, editors.get(editor) as string | null);
+  for (const keys of changedTogether) {
+    const editor = keys.find((field) => editors.has(field));
+    if (editor === undefined) continue;
+    for (const field of keys) {
+      // The editor is one of the fields held, just found.
+      if (!editors.has(field)) {
+        editors.set(field, editors.get(editor) as string | null);
+      }
     }
   }
   return { ...maker, fieldEditors: editors };
@@ -220,6 +252,13 @@ async function withComingLines(
     ),
   };
 }
+
+const fieldOrder = [
+  ...personFields,
+  ...comingValueFields,
+  "comingManagerId",
+  "comingFrom",
+];
 
 // Each hiring state's meaning, and the first state offered for each meaning a person can have, so
 // a person shows their own state while it has the meaning their end date gives them, and otherwise
@@ -259,6 +298,8 @@ async function readPeopleIn(
   // Today shows each person's coming manager to those who see future reorganizations.
   const comingShown =
     on === undefined && seesField(access, "futureReorganizations");
+  // And each person's coming Position and Has reports to those who see planned values.
+  const valuesComing = on === undefined && seesField(access, "plannedValues");
   const columns = allColumns.filter((column) =>
     seesColumn(actor.permissions, column),
   );
@@ -276,27 +317,61 @@ async function readPeopleIn(
     "teamName",
     "isManager",
     ...(comingShown ? ["comingManagerId", "comingFrom"] : []),
+    ...(valuesComing
+      ? comingValueFields.filter(
+          (field) =>
+            !field.startsWith("comingPosition") ||
+            seesSensitivity(actor, allColumns.positionTier),
+        )
+      : []),
     ...personalDetailFields.filter((field) =>
       seesSensitivity(actor, tierOf(field)),
     ),
     ...columns.map(({ id }) => valueField(id)),
   ]);
-  const withDrafts = on === undefined || changesLinesOn(actor, on, today);
+  const withDrafts =
+    on === undefined ||
+    changesLinesOn(actor, on, today) ||
+    changesValuesOn(actor, on, today);
   const read = await readLive(database, allColumns, { asOf: day });
-  const draftsAll = withDrafts
+  const draftsReadAll = withDrafts
     ? await readPersonDrafts(database, undefined, actor.user.id)
     : new Map<string, Draft>();
+  const draftsAll = withoutUnseenDays(
+    draftsReadAll,
+    (id) => text(read.get(id)?.startDate),
+    today,
+    daysSeen(access),
+  );
+  const planned = valuesComing
+    ? await readPlannedValues(database, today)
+    : undefined;
+  const readComing = planned
+    ? new Map(
+        [...read].map(([id, person]) => [
+          id,
+          withComingValues(person, planned.get(id)),
+        ]),
+      )
+    : read;
+  const draftsComing = planned
+    ? new Map(
+        [...draftsAll].map(([id, draft]) => {
+          const person = read.get(id);
+          return [
+            id,
+            person === undefined
+              ? draft
+              : plannedValuesAsComing(draft, person, planned.get(id), today),
+          ];
+        }),
+      )
+    : draftsAll;
   const { live: liveRead, drafts: draftsRead } = comingShown
-    ? await withComingLines(database, read, draftsAll, today)
+    ? await withComingLines(database, readComing, draftsComing, today)
     : {
-        live: read,
-        drafts: seesField(access, "futureReorganizations")
-          ? draftsAll
-          : withoutPlans(
-              draftsAll,
-              (id) => text(read.get(id)?.startDate),
-              today,
-            ),
+        live: readComing,
+        drafts: draftsComing,
       };
   const records = await readRecordsShown(
     database,
@@ -370,6 +445,7 @@ async function readPeopleIn(
           ? { positionId: String(person.positionId) }
           : {}),
         isManager: person.isManager === true,
+        ...comingValuesShown(person, shownFields),
         ...(seesPersonal
           ? {
               startDate: (person.startDate as string | null) ?? null,
@@ -396,10 +472,11 @@ async function readPeopleIn(
     before: Recorded | undefined,
     draft: Draft,
   ): PersonDraft | undefined {
-    // In a fixed order, since drafts are stored without one: the details, then the columns.
+    // In a fixed order, since drafts are stored without one: the details, then the coming values as
+    // their columns come, then the columns.
     const rank = (field: string) => {
-      const at = personFields.indexOf(field as (typeof personFields)[number]);
-      return at === -1 ? personFields.length : at;
+      const at = fieldOrder.indexOf(field);
+      return at === -1 ? fieldOrder.length : at;
     };
     const held = draftFields(before, draft);
     const fields = held
@@ -542,5 +619,15 @@ async function readPeopleIn(
               typeof draft?.live.comingFrom === "string",
           )
         : on > today && seesField(access, "futureReorganizations"),
+    plannedValuesViewed:
+      on === undefined
+        ? shown.some(
+            ({ comingPositionFrom, comingIsManagerFrom, draft }) =>
+              comingPositionFrom !== undefined ||
+              comingIsManagerFrom !== undefined ||
+              typeof draft?.live.comingPositionFrom === "string" ||
+              typeof draft?.live.comingIsManagerFrom === "string",
+          )
+        : on > today && seesField(access, "plannedValues"),
   };
 }

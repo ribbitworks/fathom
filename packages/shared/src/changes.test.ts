@@ -41,6 +41,7 @@ describe("People's built-in columns", () => {
   it("are named as the history names them, beside the details People's table doesn't show", () => {
     expect(builtInFieldNames.get("isManager")).toBe("Has reports");
     expect(builtInFieldNames.get("teamName")).toBe("Team name");
+    expect(builtInFieldNames.get("positionFrom")).toBe("Position since");
     expect(builtInColumnNames.has("teamName")).toBe(false);
   });
 });

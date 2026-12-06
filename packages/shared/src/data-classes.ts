@@ -245,6 +245,24 @@ export const changesLinesOn = (
     plansLater: plansReorganizations(access),
   });
 
+// Whether a role plans a change of a dated detail, such as a promotion, for a later day: it changes
+// past values, and the planned values those plans are.
+export const plansValues = (access: ClassAccess): boolean =>
+  changesField(access, "pastValues") && changesField(access, "plannedValues");
+
+// Whether a role changes people's dated details, Position and Has reports, from a day other than
+// today: it changes people, and may date a change then.
+export const changesValuesOn = (
+  access: ClassAccess,
+  day: string,
+  today: string,
+): boolean =>
+  access.permissions.includes("people:edit") &&
+  mayDateLineChange(day, today, {
+    changesDates: changesField(access, "pastValues"),
+    plansLater: plansValues(access),
+  });
+
 // Whether a role sees the hiring plan, and changes it: the hiring plan is an area of its own, and
 // still kept in a class, so each needs both.
 export const seesHiringPlan = (access: ClassAccess): boolean =>

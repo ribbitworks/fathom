@@ -45,7 +45,9 @@ import {
   readTeams,
   text,
 } from "./reporting.ts";
-import { withoutPlans } from "./planned-lines.ts";
+import { daysSeen, withoutUnseenDays } from "./planned-lines.ts";
+import { datedFieldsOn } from "./dated-changes.ts";
+import { readPlannedValues } from "./coming-values.ts";
 import { type KeyNumbers, keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { readToday } from "./settings.ts";
 import { setColourOf } from "./colours.ts";
@@ -59,8 +61,10 @@ export interface OrgChartRead extends OrgChart {
   // Whether the chart showed anyone hires' drafts, part of the hiring plan, which the access history
   // records as a view of the hiring plan.
   includedHiringPlan: boolean;
-  // Whether the chart showed anyone planned reorganizations: the chart on a later day.
+  // Whether the chart showed anyone planned reorganizations, or planned values such as positions: the
+  // chart on a later day.
   includedReorganizations: boolean;
+  includedPlannedValues: boolean;
 }
 
 // A person as the chart draws them: their position by its label, and the manager and team name in
@@ -220,6 +224,7 @@ export async function readOrgChartOn(
     ...(await readOrgChart(database, actor, { day, departed })),
     includedPersonal: true,
     includedReorganizations: later && seesField(actor, "futureReorganizations"),
+    includedPlannedValues: later && seesField(actor, "plannedValues"),
   };
 }
 
@@ -263,12 +268,31 @@ export async function readOrgChart(
     keys,
   } = await database.transaction(
     async (transaction) => {
-      const draftsAll = !approvedOnly
+      const draftsRead = !approvedOnly
         ? await readPersonDrafts(transaction, undefined, actor.user.id)
         : new Map<string, Draft>();
-      const drafts = seesField(actor, "futureReorganizations")
-        ? draftsAll
-        : withoutPlans(draftsAll, await startsOf(transaction), today);
+      const planned = await readPlannedValues(transaction, today);
+      // A Position or Has reports drafted from a day counts from it on the chart, as in People.
+      const drafts = new Map(
+        [
+          ...withoutUnseenDays(
+            draftsRead,
+            await startsOf(transaction),
+            today,
+            daysSeen(actor),
+          ),
+        ].flatMap(([id, draft]): [string, Draft][] => {
+          if (draft.action !== "changed") return [[id, draft]];
+          const fields = datedFieldsOn(draft.fields, {
+            day: day ?? today,
+            today,
+            planned: planned.get(id),
+          });
+          return Object.keys(fields).length === 0
+            ? []
+            : [[id, { ...draft, fields }]];
+        }),
+      );
       const hires = withHires
         ? await readLiveHires(transaction)
         : new Map<string, Recorded>();
@@ -473,6 +497,7 @@ export async function readOrgChart(
                 personalDetailFields.some((field) => field in draft.fields)),
           ))),
     includedReorganizations: false,
+    includedPlannedValues: false,
     includedHiringPlan:
       hireDraftsShown ||
       draftedChart.some(

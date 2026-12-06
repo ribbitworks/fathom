@@ -136,8 +136,9 @@ export const mayDateChange = (
   today: string,
 ): boolean => changesDates || day >= today;
 
-// Whether reporting lines may be changed from a day other than today: an earlier one for those who
-// may date a change then, and a later one, a planned reorganization, for those who may plan them.
+// Whether reporting lines, or another detail that changes over time, may be changed from a day other
+// than today: an earlier one for those who may date a change then, and a later one, a plan, for
+// those who may plan them.
 export const mayDateLineChange = (
   day: string,
   today: string,
