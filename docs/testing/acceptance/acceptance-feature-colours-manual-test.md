@@ -45,7 +45,7 @@ Run the test cases in order, in about 20 minutes, straight after [People Over Ti
 
 ### COLOUR-01: The Tide Team Gets a Colour
 
-**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as TIME-05 in [People Over Time](acceptance-people-over-time-manual-test.md); the first test case.
+**Account:** Engineering Director, `odile.brandt@fathom.test`, the same as TIME-06 in [People Over Time](acceptance-people-over-time-manual-test.md); the first test case.
 
 **Preconditions:** [People Over Time](acceptance-people-over-time-manual-test.md) run just before.
 
