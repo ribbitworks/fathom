@@ -11,7 +11,7 @@ last_updated: "2026-12-05"
 
 ## Scope
 
-Verifies reading the **People** page on another date: the date row above its table, who is listed on an earlier and a later date, planned hires on later dates, a person's details beside the table on that date, changing a manager from an earlier date in the table, a role that sees no other dates, a person's timeline: its preview, its panel, a day chosen from it, closing it, and a leaver's timeline on a day they aren't employed; and a change of manager planned for a later date: drafted, shown in grey on today, approved, read on its date, seen only by roles that see future reorganizations, and taken back; and a manager's timeline listing their reports joining and leaving.
+Verifies reading the **People** page on another date: the date row above its table, who is listed on an earlier and a later date, planned hires on later dates, a person's details beside the table on that date, changing a manager from an earlier date in the table, a role that sees no other dates, a person's timeline: its preview, its panel, a day chosen from it, closing it, and a leaver's details and timeline on a day after they left; and a change of manager planned for a later date: drafted, shown in grey on today, approved, read on its date, seen only by roles that see future reorganizations, and taken back; and a manager's timeline listing their reports joining and leaving.
 
 ## Test Environment
 
@@ -133,7 +133,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - Her details stay open, without the panel shrinking and growing back.
     - The red **Left** box is gone from her details.
-    - Her **End** under **Details** reads the same date as on today.
+    - Her **End** under **Details** reads her end date.
   - **Notes:**
 
 - [ ] `9EFB` Select **Today** in the date row.
@@ -143,7 +143,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `84CB` In the date row, select the right arrow once.
   - **Expected:**
     - The table shows no row for her.
-    - Her details read "Viktoria Holmberg isn't employed on" and the first day of next month, such as "Dec 1, 2026."
+    - Her details stay open, with the red **Left** box.
+    - Her **End** under **Details** reads her end date, before the day shown.
   - **Notes:**
 
 - [ ] `0C0B` Select the **×** at the top right of the details.
@@ -265,14 +266,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `D63A` In the date row, select the right arrow twice.
   - **Expected:**
     - The **Date** box shows the first day of next month.
-    - The details read "Viktoria Holmberg isn't employed on" the first day of next month.
-    - They end with a **Timeline** section, its latest day reading **End**, then **Show timeline**.
+    - Her details stay open, with the red **Left** box.
     - The timeline stays open beside them, its latest day still reading **End**.
   - **Notes:**
 
 - [ ] `B7D5` Select the timeline's **×**.
   - **Expected:**
-    - The timeline closes; the line saying Viktoria Holmberg isn't employed stays.
+    - The timeline closes; her details stay open.
     - The cursor is on **Show timeline** at the end of the details.
   - **Notes:**
 

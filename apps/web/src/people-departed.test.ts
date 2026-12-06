@@ -4,7 +4,7 @@
 
 import type { Person } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { departedIds } from "./people-departed.ts";
+import { departedIds, departedOn } from "./people-departed.ts";
 import { person } from "./test-people-grid.tsx";
 
 const day = "2026-06-01";
@@ -41,5 +41,24 @@ describe("departedIds", () => {
     ["Live only", "live", ["gone", "staying"]],
   ] as const)("goes by the end dates %s shows", (_, show, ids) => {
     expect([...departedIds(people, show, day)]).toEqual(ids);
+  });
+});
+
+describe("departedOn", () => {
+  const todays = [
+    person("gone", { endDate: "2026-05-31" }),
+    person("ending", { endDate: "2026-06-01" }),
+    person("starting", { startDate: "2026-07-01" }),
+  ];
+
+  it.each([
+    ["left by the day", "GONE", day, "gone"],
+    ["ending on the day itself", "ending", day, undefined],
+    ["not yet started", "starting", day, undefined],
+    ["left only after a later day", "ending", "2026-06-02", "ending"],
+    ["nobody with the ID", "unknown", day, undefined],
+    ["no day given", "gone", undefined, undefined],
+  ] as const)("finds someone %s, or nobody", (_, id, on, found) => {
+    expect(departedOn(todays, id, on)?.id).toBe(found);
   });
 });
