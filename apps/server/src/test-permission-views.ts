@@ -70,7 +70,7 @@ export const viewAndPageRoutes: Route[] = [
     method: "PATCH",
     pattern: "/api/account-settings",
     needs: signedIn,
-    body: () => ({ foldedSections: [] }),
+    body: () => ({ folds: {} }),
   },
   // Only a role that makes private pages lists or makes them. A page, which a random ID never
   // names, is not found for everyone, so the page's own tests check who reads and changes one.

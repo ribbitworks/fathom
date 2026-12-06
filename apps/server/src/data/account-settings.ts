@@ -8,51 +8,54 @@ import {
   type AccountSettings,
   type AccountSettingsChange,
   defaultAccountSettings,
-  inSidebarOrder,
   knownAccountSettings,
+  withSettingsChange,
 } from "@fathom/shared";
-import { eq, sql } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 
-export async function readAccountSettings(
+// The settings kept for the account, read under a lock when changing them.
+async function keptSettings(
   reader: Reader,
   actor: Actor,
+  locking: boolean,
 ): Promise<AccountSettings> {
-  const [row] = await reader
+  const reading = reader
     .select({
       foldedSections: accountSettings.foldedSections,
       lastPages: accountSettings.lastPages,
     })
     .from(accountSettings)
     .where(eq(accountSettings.userId, actor.user.id));
+  const [row] = await (locking ? reading.for("update") : reading);
   return row === undefined ? defaultAccountSettings : knownAccountSettings(row);
 }
 
+export const readAccountSettings = (reader: Reader, actor: Actor) =>
+  keptSettings(reader, actor, false);
+
+// The change is applied to the settings as kept, one change at a time, so changes from several
+// browsers each keep what the others changed.
 export async function changeAccountSettings(
   database: Database,
   actor: Actor,
   change: AccountSettingsChange,
 ): Promise<AccountSettings> {
-  const foldedSections =
-    change.foldedSections === undefined
-      ? {}
-      : { foldedSections: inSidebarOrder(change.foldedSections) };
-  const lastPages = change.lastPages;
-  if (change.foldedSections !== undefined || lastPages !== undefined) {
-    await database
+  if (change.folds === undefined && change.lastPages === undefined)
+    return readAccountSettings(database, actor);
+  return database.transaction(async (transaction) => {
+    await transaction
       .insert(accountSettings)
-      .values({ userId: actor.user.id, ...foldedSections, lastPages })
-      .onConflictDoUpdate({
-        target: accountSettings.userId,
-        set: {
-          ...foldedSections,
-          ...(lastPages === undefined
-            ? {}
-            : {
-                lastPages: sql`${accountSettings.lastPages} || ${JSON.stringify(lastPages)}::jsonb`,
-              }),
-        },
-      });
-  }
-  return readAccountSettings(database, actor);
+      .values({ userId: actor.user.id })
+      .onConflictDoNothing();
+    const changed = withSettingsChange(
+      await keptSettings(transaction, actor, true),
+      change,
+    );
+    await transaction
+      .update(accountSettings)
+      .set(changed)
+      .where(eq(accountSettings.userId, actor.user.id));
+    return changed;
+  });
 }

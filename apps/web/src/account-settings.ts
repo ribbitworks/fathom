@@ -7,6 +7,7 @@ import {
   type AccountSettings,
   type AccountSettingsChange,
   accountSettingsSchema,
+  withSettingsChange,
   defaultAccountSettings,
   type SidebarSection,
 } from "@fathom/shared";
@@ -44,9 +45,9 @@ interface Sent {
 // The sidebar's folds: whether a section is folded and the last page opened in it, folding or
 // opening a section, and keeping the page opened, each shown at once and kept with the account.
 // Until the folds are read, a heading doesn't fold but says so, so a change never drops folds not
-// yet known. Changes go one at a time, each sending only what it changes, so a page opened in one
-// browser never undoes a fold made in another. Once none is left to send, a refused change goes
-// back to the settings the server last kept, then reads them again.
+// yet known. Changes go one at a time, each sending only the section it folds or opens, or its last
+// page, so a change in one browser never undoes another's. Once none is left to send, a refused
+// change goes back to the settings the server last kept, then reads them again.
 export function useFolds(): {
   read: boolean;
   folded: (section: SidebarSection) => boolean;
@@ -99,29 +100,21 @@ export function useFolds(): {
         void client.invalidateQueries(accountSettingsQuery);
         return;
       }
-      const foldedSections = now.foldedSections.includes(section)
-        ? now.foldedSections.filter((one) => one !== section)
-        : [...now.foldedSections, section];
-      send(
-        now,
-        { ...now, foldedSections },
-        {
-          change: { foldedSections },
-          refused: "Fathom could not keep the sidebar's folds.",
-        },
-      );
+      const change = {
+        folds: { [section]: !now.foldedSections.includes(section) },
+      };
+      send(now, withSettingsChange(now, change), {
+        change,
+        refused: "Fathom could not keep the sidebar's folds.",
+      });
     },
     keepLast: (section, page) => {
       const now = client.getQueryData(accountSettingsQuery.queryKey);
       // The section is one of the sidebar's own keys here too.
       // eslint-disable-next-line security/detect-object-injection
       if (now === undefined || now.lastPages[section] === page) return;
-      const lastPages = { [section]: page };
-      send(
-        now,
-        { ...now, lastPages: { ...now.lastPages, ...lastPages } },
-        { change: { lastPages } },
-      );
+      const change = { lastPages: { [section]: page } };
+      send(now, withSettingsChange(now, change), { change });
     },
   };
 }

@@ -41,7 +41,7 @@ describe("an account's own settings", () => {
 
       // When one folds two sections
       const response = await changed(cookie, {
-        foldedSections: ["help", "mine"],
+        folds: { help: true, mine: true },
       });
 
       // Then they are kept for it, in the sidebar's order, and not for the other
@@ -68,19 +68,36 @@ describe("an account's own settings", () => {
     });
   });
 
-  it("replaces the folds and adds the last pages sent, keeping the rest", async () => {
+  it("folds and opens the sections sent and adds the last pages sent, keeping the rest", async () => {
     const { cookie } = await test.signedIn("administrator");
-    await changed(cookie, { foldedSections: ["plan", "people"] });
+    await changed(cookie, { folds: { plan: true, people: true } });
     await changed(cookie, { lastPages: { plan: "/projects", help: "/help" } });
 
-    await changed(cookie, { foldedSections: ["history"] });
+    await changed(cookie, { folds: { history: true, plan: false } });
     await changed(cookie, { lastPages: { plan: "/features" } });
     const response = await changed(cookie, {});
 
     expect(response.json()).toEqual({
-      foldedSections: ["history"],
+      foldedSections: ["people", "history"],
       lastPages: { plan: "/features", help: "/help" },
     });
+  });
+
+  it("keeps the folds each browser makes, whatever the other last read", async () => {
+    // Given two browsers signed in as one account, both having read no folds
+    const { cookie } = await test.signedIn("administrator");
+
+    // When each folds a section at the same moment
+    await Promise.all([
+      changed(cookie, { folds: { help: true } }),
+      changed(cookie, { folds: { administration: true } }),
+    ]);
+
+    // Then both stay folded
+    expect((await settingsOf(cookie)).foldedSections).toEqual([
+      "administration",
+      "help",
+    ]);
   });
 
   it("keeps a last page sent before any fold", async () => {
@@ -97,7 +114,7 @@ describe("an account's own settings", () => {
   it("refuses a section the sidebar doesn't have", async () => {
     const { cookie } = await test.signedIn("administrator");
 
-    const response = await changed(cookie, { foldedSections: ["reports"] });
+    const response = await changed(cookie, { folds: { reports: true } });
 
     expect(response.statusCode).toBe(400);
     expect(await settingsOf(cookie)).toEqual(defaultAccountSettings);
@@ -107,7 +124,7 @@ describe("an account's own settings", () => {
     const { cookie } = await test.signedIn("administrator");
     const before = await test.connection.$count(changeSets);
 
-    await changed(cookie, { foldedSections: ["help"] });
+    await changed(cookie, { folds: { help: true } });
 
     expect(await test.connection.$count(changeSets)).toBe(before);
   });
@@ -116,9 +133,7 @@ describe("an account's own settings", () => {
     ["read", "GET"],
     ["changed", "PATCH"],
   ] as const)("can't be %s signed out", async (_, method) => {
-    const response = await test.request("", method, path, {
-      foldedSections: [],
-    });
+    const response = await test.request("", method, path, { folds: {} });
 
     expect(response.statusCode).toBe(401);
   });

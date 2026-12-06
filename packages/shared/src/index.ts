@@ -35,6 +35,7 @@ export {
   defaultAccountSettings,
   inSidebarOrder,
   knownAccountSettings,
+  withSettingsChange,
   type SidebarSection,
   sidebarSectionSchema,
   sidebarSections,
