@@ -42,9 +42,12 @@
   margin-bottom: 0;
 }
 
-.sectionButton:hover {
-  background: var(--fathom-sidebar-active);
-  color: var(--fathom-sidebar-strong);
+/* A touch screen keeps :hover after a tap, which would leave a folded heading lit. */
+@media (hover: hover) {
+  .sectionButton:hover {
+    background: var(--fathom-sidebar-active);
+    color: var(--fathom-sidebar-strong);
+  }
 }
 
 .sectionButton:focus-visible {
