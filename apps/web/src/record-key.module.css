@@ -5,7 +5,8 @@
 
 .key,
 .shown,
-.after {
+.after,
+.whole {
   font-family: var(--mantine-font-family-monospace);
   font-size: var(--mantine-font-size-sm);
   color: var(--mantine-color-dimmed);
@@ -22,6 +23,10 @@
 .key:focus-visible {
   border-color: var(--mantine-color-default-border);
   color: var(--mantine-color-text);
+}
+
+.whole {
+  white-space: nowrap;
 }
 
 .unseen {

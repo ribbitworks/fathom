@@ -35,12 +35,12 @@ describe("keys in a note", () => {
     serverNames();
     await viewInFathom(["Ships with #FEATURE-9."]);
     const link = await screen.findByRole("link", {
-      name: "#FEATURE-9 Fictional Offline Sync",
+      name: "Fictional Offline Sync",
     });
     expect(link.getAttribute("href")).toBe("/go/feature/9");
     expect(link.getAttribute("target")).toBeNull();
     expect(link.closest("p")?.textContent).toBe(
-      "Ships with #FEATURE-9 Fictional Offline Sync.",
+      "Ships with #FEATURE-9\u00a0Fictional Offline Sync.",
     );
   });
 
@@ -73,7 +73,7 @@ describe("keys in a note", () => {
       "Also #FEATURE-9, and #PAGE-4X9T",
     ]);
     await screen.findByRole("link", {
-      name: "#PAGE-4X9T Fictional reading list",
+      name: knownRecord,
     });
     expect(fetch.mock.calls.map(([url, init]) => [url, init?.body])).toEqual([
       [
@@ -118,11 +118,11 @@ describe("links to records in a note", () => {
     await viewInFathom([`Open ${origin}/go/feature/9 first`]);
     expect(
       await screen.findByRole("link", {
-        name: "#FEATURE-9 Fictional Offline Sync",
+        name: "Fictional Offline Sync",
       }),
     ).toBeDefined();
     expect(links()).toEqual([
-      ["#FEATURE-9 Fictional Offline Sync", "/go/feature/9", null],
+      ["Fictional Offline Sync", "/go/feature/9", null],
     ]);
   });
 

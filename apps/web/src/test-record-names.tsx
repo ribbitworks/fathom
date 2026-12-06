@@ -80,9 +80,9 @@ export const keysSent = (fetch: ReturnType<typeof serverNames>) =>
   );
 
 // A key whose record the reader is shown, drawn beside what is tested so a test can wait for its
-// request before checking what else was asked; and that record as drawn once named.
+// request before checking what else was asked; and the link to that record once named.
 export const knownKey = "#PAGE-4X9T";
-export const knownRecord = "#PAGE-4X9T Fictional reading list";
+export const knownRecord = "Fictional reading list";
 
 // Each link drawn: its words, its address and the tab it opens in.
 export const linksDrawn = () =>
