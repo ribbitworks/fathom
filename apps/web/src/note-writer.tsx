@@ -197,8 +197,6 @@ function LinkControl({ id, editor }: { id: string; editor: Editor }) {
   );
 }
 
-// How a place writes: what it is called, whether its toolbar offers headings and colour, whether it
-// shows the note as it reads, and whether it starts a few lines high and grows as it is typed in.
 export interface WritingSetup {
   name: "Note" | "Message";
   headingsAndColour: boolean;
@@ -220,7 +218,11 @@ export const messageWriting: WritingSetup = {
   grows: true,
 };
 
-export type View = "note" | "editor" | "markdown";
+// How many lines the Markdown shows at first: a note's as many as its editor, a message's about four.
+const noteRows = 10;
+const messageRows = 4;
+
+type View = "note" | "editor" | "markdown";
 
 const allViews: { value: View; label: string }[] = [
   { value: "note", label: "Note" },
@@ -229,7 +231,8 @@ const allViews: { value: View; label: string }[] = [
 ];
 
 // The keys a place may answer: Cmd or Ctrl+Enter to save or post, which the editor would otherwise
-// take as a line break, and Esc with nothing typed to close.
+// take as a line break, and Esc with nothing typed to close. Esc with words typed is let through, so
+// the place keeps its own Esc off while writing, as the note panel does.
 export interface WritingKeys {
   onSubmit?: (() => void) | undefined;
   onEmptyEscape?: (() => void) | undefined;
@@ -295,7 +298,12 @@ export function useNoteWriter({
   };
   // Caught before the editor hears them, so Cmd or Ctrl+Enter makes no line break.
   const keys = (event: KeyboardEvent) => {
-    if (composingWord(event)) return;
+    // The link form is drawn elsewhere on the page, though its keys reach here, and answers its own.
+    if (
+      composingWord(event) ||
+      !event.currentTarget.contains(event.target as Node)
+    )
+      return;
     const answer =
       event.key === "Enter" && (event.metaKey || event.ctrlKey)
         ? onSubmit
@@ -341,7 +349,7 @@ export function useNoteWriter({
         {/* @mantine/tiptap's types load Tiptap's CommonJS declarations of the same editor. */}
         <RichTextEditor
           editor={editor as never}
-          className={setup.grows ? classes.grows : classes.editor}
+          className={setup.grows ? classes.growingEditor : classes.editor}
         >
           {/* Stays in sight as a long note scrolls under it. */}
           <RichTextEditor.Toolbar sticky stickyOffset={0}>
@@ -382,10 +390,10 @@ export function useNoteWriter({
         <Textarea
           aria-label="Markdown"
           autosize
-          minRows={setup.grows ? 4 : 10}
+          minRows={setup.grows ? messageRows : noteRows}
           classNames={{
             input: setup.grows
-              ? [classes.markdown, classes.growing].join(" ")
+              ? [classes.markdown, classes.growingMarkdown].join(" ")
               : classes.markdown,
           }}
           value={markdown}
@@ -401,7 +409,6 @@ export function useNoteWriter({
     current,
     clear,
     changed,
-    // Reading the note as it was, not changing it.
     reading: view === "note" && cleanNote(markdown) === original,
   };
 }
