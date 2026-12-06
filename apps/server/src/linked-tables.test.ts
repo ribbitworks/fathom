@@ -261,7 +261,7 @@ describe("a Record column linking to planned hires", () => {
     const id = await linkingPerson(column, []);
     await ok(await linking(id, column, recordOf("planned_hires")));
     const [hire] = await test.connection
-      .select({ requisition: plannedHires.requisition })
+      .select({ name: plannedHires.name })
       .from(plannedHires)
       .where(eq(plannedHires.id, recordOf("planned_hires")));
     const history = await ok<ChangeHistory>(
@@ -272,7 +272,7 @@ describe("a Record column linking to planned hires", () => {
       .flatMap((record) => record.fields)
       .filter((changed) => changed.column === column.name)
       .flatMap(({ newValue }) => (Array.isArray(newValue) ? newValue : []));
-    expect(named).toEqual([expect.stringContaining(String(hire?.requisition))]);
+    expect(named).toEqual([hire?.name]);
   });
 
   it("is shown only to a role that sees the hiring plan's class, as the organization classes it", async () => {
