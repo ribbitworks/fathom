@@ -13,8 +13,6 @@ import {
 import {
   changesLinesOn,
   hireCalled,
-  knownColour,
-  leftBy,
   type OrgChart,
   type OrgChartDraft,
   type OrgChartPerson,
@@ -36,8 +34,18 @@ import { readPersonDrafts } from "./drafts.ts";
 import { showsFillsAbovePersonal } from "./feature-team-sight.ts";
 import { expectedMonth, undatedMark, hireIdOf } from "./hire-fields.ts";
 import { readHireDrafts, readLiveHires } from "./hire-reads.ts";
-import { hiddenFrom } from "./listed-people.ts";
-import { currentOn, notStarted } from "./people-reads.ts";
+import {
+  type ChartRecord,
+  chartOf,
+  type Dates,
+  hireCard,
+  type HireRecord,
+  managerOnChart,
+  type ManagerShown,
+  type PersonRecord,
+  type Reader,
+} from "./org-chart-drawing.ts";
+import { notStarted } from "./people-reads.ts";
 import { personalDetailFields } from "./person-fields.ts";
 import {
   changesLine,
@@ -50,7 +58,7 @@ import {
 import { daysSeen, withoutUnseenDays } from "./planned-lines.ts";
 import { datedFieldsOn, withTodaysDetails } from "./dated-changes.ts";
 import { readPlannedValues } from "./coming-values.ts";
-import { type KeyNumbers, keyNumberOf, readKeyNumbers } from "./record-keys.ts";
+import { readKeyNumbers } from "./record-keys.ts";
 import { readToday } from "./settings.ts";
 import { setColourOf } from "./colours.ts";
 import { builtInTier, choiceLabels } from "./values.ts";
@@ -67,167 +75,6 @@ export interface OrgChartRead extends OrgChart {
   // chart on a later day.
   includedReorganizations: boolean;
   includedPlannedValues: boolean;
-}
-
-// A person as the chart draws them: their position by its label, and the manager and team name in
-// force today.
-interface PersonRecord {
-  kind: "person";
-  preferredName: string;
-  employeeId: string;
-  positionId: string;
-  position: string | null;
-  startDate: string | null;
-  endDate: string | null;
-  managerId: string | null;
-  teamName: string | null;
-}
-
-// A planned hire's placeholder as the chart draws it: named as its People row is, with its ID when
-// that stands for a name of its own, its position by its label, its manager, and the month it is
-// expected.
-interface HireRecord {
-  kind: "planned-hire";
-  preferredName: string;
-  shownId?: string;
-  positionId: string;
-  position: string;
-  managerId: string | null;
-  expected: string;
-  undated?: true;
-}
-
-type ChartRecord = PersonRecord | HireRecord;
-
-// What a reader of the chart may see.
-interface Reader {
-  seesPersonal: boolean;
-  // Whether the reader sees start and end dates, and so everyone People lists to them.
-  seesDates: boolean;
-  seesPositions: boolean;
-  seesFeatureTeams: boolean;
-  today: string;
-  // The key numbers of people and planned hires, by identifier.
-  keys: KeyNumbers;
-  // Whether Show departed is on, drawing everyone who has left too.
-  departed: boolean;
-}
-
-// A planned hire's placeholder card, its position only for a reader who sees the Positions list.
-function hireCard(
-  id: string,
-  record: HireRecord,
-  { seesPositions, keys }: Pick<Reader, "seesPositions" | "keys">,
-): OrgChartPerson {
-  return {
-    id,
-    keyNumber: keyNumberOf(keys, id),
-    preferredName: record.preferredName,
-    employeeId: null,
-    position: seesPositions ? record.position : null,
-    teamName: null,
-    teamColour: null,
-    managerId: record.managerId,
-    planned: {
-      expected: record.expected,
-      ...(record.undated === undefined ? {} : { undated: true }),
-      ...(record.shownId === undefined ? {} : { shownId: record.shownId }),
-    },
-  };
-}
-
-// The chart the records give: everyone current today, with each manager they still report to, up
-// the chain, even one whose end date has passed, for readers People lists them to, marked as having
-// left only for readers who see end dates. A report whose manager isn't drawn is drawn at the top. With Show departed on, those readers get everyone else who has left too, marked; and
-// the ids of those Show departed adds, for its count.
-function chartOf(
-  records: ReadonlyMap<string, ChartRecord>,
-  colours: ReadonlyMap<string, string | null>,
-  { seesPersonal, seesDates, seesPositions, today, keys, departed }: Reader,
-): { people: OrgChartPerson[]; departedIds: string[] } {
-  // Every person on the chart is among the records.
-  const recordOf = (id: string) => records.get(id) as ChartRecord;
-  const hidden = (id: string): boolean => {
-    const record = recordOf(id);
-    return (
-      record.kind === "person" &&
-      hiddenFrom(
-        seesDates,
-        { startDate: record.startDate, endDate: record.endDate },
-        "people",
-        today,
-      )
-    );
-  };
-  const left = (record: ChartRecord): boolean =>
-    seesPersonal && record.kind === "person" && leftBy(record, today);
-  const current = (record: ChartRecord): boolean => {
-    switch (record.kind) {
-      case "person":
-        return currentOn(
-          { startDate: record.startDate, endDate: record.endDate },
-          today,
-        );
-      // A placeholder is drawn for as long as it is one.
-      case "planned-hire":
-        return true;
-    }
-  };
-  const drawnFrom = (first: (record: ChartRecord) => boolean) => {
-    const shown = new Set<string>();
-    for (const [start, record] of records) {
-      if (!first(record)) continue;
-      // Up the chain until someone already shown, so a loop, which the rules never let in, ends.
-      let id: string | null = start;
-      while (id !== null && !shown.has(id) && records.has(id) && !hidden(id)) {
-        shown.add(id);
-        id = recordOf(id).managerId;
-      }
-    }
-    return shown;
-  };
-  const drawn = drawnFrom(current);
-  const departedIds = [...records].flatMap(([id, record]) =>
-    left(record) && !drawn.has(id) ? [id] : [],
-  );
-  const shown = departed
-    ? drawnFrom((record) => current(record) || left(record))
-    : drawn;
-  const card = (id: string, record: ChartRecord): OrgChartPerson => {
-    switch (record.kind) {
-      case "person":
-        return personCard(id, record);
-      case "planned-hire":
-        return hireCard(id, record, { seesPositions, keys });
-    }
-  };
-  const personCard = (id: string, record: PersonRecord): OrgChartPerson => {
-    const gone = leftBy(record, today);
-    return {
-      id,
-      keyNumber: keyNumberOf(keys, id),
-      preferredName: record.preferredName,
-      // People hides someone who has left from those who do not see end dates, so their card
-      // names no one there.
-      employeeId: seesPersonal || !gone ? record.employeeId : null,
-      position: seesPositions ? record.position : null,
-      teamName: record.teamName,
-      // A team whose name is removed loses its colour.
-      teamColour:
-        record.teamName === null ? null : knownColour(colours.get(id)),
-      managerId:
-        record.managerId !== null &&
-        records.has(record.managerId) &&
-        hidden(record.managerId)
-          ? null
-          : record.managerId,
-      ...(seesPersonal && gone ? { left: true } : {}),
-    };
-  };
-  return {
-    people: [...shown].map((id) => card(id, recordOf(id))),
-    departedIds,
-  };
 }
 
 // The chart on a chosen day, for readers who see every class of data other dates need, and future
@@ -390,28 +237,41 @@ export async function readOrgChart(
       },
     ]),
   );
+  // The dates of everyone live, and of those only drafted to be added, such as a new person a fill
+  // drafts, so a hire is drawn under them, or gives way to them, only once they start.
+  const datesOf = new Map([
+    ...[...drafts].flatMap(([id, draft]): [string, Dates][] =>
+      draft.action === "created"
+        ? [
+            [
+              id,
+              {
+                startDate: text(draft.fields.startDate),
+                endDate: text(draft.fields.endDate),
+              },
+            ],
+          ]
+        : [],
+    ),
+    ...rows.map(({ id, startDate, endDate }): [string, Dates] => [
+      id,
+      { startDate, endDate },
+    ]),
+  ]);
+  const managerShown = managerOnChart(datesOf, {
+    today: shownDay,
+    seesDates: seesEmployment(actor),
+  });
   const reader: Reader = {
     seesPersonal,
-    seesDates: seesEmployment(actor),
     seesPositions:
       positionTier === "general" || seesSensitivity(actor, positionTier),
     seesFeatureTeams: holdsAnyPermission(actor, ["feature-teams:view"]),
     today: shownDay,
     keys,
     departed,
+    managerShown,
   };
-  // Start dates of everyone live, and of those only drafted to be added, such as a new person a
-  // fill drafts, so a hire is drawn under them, or gives way to them, only once they start.
-  const startOf = new Map([
-    ...[...drafts].flatMap(([id, draft]): [string, string | null][] =>
-      draft.action === "created" ? [[id, text(draft.fields.startDate)]] : [],
-    ),
-    ...rows.map(({ id, startDate }): [string, string | null] => [
-      id,
-      startDate,
-    ]),
-  ]);
-  const managerShown = managerOnChart(startOf, shownDay);
   const managerOn: ManagerOn = (id, fields) => {
     const on = draftedLineOn(lines.get(id) ?? [], fields, {
       today,
@@ -421,7 +281,7 @@ export async function readOrgChart(
       ? undefined
       : { managerId: on.inForce?.managerId ?? null, from: on.drafted.fromDate };
   };
-  const placeholder = placeholderOf(startOf, managerShown, labelOf, reader);
+  const placeholder = placeholderOf(datesOf, labelOf, reader);
   const placedHires = placedOf(hires, placeholder);
   const liveHires = drawnIn(placedHires, "chart");
   const draftedHires = drawnIn(
@@ -533,20 +393,6 @@ export async function readOrgChart(
 
 // The manager the chart draws a planned hire under: the one it names, unless a person who has not
 // started, since the chart draws today, so the hire is at the top until they do.
-type ManagerShown = (managerId: string | null) => string | null;
-
-function managerOnChart(
-  startOf: ReadonlyMap<string, string | null>,
-  today: string,
-): ManagerShown {
-  return (managerId) =>
-    managerId !== null &&
-    startOf.has(managerId) &&
-    notStarted({ startDate: startOf.get(managerId) }, today)
-      ? null
-      : managerId;
-}
-
 // Where a planned hire's card is drawn: on the chart, as a placeholder; on its feature teams alone,
 // for a reader of feature teams who sees the person filling it in its place, since the hire stays on
 // its teams until they start; or nowhere, once they have, or for a reader who sees neither.
@@ -577,15 +423,15 @@ type Placeholder = (hire: Recorded) => {
 };
 
 function placeholderOf(
-  startOf: ReadonlyMap<string, string | null>,
-  managerShown: ManagerShown,
+  datesOf: ReadonlyMap<string, Dates>,
   labelOf: ReadonlyMap<string, string>,
   reader: Reader,
 ): Placeholder {
-  const { seesPositions, today } = reader;
+  const { seesPositions, today, managerShown } = reader;
   return (hire) => {
     const filledBy = text(hire.filledBy);
-    const fillerStart = filledBy === null ? null : startOf.get(filledBy);
+    const fillerStart =
+      filledBy === null ? null : datesOf.get(filledBy)?.startDate;
     const positionId = String(hire.positionId);
     // Every hire's position is read with the chart.
     const position = labelOf.get(positionId) as string;

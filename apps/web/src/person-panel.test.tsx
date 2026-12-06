@@ -8,7 +8,9 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { positions, renderApp, serverAnswers } from "./test-support.tsx";
+import { pageHeadingId } from "./page-header.tsx";
 import {
+  editAnswers,
   setUpEachTest,
   viewer,
   person,
@@ -807,5 +809,40 @@ describe("a person's feature teams", () => {
       row("Reporting team").textContent,
       within(row("Team name")).getByText("Fictional crew"),
     ]).toEqual([expect.stringContaining("Fictional team"), expect.anything()]);
+  });
+});
+
+describe("closing the details of someone the day doesn't list", () => {
+  // Sasha's details open on a day that lists only those given.
+  const openOn = async (listed: object[]) => {
+    editAnswers({
+      "GET /api/feature-teams": () => Response.json({ teams: [] }),
+      "GET /api/people?on=2019-06-03": peopleAnswer(listed),
+    });
+    renderApp("/people?open=E2&day=2019-06-03");
+    expect(
+      await screen.findByText(
+        /Sasha Fictional isn't employed on Jun 3, 2019\./u,
+      ),
+    ).toBeDefined();
+    await userEvent.click(
+      screen.getByRole("button", { name: "Close details" }),
+    );
+  };
+
+  it("puts focus on the table's active cell when the day lists others", async () => {
+    await openOn([robin, uma]);
+
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute("role")).toBe("gridcell");
+    });
+  });
+
+  it("puts focus on the page's heading when the day lists nobody", async () => {
+    await openOn([]);
+
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe(pageHeadingId);
+    });
   });
 });

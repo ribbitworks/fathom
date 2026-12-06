@@ -153,6 +153,23 @@ describe("planned hires on the chart", () => {
     expect((await drafted()).get(placed)?.managerId).toBeNull();
   });
 
+  it("draws a hire under a manager who has left only for readers People lists the manager to", async () => {
+    const manager = await person();
+    const id = await hire({ managerId: manager });
+    await changed(manager, { endDate: "2026-06-01" });
+    await approved([manager]);
+
+    const executive = await test.signedIn("executive");
+    const forExecutive = await chart(executive.cookie);
+    expect(forExecutive.get(id)?.managerId).toBe(manager);
+    expect(forExecutive.get(manager)?.left).toBe(true);
+
+    const reader = await test.signedIn(generalReader);
+    const forReader = await chart(reader.cookie);
+    expect(forReader.get(id)?.managerId).toBeNull();
+    expect(forReader.has(manager)).toBe(false);
+  });
+
   it("keeps a new person a fill drafts off the chart as drafts make it until they start, for readers who do not see them", async () => {
     // Given a planned manager, approved to hire, with a hire reporting to it
     const [open] = await test.connection
