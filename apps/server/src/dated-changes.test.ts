@@ -4,7 +4,7 @@
 // PostgreSQL server: planned for a later day, taken back, dated from an earlier day, and refused.
 
 import { accessHistory, datedValues } from "@fathom/db";
-import type { Person } from "@fathom/shared";
+import { type Person, startingRoles } from "@fathom/shared";
 import { and, eq, isNotNull } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -146,6 +146,23 @@ describe("a coming Position and Has reports on today", () => {
     });
   });
 
+  it("credits taking back an approved plan to who took it back", async () => {
+    // Given a Position plan approved for a later day
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+    await approved(id);
+
+    // When the Position before it is chosen again on its day
+    await change(id, { positionId: testPosition, positionFrom: later });
+
+    // Then the draft names who made it, for the coming Position it changes
+    const draft = (await on(undefined, id))?.draft;
+    expect(draft?.madeAs).toBe(startingRoles["workforce-administrator"].name);
+    expect(draft?.madeAt).toEqual(expect.any(String));
+    expect(draft?.changedBy?.comingPositionId).toBe(draft?.madeBy);
+    expect(draft?.editors).toEqual([draft?.madeBy]);
+  });
+
   it("shows a plan after the coming one as its own value, so its draft stays", async () => {
     const id = await person();
     await change(id, { positionId: otherTestPosition, positionFrom: later });
@@ -193,6 +210,42 @@ describe("a change of Position from another day", () => {
     expect((await on(later, id))?.positionId).toBe(otherTestPosition);
   });
 
+  it("shows taking back an approved plan as a draft on its day", async () => {
+    // Given a Position plan approved for a later day
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+    await approved(id);
+
+    // When the Position before it is chosen again on its day
+    await change(id, { positionId: testPosition, positionFrom: later });
+
+    // Then People on that day shows the Position chosen, drafted over the plan's
+    const shown = await on(later, id);
+    expect(shown?.positionId).toBe(testPosition);
+    expect(shown?.draft?.live.positionId).toBe(otherTestPosition);
+    expect(shown?.draft?.madeAs).toBe(
+      startingRoles["workforce-administrator"].name,
+    );
+    // And the Org chart on that day draws the Position chosen as the draft's
+    const chart = await test.request(
+      cookie,
+      "GET",
+      `/api/org-chart?on=${later}`,
+    );
+    expect(chart.statusCode, chart.body).toBe(200);
+    const card = chart
+      .json<{
+        people: {
+          id: string;
+          position: string;
+          draft?: { position?: string };
+        }[];
+      }>()
+      .people.find((one) => one.id === id);
+    expect(card?.position).toBe("Fictional Lead");
+    expect(card?.draft?.position).toBe("Fictional Engineer");
+  });
+
   it("is taken back by choosing the Position before it on its day", async () => {
     const id = await person();
     await change(id, { positionId: otherTestPosition, positionFrom: later });
@@ -217,6 +270,18 @@ describe("a change of Position from another day", () => {
     await change(id, { positionId: testPosition, positionFrom: later });
 
     expect((await on(undefined, id))?.draft).toBeUndefined();
+  });
+
+  it("drafts nothing when the Position in force is chosen from an earlier day", async () => {
+    // Given someone whose Position has been in force since they started
+    const id = await person();
+
+    // When it is chosen again from an earlier day
+    await change(id, { positionId: testPosition, positionFrom: earlier });
+
+    // Then no draft is left, today or after that day
+    expect((await on(undefined, id))?.draft).toBeUndefined();
+    expect((await on(later, id))?.draft).toBeUndefined();
   });
 
   it("is dated from an earlier day", async () => {

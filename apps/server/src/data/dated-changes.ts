@@ -1,17 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The days a change to a person gives the details that change over time, Position and Has reports,
-// checked as a change of manager's day is. Part of the data access layer.
+// checked as a change of manager's day is, and a person's draft as it stands on another day. Part of
+// the data access layer.
 
 import { changesValuesOn, type ClassAccess } from "@fathom/shared";
 import { BadRequestError } from "../errors.ts";
-import type { Recorded } from "./draft-records.ts";
+import type { Transaction } from "./changes.ts";
+import type { Draft, Recorded } from "./draft-records.ts";
+import { todaysDetails } from "./dated-values.ts";
 
 // Each detail that changes over time, with the field its day is kept in.
 export const datedDayFields = [
   ["positionId", "positionFrom"],
   ["isManager", "isManagerFrom"],
 ] as const;
+
+// Taking back a plan changes only its day, which is still a change of its detail.
+export const detailOfField = (field: string): string =>
+  datedDayFields.find(([, dayField]) => dayField === field)?.[0] ?? field;
 
 // The days a change gives its dated details, to keep in the draft: a detail changed with no day, or
 // with today, takes effect today and keeps none, so a day kept from an earlier change goes. A day comes
@@ -116,5 +123,51 @@ export function datedFieldsOn(
   );
   return Object.fromEntries(
     Object.entries(fields).filter(([field]) => !notInForce.has(field)),
+  );
+}
+
+// The dated details a changed draft gives a day for but holds no value of, since it keeps only what
+// differs from today, as a plan taken back by choosing today's value again does.
+const detailsHeldAsToday = (draft: Draft): string[] =>
+  draft.action === "changed"
+    ? datedDayFields.flatMap(([field, dayField]) =>
+        dayField in draft.fields && !(field in draft.fields) ? [field] : [],
+      )
+    : [];
+
+// A draft on another day, holding today's value of each dated detail it gives only a day for, which
+// differs from the value on that day.
+export function withDetailsHeld(draft: Draft, today: Recorded): Draft {
+  const held = detailsHeldAsToday(draft);
+  if (held.length === 0) return draft;
+  return {
+    ...draft,
+    fields: {
+      // The fields are the dated details' own.
+      // eslint-disable-next-line security/detect-object-injection
+      ...Object.fromEntries(held.map((field) => [field, today[field]])),
+      ...draft.fields,
+    },
+  };
+}
+
+// People's drafts on another day, each with today's value of a dated detail it gives only a day for.
+export async function withTodaysDetails(
+  reader: Pick<Transaction, "select">,
+  drafts: ReadonlyMap<string, Draft>,
+  today: string,
+): Promise<Map<string, Draft>> {
+  const todays = await todaysDetails(
+    reader,
+    [...drafts].flatMap(([id, draft]) =>
+      detailsHeldAsToday(draft).length > 0 ? [id] : [],
+    ),
+    today,
+  );
+  return new Map(
+    [...drafts].map(([id, draft]): [string, Draft] => [
+      id,
+      withDetailsHeld(draft, todays.get(id) ?? {}),
+    ]),
   );
 }

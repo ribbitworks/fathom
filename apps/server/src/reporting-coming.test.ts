@@ -5,7 +5,7 @@
 // reorganizations, and the views of planned reorganizations the access history records.
 
 import { accessHistory } from "@fathom/db";
-import type { Person } from "@fathom/shared";
+import { type Person, startingRoles } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -101,6 +101,23 @@ describe("a person's coming manager on today", () => {
       comingManagerId: second,
       comingFrom: later,
     });
+  });
+
+  it("credits taking back an approved plan to who took it back", async () => {
+    // Given a plan approved to move to another manager on a later day
+    const { first, second, id } = await report();
+    await change(id, { managerId: second, managerFrom: later });
+    await approved(id);
+
+    // When today's manager is chosen again on its day
+    await change(id, { managerId: first, managerFrom: later });
+
+    // Then the draft names who made it, for the coming manager it changes
+    const draft = (await today()).get(id)?.draft;
+    expect(draft?.madeAs).toBe(startingRoles["workforce-administrator"].name);
+    expect(draft?.madeAt).toEqual(expect.any(String));
+    expect(draft?.changedBy?.comingManagerId).toBe(draft?.madeBy);
+    expect(draft?.editors).toEqual([draft?.madeBy]);
   });
 
   it("shows a plan after the coming one as its own line, so its draft stays", async () => {

@@ -167,9 +167,10 @@ export const comingValuesShown = (
     }),
   );
 
-// A drafted change of a dated detail put back as it is live today when it plans the value already in
+// A drafted change of a dated detail put back as it is live today when it gives the value already in
 // force the day before, with no row on its day to take back, so choosing that value again on a plan's
-// day withdraws the drafted plan rather than leaving a change that does nothing.
+// day withdraws the drafted plan rather than leaving a change that does nothing. An earlier day is
+// within the value in force today, so choosing that value from it changes nothing either.
 export function withoutSameValues(
   after: Recorded,
   live: Recorded,
@@ -179,7 +180,7 @@ export function withoutSameValues(
   let shown = after;
   for (const detail of dated) {
     const day = shown[detail.dayField];
-    if (typeof day !== "string" || day <= today) continue;
+    if (typeof day !== "string" || day === today) continue;
     const rows = planned?.get(detail.builtIn) ?? [];
     if (rows.some(({ fromDate }) => fromDate === day)) continue;
     const before =
