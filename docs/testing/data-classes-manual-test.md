@@ -102,7 +102,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `B6E3` Choose **Kind** in **Group by**.
   - **Expected:**
     - The button reads **Group by: Kind**
-    - Headings split the table, from top to bottom: **Built-in details** with 8, **Columns** with 6, and **Lists** with 15
+    - Headings split the table, from top to bottom: **Built-in details** with 9, **Columns** with 6, and **Lists** with 15
   - **Notes:**
 
 - [ ] `4C8D` Choose **Clear grouping** in **Group by: Kind**.
