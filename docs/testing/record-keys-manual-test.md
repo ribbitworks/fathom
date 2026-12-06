@@ -348,16 +348,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** **Projects** page open from the left-hand menu, on the **Customers** tab.
 
 - [ ] `85EE` Select the details button over 'Bluefin Harbour Authority''s **Name** cell.
-  - **Expected:** The details open beside the table, titled **Bluefin Harbour Authority**.
-  - **Notes:**
-
-- [ ] `B8F7` Select **Show more** under its **Notes**.
-  - **Expected:** A panel titled **Notes for Bluefin Harbour Authority** opens under the details.
-  - **Notes:**
-
-- [ ] `439E` Scroll to the note's last line.
   - **Expected:**
-    - The line reads "Offline sync for the yard is", a key, **Offline Sync**, ", planned for", a key, then **Harbor 3**.
+    - The details open beside the table, titled **Bluefin Harbour Authority**.
+    - The second line of its **Notes** reads "Offline sync for the yard is", a key, **Offline Sync**, ", planned for", a key, then **Harbor 3**.
     - Each key, starting **#FEATURE-** or **#RELEASE-**, is in grey and not underlined.
     - **Offline Sync** and **Harbor 3** are underlined links.
     - Each key is on the same line as the name after it.
@@ -369,16 +362,16 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - 'Offline Sync''s details are beside the table.
   - **Notes:**
 
-- [ ] `E21C` Select the **Projects** page in the left-hand menu, then the **Customers** tab.
-  - **Expected:** The **Customers** tab is chosen.
+- [ ] `F5A7` Press the browser's Back button.
+  - **Expected:**
+    - The **Projects** page shows, on the **Customers** tab.
+    - 'Bluefin Harbour Authority''s details are open beside the table.
   - **Notes:**
 
 - [ ] `0240` Select the details button over 'Cedar Valley Clinics''s **Name** cell.
-  - **Expected:** The details open beside the table, titled **Cedar Valley Clinics**.
-  - **Notes:**
-
-- [ ] `3C71` Select **Show more** under its **Notes**.
-  - **Expected:** The note's last line reads "Their rollout waits on", a key in grey starting **#HIRE-**, then **Backend engineer 1** as an underlined link.
+  - **Expected:**
+    - The details open beside the table, titled **Cedar Valley Clinics**.
+    - The last line of its **Notes** reads "Their rollout waits on", a key in grey starting **#HIRE-**, then **Backend engineer 1** as an underlined link.
   - **Notes:**
 
 - [ ] `410A` Select **Backend engineer 1**.
