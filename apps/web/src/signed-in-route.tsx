@@ -24,12 +24,16 @@ import {
 } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
+import {
+  accountSettingsQuery,
+  readAccountSettings,
+} from "./account-settings.ts";
 import { FirstPasswordChange } from "./change-password.tsx";
 import { Layout } from "./layout.tsx";
 import {
   lastViewAddress,
-  lastViewsAhead,
   lastViewsQuery,
+  readLastViews,
   menuChoiceSchema,
   opensLastView,
   type Shown,
@@ -41,6 +45,7 @@ import {
   TableNoteContext,
 } from "./note-address.ts";
 import { PageNotFound } from "./problems.tsx";
+import { readAhead } from "./read-ahead.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import { sessionQuery } from "./session.ts";
 import { viewOfAddress, type ViewSearch } from "./table-view.ts";
@@ -177,9 +182,18 @@ export const signedInRoute = createRoute({
   // The notes open beside any page, which every page keeps in its address.
   validateSearch: noteSearch,
   beforeLoad: async ({ context, location }) => {
-    // Read before the first page shows, so it opens on its last view at once; without them, every
-    // page opens on its default.
-    const lastViewsRead = lastViewsAhead(context.queryClient);
+    // Read before the first page shows, so it opens on its last view at once, and the sidebar with
+    // its folds; without them, every page opens on its default and every section open.
+    const lastViewsRead = readAhead(
+      context.queryClient,
+      lastViewsQuery,
+      readLastViews,
+    );
+    const settingsRead = readAhead(
+      context.queryClient,
+      accountSettingsQuery,
+      readAccountSettings,
+    );
     const session = await sessionFor(context.queryClient, location.pathname);
     if (session === null) {
       // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's way to redirect
@@ -192,7 +206,7 @@ export const signedInRoute = createRoute({
     // Every page works out today in Fathom's time zone, as the session has it now.
     setTimeZone(session.settings.timeZone);
     setWorkingDays(session.settings.workingDays);
-    await lastViewsRead();
+    await Promise.all([lastViewsRead(), settingsRead()]);
     return {
       user: session.user,
       role: session.role,
