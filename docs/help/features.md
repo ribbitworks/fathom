@@ -117,7 +117,7 @@ See [People](people.md#write-a-note) for more.
 You can add your own columns to Features if your role edits features and sees people, as the Product Manager's does.
 
 1. Select **New column**, at the right of the page's heading.
-1. Type the column's **Name**.
+1. Type the column's **Name**. No two columns on a table share a name, built-in columns such as **Name** and **Key** included.
 1. Choose its **Type**: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Choice from a list**, **Record**, **Web link**, **Note**, **Files**, **Calculated date** or **Calculated duration**. A **Text** column holds plain text, a **Date** column a day, a **Duration** column a length, such as 2 wk, an **Effort** column an amount of work, such as 2.5 PD, and a **Checkbox** column a tick box, for each feature. See [People](people.md#type-text) for typing text, [People](people.md#type-a-date) for typing a day, [People](people.md#type-a-length) for typing a length, [People](people.md#type-an-amount-of-work) for typing an amount of work, [People](people.md#tick-a-box) for ticking a box, [People](people.md#add-files) for adding files, and [People](people.md#work-out-a-date-or-length) for the calculated types, which work out each feature's value from its other columns.
 1. If you chose **Duration**, choose its **Unit**: a number typed alone is taken in it while the column shows lengths as typed.
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees features sees these columns.

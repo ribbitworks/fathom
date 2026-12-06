@@ -49,6 +49,13 @@ describe("the columns typed in", () => {
     ]);
   });
 
+  it("can't be called Key, after the column of row keys", () => {
+    expect(columnProblems([typed("Title"), typed(" key")])).toEqual([
+      {},
+      { name: "Another column has that name" },
+    ]);
+  });
+
   it("ask for the first column and each named one after it, a choice with its list and the rest General", () => {
     expect(
       columnRequests([

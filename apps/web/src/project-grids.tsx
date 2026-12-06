@@ -25,6 +25,7 @@ import {
   type Proposal,
   proposalColumnKeys,
   type ProposalRequest,
+  shownColumnNames,
 } from "@fathom/shared";
 import { Menu } from "@mantine/core";
 import type { AddedColumns } from "./added-columns.ts";
@@ -201,9 +202,9 @@ export function customerTable(
 
 // The columns of a project's dates, which follow from its milestones.
 export const projectDateColumns: readonly [keyof Project["dates"], string][] = [
-  ["first", "First milestone"],
-  ["last", "Last milestone"],
-  ["nextDelivery", "Next delivery"],
+  ["first", shownColumnNames.first],
+  ["last", shownColumnNames.last],
+  ["nextDelivery", shownColumnNames.nextDelivery],
 ];
 
 export const dayOrEmpty = (day: string | null) => day ?? "";

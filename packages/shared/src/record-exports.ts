@@ -348,3 +348,11 @@ export {
   mostAddedColumns,
   tooManyAddedColumns,
 } from "./column-policies.ts";
+export {
+  builtInHeadingTaken,
+  builtInHeadings,
+  keyColumnName,
+  releaseColumnNames,
+  scheduleColumnNames,
+  shownColumnNames,
+} from "./column-headings.ts";

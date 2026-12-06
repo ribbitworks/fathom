@@ -280,7 +280,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 
 ### Tables and Columns
 
-- **Field definition:** A custom field on a built-in or custom table, with a name, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Record field also names the table it links to.
+- **Field definition:** A custom field on a built-in or custom table, with a name unique on its table ignoring letter case, built-in columns' headings included, [field type](#field-types), class, and whether it must be filled in or be unique. A Person or Record field also names the table it links to.
   - **Built:** columns are built on People, planned hires, Features, Activities, Proposals, Projects, Customers, Milestones, Releases and Schedules, with the field types below. Unique columns and Person fields are not built yet.
   - **At most 100 a table:** as `mostAddedColumns` in `packages/shared/src/column-policies.ts` sets, counting the live columns and the drafts adding one: those published, rejected ones included, and the editor's own unpublished ones. A column drafted to be removed counts until its removal is approved. Drafting, publishing or undoing the discard of a column past it is refused, and so is approving drafts that together would pass it.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.
@@ -376,7 +376,7 @@ erDiagram
 ```
 
 - **Private page:** A page under its maker's Mine, with its maker, a name unique among their pages ignoring letter case, its place in their order, and its first column.
-  - **Its columns:** [field definitions](#tables-and-columns) on the private table, each naming its page, with every field type's settings and class. A column's name is unique within its page, ignoring letter case, and it has no record key.
+  - **Its columns:** [field definitions](#tables-and-columns) on the private table, each naming its page, with every field type's settings and class. A column's name is unique within its page, ignoring letter case, is never Key, the name of the rows' key column, and it has no record key.
   - **First column:** always first and always required, since its value names each row.
   - **Removing:** removes its columns, rows and values with it.
 - **Private row:** A row of a page, with its place in the order rows were added. Its values are custom values it owns, as a person owns theirs; it has no name of its own.

@@ -199,6 +199,24 @@ describe("the columns on Features", () => {
     expect(response.statusCode).toBe(400);
   });
 
+  it("refuses a built-in column's name for a column added or renamed, case ignored", async () => {
+    const { listId } = await addList();
+    const added = await addColumn({ name: "name", listId });
+    expect([added.statusCode, added.json()]).toEqual([
+      409,
+      { error: "There is already a column with that name", field: "name" },
+    ]);
+    const { field } = await liveColumn();
+    const renamed = await test.request(
+      editor.cookie,
+      "PUT",
+      `/api/features/columns/${field.id}`,
+      { name: "Staffed", listId: field.listId },
+    );
+    expect(renamed.statusCode).toBe(409);
+    expect(errorOf(renamed)).toBe("There is already a column with that name");
+  });
+
   it("changes a column's settings", async () => {
     const { field } = await liveColumn();
     const name = unique("Fictional Renamed");

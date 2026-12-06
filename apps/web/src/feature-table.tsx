@@ -10,6 +10,7 @@ import {
   planColumnNames,
   type Project,
   type Proposal,
+  shownColumnNames,
 } from "@fathom/shared";
 import { type AddedColumns } from "./added-columns.ts";
 import { choice } from "./lists.ts";
@@ -97,7 +98,7 @@ function releaseColumn({
         return group === undefined ? [] : [group.key];
       });
   return {
-    ...field<Feature>(releaseColumnKey, "Release", "choice", {
+    ...field<Feature>(releaseColumnKey, shownColumnNames.release, "choice", {
       readOnly: true,
       emptyLabel: "Later",
       choices: [...groups.values()]

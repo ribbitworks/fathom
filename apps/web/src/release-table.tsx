@@ -10,6 +10,7 @@ import {
   releaseKeptBy,
   type ReleaseStream,
   type Show,
+  releaseColumnNames,
 } from "@fathom/shared";
 import { activitiesColumn } from "./activity-list.tsx";
 import { type AddedColumns, heldValues } from "./added-columns.ts";
@@ -254,11 +255,16 @@ export function releaseColumns(
   const nameOf = (cycle: string) => cycles.get(cycle) ?? cycle;
   return [
     {
-      ...wordsColumn<ReleaseRow, never>("name", "Release", records, {
-        required: true,
-        from: "releaseId",
-        named: (_id, row) => listed(row.stream, row),
-      }),
+      ...wordsColumn<ReleaseRow, never>(
+        "name",
+        releaseColumnNames.name,
+        records,
+        {
+          required: true,
+          from: "releaseId",
+          named: (_id, row) => listed(row.stream, row),
+        },
+      ),
       // A release's cell reads its name alone, beside its schedule; its filter names the schedule
       // where two releases share a name.
       choicesInWords: choicesNamed(names),
@@ -268,9 +274,9 @@ export function releaseColumns(
       colour: releaseColour,
     },
     scheduleColumn<ReleaseRow>(streams),
-    column("shipsOn", "Ships on", "date"),
+    column("shipsOn", releaseColumnNames.shipsOn, "date"),
     {
-      ...column("cycles", "Cycles", "choice", {
+      ...column("cycles", releaseColumnNames.cycles, "choice", {
         choices: cycleChoices(streams).filter(({ id }) => spanned.has(id)),
       }),
       multiple: true,
@@ -282,7 +288,7 @@ export function releaseColumns(
       ? []
       : [
           featuresColumn<ReleaseValues, ReleaseRow>(
-            "Features",
+            releaseColumnNames.features,
             planned,
             ({ cycles }) => cycles,
             "cycles",
@@ -298,7 +304,7 @@ export function releaseColumns(
           ),
         ]),
     {
-      ...column("status", "Status", "choice", {
+      ...column("status", releaseColumnNames.status, "choice", {
         emptyLabel: "Not shipped",
         choices: [shippedChoice],
       }),
