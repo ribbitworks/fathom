@@ -277,6 +277,7 @@ async function peopleViewed(database: Database, actor: Actor, on?: string) {
     personal: read.includedPersonal,
     hiringPlan: read.hiringPlanViewed,
     reorganizations: read.reorganizationsViewed,
+    plannedValues: read.plannedValuesViewed,
   });
   return read;
 }
@@ -285,9 +286,19 @@ async function peopleViewed(database: Database, actor: Actor, on?: string) {
 async function recordViews(
   database: Database,
   actor: Actor,
-  seen: { personal: boolean; hiringPlan: boolean; reorganizations: boolean },
+  seen: {
+    personal: boolean;
+    hiringPlan: boolean;
+    reorganizations: boolean;
+    plannedValues?: boolean;
+  },
 ) {
-  if (!seen.personal && !seen.hiringPlan && !seen.reorganizations) {
+  if (
+    !seen.personal &&
+    !seen.hiringPlan &&
+    !seen.reorganizations &&
+    seen.plannedValues !== true
+  ) {
     return;
   }
   const timeZone = await readTimeZone(database);
@@ -308,6 +319,14 @@ async function recordViews(
       actor.user.id,
       timeZone,
       "reorganizations-viewed",
+    );
+  }
+  if (seen.plannedValues === true) {
+    await recordPersonalView(
+      database,
+      actor.user.id,
+      timeZone,
+      "planned-values-viewed",
     );
   }
 }
@@ -354,12 +373,17 @@ export function createPeopleAccess(database: Database): PeopleAccess {
     readTimeline: async (actor, personId) => {
       requirePermission(actor, "people:view");
       if (!seesEmployment(actor)) throw new ForbiddenError();
-      const { timeline, includedHiringPlan, includedReorganizations } =
-        await readPersonTimeline(database, actor, personId);
+      const {
+        timeline,
+        includedHiringPlan,
+        includedReorganizations,
+        includedPlannedValues,
+      } = await readPersonTimeline(database, actor, personId);
       await recordViews(database, actor, {
         personal: true,
         hiringPlan: includedHiringPlan,
         reorganizations: includedReorganizations,
+        plannedValues: includedPlannedValues,
       });
       return timeline;
     },
@@ -369,6 +393,7 @@ export function createPeopleAccess(database: Database): PeopleAccess {
         includedPersonal,
         includedHiringPlan,
         includedReorganizations,
+        includedPlannedValues,
         ...chart
       } = await (on === undefined
         ? readOrgChart(database, actor, { departed })
@@ -377,6 +402,7 @@ export function createPeopleAccess(database: Database): PeopleAccess {
         personal: includedPersonal,
         hiringPlan: includedHiringPlan,
         reorganizations: includedReorganizations,
+        plannedValues: includedPlannedValues,
       });
       return chart;
     },

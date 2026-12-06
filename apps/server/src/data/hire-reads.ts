@@ -50,7 +50,8 @@ import { readDrafts } from "./drafts.ts";
 import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { notStarted } from "./people-reads.ts";
-import { shownValuesOf, unseenColumnFields } from "./person-fields.ts";
+import { shownValuesOf } from "./person-fields.ts";
+import { unseenColumnFields } from "./person-tiers.ts";
 import { text } from "./reporting.ts";
 import { readToday } from "./settings.ts";
 import {

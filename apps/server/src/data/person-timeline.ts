@@ -507,6 +507,7 @@ export async function readPersonTimeline(
   timeline: Timeline;
   includedHiringPlan: boolean;
   includedReorganizations: boolean;
+  includedPlannedValues: boolean;
 }> {
   return database.transaction(
     async (reader) => {
@@ -544,6 +545,13 @@ export async function readPersonTimeline(
       return {
         timeline: { days: shown },
         includedHiringPlan: fills.length > 0,
+        includedPlannedValues: shown.some(
+          ({ day, changes }) =>
+            day > today &&
+            changes.some(
+              ({ field }) => field === "position" || field === "hasReports",
+            ),
+        ),
         includedReorganizations:
           reports.planned ||
           [...lines.seen].some((day) =>

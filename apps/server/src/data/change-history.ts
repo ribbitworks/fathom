@@ -45,7 +45,7 @@ import { changesOnlyHidden } from "./linked-people.ts";
 import { hiddenPeople } from "./listed-people.ts";
 import { changeAsToday, teamRowShowsNoOne } from "./feature-team-told.ts";
 import { readToday } from "./settings.ts";
-import { personTier } from "./person-fields.ts";
+import { personTier } from "./person-tiers.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import {
   belonging,

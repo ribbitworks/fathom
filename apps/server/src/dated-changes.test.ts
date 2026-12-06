@@ -1,0 +1,397 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Tests for changing a person's Position and Has reports from another day, against a migrated
+// PostgreSQL server: planned for a later day, taken back, dated from an earlier day, and refused.
+
+import { accessHistory, datedValues } from "@fathom/db";
+import type { Person } from "@fathom/shared";
+import { and, eq, isNotNull } from "drizzle-orm";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import {
+  approvedPerson,
+  errorOf,
+  otherTestPosition,
+  personalReader,
+  unique,
+  testPosition,
+} from "./test-app.ts";
+import {
+  approved,
+  closeDayTests,
+  cookie,
+  startDayTests,
+  test,
+  today,
+} from "./test-people-days.ts";
+
+beforeAll(startDayTests);
+
+afterAll(closeDayTests);
+
+const later = "2026-09-01";
+const earlier = "2026-03-02";
+
+const person = () =>
+  approvedPerson(test, cookie, approved, {
+    positionId: testPosition,
+    startDate: "2024-01-01",
+  });
+
+const change = (id: string, body: object, as = cookie) =>
+  test.request(as, "PATCH", `/api/people/${id}`, body);
+
+async function on(day: string | undefined, id: string) {
+  const response = await test.request(
+    cookie,
+    "GET",
+    day === undefined ? "/api/people" : `/api/people?on=${day}`,
+  );
+  expect(response.statusCode, response.body).toBe(200);
+  return response
+    .json<{ people: Person[] }>()
+    .people.find((one) => one.id === id);
+}
+
+// The days a person's Position is kept from, after the first.
+const positionDays = async (id: string) =>
+  (
+    await test.connection
+      .select({ fromDate: datedValues.fromDate })
+      .from(datedValues)
+      .where(
+        and(
+          eq(datedValues.personId, id),
+          eq(datedValues.builtIn, "positionId"),
+          isNotNull(datedValues.fromDate),
+        ),
+      )
+  ).map(({ fromDate }) => fromDate);
+
+describe("a drafted change of Position from a later day", () => {
+  it("is a draft from its day for a role that plans, and none on the days before", async () => {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+
+    expect((await on(later, id))?.positionId).toBe(otherTestPosition);
+    expect((await on(later, id))?.draft?.changed).toContain("positionId");
+    expect((await on("2026-08-31", id))?.draft).toBeUndefined();
+  });
+
+  it("is kept from readers who don't see planned values, in People and the change history", async () => {
+    const id = await person();
+    await change(id, {
+      positionId: otherTestPosition,
+      positionFrom: later,
+      preferredName: "Fictional Renamed",
+    });
+    const reader = await test.signedIn(personalReader);
+
+    const people = await test.request(reader.cookie, "GET", "/api/people");
+    const history = await test.request(reader.cookie, "GET", "/api/changes");
+
+    const shown = people
+      .json<{ people: Person[] }>()
+      .people.find((one) => one.id === id);
+    expect(shown?.positionId).toBe(testPosition);
+    expect(shown?.draft?.changed).toEqual(["preferredName"]);
+    expect(history.body).not.toContain(later);
+    const plannersHistory = await test.request(cookie, "GET", "/api/changes");
+    expect(plannersHistory.body).toContain(later);
+  });
+});
+
+describe("a coming Position and Has reports on today", () => {
+  it("follows today's value once a plan is approved", async () => {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+    await change(id, { isManager: true, isManagerFrom: later });
+    await approved(id);
+
+    const shown = await on(undefined, id);
+
+    expect(shown?.positionId).toBe(testPosition);
+    expect(shown?.comingPositionId).toBe(otherTestPosition);
+    expect(shown?.comingPositionFrom).toBe(later);
+    expect(shown?.isManager).toBe(false);
+    expect(shown?.comingIsManager).toBe(true);
+    expect(shown?.comingIsManagerFrom).toBe(later);
+  });
+
+  it("shows a drafted plan as a change to the coming value, leaving today's", async () => {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+
+    const shown = await on(undefined, id);
+
+    expect(shown?.positionId).toBe(testPosition);
+    expect(shown?.comingPositionId).toBe(otherTestPosition);
+    expect(shown?.draft?.changed.toSorted()).toEqual([
+      "comingPositionFrom",
+      "comingPositionId",
+    ]);
+  });
+
+  it("shows taking back an approved plan as no coming value in the draft", async () => {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+    await approved(id);
+    await change(id, { positionId: testPosition, positionFrom: later });
+
+    const shown = await on(undefined, id);
+
+    expect(shown?.comingPositionId).toBeUndefined();
+    expect(shown?.draft?.live).toMatchObject({
+      comingPositionId: otherTestPosition,
+      comingPositionFrom: later,
+    });
+  });
+
+  it("shows a plan after the coming one as its own value, so its draft stays", async () => {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+    await approved(id);
+    await change(id, { positionId: testPosition, positionFrom: "2026-12-01" });
+
+    const shown = await on(undefined, id);
+
+    expect(shown?.comingPositionId).toBe(testPosition);
+    expect(shown?.comingPositionFrom).toBe("2026-12-01");
+    expect((await on("2026-10-01", id))?.draft).toBeUndefined();
+    expect(shown?.draft?.live).toMatchObject({
+      comingPositionId: otherTestPosition,
+      comingPositionFrom: later,
+    });
+  });
+
+  it("is kept from readers who don't see planned values", async () => {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+    await approved(id);
+    const reader = await test.signedIn(personalReader);
+
+    const response = await test.request(reader.cookie, "GET", "/api/people");
+
+    const shown = response
+      .json<{ people: Person[] }>()
+      .people.find((one) => one.id === id);
+    expect(shown).not.toHaveProperty("comingPositionId");
+    expect(shown).not.toHaveProperty("comingPositionFrom");
+  });
+});
+
+describe("a change of Position from another day", () => {
+  it("is planned for a later day, in force from it once approved", async () => {
+    const id = await person();
+    const planned = await change(id, {
+      positionId: otherTestPosition,
+      positionFrom: later,
+    });
+    expect(planned.statusCode, planned.body).toBe(200);
+    await approved(id);
+
+    expect((await on(undefined, id))?.positionId).toBe(testPosition);
+    expect((await on(later, id))?.positionId).toBe(otherTestPosition);
+  });
+
+  it("is taken back by choosing the Position before it on its day", async () => {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+    await approved(id);
+    await change(id, { positionId: testPosition, positionFrom: later });
+    await approved(id);
+
+    expect((await on(later, id))?.positionId).toBe(testPosition);
+    expect(await positionDays(id)).toEqual([]);
+  });
+
+  it("takes effect today, keeping no day, when given today", async () => {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: today });
+
+    expect((await on(undefined, id))?.draft?.changed).toEqual(["positionId"]);
+  });
+
+  it("withdraws a drafted plan when the value in force before it is chosen again on its day", async () => {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+    await change(id, { positionId: testPosition, positionFrom: later });
+
+    expect((await on(undefined, id))?.draft).toBeUndefined();
+  });
+
+  it("is dated from an earlier day", async () => {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: earlier });
+    await approved(id);
+
+    expect(await positionDays(id)).toEqual([earlier]);
+    expect((await on(undefined, id))?.positionId).toBe(otherTestPosition);
+  });
+
+  it("is refused a day without its change, before the start, or to a role that may not plan", async () => {
+    const id = await person();
+    const alone = await change(id, { positionFrom: later });
+    const beforeStart = await change(id, {
+      positionId: otherTestPosition,
+      positionFrom: "2023-06-01",
+    });
+    const leaving = await approvedPerson(test, cookie, approved, {
+      positionId: testPosition,
+      startDate: "2024-01-01",
+      endDate: "2026-08-31",
+    });
+    const afterEnd = await change(leaving, {
+      positionId: otherTestPosition,
+      positionFrom: later,
+    });
+    expect(errorOf(afterEnd)).toBe(
+      "This person's end date is 2026-08-31. Choose a day by then",
+    );
+    const reader = await test.signedIn([
+      "people:view",
+      "people:edit",
+      "personal:view",
+      "personal:edit",
+    ]);
+    const unplanned = await change(
+      id,
+      { isManager: true, isManagerFrom: later },
+      reader.cookie,
+    );
+
+    expect(
+      [alone, beforeStart, unplanned].map((one) => one.statusCode),
+    ).toEqual([400, 400, 400]);
+    expect(errorOf(alone)).toBe("A day comes only with the change it dates");
+    expect(errorOf(unplanned)).toBe(
+      "This role can't plan this change on a later day",
+    );
+    const undating = await test.signedIn([
+      "people:view",
+      "people:edit",
+      "personal:view",
+    ]);
+    const earlierChange = await change(
+      id,
+      { positionId: otherTestPosition, positionFrom: earlier },
+      undating.cookie,
+    );
+    expect(errorOf(earlierChange)).toBe(
+      "This role can't make this change on an earlier day",
+    );
+  });
+});
+
+describe("a view of planned values", () => {
+  // Reads a path as a newly signed-in account of a role, refused nothing, and answers whether its
+  // view of planned values was recorded.
+  async function viewedReading(
+    role: Parameters<typeof test.signedIn>[0],
+    path: string,
+  ) {
+    const reader = await test.signedIn(role);
+    const response = await test.request(reader.cookie, "GET", path);
+    expect(response.statusCode, response.body).toBe(200);
+    const views = await test.connection
+      .select({ id: accessHistory.id })
+      .from(accessHistory)
+      .where(
+        and(
+          eq(accessHistory.actorId, reader.id),
+          eq(accessHistory.action, "planned-values-viewed"),
+        ),
+      );
+    return views.length > 0;
+  }
+
+  // A planned change of Position, approved, for each reading below to find.
+  async function plannedPosition() {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+    await approved(id);
+    return id;
+  }
+
+  it("is recorded for People today with a coming Position, a later day, the Org chart then, and a timeline", async () => {
+    const id = await plannedPosition();
+
+    expect(await viewedReading("workforce-administrator", "/api/people")).toBe(
+      true,
+    );
+    expect(
+      await viewedReading("workforce-administrator", `/api/people?on=${later}`),
+    ).toBe(true);
+    expect(
+      await viewedReading(
+        "workforce-administrator",
+        `/api/org-chart?on=${later}`,
+      ),
+    ).toBe(true);
+    expect(
+      await viewedReading(
+        "workforce-administrator",
+        `/api/people/${id}/timeline`,
+      ),
+    ).toBe(true);
+  });
+
+  it("isn't recorded for readers who don't see planned values", async () => {
+    const id = await plannedPosition();
+
+    expect(await viewedReading(personalReader, "/api/people")).toBe(false);
+    expect(
+      await viewedReading(personalReader, `/api/people/${id}/timeline`),
+    ).toBe(false);
+  });
+});
+
+describe("a drafted Position from another day, after the reviews", () => {
+  it("isn't drawn on today's Org chart, nor on People past a later approved plan", async () => {
+    const id = await person();
+    await change(id, {
+      positionId: otherTestPosition,
+      positionFrom: "2026-12-01",
+    });
+    await approved(id);
+    await change(id, { positionId: otherTestPosition, positionFrom: later });
+
+    const chart = await test.request(cookie, "GET", "/api/org-chart");
+    expect(chart.statusCode, chart.body).toBe(200);
+    const card = chart
+      .json<{ people: { id: string; draft?: { position?: string } }[] }>()
+      .people.find((one) => one.id === id);
+    expect(card?.draft?.position).toBeUndefined();
+    expect((await on("2027-01-04", id))?.draft).toBeUndefined();
+  });
+
+  it("is refused before the value in force today began, and for someone not yet added", async () => {
+    const id = await person();
+    await change(id, { positionId: otherTestPosition, positionFrom: earlier });
+    await approved(id);
+    const beforeCurrent = await change(id, {
+      positionId: testPosition,
+      positionFrom: "2026-02-02",
+    });
+    expect(errorOf(beforeCurrent)).toBe(
+      `This value has been in force since ${earlier}. Choose a day from then`,
+    );
+    const added = await test.request(cookie, "POST", "/api/people", {
+      people: [
+        {
+          preferredName: unique("Fictional Newcomer"),
+          employeeId: unique("FN"),
+          positionId: testPosition,
+          startDate: "2024-01-01",
+        },
+      ],
+    });
+    const [newcomer = ""] = added.json<{ ids: string[] }>().ids;
+    const dated = await change(newcomer, {
+      positionId: otherTestPosition,
+      positionFrom: later,
+    });
+    expect(errorOf(dated)).toBe(
+      "Someone not yet added takes their values from their start",
+    );
+  });
+});

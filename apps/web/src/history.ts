@@ -102,6 +102,10 @@ const actionWords: Record<AccessAction, ActionWords> = {
     verb: "viewed planned reorganizations",
     caution: false,
   },
+  "planned-values-viewed": {
+    verb: "viewed planned values",
+    caution: false,
+  },
   "role-created": {
     verb: "created the role",
     caution: false,

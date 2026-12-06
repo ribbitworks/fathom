@@ -29,20 +29,13 @@ import {
   type SomeRequestedColumnValues,
   type Texts,
   textProblem,
-  type Tier,
 } from "@fathom/shared";
+import { personTier, requiredOf } from "./person-tiers.ts";
 import { inArray } from "drizzle-orm";
-import { type Actor, seesSensitivity } from "../access.ts";
+import { type Actor } from "../access.ts";
 import { BadRequestError } from "../errors.ts";
 import { type Change, changesBetween, type Transaction } from "./changes.ts";
-import {
-  type Draft,
-  drafted,
-  fitsColumns,
-  type Recorded,
-  same,
-  tidy,
-} from "./draft-records.ts";
+import { fitsColumns, type Recorded, same, tidy } from "./draft-records.ts";
 import { choicesWithAdded } from "./added-columns.ts";
 import { checkBuiltInChoice } from "./built-in-lists.ts";
 import {
@@ -55,7 +48,6 @@ import {
   isNote,
   isNumber,
   isText,
-  seesColumn,
   seesLinksTo,
   typeOf,
 } from "./column-types.ts";
@@ -65,7 +57,6 @@ import { type LinksBefore, linksAsked } from "./linked-records.ts";
 import type { HiddenReader } from "./listed-people.ts";
 import { keptNote } from "./records.ts";
 import { reportingFields } from "./reporting.ts";
-import { plansLine } from "./planned-lines.ts";
 import {
   type ColumnInfo,
   type TableColumns,
@@ -95,7 +86,12 @@ export const detailFields = [
   "isManager",
   "stateId",
 ] as const;
-export const personFields = [...detailFields, ...reportingFields];
+export const personFields = [
+  ...detailFields,
+  "positionFrom",
+  "isManagerFrom",
+  ...reportingFields,
+];
 
 // The fields of a person kept in classes of their own: their dates, and changes to their manager.
 export const personalDetailFields = [
@@ -104,88 +100,6 @@ export const personalDetailFields = [
   "managerId",
   "managerFrom",
 ] as const;
-
-// The tier of each field of a person: dates are in their own classes, and changes to their manager
-// in past managers', since they name them, or future reorganizations' where a version given has a
-// line from a later day; the position, state, and each column's values are as sensitive as their
-// list, and the rest is General. Every value field recorded is for one of the columns given.
-export function personTier(
-  columns: TableColumns,
-  versions: readonly (Recorded | undefined)[],
-) {
-  const { startDate, endDate, managerHistory, futureReorganizations } =
-    columns.dataClasses;
-  const planned = versions.some(
-    (version) => version !== undefined && plansLine(version, columns.today),
-  );
-  const lineTier = planned ? futureReorganizations : managerHistory;
-  const tiers = new Map<string, Tier>([
-    ["positionId", columns.positionTier],
-    ["stateId", columns.stateTier],
-    ["startDate", startDate],
-    ["endDate", endDate],
-    ["managerId", lineTier],
-    ["managerFrom", lineTier],
-    ["comingManagerId", futureReorganizations],
-    ["comingFrom", futureReorganizations],
-    ...columns.map((column): [string, Tier] => [
-      valueField(column.id),
-      column.tier,
-    ]),
-  ]);
-  return (field: string): Tier => tiers.get(field) ?? "general";
-}
-
-// The required columns among those given that an editor must fill in: those they see, by the
-// shared rule, or any of a private page, whose maker's own sight is checked as the page is saved. A
-// column the editor can't see holds nothing they can give, so it is never named to them.
-export const requiredOf = (
-  editor: Pick<ClassAccess, "permissions">,
-  columns: readonly ColumnInfo[],
-): ColumnInfo[] =>
-  columns.filter(
-    (column) =>
-      column.required &&
-      (column.pageId !== null || seesColumn(editor.permissions, column)),
-  );
-
-// The value fields of the columns given that the actor doesn't see, by the shared rule.
-export const unseenColumnFields = (
-  actor: Actor,
-  columns: readonly ColumnInfo[],
-): Set<string> =>
-  new Set(
-    columns
-      .filter((column) => !seesColumn(actor.permissions, column))
-      .map(({ id }) => valueField(id)),
-  );
-
-// The tiers of a person's draft's fields, its line's by the day of the line it holds or replaces.
-export const draftTiers = (
-  columns: TableColumns,
-  live: Recorded | undefined,
-  draft: Draft | undefined,
-) => personTier(columns, [live, drafted(live, draft)]);
-
-// Whether an actor sees a field of a person's draft: a detail, or a value in one of the columns
-// given that they see, of a class the actor sees, the versions given deciding a line's class.
-// Deciding a draft needs every field it holds seen.
-export function seesPersonField(
-  actor: Actor,
-  columns: TableColumns,
-  versions: readonly (Recorded | undefined)[],
-) {
-  const tierOf = personTier(columns, versions);
-  const unseen = unseenColumnFields(actor, columns);
-  const shown = new Set(
-    columns
-      .map(({ id }) => valueField(id))
-      .filter((field) => !unseen.has(field)),
-  );
-  return (field: string): boolean =>
-    (fieldOfValue(field) === null || shown.has(field)) &&
-    seesSensitivity(actor, tierOf(field));
-}
 
 export function recorded(
   row: PersonRow,

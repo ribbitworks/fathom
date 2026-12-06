@@ -4,7 +4,15 @@
 
 import { describe, expect, it } from "vitest";
 import type { Draft } from "./draft-records.ts";
-import { plansLine, withoutPlans } from "./planned-lines.ts";
+import { plansLine, withoutUnseenDays } from "./planned-lines.ts";
+
+// A reader who sees every day but those of future reorganizations.
+const noPlans = {
+  futureReorganizations: false,
+  managerHistory: true,
+  plannedValues: true,
+  pastValues: true,
+};
 
 describe("a line planned for a later day", () => {
   const today = "2026-06-15";
@@ -56,7 +64,7 @@ describe("a line planned for a later day", () => {
         },
       ],
     ]);
-    const shown = withoutPlans(drafts, () => null, today);
+    const shown = withoutUnseenDays(drafts, () => null, today, noPlans);
     expect([...shown.keys()]).toEqual(["renamed too", "starting"]);
     expect(shown.get("renamed too")?.fields).toEqual({
       preferredName: "Fictional Renamed",
@@ -103,12 +111,80 @@ describe("a plan in a person drafted to be added", () => {
         },
       ],
     ]);
-    const shown = withoutPlans(drafts, () => null, today);
+    const shown = withoutUnseenDays(drafts, () => null, today, noPlans);
     expect(shown.get("started")?.fields).toEqual({
       preferredName: "Fictional Newcomer",
       startDate: "2024-01-01",
     });
     expect(shown.get("starting")).toEqual(drafts.get("starting"));
     expect(shown.get("removed")).toEqual(drafts.get("removed"));
+  });
+});
+
+describe("drafts dated to days a reader doesn't see", () => {
+  const today = "2026-06-15";
+  const all = {
+    futureReorganizations: true,
+    managerHistory: true,
+    plannedValues: true,
+    pastValues: true,
+  };
+  const changed = (fields: Draft["fields"]): Draft => ({
+    action: "changed",
+    fields,
+    state: "rejected",
+    reason: "Fictional reason naming the change",
+    sequence: 1,
+  });
+  const drafts = new Map<string, Draft>([
+    ["past line", changed({ managerId: "m", managerFrom: "2026-03-02" })],
+    [
+      "first line",
+      changed({
+        managerId: "m",
+        managerFrom: "2026-03-02",
+        startDate: "2026-03-02",
+      }),
+    ],
+    [
+      "past position",
+      changed({
+        positionId: "p",
+        positionFrom: "2026-03-02",
+        preferredName: "Fictional Renamed",
+      }),
+    ],
+    [
+      "planned position",
+      changed({ positionId: "p", positionFrom: "2026-09-01" }),
+    ],
+    ["today", changed({ isManager: true })],
+  ]);
+
+  it("leaves out a past-dated line without past managers, but keeps someone's first", () => {
+    const shown = withoutUnseenDays(drafts, () => null, today, {
+      ...all,
+      managerHistory: false,
+    });
+    expect(shown.has("past line")).toBe(false);
+    expect(shown.get("first line")?.fields).toHaveProperty("managerFrom");
+  });
+
+  it("leaves out a past-dated or planned Position without its class, with the draft's reason", () => {
+    const shown = withoutUnseenDays(drafts, () => null, today, {
+      ...all,
+      pastValues: false,
+      plannedValues: false,
+    });
+    expect(shown.get("past position")).toMatchObject({
+      fields: { preferredName: "Fictional Renamed" },
+      reason: null,
+    });
+    expect(shown.has("planned position")).toBe(false);
+    expect(shown.get("today")?.fields).toEqual({ isManager: true });
+  });
+
+  it("keeps every draft for a reader who sees every day", () => {
+    expect(withoutUnseenDays(drafts, () => null, today, all)).toEqual(drafts);
   });
 });

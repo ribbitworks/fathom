@@ -51,11 +51,8 @@ import { columnAsSeenBy } from "./column-state.ts";
 import { editsDraft } from "./draft-editors.ts";
 import { lockFields } from "./fields.ts";
 import { removeEmptyOrders } from "./lists.ts";
-import {
-  peopleFitColumns,
-  personTier,
-  recordSensitiveChanges,
-} from "./person-fields.ts";
+import { peopleFitColumns, recordSensitiveChanges } from "./person-fields.ts";
+import { personTier } from "./person-tiers.ts";
 import { requireViewUndo, type ViewNow, viewNow } from "./view-history.ts";
 import { undoTeamDrafts } from "./feature-team-undo.ts";
 import {

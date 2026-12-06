@@ -3,6 +3,8 @@
 // Changes of manager planned for a later day, which only those who see future reorganizations are
 // told of. Part of the data access layer.
 
+import { type ClassAccess, seesField } from "@fathom/shared";
+import { datedDayFields } from "./dated-changes.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
 import {
   draftedLine,
@@ -31,37 +33,68 @@ export const lineSeen = (
     ? sees.later
     : sees.past;
 
-// People's drafts with no change of manager planned for a later day, for a reader who doesn't see
-// future reorganizations: one is left out of a person drafted to be added too, and a change left with
-// nothing goes. Each person's start, as recorded, tells a planned line from a first one.
-export function withoutPlans(
+// What a reader sees of drafts dated to another day: a reporting line planned for a later day needs
+// future reorganizations, one from an earlier day past managers; a Position or Has reports planned for
+// a later day needs planned values, one from an earlier day past values.
+export interface DaysSeen {
+  futureReorganizations: boolean;
+  managerHistory: boolean;
+  plannedValues: boolean;
+  pastValues: boolean;
+}
+
+// The days a reader sees, by the classes they see.
+export const daysSeen = (access: ClassAccess): DaysSeen => ({
+  futureReorganizations: seesField(access, "futureReorganizations"),
+  managerHistory: seesField(access, "managerHistory"),
+  plannedValues: seesField(access, "plannedValues"),
+  pastValues: seesField(access, "pastValues"),
+});
+
+// People's drafts without the changes dated to a day the reader doesn't see: a person drafted to be
+// added loses them too, and a change left with nothing goes. A draft losing any loses its rejection's
+// reason too, which may name them. Each person's start, as recorded, tells a planned line from a
+// first one, which is neither.
+export function withoutUnseenDays(
   drafts: ReadonlyMap<string, Draft>,
   startOf: (id: string) => string | null | undefined,
   today: string,
+  sees: DaysSeen,
 ): Map<string, Draft> {
   return new Map(
     [...drafts].flatMap(([id, draft]): [string, Draft][] => {
-      const planned =
-        draft.action !== "deleted" &&
-        plansLine(
-          {
-            startDate:
-              "startDate" in draft.fields || draft.action === "created"
-                ? draft.fields.startDate
-                : startOf(id),
-            managerFrom: draft.fields.managerFrom,
-          },
-          today,
-        );
-      if (!planned) return [[id, draft]];
+      if (draft.action === "deleted") return [[id, draft]];
+      const start = text(
+        "startDate" in draft.fields || draft.action === "created"
+          ? draft.fields.startDate
+          : startOf(id),
+      );
+      const seenOn = (day: string, later: boolean, earlier: boolean) =>
+        day > today ? later : day < today ? earlier : true;
+      const lineFrom = text(draft.fields.managerFrom);
+      const unseen = new Set<string>([
+        ...(lineFrom !== null &&
+        lineFrom !== start &&
+        !seenOn(lineFrom, sees.futureReorganizations, sees.managerHistory)
+          ? lineFields
+          : []),
+        ...datedDayFields.flatMap(([field, dayField]) => {
+          // The fields are the dated details' own.
+          // eslint-disable-next-line security/detect-object-injection
+          const day = text(draft.fields[dayField]);
+          return day !== null &&
+            !seenOn(day, sees.plannedValues, sees.pastValues)
+            ? [field, dayField]
+            : [];
+        }),
+      ]);
+      if (unseen.size === 0) return [[id, draft]];
       const fields = Object.fromEntries(
-        Object.entries(draft.fields).filter(
-          ([field]) => !lineFields.has(field),
-        ),
+        Object.entries(draft.fields).filter(([field]) => !unseen.has(field)),
       );
       return draft.action === "changed" && Object.keys(fields).length === 0
         ? []
-        : [[id, { ...draft, fields }]];
+        : [[id, { ...draft, fields, reason: null }]];
     }),
   );
 }

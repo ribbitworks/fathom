@@ -14,6 +14,8 @@ import {
   changesHiringPlan,
   changesField,
   changesLinesOn,
+  changesValuesOn,
+  plansValues,
   type ClassAccess,
   type DataClasses,
   defaultClasses,
@@ -163,6 +165,39 @@ describe("changing a built-in detail", () => {
     expect(
       changesField(access([], { managerHistory: "general" }), "managerHistory"),
     ).toBe(true);
+  });
+});
+
+describe("changing Position and Has reports on a day", () => {
+  const today = "2026-06-15";
+  const changer = [
+    "people:view",
+    "people:edit",
+    "personal:view",
+    "personal:edit",
+  ] as const;
+
+  it("needs changing people and past values' class on an earlier day", () => {
+    expect(changesValuesOn(access(changer), "2026-01-01", today)).toBe(true);
+    expect(
+      changesValuesOn(
+        access(["people:view", "personal:view", "personal:edit"]),
+        "2026-01-01",
+        today,
+      ),
+    ).toBe(false);
+  });
+
+  it("needs changing planned values' class too on a later day", () => {
+    const planner = access([
+      ...changer,
+      "confidential:view",
+      "confidential:edit",
+    ]);
+    expect(changesValuesOn(access(changer), "2026-07-01", today)).toBe(false);
+    expect(plansValues(access(changer))).toBe(false);
+    expect(changesValuesOn(planner, "2026-07-01", today)).toBe(true);
+    expect(plansValues(planner)).toBe(true);
   });
 });
 

@@ -192,6 +192,8 @@ const dayFields = [
   "startDate",
   "endDate",
   "managerFrom",
+  "positionFrom",
+  "isManagerFrom",
   "targetDate",
   "startsOn",
   "endsOn",
