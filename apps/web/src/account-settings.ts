@@ -16,18 +16,26 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { getJson, sendJsonFor } from "./api.ts";
+import { describeProblem, getJson, sendJsonFor } from "./api.ts";
+import { notifyFailure } from "./notices.tsx";
 
 const path = "/api/account-settings";
 
+export const readAccountSettings = () => getJson(path, accountSettingsSchema);
+
 export const accountSettingsQuery = queryOptions({
   queryKey: ["account-settings"],
-  queryFn: () => getJson(path, accountSettingsSchema),
+  queryFn: readAccountSettings,
   staleTime: Number.POSITIVE_INFINITY,
 });
 
+const changing = ["account-settings", "change"];
+
 // The sidebar's folds: whether a section is folded, and folding or opening it, shown at once and
-// kept with the account. A change the server refuses goes back to what it keeps.
+// kept with the account. Until the folds are read, a heading doesn't fold, so a change never drops
+// folds not yet known. Each change sends every fold as of that click, and changes go one at a time,
+// so the last one sent is what the server keeps. Once none is left to send, a refused change says so
+// and goes back to what the server keeps.
 export function useFolds(): {
   folded: (section: SidebarSection) => boolean;
   flip: (section: SidebarSection) => void;
@@ -35,7 +43,10 @@ export function useFolds(): {
   const client = useQueryClient();
   const settings =
     useQuery(accountSettingsQuery).data ?? defaultAccountSettings;
+  const lastOfThem = () => client.isMutating({ mutationKey: changing }) === 1;
   const change = useMutation({
+    mutationKey: changing,
+    scope: { id: changing.join("/") },
     mutationFn: (foldedSections: SidebarSection[]) =>
       sendJsonFor(
         "PATCH",
@@ -43,27 +54,34 @@ export function useFolds(): {
         { foldedSections } satisfies AccountSettingsChange,
         accountSettingsSchema,
       ),
-    onMutate: (foldedSections) => {
-      client.setQueryData<AccountSettings>(
-        accountSettingsQuery.queryKey,
-        (kept) => ({ ...(kept ?? defaultAccountSettings), foldedSections }),
-      );
-    },
     onSuccess: (kept) => {
-      client.setQueryData(accountSettingsQuery.queryKey, kept);
+      if (lastOfThem())
+        client.setQueryData(accountSettingsQuery.queryKey, kept);
     },
-    onError: () => client.invalidateQueries(accountSettingsQuery),
+    onError: async (error) => {
+      if (!lastOfThem()) return;
+      notifyFailure(
+        describeProblem(error, "Fathom could not keep the sidebar's folds."),
+      );
+      await client.invalidateQueries(accountSettingsQuery);
+    },
   });
   const folded = (section: SidebarSection) =>
     settings.foldedSections.includes(section);
   return {
     folded,
     flip: (section) => {
-      change.mutate(
-        folded(section)
-          ? settings.foldedSections.filter((one) => one !== section)
-          : [...settings.foldedSections, section],
-      );
+      const now = client.getQueryData(accountSettingsQuery.queryKey);
+      if (now === undefined) return;
+      const foldedSections = now.foldedSections.includes(section)
+        ? now.foldedSections.filter((one) => one !== section)
+        : [...now.foldedSections, section];
+      void client.cancelQueries(accountSettingsQuery);
+      client.setQueryData<AccountSettings>(accountSettingsQuery.queryKey, {
+        ...now,
+        foldedSections,
+      });
+      change.mutate(foldedSections);
     },
   };
 }

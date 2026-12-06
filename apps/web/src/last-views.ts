@@ -15,12 +15,7 @@ import {
   type ViewTable,
   viewWith,
 } from "@fathom/shared";
-import {
-  type QueryClient,
-  queryOptions,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import { z } from "zod";
 import { getJson, sendJson } from "./api.ts";
@@ -31,7 +26,7 @@ const keptAfter = 1000;
 
 export const lastViewsPath = "/api/last-views";
 
-const readLastViews = () => getJson(lastViewsPath, lastViewsSchema);
+export const readLastViews = () => getJson(lastViewsPath, lastViewsSchema);
 
 // Read once for the session, which signing in or out starts afresh.
 export const lastViewsQuery = queryOptions({
@@ -40,26 +35,6 @@ export const lastViewsQuery = queryOptions({
   staleTime: Number.POSITIVE_INFINITY,
   retry: false,
 });
-
-// Its answer reaches the cache only once the session is known, so a signed-out 401 isn't taken for
-// a session that ended.
-export function lastViewsAhead(queryClient: QueryClient): () => Promise<void> {
-  const started =
-    queryClient.getQueryData(lastViewsQuery.queryKey) === undefined
-      ? readLastViews()
-      : undefined;
-  // Left unread when the session sends the user elsewhere.
-  started?.catch(() => undefined);
-  return async () => {
-    await queryClient
-      .query(
-        started === undefined
-          ? lastViewsQuery
-          : { ...lastViewsQuery, queryFn: () => started },
-      )
-      .catch(() => undefined);
-  };
-}
 
 // The history state the left-hand menu's links carry, so a page chosen there while it is already
 // open shows its last view too, as it would if opened from another page.

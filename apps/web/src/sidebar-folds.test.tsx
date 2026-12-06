@@ -39,9 +39,13 @@ const pages = (count: number) =>
   }));
 
 function answers({
-  folded = [] as SidebarSection[],
+  folded = [],
   listed = pages(2),
   change = keptFolds(["plan"]),
+}: {
+  folded?: SidebarSection[];
+  listed?: ReturnType<typeof pages>;
+  change?: () => Response | Promise<Response>;
 } = {}) {
   return serverAnswers({
     ...pageAnswers(followUps([])),
@@ -119,7 +123,7 @@ describe("a section's heading", () => {
     expect(link("Features")).toBeNull();
   });
 
-  it("goes back to the folds kept when the server refuses a change", async () => {
+  it("goes back to the folds kept when the server refuses a change, saying so", async () => {
     answers({ change: () => new Response(null, { status: 500 }) });
     renderApp("/help");
     const plan = await heading("Plan");
@@ -129,6 +133,101 @@ describe("a section's heading", () => {
     await waitFor(() => {
       expect(plan.getAttribute("aria-expanded")).toBe("true");
     });
+    expect((await screen.findByRole("alert")).textContent).toContain(
+      "Fathom could not keep the sidebar's folds.",
+    );
+  });
+
+  it("sends quick changes one at a time, in order, each with every fold", async () => {
+    // Given the server slow to answer the first change
+    let answerFirst: () => void = () => undefined;
+    const first = new Promise<Response>((resolve) => {
+      answerFirst = () => {
+        resolve(Response.json({ foldedSections: ["plan"] }));
+      };
+    });
+    let sent = 0;
+    const fetch = answers({
+      change: () => {
+        sent += 1;
+        return sent === 1
+          ? first
+          : Response.json({ foldedSections: ["plan", "help"] });
+      },
+    });
+    renderApp("/projects");
+    const plan = await heading("Plan");
+    const help = await heading("Help");
+
+    // When two headings are folded before the first change is answered
+    await userEvent.click(plan);
+    await userEvent.click(help);
+
+    // Then the second waits for the first, carrying both folds, and both stay folded
+    expect(bodyOf(fetch, "PATCH", settingsPath)).toHaveLength(1);
+    answerFirst();
+    await waitFor(() => {
+      expect(bodyOf(fetch, "PATCH", settingsPath)).toEqual([
+        { foldedSections: ["plan"] },
+        { foldedSections: ["plan", "help"] },
+      ]);
+    });
+    expect(plan.getAttribute("aria-expanded")).toBe("false");
+    expect(help.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("leaves a refused change to the next one sent after it", async () => {
+    // Given the server refusing the first of two quick changes
+    let refuseFirst: () => void = () => undefined;
+    const first = new Promise<Response>((resolve) => {
+      refuseFirst = () => {
+        resolve(new Response(null, { status: 500 }));
+      };
+    });
+    let sent = 0;
+    answers({
+      change: () => {
+        sent += 1;
+        return sent === 1
+          ? first
+          : Response.json({ foldedSections: ["plan", "help"] });
+      },
+    });
+    renderApp("/help");
+    const plan = await heading("Plan");
+    const help = await heading("Help");
+
+    // When two headings are folded, and the first change is refused
+    await userEvent.click(plan);
+    await userEvent.click(help);
+    refuseFirst();
+
+    // Then the second, carrying both folds, is kept, with nothing said
+    await waitFor(() => {
+      expect(sent).toBe(2);
+    });
+    await waitFor(() => {
+      expect(help.getAttribute("aria-expanded")).toBe("false");
+    });
+    expect(plan.getAttribute("aria-expanded")).toBe("false");
+    expect(
+      screen.queryByText("Fathom could not keep the sidebar's folds."),
+    ).toBeNull();
+  });
+
+  it("doesn't fold before the account's folds are read, so none is lost", async () => {
+    const fetch = serverAnswers({
+      ...pageAnswers(followUps([])),
+      "GET /api/private-pages": () => Response.json(pages(2)),
+      [`GET ${settingsPath}`]: () => new Response(null, { status: 500 }),
+    });
+    renderApp("/help");
+    const plan = await heading("Plan");
+
+    await userEvent.click(plan);
+
+    expect(plan.getAttribute("aria-expanded")).toBe("true");
+    expect(bodyOf(fetch, "PATCH", settingsPath)).toEqual([]);
   });
 });
 
@@ -218,6 +317,9 @@ describe("Mine's pages", () => {
     const sidebar = await findSidebar();
     expect(
       within(sidebar).queryByRole("button", { name: "New page" }),
+    ).toBeNull();
+    expect(
+      within(sidebar).queryByRole("button", { name: /^Show all/u }),
     ).toBeNull();
     expect(link("Fictional page 1")).toBeNull();
   });
