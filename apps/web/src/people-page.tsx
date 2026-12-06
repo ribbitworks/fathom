@@ -39,7 +39,7 @@ import { useDecisionDialog } from "./decision-dialog.tsx";
 import { listsQuery } from "./lists.ts";
 import { focusSoon } from "./focus.ts";
 import { DateControl } from "./date-control.tsx";
-import { PageHeader, pageHeadingId } from "./page-header.tsx";
+import { PageHeader } from "./page-header.tsx";
 import {
   TableModeSwitch,
   type TableModeProps,
@@ -301,12 +301,16 @@ export function PeoplePage({
       go();
     });
   };
+  // The person whose details are open, with someone the day doesn't list read from today.
+  const shownPerson =
+    shownRecord ??
+    (day === undefined ? undefined : namedBy(todays.data?.people, open));
   const closeShown = () => {
     leave(() => {
       onOpen?.(undefined);
-      // Someone the day doesn't list has no row to go back to.
-      if (shownRecord === undefined) focusSoon(pageHeadingId);
-      else focusWhereOpened(shownRecord.id, "preferredName");
+      if (shownPerson !== undefined) {
+        focusWhereOpened(shownPerson.id, "preferredName");
+      }
     });
   };
   const startFill = (hire: Person) => {
@@ -322,9 +326,7 @@ export function PeoplePage({
   };
   const personTimeline = usePersonTimeline({
     people: query.data?.people,
-    shown:
-      shownRecord ??
-      (day === undefined ? undefined : namedBy(todays.data?.people, open)),
+    shown: shownPerson,
     shownOn: day,
     opened: timeline?.opened === true,
     onShow: (opened) => {

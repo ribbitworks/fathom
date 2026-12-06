@@ -81,7 +81,8 @@ import {
   seesPersonField,
   unseenColumnFields,
 } from "./person-tiers.ts";
-import { hiddenFrom } from "./listed-people.ts";
+import { hiddenWithoutDates } from "./listed-people.ts";
+import { shownStateOf, withStateMoved } from "./shown-states.ts";
 import { currentOn, readLive } from "./people-reads.ts";
 
 export interface PeopleRead {
@@ -415,15 +416,12 @@ async function readPeopleIn(
   const statesTier = allColumns.stateTier;
   const seesStates = seesSensitivity(actor, statesTier);
   const stateOf = seesStates ? await readStates(database) : undefined;
-  // A person's state as a reader sees it: from the end date they see.
+  const reading =
+    stateOf === undefined
+      ? undefined
+      : { stateOf, seesDates: seesPersonal, day };
   const shownState = (person: Recorded, before: Recorded | undefined) =>
-    stateOf?.(
-      {
-        ...person,
-        endDate: (seesPersonal ? person : (before ?? person)).endDate,
-      },
-      day,
-    );
+    reading && shownStateOf(person, before, reading);
   const keys = await readKeyNumbers(database, "person", ids);
   const shown = ids.flatMap((id): Person[] => {
     const before = live.get(id);
@@ -431,12 +429,12 @@ async function readPeopleIn(
     // A draft that removes someone shows them as they are; one that adds nobody is never kept.
     const person = drafted(before, draft) ?? before;
     if (person === undefined) return [];
-    // Another day lists those employed then. Today, judged by the live dates while a draft waits,
-    // so a draft changing only Personal dates reveals nothing.
+    // Another day lists those employed then; today lists whom the reader's dates allow, judged by the
+    // live dates while a draft waits, so a draft changing only Personal dates reveals nothing.
     const dates = before ?? person;
     if (
       on === undefined
-        ? hiddenFrom(seesPersonal, dates, "people", day)
+        ? !seesPersonal && hiddenWithoutDates(dates, "people", day)
         : !currentOn(dates, day)
     ) {
       return [];
@@ -486,14 +484,10 @@ async function readPeopleIn(
       return at === -1 ? fieldOrder.length : at;
     };
     const drafts = draftFields(before, draft);
-    const after = drafted(before, draft);
-    // A drafted end date can change the state shown, so the live row shows its own.
-    const stateMoved =
-      before !== undefined &&
-      after !== undefined &&
-      !drafts.includes("stateId") &&
-      shownState(after, before) !== shownState(before, before);
-    const held = stateMoved ? [...drafts, "stateId"] : drafts;
+    const held =
+      reading === undefined
+        ? drafts
+        : withStateMoved(drafts, before, drafted(before, draft), reading);
     const fields = held
       .filter((field) => shownFields.has(field))
       .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
