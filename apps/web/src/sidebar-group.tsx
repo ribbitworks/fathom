@@ -17,8 +17,8 @@ import { useFolds } from "./account-settings.ts";
 import { foldedShown } from "./folds.ts";
 import { Icon } from "./icons.tsx";
 import classes from "./layout.module.css";
-import { Grip } from "./move-items.tsx";
-import { droppedPlaces, stepOf } from "./moving.ts";
+import { Grip, gripHolder } from "./move-items.tsx";
+import { droppedPlaces, liftedWhileDragging, stepOf } from "./moving.ts";
 
 export const sidebarId = "sections";
 
@@ -77,8 +77,8 @@ export interface SidebarMoving {
   step: (key: string, by: -1 | 1) => void;
 }
 
-// The items shown, each draggable by its grip on a wide screen, and moved a place by Alt with the
-// up or down arrow while it has focus.
+// The items shown, each draggable by its grip on a screen with a pointer, and moved a place by Alt
+// with the up or down arrow while it has focus.
 function MovableEntries({
   section,
   shown,
@@ -100,22 +100,18 @@ function MovableEntries({
     >
       <Droppable droppableId={section}>
         {(list) => (
-          <div
-            ref={list.innerRef}
-            {...list.droppableProps}
-            className={classes.movables}
-          >
+          <div ref={list.innerRef} {...list.droppableProps}>
             {shown.map(({ key, node }, index) => (
               <Draggable key={key} draggableId={key} index={index}>
                 {(item, snapshot) => (
                   <div
                     ref={item.innerRef}
                     {...item.draggableProps}
-                    className={
-                      snapshot.isDragging
-                        ? [classes.movable, classes.lifted].join(" ")
-                        : classes.movable
-                    }
+                    className={liftedWhileDragging(
+                      [classes.movable, gripHolder].join(" "),
+                      snapshot.isDragging,
+                      classes.lifted,
+                    )}
                     onKeyDown={(event) => {
                       const by = stepOf(event);
                       if (by === undefined) return;

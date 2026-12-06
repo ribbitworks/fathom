@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the step Alt with an arrow key asks for, and the places a drag moved an item between.
+// Tests for the step Alt with an arrow key asks for, the places a drag moved an item between, and
+// a dragged item's look.
 
 import { describe, expect, it } from "vitest";
-import { droppedPlaces, stepOf } from "./moving.ts";
+import { droppedPlaces, liftedWhileDragging, stepOf } from "./moving.ts";
 
 const key = (
   name: string,
@@ -53,5 +54,14 @@ describe("the places a drag moved an item between", () => {
     expect(
       droppedPlaces({ source: { index: 1, droppableId: "mine" }, destination }),
     ).toBeUndefined();
+  });
+});
+
+describe("a dragged item", () => {
+  it("is lifted only while it is being dragged", () => {
+    expect([
+      liftedWhileDragging("row", false, "lifted"),
+      liftedWhileDragging("row", true, "lifted"),
+    ]).toEqual(["row", "row lifted"]);
   });
 });

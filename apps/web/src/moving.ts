@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Moving items where people set an order: the step Alt with an arrow key asks for, and the places a
-// drag moved an item between.
+// Moving items where people set an order: the step Alt with an arrow key asks for, the places a
+// drag moved an item between, and how a dragged item looks.
 
 import type { DropResult } from "@hello-pangea/dnd";
 
@@ -25,4 +25,13 @@ export function droppedPlaces(
   const from = result.source.index;
   const to = result.destination?.index ?? from;
   return to === from ? undefined : { from, to };
+}
+
+// An item's classes, with the lifted look added while it is being dragged.
+export function liftedWhileDragging(
+  base: string,
+  dragging: boolean,
+  lifted: string | undefined,
+): string {
+  return dragging ? `${base} ${String(lifted)}` : base;
 }

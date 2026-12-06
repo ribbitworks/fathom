@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Renaming, moving and removing a page under Mine, with Undo. They're kept above every page, since removing
-// the page that's open leaves it, and its Undo opens it again.
+// Renaming, moving and removing a page under Mine, with Undo. They're kept above every page, since
+// removing the page that's open leaves it, and its Undo opens it again.
 
 import type { ListedPrivatePage } from "@fathom/shared";
 import { useQuery } from "@tanstack/react-query";
@@ -12,7 +12,6 @@ import { focusSoon } from "./focus.ts";
 import { pageHeadingId } from "./page-header.tsx";
 import {
   landingAfter,
-  minePageLinkId,
   movePrivatePage,
   pagesMoved,
   privatePagesQuery,
@@ -34,7 +33,8 @@ interface MineChanges {
   rename: (page: Page, kept: () => void) => void;
   remove: (page: Page, kept: () => void) => void;
   // Moves a page to a place among the maker's pages, counting from the first.
-  move: (page: Page, to: number, kept: () => void) => void;
+  // Focus goes to the control with the id given, after the move and after its Undo.
+  move: (page: Page, to: number, focusId: string) => void;
 }
 
 // Every page is drawn inside the provider, which the layout gives, so nothing is done without it.
@@ -99,16 +99,16 @@ export function MineChangesProvider({ children }: { children: ReactNode }) {
   };
 
   // Seen in place, so it shows no notification; Cmd+Z or Ctrl+Z undoes it.
-  const move = (page: Page, to: number, kept: () => void) => {
+  const move = (page: Page, to: number, focusId: string) => {
     changes.save({
       next: (pages) => pagesMoved(pages, page.id, to),
       save: async () => (await movePrivatePage(page.id, to)).changeSetId,
       failure: `Fathom could not move ${page.name}.`,
       onSaved: (changeSetId, before) => {
-        changes.undoable(changeSetId, before, minePageLinkId(page.id));
+        changes.undoable(changeSetId, before, focusId);
       },
     });
-    kept();
+    focusSoon(focusId);
   };
 
   return (

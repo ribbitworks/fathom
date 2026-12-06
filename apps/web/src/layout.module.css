@@ -352,48 +352,39 @@
   white-space: nowrap;
 }
 
-/* Items whose order people set, such as Mine's pages: each dragged by a grip at its right, shown
-   while the item is pointed at or has focus, and never on a touch screen, where the page's ⋯ moves
-   it instead. */
-.movables {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
+/* Items whose order people set, such as Mine's pages, each dragged by a grip at its right. The
+   drag library counts margins but not a gap when it makes room for a dragged item. */
 .movable {
   position: relative;
-  border-radius: 6px;
 }
 
-.movable .link {
-  padding-right: 30px;
+.movable + .movable {
+  margin-top: 2px;
 }
 
+@media (hover: hover) {
+  .movable .link {
+    padding-right: 30px;
+  }
+}
+
+/* Square, as the current page is, and ringed, so it stands out from the current page's fill on the
+   dark sidebar. */
 .lifted {
   background: var(--fathom-sidebar-active);
-  box-shadow: var(--mantine-shadow-md);
+  box-shadow:
+    inset 0 0 0 1px var(--fathom-sidebar-accent),
+    0 4px 12px rgb(0 0 0 / 50%);
 }
 
 .grip {
   position: absolute;
   top: 50%;
   right: 8px;
-  display: inline-flex;
   color: var(--fathom-sidebar-muted);
-  cursor: grab;
-  opacity: 0;
   transform: translateY(-50%);
 }
 
-.movable:hover .grip,
-.movable:focus-within .grip,
 .lifted .grip {
   opacity: 1;
-}
-
-@media (hover: none) {
-  .grip {
-    display: none;
-  }
 }

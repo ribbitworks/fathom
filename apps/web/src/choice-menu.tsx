@@ -170,9 +170,8 @@ export function ChoiceMenu({
                   index={index}
                   count={offeredCount}
                   onMove={(to) => {
-                    act(() => {
-                      actions.move(to);
-                    })();
+                    setOpened(false);
+                    actions.move(to);
                   }}
                 />
               </>

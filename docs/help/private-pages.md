@@ -119,8 +119,8 @@ You're done when the page shows its new name.
 Pages under **Mine** are in the order you put them in:
 
 - **Drag:** point at a page under **Mine** and drag it by the grip at its right.
-- **Keyboard:** with a page's link selected, press Alt with the up or down arrow.
-- **Menu:** select the **⋯** at the right of the page's heading, then **Move to top**, **Move up**, **Move down** or **Move to bottom**.
+- **Keyboard:** with a page's link selected, press Alt (Option on a Mac) with the up or down arrow.
+- **Menu:** select the **⋯** at the right of the page's heading, then **Move to top**, **Move up**, **Move down** or **Move to bottom**. On a touch screen, this is the way to move a page.
 
 Each move is saved at once. Cmd+Z or Ctrl+Z puts the page back.
 

@@ -4,11 +4,7 @@
 // the drop is tested through the move it asks for.
 
 import { describe, expect, it } from "vitest";
-import {
-  droppedMove,
-  followingAfterMove,
-  liftedWhileDragging,
-} from "./choice-drag.ts";
+import { droppedMove, followingAfterMove } from "./choice-drag.ts";
 import { fictionalChoice } from "./test-support.tsx";
 
 const choices = ["a", "b", "c"].map(fictionalChoice);
@@ -46,12 +42,5 @@ describe("dropping a dragged choice", () => {
     expect(droppedMove(choices, { source: at(5), destination: at(0) })).toBe(
       undefined,
     );
-  });
-});
-
-describe("a dragged row", () => {
-  it("is lifted only while it is being dragged", () => {
-    expect(liftedWhileDragging("row", false)).toBe("row");
-    expect(liftedWhileDragging("row", true)).not.toBe("row");
   });
 });

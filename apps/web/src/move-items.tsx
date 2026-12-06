@@ -1,23 +1,32 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // What moving an item looks like wherever people set an order: its menu's moves, with their keys,
-// and the grip a wide screen drags it by.
+// and the grip a screen with a pointer drags it by.
 
+import type { DraggableProvidedDragHandleProps } from "@hello-pangea/dnd";
 import { Menu } from "@mantine/core";
 import { Icon } from "./icons.tsx";
 import { shortcutsFor } from "./menu-shortcuts.ts";
+import classes from "./move-items.module.css";
+
+// The class of an item holding a grip, which shows the grip while the item is pointed at or has
+// focus.
+export const gripHolder = classes.holder;
 
 const shortcuts = shortcutsFor(navigator.userAgent);
 
 // Move to top, Move up, Move down and Move to bottom, each turned off where the item can't go. Each
-// asks for the place the item goes to, counting from the first.
+// asks for the place the item goes to, counting from the first. The keys show only where they move
+// the item from where the menu is, such as a row's own menu, not a page's ⋯ away from its link.
 export function MoveItems({
   index,
   count,
+  keys = true,
   onMove,
 }: {
   index: number;
   count: number;
+  keys?: boolean;
   onMove: (to: number) => void;
 }) {
   const first = index === 0;
@@ -34,7 +43,7 @@ export function MoveItems({
       </Menu.Item>
       <Menu.Item
         disabled={first}
-        rightSection={<kbd>{shortcuts.up}</kbd>}
+        rightSection={keys ? <kbd>{shortcuts.up}</kbd> : undefined}
         onClick={() => {
           onMove(index - 1);
         }}
@@ -43,7 +52,7 @@ export function MoveItems({
       </Menu.Item>
       <Menu.Item
         disabled={last}
-        rightSection={<kbd>{shortcuts.down}</kbd>}
+        rightSection={keys ? <kbd>{shortcuts.down}</kbd> : undefined}
         onClick={() => {
           onMove(index + 1);
         }}
@@ -68,11 +77,16 @@ export function Grip({
   handle,
   className,
 }: {
-  handle?: object | null | undefined;
+  handle?: DraggableProvidedDragHandleProps | null | undefined;
   className: string | undefined;
 }) {
   return (
-    <span {...handle} className={className} tabIndex={-1} aria-hidden>
+    <span
+      {...handle}
+      className={[classes.grip, className].join(" ")}
+      tabIndex={-1}
+      aria-hidden
+    >
       <Icon name="grip" size={14} />
     </span>
   );

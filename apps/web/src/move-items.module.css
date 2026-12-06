@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* The grip that drags an item wherever people set an order. */
+
+/* Shown while the item holding it is pointed at or has focus, and never on a touch screen, where
+   the item's menu moves it instead. Each place sets where the grip sits and its colour. */
+.grip {
+  display: inline-flex;
+  cursor: grab;
+  opacity: 0;
+}
+
+.holder:hover .grip,
+.holder:focus-within .grip {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .grip {
+    display: none;
+  }
+}
