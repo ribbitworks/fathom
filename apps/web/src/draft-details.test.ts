@@ -252,6 +252,45 @@ describe("a draft's details", () => {
     });
   });
 
+  it("leaves out a change to a column linking to a table whose records it can't name", () => {
+    const project: Field = {
+      id: "f3",
+      keyNumber: 3,
+      name: "Main Project",
+      type: "record",
+      listId: null,
+      visibility: "general",
+      linkedTable: "projects",
+      multiple: false,
+      required: false,
+    };
+    const fields = personDraftFields(
+      {
+        id: "p1",
+        keyNumber: 1,
+        preferredName: "Fictional Lead",
+        employeeId: "p1",
+        positionId: "position-1",
+        values: {},
+        links: {},
+        linked: { f3: ["r2"] },
+      },
+      {
+        action: "changed",
+        changed: ["f3"],
+        live: { values: {}, links: {}, linked: {} },
+        state: "waiting",
+        madeBy: null,
+        madeAt: null,
+      },
+      [project],
+      [],
+      [],
+      [choice("r2", "Fictional Voice Notes", false)],
+    );
+    expect(fields).toEqual([]);
+  });
+
   it("names the files a draft adds to a Files column and removes from it, as the change history does", () => {
     const flow = fictionalFile("Flow.pdf");
     const survey = fictionalFile("Survey.pdf");

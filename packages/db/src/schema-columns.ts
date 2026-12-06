@@ -34,18 +34,20 @@ import {
 import { privatePages, privateRows } from "./schema-private.ts";
 import { featureTeams } from "./schema-teams.ts";
 
-// The tables a Record column can link to. People's links hold a person or a planned
-// hire. A table that becomes linkable adds itself here, and its link column below, in its own
-// migration.
+// The tables a Record column can link to. A table that becomes linkable adds itself here, and its
+// link column below, in its own migration.
 export const linkableTables = [
   "people",
   "features",
   "projects",
   "proposals",
   "customers",
+  "milestones",
   "releases",
+  "schedules",
   "feature_teams",
   "activities",
+  "planned_hires",
 ] as const;
 
 // The columns people add to Fathom's tables, as ADR 0005 sets out, and the columns of a private
@@ -176,6 +178,14 @@ const valueColumns = () => ({
   linkedActivityId: uuid("linked_activity_id").references(() => activities.id, {
     onDelete: "no action",
   }),
+  linkedMilestoneId: uuid("linked_milestone_id").references(
+    () => milestones.id,
+    { onDelete: "no action" },
+  ),
+  linkedReleaseStreamId: uuid("linked_release_stream_id").references(
+    () => releaseStreams.id,
+    { onDelete: "no action" },
+  ),
 });
 
 type ValueColumns = {
@@ -193,6 +203,8 @@ const linksOf = (table: ValueColumns) => [
   table.linkedReleaseId,
   table.linkedFeatureTeamId,
   table.linkedActivityId,
+  table.linkedMilestoneId,
+  table.linkedReleaseStreamId,
 ];
 
 // The values of columns, one row for each record, column, and choice or linked record, or for each

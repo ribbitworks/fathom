@@ -10,17 +10,19 @@ import {
   privatePages,
   privateRows,
 } from "@fathom/db";
-import type { PrivatePage } from "@fathom/shared";
+import type { LinkedTable, PrivatePage } from "@fathom/shared";
 import { randomUUID } from "node:crypto";
 import { expect } from "vitest";
 import { ok, type TestApp, type TestUser, unique } from "./test-app.ts";
 
 export interface StoredColumn {
   name: string;
-  type: "number" | "note" | "choice";
+  type: "number" | "note" | "choice" | "record";
   visibility?: "general" | "personal" | "confidential";
   // The list a choice column draws on.
   listId?: string;
+  // The table a Record column links to.
+  linkedTable?: LinkedTable;
 }
 
 export const numberAndNote: StoredColumn[] = [
@@ -49,15 +51,21 @@ export async function storedPage(
       firstFieldId: String(ids.get(columns[0]?.name ?? "")),
     });
     await transaction.insert(fields).values(
-      columns.map(({ name, type, visibility = "general", listId }, index) => ({
-        id: String(ids.get(name)),
-        tableName: "private",
-        pageId,
-        name,
-        type,
-        ...(listId === undefined ? { visibility } : { listId }),
-        required: index === 0,
-      })),
+      columns.map(
+        (
+          { name, type, visibility = "general", listId, linkedTable },
+          index,
+        ) => ({
+          id: String(ids.get(name)),
+          tableName: "private",
+          pageId,
+          name,
+          type,
+          ...(listId === undefined ? { visibility } : { listId }),
+          linkedTable,
+          required: index === 0,
+        }),
+      ),
     );
     if (rows.length === 0) return;
     await transaction

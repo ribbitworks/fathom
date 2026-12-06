@@ -5,14 +5,17 @@
 
 import {
   drafts,
-  features,
   fields,
   fieldValues,
-  people,
+  linkedTableRows,
   type Reader,
   removePrivateLinks,
 } from "@fathom/db";
-import { type LinkedTable, linkedTableSchema } from "@fathom/shared";
+import {
+  type LinkedTable,
+  linkedTablePolicies,
+  linkedTableSchema,
+} from "@fathom/shared";
 import { and, asc, eq, inArray, isNull, notInArray, or } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
@@ -20,7 +23,7 @@ import type { Transaction } from "./changes.ts";
 import {
   linkedPeopleOf,
   linkedRecordsOf,
-  linkedValueColumns,
+  linkedValueColumn,
   seesColumn,
 } from "./column-types.ts";
 import type { Recorded } from "./draft-records.ts";
@@ -28,11 +31,24 @@ import { linksSaved, losesHidden } from "./linked-people.ts";
 import { type HiddenReader, hiddenPeople } from "./listed-people.ts";
 import { type ColumnInfo, valueField } from "./values.ts";
 
-// Each table a column links to, with the values table's column its records hold values in.
-const linkedTables = {
-  people: { table: people, id: people.id, owns: fieldValues.personId },
-  features: { table: features, id: features.id, owns: fieldValues.featureId },
-} as const satisfies Record<LinkedTable, object>;
+// The tables whose records' removal frees them of links, with the values table's column their
+// records hold values in. A column links only to these, so no link stands in the way of a removal.
+const removalOwners = {
+  people: fieldValues.personId,
+  features: fieldValues.featureId,
+} as const;
+
+type RemovedTable = keyof typeof removalOwners;
+
+// Refuses a column linking to a table whose records' removal doesn't free them of links.
+export function refuseUnremovableLinks(linkedTable: unknown): void {
+  const table = linkedTableSchema.safeParse(linkedTable);
+  if (table.success && !Object.hasOwn(removalOwners, table.data)) {
+    throw new BadRequestError(
+      `Columns can't link to ${linkedTablePolicies[table.data].name}`,
+    );
+  }
+}
 
 // The records of a linked table among those given that still exist, kept from being removed until the
 // transaction ends if asked, as a link saved to one at once needs.
@@ -45,7 +61,8 @@ export async function existingAmong(
   if (ids.length === 0) return new Set();
   // The table is one of the fixed linked tables.
   // eslint-disable-next-line security/detect-object-injection
-  const { table, id } = linkedTables[tableName];
+  const { table } = linkedTableRows[tableName];
+  const { id } = table;
   const query = reader
     .select({ id })
     .from(table)
@@ -301,7 +318,7 @@ export async function withoutGoneLinks<Row extends { oldValue: unknown }>(
 // pages' links are removed. The column is named only to an approver who sees it, by the shared rule.
 export async function unlinkRemovals(
   transaction: Transaction,
-  tableName: LinkedTable,
+  tableName: RemovedTable,
   removed: readonly string[],
   approver: Actor,
 ): Promise<void> {
@@ -311,16 +328,15 @@ export async function unlinkRemovals(
 
 async function refuseLinkedRemovals(
   reader: Reader,
-  tableName: LinkedTable,
+  tableName: RemovedTable,
   removed: readonly string[],
   approver: Actor,
 ): Promise<void> {
   if (removed.length === 0) return;
   // The table is one of the fixed linked tables.
   // eslint-disable-next-line security/detect-object-injection
-  const { owns } = linkedTables[tableName];
-  // eslint-disable-next-line security/detect-object-injection
-  const linked = fieldValues[linkedValueColumns[tableName]];
+  const owns = removalOwners[tableName];
+  const linked = fieldValues[linkedValueColumn(tableName)];
   const [inUse] = await reader
     .select({
       column: fields.name,
@@ -340,7 +356,7 @@ async function refuseLinkedRemovals(
     .limit(1);
   if (inUse !== undefined) {
     throw new ConflictError(
-      seesColumn(approver.permissions, {
+      seesColumn(approver, {
         ...inUse,
         tier: storedTier(inUse.visibility),
       })

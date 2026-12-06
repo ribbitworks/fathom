@@ -2,12 +2,7 @@
 
 // One person's or planned hire's details in a side panel, beside People or the org chart.
 
-import {
-  leftBy,
-  type LinkedTable,
-  type Person,
-  type Show,
-} from "@fathom/shared";
+import { leftBy, type Person, type Show } from "@fathom/shared";
 import { Alert, Button, Group, Loader, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -44,6 +39,7 @@ import { useChosenUnits } from "./record-editing.tsx";
 import { peopleQueryOn, useLinkedFeatures } from "./people.ts";
 import { planAddress } from "./projects.ts";
 import { departedOn } from "./people-departed.ts";
+import { linkedRecords } from "./record-links.ts";
 import {
   personPanelId,
   type EditingContext,
@@ -401,26 +397,21 @@ export function PersonPanel({
   // view decides how they show.
   // The person shown is found by the drafted person's id, so is always one.
   const ownDraft = (drafted as Person).draft;
-  // How a Record column's records are followed, by the table it links to: a person's details here,
-  // or a feature's on Features.
-  const opensLinked: Record<LinkedTable, (id: string) => void> = {
-    people: (id) => {
+  // How a Record column's records are followed: a person's details here, or a record of the plan on
+  // its page.
+  const linkedPageOf = linkedRecords({
+    showRecord: (tab, id) => {
+      void navigate(planAddress(tab, id));
+    },
+    showPerson: (id) => {
       onPerson((asShown.find((one) => one.id === id) as Person).employeeId);
     },
-    features: (id) => {
-      void navigate(planAddress("features", id));
-    },
-  };
-  const linkedRecords = (column: Column, linksTo: LinkedTable) => {
+  });
+  const linkedLinks = (column: Column) => {
     const ids = column.value(person) as string[];
-    return ids.length === 0 ? undefined : (
-      <RecordLinks
-        column={column}
-        ids={ids}
-        // The table is one of the fixed linked tables.
-        // eslint-disable-next-line security/detect-object-injection
-        onShow={opensLinked[linksTo]}
-      />
+    const onShow = linkedPageOf(column);
+    return ids.length === 0 || onShow === undefined ? undefined : (
+      <RecordLinks column={column} ids={ids} onShow={onShow} />
     );
   };
   const rowOf = (column: Column) => {
@@ -431,7 +422,7 @@ export function PersonPanel({
         : undefined;
     const special =
       column.linksTo !== undefined ? (
-        linkedRecords(column, column.linksTo)
+        linkedLinks(column)
       ) : spelled !== undefined ? (
         <Text inherit>{spelled}</Text>
       ) : column.key === "managerId" && manager !== undefined ? (

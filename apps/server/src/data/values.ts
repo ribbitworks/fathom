@@ -7,7 +7,7 @@ import { readToday } from "./today.ts";
 import { storedTier } from "../access.ts";
 import {
   type LinkedRecords,
-  linkedValueColumns,
+  linkedValueColumn,
   typeHolding,
   typeOf,
 } from "./column-types.ts";
@@ -35,7 +35,7 @@ import {
   type FileRef,
   fileRefSchema,
   type Link,
-  type LinkedTable,
+  linkedTableSchema,
   type RecordTable,
   tableRecordKinds,
   type Tier,
@@ -48,6 +48,7 @@ import {
   inArray,
   isNotNull,
   type SQL,
+  sql,
 } from "drizzle-orm";
 import type { PgColumn } from "drizzle-orm/pg-core";
 
@@ -307,8 +308,7 @@ export async function readValues(
     readFlags,
     readTexts,
     readDates,
-    readLinkedPeople,
-    readLinkedFeatures,
+    readLinked,
     readFiles,
     readDurations,
   ]) {
@@ -458,43 +458,58 @@ function heldSeveral<Item, Value>(
   );
 }
 
-// Each record's linked records of one table, by record and column, in the order of their
-// identifiers, the order they are saved in, so a value saved again unchanged compares equal.
-const readerOfLinked =
-  (table: LinkedTable) =>
-  async (
-    reader: Reader,
-    recordIds: readonly string[],
-    fieldIds: readonly string[],
-    owner: ValueOwner,
-  ): Promise<Map<string, Map<string, LinkedRecords>>> => {
-    if (recordIds.length === 0 || fieldIds.length === 0) return new Map();
-    // The table is one of the fixed linked tables.
-    // eslint-disable-next-line security/detect-object-injection
-    const linked = fieldValues[linkedValueColumns[table]];
-    const rows = await reader
-      .select({
-        recordId: ownerColumn(owner),
-        fieldId: fieldValues.fieldId,
-        linkedId: linked,
-      })
-      .from(fieldValues)
-      .where(
-        and(
-          inArray(ownerColumn(owner), [...recordIds]),
-          inArray(fieldValues.fieldId, [...fieldIds]),
-          isNotNull(linked),
-        ),
-      )
-      .orderBy(asc(linked));
-    return heldSeveral(
-      rows.map(({ linkedId, ...row }) => ({ ...row, item: String(linkedId) })),
-      (ids): LinkedRecords => ({ [table]: ids }),
-    );
-  };
+// The link a row of the values table holds, from whichever of the tables' link columns holds it, as
+// a row holds one value.
+const linkedId = sql<string>`coalesce(${sql.join(
+  linkedTableSchema.options.map(
+    (table) => fieldValues[linkedValueColumn(table)],
+  ),
+  sql`, `,
+)})`;
 
-const readLinkedPeople = readerOfLinked("people");
-const readLinkedFeatures = readerOfLinked("features");
+// Each record's linked records, by record and column, in the order of their identifiers, the order
+// they are saved in, so a value saved again unchanged compares equal.
+async function readLinked(
+  reader: Reader,
+  recordIds: readonly string[],
+  fieldIds: readonly string[],
+  owner: ValueOwner,
+): Promise<Map<string, Map<string, LinkedRecords>>> {
+  if (recordIds.length === 0 || fieldIds.length === 0) return new Map();
+  const rows = await reader
+    .select({
+      recordId: ownerColumn(owner),
+      fieldId: fieldValues.fieldId,
+      linkedTable: fields.linkedTable,
+      linkedId,
+    })
+    .from(fieldValues)
+    .innerJoin(fields, eq(fields.id, fieldValues.fieldId))
+    .where(
+      and(
+        inArray(ownerColumn(owner), [...recordIds]),
+        inArray(fieldValues.fieldId, [...fieldIds]),
+        isNotNull(fields.linkedTable),
+      ),
+    )
+    .orderBy(asc(linkedId));
+  return heldSeveral(
+    rows.map(({ linkedTable, linkedId: id, ...row }) => ({
+      ...row,
+      item: { table: linkedTableSchema.parse(linkedTable), id },
+    })),
+    (items) =>
+      items.reduce<LinkedRecords>(
+        (held, { table, id }) => ({
+          ...held,
+          // The table is always one of the fixed linked tables.
+          // eslint-disable-next-line security/detect-object-injection
+          [table]: [...(held[table] ?? []), id],
+        }),
+        {},
+      ),
+  );
+}
 
 // Each record's files, by record and column, with their details, in one read for the whole table,
 // in the order a save keeps them.

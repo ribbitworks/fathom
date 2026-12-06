@@ -7,6 +7,7 @@ import { startTestDatabase, type TestDatabase } from "@fathom/test-utils";
 import type { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { databaseCodes } from "./errors.ts";
+import { linkableTables } from "./schema.ts";
 import {
   addPosition,
   aPosition,
@@ -164,7 +165,7 @@ describe("a person's dated values", () => {
          WHERE c.contype = 'f' AND c.conrelid = 'fathom.dated_values'::regclass AND a.attname LIKE 'linked\\_%'`,
       );
       expect(keys.rows.map(({ deferred }) => deferred)).toEqual(
-        Array.from({ length: 9 }, () => true),
+        Array.from({ length: linkableTables.length }, () => true),
       );
     });
   });

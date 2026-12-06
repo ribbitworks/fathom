@@ -401,8 +401,7 @@ export async function undoPrivateChanges(
     made.some(
       ({ tier, field, oldValue, newValue }) =>
         !seesClass(actor.permissions, storedTier(tier)) ||
-        (field === "linkedTable" &&
-          !seesLinksTo(actor.permissions, newValue ?? oldValue)),
+        (field === "linkedTable" && !seesLinksTo(actor, newValue ?? oldValue)),
     )
   ) {
     throw new ForbiddenError();
@@ -445,7 +444,7 @@ export async function undoPrivateChanges(
       .map(({ id }) => id),
     ...valueColumnsOf(rows),
   ]);
-  if (columns.some((column) => !seesPrivateColumn(actor.permissions, column))) {
+  if (columns.some((column) => !seesPrivateColumn(actor, column))) {
     throw new ForbiddenError();
   }
   // A change whose links to put back are all gone changes nothing.

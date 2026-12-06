@@ -476,7 +476,7 @@ export async function moveColumnClass(
     // column linking to a table the actor doesn't see isn't.
     if (
       row !== undefined &&
-      (row.pageId !== null || !seesLinksTo(actor.permissions, row.linkedTable))
+      (row.pageId !== null || !seesLinksTo(actor, row.linkedTable))
     ) {
       throw new NotFoundError(noField);
     }

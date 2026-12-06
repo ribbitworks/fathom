@@ -73,13 +73,12 @@ export function personTier(
 // shared rule, or any of a private page, whose maker's own sight is checked as the page is saved. A
 // column the editor can't see holds nothing they can give, so it is never named to them.
 export const requiredOf = (
-  editor: Pick<ClassAccess, "permissions">,
+  editor: ClassAccess,
   columns: readonly ColumnInfo[],
 ): ColumnInfo[] =>
   columns.filter(
     (column) =>
-      column.required &&
-      (column.pageId !== null || seesColumn(editor.permissions, column)),
+      column.required && (column.pageId !== null || seesColumn(editor, column)),
   );
 
 // The value fields of the columns given that the actor doesn't see, by the shared rule.
@@ -89,7 +88,7 @@ export const unseenColumnFields = (
 ): Set<string> =>
   new Set(
     columns
-      .filter((column) => !seesColumn(actor.permissions, column))
+      .filter((column) => !seesColumn(actor, column))
       .map(({ id }) => valueField(id)),
   );
 
