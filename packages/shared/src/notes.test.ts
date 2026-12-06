@@ -108,6 +108,19 @@ describe("a note", () => {
     ]);
   });
 
+  it("lets a message alone mention an account, by a mention's address alone", () => {
+    const mention = "Ask [@Fictional Name](mention:fictional_id-1)";
+    expect([
+      noteFormatProblem(mention, "message"),
+      noteFormatProblem(mention),
+      noteFormatProblem("Ask [@Someone](mention:not/an/id)", "message"),
+    ]).toEqual([
+      undefined,
+      "A note's links must be web addresses, starting with http or https, or Help pages, such as lists.md.",
+      "A message's links must be web addresses, starting with http or https, or Help pages, such as lists.md.",
+    ]);
+  });
+
   it("is at most its length", () => {
     expect([
       noteProblem("a".repeat(noteLength)),
@@ -176,6 +189,15 @@ describe("cleaning a note", () => {
     expect([cleaned, cleanNote(cleaned)]).toEqual([
       "- One\n- Two\n\n**Bold** _italic_",
       "- One\n- Two\n\n**Bold** _italic_",
+    ]);
+  });
+
+  it("keeps a mention in a message, and leaves a note only its words", () => {
+    const typed =
+      "Ask [@Fictional Name](mention:fictional_id-1) and [@x](mention:a/b)";
+    expect([cleanNote(typed, "message"), cleanNote(typed)]).toEqual([
+      "Ask [@Fictional Name](mention:fictional_id-1) and @x",
+      "Ask @Fictional Name and @x",
     ]);
   });
 
