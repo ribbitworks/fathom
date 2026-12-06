@@ -15,9 +15,10 @@ Mine holds a person's own pages, each a table of free rows typed in like a sprea
 
 ## The Sidebar
 
-- **Mine:** after People and before Administration, or where they would be for a role that sees neither, listing the maker's pages in their order, then New page. Its pages are read from the server, so it is the one section not in `sections` in `apps/web/src/navigation.ts`; `MineSection` in `apps/web/src/mine-section.tsx` draws it with `SidebarGroup` in `apps/web/src/sidebar-group.tsx`, as every section is drawn.
+- **Mine:** after People and before Administration, or where they would be for a role that sees neither, listing the maker's pages in their order, then New page. It folds as every section does. Its pages are read from the server, so it is the one section not in `sections` in `apps/web/src/navigation.ts`; `MineSection` in `apps/web/src/mine-section.tsx` draws it with `SidebarGroup` in `apps/web/src/sidebar-group.tsx`, as every section is drawn.
 - **Each page:** its name after the private ring, as [The private ring](../../standards/ui-conventions/drafts-and-values.md#access) sets out, cut short with an ellipsis where long. In the collapsed rail, its first character after the ring, with its name in the rail's tip, as other items show their icons.
-- **New page:** last, with a + icon, opening the New page dialog. It has no "…", as every button starting with New.
+- **The first 8:** with more than 8 pages, the first 8 show, then Show all (n), counting every page, which unfolds the rest in place and then reads Show less. A page past the first 8 shows alone after them while it is open. In the collapsed rail, the first 8, then a ⋯ named Show all (n). As [A long section](../../standards/ui-conventions/pages-and-panels.md#the-sidebar) sets out.
+- **New page:** last, hidden while Mine is folded, with a + icon, opening the New page dialog. It has no "…", as every button starting with New.
   - **At 50 pages:** turned off, with "Each person can have at most 50 private pages." under it; in the collapsed rail, that is its tip. The server refuses a page past it too, named at the dialog's foot.
 - **The top bar:** Mine / the page's name, cut short where long, with its whole name in a tip, so the account's menu stays in reach.
 

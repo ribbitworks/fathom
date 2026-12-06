@@ -17,7 +17,7 @@ A private page is a table of your own, under **Mine** in the left-hand menu. You
 
 ### Make a Page
 
-1. Under **Mine**, select **New page**.
+1. Under **Mine**, select **New page**. If **Mine** is folded, select **Mine** first.
 1. Type the page's **Name**.
 1. Select **Next**. A table of the page's columns shows, headed **Name** and **Type**.
 1. In its first row, change the column's name or its **Type** if you like. This column names each row of the page, so it can be **Text**, **Number** or **Date**.

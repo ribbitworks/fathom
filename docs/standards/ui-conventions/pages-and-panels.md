@@ -9,7 +9,7 @@ last_updated: "2026-12-06"
 
 # Pages and Panels
 
-Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, links to records, history, details panels, focus, and Help pages. Each entry gives the rule, the shared piece that draws it, and an example from the [fictional data](../../design/development-setup.md#fictional-data).
+Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the page heading, links to records, history, details panels, focus, and Help pages. Each entry gives the rule, the shared piece that draws it, and an example from the [fictional data](../../design/development-setup.md#fictional-data).
 
 ## The Top Bar
 
@@ -19,6 +19,21 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
 - **One line:** The top bar stays one line at any width. Where its parts don't fit, the development label, then a private page's name, then the account's name, are cut short with an ellipsis, each with its whole text in a tip while cut, the account's name's on keyboard focus too. A private page's name has its tip on pointing only. On a phone, where the account's name and the label are hidden, the place is cut short too, its section then its page; the account's avatar is never cut, so its menu stays in reach.
   - **Drawn by:** The top bar in `apps/web/src/layout.tsx`, with its parts' room in `apps/web/src/layout.module.css`, the development label by `DevBadge` in `apps/web/src/dev-label.tsx`, and each tip by `useCutTip` in `apps/web/src/cut-tip.ts`.
   - **Example:** As the Engineering Operations Manager, narrow the window to about 680 pixels: the label shows little more than its clone, the name ends in an ellipsis, and pointing at it shows the whole name. At 390 pixels, with Publish showing, the place reads P… / P… and the avatar is whole.
+
+## The Sidebar
+
+- **Folding a section:** Every section's heading is a button with a chevron that folds and opens the pages under it. Every section starts open. The chevron shows while the sidebar is pointed at, on focus, while the section is folded, and always on a touch screen.
+  - **Kept for the account:** The folds are kept on the server for each account, so they follow the person to any browser. A fold the server refuses goes back as it was.
+  - **The current page:** Under a folded heading, the current page still shows, alone, so the sidebar always says where the user is.
+  - **What's after the pages:** A section's own controls after its pages, such as Mine's New page, hide while it is folded.
+  - **The collapsed rail:** It ignores the folds and shows every section whole, its heading a thin line as before.
+  - **Drawn by:** `SidebarGroup` in `apps/web/src/sidebar-group.tsx`, given each page as an entry with its `key` and whether it is `current`, and its controls as `after`. The folds come from `useFolds` in `apps/web/src/account-settings.ts`, kept under each section's `key` in `apps/web/src/navigation.ts` by `GET` and `PATCH /api/account-settings`.
+  - **Example:** Select the Plan heading and reload: Plan stays folded. Open Projects: it shows alone under Plan.
+- **A long section:** A section whose pages can grow, such as Mine, shows its first 8, then Show all (n), counting every page, which then reads Show less and keeps its place and focus. It unfolds in place, with no search.
+  - **A page past the first 8:** While it is open, it shows alone after the first 8.
+  - **In the rail:** The first 8, then a ⋯ named Show all (n) in its tip.
+  - **Drawn by:** `firstFewShown` and `showAllWords` in `apps/web/src/folds.ts`, which `FoldedList` shares, and `ShowAllControl` in `apps/web/src/mine-section.tsx`.
+  - **Example:** As a person with 10 private pages, Mine shows 8 of them, then Show all (10), then New page.
 
 ## The Page Heading
 
@@ -135,7 +150,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
   - **From its start:** From where it starts, such as the current cycle, it shows its first few, with Show all (n) under them, which then reads Show less.
   - **Earlier items:** Items before the start fold above it, behind Earlier cycles (n), which then reads Hide earlier cycles. While they do, the control under the list reads Later cycles (n), then Hide later cycles.
   - **The controls:** Each control keeps its place and focus, so nothing moves under it. Every fold's control, a long note's Show more included, is a plain link in one small style.
-  - **Drawn by:** `FoldedList` in `apps/web/src/folded-list.tsx`, with the controls' style `foldControl` from `apps/web/src/folded-note.tsx`.
+  - **Drawn by:** `FoldedList` in `apps/web/src/folded-list.tsx`, its words from `showAllWords` in `apps/web/src/folds.ts`, which the sidebar shares, with the controls' style `foldControl` from `apps/web/src/folded-note.tsx`.
   - **Example:** A schedule's Cycles in its details on Releases.
 - **Columns follow the panel's order:** A table's default column order and its details panel's sections and rows follow one shared definition.
   - **Drawn by:** `inGroupOrder` in `apps/web/src/record-table.ts`, from `featureColumnGroups` in `apps/web/src/feature-table.tsx`, `activityColumnGroups` in `apps/web/src/activity-table.tsx`, whose shared columns come from `planningColumns` in `apps/web/src/planning-columns.tsx`, and `projectColumnGroups`, `customerColumnGroups` and `proposalColumnGroups` in `apps/web/src/project-grids.tsx`; on People, `columnsFor` in `apps/web/src/people-grid.tsx`, whose order Person details' Details section keeps.

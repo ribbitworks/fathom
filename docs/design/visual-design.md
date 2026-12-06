@@ -30,14 +30,15 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
 ## Layout
 
 - **Frame:** A deep-water sidebar on the left, the same in light and dark mode, groups pages into sections. It shows only the pages the user's role allows.
+  - **Folds:** Each section's heading folds its pages, kept for the account, as [The Sidebar](../standards/ui-conventions/pages-and-panels.md#the-sidebar) sets out.
   - **First page:** Fathom opens on the Overview for every role.
   - **Overview:** A greeting by the time of day and full name, with the role acted as under it, small and dimmed. Then, in one bordered section, every job the role's permissions allow, from every starting role's Help page, under its area's name, in the sidebar's order: Plan, People, Capacity, Administration, Drafts and History, with no heading over them. Each job, small, is a row of a chevron button and its name, the page and part where it's done, the part dimmed after ›, and its Help link at the right, dimmed. On a narrow screen the page and part go under the name. A job opens to its tasks, laid out the same and indented under its name. No numbers. A role allowed none reads No jobs, dimmed.
   - **Help:** The last section, open to everyone, holding Help pages and About Fathom.
 - **Top bar:** It names where the user is, as [The Top Bar](../standards/ui-conventions/pages-and-panels.md#the-top-bar) sets out, and holds the account menu.
   - **Account menu:** The email address, then the role acted as, then Change name…, Change password…, Appearance (System, Light, Dark), and Sign out.
   - **Several roles:** A Role group ticks the role acted as. Choosing another switches at once, without signing in again; a page the new role doesn't allow gives way to the first one it does.
-  - **Mine:** After People, for a role that makes private pages: the user's own pages, each after the private ring, then New page, as [Mine](pages/mine.md#the-sidebar) sets out.
-- **Collapsed sidebar:** A rail of icons, each naming its page on hover or focus. A private page shows its first character after its ring in place of an icon. Each item keeps its height, and a section's heading becomes a thin line of the same height, so nothing moves. The choice is remembered.
+  - **Mine:** After People, for a role that makes private pages: the user's own pages, each after the private ring, the first 8 then Show all (n), then New page, as [Mine](pages/mine.md#the-sidebar) sets out.
+- **Collapsed sidebar:** A rail of icons, each naming its page on hover or focus. A private page shows its first character after its ring in place of an icon. Each item keeps its height, and a section's heading becomes a thin line of the same height, so nothing moves. It shows every section whole, folded or not. The choice is remembered.
 - **Narrow screens:** The sidebar opens from a menu button, and closes when the user moves to another page.
 - **Pages:** Each starts with its heading, as [The Page Heading](../standards/ui-conventions/pages-and-panels.md#the-page-heading) sets out. The main action is at the right, after the Export icon where the table exports, as [Exporting](../standards/ui-conventions/tables.md#exporting) sets out. Content sits in bordered panels on a canvas a shade darker than them.
 - **Help pages:** Help pages opens Help's index, `docs/help/index.md`. Each Help page has its own address, open to every role, as [Help](../standards/ui-conventions/pages-and-panels.md#help) sets out.
@@ -271,7 +272,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **Links:** `LinkEditor`, `LinkCell`, and `LinkMenuItem` in `link-field.tsx`.
 - **A draft's menu items and deciding drafts:** `DraftItems` in `list-drafts.tsx`, `DecisionModal` in `decision-dialog.tsx`, opened by `useDecisionDialog` there, and `OtherApproverNote` in `draft-details.tsx`.
 - **Draft and status marks:** `DraftedItem`, `RowMarks`, `MarkedItem`, `FactBox` and `LiveLine` in `status-mark.tsx`, `DraftedValue` in `drafted-value.tsx`, under the page's `DraftView`, as [Drafts](../standards/ui-conventions/drafts-and-values.md#drafts) sets out.
-- **A group of the sidebar's pages:** `SidebarGroup` in `sidebar-group.tsx`, the pages under a section's heading, with `RailTip` there naming each in the collapsed rail, used by the sections in `navigation.ts` and by Mine in `mine-section.tsx`.
+- **A group of the sidebar's pages:** `SidebarGroup` in `sidebar-group.tsx`, the pages under a section's heading, which folds them, with `RailTip` there naming each in the collapsed rail, used by the sections in `navigation.ts` and by Mine in `mine-section.tsx`.
 - **Text Fathom fills in, and a day after an item:** `FilledIn` and `FromDay` in `status-mark.tsx`, the grey italics of a made name, and the grey "from" and a day, kept on one line.
 - **A record's key after its name:** `KeyAfter` in `record-key.tsx`.
 - **A page's title row:** `PageHeader` in `page-header.tsx`, with the Export icon from `PageExportMenu` in `page-export.tsx`, and the tabs from `HeadingTabs` and `HeadingTabPanel` there, on a line of their own when they don't fit beside the title.
