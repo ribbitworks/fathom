@@ -25,7 +25,8 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { Editor } from "@tiptap/core";
-import { NoteCell, NotePanel, notePreview, NoteView } from "./note-editor.tsx";
+import { NoteCell, NotePanel, notePreview } from "./note-editor.tsx";
+import { NoteView } from "./note-view.tsx";
 import { noteExtensions } from "./note-format.ts";
 import { docToNote } from "./note-markdown.ts";
 import { composingKeys, testTheme } from "./test-support.tsx";

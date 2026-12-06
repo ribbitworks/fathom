@@ -7,6 +7,18 @@
   min-height: 15rem;
 }
 
+/* A message starts about four lines high and grows as it is typed in, up to about half the panel,
+   then scrolls. */
+.grows :global(.ProseMirror) {
+  min-height: 4lh;
+  max-height: 45dvh;
+  overflow-y: auto;
+}
+
+.growing {
+  max-height: 45dvh;
+}
+
 /* The note as it reads in the panel, framed as the editor is. */
 .read {
   min-height: calc(15rem + 2 * var(--mantine-spacing-md));
