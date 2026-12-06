@@ -34,7 +34,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **In the rail:** The first 8, then a ⋯ named Show all (n) in its tip.
   - **Drawn by:** `firstFewShown` and `showAllWords` in `apps/web/src/folds.ts`, which `FoldedList` shares, and `ShowAllControl` in `apps/web/src/mine-section.tsx`.
   - **Example:** As a person with 10 private pages, Mine shows 8 of them, then Show all (10), then New page.
-- **The current page:** It takes [a selected row's](drafts-and-values.md#drafts) mark, the same thin bar at its left edge and square shape, on the sidebar's colours: the sidebar's hover fill and the bar a selection has on a dark surface, since the sidebar is dark in light and dark alike.
+- **The current page:** It takes [a selected row's](drafts-and-values.md#drafts) mark, the same thin bar at its left edge and square shape, on the sidebar's colours: the sidebar's hover fill and the bar a selection has on a dark surface, since the sidebar is dark in light and dark alike. Its square shape beside the rounded hover fill of the other pages is a deliberate exception, keeping the mark the same as a selected row's.
   - **Drawn by:** `current` in `apps/web/src/layout.module.css`, composed from `selectedRow` in `apps/web/src/lists.module.css`, given to each link by `sidebarLinkProps` in `apps/web/src/sidebar-group.tsx`.
   - **Example:** Open Projects: it is marked in the sidebar as the record whose details are open is in its table.
 
