@@ -50,7 +50,7 @@ In a note or a message, a record's key or link shows as the key and the record's
 1. Type the record's key with its **#**, such as `#FEATURE-123`, or paste a link to it.
 1. Save the note, or send the message.
 
-You're done when the key shows with the record's name after it.
+You're done when the key shows with the record's name after it. While you write, the **Editor** tab shows the key or link as typed; the name shows once the note is saved or you select the **Note** tab.
 
 Someone whose role doesn't see the record sees only its kind, such as "a planned hire", and no link. A link you give words of its own keeps them, and opens the record here. In a **Web link** column, a link to a record with no text of its own shows its key and name too.
 
