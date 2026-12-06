@@ -1,54 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Discussions on records: reading a page of one, posting to it, marking it read, and counting a
-// kind's messages. Part of the data access layer.
+// Discussions on records: reading a page of one, posting, editing and deleting messages through
+// message-changes.ts, marking a discussion read, and counting a kind's messages. Part of the data
+// access layer.
 
+import { type Database, discussionReads, messages, users } from "@fathom/db";
 import {
-  changeSets,
-  changes,
-  type Database,
-  discussionReads,
-  messages,
-  users,
-} from "@fathom/db";
-import {
-  dayLimitProblem,
   type DiscussedKind,
   type Discussion,
   discussionClass,
   discussionLimits,
   type MessageCounts,
-  messageProblem,
+  type Posted,
   readsDiscussionsOf,
 } from "@fathom/shared";
-import {
-  and,
-  asc,
-  count,
-  desc,
-  eq,
-  gte,
-  inArray,
-  isNull,
-  type SQL,
-  sql,
-} from "drizzle-orm";
-import { randomUUID } from "node:crypto";
+import { and, asc, count, desc, eq, isNull, type SQL, sql } from "drizzle-orm";
 import type { Actor } from "../access.ts";
-import { BadRequestError, ConflictError, NotFoundError } from "../errors.ts";
-import { recordChanges, type Transaction } from "./changes.ts";
+import { NotFoundError } from "../errors.ts";
+import {
+  noMessage,
+  requireDiscussion,
+  type Subject,
+} from "./discussion-access.ts";
+import { deleteMessage, editMessage, postMessage } from "./message-changes.ts";
 import { recordSensitiveRead } from "./record-views.ts";
-import { isId, shownRecord, shownRecords } from "./shown-records.ts";
-import { readTimeZone, startOfToday } from "./today.ts";
-
-export const noDiscussion = "There is no such discussion";
-
-export const noMessage = "There is no such message";
-
-export interface Subject {
-  kind: DiscussedKind;
-  id: string;
-}
+import { isId, shownRecords } from "./shown-records.ts";
 
 // Where in a discussion a page is read: the newest, those before a message, or those around one.
 export type PageAt = { before: string } | { at: string } | undefined;
@@ -57,25 +33,12 @@ export interface DiscussionAccess {
   // A page of a record's discussion, recording the read of a person's or planned hire's.
   read(actor: Actor, subject: Subject, at: PageAt): Promise<Discussion>;
   // Posts a message, and answers the discussion's newest page, which ends with it.
-  post(actor: Actor, subject: Subject, body: string): Promise<Discussion>;
+  post(actor: Actor, subject: Subject, body: string): Promise<Posted>;
+  // Each answers its change set, for Undo.
+  edit(actor: Actor, messageId: string, body: string): Promise<string | null>;
+  remove(actor: Actor, messageId: string): Promise<string | null>;
   markRead(actor: Actor, subject: Subject, messageId: string): Promise<void>;
   counts(actor: Actor, kind: DiscussedKind): Promise<MessageCounts>;
-}
-
-// The one rule: a discussion is read and written by whoever is shown its record now, with the
-// class its kind's discussions need. Anything else is answered as a discussion that isn't there.
-async function requireDiscussion(
-  database: Database,
-  actor: Actor,
-  { kind, id }: Subject,
-): Promise<void> {
-  if (
-    !isId(id) ||
-    !readsDiscussionsOf(actor, kind) ||
-    (await shownRecord(database, actor, kind, id)) === undefined
-  ) {
-    throw new NotFoundError(noDiscussion);
-  }
 }
 
 const ofSubject = ({ kind, id }: Subject): SQL | undefined =>
@@ -236,72 +199,6 @@ async function readPage(
     : readBefore(database, actor, subject, messageId);
 }
 
-// Refuses a change to messages past the day's limit. The account is locked first, so two posts at
-// once are counted one after the other.
-async function refuseOverDayLimit(
-  transaction: Transaction,
-  actor: Actor,
-  timeZone: string,
-): Promise<void> {
-  await transaction.execute(
-    sql`SELECT pg_advisory_xact_lock(hashtextextended(${`fathom.messages:${actor.user.id}`}, 0))`,
-  );
-  const madeToday = await transaction.$count(
-    changes,
-    and(
-      eq(changes.recordType, "message"),
-      inArray(
-        changes.changeSetId,
-        transaction
-          .select({ id: changeSets.id })
-          .from(changeSets)
-          .where(
-            and(
-              eq(changeSets.madeBy, actor.user.id),
-              eq(changeSets.kind, "edit"),
-              gte(changeSets.madeAt, startOfToday(timeZone)),
-            ),
-          ),
-      ),
-    ),
-  );
-  const problem = dayLimitProblem(madeToday);
-  if (problem !== undefined) throw new ConflictError(problem);
-}
-
-async function postMessage(
-  database: Database,
-  actor: Actor,
-  subject: Subject,
-  body: string,
-): Promise<void> {
-  const problem = messageProblem(body);
-  if (problem !== undefined) throw new BadRequestError(problem);
-  const timeZone = await readTimeZone(database);
-  await database.transaction(async (transaction) => {
-    await refuseOverDayLimit(transaction, actor, timeZone);
-    const id = randomUUID();
-    await transaction.insert(messages).values({
-      id,
-      subjectKind: subject.kind,
-      subjectId: subject.id,
-      authorId: actor.user.id,
-      body,
-    });
-    await recordChanges(transaction, actor, [
-      {
-        recordType: "message",
-        recordId: id,
-        action: "created",
-        field: "body",
-        tier: discussionClass(actor.dataClasses, subject.kind),
-        oldValue: null,
-        newValue: body,
-      },
-    ]);
-  });
-}
-
 // Read up to a message of the discussion, by its own time in the database; never back to an
 // earlier one.
 async function markRead(
@@ -380,10 +277,16 @@ export function createDiscussionAccess(database: Database): DiscussionAccess {
       return page;
     },
     async post(actor, subject, body) {
-      await requireDiscussion(database, actor, subject);
-      await postMessage(database, actor, subject, body);
-      return readBefore(database, actor, subject, undefined);
+      const changeSetId = await postMessage(database, actor, subject, body);
+      return {
+        ...(await readBefore(database, actor, subject, undefined)),
+        changeSetId,
+      };
     },
+    edit: async (actor, messageId, body) =>
+      editMessage(database, actor, messageId, body),
+    remove: async (actor, messageId) =>
+      deleteMessage(database, actor, messageId),
     async markRead(actor, subject, messageId) {
       await requireDiscussion(database, actor, subject);
       await markRead(database, actor, subject, messageId);

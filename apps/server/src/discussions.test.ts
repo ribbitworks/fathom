@@ -2,17 +2,8 @@
 
 // Tests for discussions on records, against a migrated PostgreSQL server.
 
+import { accessHistory, dataClasses, messages, users } from "@fathom/db";
 import {
-  accessHistory,
-  changeSets,
-  changes,
-  dataClasses,
-  messages,
-  recordChanges,
-  users,
-} from "@fathom/db";
-import {
-  type Discussion,
   type DiscussedKind,
   discussedKindSchema,
   discussionLimits,
@@ -24,70 +15,27 @@ import {
   withImplied,
 } from "@fathom/shared";
 import { and, eq, inArray } from "drizzle-orm";
-import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { noDiscussion, noMessage } from "./data/discussions.ts";
-import { messagesNotUndone } from "./data/undo.ts";
+import { noDiscussion, noMessage } from "./data/discussion-access.ts";
+import { addingOne, errorOf, missingRecord, ok, unique } from "./test-app.ts";
 import {
-  addingOne,
-  errorOf,
-  missingRecord,
-  ok,
-  startTestApp,
-  type TestApp,
-  unique,
-} from "./test-app.ts";
-import { type KindCase, recordOfEveryKind } from "./test-record-kinds.ts";
+  caseOf,
+  closeDiscussionTests,
+  discussion,
+  edited,
+  idOf,
+  logLines,
+  newFeature,
+  post,
+  posted,
+  read,
+  startDiscussionTests,
+  test,
+} from "./test-discussions.ts";
 
-let test: TestApp;
-let cases: KindCase[];
-const logLines: string[] = [];
+beforeAll(startDiscussionTests);
 
-beforeAll(async () => {
-  test = await startTestApp({
-    logStream: { write: (line) => logLines.push(line) },
-  });
-  cases = await recordOfEveryKind(test.connection);
-});
-
-afterAll(async () => {
-  await test.close();
-});
-
-const idOf = (kind: DiscussedKind) => {
-  const found = cases.find((each) => each.kind === kind);
-  if (found === undefined) throw new Error(`No ${kind} to discuss`);
-  return found.id;
-};
-
-const discussion = (kind: DiscussedKind, id = idOf(kind)) =>
-  `/api/discussions/${kind}/${id}`;
-
-const post = async (
-  cookie: string,
-  url: string,
-  body = "A fictional note",
-  options: { publish?: boolean } = {},
-) => test.request(cookie, "POST", `${url}/messages`, { body }, options);
-
-// The message posted, which ends the newest page the post answers.
-async function posted(
-  cookie: string,
-  url: string,
-  body?: string,
-  options?: { publish?: boolean },
-): Promise<Message> {
-  const { messages: page } = await ok<Discussion>(
-    await post(cookie, url, body, options),
-    201,
-  );
-  const message = page.at(-1);
-  if (message === undefined) throw new Error("No message posted");
-  return message;
-}
-
-const read = async (cookie: string, url: string, query = "") =>
-  ok<Discussion>(await test.request(cookie, "GET", `${url}${query}`));
+afterAll(closeDiscussionTests);
 
 // The reads of a record the access history holds for an account, leaving out its sign-ins.
 const readsRecorded = async (actorId: string) =>
@@ -107,21 +55,6 @@ const readsRecorded = async (actorId: string) =>
         ]),
       ),
     );
-
-// A feature of its own, so its discussion holds only what a test posts.
-async function newFeature(): Promise<string> {
-  const id = randomUUID();
-  const [found] = cases.filter((each) => each.kind === "feature");
-  if (found === undefined) throw new Error("No feature to copy");
-  const [feature] = await test.connection
-    .select()
-    .from(found.table)
-    .where(eq(found.table.id, found.id));
-  await test.connection
-    .insert(found.table)
-    .values({ ...feature, id, name: unique("Fictional Feature") });
-  return id;
-}
 
 const everyRoute = () => {
   const url = discussion("feature");
@@ -146,10 +79,10 @@ describe("as each starting role", () => {
     // The role and kind are always ones of the fixed lists.
     // eslint-disable-next-line security/detect-object-injection
     const permissions = withImplied(startingRoles[role].permissions);
-    const seen = cases.find((each) => each.kind === kind)?.seenBy(permissions);
+    const seen = caseOf(kind).seenBy(permissions);
     // eslint-disable-next-line security/detect-object-injection
     const classes = needs[kind] ?? [];
-    return seen === true && classes.every((need) => permissions.includes(need));
+    return seen && classes.every((need) => permissions.includes(need));
   };
 
   it.each(roles)("reads, posts, marks read and counts as %s", async (role) => {
@@ -504,83 +437,6 @@ describe("what is new", () => {
   });
 });
 
-describe("the day's limit", () => {
-  // Changes to messages the account made earlier today, recorded as the history records them.
-  async function madeToday(userId: string, total: number) {
-    await recordChanges(
-      test.connection,
-      { userId, roleId: null },
-      Array.from({ length: total }, () => ({
-        recordType: "message",
-        recordId: randomUUID(),
-        action: "created" as const,
-        field: "body",
-        tier: "general" as const,
-        oldValue: null,
-        newValue: "A fictional note",
-      })),
-    );
-  }
-
-  const messagesMadeBy = async (userId: string) =>
-    test.connection.$count(
-      changes,
-      and(
-        eq(changes.recordType, "message"),
-        inArray(
-          changes.changeSetId,
-          test.connection
-            .select({ id: changeSets.id })
-            .from(changeSets)
-            .where(eq(changeSets.madeBy, userId)),
-        ),
-      ),
-    );
-
-  it("refuses the post past the limit", async () => {
-    const writer = await test.signedIn("product-manager");
-    await madeToday(writer.id, discussionLimits.day);
-    const answer = await post(writer.cookie, discussion("feature"));
-    expect([answer.statusCode, errorOf(answer)]).toEqual([
-      409,
-      "Too many messages today",
-    ]);
-  });
-
-  it("lets only one of several posts at once through at the last place", async () => {
-    const writer = await test.signedIn("product-manager");
-    await madeToday(writer.id, discussionLimits.day - 1);
-    const url = discussion("feature");
-    const answers = await Promise.all(
-      Array.from({ length: 5 }, async () => post(writer.cookie, url)),
-    );
-    expect(answers.map(({ statusCode }) => statusCode).sort()).toEqual([
-      201, 409, 409, 409, 409,
-    ]);
-    expect(await messagesMadeBy(writer.id)).toBe(discussionLimits.day);
-  });
-});
-
-describe("Undo", () => {
-  it("refuses undoing a post", async () => {
-    const writer = await test.signedIn("product-manager");
-    const message = await posted(writer.cookie, discussion("feature"));
-    const [recorded] = await test.connection
-      .select({ changeSetId: changes.changeSetId })
-      .from(changes)
-      .where(eq(changes.recordId, message.id));
-    const answer = await test.request(
-      writer.cookie,
-      "POST",
-      `/api/undo/${String(recorded?.changeSetId)}`,
-    );
-    expect([answer.statusCode, errorOf(answer)]).toEqual([
-      409,
-      messagesNotUndone,
-    ]);
-  });
-});
-
 describe("the access history", () => {
   it("records reading a person's discussion once a day, naming them", async () => {
     const reader = await test.signedIn("workforce-administrator");
@@ -607,14 +463,17 @@ describe("the access history", () => {
 });
 
 describe("the log", () => {
-  it("never holds a message's words", async () => {
+  it("never holds a message's words, posted or edited", async () => {
     const writer = await test.signedIn("product-manager");
     const url = discussion("feature", await newFeature());
     const marker = unique("Fictional Secret Remark");
-    await posted(writer.cookie, url, marker);
+    const message = await posted(writer.cookie, url, marker);
     await read(writer.cookie, url);
+    const editMarker = unique("Fictional Edited Remark");
+    await ok(await edited(writer.cookie, message.id, editMarker));
     const logged = logLines.join("\n");
     expect(logged).toContain("/api/discussions/");
     expect(logged).not.toContain(marker);
+    expect(logged).not.toContain(editMarker);
   });
 });

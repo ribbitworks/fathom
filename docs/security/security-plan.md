@@ -1,6 +1,6 @@
 # Fathom: Security Plan
 
-**Last updated:** 2026-12-04
+**Last updated:** 2026-12-05
 
 How Fathom guards against threats as it ships: its code, its container images and its Compose configuration. The machine, network, certificates, secrets and backups around it come from whoever runs it, as [Securing Your Environment](../operations/securing-your-environment.md) sets out. [How Data Is Safeguarded](../privacy/data-protection.md) covers who sees which data, and the [Security Policy](../../SECURITY.md) how to report a vulnerability.
 
@@ -202,8 +202,9 @@ flowchart LR
   - **Tests:** every starting role, and each refusal, in `apps/server/src/file-transfers.test.ts`; naming files, in `apps/server/src/files-columns.test.ts`.
 - **Discussions:** A record's discussion is read and written only by readers the page that shows the record shows it to, and a person's or planned hire's only with the class Person discussions are kept in, a planned hire's with the hiring plan too. The rule is checked on every request, so a role or class change takes effect on the next.
   - **Otherwise:** a discussion the reader may not read, one of a record that doesn't exist, an unknown kind and an ID that isn't one are answered "There is no such discussion" alike, and a read another site's page starts is answered the same, so no site can add to the history in a reader's name. Messages name their authors, never their email addresses, and counts list only records the reader is shown.
-  - **Recording:** each post is recorded in the change history, with its words, at its discussion's class; the history shows no message yet. Reading a person's discussion is recorded in the access history once a day for each reader and person, and a planned hire's as viewing the hiring plan.
-  - **Tests:** every starting role, the refusals and the access history, in `apps/server/src/discussions.test.ts`; the rule, in `packages/shared/src/discussions.test.ts`.
+  - **Changing:** only a message's author edits, deletes or undoes it, and only while they still read its discussion; another's message, or one deleted, is answered "There is no such message".
+  - **Recording:** each post, edit and deletion is recorded in the change history, with its words, at its discussion's class, and shown only to readers of its discussion, at the class it needs now; a message on a record removed since, only to readers still shown that record's own entries. A deleted message's words stay in the history, which can't be changed. Reading a person's discussion is recorded in the access history once a day for each reader and person, and a planned hire's as viewing the hiring plan.
+  - **Tests:** every starting role, the refusals, the access history and the log, in `apps/server/src/discussions.test.ts`; editing, deleting, Undo, the day's limit on each, and changes made at once or while another waits, in `apps/server/src/discussion-changes.test.ts`; the change history, a person who has left, a removed record and a class made stricter, in `apps/server/src/discussion-history.test.ts`; a filled hire's, in `apps/server/src/discussion-fills.test.ts`; the rule, in `packages/shared/src/discussions.test.ts`, and the history's, in `apps/server/src/data/message-history.test.ts`.
 - **Links to records:** A link by a record's key finds the record only through the read of the page that shows it, for a role that opens that page, and says it was removed only to a role whose History shows the removal.
   - **Otherwise:** it answers "Nothing found", the same whether no record has the key or the role may not see it.
   - **Accepted:** key numbers count up, so their gaps show that records exist that a role doesn't see, such as drafts and removed records, though nothing about them.

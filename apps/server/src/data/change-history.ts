@@ -74,6 +74,12 @@ import {
   visibleRows,
 } from "./history-visibility.ts";
 import type { StoredChange } from "./changes.ts";
+import { discussionReader, type Subject } from "./discussion-access.ts";
+import {
+  type MessageRule,
+  noMessages,
+  readMessageRule,
+} from "./message-history.ts";
 import { latestFirst } from "./history-order.ts";
 
 // The most recent change sets shown at once; older ones are read by naming the last one read. When
@@ -122,8 +128,9 @@ function changedField(
   names: Map<string, string>,
   valueName: (id: string) => string | undefined,
 ): ChangedField | undefined {
+  // A message's words are shown whether it was posted, edited or deleted.
   if (
-    row.action !== "changed" ||
+    (row.action !== "changed" && row.recordType !== "message") ||
     unshownFields.has(row.field) ||
     (row.field === rejectedField && row.newValue === null) ||
     belonging.get(row.recordType) === row.field
@@ -144,7 +151,7 @@ function changedField(
 // The records a change set changed, in the order first changed, each with the fields it changed.
 function recordsOf(
   rows: readonly StoredChange[],
-  { names, lists: listOf, hidden, seesPersonal }: Named,
+  { names, lists: listOf, hidden, seesPersonal, subjects }: Named,
   access: ClassAccess,
 ): ChangedRecord[] {
   const name = (id: string) => names.get(id);
@@ -152,14 +159,18 @@ function recordsOf(
   const records = new Map<string, ChangedRecord>();
   for (const row of rows) {
     const key = `${row.recordType} ${row.recordId} ${String(row.draft)}`;
-    const listId = listOf.get(row.recordId);
+    // A message is named by the record its discussion is on, and that record's own record, if any,
+    // as a milestone's project.
+    const named = subjects.get(row.recordId)?.id ?? row.recordId;
+    const listId = listOf.get(named);
     const record = records.get(key) ?? {
       kind: row.recordType,
       action: row.action,
       draft: row.draft,
-      name: name(row.recordId) ?? null,
+      name: name(named) ?? null,
       list:
-        belonging.has(row.recordType) && listId !== undefined
+        (belonging.has(row.recordType) || subjects.has(row.recordId)) &&
+        listId !== undefined
           ? (name(listId) ?? null)
           : null,
       fields: [],
@@ -179,6 +190,8 @@ interface Named {
   lists: Map<string, string>;
   hidden: Unseen;
   seesPersonal: boolean;
+  // The record each message changed is on.
+  subjects: ReadonlyMap<string, Subject>;
 }
 
 // Each change given as the actor is told of it, left out where they are told of nothing: to those who
@@ -205,13 +218,18 @@ async function namedRows(
   actor: Actor,
   made: readonly StoredChange[],
   tierNow: (field: string) => Tier,
+  messages: MessageRule = noMessages,
 ): Promise<Named> {
-  const rows = [...(await asToldTo(database, actor, made)).values()];
+  const { subjects } = messages;
+  const rows = [
+    ...(await asToldTo(database, actor, made.filter(messages.shown))).values(),
+  ];
   const rejected = await readRejected(database, rows);
   const judged = [...rows, ...[...rejected.values()].flat()];
   const facts = await readFacts(database, actor, [
     ...rows.map((row) => row.recordId),
     ...judged.flatMap((row) => referencedIds(row)),
+    ...[...subjects.values()].map(({ id }) => id),
   ]);
   // A hire's manager, and a team's members and lead, may be planned hires too, named as any hire is,
   // as are the hires a value links to.
@@ -231,6 +249,9 @@ async function namedRows(
       ...judged
         .flatMap((row) => [row.oldValue, row.newValue])
         .flatMap(linkedIdsOf("planned_hires")),
+      ...[...subjects.values()]
+        .filter(({ kind }) => kind === "hire")
+        .map(({ id }) => id),
     ],
     facts,
   );
@@ -272,7 +293,7 @@ async function namedRows(
         ),
       };
   const seenRows = (
-    await visibleRows(database, actor, rows, facts, tierNow, rejected)
+    await visibleRows(database, actor, rows, facts, tierNow, rejected, subjects)
   ).filter(
     ({ row }) =>
       !(row.recordType === "person" && hidden.people.has(row.recordId)),
@@ -289,6 +310,7 @@ async function namedRows(
     lists: facts.lists,
     hidden,
     seesPersonal,
+    subjects,
   };
 }
 
@@ -360,10 +382,11 @@ interface Batch {
 async function readBatch(
   database: Database,
   actor: Actor,
-  mayShow: SQL | undefined,
+  mayShow: SQL,
   before: string | undefined,
   limit: number,
   tierNow: (field: string) => Tier,
+  reads: (subject: Subject) => Promise<boolean>,
 ): Promise<Batch> {
   const sets = await database
     .select({
@@ -407,7 +430,17 @@ async function readBatch(
         .orderBy(asc(changes.id))),
     );
   }
-  const named = await namedRows(database, actor, rows, tierNow);
+  const rule = await readMessageRule(
+    database,
+    actor,
+    rows,
+    reads,
+    async (own) =>
+      (await namedRows(database, actor, own, tierNow)).visible.map(
+        ({ row }) => row,
+      ),
+  );
+  const named = await namedRows(database, actor, rows, tierNow, rule);
   const givenUp = new Set(
     page.filter(({ kind }) => kind === "given-up").map(({ id }) => id),
   );
@@ -514,12 +547,11 @@ export async function readChangeHistory(
   search = "",
 ): Promise<ReadChangeHistory> {
   const mayShow = changesShownTo(actor);
-  if (mayShow === undefined) {
-    return { entries: [], next: null, includedSensitive: false };
-  }
   const words = searchWords(search);
   // Each column's tier now, read once for every batch.
   const tierNow = personTier(await columnsWithAdded(database, undefined), []);
+  // Each kind's page, read once for every batch.
+  const reads = discussionReader(database, actor);
   const found: Batch["entries"] = [];
   let next: string | null = before ?? null;
   let read = 0;
@@ -531,6 +563,7 @@ export async function readChangeHistory(
       next ?? undefined,
       shownChangeSets,
       tierNow,
+      reads,
     );
     found.push(
       ...batch.entries.filter(({ entry }) =>

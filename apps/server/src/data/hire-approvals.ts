@@ -3,6 +3,7 @@
 // Deciding planned hires' drafts: approving or rejecting them, and undoing a change set's changes
 // to them. Part of the data access layer.
 
+import { lockHireDiscussion, moveHireDiscussion } from "./message-changes.ts";
 import { refuseFillingAllocated, removeAllocationsOf } from "./allocations.ts";
 import {
   carryTeamsOnFill,
@@ -120,6 +121,10 @@ export async function approveHiresIn(
   today: string,
 ): Promise<Change[]> {
   if (ids.length === 0) return [];
+  // In one order, so two approvals at once never wait on each other.
+  for (const id of ids.toSorted()) {
+    await lockHireDiscussion(transaction, id, "approval");
+  }
   const { found, live, tierOf } = await seenHires(transaction, actor, ids);
   refuseRejected(found.values());
   const wanted = ids.map((id) => {
@@ -170,7 +175,8 @@ export async function approveHiresIn(
     }
     // Whoever fills it may have been given an end date that has passed since the fill was drafted,
     // and the hire allocations since, which filling can't move yet. Its teams and leads go to them.
-    if (unfilled(before ?? {}) && typeof hire.filledBy === "string") {
+    const filling = unfilled(before ?? {}) ? text(hire.filledBy) : null;
+    if (filling !== null) {
       await refuseFillingAllocated(transaction, id);
       await refuseFillingInTeamDrafts(transaction, id, today, undefined);
       const [filler] = await transaction
@@ -181,7 +187,7 @@ export async function approveHiresIn(
           endDate: people.endDate,
         })
         .from(people)
-        .where(eq(people.id, hire.filledBy));
+        .where(eq(people.id, filling));
       if (filler === undefined) {
         throw new ConflictError(fillerGone);
       }
@@ -222,6 +228,8 @@ export async function approveHiresIn(
         .set(row)
         .where(eq(plannedHires.id, id));
     }
+    // Moved once the hire's row is filled, so a post waiting on the hire's discussion finds it filled.
+    if (filling !== null) await moveHireDiscussion(transaction, id, filling);
     for (const [field, value] of Object.entries(hire)) {
       const fieldId = fieldOfValue(field);
       if (fieldId !== null) {
@@ -288,6 +296,10 @@ export async function rejectHiresIn(
   reason: string,
 ): Promise<Change[]> {
   if (ids.length === 0) return [];
+  // In one order, so two approvals at once never wait on each other.
+  for (const id of ids.toSorted()) {
+    await lockHireDiscussion(transaction, id, "approval");
+  }
   const { found, live, tierOf } = await seenHires(transaction, actor, ids);
   const made: Change[] = [];
   for (const id of ids) {

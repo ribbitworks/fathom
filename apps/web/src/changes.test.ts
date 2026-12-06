@@ -20,6 +20,50 @@ const order = (
   fields: [{ field: "order", oldValue, newValue }],
 });
 
+describe("a message", () => {
+  const message = (
+    action: string,
+    oldValue: string | null,
+    newValue: string | null,
+    list: string | null = null,
+  ): ChangedRecord => ({
+    kind: "message",
+    action,
+    name: "Offline Sync",
+    list,
+    draft: false,
+    fields: [{ field: "body", oldValue, newValue }],
+  });
+
+  it.each([
+    ["created", null, "Fictional words", "posted"],
+    ["changed", "Fictional before", "Fictional words", "edited"],
+    ["deleted", "Fictional words", null, "deleted"],
+  ])(
+    "says it was %s on its record, with its words",
+    (action, oldValue, newValue, verb) => {
+      const words = describeRecord(message(action, oldValue, newValue));
+      expect([words.sentence, words.words]).toEqual([
+        `${verb} a message on Offline Sync`,
+        { text: "Fictional words", of: "a message on Offline Sync" },
+      ]);
+    },
+  );
+
+  it("names the record its record belongs to", () => {
+    expect(
+      describeRecord(message("created", null, "Words", "Crane rollout"))
+        .sentence,
+    ).toBe("posted a message on Offline Sync, in Crane rollout");
+  });
+
+  it("shows no words where none were given", () => {
+    expect(
+      describeRecord({ ...message("created", null, null), fields: [] }).words,
+    ).toBeUndefined();
+  });
+});
+
 describe("a new order of a list's choices", () => {
   it("names the one choice moved, and where to", () => {
     expect(

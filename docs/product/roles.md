@@ -1,6 +1,6 @@
 # Fathom: Roles
 
-**Last updated:** 2026-12-03
+**Last updated:** 2026-12-05
 
 What each role can see, change and approve. The [Administration Pages](../design/pages/administration.md#roles) describe the Roles page.
 
@@ -105,6 +105,8 @@ The classes, and each built-in detail's default class, are set out in the [Domai
 - **Who reads and writes one:** Whoever is shown a record reads its discussion and writes in it, Executives and other roles that only view included. A record only drafted to be added has its discussion from the start, read by whoever sees the draft.
 - **People and planned hires:** A person's or planned hire's discussion also needs the class Person discussions are kept in, Personal to start, and a planned hire's the hiring plan too.
 - **Every request:** A role or class change takes effect on the next request.
+- **Editing and deleting:** Only a message's author edits, deletes or undoes it, and only while they still read its discussion.
+- **The change history:** A message's posts, edits and deletions, with their words, show only to those who read its discussion now, at the class it needs now. A message on a record removed since shows only to those who still see that record's own entries.
 
 ## Who Sees Which People
 
