@@ -23,11 +23,11 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
 ## The Sidebar
 
 - **Folding a section:** Every section's heading is a button with a chevron that folds and opens the pages under it. Every section starts open. The chevron shows while the sidebar is pointed at, on focus, while the section is folded, and always on a touch screen.
-  - **Kept for the account:** The folds are kept on the server for each account, so they follow the person to any browser. A fold the server refuses goes back as it was.
+  - **Kept for the account:** The folds are kept on the server for each account, so they follow the person to any browser. They are read with the session, so the sidebar opens folded as kept, with nothing moving. A fold the server refuses goes back, with a notification saying so.
   - **The current page:** Under a folded heading, the current page still shows, alone, so the sidebar always says where the user is.
   - **What's after the pages:** A section's own controls after its pages, such as Mine's New page, hide while it is folded.
-  - **The collapsed rail:** It ignores the folds and shows every section whole, its heading a thin line as before.
-  - **Drawn by:** `SidebarGroup` in `apps/web/src/sidebar-group.tsx`, given each page as an entry with its `key` and whether it is `current`, and its controls as `after`. The folds come from `useFolds` in `apps/web/src/account-settings.ts`, kept under each section's `key` in `apps/web/src/navigation.ts` by `GET` and `PATCH /api/account-settings`.
+  - **The collapsed rail:** It ignores the folds, its headings thin lines as before. A long section still shows its first 8, as below.
+  - **Drawn by:** `SidebarGroup` in `apps/web/src/sidebar-group.tsx`, given each page as an entry with its `key` and whether it is `current`, and its controls as `after`. The folds come from `useFolds` in `apps/web/src/account-settings.ts`, kept under each section's `key` in `apps/web/src/navigation.ts`, one of `sidebarSections` in `packages/shared/src/account-settings.ts`, by `GET` and `PATCH /api/account-settings`. Which page is current is `currentWhen` in `sidebar-group.tsx`, shared with each link's marking.
   - **Example:** Select the Plan heading and reload: Plan stays folded. Open Projects: it shows alone under Plan.
 - **A long section:** A section whose pages can grow, such as Mine, shows its first 8, then Show all (n), counting every page, which then reads Show less and keeps its place and focus. It unfolds in place, with no search.
   - **A page past the first 8:** While it is open, it shows alone after the first 8.

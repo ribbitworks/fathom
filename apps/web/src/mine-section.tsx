@@ -23,7 +23,7 @@ import classes from "./layout.module.css";
 import { menuChoice } from "./last-views.ts";
 import { NewPageDialog } from "./new-page-dialog.tsx";
 import { privatePagesQuery } from "./private-pages.ts";
-import { RailTip, SidebarGroup } from "./sidebar-group.tsx";
+import { currentWhen, RailTip, SidebarGroup } from "./sidebar-group.tsx";
 import { PrivateRing } from "./status-mark.tsx";
 import {
   HiddenReasonLine,
@@ -65,7 +65,7 @@ function PageItem({ page, rail }: { page: ListedPrivatePage; rail: boolean }) {
         params={{ pageId: page.id }}
         state={(previous) => ({ ...previous, ...menuChoice })}
         className={classes.link}
-        activeOptions={{ includeSearch: false }}
+        activeOptions={currentWhen(false)}
       >
         {rail ? (
           // In the rail, the ring and the first character stand together for the page, centred as
@@ -90,7 +90,7 @@ function PageItem({ page, rail }: { page: ListedPrivatePage; rail: boolean }) {
 }
 
 // How many pages Mine shows before the rest fold behind Show all.
-export const mineFirst = 8;
+const mineFirst = 8;
 
 // Show all's control: its words in the full sidebar, a ⋯ named by them in the rail.
 function ShowAllControl({
@@ -136,7 +136,11 @@ export function MineSection({
   const listed = pages.data ?? [];
   const matchRoute = useMatchRoute();
   const isCurrent = (page: ListedPrivatePage) =>
-    matchRoute({ to: "/mine/$pageId", params: { pageId: page.id } }) !== false;
+    matchRoute({
+      to: "/mine/$pageId",
+      params: { pageId: page.id },
+      ...currentWhen(false),
+    }) !== false;
   const [open, setOpen] = useState(false);
   const { shown, folds } = firstFewShown(listed, mineFirst, open, isCurrent);
   const [making, { open: startMaking, close }] = useDisclosure(false);
