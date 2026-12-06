@@ -18,8 +18,8 @@ export function comingWords(person: Person): string | undefined {
   return `${who} from ${formatDay(person.comingFrom)}`;
 }
 
-export function ComingManager({ person }: { person: Person }) {
-  const words = comingWords(person);
+// A value to come, in grey after the value in force.
+export function ComingText({ words }: { words: string | undefined }) {
   return (
     words !== undefined && (
       <Text component="span" fz="sm" c="dimmed" ml={8}>
@@ -27,6 +27,10 @@ export function ComingManager({ person }: { person: Person }) {
       </Text>
     )
   );
+}
+
+export function ComingManager({ person }: { person: Person }) {
+  return <ComingText words={comingWords(person)} />;
 }
 
 // The coming manager live, before a draft that changes it, named among the people given.

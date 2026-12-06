@@ -11,7 +11,7 @@ last_updated: "2026-12-05"
 
 ## Scope
 
-Verifies reading the **People** page on another date: the date row above its table, who is listed on an earlier and a later date, planned hires on later dates, a person's details beside the table on that date, changing a manager from an earlier date in the table, a role that sees no other dates, a person's timeline: its preview, its panel, a day chosen from it, closing it, and a leaver's details and timeline on a day after they left; and a change of manager planned for a later date: drafted, shown in grey on today, approved, read on its date, seen only by roles that see future reorganizations, and taken back; and a manager's timeline listing their reports joining and leaving.
+Verifies reading the **People** page on another date: the date row above its table, who is listed on an earlier and a later date, planned hires on later dates, a person's details beside the table on that date, changing a manager from an earlier date in the table, a role that sees no other dates, a person's timeline: its preview, its panel, a day chosen from it, closing it, and a leaver's details and timeline on a day after they left; and a change of manager planned for a later date: drafted, shown in grey on today, approved, read on its date, seen only by roles that see future reorganizations, and taken back; a manager's timeline listing their reports joining and leaving; and a change of Position planned for a later date.
 
 ## Test Environment
 
@@ -416,3 +416,31 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `23FA` Clear the search box, type `Silje`, and open the timeline of 'Silje Holm-Schrøder' the same way.
   - **Expected:** Above the red line, on the first day of next quarter: "**Direct reports** Lilian Lang added".
   - **Notes:**
+
+### PEOPLE-TIME-12: A Change of Position Planned for a Later Date
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from PEOPLE-TIME-11.
+
+**Preconditions:** Run Restore the Seed Data. Signed in with this account. **People** page open from the left-hand menu, showing today.
+
+- [ ] `294A` Type `Candice` in the search box.
+  - **Expected:** One row shows, 'Candice Swift'. Note what its **Position** reads.
+  - **Notes:**
+
+- [ ] `6CDF` In the date row, select the right arrow three times.
+  - **Expected:** The **Date** box shows the first day of the month three months from now.
+  - **Notes:**
+
+- [ ] `09DB` Select the **Position** cell of 'Candice Swift', press Enter, and choose another position, such as 'SDET'.
+  - **Expected:** **Position** reads the position chosen, after a hollow yellow dot.
+  - **Notes:**
+
+- [ ] `E955` Select **Today** in the date row.
+  - **Expected:** **Position** reads the position noted in `294A`, after a hollow yellow dot, then in grey the position chosen and "from" the date chosen.
+  - **Notes:**
+
+- [ ] `26A5` Open **Drafts** from the left-hand menu, then **Not published**.
+  - **Expected:** The row of 'Candice Swift' reads, under **What changes**, "**Position** from" the position noted "to" the position chosen "on" the date chosen.
+  - **Notes:**
+
+**Afterwards:** Run Restore the Seed Data.

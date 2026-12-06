@@ -4,6 +4,7 @@
 // details of records with drafts.
 
 import {
+  builtInColumnNames,
   builtInFieldNames,
   type ChangedField,
   type ChangeValue,
@@ -107,6 +108,72 @@ function comingField(
   };
 }
 
+const datedDayKeys = new Set([
+  "positionFrom",
+  "isManagerFrom",
+  "comingPositionFrom",
+  "comingIsManagerFrom",
+]);
+
+// A change to a person's coming Position or Has reports in words, as other changes read, with its
+// day after, such as Position from Engineer to Senior Engineer on Mar 1, 2027: each side the value
+// coming then, or today's when none is.
+function comingValueField(
+  key: "comingPositionId" | "comingIsManager",
+  person: Person,
+  live: PersonDraft["live"],
+  lists: readonly List[],
+): DraftField {
+  const position = key === "comingPositionId";
+  const words = (value: unknown) =>
+    position
+      ? (lists.flatMap(({ choices }) => choices).find(({ id }) => id === value)
+          ?.label ?? notShown)
+      : value === true
+        ? "Yes"
+        : "No";
+  const now = position ? person.positionId : person.isManager === true;
+  const liveFrom = position
+    ? live.comingPositionFrom
+    : live.comingIsManagerFrom;
+  const draftedFrom = position
+    ? person.comingPositionFrom
+    : person.comingIsManagerFrom;
+  const before = words(
+    typeof liveFrom === "string"
+      ? position
+        ? live.comingPositionId
+        : live.comingIsManager
+      : now,
+  );
+  const after = words(
+    draftedFrom === undefined
+      ? now
+      : position
+        ? person.comingPositionId
+        : person.comingIsManager,
+  );
+  // One side always has a day, since the draft changes when a value comes.
+  const day = (draftedFrom ?? liveFrom) as string;
+  return {
+    key,
+    field: { field: key, oldValue: before, newValue: after },
+    phrase: [
+      // Every built-in column is named.
+      {
+        strong: builtInColumnNames.get(
+          position ? "positionId" : "isManager",
+        ) as string,
+      },
+      " from ",
+      { value: before },
+      " to ",
+      { value: after },
+      ` on ${formatDay(day)}`,
+    ],
+  };
+}
+
 // The feature teams a fill has its person join and lead once approved, by name, judged from the
 // person filling it where the people given hold them, as the fill form shows them, and credited as
 // the fill is.
@@ -183,7 +250,12 @@ export function personDraftFields(
         ...takenOnFields(person, people),
       ];
     }
-    // A change to the coming manager is one line, named by its day.
+    // A change to the coming manager is one line, named by its day, as is a coming Position's or Has
+    // reports'; a dated detail's own day is said with its change.
+    if (datedDayKeys.has(key)) return [];
+    if (key === "comingPositionId" || key === "comingIsManager") {
+      return [comingValueField(key, person, draft.live, lists)];
+    }
     if (key === "comingFrom") return [];
     if (key === "comingManagerId") {
       return [comingField(person, draft.live, people)];

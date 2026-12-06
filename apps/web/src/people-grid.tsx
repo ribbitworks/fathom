@@ -69,6 +69,7 @@ import {
 } from "./people-reporting.tsx";
 import { comingWidestChars } from "./coming-manager.tsx";
 import { leavingWarnings } from "./people-leaving.ts";
+import { withComingValue } from "./coming-values.tsx";
 import { liveAmong, useShownPeople } from "./people-departed.ts";
 import {
   recordProblem,
@@ -112,14 +113,22 @@ function featureTeamsColumn(people: readonly Person[]): Column | undefined {
   };
 }
 
+export interface ComingSeen {
+  managers: boolean;
+  values: boolean;
+}
+
+const noComing: ComingSeen = { managers: false, values: false };
+
 export interface PeopleColumnOptions {
   showPosition?: boolean;
   showHireDates?: boolean;
   canAddHires?: boolean;
   linkedFeatures?: readonly Choice[];
   effortConversions?: EffortConversions | undefined;
-  // Whether the reader sees coming managers, which a plan can add after the table opens.
-  seesComing?: boolean;
+  // Which coming changes the reader sees, which a plan can add after the table opens: managers, and
+  // Position and Has reports.
+  seesComing?: ComingSeen;
 }
 
 // The People table's columns, in the order given by their keys: each row's name, optional for a
@@ -140,7 +149,7 @@ export function columnsFor(
     canAddHires = false,
     linkedFeatures = [],
     effortConversions,
-    seesComing = false,
+    seesComing = noComing,
   }: PeopleColumnOptions = {},
 ): Column[] {
   const builtIn = (
@@ -163,7 +172,7 @@ export function columnsFor(
     offeredOn: peopleOnly,
   });
   const [reportsTo, team] = reportingColumns(people, lists, today());
-  const manager = seesComing
+  const manager = seesComing.managers
     ? { ...reportsTo, roomChars: comingWidestChars }
     : reportsTo;
   const linkable = {
@@ -246,8 +255,8 @@ export function columnsFor(
         // Cleared, a planned hire's ID is a temporary one.
         requiredOn: peopleOnly,
       },
-      ...(showPosition ? [position] : []),
-      builtIn("isManager", "flag"),
+      ...(showPosition ? [withComingValue(position, seesComing.values)] : []),
+      withComingValue(builtIn("isManager", "flag"), seesComing.values),
       ...(statesList === undefined ? [] : [state]),
       ...start,
       ...(showDates
@@ -411,7 +420,7 @@ function peopleTable(
   asOn: string,
   linkedFeatures: readonly Choice[],
   effortConversions: EffortConversions | undefined,
-  seesComing: boolean,
+  seesComing: ComingSeen,
 ): RecordTable<Person, RowChange, RowRequest> {
   const kindOf = (row: Person) => row.kind ?? personKind;
   // Each built-in column's class, as the server decides who is sent it. A Start column showing
@@ -499,18 +508,26 @@ function peopleTable(
       isHire(row) ? "Remove planned hire" : "Remove person",
     nameOf: (row) => rowName(row, lists),
     nameColumn: "preferredName",
-    // On another day only people's managers change, from that day, while their line can.
+    // On another day planned hires don't change; a person's columns that may are changed from that day.
     readOnlyRecord: (row) =>
-      changesFrom === undefined
-        ? isHire(row) && !canEditHires
-        : isHire(row) || !managerChangesFrom(row.id, changesFrom),
+      changesFrom === undefined ? isHire(row) && !canEditHires : isHire(row),
     columnsFor: (shownFields, shownLists, order, records) =>
       columnsShown(shownFields, shownLists, order, records)
         .map(classed(shownLists))
         .map((column) =>
-          changesFrom === undefined || column.key === datedKey
+          changesFrom === undefined
             ? column
-            : { ...column, readOnly: true },
+            : !changesFrom.changing.includes(column.key)
+              ? { ...column, readOnly: true }
+              : column.key === datedKey
+                ? {
+                    ...column,
+                    readOnlyIn: (row: Person) =>
+                      managerChangesFrom(row.id, changesFrom)
+                        ? undefined
+                        : "Their manager changes only from the current line's day or later",
+                  }
+                : column,
         )
         .map((column) =>
           column.key === "preferredName" &&
@@ -581,8 +598,9 @@ type PeopleGridProps = Omit<
   linkedFeatures?: readonly Choice[];
   // What an Effort column is shown in other units by, where the role is sent it.
   effortConversions?: EffortConversions | undefined;
-  // Whether the reader sees coming managers, which a plan can add after the table opens.
-  seesComing?: boolean;
+  // Which coming changes the reader sees, which a plan can add after the table opens: managers, and
+  // Position and Has reports.
+  seesComing?: ComingSeen;
 };
 
 export function PeopleGrid({
@@ -599,7 +617,7 @@ export function PeopleGrid({
   day,
   linkedFeatures = [],
   effortConversions,
-  seesComing = false,
+  seesComing = noComing,
   ...props
 }: PeopleGridProps) {
   // Its handlers the same while given, so the table is made again only when what it shows changes.

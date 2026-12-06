@@ -607,6 +607,8 @@ describe("on another date", () => {
         "true",
       );
     });
+    // Position changes from the day still, for a role that may change past values.
+    expect(cell("p2", "positionId").getAttribute("aria-readonly")).toBeNull();
   });
 
   it("goes back to the earlier date with the browser's Back after Today", async () => {

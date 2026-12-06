@@ -11,7 +11,12 @@ import { userEvent } from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { columnsFor, PeopleGrid, peopleKeys } from "./people-grid.tsx";
+import {
+  columnsFor,
+  type ComingSeen,
+  PeopleGrid,
+  peopleKeys,
+} from "./people-grid.tsx";
 import { comingWidestChars } from "./coming-manager.tsx";
 import { columnWidth } from "./table-widths.ts";
 import { emptyView } from "./table-view.ts";
@@ -133,15 +138,15 @@ describe("how wide each column is", () => {
     return column && columnWidth(column, new Map());
   };
 
-  it("starts Reports to wide enough for a coming manager for a reader who sees them, before anyone has one", () => {
-    const reportsToWidth = (seesComing: boolean) => {
+  it("starts Reports to and Position wide enough for a coming value for a reader who sees them, before anyone has one", () => {
+    const widthOf = (header: string, seesComing: ComingSeen) => {
       const { unmount } = render(
         <MantineProvider theme={testTheme}>
           <PeopleGrid
             people={[person("p1", "Hana Fictional")]}
             fields={[]}
             order={[]}
-            lists={[]}
+            lists={[positions]}
             canEdit={false}
             canEditColumns={false}
             showDates
@@ -157,16 +162,16 @@ describe("how wide each column is", () => {
         .getAllByRole("columnheader")
         .map(({ textContent }) => textContent);
       const width =
-        startingWidths()[
-          headers.findIndex((text) => text.startsWith("Reports to"))
-        ];
+        startingWidths()[headers.findIndex((text) => text.startsWith(header))];
       unmount();
       return width;
     };
-    expect(reportsToWidth(true)).toContain(`${String(comingWidestChars)}ch`);
-    expect(reportsToWidth(false)).not.toContain(
-      `${String(comingWidestChars)}ch`,
-    );
+    const room = `${String(comingWidestChars)}ch`;
+    const none = { managers: false, values: false };
+    expect(widthOf("Reports to", { ...none, managers: true })).toContain(room);
+    expect(widthOf("Reports to", none)).not.toContain(room);
+    expect(widthOf("Position", { ...none, values: true })).toContain(room);
+    expect(widthOf("Position", none)).not.toContain(room);
   });
 
   it("fits a text column to the longest value it held when the page opened, and keeps it while values change", () => {

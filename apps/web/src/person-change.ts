@@ -55,16 +55,26 @@ export const personUpdate = (
   failure: `Fathom could not save the change to ${name}.`,
 });
 
-// A change of manager from another day: from that day, or, back to the live manager, from the live
-// line's own date, so the drafted change is withdrawn rather than the line moved.
+// A change from another day: a new manager from that day, or, back to the live manager, from the live
+// line's own date, so the drafted change is withdrawn rather than the line moved; a new Position or
+// Has reports from that day.
 export function datedChange(
   change: RowChange,
   live: Person,
   day: string,
 ): RowChange {
   const managerFrom =
-    change.managerId === (live.manager?.id ?? null) ? live.managerFrom : day;
-  return typeof managerFrom === "string" ? { ...change, managerFrom } : change;
+    change.managerId === undefined
+      ? undefined
+      : change.managerId === (live.manager?.id ?? null)
+        ? live.managerFrom
+        : day;
+  return {
+    ...change,
+    ...(typeof managerFrom === "string" ? { managerFrom } : {}),
+    ...(change.positionId === undefined ? {} : { positionFrom: day }),
+    ...(change.isManager === undefined ? {} : { isManagerFrom: day }),
+  };
 }
 
 // Changes made while another day is shown. The server judges whether a line may change from the day
@@ -74,6 +84,9 @@ export interface ChangesFrom {
   day: string;
   today: ReadonlyMap<string, Person>;
   lines: ReadonlyMap<string, Person>;
+  // The columns that change from the day: Reports to, and Position and Has reports where the role
+  // may change values then.
+  changing: readonly string[];
 }
 
 // Whether a person's manager can change from the day shown, as their line today allows.
