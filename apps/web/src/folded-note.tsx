@@ -8,7 +8,7 @@
 import { Spoiler } from "@mantine/core";
 import { useState } from "react";
 import classes from "./folded-note.module.css";
-import { NoteView } from "./note-editor.tsx";
+import { NoteView } from "./note-view.tsx";
 
 // About a dozen lines of a note's text, in pixels at the default text size, as Spoiler takes it.
 const foldHeight = 256;

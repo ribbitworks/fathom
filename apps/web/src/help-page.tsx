@@ -6,7 +6,7 @@
 import { Paper, Stack } from "@mantine/core";
 import classes from "./help-page.module.css";
 import type { HelpPage } from "./help-pages.ts";
-import { NoteView } from "./note-editor.tsx";
+import { NoteView } from "./note-view.tsx";
 import { PageHeader } from "./page-header.tsx";
 import { tablePageClasses } from "./page-styles.ts";
 
