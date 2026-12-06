@@ -6,7 +6,6 @@ import { accessHistory, dataClasses, messages, users } from "@fathom/db";
 import {
   type DiscussedKind,
   discussedKindSchema,
-  discussionLimits,
   type Message,
   type MessageCounts,
   type Permission,
@@ -27,6 +26,7 @@ import {
   logLines,
   newFeature,
   post,
+  messagesPerPage,
   posted,
   read,
   startDiscussionTests,
@@ -300,7 +300,7 @@ describe("posting and reading", () => {
     // Given
     const writer = await test.signedIn("product-manager");
     const url = discussion("feature", await newFeature());
-    const total = discussionLimits.page + 5;
+    const total = messagesPerPage + 5;
     for (let at = 0; at < total; at += 1) {
       await posted(writer.cookie, url, `Fictional note ${String(at)}`);
     }
@@ -314,7 +314,7 @@ describe("posting and reading", () => {
       `?before=${String(first?.id)}`,
     );
     // Then
-    expect(newest.messages).toHaveLength(discussionLimits.page);
+    expect(newest.messages).toHaveLength(messagesPerPage);
     expect([newest.olderBefore, older.olderBefore, older.newerAfter]).toEqual([
       true,
       false,
@@ -331,17 +331,47 @@ describe("posting and reading", () => {
     const writer = await test.signedIn("product-manager");
     const url = discussion("feature", await newFeature());
     const sent: Message[] = [];
-    for (let at = 0; at < discussionLimits.page + 20; at += 1) {
+    for (let at = 0; at < messagesPerPage * 2 + 2; at += 1) {
       sent.push(
         await posted(writer.cookie, url, `Fictional note ${String(at)}`),
       );
     }
-    const target = sent[10];
+    // Under half a page in, so the page around it starts with the first message.
+    const target = sent[Math.floor(messagesPerPage / 2)];
     const around = await read(writer.cookie, url, `?at=${String(target?.id)}`);
     expect(around.messages.map(({ id }) => id)).toEqual(
-      sent.slice(0, discussionLimits.page).map(({ id }) => id),
+      sent.slice(0, messagesPerPage).map(({ id }) => id),
     );
     expect([around.olderBefore, around.newerAfter]).toEqual([false, true]);
+  });
+
+  it("opens a whole page around a message in the middle of a long discussion", async () => {
+    // Given a discussion three pages long
+    const writer = await test.signedIn("product-manager");
+    const url = discussion("feature", await newFeature());
+    const sent: Message[] = [];
+    for (let at = 0; at < messagesPerPage * 3; at += 1) {
+      sent.push(
+        await posted(writer.cookie, url, `Fictional note ${String(at)}`),
+      );
+    }
+
+    // When it is opened at the middle message
+    const middle = Math.floor(sent.length / 2);
+    const around = await read(
+      writer.cookie,
+      url,
+      `?at=${String(sent[middle]?.id)}`,
+    );
+
+    // Then a whole page shows, the message and those after it taking the larger half
+    const before = Math.floor(messagesPerPage / 2);
+    expect(around.messages.map(({ id }) => id)).toEqual(
+      sent
+        .slice(middle - before, middle - before + messagesPerPage)
+        .map(({ id }) => id),
+    );
+    expect([around.olderBefore, around.newerAfter]).toEqual([true, true]);
   });
 
   it("has a discussion for a record only drafted to be added, read by its draft's readers", async () => {

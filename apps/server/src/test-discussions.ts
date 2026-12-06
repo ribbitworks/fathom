@@ -20,9 +20,13 @@ export let test: TestApp;
 let cases: KindCase[];
 export const logLines: string[] = [];
 
+// Each post costs a read of its record's page, so few messages to a page keep paging tests short.
+export const messagesPerPage = 5;
+
 export async function startDiscussionTests(): Promise<void> {
   test = await startTestApp({
     logStream: { write: (line) => logLines.push(line) },
+    discussionPage: messagesPerPage,
   });
   cases = await recordOfEveryKind(test.connection);
 }

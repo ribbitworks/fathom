@@ -59,14 +59,14 @@ const ownDatabaseTest = it.extend<{ own: SeedTestDatabase }>({
   },
 });
 
-// A test that seeds twice does a few times the work of the others, so under the load of other checks
-// beside it, it gets twice as long.
-const seedingTwice = { timeout: 120_000 };
+// A test that seeds twice, or seeds and then removes the seed data, does a few times the work of the
+// others, so under the load of other checks beside it, it gets twice as long.
+const wholeSeedWork = { timeout: 120_000 };
 
 describe("the seed command", () => {
   ownDatabaseTest(
     "seeds, says when it already has, and unseeds",
-    seedingTwice,
+    wholeSeedWork,
     async ({ own }) => {
       const { connection, command } = own;
       const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
@@ -315,7 +315,7 @@ describe("the seed command", () => {
 
   ownDatabaseTest(
     "makes the list drafts anew when the seed data is removed after its unpublished changes are published",
-    seedingTwice,
+    wholeSeedWork,
     async ({ own }) => {
       const { connection, command } = own;
       // Given the seed data, with the changes it leaves unpublished published, its drafted list too
@@ -350,7 +350,7 @@ describe("the seed command", () => {
 
   ownDatabaseTest(
     "seeds again after the drafted Skills and Equipment lists are approved, keeping them and not drafting them again",
-    seedingTwice,
+    wholeSeedWork,
     async ({ own }) => {
       const { connection, command } = own;
       // Given the seed data, with its drafts adding the Skills list and the Equipment list, once
@@ -402,6 +402,7 @@ describe("the seed command", () => {
 
   ownDatabaseTest(
     "removes the seed data while filling a planned manager waits for approval",
+    wholeSeedWork,
     async ({ own }) => {
       const { connection, command } = own;
       // Given a fill that drafts several planned hires together
