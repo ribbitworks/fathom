@@ -1,18 +1,33 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the shared writer as a message sets it up: its toolbar, its views and its keys. A note's
-// set-up is tested through the note panel in note-editor.test.tsx.
+// Tests for the shared writer: a message's toolbar, views and keys, and the editor's links, typing
+// and pasting. The note panel's own behaviour is tested in note-editor.test.tsx.
 
-import { MantineProvider } from "@mantine/core";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { colourTag } from "@fathom/shared";
+import { MantineProvider, Title } from "@mantine/core";
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
+import { Editor } from "@tiptap/core";
 import { beforeAll, describe, expect, it, vi } from "vitest";
+import { noteExtensions } from "./note-format.ts";
+import { docToNote } from "./note-markdown.ts";
 import {
   messageWriting,
+  noteWriting,
   useNoteWriter,
   type WritingKeys,
+  type WritingSetup,
 } from "./note-writer.tsx";
 import { composingKeys, testTheme } from "./test-support.tsx";
+
+const teal = colourTag("teal");
 
 // The test browser lays nothing out, so the editor's measurements of where text is find nothing.
 beforeAll(() => {
@@ -20,19 +35,22 @@ beforeAll(() => {
   Range.prototype.getBoundingClientRect = () => new DOMRect();
 });
 
-function Message({
+// The writer under a heading, which is somewhere to click away to.
+function Writer({
   note,
+  setup,
   keys,
   onWritten,
 }: {
   note: string;
+  setup: WritingSetup;
   keys: WritingKeys;
   onWritten: (written: string) => void;
 }) {
   const { writer, current } = useNoteWriter({
-    id: "message",
+    id: "writer",
     note,
-    setup: messageWriting,
+    setup,
     onSubmit:
       keys.onSubmit &&
       (() => {
@@ -41,21 +59,43 @@ function Message({
       }),
     onEmptyEscape: keys.onEmptyEscape,
   });
-  return writer;
+  return (
+    <>
+      <Title order={2}>Fictional Note</Title>
+      {writer}
+    </>
+  );
 }
 
-function writing(note: string, keys: WritingKeys = {}) {
+function renderWriter(
+  note: string,
+  setup: WritingSetup,
+  keys: WritingKeys = {},
+) {
   const onWritten = vi.fn();
   render(
     <MantineProvider theme={testTheme}>
-      <Message note={note} keys={keys} onWritten={onWritten} />
+      <Writer note={note} setup={setup} keys={keys} onWritten={onWritten} />
     </MantineProvider>,
   );
+  return { onWritten };
+}
+
+function writing(note: string, keys: WritingKeys = {}) {
+  const { onWritten } = renderWriter(note, messageWriting, keys);
   const content = screen.getByRole("textbox", { name: "Message" });
   act(() => {
     content.focus();
   });
   return { content, onWritten };
+}
+
+const markdownBox = () => screen.getByRole("textbox", { name: "Markdown" });
+
+// A note opens as it reads; writing in it starts from the editor.
+async function editing(note: string) {
+  renderWriter(note, noteWriting);
+  await userEvent.click(await screen.findByText("Editor"));
 }
 
 describe("a message's writer", () => {
@@ -74,10 +114,7 @@ describe("a message's writer", () => {
     ).toBeDefined();
     expect(screen.queryByText("Note")).toBeNull();
     await userEvent.click(screen.getByText("Markdown"));
-    expect(
-      (screen.getByRole("textbox", { name: "Markdown" }) as HTMLTextAreaElement)
-        .value,
-    ).toBe("**Bold** words");
+    expect((markdownBox() as HTMLTextAreaElement).value).toBe("**Bold** words");
   });
 
   it.each([{ metaKey: true }, { ctrlKey: true }])(
@@ -114,6 +151,24 @@ describe("a message's writer", () => {
     expect(onEmptyEscape).toHaveBeenCalledTimes(1);
   });
 
+  it("leaves the keys typed in the link form to the form", async () => {
+    const onSubmit = vi.fn();
+    const onEmptyEscape = vi.fn();
+    writing("", { onSubmit, onEmptyEscape });
+    await userEvent.click(screen.getByRole("button", { name: "Link" }));
+    const form = await screen.findByRole("form", { name: "Link" });
+    const address = within(form).getByRole("textbox", { name: "Address" });
+    fireEvent.keyDown(address, { key: "Enter", metaKey: true });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("form", { name: "Link" })).toBeNull();
+    });
+    expect([onSubmit, onEmptyEscape].map((key) => key.mock.calls)).toEqual([
+      [],
+      [],
+    ]);
+  });
+
   it.each(composingKeys)(
     "leaves Enter and Esc pressed %s to the word being composed",
     (_, mark) => {
@@ -134,5 +189,163 @@ describe("a message's writer", () => {
     const enter = fireEvent.keyDown(content, { key: "Enter", ctrlKey: true });
     const escape = fireEvent.keyDown(content, { key: "Escape" });
     expect([enter, escape]).toEqual([false, true]);
+  });
+});
+
+describe("a link in the editor", () => {
+  const editorWith = async (note: string) => {
+    await editing(note);
+    const content = await screen.findByRole("textbox", { name: "Note" });
+    act(() => {
+      content.focus();
+    });
+    await userEvent.keyboard("{Control>}a{/Control}");
+    await userEvent.click(screen.getByRole("button", { name: "Link" }));
+    return {
+      form: await screen.findByRole("form", { name: "Link" }),
+    };
+  };
+  const field = (form: HTMLElement, name: string) =>
+    within(form).getByRole("textbox", { name });
+  const markdownOnSave = async () => {
+    await userEvent.click(screen.getByText("Markdown"));
+    return (markdownBox() as HTMLTextAreaElement).value;
+  };
+
+  it("links the text chosen, with the address typed", async () => {
+    const { form } = await editorWith("Some words");
+    expect((field(form, "Text to show") as HTMLInputElement).value).toBe(
+      "Some words",
+    );
+    await userEvent.type(field(form, "Address"), "example.com{Enter}");
+    expect(await markdownOnSave()).toBe("[Some words](https://example.com/)");
+  });
+
+  it("links to a Help page, at a heading on it", async () => {
+    const { form } = await editorWith("Some words");
+    await userEvent.type(field(form, "Address"), "lists.md#add-choices{Enter}");
+    expect(await markdownOnSave()).toBe("[Some words](lists.md#add-choices)");
+  });
+
+  it("keeps the formatting of what it links, left as chosen", async () => {
+    const { form } = await editorWith("**Bold** words");
+    await userEvent.type(field(form, "Address"), "example.com{Enter}");
+    expect(await markdownOnSave()).toBe(
+      "[**Bold** words](https://example.com/)",
+    );
+  });
+
+  it("cannot link text across paragraphs as one", async () => {
+    await editing("One\n\nTwo");
+    const content = await screen.findByRole("textbox", { name: "Note" });
+    act(() => {
+      content.focus();
+    });
+    await userEvent.keyboard("{Control>}a{/Control}");
+    expect(
+      screen.getByRole<HTMLButtonElement>("button", { name: "Link" }).disabled,
+    ).toBe(true);
+  });
+
+  it("changes a link's text and address", async () => {
+    const { form } = await editorWith("[Site](https://example.com/)");
+    expect((field(form, "Address") as HTMLInputElement).value).toBe(
+      "https://example.com/",
+    );
+    await userEvent.clear(field(form, "Text to show"));
+    await userEvent.type(field(form, "Text to show"), "Home");
+    await userEvent.click(within(form).getByRole("button", { name: "Save" }));
+    expect(await markdownOnSave()).toBe("[Home](https://example.com/)");
+  });
+
+  it("shows the address when there is no text to show", async () => {
+    const { form } = await editorWith("[Site](https://example.com/news)");
+    await userEvent.clear(field(form, "Text to show"));
+    await userEvent.click(within(form).getByRole("button", { name: "Save" }));
+    expect(await markdownOnSave()).toBe("<https://example.com/news>");
+  });
+
+  it("offers no text to show for a link showing its address", async () => {
+    const { form } = await editorWith("<https://example.com/news>");
+    expect((field(form, "Text to show") as HTMLInputElement).value).toBe("");
+  });
+
+  it("takes the link off its text when both fields are emptied", async () => {
+    const { form } = await editorWith("[Site](https://example.com/)");
+    await userEvent.clear(field(form, "Address"));
+    await userEvent.clear(field(form, "Text to show"));
+    await userEvent.click(within(form).getByRole("button", { name: "Save" }));
+    expect(await markdownOnSave()).toBe("Site");
+  });
+
+  it("refuses an address that is not a web address, saying why", async () => {
+    const { form } = await editorWith("Some words");
+    await userEvent.type(field(form, "Address"), "javascript:alert(1){Enter}");
+    expect(field(form, "Address").getAttribute("aria-invalid")).toBe("true");
+    expect(
+      within(form).getByText(/or a Help page, such as lists\.md$/u),
+    ).toBeDefined();
+    expect(screen.getByRole("form", { name: "Link" })).toBe(form);
+  });
+
+  it.each(composingKeys)(
+    "keeps the link form at an Esc pressed %s a word, closing at the reader's",
+    async (_, composing) => {
+      const { form } = await editorWith("Some words");
+      const address = field(form, "Address");
+      await userEvent.type(address, "example.com");
+      fireEvent.keyDown(address, { key: "Escape", ...composing });
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(screen.getByRole("form", { name: "Link" })).toBe(form);
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => {
+        expect(screen.queryByRole("form", { name: "Link" })).toBeNull();
+      });
+    },
+  );
+
+  it("leaves the note as it was on Cancel or clicking away", async () => {
+    const { form } = await editorWith("Some words");
+    await userEvent.type(field(form, "Address"), "example.com");
+    await userEvent.click(within(form).getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("form", { name: "Link" })).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "Link" }));
+    await screen.findByRole("form", { name: "Link" });
+    await userEvent.click(
+      screen.getByRole("heading", { name: "Fictional Note" }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole("form", { name: "Link" })).toBeNull();
+    });
+    expect(await markdownOnSave()).toBe("Some words");
+  });
+});
+
+describe("typing an address in the editor", () => {
+  it("links a web address, but never a Help page's file name, to the web", () => {
+    const editor = new Editor({ extensions: noteExtensions, content: "" });
+    editor.commands.insertContent("See example.com ");
+    editor.commands.insertContent("and lists.md now");
+    expect(docToNote(editor.getJSON())).toBe(
+      "See [example.com](http://example.com) and lists.md now",
+    );
+    editor.destroy();
+  });
+});
+
+describe("pasting into the editor", () => {
+  it("keeps only the formats notes allow", () => {
+    const editor = new Editor({
+      extensions: noteExtensions,
+      content:
+        '<h1>Heading</h1><h5>Deep</h5><p><b>Bold</b> <mark>marked</mark> <span data-colour="sea">sea</span> <span data-colour="teal">teal</span> <span style="color: red">red</span> <a href="javascript:alert(1)">run</a> <a href="https://example.com/">site</a><img src="x" onerror="alert(1)"></p><script>alert(1)</script><ol start="3" type="a" style="list-style-type: lower-roman"><li>One<ul><li>Inner</li></ul></li></ol>',
+    });
+    expect(editor.getHTML()).toContain("<ol><li>");
+    expect(docToNote(editor.getJSON())).toBe(
+      `# Heading\n\n### Deep\n\n**Bold** marked sea ${teal}teal</span> red run [site](https://example.com/)\n\n1. One\n   - Inner`,
+    );
+    editor.destroy();
   });
 });

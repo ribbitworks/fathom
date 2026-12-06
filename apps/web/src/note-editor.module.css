@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* Styles for a note: as it reads, and in the panel's three views, which are at least the same height,
-   so switching between them moves little. */
+/* Styles for a note and a message: as they read, and in the writer's views. A note's views are at
+   least the same height, so switching between them moves little. */
 
 .editor :global(.ProseMirror) {
   min-height: 15rem;
@@ -9,13 +9,13 @@
 
 /* A message starts about four lines high and grows as it is typed in, up to about half the panel,
    then scrolls. */
-.grows :global(.ProseMirror) {
+.growingEditor :global(.ProseMirror) {
   min-height: 4lh;
-  max-height: 45dvh;
   overflow-y: auto;
 }
 
-.growing {
+.growingEditor :global(.ProseMirror),
+.growingMarkdown {
   max-height: 45dvh;
 }
 
