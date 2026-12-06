@@ -28,6 +28,7 @@ import { EntryDetails, EntryList, EntryRow } from "./history-entries.tsx";
 import { HistorySearch } from "./history-search.tsx";
 import { PageHeader } from "./page-header.tsx";
 import { pageClasses } from "./page-styles.ts";
+import { FoldedWords } from "./folded-note.tsx";
 import { PhraseList, phraseText } from "./phrase.tsx";
 import { count } from "./numbers.ts";
 
@@ -60,6 +61,7 @@ function matchingFirst<Item>(
 const lineText = (words: RecordWords) =>
   [
     words.sentence,
+    words.words?.text ?? "",
     ...words.details.map(phraseText),
     ...(words.names ?? []),
     words.searched,
@@ -80,7 +82,7 @@ function Line({
     ({ item }) => item,
   );
   const hidden = names.length - shownNames;
-  return (
+  const line = (
     <Text fz="sm">
       {lead}
       {words.sentence}
@@ -111,6 +113,16 @@ function Line({
         </EntryDetails>
       )}
     </Text>
+  );
+  return words.words === undefined ? (
+    line
+  ) : (
+    <>
+      {line}
+      <Text size="sm" c="dimmed" component="div">
+        <FoldedWords name={words.words.of} words={words.words.text} />
+      </Text>
+    </>
   );
 }
 

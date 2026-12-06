@@ -196,6 +196,14 @@ export const routes: Route[] = [
     needs: signedIn,
     body: () => ({ messageId: randomUUID() }),
   },
+  // Only a message's author edits or deletes it, which the discussion tests cover.
+  {
+    method: "PATCH",
+    pattern: "/api/messages/:id",
+    needs: signedIn,
+    body: () => ({ body: "Hello" }),
+  },
+  { method: "DELETE", pattern: "/api/messages/:id", needs: signedIn },
   {
     method: "GET",
     pattern: "/api/allocations",

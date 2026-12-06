@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-06"
 ---
 
 # Pages and Panels
@@ -86,6 +86,9 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the page heading, l
   - **In a table's cell:** In a table's cell, such as the Drafts table's What changes, it is lighter: the field in medium weight and each value on a fainter ground, so a column of changes doesn't outweigh the rows' names.
   - **Drawn by:** `PhraseText` and `PhraseList` in `apps/web/src/phrase.tsx`, with `PhraseList`'s `light` for the lighter form.
   - **Example:** The seeded draft of the Level column, Name from Level to Grade, in the Drafts table's What changes and in its details.
+- **A message's words:** An entry for a message has the message's words as plain text under its line, dimmed and folded after two lines, with Show more to unfold them in place.
+  - **Drawn by:** `FoldedWords` in `apps/web/src/folded-note.tsx`, inside `Line` in `apps/web/src/change-history-page.tsx`.
+  - **Example:** A message posted on a person, then edited, on the Change history page.
 - **A record's own history:** A history in a record's details has a row per change, newest first, with a draft's row first, after its dot. Each row is dated the day it was drafted and keeps that date once approved. A row is never removed or struck through, since history is not undone.
   - **Drawn by:** `ScopeHistory` in `apps/web/src/scope-history.tsx`.
   - **Example:** Fleet Tracking Bid's scope history, where Report Builder was removed with a reason.

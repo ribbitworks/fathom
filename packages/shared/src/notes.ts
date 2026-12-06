@@ -26,12 +26,13 @@ export const noteLength = 10_000;
 // written as a note is.
 export type NoteNoun = "note" | "message";
 
-// The fields of the plan's records that hold a note, by kind of record, which drafts and the change
-// history show as the note's words without their formatting.
+// The fields that hold a note, by kind of record, which drafts and the change history show as the
+// note's words without their formatting: the plan's records' notes, and a message's words.
 const noteFields = new Map<string, readonly string[]>([
   ["release", ["note"]],
   ["feature", ["note"]],
   ["customer", ["note"]],
+  ["message", ["body"]],
 ]);
 
 export const isNoteField = (recordType: string, field: string): boolean =>

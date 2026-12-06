@@ -383,6 +383,10 @@ function thing({ kind, name, list }: ChangedRecord): string {
         : projectSubjects.milestone(called, list);
     case "allocation":
       return name === null ? "an allocation" : `the allocation of ${name}`;
+    case "message":
+      return list === null
+        ? `a message on ${called}`
+        : `a message on ${called}, in ${list}`;
     default:
       return "a record";
   }
@@ -416,6 +420,9 @@ export interface RecordWords {
   // What a search looks in for the line, beyond its words: the records' names and values as the
   // server searches them.
   searched: string;
+  // A message's words, shown under the line, and which message they are, such as "a message on
+  // Offline Sync".
+  words?: { text: string; of: string };
 }
 
 // How several records of a kind are counted, such as "3 people".
@@ -470,7 +477,10 @@ export function describeEntry(entry: ChangeEntry): RecordWords[] {
   const groups = new Map<string, ChangedRecord[]>();
   const words: (RecordWords | string)[] = [];
   for (const record of entry.records) {
-    if (record.action !== "created" && record.action !== "deleted") {
+    if (
+      (record.action !== "created" && record.action !== "deleted") ||
+      record.kind === "message"
+    ) {
       words.push(describeRecord(record, entry.kind));
       continue;
     }
@@ -501,10 +511,28 @@ export function describeRecord(
   return { ...recordWords(record, kind), searched: recordSearchText(record) };
 }
 
+// A message posted, edited or deleted, with its words: an edit's new words, or a deletion's last.
+function messageWords(record: ChangedRecord): Omit<RecordWords, "searched"> {
+  const deleted = record.action === "deleted";
+  const words = record.fields.map((body) =>
+    deleted ? body.oldValue : body.newValue,
+  );
+  const verb =
+    record.action === "created" ? "posted" : deleted ? "deleted" : "edited";
+  return {
+    sentence: `${verb} ${thing(record)}`,
+    details: [],
+    ...(typeof words[0] === "string"
+      ? { words: { text: words[0], of: thing(record) } }
+      : {}),
+  };
+}
+
 function recordWords(
   record: ChangedRecord,
   kind: ChangeKind,
 ): Omit<RecordWords, "searched"> {
+  if (record.kind === "message") return messageWords(record);
   const named = thing(record);
   if (record.action === "created" || record.action === "deleted") {
     return {

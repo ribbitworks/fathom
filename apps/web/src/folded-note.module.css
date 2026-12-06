@@ -8,7 +8,7 @@
   overflow: clip;
 }
 
-.root[data-has-spoiler]:not([data-open]) .content {
+.root[data-has-spoiler][data-fades]:not([data-open]) .content {
   mask-image: linear-gradient(
     to bottom,
     black calc(100% - var(--fathom-note-fade)),

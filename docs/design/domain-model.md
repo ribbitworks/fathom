@@ -408,8 +408,9 @@ erDiagram
 - **Message:** a record's kind and identifier, its author, its words as a note's Markdown, and when it was posted. It has no foreign key to its record, since the record may be in any table, or removed.
   - **Kinds:** every kind a shared page shows: features, activities, projects, proposals, customers, milestones, releases, schedules, people and planned hires. A private page's rows have none.
   - **Words:** up to a note's 10,000 characters, holding what a note holds.
-  - **Deleted:** keeps its row and its place, with no words; its words stay in the change history.
-  - **Recorded:** each post is a change set in the change history, with the words, at its discussion's class: Person discussions' for a person's or planned hire's, General for the rest.
+  - **Edited and deleted:** by its author alone, while they still read its discussion. A deleted message keeps its row and its place, with no words; its words stay in the change history.
+  - **Recorded:** each post, edit and deletion is a change set in the change history, with the words, at its discussion's class: Person discussions' for a person's or planned hire's, General for the rest. Its author may undo each, while they still read the discussion: undoing a post deletes the message, and undoing a deletion puts its words back.
+  - **A filled hire's:** once the fill is approved, a planned hire's messages, and how far each account had read them, move to the person who fills it.
 - **Discussion read:** when an account last read a discussion, as the time of the newest message it was shown. A message is new to an account when someone else posted it later, and it isn't deleted.
 
 ## Change and History Entities

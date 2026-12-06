@@ -3,12 +3,23 @@
 // Which changes in the change history each reader may see, by the kinds and classes of data their
 // roles cover. Part of the data access layer.
 
-import { changes, changeSets, fieldOfValue, inChunks, lists } from "@fathom/db";
+import {
+  changes,
+  changeSets,
+  fieldOfValue,
+  inChunks,
+  lists,
+  messages,
+} from "@fathom/db";
 import {
   type ColumnTable,
   columnTableOf,
   columnTables,
+  type DiscussedKind,
+  discussedKindSchema,
+  discussionClass,
   type Permission,
+  readsDiscussionsOf,
   recordTypeSchema,
   seesClass,
   seesColumnTable,
@@ -246,6 +257,8 @@ export async function visibleRows(
   facts: Facts,
   tierNow: (field: string) => Tier,
   rejected: ReadonlyMap<number, readonly StoredChange[]>,
+  // The record each message is on, whose discussion's class now its changes need.
+  subjects: ReadonlyMap<string, { kind: DiscussedKind }>,
 ): Promise<{ row: StoredChange; tier: Tier }[]> {
   const listTier = await listTiersNow(database, facts);
   const hireTierNow = await readHireTier(database);
@@ -316,7 +329,12 @@ export async function visibleRows(
       linkedRecordsOf(row.oldValue)?.table;
     return seesLinksTo(actor, linkedTable);
   };
+  const discussionClassNow = (row: StoredChange): Tier[] =>
+    [subjects.get(row.recordId)]
+      .filter((subject) => subject !== undefined)
+      .map(({ kind }) => discussionClass(actor.dataClasses, kind));
   const tiersNow = (row: StoredChange): Tier[] => [
+    ...(row.recordType === "message" ? discussionClassNow(row) : []),
     ...(row.recordType === "person" || row.recordType === "private-row"
       ? valueTiers(row)
       : []),
@@ -498,7 +516,16 @@ interface ShownChanges {
   tiers: readonly Tier[];
   fields?: readonly string[];
   tables?: readonly ColumnTable[];
+  // For messages, the kinds of record whose discussions the actor reads.
+  discussed?: readonly DiscussedKind[];
 }
+
+const discussedKinds = (actor: Actor): DiscussedKind[] =>
+  discussedKindSchema.options.filter((kind) => readsDiscussionsOf(actor, kind));
+
+// Whether a change is to a message on a record of one of the kinds given.
+const onDiscussed = (kinds: readonly DiscussedKind[]): SQL =>
+  sql`${changes.recordId} IN (SELECT ${messages.id}::text FROM ${messages} WHERE ${inArray(messages.subjectKind, [...kinds])})`;
 
 // The tables whose columns' changes the actor sees: those whose records they see.
 const seenColumnTables = (actor: Actor): ColumnTable[] =>
@@ -529,6 +556,9 @@ function shownAreas(actor: Actor): ShownChanges[] {
     plan.length > 0 && { kinds: plan, tiers: ["general"] },
     // Which table's views, and the classes they use now, are checked change by change.
     opensAnyViews(actor) && { kinds: ["saved-view"], tiers },
+    // Messages on the kinds whose discussions the role reads, none if it reads none. Which of their
+    // records, the one rule decides change by change.
+    { kinds: ["message"], tiers, discussed: discussedKinds(actor) },
   ];
   return areas.filter((area) => area !== false);
 }
@@ -555,9 +585,9 @@ function columnTableOfChange(): SQL {
 }
 
 // Which changes the actor may see: those of the kinds and classes each area they see shows, or none.
-export function changesShownTo(actor: Actor): SQL | undefined {
-  return or(
-    ...shownAreas(actor).map(({ kinds, tiers, fields, tables }) =>
+export function changesShownTo(actor: Actor): SQL {
+  const shown = [
+    ...shownAreas(actor).map(({ kinds, tiers, fields, tables, discussed }) =>
       and(
         inArray(changes.recordType, [...kinds]),
         fields === undefined
@@ -569,10 +599,12 @@ export function changesShownTo(actor: Actor): SQL | undefined {
         tables === undefined
           ? undefined
           : inArray(columnTableOfChange(), [...tables]),
+        discussed === undefined ? undefined : onDiscussed(discussed),
       ),
     ),
     ownPrivateChanges(actor),
-  );
+  ].filter((area) => area !== undefined);
+  return sql`(${sql.join([sql`false`, ...shown], sql` OR `)})`;
 }
 
 // The table of each column given, as its history last recorded it, for showsChange.
@@ -602,7 +634,8 @@ export async function readColumnTables(
 }
 
 // The same rule as changesShownTo, for a change not read from the history, such as a value not yet
-// saved, given the tables of the columns it may be to.
+// saved, given the tables of the columns it may be to. A message's record isn't checked here, since
+// the history's row rules show a message's changes only by the one rule for discussions.
 export function showsChange(
   actor: Actor,
   tablesOf: ReadonlyMap<string, ColumnTable>,

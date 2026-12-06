@@ -15,6 +15,8 @@ You're done when you find the entry you want.
 
 An entry has a sentence for each record the save changed, such as **changed the list Sites: Name from Sites to Locations**. Records of one kind added or deleted together share a sentence, such as **added 3 choices to Sites**.
 
+A message posted, edited or deleted is named by the record it's on, such as **posted a message on Offline Sync**, with its words, plain and without formatting, under the sentence. An edit shows the new words, and a deletion the words it had. A long message folds after two lines, with **Show more**. You see a message's entries only while you can read its discussion, or, once its record is removed, while you can see that record's changes.
+
 A change to a Files column names only the files added and removed, such as **Attachments added: test-plan.docx; Attachments removed: old-flow.pdf**. A file replaced by another of the same name is named as both added and removed.
 
 When a save changed many records, a button such as **Show 3 more** lists the rest. **Show all** lists every name in a line.

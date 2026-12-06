@@ -377,6 +377,35 @@ describe("the entries", () => {
     );
   });
 
+  it("show a message's words under what was done to it", async () => {
+    serverAnswers({
+      "GET /api/session": changesViewer,
+      "GET /api/changes": page([
+        entry([
+          record(
+            "message",
+            "changed",
+            [
+              {
+                field: "body",
+                oldValue: "Fictional first words",
+                newValue: "Fictional later words",
+              },
+            ],
+            "Offline Sync",
+          ),
+        ]),
+      ]),
+    });
+    renderApp("/changes");
+    const [line] = await lines();
+    expect([
+      line?.includes("edited a message on Offline Sync"),
+      line?.includes("Fictional later words"),
+      line?.includes("Fictional first words"),
+    ]).toEqual([true, true, false]);
+  });
+
   it("put records added or deleted together in one line, naming them, with the rest on request", async () => {
     const people = "ABCDEFGHIJKL"
       .split("")

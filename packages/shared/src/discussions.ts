@@ -11,14 +11,30 @@ import {
   seesField,
   seesHiringPlan,
 } from "./data-classes.ts";
+import type { DraftKind } from "./drafts.ts";
 import { type PageRecordKind, pageRecordKindSchema } from "./files.ts";
 import { noteProblem } from "./notes.ts";
+import { changeSetIdSchema } from "./people.ts";
 
 // Every kind a shared page shows has a discussion; a private page's row, read by its maker alone,
 // has none.
 export const discussedKindSchema = pageRecordKindSchema;
 
 export type DiscussedKind = PageRecordKind;
+
+// The record type the change history records each kind's changes under.
+export const discussedRecordTypes: Record<DiscussedKind, DraftKind> = {
+  person: "person",
+  hire: "planned-hire",
+  feature: "feature",
+  activity: "activity",
+  project: "project",
+  proposal: "proposal",
+  customer: "customer",
+  milestone: "milestone",
+  release: "release",
+  schedule: "release-stream",
+};
 
 export const discussionLimits = {
   // Messages read at once, from the newest or around one.
@@ -108,6 +124,13 @@ export const discussionSchema = z.object({
 });
 
 export type Discussion = z.infer<typeof discussionSchema>;
+
+// A post's answer: the newest page, which ends with it, and its change set, for Undo.
+export const postedSchema = discussionSchema.extend({
+  changeSetId: changeSetIdSchema,
+});
+
+export type Posted = z.infer<typeof postedSchema>;
 
 export const messageRequestSchema = z.object({
   body: z.string(),

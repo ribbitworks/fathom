@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Discussions on records: reading a page of one, posting to it, marking it read, and counting a
-// kind's messages. The data access layer checks who reads each discussion.
+// Discussions on records and their messages. The data access layer checks who reads each
+// discussion.
 
 import {
   type DiscussedKind,
@@ -9,16 +9,14 @@ import {
   discussionSchema,
   messageCountsSchema,
   messageRequestSchema,
+  postedSchema,
   readUpToSchema,
+  savedSchema,
 } from "@fathom/shared";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { z } from "zod";
-import {
-  type DiscussionAccess,
-  noDiscussion,
-  type PageAt,
-  type Subject,
-} from "../data/discussions.ts";
+import { noDiscussion, type Subject } from "../data/discussion-access.ts";
+import { type DiscussionAccess, type PageAt } from "../data/discussions.ts";
 import { BadRequestError, NotFoundError } from "../errors.ts";
 import { addressPart, fromFathom } from "./request-checks.ts";
 
@@ -28,6 +26,7 @@ const noContent = 204;
 const part = addressPart;
 const kindParams = z.object({ kind: part });
 const subjectParams = kindParams.extend({ id: part });
+const messageParams = z.object({ id: part });
 const pageQuery = z.object({
   before: part.optional(),
   at: part.optional(),
@@ -96,7 +95,7 @@ export function discussionRoutes(
         schema: {
           params: subjectParams,
           body: messageRequestSchema,
-          response: { [created]: discussionSchema },
+          response: { [created]: postedSchema },
         },
       },
       async (request, reply) =>
@@ -109,6 +108,32 @@ export function discussionRoutes(
               request.body.body,
             ),
           ),
+    );
+    app.patch(
+      "/api/messages/:id",
+      {
+        schema: {
+          params: messageParams,
+          body: messageRequestSchema,
+          response: { 200: savedSchema },
+        },
+      },
+      async (request) => ({
+        changeSetId: await discussions.edit(
+          request.actor,
+          request.params.id,
+          request.body.body,
+        ),
+      }),
+    );
+    app.delete(
+      "/api/messages/:id",
+      {
+        schema: { params: messageParams, response: { 200: savedSchema } },
+      },
+      async (request) => ({
+        changeSetId: await discussions.remove(request.actor, request.params.id),
+      }),
     );
     app.put(
       "/api/discussions/:kind/:id/read",

@@ -25,6 +25,7 @@ import {
 import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { madeWithColumn } from "./new-lists.ts";
 import { rulesOf } from "./change-set-kinds.ts";
+import { undoMessageChange } from "./message-changes.ts";
 import { seenSets } from "./gone-sets.ts";
 import { madeAfter, publishedOver } from "./history-order.ts";
 import { givingUpDiscards } from "./private-give-ups.ts";
@@ -71,6 +72,7 @@ import { undoHireDrafts } from "./hire-approvals.ts";
 import {
   byKind,
   changedSince,
+  onlyMakerUndoes,
   recordsOf,
   recreate,
   remove,
@@ -209,8 +211,6 @@ async function lockRecords(
     .for("update");
 }
 
-export const messagesNotUndone = "A message can't be undone";
-
 async function undoIn(
   transaction: Transaction,
   actor: Actor,
@@ -231,7 +231,7 @@ async function undoIn(
     requirePrivateUndo(actor, changeSet.madeBy);
   }
   if (changeSet.madeBy !== actor.user.id) {
-    throw new ForbiddenError("Only the person who made a change can undo it");
+    throw new ForbiddenError(onlyMakerUndoes);
   }
   const refused = rulesOf(changeSet.kind).undoRefused;
   if (refused !== null) throw new ConflictError(refused);
@@ -249,9 +249,6 @@ async function undoIn(
     throw new ConflictError(
       "A change of class can't be undone; change it back instead",
     );
-  }
-  if (records.some(({ recordType }) => recordType === "message")) {
-    throw new ConflictError(messagesNotUndone);
   }
   if (privatePage) {
     return undoPrivateChanges(transaction, actor, rows);
@@ -545,12 +542,47 @@ async function undoIn(
   );
 }
 
+// The kinds of record whose change sets are undone by rules of their own, outside the general
+// transaction, each a change set holding one change: a message's, whose one rule reads the reader's
+// pages before the change is made.
+const undoneAlone = new Map<
+  RecordType,
+  (
+    database: Database,
+    actor: Actor,
+    change: StoredChange,
+  ) => Promise<string | null>
+>([["message", undoMessageChange]]);
+
+// The change to a record of a kind a change set made, if it changed one.
+async function changeOfTypeIn(
+  database: Pick<Database, "select">,
+  changeSetId: string,
+  recordType: RecordType,
+): Promise<StoredChange | undefined> {
+  const [found] = await database
+    .select()
+    .from(changes)
+    .where(
+      and(
+        eq(changes.changeSetId, changeSetId),
+        eq(changes.recordType, recordType),
+      ),
+    )
+    .limit(1);
+  return found;
+}
+
 // Undoes a change set the actor made, and returns the change set that undid it.
 export async function undoChangeSet(
   database: Database,
   actor: Actor,
   changeSetId: string,
 ): Promise<string | null> {
+  for (const [recordType, undo] of undoneAlone) {
+    const change = await changeOfTypeIn(database, changeSetId, recordType);
+    if (change !== undefined) return undo(database, actor, change);
+  }
   try {
     return await database.transaction((transaction) =>
       undoIn(transaction, actor, changeSetId),
