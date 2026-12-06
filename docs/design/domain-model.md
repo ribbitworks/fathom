@@ -377,7 +377,7 @@ erDiagram
 ```
 
 - **Private page:** A page under its maker's Mine, with its maker, a name unique among their pages ignoring letter case, its place in their order, and its first column.
-  - **Its columns:** [field definitions](#tables-and-columns) on the private table, each naming its page, with every field type's settings and class. A column's name is unique within its page, ignoring letter case, and is never Key, the name of the column of row keys. A column has no record key.
+  - **Its columns:** [field definitions](#tables-and-columns) on the private table, each naming its page, with every field type's settings and class. A column's name is unique within its page, ignoring letter case, and is never Key or Actions, the names of the column of row keys and of the hidden column of row menus. A column has no record key.
   - **First column:** always first and always required, since its value names each row.
   - **Removing:** removes its columns, rows and values with it.
 - **Private row:** A row of a page, with its place in the order rows were added. Its values are custom values it owns, as a person owns theirs; it has no name of its own.

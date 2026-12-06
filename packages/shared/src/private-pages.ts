@@ -5,7 +5,7 @@
 
 import { z } from "zod";
 import { capped, passesCap } from "./caps.ts";
-import { builtInHeadingTaken, keyColumnTaken } from "./column-headings.ts";
+import { privateHeadingProblem } from "./column-headings.ts";
 import { isCalculatedType } from "./calculations.ts";
 import { durationUnitSchema } from "./durations.ts";
 import { type Permission, tierSchema } from "./access.ts";
@@ -177,12 +177,11 @@ export const privatePageRequestSchema = z
         path: ["columns"],
       });
     }
-    if (columns.some(({ name }) => builtInHeadingTaken("private", name))) {
-      context.addIssue({
-        code: "custom",
-        message: keyColumnTaken,
-        path: ["columns"],
-      });
+    const problem = columns
+      .map(({ name }) => privateHeadingProblem(name))
+      .find((found) => found !== undefined);
+    if (problem !== undefined) {
+      context.addIssue({ code: "custom", message: problem, path: ["columns"] });
     }
   });
 

@@ -16,14 +16,14 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-// A heading as it shows, without words only screen readers hear, such as a column's class or the
-// row menu column's name.
+// A heading as it shows, without words only screen readers hear beside it, such as a column's class;
+// a heading only screen readers hear, such as the row menu column's, by those words.
 const shownText = (header: HTMLElement) => {
   const shown = header.cloneNode(true) as HTMLElement;
   for (const hidden of shown.querySelectorAll(".mantine-VisuallyHidden-root")) {
     hidden.remove();
   }
-  return shown.textContent.trim();
+  return shown.textContent.trim() || header.textContent.trim();
 };
 
 const shownHeadings = async () =>

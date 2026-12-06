@@ -2,6 +2,7 @@
 
 // The shared table of records, edited like a spreadsheet.
 
+import { actionsColumnName } from "@fathom/shared";
 import { Paper, Table, VisuallyHidden } from "@mantine/core";
 import { memo, useSyncExternalStore } from "react";
 import { CellOpener, useCellOpening } from "./cell-opener.tsx";
@@ -307,7 +308,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                     })}
                     {withActions ? (
                       <Table.Th scope="col" aria-colindex={columns.length + 1}>
-                        <VisuallyHidden>Actions</VisuallyHidden>
+                        <VisuallyHidden>{actionsColumnName}</VisuallyHidden>
                       </Table.Th>
                     ) : (
                       <Table.Th
