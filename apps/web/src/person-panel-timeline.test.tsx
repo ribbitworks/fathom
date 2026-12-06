@@ -18,6 +18,7 @@ import {
   uma,
 } from "./test-person-panel.tsx";
 import { formatDay } from "./day-formats.ts";
+import { pageHeadingId } from "./page-header.tsx";
 import { personPanelId } from "./person-editing.tsx";
 import { timelinePanelId } from "./person-timeline.tsx";
 
@@ -438,6 +439,18 @@ describe("a person's timeline", () => {
         expect(document.activeElement?.textContent).toBe("Timeline");
       });
       expect(history.location.search).toContain("timeline=true");
+    });
+
+    it("puts focus on the page's heading once the details close, since the day lists no row for them", async () => {
+      await notEmployed();
+
+      await userEvent.click(
+        screen.getByRole("button", { name: "Close details" }),
+      );
+
+      await waitFor(() => {
+        expect(document.activeElement?.id).toBe(pageHeadingId);
+      });
     });
   });
 

@@ -39,7 +39,7 @@ import { useDecisionDialog } from "./decision-dialog.tsx";
 import { listsQuery } from "./lists.ts";
 import { focusSoon } from "./focus.ts";
 import { DateControl } from "./date-control.tsx";
-import { PageHeader } from "./page-header.tsx";
+import { PageHeader, pageHeadingId } from "./page-header.tsx";
 import {
   TableModeSwitch,
   type TableModeProps,
@@ -304,9 +304,9 @@ export function PeoplePage({
   const closeShown = () => {
     leave(() => {
       onOpen?.(undefined);
-      if (shownRecord !== undefined) {
-        focusWhereOpened(shownRecord.id, "preferredName");
-      }
+      // Someone the day doesn't list has no row to go back to.
+      if (shownRecord === undefined) focusSoon(pageHeadingId);
+      else focusWhereOpened(shownRecord.id, "preferredName");
     });
   };
   const startFill = (hire: Person) => {
