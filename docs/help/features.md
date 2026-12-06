@@ -108,6 +108,8 @@ A note stays open when you reload the page. A link to the page opens it for anyo
 
 If the note opens under the feature's details, select **Maximize**, the button with four corners at its top right, to give it the whole height.
 
+To name a record, type its key, such as #FEATURE-123, or paste a link to it. It shows as the key and the record's name; see [Keys and links](keys-and-links.md#name-a-record-in-a-note).
+
 You're done when the cell shows the start of your note.
 
 See [People](people.md#write-a-note) for more.

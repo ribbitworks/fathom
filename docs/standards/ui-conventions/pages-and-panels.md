@@ -68,6 +68,13 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **On the Drafts page:** A draft's row and details carry its record's key. Each draft named under Approved with it, Waiting on it and Linked to comes after its record's key, small and dimmed, as a project's ID comes before its name. A draft of the planning settings has none.
     - **Drawn by:** The table's `keyOf` from `placeKey` in `apps/web/src/draft-places.ts`, and `KeyedName` in `apps/web/src/record-key.tsx`.
   - **Example:** The key under Offline Sync's title in its details beside Features.
+- **A key in text:** A key in a note's or message's words, such as #FEATURE-123, or a link to a record whose words are its address, shows as the key, dimmed, then the record's name, linked to the record's details on its own page in the same tab. A reader not shown the record sees its kind alone, dimmed and not a link, such as a planned hire, the same for a removed record and a key naming nothing. Until the name comes, and if it can't, the key shows as typed.
+  - **Its own words:** A link to a record with words of its own keeps them, and opens the record in the same tab.
+  - **Left as typed:** A key in code or in a link's words, and every key on a Help page.
+  - **In a Web link cell:** A cell whose address is a link to a record shows it the same way, unless the link has text of its own.
+  - **One request:** Every key on a page or panel is named in one request.
+  - **Drawn by:** `RecordKeyName` in `apps/web/src/record-key-name.tsx`, for keys `rehypeRecordKeys` in `apps/web/src/note-keys.ts` finds for `NoteView`, and for `LinkCell` in `apps/web/src/link-field.tsx`; names from `useRecordName` in `apps/web/src/record-names.ts`, given by the server's `nameRecords` in `apps/server/src/data/record-names.ts`.
+  - **Example:** Cedar Valley Clinics' note on Projects' Customers tab.
 - **Following a link:** A record named in a details panel links to its details, on its own page or tab, and the browser's back button goes back.
   - **Another page:** A link to a record on another page, such as Show in People on the Org chart, opens that page with the record's details open, not just a search for it. A project or proposal named in a feature's details on Features opens on Projects the same way, and Back returns to Features as it was.
   - **On Releases:** Each link opens on its own tab: a release's details link its schedule and cycles; a cycle's, its release and schedule; a schedule's, its current cycle and next release. A schedule's details also offer Show its releases and Show its cycles, opening those tabs filtered to it.

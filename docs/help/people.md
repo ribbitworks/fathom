@@ -319,6 +319,8 @@ A note stays open when you reload the page, whether you opened it from the detai
 
 To give a note opened under the details the whole height, select **Maximize**, the button with four corners at its top right. Select **Restore**, in the same place, to bring the details back.
 
+To name a record, type its key, such as #FEATURE-123, or paste a link to it. It shows as the key and the record's name; see [Keys and links](keys-and-links.md#name-a-record-in-a-note).
+
 ### Count People
 
 1. Select **Metrics**. The **Metrics** panel opens beside the table.
