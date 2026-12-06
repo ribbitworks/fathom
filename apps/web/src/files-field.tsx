@@ -251,7 +251,7 @@ export function FilesField({
                   remove(onFiles, file);
                 }}
               >
-                Remove file…
+                {holder === undefined ? "Remove file" : "Remove file…"}
               </Menu.Item>
             )}
           </PanelMoreMenu>

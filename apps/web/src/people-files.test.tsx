@@ -123,4 +123,24 @@ describe("a Files column on People", () => {
     await userEvent.keyboard("{Control>}z{/Control}");
     expect(undone(fetch)).toEqual([]);
   });
+
+  it("closes the Remove question alone on Esc, with focus back on the file's ⋯", async () => {
+    await open();
+    const actions = await within(await panel()).findByRole("button", {
+      name: `Actions for ${survey.name}`,
+    });
+    await userEvent.click(actions);
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Remove file…" }),
+    );
+    await screen.findByRole("dialog", { name: `Remove ${survey.name}?` });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    expect(await panel()).toBeDefined();
+    await waitFor(() => {
+      expect(document.activeElement).toBe(actions);
+    });
+  });
 });

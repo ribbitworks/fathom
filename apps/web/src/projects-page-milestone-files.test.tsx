@@ -124,4 +124,26 @@ describe("a milestone's files in Edit milestone", () => {
     await userEvent.keyboard("{Control>}z{/Control}");
     expect(undone(fetch)).toEqual([]);
   });
+
+  it("closes the Remove question alone on Esc, keeping Edit milestone", async () => {
+    const { dialog } = await open();
+    const actions = within(dialog).getByRole("button", {
+      name: `Actions for ${survey.name}`,
+    });
+    await userEvent.click(actions);
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Remove file…" }),
+    );
+    await screen.findByRole("dialog", { name: `Remove ${survey.name}?` });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("dialog", { name: `Remove ${survey.name}?` }),
+      ).toBeNull();
+    });
+    expect(screen.getByRole("dialog", { name: "Edit milestone" })).toBe(dialog);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(actions);
+    });
+  });
 });

@@ -60,6 +60,10 @@ export function useRemovalQuestion() {
       title={asking?.title}
       size="sm"
       classNames={{ body: classes.body }}
+      // Esc closes the question alone: the panel or dialog it was asked over hears it otherwise.
+      onKeyDown={(event) => {
+        if (event.key === "Escape") event.stopPropagation();
+      }}
     >
       {asking && (
         <form
