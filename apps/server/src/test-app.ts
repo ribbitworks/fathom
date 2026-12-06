@@ -269,9 +269,11 @@ export async function publishingAfter(
 export async function startTestApp({
   publishEachChange = true,
   logStream = { write: () => undefined },
+  discussionPage,
 }: {
   publishEachChange?: boolean;
   logStream?: LogStream;
+  discussionPage?: number;
 } = {}): Promise<TestApp> {
   const certificate: TestCertificate = createTestCertificate();
   const database: TestDatabase = await startTestDatabase();
@@ -296,7 +298,7 @@ export async function startTestApp({
     },
   ]);
   const auth: Auth = createAuth(connection, { publicUrl, secret });
-  const data = createDataAccess(connection);
+  const data = createDataAccess(connection, { discussionPage });
   const app = await buildApp({
     data,
     database: connection,

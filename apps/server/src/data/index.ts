@@ -47,6 +47,7 @@ import type {
 import {
   bytesInGigabyte,
   changeHistoryViews,
+  discussionLimits,
   draftsRequestSchema,
   fileLimits,
 } from "@fathom/shared";
@@ -309,7 +310,13 @@ export interface AccountSettingsAccess {
 // Files share the room whoever runs Fathom sets.
 export function createDataAccess(
   database: Database,
-  fileStorageBytes = fileLimits.storageGigabytes * bytesInGigabyte,
+  {
+    fileStorageBytes = fileLimits.storageGigabytes * bytesInGigabyte,
+    discussionPage = discussionLimits.page,
+  }: {
+    fileStorageBytes?: number | undefined;
+    discussionPage?: number | undefined;
+  } = {},
 ): DataAccess {
   const finders = createRecordFinders(database);
   return {
@@ -413,7 +420,7 @@ export function createDataAccess(
     },
     privatePages: createPrivatePageAccess(database),
     files: createFileAccess(database, fileStorageBytes),
-    discussions: createDiscussionAccess(database),
+    discussions: createDiscussionAccess(database, discussionPage),
     hires: createHireAccess(database),
     featureTeams: createFeatureTeamAccess(database),
     unpublished: {

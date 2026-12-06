@@ -9,7 +9,6 @@ import {
   type DiscussedKind,
   type Discussion,
   discussionClass,
-  discussionLimits,
   type MessageCounts,
   type Posted,
   readsDiscussionsOf,
@@ -132,8 +131,8 @@ async function readBefore(
   actor: Actor,
   subject: Subject,
   messageId: string | undefined,
+  page: number,
 ): Promise<Discussion> {
-  const { page } = discussionLimits;
   const rows = await readRows(database, actor, subject, {
     from:
       messageId === undefined
@@ -155,8 +154,8 @@ async function readAround(
   actor: Actor,
   subject: Subject,
   messageId: string,
+  page: number,
 ): Promise<Discussion> {
-  const { page } = discussionLimits;
   const older = await readRows(database, actor, subject, {
     from: sql`${placed} < ${placeOf(messageId)}`,
     newestFirst: true,
@@ -167,7 +166,8 @@ async function readAround(
     newestFirst: false,
     wanted: page,
   });
-  const half = page / 2;
+  // An odd page gives the message and those after it the larger half, so the page stays whole.
+  const half = Math.ceil(page / 2);
   const newerTaken = Math.min(
     newer.length,
     Math.max(half, page - older.length),
@@ -188,15 +188,16 @@ async function readPage(
   actor: Actor,
   subject: Subject,
   at: PageAt,
+  page: number,
 ): Promise<Discussion> {
   if (at === undefined) {
-    return readBefore(database, actor, subject, undefined);
+    return readBefore(database, actor, subject, undefined, page);
   }
   const messageId = "at" in at ? at.at : at.before;
   await requireMessage(database, subject, messageId);
   return "at" in at
-    ? readAround(database, actor, subject, messageId)
-    : readBefore(database, actor, subject, messageId);
+    ? readAround(database, actor, subject, messageId, page)
+    : readBefore(database, actor, subject, messageId, page);
 }
 
 // Read up to a message of the discussion, by its own time in the database; never back to an
@@ -262,11 +263,14 @@ async function readCounts(
   return { counts: counted };
 }
 
-export function createDiscussionAccess(database: Database): DiscussionAccess {
+export function createDiscussionAccess(
+  database: Database,
+  page: number,
+): DiscussionAccess {
   return {
     async read(actor, subject, at) {
       await requireDiscussion(database, actor, subject);
-      const page = await readPage(database, actor, subject, at);
+      const shown = await readPage(database, actor, subject, at, page);
       await recordSensitiveRead(
         database,
         actor,
@@ -274,12 +278,12 @@ export function createDiscussionAccess(database: Database): DiscussionAccess {
         discussionClass(actor.dataClasses, subject.kind),
         "discussion-read",
       );
-      return page;
+      return shown;
     },
     async post(actor, subject, body) {
       const changeSetId = await postMessage(database, actor, subject, body);
       return {
-        ...(await readBefore(database, actor, subject, undefined)),
+        ...(await readBefore(database, actor, subject, undefined, page)),
         changeSetId,
       };
     },
