@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Where focus goes as a record's details open: on the record's name, or on one of its values when
-// opened at it, as a Files cell opens them at its files.
+// opened at it, as a Files cell opens them at its files; and back where they were opened from as
+// they close.
 
 import { useLayoutEffect, useRef, useSyncExternalStore } from "react";
 import { focusInViewSoon, focusSoon, wholeInView } from "./focus.ts";
+import { focusRecordCell } from "./grid-row.tsx";
 import { valueStore } from "./value-store.ts";
 
 interface Asked {
@@ -75,4 +77,20 @@ export function useDetailsFocus(recordId: string, titleId: string) {
     } else if (opened.current !== shown) focusSoon(titleId);
     opened.current = shown;
   }, [recordId, titleId, wanted]);
+}
+
+// The cell a record's details were opened from, other than its name, as a Files cell opens them.
+let openedFrom: { recordId: string; columnKey: string } | undefined;
+
+export function openedFromCell(recordId: string, columnKey: string): void {
+  openedFrom = { recordId, columnKey };
+}
+
+// Puts focus back where a record's details were opened from as they close: the cell that opened
+// them, else the record's name.
+export function focusWhereOpened(recordId: string, nameColumn: string): void {
+  const columnKey =
+    openedFrom?.recordId === recordId ? openedFrom.columnKey : nameColumn;
+  openedFrom = undefined;
+  focusRecordCell(recordId, columnKey);
 }

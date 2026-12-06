@@ -15,7 +15,7 @@ import { choiceRefusal } from "./file-adding.ts";
 import { FilesCell, FilesField, type FilesHolder } from "./files-field.tsx";
 import type { CellValue } from "./table-view.ts";
 import {
-  pastedOn,
+  pastedWhen,
   pasting,
   pinToday,
   screenshot,
@@ -374,7 +374,7 @@ describe("files added to a record's", () => {
 });
 
 describe("pasting into a record's files", () => {
-  it("adds a pasted screenshot, named by the day, and a pasted file or image under its own name", async () => {
+  it("adds a pasted screenshot, named by when it was pasted, and a pasted file or image under its own name", async () => {
     pinToday();
     const names: string[] = [];
     vi.stubGlobal(
@@ -396,7 +396,7 @@ describe("pasting into a record's files", () => {
       expect(onFiles).toHaveBeenCalledTimes(1);
     });
     expect(names).toEqual([
-      `Screenshot ${pastedOn}.png`,
+      `Screenshot ${pastedWhen}.png`,
       "plan.pdf",
       "crane.png",
     ]);

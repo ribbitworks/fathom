@@ -84,7 +84,7 @@ import {
   peopleKeys,
 } from "./people-grid.tsx";
 import { isPending, pendingId } from "./grid-drafts.ts";
-import { focusRecordCell } from "./grid-row.tsx";
+import { focusWhereOpened } from "./details-focus.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import { fillHire } from "./hires.ts";
 import { isHire, noticeName, peopleAndHires } from "./people-rows.ts";
@@ -305,7 +305,7 @@ export function PeoplePage({
     leave(() => {
       onOpen?.(undefined);
       if (shownRecord !== undefined) {
-        focusRecordCell(shownRecord.id, "preferredName");
+        focusWhereOpened(shownRecord.id, "preferredName");
       }
     });
   };

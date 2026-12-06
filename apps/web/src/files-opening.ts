@@ -2,7 +2,7 @@
 
 // The opening of a table's Files cell: where its record's files are added and removed.
 
-import { focusOnOpening } from "./details-focus.ts";
+import { focusOnOpening, openedFromCell } from "./details-focus.ts";
 import { changeId } from "./record-editing.tsx";
 import type { Column, GridRecord, RecordTable } from "./record-table.ts";
 
@@ -18,6 +18,7 @@ export function filesOpening<Rec extends GridRecord, Change>(
     (showDetails &&
       ((record: Rec, column: Column<Rec, Change>) => {
         focusOnOpening(record.id, changeId(column));
+        openedFromCell(record.id, column.key);
         showDetails(record);
       }));
   return (column: Column<Rec, Change>): Column<Rec, Change> =>

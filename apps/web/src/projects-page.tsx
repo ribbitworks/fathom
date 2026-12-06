@@ -82,7 +82,7 @@ import { pendingId } from "./grid-drafts.ts";
 import { useShowPerson } from "./record-links.ts";
 import { newButtonId, PlanPageHeading, tabsId } from "./plan-page-heading.tsx";
 import { planRecordActions } from "./plan-record-actions.ts";
-import { focusRecordCell } from "./grid-row.tsx";
+import { focusWhereOpened } from "./details-focus.ts";
 import type {
   RecordActions,
   RecordGridProps,
@@ -361,7 +361,7 @@ export function ProjectsPage({
       leave(() => {
         onOpen?.(undefined);
         if (onBoard) focusCard(String(open));
-        else focusRecordCell(String(open), "name");
+        else focusWhereOpened(String(open), "name");
       });
     };
     const panel = recordPanel({

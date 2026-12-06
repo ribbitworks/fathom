@@ -280,5 +280,7 @@ test("saves a screenshot pasted into a person's Files cell, named by the day", a
   expect((await saved).ok()).toBe(true);
 
   // Then the cell names it by the day
-  await expect(cell).toContainText(/Screenshot \d{4}-\d{2}-\d{2}\.png/u);
+  await expect(cell).toContainText(
+    /Screenshot \d{4}-\d{2}-\d{2} at \d{2}\.\d{2}\.\d{2}\.png/u,
+  );
 });

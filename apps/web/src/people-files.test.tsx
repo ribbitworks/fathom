@@ -16,7 +16,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   bodyOf,
   fictionalFile,
-  pastedOn,
+  pastedWhen,
   pasting,
   pinToday,
   recordCell,
@@ -195,6 +195,16 @@ describe("a person's Files cell", () => {
     await addFilesIn(await panel());
   });
 
+  it("puts focus back on the cell as the details it opened close", async () => {
+    const { cell } = await focusedCell();
+    await userEvent.keyboard("{Enter}");
+    await addFilesIn(await panel());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(cell);
+    });
+  });
+
   it("puts focus on Add files in the person's details already open", async () => {
     await open();
     const details = await panel();
@@ -228,7 +238,7 @@ describe("a person's Files cell", () => {
     expect(uploads(fetch)).toEqual([]);
   });
 
-  it("saves a pasted screenshot first, named by the day, with Undo", async () => {
+  it("saves a pasted screenshot first, named by when it was pasted, with Undo", async () => {
     pinToday();
     const { fetch, cell } = await focusedCell();
     fireEvent.paste(cell, pasting([screenshot()]));
@@ -240,7 +250,7 @@ describe("a person's Files cell", () => {
     const [, sent] = fetch.mock.calls.find(([url]) =>
       url.endsWith("/api/files/f1"),
     ) as [string, RequestInit];
-    expect((sent.body as File).name).toBe(`Screenshot ${pastedOn}.png`);
+    expect((sent.body as File).name).toBe(`Screenshot ${pastedWhen}.png`);
     await userEvent.keyboard("{Control>}z{/Control}");
     await waitFor(() => {
       expect(undone(fetch)).toEqual([s1]);

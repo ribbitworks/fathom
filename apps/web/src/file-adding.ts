@@ -27,13 +27,20 @@ export function choiceRefusal(
   return undefined;
 }
 
-// The files a paste carries, a screenshot named by the day it was pasted.
-export const pastedFiles = (
-  pasted: Pick<DataTransfer, "files">,
-  day: string,
-): File[] =>
+const twoDigits = (part: number) => String(part).padStart(2, "0");
+
+// When something is pasted, by the computer's own clock, as it names its own screenshots, such as
+// 2026-12-06 at 14.05.32; colons can't be in a file's name everywhere.
+function pastedWhen(): string {
+  const moment = new Date();
+  const day = `${String(moment.getFullYear())}-${twoDigits(moment.getMonth() + 1)}-${twoDigits(moment.getDate())}`;
+  return `${day} at ${twoDigits(moment.getHours())}.${twoDigits(moment.getMinutes())}.${twoDigits(moment.getSeconds())}`;
+}
+
+// The files a paste carries, a screenshot named by when it was pasted.
+export const pastedFiles = (pasted: Pick<DataTransfer, "files">): File[] =>
   Array.from(pasted.files, (file) => {
-    const name = pastedFileName(file.name, file.type, day);
+    const name = pastedFileName(file.name, file.type, pastedWhen());
     return name === file.name
       ? file
       : new File([file], name, { type: file.type });

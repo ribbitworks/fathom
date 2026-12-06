@@ -9,7 +9,6 @@ import type { Cell } from "./grid-places.ts";
 import type { SavingGrid } from "./grid-saving.ts";
 import type { Column, GridRecord } from "./record-table.ts";
 import type { PlacedRow } from "./row-groups.ts";
-import { today } from "./today.ts";
 
 // Pasting into a cell: files pasted into a record's Files cell are added as Add files adds them in
 // its details, for those who may, with a refusal under the row. Anything else is pasted as a value.
@@ -70,7 +69,7 @@ export function useFilePasting<Rec extends GridRecord, Change, Request>(
   const onPaste = (event: ClipboardEvent, cell: Cell) => {
     const { row, column } = grid.at(cell);
     const files =
-      column.kind === "files" ? pastedFiles(event.clipboardData, today()) : [];
+      column.kind === "files" ? pastedFiles(event.clipboardData) : [];
     if (files.length === 0) {
       grid.onPaste(event, cell);
       return;

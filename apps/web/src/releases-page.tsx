@@ -72,7 +72,7 @@ import {
   releaseStreamsQuery,
   type SavedStream,
 } from "./releases.ts";
-import { focusRecordCell } from "./grid-row.tsx";
+import { focusWhereOpened } from "./details-focus.ts";
 import { useNarrow } from "./side-panel.tsx";
 import { unpublishedQuery } from "./unpublished.tsx";
 import { today } from "./today.ts";
@@ -323,7 +323,7 @@ export function ReleasesPage({
   };
   const closePanel = (id: string) => {
     leave(() => {
-      focusRecordCell(id, "name");
+      focusWhereOpened(id, "name");
       onOpen(undefined);
     });
   };

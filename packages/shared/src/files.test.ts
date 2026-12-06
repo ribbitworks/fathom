@@ -289,15 +289,17 @@ describe("the files a change adds and removes", () => {
 
 describe("the name a pasted file is kept with", () => {
   it.each([
-    ["image.png", "image/png", "Screenshot 2026-12-03.png"],
-    ["image.jpg", "image/jpeg", "Screenshot 2026-12-03.jpg"],
-    ["image.jpeg", "image/jpeg", "Screenshot 2026-12-03.jpg"],
-    ["image.gif", "image/gif", "Screenshot 2026-12-03.gif"],
-    ["image.webp", "image/webp", "Screenshot 2026-12-03.webp"],
+    ["image.png", "image/png", "Screenshot 2026-12-03 at 14.05.32.png"],
+    ["image.jpg", "image/jpeg", "Screenshot 2026-12-03 at 14.05.32.jpg"],
+    ["image.jpeg", "image/jpeg", "Screenshot 2026-12-03 at 14.05.32.jpg"],
+    ["image.gif", "image/gif", "Screenshot 2026-12-03 at 14.05.32.gif"],
+    ["image.webp", "image/webp", "Screenshot 2026-12-03 at 14.05.32.webp"],
   ])(
-    "names an image the browser calls %s by the day it was pasted",
+    "names an image the browser calls %s by when it was pasted",
     (name, mediaType, kept) => {
-      expect(pastedFileName(name, mediaType, "2026-12-03")).toBe(kept);
+      expect(pastedFileName(name, mediaType, "2026-12-03 at 14.05.32")).toBe(
+        kept,
+      );
     },
   );
 
