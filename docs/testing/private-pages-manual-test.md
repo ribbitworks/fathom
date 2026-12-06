@@ -22,6 +22,7 @@ Verifies how a person's own pages under **Mine** look and work:
 - Adding a column with **New column**.
 - Renaming a page from its **⋯**, and removing it, asking first and offering **Undo** after.
 - Saving a view of a page, which the page opens on.
+- Moving pages under **Mine**, by dragging, from the keyboard and from a page's **⋯**, with **Undo**.
 
 ## Test Environment
 
@@ -443,4 +444,38 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The dialog closes, and **New column** has focus.
     - **Length** is the last column of the table, with no dot.
+  - **Notes:**
+
+### PRIV-13: Pages Are Moved Under Mine
+
+**Account:** Feature Lead, `feature.lead@fathom.test`, in the main window, as PRIV-12 ends.
+
+**Preconditions:** The **Follow-ups** page open in the main window, as PRIV-12 leaves it, the left-hand menu not collapsed, and the window at least 1,024 pixels wide.
+
+- [ ] `9C24` Under **Mine**, select **New page**, type `Contacts`, press Enter, then select **Add page**.
+  - **Expected:** The **Contacts** page opens, and **Mine** lists **Follow-ups**, then **Contacts**.
+  - **Notes:**
+
+- [ ] `B65E` Point at **Contacts** under **Mine**.
+  - **Expected:** A grip of dots shows at the row's right end.
+  - **Notes:**
+
+- [ ] `1F8D` Drag **Contacts** by its grip above **Follow-ups**, and drop it.
+  - **Expected:** **Mine** lists **Contacts**, then **Follow-ups**, and still does after a reload.
+  - **Notes:**
+
+- [ ] `5E02` Press Tab until **Contacts** under **Mine** has focus, then press Alt and the down arrow.
+  - **Expected:** **Mine** lists **Follow-ups**, then **Contacts**, and **Contacts** keeps focus.
+  - **Notes:**
+
+- [ ] `74D6` Press Cmd+Z on a Mac, or Ctrl+Z elsewhere.
+  - **Expected:** **Mine** lists **Contacts**, then **Follow-ups**, again.
+  - **Notes:**
+
+- [ ] `E9A3` Select the **⋯** at the right of the page's heading.
+  - **Expected:** The menu offers **Move to top** and **Move up**, both greyed out, then **Move down** and **Move to bottom**, before **Remove page…**.
+  - **Notes:**
+
+- [ ] `4D86` Select **Move to bottom**.
+  - **Expected:** **Mine** lists **Follow-ups**, then **Contacts**, and the **⋯** has focus.
   - **Notes:**

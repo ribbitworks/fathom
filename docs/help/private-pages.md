@@ -114,6 +114,18 @@ You're done when the column is gone from the table.
 
 You're done when the page shows its new name.
 
+### Move a Page
+
+Pages under **Mine** are in the order you put them in:
+
+- **Drag:** point at a page under **Mine** and drag it by the grip at its right.
+- **Keyboard:** with a page's link selected, press Alt with the up or down arrow.
+- **Menu:** select the **⋯** at the right of the page's heading, then **Move to top**, **Move up**, **Move down** or **Move to bottom**.
+
+Each move is saved at once. Cmd+Z or Ctrl+Z puts the page back.
+
+You're done when the page shows in its new place under **Mine**.
+
 ### Remove a Page
 
 1. Select the **⋯** at the right of the page's heading.
