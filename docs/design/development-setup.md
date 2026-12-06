@@ -50,7 +50,7 @@ LICENSES/                 Licence texts, as the REUSE specification requires
 - **Shared code:** Only `packages/shared` is used by both the front end and the server, so server-only code never reaches the browser.
 - **Development-only packages:** `fixtures`, `seed` and `test-utils` never reach the runtime image, and the server never depends on them. `scripts/runtime-image.test.mjs` checks this.
   - The server exports its account and sign-in code only for `seed`, which creates and deactivates the development accounts with it. That code checks no permissions, so the server's own routes call it only after checking them.
-  - The server also exports its access rules and data access layer. `seed` makes its drafts through them as the personas, with their permissions checked as anyone's are.
+  - The server also exports its access rules and data access layer. `seed` makes its drafts and posts its messages through them as the personas, with their permissions checked as anyone's are.
 - **Root configuration:** the workspace, the shared TypeScript, linting and formatting settings, the pinned Node.js and pnpm versions, and the Renovate settings.
 
 ## Local Development
@@ -332,6 +332,7 @@ See [Releases](#releases) for the steps.
   - Three schedules, Platform, Patches and Field Apps, each with releases, and features targeting their cycles.
   - Allocations to features and to projects' activities, with people over-allocated, under-allocated and not allocated, and someone leaving allocated past their last month.
   - Drafts by each persona, some approved, some rejected and some left unpublished.
+  - A discussion on the Offline Sync feature: three messages by personas, two of them mentioning another persona.
   - A planned reorganization: two people moving to the manager at the top from the first day of next quarter, one approved and one waiting.
 - **New seed data:** A database seeded before the seed data changed keeps its old data. `pnpm db:reseed` or `pnpm dev:reset` brings in the new.
 - **New PostgreSQL version:** A database made with another major version doesn't start. `pnpm dev:reset` deletes it and makes a new one.

@@ -7,6 +7,8 @@ import {
   drafts,
   listItems,
   lists,
+  mentions,
+  messages,
   people,
   privateChanges,
   privateSetOf,
@@ -146,6 +148,15 @@ describe("the seed command", () => {
       );
       expect(await seedCommand(["seed"], command.environment())).toBe(0);
       expect(await totalOf(connection, people)).toBe(150);
+      // One discussion, posted once, its messages mentioning two personas.
+      const mentioned = await connection
+        .select({ email: users.email })
+        .from(mentions)
+        .innerJoin(users, eq(users.id, mentions.userId));
+      expect([
+        await connection.$count(messages),
+        mentioned.map(({ email }) => email).sort(),
+      ]).toEqual([3, ["feature.lead@fathom.test", "team.member@fathom.test"]]);
       expect(await ofPeopleAndLists()).toHaveLength(31);
       const reportingDrafts = made.filter(
         ({ recordType, fields }) =>
@@ -255,6 +266,13 @@ describe("the seed command", () => {
         },
       };
       await connection.insert(drafts).values(handColumn);
+      // A message written by hand in the seeded discussion is not the seed's, so is left alone.
+      await connection.insert(messages).values({
+        subjectKind: "feature",
+        subjectId: featureId("offline-sync"),
+        authorId: String(director?.id),
+        body: "Fictional hand message",
+      });
       // An unpublished change made by hand to a seeded person goes with the person.
       await connection.insert(privateChanges).values({
         recordType: "person",
@@ -279,6 +297,7 @@ describe("the seed command", () => {
         "Added fictional allocations",
         ...addresses.map((email) => `Account ready: ${email}`),
         "Added fictional files to a project",
+        "Added a fictional discussion with mentions",
         "Added drafts made by the personas",
         "Added drafts of planned hires made by the personas",
         "Added drafts of lists and columns made by the personas",
@@ -302,6 +321,10 @@ describe("the seed command", () => {
           .where(eq(drafts.recordType, "field")),
       ).toEqual([{ recordId: handColumn.recordId }]);
       expect(await holders()).toEqual([]);
+      expect(
+        await connection.select({ body: messages.body }).from(messages),
+      ).toEqual([{ body: "Fictional hand message" }]);
+      await connection.delete(messages);
       await connection
         .delete(drafts)
         .where(eq(drafts.recordId, handColumn.recordId));
