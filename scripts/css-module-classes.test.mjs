@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Checks every class a TypeScript file names from a CSS module is defined in that module, since
-// TypeScript can't, and a class that isn't defined quietly gives no class at all.
+// TypeScript can't, and a class that isn't defined quietly gives no class at all; and that no module
+// composes a class from another file, which copies that file's rules in after those meant to win.
 
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
@@ -67,6 +68,14 @@ function undefinedClasses(file, source, read) {
   });
 }
 
+// Each class a CSS module composes from another file, as "file: composes ...".
+const composedFromFiles = (file, css) =>
+  [
+    ...css
+      .replace(/\/\*[\s\S]*?\*\//gu, "")
+      .matchAll(/composes:[^;]*\bfrom\s+["'][^"']+["']/gu),
+  ].map(([composes]) => `${file}: ${composes}`);
+
 describe("CSS module classes", () => {
   it("finds a class a file names that its module doesn't define", () => {
     const source = [
@@ -101,6 +110,33 @@ describe("CSS module classes", () => {
       undefinedClasses("list.tsx", source, (path) => files.get(path)),
       ["list.tsx: cells.module.css .choice"],
     );
+  });
+
+  it("finds a class composed from another file, but not one from the same file", () => {
+    const css = [
+      '/* composes: control from "./notes.module.css"; */',
+      '.more {\n  composes: control from "./notes.module.css";\n}',
+      ".shown {\n  composes: more;\n}",
+    ].join("\n");
+    assert.deepEqual(composedFromFiles("layout.module.css", css), [
+      'layout.module.css: composes: control from "./notes.module.css"',
+    ]);
+  });
+
+  it("are never composed from another file", () => {
+    const composed = execFileSync("git", ["ls-files", "*.module.css"], {
+      cwd: repositoryRoot,
+      encoding: "utf8",
+    })
+      .split("\n")
+      .filter((file) => file !== "")
+      .flatMap((file) =>
+        composedFromFiles(
+          file,
+          readFileSync(join(repositoryRoot, file), "utf8"),
+        ),
+      );
+    assert.deepEqual(composed, []);
   });
 
   it("are each defined in the module that a file names them from", () => {

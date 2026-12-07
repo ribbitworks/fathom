@@ -93,10 +93,9 @@
   }
 }
 
-/* Show all under a section's first few: the folds' one control, in the sidebar's accent, lined up
-   with the names. */
+/* Show all under a section's first few: the folds' one control, whose class is given beside this
+   one, in the sidebar's accent, lined up with the names. */
 .more {
-  composes: control from "./folded-note.module.css";
   display: flex;
   align-items: center;
   min-height: 30px;

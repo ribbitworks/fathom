@@ -125,7 +125,7 @@ test("marks the day shown on a person's timeline with one bar", async ({
   // and no selected row's bar at its edge
   const marked = timeline.locator("[class*=timelineMarked]");
   await expect(marked).toHaveCount(1);
-  await expect(marked).toContainText(shown);
+  await expect(timeline.locator("[aria-current=date]")).toHaveText(shown);
   await expect(marked).toHaveCSS("box-shadow", /-\d+px 0px 0px 0px/);
   await expect(marked).not.toHaveCSS("box-shadow", /inset/);
   // The UI tests compile without the browser's types, so the bar is read by an expression.

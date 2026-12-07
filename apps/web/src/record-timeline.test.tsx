@@ -89,7 +89,26 @@ describe("a record's timeline", () => {
     renderTimeline("2026-01-01");
 
     expect(dates()).toContain("Jan 1, 2026");
+    expect(screen.getByRole("term", { current: "date" }).textContent).toBe(
+      "Jan 1, 2026",
+    );
     expect(screen.getAllByRole("separator")).toHaveLength(1);
+  });
+
+  it("marks the day shown on its button where the day moves the page", () => {
+    renderTimeline("2026-01-01", vi.fn());
+
+    expect(screen.getByRole("button", { current: "date" }).textContent).toBe(
+      "Jan 1, 2026",
+    );
+    expect(screen.queryByRole("term", { current: "date" })).toBeNull();
+  });
+
+  it("marks no day's row while today is shown", () => {
+    renderTimeline(today, undefined, [...days, dayOf(today)]);
+
+    expect(dates()).toContain("Nov 24, 2026");
+    expect(screen.queryByRole("term", { current: "date" })).toBeNull();
   });
 
   it("draws a line where a past day shown with no row falls", () => {
