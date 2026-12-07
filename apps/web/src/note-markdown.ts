@@ -37,6 +37,22 @@ const inOrder = (marks: readonly Mark[]): Mark[] =>
     (a, b) => markOrder.indexOf(a.type) - markOrder.indexOf(b.type),
   );
 
+const wrappingMarks: Partial<Record<string, Mark>> = {
+  strong: { type: "bold" },
+  emphasis: { type: "italic" },
+  delete: { type: "strike" },
+};
+
+// The marks around all of a mention's words, inside its link, which the mention keeps as its own.
+function marksAround(children: readonly Nodes[]): Mark[] {
+  const [only] = children;
+  const mark =
+    children.length === 1 ? wrappingMarks[String(only?.type)] : undefined;
+  if (mark === undefined || only === undefined || !("children" in only))
+    return [];
+  return [mark, ...marksAround(only.children)];
+}
+
 // The editor's inline content for a run of a Markdown paragraph's, with the marks around it and
 // the colours opened around it, of which the innermost shows, since text has one colour.
 function inline(
@@ -84,10 +100,11 @@ function inline(
         if (id === undefined) {
           within({ type: "link", attrs: { href: node.url } }, node.children);
         } else {
+          const kept = inOrder([...shown, ...marksAround(node.children)]);
           content.push({
             type: "mention",
             attrs: { id, label: markdownWords(node).replace(/^@/u, "") },
-            ...(shown.length > 0 ? { marks: shown } : {}),
+            ...(kept.length > 0 ? { marks: kept } : {}),
           });
         }
         break;
