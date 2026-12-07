@@ -28,7 +28,9 @@ import {
   personaAccounts,
   personaActor,
   seedAccounts,
-  superuserRole,
+  isSeedRole,
+  type SeedRole,
+  seedRoles,
   unseedAccounts,
 } from "./accounts.ts";
 
@@ -68,9 +70,12 @@ afterAll(async () => {
 // Each test starts with no accounts but the hand-made one.
 beforeEach(async () => {
   await connection.delete(users);
-  await connection
-    .delete(roleTable)
-    .where(eq(roleTable.name, superuserRole.name));
+  await connection.delete(roleTable).where(
+    inArray(
+      roleTable.name,
+      Object.values(seedRoles).map(({ name }) => name),
+    ),
+  );
   await createAccount(
     auth,
     connection,
@@ -120,6 +125,20 @@ describe("the persona accounts", () => {
     expect(actor.permissions).toEqual([...permissionSchema.options].sort());
   });
 
+  it("include a Plan Viewer who sees the plan and features but not People", () => {
+    const viewer = personaAccounts.find(({ name }) => name === "Plan Viewer");
+    expect(viewer?.role).toBe("plan-viewer");
+    const { permissions } = personaActor(
+      { id: "", name: "", email: "" },
+      "plan-viewer",
+    );
+    expect([
+      permissions.includes("plan:view"),
+      permissions.includes("features:view"),
+      permissions.includes("people:view"),
+    ]).toEqual([true, true, false]);
+  });
+
   it("give the Superuser every starting role besides its own default", () => {
     const superuser = personaAccounts.find(({ name }) => name === "Superuser");
     expect(superuser?.role).toBe("superuser");
@@ -158,8 +177,12 @@ describe("seeding the accounts", () => {
         .where(eq(userRoles.userId, id))
         .orderBy(desc(userRoles.isDefault), asc(roleTable.key));
       expect(roles).toEqual([
-        account.role === "superuser"
-          ? { key: null, name: superuserRole.name, isDefault: true }
+        isSeedRole(account.role)
+          ? {
+              key: null,
+              name: seedRoles[account.role].name,
+              isDefault: true,
+            }
           : {
               key: account.role,
               name: expect.any(String) as unknown,
@@ -174,29 +197,35 @@ describe("seeding the accounts", () => {
     }
   });
 
-  it("makes the Superuser role, granting every permission, only when it is missing", async () => {
-    await seedAccounts(auth, connection, password);
-    await unseedAccounts(auth, connection);
-    await seedAccounts(auth, connection, password, [
-      {
-        name: "Fictional Second Superuser",
-        email: "second.superuser@example.test",
-        role: "superuser",
-      },
-    ]);
-    const made = await connection
-      .select({ id: roleTable.id, key: roleTable.key })
-      .from(roleTable)
-      .where(eq(roleTable.name, superuserRole.name));
-    expect(made).toEqual([{ id: expect.any(String) as unknown, key: null }]);
-    const granted = await connection
-      .select({ permission: rolePermissions.permission })
-      .from(rolePermissions)
-      .where(eq(rolePermissions.roleId, String(made[0]?.id)));
-    expect(granted.map(({ permission }) => permission).sort()).toEqual(
-      [...permissionSchema.options].sort(),
-    );
-  });
+  it.each(Object.keys(seedRoles) as SeedRole[])(
+    "makes the seed's %s role, granting its permissions, only when it is missing",
+    async (role) => {
+      await seedAccounts(auth, connection, password);
+      await unseedAccounts(auth, connection);
+      await seedAccounts(auth, connection, password, [
+        {
+          name: "Fictional Second Account",
+          email: `second.${role}@example.test`,
+          role,
+        },
+      ]);
+      // The role is always one of the seed's own.
+      // eslint-disable-next-line security/detect-object-injection
+      const { name, permissions } = seedRoles[role];
+      const made = await connection
+        .select({ id: roleTable.id, key: roleTable.key })
+        .from(roleTable)
+        .where(eq(roleTable.name, name));
+      expect(made).toEqual([{ id: expect.any(String) as unknown, key: null }]);
+      const granted = await connection
+        .select({ permission: rolePermissions.permission })
+        .from(rolePermissions)
+        .where(eq(rolePermissions.roleId, String(made[0]?.id)));
+      expect(granted.map(({ permission }) => permission).sort()).toEqual(
+        [...permissions].sort(),
+      );
+    },
+  );
 
   it("gives each the shared password, stored only as a hash", async () => {
     await seedAccounts(auth, connection, password);
