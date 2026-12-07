@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of the shared timeline: its row labels drawn at the size of the table's text, and release
-// names kept clear of their spans at a large text size.
+// UI tests of the shared timeline: its row labels drawn at the size of the table's text, release
+// names kept clear of their spans at a large text size, and a person's day shown marked by one bar.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -89,4 +89,48 @@ test("puts focus in the table when the details of a cycle it doesn't show are cl
   await expect(
     page.getByRole("grid").locator("[role=gridcell]:focus"),
   ).toHaveCount(1);
+});
+
+test("marks the day shown on a person's timeline with one bar", async ({
+  page,
+}) => {
+  // Given a person's timeline open on People, with the selected row's styles loaded after the
+  // timeline's
+  await page.goto("/people");
+  await page
+    .getByRole("textbox", { name: "Search people" })
+    .fill("Samuel Richter");
+  const row = page.locator("[role=grid] tbody tr").first();
+  await row.hover();
+  await row.getByRole("button", { name: /^Show details of / }).click();
+  await page.getByRole("button", { name: "Show timeline" }).click();
+  const timeline = page
+    .getByRole("region", { name: "Timeline" })
+    .filter({ has: page.getByRole("button", { name: "Close timeline" }) });
+  const day = timeline.getByRole("button", { name: /\d{4}$/ });
+  await expect(day.first()).toBeVisible();
+  // The UI tests run against the development server, which loads each module's styles in a tag.
+  const moved = await page.evaluate<boolean>(`(() => {
+    const styles = document.querySelector('style[data-vite-dev-id$="/lists.module.css"]');
+    if (styles !== null) document.head.append(styles);
+    return styles !== null;
+  })()`);
+  expect(moved).toBe(true);
+
+  // When People moves to a day from it
+  const shown = await day.first().innerText();
+  await day.first().click();
+
+  // Then that day's row draws its bar alone, past its text, with its shade reaching past the text
+  // and no selected row's bar at its edge
+  const marked = timeline.locator("[class*=timelineMarked]");
+  await expect(marked).toHaveCount(1);
+  await expect(marked).toContainText(shown);
+  await expect(marked).toHaveCSS("box-shadow", /-\d+px 0px 0px 0px/);
+  await expect(marked).not.toHaveCSS("box-shadow", /inset/);
+  // The UI tests compile without the browser's types, so the bar is read by an expression.
+  const bar = await page.evaluate<string>(
+    `getComputedStyle(document.querySelector("[class*=timelineMarked]"), "::before").content`,
+  );
+  expect(bar).not.toBe("none");
 });

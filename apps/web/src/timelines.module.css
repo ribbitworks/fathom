@@ -389,11 +389,11 @@
    detail's do, so the text stays in line with the rows around it. */
 .timelineMarked {
   --timeline-reach: var(--mantine-spacing-xs);
-
-  position: relative;
-  box-shadow:
+  --selected-row-shadow:
     calc(-1 * var(--timeline-reach)) 0 0 var(--mantine-color-default-hover),
     var(--timeline-reach) 0 0 var(--mantine-color-default-hover);
+
+  position: relative;
 }
 
 .timelineMarked::before {

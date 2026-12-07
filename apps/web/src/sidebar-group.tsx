@@ -23,6 +23,7 @@ import { foldedShown } from "./folds.ts";
 import { Icon } from "./icons.tsx";
 import classes from "./layout.module.css";
 import { Grip, gripHolder } from "./move-items.tsx";
+import { listClasses } from "./page-styles.ts";
 import { droppedPlaces, liftedWhileDragging, stepOf } from "./moving.ts";
 
 export const sidebarId = "sections";
@@ -54,7 +55,7 @@ export function RailTip({
 export const sidebarLinkProps = (nested: boolean) => ({
   className: classes.link,
   activeOptions: currentWhen(nested),
-  activeProps: { className: classes.current },
+  activeProps: { className: `${classes.current} ${listClasses.selectedRow}` },
 });
 
 // When an item's link marks it as the current page, which a folded section keeps shown: any

@@ -133,11 +133,9 @@
 }
 
 /* The current page takes a selected row's mark, on the sidebar's own colours: its hover fill, and
-   the bar a selection has on a dark surface, since the sidebar is dark in light and dark alike. */
-.current {
-  composes: selectedRow from "./lists.module.css";
-}
-
+   the bar a selection has on a dark surface, since the sidebar is dark in light and dark alike. The
+   mark's class is given beside this one rather than composed, since composing copies the selected
+   row's rules into these styles, after those meant to win over them. */
 .sidebar .current {
   --selected-tint: var(--fathom-sidebar-active);
   --selected-bar-colour: var(--fathom-selected-bar-on-dark);
