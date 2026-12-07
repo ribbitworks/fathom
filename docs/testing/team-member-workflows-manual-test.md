@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-team-member.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-06"
 ---
 
 # Manual Test: Team Member Workflows
@@ -118,7 +118,7 @@ Run the test cases in order, in about 20 minutes. Start with Start Fathom, then 
     - The **Plan** section shows **Overview**, **Projects**, **Features**, **Activities** and **Releases**.
     - The **People** section shows **People** and **Org chart**.
     - There is no **Capacity**.
-    - The **History** section shows **Drafts** and **Change history**.
+    - The **History** section shows **Drafts**, **Change history** and **Mentions**, in bold with **1** after it.
     - The menu shows the **Help** section.
   - **Notes:**
 

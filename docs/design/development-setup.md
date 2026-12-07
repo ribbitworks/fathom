@@ -332,7 +332,7 @@ See [Releases](#releases) for the steps.
   - Three schedules, Platform, Patches and Field Apps, each with releases, and features targeting their cycles.
   - Allocations to features and to projects' activities, with people over-allocated, under-allocated and not allocated, and someone leaving allocated past their last month.
   - Drafts by each persona, some approved, some rejected and some left unpublished.
-  - Discussions by personas on a feature, a project, a customer, a release, a schedule, a person and a planned hire, one message edited, one deleted and two mentioning another persona.
+  - Discussions by personas on a feature, a project, a customer, a release, a schedule, a person and a planned hire, one message edited, one deleted and five mentioning another persona. The Engineering Director is mentioned three times, once on the person's discussion, which they have read since, so their Mentions page, sidebar count and Overview card show new and read mentions alike.
   - A planned reorganization: two people moving to the manager at the top from the first day of next quarter, one approved and one waiting.
 - **New seed data:** A database seeded before the seed data changed keeps its old data. `pnpm db:reseed` or `pnpm dev:reset` brings in the new.
 - **New PostgreSQL version:** A database made with another major version doesn't start. `pnpm dev:reset` deletes it and makes a new one.

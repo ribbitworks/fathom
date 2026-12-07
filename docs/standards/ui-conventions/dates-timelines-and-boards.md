@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-06"
 ---
 
 # Dates, Timelines and Boards
@@ -31,8 +31,8 @@ Part of [UI Conventions](../ui-conventions.md): how days and months are shown an
 - **Today as a choice:** Where a choice of a day can follow the current day, such as a calculated column's Start or End, Today is offered as a choice like any other, last after the date columns, and worked out in Fathom's time zone.
   - **Drawn by:** `CalculationFields` in `apps/web/src/calculation-fields.tsx`, which offers the table's date columns, a fixed date and Today.
   - **Example:** The Start of a Calculated date column in New column on People.
-- **A time:** History entries show the day, its year and the time in the reader's language.
-  - **Drawn by:** `EntryRow` in `apps/web/src/history-entries.tsx`.
+- **A time:** History entries, mentions and the Overview's new mentions show the day, its year and the time in the reader's language.
+  - **Drawn by:** `formatMoment` in `apps/web/src/day-formats.ts`, used by `EntryRow` in `apps/web/src/history-entries.tsx`, the Mentions page's When and the Overview's Mentions card.
   - **Example:** Any entry on the Change history page.
 
 ## Timelines

@@ -1198,7 +1198,16 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `6A94` Sign out, and sign in as the Feature Lead, `feature.lead@fathom.test`.
-  - **Expected:** The page is dark.
+  - **Expected:**
+    - The page is dark.
+    - The **Mentions (1)** card under the greeting is easy to read: **Project Manager** in bold, the start of the message dimmed, the time and **Show on Mentions**.
+  - **Notes:**
+
+- [ ] `7C3E` Select **Show on Mentions**.
+  - **Expected:**
+    - The **Mentions** page opens, dark, its one row easy to read.
+    - **Offline Sync**, under **Where**, is in bold in the link colour.
+    - **Mentions** in the left-hand menu is in bold, its **1** easy to see.
   - **Notes:**
 
 - [ ] `B62F` Open the account menu.

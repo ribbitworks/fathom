@@ -9,9 +9,9 @@ last_updated: "2026-12-06"
 
 # Fathom: History Pages
 
-Change history and Access history list what was done in Fathom, newest first. They sit after Drafts in the sidebar's History section.
+Change history and Access history list what was done in Fathom, newest first. They sit after Drafts in the sidebar's History section, and Mentions, which lists the messages that mention the account, comes last.
 
-[Change history help](../../help/change-history.md) and [Access history help](../../help/access-history.md) describe them for the people who use them, and [Visual Design](../visual-design.md) covers what every page shares.
+[Change history help](../../help/change-history.md), [Access history help](../../help/access-history.md) and [Mentions help](../../help/mentions.md) describe them for the people who use them, and [Visual Design](../visual-design.md) covers what every page shares.
 
 ## Layout
 
@@ -22,3 +22,14 @@ Change history and Access history list what was done in Fathom, newest first. Th
 - **Someone yet to start or gone:** Readers who don't see the start and end date classes see no change naming someone who hasn't started or has left, such as a hire's manager, nor who fills a hire, nor a rejection whose draft adds, removes, replaces or dates them, as [Roles § Who Sees Which People](../../product/roles.md#who-sees-which-people) sets out.
 - **An owner who has left:** still named, to every reader of the change.
 - **A rejection's class:** A rejection is hidden from readers who don't see the class of any value its draft held, at that class when rejected or now, since a reason often repeats them.
+
+## Mentions
+
+- **Who sees it:** Every role, each account seeing its own mentions, only those in discussions its role acted as reads now.
+- **Parts:** The shared table, as [Tables](../../standards/ui-conventions/tables.md) sets out, of Where, Who, Message and When, newest first, with no saved views and no Export, as [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out.
+- **Where:** The record whose discussion holds the message; a new mention's is semibold in the link colour, read aloud as new.
+- **Message:** The message's first words without their formatting, or Message deleted, dimmed.
+- **When:** The day and time of day, sorting by the moment.
+- **A mention's details:** Beside the table, from the row's details button, named as who on where, such as Product Manager on Mobile Approvals, listing the four columns.
+- **Every mention:** The page reads each page of 200 the server sends until none are older, so its search and sort cover them all.
+- **Access history:** Showing a mention on a person's or planned hire's discussion counts as reading it, recorded once a day, as [Access history help](../../help/access-history.md) sets out.
