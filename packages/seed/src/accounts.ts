@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Development accounts, one for each persona in docs/product/brief.md, holding its role, and a
-// Superuser: seeding them, and removing the seed data, which deactivates them. Development only.
+// Development accounts, one for each persona in docs/product/brief.md, holding its role, and the
+// accounts of the seed's own roles: seeding them, and removing the seed data, which deactivates them.
+// Development only.
 
 import {
   accountSettings,
@@ -15,25 +16,49 @@ import { type Actor, actorFor, actorWith } from "@fathom/server/access";
 import { createAccount, setAccountActive } from "@fathom/server/accounts";
 import type { Auth } from "@fathom/server/auth";
 import { findStartingRole } from "@fathom/server/roles";
-import { permissionSchema, type Role, roleSchema } from "@fathom/shared";
+import {
+  type Permission,
+  permissionSchema,
+  type Role,
+  roleSchema,
+} from "@fathom/shared";
 import { and, inArray, isNull, sql } from "drizzle-orm";
 
 // The email domain of the seeded accounts.
 export const accountDomain = "fathom.test";
 
-// The seed's own role, which is not a starting role: it has no key, and a Fathom set up without the
-// seed data does not have it.
-export const superuserRole = {
-  name: "Superuser",
-  description:
-    "Grants every permission, for trying anything in development. Only the seed data has this role.",
-} as const;
+// The seed's own roles, which are not starting roles: they have no key, and a Fathom set up without
+// the seed data does not have them.
+export const seedRoles = {
+  superuser: {
+    name: "Superuser",
+    description:
+      "Grants every permission, for trying anything in development. Only the seed data has this role.",
+    permissions: permissionSchema.options,
+  },
+  // Every starting role sees People, so this one shows what a reader who can't is shown, such as a
+  // key naming a planned hire.
+  "plan-viewer": {
+    name: "Plan Viewer",
+    description:
+      "Sees the plan, features and releases, but not People. Only the seed data has this role.",
+    permissions: ["plan:view", "features:view"],
+  },
+} as const satisfies Record<
+  string,
+  { name: string; description: string; permissions: readonly Permission[] }
+>;
+
+export type SeedRole = keyof typeof seedRoles;
+
+export const isSeedRole = (role: Role | SeedRole): role is SeedRole =>
+  Object.hasOwn(seedRoles, role);
 
 export interface PersonaAccount {
   name: string;
   email: string;
-  // A starting role, or the seed's own Superuser role, which is the account's default.
-  role: Role | "superuser";
+  // A starting role, or one of the seed's own, which is the account's default.
+  role: Role | SeedRole;
   // The other starting roles the account holds, if any.
   otherRoles?: readonly Role[];
 }
@@ -93,6 +118,11 @@ export const personaAccounts: readonly PersonaAccount[] = [
     role: "administrator",
   },
   {
+    name: "Plan Viewer",
+    email: `plan.viewer@${accountDomain}`,
+    role: "plan-viewer",
+  },
+  {
     name: "Superuser",
     email: `superuser@${accountDomain}`,
     role: "superuser",
@@ -105,32 +135,34 @@ export function personaActor(
   user: Actor["user"],
   role: PersonaAccount["role"],
 ): Actor {
-  return role === "superuser"
-    ? actorWith(user, permissionSchema.options)
+  return isSeedRole(role)
+    ? // The role is always one of the seed's own.
+      // eslint-disable-next-line security/detect-object-injection
+      actorWith(user, seedRoles[role].permissions)
     : actorFor(user, role);
 }
 
-// The Superuser role's ID, made with every permission if it is missing. Found by its name, whatever
-// its case, as role names are unique.
-async function superuserRoleId(database: Database): Promise<string> {
-  const byName = sql`lower(${roleTable.name}) = lower(${superuserRole.name})`;
+// A seed role's ID, made with its permissions if it is missing. Found by its name, whatever its case,
+// as role names are unique.
+async function seedRoleId(database: Database, role: SeedRole): Promise<string> {
+  // The role is always one of the seed's own.
+  // eslint-disable-next-line security/detect-object-injection
+  const { permissions, ...row } = seedRoles[role];
+  const byName = sql`lower(${roleTable.name}) = lower(${row.name})`;
   const [found] = await database
     .select({ id: roleTable.id })
     .from(roleTable)
     .where(byName);
   if (found !== undefined) return found.id;
   return database.transaction(async (transaction) => {
-    const [made] = await transaction
+    const [added] = await transaction
       .insert(roleTable)
-      .values({ ...superuserRole })
+      .values(row)
       .returning({ id: roleTable.id });
-    const id = String(made?.id);
-    await transaction.insert(rolePermissions).values(
-      permissionSchema.options.map((permission) => ({
-        roleId: id,
-        permission,
-      })),
-    );
+    const id = String(added?.id);
+    await transaction
+      .insert(rolePermissions)
+      .values(permissions.map((permission) => ({ roleId: id, permission })));
     return id;
   });
 }
@@ -139,8 +171,8 @@ async function roleIdOf(
   database: Database,
   role: PersonaAccount["role"],
 ): Promise<string> {
-  return role === "superuser"
-    ? superuserRoleId(database)
+  return isSeedRole(role)
+    ? seedRoleId(database, role)
     : findStartingRole(database, role);
 }
 

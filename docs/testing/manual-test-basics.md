@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["docs/testing/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-06"
 ---
 
 # Manual Test Basics
@@ -25,7 +25,7 @@ For the acceptance tests:
 
 ## Test Accounts
 
-[Restore the Seed Data](#restore-the-seed-data), [Reset the Database](#reset-the-database) and [Start From an Empty Database](#start-from-an-empty-database) create every account [Development Accounts](../design/development-setup.md#development-accounts) lists, with the name Fathom shows for each and the roles it holds, as [Roles](../product/roles.md#starting-roles) sets out. They share one password, which each of them prints when it finishes. Each test names the accounts it uses by role and email address.
+[Restore the Seed Data](#restore-the-seed-data), [Reset the Database](#reset-the-database) and [Start From an Empty Database](#start-from-an-empty-database) create every account [Development Accounts](../design/development-setup.md#development-accounts) lists, with the name Fathom shows for each and the roles it holds. They share one password, which each of them prints when it finishes. Each test names the accounts it uses by role and email address.
 
 ## Reading a Step
 

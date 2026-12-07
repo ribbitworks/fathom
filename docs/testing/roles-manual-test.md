@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/roles*.ts*", "apps/web/src/accounts-page.tsx", "apps/web/src/settings-page.tsx", "apps/server/src/data/settings.ts", "apps/server/src/data/role-administration.ts", "apps/server/src/routes/roles.ts", "packages/shared/src/access.ts", "packages/shared/src/roles.ts"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-06"
 ---
 
 # Manual Test: Editing Roles
@@ -78,6 +78,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
       - **Engineering Manager** 3
       - **Executive** 2
       - **Feature Lead** 2
+      - **Plan Viewer** 1
       - **Product Manager** 2
       - **Project Manager** 2
       - **Superuser** 1
@@ -394,7 +395,7 @@ Proved by automated tests in `apps/server/src/roles.test.ts` and `apps/web/src/r
   - **Notes:**
 
 - [ ] `C386` Select the **Roles** page in the left-hand menu.
-  - **Expected:** The **Roles** page lists the roles as [Roles](../product/roles.md#starting-roles) sets out, and the Superuser role, with no **Copy of Team Member**.
+  - **Expected:** The **Roles** page lists the roles as [Roles](../product/roles.md#starting-roles) sets out, and the Plan Viewer and Superuser roles, with no **Copy of Team Member**.
   - **Notes:**
 
 ### ROLE-15: A Role's Details

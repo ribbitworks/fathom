@@ -19,6 +19,7 @@ Verifies records' keys and links, as the [Domain Model](../design/domain-model.m
 - Following a link to the record, Back after it, and signing in first, with a release's and a schedule's links opening on their own tabs.
 - A link a role may not follow.
 - Keys in a note shown as their records, and following them.
+- A key in a note to a record the reader can't see.
 
 ## Test Environment
 
@@ -30,6 +31,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 - **Engineering Director:** `engineering.director@fathom.test`
 - **Team Member:** `team.member@fathom.test`
+- **Plan Viewer:** `plan.viewer@fathom.test`
 
 ## Common Procedures
 
@@ -378,4 +380,21 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The **People** page opens in the same tab.
     - 'Backend engineer 1''s details are beside the table, with a key starting **#HIRE-** under the title.
+  - **Notes:**
+
+### KEY-12: A Key to a Record the Reader Can't See Shows Its Kind
+
+**Account:** Plan Viewer, `plan.viewer@fathom.test`, changed from KEY-11.
+
+**Preconditions:** Signed in with this account.
+
+- [ ] `1B7B` Select the **Projects** page in the left-hand menu, then the **Customers** tab.
+  - **Expected:** The **Customers** tab is chosen.
+  - **Notes:**
+
+- [ ] `FD72` Select the details button over 'Cedar Valley Clinics''s **Name** cell.
+  - **Expected:**
+    - The details open beside the table, titled **Cedar Valley Clinics**.
+    - The second line of its **Notes** reads "Their rollout waits on a planned hire."
+    - "a planned hire" is in grey, with no key and no link.
   - **Notes:**

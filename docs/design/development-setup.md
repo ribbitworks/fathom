@@ -348,6 +348,7 @@ Seeding adds these accounts:
   - **Not a starting role:** It isn't a starting role, so a Fathom set up without the seed data doesn't have it.
   - **Every starting role:** The Superuser also holds every starting role, so each role can be tried from the role menu without signing out.
   - **Its own drafts:** Its drafts are its own under every role, as [Roles](../product/roles.md#accounts-and-the-acting-role) sets out, so trying an approval as a role without Approve own drafts still needs a second account.
+- A Plan Viewer, whose role sees the plan, features and releases but not People, since every starting role sees People. It shows what a reader who can't see a record is shown, such as a key naming a planned hire. Like the Superuser's, its role isn't a starting role.
 
 | Account | Name | Roles |
 | --- | --- | --- |
@@ -361,6 +362,7 @@ Seeding adds these accounts:
 | `executive@fathom.test` | Executive | Executive |
 | `team.member@fathom.test` | Team Member | Team Member |
 | `fathom.administrator@fathom.test` | Fathom Administrator | Administrator |
+| `plan.viewer@fathom.test` | Plan Viewer | Plan Viewer |
 | `superuser@fathom.test` | Superuser | Superuser (default) and every starting role |
 
 - They share one random password, kept in `.dev/secrets/dev_account_password` so it stays the same between resets. `pnpm db:seed` and `pnpm dev:reset` print it.
