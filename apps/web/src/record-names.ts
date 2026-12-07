@@ -13,28 +13,30 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { sendJsonFor } from "./api.ts";
 
-interface Waiting {
-  resolve: (named: NamedKey) => void;
+interface Waiting<Named> {
+  resolve: (named: Named) => void;
   reject: (error: unknown) => void;
 }
 
-// Names each key asked for, sending every key asked for before the request goes, each once, in
-// requests the server answers.
-export function createNameBatcher(
-  send: (keys: readonly string[]) => Promise<readonly NamedKey[]>,
+// Answers each key asked for, sending every key asked for before the request goes, each once, in
+// requests of at most as many keys as the server answers at once.
+export function createBatcher<Named>(
+  send: (keys: readonly string[]) => Promise<readonly Named[]>,
   schedule: (run: () => void) => void,
-): (key: string) => Promise<NamedKey> {
-  let waiting = new Map<string, Waiting[]>();
+  keyOf: (named: Named) => string,
+  most: number,
+): (key: string) => Promise<Named> {
+  let waiting = new Map<string, Waiting<Named>[]>();
   const sendWaiting = () => {
     const asked = waiting;
     waiting = new Map();
     const entries = [...asked];
-    for (let start = 0; start < entries.length; start += mostNamedKeys) {
-      const some = entries.slice(start, start + mostNamedKeys);
+    for (let start = 0; start < entries.length; start += most) {
+      const some = entries.slice(start, start + most);
       send(some.map(([key]) => key)).then(
         (answers) => {
           for (const [key, waiters] of some) {
-            const named = answers.find((answer) => answer.key === key);
+            const named = answers.find((answer) => keyOf(answer) === key);
             for (const { resolve, reject } of waiters) {
               if (named === undefined) reject(new Error(`${key} wasn't named`));
               else resolve(named);
@@ -57,6 +59,18 @@ export function createNameBatcher(
     });
 }
 
+// Every name drawn in one go is asked for before the request is sent.
+export const afterDrawing = (run: () => void): void => {
+  setTimeout(run, 0);
+};
+
+// Names each record key asked for.
+export const createNameBatcher = (
+  send: (keys: readonly string[]) => Promise<readonly NamedKey[]>,
+  schedule: (run: () => void) => void,
+): ((key: string) => Promise<NamedKey>) =>
+  createBatcher(send, schedule, (named) => named.key, mostNamedKeys);
+
 const nameOf = createNameBatcher(
   async (keys) =>
     (
@@ -67,10 +81,7 @@ const nameOf = createNameBatcher(
         namedRecordsSchema,
       )
     ).records,
-  // Every key drawn in one go is asked for before the request is sent.
-  (run) => {
-    setTimeout(run, 0);
-  },
+  afterDrawing,
 );
 
 // The record's kind, and its name where the reader is shown it.

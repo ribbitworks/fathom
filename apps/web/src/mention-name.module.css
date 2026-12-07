@@ -1,0 +1,16 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* A mention reads as a name, not a link, since it leads nowhere: on the accent's tint, never
+   underlined. */
+
+.mention {
+  padding: 0 2px;
+  border-radius: var(--mantine-radius-xs);
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-color-anchor);
+  font-weight: 500;
+}
+
+.unknown {
+  color: var(--mantine-color-dimmed);
+}

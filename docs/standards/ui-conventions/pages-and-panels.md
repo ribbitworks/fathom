@@ -74,6 +74,10 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **In a Web link cell:** A cell whose address is a link to a record shows it the same way, unless the link has text of its own.
   - **Together:** Every key on a page or panel is named at once, 200 to a request.
   - **Drawn by:** `RecordKeyName` in `apps/web/src/record-key-name.tsx`, for keys `rehypeRecordKeys` in `apps/web/src/note-keys.ts` finds for `NoteView`, and for `LinkCell` in `apps/web/src/link-field.tsx`; names from `useRecordName` in `apps/web/src/record-names.ts`, given by the server's `nameRecords` in `apps/server/src/data/record-names.ts`.
+- **A mention in a message:** A mention shows as @ and the account's current name, never the words it was written with, in the accent colour on its light tint while the account reads the discussion, and as plain words once it doesn't. Until the name comes it shows as @ alone, and if the server can't name the account, as "an account", dimmed. A note never holds one.
+  - **Together:** Every mention in a discussion is named at once, 200 to a request.
+  - **Drawn by:** `MentionName` in `apps/web/src/mention-name.tsx`, for mentions `NoteView` is given a discussion for, with names from `useMentionedAccount` in `apps/web/src/mention-names.ts`.
+  - **Example:** In Offline Sync's discussion, a seeded message mentions another persona by name.
   - **Example:** Cedar Valley Clinics' note on Projects' Customers tab.
 - **Following a link:** A record named in a details panel links to its details, on its own page or tab, and the browser's back button goes back.
   - **Another page:** A link to a record on another page, such as Show in People on the Org chart, opens that page with the record's details open, not just a search for it. A project or proposal named in a feature's details on Features opens on Projects the same way, and Back returns to Features as it was.
