@@ -9,7 +9,7 @@ import {
   readsDiscussionsOf,
 } from "@fathom/shared";
 import { useIsMutating } from "@tanstack/react-query";
-import { useContext, useEffect, useState } from "react";
+import { useState } from "react";
 import { messageQuestion } from "./discard-question.tsx";
 import {
   DiscussionPanel,
@@ -22,8 +22,8 @@ import { focusSoon } from "./focus.ts";
 import {
   keptDiscussion,
   OpenDiscussionContext,
-  type OpenNoteAddress,
   openDiscussionValue,
+  useKeptAddress,
 } from "./note-address.ts";
 import { focusAfterBeside, type LeftForm } from "./note-editing.tsx";
 import { type SidePanel, useNarrow } from "./side-panel.tsx";
@@ -37,12 +37,7 @@ export function useDiscussionOpening(
   access: ClassAccess,
   detailsTitleId: string,
 ) {
-  const given = useContext(OpenDiscussionContext);
-  const [ownAddress, setOwnAddress] = useState<string>();
-  const address: OpenNoteAddress = given ?? {
-    note: ownAddress,
-    onNote: setOwnAddress,
-  };
+  const { address, leave } = useKeptAddress(OpenDiscussionContext);
   // Whether a message is being written, with words in it, in the discussion last shown, which then
   // stays open whatever the address does, so Back loses no words, and showing another record asks
   // first.
@@ -51,24 +46,12 @@ export function useDiscussionOpening(
   const writing = changing ? lastShown : undefined;
   const posting = useIsMutating({ mutationKey: postingKey }) > 0;
   const narrow = useNarrow();
-  // An address naming a discussion not shown, taken out once the page is drawn.
-  const [leftBehind, setLeftBehind] = useState<string>();
-  if (leftBehind !== undefined && leftBehind !== address.note) {
-    setLeftBehind(undefined);
-  }
-  const leave = () => {
-    if (address.note !== undefined && address.note !== leftBehind) {
-      setLeftBehind(address.note);
-    }
-  };
-  const { onNote } = address;
-  useEffect(() => {
-    if (leftBehind !== undefined) onNote(undefined, true);
-  }, [leftBehind, onNote]);
+  const lastValue =
+    lastShown === undefined ? undefined : openDiscussionValue(lastShown);
 
   const forget = () => {
     setChanging(false);
-    leave();
+    leave(address.note);
   };
 
   // Opens a record's discussion, unless a message being written in another is open, which keeps
@@ -84,31 +67,38 @@ export function useDiscussionOpening(
   };
 
   // The discussion to show: the one a message is being written in, or else the one the address
-  // keeps, once its record is shown, if the role reads it. Any other the address keeps is taken out.
+  // keeps, once its record is shown, if the role reads it. One asked for waits while no record is
+  // shown, as while the page reads its records, unless it was shown already; any other is taken
+  // out.
   const showing = (shown: string | undefined): Subject | undefined => {
     if (writing !== undefined) return writing;
     const kept = keptDiscussion(address.note);
-    if (kept !== undefined && shown === undefined) return undefined;
+    if (
+      kept !== undefined &&
+      shown === undefined &&
+      address.note !== lastValue
+    ) {
+      return undefined;
+    }
     if (
       kept === undefined ||
       kept.id !== shown ||
       !readsDiscussionsOf(access, kept.kind)
     ) {
-      leave();
+      leave(address.note);
       return undefined;
     }
     return kept;
   };
 
   // The panel of the discussion open, given Fathom's own ID for the record shown, if any. Showing
-  // another record closes it, unless a message is being written, which the page asks about first,
+  // another record, or none, closes it, unless a message is being written, which the page asks about first,
   // so it stays only when the address moved on its own, as by Back.
   const panel = (shown: string | undefined): SidePanel | undefined => {
     const shownNow = showing(shown);
     if (shownNow === undefined) return undefined;
-    if (lastShown?.kind !== shownNow.kind || lastShown.id !== shownNow.id) {
-      setLastShown(shownNow);
-    }
+    const value = openDiscussionValue(shownNow);
+    if (value !== lastValue) setLastShown(shownNow);
     const stillShown = shown === shownNow.id;
     return {
       key: "discussion",
@@ -123,7 +113,7 @@ export function useDiscussionOpening(
           onChanged={setChanging}
           onClose={() => {
             setChanging(false);
-            if (address.note !== undefined) address.onNote(undefined, false);
+            if (address.note === value) address.onNote(undefined, false);
             focusAfterBeside(stillShown, discussionOpenId, detailsTitleId);
           }}
         />

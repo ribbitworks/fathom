@@ -176,16 +176,17 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
 
 ## The Address
 
-- **Kept in the address:** Everything a page shows is kept in its address: the tab, the mode, the view (its search, filters, sort, groupings, metrics, frozen columns, column order, hidden columns, widths and units), the record shown in a panel, an open form, such as New or Fill, a note's panel, and the date shown.
+- **Kept in the address:** Everything a page shows is kept in its address: the tab, the mode, the view (its search, filters, sort, groupings, metrics, frozen columns, column order, hidden columns, widths and units), the record shown in a panel, an open form, such as New or Fill, a note's panel, a record's discussion, and the date shown.
   - **What that gives:** So reloading shows the same, a shared link shows it to others who may see it, and the browser's Back goes back through what was shown.
   - **A note's panel:** It is kept by its column and its record, whether opened from the record's details or from a table's cell, each kept apart so neither closes the other. It opens as any note does: who may write is decided as it opens, and anything typed but not saved is lost.
+  - **A record's discussion:** It is kept by its record's kind and ID, and taken out as another record, or none, is shown. While a message is being written, it stays open whatever the address does, so Back loses no words.
   - **Not kept:** Dialogs and menus aren't kept: a link's request to open a column's menu is taken out of the address once used. A chart's zoom and pan aren't kept, and neither is a selection of rows, such as drafts chosen to approve.
   - **Opened from the menu:** A page opened from the menu, with no view in its address, opens on the tab, mode and view it last showed the account, but not on a record or a date.
   - **Back's history:** Changing the date shown adds to Back's history, as moving to another page does. So does any other choice of what to show, such as a switch or Show retired. Typing in a search replaces the current entry.
   - **Drawn by:** Each page's search parameters in `apps/web/src/router.tsx` and `apps/web/src/plan-routes.tsx`, with a table's view in `apps/web/src/table-view.ts`.
     - **A note's panel:** On every page, `noteSearch` on the signed-in route in `apps/web/src/signed-in-route.tsx`, with its address from `apps/web/src/note-address.ts`. `useNoteEditing` in `apps/web/src/note-editing.tsx` keeps it, and its row, `Row` in `apps/web/src/record-details.tsx`, opens it again when `useRecordEditing` in `apps/web/src/record-editing.tsx` asks.
     - **A note opened from a table's cell:** `tableNote`, kept and opened again by `useTableNoteAddress` in `apps/web/src/grid-note-address.ts`.
-    - **A record's discussion:** `discussion`, its record's kind and ID, with `at`, the message it opens at, on the same route. `useDiscussionOpening` in `apps/web/src/discussion-opening.tsx` keeps it and opens it again. A link to a record by its key, `/go/`, passes both on to the record's page, as `discussionLink` in `apps/web/src/record-links.ts` makes it.
+    - **A record's discussion:** `discussion` on the same route, kept and opened again by `useDiscussionOpening` in `apps/web/src/discussion-opening.tsx`. A record's link, `/go/`, passes it on to the record's page, as `discussionLink` in `apps/web/src/record-links.ts` makes it.
   - **Example:** On Projects, select the Customers tab and reload.
 - **A record's link:** A link to a record is its kind and number after `/go/`, such as `/go/feature/123`. Its key typed after `/go/`, such as `/go/FEATURE-123`, opens the same.
   - **Opening it:** The link replaces itself with the address of the page that shows the record, details open, so Back returns to where the reader came from. A filled planned hire's link opens the person who filled it.

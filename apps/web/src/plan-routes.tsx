@@ -34,6 +34,7 @@ import { removedCycleMark } from "./cycle-table.tsx";
 import { oneBoardColumns } from "./feature-board.ts";
 import { lastViewsQuery } from "./last-views.ts";
 import { customerChoiceKey } from "./customer-filter.ts";
+import { splitBeside } from "./note-address.ts";
 import { ProjectsPage, projectTabSchema } from "./projects-page.tsx";
 import type { ActivitiesOf, ActivityOwner } from "./activity-list.tsx";
 import { featureNamers, planAddress } from "./projects.ts";
@@ -137,14 +138,11 @@ export const releasesRoute = createRoute({
     const {
       tab = "releases",
       open,
-      note,
-      tableNote,
-      file,
       column,
-      ...search
+      ...shown
     } = releasesRoute.useSearch();
     const linkedColumn = useLinkedColumn(column, navigate, tab);
-    const notes = { note, tableNote, file };
+    const { beside: notes, rest: search } = splitBeside(shown);
     const kept = { tab: tab === "releases" ? undefined : tab, open };
     return (
       <ReleasesPage
@@ -369,9 +367,8 @@ export const featuresRoute = createRoute({
     const navigate = featuresRoute.useNavigate();
     // Table or Board, and the cycle the Board starts from, are kept in the address but not the
     // view, which the table and the Board share.
-    const { open, note, tableNote, file, mode, from, column, ...search } =
-      featuresRoute.useSearch();
-    const notes = { note, tableNote, file };
+    const { open, mode, from, column, ...shown } = featuresRoute.useSearch();
+    const { beside: notes, rest: search } = splitBeside(shown);
     const { stream, schedule, hide } = search;
     const linkedColumn = useLinkedColumn(column, navigate);
     return (
@@ -468,9 +465,8 @@ export const activitiesRoute = createRoute({
   component: function Activities() {
     const { permissions, access } = signedIn.useRouteContext();
     const navigate = activitiesRoute.useNavigate();
-    const { open, note, tableNote, file, column, mode, ...search } =
-      activitiesRoute.useSearch();
-    const notes = { note, tableNote, file };
+    const { open, column, mode, ...shown } = activitiesRoute.useSearch();
+    const { beside: notes, rest: search } = splitBeside(shown);
     const linkedColumn = useLinkedColumn(column, navigate);
     return (
       <ProjectsPage
@@ -529,9 +525,8 @@ export const projectsRoute = createRoute({
     const { permissions, access } = signedIn.useRouteContext();
     const navigate = projectsRoute.useNavigate();
     const opensActivities = opensWith(pageNeeds.activities, access);
-    const { tab, open, note, tableNote, file, column, mode, ...search } =
-      projectsRoute.useSearch();
-    const notes = { note, tableNote, file };
+    const { tab, open, column, mode, ...shown } = projectsRoute.useSearch();
+    const { beside: notes, rest: search } = splitBeside(shown);
     const linkedColumn = useLinkedColumn(column, navigate, tab);
     return (
       <ProjectsPage

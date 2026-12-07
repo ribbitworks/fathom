@@ -3,7 +3,7 @@
 // A record's note, opened in a panel of its own under its details or form, or a file's preview in
 // its place, kept open in the page's address. The page holds this, since it draws both panels.
 
-import { type ReactNode, useContext, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { noteQuestion, type useDiscardQuestion } from "./discard-question.tsx";
 import { cellKinds, type EditorProps } from "./cell-kinds.tsx";
 import {
@@ -15,10 +15,10 @@ import {
 import { focusSoon } from "./focus.ts";
 import {
   noteLeftBehind,
-  type OpenNoteAddress,
   OpenNoteContext,
   openFileValue,
   openNoteValue,
+  useKeptAddress,
 } from "./note-address.ts";
 import {
   changeId,
@@ -74,12 +74,7 @@ const openedFrom = (open: Writing | Previewing) =>
   open.kind === "note" ? changeId(open.column, open.scope) : open.nameId;
 
 export function useNoteEditing(detailsTitleId: string) {
-  const given = useContext(OpenNoteContext);
-  const [ownAddress, setOwnAddress] = useState<string>();
-  const address: OpenNoteAddress = given ?? {
-    note: ownAddress,
-    onNote: setOwnAddress,
-  };
+  const { address, leave } = useKeptAddress(OpenNoteContext);
   const [beside, setBeside] = useState<Writing | Previewing>();
   // Whether the note open differs from the one it opened with, so it is kept when another of the
   // record's notes is chosen, and showing another record asks first.
@@ -89,20 +84,6 @@ export function useNoteEditing(detailsTitleId: string) {
   // The address of a note just closed or given up, which opens nothing until the address moves on.
   const [givenUp, setGivenUp] = useState<string>();
   if (givenUp !== undefined && givenUp !== address.note) setGivenUp(undefined);
-  // An address naming a note no longer shown, taken out once the page is drawn.
-  const [leftBehind, setLeftBehind] = useState<string>();
-  if (leftBehind !== undefined && leftBehind !== address.note) {
-    setLeftBehind(undefined);
-  }
-  const leave = (kept: string | undefined) => {
-    if (kept !== undefined && kept === address.note && kept !== leftBehind) {
-      setLeftBehind(kept);
-    }
-  };
-  const { onNote } = address;
-  useEffect(() => {
-    if (leftBehind !== undefined) onNote(undefined, true);
-  }, [leftBehind, onNote]);
 
   // Who may write is decided here, as the note opens, and holds while it stays open.
   const open = <Rec extends GridRecord, Change>(

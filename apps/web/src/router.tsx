@@ -41,6 +41,7 @@ import { useMemo } from "react";
 import { z } from "zod";
 import { AccountsPage } from "./accounts-page.tsx";
 import { ApiError, notFoundStatus } from "./api.ts";
+import { type KeptBeside, splitBeside } from "./note-address.ts";
 import { PrivatePageScreen } from "./private-page.tsx";
 import { privatePageQuery } from "./private-pages.ts";
 import { RecordNotShown } from "./go-page.tsx";
@@ -73,7 +74,7 @@ import {
   projectsRoute,
   releasesRoute,
 } from "./plan-routes.tsx";
-import { followLink, type KeptBeside } from "./record-links.ts";
+import { followLink } from "./record-links.ts";
 import { ShowOnLink } from "./show-on-link.tsx";
 import { ServerProblem } from "./problems.tsx";
 import { RolesPage } from "./roles-page.tsx";
@@ -236,9 +237,8 @@ const privatePageRoute = createRoute({
     const { pageId } = privatePageRoute.useParams();
     const { permissions } = signedIn.useRouteContext();
     const navigate = privatePageRoute.useNavigate();
-    const { open, mode, note, tableNote, file, ...search } =
-      privatePageRoute.useSearch();
-    const notes = { note, tableNote, file };
+    const { open, mode, ...shown } = privatePageRoute.useSearch();
+    const { beside: notes, rest: search } = splitBeside(shown);
     return (
       <PrivatePageScreen
         key={pageId}
@@ -520,16 +520,13 @@ const peopleRoute = createRoute({
     const navigate = people.useNavigate();
     const {
       open,
-      note,
-      tableNote,
-      file,
       day: asked,
       column,
       timeline,
       mode,
-      ...search
+      ...shown
     } = people.useSearch();
-    const notes = { note, tableNote, file };
+    const { beside: notes, rest: search } = splitBeside(shown);
     const linkedColumn = useLinkedColumn(column, navigate);
     const otherDates = seesView("orgChartOtherDates", access);
     const futureDates = seesView("orgChartFutureDates", access);
@@ -712,12 +709,12 @@ const signInRoute = createRoute({
   },
 });
 
-// What a link to a record keeps open beside its details, for its page.
+// A link to a record passes on the discussion it keeps open.
 const keptBeside = ({
   search: { discussion, at },
 }: {
   search: KeptBeside;
-}): KeptBeside => ({ discussion, at });
+}): Partial<KeptBeside> => ({ discussion, at });
 
 const goLinkRoute = createRoute({
   getParentRoute: () => signedInRoute,

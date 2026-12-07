@@ -104,6 +104,32 @@ describe("a link to a record found", () => {
     });
   });
 
+  it("passes on a person's discussion to their details on People", async () => {
+    const { history } = await follow(
+      `/go/person/3?discussion=person.${recordId}`,
+      {
+        "GET /api/go/person/3": found("person"),
+        "GET /api/people": peopleAnswer,
+      },
+    );
+    await waitFor(() => {
+      expect(history.location.pathname).toBe("/people");
+    });
+    expect(
+      Object.fromEntries(new URLSearchParams(history.location.search)),
+    ).toEqual({ open: "FX-301", discussion: `person.${recordId}` });
+  });
+
+  it("passes no discussion on to a kind of record that has none", async () => {
+    const { history } = await follow(`/go/list/2?discussion=list.${recordId}`, {
+      "GET /api/go/list/2": found("list"),
+    });
+    await waitFor(() => {
+      expect(history.location.pathname).toBe(`/lists/${recordId}`);
+    });
+    expect(history.location.search).toBe("");
+  });
+
   it("gives way to the record's page, so Back returns to the page the link was followed from", async () => {
     const { history } = await follow("/go/feature/2", {
       "GET /api/go/feature/2": found("feature"),
@@ -246,6 +272,24 @@ describe("a link to a private page or row by its random key", () => {
       expect(history.location.search).toBe(search);
     },
   );
+
+  it("passes no discussion on to a private page", async () => {
+    const { history } = await follow(
+      `/go/PAGE-K7QM?discussion=feature.${recordId}`,
+      {
+        "GET /api/go/PAGE-K7QM": lookup({
+          result: "found",
+          kind: "page",
+          id: recordId,
+          pageId: recordId,
+        }),
+      },
+    );
+    await waitFor(() => {
+      expect(history.location.pathname).toBe(`/mine/${recordId}`);
+    });
+    expect(history.location.search).toBe("");
+  });
 
   it("says nothing was found for a key the reader may not follow", async () => {
     await follow("/go/ROW-4X9T", {

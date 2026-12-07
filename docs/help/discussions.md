@@ -18,7 +18,7 @@ A discussion is a running list of messages about one record, such as a feature, 
 
 Opening the discussion marks its messages read, so the row's count turns plain.
 
-The page's address keeps the discussion open, so reloading the page, or sharing its link, opens it again, and the browser's Back closes it.
+The page's address keeps the discussion open, so reloading the page, or sharing its link, opens it again. The browser's Back closes it, unless you're writing a message.
 
 Each message shows who wrote it and when. A message changed after it was posted says "edited". A deleted message reads "Message deleted" in its place.
 
