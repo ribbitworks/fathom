@@ -236,6 +236,28 @@ describe("writing a message", () => {
     expect(timesAsked(fetch, mentionable)).toBe(1);
   });
 
+  it("reads the readers only once the messages have come, so as not to hold them up", async () => {
+    const mentionable = `${sashasDiscussion}/mentionable`;
+    let answer = () => {};
+    const messagesCome = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    const fetch = discussionAnswers({
+      [`GET ${sashasDiscussion}`]: async () => {
+        await messagesCome;
+        return Response.json(page([message(1)]));
+      },
+    });
+    await showSasha();
+    await userEvent.click(openButton());
+    await discussionPanel();
+    expect(timesAsked(fetch, mentionable)).toBe(0);
+    answer();
+    await waitFor(() => {
+      expect(timesAsked(fetch, mentionable)).toBe(1);
+    });
+  });
+
   it("reads the readers again as the discussion reopens", async () => {
     const mentionable = `${sashasDiscussion}/mentionable`;
     const fetch = discussionAnswers();
