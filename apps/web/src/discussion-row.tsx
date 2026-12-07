@@ -3,13 +3,17 @@
 // The last row under a record's Details, opening its discussion beside them: how many messages it
 // holds, marked while any are new.
 
-import { discussionClass, readsDiscussionsOf } from "@fathom/shared";
+import {
+  discussionClass,
+  readsDiscussionsOf,
+  recordsReads,
+} from "@fathom/shared";
 import { Text, VisuallyHidden } from "@mantine/core";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import type { DiscussionOpening } from "./discussion-opening.tsx";
 import classes from "./discussion-panel.module.css";
-import { countsQuery, type Subject } from "./discussions.ts";
+import { countsQuery, discussionQuery, type Subject } from "./discussions.ts";
 import { Row, textRow } from "./record-detail-row.tsx";
 import { changeId } from "./record-editing.tsx";
 
@@ -49,13 +53,15 @@ function CountedRow({
   subject: Subject;
   opening: DiscussionOpening;
 }) {
+  const queryClient = useQueryClient();
   const counts = useQuery(countsQuery(subject.kind));
   const counted = counts.data?.counts.find(({ id }) => id === subject.id);
+  const dataClass = discussionClass(access.dataClasses, subject.kind);
   return (
     <Row
       column={discussionColumn}
       value=""
-      dataClass={discussionClass(access.dataClasses, subject.kind)}
+      dataClass={dataClass}
       editing={{
         scope: "record",
         open: false,
@@ -64,6 +70,17 @@ function CountedRow({
         onStart: () => {
           open(subject);
         },
+        // Read before it opens, unless reading it is recorded, which only opening it may do.
+        ...(recordsReads(dataClass)
+          ? {}
+          : {
+              onNear: () => {
+                // A read ahead that fails says nothing; opening reads it again.
+                queryClient
+                  .infiniteQuery(discussionQuery(subject))
+                  .catch(() => undefined);
+              },
+            }),
       }}
     >
       {counted === undefined ? (

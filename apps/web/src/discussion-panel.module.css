@@ -25,6 +25,11 @@
   font-weight: 600;
 }
 
+/* The message being written, filling the panel's foot. */
+.writing {
+  flex: 1;
+}
+
 /* A row's value naming messages new to the reader. */
 .fresh {
   color: var(--mantine-color-anchor);

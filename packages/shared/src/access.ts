@@ -283,6 +283,10 @@ export const tierSchema = z.enum(["general", "personal", "confidential"]);
 
 export type Tier = z.infer<typeof tierSchema>;
 
+// Whether reading data of a class is recorded in the access history: Personal and Confidential
+// data is, General data isn't.
+export const recordsReads = (tier: Tier): boolean => tier !== "general";
+
 // The most sensitive of some tiers, by their order, General first, or General when there are none.
 export const mostSensitive = (tiers: readonly Tier[]): Tier =>
   tiers.reduce<Tier>(

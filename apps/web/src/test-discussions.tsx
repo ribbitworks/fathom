@@ -88,6 +88,12 @@ export function discussionAnswers(
   });
 }
 
+// How many times the app asked for a path.
+export const timesAsked = (
+  fetch: { mock: { calls: unknown[][] } },
+  path: string,
+) => fetch.mock.calls.filter(([url]) => url === path).length;
+
 export const openButton = () =>
   screen.getByRole("button", { name: "Open Discussion" });
 

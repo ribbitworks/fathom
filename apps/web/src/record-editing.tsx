@@ -144,6 +144,8 @@ export interface Editing {
   open: boolean;
   editor: ReactNode;
   onStart?: (() => void) | undefined;
+  // As the pointer comes over the row or focus comes into it, so what it opens can start loading.
+  onNear?: (() => void) | undefined;
   problem: string | undefined;
   askedBy?: string | undefined;
   onAsked?: (() => void) | undefined;

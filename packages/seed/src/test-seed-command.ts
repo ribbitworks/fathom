@@ -68,6 +68,10 @@ export function testSeedCommand(database: TestDatabase): TestSeedCommand {
   };
 }
 
+// A test that seeds twice, or seeds and then removes the seed data, does a few times the work of the
+// others, so under the load of other checks beside it, it gets twice as long.
+export const wholeSeedWork = { timeout: 120_000 };
+
 export interface SeedTestDatabase {
   connection: Database;
   command: TestSeedCommand;

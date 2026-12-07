@@ -28,6 +28,7 @@ import {
 import { focusSoon } from "./focus.ts";
 import { NoteView } from "./note-view.tsx";
 import { messageWriting, useNoteWriter } from "./note-writer.tsx";
+import { useKeptShare } from "./height-share-edge.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import { DraftedItem, MarkRow } from "./status-mark.tsx";
 
@@ -36,6 +37,10 @@ const noMessages: readonly Message[] = [];
 export const discussionPanelId = "discussion-panel";
 export const discussionTitleId = "discussion-title";
 const addMessageId = "discussion-add";
+
+// The messages' share of the panel's height while a message is written, in percent, the rest the
+// editor's: enough to keep a few messages in view in a panel stacked under the details.
+const messagesShare = { key: "fathom-discussion-messages-share", start: 40 };
 const writerId = "discussion-message";
 
 function MessageItem({ message }: { message: Message }) {
@@ -136,7 +141,7 @@ function MessageWriter({
     [onChanged],
   );
   return (
-    <Stack gap="xs">
+    <Stack gap="xs" className={classes.writing}>
       {writer}
       {problem !== undefined && (
         <Text fz="sm" c="red" role="alert">
@@ -214,6 +219,7 @@ export function DiscussionPanel({
     list.current.scrollTop = list.current.scrollHeight;
   }, [newestId, writing]);
   const posting = useIsMutating({ mutationKey: postingKey }) > 0;
+  const { share, keep } = useKeptShare(messagesShare.key, messagesShare.start);
   const noteChanged = useCallback(
     (now: boolean) => {
       setChanged(now);
@@ -248,6 +254,15 @@ export function DiscussionPanel({
         },
         byEscape: !writing,
       }}
+      {...(writing
+        ? {
+            footEdge: {
+              label: "Resize heights of messages and editor",
+              share,
+              onShare: keep,
+            },
+          }
+        : {})}
       foot={
         writing ? (
           <MessageWriter

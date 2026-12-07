@@ -201,27 +201,26 @@ export interface WritingSetup {
   name: "Note" | "Message";
   headingsAndColour: boolean;
   reads: boolean;
-  grows: boolean;
+  // Whether it fills the room it's given and scrolls in it, rather than growing with what's written.
+  fills: boolean;
 }
 
 export const noteWriting: WritingSetup = {
   name: "Note",
   headingsAndColour: true,
   reads: true,
-  grows: false,
+  fills: false,
 };
 
 export const messageWriting: WritingSetup = {
   name: "Message",
   headingsAndColour: false,
   reads: false,
-  grows: true,
+  fills: true,
 };
 
-// How many lines the Markdown shows: a note's at first as many as its editor, a message's three
-// to six, as its editor shows, so the messages above it keep their room.
+// How many lines a note's Markdown shows at first, as many as its editor.
 const noteRows = 10;
-const messageRows = { min: 3, max: 6 };
 
 type View = "note" | "editor" | "markdown";
 
@@ -331,8 +330,9 @@ export function useNoteWriter({
     event.stopPropagation();
     answer();
   };
+  const fillingClass = setup.fills ? classes.filling : undefined;
   const writer: ReactNode = (
-    <Stack gap="sm" onKeyDownCapture={keys}>
+    <Stack gap="sm" className={fillingClass} onKeyDownCapture={keys}>
       <SegmentedControl
         aria-label={`Show the ${setup.name.toLowerCase()} as`}
         value={view}
@@ -361,14 +361,19 @@ export function useNoteWriter({
           )}
         </div>
       )}
-      <div hidden={view !== "editor"}>
+      <div hidden={view !== "editor"} className={fillingClass}>
         {/* @mantine/tiptap's types load Tiptap's CommonJS declarations of the same editor. */}
         <RichTextEditor
           editor={editor as never}
           className={[
-            setup.grows ? classes.growingEditor : classes.editor,
+            setup.fills ? classes.filling : classes.editor,
             refused ? classes.refused : "",
           ].join(" ")}
+          classNames={
+            setup.fills
+              ? { Typography: classes.filling, content: classes.fillingContent }
+              : {}
+          }
         >
           {/* Stays in sight as a long note scrolls under it. */}
           <RichTextEditor.Toolbar sticky stickyOffset={0}>
@@ -409,12 +414,20 @@ export function useNoteWriter({
         <Textarea
           id={`${id}-markdown`}
           aria-label="Markdown"
-          autosize
-          {...(setup.grows
-            ? { minRows: messageRows.min, maxRows: messageRows.max }
-            : { minRows: noteRows })}
+          {...(setup.fills
+            ? {
+                classNames: {
+                  root: classes.filling,
+                  wrapper: classes.filling,
+                  input: [classes.markdown, classes.fillingContent].join(" "),
+                },
+              }
+            : {
+                autosize: true,
+                minRows: noteRows,
+                classNames: { input: classes.markdown },
+              })}
           error={refused}
-          classNames={{ input: classes.markdown }}
           value={markdown}
           onChange={(event) => {
             setMarkdown(event.currentTarget.value);

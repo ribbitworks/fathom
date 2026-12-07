@@ -7,12 +7,25 @@
   min-height: 15rem;
 }
 
-/* A message starts three lines high and grows as it is typed in, up to six, then scrolls, so the
-   messages above it keep their room in a panel sharing the height. */
-.growingEditor :global(.ProseMirror) {
+/* A message's writer fills the room its panel gives it, which an edge above it shares with the
+   messages, and scrolls in it. Each part fills the one around it, apart from what is hidden. */
+.filling:not([hidden]) {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* At least a few lines to write in, however little room the panel gives, the messages giving way
+   first. Sized apart from what's written in it, so long words scroll rather than push the panel. */
+.fillingContent {
+  flex: 1;
   min-height: 3lh;
-  max-height: 6lh;
   overflow-y: auto;
+  contain: size;
+}
+
+.fillingContent :global(.ProseMirror) {
+  min-height: 100%;
 }
 
 /* Outlined as a refused field is. */

@@ -98,7 +98,39 @@ async function editing(note: string) {
   await userEvent.click(await screen.findByText("Editor"));
 }
 
+// The classes of the editor's parts around a textbox, by its name, from the box it scrolls in out
+// to the editor's own.
+const editorPartsOf = (name: string) => {
+  const textbox = screen.getByRole("textbox", { name, hidden: true });
+  return [
+    ".mantine-RichTextEditor-content",
+    ".mantine-RichTextEditor-Typography",
+    ".mantine-RichTextEditor-root",
+  ].map((part) => {
+    const found = textbox.closest(part);
+    if (found === null) throw new Error(`No ${part} around ${name}`);
+    return found.className;
+  });
+};
+
 describe("a message's writer", () => {
+  it("fills the room its panel gives it, in the editor and in the Markdown", async () => {
+    writing("");
+    const [scroller, ...around] = editorPartsOf("Message");
+    expect(scroller).toContain("fillingContent");
+    for (const part of around) expect(part).toContain("filling");
+    await userEvent.click(screen.getByText("Markdown"));
+    expect(markdownBox().className).toContain("fillingContent");
+  });
+
+  it("leaves a note's writer to grow with what is written", async () => {
+    await editing("Fictional words");
+    for (const part of editorPartsOf("Note"))
+      expect(part).not.toContain("filling");
+    await userEvent.click(screen.getByText("Markdown"));
+    expect(markdownBox().className).not.toContain("fillingContent");
+  });
+
   it("offers the note's toolbar without headings or colour", () => {
     writing("");
     for (const name of ["Heading 1", "Heading 2", "Heading 3", "Colour"])

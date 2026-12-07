@@ -27,6 +27,7 @@ import type {
   TeamMonths,
 } from "@fathom/shared";
 import {
+  recordsReads,
   rowsTouched,
   seesEmployment,
   seesField,
@@ -169,7 +170,7 @@ export interface FeatureTeamAccess {
 async function teamsViewed(database: Database, actor: Actor, on?: string) {
   const read = await readFeatureTeams(database, actor, on);
   const sawDays =
-    actor.dataClasses.featureTeamDates !== "general" &&
+    recordsReads(actor.dataClasses.featureTeamDates) &&
     (on === undefined
       ? read.teams.some(
           ({ draft, disbandedFrom }) =>
