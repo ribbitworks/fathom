@@ -17,6 +17,7 @@ import {
   privatePageOfTable,
   type SavedViewChange,
   type SavedViewRequest,
+  builtInColumnsFrom,
   seesBuiltInColumn,
   seesView,
   sharesViews,
@@ -135,11 +136,18 @@ const groups = (table: Table, grouping: string) =>
 
 // Whether the actor sees a column of a view's table: any column the table lists, by the shared rule
 // and any need of a built-in column of its own.
-export const seesViewColumn = (actor: Actor, table: Table, key: string) => {
+export const seesViewColumn = (
+  actor: Actor,
+  table: Table,
+  key: string,
+): boolean => {
   const column = table.columns.classed.get(key);
   return (
     column === undefined ||
     (seesBuiltInColumn(actor.permissions, key) &&
+      (builtInColumnsFrom.get(key) ?? []).every((from) =>
+        seesViewColumn(actor, table, from),
+      ) &&
       (column.table === "private"
         ? seesPrivateColumn(actor, {
             tier: column.tier,

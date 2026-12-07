@@ -30,7 +30,8 @@ const day = "2027-03-01";
 
 const draft = (live: Partial<PersonDraft["live"]>): PersonDraft => ({
   action: "changed",
-  changed: ["comingFrom", "comingManagerId"],
+  // As People sends it: the coming manager moves Next change too, which adds no words of its own.
+  changed: ["comingFrom", "comingManagerId", "nextChange"],
   state: "waiting",
   madeBy: null,
   madeAt: null,

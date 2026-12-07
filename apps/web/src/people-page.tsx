@@ -14,6 +14,7 @@ import {
   addedColumnsRefusal,
   defaultClasses,
   leftBy,
+  seesNextChange,
   sharesViews,
 } from "@fathom/shared";
 import { Anchor, Button, Group, Loader, Stack } from "@mantine/core";
@@ -184,6 +185,7 @@ export function PeoplePage({
   access?: ClassAccess;
 }) {
   const tableTimeline = useTimelineSwitch(mode);
+  const showNextChange = seesNextChange(access);
   // The timeline shows people as they are today; a day chosen on the table is for the table alone,
   // and its date row is hidden there.
   const day = tableTimeline.shows ? undefined : dates?.day;
@@ -507,6 +509,8 @@ export function PeoplePage({
       <>
         <TableTips>
           <PeopleGrid
+            showNextChange={showNextChange}
+            dayLink={personTimeline.dayLink}
             linkedFeatures={linkedFeatures}
             effortConversions={effort.conversions}
             selected={shownId}
@@ -556,6 +560,13 @@ export function PeoplePage({
                               canAddHires: canEditHires,
                               linkedFeatures,
                               effortConversions: effort.conversions,
+                              ...(showNextChange
+                                ? {
+                                    nextChange: {
+                                      dayLink: personTimeline.dayLink,
+                                    },
+                                  }
+                                : {}),
                             },
                           )}
                           narrow={narrow}
@@ -609,6 +620,7 @@ export function PeoplePage({
                           show={view.show}
                           units={view}
                           showDates={showDates}
+                          showNextChange={showNextChange}
                           showHireDates={seesHiringPlan}
                           canEditHires={canEditHires}
                           seesFeatureTeams={seesFeatureTeams}

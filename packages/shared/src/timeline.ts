@@ -77,3 +77,9 @@ export type TimelineDay = z.infer<typeof timelineDaySchema>;
 export const timelineSchema = z.object({ days: z.array(timelineDaySchema) });
 
 export type Timeline = z.infer<typeof timelineSchema>;
+
+// The next day a timeline, earliest first, changes after the day shown, if any.
+export const nextChangeDay = <Day extends Pick<TimelineDay, "day">>(
+  days: readonly Day[],
+  shown: string,
+): Day | undefined => days.find(({ day }) => day > shown);

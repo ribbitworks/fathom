@@ -5,7 +5,12 @@
 // line saying why.
 
 import { describe, expect, it } from "vitest";
-import type { Permission } from "./access.ts";
+import {
+  type Permission,
+  roleSchema,
+  startingRoles,
+  withImplied,
+} from "./access.ts";
 import {
   classesNamedIn,
   columnClass,
@@ -24,6 +29,7 @@ import {
   hiringPlanWithoutClass,
   seesClass,
   seesEmployment,
+  seesNextChange,
   seesField,
   seesHiringPlan,
   seesView,
@@ -134,6 +140,7 @@ describe("what shows a built-in detail", () => {
     expect(shownIn("plannedValues")).toEqual([
       "People on future dates",
       "Org chart on future dates",
+      "People's Next change",
       "Timelines' planned Position and Has reports",
     ]);
   });
@@ -255,6 +262,41 @@ describe("seesEmployment", () => {
       false,
     );
     expect(seesEmployment(access([], { startDate: "general" }))).toBe(false);
+  });
+});
+
+describe("seesNextChange", () => {
+  it("is for the roles that see planned values and people's dates", () => {
+    const seeing = roleSchema.options.filter((role) =>
+      // The role is one of the fixed roles.
+      // eslint-disable-next-line security/detect-object-injection
+      seesNextChange(access(withImplied(startingRoles[role].permissions))),
+    );
+    expect(seeing).toEqual([
+      "project-manager",
+      "engineering-manager",
+      "engineering-director",
+      "workforce-administrator",
+      "executive",
+    ]);
+  });
+
+  it("needs planned values' class and both dates' classes", () => {
+    const personalOnly = startingRoles[
+      "engineering-manager"
+    ].permissions.filter((permission) => permission !== "confidential:view");
+    expect(seesNextChange(access(personalOnly))).toBe(false);
+    expect(
+      seesNextChange(access(personalOnly, { plannedValues: "personal" })),
+    ).toBe(true);
+    expect(
+      seesNextChange(
+        access(personalOnly, {
+          plannedValues: "personal",
+          endDate: "confidential",
+        }),
+      ),
+    ).toBe(false);
   });
 });
 

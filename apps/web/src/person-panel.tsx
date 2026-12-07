@@ -86,6 +86,7 @@ export function PersonPanel({
   employeeId,
   show,
   showDates,
+  showNextChange = false,
   showHireDates = showDates,
   canEditHires = false,
   seesFeatureTeams = true,
@@ -121,6 +122,8 @@ export function PersonPanel({
   // What the Draft menu of the page beside it shows.
   show: Show;
   showDates: boolean;
+  // Whether the reader is sent people's Next change, which its date links to the page's day.
+  showNextChange?: boolean;
   // Whether the reader sees planned hires' target dates, which come with the hiring plan.
   showHireDates?: boolean;
   // Whether the reader may change planned hires, as well as people.
@@ -308,6 +311,9 @@ export function PersonPanel({
         showHireDates,
         linkedFeatures,
         effortConversions: effort.conversions,
+        ...(showNextChange
+          ? { nextChange: { dayLink: timeline?.dayLink } }
+          : {}),
       },
     );
   const allColumns = withTeamColours(
@@ -463,7 +469,9 @@ export function PersonPanel({
             />
           </MarkedItem>
         </>
-      ) : undefined;
+      ) : (
+        column.details?.(person)
+      );
     const draft =
       ownDraft?.action === "changed" &&
       (column.changesWith ?? [column.key]).some((key) =>

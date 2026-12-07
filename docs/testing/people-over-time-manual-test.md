@@ -325,6 +325,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - **Reports to** reads 'Lorenza Thiel' alone, after a hollow yellow dot.
     - **Reporting since** reads the date noted in `F7A0`.
+    - **Next change**, after **End**, reads the date chosen, after a hollow yellow dot.
   - **Notes:**
 
 - [ ] `FDED` Select the details button of 'Candice Swift'.
@@ -374,17 +375,31 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `5CC7` Type `Candice` in the search box.
-  - **Expected:** **Reports to** of 'Candice Swift' reads 'Lorenza Thiel' alone, with no dot.
+  - **Expected:**
+    - **Reports to** of 'Candice Swift' reads 'Lorenza Thiel' alone, with no dot.
+    - **Next change** reads the date chosen, with no dot.
   - **Notes:**
 
 - [ ] `130E` Select the details button of 'Candice Swift'.
-  - **Expected:** In the details, **Reports to** reads 'Lorenza Thiel', then in grey 'Max Munk from' the date chosen, with no dot.
+  - **Expected:**
+    - In the details, **Reports to** reads 'Lorenza Thiel', then in grey 'Max Munk from' the date chosen, with no dot.
+    - **Next change**, after **End**, reads the date chosen, as the **Timeline** section's next day does.
   - **Notes:**
 
-- [ ] `57BF` In the date row, select the right arrow three times.
+- [ ] `AF7F` Close the details.
+  - **Expected:** The table shows 'Candice Swift' alone.
+  - **Notes:**
+
+- [ ] `2AD6` Select the date in the **Next change** cell of 'Candice Swift'.
   - **Expected:**
+    - The **Date** box shows the date chosen.
     - The **Reports to** cell of 'Candice Swift' reads 'Max Munk', with no dot.
     - **Reporting since** reads the date shown.
+    - **Next change** is empty.
+  - **Notes:**
+
+- [ ] `EAF0` Use the browser's Back.
+  - **Expected:** The **Date** box shows today.
   - **Notes:**
 
 - [ ] `CE5D` Open **Org chart** from the left-hand menu, and select the right arrow in the date row three times.
@@ -410,7 +425,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `B149` Sign out, sign in as the Feature Lead, `feature.lead@fathom.test`, open **People**, and type `Candice` in the search box.
-  - **Expected:** One row shows, 'Candice Swift'.
+  - **Expected:**
+    - One row shows, 'Candice Swift'.
+    - There is no **Next change** column.
   - **Notes:**
 
 - [ ] `462B` Select the details button of 'Candice Swift'.

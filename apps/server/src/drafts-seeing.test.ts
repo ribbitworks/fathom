@@ -94,7 +94,7 @@ describe("drafts as people see them", () => {
     const manager = await test.signedIn("engineering-manager");
     expect((await seen(planner.cookie, person.id))?.draft).toBeUndefined();
     expect((await seen(manager.cookie, person.id))?.draft).toMatchObject({
-      changed: ["endDate"],
+      changed: ["endDate", "nextChange"],
       live: { endDate: null },
     });
     // A rejection's reason is as sensitive as the draft.

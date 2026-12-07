@@ -67,6 +67,7 @@ export {
 export {
   builtInColumnNeeds,
   builtInColumnTiers,
+  builtInColumnsFrom,
   seesBuiltInColumn,
   type BuiltInTiers,
   type ClassAccess,
@@ -97,6 +98,7 @@ export {
   needsClassify,
   seesClass,
   seesEmployment,
+  seesNextChange,
   seesField,
   seesHiringPlan,
   seesView,
@@ -499,9 +501,9 @@ export {
   typeOfName,
 } from "./files.ts";
 export {
+  byKey,
   bySubject,
   currentRecordOn,
-  byKey,
   type Dated,
   inForceOn,
   inForceOrLater,
@@ -741,6 +743,7 @@ export {
   type TimelineField,
   type TimelineRecord,
   type TimelineValue,
+  nextChangeDay,
   timelineChangeSchema,
   timelineDaySchema,
   timelineFieldSchema,

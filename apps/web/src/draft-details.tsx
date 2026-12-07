@@ -257,6 +257,8 @@ export function personDraftFields(
       return [comingValueField(key, person, draft.live, lists)];
     }
     if (key === "comingFrom") return [];
+    // Next change follows from the days the draft changes, which name it.
+    if (key === "nextChange") return [];
     if (key === "comingManagerId") {
       return [comingField(person, draft.live, people)];
     }

@@ -25,11 +25,17 @@ People lists everyone employed, one row each, with planned hires beside them. It
 ## Columns
 
 - **Kinds of row:** The State column tells people and planned hires apart, so there is no Kind column. Metrics name each kind, such as 150 people and 6 planned hires.
-- **Order:** Name, ID, Position, Has reports, State, Start, End, Reports to, Reporting since, Reporting team, Feature teams, then the added columns.
+- **Order:** Name, ID, Position, Has reports, State, Start, End, Next change, Reports to, Reporting since, Reporting team, Feature teams, then the added columns.
 - **Has reports:** A checkbox straight after Position, ticked for those flagged as managers.
 - **Start:** A person's start date. A planned hire's is its target date, with a grey Expected box after it, changed as any date is by a role that may change planned hires. It sorts and filters as a date, Metrics break it down by month, and it is empty for a hire with no target date.
   - **Readers sent people's dates but not the target date:** See the month the hire is expected in its place, such as Mar 2027 with the Expected box, read only, since the month is General. A month sorts as its first day, and a date filter finds it when any of its days is in range.
   - **Readers sent neither:** See no Start column, and no Start in any record's details. A planned hire's heading still names its month, such as Planned, expected Mar 2027.
+- **Next change:** The day of the person's next change after the day shown, the same day their details' Timeline section names next, by the same rule and from the same reading, or empty. It never says what changes. Read only.
+  - **Who gets it:** Readers who see start and end dates and Planned values, each counting only the changes their classes let them see, as their timeline does. Others have no column, and nothing says it's missing. A date that comes from a planned reorganization, a planned value or a filled hire is recorded in the access history as a view of it.
+  - **Its date:** A link that moves the page to that day, in the cell and in Person details, for readers who may show that day; otherwise plain. In a cell it keeps focus on its cell, as a cell's link does.
+  - **A draft:** The date follows the person's timeline as their draft makes it, with the changes its Timeline section marks, so a draft that adds, moves or takes away a change moves it. When that changes the date, the cell has the draft's dot, credited to whoever made the change, and Live shows the live date.
+  - **Planned hires:** Empty, since they have no timeline.
+  - **As a date:** Shown at first and can be hidden. It sorts and filters as a date, and exports as one, in the Planned values class.
 - **Reports to:** Picked from people and planned hires flagged as managers, live, and not gone by today.
   - **Each described:** Under their name, by their position, then the name of the team they're on, or whom they report to where it has none, such as Engineering Manager, reports to Mateo Quintero Reynoso, so two with the same name are told apart.
   - **A pasted name:** One that more than one of them has is refused rather than given to the first.

@@ -4,7 +4,7 @@
 
 import { builtInColumnNames, type List } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { generalReader } from "./test-app.ts";
+import { generalApprover, generalReader, moveClass } from "./test-app.ts";
 import {
   closeViewTests,
   startViewTests,
@@ -90,6 +90,23 @@ describe("built-in columns in saved views", () => {
     expect(
       (await viewsOf(viewer.cookie)).some(({ id }) => id === view.id),
     ).toBe(false);
+  });
+
+  it("on Next change are refused to readers who do not see End date, and saved by those who do", async () => {
+    const dates = (key: string) => `/api/data-classes/${key}`;
+    await moveClass(test, dates("startDate"), "general");
+    try {
+      const viewer = await test.signedIn(generalApprover);
+      const byNext = { sort: ["nextChange"] };
+      expect((await save(viewer.cookie, "Next", byNext)).json()).toEqual({
+        error: "Choose only columns this role can see",
+      });
+      await moveClass(test, dates("endDate"), "general");
+      expect((await save(viewer.cookie, "Next", byNext)).statusCode).toBe(201);
+    } finally {
+      await moveClass(test, dates("startDate"), "personal");
+      await moveClass(test, dates("endDate"), "personal");
+    }
   });
 
   it("on Reporting since are refused to readers who do not see Personal details", async () => {

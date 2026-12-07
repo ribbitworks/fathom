@@ -152,6 +152,7 @@ export const personDraftSchema = z.object({
     positionId: z.string().optional(),
     startDate: day.nullable().optional(),
     endDate: day.nullable().optional(),
+    nextChange: day.nullable().optional(),
     managerId: z.string().nullable().optional(),
     managerFrom: day.nullable().optional(),
     comingManagerId: z.string().nullable().optional(),
@@ -227,6 +228,10 @@ export const personSchema = z.object({
   // Left out for users who cannot see Personal details; null when not set.
   startDate: day.nullable().optional(),
   endDate: day.nullable().optional(),
+  // The next day the person's timeline changes after the day shown, as their details' Timeline
+  // section names it, sent to readers who see Planned values and start and end dates; null when none
+  // is coming.
+  nextChange: day.nullable().optional(),
   // Who the person reports to now, which is General, and since when, which is Personal and left
   // out like the dates. Users who see only General details see the live manager, never a draft's;
   // those who see Personal details see the manager as drafted.
