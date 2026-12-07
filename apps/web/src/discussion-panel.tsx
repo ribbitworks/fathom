@@ -134,7 +134,7 @@ function MessageWriter({
     id: writerId,
     note: "",
     setup: messageWriting(subject, async () =>
-      queryClient.ensureQueryData(mentionableQuery(subject)),
+      queryClient.query({ ...mentionableQuery(subject), staleTime: "static" }),
     ),
     onSubmit: send,
     onEmptyEscape: onCancel,
@@ -221,8 +221,9 @@ export function DiscussionPanel({
   onClose: () => void;
 }) {
   const discussion = useInfiniteQuery(discussionQuery(subject));
-  // Read as the panel opens, and again as it reopens, so @ lists them at once.
-  useQuery(mentionableQuery(subject));
+  // Read once the messages have come, so as not to hold them up, and again as the panel reopens, so
+  // @ lists them at once.
+  useQuery({ ...mentionableQuery(subject), enabled: discussion.isSuccess });
   const messages = messagesOf(discussion.data);
   const newestId = messages.at(-1)?.id;
   useMarkingRead(subject, discussion.data?.pages[0]?.messages ?? noMessages);

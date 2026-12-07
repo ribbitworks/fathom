@@ -89,7 +89,7 @@ function writing(note = "", given?: WritingSetup) {
   const setup =
     given ??
     messageWriting(subject, async () =>
-      client.ensureQueryData(mentionableQuery(subject)),
+      client.query({ ...mentionableQuery(subject), staleTime: "static" }),
     );
   render(
     <QueryClientProvider client={client}>
