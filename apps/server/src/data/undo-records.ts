@@ -12,13 +12,15 @@ import {
   plannedHires,
   savedViews,
 } from "@fathom/db";
-import type { RecordType as PlanRecordType } from "@fathom/shared";
+import type {
+  PrivateRecordKind,
+  RecordType as PlanRecordType,
+} from "@fathom/shared";
 import { count, eq } from "drizzle-orm";
 import { storedTier } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import type {
   Change,
-  PrivateRecordType,
   RecordType,
   StoredChange,
   Transaction,
@@ -81,7 +83,7 @@ const asStored: Convert = (value) => value;
 const columnsOf: Record<
   Exclude<
     RecordType,
-    "choice-order" | "message" | PlanRecordType | PrivateRecordType
+    "choice-order" | "message" | PlanRecordType | PrivateRecordKind
   >,
   Readonly<Record<string, Convert>>
 > = {

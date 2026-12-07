@@ -52,9 +52,11 @@ import { latestFirst, madeInOrder } from "./history-order.ts";
 export type HistoryReader = Pick<Database, "select" | "selectDistinctOn">;
 
 // The kinds of record that belong to another, which the history names them by, as a choice is by
-// its list.
+// its list, and a private page's columns and rows by their page.
 export const belonging = new Map<string, string>([
   ["list-item", "listId"],
+  ["private-column", "pageId"],
+  ["private-row", "pageId"],
   ...recordKinds.flatMap((kind): [string, string][] =>
     kind.belongsTo === undefined ? [] : [[kind.type, kind.belongsTo]],
   ),
@@ -187,6 +189,7 @@ export async function readFacts(
     const rows = await database
       .selectDistinctOn([changes.recordId, changes.field], {
         recordId: changes.recordId,
+        recordType: changes.recordType,
         field: changes.field,
         value: changes.newValue,
       })
@@ -210,14 +213,18 @@ export async function readFacts(
         ),
       )
       .orderBy(changes.recordId, changes.field, ...latestFirst);
-    // Names, labels, and lists are always recorded as text.
-    for (const { recordId, field, value } of rows) {
-      if ([...belonging.values()].includes(field)) {
+    // Names, labels, and lists are always recorded as text. A field that names what another kind
+    // belongs to, such as a private column's list, is only a value of this one.
+    for (const { recordId, recordType, field, value } of rows) {
+      if (belonging.get(recordType) === field) {
         facts.lists.set(recordId, String(value));
-      } else if (field === "visibility")
+      } else if (field === "visibility") {
         facts.visibilities.set(recordId, value);
-      else if (field === "linkedTable") facts.linkedTables.set(recordId, value);
-      else facts.names.set(recordId, String(value));
+      } else if (field === "linkedTable") {
+        facts.linkedTables.set(recordId, value);
+      } else if (nameFields.includes(field)) {
+        facts.names.set(recordId, String(value));
+      }
     }
     // Choices Fathom made itself, such as the hiring states it starts with, have no history, so
     // are named as they are.

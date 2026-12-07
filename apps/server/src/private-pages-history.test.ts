@@ -93,6 +93,18 @@ describe("a page's changes in the change history", () => {
     expect(
       history.entries.find(({ id }) => id === made.changeSetId)?.records[0],
     ).toMatchObject({ kind: "private-page", name: made.page.name });
+    const named = (changeSetId: string | null) =>
+      history.entries
+        .find(({ id }) => id === changeSetId)
+        ?.records.map(({ kind, list }) => ({ kind, list }));
+    expect(named(made.changeSetId)).toEqual([
+      { kind: "private-page", list: null },
+      { kind: "private-column", list: made.page.name },
+      { kind: "private-column", list: made.page.name },
+    ]);
+    expect(named(changed.changeSetId)).toEqual([
+      { kind: "private-row", list: made.page.name },
+    ]);
   });
 
   it.each<[string, Role | Permission[]]>([

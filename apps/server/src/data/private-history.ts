@@ -6,10 +6,14 @@
 // its maker's. Part of the data access layer.
 
 import { changes } from "@fathom/db";
-import { makesPrivatePages, seesClass, tierSchema } from "@fathom/shared";
+import {
+  makesPrivatePages,
+  privateRecordKinds,
+  seesClass,
+  tierSchema,
+} from "@fathom/shared";
 import { and, inArray, sql, type SQL } from "drizzle-orm";
 import type { Actor } from "../access.ts";
-import { privateRecordTypes } from "./changes.ts";
 
 // A recorded value as text, whether the change set it or took it away.
 const recorded = (table: string) =>
@@ -33,7 +37,7 @@ export function ownPrivateChanges(actor: Actor): SQL | undefined {
   if (!actor.permissions.includes(makesPrivatePages)) return undefined;
   const userId = actor.user.id;
   return and(
-    inArray(changes.recordType, [...privateRecordTypes]),
+    inArray(changes.recordType, [...privateRecordKinds]),
     inArray(
       changes.tier,
       tierSchema.options.filter((tier) => seesClass(actor.permissions, tier)),

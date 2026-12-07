@@ -13,14 +13,18 @@ import {
   type Reader,
   valueField,
 } from "@fathom/db";
-import { isPrivateTable, makesPrivatePages, seesClass } from "@fathom/shared";
+import {
+  isPrivateTable,
+  makesPrivatePages,
+  privateRecordKinds,
+  type PrivateRecordKind,
+  seesClass,
+} from "@fathom/shared";
 import { and, asc, eq, gt, inArray, or, type SQL, sql } from "drizzle-orm";
 import { z } from "zod";
 import { type Actor, storedTier } from "../access.ts";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import {
-  type PrivateRecordType,
-  privateRecordTypes,
   recordChanges,
   sameValue,
   type StoredChange,
@@ -61,7 +65,7 @@ export async function changesPrivatePage(
     .where(
       and(
         eq(changes.changeSetId, changeSetId),
-        inArray(changes.recordType, [...privateRecordTypes]),
+        inArray(changes.recordType, [...privateRecordKinds]),
       ),
     )
     .limit(1);
@@ -105,15 +109,15 @@ export function requirePrivateUndo(actor: Actor, madeBy: string | null): void {
   }
 }
 
-const kindOrder: readonly PrivateRecordType[] = [
+const kindOrder: readonly PrivateRecordKind[] = [
   "private-page",
   "private-column",
   "private-row",
 ];
 
 const byKind = (first: Undone, second: Undone) =>
-  kindOrder.indexOf(first.recordType as PrivateRecordType) -
-  kindOrder.indexOf(second.recordType as PrivateRecordType);
+  kindOrder.indexOf(first.recordType as PrivateRecordKind) -
+  kindOrder.indexOf(second.recordType as PrivateRecordKind);
 
 const text = (value: unknown) => String(value);
 // A removed page's order of its columns, as its history kept it.
@@ -161,7 +165,7 @@ interface PrivateUndo {
   remove: (transaction: Transaction, id: string) => Promise<void>;
 }
 
-const undoers: Readonly<Record<PrivateRecordType, PrivateUndo>> = {
+const undoers: Readonly<Record<PrivateRecordKind, PrivateUndo>> = {
   "private-page": {
     recreate: async (transaction, record) => {
       const userId = text(record.old.get("userId"));
@@ -287,7 +291,7 @@ const undoers: Readonly<Record<PrivateRecordType, PrivateUndo>> = {
 };
 
 const undoerOf = (record: Undone) =>
-  undoers[record.recordType as PrivateRecordType];
+  undoers[record.recordType as PrivateRecordKind];
 
 const recordedText = sql`coalesce(${changes.newValue}, ${changes.oldValue}) #>> '{}'`;
 
@@ -356,7 +360,7 @@ async function refuseChangedSince(
   rows: readonly StoredChange[],
   records: readonly Undone[],
 ): Promise<void> {
-  const added = (kind: PrivateRecordType) =>
+  const added = (kind: PrivateRecordKind) =>
     records
       .filter(
         ({ recordType, action }) => recordType === kind && action === "created",
@@ -368,7 +372,7 @@ async function refuseChangedSince(
     .where(
       and(
         gt(changes.id, Math.max(...rows.map(({ id }) => id))),
-        inArray(changes.recordType, [...privateRecordTypes]),
+        inArray(changes.recordType, [...privateRecordKinds]),
         or(
           inArray(
             changes.recordId,
@@ -420,7 +424,7 @@ export async function undoPrivateChanges(
     await undoerOf(record).recreate(transaction, record);
   }
   if (recreated.length > 0) {
-    const ofKind = (kind: PrivateRecordType) =>
+    const ofKind = (kind: PrivateRecordKind) =>
       recreated.filter(({ recordType }) => recordType === kind);
     await refusePastCaps(transaction, actor, {
       pages: ofKind("private-page").length > 0,

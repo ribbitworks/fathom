@@ -158,6 +158,7 @@ export {
   historySearchLength,
   recordSearchText,
 } from "./changes.ts";
+export * from "./changed-kinds.ts";
 export {
   type Hire,
   type HireChange,
