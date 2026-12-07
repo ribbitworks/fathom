@@ -12,7 +12,15 @@ import {
   type Reader,
 } from "@fathom/db";
 import { type DraftKind } from "@fathom/shared";
-import { and, eq, inArray, ne, type SQL, sql } from "drizzle-orm";
+import {
+  and,
+  type Column,
+  eq,
+  inArray,
+  ne,
+  type SQL,
+  sql,
+} from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
 import { broughtUpToDate } from "./feature-team-scheduled.ts";
 import {
@@ -279,6 +287,15 @@ export const publishedFieldsSeen = (editor: string | undefined): SQL =>
   editor === undefined
     ? sql`${drafts.fields}`
     : sql`CASE WHEN EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId} AND ${hidesPublished}) THEN '{}'::jsonb ELSE ${drafts.fields} - coalesce((SELECT array_agg(own.field) FROM ${privateChanges}, jsonb_object_keys(${privateChanges.startedFrom}) AS own(field) WHERE ${privateChanges.userId} = ${editor} AND ${privateChanges.recordType} = ${drafts.recordType} AND ${privateChanges.recordId} = ${drafts.recordId}), '{}'::text[]) END`;
+
+// Whether a record may have a draft the viewer sees, so a record with none needs no read of its
+// drafts.
+export const mayHaveDraft = (
+  recordType: DraftKind,
+  recordId: Column,
+  viewer: string,
+): SQL<boolean> =>
+  sql<boolean>`(EXISTS (SELECT 1 FROM ${drafts} WHERE ${drafts.recordType} = ${recordType} AND ${drafts.recordId} = ${recordId}::text) OR EXISTS (SELECT 1 FROM ${privateChanges} WHERE ${privateChanges.recordType} = ${recordType} AND ${privateChanges.recordId} = ${recordId}::text AND ${privateChanges.userId} = ${viewer}))`;
 
 // The drafts of the people given, or of everyone, by person.
 export const readPersonDrafts = (

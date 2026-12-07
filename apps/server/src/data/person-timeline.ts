@@ -3,6 +3,7 @@
 // A person's timeline: each day something about them changed, or will, as the reader's role may see
 // it. Part of the data access layer.
 
+import { mayHaveDraft } from "./drafts.ts";
 import { lineSeen, plansLine } from "./planned-lines.ts";
 import {
   draftedLineDays,
@@ -523,7 +524,11 @@ export async function readPersonTimeline(
   return database.transaction(
     async (reader) => {
       const [person] = await reader
-        .select({ start: people.startDate, end: people.endDate })
+        .select({
+          start: people.startDate,
+          end: people.endDate,
+          mayHaveDraft: mayHaveDraft("person", people.id, actor.user.id),
+        })
         .from(people)
         .where(eq(people.id, personId));
       if (person === undefined) throw new NotFoundError();
@@ -546,10 +551,12 @@ export async function readPersonTimeline(
         reports: reports.changes,
         members: await ledTeamMembers(reader, personId, teams.leads),
       };
-      const draft = await draftOf(reader, actor, personId, {
-        today,
-        start: person.start,
-      });
+      const draft = person.mayHaveDraft
+        ? await draftOf(reader, actor, personId, {
+            today,
+            start: person.start,
+          })
+        : undefined;
       const drafted =
         draft === undefined
           ? undefined
