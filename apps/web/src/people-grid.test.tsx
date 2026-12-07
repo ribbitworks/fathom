@@ -515,9 +515,9 @@ describe("Reports to on an earlier day", () => {
       </MantineProvider>,
     );
 
-    // Then their Reports to cell says why it can't change
+    // Then their Reports to cell says the first day it can change
     expect(
       document.getElementById("cell-p1-managerId")?.getAttribute("data-tip"),
-    ).toBe("Their manager can change only from their Reporting since day");
+    ).toBe("Changes to manager cannot be made before Jan 1, 2025.");
   });
 });

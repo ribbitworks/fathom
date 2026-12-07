@@ -59,7 +59,11 @@ import {
 import type { CellValue } from "./table-view.ts";
 import { useSteadyGiven, useSteadyValue } from "./steady.ts";
 import { today } from "./today.ts";
-import { type ChangesFrom, managerChangesFrom } from "./person-change.ts";
+import {
+  type ChangesFrom,
+  managerChangesFrom,
+  managerLockedWords,
+} from "./person-change.ts";
 import {
   asIds,
   byLabel,
@@ -508,7 +512,7 @@ function peopleTable(
                     readOnlyIn: (row: Person) =>
                       managerChangesFrom(row.id, changesFrom)
                         ? undefined
-                        : "Their manager can change only from their Reporting since day",
+                        : managerLockedWords(row.id, changesFrom),
                   }
                 : column,
         )
