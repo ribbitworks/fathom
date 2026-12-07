@@ -86,6 +86,24 @@ describe("a link to a record found", () => {
     },
   );
 
+  it("passes on the discussion to open and the message it opens at", async () => {
+    const messageId = "50000000-0000-4000-8000-000000000001";
+    const { history } = await follow(
+      `/go/feature/2?discussion=feature.${recordId}&at=${messageId}`,
+      { "GET /api/go/feature/2": found("feature") },
+    );
+    await waitFor(() => {
+      expect(history.location.pathname).toBe("/features");
+    });
+    expect(
+      Object.fromEntries(new URLSearchParams(history.location.search)),
+    ).toEqual({
+      open: recordId,
+      discussion: `feature.${recordId}`,
+      at: messageId,
+    });
+  });
+
   it("gives way to the record's page, so Back returns to the page the link was followed from", async () => {
     const { history } = await follow("/go/feature/2", {
       "GET /api/go/feature/2": found("feature"),

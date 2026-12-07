@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// How an open note, or a file's preview, is kept in a page's address, and how the signed-in pages
-// give that address to the notes and previews they open.
+// How an open note, a file's preview, or a record's discussion, is kept in a page's address, and how
+// the signed-in pages give that address to the notes, previews and discussions they open.
 
+import { discussedKindSchema } from "@fathom/shared";
 import { createContext } from "react";
 import { z } from "zod";
+import type { Subject } from "./discussions.ts";
 
 const separator = ".";
 
@@ -27,11 +29,14 @@ const fileValue = z
   .catch(undefined);
 
 // The note open from a record's details, and the one open from a table's cell, each kept apart so
-// neither closes the other; and a file's preview, which opens beside the details in a note's place.
+// neither closes the other; a file's preview, which opens beside the details in a note's place; and
+// the record's discussion, stacked under them, with the message it opens at.
 export const noteSearch = z.object({
   note: noteValue,
   tableNote: noteValue,
   file: fileValue,
+  discussion: noteValue,
+  at: z.uuid().optional().catch(undefined),
 });
 
 // The note's column, then its record by Fathom's own ID, so an address left naming another record's
@@ -125,5 +130,26 @@ export const OpenNoteContext = createContext<OpenNoteAddress | undefined>(
 
 // The same for a note opened from a table's cell.
 export const TableNoteContext = createContext<OpenNoteAddress | undefined>(
+  undefined,
+);
+
+// A discussion is kept as a note is, by its record's kind in the column's place, so the page knows
+// which kind's discussion to open.
+export const openDiscussionValue = ({ kind, id }: Subject): string =>
+  openNoteValue(id, kind);
+
+export function keptDiscussion(
+  address: string | undefined,
+): Subject | undefined {
+  const kept = keptNote(address);
+  const kind = discussedKindSchema.safeParse(kept?.columnKey);
+  return kept === undefined || !kind.success
+    ? undefined
+    : { kind: kind.data, id: kept.recordId };
+}
+
+// The same for a record's discussion, whose address is kept as a note's, without the message it
+// opened at once another is kept.
+export const OpenDiscussionContext = createContext<OpenNoteAddress | undefined>(
   undefined,
 );

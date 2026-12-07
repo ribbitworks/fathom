@@ -73,7 +73,7 @@ import {
   projectsRoute,
   releasesRoute,
 } from "./plan-routes.tsx";
-import { followLink } from "./record-links.ts";
+import { followLink, type KeptBeside } from "./record-links.ts";
 import { ShowOnLink } from "./show-on-link.tsx";
 import { ServerProblem } from "./problems.tsx";
 import { RolesPage } from "./roles-page.tsx";
@@ -712,14 +712,23 @@ const signInRoute = createRoute({
   },
 });
 
+// What a link to a record keeps open beside its details, for its page.
+const keptBeside = ({
+  search: { discussion, at },
+}: {
+  search: KeptBeside;
+}): KeptBeside => ({ discussion, at });
+
 const goLinkRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/go/$kind/$keyNumber",
-  loader: async ({ context, params }) =>
+  loaderDeps: keptBeside,
+  loader: async ({ context, params, deps }) =>
     followLink(
       context.queryClient,
       parseRecordLink(params.kind, params.keyNumber),
       `#${params.kind.toUpperCase()}-${params.keyNumber}`,
+      deps,
     ),
   component: function GoLink() {
     return <RecordNotShown {...goLinkRoute.useLoaderData()} />;
@@ -729,8 +738,14 @@ const goLinkRoute = createRoute({
 const goKeyRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/go/$key",
-  loader: async ({ context, params }) =>
-    followLink(context.queryClient, parseRecordKey(params.key), params.key),
+  loaderDeps: keptBeside,
+  loader: async ({ context, params, deps }) =>
+    followLink(
+      context.queryClient,
+      parseRecordKey(params.key),
+      params.key,
+      deps,
+    ),
   component: function GoKey() {
     return <RecordNotShown {...goKeyRoute.useLoaderData()} />;
   },

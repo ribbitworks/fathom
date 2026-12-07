@@ -44,6 +44,7 @@ import {
   besideSearch,
   noteSearch,
   type OpenNoteAddress,
+  OpenDiscussionContext,
   OpenNoteContext,
   TableNoteContext,
 } from "./note-address.ts";
@@ -234,7 +235,7 @@ export const signedInRoute = createRoute({
       mustChangePassword,
       passwords,
     } = signedIn.useRouteContext();
-    const { note, tableNote, file } = signedIn.useSearch();
+    const { note, tableNote, file, discussion } = signedIn.useSearch();
     const navigate = useNavigate();
     const openNote = useMemo(
       (): OpenNoteAddress => ({
@@ -262,20 +263,35 @@ export const signedInRoute = createRoute({
       }),
       [tableNote, navigate],
     );
+    const discussionAddress = useMemo(
+      (): OpenNoteAddress => ({
+        note: discussion,
+        onNote: (next, replace) => {
+          void navigate({
+            to: ".",
+            search: (shown) => ({ ...shown, discussion: next, at: undefined }),
+            replace,
+          });
+        },
+      }),
+      [discussion, navigate],
+    );
     if (mustChangePassword) {
       return <FirstPasswordChange rules={passwords.rules} owner={user} />;
     }
     return (
       <OpenNoteContext value={openNote}>
         <TableNoteContext value={tableNoteAddress}>
-          <Layout
-            user={user}
-            role={role}
-            roles={roles}
-            permissions={permissions}
-            dataClasses={access.dataClasses}
-            passwordRules={passwords.rules}
-          />
+          <OpenDiscussionContext value={discussionAddress}>
+            <Layout
+              user={user}
+              role={role}
+              roles={roles}
+              permissions={permissions}
+              dataClasses={access.dataClasses}
+              passwordRules={passwords.rules}
+            />
+          </OpenDiscussionContext>
         </TableNoteContext>
       </OpenNoteContext>
     );
