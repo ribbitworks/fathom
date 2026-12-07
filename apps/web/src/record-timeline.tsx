@@ -51,6 +51,8 @@ export function TimelineDayRow({
   const date = formatDay(day.day);
   const planned = day.day > today;
   const onShow = dayLink?.(day.day);
+  // Said where focus lands: on the day's button where it has one.
+  const current = marked ? "date" : undefined;
   return (
     <div
       className={[
@@ -60,11 +62,19 @@ export function TimelineDayRow({
         marked ? timelineClasses.timelineMarked : "",
       ].join(" ")}
     >
-      <dt className={classes.label}>
+      <dt
+        className={classes.label}
+        aria-current={onShow === undefined ? current : undefined}
+      >
         {onShow === undefined ? (
           date
         ) : (
-          <Anchor component="button" type="button" onClick={onShow}>
+          <Anchor
+            component="button"
+            type="button"
+            aria-current={current}
+            onClick={onShow}
+          >
             {date}
           </Anchor>
         )}

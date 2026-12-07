@@ -19,6 +19,7 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useFolds } from "./account-settings.ts";
 import { firstFewShown, showAllWords } from "./folds.ts";
+import foldedNoteClasses from "./folded-note.module.css";
 import { Icon } from "./icons.tsx";
 import classes from "./layout.module.css";
 import { menuChoice } from "./last-views.ts";
@@ -115,7 +116,9 @@ function ShowAllControl({
   return (
     <RailTip rail={rail} label={words}>
       <UnstyledButton
-        className={rail ? classes.link : classes.more}
+        className={
+          rail ? classes.link : `${classes.more} ${foldedNoteClasses.control}`
+        }
         aria-expanded={open}
         onClick={onFlip}
       >
