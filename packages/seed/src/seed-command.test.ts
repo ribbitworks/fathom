@@ -145,15 +145,27 @@ describe("the seed command", () => {
       );
       expect(await seedCommand(["seed"], command.environment())).toBe(0);
       expect(await totalOf(connection, people)).toBe(150);
-      // The discussions, posted once, two messages mentioning a persona.
+      // The discussions, posted once, their messages mentioning three personas, the Engineering
+      // Director three times, once read.
       const mentioned = await connection
-        .select({ email: users.email })
+        .select({ email: users.email, seenAt: mentions.seenAt })
         .from(mentions)
         .innerJoin(users, eq(users.id, mentions.userId));
       expect([
         await connection.$count(messages),
-        mentioned.map(({ email }) => email).sort(),
-      ]).toEqual([21, ["feature.lead@fathom.test", "team.member@fathom.test"]]);
+        mentioned
+          .map(({ email, seenAt }) => `${email} ${seenAt ? "read" : "new"}`)
+          .sort(),
+      ]).toEqual([
+        21,
+        [
+          "engineering.director@fathom.test new",
+          "engineering.director@fathom.test new",
+          "engineering.director@fathom.test read",
+          "feature.lead@fathom.test new",
+          "team.member@fathom.test new",
+        ],
+      ]);
       expect(await ofPeopleAndLists()).toHaveLength(31);
       const reportingDrafts = made.filter(
         ({ recordType, fields }) =>
