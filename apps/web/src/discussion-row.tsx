@@ -13,7 +13,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import type { DiscussionOpening } from "./discussion-opening.tsx";
 import classes from "./discussion-panel.module.css";
-import { countsQuery, discussionQuery, type Subject } from "./discussions.ts";
+import {
+  countsQuery,
+  discussionQuery,
+  mentionableQuery,
+  type Subject,
+} from "./discussions.ts";
 import { Row, textRow } from "./record-detail-row.tsx";
 import { changeId } from "./record-editing.tsx";
 
@@ -70,17 +75,23 @@ function CountedRow({
         onStart: () => {
           open(subject);
         },
-        // Read before it opens, unless reading it is recorded, which only opening it may do.
-        ...(recordsReads(dataClass)
-          ? {}
-          : {
-              onNear: () => {
-                // A read ahead that fails says nothing; opening reads it again.
-                queryClient
-                  .infiniteQuery(discussionQuery(subject))
-                  .catch(() => undefined);
-              },
-            }),
+        // Read before it opens, so its messages show and @ lists its readers at once: the messages
+        // unless reading them is recorded, which only opening it may do, then the readers, after
+        // them so as not to hold them up. A read ahead that fails says nothing; opening reads it
+        // again.
+        onNear: () => {
+          const messages = recordsReads(dataClass)
+            ? Promise.resolve()
+            : queryClient.infiniteQuery(discussionQuery(subject));
+          messages
+            .then(async () =>
+              queryClient.query({
+                ...mentionableQuery(subject),
+                staleTime: "static",
+              }),
+            )
+            .catch(() => undefined);
+        },
       }}
     >
       {counted === undefined ? (

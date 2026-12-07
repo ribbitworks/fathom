@@ -236,7 +236,7 @@ describe("writing a message", () => {
     expect(timesAsked(fetch, mentionable)).toBe(1);
   });
 
-  it("reads the readers only once the messages have come, so as not to hold them up", async () => {
+  it("reads the readers once, ahead of the panel, never again beside its messages", async () => {
     const mentionable = `${sashasDiscussion}/mentionable`;
     let answer = () => {};
     const messagesCome = new Promise<void>((resolve) => {
@@ -251,11 +251,14 @@ describe("writing a message", () => {
     await showSasha();
     await userEvent.click(openButton());
     await discussionPanel();
-    expect(timesAsked(fetch, mentionable)).toBe(0);
-    answer();
+    // Read ahead as the pointer came to the Discussion row, and not again by the panel, before the
+    // messages or after them, while that read is fresh
     await waitFor(() => {
       expect(timesAsked(fetch, mentionable)).toBe(1);
     });
+    answer();
+    await screen.findByText("Fictional message 1");
+    expect(timesAsked(fetch, mentionable)).toBe(1);
   });
 
   it("reads the readers again as the discussion reopens", async () => {

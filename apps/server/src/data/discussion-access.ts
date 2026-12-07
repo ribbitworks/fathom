@@ -18,6 +18,7 @@ import {
   shownRecord,
   shownRecords,
 } from "./shown-records.ts";
+import { readByPermissions } from "./permission-readers.ts";
 
 export const noDiscussion = "There is no such discussion";
 
@@ -30,18 +31,21 @@ export interface Subject {
 
 // The one rule: a discussion is read and written by whoever is shown its record now, with the
 // class its kind's discussions need. Anything else is answered as a discussion that isn't there.
+// Permissions alone answer for a live record whose page is sure to show it.
 export async function requireDiscussion(
   database: Database,
   actor: Actor,
   { kind, id }: Subject,
 ): Promise<void> {
-  if (
-    !isId(id) ||
-    !readsDiscussionsOf(actor, kind) ||
-    (await shownRecord(database, actor, kind, id)) === undefined
-  ) {
+  if (!isId(id) || !readsDiscussionsOf(actor, kind)) {
     throw new NotFoundError(noDiscussion);
   }
+  const readBy = await readByPermissions(database, { kind, id });
+  const shown =
+    readBy === undefined
+      ? (await shownRecord(database, actor, kind, id)) !== undefined
+      : readBy(actor);
+  if (!shown) throw new NotFoundError(noDiscussion);
 }
 
 // The record each message given is about, for those still in the database.
