@@ -8,7 +8,7 @@ import {
   unpublishedPublishedSchema,
   unpublishedSchema,
 } from "@fathom/shared";
-import type { Page } from "@playwright/test";
+import type { Page, Request } from "@playwright/test";
 
 // A request sent from the page, signed in as it is, answering whether it was done and its body.
 export const send = (page: Page, method: string, path: string, body?: object) =>
@@ -32,9 +32,24 @@ export const send = (page: Page, method: string, path: string, body?: object) =>
 // The start of the path a page saves the view it shows to, as the account's last view.
 export const lastViewPaths = "/api/last-views/";
 
-// The changes the page sends to be saved, from when it starts watching, as method and path. Saving
-// the view shown isn't one: a page does it a second after the view changes, on a busy computer even
-// within a test.
+const accountSettingsPath = "/api/account-settings";
+
+// Whether a request only keeps where the account is, rather than changing anything: the view shown,
+// which a page saves a second after the view changes, or the sidebar's last page in a section, which
+// it saves as a page opens. On a busy computer either may come within a test.
+function keepsPlace(request: Request, path: string): boolean {
+  if (path.startsWith(lastViewPaths)) return true;
+  if (path !== accountSettingsPath) return false;
+  const body: unknown = request.postDataJSON();
+  return (
+    typeof body === "object" &&
+    body !== null &&
+    Object.keys(body).every((key) => key === "lastPages")
+  );
+}
+
+// The changes the page sends to be saved, from when it starts watching, as method and path, leaving
+// out the requests that only keep where the account is.
 export function changesSent(page: Page): string[] {
   const changes: string[] = [];
   page.on("request", (request) => {
@@ -42,7 +57,7 @@ export function changesSent(page: Page): string[] {
     if (
       request.method() !== "GET" &&
       path.startsWith("/api/") &&
-      !path.startsWith(lastViewPaths)
+      !keepsPlace(request, path)
     )
       changes.push(`${request.method()} ${path}`);
   });
