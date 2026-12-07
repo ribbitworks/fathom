@@ -64,7 +64,9 @@ import {
 } from "./mine-section.tsx";
 import { initials } from "./names.ts";
 import { useCutTip } from "./cut-tip.ts";
+import { useNewMentions } from "./mentions.ts";
 import {
+  NewCount,
   RailTip,
   SidebarGroup,
   sidebarId,
@@ -168,8 +170,17 @@ function opensPage(pathname: string, access: ClassAccess) {
   );
 }
 
-// An item's icon and name, the name read aloud but not shown in the rail.
-function ItemContent({ item, rail }: { item: Item; rail: boolean }) {
+// An item's icon and name, the name read aloud but not shown in the rail, and how many new things
+// it holds, in the rail too.
+function ItemContent({
+  item,
+  rail,
+  fresh = 0,
+}: {
+  item: Item;
+  rail: boolean;
+  fresh?: number;
+}) {
   return (
     <>
       <Icon name={item.icon} />
@@ -178,6 +189,7 @@ function ItemContent({ item, rail }: { item: Item; rail: boolean }) {
       ) : (
         <span>{item.label}</span>
       )}
+      <NewCount count={fresh} />
     </>
   );
 }
@@ -208,6 +220,8 @@ const Sidebar = memo(function Sidebar({
 }: ClassAccess & { rail: boolean }) {
   const access = { permissions, dataClasses };
   const isCurrentPage = useCurrentPage();
+  const mentions = useNewMentions();
+  const freshIn = (item: Item) => (item.counts === "mentions" ? mentions : 0);
   const isCurrent = (item: Item) =>
     item.to !== undefined &&
     isCurrentPage({ to: item.to }, item.nested === true);
@@ -232,6 +246,7 @@ const Sidebar = memo(function Sidebar({
             section={section.key}
             label={section.label}
             rail={rail}
+            fresh={items.reduce((sum, item) => sum + freshIn(item), 0)}
             entries={items.map((item) => ({
               key: item.to ?? item.label,
               current: isCurrent(item),
@@ -244,8 +259,13 @@ const Sidebar = memo(function Sidebar({
                       to={item.to}
                       state={(previous) => ({ ...previous, ...menuChoice })}
                       {...sidebarLinkProps(item.nested === true)}
+                      data-new={freshIn(item) > 0 || undefined}
                     >
-                      <ItemContent item={item} rail={rail} />
+                      <ItemContent
+                        item={item}
+                        rail={rail}
+                        fresh={freshIn(item)}
+                      />
                     </Link>
                   </RailTip>
                 ),

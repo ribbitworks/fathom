@@ -51,6 +51,7 @@ import { ChangeHistoryPage } from "./change-history-page.tsx";
 import { draftsSeen } from "./draft-reading.ts";
 import { DraftsPage } from "./drafts-page.tsx";
 import { HistoryPage } from "./history-page.tsx";
+import { MentionsPage } from "./mentions-page.tsx";
 import { Home } from "./home.tsx";
 import { ListsPage } from "./lists-page.tsx";
 import { listKindSchema } from "./lists.ts";
@@ -425,6 +426,28 @@ const historyRoute = createRoute({
   },
 });
 
+// Every account has its own mentions, so the page opens to all.
+const mentionsRoute = createRoute({
+  getParentRoute: () => signedInRoute,
+  path: "/mentions",
+  validateSearch: viewAndRecordSearch,
+  component: function Mentions() {
+    const navigate = mentionsRoute.useNavigate();
+    const { open, ...search } = mentionsRoute.useSearch();
+    return (
+      <MentionsPage
+        {...viewProps(search, (next, replace) => {
+          void navigate({ search: { ...next, open }, replace });
+        })}
+        open={open}
+        onOpen={(next) => {
+          void navigate({ search: { ...search, open: next } });
+        }}
+      />
+    );
+  },
+});
+
 // The Lists page's address: its view, and which lists, with the list, if any, open in its side panel.
 // One route, so opening and closing the panel keeps the rest of the page as it was.
 const listsSearch = viewSearchSchema.extend({
@@ -757,6 +780,7 @@ const routeTree = rootRoute.addChildren([
     settingsRoute,
     dataClassesRoute,
     historyRoute,
+    mentionsRoute,
     changesRoute,
     listsRoute,
     planningSettingsRoute,

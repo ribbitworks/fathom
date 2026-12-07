@@ -19,6 +19,7 @@ export type Page =
   | "/settings"
   | "/data-classes"
   | "/history"
+  | "/mentions"
   | "/changes"
   | "/drafts"
   | "/lists/{-$listId}"
@@ -44,6 +45,8 @@ export type Item = {
   // The name of what an address below the page shows, such as a Help page's title, which the top
   // bar adds after the page's, given the rest of the address.
   detailOf?: (below: string) => string | undefined;
+  // What new the item counts, shown after its name and on its section's heading while folded.
+  counts?: "mentions";
 } & ({ to: Page; box?: undefined } | { box: "about"; to?: undefined });
 
 export const sections: {
@@ -175,6 +178,12 @@ export const sections: {
         icon: "history",
         to: "/history",
         page: "history",
+      },
+      {
+        label: "Mentions",
+        icon: "at",
+        to: "/mentions",
+        counts: "mentions",
       },
     ],
   },
