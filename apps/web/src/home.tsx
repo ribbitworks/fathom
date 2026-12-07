@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The Overview: the greeting, then the jobs the role acted as may do, by area.
+// The Overview: the greeting, the account's new mentions while it has some, then the jobs the role
+// acted as may do, by area.
 
 import type { ClassAccess } from "@fathom/shared";
 import {
@@ -11,12 +12,15 @@ import {
   Title,
   UnstyledButton,
 } from "@mantine/core";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { slug } from "github-slugger";
 import { useId, useMemo, useState } from "react";
+import { formatMoment } from "./day-formats.ts";
 import classes from "./home.module.css";
 import { helpDestination } from "./help-pages.ts";
 import { Icon } from "./icons.tsx";
+import { mentionsQuery, useNewMentions } from "./mentions.ts";
 import { helpPageOf } from "./overview-jobs.ts";
 import { overviewPlace, type PagePart } from "./overview-places.ts";
 import { PageHeader } from "./page-header.tsx";
@@ -189,6 +193,49 @@ function Jobs({
   );
 }
 
+// The account's new mentions, newest first, each by who, on what, the message's start and when.
+// They are read only while some are new, so an Overview with none reads nothing it doesn't show.
+function MentionsCard() {
+  const headingId = useId();
+  const fresh = useNewMentions();
+  const shown = (
+    useQuery({ ...mentionsQuery, enabled: fresh > 0 }).data ?? []
+  ).filter(({ isNew }) => isNew);
+  if (fresh === 0 || shown.length === 0) return null;
+  return (
+    <Paper withBorder component="section" aria-labelledby={headingId}>
+      <Title order={2} id={headingId} className={classes.heading}>
+        Mentions ({shown.length})
+      </Title>
+      <ul className={classes.mentions}>
+        {shown.map((mention) => (
+          <li key={mention.messageId} className={classes.mention}>
+            <Text span fz="sm" className={classes.name}>
+              <Text span inherit fw={600}>
+                {mention.authorName}
+              </Text>
+              {` on ${mention.recordName}`}
+              <Text span inherit c="dimmed">
+                : {mention.start}
+              </Text>
+            </Text>
+            <Text span fz="sm" c="dimmed" className={classes.place}>
+              {formatMoment(mention.mentionedAt)}
+            </Text>
+          </li>
+        ))}
+      </ul>
+      <Anchor
+        renderRoot={(props) => <Link {...props} to="/mentions" />}
+        fz="sm"
+        className={classes.showAll}
+      >
+        Show on Mentions
+      </Anchor>
+    </Paper>
+  );
+}
+
 export function Home() {
   const { user, role, access } = signedIn.useRouteContext();
   // The hour the page opened, so the greeting holds while it's read.
@@ -204,6 +251,7 @@ export function Home() {
           </Text>
         )}
       </Paper>
+      <MentionsCard />
       <Jobs access={access} acting={role?.key ?? null} />
     </Stack>
   );

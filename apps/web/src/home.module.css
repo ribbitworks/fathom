@@ -1,8 +1,9 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* The Overview's jobs, by area: each a row of its name, where it's done and its Help, opening to its
-   tasks, laid out the same and indented to line up under its name. On a narrow screen where it's
-   done goes under the name. */
+/* The Overview's new mentions, each a row of who, on what and the message's start, then when, laid
+   out as a job's row, with Show on Mentions under them; and its jobs, by area: each a row of its
+   name, where it's done and its Help, opening to its tasks, laid out the same and indented to line
+   up under its name. On a narrow screen where it's done goes under the name. */
 
 .greeting {
   padding: 20px;
@@ -23,6 +24,7 @@
   padding: 16px 20px;
 }
 
+.mentions,
 .jobs,
 .tasks {
   list-style: none;
@@ -30,8 +32,22 @@
   padding: 0;
 }
 
-.job {
+.job,
+.mention {
   border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.mention {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: 9px 20px;
+}
+
+.showAll {
+  display: inline-block;
+  padding: 6px 20px 10px;
 }
 
 .row,
@@ -105,6 +121,15 @@
 
   .row {
     padding: 6px 16px 6px 8px;
+  }
+
+  .mention {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px 16px;
+  }
+
+  .showAll {
+    padding: 6px 16px 10px;
   }
 
   .task {
