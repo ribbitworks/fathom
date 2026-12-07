@@ -20,7 +20,7 @@ import { formatMoment } from "./day-formats.ts";
 import classes from "./home.module.css";
 import { helpDestination } from "./help-pages.ts";
 import { Icon } from "./icons.tsx";
-import { mentionsQuery, useNewMentions } from "./mentions.ts";
+import { newMentionsQuery, useNewMentions } from "./mentions.ts";
 import { helpPageOf } from "./overview-jobs.ts";
 import { overviewPlace, type PagePart } from "./overview-places.ts";
 import { PageHeader } from "./page-header.tsx";
@@ -194,13 +194,13 @@ function Jobs({
 }
 
 // The account's new mentions, newest first, each by who, on what, the message's start and when.
-// They are read only while some are new, so an Overview with none reads nothing it doesn't show.
+// Only the new ones are read, and only while the count says there are some, so the Overview records
+// no reads of discussions it doesn't show.
 function MentionsCard() {
   const headingId = useId();
   const fresh = useNewMentions();
-  const shown = (
-    useQuery({ ...mentionsQuery, enabled: fresh > 0 }).data ?? []
-  ).filter(({ isNew }) => isNew);
+  const shown =
+    useQuery({ ...newMentionsQuery(fresh), enabled: fresh > 0 }).data ?? [];
   if (fresh === 0 || shown.length === 0) return null;
   return (
     <Paper withBorder component="section" aria-labelledby={headingId}>

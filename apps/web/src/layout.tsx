@@ -64,7 +64,7 @@ import {
 } from "./mine-section.tsx";
 import { initials } from "./names.ts";
 import { useCutTip } from "./cut-tip.ts";
-import { useNewMentions } from "./mentions.ts";
+import { useNewMentionsEachPage } from "./mentions.ts";
 import {
   NewCount,
   RailTip,
@@ -220,8 +220,13 @@ const Sidebar = memo(function Sidebar({
 }: ClassAccess & { rail: boolean }) {
   const access = { permissions, dataClasses };
   const isCurrentPage = useCurrentPage();
-  const mentions = useNewMentions();
-  const freshIn = (item: Item) => (item.counts === "mentions" ? mentions : 0);
+  const counted: Record<NonNullable<Item["counts"]>, number> = {
+    mentions: useNewMentionsEachPage(),
+  };
+  const freshIn = ({ counts }: Item) =>
+    // The count is always one of the fixed kinds.
+    // eslint-disable-next-line security/detect-object-injection
+    counts === undefined ? 0 : counted[counts];
   const isCurrent = (item: Item) =>
     item.to !== undefined &&
     isCurrentPage({ to: item.to }, item.nested === true);
@@ -246,10 +251,10 @@ const Sidebar = memo(function Sidebar({
             section={section.key}
             label={section.label}
             rail={rail}
-            fresh={items.reduce((sum, item) => sum + freshIn(item), 0)}
             entries={items.map((item) => ({
               key: item.to ?? item.label,
               current: isCurrent(item),
+              fresh: freshIn(item),
               node:
                 item.box === "about" ? (
                   <AboutItem item={item} rail={rail} />

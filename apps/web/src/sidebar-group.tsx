@@ -105,6 +105,8 @@ export interface SidebarEntry {
   key: string;
   current: boolean;
   node: ReactNode;
+  // How many new things the page holds, counted on its folded section's heading while hidden.
+  fresh?: number;
 }
 
 // Moving a section's items, where people set their order, such as Mine's pages.
@@ -176,8 +178,8 @@ function MovableEntries({
 
 // A section's items under its heading, which folds them for the account. Folded, only the current
 // page shows, or else the last page opened in the section, unmarked; what comes after the items,
-// such as New page, goes too, and the heading counts what is new under it. The rail follows the folds, though its heading, a line, can't fold
-// them.
+// such as New page, goes too, and the heading counts what is new in the pages it hides. The rail
+// follows the folds, though its heading, a line, can't fold them.
 export function SidebarGroup({
   section,
   label,
@@ -185,15 +187,12 @@ export function SidebarGroup({
   entries,
   after,
   moving,
-  fresh = 0,
 }: {
   section: SidebarSection;
   label: string;
   rail: boolean;
   entries: readonly SidebarEntry[];
   after?: ReactNode;
-  // How many new things the section's items hold.
-  fresh?: number;
   // The rail and a folded section move nothing; their items move from the section opened.
   moving?: SidebarMoving | undefined;
 }) {
@@ -210,6 +209,9 @@ export function SidebarGroup({
   const headingId = `${sidebarId}-${label}`;
   const itemsId = `${headingId}-items`;
   const shown = isFolded ? foldedShown(entries, lastPage(section)) : entries;
+  const hiddenFresh = entries
+    .filter((entry) => !shown.includes(entry))
+    .reduce((sum, { fresh = 0 }) => sum + fresh, 0);
   return (
     <Stack
       gap={2}
@@ -223,6 +225,7 @@ export function SidebarGroup({
           className={[classes.section, classes.railHeading].join(" ")}
         >
           {label}
+          <NewCount count={hiddenFresh} />
         </Text>
       ) : (
         <UnstyledButton
@@ -235,7 +238,7 @@ export function SidebarGroup({
           }}
         >
           <span>{label}</span>
-          {isFolded && <NewCount count={fresh} />}
+          <NewCount count={hiddenFresh} />
           <span className={classes.chevron}>
             <Icon name="chevron" size={12} />
           </span>

@@ -1,13 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for the Mentions page, with the server's responses simulated: every mention of the account,
-// newest first, read ones too, a new one marked, a deleted message said so, every page of them
-// read, and no Export.
+// newest first, read ones too, a new one marked, a deleted message said so, sorting by the time of
+// day, a mention's details, every page of them read, and no Export.
 
 import type { Mention } from "@fathom/shared";
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatMoment } from "./day-formats.ts";
+import { fictionalMention } from "./test-mentions.ts";
+import { choose } from "./test-people-page.tsx";
 import {
   detailValue,
   recordCell,
@@ -20,25 +23,16 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const mention = (number: number, rest: Partial<Mention> = {}): Mention => ({
-  messageId: `30000000-0000-4000-8000-${String(number).padStart(12, "0")}`,
-  kind: "feature",
-  recordId: "40000000-0000-4000-8000-000000000001",
-  recordName: "Fictional Feature",
-  authorName: "Fictional Writer",
-  start: `Fictional message ${String(number)}`,
-  mentionedAt: `2026-12-0${String(number)}T17:00:00.000Z`,
-  isNew: false,
-  ...rest,
-});
-
-const newest = mention(3, {
+const newest = fictionalMention(3, {
   recordName: "Fictional Sync",
   authorName: "Fictional Lead",
   isNew: true,
 });
-const deleted = mention(2, { start: null });
-const oldest = mention(1, { kind: "person", recordName: "Avery Fictional" });
+const deleted = fictionalMention(2, { start: null });
+const oldest = fictionalMention(1, {
+  kind: "person",
+  recordName: "Avery Fictional",
+});
 
 function openPage(
   answers: Record<string, () => Response>,
@@ -49,8 +43,8 @@ function openPage(
     "GET /api/mentions/count": () => Response.json({ new: 1 }),
     ...answers,
   });
-  renderApp(path);
-  return fetch;
+  const history = renderApp(path);
+  return { fetch, history };
 }
 
 const listed = (mentions: Mention[], olderBefore = false) => () =>
@@ -61,40 +55,101 @@ const table = () => screen.findByRole("grid", { name: "Mentions" });
 const text = (mention: Mention, key: string) =>
   recordCell(mention.messageId, key)?.textContent;
 
+// The mentions shown, by their messages' identifiers, in order.
+const shownOrder = async () =>
+  [...(await table()).querySelectorAll('[data-record-cell$=" where"]')].map(
+    (cell) => cell.getAttribute("data-record-cell")?.split(" ")[0],
+  );
+
 describe("the Mentions page", () => {
   it("lists every mention, newest first, a new one's Where marked new and a deleted message said so", async () => {
     // Given three mentions, the newest new and one in a deleted message
     openPage({ "GET /api/mentions": listed([newest, deleted, oldest]) });
 
-    // When the page opens
-    await table();
-
-    // Then each shows where, who, the message's start and when, newest first
-    const order = [
-      ...(await table()).querySelectorAll('[data-record-cell$=" name"]'),
-    ].map((cell) => cell.getAttribute("data-record-cell"));
-    expect(order).toEqual(
-      [newest, deleted, oldest].map(({ messageId }) => `${messageId} name`),
+    // When the page opens, then each shows where, who, the message's start and when, newest first
+    await screen.findByText("Fictional Sync");
+    expect(await shownOrder()).toEqual(
+      [newest, deleted, oldest].map(({ messageId }) => messageId),
     );
-    expect(text(newest, "name")).toBe("Fictional Sync, new");
+    expect(text(newest, "where")).toBe("Fictional Sync, new");
     expect(text(newest, "who")).toBe("Fictional Lead");
     expect(text(newest, "message")).toBe("Fictional message 3");
     expect(text(newest, "when")).toBe(formatMoment(newest.mentionedAt));
-    expect(text(oldest, "name")).toBe("Avery Fictional");
+    expect(text(oldest, "where")).toBe("Avery Fictional");
     expect(text(deleted, "message")).toBe("Message deleted");
   });
 
-  it("shows a mention's details beside the table", async () => {
+  it("sorts by the time of day, not the day alone, keeping the sort in the address", async () => {
+    // Given two mentions on one day, the later listed first
+    const morning = fictionalMention(4, {
+      mentionedAt: "2026-12-04T16:00:00.000Z",
+    });
+    const evening = fictionalMention(5, {
+      mentionedAt: "2026-12-04T23:00:00.000Z",
+    });
+    const { history } = openPage({
+      "GET /api/mentions": listed([evening, morning]),
+    });
+    await screen.findByText("Fictional Feature 4");
+
+    // When When is sorted oldest first
+    await choose("When", "Sort A to Z");
+
+    // Then the morning's comes first, and the address keeps the sort
+    await waitFor(async () => {
+      expect(await shownOrder()).toEqual([
+        morning.messageId,
+        evening.messageId,
+      ]);
+    });
+    expect(history.location.search).toContain("sort");
+  });
+
+  it("shows a mention's details beside the table from its button, named as who on where, and closes them", async () => {
+    // Given a mention
+    const { history } = openPage({
+      "GET /api/mentions": listed([newest, oldest]),
+    });
+
+    // When its details button is chosen
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Show details of Fictional Lead on Fictional Sync",
+      }),
+    );
+
+    // Then its details name who wrote it and its words, and the address keeps it open
+    const panel = await screen.findByRole("region", {
+      name: "Fictional Lead on Fictional Sync",
+    });
+    expect(detailValue("Who", panel)).toBe("Fictional Lead");
+    expect(detailValue("Message", panel)).toBe("Fictional message 3");
+    expect(history.location.search).toContain(newest.messageId);
+
+    // And closing them takes them away
+    await userEvent.click(
+      within(panel).getByRole("button", { name: /^Close/u }),
+    );
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("region", { name: /on Fictional Sync$/u }),
+      ).toBeNull();
+    });
+  });
+
+  it("opens a mention's details from the address", async () => {
     // Given a mention open in the address
     openPage(
       { "GET /api/mentions": listed([newest, oldest]) },
-      `/mentions?open=${newest.messageId}`,
+      `/mentions?open=${oldest.messageId}`,
     );
 
-    // When the page opens, then its details name where it is, who wrote it and its words
-    const panel = await screen.findByRole("region", { name: "Fictional Sync" });
-    expect(detailValue("Who", panel)).toBe("Fictional Lead");
-    expect(detailValue("Message", panel)).toBe("Fictional message 3");
+    // When the page opens, then its details show
+    expect(
+      await screen.findByRole("region", {
+        name: "Fictional Writer 1 on Avery Fictional",
+      }),
+    ).toBeDefined();
   });
 
   it("offers no Export, since it would export messages' words", async () => {
@@ -102,7 +157,7 @@ describe("the Mentions page", () => {
     openPage({ "GET /api/mentions": listed([oldest]) });
 
     // When the page opens
-    await table();
+    await screen.findByText("Avery Fictional");
 
     // Then nothing exports it
     expect(screen.queryByRole("button", { name: "Export" })).toBeNull();
@@ -110,17 +165,14 @@ describe("the Mentions page", () => {
 
   it("reads every page of mentions, each from before the last one shown", async () => {
     // Given more mentions than one page holds
-    const fetch = openPage({
+    const { fetch } = openPage({
       "GET /api/mentions": listed([newest], true),
       [`GET /api/mentions?before=${newest.messageId}`]: listed([oldest]),
     });
 
-    // When the page opens
-    await table();
-
-    // Then both pages are listed
+    // When the page opens, then both pages are listed
     expect(await screen.findByText("Avery Fictional")).toBeDefined();
-    expect(text(newest, "name")).toBe("Fictional Sync, new");
+    expect(text(newest, "where")).toBe("Fictional Sync, new");
     expect(fetch).toHaveBeenCalledWith(
       `/api/mentions?before=${newest.messageId}`,
       expect.anything(),
@@ -135,15 +187,17 @@ describe("the Mentions page", () => {
     expect(await screen.findByText("No mentions yet")).toBeDefined();
   });
 
-  it("says when the mentions can't be read, offering to try again", async () => {
-    // Given the server failing
-    openPage({
-      "GET /api/mentions": () => Response.json({}, { status: 500 }),
-    });
+  it("says when the mentions can't be read, and reads them again on Try again", async () => {
+    // Given the server failing once
+    let answer = () => Response.json({}, { status: 500 });
+    openPage({ "GET /api/mentions": () => answer() });
+    const retry = await screen.findByRole("button", { name: "Try again" });
 
-    // When the page opens, then it says so
-    expect(
-      await screen.findByRole("button", { name: "Try again" }),
-    ).toBeDefined();
+    // When Try again is chosen once the server answers
+    answer = listed([oldest]);
+    await userEvent.click(retry);
+
+    // Then the mentions show
+    expect(await screen.findByText("Avery Fictional")).toBeDefined();
   });
 });

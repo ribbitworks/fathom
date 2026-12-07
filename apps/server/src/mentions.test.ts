@@ -78,7 +78,7 @@ const rowsOf = async (messageId: string) =>
   ).map(({ userId }) => userId);
 
 describe("mentioning an account", () => {
-  it("lists the mention for the account, new until it opens the discussion", async () => {
+  it("lists the mention for the account, new until it opens the discussion, and among the new ones only until then", async () => {
     // Given a writer, and a reader of the feature
     const writer = await featureReader();
     const reader = await featureReader();
@@ -100,6 +100,11 @@ describe("mentioning an account", () => {
     });
     expect(mentions[0]?.authorName).toMatch(/^Fictional User/u);
     expect(before).toBeGreaterThan(0);
+    const newOnes = async () =>
+      (await listed(reader.cookie, "?new=true")).mentions.map(
+        ({ messageId }) => messageId,
+      );
+    expect(await newOnes()).toContain(message.id);
 
     // And opening the discussion clears it
     const marked = await test.request(reader.cookie, "PUT", `${url}/read`, {
@@ -108,6 +113,7 @@ describe("mentioning an account", () => {
     expect(marked.statusCode).toBe(204);
     expect(await newCount(reader.cookie)).toBe(before - 1);
     expect((await listed(reader.cookie)).mentions[0]?.isNew).toBe(false);
+    expect(await newOnes()).not.toContain(message.id);
   });
 
   it("refuses an account that doesn't read the discussion, naming the record", async () => {
