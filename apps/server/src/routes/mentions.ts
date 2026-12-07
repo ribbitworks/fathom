@@ -61,11 +61,18 @@ export function mentionRoutes(
       "/api/mentions",
       {
         schema: {
-          querystring: z.object({ before: addressPart.optional() }),
+          querystring: z.object({
+            before: addressPart.optional(),
+            new: z.literal("true").optional(),
+          }),
           response: { 200: mentionsSchema },
         },
       },
-      async (request) => mentions.list(request.actor, request.query.before),
+      async (request) =>
+        mentions.list(request.actor, {
+          before: request.query.before,
+          onlyNew: request.query.new === "true",
+        }),
     );
     app.get(
       "/api/mentions/count",

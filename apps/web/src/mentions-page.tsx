@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The Mentions page: every mention of the account in a message, read ones too, newest first, on the
-// shared table, a new one's Where marked, and a mention's details beside it. Nothing exports it,
-// since it would export messages' words.
+// The Mentions page: every mention of the account in a message, on the shared table, with a
+// mention's details beside it.
 
 import type { Mention } from "@fathom/shared";
 import { Loader, Stack, Text, VisuallyHidden } from "@mantine/core";
@@ -25,43 +24,50 @@ import {
 import { LiveRecordPanel } from "./record-details.tsx";
 import { useNarrow } from "./side-panel.tsx";
 import type { View } from "./table-view.ts";
-import { dayOf } from "./today.ts";
 
 interface MentionRow extends GridRecord {
   draft?: undefined;
-  // Where: the record's name.
+  // Who on where, naming the mention's details.
   name: string;
+  where: string;
   who: string;
   message: string;
+  // The moment, which sorts as text in the order of time.
   when: string;
   mention: Mention;
 }
 
 const rowOf = (mention: Mention): MentionRow => ({
   id: mention.messageId,
-  name: mention.recordName,
+  name: `${mention.authorName} on ${mention.recordName}`,
+  where: mention.recordName,
   who: mention.authorName,
   message: mention.start ?? "",
-  when: dayOf(mention.mentionedAt),
+  when: mention.mentionedAt,
   mention,
 });
 
-const columnOrder = ["name", "who", "message", "when"];
+const columnOrder = ["where", "who", "message", "when"];
+
+// The widest day and time of day in the reader's language, such as Dec 30, 2026, 11:44 PM.
+const momentChars = formatMoment(
+  new Date(2026, 11, 30, 23, 44).toISOString(),
+).length;
 
 function columnsOf(rows: readonly MentionRow[]): Column<MentionRow, never>[] {
   return [
     {
-      ...ownValueColumn<MentionRow, never>("name", "Where", "text", {
+      ...ownValueColumn<MentionRow, never>("where", "Where", "text", {
         required: true,
       }),
-      content: ({ name, mention }) =>
+      content: ({ where, mention }) =>
         mention.isNew ? (
           <span className={classes.fresh}>
-            {name}
+            {where}
             <VisuallyHidden>, new</VisuallyHidden>
           </span>
         ) : (
-          name
+          where
         ),
     },
     wordsColumn<MentionRow, never>("who", "Who", rows, { required: true }),
@@ -77,12 +83,13 @@ function columnsOf(rows: readonly MentionRow[]): Column<MentionRow, never>[] {
         ),
     },
     {
-      ...ownValueColumn<MentionRow, never>("when", "When", "date", {
+      ...ownValueColumn<MentionRow, never>("when", "When", "text", {
         required: true,
       }),
-      content: ({ mention }) => formatMoment(mention.mentionedAt),
-      // The day and its time of day, as Dec 30, 2026, 11:04 PM.
-      cellChars: 22,
+      content: ({ when }) => formatMoment(when),
+      cellChars: momentChars,
+      // Its value is the moment as the server sends it, not words to search.
+      searched: false,
     },
   ];
 }
@@ -96,7 +103,7 @@ const mentionsTable = (
   one: "mention",
   noun: "mentions",
   nameOf: (row) => row.name,
-  nameColumn: "name",
+  nameColumn: "where",
   columnsFor: (_fields, _lists, _order, records) => columnsOf(records),
   showDetails: (row) => {
     onOpen(row.id);

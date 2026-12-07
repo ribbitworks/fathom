@@ -118,12 +118,13 @@ async function readNames(
   return names;
 }
 
-// A page of the actor's mentions after a place, among the discussions they read now, read until a
-// page is shown or none are left, so mentions hidden from them never leave a page empty.
+// A page of the actor's mentions after a place, all or only the new ones, among the discussions they
+// read now, read until a page is shown or none are left, so mentions hidden from them never leave a
+// page empty.
 async function shownMentions(
   database: Database,
   actor: Actor,
-  before: string | undefined,
+  { before, onlyNew }: MentionsAsked,
 ): Promise<{ shown: Mention[]; older: boolean }> {
   const { page } = mentionLimits;
   const reads: PageReads = {};
@@ -146,6 +147,7 @@ async function shownMentions(
       .where(
         and(
           eq(mentions.userId, actor.user.id),
+          onlyNew ? isNewMention : undefined,
           from === undefined
             ? undefined
             : sql`${placed} < ${placeOf(actor, from)}`,
@@ -180,17 +182,24 @@ async function shownMentions(
   }
 }
 
+// Which of the actor's mentions are asked for: those before a mention, if any, and only the new ones,
+// as the Overview shows, or every one.
+export interface MentionsAsked {
+  before: string | undefined;
+  onlyNew: boolean;
+}
+
 // The actor's mentions, newest first, a page at a time, recording the reads of a person's or
 // planned hire's discussion whose words it shows.
 async function listMentions(
   database: Database,
   actor: Actor,
-  before: string | undefined,
+  asked: MentionsAsked,
 ): Promise<Mentions> {
-  if (before !== undefined && !isId(before)) {
+  if (asked.before !== undefined && !isId(asked.before)) {
     return { mentions: [], olderBefore: false };
   }
-  const { shown, older } = await shownMentions(database, actor, before);
+  const { shown, older } = await shownMentions(database, actor, asked);
   await recordSensitiveReads(
     database,
     actor,
@@ -243,7 +252,7 @@ export interface MentionAccess {
     subject: Subject,
     accounts: readonly string[],
   ): Promise<NamedAccounts>;
-  list(actor: Actor, before: string | undefined): Promise<Mentions>;
+  list(actor: Actor, asked: MentionsAsked): Promise<Mentions>;
   count(actor: Actor): Promise<number>;
 }
 
@@ -253,7 +262,7 @@ export function createMentionAccess(database: Database): MentionAccess {
       mentionable(database, actor, subject),
     namedAccounts: async (actor, subject, accounts) =>
       namedAccounts(database, actor, subject, accounts),
-    list: async (actor, before) => listMentions(database, actor, before),
+    list: async (actor, asked) => listMentions(database, actor, asked),
     count: async (actor) => countMentions(database, actor),
   };
 }

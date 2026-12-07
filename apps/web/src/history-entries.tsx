@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// How both history pages show their entries, so they look alike: a list of rows, newest first, each
-// with its date and time, then who did what, with details dimmed after a colon, and a grey Worth
-// checking box after entries that need a second look.
+// How both history pages show their entries, so they look alike.
 
 import { Group, Text, VisuallyHidden } from "@mantine/core";
 import type { ReactNode } from "react";

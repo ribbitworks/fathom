@@ -50,17 +50,6 @@ export function formatMomentDay(moment: string): string {
   return momentDay.format(new Date(moment));
 }
 
-const moment = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
-
-// A moment, such as when something happened, as people read it where they are, with its year and
-// time of day.
-export function formatMoment(at: string): string {
-  return moment.format(new Date(at));
-}
-
 const month = new Intl.DateTimeFormat(undefined, {
   month: "short",
   year: "numeric",

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The signed-in account's mentions in messages: every one, newest first, for the Mentions page and
-// the Overview, and how many are new, which the sidebar shows on every page.
+// The signed-in account's mentions in messages: every one, for the Mentions page; the new ones, for
+// the Overview; and how many are new, for the sidebar.
 
 import {
   type Mention,
@@ -9,21 +9,25 @@ import {
   mentionsSchema,
 } from "@fathom/shared";
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useRouterState } from "@tanstack/react-router";
+import { useEffect } from "react";
 import { getJson } from "./api.ts";
 
-// Everything read about the account's mentions, which reading a discussion makes stale.
-export const mentionsKey = ["mentions"] as const;
-
-// Every page of them, each from before the last one read, so the page can search and sort them
-// all.
-async function readMentions(signal: AbortSignal): Promise<Mention[]> {
+// Every page of them, newest first, each from before the last one read, so a table can search and
+// sort them all.
+async function readMentions(
+  signal: AbortSignal,
+  onlyNew: boolean,
+): Promise<Mention[]> {
   const read: Mention[] = [];
   let before: string | undefined;
   for (;;) {
+    const asked = new URLSearchParams();
+    if (onlyNew) asked.set("new", "true");
+    if (before !== undefined) asked.set("before", before);
+    const query = asked.toString();
     const page = await getJson(
-      before === undefined
-        ? "/api/mentions"
-        : `/api/mentions?before=${encodeURIComponent(before)}`,
+      query === "" ? "/api/mentions" : `/api/mentions?${query}`,
       mentionsSchema,
       signal,
     );
@@ -34,20 +38,37 @@ async function readMentions(signal: AbortSignal): Promise<Mention[]> {
 }
 
 export const mentionsQuery = queryOptions({
-  queryKey: [...mentionsKey, "list"],
-  queryFn: ({ signal }) => readMentions(signal),
+  queryKey: ["mentions", "all"],
+  queryFn: ({ signal }) => readMentions(signal, false),
 });
 
-// Read again each minute, so a mention posted since shows without opening another page.
-const countRefresh = 60_000;
+// The new ones alone, read again whenever the count of them changes.
+export const newMentionsQuery = (count: number) =>
+  queryOptions({
+    queryKey: ["mentions", "new", count],
+    queryFn: ({ signal }) => readMentions(signal, true),
+  });
 
 export const mentionCountQuery = queryOptions({
-  queryKey: [...mentionsKey, "count"],
+  queryKey: ["mentions", "count"],
   queryFn: ({ signal }) =>
     getJson("/api/mentions/count", mentionCountSchema, signal),
-  refetchInterval: countRefresh,
 });
 
 // How many of the account's mentions are new, none until the count is read.
 export const useNewMentions = (): number =>
   useQuery(mentionCountQuery).data?.new ?? 0;
+
+// The same, read again as each page opens, so the sidebar's count follows mentions posted since
+// without a timer keeping the session alive.
+export function useNewMentionsEachPage(): number {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+  const count = useQuery(mentionCountQuery);
+  const { refetch } = count;
+  useEffect(() => {
+    void refetch({ cancelRefetch: false });
+  }, [pathname, refetch]);
+  return count.data?.new ?? 0;
+}

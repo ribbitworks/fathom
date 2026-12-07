@@ -6,6 +6,7 @@
 
 import type { SidebarSection } from "@fathom/shared";
 import { within } from "@testing-library/react";
+import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   findSidebar,
@@ -19,13 +20,18 @@ afterEach(() => {
   localStorage.clear();
 });
 
+// The server's answers, with the count of new mentions it gives from now on.
 function answers(fresh: number, foldedSections: SidebarSection[] = []) {
-  return serverAnswers({
+  let count = fresh;
+  serverAnswers({
     "GET /api/session": signedIn,
-    "GET /api/mentions/count": () => Response.json({ new: fresh }),
+    "GET /api/mentions/count": () => Response.json({ new: count }),
     "GET /api/account-settings": () =>
       Response.json({ foldedSections, lastPages: {} }),
   });
+  return (next: number) => {
+    count = next;
+  };
 }
 
 const history = async () =>
@@ -107,6 +113,62 @@ describe("Mentions in the sidebar", () => {
     // Then the heading names the section alone
     expect(
       within(await findSidebar()).getByRole("button", { name: "History" }),
+    ).toBeDefined();
+  });
+
+  it("counts on a folded heading only what its hidden pages hold, so the count shows once", async () => {
+    // Given History folded while Mentions, with one new mention, is open
+    answers(1, ["history"]);
+
+    // When the page opens
+    renderApp("/mentions");
+
+    // Then Mentions shows under the heading with its count, and the heading has none
+    expect(
+      await within(await history()).findByRole("link", {
+        name: "Mentions, 1 new",
+      }),
+    ).toBeDefined();
+    expect(
+      within(await findSidebar()).getByRole("button", { name: "History" }),
+    ).toBeDefined();
+  });
+
+  it("puts the count on a folded heading's line in the rail", async () => {
+    // Given the rail, with History folded and two new mentions
+    localStorage.setItem("fathom-sidebar-collapsed", "true");
+    answers(2, ["history"]);
+
+    // When a page opens
+    renderApp("/help");
+
+    // Then History's group says two are new
+    expect(
+      await within(await findSidebar()).findByRole("group", {
+        name: "History, 2 new",
+      }),
+    ).toBeDefined();
+  });
+
+  it("reads the count again as another page opens", async () => {
+    // Given one new mention, then another posted
+    const postAnother = answers(1);
+    renderApp("/help");
+    await within(await history()).findByRole("link", {
+      name: "Mentions, 1 new",
+    });
+    postAnother(2);
+
+    // When another page opens
+    await userEvent.click(
+      within(await findSidebar()).getByRole("link", { name: "Overview" }),
+    );
+
+    // Then the count follows
+    expect(
+      await within(await history()).findByRole("link", {
+        name: "Mentions, 2 new",
+      }),
     ).toBeDefined();
   });
 });
