@@ -13,11 +13,17 @@ import {
   Button,
   FileButton,
   Group,
+  Loader,
   Menu,
   Stack,
   Text,
   Tooltip,
 } from "@mantine/core";
+import {
+  MutationObserver,
+  useMutationState,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   useCallback,
   useEffect,
@@ -36,6 +42,7 @@ import { notifyFailure } from "./notices.tsx";
 import { PanelMoreMenu } from "./panel-menu.tsx";
 import { useRemovalQuestion } from "./removal-question.tsx";
 import { actionsFor } from "./row-controls.tsx";
+import { usePageSaves } from "./saves-settled.ts";
 import { panelFrame } from "./side-panel.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import type { CellValue } from "./table-view.ts";
@@ -59,19 +66,42 @@ export const placeOf = (
   file: FileRef,
 ): FilePlace => ({ kind, recordId, columnId: columnKey, fileId: file.id });
 
-// Saves a file through the browser's download, or says why it couldn't be read.
-export async function downloadFile(
-  holder: FilesHolder,
-  columnKey: string,
-  file: FileRef,
-): Promise<void> {
-  try {
-    saveBlob(file.name, await getFile(placeOf(holder, columnKey, file)));
-  } catch (error) {
-    notifyFailure(
-      describeProblem(error, `${file.name} couldn't be opened. Try again.`),
-    );
-  }
+// Downloads are kept with the page's data, so the field and the preview share them: a file whose
+// download waits shows busy in both, and asking again in either adds no second download.
+const fileDownloads = ["file-download"] as const;
+const downloadOf = (file: FileRef) => [...fileDownloads, file.id];
+
+// Saves a file through the browser's download, or says why it couldn't be read. It is read once the
+// page's changes have saved, so a record Undo has just shown again is back on the server first.
+export function useFileDownload() {
+  const client = useQueryClient();
+  const { settled } = usePageSaves();
+  const busy = useMutationState({
+    filters: { mutationKey: fileDownloads, status: "pending" },
+    select: ({ options }) => options.mutationKey?.at(-1),
+  });
+  const download = async (
+    holder: FilesHolder,
+    columnKey: string,
+    file: FileRef,
+  ): Promise<void> => {
+    if (client.isMutating({ mutationKey: downloadOf(file) }) > 0) return;
+    await new MutationObserver(client, {
+      mutationKey: downloadOf(file),
+      mutationFn: async () => {
+        await settled();
+        saveBlob(file.name, await getFile(placeOf(holder, columnKey, file)));
+      },
+      onError: (error) => {
+        notifyFailure(
+          describeProblem(error, `${file.name} couldn't be opened. Try again.`),
+        );
+      },
+    })
+      .mutate()
+      .catch(() => undefined);
+  };
+  return { download, busy: (file: FileRef) => busy.includes(file.id) };
 }
 
 // A file's name's own ID, but the first's with no Add files, which focus goes to for the field.
@@ -105,11 +135,14 @@ function FileName({
   id,
   name,
   onOpen,
+  busy,
   keptInView,
 }: {
   id: string;
   name: string;
   onOpen: (() => void) | undefined;
+  // Whether its download waits to start.
+  busy: boolean;
   keptInView: boolean;
 }) {
   const { words, shown, target } = useCutTip();
@@ -146,7 +179,13 @@ function FileName({
       {onOpen === undefined ? (
         <Text {...shared}>{name}</Text>
       ) : (
-        <Anchor component="button" type="button" {...shared} onClick={onOpen}>
+        <Anchor
+          component="button"
+          type="button"
+          {...shared}
+          aria-busy={busy || undefined}
+          onClick={onOpen}
+        >
           {name}
         </Anchor>
       )}
@@ -203,7 +242,9 @@ export function FilesField({
   const closeGone = useEffectEvent(() => {
     previews?.gone?.();
   });
-  const gone = previews?.gone !== undefined;
+  // Only once the page's changes have saved, as an Undo shown at once may yet be refused.
+  const { saving } = usePageSaves();
+  const gone = previews?.gone !== undefined && !saving;
   useEffect(() => {
     if (gone) closeGone();
   }, [gone]);
@@ -219,8 +260,9 @@ export function FilesField({
     else save(filesValue([...added.added, ...latest.current]), "added");
   };
 
+  const downloads = useFileDownload();
   const download = (saved: FilesHolder, file: FileRef) => {
-    void downloadFile(saved, column.key, file);
+    void downloads.download(saved, column.key, file);
   };
   const opener = (saved: FilesHolder, file: FileRef) =>
     previews !== undefined && imageTypes.has(file.type)
@@ -277,8 +319,12 @@ export function FilesField({
             id={fileNameId(id, files, file, onFiles !== undefined)}
             name={file.name}
             onOpen={holder === undefined ? undefined : opener(holder, file)}
+            busy={downloads.busy(file)}
             keptInView={previews?.shown === file.id}
           />
+          {downloads.busy(file) && (
+            <Loader size="xs" role="status" aria-label="Downloading" />
+          )}
           {/* A New form, the only place a file isn't saved yet, always lets it be removed. */}
           <PanelMoreMenu label={actionsFor(file.name)} id={menuId(id, file)}>
             {holder !== undefined && (

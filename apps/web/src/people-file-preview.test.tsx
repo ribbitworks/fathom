@@ -144,6 +144,54 @@ describe("an image's preview", () => {
     });
   });
 
+  it("shares a download under way with the image's ⋯, starting no second one", async () => {
+    // Given the image downloading from Download at its preview's foot, not yet answered
+    let answer: () => void = () => undefined;
+    const names = downloads();
+    const { fetch } = await openAt("/people?open=p1", {
+      "GET /api/session": columnEditor,
+      "GET /api/people": peopleHolding(
+        [personWith("p1", "Avery Fictional", "files", { f1: [photo] })],
+        [documents],
+      ),
+      "GET /api/lists": () => Response.json({ lists: [positions] }),
+      [`GET ${photoAddress}`]: () =>
+        new Promise<Response>((resolve) => {
+          answer = () => {
+            resolve(new Response("png"));
+          };
+        }),
+    });
+    await userEvent.click(
+      await within(await details()).findByRole("button", { name: photo.name }),
+    );
+    const panel = await preview();
+    const download = within(panel).getByRole("button", { name: "Download" });
+    await userEvent.click(download);
+
+    // When Download is chosen from the image's ⋯ in the details meanwhile
+    await userEvent.click(
+      within(await details()).getByRole("button", {
+        name: `Actions for ${photo.name}`,
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Download" }),
+    );
+
+    // Then the details show the image busy too, and it is read and saved once
+    expect(
+      within(await details()).getByRole("status", { name: "Downloading" }),
+    ).toBeDefined();
+    answer();
+    await waitFor(() => {
+      expect(names).toEqual([photo.name]);
+    });
+    expect(
+      fetch.mock.calls.filter(([url]) => url === photoAddress),
+    ).toHaveLength(1);
+  });
+
   it("fits the whole picture by its shape once it loads", async () => {
     const { panel } = await openPreview();
     const image = within(panel).getByRole("img", { name: photo.name });
@@ -295,6 +343,68 @@ describe("an image's preview", () => {
     });
     await waitFor(() => {
       expect(fileIn(history)).toBeNull();
+    });
+  });
+
+  it("reads the image only once an Undo shown at once is saved", async () => {
+    // Given an image added, then Undo pressed, which the server has yet to answer
+    const dock = {
+      id: "3d0c5a7e-1b2f-4c6d-8e9a-0f1b2c3d4e5f",
+      name: "dock.png",
+      type: "png",
+      size: 4,
+    };
+    let held: object[] = [photo];
+    let answerUndo: () => void = () => undefined;
+    await openAt("/people?open=p1", {
+      "GET /api/session": columnEditor,
+      "GET /api/people": () =>
+        peopleHolding(
+          [personWith("p1", "Avery Fictional", "files", { f1: held })],
+          [documents],
+        )(),
+      "GET /api/lists": () => Response.json({ lists: [positions] }),
+      "POST /api/files/f1": () => Response.json(dock, { status: 201 }),
+      "PATCH /api/people/p1": () => {
+        held = [dock, photo];
+        return Response.json({ changeSetId: s1 });
+      },
+      [`POST /api/undo/${s1}`]: () =>
+        new Promise<Response>((resolve) => {
+          answerUndo = () => {
+            held = [photo];
+            resolve(savedAs(u1)());
+          };
+        }),
+      [`GET ${photoAddress}`]: () => new Response("png"),
+    });
+    await userEvent.upload(
+      await within(await details()).findByLabelText("Add files to Documents"),
+      new File(["png"], dock.name, { type: "image/png" }),
+    );
+    await within(await details()).findByRole("button", { name: dock.name });
+    await userEvent.keyboard("{Control>}z{/Control}");
+    await waitFor(() => {
+      expect(
+        within(
+          screen.getByRole("region", { name: "Avery Fictional" }),
+        ).queryByRole("button", { name: dock.name }),
+      ).toBeNull();
+    });
+
+    // When another image's preview is opened meanwhile
+    await userEvent.click(
+      within(await details()).getByRole("button", { name: photo.name }),
+    );
+    const image = within(await preview()).getByRole("img", {
+      name: photo.name,
+    });
+
+    // Then it is read from its address only once the Undo is saved
+    expect(image.hasAttribute("src")).toBe(false);
+    answerUndo();
+    await waitFor(() => {
+      expect(image.getAttribute("src")).toBe(photoAddress);
     });
   });
 

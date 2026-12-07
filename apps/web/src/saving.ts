@@ -27,6 +27,7 @@ import {
   notifySuccess,
   notifyUndoable,
 } from "./notices.tsx";
+import { changesOf } from "./saves-settled.ts";
 import { unpublishedQuery } from "./unpublished.tsx";
 import { savedSchema, type RowsTouched } from "@fathom/shared";
 
@@ -192,7 +193,7 @@ export function useSaving<Data, Row = never>({
   blocked: boolean;
 }) {
   const queryClient = useQueryClient();
-  const changeKey = [...queryKey, "change"];
+  const changeKey = changesOf(queryKey);
   // The latest change's undo, with the change's count, which is undone only while no change has
   // been made since, here or elsewhere on the page.
   const [undo, setUndo] = useState<{ run: () => void; change: number }>();

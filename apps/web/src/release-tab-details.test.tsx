@@ -285,7 +285,6 @@ describe("a release's note", () => {
               previewing: undefined,
               discard: vi.fn(),
               asking: undefined,
-              saving: false,
             }}
             under={[]}
             onChange={vi.fn()}

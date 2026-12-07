@@ -51,6 +51,7 @@ import { linkedRecords, useShowPerson } from "./record-links.ts";
 import { useRemovalQuestion } from "./removal-question.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import { useSaving } from "./saving.ts";
+import { changesOf, PageChanges } from "./saves-settled.ts";
 import { useNarrow } from "./side-panel.tsx";
 import { PrivateRing } from "./status-mark.tsx";
 import { useSteady } from "./steady.ts";
@@ -268,68 +269,70 @@ export function PrivatePageScreen({
       notes,
     });
   return (
-    <Stack gap="md" className={tablePageClasses.tablePage}>
-      <PageHeader
-        title={name}
-        mark={<PrivateRing spoken />}
-        beside={
-          onMode && (
-            <TableModeSwitch
-              offered={tableTimeline.offered}
-              mode={mode}
-              onMode={onMode}
-            />
-          )
-        }
-        action={
-          <>
-            <Button
-              id={newPageColumnId}
-              {...fullOfColumns.control}
-              onClick={() => {
-                columnDialog.open({ kind: "new" });
-              }}
-            >
-              New column
-            </Button>
-            <PageMenu page={{ id: pageId, name, key }} />
-          </>
-        }
-      />
-      {fullOfColumns.line}
-      <TableTips>
-        <RecordGrid
-          records={rows}
-          table={table}
-          fields={fields}
-          order={order}
-          lists={shownLists}
-          canEdit
-          canEditColumns
-          actions={actions}
-          panels={[panel, note].filter((one) => one !== undefined)}
-          selected={open}
-          closeSelected={closeRow}
-          view={view}
-          onView={onView}
-          saved={views.saved}
-          withDrafts={false}
-          timeline={onMode && tableTimeline.timeline}
+    <PageChanges value={changesOf(query.queryKey)}>
+      <Stack gap="md" className={tablePageClasses.tablePage}>
+        <PageHeader
+          title={name}
+          mark={<PrivateRing spoken />}
+          beside={
+            onMode && (
+              <TableModeSwitch
+                offered={tableTimeline.offered}
+                mode={mode}
+                onMode={onMode}
+              />
+            )
+          }
+          action={
+            <>
+              <Button
+                id={newPageColumnId}
+                {...fullOfColumns.control}
+                onClick={() => {
+                  columnDialog.open({ kind: "new" });
+                }}
+              >
+                New column
+              </Button>
+              <PageMenu page={{ id: pageId, name, key }} />
+            </>
+          }
         />
-      </TableTips>
-      <ColumnModal<PrivatePage>
-        state={columnDialog}
-        place={place}
-        fields={fields}
-        lists={shownLists}
-        saving={changes}
-        permissions={permissions}
-        withColumns={withPageColumns}
-        newColumnButton={newPageColumnId}
-      />
-      {removal.dialog}
-      {question.dialog}
-      {views.dialogs}
-    </Stack>
+        {fullOfColumns.line}
+        <TableTips>
+          <RecordGrid
+            records={rows}
+            table={table}
+            fields={fields}
+            order={order}
+            lists={shownLists}
+            canEdit
+            canEditColumns
+            actions={actions}
+            panels={[panel, note].filter((one) => one !== undefined)}
+            selected={open}
+            closeSelected={closeRow}
+            view={view}
+            onView={onView}
+            saved={views.saved}
+            withDrafts={false}
+            timeline={onMode && tableTimeline.timeline}
+          />
+        </TableTips>
+        <ColumnModal<PrivatePage>
+          state={columnDialog}
+          place={place}
+          fields={fields}
+          lists={shownLists}
+          saving={changes}
+          permissions={permissions}
+          withColumns={withPageColumns}
+          newColumnButton={newPageColumnId}
+        />
+        {removal.dialog}
+        {question.dialog}
+        {views.dialogs}
+      </Stack>
+    </PageChanges>
   );
 }

@@ -7,6 +7,7 @@
 import { fileLimits } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
 import { Notifications } from "@mantine/notifications";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -60,17 +61,19 @@ function renderField({
   const onFiles = vi.fn();
   const onRefused = vi.fn();
   render(
-    <MantineProvider theme={testTheme}>
-      <Notifications />
-      <FilesField
-        id="files"
-        column={column}
-        value={value}
-        holder={holder ?? undefined}
-        onFiles={editable ? onFiles : undefined}
-        onRefused={onRefused}
-      />
-    </MantineProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MantineProvider theme={testTheme}>
+        <Notifications />
+        <FilesField
+          id="files"
+          column={column}
+          value={value}
+          holder={holder ?? undefined}
+          onFiles={editable ? onFiles : undefined}
+          onRefused={onRefused}
+        />
+      </MantineProvider>
+    </QueryClientProvider>,
   );
   return { onFiles, onRefused };
 }
@@ -126,6 +129,37 @@ describe("a record's files", () => {
     await vi.waitFor(() => {
       expect(names).toHaveLength(2);
     });
+  });
+
+  it("mark a file busy while it downloads, taking no second download meanwhile", async () => {
+    // Given a file whose download the server has yet to answer
+    let answer: (response: Response) => void = () => undefined;
+    const fetch = vi.fn(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = resolve;
+        }),
+    );
+    vi.stubGlobal("fetch", fetch);
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+      () => undefined,
+    );
+    renderField();
+    const name = screen.getByRole("button", { name: survey.name });
+    await userEvent.click(name);
+
+    // When it is chosen again while it waits
+    await userEvent.click(name);
+
+    // Then it shows it is busy, and is read once, until the download ends
+    expect(name.getAttribute("aria-busy")).toBe("true");
+    expect(screen.getByRole("status", { name: "Downloading" })).toBeDefined();
+    expect(fetch).toHaveBeenCalledOnce();
+    answer(new Response("%PDF"));
+    await vi.waitFor(() => {
+      expect(name.hasAttribute("aria-busy")).toBe(false);
+    });
+    expect(screen.queryByRole("status", { name: "Downloading" })).toBeNull();
   });
 
   it("say so in a notification when a file can't be read", async () => {
@@ -348,16 +382,18 @@ describe("files added to a record's", () => {
     );
     const onFiles = vi.fn();
     const field = (value: CellValue) => (
-      <MantineProvider theme={testTheme}>
-        <FilesField
-          id="files"
-          column={column}
-          value={value}
-          holder={saved}
-          onFiles={onFiles}
-          onRefused={vi.fn()}
-        />
-      </MantineProvider>
+      <QueryClientProvider client={new QueryClient()}>
+        <MantineProvider theme={testTheme}>
+          <FilesField
+            id="files"
+            column={column}
+            value={value}
+            holder={saved}
+            onFiles={onFiles}
+            onRefused={vi.fn()}
+          />
+        </MantineProvider>
+      </QueryClientProvider>
     );
     const { rerender } = render(field(filesValue([survey])));
     await userEvent.upload(chooser(), [fileNamed("plan.pdf")]);
@@ -458,17 +494,19 @@ describe("the name of a file shown in a preview", () => {
       },
     );
     render(
-      <MantineProvider theme={testTheme}>
-        <FilesField
-          id="files"
-          column={column}
-          value={filesValue([uploaded])}
-          holder={saved}
-          onFiles={undefined}
-          onRefused={vi.fn()}
-          previews={{ open: vi.fn(), shown: uploaded.id }}
-        />
-      </MantineProvider>,
+      <QueryClientProvider client={new QueryClient()}>
+        <MantineProvider theme={testTheme}>
+          <FilesField
+            id="files"
+            column={column}
+            value={filesValue([uploaded])}
+            holder={saved}
+            onFiles={undefined}
+            onRefused={vi.fn()}
+            previews={{ open: vi.fn(), shown: uploaded.id }}
+          />
+        </MantineProvider>
+      </QueryClientProvider>,
     );
     expect(screen.getByRole("button", { name: uploaded.name })).toBeDefined();
     expect(observed).toEqual([]);
