@@ -38,9 +38,8 @@ async function mentionable(
 ): Promise<Mentionable> {
   await requireDiscussion(database, actor, subject);
   return {
-    accounts: (await readersOf(database, subject)).accounts.flatMap(
-      ({ id, name, role }) =>
-        id === actor.user.id ? [] : [{ id, name, role }],
+    accounts: (await readersOf(database, subject)).accounts.filter(
+      ({ id }) => id !== actor.user.id,
     ),
   };
 }

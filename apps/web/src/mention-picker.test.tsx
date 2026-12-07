@@ -17,7 +17,6 @@ import {
   useNoteWriter,
   type WritingSetup,
 } from "./note-writer.tsx";
-import { mentionableQuery } from "./discussions.ts";
 import pickerClasses from "./mention-picker.module.css";
 import { testTheme } from "./test-support.tsx";
 
@@ -41,7 +40,8 @@ const readers = [
 ];
 
 // The server: offering every reader, once the test lets it answer, and naming the accounts mentioned.
-function server({ failing = false } = {}) {
+function server({ failing: failingAtFirst = false } = {}) {
+  let failing = failingAtFirst;
   const held: (() => void)[] = [];
   let holding = false;
   const fetch = vi.fn(async (url: string, init?: RequestInit) => {
@@ -69,6 +69,9 @@ function server({ failing = false } = {}) {
     hold: () => {
       holding = true;
     },
+    recover: () => {
+      failing = false;
+    },
     answer: () => {
       holding = false;
       held.splice(0).forEach((resolve) => {
@@ -86,11 +89,7 @@ function writing(note = "", given?: WritingSetup) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
-  const setup =
-    given ??
-    messageWriting(subject, async () =>
-      client.query({ ...mentionableQuery(subject), staleTime: "static" }),
-    );
+  const setup = given ?? messageWriting(subject, client);
   render(
     <QueryClientProvider client={client}>
       <MantineProvider theme={testTheme}>
@@ -204,9 +203,7 @@ describe("mentioning in a message", () => {
     writing();
     await userEvent.keyboard("@lea{Enter}d");
     answer();
-    await new Promise((resolve) => {
-      setTimeout(resolve, 100);
-    });
+    await screen.findByRole("option", { name: /Fictional Feature Lead/u });
     expect(await written()).toBe("@lead");
   });
 
@@ -217,9 +214,6 @@ describe("mentioning in a message", () => {
     await userEvent.keyboard("@lea{Enter}x hi @");
     answer();
     await screen.findByRole("option", { name: /Fictional Feature Lead/u });
-    await new Promise((resolve) => {
-      setTimeout(resolve, 100);
-    });
     expect(await written()).toBe("@leax hi @");
   });
 
@@ -309,9 +303,6 @@ describe("mentioning in a message", () => {
     const { fetch } = server();
     writing();
     await userEvent.keyboard("mail@");
-    await new Promise((resolve) => {
-      setTimeout(resolve, 200);
-    });
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(fetch).not.toHaveBeenCalled();
   });
@@ -335,6 +326,18 @@ describe("mentioning in a message", () => {
     expect(
       await screen.findByText("Accounts couldn't be listed."),
     ).toBeDefined();
+  });
+
+  it("reads the readers again as more is typed after they couldn't be listed", async () => {
+    const { recover } = server({ failing: true });
+    writing();
+    await userEvent.keyboard("@");
+    await screen.findByText("Accounts couldn't be listed.");
+    recover();
+    await userEvent.keyboard("lea");
+    expect((await screen.findByRole("option")).textContent).toBe(
+      "Fictional Feature LeadPlanner",
+    );
   });
 
   it("keeps a message's mentions through the editor and the Markdown, shown by current name", async () => {

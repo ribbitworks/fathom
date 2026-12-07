@@ -12,13 +12,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import {
-  startTransition,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { describeProblem } from "./api.ts";
 import { formatMoment } from "./day-formats.ts";
 import { messageQuestion, useDiscardQuestion } from "./discard-question.tsx";
@@ -133,9 +127,7 @@ function MessageWriter({
   const { writer, focusId, current, changed } = useNoteWriter({
     id: writerId,
     note: "",
-    setup: messageWriting(subject, async () =>
-      queryClient.query({ ...mentionableQuery(subject), staleTime: "static" }),
-    ),
+    setup: messageWriting(subject, queryClient),
     onSubmit: send,
     onEmptyEscape: onCancel,
     refused: problem !== undefined,
@@ -221,8 +213,7 @@ export function DiscussionPanel({
   onClose: () => void;
 }) {
   const discussion = useInfiniteQuery(discussionQuery(subject));
-  // Read once the messages have come, so as not to hold them up, and again as the panel reopens, so
-  // @ lists them at once.
+  // Once the messages have come, so as not to hold them up.
   useQuery({ ...mentionableQuery(subject), enabled: discussion.isSuccess });
   const messages = messagesOf(discussion.data);
   const newestId = messages.at(-1)?.id;
@@ -239,14 +230,10 @@ export function DiscussionPanel({
   }, [newestId, writing]);
   const posting = useIsMutating({ mutationKey: postingKey }) > 0;
   const { share, keep } = useKeptShare(messagesShare.key, messagesShare.start);
-  // Drawn after what was typed, so the page drawn again as a message starts never holds up the first
-  // key, such as an @ and its list.
   const noteChanged = useCallback(
     (now: boolean) => {
-      startTransition(() => {
-        setChanged(now);
-        onChanged(now);
-      });
+      setChanged(now);
+      onChanged(now);
     },
     [onChanged],
   );

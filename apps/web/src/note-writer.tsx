@@ -21,6 +21,7 @@ import {
   Textarea,
 } from "@mantine/core";
 import { RichTextEditor } from "@mantine/tiptap";
+import type { QueryClient } from "@tanstack/react-query";
 import { type Editor, useEditor, useEditorState } from "@tiptap/react";
 import {
   type KeyboardEvent,
@@ -35,7 +36,7 @@ import { Swatch } from "./colour-swatch.tsx";
 import { colourWords } from "./colours.ts";
 import { composingWord } from "./composing.ts";
 import { type Account, mentionExtension } from "./mention-picker.tsx";
-import type { Subject } from "./discussions.ts";
+import { mentionableQuery, type Subject } from "./discussions.ts";
 import { NoteView } from "./note-view.tsx";
 import { docToNote, noteToDoc } from "./note-markdown.ts";
 import classes from "./note-editor.module.css";
@@ -231,11 +232,12 @@ export const noteWriting: WritingSetup = {
 
 export const messageWriting = (
   discussion: Subject,
-  mentionable: () => Promise<readonly Account[]>,
+  queryClient: QueryClient,
 ): WritingSetup => ({
   name: "Message",
   discussion,
-  mentionable,
+  mentionable: async () =>
+    queryClient.query({ ...mentionableQuery(discussion), staleTime: "static" }),
   headingsAndColour: false,
   reads: false,
   fills: true,

@@ -42,6 +42,9 @@ const freshFor = 10_000;
 export const mentionableQuery = (subject: Subject) =>
   queryOptions({
     queryKey: ["mentionable", subject.kind, subject.id],
+    // Read again as a discussion opens, and not each time the window comes back to the front.
+    staleTime: freshFor,
+    refetchOnMount: "always",
     queryFn: async ({ signal }) =>
       (
         await getJson(

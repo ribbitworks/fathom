@@ -209,7 +209,7 @@ const addressBefore = /[\w.%+-]$/u;
 // The editor's mentions of accounts in the discussion about the subject, each shown by the account's
 // current name, never the words it was written with. A full-width ＠, which some input methods type,
 // mentions too. The accounts are those kept for the discussion, narrowed by name as each letter is
-// typed, with nothing asked of the server.
+// typed, and read only while none are kept, such as after a failed read.
 export function mentionExtension(
   subject: Subject,
   kept: () => Promise<readonly Account[]>,

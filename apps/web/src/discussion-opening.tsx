@@ -9,7 +9,7 @@ import {
   readsDiscussionsOf,
 } from "@fathom/shared";
 import { useIsMutating } from "@tanstack/react-query";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { messageQuestion } from "./discard-question.tsx";
 import {
   DiscussionPanel,
@@ -40,24 +40,25 @@ export function useDiscussionOpening(
   const { address, leave } = useKeptAddress(OpenDiscussionContext);
   // Whether a message is being written, with words in it, in the discussion last shown, which then
   // stays open whatever the address does, so Back loses no words, and showing another record asks
-  // first.
-  const [changing, setChanging] = useState(false);
+  // first. Kept apart from what is drawn, so starting a message never draws the page again.
+  const changing = useRef(false);
   const [lastShown, setLastShown] = useState<Subject>();
-  const writing = changing ? lastShown : undefined;
+  const writing = () => (changing.current ? lastShown : undefined);
   const posting = useIsMutating({ mutationKey: postingKey }) > 0;
   const narrow = useNarrow();
   const lastValue =
     lastShown === undefined ? undefined : openDiscussionValue(lastShown);
 
   const forget = () => {
-    setChanging(false);
+    changing.current = false;
     leave(address.note);
   };
 
   // Opens a record's discussion, unless a message being written in another is open, which keeps
   // focus instead.
   const start = (subject: Subject) => {
-    if (writing !== undefined && writing.id !== subject.id) {
+    const written = writing();
+    if (written !== undefined && written.id !== subject.id) {
       focusSoon(discussionTitleId);
       return;
     }
@@ -71,7 +72,8 @@ export function useDiscussionOpening(
   // shown, as while the page reads its records, unless it was shown already; any other is taken
   // out.
   const showing = (shown: string | undefined): Subject | undefined => {
-    if (writing !== undefined) return writing;
+    const written = writing();
+    if (written !== undefined) return written;
     const kept = keptDiscussion(address.note);
     if (
       kept !== undefined &&
@@ -110,9 +112,11 @@ export function useDiscussionOpening(
           subject={shownNow}
           dataClass={discussionClass(access.dataClasses, shownNow.kind)}
           narrow={narrow}
-          onChanged={setChanging}
+          onChanged={(now) => {
+            changing.current = now;
+          }}
           onClose={() => {
-            setChanging(false);
+            changing.current = false;
             if (address.note === value) address.onNote(undefined, false);
             focusAfterBeside(stillShown, discussionOpenId, detailsTitleId);
           }}
@@ -125,7 +129,9 @@ export function useDiscussionOpening(
   // being written.
   const leaving: LeftForm = {
     saving: posting,
-    question: writing === undefined ? undefined : messageQuestion,
+    get question() {
+      return writing() === undefined ? undefined : messageQuestion;
+    },
     close: forget,
   };
 

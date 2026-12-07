@@ -688,6 +688,17 @@ describe("writing a message", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("asks before the panel's close gives up the first letter typed in the editor", async () => {
+    discussionAnswers();
+    await openSashas();
+    await userEvent.click(button("Add message"));
+    await userEvent.keyboard("F");
+    await userEvent.click(button("Close Discussion"));
+    expect(
+      await screen.findByRole("dialog", { name: "Discard the message?" }),
+    ).toBeDefined();
+  });
+
   it("asks before the panel's close gives up the words", async () => {
     discussionAnswers();
     await openSashas();

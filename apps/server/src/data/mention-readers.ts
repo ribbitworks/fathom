@@ -123,7 +123,6 @@ async function readingRoles(
 export interface MentionableAccount {
   id: string;
   name: string;
-  email: string;
   role: string;
 }
 
@@ -147,7 +146,6 @@ export async function readersOf(
     .select({
       id: users.id,
       name: users.name,
-      email: users.email,
       role: roles.name,
     })
     .from(userRoles)
