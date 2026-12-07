@@ -55,7 +55,9 @@ export function RailTip({
 export const sidebarLinkProps = (nested: boolean) => ({
   className: classes.link,
   activeOptions: currentWhen(nested),
-  activeProps: { className: `${classes.current} ${listClasses.selectedRow}` },
+  activeProps: {
+    className: [classes.current, listClasses.selectedRow].join(" "),
+  },
 });
 
 // When an item's link marks it as the current page, which a folded section keeps shown: any
