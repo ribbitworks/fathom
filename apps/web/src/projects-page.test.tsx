@@ -359,6 +359,36 @@ describe("the side panel", () => {
       expect(history.location.search).toContain(customerId);
     });
   });
+
+  it("shows a milestone's details from its row", async () => {
+    const { history } = await openPage(
+      "/projects?tab=milestones",
+      plan({ projects: [project({ milestones: [milestone()] })] }),
+    );
+    await chooseFrom(await rowMenu("Fictional Kickoff"), "Show details");
+    expect(
+      await screen.findByRole("region", { name: "Fictional Kickoff" }),
+    ).toBeTruthy();
+    expect(history.location.search).toContain(milestoneId);
+  });
+
+  it("shows a milestone's details from its link in its project's details", async () => {
+    const { history } = await openPage(
+      `/projects?open=${projectId}`,
+      plan({ projects: [project({ milestones: [milestone()] })] }),
+    );
+    const milestones = await screen.findByRole("region", {
+      name: "Milestones",
+    });
+    await userEvent.click(
+      within(milestones).getByRole("button", { name: "Fictional Kickoff" }),
+    );
+    expect(
+      await screen.findByRole("region", { name: "Fictional Kickoff" }),
+    ).toBeTruthy();
+    expect(history.location.search).toContain("tab=milestones");
+    expect(history.location.search).toContain(milestoneId);
+  });
 });
 
 describe("the page around its tables", () => {
@@ -385,9 +415,14 @@ describe("the page around its tables", () => {
     });
   });
 
-  it("opens no details on the Milestones tab", async () => {
-    await openPage(`/projects?tab=milestones&open=${milestoneId}`, plan());
-    expect(screen.queryByRole("button", { name: "Close details" })).toBeNull();
+  it("opens a milestone's details on the Milestones tab", async () => {
+    await openPage(
+      `/projects?tab=milestones&open=${milestoneId}`,
+      plan({ projects: [project({ milestones: [milestone()] })] }),
+    );
+    expect(
+      await screen.findByRole("region", { name: "Fictional Kickoff" }),
+    ).toBeTruthy();
   });
 
   it("changes nothing while a record is being added", async () => {

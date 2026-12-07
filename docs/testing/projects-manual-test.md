@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/projects.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-07"
 ---
 
 # Manual Test: Projects, Proposals, Customers and Milestones
@@ -23,6 +23,7 @@ Verifies the Projects page:
 - Adding a customer, a project and a feature from a record's pickers and details.
 - A column added to Proposals, filled in, and approved with the proposal.
 - Columns added to Projects and Milestones, as a project's details and a new milestone show them.
+- A milestone's details, opened from its row, its project's details and the timeline, and changed there.
 
 [Drafts of Projects, Proposals, Customers and Milestones](project-drafts-manual-test.md) verifies adding a customer, a proposal and a project with milestones, and approving, changing and removing them.
 
@@ -587,6 +588,48 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
   - **Expected:**
     - The **New milestone** dialog opens, with the cursor in **Name**.
     - Under **Customer delivery** is a **Columns** heading, with a **Fictional Gate** field under it.
+  - **Notes:**
+
+**Afterwards:** Run Discard the Unpublished Changes.
+
+### PROJ-25: A Milestone's Details
+
+**Account:** Product Manager, `product.manager@fathom.test`, the account PROJ-24 ended with.
+
+**Preconditions:** Signed in with this account. **Projects** page open, **Milestones** tab chosen.
+
+- [ ] `CEF7` Point at 'Factory test' and select the details button at the right of its **Name** cell.
+  - **Expected:**
+    - The side panel opens, headed 'Factory test', with its key under the name.
+    - Under **Details** are **Name**, **Project**, **Due**, **Customer delivery** and **Discussion**.
+    - **Project** reads 'Crane Control', as a link, with no change button beside it.
+  - **Notes:**
+
+- [ ] `139F` Select the change button beside **Name**, type a space and `passed` at the end, and press Enter.
+  - **Expected:**
+    - **Name** shows 'Factory test passed', with a hollow yellow dot before it.
+    - Under it is 'Factory test'.
+    - The milestone's row in the table shows the new name too.
+  - **Notes:**
+
+- [ ] `744A` Select **Crane Control** beside **Project**.
+  - **Expected:** The **Projects** tab opens, with Crane Control's details beside the table.
+  - **Notes:**
+
+- [ ] `257E` Under **Milestones** in Crane Control's details, select 'Factory test passed'.
+  - **Expected:** The **Milestones** tab opens, with the milestone's details beside the table.
+  - **Notes:**
+
+- [ ] `2EB4` Select **⋯** at the end of 'Factory test passed''s row, then **Add to timeline**.
+  - **Expected:** A notification says 'Factory test passed' was added to the timeline.
+  - **Notes:**
+
+- [ ] `01EB` Select **Timeline** above the table.
+  - **Expected:** The timeline shows 'Factory test passed'.
+  - **Notes:**
+
+- [ ] `363D` Select 'Factory test passed' on the timeline.
+  - **Expected:** The milestone's details open beside the timeline.
   - **Notes:**
 
 **Afterwards:** Run Discard the Unpublished Changes.

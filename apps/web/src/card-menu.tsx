@@ -26,9 +26,6 @@ export interface CardMenuHandlers {
   onContextMenu: (event: MouseEvent<HTMLElement>) => void;
   // Opens the menu from the card's keys, telling whether it did, so the card's own keys can go on.
   onMenuKey: (event: KeyboardEvent<HTMLElement>) => boolean;
-  // Opens the menu from a click on the card: beside the pointer, or under the card for a click made
-  // with Enter or Space, which has no pointer.
-  onOpenMenu: (event: MouseEvent<HTMLElement>) => void;
 }
 
 export function CardMenu({
@@ -64,13 +61,6 @@ export function CardMenu({
           event.preventDefault();
           openAt(pointBelow(event.currentTarget));
           return true;
-        },
-        onOpenMenu: (event) => {
-          openAt(
-            event.detail === 0
-              ? pointBelow(event.currentTarget)
-              : clickedPoint(event),
-          );
         },
       })}
       {withMore && (

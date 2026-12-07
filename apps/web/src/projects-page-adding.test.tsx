@@ -147,13 +147,13 @@ describe("adding a record in the side panel", () => {
     });
   });
 
-  it("adds a milestone to the project the table is filtered to, then closes", async () => {
+  it("adds a milestone to the project the table is filtered to, then shows its details", async () => {
     const after = plan({
       projects: [
         project({ milestones: [milestone({ id: newId, name: "Handover" })] }),
       ],
     });
-    const { fetch, held } = await openPage("/projects", plan(), {
+    const { fetch, held, history } = await openPage("/projects", plan(), {
       "POST /api/milestones": addingAnswer(() => after),
     });
     const menu = await rowMenu("Fictional Project");
@@ -188,6 +188,10 @@ describe("adding a record in the side panel", () => {
         ],
       },
     ]);
+    expect(
+      await screen.findByRole("region", { name: "Handover" }),
+    ).toBeTruthy();
+    expect(history.location.search).toContain(newId);
   });
 
   it("keeps what was entered when the server refuses it", async () => {

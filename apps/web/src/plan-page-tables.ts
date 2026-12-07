@@ -89,13 +89,10 @@ export const makingProposals = (
 export const makingMilestones = (
   choices: Choices,
   filteredTo: string | undefined,
-  handlers: {
-    onProject: Opens<Milestone>;
-    onFiles: NonNullable<ReturnType<typeof milestoneTable>["showFiles"]>;
-  },
+  handlers: { onOpen: Opens<Milestone>; onProject: Opens<Milestone> },
 ) => ({
-  make: ({ onProject, onFiles }: typeof handlers) =>
-    milestoneTable(choices, filteredTo, onFiles, onProject),
+  make: (latest: typeof handlers) =>
+    milestoneTable(choices, filteredTo, latest),
   handlers,
   from: [choices, filteredTo],
 });

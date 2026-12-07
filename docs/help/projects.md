@@ -47,7 +47,7 @@ Fathom adds the customer and links it to the record, each as a draft of its own.
 
 You can also right-click the row and select **Show details**. The details open beside the table.
 
-Each customer, proposal and feature named there is a link to its own details. Milestones have no details of their own.
+Each customer, proposal, feature and milestone named there is a link to its own details.
 
 A customer's details show its **Name**, **Description**, **Notes** and **Discussion** under **Details**. See [Discussions](discussions.md). Select **Show more** under a long note to read all of it in a panel of its own. Under **Commitments** are the **Projects** and **Proposals** that name the customer, and its **Features**, each a link to its own details.
 
@@ -151,7 +151,7 @@ You're done when the milestone shows in the project's details.
 
 To change a milestone there, select **Edit…** in its **⋯** menu. To remove it, select **Remove milestone** in the same menu.
 
-A milestone's files are in **Edit…** too: select a file's name, an image's or a PDF's included, to download it. Images and PDFs don't open in a panel here. A file is added or removed in **New milestone** or **Edit…**, as [People](people.md#add-files) sets out, and saved with **Save**. On the **Milestones** tab, pressing Enter on a milestone's cell in a **Files** column, or selecting its pencil, opens **Edit milestone** at its files, and a screenshot pasted into the cell is saved at once.
+A milestone's files are in its details, as any record's are; see [People](people.md#add-files). They're in **New milestone** and **Edit…** too, saved with **Save**, where selecting a file's name, an image's or a PDF's included, downloads it. On the **Milestones** tab, pressing Enter on a milestone's cell in a **Files** column, or selecting its pencil, opens its details at its files, and a screenshot pasted into the cell is saved at once.
 
 You can also type a new milestone in the empty row at the end of the **Milestones** tab. If its project isn't there yet, type the project's name in the row's **Project** list and select **New project** with the name. Add the project in the form that opens, and the row's **Project** then names it.
 
@@ -161,6 +161,7 @@ You can also type a new milestone in the empty row at the end of the **Milestone
 - To see the features a project or proposal names, select **Show on Features** in its **⋯** menu. **Features** opens, showing only those features.
 - To see every feature a customer gets or asks for, select **Show all features** in the customer's **⋯** menu. **Features** opens with a filter named for the customer, such as **For Bluefin Harbour Authority**. See [Features](features.md#see-a-customers-features) for more.
 - To see a project's activities, select **Show on Activities** in the project's **⋯** menu, or select **Activities**, the row's name, in its details. **Activities** opens, showing only that project's.
+- To open one of a project's milestones, select its name under **Milestones** in the project's details. Its details open on **Milestones**.
 - To open one of a project's activities, select its name under **Activities** in the project's details. Its details open on **Activities**. An activity a draft adds or takes away is marked with the draft's dot, as a milestone is.
 - To add an activity to a project, select **Add activity** in the project's details. **New activity** opens under the details, with the project chosen. Once you select **Add**, the details list it.
 - To go from a milestone to its project, select **Show project** in the milestone's **⋯** menu. The project's details open.

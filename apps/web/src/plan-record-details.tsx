@@ -25,6 +25,7 @@ import {
 } from "./project-grids.tsx";
 import { type PlanTab, streamOfReleaseGroup } from "./projects.ts";
 import { Row } from "./record-detail-row.tsx";
+import { RecordLink } from "./record-details.tsx";
 import { linkedRecords } from "./record-links.ts";
 import { type RecordNode, recordNode } from "./record-drafts.ts";
 import { noDrafts } from "./drafts.ts";
@@ -137,6 +138,7 @@ export function ProjectMilestones({
   nodes,
   menu,
   showMilestones,
+  showMilestone,
 }: {
   project: Project;
   show: Show;
@@ -145,6 +147,7 @@ export function ProjectMilestones({
   nodes: readonly RecordNode[];
   menu: MilestoneMenu;
   showMilestones: (project: Project) => void;
+  showMilestone: (milestone: Milestone) => void;
 }) {
   const editable = canEdit && !removedWhenApplied(project);
   const publishDraft = usePublishDraft();
@@ -201,7 +204,12 @@ export function ProjectMilestones({
                         : undefined
                     }
                   >
-                    {milestone.name}
+                    <RecordLink
+                      name={milestone.name}
+                      onShow={() => {
+                        showMilestone(milestone);
+                      }}
+                    />
                   </Text>
                 </DraftedItem>
               </MarkRow>
