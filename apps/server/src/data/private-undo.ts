@@ -109,15 +109,9 @@ export function requirePrivateUndo(actor: Actor, madeBy: string | null): void {
   }
 }
 
-const kindOrder: readonly PrivateRecordKind[] = [
-  "private-page",
-  "private-column",
-  "private-row",
-];
-
 const byKind = (first: Undone, second: Undone) =>
-  kindOrder.indexOf(first.recordType as PrivateRecordKind) -
-  kindOrder.indexOf(second.recordType as PrivateRecordKind);
+  privateRecordKinds.indexOf(first.recordType as PrivateRecordKind) -
+  privateRecordKinds.indexOf(second.recordType as PrivateRecordKind);
 
 const text = (value: unknown) => String(value);
 // A removed page's order of its columns, as its history kept it.

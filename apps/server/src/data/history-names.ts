@@ -51,15 +51,24 @@ import { latestFirst, madeInOrder } from "./history-order.ts";
 // A database or transaction, read for naming what the history refers to.
 export type HistoryReader = Pick<Database, "select" | "selectDistinctOn">;
 
-// The kinds of record that belong to another, which the history names them by, as a choice is by
-// its list, and a private page's columns and rows by their page.
-export const belonging = new Map<string, string>([
+// The kinds of record that belong to a list or another record, which the history names them by, as
+// a choice is by its list.
+const listBelonging = new Map<string, string>([
   ["list-item", "listId"],
-  ["private-column", "pageId"],
-  ["private-row", "pageId"],
   ...recordKinds.flatMap((kind): [string, string][] =>
     kind.belongsTo === undefined ? [] : [[kind.type, kind.belongsTo]],
   ),
+]);
+
+const listFields = new Set(listBelonging.values());
+
+// A private page's columns, which belong to a list as other columns do, are named by their page.
+const pageField = "pageId";
+
+export const belonging = new Map<string, string>([
+  ...listBelonging,
+  ["private-column", pageField],
+  ["private-row", pageField],
 ]);
 
 // The fields that name a record.
@@ -166,6 +175,8 @@ export interface Facts {
   names: Map<string, string>;
   // The list each choice and column belongs to, latest first.
   lists: Map<string, string>;
+  // The private page each of its columns and rows is on.
+  pages: Map<string, string>;
   // The latest visibility recorded for each list, for lists deleted since.
   visibilities: Map<string, unknown>;
   // The table each Record column links to, as recorded when it was added.
@@ -181,6 +192,7 @@ export async function readFacts(
   facts: Facts = {
     names: new Map(),
     lists: new Map(),
+    pages: new Map(),
     visibilities: new Map(),
     linkedTables: new Map(),
   },
@@ -189,7 +201,6 @@ export async function readFacts(
     const rows = await database
       .selectDistinctOn([changes.recordId, changes.field], {
         recordId: changes.recordId,
-        recordType: changes.recordType,
         field: changes.field,
         value: changes.newValue,
       })
@@ -213,18 +224,13 @@ export async function readFacts(
         ),
       )
       .orderBy(changes.recordId, changes.field, ...latestFirst);
-    // Names, labels, and lists are always recorded as text. A field that names what another kind
-    // belongs to, such as a private column's list, is only a value of this one.
-    for (const { recordId, recordType, field, value } of rows) {
-      if (belonging.get(recordType) === field) {
-        facts.lists.set(recordId, String(value));
-      } else if (field === "visibility") {
-        facts.visibilities.set(recordId, value);
-      } else if (field === "linkedTable") {
-        facts.linkedTables.set(recordId, value);
-      } else if (nameFields.includes(field)) {
-        facts.names.set(recordId, String(value));
-      }
+    // Names, labels, lists, and pages are always recorded as text.
+    for (const { recordId, field, value } of rows) {
+      if (listFields.has(field)) facts.lists.set(recordId, String(value));
+      else if (field === pageField) facts.pages.set(recordId, String(value));
+      else if (field === "visibility") facts.visibilities.set(recordId, value);
+      else if (field === "linkedTable") facts.linkedTables.set(recordId, value);
+      else facts.names.set(recordId, String(value));
     }
     // Choices Fathom made itself, such as the hiring states it starts with, have no history, so
     // are named as they are.

@@ -13,7 +13,7 @@ You're done when you find the entry you want.
 
 ### Read an Entry
 
-An entry has a sentence for each record the save changed, such as **changed the list Sites: Name from Sites to Locations**. Records of one kind added or deleted together share a sentence, such as **added 3 choices to Sites**.
+An entry has a sentence for each record the save changed, such as **changed the list Sites: Name from Sites to Locations**. Records of one kind added or deleted together share a sentence, such as **added 3 choices to Sites**. A list or private page added or deleted with its choices, columns or rows shares one with them, such as **added the private page Reading list, with the column Name and 2 rows**.
 
 A message posted, edited or deleted is named by the record it's on, such as **posted a message on Offline Sync**, with its words, plain and without formatting, under the sentence. An edit shows the new words, and a deletion the words it had. A long message folds after two lines, with **Show more**. You see a message's entries only while you can read its discussion, or, once its record is removed, while you can see that record's changes.
 
