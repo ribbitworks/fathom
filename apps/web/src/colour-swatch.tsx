@@ -16,6 +16,9 @@ const swatchRadius = (size: number) => Math.max(2, Math.round(size / 5));
 // The size of a team's colour, beside its name in panels and on cards.
 export const teamSwatchSize = 11;
 
+// The room a coloured name's square takes, with the gap after it, as one that keeps its place does.
+export const colourPlaceWidth = `calc(${rem(teamSwatchSize)} + var(--fathom-mark-gap))`;
+
 // About how many characters a coloured name's square takes, with the gap after it.
 export const colouredNameChars = 3;
 

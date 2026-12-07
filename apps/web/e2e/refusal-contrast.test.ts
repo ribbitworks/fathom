@@ -183,24 +183,26 @@ test.describe("a table's refusal in a narrow window", () => {
     viewport: { width: 760, height: 900 },
   });
 
-  test("makes its row one line taller, though its first column is narrower", async ({
+  test("wraps its reason within the narrower first column, the row taller by its lines", async ({
     page,
   }) => {
     // Given the Product Manager on Features, in a narrow window
     // When the first row's Needed by is saved as no month
     const { reason } = await neededByRefused(page);
     const rows = page.locator("[role=grid] tbody tr");
-    const [refused, unrefused] = await Promise.all([
+    const [refused, unrefused, words] = await Promise.all([
       rows.nth(0).boundingBox(),
       rows.nth(1).boundingBox(),
+      reason.boundingBox(),
     ]);
 
-    // Then the reason runs on past its cell, rather than wrapping
-    expect(await runsPast(reason)).toBe(true);
-    // And the row is one line taller than a row with no refusal
+    // Then the reason stays within its cell, wrapping onto more than one line
+    expect(await runsPast(reason)).toBe(false);
+    expect(words?.height ?? 0).toBeGreaterThan(await lineHeightOf(reason));
+    // And the row is taller than a row with no refusal by the reason's lines alone
     expect(
       (refused?.height ?? 0) - (unrefused?.height ?? 0),
-    ).toBeLessThanOrEqual((await lineHeightOf(reason)) + 1);
+    ).toBeLessThanOrEqual((words?.height ?? 0) + 1);
     await page.keyboard.press("Escape");
   });
 });

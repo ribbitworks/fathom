@@ -4,8 +4,8 @@
 // headings and the totals.
 
 import { Table, Text, VisuallyHidden } from "@mantine/core";
-import type { FocusEvent } from "react";
-import { ColouredName } from "./colour-swatch.tsx";
+import type { CSSProperties, FocusEvent } from "react";
+import { ColouredName, colourPlaceWidth } from "./colour-swatch.tsx";
 import { focusFoundSoon } from "./focus.ts";
 import { pageHeadingId } from "./page-header.tsx";
 import { timelineNameSelector } from "./timeline-row-name.tsx";
@@ -666,6 +666,13 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                       ? recordTableClasses.recordProblemUnderEditor
                       : "",
                   ].join(" ")}
+                  style={
+                    column.keepsColourPlace === true
+                      ? ({
+                          "--colour-place": colourPlaceWidth,
+                        } as CSSProperties)
+                      : undefined
+                  }
                   role="alert"
                 >
                   {rowProblem}
