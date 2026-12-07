@@ -605,7 +605,7 @@ describe("the details each card opens", () => {
     expect(opened(person("head", null))).toBe("E-head");
   });
 
-  it("opens nothing for someone with no Employee ID, such as a manager who has left, to a reader not shown them", () => {
+  it("opens nothing for a card with no Employee ID, such as a planned hire's", () => {
     expect(opened({ ...person("gone", null), employeeId: null })).toBe(
       undefined,
     );

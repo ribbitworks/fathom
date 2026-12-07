@@ -845,4 +845,23 @@ describe("closing the details of someone the day doesn't list", () => {
       expect(document.activeElement?.id).toBe(pageHeadingId);
     });
   });
+
+  it("puts focus on the table's active cell when today doesn't list the person", async () => {
+    // Given details opened for an ID today's People doesn't list
+    answers();
+    renderApp("/people?open=E9");
+    expect(
+      await screen.findByText("Nobody in People has the ID E9."),
+    ).toBeDefined();
+
+    // When they close
+    await userEvent.click(
+      screen.getByRole("button", { name: "Close details" }),
+    );
+
+    // Then focus is on the table's active cell
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute("role")).toBe("gridcell");
+    });
+  });
 });

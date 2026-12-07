@@ -1,16 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The org chart: today's reporting lines as approved, with each person's draft of their manager,
-// position and team's name beside, and the whole chart as drafts make it. It holds everyone current
-// today, and any manager they still report to whose end date has passed, and, with Show departed
-// on, for readers who see Personal details, everyone else who has left. Each person comes with
-// General details only, and a draft's manager and dates, which are Personal, only to readers who
-// see Personal details, and a drafted position only to readers who see the Positions list.
-// Planned hires join it as placeholders, to every reader, and their drafts only to readers who see
-// the hiring plan.
-// Whether a manager has left follows from their end date, which is Personal, so only readers who
-// see Personal details are told, and see the people above them. Other readers see such a manager
-// only as People names them, by name and team, at the top of their part of the chart.
+// The org chart: reporting lines as approved, holding whom People lists to the reader, with planned
+// hires as placeholders, each person's drafts beside, and the whole chart as drafts make it.
 
 import { z } from "zod";
 import { dayQuerySchema, daySchema, monthSchema } from "./days.ts";
@@ -44,8 +35,7 @@ export const orgChartPersonSchema = z.object({
   id: z.string(),
   keyNumber: keyNumberSchema,
   preferredName: z.string(),
-  // Null for a manager who has left, to readers who do not see Personal details, and for everyone
-  // to readers who do not see people.
+  // Null for a planned hire.
   employeeId: z.string().nullable(),
   position: z.string().nullable(),
   // The name of the team the person leads; null unless they lead one with a name.
