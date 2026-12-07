@@ -28,6 +28,8 @@ import { useLinkForm } from "./link-field.tsx";
 import { Swatch } from "./colour-swatch.tsx";
 import { colourWords } from "./colours.ts";
 import { composingWord } from "./composing.ts";
+import { mentionExtension } from "./mention-picker.tsx";
+import type { Subject } from "./mention-names.ts";
 import { NoteView } from "./note-view.tsx";
 import { docToNote, noteToDoc } from "./note-markdown.ts";
 import classes from "./note-editor.module.css";
@@ -248,11 +250,13 @@ export interface WritingKeys {
 }
 
 // Writes a note or a message, given as Markdown, in the views its setup offers, and gives back what
-// is written, cleaned to what notes allow, with the views to show.
+// is written, cleaned to what notes allow, with the views to show. A message in a discussion offers
+// its readers to mention with @, and keeps its mentions.
 export function useNoteWriter({
   id,
   note,
   setup,
+  mentionsOf,
   onSubmit,
   onEmptyEscape,
   refused = false,
@@ -261,21 +265,30 @@ export function useNoteWriter({
   id: string;
   note: string;
   setup: WritingSetup;
+  mentionsOf?: Subject | undefined;
   // Whether what is written was refused, outlining it in red.
   refused?: boolean;
 } & WritingKeys) {
+  const noun = mentionsOf === undefined ? "note" : "message";
+  const clean = (markdown: string) => cleanNote(markdown, noun);
+  // A writer's discussion stays the same while it is open.
+  const [extensions] = useState(() =>
+    mentionsOf === undefined
+      ? noteExtensions
+      : [...noteExtensions, mentionExtension(mentionsOf)],
+  );
   // A note opens as it reads, with its links to follow, and an empty one ready to write.
   const [view, setView] = useState<View>(
     setup.reads && note !== "" ? "note" : "editor",
   );
   const [markdown, setMarkdown] = useState(note);
   // The note as it was, written as the editor writes it, however the server was given it.
-  const [original] = useState(() => cleanNote(note));
+  const [original] = useState(() => clean(note));
   // Whether the editor holds a note different from the one opened, kept as it is typed, which does
   // not draw the page again.
   const [edited, setEdited] = useState(false);
   const editor = useEditor({
-    extensions: noteExtensions,
+    extensions,
     content: noteToDoc(note),
     immediatelyRender: true,
     editorProps: { attributes: editorAttributes(id, setup.name, refused) },
@@ -287,7 +300,7 @@ export function useNoteWriter({
     });
   }, [editor, id, setup.name, refused]);
   const current = (): string =>
-    cleanNote(view === "editor" ? docToNote(editor.getJSON()) : markdown);
+    clean(view === "editor" ? docToNote(editor.getJSON()) : markdown);
   // The note as it reads and the Markdown view both show the Markdown kept here.
   const switchTo = (next: View) => {
     const kept = current();
@@ -299,14 +312,14 @@ export function useNoteWriter({
   };
   useEffect(() => {
     const update = () => {
-      setEdited(cleanNote(docToNote(editor.getJSON())) !== original);
+      setEdited(cleanNote(docToNote(editor.getJSON()), noun) !== original);
     };
     editor.on("update", update);
     return () => {
       editor.off("update", update);
     };
-  }, [editor, original]);
-  const changed = view === "editor" ? edited : cleanNote(markdown) !== original;
+  }, [editor, original, noun]);
+  const changed = view === "editor" ? edited : clean(markdown) !== original;
   const clear = () => {
     editor.commands.clearContent();
     setMarkdown("");
@@ -354,6 +367,7 @@ export function useNoteWriter({
           ) : (
             <NoteView
               note={markdown}
+              mentionsOf={mentionsOf}
               onToggle={(at) => {
                 setMarkdown(toggleCheckbox(markdown, at));
               }}
@@ -443,6 +457,6 @@ export function useNoteWriter({
     current,
     clear,
     changed,
-    reading: view === "note" && cleanNote(markdown) === original,
+    reading: view === "note" && clean(markdown) === original,
   };
 }

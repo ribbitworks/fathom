@@ -3,7 +3,7 @@
 // Tests for a note's Markdown as the note editor's document and back, which the editor and the
 // Markdown view rely on to edit the same note.
 
-import { cleanNote, colourTag } from "@fathom/shared";
+import { cleanNote, colourTag, mentionMarkdown } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
 import { docToNote, noteToDoc } from "./note-markdown.ts";
 
@@ -207,5 +207,44 @@ describe("a note in the editor", () => {
         },
       ],
     });
+  });
+
+  it("holds a mention as the account it names, by the name it was written with", () => {
+    expect(
+      noteToDoc(
+        `Ask [**@Fictional** ${teal}Lead</span>](mention:lead) [plain](mention:)`,
+      ),
+    ).toEqual(
+      doc({
+        type: "paragraph",
+        content: [
+          text("Ask "),
+          { type: "mention", attrs: { id: "lead", label: "Fictional Lead" } },
+          text(" "),
+          text("plain", [
+            { type: "link", attrs: { href: "mention:" } },
+          ] as never),
+        ],
+      }),
+    );
+  });
+
+  it("writes a mention as a link to the account, without the marks around it", () => {
+    const message = `Ask ${mentionMarkdown("lead", "Fictional Lead")} **now**`;
+    expect(trip(message)).toBe(message);
+    expect(
+      docToNote(
+        doc({
+          type: "paragraph",
+          content: [
+            {
+              type: "mention",
+              attrs: { id: "lead", label: "Fictional Lead" },
+              marks: [{ type: "bold" }],
+            },
+          ],
+        }),
+      ),
+    ).toBe(mentionMarkdown("lead", "Fictional Lead"));
   });
 });

@@ -9,6 +9,8 @@ import {
   colourClosing,
   colourOpened,
   colourTag,
+  mentionAddress,
+  mentionedAccount,
   type NoteColour,
   parseNote,
   writeNote,
@@ -33,6 +35,18 @@ const inOrder = (marks: readonly Mark[]): Mark[] =>
   [...marks].sort(
     (a, b) => markOrder.indexOf(a.type) - markOrder.indexOf(b.type),
   );
+
+// A link's words, without their formatting or colour tags.
+const wordsOf = (nodes: readonly Nodes[]): string =>
+  nodes
+    .map((node) =>
+      node.type === "text" || node.type === "inlineCode"
+        ? node.value
+        : "children" in node
+          ? wordsOf(node.children)
+          : "",
+    )
+    .join("");
 
 // The editor's inline content for a run of a Markdown paragraph's, with the marks around it and
 // the colours opened around it, of which the innermost shows, since text has one colour.
@@ -76,9 +90,18 @@ function inline(
       case "delete":
         within({ type: "strike" }, node.children);
         break;
-      case "link":
-        within({ type: "link", attrs: { href: node.url } }, node.children);
+      case "link": {
+        const id = mentionedAccount(node.url);
+        if (id === undefined) {
+          within({ type: "link", attrs: { href: node.url } }, node.children);
+        } else {
+          content.push({
+            type: "mention",
+            attrs: { id, label: wordsOf(node.children).replace(/^@/u, "") },
+          });
+        }
         break;
+      }
       case "html": {
         // A kept note's tags are the palette's, each opening matched by a closing.
         const colour = colourOpened(node.value);
@@ -230,6 +253,20 @@ function textRuns(text: string, marks: Mark[]): Run[] {
 // heading is one line.
 function runsOf(content: readonly JSONContent[] = [], heading = false): Run[] {
   const runs = content.flatMap((node): Run[] => {
+    // A mention is written as a link alone, since its words are never shown.
+    if (node.type === "mention") {
+      return [
+        {
+          text: `@${String(node.attrs?.label)}`,
+          marks: [
+            {
+              type: "link",
+              attrs: { href: mentionAddress(String(node.attrs?.id)) },
+            },
+          ],
+        },
+      ];
+    }
     if (node.type !== "hardBreak") {
       return textRuns(node.text as string, node.marks ?? []);
     }
