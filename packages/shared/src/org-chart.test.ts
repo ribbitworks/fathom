@@ -28,7 +28,7 @@ describe("the org chart", () => {
     expect(chart.people[1]?.left).toBe(true);
   });
 
-  it("holds a manager who has left by name alone, for readers who may not see more", () => {
+  it("holds a card with no Employee ID or position, as a planned hire's is to a reader who may not see positions", () => {
     const named = {
       ...person,
       employeeId: null,
