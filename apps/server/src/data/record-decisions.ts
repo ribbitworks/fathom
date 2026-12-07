@@ -187,14 +187,16 @@ function requireRecordDrafts(state: RecordsState, asked: readonly RecordRef[]) {
 // records, and returns the changes made, for approvals.ts to record with the other drafts approved
 // at the same time, and the values still to write: those in a column or choice only drafted to be
 // added, written once it is approved with the records. The live records must still keep every rule
-// once they are applied.
+// once they are applied. The records as they stood come from the approval's one read of them, taken
+// before it wrote any.
 export async function approveRecordDrafts(
   transaction: Transaction,
   approver: Actor,
   asked: readonly RecordRef[],
+  readState: () => Promise<RecordsState>,
 ): Promise<{ made: Change[]; values: (readonly ValueRow[])[] }> {
   if (asked.length === 0) return { made: [], values: [] };
-  const state = await readRecordsState(transaction);
+  const state = await readState();
   requireRecordDrafts(state, asked);
   const approved = withUsedRecords(state, asked);
   refuseRejected(

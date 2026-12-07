@@ -79,11 +79,11 @@ const valueHolders = (
 
 // The drafts of records holding values in added columns approved with the records asked for.
 async function recordsApproved(
-  transaction: Transaction,
   asked: readonly RecordRef[],
+  readState: () => Promise<RecordsState>,
 ): Promise<Draft[]> {
   if (asked.length === 0) return [];
-  const records = await readRecordsState(transaction);
+  const records = await readState();
   const approved = new Set(withUsedRecords(records, asked).map(refKey));
   return valueHolders(records, (ref) => approved.has(refKey(ref))).map(
     ([, draft]) => draft,
@@ -92,10 +92,12 @@ async function recordsApproved(
 
 // The drafts asked for, with the columns and choices only drafted to be added that the people,
 // planned hires, and the plan's records approved with them are given, and the lists only drafted to
-// be added that those columns and the columns asked for draw on.
+// be added that those columns and the columns asked for draw on. The plan's records are read through
+// the approval's one read of them.
 export async function withUsedAcross(
   transaction: Transaction,
   asked: DraftsRequest,
+  readState: () => Promise<RecordsState>,
 ): Promise<DraftsRequest> {
   const state = await readColumnsState(transaction);
   const columns = new Set(asked.columns);
@@ -103,7 +105,7 @@ export async function withUsedAcross(
   for (const draft of [
     ...(await readPersonDrafts(transaction, asked.people)).values(),
     ...(await readHireDrafts(transaction, asked.plannedHires)).values(),
-    ...(await recordsApproved(transaction, asked.records)),
+    ...(await recordsApproved(asked.records, readState)),
   ]) {
     const used = usedByRecord(state, draft);
     for (const id of used.columns) columns.add(id);

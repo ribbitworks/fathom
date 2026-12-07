@@ -139,15 +139,18 @@ export async function addingPlan<Request>(
 // Refuses deciding a project's or proposal's draft that gives or takes an owner the actor doesn't
 // see, as a feature team's draft naming someone hidden is refused, since the actor can't tell what it
 // does. A feature's or an activity's draft is judged by the shared rule for drafts seen in part: one
-// holding no field the actor sees is no draft to them, and one holding some is refused.
+// holding no field the actor sees is no draft to them, and one holding some is refused. The plan's
+// records are read through the decision's one read of them.
 export async function checkRecordsAsked(
   transaction: Transaction,
   actor: Actor,
   records: readonly RecordRef[],
   today: string,
   asking: "approve" | "reject",
+  readState: () => Promise<RecordsState>,
 ): Promise<void> {
-  const state = await readRecordsState(transaction);
+  if (records.length === 0) return;
+  const state = await readState();
   // Approving a draft approves those it uses, so each of them is checked too; rejecting rejects only
   // those asked for.
   const decided =
