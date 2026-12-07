@@ -84,7 +84,7 @@ Every view with time across it (the Releases timeline, the Plan and the project 
     - Cmd+Z or Ctrl+Z puts it back in its place and colour while that is the page's latest change and the view is otherwise unchanged.
   - **A row:** It spans its earliest date to its latest across every Date and Month column the view shows, with a diamond for each date, named by its column. A month's diamond is on its last day, as Needed by March means by the end of March, and its tip names the month, such as Needed by, Mar 2027. A table's timeline draws every Month column, Needed by included, as a date's diamond; the triangle stays the Plan's mark for a feature's Needed by. One date is one diamond; none is an empty lane, last.
     - Its name is the view's first column. Its colour is picked in the order rows were added and kept with the row.
-    - Its menu offers Show details and Copy link, then Remove from timeline, and selecting its name shows its details. A kind with no details of its own, such as a milestone, offers no Show details, as its row in the table has no details button, and selecting its name opens its menu instead. A right-click on the name, Shift+F10 and the menu key open the menu either way.
+    - Its menu offers Show details and Copy link, then Remove from timeline, and selecting its name shows its details. A right-click on the name, Shift+F10 and the menu key open the menu.
     - The timeline is read only, with drafts marked as on other timelines, and opens on All.
     - Names and diamonds stay inside the timeline: a date at either end has its diamond and name moved in, never cut.
   - **People:** the timeline shows people as they are today; the date row and the day it chose are for the table alone.

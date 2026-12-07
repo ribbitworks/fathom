@@ -13,7 +13,7 @@ import {
   type Show,
 } from "@fathom/shared";
 import { featureColumnGroups, featureColumns } from "./feature-table.tsx";
-import { livePlanRecords, type PlanChange } from "./plan-table.tsx";
+import { livePlanRecords, type PlanChange, savedKind } from "./plan-table.tsx";
 import {
   featureTeamColour,
   type Planned,
@@ -22,6 +22,8 @@ import {
 import {
   customerColumnGroups,
   customerColumns,
+  milestoneColumnGroups,
+  milestoneColumns,
   projectColumnGroups,
   projectColumns,
   projectDateColumns,
@@ -29,6 +31,7 @@ import {
   proposalColumns,
 } from "./project-grids.tsx";
 import {
+  allMilestones,
   isProposal,
   type PlanRecord,
   projectPlanQuery,
@@ -66,25 +69,23 @@ import type { Saving } from "./saving.ts";
 export const panelId = "project-record-panel";
 export const panelTitleId = "project-record-panel-title";
 
-// The headed groups each kind's details show its own columns in; a milestone has no details.
+// The headed groups each kind's details show its own columns in.
 const columnGroupsOf: Record<PlanRecordKind, readonly ColumnGroup[]> = {
   customer: customerColumnGroups,
   project: projectColumnGroups,
   proposal: proposalColumnGroups,
-  milestone: [],
+  milestone: milestoneColumnGroups,
   feature: featureColumnGroups,
   activity: activityColumnGroups,
 };
 
 // The tabs whose records each page or tab shows the details of beside its table: Features shows the
 // projects and proposals that name its features too, so the roadmap stays in view.
-type DetailTab = Exclude<PlanTab, "milestones">;
-
-export const detailTabs: Readonly<Record<PlanTab, readonly DetailTab[]>> = {
+export const detailTabs: Readonly<Record<PlanTab, readonly PlanTab[]>> = {
   projects: ["projects"],
   proposals: ["proposals"],
   customers: ["customers"],
-  milestones: [],
+  milestones: ["milestones"],
   features: ["features", "projects", "proposals"],
   activities: ["activities"],
 };
@@ -173,51 +174,54 @@ export function recordPanel({
       ? undefined
       : { type, record, held, columns, ownDraft: held.draft };
   };
-  const shownFrom: Readonly<
-    Record<DetailTab, () => ReturnType<typeof shownOf>>
-  > = {
-    projects: () =>
-      shownOf("project", plan.projects, () =>
-        listingActivities(
-          projectColumns(choices).filter(
-            ({ key }) => !projectDateColumns.some(([date]) => date === key),
-          ),
-          activitiesOf === undefined
-            ? undefined
-            : {
-                ...projectActivityFields,
-                activities:
-                  show === "live"
-                    ? livePlanRecords(plan.activities)
-                    : plan.activities,
-                of: activitiesOf,
-                onShow: (id) => {
-                  follow.showRecord("activities", id);
+  const shownFrom: Readonly<Record<PlanTab, () => ReturnType<typeof shownOf>>> =
+    {
+      projects: () =>
+        shownOf("project", plan.projects, () =>
+          listingActivities(
+            projectColumns(choices).filter(
+              ({ key }) => !projectDateColumns.some(([date]) => date === key),
+            ),
+            activitiesOf === undefined
+              ? undefined
+              : {
+                  ...projectActivityFields,
+                  activities:
+                    show === "live"
+                      ? livePlanRecords(plan.activities)
+                      : plan.activities,
+                  of: activitiesOf,
+                  onShow: (id) => {
+                    follow.showRecord("activities", id);
+                  },
+                  mayAdd: editsKind("activity"),
                 },
-                mayAdd: editsKind("activity"),
-              },
+          ),
         ),
-      ),
-    proposals: () =>
-      shownOf("proposal", plan.proposals, () =>
-        proposalColumns(choices, showFeatures),
-      ),
-    customers: () =>
-      shownOf("customer", plan.customers, () =>
-        customerColumns(choices, seesFeatures),
-      ),
-    features: () =>
-      shownOf("feature", plan.features, () =>
-        featureColumns(choices, {
-          editsCommitments: editsKind("project"),
-          editsFeatureTeams,
-        }),
-      ),
-    activities: () =>
-      shownOf("activity", plan.activities, () =>
-        activityColumns(choices, { editsFeatureTeams }),
-      ),
-  };
+      proposals: () =>
+        shownOf("proposal", plan.proposals, () =>
+          proposalColumns(choices, showFeatures),
+        ),
+      customers: () =>
+        shownOf("customer", plan.customers, () =>
+          customerColumns(choices, seesFeatures),
+        ),
+      milestones: () =>
+        shownOf("milestone", allMilestones(plan), () =>
+          milestoneColumns(choices),
+        ),
+      features: () =>
+        shownOf("feature", plan.features, () =>
+          featureColumns(choices, {
+            editsCommitments: editsKind("project"),
+            editsFeatureTeams,
+          }),
+        ),
+      activities: () =>
+        shownOf("activity", plan.activities, () =>
+          activityColumns(choices, { editsFeatureTeams }),
+        ),
+    };
   // The tab is always one of the fixed tabs.
   // eslint-disable-next-line security/detect-object-injection
   const found = detailTabs[tab]
@@ -272,6 +276,9 @@ export function recordPanel({
         nodes={nodes}
         menu={menu}
         showMilestones={showMilestones}
+        showMilestone={({ id }) => {
+          follow.showRecord("milestones", id);
+        }}
       />
     ) : null;
   return {
@@ -307,6 +314,7 @@ export function recordPanel({
           columns={columns}
           units={units}
           record={shown}
+          kind={savedKind}
           ownDraft={ownDraft}
           canEdit={canEdit}
           linkedPageOf={planLinks(follow)}

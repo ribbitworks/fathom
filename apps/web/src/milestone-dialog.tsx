@@ -16,7 +16,6 @@ import {
   useDiscardQuestion,
   useEscapeLeaves,
 } from "./discard-question.tsx";
-import { focusSoon } from "./focus.ts";
 import { newRecordProblems } from "./grid-saving.ts";
 import { isMilestoneField, MilestoneField } from "./milestone-field.tsx";
 import { checkTyped, useAfterUpdate } from "./new-form-enter.ts";
@@ -34,9 +33,6 @@ const { one } = wordsOf("milestones");
 interface MilestoneEditing {
   projectId: string;
   milestone?: Milestone;
-  // The element focus goes to once the dialog has opened, such as a Files column's Add files, in
-  // place of its first field.
-  at?: string;
 }
 
 export function MilestoneDialog({
@@ -83,9 +79,6 @@ export function MilestoneDialog({
         closeOnEscape={false}
         onKeyDown={onEscape}
         closeOnClickOutside={!busy}
-        onEnterTransitionEnd={() => {
-          if (editing?.at !== undefined) focusSoon(editing.at);
-        }}
         withCloseButton={!busy}
         title={adding ? "New milestone" : "Edit milestone"}
         classNames={dialogFormModal}

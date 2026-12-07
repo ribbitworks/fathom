@@ -104,7 +104,7 @@ import { DiscussionProvider } from "./discussion-row.tsx";
 import { NewPlanRecordPanel } from "./new-plan-record-panel.tsx";
 import { focusSoon } from "./focus.ts";
 import { addingTo, useAddFromPanel } from "./add-from-panel.tsx";
-import { changeId, type FormUnits } from "./record-editing.tsx";
+import type { FormUnits } from "./record-editing.tsx";
 import { releaseStreamsQuery } from "./releases.ts";
 import { useSavedViews } from "./saved-views.tsx";
 import { useSaving } from "./saving.ts";
@@ -230,7 +230,7 @@ export function ProjectsPage({
   const [deciding, setDeciding] = useState(false);
   // A milestone being added to a project, or changed, in the project's panel.
   const [milestoneDialog, setMilestoneDialog] = useState<
-    { projectId: string; milestone?: Milestone; at?: string } | undefined
+    { projectId: string; milestone?: Milestone } | undefined
   >();
   const [dialogOpened, setDialogOpened] = useState(false);
   // Each tab, and Features, keeps saved views of its own.
@@ -515,9 +515,7 @@ export function ProjectsPage({
                     [{ id: pendingId(), request }],
                     ([saved]) => {
                       setBeingAdded(undefined);
-                      if (type === "milestone") {
-                        focusSoon(newButtonId);
-                      } else setJustAdded(saved);
+                      setJustAdded(saved);
                     },
                     () => {
                       setBeingAdded({ ...pending, saving: false });
@@ -660,18 +658,11 @@ export function ProjectsPage({
         gridOf(
           planColumnTable("milestones"),
           makingMilestones(choices, filteredTo, {
+            onOpen: openRecord,
             onProject: (milestone) => {
               leave(() => {
                 onTab?.("projects", milestone.projectId);
               });
-            },
-            onFiles: (milestone, column) => {
-              setMilestoneDialog({
-                projectId: milestone.projectId,
-                milestone,
-                at: changeId(column, "new-record"),
-              });
-              setDialogOpened(true);
             },
           }),
           planShown.milestones,

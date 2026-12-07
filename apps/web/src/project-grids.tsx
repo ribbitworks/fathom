@@ -16,6 +16,7 @@ import {
   type CustomerRequest,
   type Feature,
   type Milestone,
+  milestoneColumnKeys,
   planColumnNames,
   planIdNames,
   type Project,
@@ -405,6 +406,10 @@ export interface MilestoneChoices extends Pick<
   live?: MilestoneChoices | undefined;
 }
 
+export const milestoneColumnGroups: readonly ColumnGroup[] = [
+  { title: "Details", keys: milestoneColumnKeys },
+];
+
 // A milestone's columns, then those added to Milestones.
 export function milestoneColumns(
   choices: MilestoneChoices,
@@ -436,18 +441,21 @@ export function milestoneColumns(
       "flag",
     ),
   ];
-  return thenAdded(builtIn, [], shown, choices);
+  return thenAdded(builtIn, milestoneColumnGroups, shown, choices);
 }
 
 export function milestoneTable(
   choices: MilestoneChoices,
   filteredTo: string | undefined,
-  showFiles: NonNullable<
-    RecordTable<Milestone, PlanChange, MilestoneAdding>["showFiles"]
-  >,
-  onProject?: (milestone: Milestone) => void,
+  {
+    onOpen,
+    onProject,
+  }: {
+    onOpen?: ((milestone: Milestone) => void) | undefined;
+    onProject?: ((milestone: Milestone) => void) | undefined;
+  } = {},
 ): RecordTable<Milestone, PlanChange, MilestoneAdding> {
-  const table = planTable<Milestone, MilestoneAdding>({
+  return planTable<Milestone, MilestoneAdding>({
     type: "milestone",
     renamings: choices.renamings,
     ...wordsOf("milestones"),
@@ -459,6 +467,7 @@ export function milestoneTable(
         { customerDelivery: false },
         ...changes,
       ]) as MilestoneAdding,
+    showDetails: onOpen,
     menuItems: (milestone) =>
       onProject !== undefined &&
       !isPending(milestone) && (
@@ -471,7 +480,6 @@ export function milestoneTable(
         </Menu.Item>
       ),
   });
-  return { ...table, showFiles };
 }
 
 // What a record's actions do to columns where no table shows them, such as from its details.

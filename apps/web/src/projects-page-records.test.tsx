@@ -80,11 +80,20 @@ describe("changing a record in its panel", () => {
       "Description",
       "description",
     ],
+    [
+      `/projects?tab=milestones&open=${milestoneId}`,
+      /Fictional Kickoff/,
+      `PUT /api/projects/${projectId}/milestones/${milestoneId}`,
+      "Name",
+      "name",
+    ],
   ])(
     "saves a value changed from its pencil at %s",
     async (address, name, request, label, key) => {
       // Given a record open beside the table
-      const start = plan();
+      const start = plan({
+        projects: [project({ milestones: [milestone()] })],
+      });
       const { fetch } = await openPage(address, start, {
         [request]: saved(() => start),
       });
@@ -102,6 +111,16 @@ describe("changing a record in its panel", () => {
       });
     },
   );
+
+  it("keeps a saved milestone's project, as its row does, offering its other values", async () => {
+    await openPage(
+      `/projects?tab=milestones&open=${milestoneId}`,
+      plan({ projects: [project({ milestones: [milestone()] })] }),
+    );
+    await screen.findByRole("heading", { name: /Fictional Kickoff/ });
+    expect(pencil("Project")).toBeNull();
+    expect(pencil("Name")).not.toBeNull();
+  });
 
   it("names a value it will not take, saving nothing", async () => {
     // Given a proposal open beside the table

@@ -375,9 +375,6 @@ export interface RecordTable<Rec extends GridRecord, Change, Request> {
   // Shows a record's details beside the table, from its Name cell and its menu, for a table whose
   // records have them.
   showDetails?: (record: Rec) => void;
-  // Opens where a record's files in a column are added and removed, at them, for a table whose
-  // records have no details, such as Milestones, whose dialog changes them.
-  showFiles?: (record: Rec, column: Column<Rec, Change>) => void;
   // Values only a new record's form asks for, each after the column it names, such as a feature's
   // colour, which is no draft once the record is added.
   formColumns?: readonly FormColumn<Rec, Change>[];

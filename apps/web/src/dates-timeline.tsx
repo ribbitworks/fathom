@@ -163,32 +163,26 @@ function DatesLane({
   );
 }
 
-// A row's label: its coloured name, with its draft's marks, which shows its details, or opens its
-// menu for a kind with no details, then its menu.
+// A row's label: its coloured name, with its draft's marks, which shows its details, then its menu.
 function DatesLabel({
   row,
   onShowDetails,
   onRemove,
 }: {
   row: DatesRow;
-  onShowDetails: ((id: string) => void) | undefined;
+  onShowDetails: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
-  const showDetails =
-    onShowDetails === undefined
-      ? undefined
-      : () => {
-          onShowDetails(row.id);
-        };
+  const showDetails = () => {
+    onShowDetails(row.id);
+  };
   return (
     <CardMenu
       name={row.name}
       inline
       items={
         <>
-          {showDetails !== undefined && (
-            <Menu.Item onClick={showDetails}>Show details</Menu.Item>
-          )}
+          <Menu.Item onClick={showDetails}>Show details</Menu.Item>
           <CopyLinkItem record={row.link} />
           <Menu.Divider />
           <Menu.Item
@@ -201,13 +195,12 @@ function DatesLabel({
         </>
       }
     >
-      {({ onContextMenu, onMenuKey, onOpenMenu }) => (
+      {({ onContextMenu, onMenuKey }) => (
         <TimelineRowName
           record={row.id}
           name={row.name}
           draft={row.draft}
-          onOpen={showDetails ?? onOpenMenu}
-          opensMenu={showDetails === undefined}
+          onOpen={showDetails}
           onContextMenu={onContextMenu}
           onKeyDown={(event) => {
             onMenuKey(event);
@@ -236,8 +229,7 @@ export function DatesTimeline({
   rows: readonly DatesRow[];
   // What it shows while no rows are on it, such as a way to add them all.
   empty: ReactNode;
-  // Left out for a kind of record with no details, such as a milestone.
-  onShowDetails: ((id: string) => void) | undefined;
+  onShowDetails: (id: string) => void;
   onRemove: (id: string) => void;
 }) {
   const drawn = useMemo(() => {

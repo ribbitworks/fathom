@@ -41,13 +41,13 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
 
 ## Record Details
 
-- **Milestones:** have no panel of their own; a project's panel lists them, with Add milestone.
+- **Milestones:** each has a panel of its own: Name, Project, Due and Customer delivery, then Discussion, under Details, then Columns, the added ones. A project's panel lists its milestones, each a link to its panel, with Add milestone.
   - **The dialog:** Add milestone and a milestone's Edit… open one dialog: Name, Due and Customer delivery, then, under Columns, those added to Milestones, drawn as the dialog's own fields. Where they don't fit the window, they scroll and the buttons stay in view. Leaving it with anything changed asks first.
   - **Notes:** a Note column isn't in the dialog, since a note opens in a side panel. While a required one is empty, the dialog's main button is turned off, saying notes are added on the Milestones tab.
 - **A new milestone's project:** the Milestones table's empty row's Project picker offers New project, which fills the row with the project once added, as [Adding from a picker](../../standards/ui-conventions/entering-and-saving.md#choices) sets out. A saved milestone's project can't change.
 - **A project:** Name to Next delivery, then Discussion, under Details, then Columns, the added ones, then Milestones and its scope history.
 - **A project's dates:** come from its milestones, so they have no pencil.
-- **Linked records:** customers and proposals open in their own tab's panel; features open on [Features](features.md).
+- **Linked records:** customers, proposals and milestones open in their own tab's panel; features open on [Features](features.md).
 - **A customer:** Name, Description, Notes and Discussion under Details, then Projects, Proposals and Features under Commitments, drawn as a feature's details draw its customers and commitments: links one to a line, ID first, None when empty; then Columns, the added ones. Features shows only to those who see features. The owner chose this on 2026-11-24 over a customer-only layout with each project's next delivery and features nested under it, which an earlier mockup showed.
 - **Adding a customer from Customers:** a project's and a proposal's Customers picker offers New customer, in its panel and in its table's cell, as [Adding from a picker](../../standards/ui-conventions/entering-and-saving.md#choices) sets out. A feature's pickers on [Features](features.md) do the same.
 - **Activities:** for those who see features, a project's Activities row lists them one to a line, folded past the first five, each opening on [Activities](activities.md), or None. An activity a draft adds to the project, or takes from it, carries that draft's mark, as the Draft view shows it, as a milestone does in Milestones.

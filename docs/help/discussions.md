@@ -4,7 +4,7 @@ A discussion is a running list of messages about one record, such as a feature, 
 
 ## What to Know First
 
-- **Which records:** features, activities, projects, proposals, customers, releases, schedules, people and planned hires each have a discussion.
+- **Which records:** features, activities, projects, proposals, customers, milestones, releases, schedules, people and planned hires each have a discussion.
 - **Who reads it:** whoever sees the record. A person's or a planned hire's discussion also needs the class Person discussions are in, Personal at first; a planned hire's needs the hiring plan too. See [Data classes](data-classes.md).
 - **Posting:** a message is posted at once, with no draft and no approval.
 - **New messages:** a message someone else posted since you last opened the discussion is new to you.

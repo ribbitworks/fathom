@@ -280,9 +280,7 @@ export function useGridTimeline<Rec extends GridRecord, Change, Request>({
               }
             />
           }
-          onShowDetails={
-            table.showDetails === undefined ? undefined : onShowDetails
-          }
+          onShowDetails={onShowDetails}
           onRemove={onRemove}
         />
       );

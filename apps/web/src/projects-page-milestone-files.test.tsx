@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for a milestone's files in Edit milestone: a saved file read from the milestone's place, and
-// one removed after asking, saved with no Undo; and a milestone's Files cell, which opens it there.
+// one removed after asking, saved with no Undo; and a milestone's Files cell, which opens its details.
 
 import {
   act,
@@ -171,19 +171,20 @@ describe("a milestone's files in Edit milestone", () => {
 });
 
 describe("a milestone's Files cell", () => {
-  it("opens Edit milestone at Add files from Enter", async () => {
-    await openAt("/projects?tab=milestones");
+  it("opens the milestone's details at Add files from Enter", async () => {
+    const { history } = await openAt("/projects?tab=milestones");
     await screen.findByRole("grid", { name: "Milestones" });
     act(() => {
       (recordCell(milestoneId, papers.id) as HTMLElement).focus();
     });
     await userEvent.keyboard("{Enter}");
-    const dialog = await screen.findByRole("dialog", {
-      name: "Edit milestone",
+    const details = await screen.findByRole("region", {
+      name: "Fictional Kickoff",
     });
+    expect(history.location.search).toContain(`open=${milestoneId}`);
     await waitFor(() => {
       expect(document.activeElement).toBe(
-        within(dialog).getByRole("button", { name: "Add files" }),
+        within(details).getByRole("button", { name: "Add files" }),
       );
     });
   });
@@ -203,5 +204,34 @@ describe("a milestone's Files cell", () => {
         }),
       ]);
     });
+  });
+});
+
+describe("a milestone's details", () => {
+  it("previews an image from its name in the milestone's details", async () => {
+    const start = plan({
+      projects: [
+        project({
+          milestones: [milestone({ files: { [papers.id]: [photo] } })],
+        }),
+      ],
+      milestoneColumns: columnsOf([papers]),
+    });
+    const { history } = await openPage(
+      `/projects?tab=milestones&open=${milestoneId}`,
+      start,
+      { "GET /api/lists": lists },
+      ["plan:view", "plan:edit", "people:view"],
+    );
+    const details = await screen.findByRole("region", {
+      name: "Fictional Kickoff",
+    });
+    await userEvent.click(
+      await within(details).findByRole("button", { name: photo.name }),
+    );
+    expect(
+      await screen.findByRole("region", { name: photo.name }),
+    ).toBeTruthy();
+    expect(history.location.search).toContain("file=");
   });
 });

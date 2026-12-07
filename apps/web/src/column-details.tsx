@@ -55,6 +55,7 @@ export function ColumnDetails<Change>({
   columns,
   units,
   record,
+  kind = onlyKind,
   ownDraft,
   canEdit,
   linkedPageOf = followsNone,
@@ -69,6 +70,8 @@ export function ColumnDetails<Change>({
   columns: readonly Column<never, Change>[];
   units: Pick<View, "units" | "places">;
   record: NamedRecord;
+  // The record's kind, as its table's columns tell kinds apart, such as a saved one from a new one.
+  kind?: string | undefined;
   // The record's draft, whatever the Draft view, which decides how its marks show.
   ownDraft: GridRecord["draft"];
   canEdit: boolean;
@@ -105,7 +108,7 @@ export function ColumnDetails<Change>({
   const context: NoteContext<never, Change> = {
     id: record.id,
     name: record.name,
-    kind: onlyKind,
+    kind,
     values,
     save:
       canEdit && !heldBack(record)
