@@ -6,7 +6,12 @@
 import { noColumnValues, type Person } from "@fathom/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { changesFromDay } from "./people-live.ts";
-import { changedFrom, datedChange, personUpdate } from "./person-change.ts";
+import {
+  changedFrom,
+  datedChange,
+  managerLockedWords,
+  personUpdate,
+} from "./person-change.ts";
 
 const day = "2025-01-01";
 
@@ -163,5 +168,35 @@ describe("a change shown before it is saved", () => {
     };
     const person = live({ stateId: "left", draft });
     expect(shown(person, { stateId: "hired" })?.draft).toBe(draft);
+  });
+});
+
+describe("why a manager can't change from the day shown", () => {
+  const from = (today: Person[]) => ({
+    day: "2024-01-01",
+    today: new Map(today.map((person) => [person.id, person])),
+    lines: new Map<string, Person>(),
+    changing: ["managerId"],
+  });
+
+  it("names the day their line today starts, or their start where that is later", () => {
+    expect(
+      managerLockedWords(
+        "3",
+        from([live({ startDate: "2020-01-01", managerFrom: "2025-05-06" })]),
+      ),
+    ).toBe("Changes to manager cannot be made before May 6, 2025.");
+    expect(
+      managerLockedWords(
+        "3",
+        from([live({ startDate: "2025-06-02", managerFrom: "2025-05-06" })]),
+      ),
+    ).toBe("Changes to manager cannot be made before Jun 2, 2025.");
+  });
+
+  it("names no day for someone with no line today", () => {
+    expect(managerLockedWords("3", from([]))).toBe(
+      "Changes to manager cannot be made on another date.",
+    );
   });
 });

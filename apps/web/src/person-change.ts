@@ -3,7 +3,8 @@
 // Saving a change to one person or planned hire, as People's cells and the Person details panel both
 // do: shown at once, then saved as a draft, and dating a change of manager made from another day.
 
-import { lineChangesFrom, type Person } from "@fathom/shared";
+import { lineChangesFrom, lineFirstDay, type Person } from "@fathom/shared";
+import { formatDay } from "./day-formats.ts";
 import { withCellChange, withoutColumnValues } from "./added-columns.ts";
 import { hireChange, updateHire } from "./hires.ts";
 import { isHire, personOnly, type RowChange } from "./people-rows.ts";
@@ -93,6 +94,16 @@ export interface ChangesFrom {
 export function managerChangesFrom(id: string, from: ChangesFrom): boolean {
   const live = from.today.get(id);
   return live !== undefined && lineChangesFrom(live, from.day);
+}
+
+// Why a person's manager can't change from the day shown: the first day it can, from their line
+// today. Someone not yet approved has no line today, so it can't change on any other day.
+export function managerLockedWords(id: string, from: ChangesFrom): string {
+  const live = from.today.get(id);
+  const first = live === undefined ? undefined : lineFirstDay(live);
+  return first === undefined
+    ? "Changes to manager cannot be made on another date."
+    : `Changes to manager cannot be made before ${formatDay(first)}.`;
 }
 
 // A change made while another day is shown, dated against the person's live line. Only a person

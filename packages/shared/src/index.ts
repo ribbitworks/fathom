@@ -217,6 +217,7 @@ export {
   dayReadingMonth,
   defaultLineFrom,
   lineChangesFrom,
+  lineFirstDay,
   mayDateChange,
   mayDateLineChange,
   isDay,

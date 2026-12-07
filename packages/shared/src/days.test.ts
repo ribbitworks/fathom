@@ -13,6 +13,7 @@ import {
   isMonth,
   layOutDropsDigits,
   lineChangesFrom,
+  lineFirstDay,
   mayDateChange,
   mayDateLineChange,
   monthNumber,
@@ -271,6 +272,15 @@ describe("whether someone's line can change from a day", () => {
     [{}, true],
   ])("for %o from 2024-03-01 is %s", (person, changes) => {
     expect(lineChangesFrom(person, "2024-03-01")).toBe(changes);
+  });
+
+  it.each([
+    [{ startDate: "2020-01-01", managerFrom: "2024-05-06" }, "2024-05-06"],
+    [{ startDate: "2025-01-01", managerFrom: "2024-05-06" }, "2025-01-01"],
+    [{ startDate: null, managerFrom: "2024-05-06" }, "2024-05-06"],
+    [{}, undefined],
+  ])("for %o is first changed from %s", (person, first) => {
+    expect(lineFirstDay(person)).toBe(first);
   });
 });
 

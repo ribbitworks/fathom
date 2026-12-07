@@ -148,13 +148,23 @@ export const mayDateLineChange = (
     ? plansLater
     : day < today && mayDateChange(changesDates, day, today);
 
-// Whether someone's reporting line can change from a day: a change takes the place of their current
-// line, never one before it, so the day is on or after the current line's and their own start.
-export const lineChangesFrom = (
-  person: {
-    startDate?: string | null | undefined;
-    managerFrom?: string | null | undefined;
-  },
-  day: string,
-): boolean =>
-  (person.managerFrom ?? day) <= day && (person.startDate ?? day) <= day;
+interface LineStart {
+  startDate?: string | null | undefined;
+  managerFrom?: string | null | undefined;
+}
+
+// The first day someone's reporting line can change from: a change takes the place of their current
+// line, never one before it, so it is the later of the current line's day and their own start.
+export const lineFirstDay = ({
+  startDate,
+  managerFrom,
+}: LineStart): string | undefined => {
+  const start = startDate ?? undefined;
+  const line = managerFrom ?? undefined;
+  if (start === undefined || line === undefined) return start ?? line;
+  return start > line ? start : line;
+};
+
+// Whether someone's reporting line can change from a day.
+export const lineChangesFrom = (person: LineStart, day: string): boolean =>
+  (lineFirstDay(person) ?? day) <= day;

@@ -190,6 +190,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** Her **Reports to** reads 'Lorenza Thiel', with no dot.
   - **Notes:**
 
+- [ ] `3D6B` Type `2024-06-01` in the **Date** box, and press Enter.
+  - **Expected:** The **Date** box shows "2024-06-01".
+  - **Notes:**
+
+- [ ] `A97E` Clear the search box, type `Ariel`, and point at the **Reports to** cell of 'Ariel Vincent'.
+  - **Expected:** A tip reads "Changes to manager cannot be made before May 6, 2025."
+  - **Notes:**
+
 **Afterwards:** Run Restore the Seed Data.
 
 ### PEOPLE-TIME-06: A Role That Sees No Other Dates Has No Date Row
