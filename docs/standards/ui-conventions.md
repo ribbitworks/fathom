@@ -78,7 +78,7 @@ The rest follow from them:
   - **Name the fields and say what happens:** Never "one of them", and never a fact without what follows from it.
     - **Bad:** "Pick a column for one of them", "The start day counts."
     - **Good:** "Start or Add needs to be a column", "The start date counts as day 1."
-  - **No chatty questions:** A fact, stated, as [Never the second person](#principles) also asks.
+  - **No chatty lines:** A fact, stated, as [Never the second person](#principles) also asks.
     - **Bad:** "You can create custom roles on the Roles page.", "No role fits? Make one on the Roles page."
     - **Good:** "Custom roles are created on the Roles page."
   - **Drop what the screen already shows:** A person's details are already about someone in People, and their heading already names them.
