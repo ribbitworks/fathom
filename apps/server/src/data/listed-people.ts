@@ -109,6 +109,13 @@ export const hiddenWithoutDates = (
 ): boolean =>
   table === "people" ? !currentOn(person, today) : notStarted(person, today);
 
+// Whether People lists a person today to a reader, judged by their live dates.
+export const listedToday = (
+  seesDates: boolean,
+  person: Recorded,
+  today: string,
+): boolean => seesDates || !hiddenWithoutDates(person, "people", today);
+
 // The people among those given whom a table hides from a reader, as hiddenWithoutDates sets out.
 export async function hiddenPeople(
   reader: Reader,
