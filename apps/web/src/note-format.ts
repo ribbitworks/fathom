@@ -156,6 +156,12 @@ export const shownOnly: Options = {
   strip: ["script", "style"],
 };
 
+// What a message lets through besides: its mentions' links to accounts.
+export const mentionsShown: Options = {
+  ...shownOnly,
+  protocols: { href: ["http", "https", "mention"] },
+};
+
 // A link's address as shown: only a web address or a Help page, as the server keeps them, never any
 // other relative address, which sanitising alone would let through.
 export const shownAddress = (address: string): string =>

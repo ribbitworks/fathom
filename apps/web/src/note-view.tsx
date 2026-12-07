@@ -6,6 +6,7 @@
 import {
   helpLink,
   isNoteColour,
+  mentionedAccount,
   parseRecordKey,
   shownLinkText,
 } from "@fathom/shared";
@@ -24,7 +25,14 @@ import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { helpDestination, helpPage } from "./help-pages.ts";
 import classes from "./note-editor.module.css";
-import { colourText, shownAddress, shownOnly } from "./note-format.ts";
+import { MentionName } from "./mention-name.tsx";
+import type { Subject } from "./mention-names.ts";
+import {
+  colourText,
+  mentionsShown,
+  shownAddress,
+  shownOnly,
+} from "./note-format.ts";
 import { rehypeRecordKeys } from "./note-keys.ts";
 import { RecordKeyName } from "./record-key-name.tsx";
 import { fathomLinkOf, fathomOrigin, goLink } from "./record-links.ts";
@@ -75,12 +83,18 @@ function NoteCheckbox({
 function NoteLink({
   href,
   namesKeys,
+  mentionsOf,
   children,
 }: {
   href: string;
   namesKeys: boolean;
+  mentionsOf: Subject | undefined;
   children: ReactNode;
 }) {
+  const account = mentionsOf && mentionedAccount(href);
+  if (mentionsOf !== undefined && account !== undefined) {
+    return <MentionName subject={mentionsOf} account={account} />;
+  }
   const record = namesKeys ? fathomLinkOf(href) : undefined;
   if (record !== undefined) {
     return children === href ? (
@@ -110,29 +124,38 @@ function NoteLink({
 
 // A note as it reads, from its Markdown, with checkboxes ticked by clicking them where the note may
 // change, and, on a Help page, its headings as anchors that links can lead to, and its keys as they
-// were typed.
+// were typed. A message, given the record its discussion is about, shows its mentions too.
 export function NoteView({
   note,
   onToggle,
   anchors = false,
   namesKeys = true,
+  mentionsOf,
 }: {
   note: string;
   // Ticks or unticks a checkbox, by its place among the note's checkboxes.
   onToggle?: (at: number) => void;
   anchors?: boolean;
   namesKeys?: boolean | undefined;
+  mentionsOf?: Subject | undefined;
 }) {
   const view = useRef<HTMLDivElement>(null);
   return (
     <div ref={view} className={classes.view}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
-        urlTransform={shownAddress}
+        urlTransform={(address) =>
+          mentionsOf !== undefined && mentionedAccount(address) !== undefined
+            ? address
+            : shownAddress(address)
+        }
         // Anchors are added after sanitising, which would otherwise rename them.
         rehypePlugins={[
           rehypeRaw,
-          [rehypeSanitize, shownOnly],
+          [
+            rehypeSanitize,
+            mentionsOf === undefined ? shownOnly : mentionsShown,
+          ],
           ...(anchors ? [rehypeSlug] : []),
           ...(namesKeys
             ? [
@@ -170,7 +193,7 @@ export function NoteView({
             />
           ),
           a: ({ href = "", children }) => (
-            <NoteLink href={href} namesKeys={namesKeys}>
+            <NoteLink href={href} namesKeys={namesKeys} mentionsOf={mentionsOf}>
               {children}
             </NoteLink>
           ),
