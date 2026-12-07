@@ -19,6 +19,7 @@ import {
   LiveRowMarks,
   MarkedItem,
   marksIn,
+  partShownIn,
   RowMarks,
   viewedDraft,
 } from "./status-mark.tsx";
@@ -64,6 +65,17 @@ describe("the Draft view's rule", () => {
     });
     expect(viewedDraft(rejected, "live").live).toBe(false);
     expect(viewedDraft(undefined, "live").live).toBe(false);
+  });
+
+  it("shows a part as live, as drafted without rejected additions, or all beside live", () => {
+    const added = { part: "added" as const, live: false };
+    const removed = { part: "removed" as const, live: true };
+    expect(partShownIn({ ...added, draft: waiting }, "live")).toBe(false);
+    expect(partShownIn({ ...removed, draft: waiting }, "live")).toBe(true);
+    expect(partShownIn({ ...added, draft: waiting }, "drafts")).toBe(true);
+    expect(partShownIn({ ...added, draft: rejected }, "drafts")).toBe(false);
+    expect(partShownIn({ ...removed, draft: rejected }, "drafts")).toBe(true);
+    expect(partShownIn({ ...added, draft: rejected }, "both")).toBe(true);
   });
 
   it("says whether a view marks a draft at all", () => {

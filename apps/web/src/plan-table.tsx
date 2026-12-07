@@ -52,6 +52,7 @@ import { tipAttribute } from "./table-tips.tsx";
 import {
   type DraftedPart,
   DraftedPartItem,
+  partShownIn,
   useDraftView,
 } from "./status-mark.tsx";
 import { fieldColumn } from "./grid-columns.tsx";
@@ -460,20 +461,13 @@ export const namingParts = (
   listParts(records, (record) => record[link].includes(id));
 
 // The records in a list that a Draft view shows, those naming a row's record or those its own field
-// lists: as they are live under Live only; as drafted once drafts are applied, which leaves out an
-// addition that was rejected; or all of them beside live. Each is named as the view names it, and one
-// a draft renames is marked with that draft.
+// lists. Each is named as the view names it, and one a draft renames is marked with that draft.
 export const partsShown = (
   parts: readonly NamingPart[],
   show: Show,
 ): NamingPart[] =>
   parts
-    .filter(({ part, live, draft }) => {
-      if (show === "live") return live;
-      return (
-        show !== "drafts" || part !== "added" || draft?.state !== "rejected"
-      );
-    })
+    .filter((part) => partShownIn(part, show))
     .map((part) => {
       const { record } = part;
       // The record's own draft, unless one already adds or takes it away.
