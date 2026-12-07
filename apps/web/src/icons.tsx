@@ -99,6 +99,12 @@ const paths = {
       <path d="M8 4.5V8l2.5 1.5" />
     </>
   ),
+  at: (
+    <>
+      <circle cx="8" cy="8" r="2.5" />
+      <path d="M10.5 8v1a1.8 1.8 0 0 0 3.5 0V8a6 6 0 1 0-2.4 4.8" />
+    </>
+  ),
   drafts: (
     <>
       <path d="M4 2.5h5l3 3v8H4z" />

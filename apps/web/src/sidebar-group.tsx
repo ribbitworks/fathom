@@ -5,7 +5,13 @@
 
 import type { SidebarSection } from "@fathom/shared";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
-import { Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
+import {
+  Stack,
+  Text,
+  Tooltip,
+  UnstyledButton,
+  VisuallyHidden,
+} from "@mantine/core";
 import {
   type RegisteredRouter,
   useRouter,
@@ -48,6 +54,18 @@ export function RailTip({
     >
       {children}
     </Tooltip>
+  );
+}
+
+// How many new things an item holds, or its folded section's items do, read aloud after its name;
+// nothing while none are new.
+export function NewCount({ count }: { count: number }) {
+  if (count === 0) return null;
+  return (
+    <span className={classes.newCount}>
+      <span aria-hidden="true">{count}</span>
+      <VisuallyHidden>, {count} new</VisuallyHidden>
+    </span>
   );
 }
 
@@ -158,7 +176,7 @@ function MovableEntries({
 
 // A section's items under its heading, which folds them for the account. Folded, only the current
 // page shows, or else the last page opened in the section, unmarked; what comes after the items,
-// such as New page, goes too. The rail follows the folds, though its heading, a line, can't fold
+// such as New page, goes too, and the heading counts what is new under it. The rail follows the folds, though its heading, a line, can't fold
 // them.
 export function SidebarGroup({
   section,
@@ -167,12 +185,15 @@ export function SidebarGroup({
   entries,
   after,
   moving,
+  fresh = 0,
 }: {
   section: SidebarSection;
   label: string;
   rail: boolean;
   entries: readonly SidebarEntry[];
   after?: ReactNode;
+  // How many new things the section's items hold.
+  fresh?: number;
   // The rail and a folded section move nothing; their items move from the section opened.
   moving?: SidebarMoving | undefined;
 }) {
@@ -214,6 +235,7 @@ export function SidebarGroup({
           }}
         >
           <span>{label}</span>
+          {isFolded && <NewCount count={fresh} />}
           <span className={classes.chevron}>
             <Icon name="chevron" size={12} />
           </span>
