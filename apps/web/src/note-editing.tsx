@@ -3,7 +3,6 @@
 // A record's note, opened in a panel of its own under its details or form, or a file's preview in
 // its place, kept open in the page's address. The page holds this, since it draws both panels.
 
-import { useIsMutating } from "@tanstack/react-query";
 import { type ReactNode, useContext, useEffect, useState } from "react";
 import { noteQuestion, type useDiscardQuestion } from "./discard-question.tsx";
 import { cellKinds, type EditorProps } from "./cell-kinds.tsx";
@@ -82,9 +81,6 @@ export function useNoteEditing(detailsTitleId: string) {
     onNote: setOwnAddress,
   };
   const [beside, setBeside] = useState<Writing | Previewing>();
-  // Whether a change is still saving, such as an Undo shown before the server answers, which may
-  // yet be refused and shown undone again.
-  const saving = useIsMutating() > 0;
   // Whether the note open differs from the one it opened with, so it is kept when another of the
   // record's notes is chosen, and showing another record asks first.
   const [changing, setChanging] = useState(false);
@@ -306,7 +302,6 @@ export function useNoteEditing(detailsTitleId: string) {
           }
         : undefined,
     asking,
-    saving,
     note,
     changing: beside !== undefined && changing,
     // The record whose note is being changed, if any.
@@ -320,13 +315,7 @@ export type NoteEditing = ReturnType<typeof useNoteEditing>;
 // What a panel needs to open its record's notes, and its files' previews.
 export type NoteOpening = Pick<
   NoteEditing,
-  | "start"
-  | "reopen"
-  | "preview"
-  | "previewing"
-  | "discard"
-  | "asking"
-  | "saving"
+  "start" | "reopen" | "preview" | "previewing" | "discard" | "asking"
 >;
 
 // Goes on once any note being changed has been given up, asking first.

@@ -100,6 +100,7 @@ import {
 } from "./people.ts";
 import { peopleRecordActions } from "./people-actions.ts";
 import { useSaving } from "./saving.ts";
+import { changesOf, PageChanges } from "./saves-settled.ts";
 import { useSteady } from "./steady.ts";
 import type { ChangeView } from "./table-view-changes.ts";
 import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
@@ -763,57 +764,59 @@ export function PeoplePage({
 
   return (
     <DiscussionProvider value={discussion.opening}>
-      <Stack gap="md" className={tablePageClasses.tablePage}>
-        <PageHeader
-          title="People"
-          beside={
-            onMode && (
-              <TableModeSwitch
-                offered={tableTimeline.offered}
-                mode={mode}
-                onMode={onMode}
-              />
-            )
-          }
-          action={
-            // Changing People's columns takes changing people, so needs these rows too.
-            changesRows && (
-              <Group gap="xs">
-                {canEditColumns && (
-                  <Button
-                    id={newColumnId}
-                    variant="default"
-                    {...columnsFull.control}
-                    onClick={() => {
-                      columnDialog.open({ kind: "new" });
-                    }}
-                  >
-                    New column
-                  </Button>
-                )}
-                {/* The live people alone are read only. */}
-                {view.show !== "live" && (
-                  <Button
-                    id={newRecordButtonId}
-                    variant="filled"
-                    {...addButton}
-                    onClick={() => {
-                      leave(() => {
-                        onOpen?.(undefined);
-                        setForms((count) => count + 1);
-                        setBeingAdded(newRecord(view.units));
-                      });
-                    }}
-                  >
-                    New person
-                  </Button>
-                )}
-              </Group>
-            )
-          }
-        />
-        {content}
-      </Stack>
+      <PageChanges value={changesOf(peopleQueryOn(day).queryKey)}>
+        <Stack gap="md" className={tablePageClasses.tablePage}>
+          <PageHeader
+            title="People"
+            beside={
+              onMode && (
+                <TableModeSwitch
+                  offered={tableTimeline.offered}
+                  mode={mode}
+                  onMode={onMode}
+                />
+              )
+            }
+            action={
+              // Changing People's columns takes changing people, so needs these rows too.
+              changesRows && (
+                <Group gap="xs">
+                  {canEditColumns && (
+                    <Button
+                      id={newColumnId}
+                      variant="default"
+                      {...columnsFull.control}
+                      onClick={() => {
+                        columnDialog.open({ kind: "new" });
+                      }}
+                    >
+                      New column
+                    </Button>
+                  )}
+                  {/* The live people alone are read only. */}
+                  {view.show !== "live" && (
+                    <Button
+                      id={newRecordButtonId}
+                      variant="filled"
+                      {...addButton}
+                      onClick={() => {
+                        leave(() => {
+                          onOpen?.(undefined);
+                          setForms((count) => count + 1);
+                          setBeingAdded(newRecord(view.units));
+                        });
+                      }}
+                    >
+                      New person
+                    </Button>
+                  )}
+                </Group>
+              )
+            }
+          />
+          {content}
+        </Stack>
+      </PageChanges>
     </DiscussionProvider>
   );
 }

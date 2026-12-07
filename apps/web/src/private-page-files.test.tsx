@@ -120,6 +120,61 @@ describe("a Files column on a private page", () => {
       fetch.mock.calls.filter(([url]) => url.startsWith("/api/undo/")),
     ).toEqual([]);
   });
+
+  it("reads a file of a row Undo brings back only once the server has it again", async () => {
+    // Given a row's details, the row removed, and an Undo the server has yet to answer
+    const changeSetId = "40000000-0000-4000-8000-000000000001";
+    let answerUndo: () => void = () => undefined;
+    const fetch = serverAnswers({
+      ...pageAnswers(withFiles([survey])),
+      [`DELETE ${pagePath}/rows/${rowId}`]: () =>
+        Response.json({ page: followUps([]), changeSetId }),
+      [`POST /api/undo/${changeSetId}`]: () =>
+        new Promise<Response>((resolve) => {
+          answerUndo = () => {
+            resolve(
+              Response.json({
+                changeSetId: "40000000-0000-4000-8000-000000000002",
+              }),
+            );
+          };
+        }),
+    });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+      () => undefined,
+    );
+    renderApp(`/mine/${pageId}?open=${rowId}`);
+    const panel = await screen.findByRole("region", {
+      name: "Check offline conflicts",
+    });
+    await userEvent.click(
+      within(panel).getByRole("button", {
+        name: "Actions for Check offline conflicts",
+      }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Remove row" }),
+    );
+    await screen.findByText("Removed Check offline conflicts.");
+    await userEvent.keyboard("{Meta>}z{/Meta}");
+
+    // When the row's file is chosen while the row is shown again
+    await userEvent.click(
+      await within(
+        await screen.findByRole("region", { name: "Check offline conflicts" }),
+      ).findByRole("button", { name: survey.name }),
+    );
+
+    // Then the file is read only once the Undo is saved
+    const fileAddress = `/api/files/row/${rowId}/${filesField}/${survey.id}`;
+    const reads = () =>
+      fetch.mock.calls.filter(([url]) => url === fileAddress).length;
+    expect(reads()).toBe(0);
+    answerUndo();
+    await waitFor(() => {
+      expect(reads()).toBe(1);
+    });
+  });
 });
 
 describe("a private page's Files cell", () => {

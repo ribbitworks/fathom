@@ -10,15 +10,16 @@ import { fileAddress } from "./api.ts";
 import { filesIn } from "./file-values.ts";
 import classes from "./file-preview.module.css";
 import {
-  downloadFile,
   fileNameId,
   type FilesHolder,
   placeOf,
+  useFileDownload,
 } from "./files-field.tsx";
 import { LoadProblem } from "./load-problem.tsx";
 import { fileOpenFor } from "./note-address.ts";
 import { SidePanelFrame, useNarrow } from "./side-panel.tsx";
 import type { CellValue } from "./table-view.ts";
+import { usePageSettled } from "./saves-settled.ts";
 
 // A file opened for its preview beside the details of the record shown: where it is kept, and its
 // name in the details, which focus goes back to as the preview closes.
@@ -58,7 +59,6 @@ export function filePreviews(
     previewing: OpenPreview | undefined;
     discard: () => void;
     asking: string | undefined;
-    saving: boolean;
   },
 ) {
   const files = filesIn(value);
@@ -76,8 +76,7 @@ export function filePreviews(
   const { previewing } = notes;
   const here =
     previewing?.recordId === recordId && previewing.columnKey === columnKey;
-  const gone =
-    here && !notes.saving && !files.some(({ id }) => id === previewing.fileId);
+  const gone = here && !files.some(({ id }) => id === previewing.fileId);
   return {
     open: (file: FileRef) => {
       notes.preview(opening(file));
@@ -106,6 +105,8 @@ export function FilePreview({
   onClose: () => void;
 }) {
   const narrow = useNarrow();
+  const downloads = useFileDownload();
+  const settled = usePageSettled();
   const [failed, setFailed] = useState(false);
   // Its width over its height, once loaded, so the whole picture fits the panel's height too.
   const [ratio, setRatio] = useState<number>();
@@ -121,8 +122,9 @@ export function FilePreview({
       foot={
         <Button
           variant="default"
+          loading={downloads.busy(file)}
           onClick={() => {
-            void downloadFile(holder, columnKey, file);
+            void downloads.download(holder, columnKey, file);
           }}
         >
           Download
@@ -147,7 +149,11 @@ export function FilePreview({
                 ? undefined
                 : ({ "--picture-ratio": ratio } as CSSProperties)
             }
-            src={fileAddress(placeOf(holder, columnKey, file))}
+            src={
+              settled
+                ? fileAddress(placeOf(holder, columnKey, file))
+                : undefined
+            }
             alt={file.name}
             onLoad={({ currentTarget }) => {
               setRatio(

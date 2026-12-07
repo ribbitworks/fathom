@@ -187,7 +187,6 @@ export interface NoteStarter<Rec extends GridRecord, Change, Context> {
   previewing: OpenPreview | undefined;
   discard: () => void;
   asking: string | undefined;
-  saving: boolean;
 }
 
 type NoteOpener<Rec extends GridRecord, Change, Context> = (

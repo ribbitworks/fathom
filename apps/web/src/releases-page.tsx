@@ -33,6 +33,7 @@ import { listsQuery } from "./lists.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import type { AddedToTable } from "./releases-tab-table.tsx";
 import { useSaving } from "./saving.ts";
+import { changesOf, PageChanges } from "./saves-settled.ts";
 import { type DraftSelection } from "./drafts.ts";
 import { type Decision, decisionFor } from "./draft-decisions.ts";
 import { changeMade, notifyFailure, notifySuccess } from "./notices.tsx";
@@ -625,174 +626,176 @@ export function ReleasesPage({
 
   return (
     <DiscussionProvider value={discussion.opening}>
-      <Stack
-        gap="md"
-        className={tablePageClasses.tablePage}
-        onClick={onPageClick}
-      >
-        <PageHeader
-          title="Releases"
-          tabs={
-            <HeadingTabs
-              id={tabsId}
-              label="Releases tables"
-              tabs={releasesTabs}
-              tab={tab}
-              onTab={(next) => {
-                leave(() => {
-                  onTab(next);
-                });
-              }}
-            />
-          }
-          action={
-            <NewButtons
-              tab={tab}
-              addsReleases={addsReleases}
-              addsSchedules={canEditStreams && show !== "live"}
-              permissions={permissions}
-              uses={{
-                column: {
-                  id: newColumnId,
-                  ...columnsFull.control,
-                  disabled:
-                    !listsToOffer.isSuccess || columnsFull.control.disabled,
-                  onClick: () => {
-                    // The button shows only where the tab's table takes columns.
-                    setDialogTable(columnTable as StreamColumnTable);
-                    columnDialog.open({ kind: "new" });
-                  },
-                },
-                release: {
-                  ...newRelease.control,
-                  onClick: () => {
-                    setDialog({ kind: "new-release" });
-                  },
-                },
-                schedule: {
-                  id: newScheduleId,
-                  disabled: false,
-                  onClick: () => {
-                    setDialog({ kind: "stream" });
-                  },
-                },
-              }}
-            />
-          }
-          // Each tab's button as the role sees it on any view.
-          tabActions={releasesTabs.map(({ value }) => (
-            <NewButtons
-              key={value}
-              tab={value}
-              addsReleases={canEditReleases}
-              addsSchedules={canEditStreams}
-              permissions={permissions}
-            />
-          ))}
-        />
-        <HeadingTabPanel id={tabsId} tab={tab}>
-          {/* The tab is always one of the fixed tabs. */}
-          {/* eslint-disable-next-line security/detect-object-injection */}
-          {tables[tab]()}
-        </HeadingTabPanel>
-        <ColumnModal<ReleaseStreams>
-          state={columnDialog}
-          place={tablePlace(dialogTable)}
-          // The table is always one of the two with added columns.
-          // eslint-disable-next-line security/detect-object-injection
-          fields={addedTo[dialogTable].fields}
-          // eslint-disable-next-line security/detect-object-injection
-          lists={listsToOffer.data ?? addedTo[dialogTable].lists}
-          saving={changes}
-          permissions={permissions}
-          withColumns={withStreamColumns(dialogTable)}
-          newColumnButton={newColumnId}
-        />
-        {views.dialogs}
-        {question.dialog}
-        <Modal
-          opened={dialog !== undefined}
-          onClose={closeDialog}
-          classNames={dialogFormModal}
-          // Heard here, after a list or a link's form open in the dialog, which Esc closes first.
-          closeOnEscape={false}
-          onKeyDown={onEscape}
-          closeOnClickOutside={!busy}
-          withCloseButton={!busy}
-          title={dialog === undefined ? "" : dialogTitle(dialog)}
+      <PageChanges value={changesOf(releaseStreamsQuery.queryKey)}>
+        <Stack
+          gap="md"
+          className={tablePageClasses.tablePage}
+          onClick={onPageClick}
         >
-          {dialog?.kind === "stream" && (
-            <StreamDialog
-              {...(dialog.stream === undefined
-                ? { added: scheduleColumns }
-                : {})}
-              stream={dialog.stream}
-              streams={all}
-              onSaved={
-                dialog.stream === undefined
-                  ? saved("Drafted the new schedule.", (stream) => [stream])
-                  : saved("Drafted the new name.")
-              }
-              {...savingProps}
-            />
-          )}
-          {dialog?.kind === "pattern" && (
-            <PatternDialog
-              stream={dialog.stream}
-              from={dialog.from}
-              onSaved={saved(
-                dialog.stream.patterns.length === 0
-                  ? "Drafted the cycles."
-                  : "Drafted the change to the cycles.",
-              )}
-              {...savingProps}
-            />
-          )}
-          {dialog?.kind === "ends" && (
-            <EndsDialog
-              stream={dialog.stream}
-              onSaved={saved("Drafted the change to the cycles.")}
-              {...savingProps}
-            />
-          )}
-          {dialog?.kind === "cycle-length" && (
-            <CycleLengthDialog
-              stream={dialog.stream}
-              cycle={dialog.cycle}
-              onSaved={saved("Drafted the new length.")}
-              {...savingProps}
-            />
-          )}
-          {dialog?.kind === "new-release" && (
-            <ReleaseDialog
-              added={releaseColumns}
-              streams={takers}
-              onSaved={saved("Drafted the new release.", newReleases)}
-              {...savingProps}
-            />
-          )}
-          {dialog?.kind === "release" && (
-            <ReleaseDialog
-              stream={dialog.stream}
-              release={dialog.release}
-              part={dialog.part}
-              onSaved={saved("Drafted the change to the release.")}
-              {...savingProps}
-            />
-          )}
-        </Modal>
-        <DecisionModal
-          decision={decision}
-          opened={deciding}
-          onClose={() => {
-            setDeciding(false);
-          }}
-          onDone={() => {
-            setDeciding(false);
-            void refresh();
-          }}
-        />
-      </Stack>
+          <PageHeader
+            title="Releases"
+            tabs={
+              <HeadingTabs
+                id={tabsId}
+                label="Releases tables"
+                tabs={releasesTabs}
+                tab={tab}
+                onTab={(next) => {
+                  leave(() => {
+                    onTab(next);
+                  });
+                }}
+              />
+            }
+            action={
+              <NewButtons
+                tab={tab}
+                addsReleases={addsReleases}
+                addsSchedules={canEditStreams && show !== "live"}
+                permissions={permissions}
+                uses={{
+                  column: {
+                    id: newColumnId,
+                    ...columnsFull.control,
+                    disabled:
+                      !listsToOffer.isSuccess || columnsFull.control.disabled,
+                    onClick: () => {
+                      // The button shows only where the tab's table takes columns.
+                      setDialogTable(columnTable as StreamColumnTable);
+                      columnDialog.open({ kind: "new" });
+                    },
+                  },
+                  release: {
+                    ...newRelease.control,
+                    onClick: () => {
+                      setDialog({ kind: "new-release" });
+                    },
+                  },
+                  schedule: {
+                    id: newScheduleId,
+                    disabled: false,
+                    onClick: () => {
+                      setDialog({ kind: "stream" });
+                    },
+                  },
+                }}
+              />
+            }
+            // Each tab's button as the role sees it on any view.
+            tabActions={releasesTabs.map(({ value }) => (
+              <NewButtons
+                key={value}
+                tab={value}
+                addsReleases={canEditReleases}
+                addsSchedules={canEditStreams}
+                permissions={permissions}
+              />
+            ))}
+          />
+          <HeadingTabPanel id={tabsId} tab={tab}>
+            {/* The tab is always one of the fixed tabs. */}
+            {/* eslint-disable-next-line security/detect-object-injection */}
+            {tables[tab]()}
+          </HeadingTabPanel>
+          <ColumnModal<ReleaseStreams>
+            state={columnDialog}
+            place={tablePlace(dialogTable)}
+            // The table is always one of the two with added columns.
+            // eslint-disable-next-line security/detect-object-injection
+            fields={addedTo[dialogTable].fields}
+            // eslint-disable-next-line security/detect-object-injection
+            lists={listsToOffer.data ?? addedTo[dialogTable].lists}
+            saving={changes}
+            permissions={permissions}
+            withColumns={withStreamColumns(dialogTable)}
+            newColumnButton={newColumnId}
+          />
+          {views.dialogs}
+          {question.dialog}
+          <Modal
+            opened={dialog !== undefined}
+            onClose={closeDialog}
+            classNames={dialogFormModal}
+            // Heard here, after a list or a link's form open in the dialog, which Esc closes first.
+            closeOnEscape={false}
+            onKeyDown={onEscape}
+            closeOnClickOutside={!busy}
+            withCloseButton={!busy}
+            title={dialog === undefined ? "" : dialogTitle(dialog)}
+          >
+            {dialog?.kind === "stream" && (
+              <StreamDialog
+                {...(dialog.stream === undefined
+                  ? { added: scheduleColumns }
+                  : {})}
+                stream={dialog.stream}
+                streams={all}
+                onSaved={
+                  dialog.stream === undefined
+                    ? saved("Drafted the new schedule.", (stream) => [stream])
+                    : saved("Drafted the new name.")
+                }
+                {...savingProps}
+              />
+            )}
+            {dialog?.kind === "pattern" && (
+              <PatternDialog
+                stream={dialog.stream}
+                from={dialog.from}
+                onSaved={saved(
+                  dialog.stream.patterns.length === 0
+                    ? "Drafted the cycles."
+                    : "Drafted the change to the cycles.",
+                )}
+                {...savingProps}
+              />
+            )}
+            {dialog?.kind === "ends" && (
+              <EndsDialog
+                stream={dialog.stream}
+                onSaved={saved("Drafted the change to the cycles.")}
+                {...savingProps}
+              />
+            )}
+            {dialog?.kind === "cycle-length" && (
+              <CycleLengthDialog
+                stream={dialog.stream}
+                cycle={dialog.cycle}
+                onSaved={saved("Drafted the new length.")}
+                {...savingProps}
+              />
+            )}
+            {dialog?.kind === "new-release" && (
+              <ReleaseDialog
+                added={releaseColumns}
+                streams={takers}
+                onSaved={saved("Drafted the new release.", newReleases)}
+                {...savingProps}
+              />
+            )}
+            {dialog?.kind === "release" && (
+              <ReleaseDialog
+                stream={dialog.stream}
+                release={dialog.release}
+                part={dialog.part}
+                onSaved={saved("Drafted the change to the release.")}
+                {...savingProps}
+              />
+            )}
+          </Modal>
+          <DecisionModal
+            decision={decision}
+            opened={deciding}
+            onClose={() => {
+              setDeciding(false);
+            }}
+            onDone={() => {
+              setDeciding(false);
+              void refresh();
+            }}
+          />
+        </Stack>
+      </PageChanges>
     </DiscussionProvider>
   );
 }
