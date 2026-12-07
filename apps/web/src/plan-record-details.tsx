@@ -52,6 +52,7 @@ export interface Follow {
   showStream: (streamId: string) => void;
   showRelease: (releaseId: string) => void;
   showPerson: (personId: string) => void;
+  showHire: (hireId: string) => void;
 }
 
 const onTabOf =

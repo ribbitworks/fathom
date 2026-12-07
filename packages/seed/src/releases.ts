@@ -14,6 +14,7 @@ import {
   recordChanges,
   releases,
   releaseStreams,
+  removePrivateLinks,
 } from "@fathom/db";
 import { fictionalId } from "@fathom/fixtures";
 import {
@@ -468,6 +469,8 @@ export async function unseedReleases(database: Database): Promise<string[]> {
           retired: row.retired,
         }),
       );
+      await removePrivateLinks(transaction, "releases", releaseIds);
+      await removePrivateLinks(transaction, "schedules", [id]);
       await transaction.delete(releases).where(eq(releases.streamId, id));
       await transaction
         .delete(cyclePatterns)

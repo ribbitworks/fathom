@@ -309,6 +309,11 @@ export function ProjectsPage({
       go,
     );
   };
+  const showPersonHere = (personId: string) => {
+    leave(() => {
+      showPerson(personId);
+    });
+  };
   const { addsFor } = linked;
 
   let content: ReactNode;
@@ -420,11 +425,8 @@ export function ProjectsPage({
         showRelease: (releaseId) => {
           streamsOfRelease(streams, releaseId).forEach(showStream);
         },
-        showPerson: (personId) => {
-          leave(() => {
-            showPerson(personId);
-          });
-        },
+        showPerson: showPersonHere,
+        showHire: showPersonHere,
       },
       onChange: (type, record, change, saving) => {
         actionsFor<PlanRecord, unknown>(type).update(record, change, saving);

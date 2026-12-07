@@ -50,7 +50,10 @@ import {
   refuseOwnDrafts,
 } from "./draft-makers.ts";
 import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
-import { unlinkRemovals } from "./linked-records.ts";
+import {
+  refuseLinkedRemovals,
+  removePrivateLinksTo,
+} from "./linked-records.ts";
 import { readDecided, refuseBeyondRole } from "./draft-deciders.ts";
 import { currentOn, readLive } from "./people-reads.ts";
 import { personChanges, recordSensitiveChanges } from "./person-fields.ts";
@@ -272,7 +275,10 @@ async function apply(
       chosen.push(...valueRows(id, fieldId, value, "person"));
     }
   }
-  await unlinkRemovals(transaction, "people", removed, approver);
+  await removePrivateLinksTo(
+    transaction,
+    removed.map((id) => ({ type: "person", id })),
+  );
   for (const chunk of inChunks(removed)) {
     await transaction.delete(people).where(inArray(people.id, chunk));
   }
@@ -536,6 +542,7 @@ export async function approveDrafts(
           today,
         )),
       );
+      await refuseLinkedRemovals(transaction, made, actor);
       const left = await draftKeys(transaction);
       const decided = new Set([...waiting].filter((key) => !left.has(key)));
       // The drafts approved with those asked for may belong to other areas.

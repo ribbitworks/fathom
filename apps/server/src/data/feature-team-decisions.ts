@@ -25,6 +25,7 @@ import {
   unseenDraft,
 } from "./draft-records.ts";
 import { rejectedIn } from "./drafts.ts";
+import { removePrivateLinksTo } from "./linked-records.ts";
 import {
   type DraftedMembership,
   membershipChanges,
@@ -245,6 +246,7 @@ export async function approveTeamsIn(
       // A removal sent again after it was rejected may meanwhile be named, as a rejected removal
       // keeps the team.
       await refuseRemovingNamed(transaction, "feature-team", [id], actor);
+      await removePrivateLinksTo(transaction, [{ type: recordType, id }]);
       await transaction.delete(featureTeams).where(eq(featureTeams.id, id));
       continue;
     }

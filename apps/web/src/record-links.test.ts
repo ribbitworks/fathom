@@ -6,12 +6,17 @@ import { describe, expect, it, vi } from "vitest";
 import { linkedRecords } from "./record-links.ts";
 
 describe("linkedRecords", () => {
-  const follow = () => ({ showRecord: vi.fn(), showPerson: vi.fn() });
+  const follow = () => ({
+    showRecord: vi.fn(),
+    showPerson: vi.fn(),
+    showHire: vi.fn(),
+  });
 
-  it("follows a planned hire to People, as a person is", () => {
+  it("follows a planned hire by its own address", () => {
     const followed = follow();
     linkedRecords(followed)({ key: "f1", linksTo: "planned_hires" })?.("h1");
-    expect(followed.showPerson).toHaveBeenCalledWith("h1");
+    expect(followed.showHire).toHaveBeenCalledWith("h1");
+    expect(followed.showPerson).not.toHaveBeenCalled();
   });
 
   it("follows a project to its tab of the plan", () => {

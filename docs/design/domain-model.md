@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 # Fathom: Domain Model
@@ -285,9 +285,10 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
   - **At most 100 a table:** as `mostAddedColumns` in `packages/shared/src/column-policies.ts` sets, counting the live columns and the drafts adding one: those published, rejected ones included, and the editor's own unpublished ones. A column drafted to be removed counts until its removal is approved. Drafting, publishing or undoing the discard of a column past it is refused, and so is approving drafts that together would pass it.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.
   - **Other types:** a Text, Number, Date, Duration, Effort, Checkbox, Web link, Note, Record or calculated field has a class of its own.
-  - **Record:** names the table it links to, which never changes, and whether it takes one record or several. A column on any of People, Features and Activities may link to People or Features. A new one starts on its own table's records, or on Features for Activities. Columns on the other tables link to no table yet.
+  - **Record:** names the table it links to, which never changes, and whether it takes one record or several. A column on any of People, Features and Activities may link to any linked table, below, though New column offers only People and Features. A new one starts on its own table's records, or on Features for Activities. Columns on the other tables link to no table yet.
   - **Other linked tables:** the server holds and reads links to every table in `linkableTables`: People, Features, Projects, Proposals, Customers, Milestones, Releases, Schedules, Feature teams, Activities and Planned hires.
-    - **Refused until unlinked:** adding a column linking to any but People or Features, on any table or a private page, is refused until removing a record of that table handles the links to it, as removing a person or a feature does: it takes private pages' links off, and is refused, naming the column, while a value links to it. Such a link would otherwise block the record's removal. `refuseUnremovableLinks` in `apps/server/src/data/linked-records.ts` holds the rule.
+    - **Taken by the server:** a Record column on People, Features, Activities or a private page may link to any of them. New column offers only People and Features until the screens show the other tables' records.
+    - **Removing a linked record:** removing a record of any linked table, whether by approving its removal or with the record it belongs to, such as a project's milestones, takes private pages' links to it off, and is refused, naming the column to an approver who sees it, while another record's value links to it. The refusal is judged once the whole approval is made, so a value held by any record it removes, of any kind, goes with that record and doesn't refuse it. `removePrivateLinksTo` and `refuseLinkedRemovals` in `apps/server/src/data/linked-records.ts` hold the rules for every table.
   - **Linking to the other table:** a Record column linking to a table other than its own table's, such as People to Features, or Features or Activities to People, is seen only by roles that see both tables, each by the sight [Roles](../product/roles.md#data-classes) sets out for it. For any other role, the column, its values in every record, its drafts and its changes are left out everywhere, and only an editor who sees the linked table may add it or give it values. `seesColumnOf` in `packages/shared/src/column-policies.ts` holds the rule, with the column's class, and `linkedTablePolicies` there each linked table's sight.
   - **Required of whom:** a required column on People, Features or Activities is required only of an editor who sees it, since nobody else can give it a value, and is never named to anyone else. Approving a person's draft, or undoing a change to one, judges it by the sight of whoever last changed the draft, or of whoever undoes it.
   - **Duration:** names the unit a bare number takes: calendar days, working days, weeks or months.
@@ -330,7 +331,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 | Record | One record of the table it links to, or several | Records of that table that exist; its table never changes |
 | Files | Files, newest upload first, each shown by its name | Up to 10; never required, and never a private page's first column |
 
-- **Not built yet:** Record columns linking to tables other than People and Features, which the server refuses, as [Tables and Columns](#tables-and-columns) sets out.
+- **Not built yet:** New column offering tables other than People and Features, which the server already takes, as [Tables and Columns](#tables-and-columns) sets out.
 - **Web link:** only http and https addresses, on the internet or a local network, by name or IP address. An address typed without a scheme is taken as https only when its host has a dot. What else is refused, and why, is in the [Security Plan](../security/security-plan.md#tampering).
 - **Note:** what a note may hold, including the one HTML tag it may hold for text colour, is in [Visual Design](visual-design.md#components) under Notes.
 - **Plain text:** built-in text, such as names and a feature's description, and a Text field's value hold no control characters or marks that change which way text runs.
@@ -387,7 +388,7 @@ erDiagram
   - **Made with its record:** a page and a row get their key when made, and a page as read carries its key and each row's. Pages and rows made before keys were have none.
   - **Links:** a link by a key, such as `/go/ROW-4X9T`, goes to the page's address, `/mine/<page>`, with the row's details asked for, only for the page's maker; for anyone else it finds nothing.
 - **Who reads them:** only the page's maker, while their role may make private pages. A column of a class the maker's role no longer sees, or linking to a table it no longer sees, is left out, with its values. `seesPrivateColumn` in `apps/server/src/data/column-types.ts` holds the rule.
-- **Removing a linked record:** removing a person or feature also removes the links private pages have to it, without being held up by them or naming them, and for good: undoing a change to the page leaves them out.
+- **Removing a linked record:** removing a record of any linked table, such as a person, a feature or a project, also removes the links private pages have to it, without being held up by them or naming them, and for good: undoing a change to the page leaves them out.
 - **Saved at once:** making, renaming, moving and removing a page, adding, changing and removing its columns, and adding, changing and removing its rows and their values, save at once, with no drafts and no approval, since the data is one person's own. A column's type never changes, and its first column is never removed.
   - **Recorded:** every change is recorded in the change history with each field's class, a row's values each with its column's class.
   - **History and Undo:** the change history shows these changes to the page's maker alone, while their role may make private pages, removals included, and only the maker undoes them.
