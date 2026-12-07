@@ -96,6 +96,41 @@ describe("mentions in a message", () => {
     ]);
   });
 
+  it("shows a mention as an account when the names can't be had", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(new Response(null, { status: 500 }))),
+    );
+    await messages([mentionMarkdown("reader", "Fictional Forged Name")]);
+    expect(await screen.findByText("an account")).toBeDefined();
+  });
+
+  it("names each discussion's mentions apart, however many discussions show", async () => {
+    const fetch = serverAccounts();
+    const discussions = Array.from({ length: 22 }, (_, index) => ({
+      kind: "feature" as const,
+      id: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`,
+    }));
+    await inFathom(
+      discussions.map((discussion) => (
+        <NoteView
+          key={discussion.id}
+          note={mentionMarkdown("reader", "A")}
+          mentionsOf={discussion}
+        />
+      )),
+      "p",
+    );
+    await waitFor(() => {
+      expect(screen.getAllByText("@Fictional Feature Lead")).toHaveLength(22);
+    });
+    expect(
+      fetch.mock.calls.map(
+        ([, init]) => (JSON.parse(init?.body as string) as { id: string }).id,
+      ),
+    ).toEqual(discussions.map(({ id }) => id));
+  });
+
   it("leaves a mention's link out of a note, with its words", async () => {
     const fetch = serverAccounts();
     await inFathom(

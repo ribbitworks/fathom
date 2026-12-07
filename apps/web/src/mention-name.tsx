@@ -15,7 +15,8 @@ export function MentionName({
   account: string;
 }) {
   const { data, isError } = useMentionedAccount(subject, account);
-  if (isError) return <span className={classes.unknown}>an account</span>;
+  if (isError || data?.name === null)
+    return <span className={classes.unknown}>an account</span>;
   if (data === undefined) return <span className={classes.mention}>@</span>;
   return (
     <span className={data.reads ? classes.mention : undefined}>

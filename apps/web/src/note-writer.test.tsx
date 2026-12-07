@@ -82,7 +82,14 @@ function renderWriter(
 }
 
 function writing(note: string, keys: WritingKeys = {}) {
-  const { onWritten } = renderWriter(note, messageWriting, keys);
+  const { onWritten } = renderWriter(
+    note,
+    messageWriting({
+      kind: "feature",
+      id: "00000000-0000-4000-8000-000000000009",
+    }),
+    keys,
+  );
   const content = screen.getByRole("textbox", { name: "Message" });
   act(() => {
     content.focus();

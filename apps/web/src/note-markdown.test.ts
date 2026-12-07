@@ -229,22 +229,11 @@ describe("a note in the editor", () => {
     );
   });
 
-  it("writes a mention as a link to the account, without the marks around it", () => {
+  it("writes a mention as a link to the account, keeping the marks around it", () => {
     const message = `Ask ${mentionMarkdown("lead", "Fictional Lead")} **now**`;
     expect(trip(message)).toBe(message);
-    expect(
-      docToNote(
-        doc({
-          type: "paragraph",
-          content: [
-            {
-              type: "mention",
-              attrs: { id: "lead", label: "Fictional Lead" },
-              marks: [{ type: "bold" }],
-            },
-          ],
-        }),
-      ),
-    ).toBe(mentionMarkdown("lead", "Fictional Lead"));
+    expect(trip(`**${mentionMarkdown("lead", "Fictional Lead")}**`)).toBe(
+      "[**@Fictional Lead**](mention:lead)",
+    );
   });
 });
