@@ -19,6 +19,7 @@ import {
   peopleHolding,
   personWith,
 } from "./test-people-columns.tsx";
+import { panelFrame } from "./side-panel.tsx";
 import { openAt, s1, savedAs, u1 } from "./test-people-page.tsx";
 import { background, onNarrowScreen, positions } from "./test-support.tsx";
 
@@ -207,20 +208,38 @@ describe("an image's preview", () => {
   });
 
   it("keeps the name that opened it in view as the details change size", async () => {
-    // The details' frame, as it changes size, of every size watched.
-    const resized: (() => void)[] = [];
+    // Each observer still watching a panel's frame, told it changed size with the entries and the
+    // observer a browser gives, since some observers, such as Mantine's, read the entries.
+    const watching = new Set<{ resize: () => void }>();
     vi.stubGlobal(
       "ResizeObserver",
       class {
-        readonly changed: () => void;
-        constructor(changed: () => void) {
+        private readonly changed: ResizeObserverCallback;
+        private readonly targets: Element[] = [];
+        constructor(changed: ResizeObserverCallback) {
           this.changed = changed;
         }
         observe(target: Element) {
-          if (target.matches("[data-panel-frame]")) resized.push(this.changed);
+          if (!target.matches(panelFrame)) return;
+          this.targets.push(target);
+          watching.add(this);
         }
         unobserve() {}
-        disconnect() {}
+        disconnect() {
+          watching.delete(this);
+        }
+        resize() {
+          this.changed(
+            this.targets.map(
+              (target) =>
+                ({
+                  target,
+                  contentRect: target.getBoundingClientRect(),
+                }) as ResizeObserverEntry,
+            ),
+            this,
+          );
+        }
       },
     );
     const scrolled: Element[] = [];
@@ -230,12 +249,13 @@ describe("an image's preview", () => {
       scrolled.push(this);
     });
     await openPreview();
-    const name = within(await details()).getByRole("button", {
-      name: photo.name,
-    });
     await waitFor(() => {
-      for (const changed of resized) changed();
-      expect(scrolled).toContain(name);
+      for (const observer of watching) observer.resize();
+      expect(scrolled).toContain(
+        within(
+          screen.getByRole("region", { name: "Avery Fictional" }),
+        ).getByRole("button", { name: photo.name }),
+      );
     });
   });
 
