@@ -5,6 +5,7 @@
 
 import { addressProblem, type FieldType } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   act,
   fireEvent,
@@ -106,9 +107,11 @@ function Harness({
 
 const renderPanel = (props: Parameters<typeof Harness>[0]) =>
   render(
-    <MantineProvider theme={testTheme}>
-      <Harness {...props} />
-    </MantineProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MantineProvider theme={testTheme}>
+        <Harness {...props} />
+      </MantineProvider>
+    </QueryClientProvider>,
   );
 
 const add = () => userEvent.click(screen.getByRole("button", { name: "Add" }));

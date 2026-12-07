@@ -1,16 +1,24 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A record's note, opened in a panel of its own under its details or form, and kept open in the
-// page's address. The page holds this, since it draws both panels.
+// A record's note, opened in a panel of its own under its details or form, or a file's preview in
+// its place, kept open in the page's address. The page holds this, since it draws both panels.
 
+import { useIsMutating } from "@tanstack/react-query";
 import { type ReactNode, useContext, useEffect, useState } from "react";
 import { noteQuestion, type useDiscardQuestion } from "./discard-question.tsx";
 import { cellKinds, type EditorProps } from "./cell-kinds.tsx";
+import {
+  type FileOpening,
+  FilePreview,
+  previewId,
+  previewTitleId,
+} from "./file-preview.tsx";
 import { focusSoon } from "./focus.ts";
 import {
   noteLeftBehind,
   type OpenNoteAddress,
   OpenNoteContext,
+  openFileValue,
   openNoteValue,
 } from "./note-address.ts";
 import {
@@ -31,26 +39,40 @@ export type NoteContext<Rec extends GridRecord, Change> = RecordEditingContext<
   Change
 > & { name: string };
 
-// A note being written, for the record and column it was opened for. Finishing it saves the value
-// given, or says why it will not do. A note of a record being added isn't kept in the address,
-// since its form isn't; any other is, once the address has caught up with its opening.
-interface Writing {
+// What is open beside the details, for the record it was opened for. A note of a record being added
+// isn't kept in the address, since its form isn't; any other is, once the address has caught up
+// with its opening.
+interface Beside {
   recordId: string;
+  address: string | undefined;
+  inAddress: boolean;
+}
+
+// A note being written, for the column it was opened for. Finishing it saves the value given, or
+// says why it will not do.
+interface Writing extends Beside {
+  kind: "note";
   name: string;
   column: EditorProps["column"];
   Editor: (props: EditorProps) => ReactNode;
   value: CellValue;
   readOnly: boolean;
   finish: (edited: CellValue) => string | undefined;
-  address: string | undefined;
-  inAddress: boolean;
   // Whose values the note's row belongs to, for its button to take focus back.
   scope: ValueScope;
 }
 
+// A file's preview, read only, so never asked about before it closes.
+type Previewing = Beside & FileOpening & { kind: "file" };
+
 type Opening<Rec extends GridRecord, Change> = NoteContext<Rec, Change> & {
   save: SaveChange<Rec, Change> | undefined;
 };
+
+// Where focus goes back to as what is open closes, while its record is still shown: a note's button,
+// or a file's name.
+const openedFrom = (open: Writing | Previewing) =>
+  open.kind === "note" ? changeId(open.column, open.scope) : open.nameId;
 
 export function useNoteEditing(detailsTitleId: string) {
   const given = useContext(OpenNoteContext);
@@ -59,7 +81,10 @@ export function useNoteEditing(detailsTitleId: string) {
     note: ownAddress,
     onNote: setOwnAddress,
   };
-  const [writing, setWriting] = useState<Writing>();
+  const [beside, setBeside] = useState<Writing | Previewing>();
+  // Whether a change is still saving, such as an Undo shown before the server answers, which may
+  // yet be refused and shown undone again.
+  const saving = useIsMutating() > 0;
   // Whether the note open differs from the one it opened with, so it is kept when another of the
   // record's notes is chosen, and showing another record asks first.
   const [changing, setChanging] = useState(false);
@@ -90,7 +115,8 @@ export function useNoteEditing(detailsTitleId: string) {
     readOnly: boolean,
     kept: string | undefined,
   ) => {
-    setWriting({
+    setBeside({
+      kind: "note",
       scope: scopeOf(context),
       recordId: context.id,
       name: context.name,
@@ -120,20 +146,22 @@ export function useNoteEditing(detailsTitleId: string) {
 
   // The note the address asks to open, while none is open and it wasn't just given up.
   const asking =
-    writing === undefined && address.note !== givenUp
-      ? address.note
-      : undefined;
+    beside === undefined && address.note !== givenUp ? address.note : undefined;
 
-  // Opens a record's note, unless another being changed is open, which keeps focus instead.
+  // Whether a note being changed is open, which then keeps focus.
+  const keepsChanged = () => {
+    if (beside?.kind !== "note" || !changing) return false;
+    focusSoon(`${editorId(beside.column)}-title`);
+    return true;
+  };
+
+  // Opens a record's note, unless another being changed is open.
   const start = <Rec extends GridRecord, Change>(
     context: Opening<Rec, Change>,
     column: Column<Rec, Change>,
     readOnly = false,
   ) => {
-    if (writing !== undefined && changing) {
-      focusSoon(`${editorId(writing.column)}-title`);
-      return;
-    }
+    if (keepsChanged()) return;
     const kept =
       context.adding === true
         ? undefined
@@ -155,10 +183,26 @@ export function useNoteEditing(detailsTitleId: string) {
     open(context, column, readOnly, asking);
   };
 
-  // Whether the note open is the one shown: one being changed always is; otherwise the record must
+  // Opens a file's preview, unless a note being changed is open, adding it to Back's history unless
+  // the address already keeps it, as when it asks for it.
+  const preview = (opening: FileOpening) => {
+    if (keepsChanged()) return;
+    const kept = openFileValue(opening.recordId, opening.file.id);
+    setBeside({
+      ...opening,
+      kind: "file",
+      address: kept,
+      inAddress: kept === address.note,
+    });
+    setRefused(undefined);
+    focusSoon(previewTitleId);
+    if (kept !== address.note) address.onNote(kept, false);
+  };
+
+  // Whether what is open is the one shown: a note being changed always is; otherwise the record must
   // be shown and the address keep it open, once it has caught up with its opening.
   const stillOpen = (
-    { recordId, address: kept, inAddress }: Writing,
+    { recordId, address: kept, inAddress }: Beside,
     shown: string | undefined,
   ) =>
     changing ||
@@ -170,25 +214,41 @@ export function useNoteEditing(detailsTitleId: string) {
   // about first, so it stays only when the address moved on its own, as by Back.
   const note = (shown: string | undefined): SidePanel | undefined => {
     if (noteLeftBehind(address.note, shown) && !changing) leave(address.note);
-    if (writing === undefined) return undefined;
-    if (!stillOpen(writing, shown)) {
-      leave(writing.address);
-      setWriting(undefined);
+    if (beside === undefined) return undefined;
+    if (!stillOpen(beside, shown)) {
+      leave(beside.address);
+      setBeside(undefined);
       return undefined;
     }
-    if (!writing.inAddress && writing.address === address.note) {
-      setWriting({ ...writing, inAddress: true });
+    if (!beside.inAddress && beside.address === address.note) {
+      setBeside({ ...beside, inAddress: true });
     }
-    const { recordId, name, column, Editor, value, readOnly, finish } = writing;
-    const stillShown = shown === recordId;
-    // Focus goes back to the note's button, or, with another record shown, to its name.
+    const stillShown = shown === beside.recordId;
+    // Focus goes back to what opened it, or, with another record shown, to the record's name.
     const close = () => {
       forget();
-      if (writing.address !== undefined && writing.address === address.note) {
+      if (beside.address !== undefined && beside.address === address.note) {
         address.onNote(undefined, false);
       }
-      focusSoon(stillShown ? changeId(column, writing.scope) : detailsTitleId);
+      focusSoon(stillShown ? openedFrom(beside) : detailsTitleId);
     };
+    if (beside.kind === "file") {
+      return {
+        key: previewId,
+        id: previewId,
+        name: beside.file.name,
+        node: (
+          <FilePreview
+            key={beside.file.id}
+            holder={beside.holder}
+            columnKey={beside.columnKey}
+            file={beside.file}
+            onClose={close}
+          />
+        ),
+      };
+    }
+    const { name, column, Editor, value, readOnly, finish } = beside;
     const id = editorId(column);
     return {
       key: "record-note",
@@ -220,34 +280,55 @@ export function useNoteEditing(detailsTitleId: string) {
   };
 
   function forget() {
-    setGivenUp(writing?.address);
-    setWriting(undefined);
+    setGivenUp(beside?.address);
+    setBeside(undefined);
     setChanging(false);
     setRefused(undefined);
   }
 
-  // Gives up the note open, as before showing something else, taking it out of the address.
+  // Gives up what is open, as before showing something else, or once a preview's file has gone,
+  // taking it out of the address while the address names it.
   const discard = () => {
-    leave(writing?.address);
+    leave(beside?.address);
     forget();
   };
 
   return {
     start,
     reopen,
+    preview,
+    // The file whose preview is open, if one is.
+    previewing:
+      beside?.kind === "file"
+        ? {
+            recordId: beside.recordId,
+            columnKey: beside.columnKey,
+            fileId: beside.file.id,
+          }
+        : undefined,
     asking,
+    saving,
     note,
-    changing: writing !== undefined && changing,
+    changing: beside !== undefined && changing,
     // The record whose note is being changed, if any.
-    changingFor: changing ? writing?.recordId : undefined,
+    changingFor: changing ? beside?.recordId : undefined,
     discard,
   };
 }
 
 export type NoteEditing = ReturnType<typeof useNoteEditing>;
 
-// What a panel needs to open its record's notes.
-export type NoteOpening = Pick<NoteEditing, "start" | "reopen" | "asking">;
+// What a panel needs to open its record's notes, and its files' previews.
+export type NoteOpening = Pick<
+  NoteEditing,
+  | "start"
+  | "reopen"
+  | "preview"
+  | "previewing"
+  | "discard"
+  | "asking"
+  | "saving"
+>;
 
 // Goes on once any note being changed has been given up, asking first.
 export function afterNote(

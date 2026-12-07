@@ -5,7 +5,7 @@
 // downloads under way are counted here, up to the limit, as Fathom runs as one process. The data
 // access layer checks the actor's permissions.
 
-import { fileLimits, type FileType, isFileRecordKind } from "@fathom/shared";
+import { fileLimits, imageTypes, isFileRecordKind } from "@fathom/shared";
 import type { FastifyPluginCallbackZod } from "fastify-type-provider-zod";
 import { Readable } from "node:stream";
 import { z } from "zod";
@@ -22,8 +22,6 @@ const downloadParams = z.object({
   columnId: part,
   fileId: part,
 });
-
-const imageTypes: readonly FileType[] = ["png", "jpeg", "gif", "webp"];
 
 // A name in a header: plain letters for older readers, and the whole name encoded, so nothing in it,
 // such as a quote or a line break, can end the header.
@@ -118,7 +116,7 @@ export function fileRoutes(files: FileAccess): FastifyPluginCallbackZod {
           );
           return await reply
             .headers({
-              "content-type": imageTypes.includes(file.type)
+              "content-type": imageTypes.has(file.type)
                 ? `image/${file.type}`
                 : "application/octet-stream",
               "content-length": String(file.size),

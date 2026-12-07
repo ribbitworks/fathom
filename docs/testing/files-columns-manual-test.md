@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "apps/server/src/routes/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-06"
 ---
 
 # Manual Test: Files Columns
 
 ## Scope
 
-Verifies what only a person can judge of Files columns on the People table: the browser's file chooser, how files read in a person's details and cell, a downloaded file opening in its own app, and a screenshot pasted from the computer's clipboard.
+Verifies what only a person can judge of Files columns on the People table: the browser's file chooser, how files read in a person's details and cell, a downloaded file opening in its own app, a screenshot pasted from the computer's clipboard, and an image's preview beside the details.
 
 ## Test Environment
 
@@ -149,8 +149,51 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - Under it, the row lists `site-survey.pdf`.
   - **Notes:**
 
-- [ ] `90BF` In the Papers row, select the screenshot's name.
+- [ ] `6E4B` Open the screenshot's **⋯**, then select **Download**.
   - **Expected:**
     - The browser downloads the screenshot.
     - It opens as the same picture as the one copied.
+  - **Notes:**
+
+### FIL-06: An Image Opens in a Preview
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as FIL-01.
+
+**Preconditions:** As FIL-05, with Samuel Richter's details open and the screenshot in the Papers row.
+
+- [ ] `5C1A` In the Papers row, select the screenshot's name.
+  - **Expected:**
+    - A panel opens under Samuel Richter's details, titled with the screenshot's name.
+    - It shows the screenshot, as wide as the panel.
+    - A **Download** button is at its foot.
+    - A button with four corners pointing out, and a **×**, are at its top right.
+  - **Notes:**
+
+- [ ] `D7E2` Select the button with four corners at the screenshot's panel's top right.
+  - **Expected:**
+    - The screenshot's panel takes the whole height beside the table.
+    - Samuel Richter's details are hidden.
+    - The button shows four corners pointing in.
+  - **Notes:**
+
+- [ ] `2A96` Select **Download** at the foot of the screenshot's panel.
+  - **Expected:**
+    - The browser downloads the screenshot.
+    - It opens as the same picture as the one copied.
+  - **Notes:**
+
+- [ ] `F03C` Press Esc.
+  - **Expected:**
+    - The screenshot's panel closes.
+    - Samuel Richter's details stay open.
+  - **Notes:**
+
+- [ ] `7A3D` Narrow the browser window to about 700 pixels wide.
+  - **Expected:** Samuel Richter's details cover the screen.
+  - **Notes:**
+
+- [ ] `9E10` In the Papers row, select the screenshot's name.
+  - **Expected:**
+    - The screenshot's panel covers the screen.
+    - It has a **×** at its top right, and no button with four corners.
   - **Notes:**

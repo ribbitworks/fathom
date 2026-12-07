@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The routes every page sits under, and what the pages' routes share: checking who may open a page,
-// opening a page on its last view, taking a linked column out of the address, and an open note.
+// opening a page on its last view, taking a linked column out of the address, and an open note or a
+// file's preview.
 
 import type { QueryClient } from "@tanstack/react-query";
 import {
@@ -39,6 +40,8 @@ import {
   type Shown,
 } from "./last-views.ts";
 import {
+  besideAddress,
+  besideSearch,
   noteSearch,
   type OpenNoteAddress,
   OpenNoteContext,
@@ -231,20 +234,20 @@ export const signedInRoute = createRoute({
       mustChangePassword,
       passwords,
     } = signedIn.useRouteContext();
-    const { note, tableNote } = signedIn.useSearch();
+    const { note, tableNote, file } = signedIn.useSearch();
     const navigate = useNavigate();
     const openNote = useMemo(
       (): OpenNoteAddress => ({
-        note,
+        note: besideAddress({ note, file }),
         onNote: (next, replace) => {
           void navigate({
             to: ".",
-            search: (shown) => ({ ...shown, note: next }),
+            search: (shown) => ({ ...shown, ...besideSearch(next) }),
             replace,
           });
         },
       }),
-      [note, navigate],
+      [note, file, navigate],
     );
     const tableNoteAddress = useMemo(
       (): OpenNoteAddress => ({

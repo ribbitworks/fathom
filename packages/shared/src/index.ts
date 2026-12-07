@@ -481,6 +481,7 @@ export {
   fileShown,
   type FileType,
   fileTypes,
+  imageTypes,
   inMegabytes,
   isFileRecordKind,
   notTakenType,

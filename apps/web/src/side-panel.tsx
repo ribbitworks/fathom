@@ -605,6 +605,10 @@ const hasOpenDropdown = (target: EventTarget) =>
 // of the row pointed at alone.
 export const pencilsArea = { "data-pencils": "" } as const;
 
+// Marks a side panel's frame, for what inside it follows the panel's size.
+const frameMark = "data-panel-frame";
+export const panelFrame = `[${frameMark}]`;
+
 // A side panel's frame: its title, with any controls for the whole record beside it and a line
 // under it, a close button unless it closes only by its own buttons, what it holds, scrolling, and
 // a foot that stays in view, such as Save. What it holds scrolls in the frame, or in a box of
@@ -646,6 +650,7 @@ export function SidePanelFrame({
         id={id}
         className={narrow ? classes.frameNarrow : classes.frame}
         aria-labelledby={titleId}
+        {...{ [frameMark]: "" }}
         {...pencilsArea}
         {...(narrow
           ? { role: "dialog", "aria-modal": true, "data-side-panel": "" }

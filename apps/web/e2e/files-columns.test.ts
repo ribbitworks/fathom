@@ -3,7 +3,8 @@
 // UI tests of a Files column: files added in a person's details stay after a reload and download
 // whole, a choice holding one file too large adds none, a removal asks first, and on a private
 // page a removed row comes back with its file through Cmd+Z; Enter on a person's Files cell opens
-// their details at Add files, wide or narrow, and a screenshot pasted into the cell is saved.
+// their details at Add files, wide or narrow, and a screenshot pasted into the cell is saved; and a
+// seeded image's preview shows beside a project's details, closes on Esc and opens after a reload.
 
 import { readFile } from "node:fs/promises";
 
@@ -17,6 +18,7 @@ import {
   focusedCell,
 } from "./test-columns.ts";
 import { openNewPage, removedAfterEach } from "./test-private-pages.ts";
+import { projectDetails } from "./test-projects.ts";
 
 test.use({ storageState: signedInAs("engineeringOperationsManager") });
 
@@ -283,4 +285,48 @@ test("saves a screenshot pasted into a person's Files cell, named by the day", a
   await expect(cell).toContainText(
     /Screenshot \d{4}-\d{2}-\d{2} at \d{2}\.\d{2}\.\d{2}\.png/u,
   );
+});
+
+test.describe("an image's preview", () => {
+  test.use({ storageState: signedInAs("productManager") });
+
+  test("shows a seeded image beside a project's details, closes on Esc, and opens again after a reload", async ({
+    page,
+  }) => {
+    // Given Crane Control's details
+    const details = await projectDetails(page, "Crane Control");
+    const name = details.getByRole("button", {
+      name: "quay-layout.png",
+      exact: true,
+    });
+
+    // When the image's name is selected
+    await name.click();
+
+    // Then its preview shows the picture beside the details
+    const preview = page.getByRole("region", { name: "quay-layout.png" });
+    const picture = preview.getByRole("img", { name: "quay-layout.png" });
+    await expect(picture).toBeVisible();
+    await expect
+      .poll(() =>
+        picture.evaluate(
+          (image: { naturalWidth: number }) => image.naturalWidth,
+        ),
+      )
+      .toBeGreaterThan(1);
+    await expect(details).toBeVisible();
+
+    // And it opens again after a reload
+    await page.reload();
+    const reopened = page.getByRole("region", { name: "quay-layout.png" });
+    await expect(
+      reopened.getByRole("img", { name: "quay-layout.png" }),
+    ).toBeVisible();
+
+    // And Esc closes it, with focus back on the image's name
+    await reopened.getByRole("heading", { name: "quay-layout.png" }).focus();
+    await page.keyboard.press("Escape");
+    await expect(reopened).toHaveCount(0);
+    await expect(name).toBeFocused();
+  });
 });

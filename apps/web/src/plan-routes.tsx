@@ -139,11 +139,12 @@ export const releasesRoute = createRoute({
       open,
       note,
       tableNote,
+      file,
       column,
       ...search
     } = releasesRoute.useSearch();
     const linkedColumn = useLinkedColumn(column, navigate, tab);
-    const notes = { note, tableNote };
+    const notes = { note, tableNote, file };
     const kept = { tab: tab === "releases" ? undefined : tab, open };
     return (
       <ReleasesPage
@@ -367,9 +368,9 @@ export const featuresRoute = createRoute({
     const navigate = featuresRoute.useNavigate();
     // Table or Board, and the cycle the Board starts from, are kept in the address but not the
     // view, which the table and the Board share.
-    const { open, note, tableNote, mode, from, column, ...search } =
+    const { open, note, tableNote, file, mode, from, column, ...search } =
       featuresRoute.useSearch();
-    const notes = { note, tableNote };
+    const notes = { note, tableNote, file };
     const { stream, schedule, hide } = search;
     const linkedColumn = useLinkedColumn(column, navigate);
     return (
@@ -465,9 +466,9 @@ export const activitiesRoute = createRoute({
   component: function Activities() {
     const { permissions } = signedIn.useRouteContext();
     const navigate = activitiesRoute.useNavigate();
-    const { open, note, tableNote, column, mode, ...search } =
+    const { open, note, tableNote, file, column, mode, ...search } =
       activitiesRoute.useSearch();
-    const notes = { note, tableNote };
+    const notes = { note, tableNote, file };
     const linkedColumn = useLinkedColumn(column, navigate);
     return (
       <ProjectsPage
@@ -525,9 +526,9 @@ export const projectsRoute = createRoute({
     const { permissions, access } = signedIn.useRouteContext();
     const navigate = projectsRoute.useNavigate();
     const opensActivities = opensWith(pageNeeds.activities, access);
-    const { tab, open, note, tableNote, column, mode, ...search } =
+    const { tab, open, note, tableNote, file, column, mode, ...search } =
       projectsRoute.useSearch();
-    const notes = { note, tableNote };
+    const notes = { note, tableNote, file };
     const linkedColumn = useLinkedColumn(column, navigate, tab);
     return (
       <ProjectsPage

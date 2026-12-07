@@ -445,6 +445,36 @@ describe("where focus goes to a record's files", () => {
   });
 });
 
+describe("the name of a file shown in a preview", () => {
+  it("watches no panel's size where it sits in none", () => {
+    const observed: unknown[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        observe(target: unknown) {
+          observed.push(target);
+        }
+        disconnect() {}
+      },
+    );
+    render(
+      <MantineProvider theme={testTheme}>
+        <FilesField
+          id="files"
+          column={column}
+          value={filesValue([uploaded])}
+          holder={saved}
+          onFiles={undefined}
+          onRefused={vi.fn()}
+          previews={{ open: vi.fn(), shown: uploaded.id }}
+        />
+      </MantineProvider>,
+    );
+    expect(screen.getByRole("button", { name: uploaded.name })).toBeDefined();
+    expect(observed).toEqual([]);
+  });
+});
+
 describe("a Files cell", () => {
   it("names every file in its tip", () => {
     render(<FilesCell value={filesValue([survey, uploaded])} />);

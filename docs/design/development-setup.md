@@ -324,7 +324,7 @@ See [Releases](#releases) for the steps.
   - About 150 people, current and former, with positions, managers, and teams, some named and coloured.
   - Lists and People columns, including Personal and Confidential ones.
   - A Kind column on Features, with New, Improvement and Fix.
-  - A Papers column on Projects, a Files column holding a short note, a small image and a one-page PDF on Crane Control, uploaded by the Product Manager.
+  - A Papers column on Projects, a Files column holding a short note, two drawn images and a one-page PDF on Crane Control, uploaded by the Product Manager.
   - Twelve planned hires, two of them filled.
   - Eight feature teams: Payments core, Search, Platform reliability, Mobile apps, Field tools, Data pipeline, Identity and Integrations. Two planned hires are on Field tools: Data engineer from the month it was expected, and the planned Engineering Manager, leading it, from the month three months ahead.
   - Five customers, most with a description and some with notes, one long enough to fold, one with neither, and two whose notes name a feature, a release and a planned hire by their keys; five projects with milestones and activities, some named General; and proposals in every status.

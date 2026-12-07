@@ -5,6 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { projectDetails } from "./test-projects.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
@@ -12,15 +13,7 @@ test("opens New activity under a project's details, with the project set, then p
   page,
 }) => {
   // Given Crane Control's details on Projects
-  await page.goto("/projects");
-  const craneId = await page.evaluate(async () => {
-    const plan = (await (await fetch("/api/projects")).json()) as {
-      projects: { id: string; name: string }[];
-    };
-    return plan.projects.find(({ name }) => name === "Crane Control")?.id;
-  });
-  await page.goto(`/projects?open=${String(craneId)}`);
-  const details = page.getByRole("region", { name: /Crane Control/ });
+  const details = await projectDetails(page, "Crane Control");
   const add = details.getByRole("button", { name: "Add activity" });
 
   // When Add activity is selected

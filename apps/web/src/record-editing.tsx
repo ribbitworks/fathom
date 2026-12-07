@@ -14,6 +14,11 @@ import {
 import { cellKinds } from "./cell-kinds.tsx";
 import type { Finish } from "./choice-picker.tsx";
 import { focusSoon, selectSoon } from "./focus.ts";
+import {
+  type FileOpening,
+  filePreviews,
+  type OpenPreview,
+} from "./file-preview.tsx";
 import { FilesField, type FilesPlace } from "./files-field.tsx";
 import { inViewUnits, readOnlyFor } from "./grid-columns.tsx";
 import { valueChange } from "./grid-saving.ts";
@@ -172,10 +177,15 @@ export interface RecordEditingContext<Rec extends GridRecord, Change> {
 
 // Opens a note, for tables that have them, in a panel of its own, where it is read, and written by
 // those who may: when chosen, or, once its record's details are drawn, when the address asks for it.
+// A file's preview opens in its place the same way.
 export interface NoteStarter<Rec extends GridRecord, Change, Context> {
   start: NoteOpener<Rec, Change, Context>;
   reopen: NoteOpener<Rec, Change, Context>;
+  preview: (opening: FileOpening) => void;
+  previewing: OpenPreview | undefined;
+  discard: () => void;
   asking: string | undefined;
+  saving: boolean;
 }
 
 type NoteOpener<Rec extends GridRecord, Change, Context> = (
@@ -371,24 +381,43 @@ export function useRecordEditing<
       // only for those who may not change them.
       if (column.kind === "files") {
         const { files } = context;
+        const holder =
+          files === undefined ? undefined : { recordId: id, ...files };
+        const fieldId = changeId(column, scope);
+        const held = context.values[column.key] as CellValue;
+        const onFiles = readOnly
+          ? undefined
+          : (value: CellValue, how: "added" | "removed") => {
+              saved(context, column, value, save, how === "added");
+            };
+        // Images preview beside the details, where the page draws notes' panels.
+        const previews =
+          notes === undefined || holder === undefined
+            ? undefined
+            : filePreviews(
+                {
+                  recordId: id,
+                  holder,
+                  columnKey: column.key,
+                  fieldId,
+                  value: held,
+                  addable: onFiles !== undefined,
+                },
+                notes,
+              );
         return {
           scope,
           open: false,
+          askedBy: previews?.askedBy,
+          onAsked: previews?.onAsked,
           editor: (
             <FilesField
-              id={changeId(column, scope)}
+              id={fieldId}
               column={column}
-              value={context.values[column.key] as CellValue}
-              holder={
-                files === undefined ? undefined : { recordId: id, ...files }
-              }
-              onFiles={
-                readOnly
-                  ? undefined
-                  : (value, how) => {
-                      saved(context, column, value, save, how === "added");
-                    }
-              }
+              value={held}
+              holder={holder}
+              previews={previews}
+              onFiles={onFiles}
               onRefused={(reason) => {
                 setProblem(id, column.key, reason);
               }}

@@ -236,9 +236,9 @@ const privatePageRoute = createRoute({
     const { pageId } = privatePageRoute.useParams();
     const { permissions } = signedIn.useRouteContext();
     const navigate = privatePageRoute.useNavigate();
-    const { open, mode, note, tableNote, ...search } =
+    const { open, mode, note, tableNote, file, ...search } =
       privatePageRoute.useSearch();
-    const notes = { note, tableNote };
+    const notes = { note, tableNote, file };
     return (
       <PrivatePageScreen
         key={pageId}
@@ -522,13 +522,14 @@ const peopleRoute = createRoute({
       open,
       note,
       tableNote,
+      file,
       day: asked,
       column,
       timeline,
       mode,
       ...search
     } = people.useSearch();
-    const notes = { note, tableNote };
+    const notes = { note, tableNote, file };
     const linkedColumn = useLinkedColumn(column, navigate);
     const otherDates = seesView("orgChartOtherDates", access);
     const futureDates = seesView("orgChartFutureDates", access);

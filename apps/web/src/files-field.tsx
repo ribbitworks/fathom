@@ -2,7 +2,12 @@
 
 // A Files value in a record's details or a form, and in a table's cell.
 
-import { type FileRecordKind, type FileRef, fileTypes } from "@fathom/shared";
+import {
+  type FileRecordKind,
+  type FileRef,
+  fileTypes,
+  imageTypes,
+} from "@fathom/shared";
 import {
   Anchor,
   Button,
@@ -13,17 +18,25 @@ import {
   Text,
   Tooltip,
 } from "@mantine/core";
-import { useLayoutEffect, useRef, useState } from "react";
-import { describeProblem, getFile } from "./api.ts";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
+import { describeProblem, type FilePlace, getFile } from "./api.ts";
 import { saveBlob } from "./downloads.ts";
 import { addFiles, pastedFiles } from "./file-adding.ts";
 import { fileNamesIn, filesIn, filesValue } from "./file-values.ts";
 import { useCutTip } from "./cut-tip.ts";
-import { focusSoon } from "./focus.ts";
+import { focusSoon, wholeInView } from "./focus.ts";
 import { notifyFailure } from "./notices.tsx";
 import { PanelMoreMenu } from "./panel-menu.tsx";
 import { useRemovalQuestion } from "./removal-question.tsx";
 import { actionsFor } from "./row-controls.tsx";
+import { panelFrame } from "./side-panel.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import type { CellValue } from "./table-view.ts";
 
@@ -39,6 +52,35 @@ export interface FilesHolder {
 // a form changing a saved record has an ID of its own.
 export type FilesPlace = Omit<FilesHolder, "recordId"> &
   Partial<Pick<FilesHolder, "recordId">>;
+
+export const placeOf = (
+  { kind, recordId }: FilesHolder,
+  columnKey: string,
+  file: FileRef,
+): FilePlace => ({ kind, recordId, columnId: columnKey, fileId: file.id });
+
+// Saves a file through the browser's download, or says why it couldn't be read.
+export async function downloadFile(
+  holder: FilesHolder,
+  columnKey: string,
+  file: FileRef,
+): Promise<void> {
+  try {
+    saveBlob(file.name, await getFile(placeOf(holder, columnKey, file)));
+  } catch (error) {
+    notifyFailure(
+      describeProblem(error, `${file.name} couldn't be opened. Try again.`),
+    );
+  }
+}
+
+// A file's name's own ID, but the first's with no Add files, which focus goes to for the field.
+export const fileNameId = (
+  fieldId: string,
+  files: readonly FileRef[],
+  file: FileRef,
+  addable: boolean,
+) => (!addable && files[0]?.id === file.id ? fieldId : `${fieldId}-${file.id}`);
 
 // The endings the browser's file chooser offers first.
 const offeredEndings = Object.values(fileTypes)
@@ -57,19 +99,42 @@ export function FilesCell({ value }: { value: CellValue }) {
 }
 
 // A file's name, cut short where it doesn't fit beside its ⋯, with all of it in a tip; a saved
-// file's downloads it.
+// file's opens it. The name of a file whose preview is open is kept in view as the panel holding it
+// changes size, as when the preview takes its place under the details.
 function FileName({
   id,
   name,
   onOpen,
+  keptInView,
 }: {
-  id: string | undefined;
+  id: string;
   name: string;
   onOpen: (() => void) | undefined;
+  keptInView: boolean;
 }) {
   const { words, shown, target } = useCutTip();
+  const [element, setElement] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!keptInView || element === null) return;
+    const panel = element.closest(panelFrame);
+    if (panel === null) return;
+    const observer = new ResizeObserver(() => {
+      wholeInView(element);
+    });
+    observer.observe(panel);
+    return () => {
+      observer.disconnect();
+    };
+  }, [keptInView, element]);
+  const named = useCallback(
+    (shownName: HTMLElement | null) => {
+      words(shownName);
+      setElement(shownName);
+    },
+    [words],
+  );
   const shared = {
-    ref: words,
+    ref: named,
     id,
     inherit: true,
     truncate: "end",
@@ -105,6 +170,16 @@ export interface FilesFieldProps {
   // Undo.
   onFiles: SaveFiles | undefined;
   onRefused: (reason: string) => void;
+  // Opens an image's preview, where the record's details have room for one; any other file, or an
+  // image anywhere else, downloads; keeps the name of the file shown in view; and closes the
+  // preview of a file no longer held, once drawn.
+  previews?:
+    | {
+        open: (file: FileRef) => void;
+        shown?: string | undefined;
+        gone?: (() => void) | undefined;
+      }
+    | undefined;
 }
 
 export function FilesField({
@@ -114,6 +189,7 @@ export function FilesField({
   holder,
   onFiles,
   onRefused,
+  previews,
 }: FilesFieldProps) {
   const files = filesIn(value);
   // The files as last drawn, which those sent are added to, since others may come while they are.
@@ -124,6 +200,13 @@ export function FilesField({
   const [adding, setAdding] = useState(false);
   const clearChooser = useRef<() => void>(null);
   const removal = useRemovalQuestion();
+  const closeGone = useEffectEvent(() => {
+    previews?.gone?.();
+  });
+  const gone = previews?.gone !== undefined;
+  useEffect(() => {
+    if (gone) closeGone();
+  }, [gone]);
 
   const add = async (save: SaveFiles, given: File[]) => {
     // Choosing the same file again chooses it again.
@@ -136,23 +219,17 @@ export function FilesField({
     else save(filesValue([...added.added, ...latest.current]), "added");
   };
 
-  const download = async (saved: FilesHolder, file: FileRef) => {
-    try {
-      saveBlob(
-        file.name,
-        await getFile({
-          kind: saved.kind,
-          recordId: saved.recordId,
-          columnId: column.key,
-          fileId: file.id,
-        }),
-      );
-    } catch (error) {
-      notifyFailure(
-        describeProblem(error, `${file.name} couldn't be opened. Try again.`),
-      );
-    }
+  const download = (saved: FilesHolder, file: FileRef) => {
+    void downloadFile(saved, column.key, file);
   };
+  const opener = (saved: FilesHolder, file: FileRef) =>
+    previews !== undefined && imageTypes.has(file.type)
+      ? () => {
+          previews.open(file);
+        }
+      : () => {
+          download(saved, file);
+        };
 
   const remove = (save: SaveFiles, file: FileRef) => {
     const go = () => {
@@ -194,26 +271,20 @@ export function FilesField({
       }}
     >
       {files.length === 0 && <Text c="dimmed">None</Text>}
-      {files.map((file, index) => (
+      {files.map((file) => (
         <Group key={file.id} gap={4} wrap="nowrap" maw="100%">
           <FileName
-            // With no Add files, the first file is where focus goes to the field.
-            id={onFiles === undefined && index === 0 ? id : undefined}
+            id={fileNameId(id, files, file, onFiles !== undefined)}
             name={file.name}
-            onOpen={
-              holder === undefined
-                ? undefined
-                : () => {
-                    void download(holder, file);
-                  }
-            }
+            onOpen={holder === undefined ? undefined : opener(holder, file)}
+            keptInView={previews?.shown === file.id}
           />
           {/* A New form, the only place a file isn't saved yet, always lets it be removed. */}
           <PanelMoreMenu label={actionsFor(file.name)} id={menuId(id, file)}>
             {holder !== undefined && (
               <Menu.Item
                 onClick={() => {
-                  void download(holder, file);
+                  download(holder, file);
                 }}
               >
                 Download

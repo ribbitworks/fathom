@@ -277,7 +277,15 @@ describe("a release's note", () => {
             planned={undefined}
             onFeatures={vi.fn()}
             showIn={vi.fn()}
-            notes={{ start, reopen: vi.fn(), asking: undefined }}
+            notes={{
+              start,
+              reopen: vi.fn(),
+              preview: vi.fn(),
+              previewing: undefined,
+              discard: vi.fn(),
+              asking: undefined,
+              saving: false,
+            }}
             notePanel={undefined}
             onChange={vi.fn()}
             run={vi.fn()}

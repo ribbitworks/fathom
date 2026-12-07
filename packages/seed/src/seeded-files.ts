@@ -19,6 +19,7 @@ import type { FileRef } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { Readable } from "node:stream";
 import { accountDomain } from "./accounts.ts";
+import { drawnPng } from "./drawn-png.ts";
 import { actorOf } from "./drafts.ts";
 import { projectId } from "./projects.ts";
 import { recorded } from "./recorded.ts";
@@ -63,7 +64,14 @@ function pdfReading(line: string): Buffer {
   return Buffer.from(text, "latin1");
 }
 
-// A short note, a one-pixel image, and a one-page document, each small enough to send at once.
+const water = [43, 143, 181] as const;
+const quay = [160, 160, 150] as const;
+const rail = [60, 60, 60] as const;
+const crane = [230, 140, 30] as const;
+const hull = [180, 50, 50] as const;
+const paper = [250, 250, 245] as const;
+
+// A short note, two drawn plans, and a one-page document, each small enough to send at once.
 export const seededPapers: readonly { name: string; bytes: Buffer }[] = [
   {
     name: "crane-site-notes.txt",
@@ -73,10 +81,27 @@ export const seededPapers: readonly { name: string; bytes: Buffer }[] = [
   },
   {
     name: "quay-layout.png",
-    bytes: Buffer.from(
-      "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
-      "base64",
-    ),
+    bytes: drawnPng(480, 270, [
+      { x: 0, y: 0, width: 480, height: 270, colour: water },
+      { x: 0, y: 170, width: 480, height: 100, colour: quay },
+      { x: 0, y: 182, width: 480, height: 4, colour: rail },
+      { x: 0, y: 236, width: 480, height: 4, colour: rail },
+      { x: 60, y: 60, width: 24, height: 190, colour: crane },
+      { x: 30, y: 60, width: 150, height: 16, colour: crane },
+      { x: 300, y: 80, width: 24, height: 170, colour: crane },
+      { x: 270, y: 80, width: 150, height: 16, colour: crane },
+      { x: 120, y: 120, width: 140, height: 40, colour: hull },
+    ]),
+  },
+  {
+    name: "berth-plan.png",
+    bytes: drawnPng(360, 240, [
+      { x: 0, y: 0, width: 360, height: 240, colour: paper },
+      { x: 20, y: 20, width: 100, height: 200, colour: water },
+      { x: 130, y: 20, width: 100, height: 200, colour: quay },
+      { x: 240, y: 20, width: 100, height: 200, colour: water },
+      { x: 150, y: 40, width: 60, height: 30, colour: crane },
+    ]),
   },
   {
     name: "crane-inspection.pdf",

@@ -729,7 +729,7 @@ export const pasting = (carried: readonly File[] | string) => ({
 export const screenshot = () =>
   new File(["png"], "image.png", { type: "image/png" });
 
-// Today, as a test pins it, for what is named by the day, such as a pasted screenshot.
+// Now, as a test pins it, for what is named by when it happens, such as a pasted screenshot.
 export const pastedOn = "2026-12-03";
 
 // When a pasted screenshot is named as, by the computer's clock that pinToday pins.
