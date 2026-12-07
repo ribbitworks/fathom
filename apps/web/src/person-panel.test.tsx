@@ -248,12 +248,11 @@ describe("a person's details", () => {
     expect(await panel("Sasha Fictional")).toBeDefined();
   });
 
-  it("says when nobody has the ID", async () => {
+  it("says when no one has the ID, under the panel's own heading", async () => {
     answers();
     renderApp("/people?open=E9");
-    expect(
-      await screen.findByText("Nobody in People has the ID E9."),
-    ).toBeDefined();
+    expect(await screen.findByText("No one has ID E9.")).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Details" })).toBeDefined();
   });
 
   it("opens from the button in a person's Name cell on People", async () => {
@@ -506,10 +505,10 @@ describe("a person's details", () => {
     ).toBeDefined();
   });
 
-  it("closes beside People when nobody has the ID", async () => {
+  it("closes beside People when no one has the ID", async () => {
     answers();
     const history = renderApp("/people?open=E9");
-    await screen.findByText("Nobody in People has the ID E9.");
+    await screen.findByText("No one has ID E9.");
     await userEvent.click(
       screen.getByRole("button", { name: "Close details" }),
     );
@@ -704,10 +703,10 @@ describe("a person's details", () => {
     expect(await panel("Fictional Hire")).toBeDefined();
   });
 
-  it("closes beside the org chart onto finding someone, when nobody has the ID", async () => {
+  it("closes beside the org chart onto finding someone, when no one has the ID", async () => {
     answers();
     const history = renderApp("/org-chart?open=E9");
-    await screen.findByText("Nobody in People has the ID E9.");
+    await screen.findByText("No one has ID E9.");
     await userEvent.click(
       screen.getByRole("button", { name: "Close details" }),
     );
@@ -821,9 +820,10 @@ describe("closing the details of someone the day doesn't list", () => {
     });
     renderApp("/people?open=E2&day=2019-06-03");
     expect(
-      await screen.findByText(
-        /Sasha Fictional isn't employed on Jun 3, 2019\./u,
-      ),
+      await screen.findByText("Not employed on Jun 3, 2019."),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("heading", { name: "Sasha Fictional" }),
     ).toBeDefined();
     await userEvent.click(
       screen.getByRole("button", { name: "Close details" }),
@@ -850,9 +850,7 @@ describe("closing the details of someone the day doesn't list", () => {
   const closeUnknown = async (listed?: object[]) => {
     answers(listed);
     renderApp("/people?open=E9");
-    expect(
-      await screen.findByText("Nobody in People has the ID E9."),
-    ).toBeDefined();
+    expect(await screen.findByText("No one has ID E9.")).toBeDefined();
     await userEvent.click(
       screen.getByRole("button", { name: "Close details" }),
     );

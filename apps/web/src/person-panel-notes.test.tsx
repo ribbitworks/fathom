@@ -197,7 +197,7 @@ describe("changing a person's details", () => {
         history.push("/people?open=E9");
       });
       // Then the note closes
-      await screen.findByText("Nobody in People has the ID E9.");
+      await screen.findByText("No one has ID E9.");
       expect(
         screen.queryByRole("region", {
           name: "Background for Robin Fictional",
