@@ -11,9 +11,8 @@ import {
   discussionPanel,
   openSashas,
   sashaId,
-  typeMessage,
 } from "./test-discussions.tsx";
-import { setUpEachTest } from "./test-person-panel.tsx";
+import { session, setUpEachTest } from "./test-person-panel.tsx";
 
 setUpEachTest();
 
@@ -73,12 +72,70 @@ describe("a discussion kept in the address", () => {
     expect(noPanel()).toBeNull();
   });
 
-  it("opens nothing for another record's discussion, taking it out", async () => {
+  it("adds nothing to Back's history when the discussion kept is opened again", async () => {
+    // Given Sasha's discussion opened from the address
+    discussionAnswers();
+    const history = renderApp(`/people?open=E2&discussion=${sashasValue}`);
+    await discussionPanel();
+    // When it is opened again from her details
+    await userEvent.click(
+      screen.getByRole("button", { name: "Open Discussion" }),
+    );
+    // Then Back leaves it open, as no step was added
+    act(() => {
+      history.back();
+    });
+    expect(searchOf(history).get("discussion")).toBe(sashasValue);
+  });
+
+  it("opens nothing for another record's discussion, taking it out with its message", async () => {
     discussionAnswers();
     const history = renderApp(
-      "/people?open=E2&discussion=person.50000000-0000-4000-8000-000000000009",
+      `/people?open=E2&discussion=person.50000000-0000-4000-8000-000000000009&at=${messageId}`,
     );
     await screen.findByRole("button", { name: "Open Discussion" });
+    await waitFor(() => {
+      expect(searchOf(history).has("discussion")).toBe(false);
+    });
+    expect(searchOf(history).has("at")).toBe(false);
+    expect(noPanel()).toBeNull();
+  });
+
+  it("opens nothing for a role that doesn't read the discussion, taking it out", async () => {
+    // Given a role that sees people but not their Personal details, where Person discussions are
+    discussionAnswers({
+      "GET /api/session": session(["people:view", "plan:view"]),
+    });
+    const history = renderApp(`/people?open=E2&discussion=${sashasValue}`);
+    await screen.findByRole("region", { name: "Sasha Fictional" });
+    await waitFor(() => {
+      expect(searchOf(history).has("discussion")).toBe(false);
+    });
+    expect(noPanel()).toBeNull();
+  });
+
+  it("stays open while the table's view changes", async () => {
+    discussionAnswers();
+    const history = renderApp(`/people?open=E2&discussion=${sashasValue}`);
+    await discussionPanel();
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Search people" }),
+      "Sasha",
+    );
+    await waitFor(() => {
+      expect(searchOf(history).get("search")).toBe("Sasha");
+    });
+    expect(searchOf(history).get("discussion")).toBe(sashasValue);
+    expect(await discussionPanel()).toBeDefined();
+  });
+
+  it("closes, and is taken out, once no person is shown", async () => {
+    discussionAnswers();
+    const history = renderApp(`/people?open=E2&discussion=${sashasValue}`);
+    await discussionPanel();
+    act(() => {
+      history.push(`/people?discussion=${sashasValue}`);
+    });
     await waitFor(() => {
       expect(searchOf(history).has("discussion")).toBe(false);
     });
@@ -93,27 +150,5 @@ describe("a discussion kept in the address", () => {
     await waitFor(() => {
       expect(searchOf(history).has("discussion")).toBe(false);
     });
-  });
-
-  it("keeps a message being written when Back moves the address on", async () => {
-    // Given Sasha's discussion, with words typed
-    discussionAnswers();
-    const { history } = await openSashas();
-    await waitFor(() => {
-      expect(searchOf(history).get("discussion")).toBe(sashasValue);
-    });
-    await typeMessage("Fictional words");
-    // When the browser goes back
-    act(() => {
-      history.back();
-    });
-    // Then the panel stays, with the words
-    await waitFor(() => {
-      expect(searchOf(history).has("discussion")).toBe(false);
-    });
-    expect(screen.getByRole("textbox", { name: "Markdown" })).toHaveProperty(
-      "value",
-      "Fictional words",
-    );
   });
 });

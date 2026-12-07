@@ -4,7 +4,13 @@
 // the signed-in pages give that address to the notes, previews and discussions they open.
 
 import { discussedKindSchema } from "@fathom/shared";
-import { createContext } from "react";
+import {
+  type Context,
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { z } from "zod";
 import type { Subject } from "./discussions.ts";
 
@@ -30,7 +36,8 @@ const fileValue = z
 
 // The note open from a record's details, and the one open from a table's cell, each kept apart so
 // neither closes the other; a file's preview, which opens beside the details in a note's place; and
-// the record's discussion, stacked under them, with the message it opens at.
+// the record's discussion, stacked under them, with a message in it named by a link, which goes as
+// another discussion opens.
 export const noteSearch = z.object({
   note: noteValue,
   tableNote: noteValue,
@@ -38,6 +45,21 @@ export const noteSearch = z.object({
   discussion: noteValue,
   at: z.uuid().optional().catch(undefined),
 });
+
+export type KeptBeside = z.infer<typeof noteSearch>;
+
+// A page's search parted into what it keeps beside the details, which a page keeps as its view
+// changes, and the rest.
+export function splitBeside<Search extends KeptBeside>({
+  note,
+  tableNote,
+  file,
+  discussion,
+  at,
+  ...rest
+}: Search) {
+  return { beside: { note, tableNote, file, discussion, at }, rest };
+}
 
 // The note's column, then its record by Fathom's own ID, so an address left naming another record's
 // note opens nothing.
@@ -148,8 +170,29 @@ export function keptDiscussion(
     : { kind: kind.data, id: kept.recordId };
 }
 
-// The same for a record's discussion, whose address is kept as a note's, without the message it
-// opened at once another is kept.
+// The same for a record's discussion.
 export const OpenDiscussionContext = createContext<OpenNoteAddress | undefined>(
   undefined,
 );
+
+// The address a note, or a discussion, is kept in: the page's, which the context gives, or else the
+// page's own. An address left naming one no longer shown is taken out once the page is drawn.
+export function useKeptAddress(context: Context<OpenNoteAddress | undefined>) {
+  const given = useContext(context);
+  const [own, setOwn] = useState<string>();
+  const address: OpenNoteAddress = given ?? { note: own, onNote: setOwn };
+  const [leftBehind, setLeftBehind] = useState<string>();
+  if (leftBehind !== undefined && leftBehind !== address.note) {
+    setLeftBehind(undefined);
+  }
+  const leave = (kept: string | undefined) => {
+    if (kept !== undefined && kept === address.note && kept !== leftBehind) {
+      setLeftBehind(kept);
+    }
+  };
+  const { onNote } = address;
+  useEffect(() => {
+    if (leftBehind !== undefined) onNote(undefined, true);
+  }, [leftBehind, onNote]);
+  return { address, leave };
+}

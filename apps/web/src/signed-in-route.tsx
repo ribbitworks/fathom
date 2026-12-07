@@ -42,6 +42,7 @@ import {
 import {
   besideAddress,
   besideSearch,
+  type KeptBeside,
   noteSearch,
   type OpenNoteAddress,
   OpenDiscussionContext,
@@ -180,6 +181,35 @@ async function sessionFor(queryClient: QueryClient, page: string) {
   }
 }
 
+// A note, or a discussion, kept in the page's address, and how another is kept there in its place.
+function useAddressIn(
+  note: string | undefined,
+  searchFor: (next: string | undefined) => Partial<KeptBeside>,
+): OpenNoteAddress {
+  const navigate = useNavigate();
+  return useMemo(
+    () => ({
+      note,
+      onNote: (next, replace) => {
+        void navigate({
+          to: ".",
+          search: (shown) => ({ ...shown, ...searchFor(next) }),
+          replace,
+        });
+      },
+    }),
+    [note, searchFor, navigate],
+  );
+}
+
+const tableNoteSearch = (tableNote: string | undefined) => ({ tableNote });
+
+// Another discussion opens at its newest message.
+const discussionSearch = (discussion: string | undefined) => ({
+  discussion,
+  at: undefined,
+});
+
 export const signedInRoute = createRoute({
   getParentRoute: () => rootRoute,
   id: "signed-in",
@@ -236,46 +266,9 @@ export const signedInRoute = createRoute({
       passwords,
     } = signedIn.useRouteContext();
     const { note, tableNote, file, discussion } = signedIn.useSearch();
-    const navigate = useNavigate();
-    const openNote = useMemo(
-      (): OpenNoteAddress => ({
-        note: besideAddress({ note, file }),
-        onNote: (next, replace) => {
-          void navigate({
-            to: ".",
-            search: (shown) => ({ ...shown, ...besideSearch(next) }),
-            replace,
-          });
-        },
-      }),
-      [note, file, navigate],
-    );
-    const tableNoteAddress = useMemo(
-      (): OpenNoteAddress => ({
-        note: tableNote,
-        onNote: (next, replace) => {
-          void navigate({
-            to: ".",
-            search: (shown) => ({ ...shown, tableNote: next }),
-            replace,
-          });
-        },
-      }),
-      [tableNote, navigate],
-    );
-    const discussionAddress = useMemo(
-      (): OpenNoteAddress => ({
-        note: discussion,
-        onNote: (next, replace) => {
-          void navigate({
-            to: ".",
-            search: (shown) => ({ ...shown, discussion: next, at: undefined }),
-            replace,
-          });
-        },
-      }),
-      [discussion, navigate],
-    );
+    const openNote = useAddressIn(besideAddress({ note, file }), besideSearch);
+    const tableNoteAddress = useAddressIn(tableNote, tableNoteSearch);
+    const discussionAddress = useAddressIn(discussion, discussionSearch);
     if (mustChangePassword) {
       return <FirstPasswordChange rules={passwords.rules} owner={user} />;
     }

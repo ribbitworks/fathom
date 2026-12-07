@@ -5,6 +5,7 @@
 
 import {
   type ColumnTable,
+  discussedKindSchema,
   fathomLinkKey,
   type FoundPrivateRecord,
   type FoundRecord,
@@ -20,7 +21,7 @@ import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { redirect, useNavigate } from "@tanstack/react-router";
 import { getJson } from "./api.ts";
 import type { Subject } from "./discussions.ts";
-import { openDiscussionValue } from "./note-address.ts";
+import { type KeptBeside, openDiscussionValue } from "./note-address.ts";
 import { peopleQuery } from "./people.ts";
 import { type PlanTab, planAddress } from "./projects.ts";
 import type { LinkedPageOf } from "./column-details.tsx";
@@ -61,18 +62,6 @@ export const goLink = (key: RecordKeyOf) =>
         params: { kind: key.kind, keyNumber: String(key.keyNumber) },
       } as const);
 
-// What a link to a record keeps open beside its details, which the record's page is given: its
-// discussion, and the message that opens at.
-export interface KeptBeside {
-  discussion?: string | undefined;
-  at?: string | undefined;
-}
-
-const givenOnly = (kept: KeptBeside): KeptBeside =>
-  Object.fromEntries(
-    Object.entries(kept).filter(([, value]) => value !== undefined),
-  );
-
 // A link to a record by its key with its discussion open, at a message if one is given.
 export const discussionLink = (
   key: RecordKeyOf,
@@ -80,7 +69,7 @@ export const discussionLink = (
   at?: string,
 ) => ({
   ...goLink(key),
-  search: givenOnly({ discussion: openDiscussionValue(subject), at }),
+  search: { discussion: openDiscussionValue(subject), at },
 });
 
 // A private page's address, or the page's with a row's details open.
@@ -193,12 +182,13 @@ async function recordAddress(
   }
 }
 
-const withKept = (address: RecordAddress, kept: KeptBeside) => ({
+// A link to a record keeps its discussion open, at a message, on the record's page.
+const withDiscussion = (
+  address: RecordAddress,
+  { discussion, at }: Partial<KeptBeside>,
+) => ({
   ...address,
-  search: {
-    ...("search" in address ? address.search : {}),
-    ...givenOnly(kept),
-  },
+  search: { ...("search" in address ? address.search : {}), discussion, at },
   replace: true,
 });
 
@@ -208,7 +198,7 @@ export async function followLink(
   queryClient: QueryClient,
   parsed: RecordKeyOf | undefined,
   typed: string,
-  kept: KeptBeside = {},
+  kept: Partial<KeptBeside> = {},
 ): Promise<{ shownKey: string; removed: boolean }> {
   if (parsed === undefined) return { shownKey: typed, removed: false };
   const lookup = await getJson(
@@ -221,7 +211,12 @@ export async function followLink(
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's way to redirect
     throw isFoundPrivate(lookup)
       ? redirect({ href: privatePagePath(lookup), replace: true })
-      : redirect(withKept(await recordAddress(queryClient, lookup), kept));
+      : redirect(
+          withDiscussion(
+            await recordAddress(queryClient, lookup),
+            discussedKindSchema.safeParse(lookup.kind).success ? kept : {},
+          ),
+        );
   }
   return {
     shownKey: shownRecordKey(parsed),
