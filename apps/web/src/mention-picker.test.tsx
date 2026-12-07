@@ -2,7 +2,8 @@
 
 // Tests for mentioning with @ in a message: the accounts offered, highlighting as every picker does,
 // picking from the keyboard or the pointer, even before the accounts come, the mention a message
-// keeps, shown by the account's current name; and no @ list in a note.
+// keeps, shown by the account's current name, the list drawn above the side panels; and no @ list in a
+// note.
 
 import { mentionMarkdown } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
@@ -16,6 +17,7 @@ import {
   useNoteWriter,
   type WritingSetup,
 } from "./note-writer.tsx";
+import pickerClasses from "./mention-picker.module.css";
 import { testTheme } from "./test-support.tsx";
 
 beforeAll(() => {
@@ -145,6 +147,16 @@ describe("mentioning in a message", () => {
     expect(await written()).toBe("@");
   });
 
+  it("draws the list on the page's body, raised to the drop-down layer above the side panels", async () => {
+    server();
+    writing();
+    await userEvent.keyboard("@");
+    const list = await screen.findByRole("listbox", { name: "Accounts" });
+    expect(list.closest(`.${String(pickerClasses.layer)}`)?.parentElement).toBe(
+      document.body,
+    );
+  });
+
   it("highlights the first match once something is typed, and Enter mentions it, shown by its name", async () => {
     server();
     const content = writing();
@@ -181,6 +193,45 @@ describe("mentioning in a message", () => {
     expect(await written()).toBe(
       `${mentionMarkdown("lead", "Fictional Feature Lead")}${space}`,
     );
+  });
+
+  it("drops an Enter waiting for the accounts once more is typed, picking nothing", async () => {
+    const { hold, answer } = server();
+    writing();
+    await userEvent.keyboard("@");
+    await screen.findByRole("listbox");
+    hold();
+    await userEvent.keyboard("lea");
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+    await userEvent.keyboard("{Enter}d");
+    answer();
+    await new Promise((resolve) => {
+      setTimeout(resolve, 300);
+    });
+    answer();
+    expect(await written()).toBe("@lead");
+  });
+
+  it("never picks for an Enter that waited at an @ left behind, at the next @", async () => {
+    const { hold, answer } = server();
+    writing();
+    await userEvent.keyboard("@");
+    await screen.findByRole("listbox");
+    hold();
+    await userEvent.keyboard("lea");
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+    await userEvent.keyboard("{Enter}x hi @");
+    answer();
+    await screen.findByRole("option", { name: /Fictional Feature Lead/u });
+    answer();
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+    expect(await written()).toBe("@leax hi @");
   });
 
   it("starts a new list from its own first match, wherever the last was highlighted", async () => {

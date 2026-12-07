@@ -2,6 +2,11 @@
 
 /* The accounts @ offers, drawn as the options of every drop-down list. */
 
+/* The list is drawn on the page's body, under the side panels unless raised to the drop-down layer. */
+.layer {
+  z-index: var(--mantine-z-index-popover);
+}
+
 .list {
   min-width: 200px;
   max-width: 320px;

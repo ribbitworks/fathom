@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a discussion's panel: its messages, oldest first and read a page at a time, marking it
-// read, and writing and posting a message.
+// Tests for a discussion's panel: its messages, oldest first and read a page at a time, their
+// mentions by current name, marking it read, and writing and posting a message, mentioning with @.
 
 import {
   act,
@@ -213,6 +213,23 @@ describe("writing a message", () => {
         screen.getByRole("textbox", { name: "Message" }),
       );
     });
+  });
+
+  it("lists the discussion's readers on @", async () => {
+    discussionAnswers({
+      [`GET ${sashasDiscussion}/mentionable?q=`]: () =>
+        Response.json({
+          accounts: [
+            { id: "reader", name: "Fictional Feature Lead", role: "Planner" },
+          ],
+        }),
+    });
+    await openSashas();
+    await userEvent.click(button("Add message"));
+    await userEvent.keyboard("@");
+    expect(
+      (await screen.findByRole("listbox", { name: "Accounts" })).textContent,
+    ).toBe("Fictional Feature LeadPlanner");
   });
 
   const edgeName = "Resize heights of messages and editor";
