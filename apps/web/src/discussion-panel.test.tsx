@@ -405,6 +405,20 @@ describe("writing a message", () => {
     expect(edgeAt()).toBe("80");
   });
 
+  it("has no edge while there are no messages to share the height with", async () => {
+    // Given a discussion with no messages
+    layOut();
+    discussionAnswers({ [`GET ${sashasDiscussion}`]: answered(page([])) });
+    await showSasha();
+    await userEvent.click(openButton());
+    await within(await discussionPanel()).findByText("No messages yet.");
+    // When Add message is selected
+    await userEvent.click(button("Add message"));
+    // Then the editor opens with no edge
+    expect(screen.getByRole("textbox", { name: "Message" })).toBeDefined();
+    expect(screen.queryByRole("separator", { name: edgeName })).toBeNull();
+  });
+
   it("refuses an empty message under the editor, posting nothing", async () => {
     const fetch = discussionAnswers();
     await openSashas();

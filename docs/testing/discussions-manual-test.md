@@ -116,10 +116,18 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The messages still show above it, at least a few lines of them.
   - **Notes:**
 
+- [ ] `A5E2` Select **Maximize** in the Discussion panel.
+  - **Expected:** The Discussion panel takes the whole height beside the table, with the editor still open in its bottom.
+  - **Notes:**
+
 - [ ] `4C8A` Drag the edge between the messages and the editor up, about halfway to the panel's title.
   - **Expected:**
     - The editor grows taller as the messages' room shrinks.
     - **Cancel** and **Post** still show under the editor.
+  - **Notes:**
+
+- [ ] `C3B7` Select **Restore** in the Discussion panel.
+  - **Expected:** The side panel and the Discussion panel share the height again, with the editor still open.
   - **Notes:**
 
 - [ ] `B714` Select **Post** with nothing typed.

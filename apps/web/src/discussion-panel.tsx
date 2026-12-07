@@ -254,7 +254,8 @@ export function DiscussionPanel({
         },
         byEscape: !writing,
       }}
-      {...(writing
+      // With no messages, the editor has nothing to share the height with.
+      {...(writing && messages.length > 0
         ? {
             footEdge: {
               label: "Resize heights of messages and editor",
