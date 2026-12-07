@@ -2,7 +2,7 @@
 title: "Manual Test: People Over Time"
 category: "How-To"
 audience: "Contributors"
-applies_to: ["apps/web/src/people-page.tsx", "apps/web/src/people-actions.ts", "apps/web/src/people-grid.tsx", "apps/web/src/person-panel.tsx", "apps/web/src/date-control.tsx", "apps/server/src/data/people.ts", "apps/server/src/data/people-reads.ts", "apps/server/src/data/people-table-reads.ts", "apps/server/src/data/person-fields.ts", "packages/seed/src/**", "packages/fixtures/src/**", "apps/web/src/person-timeline.tsx", "apps/web/src/record-timeline.tsx", "apps/server/src/data/person-timeline.ts", "apps/web/src/coming-manager.tsx", "apps/web/src/draft-details.tsx", "apps/server/src/data/planned-lines.ts"]
+applies_to: ["apps/web/src/people-page.tsx", "apps/web/src/people-actions.ts", "apps/web/src/people-grid.tsx", "apps/web/src/person-panel.tsx", "apps/web/src/date-control.tsx", "apps/server/src/data/people.ts", "apps/server/src/data/people-reads.ts", "apps/server/src/data/people-table-reads.ts", "apps/server/src/data/person-fields.ts", "packages/seed/src/**", "packages/fixtures/src/**", "apps/web/src/person-timeline.tsx", "apps/web/src/record-timeline.tsx", "apps/server/src/data/person-timeline.ts", "apps/web/src/coming-manager.tsx", "apps/web/src/draft-details.tsx", "apps/server/src/data/planned-lines.ts", "apps/server/src/data/timeline-drafts.ts"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/org-chart-manual-test.md"]
 last_updated: "2026-12-06"
 ---
@@ -333,6 +333,18 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - Then, in grey, 'Max Munk from' the date chosen.
   - **Notes:**
 
+- [ ] `5E21` Select **Show timeline** at the end of the details.
+  - **Expected:** Above the red line, on the date chosen: a hollow yellow dot, then "**Reports to** Max Munk changed from Lorenza Thiel".
+  - **Notes:**
+
+- [ ] `B7D4` Select **Drafts & Live** above the table, then **Live only**.
+  - **Expected:** The timeline has no day above the red line.
+  - **Notes:**
+
+- [ ] `C38A` Select **Live only** above the table, then **Drafts & Live**.
+  - **Expected:** The day chosen is back above the red line, after a hollow yellow dot.
+  - **Notes:**
+
 - [ ] `9A40` Open **Drafts** from the left-hand menu, then **Not published**.
   - **Expected:** The row of 'Candice Swift' reads, under **What changes**, "**Reports to** from Lorenza Thiel to Max Munk on" the date chosen.
   - **Notes:**
@@ -415,6 +427,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `54D0` Select the **Reports to** cell of 'Candice Swift', press Enter, and choose 'Lorenza Thiel'.
   - **Expected:** **Reports to** reads 'Lorenza Thiel', after a hollow yellow dot.
+  - **Notes:**
+
+- [ ] `E46F` Select **Today** in the date row, then the details button of 'Candice Swift', then **Show timeline** at the end of the details.
+  - **Expected:** Above the red line, on the date chosen: a hollow yellow dot, then "**Reports to** Max Munk changed from Lorenza Thiel", struck through.
   - **Notes:**
 
 - [ ] `7CE6` Open **Drafts** from the left-hand menu, then **Not published**.

@@ -102,6 +102,8 @@ A person's timeline lists the days something about them changed, or will: the pl
 1. Select **Show timeline**. The timeline opens under the details, newest first, with planned days above the red line that marks today.
 1. To see People on one of its days, select its date. Your role needs to see other days, and later days for a date still to come.
 
+A change waiting in a draft has the draft's dot, and a change a draft takes away is struck through. The **Draft** menu decides which you see, as it does for the table.
+
 On a day before someone starts, their details say they aren't employed then, then end with the **Timeline** section, as anyone's do. A timeline already open stays open.
 
 You're done when the timeline shows the person's days.

@@ -5,6 +5,12 @@
 
 import { lineSeen, plansLine } from "./planned-lines.ts";
 import {
+  draftedLineDays,
+  draftedSources,
+  draftOf,
+  withDraftMarks,
+} from "./timeline-drafts.ts";
+import {
   ledTeamMembers,
   reportsOf,
   type TeamChange,
@@ -170,6 +176,13 @@ const fieldOrder = new Map<TimelineField, number>(
   timelineFieldSchema.options.map((field, place) => [field, place]),
 );
 
+// Two changes of a day in the order a day lists them.
+export const byFieldOrder = (
+  first: TimelineChange,
+  second: TimelineChange,
+): number =>
+  Number(fieldOrder.get(first.field)) - Number(fieldOrder.get(second.field));
+
 // The days of a person's timeline, earliest first, each with its changes in the order a day lists
 // them. On the day someone leaves, the feature teams and leads that end with them aren't listed
 // again: End says it.
@@ -227,11 +240,7 @@ export function timelineDays({
     .sort(([first], [second]) => first.localeCompare(second))
     .map(([day, held]) => ({
       day,
-      changes: held.toSorted(
-        (first, second) =>
-          Number(fieldOrder.get(first.field)) -
-          Number(fieldOrder.get(second.field)),
-      ),
+      changes: held.toSorted(byFieldOrder),
     }));
 }
 
@@ -287,7 +296,11 @@ async function linesOf(
   actor: Actor,
   personId: string,
   { today, start }: { today: string; start: string | null },
-): Promise<{ all: TimelineSources["lines"]; seen: ReadonlySet<string> }> {
+): Promise<{
+  all: TimelineSources["lines"];
+  seen: ReadonlySet<string>;
+  sees: { past: boolean; later: boolean };
+}> {
   const manager = alias(people, "manager");
   const all = await reader
     .select({
@@ -321,14 +334,11 @@ async function linesOf(
     shared.rows.find(
       (row) => row.from_date === fromDate && row.manager_id === managerId,
     )?.others ?? 0;
-  const seen = seenLines(
-    all,
-    { today, start },
-    {
-      past: seesField(actor, "managerHistory"),
-      later: seesField(actor, "futureReorganizations"),
-    },
-  );
+  const sees = {
+    past: seesField(actor, "managerHistory"),
+    later: seesField(actor, "futureReorganizations"),
+  };
+  const seen = seenLines(all, { today, start }, sees);
   return {
     all: all.map(({ fromDate, managerId, managerName }) => ({
       fromDate,
@@ -340,6 +350,7 @@ async function linesOf(
       others: othersOn(fromDate, managerId),
     })),
     seen: new Set(seen.map(({ fromDate }) => fromDate)),
+    sees,
   };
 }
 
@@ -525,7 +536,7 @@ export async function readPersonTimeline(
       });
       const teams = await teamsOf(reader, actor, personId);
       const reports = await reportsOf(reader, actor, personId, today);
-      const days = timelineDays({
+      const sources: TimelineSources = {
         start: person.start,
         end: person.end,
         fills,
@@ -534,11 +545,38 @@ export async function readPersonTimeline(
         ...(await valuesOf(reader, actor, personId, today)),
         reports: reports.changes,
         members: await ledTeamMembers(reader, personId, teams.leads),
+      };
+      const draft = await draftOf(reader, actor, personId, {
+        today,
+        start: person.start,
       });
-      // A manager's change shows only on a day whose line the reader sees.
+      const drafted =
+        draft === undefined
+          ? undefined
+          : draftedSources(sources, draft.fields, { today, ...draft });
+      const days =
+        draft === undefined || drafted === undefined
+          ? timelineDays(sources)
+          : withDraftMarks(
+              timelineDays(sources),
+              timelineDays(drafted),
+              draft.mark,
+            );
+      // A manager's change shows only on a day whose line the reader sees, drafted or not.
+      const linesSeen = new Set([
+        ...lines.seen,
+        ...(drafted === undefined
+          ? []
+          : draftedLineDays(
+              sources.lines,
+              drafted.lines,
+              { today, start: person.start },
+              lines.sees,
+            )),
+      ]);
       const shown = days.flatMap((day) => {
         const kept = day.changes.filter(
-          ({ field }) => field !== "manager" || lines.seen.has(day.day),
+          ({ field }) => field !== "manager" || linesSeen.has(day.day),
         );
         return kept.length === 0 ? [] : [{ ...day, changes: kept }];
       });
@@ -554,7 +592,7 @@ export async function readPersonTimeline(
         ),
         includedReorganizations:
           reports.planned ||
-          [...lines.seen].some((day) =>
+          [...linesSeen].some((day) =>
             plansLine({ managerFrom: day, startDate: person.start }, today),
           ),
       };

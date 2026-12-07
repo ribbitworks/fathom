@@ -200,6 +200,24 @@ export function viewedDraft<Draft extends DraftLike>(
   };
 }
 
+// Whether a Draft view shows a part a draft may add or take away: as it is live under Live only; as
+// drafted once drafts are applied, which leaves out an addition that was rejected; or all beside live.
+export function partShownIn(
+  {
+    part,
+    live,
+    draft,
+  }: {
+    part: DraftedPart | undefined;
+    live: boolean;
+    draft?: DraftLike | undefined;
+  },
+  show: Show,
+): boolean {
+  if (show === "live") return live;
+  return show !== "drafts" || part !== "added" || draft?.state !== "rejected";
+}
+
 // Whether a view marks a draft at all, with its dot or Live's.
 export function marksIn(draft: DraftLike | undefined, show: Show): boolean {
   const viewed = viewedDraft(draft, show);

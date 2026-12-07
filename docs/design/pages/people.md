@@ -88,6 +88,7 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
     - **Managers:** those until today with Past managers' class, and later ones with Future reorganizations'.
     - **Position and Has reports:** those before the one in force today with Past values' class, and later ones with Planned values'. Today's says what it changed from only with Past values' class too. A position also needs its list's class.
     - **The rest:** feature teams with their dates' class, and the hire filled with the hiring plan.
+  - **Drafts:** a change the person's draft makes has the draft's dot, and one it takes away stays, struck through, in its field's place. They show under the same classes as approved changes, only to readers who see the draft, and follow the Draft menu: Live only leaves out what a draft makes, and Drafts applied what a rejected draft makes.
   - **Links:** a manager links to their details when People lists them on the day shown; a team to the Org chart's feature teams for readers who see feature teams; a filled hire to its key's link.
   - **Following a link:** opening another person's details closes the timeline; moving to another day keeps it open.
   - **A day before someone starts:** the details say they aren't employed then, then end with the Timeline section employed people's details have, its next and latest days and Show timeline; an open timeline stays open, still listing every day of their changes.

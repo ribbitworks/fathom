@@ -12,13 +12,21 @@ import {
   listClasses,
   timelineClasses,
 } from "./page-styles.ts";
+import type { DraftLike } from "./draft-marks.ts";
 import { type Phrase, PhraseText } from "./phrase.tsx";
+import { DraftedPartItem } from "./status-mark.tsx";
 import classes from "./record-details.module.css";
 
-// A day of a record's changes, each in words.
+// A change in words, with the draft that adds it or takes it away, if any.
+export interface TimelineChangeShown {
+  phrase: Phrase;
+  draft?: { draft: DraftLike; part: "added" | "removed" } | undefined;
+}
+
+// A day of a record's changes.
 export interface TimelineDayShown {
   day: string;
-  changes: readonly Phrase[];
+  changes: readonly TimelineChangeShown[];
 }
 
 // Moves the page to a day, where the page can show it.
@@ -62,9 +70,15 @@ export function TimelineDayRow({
         )}
       </dt>
       <dd className={classes.value}>
-        {day.changes.map((change, at) => (
+        {day.changes.map(({ phrase, draft }, at) => (
           <div key={at}>
-            <PhraseText phrase={change} />
+            {draft === undefined ? (
+              <PhraseText phrase={phrase} />
+            ) : (
+              <DraftedPartItem draft={draft.draft} part={draft.part}>
+                <PhraseText phrase={phrase} />
+              </DraftedPartItem>
+            )}
           </div>
         ))}
       </dd>

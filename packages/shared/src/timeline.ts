@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 import { daySchema } from "./days.ts";
+import { draftStateSchema } from "./drafts.ts";
 
 // What a change is about, in the order a day lists them.
 export const timelineFieldSchema = z.enum([
@@ -52,6 +53,15 @@ export const timelineChangeSchema = z.object({
   others: z.number().int().min(1).optional(),
   // The feature team a member joined or left.
   team: timelineRecordSchema.optional(),
+  // The person's draft that makes the change, or takes it away, as the reader sees the draft.
+  draft: z
+    .object({
+      state: draftStateSchema,
+      // Whether the draft holds the reader's own changes, not yet published.
+      unpublished: z.boolean(),
+      removed: z.literal(true).optional(),
+    })
+    .optional(),
 });
 
 export type TimelineChange = z.infer<typeof timelineChangeSchema>;

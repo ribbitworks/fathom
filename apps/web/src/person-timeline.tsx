@@ -6,6 +6,7 @@
 import {
   builtInColumnNames,
   type Person,
+  type Show,
   type TimelineChange,
   type TimelineDay,
   type TimelineField,
@@ -30,9 +31,11 @@ import {
   type DayLink,
   RecordTimeline,
   TimelineDayRow,
+  type TimelineChangeShown,
   type TimelineDayShown,
 } from "./record-timeline.tsx";
 import { type SidePanel, SidePanelFrame } from "./side-panel.tsx";
+import { partShownIn, useDraftView } from "./status-mark.tsx";
 import { today } from "./today.ts";
 
 // Under the people's key, so whatever reloads the people reloads it.
@@ -136,14 +139,38 @@ export function timelineWords(
   return words;
 }
 
-const inWords = (
+// A change's draft as the marks take it: adding the change to the timeline, or taking it away.
+const draftOf = ({
+  state,
+  unpublished,
+  removed,
+}: NonNullable<TimelineChange["draft"]>): NonNullable<
+  TimelineChangeShown["draft"]
+> => ({
+  draft: { action: "changed", state, unpublished },
+  part: removed === true ? "removed" : "added",
+});
+
+// The days of changes a Draft view shows, in words, leaving out a day with none.
+export const inWords = (
   days: readonly TimelineDay[],
   links: TimelineLinks,
+  show: Show,
 ): TimelineDayShown[] =>
-  days.map(({ day, changes }) => ({
-    day,
-    changes: changes.map((change) => timelineWords(change, links)),
-  }));
+  days.flatMap(({ day, changes }) => {
+    const shown = changes.flatMap((change) => {
+      const draft =
+        change.draft === undefined ? undefined : draftOf(change.draft);
+      const part = draft?.part;
+      return partShownIn(
+        { part, live: part !== "added", draft: draft?.draft },
+        show,
+      )
+        ? [{ phrase: timelineWords(change, links), draft }]
+        : [];
+    });
+    return shown.length === 0 ? [] : [{ day, changes: shown }];
+  });
 
 const panelTitleId = "person-timeline-title";
 export const timelinePanelId = "person-timeline-panel";
@@ -183,8 +210,9 @@ export function TimelinePreview({
 }: TimelineContext & { onOpen: () => void }) {
   const query = useQuery(personTimelineQuery(personId));
   const now = today();
+  const show = useDraftView();
   const shown = shownOn ?? now;
-  const days = inWords(query.data?.days ?? [], links);
+  const days = inWords(query.data?.days ?? [], links, show);
   const next = days.find(({ day }) => day > shown);
   const last = days.findLast(({ day }) => day <= shown);
   return (
@@ -234,6 +262,7 @@ function PersonTimelinePanel({
   onClose,
 }: TimelineContext & { name: string; narrow: boolean; onClose: () => void }) {
   const query = useQuery(personTimelineQuery(personId));
+  const show = useDraftView();
   const now = today();
   return (
     <SidePanelFrame
@@ -253,7 +282,7 @@ function PersonTimelinePanel({
         />
       ) : (
         <RecordTimeline
-          days={inWords(query.data?.days ?? [], links)}
+          days={inWords(query.data?.days ?? [], links, show)}
           today={now}
           shown={shownOn ?? now}
           dayLink={dayLink}

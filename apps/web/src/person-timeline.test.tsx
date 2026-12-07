@@ -2,14 +2,19 @@
 
 // Tests for a person's timeline in words: each change in the one form, the field then its new value
 // and what it changed from, a first value alone, a list's part added or removed, Start and End
-// alone, a change shared with others, and its records linking where they can.
+// alone, a change shared with others, its records linking where they can, and its drafted changes in
+// each Draft view.
 
-import type { TimelineChange } from "@fathom/shared";
+import type { TimelineChange, TimelineDay } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import { type TimelineLinks, timelineWords } from "./person-timeline.tsx";
+import {
+  inWords,
+  type TimelineLinks,
+  timelineWords,
+} from "./person-timeline.tsx";
 import { PhraseText, phraseText } from "./phrase.tsx";
 import { testTheme } from "./test-support.tsx";
 
@@ -146,5 +151,66 @@ describe("a timeline's change in words", () => {
     await userEvent.click(teams[1] as HTMLElement);
     expect(person).toHaveBeenCalled();
     expect(team).toHaveBeenCalled();
+  });
+});
+
+describe("a timeline's drafted changes in each Draft view", () => {
+  const days: TimelineDay[] = [
+    { day: "2026-01-05", changes: [{ field: "start" }] },
+    {
+      day: "2027-03-01",
+      changes: [
+        {
+          field: "manager",
+          value: ben,
+          draft: { state: "waiting", unpublished: false },
+        },
+        {
+          field: "manager",
+          value: ana,
+          draft: { state: "waiting", unpublished: false, removed: true },
+        },
+      ],
+    },
+    {
+      day: "2027-06-01",
+      changes: [
+        { field: "end", draft: { state: "rejected", unpublished: false } },
+      ],
+    },
+  ];
+  const shown = (show: "both" | "drafts" | "live") =>
+    inWords(days, noLinks, show).map(({ day, changes }) => [
+      day,
+      changes.map(({ phrase }) => phraseText(phrase)),
+    ]);
+
+  it("shows every change beside live, each drafted one with its draft", () => {
+    const [, planned] = inWords(days, noLinks, "both");
+    expect(planned?.changes.map(({ draft }) => draft)).toEqual([
+      {
+        draft: { action: "changed", state: "waiting", unpublished: false },
+        part: "added",
+      },
+      {
+        draft: { action: "changed", state: "waiting", unpublished: false },
+        part: "removed",
+      },
+    ]);
+    expect(shown("both")).toHaveLength(3);
+  });
+
+  it("leaves out a rejected draft's change with the drafts applied", () => {
+    expect(shown("drafts")).toEqual([
+      ["2026-01-05", ["Start"]],
+      ["2027-03-01", ["Reports to Fictional Ben", "Reports to Fictional Ana"]],
+    ]);
+  });
+
+  it("shows only what is live, live only, leaving out a day left empty", () => {
+    expect(shown("live")).toEqual([
+      ["2026-01-05", ["Start"]],
+      ["2027-03-01", ["Reports to Fictional Ana"]],
+    ]);
   });
 });

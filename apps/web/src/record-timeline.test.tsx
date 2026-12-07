@@ -15,7 +15,7 @@ const today = "2026-11-24";
 
 const dayOf = (day: string, words = "Start"): TimelineDayShown => ({
   day,
-  changes: [[{ strong: words }]],
+  changes: [{ phrase: [{ strong: words }] }],
 });
 
 // Eight past days, a month apart, and two planned.
@@ -139,5 +139,29 @@ describe("a record's timeline", () => {
     expect(
       screen.getByRole("separator", { name: "Jun 15, 2026" }),
     ).toBeDefined();
+  });
+});
+
+describe("a drafted change on a record's timeline", () => {
+  it("is read as added by its draft, or as removed where the draft takes it away", () => {
+    // Given a change a draft adds and one it takes away
+    const draft = { action: "changed" as const, state: "waiting" as const };
+    renderTimeline(today, undefined, [
+      {
+        day: "2027-03-01",
+        changes: [
+          { phrase: [{ strong: "Position" }], draft: { draft, part: "added" } },
+          {
+            phrase: [{ strong: "Manager" }],
+            draft: { draft, part: "removed" },
+          },
+        ],
+      },
+    ]);
+
+    // Then each says what its draft does to it
+    const day = screen.getByRole("definition");
+    expect(within(day).getAllByText(", added")).toHaveLength(1);
+    expect(within(day).getAllByText(", removed")).toHaveLength(1);
   });
 });
