@@ -12,14 +12,15 @@ import {
   type Reader,
 } from "@fathom/db";
 import {
-  unseenMark,
-  hireCalled,
   columnValuesIn,
   type Hire,
+  hireCalled,
   type HireDraft,
   type Hires,
   type Person,
+  recordsReads,
   seesEmployment,
+  unseenMark,
 } from "@fathom/shared";
 import { eq, inArray } from "drizzle-orm";
 import { type Actor, requirePermission, seesSensitivity } from "../access.ts";
@@ -410,9 +411,9 @@ export async function readHiresIn(
   // General.
   const includedPersonal =
     hires.length > 0 &&
-    ((seesPositions && tierOf("positionId") !== "general") ||
-      (seesStates && tierOf("stateId") !== "general") ||
-      shownColumns.some(({ tier }) => tier !== "general"));
+    ((seesPositions && recordsReads(tierOf("positionId"))) ||
+      (seesStates && recordsReads(tierOf("stateId"))) ||
+      shownColumns.some(({ tier }) => recordsReads(tier)));
   return { hires, wholePlan, includedPersonal };
 }
 

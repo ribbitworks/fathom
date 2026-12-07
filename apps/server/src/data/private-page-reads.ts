@@ -18,6 +18,7 @@ import {
   type PrivateColumn,
   type PrivatePage,
   type RandomKeyKind,
+  recordsReads,
 } from "@fathom/shared";
 import { and, asc, eq, inArray } from "drizzle-orm";
 import { type Actor, requirePermission } from "../access.ts";
@@ -233,7 +234,7 @@ export async function pageOut(
         ...shownValuesOf(values.get(id) as Recorded, () => true),
       })),
     },
-    sensitive: columns.some(({ tier }) => tier !== "general"),
+    sensitive: columns.some(({ tier }) => recordsReads(tier)),
   };
 }
 

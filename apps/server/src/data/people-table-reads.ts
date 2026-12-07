@@ -8,12 +8,13 @@ import {
   changesLinesOn,
   changesValuesOn,
   draftKey,
-  unseenMark,
-  seesBuiltInColumn,
-  seesEmployment,
   type Person,
   type PersonDraft,
+  recordsReads,
+  seesBuiltInColumn,
+  seesEmployment,
   seesField,
+  unseenMark,
 } from "@fathom/shared";
 import { firstOffered, listChoices } from "./built-in-lists.ts";
 import {
@@ -615,10 +616,10 @@ async function readPeopleIn(
     includedPersonal:
       (shown.length > 0 &&
         (seesPersonal ||
-          columns.some(({ tier }) => tier !== "general") ||
+          columns.some(({ tier }) => recordsReads(tier)) ||
           (shownFields.has("positionId") &&
-            allColumns.positionTier !== "general") ||
-          (seesStates && statesTier !== "general"))) ||
+            recordsReads(allColumns.positionTier)) ||
+          (seesStates && recordsReads(statesTier)))) ||
       hiring.includedPersonal,
     hiringPlanViewed: hiring.wholePlan && hiring.hires.length > 0,
     reorganizationsViewed:

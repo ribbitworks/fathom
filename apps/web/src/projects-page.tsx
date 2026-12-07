@@ -20,12 +20,14 @@ import { FeatureBoard } from "./feature-board-view.tsx";
 import { useTimelineSwitch } from "./timeline-switch.tsx";
 import { focusCard } from "./feature-card.tsx";
 import { boardFeatures, boardParts } from "./feature-board.ts";
+import type { PageParts } from "./views-menu.tsx";
 import { today } from "./today.ts";
 import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
 import {
   Fragment,
   type ReactElement,
   type ReactNode,
+  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -109,6 +111,7 @@ import { useSaving } from "./saving.ts";
 import { type SidePanel, useNarrow } from "./side-panel.tsx";
 
 const noStreams: ReleaseStream[] = [];
+const offeredParts = cardPartSchema.options;
 
 export const projectTabSchema = z.enum(projectTabs);
 
@@ -250,6 +253,12 @@ export function ProjectsPage({
   const newReady = query.isSuccess && choicesSettled;
   // The release streams, which Features and Activities load, and Projects for New activity.
   const streams = streamsQuery.data?.streams ?? noStreams;
+  // The board's parts in the Views menu, the same while the streams are, so the table isn't drawn
+  // again as a panel opens.
+  const featureParts = useCallback<PageParts>(
+    (shown) => boardParts(shown, streams, offeredParts),
+    [streams],
+  );
   const planShown = usePlanShown({
     plan: query.data,
     picks: choicesQuery.data,
@@ -581,7 +590,6 @@ export function ProjectsPage({
     const filteredTo = view.filters.projectId?.any?.at(0);
     const grids: Readonly<Record<PlanTab, () => ReactElement>> = {
       features: () => {
-        const offeredParts = cardPartSchema.options;
         // The Board leaves out finished features unless its view shows them; the table shows all.
         const finished = boardFeatures(
           plan.features,
@@ -600,7 +608,7 @@ export function ProjectsPage({
             key: mode,
             rows: onBoard ? finished.rows : undefined,
             viewChoices: onBoard ? finished.choices : undefined,
-            pageParts: (shown) => boardParts(shown, streams, offeredParts),
+            pageParts: featureParts,
             pageFilter: planShown.customerFilter,
             body:
               onBoard && board !== undefined

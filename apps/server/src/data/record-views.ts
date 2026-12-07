@@ -4,7 +4,7 @@
 // reading its page would. Part of the data access layer.
 
 import type { Database } from "@fathom/db";
-import type { Tier } from "@fathom/shared";
+import { recordsReads, type Tier } from "@fathom/shared";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { type PrivateView, recordPersonalView } from "./history.ts";
 import type { ShownKind } from "./shown-records.ts";
@@ -20,7 +20,7 @@ export async function recordSensitiveReads(
 ): Promise<void> {
   const views = new Map<string, [PrivateView, string | null]>();
   for (const { record, dataClass } of read) {
-    if (dataClass === "general") continue;
+    if (!recordsReads(dataClass)) continue;
     const view: [PrivateView, string | null] =
       record.kind === "person"
         ? [personAction, record.id]

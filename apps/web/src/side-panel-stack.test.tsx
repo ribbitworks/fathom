@@ -6,13 +6,13 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { stackShares } from "./height-share-edge.tsx";
 import {
   maximizable,
   maximizedPanel,
   motionLasts,
   type SidePanel,
   SidePanelFrame,
-  stackShares,
 } from "./side-panel.tsx";
 
 import { withWindowWidth, narrowTo, layout, one } from "./test-side-panels.tsx";

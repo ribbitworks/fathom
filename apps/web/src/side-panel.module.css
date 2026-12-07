@@ -399,3 +399,29 @@
   padding: 12px 16px;
   border-top: 1px solid var(--mantine-color-default-border);
 }
+
+/* A panel too short for its foot and its title scrolls whole, rather than spill over the next. */
+.frameShared {
+  overflow-y: auto;
+}
+
+/* A foot sharing the panel's height with what it holds, each its share, which what's in the foot
+   fills. */
+.bodyShared,
+.footShared {
+  flex: var(--share) 1 0;
+}
+
+.footShared {
+  display: flex;
+  flex-direction: column;
+}
+
+/* The edge above such a foot, over its line, shown on hover or focus as a stack's edge is: wide
+   enough to catch, with its middle on the foot's one-pixel line and taking no room itself. */
+.footEdge {
+  flex: none;
+  height: 9px;
+  margin: -4px 0 -5px;
+  z-index: 1;
+}

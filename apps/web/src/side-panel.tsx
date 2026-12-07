@@ -26,6 +26,12 @@ import {
 } from "react";
 import { composingWord } from "./composing.ts";
 import { Icon } from "./icons.tsx";
+import {
+  HeightShareEdge,
+  PartsShareEdge,
+  shareStyle,
+  stackShares,
+} from "./height-share-edge.tsx";
 import { ResizeEdge } from "./resize-edge.tsx";
 import classes from "./side-panel.module.css";
 
@@ -56,10 +62,6 @@ export interface SidePanel {
   // As tall as what it holds, beside another panel, leaving the rest to the panels beside it.
   fits?: boolean;
 }
-
-// The least share of the height a stacked panel may have, against the one beside it, in percent,
-// and how far the arrow keys move the edge between them.
-export const stackShares = { least: 20, step: 5 } as const;
 
 // Class names joined, leaving out those not given.
 export const joined = (...names: (string | false | undefined)[]) =>
@@ -188,7 +190,7 @@ function useStackChanges(
 }
 
 // Each stacked panel's share of the height, kept for next time by the kind of panel, and moving the
-// edge between two to share it differently, leaving each its least.
+// edge between two to share it differently.
 function useStackHeights(storageKey: string) {
   const [heights, setHeights] = useLocalStorage<Record<string, number>>({
     key: `${storageKey}-heights`,
@@ -198,11 +200,7 @@ function useStackHeights(storageKey: string) {
   // The share of the height of the panel above an edge, of it and the one below, in percent.
   const shareOf = (above: SidePanel, below: SidePanel) =>
     Math.round((100 * height(above)) / (height(above) + height(below)));
-  const share = (above: SidePanel, below: SidePanel, wanted: number) => {
-    const kept = Math.max(
-      stackShares.least,
-      Math.min(100 - stackShares.least, wanted),
-    );
+  const share = (above: SidePanel, below: SidePanel, kept: number) => {
     const both = height(above) + height(below);
     setHeights((current) => ({
       ...current,
@@ -351,31 +349,18 @@ const PanelStack = memo(function PanelStack({
               >
                 {/* Beside a panel as tall as what it holds, the gap stays, with no height to move. */}
                 {!fitted(above) && !fitted(panel) && (
-                  <ResizeEdge
-                    separator={{
-                      vertical: false,
-                      label: `Resize heights of ${namesOf([above, panel])}`,
-                      controls: `${above.id} ${panel.id}`,
-                      value: shareOf(above, panel),
-                      least: stackShares.least,
-                      most: 100 - stackShares.least,
-                      onStep: (step) => {
-                        share(
-                          above,
-                          panel,
-                          shareOf(above, panel) + step * stackShares.step,
-                        );
-                      },
+                  <HeightShareEdge
+                    label={`Resize heights of ${namesOf([above, panel])}`}
+                    controls={`${above.id} ${panel.id}`}
+                    share={shareOf(above, panel)}
+                    onShare={(kept) => {
+                      share(above, panel, kept);
                     }}
+                    span={() => ({
+                      top: box(above).top,
+                      bottom: box(panel).bottom,
+                    })}
                     className={classes.stackResizer}
-                    onDrag={({ y }) => {
-                      const top = box(above).top;
-                      share(
-                        above,
-                        panel,
-                        (100 * (y - top)) / (box(panel).bottom - top),
-                      );
-                    }}
                   />
                 )}
               </div>
@@ -625,6 +610,7 @@ export function SidePanelFrame({
   narrow,
   close,
   foot,
+  footEdge,
   children,
 }: {
   id: string;
@@ -640,15 +626,26 @@ export function SidePanelFrame({
   // it does unless said otherwise; none for a panel that closes only by its own buttons.
   close?: { label: string; onClose: () => void; byEscape?: boolean };
   foot?: ReactNode;
+  // An edge above the foot, sharing the panel's height with what the panel holds: the edge's name,
+  // and the share above it in percent, which the panel keeps.
+  footEdge?: { label: string; share: number; onShare: (share: number) => void };
   children: ReactNode;
 }) {
   const place = useContext(StackPlaceContext);
   const [scrolled, setScrolled] = useState(false);
+  // The parts an edge above the foot shares the height of, kept once drawn so the edge is drawn
+  // with them.
+  const [body, setBody] = useState<HTMLDivElement | null>(null);
+  const [footBox, setFootBox] = useState<HTMLDivElement | null>(null);
+  const shared = foot !== undefined && footEdge !== undefined;
   return (
     <FocusTrap active={narrow}>
       <section
         id={id}
-        className={narrow ? classes.frameNarrow : classes.frame}
+        className={joined(
+          narrow ? classes.frameNarrow : classes.frame,
+          shared && classes.frameShared,
+        )}
         aria-labelledby={titleId}
         {...{ [frameMark]: "" }}
         {...pencilsArea}
@@ -719,7 +716,12 @@ export function SidePanelFrame({
           </PanelSubtitle>
         )}
         <div
-          className={classes.body}
+          ref={setBody}
+          id={shared ? `${id}-body` : undefined}
+          className={
+            shared ? joined(classes.body, classes.bodyShared) : classes.body
+          }
+          style={shared ? shareStyle(footEdge.share) : undefined}
           data-scrolled={scrolled || undefined}
           // A scroll does not bubble, so what scrolls inside is heard as it is captured. Only the
           // body and its scrolling box count, not a list in it or a table scrolled sideways.
@@ -737,7 +739,29 @@ export function SidePanelFrame({
         >
           {children}
         </div>
-        {foot !== undefined && <div className={classes.foot}>{foot}</div>}
+        {shared && body !== null && footBox !== null && (
+          <PartsShareEdge
+            upper={body}
+            lower={footBox}
+            label={footEdge.label}
+            controls={`${id}-body ${id}-foot`}
+            share={footEdge.share}
+            onShare={footEdge.onShare}
+            className={joined(classes.stackResizer, classes.footEdge)}
+          />
+        )}
+        {foot !== undefined && (
+          <div
+            ref={setFootBox}
+            id={shared ? `${id}-foot` : undefined}
+            className={
+              shared ? joined(classes.foot, classes.footShared) : classes.foot
+            }
+            style={shared ? shareStyle(100 - footEdge.share) : undefined}
+          >
+            {foot}
+          </div>
+        )}
       </section>
     </FocusTrap>
   );

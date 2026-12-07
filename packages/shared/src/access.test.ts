@@ -14,6 +14,7 @@ import {
   startingRoles,
   withImplied,
   mostSensitive,
+  recordsReads,
 } from "./access.ts";
 
 describe("permissionDescriptions", () => {
@@ -146,6 +147,14 @@ describe("startingRoles", () => {
         expect(permissions).toContain("features:edit");
       }
     }
+  });
+});
+
+describe("recordsReads", () => {
+  it("records reads of Personal and Confidential data, not General", () => {
+    expect(recordsReads("general")).toBe(false);
+    expect(recordsReads("personal")).toBe(true);
+    expect(recordsReads("confidential")).toBe(true);
   });
 });
 

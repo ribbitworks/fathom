@@ -350,6 +350,8 @@ export function Row({
       ].join(" ")}
       data-field={editing?.open === true || undefined}
       onClick={onClick}
+      onPointerEnter={editing?.onNear}
+      onFocus={editing?.onNear}
     >
       <dt id={labelId(column, scope)} className={classes.label}>
         {dataClass === undefined ? (

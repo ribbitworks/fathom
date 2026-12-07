@@ -32,10 +32,15 @@ export const countsQuery = (kind: DiscussedKind) =>
       getJson(`/api/discussions/counts/${kind}`, messageCountsSchema),
   });
 
+// How long a discussion read is used as it stands, so one read as its row is pointed at isn't read
+// again as the panel opens straight after.
+const freshFor = 10_000;
+
 // The newest page first, then each page of the messages before it.
 export const discussionQuery = (subject: Subject) =>
   infiniteQueryOptions({
     queryKey: ["discussions", subject.kind, subject.id],
+    staleTime: freshFor,
     queryFn: ({ pageParam }: { pageParam: string | null }) =>
       getJson(
         pageParam === null

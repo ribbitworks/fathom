@@ -11,6 +11,7 @@ import {
   hireCalled,
   monthOf,
   type OrgChartPerson,
+  recordsReads,
   seesClass,
   seesEmployment,
   seesField,
@@ -401,7 +402,7 @@ export function hireOnTeamSeen(
 export const showsFillsAbovePersonal = (
   access: ClassAccess,
   fills: readonly (TeamHire | OrgChartPerson)[],
-): boolean => access.dataClasses.startDate !== "general" && fills.length > 0;
+): boolean => recordsReads(access.dataClasses.startDate) && fills.length > 0;
 
 // Whether a reader is told who fills a hire on a team, a view of Personal details as any fill shown
 // is.

@@ -48,6 +48,7 @@ import {
   type SeedTestDatabase,
   startSeedTestDatabase,
   totalOf,
+  wholeSeedWork,
 } from "./test-seed-command.ts";
 
 // Each test seeds a database of its own, held only by the test, since one that runs out of time
@@ -60,10 +61,6 @@ const ownDatabaseTest = it.extend<{ own: SeedTestDatabase }>({
     await own.remove();
   },
 });
-
-// A test that seeds twice, or seeds and then removes the seed data, does a few times the work of the
-// others, so under the load of other checks beside it, it gets twice as long.
-const wholeSeedWork = { timeout: 120_000 };
 
 describe("the seed command", () => {
   ownDatabaseTest(

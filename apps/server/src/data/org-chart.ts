@@ -18,6 +18,7 @@ import {
   type OrgChartPerson,
   type PaletteColour,
   inForceOn,
+  recordsReads,
   seesEmployment,
   seesField,
 } from "@fathom/shared";
@@ -368,7 +369,7 @@ export async function readOrgChart(
           (person.planned === undefined &&
             person.draft?.managerId !== undefined),
       ) ||
-      (positionTier !== "general" &&
+      (recordsReads(positionTier) &&
         [...chart, ...draftedChart, ...filled].some(
           ({ position }) => position !== null,
         )) ||

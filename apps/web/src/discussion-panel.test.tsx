@@ -3,9 +3,15 @@
 // Tests for a discussion's panel: its messages, oldest first and read a page at a time, marking it
 // read, and writing and posting a message.
 
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import {
+  act,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { bodyOf } from "./test-support.tsx";
 import {
   answered,
@@ -19,6 +25,7 @@ import {
   refused,
   sashasDiscussion,
   showSasha,
+  timesAsked,
   typeMessage,
 } from "./test-discussions.tsx";
 import { setUpEachTest } from "./test-person-panel.tsx";
@@ -31,9 +38,6 @@ const messagesShown = () =>
     .map(({ textContent }) => textContent);
 
 const button = (name: string) => screen.getByRole("button", { name });
-
-const timesAsked = (fetch: ReturnType<typeof discussionAnswers>, url: string) =>
-  fetch.mock.calls.filter(([called]) => called === url).length;
 
 describe("a discussion's messages", () => {
   it("shows each oldest first, with its author and time, marked edited, or deleted in place", async () => {
@@ -189,6 +193,216 @@ describe("writing a message", () => {
         screen.getByRole("textbox", { name: "Message" }),
       );
     });
+  });
+
+  const edgeName = "Resize heights of messages and editor";
+  const edge = () => screen.getByRole("separator", { name: edgeName });
+  const edgeAt = () => edge().getAttribute("aria-valuenow");
+
+  // The panel drawn 500 pixels tall, as a browser draws it: the messages and the editor each with
+  // their share of the room their padding and borders leave, the editor never shorter than the
+  // floor given.
+  function layOut(floor = { editor: 0 }) {
+    const tall = 500;
+    const framing = {
+      body: { paddingBottom: "16px", borderTopWidth: "1px" },
+      foot: {
+        paddingTop: "12px",
+        paddingBottom: "12px",
+        borderTopWidth: "1px",
+      },
+    };
+    const [bodyFraming, footFraming] = [17, 25];
+    const room = tall - bodyFraming - footFraming;
+    onTestFinished(() => {
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+      localStorage.clear();
+    });
+    // The messages' size, told as the browser first draws them and when told to.
+    const watching: ((entries: never[]) => void)[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        private readonly told: (entries: never[]) => void;
+        constructor(told: (entries: never[]) => void) {
+          this.told = told;
+        }
+        observe(target: Element) {
+          if (!target.id.endsWith("-body")) return;
+          watching.push(this.told);
+          queueMicrotask(() => {
+            this.told([]);
+          });
+        }
+        unobserve() {}
+        disconnect() {}
+      },
+    );
+    const partOf = (element: Element) =>
+      /-(?<part>body|foot)$/u.exec(element.id)?.groups?.part as
+        keyof typeof framing | undefined;
+    const drawn = window.getComputedStyle.bind(window);
+    vi.spyOn(window, "getComputedStyle").mockImplementation((element) => {
+      const style = drawn(element);
+      const part = partOf(element);
+      if (part === undefined) return style;
+      const framed = new Map(
+        Object.entries(part === "body" ? framing.body : framing.foot),
+      );
+      return new Proxy(style, {
+        get: (target, name: string): unknown => {
+          const value: unknown = framed.get(name) ?? Reflect.get(target, name);
+          return typeof value === "function"
+            ? (value as () => unknown).bind(target)
+            : value;
+        },
+      });
+    });
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: Element) {
+        const part = partOf(this);
+        const body = document.getElementById(
+          this.id.replace(/-foot$/u, "-body"),
+        );
+        if (part === undefined || body === null)
+          return { top: 0, bottom: tall, height: tall } as DOMRect;
+        const share = Number(body.style.getPropertyValue("--share"));
+        const editor = Math.max(
+          floor.editor,
+          footFraming + (room * (100 - share)) / 100,
+        );
+        return (
+          part === "body"
+            ? { top: 0, height: tall - editor, bottom: tall - editor }
+            : { top: tall - editor, height: editor, bottom: tall }
+        ) as DOMRect;
+      },
+    );
+    return {
+      resized: () => {
+        act(() => {
+          for (const told of watching) told([]);
+        });
+      },
+    };
+  }
+
+  it("shares the panel's height with the messages by an edge, kept for the next message", async () => {
+    // Given Sasha's discussion
+    layOut();
+    discussionAnswers();
+    await openSashas();
+    // Then no edge shows until a message is written
+    expect(screen.queryByRole("separator", { name: edgeName })).toBeNull();
+    // When Add message is selected
+    await userEvent.click(button("Add message"));
+    // Then the messages have 40% of the height, the editor the rest
+    expect(edgeAt()).toBe("40");
+    const [messages, writer] = (edge().getAttribute("aria-controls") ?? "")
+      .split(" ")
+      .map((id) => document.getElementById(id) as HTMLElement);
+    expect(messages?.style.getPropertyValue("--share")).toBe("40");
+    expect(writer?.style.getPropertyValue("--share")).toBe("60");
+    // When the edge is moved down from the keyboard
+    edge().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    // Then the messages have 5% more
+    expect(edgeAt()).toBe("45");
+    // When it is dragged to where the messages end 60% of the way through the room the padding
+    // leaves, then near the top
+    edge().setPointerCapture = vi.fn();
+    edge().hasPointerCapture = () => true;
+    fireEvent.pointerDown(edge(), { pointerId: 1 });
+    fireEvent.pointerMove(edge(), { clientY: 17 + 0.6 * 458 });
+    // Then the edge follows the pointer, and the messages keep their least
+    expect(edgeAt()).toBe("60");
+    fireEvent.pointerMove(edge(), { clientY: 25 });
+    expect(edgeAt()).toBe("20");
+    // When the editor is closed and opened again
+    await userEvent.click(button("Cancel"));
+    await userEvent.click(button("Add message"));
+    // Then the share is as it was left
+    expect(edgeAt()).toBe("20");
+  });
+
+  it("stops the edge where the editor can't be drawn shorter", async () => {
+    // Given Sasha's discussion, in a panel where the editor needs 350 of its 500 pixels
+    layOut({ editor: 350 });
+    discussionAnswers();
+    await openSashas();
+    // When Add message is selected
+    await userEvent.click(button("Add message"));
+    // Then the edge says where the messages end, 29% of the way down the room, which it goes no
+    // further than, keeping the share kept for when there's more room
+    await waitFor(() => {
+      expect(edgeAt()).toBe("29");
+    });
+    expect(edge().getAttribute("aria-valuemax")).toBe("29");
+    edge().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(edgeAt()).toBe("29");
+    expect(localStorage.getItem("fathom-discussion-messages-share")).toBe("40");
+    // And moving it up moves it at once
+    await userEvent.keyboard("{ArrowUp}");
+    expect(edgeAt()).toBe("24");
+  });
+
+  it("says how little room the messages have where the editor leaves them less than their least", async () => {
+    // Given Sasha's discussion, in a panel where the editor needs 450 of its 500 pixels
+    layOut({ editor: 450 });
+    discussionAnswers();
+    await openSashas();
+    // When Add message is selected
+    await userEvent.click(button("Add message"));
+    // Then the edge says the messages have 7% of the room, the least it can go to
+    await waitFor(() => {
+      expect(edgeAt()).toBe("7");
+    });
+    expect(edge().getAttribute("aria-valuemin")).toBe("7");
+  });
+
+  it("lets the edge go further once the panel is drawn with more room", async () => {
+    // Given the editor needing 350 of the panel's 500 pixels
+    const floor = { editor: 350 };
+    const { resized } = layOut(floor);
+    discussionAnswers();
+    await openSashas();
+    await userEvent.click(button("Add message"));
+    await waitFor(() => {
+      expect(edgeAt()).toBe("29");
+    });
+    // When the panel is drawn with room for the editor's share, as on Maximize
+    floor.editor = 0;
+    resized();
+    // Then the edge is back at the share kept
+    expect(edgeAt()).toBe("40");
+  });
+
+  it("starts the edge at 40% when the share kept isn't a number", async () => {
+    // Given a share kept that isn't a number
+    layOut();
+    localStorage.setItem("fathom-discussion-messages-share", "abc");
+    discussionAnswers();
+    await openSashas();
+    await userEvent.click(button("Add message"));
+    // Then the edge starts at 40%, and moves from there
+    expect(edgeAt()).toBe("40");
+    edge().focus();
+    await userEvent.keyboard("{ArrowDown}");
+    expect(edgeAt()).toBe("45");
+    expect(localStorage.getItem("fathom-discussion-messages-share")).toBe("45");
+  });
+
+  it("keeps a share kept past the most to the most", async () => {
+    // Given a share kept past the most the messages may have
+    layOut();
+    localStorage.setItem("fathom-discussion-messages-share", "95");
+    discussionAnswers();
+    await openSashas();
+    await userEvent.click(button("Add message"));
+    // Then the edge starts at the most
+    expect(edgeAt()).toBe("80");
   });
 
   it("refuses an empty message under the editor, posting nothing", async () => {

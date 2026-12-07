@@ -20,6 +20,7 @@ import {
   sashaId,
   sashasDiscussion,
   showSasha,
+  timesAsked,
   typeMessage,
   umaId,
 } from "./test-discussions.tsx";
@@ -298,5 +299,93 @@ describe("on other pages", () => {
     expect(
       await within(await discussionPanel()).findByText("Fictional message 2"),
     ).toBeDefined();
+  });
+});
+
+describe("reading ahead", () => {
+  const customersDiscussion = `/api/discussions/customer/${customerId}`;
+
+  // A customer's details, its discussion holding a message, answered as given.
+  async function showCustomer(answer: () => Response) {
+    const { fetch } = await openPage(
+      `/projects?tab=customers&open=${customerId}`,
+      plan(),
+      {
+        "GET /api/discussions/counts/customer": () =>
+          Response.json({ counts: [{ id: customerId, messages: 1, new: 0 }] }),
+        [`GET ${customersDiscussion}`]: answer,
+      },
+    );
+    await screen.findByRole("heading", { name: /Fictional Customer/u });
+    return fetch;
+  }
+
+  it("reads a General discussion as the pointer comes over its row, and not again as it opens", async () => {
+    // Given a customer's details, its discussion holding a message
+    const fetch = await showCustomer(() => Response.json(page([message(1)])));
+    // When the pointer comes over the Discussion row
+    await userEvent.hover(openButton());
+    // Then the discussion is read before it opens
+    await waitFor(() => {
+      expect(timesAsked(fetch, customersDiscussion)).toBe(1);
+    });
+    // And opening it shows that read, without reading it again
+    await userEvent.click(openButton());
+    expect(
+      await within(await discussionPanel()).findByText("Fictional message 1"),
+    ).toBeDefined();
+    expect(timesAsked(fetch, customersDiscussion)).toBe(1);
+  });
+
+  it("reads a General discussion as focus comes to its row", async () => {
+    // Given a customer's details
+    const fetch = await showCustomer(() => Response.json(page([message(1)])));
+    // When focus comes to the Discussion row's button
+    act(() => {
+      openButton().focus();
+    });
+    // Then the discussion is read before it opens
+    await waitFor(() => {
+      expect(timesAsked(fetch, customersDiscussion)).toBe(1);
+    });
+  });
+
+  it("reads a General discussion again as it opens when reading it ahead failed", async () => {
+    // Given a customer's details, its discussion refused when first read
+    let reads = 0;
+    const fetch = await showCustomer(() =>
+      (reads += 1) === 1
+        ? Response.json({ error: "Try again." }, { status: 503 })
+        : Response.json(page([message(1)])),
+    );
+    // When the pointer comes over the Discussion row, and the read fails
+    await userEvent.hover(openButton());
+    await waitFor(() => {
+      expect(timesAsked(fetch, customersDiscussion)).toBe(1);
+    });
+    // Then opening it reads it again and shows its messages
+    await userEvent.click(openButton());
+    expect(
+      await within(await discussionPanel()).findByText("Fictional message 1"),
+    ).toBeDefined();
+    expect(timesAsked(fetch, customersDiscussion)).toBe(2);
+  });
+
+  it("reads a person's discussion only once it opens, since reading it is recorded", async () => {
+    // Given Sasha's details
+    const fetch = discussionAnswers();
+    await showSasha();
+    await waitFor(() => {
+      expect(rowValue()).toBe("2 messages, 1 new");
+    });
+    // When the pointer comes over the Discussion row, and focus comes to its button
+    await userEvent.hover(openButton());
+    openButton().focus();
+    // Then the discussion isn't read until it opens
+    expect(timesAsked(fetch, sashasDiscussion)).toBe(0);
+    await userEvent.click(openButton());
+    await waitFor(() => {
+      expect(timesAsked(fetch, sashasDiscussion)).toBe(1);
+    });
   });
 });

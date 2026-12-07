@@ -116,6 +116,12 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The messages still show above it, at least a few lines of them.
   - **Notes:**
 
+- [ ] `4C8A` Drag the edge between the messages and the editor up, about halfway to the panel's title.
+  - **Expected:**
+    - The editor grows taller as the messages' room shrinks.
+    - **Cancel** and **Post** still show under the editor.
+  - **Notes:**
+
 - [ ] `B714` Select **Post** with nothing typed.
   - **Expected:**
     - "Message needed" shows in red under the editor.
@@ -151,7 +157,9 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `D5A3` Press Enter.
-  - **Expected:** The editor opens again, with the cursor in it.
+  - **Expected:**
+    - The editor opens again, with the cursor in it.
+    - The editor is as tall as it was dragged to.
   - **Notes:**
 
 - [ ] `1E6C` Press Esc.

@@ -11,11 +11,11 @@ import { act, fireEvent, render, screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
+import { stackShares } from "./height-share-edge.tsx";
 import {
   motionLasts,
   SidePanelFrame,
   sidePanelScroll,
-  stackShares,
   roomWithoutScrollBar,
 } from "./side-panel.tsx";
 import { testTheme } from "./test-support.tsx";

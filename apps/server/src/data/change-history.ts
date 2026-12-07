@@ -15,16 +15,17 @@ import {
 import {
   type ChangedField,
   type ChangedRecord,
+  type ChangeEntry,
   type ClassAccess,
   type ColumnTable,
-  type ChangeEntry,
   matchesWords,
+  opensWith,
+  pageNeeds,
   recordSearchText,
+  recordsReads,
   searchWords,
   seesEmployment,
   seesField,
-  opensWith,
-  pageNeeds,
   type Tier,
 } from "@fathom/shared";
 import {
@@ -458,7 +459,7 @@ async function readBatch(
   for (const { row, tier } of shownGivenUp(visible, givenUp)) {
     const held = bySet.get(row.changeSetId) ?? { rows: [], sensitive: false };
     held.rows.push(row);
-    held.sensitive ||= tier !== "general";
+    held.sensitive ||= recordsReads(tier);
     bySet.set(row.changeSetId, held);
   }
   return {
