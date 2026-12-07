@@ -32,6 +32,7 @@ import { projectKinds } from "./project-kinds.ts";
 import { releaseKinds } from "./release-kinds.ts";
 import { releaseProblem, retiredTargetProblem } from "./release-problems.ts";
 import {
+  emptyRecords,
   everyVersion,
   keptVersion,
   type KindState,
@@ -145,9 +146,12 @@ async function namingRecord(
   ids: readonly string[],
   editor?: Viewer,
 ): Promise<{ kind: RecordKind; state: RecordsState; id: string } | undefined> {
-  const state = await readRecordsState(reader, editor);
+  const naming = recordKinds.filter((kind) =>
+    Object.values(kind.refers ?? {}).includes(named),
+  );
+  const state = await readRecordsState(reader, editor, naming);
   const wanted = new Set(ids);
-  for (const kind of recordKinds) {
+  for (const kind of naming) {
     const fields = Object.entries(kind.refers ?? {})
       .filter(([, refersTo]) => refersTo === named)
       .map(([name]) => name);
@@ -156,7 +160,14 @@ async function namingRecord(
         linkedIds(version, name).some((id) => wanted.has(id)),
       ),
     );
-    if (found !== undefined) return { kind, state, id: found[0] };
+    // The record that names it is told by every kind it may draw on.
+    if (found !== undefined) {
+      return {
+        kind,
+        state: await readRecordsState(reader, editor),
+        id: found[0],
+      };
+    }
   }
   return undefined;
 }
@@ -216,20 +227,21 @@ async function addedValues(
   );
 }
 
-// Every record of every kind, live and in drafts, as the viewer sees them, or, with no
-// viewer, the published drafts, as Approvers decide them.
+// Every record of the kinds given, or of every kind, live and in drafts, as the viewer sees them,
+// or, with no viewer, the published drafts, as Approvers decide them. Kinds not given hold none.
 export async function readRecordsState(
   reader: Reader,
   viewer?: Viewer,
+  kinds: readonly RecordKind[] = recordKinds,
 ): Promise<RecordsState> {
   const entries: [RecordType, KindState][] = [];
   const keys = await readKindsKeyNumbers(
     reader,
-    recordKinds.flatMap((kind) => draftKeyKinds[kind.type] ?? []),
+    kinds.flatMap((kind) => draftKeyKinds[kind.type] ?? []),
   );
-  const types = recordKinds.map(({ type }) => type);
+  const types = kinds.map(({ type }) => type);
   const draftsOf = await readKindsDrafts(reader, types, viewer);
-  for (const kind of recordKinds) {
+  for (const kind of kinds) {
     const keyKind = draftKeyKinds[kind.type];
     const rows = (await reader
       .select()
@@ -251,7 +263,7 @@ export async function readRecordsState(
       },
     ]);
   }
-  return Object.fromEntries(entries) as RecordsState;
+  return Object.assign(emptyRecords(), Object.fromEntries(entries));
 }
 
 // Who changed each record's draft, and when, by kind, as the viewer may see it, and the drafts the
