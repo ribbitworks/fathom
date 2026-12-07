@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The org chart: reporting lines as approved, holding whom People lists to the reader, with planned
-// hires as placeholders, each person's drafts beside, and the whole chart as drafts make it.
+// The org chart: reporting lines as approved, with planned hires as placeholders, each person's
+// drafts beside, and the whole chart as drafts make it. A reader who doesn't see start and end
+// dates is shown only whom People lists them.
 
 import { z } from "zod";
 import { dayQuerySchema, daySchema, monthSchema } from "./days.ts";

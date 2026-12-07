@@ -130,7 +130,7 @@ You're done when the chart shows the day you chose.
 - **On an earlier date**, the chart shows no planned hires, since past plans aren't kept. A team's panel still lists a planned hire that was on the team then, under **Planned hires**.
 - **No feature lead** heads a feature team with no lead.
 - **A red Left box** after a name means the person has left. Only roles that see Personal details see it.
-- **People who have left** are off the chart, as they are on People. If you can see people's personal details, a manager who has left stays while people still report to them. To see the others, select **Views**, then **Show departed**, at the bottom of the menu. Each shows under the manager they last reported to. Only roles that see Personal details have it.
+- **People who have left** are off the chart, as they are on People. For roles that see Personal details, a manager who has left stays while people still report to them. To see the others, select **Views**, then **Show departed**, at the bottom of the menu. Each shows under the manager they last reported to. Only roles that see Personal details have it.
 - **A light green card**, faded, with a dashed edge, shows where someone is now, when a draft moves them to another manager.
 - **from** and a day, after a member's name in a team's panel, says when a drafted change takes effect, if that's not the date shown.
 
