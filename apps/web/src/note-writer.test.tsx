@@ -84,10 +84,10 @@ function renderWriter(
 function writing(note: string, keys: WritingKeys = {}) {
   const { onWritten } = renderWriter(
     note,
-    messageWriting({
-      kind: "feature",
-      id: "00000000-0000-4000-8000-000000000009",
-    }),
+    messageWriting(
+      { kind: "feature", id: "00000000-0000-4000-8000-000000000009" },
+      async () => [],
+    ),
     keys,
   );
   const content = screen.getByRole("textbox", { name: "Message" });

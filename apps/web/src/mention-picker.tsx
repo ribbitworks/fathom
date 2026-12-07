@@ -5,11 +5,7 @@
 // mention, shown by the account's current name. Nothing is highlighted until something is typed, as
 // in every picker, so Enter after a lone @ starts a new line.
 
-import {
-  type Mentionable,
-  mentionableSchema,
-  mentionLimits,
-} from "@fathom/shared";
+import { type Mentionable, mentionLimits, startsAWord } from "@fathom/shared";
 import { Paper, Text } from "@mantine/core";
 import Mention, { type MentionNodeAttrs } from "@tiptap/extension-mention";
 import { PluginKey } from "@tiptap/pm/state";
@@ -25,14 +21,13 @@ import type {
   SuggestionOptions,
   SuggestionProps,
 } from "@tiptap/suggestion";
-import { getJson } from "./api.ts";
 import { OptionWords } from "./choice-picker.tsx";
 import comboboxClasses from "./combobox.module.css";
 import { MentionName } from "./mention-name.tsx";
 import type { Subject } from "./discussions.ts";
 import classes from "./mention-picker.module.css";
 
-type Account = Mentionable["accounts"][number];
+export type Account = Mentionable["accounts"][number];
 
 type Picked = MentionNodeAttrs;
 
@@ -207,40 +202,24 @@ function listRenderer(listing: { failed: boolean }) {
   };
 }
 
-const accountsFor = async (
-  subject: Subject,
-  typed: string,
-  signal: AbortSignal,
-) =>
-  (
-    await getJson(
-      `/api/discussions/${subject.kind}/${encodeURIComponent(subject.id)}/mentionable?q=${encodeURIComponent(typed.slice(0, mentionLimits.typed))}`,
-      mentionableSchema,
-      signal,
-    )
-  ).accounts;
-
 // Letters, digits and the marks of an email address, after which an @ is part of an address, not a
 // mention. Words in scripts written without spaces may come straight before one.
 const addressBefore = /[\w.%+-]$/u;
 
-// Waits this long after the last letter typed before asking for the accounts, in milliseconds.
-const typingPause = 100;
-
 // The editor's mentions of accounts in the discussion about the subject, each shown by the account's
 // current name, never the words it was written with. A full-width ＠, which some input methods type,
-// mentions too.
-export function mentionExtension(subject: Subject) {
+// mentions too. The accounts are those kept for the discussion, narrowed by name as each letter is
+// typed, with nothing asked of the server.
+export function mentionExtension(
+  subject: Subject,
+  kept: () => Promise<readonly Account[]>,
+) {
   const listing = { failed: false };
-  const items = async ({
-    query,
-    signal,
-  }: {
-    query: string;
-    signal: AbortSignal;
-  }) => {
+  const items = async ({ query }: { query: string }) => {
     try {
-      const accounts = await accountsFor(subject, query, signal);
+      const accounts = (await kept())
+        .filter(({ name }) => startsAWord(name, query))
+        .slice(0, mentionLimits.offered);
       listing.failed = false;
       return accounts;
     } catch {
@@ -256,7 +235,6 @@ export function mentionExtension(subject: Subject) {
     allowedPrefixes: null,
     allow: ({ state, range }) =>
       !addressBefore.test(state.doc.textBetween(range.from - 1, range.from)),
-    debounce: typingPause,
     items,
     render: listRenderer(listing),
     // As the extension's own, but the mention and the space after it keep the marks being typed, such

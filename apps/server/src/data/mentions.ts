@@ -7,7 +7,6 @@ import { type Database, mentions, messages, users } from "@fathom/db";
 import {
   discussedKindSchema,
   discussionClass,
-  folded,
   type Mention,
   mentionLimits,
   type Mentionable,
@@ -15,7 +14,6 @@ import {
   type NamedAccounts,
   notePlainText,
   readsDiscussionsOf,
-  startsAWord,
 } from "@fathom/shared";
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { Actor } from "../access.ts";
@@ -31,22 +29,19 @@ import { isId, type PageReads } from "./shown-records.ts";
 
 const startLength = 200;
 
-// The accounts the picker offers: those who may be mentioned, other than the writer, whose name has
-// a word starting with what was typed, or whose whole sign-in it is, which is never shown.
+// The accounts the picker offers: every one that may be mentioned other than the writer, by name and
+// role, never by address, for the picker to keep and narrow as a name is typed.
 async function mentionable(
   database: Database,
   actor: Actor,
   subject: Subject,
-  typed: string,
 ): Promise<Mentionable> {
   await requireDiscussion(database, actor, subject);
-  const matches = ({ name, email }: { name: string; email: string }) =>
-    startsAWord(name, typed) || folded(email) === folded(typed.trim());
   return {
-    accounts: (await readersOf(database, subject)).accounts
-      .filter((account) => account.id !== actor.user.id && matches(account))
-      .slice(0, mentionLimits.offered)
-      .map(({ id, name, role }) => ({ id, name, role })),
+    accounts: (await readersOf(database, subject)).accounts.flatMap(
+      ({ id, name, role }) =>
+        id === actor.user.id ? [] : [{ id, name, role }],
+    ),
   };
 }
 
@@ -243,11 +238,7 @@ async function countMentions(
 }
 
 export interface MentionAccess {
-  mentionable(
-    actor: Actor,
-    subject: Subject,
-    typed: string,
-  ): Promise<Mentionable>;
+  mentionable(actor: Actor, subject: Subject): Promise<Mentionable>;
   namedAccounts(
     actor: Actor,
     subject: Subject,
@@ -259,8 +250,8 @@ export interface MentionAccess {
 
 export function createMentionAccess(database: Database): MentionAccess {
   return {
-    mentionable: async (actor, subject, typed) =>
-      mentionable(database, actor, subject, typed),
+    mentionable: async (actor, subject) =>
+      mentionable(database, actor, subject),
     namedAccounts: async (actor, subject, accounts) =>
       namedAccounts(database, actor, subject, accounts),
     list: async (actor, before) => listMentions(database, actor, before),

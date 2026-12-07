@@ -34,7 +34,7 @@ import { useLinkForm } from "./link-field.tsx";
 import { Swatch } from "./colour-swatch.tsx";
 import { colourWords } from "./colours.ts";
 import { composingWord } from "./composing.ts";
-import { mentionExtension } from "./mention-picker.tsx";
+import { type Account, mentionExtension } from "./mention-picker.tsx";
 import type { Subject } from "./discussions.ts";
 import { NoteView } from "./note-view.tsx";
 import { docToNote, noteToDoc } from "./note-markdown.ts";
@@ -213,8 +213,13 @@ export type WritingSetup = {
   // Whether it fills the room it's given and scrolls in it, rather than growing with what's written.
   fills: boolean;
 } & (
-  | { name: "Note"; discussion?: undefined }
-  | { name: "Message"; discussion: Subject }
+  | { name: "Note"; discussion?: undefined; mentionable?: undefined }
+  | {
+      name: "Message";
+      discussion: Subject;
+      // The accounts that may be mentioned, as kept for the discussion.
+      mentionable: () => Promise<readonly Account[]>;
+    }
 );
 
 export const noteWriting: WritingSetup = {
@@ -224,9 +229,13 @@ export const noteWriting: WritingSetup = {
   fills: false,
 };
 
-export const messageWriting = (discussion: Subject): WritingSetup => ({
+export const messageWriting = (
+  discussion: Subject,
+  mentionable: () => Promise<readonly Account[]>,
+): WritingSetup => ({
   name: "Message",
   discussion,
+  mentionable,
   headingsAndColour: false,
   reads: false,
   fills: true,
@@ -285,9 +294,12 @@ export function useNoteWriter({
   );
   // A writer's discussion stays the same while it is open.
   const [extensions] = useState(() =>
-    discussion === undefined
+    setup.discussion === undefined
       ? noteExtensions
-      : [...noteExtensions, mentionExtension(discussion)],
+      : [
+          ...noteExtensions,
+          mentionExtension(setup.discussion, setup.mentionable),
+        ],
   );
   // A note opens as it reads, with its links to follow, and an empty one ready to write.
   const [view, setView] = useState<View>(
