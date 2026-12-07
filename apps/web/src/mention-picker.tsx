@@ -111,7 +111,8 @@ function listRenderer(listing: { failed: boolean }) {
     let latest: SuggestionProps<Account, Picked>;
     let accounts: Account[] = [];
     let highlighted: number | undefined;
-    let pickWhenListed = false;
+    // What was typed when Enter or Tab was pressed before its accounts came, if it still waits.
+    let pickWhenListed: string | undefined;
     let list: ReactRenderer<unknown, Shown>;
     let unmount: () => void;
     const pick = (account: Account) => {
@@ -145,17 +146,19 @@ function listRenderer(listing: { failed: boolean }) {
     };
     const take = (props: SuggestionProps<Account, Picked>) => {
       latest = props;
+      // Typing on drops a pick still waiting, so it never lands on other words.
+      if (pickWhenListed !== props.query) pickWhenListed = undefined;
       if (props.loading || props.items === accounts) return;
       accounts = props.items;
       highlighted = props.query === "" ? undefined : 0;
       const first = accounts[0];
-      if (pickWhenListed && first !== undefined) {
+      if (pickWhenListed !== undefined && first !== undefined) {
         // Picked once the editor has finished drawing what was typed.
         queueMicrotask(() => {
           pick(first);
         });
       }
-      pickWhenListed = false;
+      pickWhenListed = undefined;
     };
     return {
       onStart: (props: SuggestionProps<Account, Picked>) => {
@@ -163,6 +166,7 @@ function listRenderer(listing: { failed: boolean }) {
         list = new ReactRenderer(MentionList, {
           props: shown(),
           editor: props.editor,
+          className: String(classes.layer),
         });
         unmount = props.mount(list.element);
         draw();
@@ -182,7 +186,7 @@ function listRenderer(listing: { failed: boolean }) {
         }
         if (event.key !== "Enter" && event.key !== "Tab") return false;
         if (latest.loading && latest.query !== "") {
-          pickWhenListed = true;
+          pickWhenListed = latest.query;
           return true;
         }
         const account =
@@ -192,6 +196,7 @@ function listRenderer(listing: { failed: boolean }) {
         return true;
       },
       onExit: () => {
+        pickWhenListed = undefined;
         unmount();
         list.destroy();
         latest.editor.view.dom.removeAttribute("aria-controls");
