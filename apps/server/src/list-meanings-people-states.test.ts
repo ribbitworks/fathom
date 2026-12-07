@@ -239,6 +239,8 @@ describe("people's states", () => {
     expect(row?.stateId).toBe(await firstOf("left"));
     expect(row?.draft?.changed).toContain("stateId");
     expect(row?.draft?.live.stateId).toBe(await firstOf("hired"));
+    expect(row?.draft?.madeBy).not.toBeNull();
+    expect(row?.draft?.changedBy?.stateId).toBe(row?.draft?.madeBy);
     await send("DELETE", `/api/people/${current}/draft`);
   });
 
