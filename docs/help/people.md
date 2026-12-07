@@ -200,7 +200,9 @@ The cell names the person's files. Point at it to see each name on a line of its
 
 To add a screenshot, copy it, then select the person's cell in the column, or **Add files** in their details, and paste it with Cmd+V on a Mac or Ctrl+V elsewhere. A screenshot is added as a file named by when it was pasted, by your computer's clock, such as `Screenshot 2026-12-03 at 14.05.32.png`; an image copied from a file keeps its name. Each is checked as a file you choose is. If it's refused, the row says why.
 
-To download a file, select its name in the details, or choose **Download** from the **⋯** button beside it.
+To see an image (PNG, JPEG, GIF or WebP), select its name in the details. It opens in a panel under the details, showing the whole picture as large as the panel allows. To give it the whole height, select **Maximize**, the button with four corners at its top right, and **Restore** to bring the details back. The panel stays open when you reload the page or share its link. Press Esc, or select **×**, to close it.
+
+To download a file, select **Download** at the foot of an image's panel, or choose **Download** from the **⋯** button beside any file. Selecting the name of any other file, such as a PDF, downloads it too, and so does selecting an image's name in a dialog, such as **Edit milestone**.
 
 To remove a file, choose **Remove file…** from its **⋯** button, then **Remove**. A removed file can't be brought back once the change is approved, so it has no **Undo**.
 

@@ -1,0 +1,26 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* A preview's whole picture shows, keeping its shape: as wide as the panel's body, unless that would
+   make it taller than the body, so a short panel shows it smaller. Its shape is known once it loads;
+   until then it takes the body's width. A line round it keeps a white picture apart from the panel. */
+
+.fit {
+  height: 100%;
+  container-type: size;
+}
+
+.picture {
+  --picture-line: 1px;
+
+  display: block;
+  box-sizing: border-box;
+  width: min(
+    100%,
+    calc(
+      (100cqh - 2 * var(--picture-line)) * var(--picture-ratio, 1000) + 2 *
+        var(--picture-line)
+    )
+  );
+  height: auto;
+  border: var(--picture-line) solid var(--mantine-color-default-border);
+}

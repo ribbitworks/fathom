@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-06"
 ---
 
 # Manual Test: Dark Mode
@@ -637,6 +637,16 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `84C5` Select **Cancel** in the **New activity** form.
   - **Expected:** The form closes, and the details of 'Crane Control' stay open.
+  - **Notes:**
+
+- [ ] `B5E1` Select 'quay-layout.png' under **Papers** in the side panel.
+  - **Expected:**
+    - A panel titled **quay-layout.png** opens under the details, showing a drawing of a quay.
+    - The line round the drawing, its title, its buttons and **Download** are easy to read.
+  - **Notes:**
+
+- [ ] `C42D` Close the 'quay-layout.png' panel with the **×** at its top right.
+  - **Expected:** The panel closes, and the details of 'Crane Control' stay open.
   - **Notes:**
 
 - [ ] `D78F` Close the side panel with the **×** at its top right.

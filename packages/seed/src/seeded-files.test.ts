@@ -88,6 +88,7 @@ describe("the seeded files", () => {
         ),
       );
     expect(held.map(({ name, type }) => `${name} ${type}`).sort()).toEqual([
+      "berth-plan.png png",
       "crane-inspection.pdf pdf",
       "crane-site-notes.txt txt",
       "quay-layout.png png",
@@ -112,6 +113,7 @@ describe("the seeded files", () => {
       new Map(Object.entries(project?.files ?? {})).get(papersColumnId),
     );
     expect(shown.map(({ name }) => name)).toEqual([
+      "berth-plan.png",
       "crane-inspection.pdf",
       "crane-site-notes.txt",
       "quay-layout.png",

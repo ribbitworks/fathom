@@ -6,6 +6,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { projectDetails } from "./test-projects.ts";
 import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
 
 const labelsIn = async (panel: ReturnType<Page["getByRole"]>) =>
@@ -73,16 +74,9 @@ test.describe("as the Product Manager", () => {
     const noted = await unpublishedKeys(page);
 
     // When an activity is added to Crane Control with Teal chosen in New activity
-    await page.goto("/projects");
-    const craneId = await page.evaluate(async () => {
-      const plan = (await (await fetch("/api/projects")).json()) as {
-        projects: { id: string; name: string }[];
-      };
-      return plan.projects.find(({ name }) => name === "Crane Control")?.id;
-    });
-    await page.goto(`/projects?open=${String(craneId)}`);
-    await page
-      .getByRole("region", { name: /Crane Control/ })
+    await (
+      await projectDetails(page, "Crane Control")
+    )
       .getByRole("button", { name: "Add activity" })
       .click();
     const { panel, name } = await chooseTeal(page, "activity");

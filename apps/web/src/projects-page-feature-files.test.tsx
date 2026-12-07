@@ -120,6 +120,66 @@ describe("a Files column on Features", () => {
     });
   });
 
+  it("keeps an image's preview open, with focus in place, when Undo of its adding is refused", async () => {
+    // Given a feature's image just added, with its preview open and focus on its title
+    const start = withFiles([survey]);
+    let refuseUndo: () => void = () => undefined;
+    const { held } = await openPage(
+      `/features?open=${first.id}`,
+      start,
+      {
+        ...answers,
+        [`POST /api/files/${attachments.id}`]: () =>
+          Response.json(photo, { status: 201 }),
+        [`PUT /api/features/${first.id}`]: () => {
+          held.plan = withFiles([photo, survey]);
+          return saved(() => held.plan)();
+        },
+        [`POST /api/undo/${changeSetId}`]: () =>
+          new Promise<Response>((resolve) => {
+            refuseUndo = () => {
+              resolve(
+                Response.json(
+                  { error: "Changes to the plan can't be undone yet" },
+                  { status: 409 },
+                ),
+              );
+            };
+          }),
+      },
+      ["plan:view", "features:view", "features:edit"],
+    );
+    await userEvent.upload(
+      await within(sidePanel()).findByLabelText("Add files to Attachments"),
+      new File(["png"], photo.name),
+    );
+    await userEvent.click(
+      await within(sidePanel()).findByRole("button", { name: photo.name }),
+    );
+    const preview = await screen.findByRole("region", { name: photo.name });
+    const title = within(preview).getByRole("heading", { name: photo.name });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(title);
+    });
+
+    // When Undo is pressed, the details showing the feature without the image until the server
+    // answers, and the server refuses it
+    await userEvent.keyboard("{Control>}z{/Control}");
+    await waitFor(() => {
+      expect(
+        within(sidePanel()).queryByRole("button", { name: photo.name }),
+      ).toBeNull();
+    });
+    refuseUndo();
+    expect(
+      await screen.findByText("Changes to the plan can't be undone yet"),
+    ).toBeDefined();
+
+    // Then the preview stays open, with focus still on its title
+    expect(screen.getByRole("region", { name: photo.name })).toBe(preview);
+    expect(document.activeElement).toBe(title);
+  });
+
   it("removes a file once asked, offering no Undo", async () => {
     const { fetch } = await openFeature(withFiles([photo, survey]));
     await userEvent.click(

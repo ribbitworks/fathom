@@ -86,6 +86,14 @@ const typeEntries = Object.entries(fileTypes) as [
   (typeof fileTypes)[FileType],
 ][];
 
+// The types the browser draws as pictures: sent as images, and previewed beside a record's details.
+export const imageTypes: ReadonlySet<FileType> = new Set([
+  "png",
+  "jpeg",
+  "gif",
+  "webp",
+]);
+
 // A file as a value names it: what a cell shows of it, which never changes once it is uploaded.
 export const fileRefSchema = z.object({
   id: z.uuid(),
