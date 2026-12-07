@@ -10,7 +10,7 @@ import {
   type TimelineDay,
   type TimelineRecord,
 } from "@fathom/shared";
-import { eq } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import type { Transaction } from "./changes.ts";
@@ -186,66 +186,89 @@ const timelineFields = new Set<string>([
   ...datedDayFields.flat(),
 ]);
 
-// A person's draft of a change, as the reader sees it: the fields a timeline shows, of the classes
-// and days the reader sees, with the draft's state, and the manager and position it names.
-export async function draftOf(
+// What a person's timeline shows of their draft: the fields it holds, with its state, and the
+// manager and position it names.
+export interface TimelineDraft {
+  fields: Record<string, unknown>;
+  mark: DraftMark;
+  manager: TimelineRecord | undefined;
+  position: TimelineRecord | undefined;
+}
+
+// People's drafts of a change, as the reader sees them: the fields a timeline shows, of the classes
+// and days the reader sees, with each draft's state, and the managers and positions they name.
+export async function draftsOf(
   reader: Transaction,
   actor: Actor,
-  personId: string,
-  { today, start }: { today: string; start: string | null },
-): Promise<
-  | {
-      fields: Record<string, unknown>;
-      mark: DraftMark;
-      manager: TimelineRecord | undefined;
-      position: TimelineRecord | undefined;
-    }
-  | undefined
-> {
-  const stored = (
-    await readPersonDrafts(reader, [personId], actor.user.id)
-  ).get(personId);
-  if (stored?.action !== "changed") return undefined;
-  const draft = withoutUnseenDays(
-    new Map([[personId, stored]]),
-    () => start,
+  startOf: ReadonlyMap<string, string | null>,
+  today: string,
+): Promise<Map<string, TimelineDraft>> {
+  const stored = new Map(
+    [
+      ...(await readPersonDrafts(reader, [...startOf.keys()], actor.user.id)),
+    ].filter(([, draft]) => draft.action === "changed"),
+  );
+  if (stored.size === 0) return new Map();
+  const drafts = withoutUnseenDays(
+    stored,
+    (id) => startOf.get(id),
     today,
     daysSeen(actor),
-  ).get(personId);
-  if (draft === undefined) return undefined;
-  const sees = seesPersonField(
-    actor,
-    await columnsWithAdded(reader, actor.user.id),
-    [draft.fields],
   );
-  const fields = Object.fromEntries(
-    Object.entries(draft.fields).filter(
-      ([field]) => timelineFields.has(field) && sees(field),
+  const columns = await columnsWithAdded(reader, actor.user.id);
+  const shown = new Map(
+    [...drafts].flatMap(([id, draft]) => {
+      const sees = seesPersonField(actor, columns, [draft.fields]);
+      const fields = Object.fromEntries(
+        Object.entries(draft.fields).filter(
+          ([field]) => timelineFields.has(field) && sees(field),
+        ),
+      );
+      return Object.keys(fields).length === 0
+        ? []
+        : [[id, { draft, fields }] as const];
+    }),
+  );
+  const named = (field: string) => [
+    ...new Set(
+      [...shown.values()].flatMap(({ fields }) =>
+        // The field is one of the two fixed fields below.
+        // eslint-disable-next-line security/detect-object-injection
+        typeof fields[field] === "string" ? [fields[field]] : [],
+      ),
     ),
+  ];
+  const managers = new Map(
+    (
+      await reader
+        .select({ id: people.id, name: people.preferredName })
+        .from(people)
+        .where(inArray(people.id, named("managerId")))
+    ).map((manager) => [manager.id, manager]),
   );
-  if (Object.keys(fields).length === 0) return undefined;
-  const managerId =
-    typeof fields.managerId === "string" ? fields.managerId : undefined;
-  const [manager] =
-    managerId === undefined
-      ? []
-      : await reader
-          .select({ id: people.id, name: people.preferredName })
-          .from(people)
-          .where(eq(people.id, managerId));
-  const positionId =
-    typeof fields.positionId === "string" ? fields.positionId : undefined;
-  const [position] =
-    positionId === undefined
-      ? []
-      : await reader
-          .select({ id: listItems.id, name: listItems.label })
-          .from(listItems)
-          .where(eq(listItems.id, positionId));
-  return {
-    fields,
-    mark: { state: draft.state, unpublished: draft.unpublished === true },
-    manager,
-    position,
-  };
+  const positions = new Map(
+    (
+      await reader
+        .select({ id: listItems.id, name: listItems.label })
+        .from(listItems)
+        .where(inArray(listItems.id, named("positionId")))
+    ).map((position) => [position.id, position]),
+  );
+  return new Map(
+    [...shown].map(([id, { draft, fields }]) => [
+      id,
+      {
+        fields,
+        mark: { state: draft.state, unpublished: draft.unpublished === true },
+        manager:
+          typeof fields.managerId === "string"
+            ? managers.get(fields.managerId)
+            : undefined,
+        position:
+          typeof fields.positionId === "string"
+            ? positions.get(fields.positionId)
+            : undefined,
+      },
+    ]),
+  );
 }

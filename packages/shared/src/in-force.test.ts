@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  byKey,
   bySubject,
   currentRecordOn,
   inForceOn,
@@ -11,6 +12,20 @@ import {
 } from "./in-force.ts";
 
 const record = (subject: string, fromDate: string) => ({ subject, fromDate });
+
+describe("rows grouped by a key", () => {
+  it("keeps each group in the order given", () => {
+    const rows = [
+      { key: "b", at: 1 },
+      { key: "a", at: 2 },
+      { key: "b", at: 3 },
+    ];
+    expect([...byKey(rows, ({ key }) => key)]).toEqual([
+      ["b", [rows[0], rows[2]]],
+      ["a", [rows[1]]],
+    ]);
+  });
+});
 
 describe("records in force", () => {
   const first = record("a", "2026-01-01");
