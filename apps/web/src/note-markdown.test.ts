@@ -236,4 +236,14 @@ describe("a note in the editor", () => {
       "[**@Fictional Lead**](mention:lead)",
     );
   });
+
+  it("reads back the marks around a mention's whole words, inside its link, as the mention's own", () => {
+    for (const message of [
+      "**Ask** [**@Fictional Lead**](mention:lead) **now**",
+      "[_@Fictional Lead_](mention:lead) _see_",
+      "[**_@Fictional Lead_**](mention:lead)",
+    ]) {
+      expect(trip(message)).toBe(message);
+    }
+  });
 });
