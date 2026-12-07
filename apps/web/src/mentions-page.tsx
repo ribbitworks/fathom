@@ -81,6 +81,8 @@ function columnsOf(rows: readonly MentionRow[]): Column<MentionRow, never>[] {
         required: true,
       }),
       content: ({ mention }) => formatMoment(mention.mentionedAt),
+      // The day and its time of day, as Dec 30, 2026, 11:04 PM.
+      cellChars: 22,
     },
   ];
 }
