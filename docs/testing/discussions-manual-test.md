@@ -117,7 +117,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `A5E2` Select **Maximize** in the Discussion panel.
-  - **Expected:** The Discussion panel takes the whole height beside the table, with the editor still open in its bottom.
+  - **Expected:** The Discussion panel takes the whole height beside the table, with the editor still open at the bottom.
   - **Notes:**
 
 - [ ] `4C8A` Drag the edge between the messages and the editor up, about halfway to the panel's title.

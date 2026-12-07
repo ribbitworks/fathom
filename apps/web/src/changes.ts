@@ -370,10 +370,7 @@ const namings: Record<ChangedRecordKind, Naming> = {
     list === null
       ? `the milestone ${called}`
       : projectSubjects.milestone(called, list),
-  activity: (called, { list }) =>
-    list === null
-      ? `the activity ${called}`
-      : projectSubjects.activity(called, list),
+  activity: (called) => `the activity ${called}`,
   allocation: (_called, { name }) =>
     name === null ? "an allocation" : `the allocation of ${name}`,
   message: (called, { list }) =>
@@ -459,15 +456,15 @@ const plurals = new Map<string, string>(
   } satisfies Record<ChangedRecordKind, string>),
 );
 
-// The kinds of record that belong to another, by the kind they belong to, such as a choice to its
-// list.
+// The kinds of record told of in the line of the record they belong to, when added or removed with
+// it, by that record's kind, such as a choice in its list's. Other kinds the server names by what
+// they belong to, such as a release by its schedule, keep lines of their own.
 const partOf = new Map([
   ["list-item", "list"],
   ["private-column", "private-page"],
   ["private-row", "private-page"],
 ]);
 
-// Several records of a kind, counted, such as "3 people".
 const counted = (kind: string, total: number) =>
   `${count(total)} ${plurals.get(kind) ?? "records"}`;
 
@@ -541,7 +538,10 @@ function describeWhole(
   for (const part of parts) {
     kinds.set(part.kind, [...(kinds.get(part.kind) ?? []), part]);
   }
-  const several = [...kinds.values()].filter((ofKind) => ofKind.length > 1);
+  // Each kind counted is named, unless none of its records has a name, as rows have none.
+  const names = [...kinds.values()]
+    .filter((ofKind) => ofKind.length > 1)
+    .flatMap((ofKind) => namesOf(ofKind).names ?? []);
   const each = [...kinds].map(([partKind, ofKind]) =>
     ofKind.length === 1
       ? thing({ ...(ofKind[0] as ChangedRecord), list: null })
@@ -550,7 +550,7 @@ function describeWhole(
   return {
     ...words,
     sentence: `${words.sentence}, with ${allOf(each)}`,
-    ...namesOf(several.flat()),
+    ...(names.length === 0 ? {} : { names }),
     searched: [words.searched, ...parts.map(recordSearchText)].join(" "),
   };
 }

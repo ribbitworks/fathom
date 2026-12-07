@@ -152,7 +152,7 @@ function changedField(
 // The records a change set changed, in the order first changed, each with the fields it changed.
 function recordsOf(
   rows: readonly StoredChange[],
-  { names, lists: listOf, hidden, seesPersonal, subjects }: Named,
+  { names, lists: listOf, pages, hidden, seesPersonal, subjects }: Named,
   access: ClassAccess,
 ): ChangedRecord[] {
   const name = (id: string) => names.get(id);
@@ -163,7 +163,7 @@ function recordsOf(
     // A message is named by the record its discussion is on, and that record's own record, if any,
     // as a milestone's project.
     const named = subjects.get(row.recordId)?.id ?? row.recordId;
-    const listId = listOf.get(named);
+    const listId = pages.get(named) ?? listOf.get(named);
     const record = records.get(key) ?? {
       kind: row.recordType,
       action: row.action,
@@ -189,6 +189,7 @@ interface Named {
   visible: { row: StoredChange; tier: Tier }[];
   names: Map<string, string>;
   lists: Map<string, string>;
+  pages: Map<string, string>;
   hidden: Unseen;
   seesPersonal: boolean;
   // The record each message changed is on.
@@ -258,11 +259,13 @@ async function namedRows(
   );
   const parts = await partsOf(database, rows);
   await nameByParts(database, actor, rows, parts, facts);
-  // Lists named only through their choices and columns.
+  // Lists and pages named only through their choices, columns, and rows.
   await readFacts(
     database,
     actor,
-    [...facts.lists.values()].filter((id) => !facts.names.has(id)),
+    [...facts.lists.values(), ...facts.pages.values()].filter(
+      (id) => !facts.names.has(id),
+    ),
     facts,
   );
   // Readers who do not see start and end dates see nobody who has not started or has left, as People
@@ -309,6 +312,7 @@ async function namedRows(
     visible,
     names: facts.names,
     lists: facts.lists,
+    pages: facts.pages,
     hidden,
     seesPersonal,
     subjects,
