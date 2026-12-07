@@ -5,8 +5,14 @@
 
 import {
   accessHistory,
+  createDatabase,
+  customers,
+  features,
+  insertPeople,
   mentions as mentionRows,
   messages,
+  projects,
+  proposals,
   userRoles,
   users,
 } from "@fathom/db";
@@ -18,17 +24,30 @@ import {
   type MentionCount,
   type Mentions,
   type NamedAccounts,
+  type Permission,
   publishBeforeMentioning,
+  readsDiscussionsOf,
+  startingRoles,
   tooManyMentions,
 } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { actorFor } from "./access.ts";
-import { noDiscussion } from "./data/discussion-access.ts";
+import { actorFor, actorWith, noAccount } from "./access.ts";
+import { readDataClasses } from "./data/data-classes.ts";
+import { noDiscussion, type Subject } from "./data/discussion-access.ts";
 import { nameOf } from "./data/mention-changes.ts";
+import { readersOf, rolesReadTogether } from "./data/mention-readers.ts";
+import { listedPlanKinds } from "./data/project-reads.ts";
 import { findStartingRole } from "./data/roles.ts";
-import { errorOf, ok } from "./test-app.ts";
+import { shownRecord } from "./data/shown-records.ts";
+import {
+  builtInChoice,
+  errorOf,
+  ok,
+  testPosition,
+  unique,
+} from "./test-app.ts";
 import {
   caseOf,
   changeSetOf,
@@ -68,6 +87,15 @@ const newCount = async (cookie: string) =>
       await test.request(cookie, "GET", "/api/mentions/count"),
     )
   ).new;
+
+async function emailOf(account: string): Promise<string> {
+  const [found] = await test.connection
+    .select({ email: users.email })
+    .from(users)
+    .where(eq(users.id, account));
+  if (found === undefined) throw new Error(`No account ${account}`);
+  return found.email;
+}
 
 const rowsOf = async (messageId: string) =>
   (
@@ -290,10 +318,7 @@ describe("who may be mentioned", () => {
           ),
         )
       ).accounts;
-    const [{ email } = { email: "" }] = await test.connection
-      .select({ email: users.email })
-      .from(users)
-      .where(eq(users.id, reader.id));
+    const email = await emailOf(reader.id);
 
     // Then the reader is offered by a word of their name and by their whole sign-in
     const byWord = await offered("User");
@@ -308,6 +333,29 @@ describe("who may be mentioned", () => {
     expect((await offered(email)).some(({ id }) => id === writer.id)).toBe(
       false,
     );
+  });
+
+  it("offers a reader of every role that reads the discussion, more roles than are read at once", async () => {
+    // Given more roles than are read together, each held by one reader
+    const writer = await featureReader();
+    const readers = [];
+    for (let made = 0; made < rolesReadTogether + 2; made += 1) {
+      readers.push(await test.signedIn(["features:view"]));
+    }
+    const url = discussion("feature", await newFeature());
+
+    // Then each reader is offered by their whole sign-in
+    for (const reader of readers) {
+      const email = await emailOf(reader.id);
+      const { accounts } = await ok<Mentionable>(
+        await test.request(
+          writer.cookie,
+          "GET",
+          `${url}/mentionable?q=${encodeURIComponent(email)}`,
+        ),
+      );
+      expect(accounts.map(({ id }) => id)).toEqual([reader.id]);
+    }
   });
 
   it("names each account that reads the discussion or that its messages mention, and whether it reads it now", async () => {
@@ -386,6 +434,142 @@ describe("who may be mentioned", () => {
       [404, noDiscussion],
       [404, noDiscussion],
     ]);
+  });
+});
+
+describe("who reads a record", () => {
+  // Every starting role, and roles opening one page, both or none.
+  const permissionSets: (readonly Permission[])[] = [
+    ...Object.values(startingRoles).map(({ permissions }) => permissions),
+    [],
+    ["plan:view"],
+    ["features:view"],
+    ["plan:view", "features:view"],
+  ];
+
+  // Live records a page might be tempted to leave out: a customer drafted to be removed, a project
+  // owned by someone who has left and a proposal by someone not yet started, both hidden from some
+  // roles, and a cancelled feature.
+  async function awkwardRecords(cookie: string): Promise<Subject[]> {
+    const [leaver, starter] = [randomUUID(), randomUUID()];
+    await insertPeople(test.connection, [
+      {
+        id: leaver,
+        preferredName: unique("Fictional Leaver"),
+        employeeId: unique("E-LEFT"),
+        positionId: testPosition,
+        startDate: "2019-01-01",
+        endDate: "2020-01-01",
+      },
+      {
+        id: starter,
+        preferredName: unique("Fictional Starter"),
+        employeeId: unique("E-SOON"),
+        positionId: testPosition,
+        startDate: "2099-01-01",
+      },
+    ]);
+    const ids = {
+      customer: randomUUID(),
+      project: randomUUID(),
+      proposal: randomUUID(),
+      feature: randomUUID(),
+    };
+    await test.connection
+      .insert(customers)
+      .values({ id: ids.customer, name: unique("Fictional Customer") });
+    const removing = await test.request(
+      cookie,
+      "DELETE",
+      `/api/customers/${ids.customer}`,
+      undefined,
+      { publish: false },
+    );
+    expect(removing.statusCode).toBe(200);
+    await test.connection.insert(projects).values({
+      id: ids.project,
+      name: unique("Fictional Project"),
+      ownerId: leaver,
+    });
+    await test.connection.insert(proposals).values({
+      id: ids.proposal,
+      name: unique("Fictional Proposal"),
+      ownerId: starter,
+      statusId: await builtInChoice(test.connection, "proposal-statuses"),
+    });
+    await test.connection.insert(features).values({
+      id: ids.feature,
+      name: unique("Fictional Feature"),
+      statusId: await builtInChoice(
+        test.connection,
+        "feature-statuses",
+        "cancelled",
+      ),
+    });
+    return Object.entries(ids).map(([kind, id]) => ({
+      kind: kind as Subject["kind"],
+      id,
+    }));
+  }
+
+  it("answers each role as its page does, for live, awkward, missing and draft-only records", async () => {
+    // Given each listed kind's live record, awkward live records, one missing, as a deleted one is,
+    // and a customer only drafted
+    const writer = await featureReader();
+    const drafted = await draftedCustomer(writer.cookie);
+    const subjects: Subject[] = [
+      ...listedPlanKinds.flatMap((kind) => [
+        { kind, id: caseOf(kind).id },
+        { kind, id: randomUUID() },
+      ]),
+      ...(await awkwardRecords(writer.cookie)),
+      { kind: "customer", id: drafted.id },
+    ];
+    const dataClasses = await readDataClasses(test.connection);
+
+    // Then each role reads it exactly where its page shows it
+    for (const subject of subjects) {
+      const readers = await readersOf(test.connection, subject);
+      for (const permissions of permissionSets) {
+        const actor = actorWith(noAccount, permissions, null, dataClasses);
+        const shown =
+          readsDiscussionsOf(actor, subject.kind) &&
+          (await shownRecord(
+            test.connection,
+            actor,
+            subject.kind,
+            subject.id,
+          )) !== undefined;
+        expect([subject, permissions, await readers.readByRole(actor)]).toEqual(
+          [subject, permissions, shown],
+        );
+      }
+    }
+  });
+
+  // A live record's readers come from one look for it, the roles and their permissions, and the
+  // classes: no role's page is read.
+  const queriesWithoutPages = 5;
+
+  it("offers a live record's readers, of each listed kind, without reading any role's page", async () => {
+    for (const kind of listedPlanKinds) {
+      // Given a database counting its queries
+      const queries: string[] = [];
+      const counted = createDatabase(test.connection.$client, {
+        logQuery: (query) => {
+          queries.push(query);
+        },
+      });
+
+      // When a live record's readers are asked for
+      await readersOf(counted, { kind, id: caseOf(kind).id });
+
+      // Then a few queries answer
+      expect([kind, queries.length <= queriesWithoutPages]).toEqual([
+        kind,
+        true,
+      ]);
+    }
   });
 });
 

@@ -18,6 +18,7 @@ import {
   type List,
   meaningSchema,
   type Milestone,
+  type Permission,
   type PlanChoices,
   type Project,
   type ProjectPlan,
@@ -366,24 +367,46 @@ function activityOut(
 
 export const noColumns: PlanColumns = { fields: [], order: [], lists: [] };
 
-// The plan's records a reader may see: features, activities and their columns with features, and
-// the rest, with their columns, with the plan. Every read and every change's answer goes
-// through it.
+// The plan's kinds a role sees every live record of by its permissions alone: features and
+// activities with features, and the rest with the plan.
+const permissionOfKind = {
+  customer: "plan:view",
+  project: "plan:view",
+  proposal: "plan:view",
+  feature: "features:view",
+  activity: "features:view",
+} as const satisfies Record<string, Permission>;
+
+export type ListedPlanKind = keyof typeof permissionOfKind;
+
+export const isListedPlanKind = (kind: string): kind is ListedPlanKind =>
+  Object.hasOwn(permissionOfKind, kind);
+
+export const listedPlanKinds = Object.keys(
+  permissionOfKind,
+) as ListedPlanKind[];
+
+export const seesPlanKind = (reader: Actor, kind: ListedPlanKind): boolean =>
+  // The kind is always one of the fixed kinds.
+  // eslint-disable-next-line security/detect-object-injection
+  reader.permissions.includes(permissionOfKind[kind]);
+
+// The plan's records a reader may see, each kind with its columns, and milestones' columns with
+// projects. Every read and every change's answer goes through it.
 export function seenRecords(reader: Actor, records: PlanRecords): PlanRecords {
-  const seesPlan = reader.permissions.includes("plan:view");
-  const seesFeatures = reader.permissions.includes("features:view");
+  const sees = (kind: ListedPlanKind) => seesPlanKind(reader, kind);
   return {
-    customers: seesPlan ? records.customers : [],
-    customerColumns: seesPlan ? records.customerColumns : noColumns,
-    projects: seesPlan ? records.projects : [],
-    projectColumns: seesPlan ? records.projectColumns : noColumns,
-    milestoneColumns: seesPlan ? records.milestoneColumns : noColumns,
-    proposals: seesPlan ? records.proposals : [],
-    proposalColumns: seesPlan ? records.proposalColumns : noColumns,
-    features: seesFeatures ? records.features : [],
-    featureColumns: seesFeatures ? records.featureColumns : noColumns,
-    activities: seesFeatures ? records.activities : [],
-    activityColumns: seesFeatures ? records.activityColumns : noColumns,
+    customers: sees("customer") ? records.customers : [],
+    customerColumns: sees("customer") ? records.customerColumns : noColumns,
+    projects: sees("project") ? records.projects : [],
+    projectColumns: sees("project") ? records.projectColumns : noColumns,
+    milestoneColumns: sees("project") ? records.milestoneColumns : noColumns,
+    proposals: sees("proposal") ? records.proposals : [],
+    proposalColumns: sees("proposal") ? records.proposalColumns : noColumns,
+    features: sees("feature") ? records.features : [],
+    featureColumns: sees("feature") ? records.featureColumns : noColumns,
+    activities: sees("activity") ? records.activities : [],
+    activityColumns: sees("activity") ? records.activityColumns : noColumns,
   };
 }
 

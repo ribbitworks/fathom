@@ -7,6 +7,7 @@
 export {
   createDatabase,
   createPool,
+  poolSize,
   type Database,
   type Reader,
 } from "./client.ts";
