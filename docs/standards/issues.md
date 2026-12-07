@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/code-review.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-06"
 ---
 
 # Issues
@@ -56,7 +56,7 @@ A set of issues in one area may be fixed as a batch, reviewed once for the whole
 - **One branch per area:** Such as `fix/releases-issues`, holding one area only and under about 1,500 added lines.
 - **Each issue:** Fixed, checked as [Checks and CI](../design/checks-and-ci.md#before-a-pull-request) sets out for the checks while working, and committed on its own.
 - **Once, for the whole branch:**
-  1. The maintainer's screen check, if any screen changed, and the maintainer's approval or run of any manual test the batch adds or significantly changes
+  1. The maintainer's screen check, if any screen changed
   1. One review of the whole branch, by a reviewer who didn't write it, since its commits had no review of their own
   1. The full check on the pull request, once the review's findings are fixed, as [Checks and CI](../design/checks-and-ci.md#the-check-on-github) sets out
   1. The pull request, as [Fixing an Issue](#fixing-an-issue) sets out

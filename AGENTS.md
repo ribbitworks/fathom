@@ -24,8 +24,11 @@ The standards these rules point to are in `docs/standards/`.
 
 - Before making any change in a session, ask the owner which mode to use, and
   follow [agent-workflow.md](docs/standards/agent-workflow.md):
-  - **Autonomous:** have the owner verify UI changes, and approve or run a new
-    manual test or a significant change to one, before committing.
+  - **Autonomous:** have the owner verify UI changes before the pull request
+    is queued.
+    - **Manual tests:** write them and keep them current, with no approval from
+      the owner. The owner's screen checks are where a change is tried by hand;
+      the written tests are kept for the acceptance run.
     - **Checks:** run the tests, fix failures and warnings, and get a
       separate-agent code review.
     - **Pull request:** then commit, push and open a pull request without

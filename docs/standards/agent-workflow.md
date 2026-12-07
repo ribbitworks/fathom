@@ -4,7 +4,7 @@ category: "Standards"
 audience: "AI Coding Assistant"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/code-review.md", "docs/standards/testing.md", "docs/standards/documentation.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-06"
 ---
 
 # Agent Workflow
@@ -23,7 +23,7 @@ or "the project's targeted tests", use the ones it names.
   mode to use:
   - **Autonomous:** the agent runs tests and builds, has its changes reviewed,
     then commits, pushes and opens a pull request without waiting for the
-    owner's approval. The owner checks screens and manual tests, and merges.
+    owner's approval. The owner checks screens, and merges.
   - **Restrictive:** the agent edits files only; the owner builds, tests and
     commits.
 - Until the owner answers, the agent **Must** follow Restrictive. Restrictive is
@@ -110,7 +110,10 @@ or "the project's targeted tests", use the ones it names.
   [code-review.md § Commit Message Rules](code-review.md#commit-message-rules),
   including its no-attribution rule.
 - **UI changes:** the owner verifies them on a device, simulator or browser
-  before they are committed.
+  before the pull request is queued.
+- **Manual tests:** the agent writes them and keeps them current, with no
+  approval from the owner. The owner's screen checks are where a change is
+  tried by hand; the written tests are kept for the acceptance run.
 - **Branches and pull requests:**
   - **Must Not** commit to `main`; changes reach `main` only through a pull
     request.
@@ -178,15 +181,6 @@ Complete these steps, in order, for every change:
    - **Order in that case:** the commit and push come first, failures and
      warnings are fixed as later commits, and the owner merges only once it
      passes.
-1. **Manual test check:** when the change adds a manual test, or changes one
-   significantly, such as by adding or removing test cases or changing
-   expected results, stop until the owner approves the test or runs it.
-   - **Small edits:** a small edit to a manual test, such as its wording or a
-     renamed control, needs no stop.
-   - **Other changes:** any other change goes straight to the commit, without
-     asking.
-   - **Unfixed findings:** a review finding left unfixed stops for the owner as
-     Review findings sets out.
 1. **Commit and push:** commit, following the branch and commit rules, then
    push when [Pushing and Pull Requests](#pushing-and-pull-requests) says to.
 1. **Open the pull request and report:** open the pull request, ready for
@@ -214,8 +208,7 @@ feedback:
 - Repeat the test and warning steps, then the full suite step.
 - Repeat the code review too if the changes go beyond the reported findings or
   UI feedback, or if owner feedback adds new content.
-- Then commit and push again, stopping first at the manual test check if the
-  changes add a manual test or change one significantly.
+- Then commit and push again.
 
 ### Pushing and Pull Requests
 
