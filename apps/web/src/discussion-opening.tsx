@@ -92,8 +92,8 @@ export function useDiscussionOpening(
   };
 
   // The panel of the discussion open, given Fathom's own ID for the record shown, if any. Showing
-  // another record, or none, closes it, unless a message is being written, which the page asks about first,
-  // so it stays only when the address moved on its own, as by Back.
+  // another record, or none, closes it, unless a message is being written, which the page asks
+  // about first, so it stays only when the address moved on its own, as by Back.
   const panel = (shown: string | undefined): SidePanel | undefined => {
     const shownNow = showing(shown);
     if (shownNow === undefined) return undefined;

@@ -81,11 +81,8 @@ describe("a discussion kept in the address", () => {
     await userEvent.click(
       screen.getByRole("button", { name: "Open Discussion" }),
     );
-    // Then Back leaves it open, as no step was added
-    act(() => {
-      history.back();
-    });
-    expect(searchOf(history).get("discussion")).toBe(sashasValue);
+    // Then no step was added to Back's history
+    expect(history.length).toBe(1);
   });
 
   it("opens nothing for another record's discussion, taking it out with its message", async () => {
