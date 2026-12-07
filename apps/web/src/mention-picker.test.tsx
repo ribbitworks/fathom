@@ -234,6 +234,28 @@ describe("mentioning in a message", () => {
     expect(await written()).toBe("@leax hi @");
   });
 
+  it("keeps the bold being typed through a mention picked and the words after it", async () => {
+    server();
+    writing();
+    await userEvent.keyboard("{Control>}b{/Control}Ask @lea");
+    await screen.findByRole("option", { name: /Fictional Feature Lead/u });
+    await userEvent.keyboard("{Enter}now");
+    const markdown = await written();
+    expect(markdown).toContain(`[**@Fictional Feature Lead**](mention:lead)`);
+    expect(markdown).toMatch(/\*\*now\*\*$/u);
+  });
+
+  it("leaves one space after a mention picked before a space already there", async () => {
+    server();
+    writing(`${space}there`);
+    await userEvent.keyboard("@lea");
+    await screen.findByRole("option", { name: /Fictional Feature Lead/u });
+    await userEvent.keyboard("{Enter}");
+    expect(await written()).toBe(
+      `${mentionMarkdown("lead", "Fictional Feature Lead")} there`,
+    );
+  });
+
   it("starts a new list from its own first match, wherever the last was highlighted", async () => {
     server();
     writing();
