@@ -1,8 +1,12 @@
 # Overview
 
-Overview is the page Fathom opens on when you sign in, whatever your role. It greets you by name and says which role you're acting as, then lists every job your role's permissions allow, under **Plan**, **People**, **Capacity**, **Administration**, **Drafts** and **History**.
+Overview is the page Fathom opens on when you sign in, whatever your role. It greets you by name and says which role you're acting as, shows your new mentions, then lists every job your role's permissions allow, under **Plan**, **People**, **Capacity**, **Administration**, **Drafts** and **History**.
 
 [How Fathom fits together](how-fathom-fits-together.md) shows how the plan, its releases and its people connect.
+
+## Your New Mentions
+
+While messages mention you that you haven't read, a **Mentions** card under the greeting lists them, newest first: who wrote each, on which record, the start of the message and when. **Show on Mentions** under them opens the Mentions page, which keeps every mention, read ones too. The card goes once you've read them all. See [Mentions](mentions.md).
 
 ## Your Role's Jobs
 
