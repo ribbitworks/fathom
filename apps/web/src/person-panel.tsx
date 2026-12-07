@@ -253,13 +253,19 @@ export function PersonPanel({
   if (person === undefined) {
     if (drafted === undefined) {
       const today = namedBy(todays.data?.people, employeeId);
+      // Someone who isn't employed on the day shown is named in the heading, by the name they
+      // have today where they have one, so the words under it need not name them again.
       return frame(
-        "Details",
+        shownOn === undefined
+          ? "Details"
+          : today === undefined
+            ? employeeId
+            : rowName(today, lists.data),
         <>
           <Text>
             {shownOn === undefined
-              ? `Nobody in People has the ID ${employeeId}.`
-              : `${today === undefined ? employeeId : rowName(today, lists.data)} isn't employed on ${formatDay(shownOn)}.`}
+              ? `No one has ID ${employeeId}.`
+              : `Not employed on ${formatDay(shownOn)}.`}
           </Text>
           {timeline !== undefined &&
             today !== undefined &&

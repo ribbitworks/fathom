@@ -14,9 +14,7 @@ test("puts focus in the table when the details of someone People doesn't list ar
 }) => {
   // Given People with the details of an ID it doesn't list open
   await page.goto(`/people?open=${unlistedId}`);
-  await expect(
-    page.getByText(`Nobody in People has the ID ${unlistedId}.`),
-  ).toBeVisible();
+  await expect(page.getByText(`No one has ID ${unlistedId}.`)).toBeVisible();
 
   // When the details are closed
   await page.getByRole("button", { name: "Close details" }).click();

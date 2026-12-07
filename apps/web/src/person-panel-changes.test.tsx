@@ -234,9 +234,7 @@ describe("changing a person's details", () => {
         history.push("/people?open=E9");
       });
       // Then the panel says so, rather than showing Robin
-      expect(
-        await screen.findByText("Nobody in People has the ID E9."),
-      ).toBeDefined();
+      expect(await screen.findByText("No one has ID E9.")).toBeDefined();
     });
 
     it("keeps showing them once the change is undone", async () => {

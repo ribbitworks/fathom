@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/code-review.md", "docs/standards/ui-conventions/drafts-and-values.md", "docs/standards/ui-conventions/dates-timelines-and-boards.md", "docs/standards/ui-conventions/pages-and-panels.md", "docs/standards/ui-conventions/entering-and-saving.md", "docs/standards/ui-conventions/tables.md"]
-last_updated: "2026-12-04"
+last_updated: "2026-12-06"
 ---
 
 # UI Conventions
@@ -71,6 +71,26 @@ The rest follow from them:
   - **Naming patterns:** A naming pattern is shown as typed, such as {YY}.{N}, only where it is set: the Names field of the dialog that sets a schedule's cycles, and the row in the schedule's details that names its pattern. Everywhere else, cycles show their real names, such as 27.1.
   - **Drawn by:** The words themselves, with `draftWords` in `apps/web/src/draft-marks.ts` and `DraftedWords` in `apps/web/src/status-mark.tsx` for drafts.
   - **Example:** Draft: removed.
+- **Good and bad words:** Words that failed on screen, then the words that replaced them, and why. Match every new string against them, and against the examples in [Words people say](#principles).
+  - **Say what is refused, with the day:** Name what can't be done and give the date, never a field's name for it.
+    - **Bad:** "Their manager can change only from their Reporting since day"
+    - **Good:** "Changes to manager cannot be made before May 6, 2025."
+  - **Name the fields and say what happens:** Never "one of them", and never a fact without what follows from it.
+    - **Bad:** "Pick a column for one of them", "The start day counts."
+    - **Good:** "Start or Add needs to be a column", "The start date counts as day 1."
+  - **No chatty questions:** A fact, stated, as [Never the second person](#principles) also asks.
+    - **Bad:** "You can create custom roles on the Roles page.", "No role fits? Make one on the Roles page."
+    - **Good:** "Custom roles are created on the Roles page."
+  - **Drop what the screen already shows:** A person's details are already about someone in People, and their heading already names them.
+    - **Bad:** "Nobody in People has the ID E10001.", "Max Munk isn't employed on Jan 1, 2017."
+    - **Good:** "No one has ID E10001.", and "Not employed on Jan 1, 2017." under Max Munk as the panel's heading.
+  - **Drawn by:** The words themselves; the person panel's are in `apps/web/src/person-panel.tsx`.
+  - **Example:** As Superuser, on People, open Alene Legros's details, then choose Jan 2, 2023 as the Date: Alene Legros heads the panel, with Not employed on Jan 2, 2023. under it.
+- **Checking a new string:** Every new label, refusal and empty-state line follows [Words people say](#principles) and [Never the second person](#principles), and passes each of these before it is shown:
+  - **Its subject shown once:** A line under a heading that names its subject leaves the subject out, such as Not employed on Jan 2, 2023. under a person's name; every other line has one.
+  - **No internal words:** No database or code words, such as record, ID field, null or kind names nobody says, unless the screen shows that word too, as People shows the ID column.
+  - **Names the field or the day:** Says which field, choice or day it is about, never "it" or "one of them".
+  - **Says what happens or what to do:** A refusal says what can't be done, or what would make it work; an empty state says what isn't there.
 - **Tips:** A tip of one phrase has no period, such as Also under Search; a tip of several sentences ends each with one.
   - **Drawn by:** The words themselves, shown by `TableTips` or `Tipped` in `apps/web/src/table-tips.tsx` on tables.
   - **Example:** On People, choose Feature teams in Group by, and point at the +1 after Lorenza Thiel's name.

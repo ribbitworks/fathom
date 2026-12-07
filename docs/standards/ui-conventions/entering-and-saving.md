@@ -95,7 +95,7 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
 ## Saving and Undo
 
 - **Saved at once:** Changes save at once, without asking, but for those [Asking first](#saving-and-undo) lists.
-  - **Undo:** Cmd+Z or Ctrl+Z undoes the latest change. In a field with something typed in it, the note editor included, the keys undo only the typing, and in a dialog over the page, such as New page, they undo nothing behind it. Undo covers every kind of record, the plan's included, checked by the same rules as approving, and undoes everything saved with the change at once, all or none.
+  - **Undo:** Cmd+Z or Ctrl+Z undoes the latest change. In a field with something typed in it, the note editor included, the keys undo only the typing, and in a dialog over the page, such as New page, they undo nothing behind it. Undo covers People, private pages and every other kind of record but the plan's records and allocations, which can't be undone yet ([issue #16](https://github.com/ribbitworks/fathom/issues/16), [issue #827](https://github.com/ribbitworks/fathom/issues/827)). It is checked by the same rules as approving, and undoes everything saved with the change at once, all or none.
   - **No notification in place:** A change seen in place shows none.
   - **A notification with Undo:** Shown at the top right, closing after a few seconds or at a newer change, for a change that takes something out of view, such as discarding the draft of a record only drafted to be added, deleting a saved view, or a team label that a draft removes while Drafts applied is shown.
     - **Sharing:** Sharing a view, or stopping sharing it, shows one too, since nothing changes in view and it affects others.

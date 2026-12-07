@@ -407,9 +407,10 @@ describe("a person's timeline", () => {
       const { inPanel } = await notEmployed();
 
       expect(
-        await screen.findByText(
-          /Sasha Fictional isn't employed on Jun 3, 2019\./u,
-        ),
+        await screen.findByText("Not employed on Jun 3, 2019."),
+      ).toBeDefined();
+      expect(
+        screen.getByRole("heading", { name: "Sasha Fictional" }),
       ).toBeDefined();
       expect(
         inPanel.getAllByRole("term").map(({ textContent }) => textContent),

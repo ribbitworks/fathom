@@ -86,7 +86,7 @@ describe("changing a manager beside the org chart on an earlier day", () => {
     ["by name, as today's People has them", "E3", "Uma Fictional"],
     ["by ID, when today's People has nobody with it", "E9", "E9"],
   ])(
-    "says someone isn't employed on that day %s",
+    "says someone isn't employed on that day, naming them %s",
     async (_case, employeeId, called) => {
       serverAnswers({
         "GET /api/session": session(changesDates),
@@ -99,10 +99,9 @@ describe("changing a manager beside the org chart on an earlier day", () => {
       });
       renderApp(`/org-chart?open=${employeeId}&day=${day}`);
       expect(
-        await screen.findByText((text) =>
-          text.startsWith(`${called} isn't employed on `),
-        ),
+        await screen.findByText((text) => text.startsWith("Not employed on ")),
       ).toBeDefined();
+      expect(screen.getByRole("heading", { name: called })).toBeDefined();
     },
   );
 
