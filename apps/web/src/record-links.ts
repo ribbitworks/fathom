@@ -19,6 +19,8 @@ import {
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { redirect, useNavigate } from "@tanstack/react-router";
 import { getJson } from "./api.ts";
+import type { Subject } from "./discussions.ts";
+import { openDiscussionValue } from "./note-address.ts";
 import { peopleQuery } from "./people.ts";
 import { type PlanTab, planAddress } from "./projects.ts";
 import type { LinkedPageOf } from "./column-details.tsx";
@@ -58,6 +60,28 @@ export const goLink = (key: RecordKeyOf) =>
         to: "/go/$kind/$keyNumber",
         params: { kind: key.kind, keyNumber: String(key.keyNumber) },
       } as const);
+
+// What a link to a record keeps open beside its details, which the record's page is given: its
+// discussion, and the message that opens at.
+export interface KeptBeside {
+  discussion?: string | undefined;
+  at?: string | undefined;
+}
+
+const givenOnly = (kept: KeptBeside): KeptBeside =>
+  Object.fromEntries(
+    Object.entries(kept).filter(([, value]) => value !== undefined),
+  );
+
+// A link to a record by its key with its discussion open, at a message if one is given.
+export const discussionLink = (
+  key: RecordKeyOf,
+  subject: Subject,
+  at?: string,
+) => ({
+  ...goLink(key),
+  search: givenOnly({ discussion: openDiscussionValue(subject), at }),
+});
 
 // A private page's address, or the page's with a row's details open.
 export const privatePagePath = ({ kind, id, pageId }: FoundPrivateRecord) =>
@@ -169,12 +193,22 @@ async function recordAddress(
   }
 }
 
+const withKept = (address: RecordAddress, kept: KeptBeside) => ({
+  ...address,
+  search: {
+    ...("search" in address ? address.search : {}),
+    ...givenOnly(kept),
+  },
+  replace: true,
+});
+
 // What a link that opens no record shows: the key it names, as typed when it names none, and
 // whether its record was removed.
 export async function followLink(
   queryClient: QueryClient,
   parsed: RecordKeyOf | undefined,
   typed: string,
+  kept: KeptBeside = {},
 ): Promise<{ shownKey: string; removed: boolean }> {
   if (parsed === undefined) return { shownKey: typed, removed: false };
   const lookup = await getJson(
@@ -187,10 +221,7 @@ export async function followLink(
     // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's way to redirect
     throw isFoundPrivate(lookup)
       ? redirect({ href: privatePagePath(lookup), replace: true })
-      : redirect({
-          ...(await recordAddress(queryClient, lookup)),
-          replace: true,
-        });
+      : redirect(withKept(await recordAddress(queryClient, lookup), kept));
   }
   return {
     shownKey: shownRecordKey(parsed),

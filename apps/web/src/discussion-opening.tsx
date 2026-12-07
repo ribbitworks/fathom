@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Opening a record's discussion from the Discussion row of its details, in a panel stacked under
-// them. The page holds this, since it draws both panels.
+// Opening a record's discussion from the Discussion row of its details, or from the page's address,
+// in a panel stacked under them. The page holds this, since it draws both panels.
 
-import { type ClassAccess, discussionClass } from "@fathom/shared";
+import {
+  type ClassAccess,
+  discussionClass,
+  readsDiscussionsOf,
+} from "@fathom/shared";
 import { useIsMutating } from "@tanstack/react-query";
-import { useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { messageQuestion } from "./discard-question.tsx";
 import {
   DiscussionPanel,
@@ -15,6 +19,12 @@ import {
 import { discussionOpenId } from "./discussion-row.tsx";
 import { postingKey, type Subject } from "./discussions.ts";
 import { focusSoon } from "./focus.ts";
+import {
+  keptDiscussion,
+  OpenDiscussionContext,
+  type OpenNoteAddress,
+  openDiscussionValue,
+} from "./note-address.ts";
 import { focusAfterBeside, type LeftForm } from "./note-editing.tsx";
 import { type SidePanel, useNarrow } from "./side-panel.tsx";
 
@@ -27,51 +37,93 @@ export function useDiscussionOpening(
   access: ClassAccess,
   detailsTitleId: string,
 ) {
-  const [open, setOpen] = useState<Subject>();
-  // Whether a message is being written, with words in it, so showing another record asks first.
+  const given = useContext(OpenDiscussionContext);
+  const [ownAddress, setOwnAddress] = useState<string>();
+  const address: OpenNoteAddress = given ?? {
+    note: ownAddress,
+    onNote: setOwnAddress,
+  };
+  // Whether a message is being written, with words in it, in the discussion last shown, which then
+  // stays open whatever the address does, so Back loses no words, and showing another record asks
+  // first.
   const [changing, setChanging] = useState(false);
+  const [lastShown, setLastShown] = useState<Subject>();
+  const writing = changing ? lastShown : undefined;
   const posting = useIsMutating({ mutationKey: postingKey }) > 0;
   const narrow = useNarrow();
+  // An address naming a discussion not shown, taken out once the page is drawn.
+  const [leftBehind, setLeftBehind] = useState<string>();
+  if (leftBehind !== undefined && leftBehind !== address.note) {
+    setLeftBehind(undefined);
+  }
+  const leave = () => {
+    if (address.note !== undefined && address.note !== leftBehind) {
+      setLeftBehind(address.note);
+    }
+  };
+  const { onNote } = address;
+  useEffect(() => {
+    if (leftBehind !== undefined) onNote(undefined, true);
+  }, [leftBehind, onNote]);
 
   const forget = () => {
-    setOpen(undefined);
     setChanging(false);
+    leave();
   };
 
   // Opens a record's discussion, unless a message being written in another is open, which keeps
   // focus instead.
   const start = (subject: Subject) => {
-    if (open !== undefined && changing && open.id !== subject.id) {
+    if (writing !== undefined && writing.id !== subject.id) {
       focusSoon(discussionTitleId);
       return;
     }
-    setOpen(subject);
+    const kept = openDiscussionValue(subject);
+    if (kept !== address.note) address.onNote(kept, false);
     focusSoon(discussionTitleId);
   };
 
-  // The panel of the discussion open, given Fathom's own ID for the record shown, if any. Showing
-  // another record, or none, closes it, unless a message is being written, which the page asks about
-  // first, so it stays only when the address moved on its own, as by Back.
-  const panel = (shown: string | undefined): SidePanel | undefined => {
-    if (open === undefined) return undefined;
-    if (shown !== open.id && !changing) {
-      forget();
+  // The discussion to show: the one a message is being written in, or else the one the address
+  // keeps, once its record is shown, if the role reads it. Any other the address keeps is taken out.
+  const showing = (shown: string | undefined): Subject | undefined => {
+    if (writing !== undefined) return writing;
+    const kept = keptDiscussion(address.note);
+    if (kept !== undefined && shown === undefined) return undefined;
+    if (
+      kept === undefined ||
+      kept.id !== shown ||
+      !readsDiscussionsOf(access, kept.kind)
+    ) {
+      leave();
       return undefined;
     }
-    const stillShown = shown === open.id;
+    return kept;
+  };
+
+  // The panel of the discussion open, given Fathom's own ID for the record shown, if any. Showing
+  // another record closes it, unless a message is being written, which the page asks about first,
+  // so it stays only when the address moved on its own, as by Back.
+  const panel = (shown: string | undefined): SidePanel | undefined => {
+    const shownNow = showing(shown);
+    if (shownNow === undefined) return undefined;
+    if (lastShown?.kind !== shownNow.kind || lastShown.id !== shownNow.id) {
+      setLastShown(shownNow);
+    }
+    const stillShown = shown === shownNow.id;
     return {
       key: "discussion",
       id: discussionPanelId,
       name: "Discussion",
       node: (
         <DiscussionPanel
-          key={`${open.kind}-${open.id}`}
-          subject={open}
-          dataClass={discussionClass(access.dataClasses, open.kind)}
+          key={`${shownNow.kind}-${shownNow.id}`}
+          subject={shownNow}
+          dataClass={discussionClass(access.dataClasses, shownNow.kind)}
           narrow={narrow}
           onChanged={setChanging}
           onClose={() => {
-            forget();
+            setChanging(false);
+            if (address.note !== undefined) address.onNote(undefined, false);
             focusAfterBeside(stillShown, discussionOpenId, detailsTitleId);
           }}
         />
@@ -83,7 +135,7 @@ export function useDiscussionOpening(
   // being written.
   const leaving: LeftForm = {
     saving: posting,
-    question: changing ? messageQuestion : undefined,
+    question: writing === undefined ? undefined : messageQuestion,
     close: forget,
   };
 
