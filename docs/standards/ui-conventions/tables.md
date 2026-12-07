@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-05"
+last_updated: "2026-12-06"
 ---
 
 # Tables, Addresses and Search
@@ -220,6 +220,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
     - **Values a spreadsheet would run:** A value other than a number that starts with =, +, -, @, a tab or a carriage return gets an apostrophe before it, so a spreadsheet shows it rather than running it.
   - **The file:** UTF-8 with a byte order mark, so spreadsheets read names in any script, and lines ending in a carriage return and line feed. A value holding the separator, a quote or a line break is quoted per RFC 4180, in TSV as in CSV.
   - **The name:** Lower case, its parts joined by underscores and each part's words by hyphens: fathom, the page, the saved view if one is applied, the exporter's account name, drafts-and-live or drafts if it holds any, and the day shown, such as fathom_people_engineers_engineering-director_drafts-and-live_2027-03-31.csv.
+  - **No Export:** A table whose rows hold the words of messages, such as Mentions', offers none, so no file takes messages out of Fathom.
   - **Nothing to export:** While the table shows no rows, the Export icon is greyed out, its tip reading There's nothing to export, tied to it for screen readers.
   - **Saving:** The browser's Save dialog opens with the name filled in where the browser offers one, as Chromium browsers do; Safari and Firefox follow their download settings. Cancelling saves and records nothing.
   - **Drawn by:** `PageExportMenu` and `useOfferedExport` in `apps/web/src/page-export.tsx`, offered for a table by `useTableExport` in `apps/web/src/table-export.tsx` from the table's `exported` in `apps/web/src/record-table.ts` (`generalExport` there for a table whose data is all General, `classOf` for fixed classes and `asOn` for the day shown), `ExportQuestion` in `apps/web/src/export-question.tsx`, and the file from `apps/web/src/exports.ts`.
