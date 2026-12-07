@@ -4,7 +4,6 @@
 // mention a discussion draws is asked for in one request, and each name kept as any other read is.
 
 import {
-  type DiscussedKind,
   mentionLimits,
   type NamedAccounts,
   namedAccountsSchema,
@@ -12,12 +11,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { sendJsonFor } from "./api.ts";
 import { afterDrawing, createBatcher } from "./batcher.ts";
-
-// The record a discussion is about.
-export interface Subject {
-  kind: DiscussedKind;
-  id: string;
-}
+import type { Subject } from "./discussions.ts";
 
 // An account as a mention shows it, named null where the server doesn't name it.
 type MentionedAccount =

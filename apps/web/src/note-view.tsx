@@ -26,7 +26,7 @@ import remarkGfm from "remark-gfm";
 import { helpDestination, helpPage } from "./help-pages.ts";
 import classes from "./note-editor.module.css";
 import { MentionName } from "./mention-name.tsx";
-import type { Subject } from "./mention-names.ts";
+import type { Subject } from "./discussions.ts";
 import {
   colourText,
   mentionsShown,

@@ -43,7 +43,13 @@ const addMessageId = "discussion-add";
 const messagesShare = { key: "fathom-discussion-messages-share", start: 40 };
 const writerId = "discussion-message";
 
-function MessageItem({ message }: { message: Message }) {
+function MessageItem({
+  message,
+  subject,
+}: {
+  message: Message;
+  subject: Subject;
+}) {
   return (
     <li className={classes.message}>
       <div className={classes.head}>
@@ -62,7 +68,7 @@ function MessageItem({ message }: { message: Message }) {
           Message deleted
         </Text>
       ) : (
-        <NoteView note={message.body} />
+        <NoteView note={message.body} mentionsOf={subject} />
       )}
     </li>
   );
@@ -119,7 +125,7 @@ function MessageWriter({
   const { writer, focusId, current, changed } = useNoteWriter({
     id: writerId,
     note: "",
-    setup: messageWriting,
+    setup: messageWriting(subject),
     onSubmit: send,
     onEmptyEscape: onCancel,
     refused: problem !== undefined,
@@ -334,7 +340,11 @@ export function DiscussionPanel({
         {messages.length > 0 && (
           <ul aria-label="Messages" className={classes.messages}>
             {messages.map((message) => (
-              <MessageItem key={message.id} message={message} />
+              <MessageItem
+                key={message.id}
+                message={message}
+                subject={subject}
+              />
             ))}
           </ul>
         )}

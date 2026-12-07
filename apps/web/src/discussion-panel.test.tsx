@@ -10,6 +10,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
+import { mentionMarkdown } from "@fathom/shared";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { bodyOf } from "./test-support.tsx";
@@ -56,6 +57,25 @@ describe("a discussion's messages", () => {
     expect(shown[1]).toMatch(/, editedFictional message 2$/u);
     expect(shown[2]).toMatch(/2026.*Message deleted$/u);
     expect(shown[2]).not.toContain("edited");
+  });
+
+  it("shows a mention by the account's current name", async () => {
+    discussionAnswers({
+      [`GET ${sashasDiscussion}`]: answered(
+        page([
+          message(1, { body: `${mentionMarkdown("reader", "Old Name")} hi` }),
+        ]),
+      ),
+      "POST /api/accounts/named": () =>
+        Response.json({
+          accounts: [
+            { id: "reader", name: "Fictional Feature Lead", reads: true },
+          ],
+        }),
+    });
+    await openSashas();
+    expect(await screen.findByText("@Fictional Feature Lead")).toBeDefined();
+    expect(screen.queryByText(/Old Name/u)).toBeNull();
   });
 
   it("says when there are none yet", async () => {
