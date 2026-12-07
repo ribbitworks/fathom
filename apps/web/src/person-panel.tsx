@@ -252,30 +252,32 @@ export function PersonPanel({
   const person = asShown.find(({ id }) => id === drafted?.id);
   if (person === undefined) {
     if (drafted === undefined) {
+      // Today's people hold everyone the role is shown, whatever the day, the departed and those
+      // yet to start included where the role sees them, so an ID they lack names nobody.
       const today = namedBy(todays.data?.people, employeeId);
-      // Someone who isn't employed on the day shown is named in the heading, by the name they
-      // have today where they have one, so the words under it need not name them again.
+      const unlisted =
+        shownOn === undefined || today === undefined
+          ? undefined
+          : { person: today, day: shownOn };
+      // Someone who isn't employed on the day shown is named in the heading, so the words under
+      // it need not name them again.
       return frame(
-        shownOn === undefined
+        unlisted === undefined
           ? "Details"
-          : today === undefined
-            ? employeeId
-            : rowName(today, lists.data),
+          : rowName(unlisted.person, lists.data),
         <>
           <Text>
-            {shownOn === undefined
+            {unlisted === undefined
               ? `No one has ID ${employeeId}.`
-              : `Not employed on ${formatDay(shownOn)}.`}
+              : `Not employed on ${formatDay(unlisted.day)}.`}
           </Text>
-          {timeline !== undefined &&
-            today !== undefined &&
-            shownOn !== undefined && (
-              <TimelinePreview
-                personId={today.id}
-                shownOn={shownOn}
-                {...timeline}
-              />
-            )}
+          {timeline !== undefined && unlisted !== undefined && (
+            <TimelinePreview
+              personId={unlisted.person.id}
+              shownOn={unlisted.day}
+              {...timeline}
+            />
+          )}
         </>,
       );
     }

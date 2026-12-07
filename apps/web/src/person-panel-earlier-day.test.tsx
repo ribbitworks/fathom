@@ -82,28 +82,36 @@ describe("changing a manager beside the org chart on an earlier day", () => {
     });
   });
 
-  it.each([
-    ["by name, as today's People has them", "E3", "Uma Fictional"],
-    ["by ID, when today's People has nobody with it", "E9", "E9"],
-  ])(
-    "says someone isn't employed on that day, naming them %s",
-    async (_case, employeeId, called) => {
-      serverAnswers({
-        "GET /api/session": session(changesDates),
-        "GET /api/people": peopleAnswer([robin, sasha, uma]),
-        [`GET /api/people?on=${day}`]: peopleAnswer([robin, sasha]),
-        "GET /api/lists": () => Response.json({ lists: [positions] }),
-        "GET /api/unpublished": () => Response.json({ changes: [] }),
-        [`GET /api/org-chart?on=${day}`]: () =>
-          Response.json({ people: chart, drafted: chart }),
-      });
-      renderApp(`/org-chart?open=${employeeId}&day=${day}`);
-      expect(
-        await screen.findByText((text) => text.startsWith("Not employed on ")),
-      ).toBeDefined();
-      expect(screen.getByRole("heading", { name: called })).toBeDefined();
-    },
-  );
+  const openOn = (employeeId: string) => {
+    serverAnswers({
+      "GET /api/session": session(changesDates),
+      "GET /api/people": peopleAnswer([robin, sasha, uma]),
+      [`GET /api/people?on=${day}`]: peopleAnswer([robin, sasha]),
+      "GET /api/lists": () => Response.json({ lists: [positions] }),
+      "GET /api/unpublished": () => Response.json({ changes: [] }),
+      [`GET /api/org-chart?on=${day}`]: () =>
+        Response.json({ people: chart, drafted: chart }),
+    });
+    renderApp(`/org-chart?open=${employeeId}&day=${day}`);
+  };
+
+  it("says someone isn't employed on that day, under their name as today's People has it", async () => {
+    openOn("E3");
+    expect(
+      await screen.findByText((text) => text.startsWith("Not employed on ")),
+    ).toBeDefined();
+    expect(
+      screen.getByRole("heading", { name: "Uma Fictional" }),
+    ).toBeDefined();
+  });
+
+  // Today's People holds everyone the role is shown on any day, so an ID it lacks names nobody the
+  // role may see, whatever the day.
+  it("says no one has an ID today's People has nobody with, whatever the day", async () => {
+    openOn("E9");
+    expect(await screen.findByText("No one has ID E9.")).toBeDefined();
+    expect(screen.getByRole("heading", { name: "Details" })).toBeDefined();
+  });
 
   describe("a manager who has left by that day", () => {
     // Sasha left before the day, and Uma still reports to her then.
