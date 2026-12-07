@@ -19,6 +19,7 @@ import {
   type Reader,
   recordChanges,
   valueField,
+  removePrivateLinks,
 } from "@fathom/db";
 import type { FictionalHire, FictionalOrganization } from "@fathom/fixtures";
 import { createDataAccess } from "@fathom/server/data";
@@ -406,6 +407,7 @@ export async function removeSeededHires(
     } else hire[value.fieldId] = value.note;
     valuesOf.set(String(value.plannedHireId), hire);
   }
+  await removePrivateLinks(transaction, "planned_hires", ids);
   await transaction.delete(plannedHires).where(inArray(plannedHires.id, ids));
   return seeded.flatMap((row) =>
     recorded(row, valuesOf.get(row.id) ?? {}, "deleted", tierOf),

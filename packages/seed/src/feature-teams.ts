@@ -10,6 +10,7 @@ import {
   featureTeamMemberships,
   featureTeams,
   privateChanges,
+  removePrivateLinks,
 } from "@fathom/db";
 import type { FictionalOrganization } from "@fathom/fixtures";
 import { eq, inArray } from "drizzle-orm";
@@ -85,13 +86,14 @@ export async function addFeatureTeams(
 // that record them going. Every draft of a feature team goes first, published or not, since drafts
 // made by hand may name seeded people.
 export async function removeFeatureTeams(
-  transaction: Pick<Database, "delete">,
+  transaction: Pick<Database, "select" | "delete">,
   organization: FictionalOrganization,
 ): Promise<SeededChange[]> {
   const ids = organization.featureTeams.map(({ id }) => id);
   for (const table of [drafts, privateChanges]) {
     await transaction.delete(table).where(eq(table.recordType, "feature-team"));
   }
+  await removePrivateLinks(transaction, "feature_teams", ids);
   const removed = await transaction
     .delete(featureTeams)
     .where(inArray(featureTeams.id, ids))

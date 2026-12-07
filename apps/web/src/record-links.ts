@@ -198,10 +198,12 @@ export async function followLink(
   };
 }
 
-// What following a Record column's records needs.
+// What following a Record column's records needs: a planned hire is followed by its address, as it
+// may not be among the people a page shows.
 interface FollowLinked {
   showRecord: (tab: PlanTab, id: string) => void;
   showPerson: (personId: string) => void;
+  showHire: (hireId: string) => void;
 }
 
 const onTab =
@@ -212,6 +214,10 @@ const onTab =
 
 const toPerson = (follow: FollowLinked, id: string): void => {
   follow.showPerson(id);
+};
+
+const toHire = (follow: FollowLinked, id: string): void => {
+  follow.showHire(id);
 };
 
 // How a Record column's records are followed: to the plan's pages, or to the person or planned hire
@@ -231,7 +237,7 @@ const linkedTablePages: Record<
   schedules: undefined,
   feature_teams: undefined,
   activities: onTab("activities"),
-  planned_hires: toPerson,
+  planned_hires: toHire,
 };
 
 // The pages an added Record column's values are followed to.

@@ -32,7 +32,6 @@ import { readPageColumnOrder, writePageColumnOrder } from "./column-order.ts";
 import { columnRow, duplicateField, noField } from "./column-state.ts";
 import { seesLinksTo } from "./column-types.ts";
 import { checkLiveLists, checkValuesFit } from "./fields.ts";
-import { refuseUnremovableLinks } from "./linked-records.ts";
 import { refusePastCaps } from "./private-page-caps.ts";
 import { changingPage } from "./private-page-changes.ts";
 import {
@@ -131,7 +130,6 @@ export async function addColumns(
   pageId: string,
   rows: readonly FieldRow[],
 ): Promise<Change[]> {
-  for (const { linkedTable } of rows) refuseUnremovableLinks(linkedTable);
   await checkLiveLists(
     transaction,
     rows.flatMap(({ listId }) => (listId === null ? [] : [listId])),

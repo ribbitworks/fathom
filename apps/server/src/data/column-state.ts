@@ -56,7 +56,6 @@ import {
 import { readDrafts } from "./drafts.ts";
 import { seesLinksTo, typeOf } from "./column-types.ts";
 import { fieldFields } from "./fields.ts";
-import { refuseUnremovableLinks } from "./linked-records.ts";
 import {
   keptList,
   listExists,
@@ -330,7 +329,6 @@ export function refuseUnseenLinkedTable(editor: Actor, field: Recorded) {
       `This role can't see ${linkedTablePolicies[table.data].name}`,
     );
   }
-  refuseUnremovableLinks(table.data);
 }
 
 // Refuses a required note column on a table whose records are added where no note can be written.

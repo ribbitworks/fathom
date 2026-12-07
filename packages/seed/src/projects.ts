@@ -22,6 +22,7 @@ import {
   recordChanges,
   recordKeys,
   releases,
+  removePrivateLinks,
 } from "@fathom/db";
 import { fictionalId } from "@fathom/fixtures";
 import { addDays, type RecordKeyKind, shownRecordKey } from "@fathom/shared";
@@ -714,6 +715,15 @@ export async function unseedProjects(database: Database): Promise<string[]> {
       for (const { id, ...values } of rows) {
         made.push(...recorded(type, id, "deleted", values));
       }
+    }
+    for (const [table, ids] of [
+      ["milestones", milestoneRows.map(({ id }) => id)],
+      ["activities", activityRows.map(({ id }) => id)],
+      ["projects", projectIds],
+      ["proposals", proposalIds],
+      ["customers", customerIdsRemoved],
+    ] as const) {
+      await removePrivateLinks(transaction, table, ids);
     }
     await transaction
       .delete(milestones)

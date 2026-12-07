@@ -242,6 +242,11 @@ export function PrivatePageScreen({
       focusWhereOpened(String(open), table.nameColumn);
     });
   };
+  const showPersonHere = (id: string) => {
+    leave(() => {
+      showPerson(id);
+    });
+  };
   const panel =
     openedRow &&
     privateRowPanel({
@@ -256,11 +261,8 @@ export function PrivatePageScreen({
             void navigate(planAddress(tab, id));
           });
         },
-        showPerson: (id) => {
-          leave(() => {
-            showPerson(id);
-          });
-        },
+        showPerson: showPersonHere,
+        showHire: showPersonHere,
       }),
       onChange: (change, saving) => {
         actions.update(openedRow, change, saving);

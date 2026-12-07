@@ -43,7 +43,7 @@ import {
   unseenDraft,
 } from "./draft-records.ts";
 import { rejectedIn, writeDraft } from "./drafts.ts";
-import { refuseLosingHidden } from "./linked-records.ts";
+import { refuseLosingHidden, removePrivateLinksTo } from "./linked-records.ts";
 import { readToday } from "./today.ts";
 import { takenEmployeeIds } from "./drafted-values.ts";
 import { keepFiles, type UndoneFiles } from "./files-asked.ts";
@@ -263,6 +263,10 @@ export async function approveHiresIn(
     undefined,
   );
   made.push(...(await teamChangesRemoving(transaction, actor, removed, today)));
+  await removePrivateLinksTo(
+    transaction,
+    removed.map((id) => ({ type: recordType, id })),
+  );
   for (const chunk of inChunks(removed)) {
     await transaction
       .delete(plannedHires)

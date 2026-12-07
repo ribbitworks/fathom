@@ -20,6 +20,8 @@ import {
   proposals,
   features,
   insertPeople,
+  releases,
+  releaseStreams,
 } from "@fathom/db";
 import { startTestDatabase, type TestDatabase } from "@fathom/test-utils";
 import { eq, isNotNull, isNull } from "drizzle-orm";
@@ -33,6 +35,7 @@ import {
 } from "./activities.ts";
 import { seedReleases, unseedReleases } from "./releases.ts";
 import { seededFeatures } from "./features.ts";
+import { privateRowLinking, valuesOfRow } from "./test-private-links.ts";
 import {
   customerId,
   projectId,
@@ -281,6 +284,41 @@ describe("removing projects", () => {
     expect(await connection.select().from(milestones)).toEqual([]);
     expect(await connection.select().from(activities)).toEqual([]);
     expect(await connection.select().from(drafts)).toEqual([]);
+  });
+
+  it("takes a private page's links to the records it removes, releases' too", async () => {
+    // Given a private page's row linking to a seeded record of each kind removed
+    await seedReleases(connection, today);
+    await seed();
+    const first = async (
+      table: typeof milestones | typeof releaseStreams | typeof releases,
+    ) => {
+      const [row] = await connection
+        .select({ id: table.id })
+        .from(table)
+        .limit(1);
+      return String(row?.id);
+    };
+    const page = await privateRowLinking(connection, [
+      { table: "projects", id: projectId(String(seededProjects[0]?.key)) },
+      { table: "proposals", id: proposalId(String(seededProposals[0]?.key)) },
+      { table: "customers", id: customerId(String(seededCustomers[0]?.key)) },
+      { table: "milestones", id: await first(milestones) },
+      {
+        table: "activities",
+        id: activityId("crane-control", "data-migration"),
+      },
+      { table: "releases", id: await first(releases) },
+      { table: "schedules", id: await first(releaseStreams) },
+    ]);
+
+    // When the projects, then the releases, are removed
+    expect(await unseedProjects(connection)).toEqual([]);
+    expect(await unseedReleases(connection)).toEqual([]);
+
+    // Then the row keeps only its number
+    expect(await valuesOfRow(connection, page.rowId)).toBe(1);
+    await page.remove();
   });
 
   it("keeps what something added by hand uses", async () => {

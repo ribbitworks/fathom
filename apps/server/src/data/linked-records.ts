@@ -13,13 +13,13 @@ import {
 } from "@fathom/db";
 import {
   type LinkedTable,
-  linkedTablePolicies,
   linkedTableSchema,
+  tableRecordKinds,
 } from "@fathom/shared";
-import { and, asc, eq, inArray, isNull, notInArray, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
-import type { Transaction } from "./changes.ts";
+import type { Change, RecordType, Transaction } from "./changes.ts";
 import {
   linkedPeopleOf,
   linkedRecordsOf,
@@ -30,25 +30,6 @@ import type { Recorded } from "./draft-records.ts";
 import { linksSaved, losesHidden } from "./linked-people.ts";
 import { type HiddenReader, hiddenPeople } from "./listed-people.ts";
 import { type ColumnInfo, valueField } from "./values.ts";
-
-// The tables whose records' removal frees them of links, with the values table's column their
-// records hold values in. A column links only to these, so no link stands in the way of a removal.
-const removalOwners = {
-  people: fieldValues.personId,
-  features: fieldValues.featureId,
-} as const;
-
-type RemovedTable = keyof typeof removalOwners;
-
-// Refuses a column linking to a table whose records' removal doesn't free them of links.
-export function refuseUnremovableLinks(linkedTable: unknown): void {
-  const table = linkedTableSchema.safeParse(linkedTable);
-  if (table.success && !Object.hasOwn(removalOwners, table.data)) {
-    throw new BadRequestError(
-      `Columns can't link to ${linkedTablePolicies[table.data].name}`,
-    );
-  }
-}
 
 // The records of a linked table among those given that still exist, kept from being removed until the
 // transaction ends if asked, as a link saved to one at once needs.
@@ -313,30 +294,65 @@ export async function withoutGoneLinks<Row extends { oldValue: unknown }>(
   });
 }
 
-// Frees records being removed of the links to them: refused while another record's value links to
-// one, as a choice in use can't be removed, unless that record is removed with them, and private
-// pages' links are removed. The column is named only to an approver who sees it, by the shared rule.
-export async function unlinkRemovals(
-  transaction: Transaction,
-  tableName: RemovedTable,
-  removed: readonly string[],
-  approver: Actor,
-): Promise<void> {
-  await removePrivateLinks(transaction, tableName, removed);
-  await refuseLinkedRemovals(transaction, tableName, removed, approver);
+// The record type each linked table's records are recorded under.
+const linkedRecordTypes = {
+  ...tableRecordKinds,
+  people: "person",
+  feature_teams: "feature-team",
+  planned_hires: "planned-hire",
+} as const satisfies Record<LinkedTable, RecordType>;
+
+// A record being removed, by the record type it is recorded under.
+export interface RemovedRecord {
+  type: RecordType;
+  id: string;
 }
 
-async function refuseLinkedRemovals(
+// The records among those given that links may name, by the table a link to one is held for.
+function removedByTable(
+  removed: readonly RemovedRecord[],
+): [LinkedTable, string[]][] {
+  return linkedTableSchema.options.flatMap((tableName) => {
+    // The table is one of the fixed linked tables.
+    // eslint-disable-next-line security/detect-object-injection
+    const recordType = linkedRecordTypes[tableName];
+    const ids = [
+      ...new Set(
+        removed.filter(({ type }) => type === recordType).map(({ id }) => id),
+      ),
+    ];
+    return ids.length === 0
+      ? []
+      : [[tableName, ids] as [LinkedTable, string[]]];
+  });
+}
+
+// Removes private pages' links to records of any kinds about to be removed, in the transaction that
+// removes them, so they never stand in the way.
+export async function removePrivateLinksTo(
+  transaction: Transaction,
+  removed: readonly RemovedRecord[],
+): Promise<void> {
+  for (const [tableName, ids] of removedByTable(removed)) {
+    await removePrivateLinks(transaction, tableName, ids);
+  }
+}
+
+// Refuses an approval that removed records another record's value still links to, as a choice in
+// use can't be removed. Checked once every removal it makes is made, so a value held by a record it
+// removed too, of any kind, has gone with it. The column is named only to an approver who sees it,
+// by the shared rule.
+export async function refuseLinkedRemovals(
   reader: Reader,
-  tableName: RemovedTable,
-  removed: readonly string[],
+  made: readonly Pick<Change, "recordType" | "recordId" | "action">[],
   approver: Actor,
 ): Promise<void> {
-  if (removed.length === 0) return;
-  // The table is one of the fixed linked tables.
-  // eslint-disable-next-line security/detect-object-injection
-  const owns = removalOwners[tableName];
-  const linked = fieldValues[linkedValueColumn(tableName)];
+  const byTable = removedByTable(
+    made
+      .filter(({ action }) => action === "deleted")
+      .map(({ recordType, recordId }) => ({ type: recordType, id: recordId })),
+  );
+  if (byTable.length === 0) return;
   const [inUse] = await reader
     .select({
       column: fields.name,
@@ -348,9 +364,12 @@ async function refuseLinkedRemovals(
     .innerJoin(fields, eq(fields.id, fieldValues.fieldId))
     .where(
       and(
-        inArray(linked, [...removed]),
+        or(
+          ...byTable.map(([tableName, ids]) =>
+            inArray(fieldValues[linkedValueColumn(tableName)], ids),
+          ),
+        ),
         isNull(fieldValues.privateRowId),
-        or(isNull(owns), notInArray(owns, [...removed])),
       ),
     )
     .limit(1);

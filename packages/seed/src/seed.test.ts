@@ -33,6 +33,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { reportingDrafts, seedDrafts, unseedDrafts } from "./drafts.ts";
 import { seedHires } from "./hires.ts";
 import { seed } from "./seed.ts";
+import { privateRowLinking, valuesOfRow } from "./test-private-links.ts";
 import { unseed } from "./unseed.ts";
 import {
   organization,
@@ -629,6 +630,24 @@ describe("seeding", () => {
       .from(featureTeams);
     expect(teamsAfter?.total).toBe(organization.featureTeams.length);
     expect(await totalOf(connection, people)).toBe(peopleBefore);
+  });
+
+  it("takes a private page's links to the feature teams and planned hires it removes", async () => {
+    // Given the seed data, and a private page's row linking to a seeded team and hire
+    await seed(connection, organization);
+    await seedHires(connection, organization);
+    const page = await privateRowLinking(connection, [
+      { table: "feature_teams", id: String(organization.featureTeams[0]?.id) },
+      { table: "planned_hires", id: String(organization.hires[0]?.id) },
+    ]);
+
+    // When the seed data is removed
+    expect(await unseed(connection, organization)).toEqual([]);
+
+    // Then the row keeps only its number
+    expect(await valuesOfRow(connection, page.rowId)).toBe(1);
+    await page.remove();
+    expect(await seed(connection, organization)).toBe(true);
   });
 
   it("removes only what seeding added, keeping a column and list that people added by hand use", async () => {

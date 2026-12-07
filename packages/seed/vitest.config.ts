@@ -20,8 +20,8 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      // test-seed-command.ts only serves the tests, so its own coverage says nothing.
-      exclude: ["src/**/*.test.ts", "src/test-seed-command.ts"],
+      // The test-* helpers only serve the tests, so their own coverage says nothing.
+      exclude: ["src/**/*.test.ts", "src/test-*.ts"],
       thresholds: {
         branches: 100,
         functions: 100,

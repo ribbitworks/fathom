@@ -39,7 +39,7 @@ import { useChosenUnits } from "./record-editing.tsx";
 import { peopleQueryOn, useLinkedFeatures } from "./people.ts";
 import { planAddress } from "./projects.ts";
 import { departedOn } from "./people-departed.ts";
-import { linkedRecords } from "./record-links.ts";
+import { linkedRecords, useShowPerson } from "./record-links.ts";
 import {
   personPanelId,
   personPanelTitleId,
@@ -160,6 +160,7 @@ export function PersonPanel({
   const linkedFeatures = useLinkedFeatures(query.data?.fields ?? []);
   const effort = useEffortConversions(query.data?.fields);
   const navigate = useNavigate();
+  const showHire = useShowPerson();
   const renamings = useMemo(
     () => choiceRenamings(lists.data ?? []),
     [lists.data],
@@ -435,6 +436,7 @@ export function PersonPanel({
     showPerson: (id) => {
       onPerson((asShown.find((one) => one.id === id) as Person).employeeId);
     },
+    showHire,
   });
   const linkedLinks = (column: Column) => {
     const ids = column.value(person) as string[];

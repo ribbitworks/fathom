@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for Record columns linking to each table beyond People and Features, against a PostgreSQL
-// server of their own: adding one refused, and, for one stored straight in the database, the records
-// it holds and who is shown it, on People and on private pages.
+// server of their own: adding one, the records it holds, who is shown it, and its changes, on People
+// and on private pages.
 
 import {
   type ChangeHistory,
@@ -14,9 +14,8 @@ import {
   permissionSchema,
   type Person,
 } from "@fathom/shared";
-import { changeSets, changes, fields, plannedHires } from "@fathom/db";
+import { fields } from "@fathom/db";
 import { eq } from "drizzle-orm";
-import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   approvedPerson,
@@ -27,6 +26,7 @@ import {
   startTestApp,
   type TestApp,
   type TestUser,
+  testPosition,
   unique,
 } from "./test-app.ts";
 import {
@@ -72,42 +72,19 @@ const recordColumn = (linkedTable: LinkedTable) => ({
   linkedTable,
 });
 
-// A live People column linking to the table, stored straight in the database with its addition in
-// the history, which names its values and judges who sees them, as the server refuses adding one
-// that links to a table beyond People and Features.
+// A live People column linking to the table.
 async function peopleColumn(
   linkedTable: LinkedTable,
 ): Promise<{ id: string; name: string }> {
-  const column = { id: randomUUID(), name: unique("Fictional Link") };
-  const row = {
-    ...column,
-    tableName: "people",
-    type: "record",
-    visibility: "general",
-    linkedTable,
-  };
-  await test.connection.insert(fields).values(row);
-  const [set] = await test.connection
-    .insert(changeSets)
-    .values({ madeBy: everything.id })
-    .returning({ id: changeSets.id });
-  await test.connection.insert(changes).values(
-    (["tableName", "name", "type", "visibility", "linkedTable"] as const).map(
-      (field) => ({
-        changeSetId: String(set?.id),
-        recordType: "field",
-        recordId: column.id,
-        action: "created" as const,
-        field,
-        tier: "general",
-        oldValue: null,
-        // The field is always one of the row's own.
-        // eslint-disable-next-line security/detect-object-injection
-        newValue: row[field],
-      }),
-    ),
+  const { field } = await ok<{ field: Field }>(
+    await test.request(everything.cookie, "POST", "/api/people/columns", {
+      ...recordColumn(linkedTable),
+      name: unique("Fictional Link"),
+    }),
+    201,
   );
-  return column;
+  await test.approveLists();
+  return field;
 }
 
 // A live person whose value in the column links to the records given.
@@ -163,18 +140,14 @@ async function linkedByChange(table: LinkedTable) {
 }
 
 describe.each(newTables)("a Record column linking to %s", (table) => {
-  it("is refused, by the table's name, on People and on a private page", async () => {
-    // The table is always one of the fixed linked tables.
-    // eslint-disable-next-line security/detect-object-injection
-    const refusal = `Columns can't link to ${linkedTablePolicies[table].name}`;
+  it("is added on People and on a private page", async () => {
     const onPeople = await test.request(
       everything.cookie,
       "POST",
       "/api/people/columns",
       { ...recordColumn(table), name: unique("Fictional Link") },
     );
-    expect(onPeople.statusCode).toBe(400);
-    expect(errorOf(onPeople)).toBe(refusal);
+    expect(onPeople.statusCode).toBe(201);
     const onPage = await test.request(
       everything.cookie,
       "POST",
@@ -184,8 +157,7 @@ describe.each(newTables)("a Record column linking to %s", (table) => {
         columns: [numberColumn("Number"), recordColumn(table)],
       },
     );
-    expect(onPage.statusCode).toBe(400);
-    expect(errorOf(onPage)).toBe(refusal);
+    expect(onPage.statusCode).toBe(201);
   });
 
   it("holds records of the table, refusing one that doesn't exist", async () => {
@@ -255,24 +227,108 @@ describe.each(Object.keys(sightOf) as (keyof typeof sightOf)[])(
   },
 );
 
+// A milestone added and approved, so the history holds its name.
+async function addedMilestone(): Promise<{ id: string; name: string }> {
+  const name = unique("Fictional Milestone");
+  const { ids } = await sent<{ ids: string[] }>(
+    everything,
+    "POST",
+    "/api/milestones",
+    {
+      records: [{ projectId: recordOf("projects"), name, date: "2027-04-01" }],
+    },
+    201,
+  );
+  const id = String(ids[0]);
+  await sent(everything, "POST", "/api/drafts/approval", {
+    records: [{ type: "milestone", id }],
+  });
+  return { id, name };
+}
+
+const namedRecords = {
+  planned_hires: () => {
+    const id = recordOf("planned_hires");
+    return Promise.resolve({
+      id,
+      name: String(records.find((record) => record.id === id)?.name),
+    });
+  },
+  milestones: addedMilestone,
+} as const satisfies Partial<
+  Record<LinkedTable, () => Promise<{ id: string; name: string }>>
+>;
+
+describe.each(Object.keys(namedRecords) as (keyof typeof namedRecords)[])(
+  "a Record column linking to %s",
+  (table) => {
+    it("names a linked record in the change history", async () => {
+      // The table is always one of the listed tables.
+      // eslint-disable-next-line security/detect-object-injection
+      const linked = await namedRecords[table]();
+      const column = await peopleColumn(table);
+      const id = await linkingPerson(column, []);
+      await ok(await linking(id, column, linked.id));
+      const history = await ok<ChangeHistory>(
+        await test.request(everything.cookie, "GET", "/api/changes"),
+      );
+      const named = history.entries
+        .flatMap((entry) => entry.records)
+        .flatMap((record) => record.fields)
+        .filter((changed) => changed.column === column.name)
+        .flatMap(({ newValue }) => (Array.isArray(newValue) ? newValue : []));
+      expect(named).toEqual([linked.name]);
+    });
+  },
+);
+
 describe("a Record column linking to planned hires", () => {
-  it("names a linked hire in the change history", async () => {
+  it("is required of a person's draft only when its author sees the hiring plan's class, through approval", async () => {
+    // Given a required column linking to planned hires, Confidential as the hiring plan starts
     const column = await peopleColumn("planned_hires");
-    const id = await linkingPerson(column, []);
-    await ok(await linking(id, column, recordOf("planned_hires")));
-    const [hire] = await test.connection
-      .select({ name: plannedHires.name })
-      .from(plannedHires)
-      .where(eq(plannedHires.id, recordOf("planned_hires")));
-    const history = await ok<ChangeHistory>(
-      await test.request(everything.cookie, "GET", "/api/changes"),
-    );
-    const named = history.entries
-      .flatMap((entry) => entry.records)
-      .flatMap((record) => record.fields)
-      .filter((changed) => changed.column === column.name)
-      .flatMap(({ newValue }) => (Array.isArray(newValue) ? newValue : []));
-    expect(named).toEqual([hire?.name]);
+    await test.connection
+      .update(fields)
+      .set({ required: true })
+      .where(eq(fields.id, column.id));
+    const author = (classes: Permission[]) =>
+      test.signedIn([
+        "people:view",
+        "people:edit",
+        "hiring-plan:view",
+        ...classes,
+      ]);
+    const adding = async (as: TestUser) =>
+      test.request(as.cookie, "POST", "/api/people", {
+        people: [
+          {
+            preferredName: unique("Fictional Person"),
+            employeeId: unique("F"),
+            positionId: testPosition,
+          },
+        ],
+      });
+    try {
+      // When an author who sees Confidential adds a person without it, and one who doesn't
+      const seeing = await adding(
+        await author(["personal:view", "confidential:view"]),
+      );
+      const unseeing = await ok<{ ids: string[] }>(
+        await adding(await author(["personal:view"])),
+        201,
+      );
+
+      // Then only the first is refused, and approving the second, by someone who sees the column,
+      // judges it by its author's sight
+      expect(errorOf(seeing)).toBe(`${column.name} must be filled in`);
+      await sent(everything, "POST", "/api/drafts/approval", {
+        people: unseeing.ids,
+      });
+    } finally {
+      await test.connection
+        .update(fields)
+        .set({ required: false })
+        .where(eq(fields.id, column.id));
+    }
   });
 
   it("is shown only to a role that sees the hiring plan's class, as the organization classes it", async () => {
