@@ -44,13 +44,12 @@ import {
   and,
   asc,
   eq,
-  getTableName,
   inArray,
   isNotNull,
+  or,
   type SQL,
   sql,
 } from "drizzle-orm";
-import type { PgColumn } from "drizzle-orm/pg-core";
 
 export { fieldOfValue, valueField } from "@fathom/db";
 
@@ -301,17 +300,7 @@ export async function readValues(
   )) {
     values.set(recordId, new Map(byField));
   }
-  for (const read of [
-    readLinks,
-    readNotes,
-    readNumbers,
-    readFlags,
-    readTexts,
-    readDates,
-    readLinked,
-    readFiles,
-    readDurations,
-  ]) {
+  for (const read of [readSingleValues, readLinked, readFiles]) {
     for (const [recordId, byField] of await read(
       reader,
       recordIds,
@@ -361,82 +350,86 @@ async function readChoices(
   return values;
 }
 
-// Reads what a column of one value holds in the values table, by record and column, from the table's
-// column that holds it, and another kept beside it, if any, such as a link's text, a length's unit
-// or the type of the column a number is in, joined only then.
-const readerOf =
-  <Held>(
-    column: PgColumn,
-    held: (value: unknown, beside: unknown) => Held,
-    besideColumn: PgColumn = column,
-  ) =>
-  async (
-    reader: Reader,
-    recordIds: readonly string[],
-    fieldIds: readonly string[],
-    owner: ValueOwner,
-  ): Promise<Map<string, Map<string, Held>>> => {
-    const found = new Map<string, Map<string, Held>>();
-    if (recordIds.length === 0 || fieldIds.length === 0) return found;
-    const query = reader
-      .select({
-        recordId: ownerColumn(owner),
-        fieldId: fieldValues.fieldId,
-        value: column,
-        beside: besideColumn,
-      })
-      .from(fieldValues)
-      .$dynamic();
-    const rows = await (
-      getTableName(besideColumn.table) === getTableName(fields)
-        ? query.innerJoin(fields, eq(fields.id, fieldValues.fieldId))
-        : query
-    ).where(
+// Each record's values in columns holding one value each, by record and column, in one read. The
+// database sets a link's text with its address, and a length's unit with its amount. An Effort
+// column keeps its hours where a Number column keeps its number, so its type tells them apart.
+async function readSingleValues(
+  reader: Reader,
+  recordIds: readonly string[],
+  fieldIds: readonly string[],
+  owner: ValueOwner,
+): Promise<Map<string, Map<string, FieldValue>>> {
+  const found = new Map<string, Map<string, FieldValue>>();
+  if (recordIds.length === 0 || fieldIds.length === 0) return found;
+  const rows = await reader
+    .select({
+      recordId: ownerColumn(owner),
+      fieldId: fieldValues.fieldId,
+      type: fields.type,
+      linkAddress: fieldValues.linkAddress,
+      linkText: fieldValues.linkText,
+      note: fieldValues.note,
+      number: fieldValues.number,
+      flag: fieldValues.flag,
+      text: fieldValues.text,
+      date: fieldValues.date,
+      durationAmount: fieldValues.durationAmount,
+      durationUnit: fieldValues.durationUnit,
+    })
+    .from(fieldValues)
+    .innerJoin(fields, eq(fields.id, fieldValues.fieldId))
+    .where(
       and(
         inArray(ownerColumn(owner), [...recordIds]),
         inArray(fieldValues.fieldId, [...fieldIds]),
-        isNotNull(column),
+        or(
+          isNotNull(fieldValues.linkAddress),
+          isNotNull(fieldValues.note),
+          isNotNull(fieldValues.number),
+          isNotNull(fieldValues.flag),
+          isNotNull(fieldValues.text),
+          isNotNull(fieldValues.date),
+          isNotNull(fieldValues.durationAmount),
+        ),
       ),
     );
-    for (const { fieldId, value, beside, ...row } of rows) {
-      const recordId = String(row.recordId);
-      const byField = found.get(recordId) ?? new Map<string, Held>();
-      byField.set(fieldId, held(value, beside));
-      found.set(recordId, byField);
-    }
-    return found;
-  };
+  for (const { fieldId, ...row } of rows) {
+    const recordId = String(row.recordId);
+    const byField = found.get(recordId) ?? new Map<string, FieldValue>();
+    byField.set(fieldId, singleValue(row));
+    found.set(recordId, byField);
+  }
+  return found;
+}
 
-// The database sets a link's text with its address, and a length's unit with its amount.
-const readLinks = readerOf(
-  fieldValues.linkAddress,
-  (address, text): Link => ({ address: String(address), text: String(text) }),
-  fieldValues.linkText,
-);
-const readNotes = readerOf(fieldValues.note, String);
-// An Effort column keeps its hours where a Number column keeps its number, so its type tells them
-// apart.
-const readNumbers = readerOf(
-  fieldValues.number,
-  (number, type): number | { hours: number } =>
-    type === "effort" ? { hours: Number(number) } : Number(number),
-  fields.type,
-);
-const readFlags = readerOf(fieldValues.flag, (): true => true);
-const readTexts = readerOf(fieldValues.text, (text) => ({
-  text: String(text),
-}));
-const readDates = readerOf(fieldValues.date, (date) => ({
-  date: String(date),
-}));
-const readDurations = readerOf(
-  fieldValues.durationAmount,
-  (amount, unit): Duration => ({
-    amount: Number(amount),
-    unit: durationUnitSchema.parse(unit),
-  }),
-  fieldValues.durationUnit,
-);
+// A row's one value, from the first of its columns that holds one, a length's before a link's.
+function singleValue(row: {
+  type: string;
+  linkAddress: string | null;
+  linkText: string | null;
+  note: string | null;
+  number: number | null;
+  flag: boolean | null;
+  text: string | null;
+  date: string | null;
+  durationAmount: number | null;
+  durationUnit: string | null;
+}): FieldValue {
+  if (row.durationAmount !== null) {
+    return {
+      amount: row.durationAmount,
+      unit: durationUnitSchema.parse(row.durationUnit),
+    };
+  }
+  if (row.date !== null) return { date: row.date };
+  if (row.text !== null) return { text: row.text };
+  if (row.flag !== null) return true;
+  if (row.number !== null) {
+    return row.type === "effort" ? { hours: row.number } : row.number;
+  }
+  if (row.note !== null) return row.note;
+  return { address: String(row.linkAddress), text: String(row.linkText) };
+}
 
 // The rows of columns holding several values each, as each record's value in each column, its
 // items kept in the rows' order.
