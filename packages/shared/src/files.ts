@@ -94,6 +94,12 @@ export const imageTypes: ReadonlySet<FileType> = new Set([
   "webp",
 ]);
 
+// The types previewed beside a record's details: images, and PDFs, which Fathom draws in the page.
+export const previewTypes: ReadonlySet<FileType> = new Set([
+  ...imageTypes,
+  "pdf",
+]);
+
 // A file as a value names it: what a cell shows of it, which never changes once it is uploaded.
 export const fileRefSchema = z.object({
   id: z.uuid(),

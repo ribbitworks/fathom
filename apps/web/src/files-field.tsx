@@ -6,7 +6,7 @@ import {
   type FileRecordKind,
   type FileRef,
   fileTypes,
-  imageTypes,
+  previewTypes,
 } from "@fathom/shared";
 import {
   Anchor,
@@ -209,9 +209,9 @@ export interface FilesFieldProps {
   // Undo.
   onFiles: SaveFiles | undefined;
   onRefused: (reason: string) => void;
-  // Opens an image's preview, where the record's details have room for one; any other file, or an
-  // image anywhere else, downloads; keeps the name of the file shown in view; and closes the
-  // preview of a file no longer held, once drawn.
+  // Opens an image's or a PDF's preview, where the record's details have room for one; any other
+  // file, or one of those anywhere else, downloads; keeps the name of the file shown in view; and
+  // closes the preview of a file no longer held, once drawn.
   previews?:
     | {
         open: (file: FileRef) => void;
@@ -265,7 +265,7 @@ export function FilesField({
     void downloads.download(saved, column.key, file);
   };
   const opener = (saved: FilesHolder, file: FileRef) =>
-    previews !== undefined && imageTypes.has(file.type)
+    previews !== undefined && previewTypes.has(file.type)
       ? () => {
           previews.open(file);
         }

@@ -492,6 +492,7 @@ export {
   type PageRecordKind,
   pastedFileName,
   pageRecordKinds,
+  previewTypes,
   pageRecordKindSchema,
   tooManyFiles,
   pieceFitsType,

@@ -24,3 +24,34 @@
   height: auto;
   border: var(--picture-line) solid var(--mantine-color-default-border);
 }
+
+/* A PDF's pages, one under another, each as wide as the panel's body, with a line round each and a
+   gap between them, scrolling in a box of their own that fills the body, its focus ring drawn
+   inside the box so it stays whole as the pages scroll. A page not drawn takes the first page's
+   shape, or its own once drawn, so the pages after it keep their places. */
+
+/* Named with its role too, to outweigh the side panel's scrolling box, whose spacing reaches past
+   the body's top edge, where the ring would be cut off. */
+.pages[role="group"] {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  box-sizing: border-box;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+}
+
+.pages:focus-visible {
+  outline: 2px solid var(--mantine-primary-color-filled);
+  outline-offset: -2px;
+}
+
+.page {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--page-shape, auto);
+  border: 1px solid var(--mantine-color-default-border);
+}

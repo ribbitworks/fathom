@@ -3,8 +3,9 @@
 // UI tests of a Files column: files added in a person's details stay after a reload and download
 // whole, a choice holding one file too large adds none, a removal asks first, and on a private
 // page a removed row comes back with its file through Cmd+Z; Enter on a person's Files cell opens
-// their details at Add files, wide or narrow, and a screenshot pasted into the cell is saved; and a
-// seeded image's preview shows beside a project's details, closes on Esc and opens after a reload.
+// their details at Add files, wide or narrow, and a screenshot pasted into the cell is saved; a
+// seeded image's preview shows beside a project's details, closes on Esc and opens after a reload;
+// and a seeded PDF's preview draws its pages, its second's scan through pdf.js's decoder for scans.
 
 import { readFile } from "node:fs/promises";
 
@@ -287,7 +288,54 @@ test("saves a screenshot pasted into a person's Files cell, named by the day", a
   );
 });
 
-test.describe("an image's preview", () => {
+// The share of a page of a PDF's preview drawn dark.
+const darkShare = (canvas: Locator) =>
+  canvas.evaluate(
+    (drawn: {
+      width: number;
+      height: number;
+      getContext: (kind: "2d") => {
+        getImageData: (
+          x: number,
+          y: number,
+          width: number,
+          height: number,
+        ) => { data: ArrayLike<number> };
+      };
+    }) => {
+      if (drawn.width === 0) return 0;
+      const pixels = Array.from(
+        drawn.getContext("2d").getImageData(0, 0, drawn.width, drawn.height)
+          .data,
+      );
+      const dark = pixels.filter((value, at) => at % 4 === 0 && value < 64);
+      return dark.length / (pixels.length / 4);
+    },
+  );
+
+// Whether a page of a PDF's preview has anything dark drawn on it, as its words are.
+const inked = (canvas: Locator) =>
+  canvas.evaluate(
+    (drawn: {
+      width: number;
+      height: number;
+      getContext: (kind: "2d") => {
+        getImageData: (
+          x: number,
+          y: number,
+          width: number,
+          height: number,
+        ) => { data: ArrayLike<number> };
+      };
+    }) =>
+      drawn.width > 0 &&
+      Array.from(
+        drawn.getContext("2d").getImageData(0, 0, drawn.width, drawn.height)
+          .data,
+      ).some((value, index) => index % 4 !== 3 && value < 128),
+  );
+
+test.describe("a file's preview", () => {
   test.use({ storageState: signedInAs("productManager") });
 
   test("shows a seeded image beside a project's details, closes on Esc, and opens again after a reload", async ({
@@ -328,5 +376,30 @@ test.describe("an image's preview", () => {
     await page.keyboard.press("Escape");
     await expect(reopened).toHaveCount(0);
     await expect(name).toBeFocused();
+  });
+
+  test("draws each page of a seeded PDF beside a project's details", async ({
+    page,
+  }) => {
+    // Given Crane Control's details
+    const details = await projectDetails(page, "Crane Control");
+
+    // When the PDF's name is selected
+    await details
+      .getByRole("button", { name: "crane-inspection.pdf", exact: true })
+      .click();
+
+    // Then its preview draws the first page, and the second once scrolled to
+    const preview = page.getByRole("region", { name: "crane-inspection.pdf" });
+    const first = preview.getByRole("img", { name: "Page 1 of 2" });
+    await expect(first).toBeVisible();
+    await expect.poll(() => inked(first)).toBe(true);
+    const second = preview.getByRole("img", { name: "Page 2 of 2" });
+    await second.scrollIntoViewIfNeeded();
+    await expect.poll(() => inked(second)).toBe(true);
+
+    // And the second page's scan, a block of black its words alone don't make
+    await expect.poll(() => darkShare(second)).toBeGreaterThan(0.02);
+    await expect(details).toBeVisible();
   });
 });

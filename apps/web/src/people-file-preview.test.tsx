@@ -3,7 +3,7 @@
 // Tests for an image's preview, opened from a person's details on People beside them, as a note
 // opens: drawn from the file's download address, downloaded from its foot, maximized, closed by Esc,
 // kept in the address, and never opened for an address naming a file the person doesn't hold, nor
-// for a file that isn't an image.
+// for a file that is neither an image nor a PDF.
 
 import {
   act,
@@ -39,8 +39,8 @@ const documents = {
 };
 const survey = {
   id: "0b5f6a3e-8d0c-4f2a-9a51-3c7e2b1d4f60",
-  name: "site-survey.pdf",
-  type: "pdf",
+  name: "site-survey.csv",
+  type: "csv",
   size: 2048,
 };
 const photo = {
@@ -79,7 +79,8 @@ function open(at = "/people?open=p1") {
       return savedAs()();
     },
     [`GET ${photoAddress}`]: () => new Response("png"),
-    [`GET /api/files/person/p1/f1/${survey.id}`]: () => new Response("%PDF"),
+    [`GET /api/files/person/p1/f1/${survey.id}`]: () =>
+      new Response("room,area"),
   });
 }
 
@@ -553,14 +554,14 @@ describe("an image's preview kept in the address", () => {
     noPreview();
   });
 
-  it("opens nothing for a file that isn't an image", async () => {
+  it("opens nothing for a file that is neither an image nor a PDF", async () => {
     await open(`/people?open=p1&file=${survey.id}.p1`);
     await details();
     expect(screen.queryByRole("region", { name: survey.name })).toBeNull();
   });
 });
 
-describe("a file that isn't an image", () => {
+describe("a file that is neither an image nor a PDF", () => {
   it("still downloads from its name, opening no preview", async () => {
     const names = downloads();
     await open();
