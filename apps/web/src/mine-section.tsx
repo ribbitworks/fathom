@@ -117,7 +117,9 @@ function ShowAllControl({
     <RailTip rail={rail} label={words}>
       <UnstyledButton
         className={
-          rail ? classes.link : `${classes.more} ${foldedNoteClasses.control}`
+          rail
+            ? classes.link
+            : [classes.more, foldedNoteClasses.control].join(" ")
         }
         aria-expanded={open}
         onClick={onFlip}
