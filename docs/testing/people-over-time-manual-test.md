@@ -323,15 +323,20 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `693B` Select **Today** in the date row.
   - **Expected:**
-    - **Reports to** reads 'Lorenza Thiel' alone, after a hollow yellow dot.
+    - **Reports to** reads 'Lorenza Thiel' alone, with no dot.
     - **Reporting since** reads the date noted in `F7A0`.
     - **Next change**, after **End**, reads the date chosen, after a hollow yellow dot.
   - **Notes:**
 
+- [ ] `98EB` Point at the dot before the **Next change** of 'Candice Swift'.
+  - **Expected:** Its tip names the change: "Reports to Max Munk changed from Lorenza Thiel on" the date chosen.
+  - **Notes:**
+
 - [ ] `FDED` Select the details button of 'Candice Swift'.
-  - **Expected:** In the details, **Reports to**:
-    - Reads 'Lorenza Thiel', after a hollow yellow dot.
+  - **Expected:**
+    - In the details, **Reports to** reads 'Lorenza Thiel', with no dot.
     - Then, in grey, 'Max Munk from' the date chosen.
+    - **Next change** reads the date chosen, after a hollow yellow dot.
   - **Notes:**
 
 - [ ] `5E21` Select **Show timeline** at the end of the details.
@@ -399,6 +404,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `EAF0` Use the browser's Back.
+  - **Expected:** The **Date** box shows today.
+  - **Notes:**
+
+- [ ] `2EC0` Select the row's **⋯** button of 'Candice Swift', then **Open Next change**.
+  - **Expected:** The **Date** box shows the date chosen.
+  - **Notes:**
+
+- [ ] `1060` Use the browser's Back.
   - **Expected:** The **Date** box shows today.
   - **Notes:**
 

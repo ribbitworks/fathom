@@ -106,7 +106,7 @@ A change waiting in a draft has the draft's dot, and a change a draft takes away
 
 On a day before someone starts, their details say they aren't employed then, then end with the **Timeline** section, as anyone's do. A timeline already open stays open.
 
-The **Next change** column, after **End**, shows each person's next change from their timeline, so you can sort or filter by who has a change coming. It counts from the day shown, and never says what changes. Select its date to see People on that day. Your role needs to see start and end dates and planned values. A draft that moves a day, such as a new manager planned for a later day, marks the date with the draft's dot.
+The **Next change** column, after **End**, shows each person's next change from their timeline, so you can sort or filter by who has a change coming. It counts from the day shown, and the date alone never says what changes. Select its date to see People on that day. Your role needs to see start and end dates and planned values. A draft that moves a day, such as a new manager planned for a later day, marks the date with the draft's dot; point at the dot to see what changes. To follow the date from the keyboard, open the row's menu and choose **Open Next change**.
 
 You're done when the timeline shows the person's days.
 

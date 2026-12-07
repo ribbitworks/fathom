@@ -42,6 +42,7 @@ describe("a person's Next change", () => {
     expect(nextChangeOf(days, today, reading)).toMatchObject({
       live: "2027-03-01",
       drafted: "2027-03-01",
+      moved: undefined,
       by: undefined,
     });
     expect(nextChangeOf(days, "2027-03-01", reading).live).toBe("2027-06-30");
@@ -61,6 +62,7 @@ describe("a person's Next change", () => {
     ).toMatchObject({
       live: "2027-03-01",
       drafted: "2027-01-04",
+      moved: { day: "2027-01-04", change: added("position") },
       by: "positionId",
     });
   });
@@ -79,6 +81,7 @@ describe("a person's Next change", () => {
     ).toMatchObject({
       live: "2027-03-01",
       drafted: "2027-06-30",
+      moved: { day: "2027-03-01", change: removed("manager") },
       by: "managerId",
     });
   });

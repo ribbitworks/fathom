@@ -273,6 +273,8 @@ export function Row({
         // What the live value shows in place of its value in words, where the row's children draw
         // the drafted value their own way, such as a pattern in the code font.
         liveContent?: ReactNode;
+        // The draft's change in words, where the value doesn't say what the draft does.
+        named?: string | undefined;
       }
     | undefined;
   editing?: Editing | undefined;
@@ -384,6 +386,7 @@ export function Row({
                 facts={facts}
                 from={changed?.from}
                 by={renamed?.by}
+                named={renamed === undefined ? changed?.named : undefined}
                 was={
                   renamed === undefined
                     ? changed?.live === undefined

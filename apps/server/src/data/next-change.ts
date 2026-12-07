@@ -26,7 +26,9 @@ export interface NextChange {
   // The next day live, and as the person's draft makes it.
   live: string | undefined;
   drafted: string | undefined;
-  // The draft field whose change makes the two differ, to credit its editor.
+  // The draft's change that makes the two differ, and its day, and the draft field it comes from,
+  // to credit its editor.
+  moved: (Pick<TimelineDay, "day"> & { change: TimelineChange }) | undefined;
   by: string | undefined;
   // What reading each reveals.
   revealedLive: ReadonlySet<Revealed>;
@@ -88,12 +90,19 @@ export function nextChangeOf(
   const moved =
     live?.day === drafted?.day
       ? undefined
-      : (drafted?.changes.find(({ draft }) => draft !== undefined) ??
-        live?.changes.find(({ draft }) => draft !== undefined));
+      : [drafted, live].flatMap((found) => {
+          const change = found?.changes.find(
+            ({ draft }) => draft !== undefined,
+          );
+          return found === undefined || change === undefined
+            ? []
+            : [{ day: found.day, change }];
+        })[0];
   return {
     live: live?.day,
     drafted: drafted?.day,
-    by: moved === undefined ? undefined : draftFieldOf.get(moved.field),
+    moved,
+    by: moved === undefined ? undefined : draftFieldOf.get(moved.change.field),
     revealedLive: revealedBy(live, reading),
     revealedDrafted: revealedBy(drafted, reading),
   };

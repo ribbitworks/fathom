@@ -42,6 +42,7 @@ import { departedOn } from "./people-departed.ts";
 import { linkedRecords } from "./record-links.ts";
 import {
   personPanelId,
+  personPanelTitleId,
   type EditingContext,
   namedBy,
   usePersonEditing,
@@ -78,7 +79,6 @@ import { recordProblem } from "./people-requests.ts";
 import type { Saving } from "./saving.ts";
 
 export { personPanelId };
-const titleId = "person-panel-title";
 
 const byName = new Intl.Collator(undefined, { sensitivity: "base" });
 
@@ -205,7 +205,7 @@ export function PersonPanel({
   ) => (
     <RecordPanel
       id={personPanelId}
-      titleId={titleId}
+      titleId={personPanelTitleId}
       recordId={shown}
       title={title}
       subtitle={subtitle}
@@ -497,6 +497,7 @@ export function PersonPanel({
                 liveFacts: factsInDetails(column, live as Person),
                 draft,
                 warning: liveWarnings.get(column.key)?.(live as Person),
+                named: column.draftedChange?.(person),
               }
         }
         editing={

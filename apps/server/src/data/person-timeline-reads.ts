@@ -21,6 +21,7 @@ import {
   dayIn,
   seesField,
   seesHiringPlan,
+  type Tier,
   type Timeline,
   type TimelineDay,
 } from "@fathom/shared";
@@ -42,6 +43,7 @@ import { readTimeZone } from "./settings.ts";
 import {
   draftedLineDays,
   draftedSources,
+  type DraftReads,
   draftsOf,
   withDraftMarks,
 } from "./timeline-drafts.ts";
@@ -70,12 +72,6 @@ interface LinesRead {
   all: TimelineSources["lines"];
   seen: ReadonlySet<string>;
 }
-
-const idList = (ids: readonly string[]) =>
-  sql.join(
-    ids.map((id) => sql`${id}`),
-    sql`, `,
-  );
 
 // Each person's reporting lines, each with how many others were given the same manager that day,
 // leaving out those starting with them, as the reader sees them. A line's change from the one before
@@ -111,7 +107,7 @@ async function linesOf(
     JOIN fathom.reporting_lines AS line
       ON line.from_date = mine.from_date AND line.manager_id = mine.manager_id
         AND line.person_id <> mine.person_id
-    WHERE mine.person_id IN (${idList(ids)})
+    WHERE mine.person_id = ANY(${sql.param(ids)}::uuid[])
       AND EXISTS (
         SELECT 1 FROM fathom.reporting_lines AS earlier
         WHERE earlier.person_id = line.person_id AND earlier.from_date < line.from_date
@@ -171,7 +167,7 @@ async function valuesOf(
   reader: Transaction,
   actor: Actor,
   ids: readonly string[],
-  today: string,
+  { today, positionTier: knownTier }: { today: string; positionTier?: Tier },
 ): Promise<Map<string, DatedRead>> {
   const rows = await reader
     .select({
@@ -186,7 +182,8 @@ async function valuesOf(
     .leftJoin(listItems, eq(listItems.id, datedValues.choiceId))
     .where(inArray(datedValues.personId, [...ids]))
     .orderBy(sql`${datedValues.fromDate} ASC NULLS FIRST`);
-  const { positionTier } = await readBuiltInTiers(reader);
+  const positionTier =
+    knownTier ?? (await readBuiltInTiers(reader)).positionTier;
   const positionSeen = seesSensitivity(actor, positionTier);
   const sees = {
     current: true,
@@ -365,6 +362,12 @@ async function fillsOf(
   );
 }
 
+// What a caller already read for the reader, so reading timelines doesn't read it again: drafts and
+// columns, and the people to read, each with their start and end dates.
+export interface TimelineReads extends DraftReads {
+  people: readonly { id: string; start: string | null; end: string | null }[];
+}
+
 // The timelines of the people given who exist, as the reader's role may see each, read within one
 // transaction.
 export async function readTimelines(
@@ -372,13 +375,15 @@ export async function readTimelines(
   actor: Actor,
   ids: readonly string[],
   today: string,
+  read?: TimelineReads,
 ): Promise<Map<string, TimelineRead>> {
-  const persons = await reader
-    .select({ id: people.id, start: people.startDate, end: people.endDate })
-    .from(people)
-    .where(inArray(people.id, [...ids]));
+  const persons =
+    read?.people ??
+    (await reader
+      .select({ id: people.id, start: people.startDate, end: people.endDate })
+      .from(people)
+      .where(inArray(people.id, [...ids])));
   const found = persons.map(({ id }) => id);
-  if (found.length === 0) return new Map();
   const timeZone = await readTimeZone(reader);
   const fills = await fillsOf(reader, actor, found, timeZone);
   const startOf = new Map(persons.map(({ id, start }) => [id, start]));
@@ -389,12 +394,15 @@ export async function readTimelines(
   const lines = await linesOf(reader, sees, startOf, today);
   const teams = await teamsOf(reader, actor, found);
   const reports = await reportsOf(reader, actor, found, today);
-  const values = await valuesOf(reader, actor, found, today);
+  const values = await valuesOf(reader, actor, found, {
+    today,
+    ...(read === undefined ? {} : { positionTier: read.columns.positionTier }),
+  });
   const members = await ledTeamMembers(
     reader,
     new Map([...teams].map(([id, { leads }]) => [id, leads])),
   );
-  const drafts = await draftsOf(reader, actor, startOf, today);
+  const drafts = await draftsOf(reader, actor, startOf, today, read);
   return new Map(
     persons.map(({ id, start, end }) => {
       // Every person read has an entry in each of these.
