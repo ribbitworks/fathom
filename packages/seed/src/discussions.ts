@@ -3,7 +3,9 @@
 // Fictional discussions on seeded records, posted through the server's data access layer as the
 // personas who would write them, so each is recorded as in use: on the plan's records by the
 // planning roles, and on a person and a planned hire by those who see Person discussions. One is
-// edited and one deleted after it is posted, and two mention another persona.
+// edited and one deleted after it is posted, and some mention another persona. The Engineering
+// Director is mentioned three times, having read the person's discussion since, so their Mentions
+// page, count and Overview hold new and read mentions alike.
 
 import { type Database, discussionReads, messages, users } from "@fathom/db";
 import type { FictionalOrganization } from "@fathom/fixtures";
@@ -36,6 +38,8 @@ interface SeededDiscussion {
   id: string;
   // Each message's author, by email address, and words, oldest first, with any change after.
   messages: readonly (readonly [string, Words, Afterwards?])[];
+  // Whether the Engineering Director reads it once it is posted.
+  readByDirector?: true;
 }
 
 function seededDiscussions(
@@ -95,7 +99,14 @@ function seededDiscussions(
       id: featureId("mobile-approvals"),
       messages: [
         [featureLead, "Mobile apps can take this from the second week."],
-        [productManager, "Thanks. The customer asked for it by spring."],
+        [
+          productManager,
+          {
+            mentions: director,
+            words: (mention) =>
+              `Thanks. ${mention}, the customer asked for it by spring.`,
+          },
+        ],
       ],
     },
     {
@@ -125,7 +136,14 @@ function seededDiscussions(
       id: releaseId(platform, "harbor-2"),
       messages: [
         [director, "Is the scope settled for this release?"],
-        [productManager, "Settled, but for the reporting fix, which may move."],
+        [
+          productManager,
+          {
+            mentions: director,
+            words: (mention) =>
+              `${mention}, settled, but for the reporting fix, which may move.`,
+          },
+        ],
       ],
     },
     {
@@ -140,9 +158,17 @@ function seededDiscussions(
       kind: "person",
       id: person.id,
       messages: [
-        [operations, "Moving to the platform team next month, as agreed."],
+        [
+          operations,
+          {
+            mentions: director,
+            words: (mention) =>
+              `${mention}, moving to the platform team next month, as agreed.`,
+          },
+        ],
         [director, "Confirmed. Their manager knows."],
       ],
+      readByDirector: true,
     },
     {
       kind: "hire",
@@ -234,18 +260,23 @@ export async function seedDiscussions(
       )) > 0
     )
       continue;
+    const subject = { kind: discussion.kind, id: discussion.id };
+    let newest = "";
     for (const [email, body, afterwards] of discussion.messages) {
       const actor = await actorOf(database, email);
-      const answer = await data.discussions.post(
-        actor,
-        { kind: discussion.kind, id: discussion.id },
-        body,
-      );
+      const answer = await data.discussions.post(actor, subject, body);
+      newest = present(answer.messages.at(-1), "message posted").id;
       if (afterwards === undefined) continue;
-      const { id } = present(answer.messages.at(-1), "message posted");
       await (afterwards === "deleted"
-        ? data.discussions.remove(actor, id)
-        : data.discussions.edit(actor, id, afterwards.editedTo));
+        ? data.discussions.remove(actor, newest)
+        : data.discussions.edit(actor, newest, afterwards.editedTo));
+    }
+    if (discussion.readByDirector === true) {
+      await data.discussions.markRead(
+        await actorOf(database, director),
+        subject,
+        newest,
+      );
     }
     posted = true;
   }
