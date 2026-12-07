@@ -34,3 +34,21 @@ The message shows last in the list, and the editor closes. Select **Cancel** to 
 Every message posted is kept in the [change history](change-history.md), seen only by those who read the discussion.
 
 You're done when your message is last in the discussion.
+
+## Mentioning Someone
+
+A mention names someone in a message, so they can tell it's meant for them. You can mention anyone who reads the discussion.
+
+1. While writing a message, type **@**. A list of people who read the discussion opens, each name with its role under it. It shows up to 10 of them, and never you.
+2. Type the start of any word in a name, such as `lead` for Feature Lead, to narrow the list.
+3. Select the name, or press Enter or Tab for the one highlighted.
+
+The mention shows as **@** and the name. It always shows the account's current name, so a renamed account reads its new one. Once someone no longer reads the discussion, their mention shows as plain text.
+
+Fathom refuses a message, keeping your words, and says why under the editor:
+
+- "Mention someone who sees Offline Sync": someone you mentioned doesn't read the discussion.
+- "Publish Offline Sync before mentioning anyone": you drafted the record and it isn't published yet, so only you read its discussion.
+- "Use at most 20 mentions in a message": the message mentions too many people.
+
+You're done when the posted message shows the name after **@**.

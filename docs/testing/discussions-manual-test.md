@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/standards/ui-conventions/pages-and-panels.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 # Manual Test: Discussions
@@ -16,6 +16,7 @@ Verifies what only a person can judge of a record's discussion:
 - How the Discussion row and the discussion's panel look, stacked under a record's details and on a narrow screen. The [Dark Mode](dark-mode-manual-test.md) manual test checks them in dark mode.
 - Writing and posting a message with formatting, and how it reads.
 - How an edited and a deleted message read.
+- Mentioning someone with @, and how a mention reads.
 - The keyboard and focus, and the question before words typed are lost.
 - New messages, as one account posts and another reads.
 - A person's discussion, seen only by roles that see Personal details.
@@ -72,6 +73,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - Its messages run oldest first, the newest at the bottom in view.
     - Each message shows its author in semibold, then its date and time, dimmed, then its words.
     - Engineering Manager's message has "Ask." in bold and a bullet list of two items.
+    - Engineering Manager's first message mentions **@Team Member**, in the link colour on a pale tint, not as a link.
     - **Add message** is at the bottom left of the panel.
   - **Notes:**
 
@@ -349,4 +351,49 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `5A8D` Select **×** at the top right of the Discussion panel.
   - **Expected:** The side panel of 'Offline Sync' shows again.
+  - **Notes:**
+
+### DISC-08: Someone Is Mentioned with @
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, the same as DISC-07.
+
+**Preconditions:** Continues from DISC-07.
+
+- [ ] `B063` Widen the window to the full screen.
+  - **Expected:** The table and the side panel of 'Offline Sync' show side by side.
+  - **Notes:**
+
+- [ ] `B772` Select the Discussion row.
+  - **Expected:** The Discussion panel opens under the side panel.
+  - **Notes:**
+
+- [ ] `3A82` Select **Add message**.
+  - **Expected:** The editor opens, with focus in it.
+  - **Notes:**
+
+- [ ] `2935` Type `@`.
+  - **Expected:**
+    - A list of accounts opens by the **@**, each name with its role under it, dimmed.
+    - The whole list shows, over the panels, with nothing drawn on top of it.
+    - No name is highlighted.
+  - **Notes:**
+
+- [ ] `87A3` Type `fea`.
+  - **Expected:**
+    - The list narrows to **Feature Lead** alone.
+    - **Feature Lead** is highlighted.
+  - **Notes:**
+
+- [ ] `8047` Press Enter.
+  - **Expected:**
+    - The list closes.
+    - The editor shows **@Feature Lead**, in the link colour on a pale tint.
+  - **Notes:**
+
+- [ ] `914F` Type `can you look?`.
+  - **Expected:** The editor reads "@Feature Lead can you look?".
+  - **Notes:**
+
+- [ ] `7308` Select **Post**.
+  - **Expected:** The last message reads "@Feature Lead can you look?", the mention in the link colour on a pale tint.
   - **Notes:**
