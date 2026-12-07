@@ -5,7 +5,7 @@
 // simulated.
 
 import type { SidebarSection } from "@fathom/shared";
-import { screen, within } from "@testing-library/react";
+import { within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   findSidebar,
@@ -89,7 +89,9 @@ describe("Mentions in the sidebar", () => {
       name: "History, 1 new",
     });
     expect(heading.getAttribute("aria-expanded")).toBe("false");
-    expect(screen.queryByRole("link", { name: /^Mentions/u })).toBeNull();
+    expect(
+      within(await findSidebar()).queryByRole("link", { name: /^Mentions/u }),
+    ).toBeNull();
   });
 
   it("leaves an open History's heading plain", async () => {
