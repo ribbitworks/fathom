@@ -9,7 +9,7 @@ import {
   readsDiscussionsOf,
 } from "@fathom/shared";
 import { useIsMutating } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useCallback, useReducer, useRef, useState } from "react";
 import { messageQuestion } from "./discard-question.tsx";
 import {
   DiscussionPanel,
@@ -40,8 +40,15 @@ export function useDiscussionOpening(
   const { address, leave } = useKeptAddress(OpenDiscussionContext);
   // Whether a message is being written, with words in it, in the discussion last shown, which then
   // stays open whatever the address does, so Back loses no words, and showing another record asks
-  // first. Kept apart from what is drawn, so starting a message never draws the page again.
+  // first. Kept apart from what is drawn, so starting a message never draws the page again; ending
+  // one does, so a panel the address no longer keeps goes.
   const changing = useRef(false);
+  const [, drawAgain] = useReducer((times: number) => times + 1, 0);
+  const setChanging = useCallback((now: boolean) => {
+    const ended = changing.current && !now;
+    changing.current = now;
+    if (ended) drawAgain();
+  }, []);
   const [lastShown, setLastShown] = useState<Subject>();
   const writing = () => (changing.current ? lastShown : undefined);
   const posting = useIsMutating({ mutationKey: postingKey }) > 0;
@@ -50,7 +57,7 @@ export function useDiscussionOpening(
     lastShown === undefined ? undefined : openDiscussionValue(lastShown);
 
   const forget = () => {
-    changing.current = false;
+    setChanging(false);
     leave(address.note);
   };
 
@@ -112,11 +119,9 @@ export function useDiscussionOpening(
           subject={shownNow}
           dataClass={discussionClass(access.dataClasses, shownNow.kind)}
           narrow={narrow}
-          onChanged={(now) => {
-            changing.current = now;
-          }}
+          onChanged={setChanging}
           onClose={() => {
-            changing.current = false;
+            setChanging(false);
             if (address.note === value) address.onNote(undefined, false);
             focusAfterBeside(stillShown, discussionOpenId, detailsTitleId);
           }}
