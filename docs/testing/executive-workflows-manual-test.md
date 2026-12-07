@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-executive.md", "docs/product/roles.md"]
-last_updated: "2026-12-02"
+last_updated: "2026-12-06"
 ---
 
 # Manual Test: Executive Workflows
@@ -56,7 +56,7 @@ Run the test cases in order, in about 25 minutes. Start with Start Fathom, then 
     - The **Plan** section shows **Overview**, **Projects**, **Features**, **Activities** and **Releases**.
     - The **People** section shows **People**, **Org chart** and **Capacity**.
     - The **Administration** section shows **Accounts**, **Roles**, **Application settings**, **Lists** and **Planning settings**.
-    - The **History** section shows **Drafts**, **Change history** and **Access history**.
+    - The **History** section shows **Drafts**, **Change history**, **Access history** and **Mentions**.
     - The menu shows the **Help** section.
   - **Notes:**
 

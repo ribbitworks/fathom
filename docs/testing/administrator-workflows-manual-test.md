@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-an-administrator.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-06"
 ---
 
 # Manual Test: Administrator Workflows
@@ -56,7 +56,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 - [ ] `6BF5` Look at the left-hand menu.
   - **Expected:**
     - The **Administration** section shows **Accounts**, **Roles** and **Application settings**.
-    - The **History** section shows **Access history**.
+    - The **History** section shows **Access history** and **Mentions**.
     - The menu shows the **Help** section.
     - The **Plan** section shows **Overview** alone, and the menu shows no page of people.
   - **Notes:**

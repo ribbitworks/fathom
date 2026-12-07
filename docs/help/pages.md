@@ -62,9 +62,6 @@ The Product Manager doesn't see Capacity, since the role doesn't hold **View Per
 - [Accounts](accounts.md): It lists who can sign in, and the roles each holds.
   - **Shown with:** **View Administration**
   - **Starting roles that see it:** Engineering Director, Executive, Administrator
-- [Mentions](mentions.md): It lists every message that mentions you. While some are new, it's in bold with how many.
-  - **Shown with:** no permission needed
-  - **Starting roles that see it:** Every role
 - [Roles](roles.md): It shows what each role lets its holders see and do.
   - **Shown with:** **View Administration**
   - **Starting roles that see it:** Engineering Director, Executive, Administrator
@@ -92,6 +89,9 @@ The Product Manager doesn't see Capacity, since the role doesn't hold **View Per
 - [Access history](access-history.md): It lists sign-ins, changes to accounts, roles and settings, and who viewed or exported private details.
   - **Shown with:** **View Administration**
   - **Starting roles that see it:** Engineering Director, Executive, Administrator
+- [Mentions](mentions.md): It lists every message that mentions you. While some are new, it's in bold with how many.
+  - **Shown with:** no permission needed
+  - **Starting roles that see it:** Every role
 
 ## Help
 

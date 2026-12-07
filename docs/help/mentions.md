@@ -6,7 +6,7 @@
 
 - **A mention** is an @ and an account's name in a message on a record's discussion. Someone mentions you to ask you something or to draw your attention.
 - **A new mention** is one in a message posted since you last read that discussion. It stops being new once you read the discussion.
-- **The count:** while you have new mentions, **Mentions** in the left-hand menu is in bold, with how many after it, on every page. While **History** is folded, its name shows the count instead. The count updates every minute.
+- **The count:** while you have new mentions, **Mentions** in the left-hand menu is in bold, with how many after it, on every page. While **History** is folded with **Mentions** hidden under it, the count shows after **History**. The count updates as you open each page.
 - **Your role decides what you see:** a mention shows only while the role you're acting as sees its record.
 
 ## Main Tasks
@@ -16,13 +16,13 @@
 1. Type in the search box: a record's name, a person's name or a word from the message.
 1. To see only one writer's mentions, open the **Who** column's menu and filter by their name.
 
-As on any table, you can also sort by a column from its menu, such as **When**, oldest first.
+As on any table, you can also sort by a column from its menu. For **When**, **Sort A to Z** puts the oldest first.
 
 You're done when you find the mention you want.
 
 ### See a Mention's Details
 
-Point at its row and select the details button at the right of its **Where**. They open in a panel beside the table: where it is, who wrote it, the start of the message and when.
+Point at its row and select the details button at the right of its **Where**. They open in a panel beside the table, named for who wrote it and where, such as **Product Manager on Mobile Approvals**, with the start of the message and when.
 
 You're done when its details show beside the table.
 

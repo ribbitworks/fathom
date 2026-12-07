@@ -179,7 +179,7 @@ This deletes the installation's containers, its database, its secrets and its fo
 - **Top bar and account menu:** the bar across the top of the window. The account menu opens from the account's name and initials at its right.
   - Its top: the account's email address, then its role's name, or the Role menu for an account with more than one role.
   - Its items: **Change name…**, **Change password…**, **Appearance**, with **System**, **Light** and **Dark**, and **Sign out**.
-- **Overview:** the first page in the left-hand menu, which Fathom opens on after signing in. Under a greeting, a line says which role the account is acting as, such as "Acting as Product Manager", and the role's jobs follow under headings such as **Plan** and **People**.
+- **Overview:** the first page in the left-hand menu, which Fathom opens on after signing in. Under a greeting, a line says which role the account is acting as, such as "Acting as Product Manager". While the account has new mentions, a **Mentions** card lists them, and the role's jobs follow under headings such as **Plan** and **People**.
   - **Job:** a name on the Overview under an area's heading, such as **Find Someone** under **People**, with a link to the page where it's done and a **Help** link beside it.
   - A job's tasks: selecting a job's name shows its tasks under it, and selecting it again hides them.
   - A job's links: the link beside a job or task opens the page where it is done, and its **Help** link opens its section of the role's Help page.

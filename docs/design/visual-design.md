@@ -24,7 +24,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
 - **[Activities](pages/activities.md):** the activities table, built as Features' is.
 - **[Releases](pages/releases.md):** releases, cycles, and schedules, on a timeline over a table.
 - **[Administration](pages/administration.md):** Accounts, Roles, Settings, Lists, Planning settings, and Data classes.
-- **[History pages](pages/history.md):** Change history and Access history.
+- **[History pages](pages/history.md):** Change history, Access history and Mentions.
 - **[Sign-in and problem pages](pages/sign-in.md):** signing in, the first password change, and the problem pages.
 
 ## Layout
@@ -33,7 +33,8 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   - **The current page:** Marked as a selected row is, a thin bar at its left edge on the sidebar's hover fill, as [The Sidebar](../standards/ui-conventions/pages-and-panels.md#the-sidebar) sets out.
   - **Folds:** Each section's heading folds its pages, kept for the account, as [The Sidebar](../standards/ui-conventions/pages-and-panels.md#the-sidebar) sets out.
   - **First page:** Fathom opens on the Overview for every role.
-  - **Overview:** A greeting by the time of day and full name, with the role acted as under it, small and dimmed. Then, in one bordered section, every job the role's permissions allow, from every starting role's Help page, under its area's name, in the sidebar's order: Plan, People, Capacity, Administration, Drafts and History, with no heading over them. Each job, small, is a row of a chevron button and its name, the page and part where it's done, the part dimmed after ›, and its Help link at the right, dimmed. On a narrow screen the page and part go under the name. A job opens to its tasks, laid out the same and indented under its name. No numbers. A role allowed none reads No jobs, dimmed.
+  - **Overview:** A greeting by the time of day and full name, with the role acted as under it, small and dimmed. Then, in one bordered section, every job the role's permissions allow, from every starting role's Help page, under its area's name, in the sidebar's order: Plan, People, Capacity, Administration, Drafts and History, with no heading over them. Each job, small, is a row of a chevron button and its name, the page and part where it's done, the part dimmed after ›, and its Help link at the right, dimmed. On a narrow screen the page and part go under the name. A job opens to its tasks, laid out the same and indented under its name. No numbers. A role allowed none reads No jobs, dimmed. While the account has new mentions, a Mentions (n) section comes between the greeting and the jobs, its rows laid out as a job's: the writer, semibold, on the record, the message's start dimmed, and when, dimmed, with Show on Mentions under them.
+  - **Something new:** A page holding new things, such as Mentions, is semibold with its count, and a folded heading counts what its hidden pages hold, as [The Sidebar](../standards/ui-conventions/pages-and-panels.md#the-sidebar) sets out.
   - **Help:** The last section, open to everyone, holding Help pages and About Fathom.
 - **Top bar:** It names where the user is, as [The Top Bar](../standards/ui-conventions/pages-and-panels.md#the-top-bar) sets out, and holds the account menu.
   - **Account menu:** The email address, then the role acted as, then Change name…, Change password…, Appearance (System, Light, Dark), and Sign out.
@@ -275,6 +276,8 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **Links:** `LinkEditor`, `LinkCell`, and `LinkMenuItem` in `link-field.tsx`.
 - **A draft's menu items and deciding drafts:** `DraftItems` in `list-drafts.tsx`, `DecisionModal` in `decision-dialog.tsx`, opened by `useDecisionDialog` there, and `OtherApproverNote` in `draft-details.tsx`.
 - **Draft and status marks:** `DraftedItem`, `RowMarks`, `MarkedItem`, `FactBox` and `LiveLine` in `status-mark.tsx`, `DraftedValue` in `drafted-value.tsx`, under the page's `DraftView`, as [Drafts](../standards/ui-conventions/drafts-and-values.md#drafts) sets out.
+- **A count of new things in the sidebar:** `NewCount` in `sidebar-group.tsx`, after a page's name and on a folded heading, a badge in the rail.
+- **A moment:** `formatMoment` in `day-formats.ts`, a day and its time of day, shared by Access history and Mentions.
 - **A group of the sidebar's pages:** `SidebarGroup` in `sidebar-group.tsx`, the pages under a section's heading, which folds them, with `RailTip` there naming each in the collapsed rail, used by the sections in `navigation.ts` and by Mine in `mine-section.tsx`, whose pages it lets move when given `moving`.
 - **Moving items:** `MoveItems` and `Grip` in `move-items.tsx`, a menu's four moves and an item's grip, with `stepOf`, `droppedPlaces` and `liftedWhileDragging` in `moving.ts`, shared by a list's choices and the pages under Mine.
 - **Text Fathom fills in, and a day after an item:** `FilledIn` and `FromDay` in `status-mark.tsx`, the grey italics of a made name, and the grey "from" and a day, kept on one line.
