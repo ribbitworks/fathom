@@ -83,7 +83,7 @@ import {
   seesPersonField,
   unseenColumnFields,
 } from "./person-tiers.ts";
-import { hiddenWithoutDates } from "./listed-people.ts";
+import { listedToday } from "./listed-people.ts";
 import { shownStateOf, withStateMoved } from "./shown-states.ts";
 import { currentOn, readLive } from "./people-reads.ts";
 import { nextChangeOf, type Revealed } from "./next-change.ts";
@@ -502,7 +502,7 @@ async function readPeopleIn(
     const dates = before ?? person;
     if (
       on === undefined
-        ? !seesPersonal && hiddenWithoutDates(dates, "people", day)
+        ? !listedToday(seesPersonal, dates, day)
         : !currentOn(dates, day)
     ) {
       return [];

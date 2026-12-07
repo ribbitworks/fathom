@@ -379,9 +379,6 @@ const permissionOfKind = {
 
 export type ListedPlanKind = keyof typeof permissionOfKind;
 
-export const isListedPlanKind = (kind: string): kind is ListedPlanKind =>
-  Object.hasOwn(permissionOfKind, kind);
-
 export const listedPlanKinds = Object.keys(
   permissionOfKind,
 ) as ListedPlanKind[];

@@ -127,7 +127,10 @@ export function streamsOut(
 
 // A stream as a reader may see it, its releases only to those who may read releases, as the
 // release kind sets out.
+export const seesReleases = (access: ClassAccess): boolean =>
+  readsKind(releaseKind, access);
+
 export const streamAsSeen =
   (access: ClassAccess) =>
   (stream: ReleaseStream): ReleaseStream =>
-    readsKind(releaseKind, access) ? stream : { ...stream, releases: [] };
+    seesReleases(access) ? stream : { ...stream, releases: [] };

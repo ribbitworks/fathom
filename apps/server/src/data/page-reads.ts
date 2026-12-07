@@ -4,7 +4,13 @@
 // interface serves them and as a link to a record finds it there. Part of the data access layer.
 
 import type { Database } from "@fathom/db";
-import { type List, opensWith, pageNeeds, seesClass } from "@fathom/shared";
+import {
+  type List,
+  opensWith,
+  type Permission,
+  pageNeeds,
+  seesClass,
+} from "@fathom/shared";
 import {
   type Actor,
   requireAnyPermission,
@@ -30,11 +36,14 @@ export async function seenLists(
   );
 }
 
+// Schedules are read by those who see features or the configuration.
+export const streamReaders = ["features:view", "configuration:view"] as const;
+
 export function seenStreams(
   database: Database,
   actor: Actor,
 ): Promise<releases.StreamRecords> {
-  requireAnyPermission(actor, ["features:view", "configuration:view"]);
+  requireAnyPermission(actor, streamReaders);
   return releases.readReleaseStreams(database, actor);
 }
 
@@ -64,8 +73,10 @@ export function seenPeopleColumns(database: Database, actor: Actor) {
   return readPeopleColumns(database, actor);
 }
 
+export const peopleReader = "people:view" satisfies Permission;
+
 export function seenPeople(database: Database, actor: Actor, on?: string) {
-  requirePermission(actor, "people:view");
+  requirePermission(actor, peopleReader);
   return on === undefined
     ? peopleReads.readPeople(database, actor)
     : peopleReads.readPeopleOn(database, actor, on);
