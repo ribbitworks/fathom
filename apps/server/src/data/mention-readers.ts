@@ -5,6 +5,7 @@
 
 import {
   type Database,
+  poolSize,
   rolePermissions,
   roles,
   userRoles,
@@ -15,15 +16,40 @@ import { and, asc, desc, eq, inArray, isNull } from "drizzle-orm";
 import { type Actor, actorWith, noAccount, roleAlone } from "../access.ts";
 import type { Subject } from "./discussion-access.ts";
 import { readDataClasses } from "./data-classes.ts";
-import { shownRecord } from "./shown-records.ts";
+import {
+  isListedPlanKind,
+  type ListedPlanKind,
+  seesPlanKind,
+} from "./project-reads.ts";
+import { idOf, kindOf } from "./records.ts";
+import { isId, shownRecord } from "./shown-records.ts";
+
+// The kind of a live record that every role opening its page sees, so permissions alone answer who
+// reads it.
+async function liveListedKind(
+  database: Database,
+  { kind, id }: Subject,
+): Promise<ListedPlanKind | undefined> {
+  if (!isListedPlanKind(kind) || !isId(id)) return undefined;
+  const { table } = kindOf(kind);
+  const found = await database
+    .select({ id: idOf(table) })
+    .from(table)
+    .where(eq(idOf(table), id))
+    .limit(1);
+  return found.length > 0 ? kind : undefined;
+}
 
 const readsAsRole = async (
   database: Database,
   actor: Actor,
   { kind, id }: Subject,
+  listed: ListedPlanKind | undefined,
 ): Promise<boolean> =>
   readsDiscussionsOf(actor, kind) &&
-  (await shownRecord(database, roleAlone(actor), kind, id)) !== undefined;
+  (listed === undefined
+    ? (await shownRecord(database, roleAlone(actor), kind, id)) !== undefined
+    : seesPlanKind(actor, listed));
 
 // Actors whose permissions and classes are the same read the same pages.
 const sameAs = (actor: Actor) =>
@@ -35,6 +61,10 @@ const activeAmong = (among: readonly string[] | undefined) =>
     isNull(users.deactivatedAt),
     among === undefined ? undefined : inArray(users.id, [...among]),
   );
+
+// How many roles' pages are read at once: fast enough for the @ list, while leaving half the
+// database's connections to every other request.
+export const rolesReadTogether = Math.floor(poolSize / 2);
 
 // The roles an active account holds that read the discussion, each set of permissions read once,
 // and whether a role reads it, answered from those reads where its permissions are the same.
@@ -59,17 +89,31 @@ async function readingRoles(
     byRole.set(roleId, held);
   }
   const dataClasses = await readDataClasses(database);
+  const listed = await liveListedKind(database, subject);
   const answers = new Map<string, Promise<boolean>>();
   const readByRole = async (actor: Actor): Promise<boolean> => {
+    // Kept before anything is awaited, so roles read together with the same permissions share it.
     const answer =
-      answers.get(sameAs(actor)) ?? readsAsRole(database, actor, subject);
+      answers.get(sameAs(actor)) ??
+      readsAsRole(database, actor, subject, listed);
     answers.set(sameAs(actor), answer);
     return answer;
   };
+  const rolesHeld = [...byRole];
   const reading: string[] = [];
-  for (const [roleId, permissions] of byRole) {
-    const role = actorWith(noAccount, permissions, roleId, dataClasses);
-    if (await readByRole(role)) reading.push(roleId);
+  for (let first = 0; first < rolesHeld.length; first += rolesReadTogether) {
+    const reads = await Promise.all(
+      rolesHeld
+        .slice(first, first + rolesReadTogether)
+        .map(async ([roleId, permissions]) =>
+          (await readByRole(
+            actorWith(noAccount, permissions, roleId, dataClasses),
+          ))
+            ? [roleId]
+            : [],
+        ),
+    );
+    reading.push(...reads.flat());
   }
   return { reading, readByRole };
 }
