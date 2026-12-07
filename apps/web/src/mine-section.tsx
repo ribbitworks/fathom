@@ -15,7 +15,7 @@ import {
 import { Text, UnstyledButton, VisuallyHidden } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import { useQuery } from "@tanstack/react-query";
-import { Link, useMatchRoute } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useFolds } from "./account-settings.ts";
 import { firstFewShown, showAllWords } from "./folds.ts";
@@ -26,10 +26,10 @@ import { NewPageDialog } from "./new-page-dialog.tsx";
 import { useMineChanges } from "./mine-changes.tsx";
 import { minePageLinkId, privatePagesQuery } from "./private-pages.ts";
 import {
-  currentWhen,
   RailTip,
   SidebarGroup,
   sidebarLinkProps,
+  useCurrentPage,
 } from "./sidebar-group.tsx";
 import { PrivateRing } from "./status-mark.tsx";
 import {
@@ -141,13 +141,9 @@ export function MineSection({
 }) {
   const pages = useQuery(privatePagesQuery);
   const listed = pages.data ?? [];
-  const matchRoute = useMatchRoute();
+  const isCurrentPage = useCurrentPage();
   const isCurrent = (page: ListedPrivatePage) =>
-    matchRoute({
-      to: "/mine/$pageId",
-      params: { pageId: page.id },
-      ...currentWhen(false),
-    }) !== false;
+    isCurrentPage({ to: "/mine/$pageId", params: { pageId: page.id } }, false);
   const [open, setOpen] = useState(false);
   const { folded, lastPage } = useFolds();
   // Folded, Mine keeps its last page shown even when it is past the first few.
