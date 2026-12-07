@@ -4,12 +4,17 @@
 // person's details.
 
 import type { Person } from "@fathom/shared";
-import { MantineProvider } from "@mantine/core";
-import { render, screen } from "@testing-library/react";
+import { MantineProvider, Menu } from "@mantine/core";
+import { render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { nextChangeColumn } from "./next-change-column.tsx";
+import {
+  comingMarkedOnNextChange,
+  nextChangeColumn,
+  nextChangeDraftedWords,
+} from "./next-change-column.tsx";
+import { personPanelTitleId } from "./person-editing.tsx";
 import { testTheme } from "./test-support.tsx";
 
 const person = (nextChange: string | null): Person => ({
@@ -62,6 +67,34 @@ describe("the Next change column", () => {
     expect(onShow).toHaveBeenCalledOnce();
   });
 
+  it("leaves focus on the details' title when its date is followed to a day with none after it", async () => {
+    // Given a person's details with their next change's date focused
+    const column = nextChangeColumn(() => vi.fn());
+    const details = (nextChange: string | null) => (
+      <MantineProvider theme={testTheme}>
+        <h2 id={personPanelTitleId} tabIndex={-1}>
+          Fictional Person
+        </h2>
+        {column.details?.(person(nextChange))}
+      </MantineProvider>
+    );
+    const { rerender } = render(details("2027-01-04"));
+    screen.getByRole("button", { name: "Jan 4, 2027" }).focus();
+
+    // When the day shown moves on to one with a later change, then to one with none
+    rerender(details("2027-03-01"));
+    const moved = document.activeElement?.textContent;
+    rerender(details(null));
+
+    // Then the date keeps focus while it shows, and the title takes it once it goes
+    expect(moved).toBe("Mar 1, 2027");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        screen.getByRole("heading", { name: "Fictional Person" }),
+      );
+    });
+  });
+
   it("is plain where the reader may not choose the day, and empty with nothing planned", () => {
     const column = nextChangeColumn(() => undefined);
     shown(column.content?.(person("2027-01-04")));
@@ -91,5 +124,82 @@ describe("the Next change column", () => {
     expect(screen.getByText("Jan 4, 2027")).toBeDefined();
     expect(screen.queryByRole("button")).toBeNull();
     expect(column.liveContent?.(person("2027-01-04"))).toBeUndefined();
+  });
+
+  it("is followed from the row's menu, where its date is a link", async () => {
+    const onShow = vi.fn();
+    const column = nextChangeColumn(() => onShow);
+    shown(
+      <Menu opened>
+        <Menu.Target>
+          <button type="button">Actions</button>
+        </Menu.Target>
+        <Menu.Dropdown>{column.menuItem?.(person("2027-01-04"))}</Menu.Dropdown>
+      </Menu>,
+    );
+
+    await userEvent.click(
+      screen.getByRole("menuitem", { name: "Open Next change" }),
+    );
+
+    expect(onShow).toHaveBeenCalledOnce();
+    expect(column.menuItem?.(person(null))).toBeNull();
+    expect(
+      nextChangeColumn(() => undefined).menuItem?.(person("2027-01-04")),
+    ).toBeNull();
+  });
+});
+
+describe("the tip of a drafted Next change", () => {
+  const manager = (name: string) => ({ id: name, name });
+  const drafted = (removed?: true): Person => ({
+    ...person("2027-01-04"),
+    nextChangeDrafted: {
+      day: "2027-01-04",
+      change: {
+        field: "manager",
+        value: manager("Fictional Ana"),
+        was: manager("Fictional Leo"),
+        draft: {
+          state: "waiting",
+          unpublished: false,
+          ...(removed ? { removed } : {}),
+        },
+      },
+    },
+  });
+
+  it("names the change the draft makes, as the timeline words it, and its day", () => {
+    expect(nextChangeDraftedWords(drafted())).toBe(
+      "Reports to Fictional Ana changed from Fictional Leo on Jan 4, 2027",
+    );
+    expect(nextChangeColumn(undefined).draftedChange?.(drafted())).toBe(
+      nextChangeDraftedWords(drafted()),
+    );
+  });
+
+  it("says a change the draft takes away is taken away, and nothing without a drafted change", () => {
+    expect(nextChangeDraftedWords(drafted(true))).toBe(
+      "Reports to Fictional Ana changed from Fictional Leo on Jan 4, 2027, taken away",
+    );
+    expect(nextChangeDraftedWords(person("2027-01-04"))).toBeUndefined();
+  });
+});
+
+describe("a column with a coming value beside Next change", () => {
+  it("leaves a draft of only its coming value to mark Next change", () => {
+    const column = nextChangeColumn(undefined);
+    expect(
+      comingMarkedOnNextChange({
+        ...column,
+        changesWith: [
+          "managerId",
+          "comingManagerId",
+          "comingFrom",
+          "comingPositionId",
+        ],
+      }).changesWith,
+    ).toEqual(["managerId"]);
+    expect(comingMarkedOnNextChange(column)).toBe(column);
   });
 });

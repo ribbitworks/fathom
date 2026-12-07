@@ -20,6 +20,7 @@ import {
 } from "./record-editing.tsx";
 
 export const personPanelId = "person-panel";
+export const personPanelTitleId = "person-panel-title";
 
 export type SaveChange = RecordSaveChange<Person, RowChange>;
 export type EditingContext = NoteContext<Person, RowChange>;

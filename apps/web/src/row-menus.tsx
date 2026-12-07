@@ -274,6 +274,11 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     return (
       <>
         {columns.map((column) => {
+          if (column.menuItem !== undefined) {
+            return (
+              <Fragment key={column.key}>{column.menuItem(record)}</Fragment>
+            );
+          }
           const { MenuItem } = kindOf(column);
           return (
             MenuItem && (

@@ -73,7 +73,10 @@ import {
 } from "./people-reporting.tsx";
 import { leavingWarnings } from "./people-leaving.ts";
 import { withComingValue } from "./coming-values.tsx";
-import { nextChangeColumn } from "./next-change-column.tsx";
+import {
+  comingMarkedOnNextChange,
+  nextChangeColumn,
+} from "./next-change-column.tsx";
 import type { DayLink } from "./record-timeline.tsx";
 import { liveAmong, useShownPeople } from "./people-departed.ts";
 import {
@@ -236,6 +239,8 @@ export function columnsFor(
   };
   const start =
     showDates || showHireDates ? [startColumn(showDates, showHireDates)] : [];
+  const coming = (column: Column) =>
+    nextChange === undefined ? column : comingMarkedOnNextChange(column);
   return inOrder(
     [
       {
@@ -249,8 +254,8 @@ export function columnsFor(
         // Cleared, a planned hire's ID is a temporary one.
         requiredOn: peopleOnly,
       },
-      ...(showPosition ? [withComingValue(position)] : []),
-      withComingValue(builtIn("isManager", "flag")),
+      ...(showPosition ? [coming(withComingValue(position))] : []),
+      coming(withComingValue(builtIn("isManager", "flag"))),
       ...(statesList === undefined ? [] : [state]),
       ...start,
       ...(showDates
@@ -264,7 +269,7 @@ export function columnsFor(
       ...(nextChange === undefined
         ? []
         : [onPeopleOnly(nextChangeColumn(nextChange.dayLink))]),
-      reportsTo,
+      coming(reportsTo),
       ...(showDates
         ? [
             // Fathom takes today, or a new person's start date, when no date is given.

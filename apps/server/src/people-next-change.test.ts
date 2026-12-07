@@ -135,6 +135,10 @@ describe("People's Next change", () => {
     expect(shown?.draft?.changedBy?.nextChange).toBe(
       shown?.draft?.changedBy?.comingManagerId,
     );
+    expect(shown?.nextChangeDrafted).toMatchObject({
+      day: later,
+      change: { field: "manager", draft: { state: "waiting" } },
+    });
   });
 
   it("moves later with a drafted day moved later, and to none with one taken back", async () => {
@@ -173,6 +177,7 @@ describe("People's Next change", () => {
     // Then the draft leaves Next change as it was
     expect(shown?.nextChange).toBe(later);
     expect(shown?.draft?.changed).not.toContain("nextChange");
+    expect(shown).not.toHaveProperty("nextChangeDrafted");
   });
 
   it("is recorded as planned values viewed when its day is a planned position's", async () => {

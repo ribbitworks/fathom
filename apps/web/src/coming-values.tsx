@@ -55,6 +55,9 @@ const details: Detail[] = [
   },
 ];
 
+// The draft's names for changes to every coming value.
+export const comingValueKeys = details.flatMap(({ keys }) => keys);
+
 // A coming value in words, such as Senior Engineer from Mar 1, 2027, or undefined with none coming.
 function inWords(
   detail: Detail,

@@ -14,6 +14,7 @@ import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import type { Transaction } from "./changes.ts";
+import type { Draft } from "./draft-records.ts";
 import { readPersonDrafts } from "./drafts.ts";
 import { datedDayFields } from "./dated-changes.ts";
 import {
@@ -22,6 +23,7 @@ import {
   type TimelineSources,
 } from "./person-timeline.ts";
 import { seesPersonField } from "./person-tiers.ts";
+import type { TableColumns } from "./values.ts";
 import { daysSeen, lineSeen, withoutUnseenDays } from "./planned-lines.ts";
 import { draftedLines, lineFields } from "./reporting.ts";
 
@@ -195,6 +197,13 @@ export interface TimelineDraft {
   position: TimelineRecord | undefined;
 }
 
+// What a caller already read for the reader, so reading drafts for timelines doesn't read it again:
+// every person's drafts the reader may see, and the people's columns with the reader's added ones.
+export interface DraftReads {
+  drafts: ReadonlyMap<string, Draft>;
+  columns: TableColumns;
+}
+
 // People's drafts of a change, as the reader sees them: the fields a timeline shows, of the classes
 // and days the reader sees, with each draft's state, and the managers and positions they name.
 export async function draftsOf(
@@ -202,20 +211,24 @@ export async function draftsOf(
   actor: Actor,
   startOf: ReadonlyMap<string, string | null>,
   today: string,
+  read?: DraftReads,
 ): Promise<Map<string, TimelineDraft>> {
+  const all =
+    read?.drafts ??
+    (await readPersonDrafts(reader, [...startOf.keys()], actor.user.id));
   const stored = new Map(
-    [
-      ...(await readPersonDrafts(reader, [...startOf.keys()], actor.user.id)),
-    ].filter(([, draft]) => draft.action === "changed"),
+    [...all].filter(
+      ([id, draft]) => startOf.has(id) && draft.action === "changed",
+    ),
   );
-  if (stored.size === 0) return new Map();
   const drafts = withoutUnseenDays(
     stored,
     (id) => startOf.get(id),
     today,
     daysSeen(actor),
   );
-  const columns = await columnsWithAdded(reader, actor.user.id);
+  const columns =
+    read?.columns ?? (await columnsWithAdded(reader, actor.user.id));
   const shown = new Map(
     [...drafts].flatMap(([id, draft]) => {
       const sees = seesPersonField(actor, columns, [draft.fields]);
@@ -238,20 +251,24 @@ export async function draftsOf(
       ),
     ),
   ];
+  const managerIds = named("managerId");
+  const positionIds = named("positionId");
   const managers = new Map(
-    (
-      await reader
-        .select({ id: people.id, name: people.preferredName })
-        .from(people)
-        .where(inArray(people.id, named("managerId")))
+    (managerIds.length === 0
+      ? []
+      : await reader
+          .select({ id: people.id, name: people.preferredName })
+          .from(people)
+          .where(inArray(people.id, managerIds))
     ).map((manager) => [manager.id, manager]),
   );
   const positions = new Map(
-    (
-      await reader
-        .select({ id: listItems.id, name: listItems.label })
-        .from(listItems)
-        .where(inArray(listItems.id, named("positionId")))
+    (positionIds.length === 0
+      ? []
+      : await reader
+          .select({ id: listItems.id, name: listItems.label })
+          .from(listItems)
+          .where(inArray(listItems.id, positionIds))
     ).map((position) => [position.id, position]),
   );
   return new Map(

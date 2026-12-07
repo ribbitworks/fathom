@@ -12,6 +12,7 @@ import {
 import { durationUnitSchema } from "./durations.ts";
 import { tierSchema } from "./access.ts";
 import { daySchema, monthSchema } from "./days.ts";
+import { timelineChangeSchema } from "./timeline.ts";
 import { columnTableSchema } from "./column-tables.ts";
 import { draftActionSchema, draftShape } from "./drafts.ts";
 import {
@@ -232,6 +233,8 @@ export const personSchema = z.object({
   // section names it, sent to readers who see Planned values and start and end dates; null when none
   // is coming.
   nextChange: day.nullable().optional(),
+  // The change of the person's draft that moves their Next change, and its day, for its dot's tip.
+  nextChangeDrafted: z.object({ day, change: timelineChangeSchema }).optional(),
   // Who the person reports to now, which is General, and since when, which is Personal and left
   // out like the dates. Users who see only General details see the live manager, never a draft's;
   // those who see Personal details see the manager as drafted.

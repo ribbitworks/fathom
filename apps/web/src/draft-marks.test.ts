@@ -77,6 +77,16 @@ describe("a draft's words", () => {
     );
   });
 
+  it("names the change a draft makes in place of what the value was, where given", () => {
+    const named = "End on Mar 1, 2027";
+    expect(
+      draftTip(waiting, { was: null, named, by: "Fictional Person" }),
+    ).toBe("Draft: End on Mar 1, 2027, by Fictional Person");
+    expect(draftTip(rejected, { named })).toBe(
+      "Rejected, End on Mar 1, 2027: Fictional reason.",
+    );
+  });
+
   it("keeps a rejection's reason last, after what the value was", () => {
     expect(draftTip(rejected, { was: "“Harbor 2”" })).toBe(
       "Rejected, changed from “Harbor 2”: Fictional reason.",

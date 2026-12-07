@@ -93,6 +93,9 @@ export interface Change {
   was?: Was | undefined;
   // Whether the draft leaves the value empty, so the tip says so, since nothing shows in its place.
   emptied?: boolean | undefined;
+  // The draft's change in words, where the value doesn't say what the draft does, said in place of
+  // what the value was.
+  named?: string | undefined;
 }
 
 // The words a draft's dot stands for: its tip, and what is read aloud after the item it marks, with
@@ -100,11 +103,13 @@ export interface Change {
 // rejection's reason last, since it is a sentence of its own.
 export function draftTip(
   draft: DraftLike,
-  { from, by, was, emptied = false }: Change = {},
+  { from, by, was, emptied = false, named }: Change = {},
 ): string {
   const words = draftWords({ ...draft, reason: undefined });
   const told = [
-    wasPhrase(words, was, emptied),
+    named === undefined
+      ? wasPhrase(words, was, emptied)
+      : `${words}${words === "Draft" ? ":" : ","} ${named}`,
     ...(draft.unpublished === true ? ["unpublished"] : []),
     ...(from === undefined ? [] : [`from ${from}`]),
     ...(by === undefined ? [] : [`by ${by}`]),

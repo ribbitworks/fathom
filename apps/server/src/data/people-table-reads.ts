@@ -426,6 +426,15 @@ async function readPeopleIn(
         { ...actor, dataClasses: access.dataClasses },
         [...live.keys()],
         today,
+        {
+          drafts: draftsReadAll,
+          columns: allColumns,
+          people: [...live].map(([id, person]) => ({
+            id,
+            start: text(person.startDate),
+            end: text(person.endDate),
+          })),
+        },
       )
     : new Map<string, TimelineRead>();
   // Each person's Next change, live and as their draft makes it, where the day shown shows drafts.
@@ -442,6 +451,7 @@ async function readPeopleIn(
           : {
               ...next,
               drafted: next.live,
+              moved: undefined,
               by: undefined,
               revealedDrafted: next.revealedLive,
             },
@@ -525,6 +535,9 @@ async function readPeopleIn(
           shownFields.has(valueField(columnId)),
         ),
         ...(nextShown ? { nextChange: nexts.get(id)?.drafted ?? null } : {}),
+        ...(nextShown && nexts.get(id)?.moved !== undefined
+          ? { nextChangeDrafted: nexts.get(id)?.moved }
+          : {}),
         ...(seen ? { draft: seen } : {}),
       },
     ];

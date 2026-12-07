@@ -255,6 +255,12 @@ export interface Column<
   // The value before a record's draft, in words, for a draft's tip, where the draft changes what
   // the column shows besides its value, such as a person's coming manager.
   liveWords?: (record: Rec) => string | undefined;
+  // A record's drafted change in words, for its draft's tip, where the column's value doesn't say
+  // what the draft does, such as the day a draft moves a person's next change to.
+  draftedChange?: (record: Rec) => string | undefined;
+  // The item in a row's menu that follows the column's value, where the column's kind has none of its
+  // own, such as Next change's day; null for none.
+  menuItem?: (record: Rec) => ReactNode;
   // For a table with several kinds of record: whether a kind has the column, which is otherwise
   // empty and read only on its rows, and whether it needs a value there. Every kind has it, and
   // needs a value when the column is required, unless told otherwise.

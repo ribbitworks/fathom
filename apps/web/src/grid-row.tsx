@@ -593,6 +593,11 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                             : undefined
                           : renamedWas(column, value, renamings, renamed)
                       }
+                      named={
+                        editingHere || row.record === undefined
+                          ? undefined
+                          : column.draftedChange?.(row.record)
+                      }
                       emptied={
                         warning === undefined &&
                         standIn === undefined &&

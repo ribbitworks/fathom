@@ -109,6 +109,7 @@ export function DraftDot({
   by,
   was,
   emptied,
+  named,
 }: {
   draft: DraftLike;
 } & Change) {
@@ -116,7 +117,7 @@ export function DraftDot({
     <>
       <Dot
         tone={draftTone(draft)}
-        tip={draftTip(draft, { from, by, was, emptied })}
+        tip={draftTip(draft, { from, by, was, emptied, named })}
       />
       {draft.state === "rejected" && draft.unpublished === true && (
         <Dot tone="unpublished" tip="Unpublished" />
@@ -236,6 +237,7 @@ export function DraftedItem({
   by,
   was,
   emptied,
+  named,
   unpublished = false,
   privately = false,
   part,
@@ -253,6 +255,8 @@ export function DraftedItem({
   was?: Was | undefined;
   // Whether the draft leaves the value empty.
   emptied?: boolean | undefined;
+  // The draft's change in words, where the value doesn't say what the draft does.
+  named?: string | undefined;
   // The user's own unpublished changes, where no draft is given to say so, or their words, such as
   // a new row's that is not saved yet.
   unpublished?: boolean | string | undefined;
@@ -286,6 +290,7 @@ export function DraftedItem({
           by={by}
           was={was}
           emptied={emptied}
+          named={named}
         />
       )}
       {live && draft !== undefined && (
@@ -304,7 +309,7 @@ export function DraftedItem({
     ...(shown === undefined
       ? []
       : part === undefined
-        ? [draftTip(shown, { from, by, was, emptied })]
+        ? [draftTip(shown, { from, by, was, emptied, named })]
         : // A part says what the draft does to it before this, and only whether it was rejected here.
           shown.state === "rejected"
           ? ["rejected"]
