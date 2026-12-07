@@ -91,6 +91,8 @@ import {
   rejectListDrafts,
 } from "./list-approvals.ts";
 import { approveRecordDrafts, rejectRecordDrafts } from "./record-decisions.ts";
+import { readOnce } from "./planning-records.ts";
+import { readRecordsState } from "./records.ts";
 import { kindOf, refuseRemovingNamed } from "./records.ts";
 import {
   insertLiveValues,
@@ -168,15 +170,21 @@ async function seenAsked(
 
 type Seen = Awaited<ReturnType<typeof seenAsked>>;
 
-// The drafts of people asked for, checked as above, with the live columns, which by now include
-// those drafted to be added that the people use, approved with them.
+const sameIds = (first: readonly string[], second: readonly string[]) =>
+  first.length === second.length && first.every((id) => second.includes(id));
+
+// The drafts of people asked for, checked as above, or as already checked when nothing approved since
+// could change them, with the live columns, which by now include those drafted to be added that the
+// people use, approved with them.
 async function readAsked(
   transaction: Transaction,
   actor: Actor,
   ids: readonly string[],
   today: string,
+  checked: Seen | undefined,
 ) {
-  const { found, live } = await seenAsked(transaction, actor, ids, today);
+  const { found, live } =
+    checked ?? (await seenAsked(transaction, actor, ids, today));
   return { columns: await readColumns(transaction, true), found, live };
 }
 
@@ -315,12 +323,14 @@ async function approvePeopleIn(
   actor: Actor,
   ids: readonly string[],
   today: string,
+  checked: Seen | undefined,
 ): Promise<Change[]> {
   const { columns, found, live } = await readAsked(
     transaction,
     actor,
     ids,
     today,
+    checked,
   );
   const made: Change[] = [];
   const wanted = new Map<
@@ -460,9 +470,12 @@ export async function approveDrafts(
       // Who decides each waiting draft is read before any is approved, since an approved column or
       // list goes live and no longer says which table it was drafted for.
       const deciders = await readDecided(transaction, [...waiting]);
-      if (requested.people.length > 0) {
-        await seenAsked(transaction, actor, requested.people, today);
-      }
+      const seen =
+        requested.people.length > 0
+          ? await seenAsked(transaction, actor, requested.people, today)
+          : undefined;
+      // The plan's records, read once for every step that needs them before any is written.
+      const readPlan = readOnce(() => readRecordsState(transaction));
       await checkHiresAsked(transaction, actor, requested.plannedHires);
       await checkTeamsAsked(transaction, actor, requested.featureTeams, today);
       await checkAllocationsAsked(
@@ -478,9 +491,10 @@ export async function approveDrafts(
         requested.records,
         today,
         "approve",
+        readPlan,
       );
       const chosen = await withFills(transaction, actor, requested, today);
-      const asked = await withUsedAcross(transaction, chosen);
+      const asked = await withUsedAcross(transaction, chosen, readPlan);
       await refuseTakenAlongBeyondRole(
         transaction,
         actor,
@@ -506,6 +520,7 @@ export async function approveDrafts(
         transaction,
         actor,
         asked.records,
+        readPlan,
       );
       let values = unwritten;
       if (asksForLists(asked)) {
@@ -518,7 +533,18 @@ export async function approveDrafts(
       await insertValues(transaction, values.flat());
       if (asked.people.length > 0) {
         made.push(
-          ...(await approvePeopleIn(transaction, actor, asked.people, today)),
+          ...(await approvePeopleIn(
+            transaction,
+            actor,
+            asked.people,
+            today,
+            // Approving lists or columns may change people's drafts, and fills may add people.
+            asksForLists(asked) ||
+              asksForColumns(asked) ||
+              !sameIds(asked.people, requested.people)
+              ? undefined
+              : seen,
+          )),
         );
       }
       // A fill waits on drafts of its hire's teams, so those approved with it are approved first.
@@ -617,7 +643,14 @@ export async function rejectDrafts(
       today,
       "reject",
     );
-    await checkRecordsAsked(transaction, actor, asked.records, today, "reject");
+    await checkRecordsAsked(
+      transaction,
+      actor,
+      asked.records,
+      today,
+      "reject",
+      () => readRecordsState(transaction),
+    );
     await refuseUsedAcross(transaction, asked);
     const made = await rejectRecordDrafts(transaction, asked.records, reason);
     if (asksForLists(asked)) {

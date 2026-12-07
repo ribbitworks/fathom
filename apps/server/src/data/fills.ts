@@ -281,6 +281,7 @@ export async function teamsBeforeFills(
   asked: DraftsRequest,
   today: string,
 ): Promise<string[]> {
+  if (asked.plannedHires.length === 0) return [];
   const waitedOn = new Set<string>();
   for (const { hireId } of await readFills(reader)) {
     if (!asked.plannedHires.includes(hireId)) continue;
