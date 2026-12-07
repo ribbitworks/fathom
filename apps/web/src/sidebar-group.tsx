@@ -7,6 +7,11 @@ import type { SidebarSection } from "@fathom/shared";
 import { DragDropContext, Draggable, Droppable } from "@hello-pangea/dnd";
 import { Stack, Text, Tooltip, UnstyledButton } from "@mantine/core";
 import {
+  type RegisteredRouter,
+  useRouter,
+  useRouterState,
+} from "@tanstack/react-router";
+import {
   Fragment,
   type ReactElement,
   type ReactNode,
@@ -54,12 +59,24 @@ export const sidebarLinkProps = (nested: boolean) => ({
 
 // When an item's link marks it as the current page, which a folded section keeps shown: any
 // address below a nested page, and the page's own otherwise, whatever its search holds, such as a
-// record's details or a grouping. Its links' activeOptions and the fold's useMatchRoute share it.
+// record's details or a grouping. Its links' activeOptions and the sidebar's matching share it.
 export const currentWhen = (nested: boolean) => ({
   exact: !nested,
   fuzzy: nested,
   includeSearch: false,
 });
+
+// Whether a page is the current one, by the page the router has finished moving to. It is read
+// again only as that page changes, not as its address's search does, such as a panel opening.
+export function useCurrentPage(): (
+  page: Parameters<RegisteredRouter["matchRoute"]>[0],
+  nested: boolean,
+) => boolean {
+  const router = useRouter();
+  useRouterState({ select: (state) => state.resolvedLocation?.pathname });
+  return (page, nested) =>
+    router.matchRoute(page, currentWhen(nested)) !== false;
+}
 
 // One of a section's items, by the key kept for it as the section's last page, and whether it is
 // the current page.

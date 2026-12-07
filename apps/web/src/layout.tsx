@@ -38,12 +38,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import {
   Link,
   Outlet,
-  useMatchRoute,
   useNavigate,
   useRouter,
   useRouterState,
 } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { memo, useEffect, useState } from "react";
 import { Brand } from "./brand.tsx";
 import { PageExportProvider } from "./page-export.tsx";
 import { PublishDraftProvider } from "./publish-draft.tsx";
@@ -66,11 +65,11 @@ import {
 import { initials } from "./names.ts";
 import { useCutTip } from "./cut-tip.ts";
 import {
-  currentWhen,
   RailTip,
   SidebarGroup,
   sidebarId,
   sidebarLinkProps,
+  useCurrentPage,
 } from "./sidebar-group.tsx";
 import {
   type SignedInUser,
@@ -200,11 +199,18 @@ function AboutItem({ item, rail }: { item: Item; rail: boolean }) {
 
 const mineBefore = "Administration";
 
-function Sidebar({ access, rail }: { access: ClassAccess; rail: boolean }) {
-  const matchRoute = useMatchRoute();
+// Not drawn again as the layout's own dialogs and menus change; its current page follows the page
+// the router has finished moving to.
+const Sidebar = memo(function Sidebar({
+  permissions,
+  dataClasses,
+  rail,
+}: ClassAccess & { rail: boolean }) {
+  const access = { permissions, dataClasses };
+  const isCurrentPage = useCurrentPage();
   const isCurrent = (item: Item) =>
     item.to !== undefined &&
-    matchRoute({ to: item.to, ...currentWhen(item.nested === true) }) !== false;
+    isCurrentPage({ to: item.to }, item.nested === true);
   return (
     <Stack gap={22}>
       {sections.map((section) => {
@@ -249,9 +255,11 @@ function Sidebar({ access, rail }: { access: ClassAccess; rail: boolean }) {
       })}
     </Stack>
   );
-}
+});
 
-export function Layout({
+// Drawn again only as its own state or its props change. They are the session's, which keep their
+// identity from one address to the next, so a value made afresh for it would draw it on every one.
+export const Layout = memo(function Layout({
   user,
   role,
   roles,
@@ -568,7 +576,11 @@ export function Layout({
                 </UnstyledButton>
               </Tooltip>
             </Group>
-            <Sidebar access={{ permissions, dataClasses }} rail={rail} />
+            <Sidebar
+              permissions={permissions}
+              dataClasses={dataClasses}
+              rail={rail}
+            />
           </Stack>
         </AppShell.Navbar>
         <AppShell.Main className={classes.main}>
@@ -601,4 +613,4 @@ export function Layout({
       </AppShell>
     </MineChangesProvider>
   );
-}
+});

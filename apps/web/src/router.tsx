@@ -786,6 +786,7 @@ export function createAppRouter(
     context: { queryClient },
     history,
     defaultErrorComponent: ServerProblem,
+    defaultStructuralSharing: true,
   });
 }
 
