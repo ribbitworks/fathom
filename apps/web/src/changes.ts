@@ -5,10 +5,12 @@
 // changes to Fictional Person", and what changed in it, such as "Name from Sites to Locations".
 
 import {
+  allOf,
   builtInFieldNames,
   type ChangedField,
   classNames,
   type ChangedRecord,
+  type ChangedRecordKind,
   linkedTablePolicies,
   type ChangeEntry,
   changeHistorySchema,
@@ -337,59 +339,62 @@ export function addedClass(visibility: ChangeValue | undefined): Phrase[] {
 
 const classedKinds = new Set(["list", "field"]);
 
-// The record, as a sentence names it, such as "the choice North in Sites".
-function thing({ kind, name, list }: ChangedRecord): string {
-  const called = name ?? "without a name";
-  switch (kind) {
-    case "person":
-      return name ?? "a person";
-    case "list":
-      return `the list ${called}`;
-    case "list-item":
-      return list === null
-        ? `the choice ${called}`
-        : `the choice ${called} in ${list}`;
-    case "field":
-      return `the column ${called}`;
-    case "choice-order":
-      return `the order of ${called}`;
-    case "saved-view":
-      return `the view ${called}`;
-    case "release-stream":
-      return `the schedule ${called}`;
-    case "cycle-pattern":
-      return list === null ? "a schedule's cycles" : `the cycles of ${list}`;
-    case "release":
-      return list === null
-        ? `the release ${called}`
-        : `the release ${called} in ${list}`;
-    case "feature":
-      return projectSubjects.feature(called);
-    case "planned-hire":
-      return name === null ? "a planned hire" : `the planned hire ${name}`;
-    case "feature-team":
-      return `the feature team ${called}`;
-    case "planning-settings":
-      return "the planning settings";
-    case "customer":
-      return projectSubjects.customer(called);
-    case "project":
-      return projectSubjects.project(called);
-    case "proposal":
-      return projectSubjects.proposal(called);
-    case "milestone":
-      return list === null
-        ? `the milestone ${called}`
-        : projectSubjects.milestone(called, list);
-    case "allocation":
-      return name === null ? "an allocation" : `the allocation of ${name}`;
-    case "message":
-      return list === null
-        ? `a message on ${called}`
-        : `a message on ${called}, in ${list}`;
-    default:
-      return "a record";
-  }
+// Each kind of record, as a sentence names it, such as "the choice North in Sites": its name and
+// the name of the record it belongs to, if any.
+type Naming = (called: string, record: ChangedRecord) => string;
+
+const namings: Record<ChangedRecordKind, Naming> = {
+  person: (_called, { name }) => name ?? "a person",
+  list: (called) => `the list ${called}`,
+  "list-item": (called, { list }) =>
+    list === null ? `the choice ${called}` : `the choice ${called} in ${list}`,
+  field: (called) => `the column ${called}`,
+  "choice-order": (called) => `the order of ${called}`,
+  "saved-view": (called) => `the view ${called}`,
+  "release-stream": (called) => `the schedule ${called}`,
+  "cycle-pattern": (_called, { list }) =>
+    list === null ? "a schedule's cycles" : `the cycles of ${list}`,
+  release: (called, { list }) =>
+    list === null
+      ? `the release ${called}`
+      : `the release ${called} in ${list}`,
+  feature: (called) => projectSubjects.feature(called),
+  "planned-hire": (_called, { name }) =>
+    name === null ? "a planned hire" : `the planned hire ${name}`,
+  "feature-team": (called) => `the feature team ${called}`,
+  "planning-settings": () => "the planning settings",
+  customer: (called) => projectSubjects.customer(called),
+  project: (called) => projectSubjects.project(called),
+  proposal: (called) => projectSubjects.proposal(called),
+  milestone: (called, { list }) =>
+    list === null
+      ? `the milestone ${called}`
+      : projectSubjects.milestone(called, list),
+  activity: (called, { list }) =>
+    list === null
+      ? `the activity ${called}`
+      : projectSubjects.activity(called, list),
+  allocation: (_called, { name }) =>
+    name === null ? "an allocation" : `the allocation of ${name}`,
+  message: (called, { list }) =>
+    list === null
+      ? `a message on ${called}`
+      : `a message on ${called}, in ${list}`,
+  "private-page": (called) => `the private page ${called}`,
+  "private-column": (called, { list }) =>
+    list === null ? `the column ${called}` : `the column ${called} on ${list}`,
+  "private-row": (_called, { list }) =>
+    list === null ? "a row" : `a row on ${list}`,
+};
+
+const namingOf = new Map<string, Naming>(Object.entries(namings));
+
+// The record, as a sentence names it, or generally for a kind this version doesn't know.
+function thing(record: ChangedRecord): string {
+  const naming = namingOf.get(record.kind);
+  return naming === undefined
+    ? "a record"
+    : naming(record.name ?? "without a name", record);
 }
 
 // The choice that moved between two orders of a list's choices, and the one it now follows, if it
@@ -426,17 +431,54 @@ export interface RecordWords {
 }
 
 // How several records of a kind are counted, such as "3 people".
-const plurals = new Map([
-  ["person", "people"],
-  ["list", "lists"],
-  ["list-item", "choices"],
-  ["field", "columns"],
-  ["saved-view", "views"],
-  ["release-stream", "schedules"],
-  ["cycle-pattern", "changes of cycles"],
-  ["feature", "features"],
-  ["release", "releases"],
+const plurals = new Map<string, string>(
+  Object.entries({
+    person: "people",
+    list: "lists",
+    "list-item": "choices",
+    field: "columns",
+    "choice-order": "orders of choices",
+    "saved-view": "views",
+    "release-stream": "schedules",
+    "cycle-pattern": "changes of cycles",
+    release: "releases",
+    feature: "features",
+    "planned-hire": "planned hires",
+    "feature-team": "feature teams",
+    "planning-settings": "changes of the planning settings",
+    customer: "customers",
+    project: "projects",
+    proposal: "proposals",
+    milestone: "milestones",
+    activity: "activities",
+    allocation: "allocations",
+    message: "messages",
+    "private-page": "private pages",
+    "private-column": "columns",
+    "private-row": "rows",
+  } satisfies Record<ChangedRecordKind, string>),
+);
+
+// The kinds of record that belong to another, by the kind they belong to, such as a choice to its
+// list.
+const partOf = new Map([
+  ["list-item", "list"],
+  ["private-column", "private-page"],
+  ["private-row", "private-page"],
 ]);
+
+// Several records of a kind, counted, such as "3 people".
+const counted = (kind: string, total: number) =>
+  `${count(total)} ${plurals.get(kind) ?? "records"}`;
+
+const addedOrDeleted = ({ action }: ChangedRecord) =>
+  action === "created" || action === "deleted";
+
+// The names of the records given, or none if none has a name.
+const namesOf = (records: readonly ChangedRecord[]) =>
+  records.every(({ name }) => name === null)
+    ? {}
+    : { names: records.map(({ name }) => name ?? "unnamed") };
 
 // What was done to a record added or removed, by what the change set did: "added" or "removed" for
 // saved changes, and, for drafts, "drafted adding", "approved removing", and so on.
@@ -460,27 +502,80 @@ function describeGroup(
   const lists = new Set(records.map(({ list }) => list));
   const [list] = lists;
   const where =
-    first.kind === "list-item" && lists.size === 1 && list !== null
+    partOf.has(first.kind) && lists.size === 1 && list !== null
       ? ` ${first.action === "created" ? "to" : "from"} ${list as string}`
       : "";
   return {
-    sentence: `${verb} ${count(records.length)} ${plurals.get(first.kind) ?? "records"}${where}`,
+    sentence: `${verb} ${counted(first.kind, records.length)}${where}`,
     details: [],
-    names: records.map(({ name }) => name ?? "unnamed"),
+    ...namesOf(records),
     searched: records.map(recordSearchText).join(" "),
+  };
+}
+
+// The record added or removed in the same change set that the one given belongs to, if any, as a
+// page added with its columns.
+const wholeOf = (
+  record: ChangedRecord,
+  records: readonly ChangedRecord[],
+): ChangedRecord | undefined =>
+  addedOrDeleted(record) && record.list !== null
+    ? records.find(
+        (whole) =>
+          whole.kind === partOf.get(record.kind) &&
+          whole.action === record.action &&
+          whole.draft === record.draft &&
+          whole.name === record.list,
+      )
+    : undefined;
+
+// A record added or removed with the records that belong to it, in one sentence, such as "added
+// the private page Reading list, with the column Name and 2 rows".
+function describeWhole(
+  whole: ChangedRecord,
+  parts: readonly ChangedRecord[],
+  kind: ChangeKind,
+): RecordWords {
+  const words = describeRecord(whole, kind);
+  const kinds = new Map<string, ChangedRecord[]>();
+  for (const part of parts) {
+    kinds.set(part.kind, [...(kinds.get(part.kind) ?? []), part]);
+  }
+  const several = [...kinds.values()].filter((ofKind) => ofKind.length > 1);
+  const each = [...kinds].map(([partKind, ofKind]) =>
+    ofKind.length === 1
+      ? thing({ ...(ofKind[0] as ChangedRecord), list: null })
+      : counted(partKind, ofKind.length),
+  );
+  return {
+    ...words,
+    sentence: `${words.sentence}, with ${allOf(each)}`,
+    ...namesOf(several.flat()),
+    searched: [words.searched, ...parts.map(recordSearchText)].join(" "),
   };
 }
 
 // A change set's records in words, with records of one kind added or deleted together put in one
 // sentence, where the first of them was.
 export function describeEntry(entry: ChangeEntry): RecordWords[] {
+  const parts = new Map<ChangedRecord, ChangedRecord[]>();
+  const folded = new Set<ChangedRecord>();
+  for (const record of entry.records) {
+    const whole = wholeOf(record, entry.records);
+    if (whole === undefined) continue;
+    parts.set(whole, [...(parts.get(whole) ?? []), record]);
+    folded.add(record);
+  }
   const groups = new Map<string, ChangedRecord[]>();
   const words: (RecordWords | string)[] = [];
   for (const record of entry.records) {
-    if (
-      (record.action !== "created" && record.action !== "deleted") ||
-      record.kind === "message"
-    ) {
+    if (folded.has(record)) continue;
+    const ofWhole = parts.get(record);
+    if (ofWhole !== undefined) {
+      words.push(describeWhole(record, ofWhole, entry.kind));
+      continue;
+    }
+    if (!addedOrDeleted(record) || record.kind === "message") {
       words.push(describeRecord(record, entry.kind));
       continue;
     }

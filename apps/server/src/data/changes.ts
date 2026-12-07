@@ -15,10 +15,12 @@ import {
   type PeopleDays,
   recordChanges as recordChangeSet,
 } from "@fathom/db";
-import type {
-  DraftKind,
-  RecordType as PlanRecordType,
-  Tier,
+import {
+  type ChangedRecordKind,
+  type DraftKind,
+  privateRecordKinds,
+  type PrivateRecordKind,
+  type Tier,
 } from "@fathom/shared";
 import { and, eq, inArray, type SQL } from "drizzle-orm";
 import type { Actor } from "../access.ts";
@@ -28,32 +30,12 @@ import { kindsWhere } from "./change-set-kinds.ts";
 export type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
 // The kinds of record whose changes are recorded. A person's column values are recorded on the
-// person, one field for each column, so the person's history holds all of their details. The plan's records, such as release streams,
-// are recorded field by field. A private page's columns are kinds of their own, apart from other
-// tables' columns, since only the page's maker may see them, and so are its rows, with their values.
-export type RecordType =
-  | "list"
-  | "list-item"
-  | "choice-order"
-  | "field"
-  | "person"
-  | "planned-hire"
-  | "feature-team"
-  | "saved-view"
-  | "message"
-  | PrivateRecordType
-  | PlanRecordType;
+// person, one field for each column, so the person's history holds all of their details. The plan's
+// records, such as release streams, are recorded field by field.
+export type RecordType = ChangedRecordKind;
 
-export const privateRecordTypes = [
-  "private-page",
-  "private-column",
-  "private-row",
-] as const;
-
-export type PrivateRecordType = (typeof privateRecordTypes)[number];
-
-export const isPrivateRecordType = (type: string): type is PrivateRecordType =>
-  privateRecordTypes.some((privateType) => privateType === type);
+export const isPrivateRecordType = (type: string): type is PrivateRecordKind =>
+  privateRecordKinds.some((privateType) => privateType === type);
 
 export interface Change {
   recordType: RecordType;
