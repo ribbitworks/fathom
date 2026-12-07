@@ -14,6 +14,7 @@ import { Paper, Text } from "@mantine/core";
 import Mention, { type MentionNodeAttrs } from "@tiptap/extension-mention";
 import { PluginKey } from "@tiptap/pm/state";
 import {
+  type JSONContent,
   NodeViewWrapper,
   type ReactNodeViewProps,
   ReactNodeViewRenderer,
@@ -258,6 +259,31 @@ export function mentionExtension(subject: Subject) {
     debounce: typingPause,
     items,
     render: listRenderer(listing),
+    // As the extension's own, but the mention and the space after it keep the marks being typed, such
+    // as bold, so the words after it keep them too.
+    command: ({ editor, range, props }) => {
+      const { state } = editor;
+      const marks = (
+        state.storedMarks ?? state.doc.resolve(range.to).marks()
+      ).map(
+        (mark) => mark.toJSON() as NonNullable<JSONContent["marks"]>[number],
+      );
+      if (state.selection.$to.nodeAfter?.text?.startsWith(" ") === true) {
+        range.to += 1;
+      }
+      editor
+        .chain()
+        .focus()
+        .insertContentAt(range, [
+          {
+            type: Mention.name,
+            attrs: { ...props, mentionSuggestionChar: char },
+            marks,
+          },
+          { type: "text", text: " ", marks },
+        ])
+        .run();
+    },
   });
   function Mentioned({ node }: ReactNodeViewProps) {
     return (
