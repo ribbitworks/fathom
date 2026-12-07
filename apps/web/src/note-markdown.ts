@@ -9,6 +9,7 @@ import {
   colourClosing,
   colourOpened,
   colourTag,
+  markdownWords,
   mentionAddress,
   mentionedAccount,
   type NoteColour,
@@ -35,18 +36,6 @@ const inOrder = (marks: readonly Mark[]): Mark[] =>
   [...marks].sort(
     (a, b) => markOrder.indexOf(a.type) - markOrder.indexOf(b.type),
   );
-
-// A link's words, without their formatting or colour tags.
-const wordsOf = (nodes: readonly Nodes[]): string =>
-  nodes
-    .map((node) =>
-      node.type === "text" || node.type === "inlineCode"
-        ? node.value
-        : "children" in node
-          ? wordsOf(node.children)
-          : "",
-    )
-    .join("");
 
 // The editor's inline content for a run of a Markdown paragraph's, with the marks around it and
 // the colours opened around it, of which the innermost shows, since text has one colour.
@@ -97,7 +86,8 @@ function inline(
         } else {
           content.push({
             type: "mention",
-            attrs: { id, label: wordsOf(node.children).replace(/^@/u, "") },
+            attrs: { id, label: markdownWords(node).replace(/^@/u, "") },
+            ...(shown.length > 0 ? { marks: shown } : {}),
           });
         }
         break;
@@ -253,19 +243,15 @@ function textRuns(text: string, marks: Mark[]): Run[] {
 // heading is one line.
 function runsOf(content: readonly JSONContent[] = [], heading = false): Run[] {
   const runs = content.flatMap((node): Run[] => {
-    // A mention is written as a link alone, since its words are never shown.
+    // A mention is written as a link to its account, within the marks around it.
     if (node.type === "mention") {
-      return [
+      return textRuns(`@${String(node.attrs?.label)}`, [
+        ...(node.marks ?? []),
         {
-          text: `@${String(node.attrs?.label)}`,
-          marks: [
-            {
-              type: "link",
-              attrs: { href: mentionAddress(String(node.attrs?.id)) },
-            },
-          ],
+          type: "link",
+          attrs: { href: mentionAddress(String(node.attrs?.id)) },
         },
-      ];
+      ]);
     }
     if (node.type !== "hardBreak") {
       return textRuns(node.text as string, node.marks ?? []);

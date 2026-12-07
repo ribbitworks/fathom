@@ -11,7 +11,7 @@ import {
 } from "@fathom/shared";
 import { useQuery } from "@tanstack/react-query";
 import { sendJsonFor } from "./api.ts";
-import { afterDrawing, createBatcher } from "./record-names.ts";
+import { afterDrawing, createBatcher } from "./batcher.ts";
 
 // The record a discussion is about.
 export interface Subject {
@@ -19,17 +19,27 @@ export interface Subject {
   id: string;
 }
 
-type NamedAccount = NamedAccounts["accounts"][number];
+// An account as a mention shows it, named null where the server doesn't name it.
+type MentionedAccount =
+  NamedAccounts["accounts"][number] | { id: string; name: null; reads: false };
 
-const batchers = new Map<string, (account: string) => Promise<NamedAccount>>();
+const batchers = new Map<
+  string,
+  (account: string) => Promise<MentionedAccount>
+>();
+
+// The discussions whose batchers are kept, the oldest let go first, as one page shows few at once.
+const batchersKept = 20;
 
 const subjectKey = ({ kind, id }: Subject) => `${kind}:${id}`;
 
 // Each discussion's mentions are named apart, since whether an account reads it is its own.
-function nameIn(subject: Subject): (account: string) => Promise<NamedAccount> {
+function nameIn(
+  subject: Subject,
+): (account: string) => Promise<MentionedAccount> {
   const found = batchers.get(subjectKey(subject));
   if (found !== undefined) return found;
-  const made = createBatcher(
+  const made = createBatcher<MentionedAccount>(
     async (accounts) =>
       (
         await sendJsonFor(
@@ -42,8 +52,12 @@ function nameIn(subject: Subject): (account: string) => Promise<NamedAccount> {
     afterDrawing,
     (named) => named.id,
     mentionLimits.named,
+    (id) => ({ id, name: null, reads: false }),
   );
   batchers.set(subjectKey(subject), made);
+  if (batchers.size > batchersKept) {
+    batchers.delete(batchers.keys().next().value as string);
+  }
   return made;
 }
 

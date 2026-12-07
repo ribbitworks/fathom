@@ -55,6 +55,7 @@ describe("reading JSON from the API", () => {
     });
     expect(fetch).toHaveBeenCalledWith("/api/fictional", {
       headers: { accept: "application/json" },
+      signal: null,
     });
   });
 

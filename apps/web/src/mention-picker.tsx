@@ -2,8 +2,8 @@
 
 // Mentioning an account in a message: typing @ lists the accounts that read the discussion, by name
 // with their role under it, narrowed as more is typed, and the one picked goes into the message as a
-// mention. Nothing is highlighted until something is typed, as in every picker, so Enter after a
-// lone @ starts a new line.
+// mention, shown by the account's current name. Nothing is highlighted until something is typed, as
+// in every picker, so Enter after a lone @ starts a new line.
 
 import {
   type Mentionable,
@@ -11,99 +11,79 @@ import {
   mentionLimits,
 } from "@fathom/shared";
 import { Paper, Text } from "@mantine/core";
-import Mention from "@tiptap/extension-mention";
-import { ReactRenderer } from "@tiptap/react";
+import Mention, { type MentionNodeAttrs } from "@tiptap/extension-mention";
+import { PluginKey } from "@tiptap/pm/state";
+import {
+  NodeViewWrapper,
+  type ReactNodeViewProps,
+  ReactNodeViewRenderer,
+  ReactRenderer,
+} from "@tiptap/react";
 import type {
   SuggestionKeyDownProps,
+  SuggestionOptions,
   SuggestionProps,
 } from "@tiptap/suggestion";
-import { type Ref, useImperativeHandle, useState } from "react";
 import { getJson } from "./api.ts";
 import { OptionWords } from "./choice-picker.tsx";
 import comboboxClasses from "./combobox.module.css";
-import nameClasses from "./mention-name.module.css";
-import classes from "./mention-picker.module.css";
+import { MentionName } from "./mention-name.tsx";
 import type { Subject } from "./mention-names.ts";
+import classes from "./mention-picker.module.css";
 
 type Account = Mentionable["accounts"][number];
 
-type Picked = { id: string; label: string };
+type Picked = MentionNodeAttrs;
 
-type ListProps = SuggestionProps<Account, Picked>;
-
-interface ListKeys {
-  onKeyDown: (event: KeyboardEvent) => boolean;
+// What the list draws: the accounts last listed, kept while the next are found, so the list doesn't
+// empty on every letter typed.
+interface Shown {
+  id: string;
+  accounts: Account[];
+  highlighted: number | undefined;
+  loading: boolean;
+  failed: boolean;
+  onPoint: (index: number) => void;
+  onPick: (account: Account) => void;
 }
 
-const steps: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
+const optionId = (list: string, index: number) => `${list}-${String(index)}`;
 
 function MentionList({
-  items,
-  query,
+  id,
+  accounts,
+  highlighted,
   loading,
-  command,
-  ref,
-}: ListProps & { ref?: Ref<ListKeys> }) {
-  const first = query === "" ? undefined : 0;
-  // The option the keyboard or pointer is on, kept with the list it belongs to, so a new list starts
-  // from its own first match.
-  const [chosen, setChosen] = useState<{
-    on: number | undefined;
-    of: Account[];
-  }>({ on: first, of: items });
-  const highlighted = chosen.of === items ? chosen.on : first;
-  const highlight = (on: number) => {
-    setChosen({ on, of: items });
-  };
-  const pick = (account: Account) => {
-    command({ id: account.id, label: account.name });
-  };
-  useImperativeHandle(ref, () => ({
-    onKeyDown: (event) => {
-      const step = steps[event.key];
-      if (step !== undefined && items.length > 0) {
-        const from = highlighted ?? (step > 0 ? -1 : items.length);
-        highlight((from + step + items.length) % items.length);
-        return true;
-      }
-      const account =
-        highlighted === undefined ? undefined : items.at(highlighted);
-      if (
-        (event.key === "Enter" || event.key === "Tab") &&
-        account !== undefined
-      ) {
-        pick(account);
-        return true;
-      }
-      return false;
-    },
-  }));
+  failed,
+  onPoint,
+  onPick,
+}: Shown) {
+  if (accounts.length === 0 && loading) return null;
   return (
     <Paper shadow="md" withBorder p={4} className={classes.list}>
-      {items.length === 0 ? (
-        !loading && (
-          <Text size="sm" c="dimmed" px="sm" py={6}>
-            No matches
-          </Text>
-        )
+      {failed || accounts.length === 0 ? (
+        <Text size="sm" c="dimmed" px="sm" py={6}>
+          {failed ? "Accounts couldn't be listed." : "No matches"}
+        </Text>
       ) : (
-        <div role="listbox" aria-label="Accounts">
-          {items.map((account, index) => (
+        <div id={id} role="listbox" aria-label="Accounts">
+          {accounts.map((account, index) => (
             <div
               key={account.id}
+              id={optionId(id, index)}
               role="option"
               aria-selected={index === highlighted}
               data-combobox-selected={index === highlighted || undefined}
               className={[comboboxClasses.option, classes.option].join(" ")}
               onPointerEnter={() => {
-                highlight(index);
+                onPoint(index);
               }}
               // Keeps the cursor in the message as the account is picked.
               onMouseDown={(event) => {
                 event.preventDefault();
               }}
               onClick={() => {
-                pick(account);
+                onPick(account);
               }}
             >
               <OptionWords
@@ -117,46 +97,171 @@ function MentionList({
   );
 }
 
-const accountsFor = async (subject: Subject, typed: string) =>
+const steps: Partial<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 };
+
+let listsMade = 0;
+
+// The list as the editor's suggestion draws it. Its keys are answered here, not by the list, so a
+// key pressed before the list is drawn is still answered, and Enter or Tab pressed while the
+// accounts for what was typed are still coming picks the first of them once they come.
+function listRenderer(listing: { failed: boolean }) {
+  return () => {
+    listsMade += 1;
+    const id = `mention-list-${String(listsMade)}`;
+    let latest: SuggestionProps<Account, Picked>;
+    let accounts: Account[] = [];
+    let highlighted: number | undefined;
+    let pickWhenListed = false;
+    let list: ReactRenderer<unknown, Shown>;
+    let unmount: () => void;
+    const pick = (account: Account) => {
+      latest.command({ id: account.id, label: account.name });
+    };
+    const shown = (): Shown => ({
+      id,
+      accounts,
+      highlighted,
+      loading: latest.loading,
+      failed: listing.failed && !latest.loading,
+      onPoint: (index) => {
+        highlighted = index;
+        draw();
+      },
+      onPick: pick,
+    });
+    // The message's editor names the list and the account highlighted, for screen readers.
+    const draw = () => {
+      list.updateProps(shown());
+      const editing = latest.editor.view.dom;
+      editing.setAttribute("aria-controls", id);
+      if (highlighted === undefined) {
+        editing.removeAttribute("aria-activedescendant");
+      } else {
+        editing.setAttribute(
+          "aria-activedescendant",
+          optionId(id, highlighted),
+        );
+      }
+    };
+    const take = (props: SuggestionProps<Account, Picked>) => {
+      latest = props;
+      if (props.loading || props.items === accounts) return;
+      accounts = props.items;
+      highlighted = props.query === "" ? undefined : 0;
+      const first = accounts[0];
+      if (pickWhenListed && first !== undefined) {
+        // Picked once the editor has finished drawing what was typed.
+        queueMicrotask(() => {
+          pick(first);
+        });
+      }
+      pickWhenListed = false;
+    };
+    return {
+      onStart: (props: SuggestionProps<Account, Picked>) => {
+        take(props);
+        list = new ReactRenderer(MentionList, {
+          props: shown(),
+          editor: props.editor,
+        });
+        unmount = props.mount(list.element);
+        draw();
+      },
+      onUpdate: (props: SuggestionProps<Account, Picked>) => {
+        take(props);
+        draw();
+      },
+      onKeyDown: ({ event }: SuggestionKeyDownProps) => {
+        const step = steps[event.key];
+        if (step !== undefined) {
+          if (accounts.length === 0) return false;
+          const from = highlighted ?? (step > 0 ? -1 : accounts.length);
+          highlighted = (from + step + accounts.length) % accounts.length;
+          draw();
+          return true;
+        }
+        if (event.key !== "Enter" && event.key !== "Tab") return false;
+        if (latest.loading && latest.query !== "") {
+          pickWhenListed = true;
+          return true;
+        }
+        const account =
+          highlighted === undefined ? undefined : accounts.at(highlighted);
+        if (account === undefined) return false;
+        pick(account);
+        return true;
+      },
+      onExit: () => {
+        unmount();
+        list.destroy();
+        latest.editor.view.dom.removeAttribute("aria-controls");
+        latest.editor.view.dom.removeAttribute("aria-activedescendant");
+      },
+    };
+  };
+}
+
+const accountsFor = async (
+  subject: Subject,
+  typed: string,
+  signal: AbortSignal,
+) =>
   (
     await getJson(
       `/api/discussions/${subject.kind}/${encodeURIComponent(subject.id)}/mentionable?q=${encodeURIComponent(typed.slice(0, mentionLimits.typed))}`,
       mentionableSchema,
+      signal,
     )
   ).accounts;
 
-// The editor's mentions of accounts in the discussion about the subject.
-export const mentionExtension = (subject: Subject) =>
-  Mention.configure({
-    HTMLAttributes: { class: nameClasses.mention },
-    suggestion: {
-      char: "@",
-      // A list that can't load is no list, and the @ stays as typed.
-      items: async ({ query }) =>
-        accountsFor(subject, query).catch(() => [] as Account[]),
-      render: () => {
-        // Made as the list opens, before any key or update reaches it.
-        let list: ReactRenderer<ListKeys, ListProps>;
-        let unmount: () => void;
-        return {
-          onStart: (props: ListProps) => {
-            list = new ReactRenderer(MentionList, {
-              props,
-              editor: props.editor,
-            });
-            unmount = props.mount(list.element);
-          },
-          onUpdate: (props: ListProps) => {
-            list.updateProps(props);
-          },
-          // The editor draws the list as it is made, so its keys are there from the first.
-          onKeyDown: ({ event }: SuggestionKeyDownProps) =>
-            (list.ref as ListKeys).onKeyDown(event),
-          onExit: () => {
-            unmount();
-            list.destroy();
-          },
-        };
-      },
-    },
+// Letters, digits and the marks of an email address, after which an @ is part of an address, not a
+// mention. Words in scripts written without spaces may come straight before one.
+const addressBefore = /[\w.%+-]$/u;
+
+// Waits this long after the last letter typed before asking for the accounts, in milliseconds.
+const typingPause = 100;
+
+// The editor's mentions of accounts in the discussion about the subject, each shown by the account's
+// current name, never the words it was written with. A full-width ＠, which some input methods type,
+// mentions too.
+export function mentionExtension(subject: Subject) {
+  const listing = { failed: false };
+  const items = async ({
+    query,
+    signal,
+  }: {
+    query: string;
+    signal: AbortSignal;
+  }) => {
+    try {
+      const accounts = await accountsFor(subject, query, signal);
+      listing.failed = false;
+      return accounts;
+    } catch {
+      listing.failed = true;
+      return [];
+    }
+  };
+  const suggestion = (
+    char: string,
+  ): Omit<SuggestionOptions<Account, Picked>, "editor"> => ({
+    char,
+    pluginKey: new PluginKey(`mention ${char}`),
+    allowedPrefixes: null,
+    allow: ({ state, range }) =>
+      !addressBefore.test(state.doc.textBetween(range.from - 1, range.from)),
+    debounce: typingPause,
+    items,
+    render: listRenderer(listing),
   });
+  function Mentioned({ node }: ReactNodeViewProps) {
+    return (
+      <NodeViewWrapper as="span">
+        <MentionName subject={subject} account={String(node.attrs.id)} />
+      </NodeViewWrapper>
+    );
+  }
+  return Mention.extend({
+    addNodeView: () => ReactNodeViewRenderer(Mentioned, { as: "span" }),
+  }).configure({ suggestions: [suggestion("@"), suggestion("＠")] });
+}

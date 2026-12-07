@@ -79,9 +79,12 @@ export function shouldRetry(failureCount: number, error: unknown): boolean {
 export async function getJson<Schema extends z.ZodType>(
   path: string,
   schema: Schema,
+  // Ends the request once its answer is no longer wanted.
+  signal?: AbortSignal,
 ): Promise<z.infer<Schema>> {
   const response = await fetch(path, {
     headers: { accept: "application/json" },
+    signal: signal ?? null,
   });
   if (!response.ok) throw await failure(response);
   return schema.parse(await response.json());

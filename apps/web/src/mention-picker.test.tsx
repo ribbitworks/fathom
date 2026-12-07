@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for mentioning with @ in a message: the accounts offered, highlighting as every picker does,
-// picking from the keyboard or the pointer, and the mention a message keeps; and no @ list in a note.
+// picking from the keyboard or the pointer, even before the accounts come, the mention a message
+// keeps, shown by the account's current name; and no @ list in a note.
 
 import { mentionMarkdown } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
@@ -35,52 +37,70 @@ const readers = [
   { id: "member", name: "Fictional Team Member", role: "Viewer" },
 ];
 
-// The server, offering the readers whose names hold a word starting with what is typed.
-function serverReaders(failing = false) {
-  const fetch = vi.fn((url: string) => {
-    if (failing) return Promise.resolve(new Response(null, { status: 500 }));
+// The server: offering the readers with a word in their names starting with what is typed, once the
+// test lets it answer, and naming the accounts mentioned.
+function server({ failing = false } = {}) {
+  const held: (() => void)[] = [];
+  let holding = false;
+  const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+    if (url === "/api/accounts/named") {
+      const { accounts } = JSON.parse(init?.body as string) as {
+        accounts: string[];
+      };
+      return Response.json({
+        accounts: readers
+          .filter(({ id }) => accounts.includes(id))
+          .map(({ id, name }) => ({ id, name, reads: true })),
+      });
+    }
+    if (holding) {
+      await new Promise<void>((resolve) => {
+        held.push(resolve);
+      });
+    }
+    if (failing) return new Response(null, { status: 500 });
     const typed = (
       new URL(url, "https://fathom.test").searchParams.get("q") ?? ""
     ).toLowerCase();
-    return Promise.resolve(
-      Response.json({
-        accounts: readers.filter(({ name }) =>
-          name
-            .toLowerCase()
-            .split(" ")
-            .some((word) => word.startsWith(typed)),
-        ),
-      }),
-    );
+    return Response.json({
+      accounts: readers.filter(({ name }) =>
+        name
+          .toLowerCase()
+          .split(" ")
+          .some((word) => word.startsWith(typed)),
+      ),
+    });
   });
   vi.stubGlobal("fetch", fetch);
-  return fetch;
+  return {
+    fetch,
+    hold: () => {
+      holding = true;
+    },
+    answer: () => {
+      holding = false;
+      held.splice(0).forEach((resolve) => {
+        resolve();
+      });
+    },
+  };
 }
 
-// A picked account is followed by a space, which a message's Markdown writes this way at its end.
-const space = "&#x20;";
-
-function Writer({
-  setup,
-  mentions,
-}: {
-  setup: WritingSetup;
-  mentions: boolean;
-}) {
-  const { writer } = useNoteWriter({
-    id: "writer",
-    note: "",
-    setup,
-    mentionsOf: mentions ? subject : undefined,
-  });
-  return writer;
+function Writer({ setup, note }: { setup: WritingSetup; note: string }) {
+  return useNoteWriter({ id: "writer", note, setup }).writer;
 }
 
-function writing(setup = messageWriting, mentions = true) {
+function writing(note = "", setup = messageWriting(subject)) {
   render(
-    <MantineProvider theme={testTheme}>
-      <Writer setup={setup} mentions={mentions} />
-    </MantineProvider>,
+    <QueryClientProvider
+      client={
+        new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      }
+    >
+      <MantineProvider theme={testTheme}>
+        <Writer setup={setup} note={note} />
+      </MantineProvider>
+    </QueryClientProvider>,
   );
   const content = screen.getByRole("textbox", { name: setup.name });
   act(() => {
@@ -102,39 +122,85 @@ const highlighted = () =>
     .filter((option) => option.getAttribute("aria-selected") === "true")
     .map((option) => option.textContent);
 
+// A picked account is followed by a space, which a message's Markdown writes this way at its end.
+const space = "&#x20;";
+
 describe("mentioning in a message", () => {
   it("lists the discussion's readers by name and role, with none highlighted until something is typed", async () => {
-    const fetch = serverReaders();
-    writing();
+    const { fetch } = server();
+    const content = writing();
     await userEvent.keyboard("@");
     const list = await screen.findByRole("listbox", { name: "Accounts" });
     expect(list.textContent).toBe(
       "Fictional Feature LeadPlannerFictional Team MemberViewer",
     );
     expect(highlighted()).toEqual([]);
+    expect(content.getAttribute("aria-controls")).toBe(list.id);
+    expect(content.getAttribute("aria-activedescendant")).toBeNull();
     expect(fetch.mock.calls[0]?.[0]).toBe(
       `/api/discussions/feature/${subject.id}/mentionable?q=`,
     );
     await userEvent.keyboard("{Enter}");
+    expect(content.getAttribute("aria-controls")).toBeNull();
     expect(await written()).toBe("@");
   });
 
-  it("highlights the first match once something is typed, and Enter mentions it", async () => {
-    serverReaders();
-    writing();
+  it("highlights the first match once something is typed, and Enter mentions it, shown by its name", async () => {
+    server();
+    const content = writing();
     await userEvent.keyboard("Ask @mem");
     await waitFor(() => {
       expect(highlighted()).toEqual(["Fictional Team MemberViewer"]);
     });
+    expect(content.getAttribute("aria-activedescendant")).toBe(
+      screen.getByRole("option", { selected: true }).id,
+    );
     await userEvent.keyboard("{Enter}to look");
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(await screen.findByText("@Fictional Team Member")).toBeDefined();
     expect(await written()).toBe(
       `Ask ${mentionMarkdown("member", "Fictional Team Member")} to look`,
     );
-    expect(screen.queryByRole("listbox")).toBeNull();
+  });
+
+  it("mentions the first match on Enter pressed before the accounts come", async () => {
+    const { hold, answer } = server();
+    writing();
+    await userEvent.keyboard("@");
+    await screen.findByRole("listbox");
+    hold();
+    await userEvent.keyboard("lea");
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+    await userEvent.keyboard("{Enter}");
+    answer();
+    await waitFor(() => {
+      expect(screen.queryByRole("listbox")).toBeNull();
+    });
+    expect(await written()).toBe(
+      `${mentionMarkdown("lead", "Fictional Feature Lead")}${space}`,
+    );
+  });
+
+  it("starts a new list from its own first match, wherever the last was highlighted", async () => {
+    server();
+    writing();
+    await userEvent.keyboard("@f");
+    await waitFor(() => {
+      expect(highlighted()).toEqual(["Fictional Feature LeadPlanner"]);
+    });
+    await userEvent.keyboard("{ArrowDown}");
+    expect(highlighted()).toEqual(["Fictional Team MemberViewer"]);
+    await userEvent.keyboard("e");
+    await waitFor(() => {
+      expect(screen.getAllByRole("option")).toHaveLength(1);
+    });
+    expect(highlighted()).toEqual(["Fictional Feature LeadPlanner"]);
   });
 
   it("moves with the arrow keys from the first or the last, round from the last to the first, and Tab mentions the one highlighted", async () => {
-    serverReaders();
+    server();
     writing();
     await userEvent.keyboard("@");
     await screen.findByRole("listbox");
@@ -154,18 +220,42 @@ describe("mentioning in a message", () => {
     );
   });
 
-  it("mentions the account clicked", async () => {
-    serverReaders();
+  it("moves up from the last, and mentions the account pointed at and clicked", async () => {
+    server();
     writing();
     await userEvent.keyboard("@");
-    await userEvent.click(await screen.findByText("Fictional Team Member"));
+    await screen.findByRole("listbox");
+    await userEvent.keyboard("{ArrowUp}");
+    expect(highlighted()).toEqual(["Fictional Team MemberViewer"]);
+    const option = screen.getByText("Fictional Feature Lead");
+    await userEvent.hover(option);
+    expect(highlighted()).toEqual(["Fictional Feature LeadPlanner"]);
+    await userEvent.click(option);
     expect(await written()).toBe(
-      `${mentionMarkdown("member", "Fictional Team Member")}${space}`,
+      `${mentionMarkdown("lead", "Fictional Feature Lead")}${space}`,
     );
   });
 
+  it("lists with a full-width ＠, and after words written without spaces", async () => {
+    server();
+    writing();
+    await userEvent.keyboard("確認＠");
+    expect(await screen.findByRole("listbox")).toBeDefined();
+  });
+
+  it("lists no one for the @ of an email address", async () => {
+    const { fetch } = server();
+    writing();
+    await userEvent.keyboard("mail@");
+    await new Promise((resolve) => {
+      setTimeout(resolve, 200);
+    });
+    expect(screen.queryByRole("listbox")).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
   it("says when no one matches, and Esc closes the list, keeping what is typed", async () => {
-    serverReaders();
+    server();
     writing();
     await userEvent.keyboard("@zz");
     expect(await screen.findByText("No matches")).toBeDefined();
@@ -176,18 +266,32 @@ describe("mentioning in a message", () => {
     expect(await written()).toBe("@zz");
   });
 
-  it("offers no one when the readers can't be listed", async () => {
-    serverReaders(true);
+  it("says when the readers can't be listed", async () => {
+    server({ failing: true });
     writing();
     await userEvent.keyboard("@");
-    expect(await screen.findByText("No matches")).toBeDefined();
+    expect(
+      await screen.findByText("Accounts couldn't be listed."),
+    ).toBeDefined();
+  });
+
+  it("keeps a message's mentions through the editor and the Markdown, shown by current name", async () => {
+    server();
+    const message = `Ask ${mentionMarkdown("lead", "Fictional Old Name")}`;
+    writing(message);
+    expect(await screen.findByText("@Fictional Feature Lead")).toBeDefined();
+    expect(screen.queryByText(/Old Name/u)).toBeNull();
+    expect(await written()).toBe(message);
+    await userEvent.click(screen.getByText("Editor"));
+    expect(await screen.findByText("@Fictional Feature Lead")).toBeDefined();
+    expect(await written()).toBe(message);
   });
 });
 
 describe("a note", () => {
   it("lists no one on @", async () => {
-    const fetch = serverReaders();
-    writing(noteWriting, false);
+    const { fetch } = server();
+    writing("", noteWriting);
     await userEvent.keyboard("@");
     expect(screen.queryByRole("listbox")).toBeNull();
     expect(fetch).not.toHaveBeenCalled();

@@ -22,7 +22,13 @@ import {
 } from "@mantine/core";
 import { RichTextEditor } from "@mantine/tiptap";
 import { type Editor, useEditor, useEditorState } from "@tiptap/react";
-import { type KeyboardEvent, type ReactNode, useEffect, useState } from "react";
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+} from "react";
 import { Icon } from "./icons.tsx";
 import { useLinkForm } from "./link-field.tsx";
 import { Swatch } from "./colour-swatch.tsx";
@@ -199,13 +205,17 @@ function LinkControl({ id, editor }: { id: string; editor: Editor }) {
   );
 }
 
-export interface WritingSetup {
-  name: "Note" | "Message";
+// A note, or a message, which is written in a discussion, offers its readers to mention with @ and
+// keeps its mentions.
+export type WritingSetup = {
   headingsAndColour: boolean;
   reads: boolean;
   // Whether it fills the room it's given and scrolls in it, rather than growing with what's written.
   fills: boolean;
-}
+} & (
+  | { name: "Note"; discussion?: undefined }
+  | { name: "Message"; discussion: Subject }
+);
 
 export const noteWriting: WritingSetup = {
   name: "Note",
@@ -214,12 +224,13 @@ export const noteWriting: WritingSetup = {
   fills: false,
 };
 
-export const messageWriting: WritingSetup = {
+export const messageWriting = (discussion: Subject): WritingSetup => ({
   name: "Message",
+  discussion,
   headingsAndColour: false,
   reads: false,
   fills: true,
-};
+});
 
 // How many lines a note's Markdown shows at first, as many as its editor.
 const noteRows = 10;
@@ -250,13 +261,11 @@ export interface WritingKeys {
 }
 
 // Writes a note or a message, given as Markdown, in the views its setup offers, and gives back what
-// is written, cleaned to what notes allow, with the views to show. A message in a discussion offers
-// its readers to mention with @, and keeps its mentions.
+// is written, cleaned to what notes allow, with the views to show.
 export function useNoteWriter({
   id,
   note,
   setup,
-  mentionsOf,
   onSubmit,
   onEmptyEscape,
   refused = false,
@@ -265,17 +274,20 @@ export function useNoteWriter({
   id: string;
   note: string;
   setup: WritingSetup;
-  mentionsOf?: Subject | undefined;
   // Whether what is written was refused, outlining it in red.
   refused?: boolean;
 } & WritingKeys) {
-  const noun = mentionsOf === undefined ? "note" : "message";
-  const clean = (markdown: string) => cleanNote(markdown, noun);
+  const { discussion } = setup;
+  const noun = discussion === undefined ? "note" : "message";
+  const clean = useCallback(
+    (markdown: string) => cleanNote(markdown, noun),
+    [noun],
+  );
   // A writer's discussion stays the same while it is open.
   const [extensions] = useState(() =>
-    mentionsOf === undefined
+    discussion === undefined
       ? noteExtensions
-      : [...noteExtensions, mentionExtension(mentionsOf)],
+      : [...noteExtensions, mentionExtension(discussion)],
   );
   // A note opens as it reads, with its links to follow, and an empty one ready to write.
   const [view, setView] = useState<View>(
@@ -312,13 +324,13 @@ export function useNoteWriter({
   };
   useEffect(() => {
     const update = () => {
-      setEdited(cleanNote(docToNote(editor.getJSON()), noun) !== original);
+      setEdited(clean(docToNote(editor.getJSON())) !== original);
     };
     editor.on("update", update);
     return () => {
       editor.off("update", update);
     };
-  }, [editor, original, noun]);
+  }, [editor, original, clean]);
   const changed = view === "editor" ? edited : clean(markdown) !== original;
   const clear = () => {
     editor.commands.clearContent();
@@ -367,7 +379,7 @@ export function useNoteWriter({
           ) : (
             <NoteView
               note={markdown}
-              mentionsOf={mentionsOf}
+              mentionsOf={discussion}
               onToggle={(at) => {
                 setMarkdown(toggleCheckbox(markdown, at));
               }}
