@@ -12,7 +12,7 @@ import {
   type RecordType,
   recordTypeSchema,
 } from "@fathom/shared";
-import { eq } from "drizzle-orm";
+import { inArray } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import type { Actor } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
@@ -146,15 +146,19 @@ async function namingRecord(
   ids: readonly string[],
   editor?: Viewer,
 ): Promise<{ kind: RecordKind; state: RecordsState; id: string } | undefined> {
-  const naming = recordKinds.filter((kind) =>
-    Object.values(kind.refers ?? {}).includes(named),
-  );
-  const state = await readRecordsState(reader, editor, naming);
-  const wanted = new Set(ids);
-  for (const kind of naming) {
+  const naming = recordKinds.flatMap((kind) => {
     const fields = Object.entries(kind.refers ?? {})
       .filter(([, refersTo]) => refersTo === named)
       .map(([name]) => name);
+    return fields.length === 0 ? [] : [{ kind, fields }];
+  });
+  const state = await readRecordsState(
+    reader,
+    editor,
+    naming.map(({ kind }) => kind),
+  );
+  const wanted = new Set(ids);
+  for (const { kind, fields } of naming) {
     const found = everyVersion(state, kind.type).find(([, version]) =>
       fields.some((name) =>
         linkedIds(version, name).some((id) => wanted.has(id)),
@@ -209,22 +213,36 @@ async function addedValues(
   reader: Reader,
   kind: RecordKind,
   rows: readonly Recorded[],
+  columns: ReadonlyMap<string, readonly string[]>,
 ): Promise<Map<string, Recorded>> {
   if (kind.addedColumns === undefined) return new Map();
   const { owner, table } = kind.addedColumns;
-  const columns = await reader
-    .select({ id: fields.id })
-    .from(fields)
-    .where(eq(fields.tableName, table));
   const values = await readValues(
     reader,
     rows.map(({ id }) => String(id)),
-    columns.map(({ id }) => id),
+    columns.get(table) ?? [],
     owner,
   );
   return new Map(
     [...values].map(([id, held]) => [id, recordedValues(held) as Recorded]),
   );
+}
+
+// The added columns of the kinds given, by the table they are added to.
+async function addedColumnsOf(
+  reader: Reader,
+  kinds: readonly RecordKind[],
+): Promise<Map<string, string[]>> {
+  const tables = kinds.flatMap(({ addedColumns }) => addedColumns?.table ?? []);
+  const columns = new Map<string, string[]>();
+  if (tables.length === 0) return columns;
+  for (const { id, tableName } of await reader
+    .select({ id: fields.id, tableName: fields.tableName })
+    .from(fields)
+    .where(inArray(fields.tableName, tables))) {
+    columns.set(tableName, [...(columns.get(tableName) ?? []), id]);
+  }
+  return columns;
 }
 
 // Every record of the kinds given, or of every kind, live and in drafts, as the viewer sees them,
@@ -241,13 +259,14 @@ export async function readRecordsState(
   );
   const types = kinds.map(({ type }) => type);
   const draftsOf = await readKindsDrafts(reader, types, viewer);
+  const columns = await addedColumnsOf(reader, kinds);
   for (const kind of kinds) {
     const keyKind = draftKeyKinds[kind.type];
     const rows = (await reader
       .select()
       .from(kind.table)
       .orderBy(idOf(kind.table))) as unknown as Recorded[];
-    const added = await addedValues(reader, kind, rows);
+    const added = await addedValues(reader, kind, rows, columns);
     entries.push([
       kind.type,
       {

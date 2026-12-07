@@ -188,7 +188,7 @@ function requireRecordDrafts(state: RecordsState, asked: readonly RecordRef[]) {
 // at the same time, and the values still to write: those in a column or choice only drafted to be
 // added, written once it is approved with the records. The live records must still keep every rule
 // once they are applied. The records as they stood come from the approval's one read of them, taken
-// before it wrote any.
+// before it wrote any record.
 export async function approveRecordDrafts(
   transaction: Transaction,
   approver: Actor,
@@ -259,12 +259,23 @@ export async function approveRecordDrafts(
     }
   }
   const drafted = await insertLiveValues(transaction, columnValues);
+  // Only the kinds approved were written since the records were read, so only they are read again.
+  const written = recordKinds.filter((kind) =>
+    approved.some(({ type }) => type === kind.type),
+  );
+  const rewritten = await readRecordsState(transaction, undefined, written);
+  const after = liveOnly({
+    ...state,
+    ...Object.fromEntries(
+      written.map(({ type }) => [type, stateOf(rewritten, type)]),
+    ),
+  });
   // Judged before anything is deleted, so a record still linked to is refused by name rather than
   // by the database.
   const problem = ruleProblem(
     removed.reduce(
       (left, { kind, id }) => withVersion(left, kind.type, id, undefined),
-      liveOnly(await readRecordsState(transaction)),
+      after,
     ),
     touched,
     approver,
