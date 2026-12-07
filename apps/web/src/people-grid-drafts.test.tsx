@@ -56,6 +56,22 @@ describe("the live people", () => {
       person("p4", { endDate: null, values: { f3: ["c5"], f1: ["c1"] } }),
     ]);
   });
+
+  it("puts back the next change a draft moves, or none", () => {
+    const moved = (live: string | null) =>
+      person("p1", {
+        nextChange: "2027-01-01",
+        draft: {
+          ...draft,
+          action: "changed",
+          changed: ["nextChange"],
+          live: { nextChange: live, values: {}, links: {} },
+        },
+      });
+
+    expect(livePeople([moved("2027-03-01")])[0]?.nextChange).toBe("2027-03-01");
+    expect(livePeople([moved(null)])[0]?.nextChange).toBeNull();
+  });
 });
 
 describe("the live links", () => {

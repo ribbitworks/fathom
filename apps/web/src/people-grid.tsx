@@ -73,6 +73,8 @@ import {
 } from "./people-reporting.tsx";
 import { leavingWarnings } from "./people-leaving.ts";
 import { withComingValue } from "./coming-values.tsx";
+import { nextChangeColumn } from "./next-change-column.tsx";
+import type { DayLink } from "./record-timeline.tsx";
 import { liveAmong, useShownPeople } from "./people-departed.ts";
 import {
   recordProblem,
@@ -122,6 +124,8 @@ export interface PeopleColumnOptions {
   canAddHires?: boolean;
   linkedFeatures?: readonly Choice[];
   effortConversions?: EffortConversions | undefined;
+  // Given for a role sent people's Next change, with the link that shows People on a day.
+  nextChange?: { dayLink: DayLink | undefined } | undefined;
 }
 
 // The People table's columns, in the order given by their keys: each row's name, optional for a
@@ -142,6 +146,7 @@ export function columnsFor(
     canAddHires = false,
     linkedFeatures = [],
     effortConversions,
+    nextChange,
   }: PeopleColumnOptions = {},
 ): Column[] {
   const builtIn = (
@@ -256,6 +261,9 @@ export function columnsFor(
             }),
           ]
         : []),
+      ...(nextChange === undefined
+        ? []
+        : [onPeopleOnly(nextChangeColumn(nextChange.dayLink))]),
       reportsTo,
       ...(showDates
         ? [
@@ -409,6 +417,7 @@ function peopleTable(
   asOn: string,
   linkedFeatures: readonly Choice[],
   effortConversions: EffortConversions | undefined,
+  nextChange: PeopleColumnOptions["nextChange"],
 ): RecordTable<Person, RowChange, RowRequest> {
   const kindOf = (row: Person) => row.kind ?? personKind;
   // Each built-in column's class, as the server decides who is sent it. A Start column showing
@@ -442,6 +451,7 @@ function peopleTable(
         canAddHires: canEditHires,
         linkedFeatures,
         effortConversions,
+        nextChange,
       }),
       teamColourOf,
     );
@@ -585,6 +595,9 @@ type PeopleGridProps = Omit<
   linkedFeatures?: readonly Choice[];
   // What an Effort column is shown in other units by, where the role is sent it.
   effortConversions?: EffortConversions | undefined;
+  // Whether the user is sent people's Next change, and the link that shows People on a day.
+  showNextChange?: boolean;
+  dayLink?: DayLink | undefined;
 };
 
 export function PeopleGrid({
@@ -601,11 +614,14 @@ export function PeopleGrid({
   day,
   linkedFeatures = [],
   effortConversions,
+  showNextChange = false,
+  dayLink,
   ...props
 }: PeopleGridProps) {
   // Its handlers the same while given, so the table is made again only when what it shows changes.
   const opens = useSteadyGiven(onOpen);
   const fills = useSteadyGiven(onFill);
+  const days = useSteadyGiven(dayLink);
   const show = props.withDrafts === false ? "live" : props.view.show;
   const { fields, lists } = props;
   const shownDay = day ?? today();
@@ -629,6 +645,7 @@ export function PeopleGrid({
         shownDay,
         linkedFeatures,
         effortConversions,
+        showNextChange ? { dayLink: days } : undefined,
       ),
     [
       show,
@@ -647,6 +664,8 @@ export function PeopleGrid({
       shownDay,
       linkedFeatures,
       effortConversions,
+      showNextChange,
+      days,
     ],
   );
   const shown = useShownPeople(people, show, shownDay, props.view);

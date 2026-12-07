@@ -77,6 +77,7 @@ describe("a person's coming manager on today", () => {
     expect(shown?.draft?.changed.toSorted()).toEqual([
       "comingFrom",
       "comingManagerId",
+      "nextChange",
     ]);
     expect(shown?.draft?.live).toMatchObject({
       comingManagerId: null,

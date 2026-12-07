@@ -9,6 +9,7 @@ import {
   addedColumnsRefusal,
   builtInHeadingTaken,
   builtInColumnTiers,
+  builtInColumnsFrom,
   seesBuiltInColumn,
   type ColumnTable,
   type RecordTable,
@@ -499,13 +500,18 @@ export async function readColumnsOut(
       ],
     };
   }
-  const builtIn = builtInColumnTiers(await readBuiltInTiers(reader));
+  const tiers = await readBuiltInTiers(reader);
+  const builtIn = builtInColumnTiers(tiers);
   const visible = new Set([
     ...[...builtIn]
       .filter(
         ([key, tier]) =>
           seesSensitivity(actor, tier) &&
-          seesBuiltInColumn(actor.permissions, key),
+          seesBuiltInColumn(actor.permissions, key) &&
+          (builtInColumnsFrom.get(key) ?? []).every((from) =>
+            // Every column a built-in one is worked out from is built in too.
+            seesSensitivity(actor, builtIn.get(from) as Tier),
+          ),
       )
       .map(([key]) => key),
     ...shown.map(({ id }) => id),

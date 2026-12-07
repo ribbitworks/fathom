@@ -126,7 +126,9 @@ describe("People on a chosen day", () => {
 
     expect(shown?.manager?.id).toBe(first);
     expect(shown?.managerFrom).toBe("2024-01-01");
-    expect(shown?.draft).toBeUndefined();
+    // Only Next change, which counts the drafted line after the day shown, as the timeline marks it
+    expect(shown?.draft?.changed).toEqual(["nextChange"]);
+    expect(shown?.nextChange).toBe("2024-03-01");
   });
 
   it("keeps a draft's other changes on a day before its line starts", async () => {
@@ -135,7 +137,8 @@ describe("People on a chosen day", () => {
 
     const shown = (await peopleOn("2024-02-01")).get(report);
 
-    expect(shown?.draft?.changed).toEqual(["preferredName"]);
+    // Next change counts the drafted line after the day shown, as the person's timeline marks it.
+    expect(shown?.draft?.changed).toEqual(["preferredName", "nextChange"]);
   });
 
   it("keeps a draft that changes no line on another day", async () => {
@@ -147,7 +150,7 @@ describe("People on a chosen day", () => {
     ]);
   });
 
-  it("gives someone drafted their first manager no draft before it starts", async () => {
+  it("gives someone drafted their first manager only a drafted Next change before it starts", async () => {
     const manager = await person();
     const report = await person({ isManager: false });
     await changed(report, { managerId: manager, managerFrom: "2024-03-01" });
@@ -156,7 +159,7 @@ describe("People on a chosen day", () => {
     const after = (await peopleOn("2024-06-01")).get(report);
 
     expect(before?.manager).toBeNull();
-    expect(before?.draft).toBeUndefined();
+    expect(before?.draft?.changed).toEqual(["nextChange"]);
     expect(after?.manager?.id).toBe(manager);
     expect(after?.draft?.live.managerId).toBeNull();
   });

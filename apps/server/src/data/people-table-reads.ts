@@ -14,6 +14,7 @@ import {
   seesBuiltInColumn,
   seesEmployment,
   seesField,
+  seesNextChange,
   unseenMark,
 } from "@fathom/shared";
 import { firstOffered, listChoices } from "./built-in-lists.ts";
@@ -85,6 +86,8 @@ import {
 import { hiddenWithoutDates } from "./listed-people.ts";
 import { shownStateOf, withStateMoved } from "./shown-states.ts";
 import { currentOn, readLive } from "./people-reads.ts";
+import { nextChangeOf, type Revealed } from "./next-change.ts";
+import { readTimelines, type TimelineRead } from "./person-timeline-reads.ts";
 
 export interface PeopleRead {
   people: Person[];
@@ -215,7 +218,12 @@ const changedTogether = [
   ["endDate", "stateId"],
 ];
 
-function withLineEditors(maker: Maker | undefined): Maker | undefined {
+// Each field's editor, with the fields changed together, and Next change credited to whoever changed
+// the day that moved it.
+function withLineEditors(
+  maker: Maker | undefined,
+  nextBy: string | undefined,
+): Maker | undefined {
   if (maker === undefined) return undefined;
   const editors = new Map(maker.fieldEditors);
   for (const keys of changedTogether) {
@@ -227,6 +235,10 @@ function withLineEditors(maker: Maker | undefined): Maker | undefined {
         editors.set(field, editors.get(editor) as string | null);
       }
     }
+  }
+  if (nextBy !== undefined) {
+    // The field is one the draft changes, so it has an editor.
+    editors.set("nextChange", editors.get(nextBy) as string | null);
   }
   return { ...maker, fieldEditors: editors };
 }
@@ -264,6 +276,7 @@ async function withComingLines(
 
 const fieldOrder = [
   ...personFields,
+  "nextChange",
   ...comingValueFields,
   "comingManagerId",
   "comingFrom",
@@ -309,6 +322,8 @@ async function readPeopleIn(
     on === undefined && seesField(access, "futureReorganizations");
   // And each person's coming Position and Has reports to those who see planned values.
   const valuesComing = on === undefined && seesField(access, "plannedValues");
+  // Each person's Next change goes to those who see planned values and the dates timelines hold.
+  const nextShown = seesNextChange(access);
   const columns = allColumns.filter((column) => seesColumn(actor, column));
   // Plans a reader doesn't see are already left out of the drafts read, so no line needs its own.
   const tierOf = personTier(allColumns, []);
@@ -335,6 +350,7 @@ async function readPeopleIn(
       seesSensitivity(actor, tierOf(field)),
     ),
     ...columns.map(({ id }) => valueField(id)),
+    ...(nextShown ? ["nextChange"] : []),
   ]);
   const withDrafts =
     on === undefined ||
@@ -394,15 +410,6 @@ async function readPeopleIn(
     day,
   );
   const { live, drafts: draftsNow } = records;
-  const makers = await draftMakers(
-    database,
-    "person",
-    [...draftsNow.keys()],
-    (field, tier) =>
-      shownFields.has(detailOfField(field)) &&
-      seesSensitivity(actor, mostSensitive([tier, tierOf(field)])),
-    actor,
-  );
   const ids = [
     ...live.keys(),
     ...[...draftsNow.keys()].filter((id) => !live.has(id)),
@@ -412,6 +419,55 @@ async function readPeopleIn(
       id,
       drafted(live.get(id), draftsNow.get(id)) ?? live.get(id),
     ]),
+  );
+  const timelines = nextShown
+    ? await readTimelines(
+        database,
+        { ...actor, dataClasses: access.dataClasses },
+        [...live.keys()],
+        today,
+      )
+    : new Map<string, TimelineRead>();
+  // Each person's Next change, live and as their draft makes it, where the day shown shows drafts.
+  const nexts = new Map(
+    (nextShown ? ids : []).map((id) => {
+      const next = nextChangeOf(timelines.get(id)?.days ?? [], day, {
+        today,
+        plannedReports: timelines.get(id)?.plannedReports === true,
+      });
+      return [
+        id,
+        withDrafts
+          ? next
+          : {
+              ...next,
+              drafted: next.live,
+              by: undefined,
+              revealedDrafted: next.revealedLive,
+            },
+      ];
+    }),
+  );
+  const nextMoved = (id: string) =>
+    nexts.get(id)?.drafted !== nexts.get(id)?.live;
+  // A person whose draft moves their Next change, as their timeline marks it, though none of its
+  // other changes applies on the day shown, such as a line from a later day, has a draft of it alone.
+  const rowDrafts = new Map([
+    ...[...draftsAll].flatMap(([id, draft]): [string, Draft][] =>
+      !draftsNow.has(id) && draft.action === "changed" && nextMoved(id)
+        ? [[id, { ...draft, fields: {} }]]
+        : [],
+    ),
+    ...draftsNow,
+  ]);
+  const makers = await draftMakers(
+    database,
+    "person",
+    [...rowDrafts.keys()],
+    (field, tier) =>
+      shownFields.has(detailOfField(field)) &&
+      seesSensitivity(actor, mostSensitive([tier, tierOf(field)])),
+    actor,
   );
   // Every person's state means Hired or Left, as their end date decides, and as the live dates
   // decide for those who see no dates.
@@ -427,7 +483,7 @@ async function readPeopleIn(
   const keys = await readKeyNumbers(database, "person", ids);
   const shown = ids.flatMap((id): Person[] => {
     const before = live.get(id);
-    const draft = draftsNow.get(id);
+    const draft = rowDrafts.get(id);
     // A draft that removes someone shows them as they are; one that adds nobody is never kept.
     const person = drafted(before, draft) ?? before;
     if (person === undefined) return [];
@@ -468,6 +524,7 @@ async function readPeopleIn(
         ...shownValuesOf(person, (columnId) =>
           shownFields.has(valueField(columnId)),
         ),
+        ...(nextShown ? { nextChange: nexts.get(id)?.drafted ?? null } : {}),
         ...(seen ? { draft: seen } : {}),
       },
     ];
@@ -486,10 +543,12 @@ async function readPeopleIn(
       return at === -1 ? fieldOrder.length : at;
     };
     const drafts = draftFields(before, draft);
-    const held =
-      reading === undefined
+    const held = [
+      ...(reading === undefined
         ? drafts
-        : withStateMoved(drafts, before, drafted(before, draft), reading);
+        : withStateMoved(drafts, before, drafted(before, draft), reading)),
+      ...(nextMoved(id) ? ["nextChange"] : []),
+    ];
     const fields = held
       .filter((field) => shownFields.has(field))
       .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
@@ -502,6 +561,8 @@ async function readPeopleIn(
         /* eslint-disable security/detect-object-injection */
         if (field === "isManager") {
           liveValues.isManager = before.isManager === true;
+        } else if (field === "nextChange") {
+          liveValues.nextChange = nexts.get(id)?.live ?? null;
         } else if (field === "stateId") {
           // Shown only to those who see the hiring states, as the state the row showed.
           liveValues.stateId = shownState(before, before);
@@ -532,7 +593,7 @@ async function readPeopleIn(
           ),
       }),
       changedBy: fieldEditorsOf(
-        withLineEditors(maker),
+        withLineEditors(maker, nexts.get(id)?.by),
         fields,
         (field) => fieldOfValue(field) ?? field,
       ),
@@ -596,6 +657,13 @@ async function readPeopleIn(
           },
         }
       : row;
+  // Whether a Next change shown reveals what the access history records.
+  const nextReveals = (revealed: Revealed) =>
+    shown.some(
+      ({ id }) =>
+        nexts.get(id)?.revealedDrafted.has(revealed) === true ||
+        nexts.get(id)?.revealedLive.has(revealed) === true,
+    );
   return {
     people: [
       ...(stateOf === undefined
@@ -621,17 +689,21 @@ async function readPeopleIn(
             recordsReads(allColumns.positionTier)) ||
           (seesStates && recordsReads(statesTier)))) ||
       hiring.includedPersonal,
-    hiringPlanViewed: hiring.wholePlan && hiring.hires.length > 0,
+    hiringPlanViewed:
+      (hiring.wholePlan && hiring.hires.length > 0) ||
+      nextReveals("hiringPlan"),
     reorganizationsViewed:
-      on === undefined
+      nextReveals("reorganizations") ||
+      (on === undefined
         ? shown.some(
             ({ comingFrom, draft }) =>
               comingFrom !== undefined ||
               typeof draft?.live.comingFrom === "string",
           )
-        : on > today && seesField(access, "futureReorganizations"),
+        : on > today && seesField(access, "futureReorganizations")),
     plannedValuesViewed:
-      on === undefined
+      nextReveals("plannedValues") ||
+      (on === undefined
         ? shown.some(
             ({ comingPositionFrom, comingIsManagerFrom, draft }) =>
               comingPositionFrom !== undefined ||
@@ -639,6 +711,6 @@ async function readPeopleIn(
               typeof draft?.live.comingPositionFrom === "string" ||
               typeof draft?.live.comingIsManagerFrom === "string",
           )
-        : on > today && seesField(access, "plannedValues"),
+        : on > today && seesField(access, "plannedValues")),
   };
 }

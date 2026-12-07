@@ -68,13 +68,15 @@ const positionDays = async (id: string) =>
   ).map(({ fromDate }) => fromDate);
 
 describe("a drafted change of Position from a later day", () => {
-  it("is a draft from its day for a role that plans, and none on the days before", async () => {
+  it("is a draft from its day for a role that plans, and only of Next change before", async () => {
     const id = await person();
     await change(id, { positionId: otherTestPosition, positionFrom: later });
 
     expect((await on(later, id))?.positionId).toBe(otherTestPosition);
     expect((await on(later, id))?.draft?.changed).toContain("positionId");
-    expect((await on("2026-08-31", id))?.draft).toBeUndefined();
+    expect((await on("2026-08-31", id))?.draft?.changed).toEqual([
+      "nextChange",
+    ]);
   });
 
   it("is kept from readers who don't see planned values, in People and the change history", async () => {
@@ -128,6 +130,7 @@ describe("a coming Position and Has reports on today", () => {
     expect(shown?.draft?.changed.toSorted()).toEqual([
       "comingPositionFrom",
       "comingPositionId",
+      "nextChange",
     ]);
   });
 
@@ -173,7 +176,9 @@ describe("a coming Position and Has reports on today", () => {
 
     expect(shown?.comingPositionId).toBe(testPosition);
     expect(shown?.comingPositionFrom).toBe("2026-12-01");
-    expect((await on("2026-10-01", id))?.draft).toBeUndefined();
+    expect((await on("2026-10-01", id))?.draft?.changed).toEqual([
+      "nextChange",
+    ]);
     expect(shown?.draft?.live).toMatchObject({
       comingPositionId: otherTestPosition,
       comingPositionFrom: later,

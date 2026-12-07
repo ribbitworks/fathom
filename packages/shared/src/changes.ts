@@ -17,6 +17,7 @@ export const builtInColumnNames: ReadonlyMap<string, string> = new Map([
   ["stateId", "State"],
   ["startDate", "Start"],
   ["endDate", "End"],
+  ["nextChange", "Next change"],
   ["managerId", "Reports to"],
   ["managerFrom", "Reporting since"],
   ["team", "Reporting team"],

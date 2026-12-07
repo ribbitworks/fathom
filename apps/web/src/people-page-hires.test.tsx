@@ -168,7 +168,7 @@ describe("planned hires", () => {
       name: "Export Confidential and Personal data?",
     });
     expect(dialog.textContent).toContain(
-      "This file holds Confidential data (Hiring plan) and Personal data (",
+      "This file holds Confidential data (Hiring plan, Next change) and Personal data (",
     );
     expect(files).toHaveLength(0);
 
@@ -192,6 +192,7 @@ describe("planned hires", () => {
           "startDate",
           "isManager",
           "endDate",
+          "nextChange",
           "managerId",
           "managerFrom",
           "team",

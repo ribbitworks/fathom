@@ -85,7 +85,8 @@ export type DetailKey =
   | "endDate"
   | "managerFrom"
   | "teamName"
-  | "isManager";
+  | "isManager"
+  | "nextChange";
 
 export const detailKeys: readonly DetailKey[] = [
   "preferredName",
@@ -97,6 +98,7 @@ export const detailKeys: readonly DetailKey[] = [
   "managerFrom",
   "teamName",
   "isManager",
+  "nextChange",
 ];
 
 export const stateMeaning = (

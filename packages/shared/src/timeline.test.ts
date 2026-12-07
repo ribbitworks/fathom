@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for a timeline as the API sends it: days with their changes, each change's field one known.
+// Tests for a timeline as the API sends it, days with their changes, each change's field one known,
+// and the next day it changes after a day shown.
 
 import { describe, expect, it } from "vitest";
-import { timelineSchema } from "./timeline.ts";
+import { nextChangeDay, timelineSchema } from "./timeline.ts";
 
 describe("a timeline", () => {
   it("takes days with changes, and refuses a day with none or a field it doesn't know", () => {
@@ -26,5 +27,25 @@ describe("a timeline", () => {
         days: [{ ...day, changes: [{ field: "salary" }] }],
       }).success,
     ).toBe(false);
+  });
+});
+
+describe("the next day a timeline changes", () => {
+  const days = ["2021-06-07", "2027-03-01", "2027-04-05"].map((day) => ({
+    day,
+    changes: [{ field: "start" as const }],
+  }));
+
+  it("is the first day after the day shown", () => {
+    expect(nextChangeDay(days, "2026-12-06")?.day).toBe("2027-03-01");
+  });
+
+  it("isn't the day shown itself", () => {
+    expect(nextChangeDay(days, "2027-03-01")?.day).toBe("2027-04-05");
+  });
+
+  it("is none after the last day, or for a timeline with no days", () => {
+    expect(nextChangeDay(days, "2027-04-05")).toBeUndefined();
+    expect(nextChangeDay(days.slice(0, 0), "2026-12-06")).toBeUndefined();
   });
 });

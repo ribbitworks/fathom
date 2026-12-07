@@ -122,6 +122,7 @@ export interface BuiltInTiers {
 const classifiedColumns: ReadonlyMap<string, ClassifiedField> = new Map([
   ["startDate", "startDate"],
   ["endDate", "endDate"],
+  ["nextChange", "plannedValues"],
   ["managerFrom", "managerHistory"],
 ]);
 
@@ -152,6 +153,11 @@ export function builtInColumnTiers(tiers: BuiltInTiers): Map<string, Tier> {
 export const builtInColumnNeeds: ReadonlyMap<string, Permission> = new Map([
   ["featureTeams", "feature-teams:view"],
 ]);
+
+// The People table's built-in columns worked out from others, which only those who see them are sent:
+// Next change, from a person's timeline, which needs their start and end dates.
+export const builtInColumnsFrom: ReadonlyMap<string, readonly string[]> =
+  new Map([["nextChange", ["startDate", "endDate"]]]);
 
 // Whether a role holds the permission a built-in column of People needs, where it needs one.
 export function seesBuiltInColumn(
@@ -332,6 +338,11 @@ export function hiringPlanWithoutClass(
 // and end dates would reveal. Both are needed, so a person is shown or hidden as a whole.
 export const seesEmployment = (access: ClassAccess): boolean =>
   seesField(access, "startDate") && seesField(access, "endDate");
+
+// Whether a role is sent people's Next change, which needs planned values and the start and end
+// dates a timeline holds.
+export const seesNextChange = (access: ClassAccess): boolean =>
+  seesEmployment(access) && seesField(access, "plannedValues");
 
 export const needsClassify = "Changing a class needs Classify data";
 

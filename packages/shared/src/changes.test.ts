@@ -31,6 +31,7 @@ describe("People's built-in columns", () => {
       "State",
       "Start",
       "End",
+      "Next change",
       "Reports to",
       "Reporting since",
       "Reporting team",

@@ -5,6 +5,7 @@
 
 import {
   builtInColumnNames,
+  nextChangeDay,
   type Person,
   type Show,
   type TimelineChange,
@@ -213,7 +214,7 @@ export function TimelinePreview({
   const show = useDraftView();
   const shown = shownOn ?? now;
   const days = inWords(query.data?.days ?? [], links, show);
-  const next = days.find(({ day }) => day > shown);
+  const next = nextChangeDay(days, shown);
   const last = days.findLast(({ day }) => day <= shown);
   return (
     <RecordSection
@@ -292,6 +293,24 @@ function PersonTimelinePanel({
   );
 }
 
+// Moving People to a day, where the reader may show it.
+const dayLinkOf = (
+  dates:
+    | { laterDays: boolean; onDay: (day: string | undefined) => void }
+    | undefined,
+  leave: (go: () => void) => void,
+): DayLink | undefined =>
+  dates === undefined
+    ? undefined
+    : (day) =>
+        day > today() && !dates.laterDays
+          ? undefined
+          : () => {
+              leave(() => {
+                dates.onDay(day === today() ? undefined : day);
+              });
+            };
+
 // A person's timeline on People: what its records open, which days move the page, the stack with
 // its panel when it is open, and what the person's details need to show its preview. None for a
 // planned hire, or a role that doesn't see start and end dates.
@@ -326,13 +345,16 @@ export function usePersonTimeline({
   narrow: boolean;
 }): {
   stacked: (panels: SidePanel[]) => SidePanel[];
+  // Moving People to a day, whether or not anyone's details are shown.
+  dayLink: DayLink | undefined;
   details:
     | (Omit<TimelineContext, "personId" | "shownOn"> & { onOpen: () => void })
     | undefined;
 } {
   const navigate = useNavigate();
+  const dayLink = dayLinkOf(dates, leave);
   if (!showDates || shown === undefined || isHire(shown)) {
-    return { stacked: (panels) => panels, details: undefined };
+    return { stacked: (panels) => panels, dayLink, details: undefined };
   }
   const links: TimelineLinks = {
     person: ({ id }) => {
@@ -366,17 +388,6 @@ export function usePersonTimeline({
             });
           },
   };
-  const dayLink: DayLink | undefined =
-    dates === undefined
-      ? undefined
-      : (day) =>
-          day > today() && !dates.laterDays
-            ? undefined
-            : () => {
-                leave(() => {
-                  dates.onDay(day === today() ? undefined : day);
-                });
-              };
   const panel: SidePanel | undefined = opened
     ? {
         key: "person-timeline",
@@ -402,6 +413,7 @@ export function usePersonTimeline({
     // The panels given are the details the timeline opens from. A narrow screen shows the panel
     // opened last, or the top one of those opened together, as from an address naming both, so
     // there it goes above.
+    dayLink,
     stacked: (panels) => {
       if (panel === undefined) return panels;
       return narrow ? [panel, ...panels] : [...panels, panel];

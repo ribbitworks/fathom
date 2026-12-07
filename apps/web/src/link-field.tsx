@@ -26,7 +26,7 @@ import { fathomLinkOf, goLink } from "./record-links.ts";
 
 // Clicking a link in a cell leaves focus on the cell, so the keys that move around the table still
 // work.
-const focusCell = (event: MouseEvent<HTMLElement>) => {
+export const focusCell = (event: MouseEvent<HTMLElement>) => {
   event.currentTarget.closest<HTMLElement>('[role="gridcell"]')?.focus();
 };
 
