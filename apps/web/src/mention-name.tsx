@@ -5,7 +5,8 @@
 // the Markdown can't show a false name.
 
 import classes from "./mention-name.module.css";
-import { type Subject, useMentionedAccount } from "./mention-names.ts";
+import type { Subject } from "./discussions.ts";
+import { useMentionedAccount } from "./mention-names.ts";
 
 export function MentionName({
   subject,

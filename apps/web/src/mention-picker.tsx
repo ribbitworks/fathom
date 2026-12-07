@@ -28,7 +28,7 @@ import { getJson } from "./api.ts";
 import { OptionWords } from "./choice-picker.tsx";
 import comboboxClasses from "./combobox.module.css";
 import { MentionName } from "./mention-name.tsx";
-import type { Subject } from "./mention-names.ts";
+import type { Subject } from "./discussions.ts";
 import classes from "./mention-picker.module.css";
 
 type Account = Mentionable["accounts"][number];

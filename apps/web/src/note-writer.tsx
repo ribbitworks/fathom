@@ -35,7 +35,7 @@ import { Swatch } from "./colour-swatch.tsx";
 import { colourWords } from "./colours.ts";
 import { composingWord } from "./composing.ts";
 import { mentionExtension } from "./mention-picker.tsx";
-import type { Subject } from "./mention-names.ts";
+import type { Subject } from "./discussions.ts";
 import { NoteView } from "./note-view.tsx";
 import { docToNote, noteToDoc } from "./note-markdown.ts";
 import classes from "./note-editor.module.css";
