@@ -301,6 +301,15 @@ describe("front end", () => {
       "<!doctype html><title>Fathom</title>",
     );
     writeFileSync(join(webRoot, "assets", "index-fictional.js"), "export {};");
+    writeFileSync(
+      join(webRoot, "assets", "pdf.worker.min-fictional.mjs"),
+      "export {};",
+    );
+    mkdirSync(join(webRoot, "assets", "pdfjs-0.0.0"));
+    writeFileSync(
+      join(webRoot, "assets", "pdfjs-0.0.0", "jbig2_nowasm_fallback.js"),
+      "export default () => {};",
+    );
     writeFileSync(join(webRoot, ".hidden"), "fictional-hidden-marker");
   });
 
@@ -328,6 +337,26 @@ describe("front end", () => {
       "public, max-age=31536000, immutable",
     );
   });
+
+  it.each([
+    "/assets/pdf.worker.min-fictional.mjs",
+    "/assets/pdfjs-0.0.0/jbig2_nowasm_fallback.js",
+  ])(
+    "serves %s, a script a PDF's preview starts in a worker, as JavaScript the page's policy allows",
+    async (url) => {
+      const app = await appFor({ webRoot });
+      const script = await app.inject(url);
+      expect(script.statusCode).toBe(200);
+      expect(script.headers["content-type"]).toMatch(
+        /^(?:text|application)\/javascript/,
+      );
+      const policy = String(
+        (await app.inject("/")).headers["content-security-policy"],
+      );
+      expect(policy).toContain("script-src 'self';");
+      expect(policy).not.toContain("worker-src");
+    },
+  );
 
   it("decides caching from the folders inside the web root only", async () => {
     const assetsParent = join(folder, "assets");

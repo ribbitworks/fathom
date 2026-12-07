@@ -11,13 +11,13 @@ last_updated: "2026-12-06"
 
 ## Scope
 
-Verifies what only a person can judge of Files columns on the People table: the browser's file chooser, how files read in a person's details and cell, a downloaded file opening in its own app, a screenshot pasted from the computer's clipboard, and an image's preview beside the details.
+Verifies what only a person can judge of Files columns on the People table: the browser's file chooser, how files read in a person's details and cell, a downloaded file opening in its own app, a screenshot pasted from the computer's clipboard, and an image's and a PDF's previews beside the details.
 
 ## Test Environment
 
 As [Manual Test Basics](manual-test-basics.md#test-environment) sets out, with two files on the computer running the browser:
 
-- **A PDF:** any PDF under 10 MB holding nothing real, named `site-survey.pdf`.
+- **A PDF:** any PDF of two or more pages, under 10 MB, holding nothing real, named `site-survey.pdf`.
 - **An image:** any PNG under 10 MB holding nothing real, named `crane.png`.
 - **A screenshot:** copied to the clipboard just before FIL-05, of a part of the screen holding nothing real, such as the browser's empty new tab page: on a Mac, press Shift+Ctrl+Cmd+4 and drag across it; on Windows, press Windows+Shift+S and drag across it.
 
@@ -93,7 +93,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 **Preconditions:** As FIL-02, with both files added.
 
-- [ ] `26F9` In the Papers row, select `site-survey.pdf`.
+- [ ] `26F9` Open `site-survey.pdf`'s **⋯**, then select **Download**.
   - **Expected:**
     - The browser downloads `site-survey.pdf`.
     - It opens in the computer's PDF viewer.
@@ -196,4 +196,41 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The screenshot's panel covers the screen.
     - It has a **×** at its top right, and no button with four corners.
+  - **Notes:**
+
+### FIL-07: A PDF Opens in a Preview
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as FIL-01.
+
+**Preconditions:** As FIL-06, with the browser window back to its full width, the screenshot's panel closed, and Samuel Richter's details open.
+
+- [ ] `37DA` In the Papers row, select `site-survey.pdf`.
+  - **Expected:**
+    - A panel opens under Samuel Richter's details, titled `site-survey.pdf`.
+    - It shows the PDF's first page, as wide as the panel.
+    - The page reads as it does in the computer's PDF viewer.
+    - A **Download** button is at its foot.
+  - **Notes:**
+
+- [ ] `0CC3` Scroll down in the `site-survey.pdf` panel to its end.
+  - **Expected:**
+    - Each page of the PDF shows, one under another, in order.
+    - Each is as wide as the panel.
+    - Samuel Richter's details stay where they were.
+  - **Notes:**
+
+- [ ] `DC4C` Select the PDF's last page, then press the Up arrow until the panel stops scrolling.
+  - **Expected:** The panel scrolls back up to the top of the first page.
+  - **Notes:**
+
+- [ ] `5281` Select **Download** at the foot of the `site-survey.pdf` panel.
+  - **Expected:**
+    - The browser downloads `site-survey.pdf`.
+    - It opens in the computer's PDF viewer.
+  - **Notes:**
+
+- [ ] `9139` Press Esc.
+  - **Expected:**
+    - The `site-survey.pdf` panel closes.
+    - Samuel Richter's details stay open.
   - **Notes:**

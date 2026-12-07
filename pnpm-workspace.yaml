@@ -53,3 +53,6 @@ overrides:
   "better-auth>vitest": "-"
   "better-auth>react": "-"
   "better-auth>react-dom": "-"
+  # pdf.js can draw in Node.js through this native canvas, which Fathom never does: it draws PDFs
+  # only in the browser.
+  "pdfjs-dist>@napi-rs/canvas": "-"

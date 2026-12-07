@@ -20,6 +20,7 @@
   - 2026-11-27, to add jscpd, which fails a change that copies a block of code
   - 2026-12-01, to bring Renovate's minor and patch updates once a month, in one pull request, after 14 days, and its major updates after 30 days, once approved on the dependency dashboard, with the container images' and Node.js's patch and digest updates at once
   - 2026-12-04, to let whoever runs Fathom log less than every request
+  - 2026-12-06, to add pdf.js for drawing PDF previews in the browser
 
 ## Context
 
@@ -54,6 +55,7 @@ What matters most in these choices:
 | Tables | TanStack Table. Not adopted yet: no plain table uses it | A component library's table | The first stage is mostly tables; headless, so styling stays separate |
 | Unit and integration tests | Vitest, with Testcontainers for PostgreSQL | Jest | Fast and Vite-native; integration tests run against a real PostgreSQL database |
 | Notes' Markdown | [unified](https://unifiedjs.com) with remark-parse, remark-gfm, and remark-stringify in the shared package, and react-markdown with rehype-raw and rehype-sanitize in the browser, with rehype-slug giving Help pages' headings GitHub's anchors, and github-slugger, the same slugs, for links to them | markdown-it, or marked with DOMPurify | One parser, the same in the server and the browser, gives a syntax tree to check against the notes' allowlist and writes every note back the same way; rehype-sanitize filters what is shown by an allowlist without a browser's DOM. markdown-it and marked turn Markdown straight into HTML, which then needs sanitising and cannot be checked or written back |
+| PDF previews | pdf.js (`pdfjs-dist`, Apache 2.0), loaded only once a PDF is shown, with its worker and image decoders from Fathom's own files, without its native canvas for Node.js | The browser's own PDF viewer in a frame | Mozilla's PDF reader, widely used and maintained, draws pages onto canvases in Fathom's page, so the preview keeps Fathom's panel, keyboard and words. A frame would need the server to send PDFs to be shown in place, and each browser's viewer adds its own toolbar and scripting |
 | Fictional data | Faker, as a development-only dependency | Hand-written generators | Widely used, with locale-aware realistic names and a fixed seed for repeatable data |
 | UI tests | Playwright, as [ADR 0013](0013-ui-tests.md) sets out | Cypress | Cross-browser; these are UI tests, so they are kept out of `pnpm test` |
 | Linting and formatting | ESLint with typescript-eslint's strict type-checked rules, eslint-plugin-security, and eslint-plugin-react-hooks for the front end, and Prettier | Biome | Type-aware rules, security rules, and React's rules of hooks |

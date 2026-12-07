@@ -31,8 +31,8 @@ const filesField = "30000000-0000-4000-8000-000000000003";
 const rowId = "50000000-0000-4000-8000-000000000001";
 const survey = {
   id: "0b5f6a3e-8d0c-4f2a-9a51-3c7e2b1d4f60",
-  name: "site-survey.pdf",
-  type: "pdf" as const,
+  name: "site-survey.csv",
+  type: "csv" as const,
   size: 2048,
 };
 

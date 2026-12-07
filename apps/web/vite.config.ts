@@ -8,6 +8,7 @@ import react from "@vitejs/plugin-react";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+import { z } from "zod";
 
 const environment = process.env;
 const folder = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -47,6 +48,21 @@ function build() {
     date: environment.FATHOM_COMMIT_DATE ?? "",
   };
 }
+
+// pdf.js finds its image decoders by their own names in one folder, so they keep their names, in a
+// folder named for pdf.js's version, as browsers keep what the build's folder holds for a year.
+const pdfjsVersion = z.object({ version: z.string() }).parse(
+  JSON.parse(
+    // A fixed path within the front end's own installed packages.
+    // eslint-disable-next-line security/detect-non-literal-fs-filename
+    readFileSync(folder("node_modules/pdfjs-dist/package.json"), "utf8"),
+  ),
+).version;
+const imageDecoder = /_nowasm_fallback\.js$/u;
+const assetName = ({ names }: { names: readonly string[] }) =>
+  names.some((name) => imageDecoder.test(name))
+    ? `assets/pdfjs-${pdfjsVersion}/[name][extname]`
+    : "assets/[name]-[hash][extname]";
 
 // Dates, names, and counts are shown in the computer's language, so tests fix one. Each test process reads it
 // as it starts, so it is set here, before Vitest starts them.
@@ -90,6 +106,7 @@ export default defineConfig({
     // internal tool better than splitting it; Mantine and the router make it larger than Vite's
     // default limit.
     chunkSizeWarningLimit: 1000,
+    rolldownOptions: { output: { assetFileNames: assetName } },
   },
   test: {
     // Each package keeps its own cache of compiled modules, as packages' tests start at once and

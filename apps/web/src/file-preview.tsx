@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A file's preview, in a side panel of its own beside its record's details, opened as a note is: an
-// image, drawn by the browser from the file's download address, with Download at its foot.
+// image, drawn by the browser from the file's download address, or a PDF's pages, read from it, with
+// Download at its foot.
 
-import { type FileRef, imageTypes } from "@fathom/shared";
-import { Button } from "@mantine/core";
+import { type FileRef, previewTypes } from "@fathom/shared";
+import { Button, Text } from "@mantine/core";
 import { type CSSProperties, useState } from "react";
 import { fileAddress } from "./api.ts";
 import { filesIn } from "./file-values.ts";
@@ -17,6 +18,7 @@ import {
 } from "./files-field.tsx";
 import { LoadProblem } from "./load-problem.tsx";
 import { fileOpenFor } from "./note-address.ts";
+import { type PdfProblem, PdfPages } from "./pdf-pages.tsx";
 import { SidePanelFrame, useNarrow } from "./side-panel.tsx";
 import type { CellValue } from "./table-view.ts";
 import { usePageSettled } from "./saves-settled.ts";
@@ -36,10 +38,9 @@ export type OpenPreview = Pick<FileOpening, "recordId" | "columnKey"> & {
   fileId: string;
 };
 
-// Opening a saved record's images from their names in its details, each in a preview beside them;
-// the one the address asks to show, if the record holds it; and closing the preview of a file the
-// record no longer holds, however it went, such as by Undo or another editor's removal, once no
-// change is saving, so a refused Undo, shown at once, keeps it open.
+// Opening a saved record's images and PDFs from their names in its details, each in a preview
+// beside them; the one the address asks to show, if the record holds it; and closing the preview of
+// a file the record no longer holds, however it went, such as by Undo or another editor's removal.
 // Whether files may be added decides the names' IDs, as the field's own does.
 export function filePreviews(
   {
@@ -71,7 +72,7 @@ export function filePreviews(
   });
   const askedId = fileOpenFor(notes.asking, recordId);
   const asked = files.find(
-    (file) => file.id === askedId && imageTypes.has(file.type),
+    (file) => file.id === askedId && previewTypes.has(file.type),
   );
   const { previewing } = notes;
   const here =
@@ -107,10 +108,10 @@ export function FilePreview({
   const narrow = useNarrow();
   const downloads = useFileDownload();
   const settled = usePageSettled();
-  const [failed, setFailed] = useState(false);
+  const [failed, setFailed] = useState<PdfProblem>();
   // Its width over its height, once loaded, so the whole picture fits the panel's height too.
   const [ratio, setRatio] = useState<number>();
-  // Each try draws the image afresh, so the browser asks for it again.
+  // Each try reads the file afresh, so the browser asks for it again.
   const [tries, setTries] = useState(0);
   return (
     <SidePanelFrame
@@ -131,13 +132,23 @@ export function FilePreview({
         </Button>
       }
     >
-      {failed ? (
+      {failed === "unreadable" ? (
+        <Text c="dimmed" role="status">
+          Can't be shown here.
+        </Text>
+      ) : failed === "not-read" ? (
         <LoadProblem
           what={file.name}
           onRetry={() => {
-            setFailed(false);
+            setFailed(undefined);
             setTries((tried) => tried + 1);
           }}
+        />
+      ) : file.type === "pdf" ? (
+        <PdfPages
+          key={tries}
+          place={placeOf(holder, columnKey, file)}
+          onFailed={setFailed}
         />
       ) : (
         <div className={classes.fit}>
@@ -161,7 +172,7 @@ export function FilePreview({
               );
             }}
             onError={() => {
-              setFailed(true);
+              setFailed("not-read");
             }}
           />
         </div>

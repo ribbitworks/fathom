@@ -23,6 +23,7 @@ import { drawnPng } from "./drawn-png.ts";
 import { actorOf } from "./drafts.ts";
 import { projectId } from "./projects.ts";
 import { recorded } from "./recorded.ts";
+import { writtenPdf } from "./written-pdf.ts";
 
 export const papersColumnId = fictionalId("field:project-papers");
 
@@ -40,30 +41,6 @@ export const papersProjectId = projectId("crane-control");
 
 const uploaderEmail = `product.manager@${accountDomain}`;
 
-// A one-page PDF reading the line given, with its cross-reference table's offsets worked out.
-function pdfReading(line: string): Buffer {
-  const stream = `BT /F1 12 Tf 72 720 Td (${line}) Tj ET`;
-  const objects = [
-    "<< /Type /Catalog /Pages 2 0 R >>",
-    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
-    `<< /Length ${String(stream.length)} >>\nstream\n${stream}\nendstream`,
-    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-  ];
-  let text = "%PDF-1.4\n";
-  const offsets = objects.map((body, index) => {
-    const at = text.length;
-    text += `${String(index + 1)} 0 obj\n${body}\nendobj\n`;
-    return at;
-  });
-  const table = text.length;
-  text += `xref\n0 ${String(objects.length + 1)}\n0000000000 65535 f \n`;
-  for (const at of offsets)
-    text += `${String(at).padStart(10, "0")} 00000 n \n`;
-  text += `trailer\n<< /Size ${String(objects.length + 1)} /Root 1 0 R >>\nstartxref\n${String(table)}\n%%EOF\n`;
-  return Buffer.from(text, "latin1");
-}
-
 const water = [43, 143, 181] as const;
 const quay = [160, 160, 150] as const;
 const rail = [60, 60, 60] as const;
@@ -71,7 +48,8 @@ const crane = [230, 140, 30] as const;
 const hull = [180, 50, 50] as const;
 const paper = [250, 250, 245] as const;
 
-// A short note, two drawn plans, and a one-page document, each small enough to send at once.
+// A short note, two drawn plans, and a two-page document whose second page holds a scan, each small
+// enough to send at once.
 export const seededPapers: readonly { name: string; bytes: Buffer }[] = [
   {
     name: "crane-site-notes.txt",
@@ -105,7 +83,24 @@ export const seededPapers: readonly { name: string; bytes: Buffer }[] = [
   },
   {
     name: "crane-inspection.pdf",
-    bytes: pdfReading("Crane inspection: passed, with two notes."),
+    bytes: writtenPdf([
+      {
+        lines: [
+          "Crane inspection, east quay",
+          "Result: passed, with two notes.",
+          "Inspected by the fictional harbour engineering team.",
+        ],
+      },
+      {
+        lines: [
+          "Notes",
+          "1. Crane 2 rail needs shimming before the factory test.",
+          "2. Replace the worn festoon cable on crane 1.",
+          "Signed off on the scanned form below.",
+        ],
+        scan: { width: 200, height: 100 },
+      },
+    ]),
   },
 ];
 
