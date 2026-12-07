@@ -221,6 +221,28 @@ export async function draftsOf(
       ([id, draft]) => startOf.has(id) && draft.action === "changed",
     ),
   );
+  // Most people have no draft, and their timeline needs none of the reads that shown drafts take.
+  return stored.size === 0
+    ? new Map()
+    : shownDrafts(reader, actor, stored, { startOf, today, read });
+}
+
+// The drafts stored that change a timeline field the reader sees, with the manager and position
+// each names.
+async function shownDrafts(
+  reader: Transaction,
+  actor: Actor,
+  stored: ReadonlyMap<string, Draft>,
+  {
+    startOf,
+    today,
+    read,
+  }: {
+    startOf: ReadonlyMap<string, string | null>;
+    today: string;
+    read: DraftReads | undefined;
+  },
+): Promise<Map<string, TimelineDraft>> {
   const drafts = withoutUnseenDays(
     stored,
     (id) => startOf.get(id),
