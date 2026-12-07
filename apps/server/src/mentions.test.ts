@@ -39,7 +39,11 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { actorFor, actorWith, noAccount } from "./access.ts";
 import { readDataClasses } from "./data/data-classes.ts";
-import { noDiscussion, type Subject } from "./data/discussion-access.ts";
+import {
+  noDiscussion,
+  requireDiscussion,
+  type Subject,
+} from "./data/discussion-access.ts";
 import { nameOf } from "./data/mention-changes.ts";
 import { readersOf, rolesReadTogether } from "./data/mention-readers.ts";
 import { findStartingRole } from "./data/roles.ts";
@@ -556,7 +560,7 @@ describe("who reads a record", () => {
     ];
   }
 
-  it("answers each role as its page does, for live, awkward, missing and draft-only records", async () => {
+  it("answers each role as its page does, for live, awkward, missing, draft-only and malformed records", async () => {
     // Given each kind's live record, awkward live records, one missing, as a deleted one is,
     // and a customer only drafted
     const writer = await featureReader();
@@ -568,6 +572,7 @@ describe("who reads a record", () => {
       ]),
       ...(await awkwardRecords(writer.cookie)),
       { kind: "customer", id: drafted.id },
+      { kind: "feature", id: "fictional-not-an-id" },
     ];
     const dataClasses = await readDataClasses(test.connection);
 
@@ -590,6 +595,59 @@ describe("who reads a record", () => {
           actor.permissions,
           await readers.readByRole(actor),
         ]).toEqual([subject, actor.permissions, shown]);
+      }
+    }
+  });
+
+  it("lets an account into a discussion exactly where its page shows the record, its own changes included", async () => {
+    // Given a writer who has removed a milestone in a change of their own, not yet published
+    const writer = await featureReader();
+    const project = caseOf("project").id;
+    const milestone = randomUUID();
+    await test.connection.insert(milestones).values({
+      id: milestone,
+      projectId: project,
+      name: unique("Fictional Milestone"),
+      date: "2027-03-01",
+    });
+    const removing = await test.request(
+      writer.cookie,
+      "DELETE",
+      `/api/projects/${project}/milestones/${milestone}`,
+      undefined,
+      { publish: false },
+    );
+    expect(removing.statusCode).toBe(200);
+    const dataClasses = await readDataClasses(test.connection);
+    const user = { id: writer.id, name: "", email: "" };
+    const subjects: Subject[] = [
+      ...pageRecordKinds.map((kind) => ({ kind, id: caseOf(kind).id })),
+      { kind: "milestone", id: milestone },
+    ];
+
+    // Then each permission set held by the writer is let in exactly where its page shows the record
+    for (const permissions of permissionSets) {
+      const actor = actorWith(user, permissions, null, dataClasses);
+      const reads = {};
+      for (const subject of subjects) {
+        const shown =
+          readsDiscussionsOf(actor, subject.kind) &&
+          (await shownRecords(test.connection, actor, subject.kind, reads)).has(
+            subject.id,
+          );
+        const allowed = await requireDiscussion(
+          test.connection,
+          actor,
+          subject,
+        ).then(
+          () => true,
+          () => false,
+        );
+        expect([subject, permissions, allowed]).toEqual([
+          subject,
+          permissions,
+          shown,
+        ]);
       }
     }
   });

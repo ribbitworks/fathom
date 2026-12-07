@@ -314,20 +314,25 @@ describe("reading ahead", () => {
         "GET /api/discussions/counts/customer": () =>
           Response.json({ counts: [{ id: customerId, messages: 1, new: 0 }] }),
         [`GET ${customersDiscussion}`]: answer,
+        [`GET ${customersDiscussion}/mentionable`]: () =>
+          Response.json({ accounts: [] }),
       },
     );
     await screen.findByRole("heading", { name: /Fictional Customer/u });
     return fetch;
   }
 
-  it("reads a General discussion as the pointer comes over its row, and not again as it opens", async () => {
+  it("reads a General discussion, then its readers, as the pointer comes over its row, and not again as it opens", async () => {
     // Given a customer's details, its discussion holding a message
     const fetch = await showCustomer(() => Response.json(page([message(1)])));
     // When the pointer comes over the Discussion row
     await userEvent.hover(openButton());
-    // Then the discussion is read before it opens
+    // Then the discussion and who may be mentioned in it are read before it opens
     await waitFor(() => {
       expect(timesAsked(fetch, customersDiscussion)).toBe(1);
+    });
+    await waitFor(() => {
+      expect(timesAsked(fetch, `${customersDiscussion}/mentionable`)).toBe(1);
     });
     // And opening it shows that read, without reading it again
     await userEvent.click(openButton());
@@ -371,7 +376,7 @@ describe("reading ahead", () => {
     expect(timesAsked(fetch, customersDiscussion)).toBe(2);
   });
 
-  it("reads a person's discussion only once it opens, since reading it is recorded", async () => {
+  it("reads a person's discussion only once it opens, since reading it is recorded, but its readers before", async () => {
     // Given Sasha's details
     const fetch = discussionAnswers();
     await showSasha();
@@ -381,7 +386,10 @@ describe("reading ahead", () => {
     // When the pointer comes over the Discussion row, and focus comes to its button
     await userEvent.hover(openButton());
     openButton().focus();
-    // Then the discussion isn't read until it opens
+    // Then who may be mentioned is read, but the discussion isn't until it opens
+    await waitFor(() => {
+      expect(timesAsked(fetch, `${sashasDiscussion}/mentionable`)).toBe(1);
+    });
     expect(timesAsked(fetch, sashasDiscussion)).toBe(0);
     await userEvent.click(openButton());
     await waitFor(() => {
