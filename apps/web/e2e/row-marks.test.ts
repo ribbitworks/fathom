@@ -81,6 +81,43 @@ test("lines a row's refusal up with the name above it, the row's buttons level w
   await page.keyboard.press("Escape");
 });
 
+// How far a refusal's words reach past the right of the cell holding them, in pixels.
+const refusalOverrun = (page: Page) =>
+  page.evaluate<number>(`(() => {
+    const refusal = document.querySelector('[role="alert"]');
+    const range = document.createRange();
+    range.selectNodeContents(refusal);
+    const words = [...range.getClientRects()].map(({ right }) => right);
+    return Math.max(...words) - refusal.closest("td").getBoundingClientRect().right;
+  })()`);
+
+for (const width of [1440, 760]) {
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`wraps a row's refusal within its cell, at ${String(width)} px in the ${colorScheme} scheme`, async ({
+      page,
+    }) => {
+      // Given Features at this width, with a Needed by that can't be a month typed into a row
+      await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ colorScheme });
+      await page.goto("/features");
+      const row = page.getByRole("row").filter({ hasText: "Barcode Scanning" });
+      await row.locator("[role=gridcell][id$='-neededBy']").click();
+      await page.keyboard.type("203013");
+
+      // When it is saved
+      await page.keyboard.press("Enter");
+
+      // Then the refusal's words stay inside the row's first cell, wrapping as they need
+      await expect(row.getByRole("alert")).toHaveText(
+        "Type a month for Needed by, such as 2027-03",
+      );
+      expect(await refusalOverrun(page)).toBeLessThanOrEqual(0);
+
+      await page.keyboard.press("Escape");
+    });
+  }
+}
+
 // The background of every cell scrolling with each of a person's rows, the draft's and the Live
 // row under it, which also crosses the drafted columns.
 const rowGrounds = (page: Page, name: string) =>

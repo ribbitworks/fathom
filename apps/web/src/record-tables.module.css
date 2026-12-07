@@ -331,19 +331,21 @@ th[data-centred] .headerMarks:empty {
   box-shadow: inset 0 0 0 2px var(--mantine-color-sea-filled);
 }
 
-/* A row's refusal, under its first value, in line with it after the row's tick and slot. One line,
-   running on past its cell, so a narrow first column never makes the row taller. */
+/* A row's refusal, under its first value, in line with it after the row's tick, slot and any colour
+   square's place. It wraps within its cell, so no column line or focused cell crosses its words. */
 .recordProblem {
   display: block;
   position: relative;
   z-index: 1;
   padding-inline-start: calc(
-    var(--row-tick-room, 0px) + var(--fathom-slot-width)
+    var(--row-tick-room, 0px) + var(--fathom-slot-width) +
+      var(--colour-place, 0px)
   );
   color: var(--mantine-color-error);
   font-size: 12px;
   font-weight: 500;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
   line-height: var(--mantine-line-height);
 }
 
