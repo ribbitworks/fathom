@@ -3,6 +3,7 @@
 // Tests for the shared writer: a message's toolbar, views and keys, and the editor's links, typing
 // and pasting. The note panel's own behaviour is tested in note-editor.test.tsx.
 
+import { QueryClient } from "@tanstack/react-query";
 import { colourTag } from "@fathom/shared";
 import { MantineProvider, Title } from "@mantine/core";
 import {
@@ -86,7 +87,7 @@ function writing(note: string, keys: WritingKeys = {}) {
     note,
     messageWriting(
       { kind: "feature", id: "00000000-0000-4000-8000-000000000009" },
-      async () => [],
+      new QueryClient(),
     ),
     keys,
   );
