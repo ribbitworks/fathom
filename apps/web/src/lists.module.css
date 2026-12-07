@@ -4,14 +4,17 @@
 
 /* Every selected row, in tables and in list panels: the hover grey with the
    accent's bar at its left edge, never the accent's fill, since a row's fill says its draft's state.
-   A draft's tint, set later, stays under the bar. */
+   A draft's tint, set later, stays under the bar. A row that draws its bar elsewhere sets
+   --selected-row-shadow in its place. */
 .selectedRow {
   --selected-bar-colour: var(--mantine-primary-color-filled);
   --selected-tint: var(--mantine-color-default-hover);
 
   background: var(--selected-tint);
-  box-shadow: inset var(--fathom-selected-bar-width) 0 0
-    var(--selected-bar-colour);
+  box-shadow: var(
+    --selected-row-shadow,
+    inset var(--fathom-selected-bar-width) 0 0 var(--selected-bar-colour)
+  );
 }
 
 :global([data-mantine-color-scheme="dark"]) .selectedRow {
