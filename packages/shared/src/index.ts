@@ -500,6 +500,7 @@ export {
 export {
   bySubject,
   currentRecordOn,
+  byKey,
   type Dated,
   inForceOn,
   inForceOrLater,

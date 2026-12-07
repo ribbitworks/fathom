@@ -35,7 +35,7 @@ import {
 } from "@fathom/shared";
 import { type Actor, requirePermission } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
-import { readPersonTimeline } from "./person-timeline.ts";
+import { readPersonTimeline } from "./person-timeline-reads.ts";
 import * as columnDrafts from "./column-drafts.ts";
 import * as peopleData from "./people.ts";
 import { readOrgChart, readOrgChartOn, setTeamColour } from "./org-chart.ts";

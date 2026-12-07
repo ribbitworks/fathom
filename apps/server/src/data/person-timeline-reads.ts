@@ -1,0 +1,495 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// People's timelines read from the database, one person's or many at once, as the reader's role may
+// see each. Part of the data access layer.
+
+import {
+  changes,
+  changeSets,
+  type Database,
+  datedValues,
+  featureTeamLeads,
+  featureTeamMemberships,
+  featureTeams,
+  listItems,
+  people,
+  plannedHires,
+  reportingLines,
+} from "@fathom/db";
+import {
+  byKey,
+  dayIn,
+  seesField,
+  seesHiringPlan,
+  type Timeline,
+  type TimelineDay,
+} from "@fathom/shared";
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
+import { type Actor, seesSensitivity } from "../access.ts";
+import { NotFoundError } from "../errors.ts";
+import type { Transaction } from "./changes.ts";
+import { ledTeamMembers, reportsOf } from "./manager-timeline.ts";
+import {
+  leadingDays,
+  seenLines,
+  timelineDays,
+  type TimelineSources,
+} from "./person-timeline.ts";
+import { plansLine } from "./planned-lines.ts";
+import { readKeyNumbers } from "./record-keys.ts";
+import { readTimeZone } from "./settings.ts";
+import {
+  draftedLineDays,
+  draftedSources,
+  draftsOf,
+  withDraftMarks,
+} from "./timeline-drafts.ts";
+import { readBuiltInTiers } from "./values.ts";
+
+// A person's timeline as read, and whether it named a planned hire, or held a planned manager,
+// theirs or a report's, or a planned value, which the access history records.
+export interface TimelineRead {
+  days: TimelineDay[];
+  includedHiringPlan: boolean;
+  includedReorganizations: boolean;
+  // Whether the person's reports include a planned move.
+  plannedReports: boolean;
+  includedPlannedValues: boolean;
+}
+
+// Which of a person's lines the reader sees: those until today with Past managers, later ones with
+// Future reorganizations.
+interface LineSight {
+  past: boolean;
+  later: boolean;
+}
+
+// A person's reporting lines, and the days of those the reader sees.
+interface LinesRead {
+  all: TimelineSources["lines"];
+  seen: ReadonlySet<string>;
+}
+
+const idList = (ids: readonly string[]) =>
+  sql.join(
+    ids.map((id) => sql`${id}`),
+    sql`, `,
+  );
+
+// Each person's reporting lines, each with how many others were given the same manager that day,
+// leaving out those starting with them, as the reader sees them. A line's change from the one before
+// it is worked out from every line, so a later line seen alone still says what it changes from.
+async function linesOf(
+  reader: Transaction,
+  sees: LineSight,
+  starts: ReadonlyMap<string, string | null>,
+  today: string,
+): Promise<Map<string, LinesRead>> {
+  const ids = [...starts.keys()];
+  const manager = alias(people, "manager");
+  const all = await reader
+    .select({
+      personId: reportingLines.personId,
+      fromDate: reportingLines.fromDate,
+      managerId: reportingLines.managerId,
+      managerName: manager.preferredName,
+    })
+    .from(reportingLines)
+    .leftJoin(manager, eq(manager.id, reportingLines.managerId))
+    .where(inArray(reportingLines.personId, ids))
+    .orderBy(reportingLines.fromDate);
+  const shared = await reader.execute<{
+    person_id: string;
+    from_date: string;
+    manager_id: string | null;
+    others: number;
+  }>(sql`
+    SELECT mine.person_id, line.from_date::text AS from_date, line.manager_id,
+      count(*)::int AS others
+    FROM fathom.reporting_lines AS mine
+    JOIN fathom.reporting_lines AS line
+      ON line.from_date = mine.from_date AND line.manager_id = mine.manager_id
+        AND line.person_id <> mine.person_id
+    WHERE mine.person_id IN (${idList(ids)})
+      AND EXISTS (
+        SELECT 1 FROM fathom.reporting_lines AS earlier
+        WHERE earlier.person_id = line.person_id AND earlier.from_date < line.from_date
+      )
+    GROUP BY mine.person_id, line.from_date, line.manager_id
+  `);
+  const lineKey = (
+    personId: string,
+    fromDate: string,
+    managerId: string | null,
+  ) => JSON.stringify([personId, fromDate, managerId]);
+  const othersBy = new Map(
+    shared.rows.map((row) => [
+      lineKey(row.person_id, row.from_date, row.manager_id),
+      row.others,
+    ]),
+  );
+  const othersOn = (
+    personId: string,
+    fromDate: string,
+    managerId: string | null,
+  ) => othersBy.get(lineKey(personId, fromDate, managerId)) ?? 0;
+  const linesBy = byKey(all, ({ personId }) => personId);
+  return new Map(
+    ids.map((personId) => {
+      const own = linesBy.get(personId) ?? [];
+      const seen = seenLines(
+        own,
+        { today, start: starts.get(personId) ?? null },
+        sees,
+      );
+      return [
+        personId,
+        {
+          all: own.map(({ fromDate, managerId, managerName }) => ({
+            fromDate,
+            // A line's manager is always someone People holds.
+            manager:
+              managerId === null
+                ? null
+                : { id: managerId, name: String(managerName) },
+            others: othersOn(personId, fromDate, managerId),
+          })),
+          seen: new Set(seen.map(({ fromDate }) => fromDate)),
+        },
+      ];
+    }),
+  );
+}
+
+type DatedRead = Pick<TimelineSources, "positions" | "managerMarks">;
+
+// Each person's positions and manager marks, earliest first, with which kinds the reader sees: a
+// position with its list's class too, and a value before today's with past values' class, one to
+// come with planned values'.
+async function valuesOf(
+  reader: Transaction,
+  actor: Actor,
+  ids: readonly string[],
+  today: string,
+): Promise<Map<string, DatedRead>> {
+  const rows = await reader
+    .select({
+      personId: datedValues.personId,
+      builtIn: datedValues.builtIn,
+      fromDate: datedValues.fromDate,
+      flag: datedValues.flag,
+      choiceId: datedValues.choiceId,
+      label: listItems.label,
+    })
+    .from(datedValues)
+    .leftJoin(listItems, eq(listItems.id, datedValues.choiceId))
+    .where(inArray(datedValues.personId, [...ids]))
+    .orderBy(sql`${datedValues.fromDate} ASC NULLS FIRST`);
+  const { positionTier } = await readBuiltInTiers(reader);
+  const positionSeen = seesSensitivity(actor, positionTier);
+  const sees = {
+    current: true,
+    past: seesField(actor, "pastValues"),
+    planned: seesField(actor, "plannedValues"),
+  };
+  const rowsBy = new Map<string, typeof rows>(ids.map((id) => [id, []]));
+  // Every row read is of one of the people given.
+  for (const row of rows) (rowsBy.get(row.personId) as typeof rows).push(row);
+  return new Map(
+    ids.map((personId) => {
+      const own = rowsBy.get(personId) as typeof rows;
+      return [
+        personId,
+        {
+          positions: {
+            values: own.flatMap(({ builtIn, fromDate, choiceId, label }) =>
+              builtIn === "positionId"
+                ? [
+                    {
+                      fromDate,
+                      value: { id: String(choiceId), name: String(label) },
+                    },
+                  ]
+                : [],
+            ),
+            today,
+            sees: {
+              current: positionSeen,
+              past: positionSeen && sees.past,
+              planned: positionSeen && sees.planned,
+            },
+          },
+          managerMarks: {
+            values: own.flatMap(({ builtIn, fromDate, flag }) =>
+              builtIn === "isManager"
+                ? [{ fromDate, value: flag === true }]
+                : [],
+            ),
+            today,
+            sees,
+          },
+        },
+      ];
+    }),
+  );
+}
+
+// The feature teams each person joined and left, and led, for a role that sees feature teams and
+// their dates.
+async function teamsOf(
+  reader: Transaction,
+  actor: Actor,
+  ids: readonly string[],
+): Promise<Map<string, Pick<TimelineSources, "memberships" | "leads">>> {
+  if (
+    !actor.permissions.includes("feature-teams:view") ||
+    !seesField(actor, "featureTeamDates")
+  ) {
+    return new Map();
+  }
+  const memberships = await reader
+    .select({
+      personId: featureTeamMemberships.personId,
+      teamId: featureTeamMemberships.teamId,
+      name: featureTeams.name,
+      member: featureTeamMemberships.member,
+      fromDate: featureTeamMemberships.fromDate,
+    })
+    .from(featureTeamMemberships)
+    .innerJoin(featureTeams, eq(featureTeams.id, featureTeamMemberships.teamId))
+    .where(inArray(featureTeamMemberships.personId, [...ids]))
+    .orderBy(featureTeamMemberships.fromDate);
+  if (memberships.length === 0) return new Map();
+  const leadRecords = await reader
+    .select({
+      teamId: featureTeamLeads.teamId,
+      leadId: featureTeamLeads.leadId,
+      fromDate: featureTeamLeads.fromDate,
+    })
+    .from(featureTeamLeads)
+    .where(
+      inArray(featureTeamLeads.teamId, [
+        ...new Set(memberships.map(({ teamId }) => teamId)),
+      ]),
+    );
+  const leadsOf = byKey(leadRecords, ({ teamId }) => teamId);
+  const ofTeam = <Row extends { teamId: string }>(
+    rows: readonly Row[],
+    teamId: string,
+  ) => rows.filter((row) => row.teamId === teamId);
+  return new Map(
+    [...byKey(memberships, ({ personId }) => String(personId))].map(
+      ([personId, own]) => {
+        const teams = new Map(
+          own.map(({ teamId, name }) => [teamId, { id: teamId, name }]),
+        );
+        return [
+          personId,
+          {
+            memberships: own.map(({ teamId, name, member, fromDate }) => ({
+              fromDate,
+              team: { id: teamId, name },
+              member,
+            })),
+            leads: [...teams.values()].flatMap((team) =>
+              leadingDays(
+                personId,
+                leadsOf.get(team.id) ?? [],
+                ofTeam(own, team.id),
+              ).map(({ fromDate, leads }) => ({ fromDate, team, leads })),
+            ),
+          },
+        ];
+      },
+    ),
+  );
+}
+
+// The planned hires each person filled, each on the day its fill was last approved, for a role that
+// sees the hiring plan.
+async function fillsOf(
+  reader: Transaction,
+  actor: Actor,
+  ids: readonly string[],
+  timeZone: string,
+): Promise<Map<string, TimelineSources["fills"]>> {
+  if (!seesHiringPlan(actor)) return new Map();
+  const hires = await reader
+    .select({ id: plannedHires.id, filledBy: plannedHires.filledBy })
+    .from(plannedHires)
+    .where(inArray(plannedHires.filledBy, [...ids]));
+  if (hires.length === 0) return new Map();
+  const hireIds = hires.map(({ id }) => id);
+  const filledBy = new Map(hires.map(({ id, filledBy: by }) => [id, by]));
+  const approvals = await reader
+    .select({
+      hireId: changes.recordId,
+      madeAt: changeSets.madeAt,
+    })
+    .from(changes)
+    .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
+    .innerJoin(
+      plannedHires,
+      and(
+        sql`${plannedHires.id}::text = ${changes.recordId}`,
+        sql`${changes.newValue} = to_jsonb(${plannedHires.filledBy}::text)`,
+      ),
+    )
+    .where(
+      and(
+        eq(changes.recordType, "planned-hire"),
+        inArray(changes.recordId, hireIds),
+        eq(changes.field, "filledBy"),
+        eq(changes.draft, false),
+        eq(changeSets.kind, "approval"),
+      ),
+    )
+    .orderBy(changeSets.madeAt);
+  // Earliest first, so each hire is left with its latest approval filling it with its person.
+  const latest = new Map(
+    approvals.map(({ hireId, madeAt }) => [hireId, madeAt] as const),
+  );
+  const keys = await readKeyNumbers(reader, "hire", hireIds);
+  return byKey(
+    [...latest.entries()].map(([hireId, madeAt]) => ({
+      personId: String(filledBy.get(hireId)),
+      day: dayIn(timeZone, madeAt),
+      hire: {
+        id: hireId,
+        name: `HIRE-${String(keys.get(hireId))}`,
+        keyNumber: Number(keys.get(hireId)),
+      },
+    })),
+    ({ personId }) => personId,
+  );
+}
+
+// The timelines of the people given who exist, as the reader's role may see each, read within one
+// transaction.
+export async function readTimelines(
+  reader: Transaction,
+  actor: Actor,
+  ids: readonly string[],
+  today: string,
+): Promise<Map<string, TimelineRead>> {
+  const persons = await reader
+    .select({ id: people.id, start: people.startDate, end: people.endDate })
+    .from(people)
+    .where(inArray(people.id, [...ids]));
+  const found = persons.map(({ id }) => id);
+  if (found.length === 0) return new Map();
+  const timeZone = await readTimeZone(reader);
+  const fills = await fillsOf(reader, actor, found, timeZone);
+  const startOf = new Map(persons.map(({ id, start }) => [id, start]));
+  const sees: LineSight = {
+    past: seesField(actor, "managerHistory"),
+    later: seesField(actor, "futureReorganizations"),
+  };
+  const lines = await linesOf(reader, sees, startOf, today);
+  const teams = await teamsOf(reader, actor, found);
+  const reports = await reportsOf(reader, actor, found, today);
+  const values = await valuesOf(reader, actor, found, today);
+  const members = await ledTeamMembers(
+    reader,
+    new Map([...teams].map(([id, { leads }]) => [id, leads])),
+  );
+  const drafts = await draftsOf(reader, actor, startOf, today);
+  return new Map(
+    persons.map(({ id, start, end }) => {
+      // Every person read has an entry in each of these.
+      const own = lines.get(id) as LinesRead;
+      const ownFills = fills.get(id) ?? [];
+      const ownReports = reports.get(id);
+      const sources: TimelineSources = {
+        start,
+        end,
+        fills: ownFills,
+        lines: own.all,
+        memberships: teams.get(id)?.memberships ?? [],
+        leads: teams.get(id)?.leads ?? [],
+        ...(values.get(id) as DatedRead),
+        reports: ownReports?.changes ?? [],
+        members: members.get(id) ?? [],
+      };
+      const draft = drafts.get(id);
+      const drafted =
+        draft === undefined
+          ? undefined
+          : draftedSources(sources, draft.fields, { today, ...draft });
+      const days =
+        draft === undefined || drafted === undefined
+          ? timelineDays(sources)
+          : withDraftMarks(
+              timelineDays(sources),
+              timelineDays(drafted),
+              draft.mark,
+            );
+      // A manager's change shows only on a day whose line the reader sees, drafted or not.
+      const linesSeen = new Set([
+        ...own.seen,
+        ...(drafted === undefined
+          ? []
+          : draftedLineDays(
+              sources.lines,
+              drafted.lines,
+              { today, start },
+              sees,
+            )),
+      ]);
+      const shown = days.flatMap((day) => {
+        const kept = day.changes.filter(
+          ({ field }) => field !== "manager" || linesSeen.has(day.day),
+        );
+        return kept.length === 0 ? [] : [{ ...day, changes: kept }];
+      });
+      return [
+        id,
+        {
+          days: shown,
+          includedHiringPlan: ownFills.length > 0,
+          includedPlannedValues: shown.some(
+            ({ day, changes: held }) =>
+              day > today &&
+              held.some(
+                ({ field }) => field === "position" || field === "hasReports",
+              ),
+          ),
+          plannedReports: ownReports?.planned === true,
+          includedReorganizations:
+            ownReports?.planned === true ||
+            [...linesSeen].some((day) =>
+              plansLine({ managerFrom: day, startDate: start }, today),
+            ),
+        },
+      ];
+    }),
+  );
+}
+
+// A person's timeline as the reader's role may see it, all read at one moment, with what the access
+// history records of it; refused for a person who doesn't exist.
+export async function readPersonTimeline(
+  database: Database,
+  actor: Actor,
+  personId: string,
+): Promise<
+  Omit<TimelineRead, "days" | "plannedReports"> & { timeline: Timeline }
+> {
+  return database.transaction(
+    async (reader) => {
+      const today = dayIn(await readTimeZone(reader));
+      const read = (await readTimelines(reader, actor, [personId], today)).get(
+        personId,
+      );
+      if (read === undefined) throw new NotFoundError();
+      return {
+        timeline: { days: read.days },
+        includedHiringPlan: read.includedHiringPlan,
+        includedReorganizations: read.includedReorganizations,
+        includedPlannedValues: read.includedPlannedValues,
+      };
+    },
+    { isolationLevel: "repeatable read", accessMode: "read only" },
+  );
+}

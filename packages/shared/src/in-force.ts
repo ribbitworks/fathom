@@ -7,16 +7,27 @@ export interface Dated {
   fromDate: string;
 }
 
+// Rows grouped by a key, each group in the order given.
+export function byKey<Row>(
+  rows: readonly Row[],
+  keyOf: (row: Row) => string,
+): Map<string, Row[]> {
+  const grouped = new Map<string, Row[]>();
+  for (const row of rows) {
+    const key = keyOf(row);
+    const group = grouped.get(key);
+    if (group === undefined) grouped.set(key, [row]);
+    else group.push(row);
+  }
+  return grouped;
+}
+
 // Each subject's records, earliest first.
 export function bySubject<Row extends Dated>(
   rows: readonly Row[],
   subjectOf: (row: Row) => string,
 ): Map<string, Row[]> {
-  const grouped = new Map<string, Row[]>();
-  for (const row of rows) {
-    const subject = subjectOf(row);
-    grouped.set(subject, [...(grouped.get(subject) ?? []), row]);
-  }
+  const grouped = byKey(rows, subjectOf);
   for (const records of grouped.values()) {
     records.sort((a, b) => a.fromDate.localeCompare(b.fromDate));
   }
