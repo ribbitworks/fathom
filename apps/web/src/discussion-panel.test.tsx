@@ -215,21 +215,39 @@ describe("writing a message", () => {
     });
   });
 
-  it("lists the discussion's readers on @", async () => {
-    discussionAnswers({
-      [`GET ${sashasDiscussion}/mentionable?q=`]: () =>
-        Response.json({
-          accounts: [
-            { id: "reader", name: "Fictional Feature Lead", role: "Planner" },
-          ],
-        }),
+  it("reads the discussion's readers as it opens, and lists them on @ asking nothing more", async () => {
+    const mentionable = `${sashasDiscussion}/mentionable`;
+    const fetch = discussionAnswers({
+      [`GET ${mentionable}`]: answered({
+        accounts: [
+          { id: "reader", name: "Fictional Feature Lead", role: "Planner" },
+        ],
+      }),
     });
     await openSashas();
+    await waitFor(() => {
+      expect(timesAsked(fetch, mentionable)).toBe(1);
+    });
     await userEvent.click(button("Add message"));
     await userEvent.keyboard("@");
     expect(
       (await screen.findByRole("listbox", { name: "Accounts" })).textContent,
     ).toBe("Fictional Feature LeadPlanner");
+    expect(timesAsked(fetch, mentionable)).toBe(1);
+  });
+
+  it("reads the readers again as the discussion reopens", async () => {
+    const mentionable = `${sashasDiscussion}/mentionable`;
+    const fetch = discussionAnswers();
+    await openSashas();
+    await waitFor(() => {
+      expect(timesAsked(fetch, mentionable)).toBe(1);
+    });
+    await userEvent.click(button("Close Discussion"));
+    await userEvent.click(openButton());
+    await waitFor(() => {
+      expect(timesAsked(fetch, mentionable)).toBe(2);
+    });
   });
 
   const edgeName = "Resize heights of messages and editor";

@@ -9,9 +9,16 @@ import {
   useInfiniteQuery,
   useIsMutating,
   useMutation,
+  useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { describeProblem } from "./api.ts";
 import { formatMoment } from "./day-formats.ts";
 import { messageQuestion, useDiscardQuestion } from "./discard-question.tsx";
@@ -20,6 +27,7 @@ import {
   countsQuery,
   discussionQuery,
   markRead,
+  mentionableQuery,
   messagesOf,
   postingKey,
   postMessage,
@@ -125,7 +133,9 @@ function MessageWriter({
   const { writer, focusId, current, changed } = useNoteWriter({
     id: writerId,
     note: "",
-    setup: messageWriting(subject),
+    setup: messageWriting(subject, async () =>
+      queryClient.ensureQueryData(mentionableQuery(subject)),
+    ),
     onSubmit: send,
     onEmptyEscape: onCancel,
     refused: problem !== undefined,
@@ -211,6 +221,8 @@ export function DiscussionPanel({
   onClose: () => void;
 }) {
   const discussion = useInfiniteQuery(discussionQuery(subject));
+  // Read as the panel opens, and again as it reopens, so @ lists them at once.
+  useQuery(mentionableQuery(subject));
   const messages = messagesOf(discussion.data);
   const newestId = messages.at(-1)?.id;
   useMarkingRead(subject, discussion.data?.pages[0]?.messages ?? noMessages);
@@ -226,10 +238,14 @@ export function DiscussionPanel({
   }, [newestId, writing]);
   const posting = useIsMutating({ mutationKey: postingKey }) > 0;
   const { share, keep } = useKeptShare(messagesShare.key, messagesShare.start);
+  // Drawn after what was typed, so the page drawn again as a message starts never holds up the first
+  // key, such as an @ and its list.
   const noteChanged = useCallback(
     (now: boolean) => {
-      setChanged(now);
-      onChanged(now);
+      startTransition(() => {
+        setChanged(now);
+        onChanged(now);
+      });
     },
     [onChanged],
   );

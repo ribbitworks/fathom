@@ -61,7 +61,7 @@ export const refused =
     Response.json({ error }, { status });
 
 // Sasha's details beside People, for a role that reads Person discussions, her discussion holding
-// two messages, the newest new.
+// two messages, the newest new, and nobody else reading it.
 export function discussionAnswers(
   more: Record<string, () => Response | Promise<Response>> = {},
 ) {
@@ -84,6 +84,7 @@ export function discussionAnswers(
       page([message(1), message(2, { isNew: true })]),
     ),
     [`PUT ${sashasDiscussion}/read`]: () => new Response(null, { status: 204 }),
+    [`GET ${sashasDiscussion}/mentionable`]: answered({ accounts: [] }),
     ...more,
   });
 }

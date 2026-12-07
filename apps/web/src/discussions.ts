@@ -7,6 +7,7 @@ import {
   type Discussion,
   type DiscussedKind,
   discussionSchema,
+  mentionableSchema,
   messageCountsSchema,
 } from "@fathom/shared";
 import {
@@ -35,6 +36,21 @@ export const countsQuery = (kind: DiscussedKind) =>
 // How long a discussion read is used as it stands, so one read as its row is pointed at isn't read
 // again as the panel opens straight after.
 const freshFor = 10_000;
+
+// Every account that may be mentioned in the discussion, kept while it is open, so @ lists them at
+// once and narrows them as a name is typed.
+export const mentionableQuery = (subject: Subject) =>
+  queryOptions({
+    queryKey: ["mentionable", subject.kind, subject.id],
+    queryFn: async ({ signal }) =>
+      (
+        await getJson(
+          `${discussionPath(subject)}/mentionable`,
+          mentionableSchema,
+          signal,
+        )
+      ).accounts,
+  });
 
 // The newest page first, then each page of the messages before it.
 export const discussionQuery = (subject: Subject) =>

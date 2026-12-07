@@ -7,7 +7,6 @@
 import {
   discussedKindSchema,
   mentionableSchema,
-  mentionLimits,
   mentionCountSchema,
   mentionsSchema,
   namedAccountsRequestSchema,
@@ -31,20 +30,16 @@ export function mentionRoutes(
       {
         schema: {
           params: subjectParams,
-          querystring: z.object({
-            q: z.string().max(mentionLimits.typed).default(""),
-          }),
           response: { 200: mentionableSchema },
         },
       },
       async (request) => {
         const kind = discussedKindSchema.safeParse(request.params.kind);
         if (!kind.success) throw new NotFoundError(noDiscussion);
-        return mentions.mentionable(
-          request.actor,
-          { kind: kind.data, id: request.params.id },
-          request.query.q,
-        );
+        return mentions.mentionable(request.actor, {
+          kind: kind.data,
+          id: request.params.id,
+        });
       },
     );
     app.post(

@@ -14,7 +14,6 @@ import {
   projects,
   proposals,
   userRoles,
-  users,
 } from "@fathom/db";
 import {
   type Mentionable,
@@ -87,15 +86,6 @@ const newCount = async (cookie: string) =>
       await test.request(cookie, "GET", "/api/mentions/count"),
     )
   ).new;
-
-async function emailOf(account: string): Promise<string> {
-  const [found] = await test.connection
-    .select({ email: users.email })
-    .from(users)
-    .where(eq(users.id, account));
-  if (found === undefined) throw new Error(`No account ${account}`);
-  return found.email;
-}
 
 const rowsOf = async (messageId: string) =>
   (
@@ -295,44 +285,37 @@ describe("naming a refusal's record", () => {
 });
 
 describe("who may be mentioned", () => {
-  it("offers the accounts that read the discussion, by any word of their name or their whole sign-in, never their address", async () => {
-    // Given a writer, a reader holding a second role that reads features, an account that sees no
-    // feature, and one holding a role with no permissions
+  it("offers every account that reads the discussion but the writer, by its default role, never its address", async () => {
+    // Given a writer, more readers than the picker shows at once, one holding a second role that
+    // reads features, an account that sees no feature, and one holding a role with no permissions
     const writer = await featureReader();
-    const reader = await featureReader();
+    const readers = await Promise.all(
+      Array.from({ length: mentionLimits.offered + 1 }, featureReader),
+    );
+    const [reader] = readers as [(typeof readers)[number]];
     await test.connection.insert(userRoles).values({
       userId: reader.id,
       roleId: await findStartingRole(test.connection, "executive"),
       isDefault: false,
     });
-    await peopleOnly();
-    await test.signedIn([]);
+    const outsiders = [await peopleOnly(), await test.signedIn([])];
     const url = discussion("feature", await newFeature());
-    const offered = async (typed: string) =>
-      (
-        await ok<Mentionable>(
-          await test.request(
-            writer.cookie,
-            "GET",
-            `${url}/mentionable?q=${encodeURIComponent(typed)}`,
-          ),
-        )
-      ).accounts;
-    const email = await emailOf(reader.id);
 
-    // Then the reader is offered by a word of their name and by their whole sign-in
-    const byWord = await offered("User");
-    expect(byWord.length).toBeLessThanOrEqual(mentionLimits.offered);
-    expect(Object.keys(byWord[0] ?? {})).toEqual(["id", "name", "role"]);
-    expect((await offered(email)).map(({ id, role }) => [id, role])).toEqual([
-      [reader.id, "Product Manager"],
-    ]);
-
-    // And not by part of their sign-in, nor offered to themselves
-    expect(await offered(email.slice(0, 8))).toEqual([]);
-    expect((await offered(email)).some(({ id }) => id === writer.id)).toBe(
-      false,
+    // When the writer asks who may be mentioned
+    const { accounts } = await ok<Mentionable>(
+      await test.request(writer.cookie, "GET", `${url}/mentionable`),
     );
+
+    // Then every reader is offered once, by name and default role alone, and nobody else
+    const ids = accounts.map(({ id }) => id);
+    expect(ids).toEqual(expect.arrayContaining(readers.map(({ id }) => id)));
+    expect(ids.filter((id) => id === reader.id)).toHaveLength(1);
+    expect(accounts.find(({ id }) => id === reader.id)?.role).toBe(
+      "Product Manager",
+    );
+    expect(Object.keys(accounts[0] ?? {})).toEqual(["id", "name", "role"]);
+    expect(ids).not.toContain(writer.id);
+    for (const { id } of outsiders) expect(ids).not.toContain(id);
   });
 
   it("offers a reader of every role that reads the discussion, more roles than are read at once", async () => {
@@ -344,18 +327,13 @@ describe("who may be mentioned", () => {
     }
     const url = discussion("feature", await newFeature());
 
-    // Then each reader is offered by their whole sign-in
-    for (const reader of readers) {
-      const email = await emailOf(reader.id);
-      const { accounts } = await ok<Mentionable>(
-        await test.request(
-          writer.cookie,
-          "GET",
-          `${url}/mentionable?q=${encodeURIComponent(email)}`,
-        ),
-      );
-      expect(accounts.map(({ id }) => id)).toEqual([reader.id]);
-    }
+    // Then each reader is offered
+    const { accounts } = await ok<Mentionable>(
+      await test.request(writer.cookie, "GET", `${url}/mentionable`),
+    );
+    expect(accounts.map(({ id }) => id)).toEqual(
+      expect.arrayContaining(readers.map(({ id }) => id)),
+    );
   });
 
   it("names each account that reads the discussion or that its messages mention, and whether it reads it now", async () => {

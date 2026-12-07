@@ -17,6 +17,7 @@ import {
   useNoteWriter,
   type WritingSetup,
 } from "./note-writer.tsx";
+import { mentionableQuery } from "./discussions.ts";
 import pickerClasses from "./mention-picker.module.css";
 import { testTheme } from "./test-support.tsx";
 
@@ -39,8 +40,7 @@ const readers = [
   { id: "member", name: "Fictional Team Member", role: "Viewer" },
 ];
 
-// The server: offering the readers with a word in their names starting with what is typed, once the
-// test lets it answer, and naming the accounts mentioned.
+// The server: offering every reader, once the test lets it answer, and naming the accounts mentioned.
 function server({ failing = false } = {}) {
   const held: (() => void)[] = [];
   let holding = false;
@@ -61,17 +61,7 @@ function server({ failing = false } = {}) {
       });
     }
     if (failing) return new Response(null, { status: 500 });
-    const typed = (
-      new URL(url, "https://fathom.test").searchParams.get("q") ?? ""
-    ).toLowerCase();
-    return Response.json({
-      accounts: readers.filter(({ name }) =>
-        name
-          .toLowerCase()
-          .split(" ")
-          .some((word) => word.startsWith(typed)),
-      ),
-    });
+    return Response.json({ accounts: readers });
   });
   vi.stubGlobal("fetch", fetch);
   return {
@@ -92,13 +82,17 @@ function Writer({ setup, note }: { setup: WritingSetup; note: string }) {
   return useNoteWriter({ id: "writer", note, setup }).writer;
 }
 
-function writing(note = "", setup = messageWriting(subject)) {
+function writing(note = "", given?: WritingSetup) {
+  const client = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  const setup =
+    given ??
+    messageWriting(subject, async () =>
+      client.ensureQueryData(mentionableQuery(subject)),
+    );
   render(
-    <QueryClientProvider
-      client={
-        new QueryClient({ defaultOptions: { queries: { retry: false } } })
-      }
-    >
+    <QueryClientProvider client={client}>
       <MantineProvider theme={testTheme}>
         <Writer setup={setup} note={note} />
       </MantineProvider>
@@ -140,7 +134,7 @@ describe("mentioning in a message", () => {
     expect(content.getAttribute("aria-controls")).toBe(list.id);
     expect(content.getAttribute("aria-activedescendant")).toBeNull();
     expect(fetch.mock.calls[0]?.[0]).toBe(
-      `/api/discussions/feature/${subject.id}/mentionable?q=`,
+      `/api/discussions/feature/${subject.id}/mentionable`,
     );
     await userEvent.keyboard("{Enter}");
     expect(content.getAttribute("aria-controls")).toBeNull();
@@ -175,17 +169,26 @@ describe("mentioning in a message", () => {
     );
   });
 
-  it("mentions the first match on Enter pressed before the accounts come", async () => {
-    const { hold, answer } = server();
+  it("narrows the accounts kept as each letter is typed, asking the server nothing more", async () => {
+    const { fetch } = server();
     writing();
     await userEvent.keyboard("@");
     await screen.findByRole("listbox");
+    const asked = fetch.mock.calls.length;
+    await userEvent.keyboard("t");
+    expect(
+      screen.getAllByRole("option").map(({ textContent }) => textContent),
+    ).toEqual(["Fictional Team MemberViewer"]);
+    await userEvent.keyboard("{Backspace}{Backspace} @fea");
+    expect(highlighted()).toEqual(["Fictional Feature LeadPlanner"]);
+    expect(fetch.mock.calls.length).toBe(asked);
+  });
+
+  it("mentions the first match on Enter pressed before the accounts come", async () => {
+    const { hold, answer } = server();
     hold();
-    await userEvent.keyboard("lea");
-    await new Promise((resolve) => {
-      setTimeout(resolve, 200);
-    });
-    await userEvent.keyboard("{Enter}");
+    writing();
+    await userEvent.keyboard("@lea{Enter}");
     answer();
     await waitFor(() => {
       expect(screen.queryByRole("listbox")).toBeNull();
@@ -197,39 +200,25 @@ describe("mentioning in a message", () => {
 
   it("drops an Enter waiting for the accounts once more is typed, picking nothing", async () => {
     const { hold, answer } = server();
-    writing();
-    await userEvent.keyboard("@");
-    await screen.findByRole("listbox");
     hold();
-    await userEvent.keyboard("lea");
-    await new Promise((resolve) => {
-      setTimeout(resolve, 200);
-    });
-    await userEvent.keyboard("{Enter}d");
+    writing();
+    await userEvent.keyboard("@lea{Enter}d");
     answer();
     await new Promise((resolve) => {
-      setTimeout(resolve, 300);
+      setTimeout(resolve, 100);
     });
-    answer();
     expect(await written()).toBe("@lead");
   });
 
   it("never picks for an Enter that waited at an @ left behind, at the next @", async () => {
     const { hold, answer } = server();
-    writing();
-    await userEvent.keyboard("@");
-    await screen.findByRole("listbox");
     hold();
-    await userEvent.keyboard("lea");
-    await new Promise((resolve) => {
-      setTimeout(resolve, 200);
-    });
-    await userEvent.keyboard("{Enter}x hi @");
+    writing();
+    await userEvent.keyboard("@lea{Enter}x hi @");
     answer();
     await screen.findByRole("option", { name: /Fictional Feature Lead/u });
-    answer();
     await new Promise((resolve) => {
-      setTimeout(resolve, 200);
+      setTimeout(resolve, 100);
     });
     expect(await written()).toBe("@leax hi @");
   });
