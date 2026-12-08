@@ -20,11 +20,11 @@ As on any table, you can also sort by a column from its menu. For **When**, **So
 
 You're done when you find the mention you want.
 
-### See a Mention's Details
+### Read a Mention in Its Discussion
 
-Point at its row and select the details button at the right of its **Where**. They open in a panel beside the table, named for who wrote it and where, such as **Product Manager on Mobile Approvals**, with the start of the message and when.
+Point at its row and select the details button at the right of its **Where**. The record's page opens with its details, and its discussion open under them at the message that mentions you.
 
-You're done when its details show beside the table.
+You're done when you see the message in its discussion.
 
 ## Marks and Terms
 

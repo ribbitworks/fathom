@@ -2,17 +2,16 @@
 
 // Tests for the Mentions page, with the server's responses simulated: every mention of the account,
 // newest first, read ones too, a new one marked, a deleted message said so, sorting by the time of
-// day, a mention's details, every page of them read, and no Export.
+// day, opening one at its message, every page of them read, and no Export.
 
 import type { Mention } from "@fathom/shared";
-import { screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatMoment } from "./day-formats.ts";
 import { fictionalMention } from "./test-mentions.ts";
 import { choose } from "./test-people-page.tsx";
 import {
-  detailValue,
   recordCell,
   renderApp,
   serverAnswers,
@@ -34,10 +33,7 @@ const oldest = fictionalMention(1, {
   recordName: "Avery Fictional",
 });
 
-function openPage(
-  answers: Record<string, () => Response>,
-  path = "/mentions",
-) {
+function openPage(answers: Record<string, () => Response>, path = "/mentions") {
   const fetch = serverAnswers({
     "GET /api/session": signedIn,
     "GET /api/mentions/count": () => Response.json({ new: 1 }),
@@ -47,8 +43,10 @@ function openPage(
   return { fetch, history };
 }
 
-const listed = (mentions: Mention[], olderBefore = false) => () =>
-  Response.json({ mentions, olderBefore });
+const listed =
+  (mentions: Mention[], olderBefore = false) =>
+  () =>
+    Response.json({ mentions, olderBefore });
 
 const table = () => screen.findByRole("grid", { name: "Mentions" });
 
@@ -105,51 +103,28 @@ describe("the Mentions page", () => {
     expect(history.location.search).toContain("sort");
   });
 
-  it("shows a mention's details beside the table from its button, named as who on where, and closes them", async () => {
+  it("opens a mention's record from its button, with the discussion open at the message", async () => {
     // Given a mention
     const { history } = openPage({
       "GET /api/mentions": listed([newest, oldest]),
     });
 
-    // When its details button is chosen
+    // When its button is chosen
     await userEvent.click(
       await screen.findByRole("button", {
         name: "Show details of Fictional Lead on Fictional Sync",
       }),
     );
 
-    // Then its details name who wrote it and its words, and the address keeps it open
-    const panel = await screen.findByRole("region", {
-      name: "Fictional Lead on Fictional Sync",
-    });
-    expect(detailValue("Who", panel)).toBe("Fictional Lead");
-    expect(detailValue("Message", panel)).toBe("Fictional message 3");
-    expect(history.location.search).toContain(newest.messageId);
-
-    // And closing them takes them away
-    await userEvent.click(
-      within(panel).getByRole("button", { name: /^Close/u }),
-    );
+    // Then the address follows the record's key, its discussion open at the message
     await waitFor(() => {
-      expect(
-        screen.queryByRole("region", { name: /on Fictional Sync$/u }),
-      ).toBeNull();
+      expect(history.location.pathname).toBe("/go/feature/3");
     });
-  });
-
-  it("opens a mention's details from the address", async () => {
-    // Given a mention open in the address
-    openPage(
-      { "GET /api/mentions": listed([newest, oldest]) },
-      `/mentions?open=${oldest.messageId}`,
-    );
-
-    // When the page opens, then its details show
-    expect(
-      await screen.findByRole("region", {
-        name: "Fictional Writer 1 on Avery Fictional",
-      }),
-    ).toBeDefined();
+    const search = new URLSearchParams(history.location.search);
+    expect([search.get("discussion"), search.get("at")]).toEqual([
+      `feature.${newest.recordId}`,
+      newest.messageId,
+    ]);
   });
 
   it("offers no Export, since it would export messages' words", async () => {

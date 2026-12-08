@@ -13,7 +13,7 @@ import {
 import { mentionMarkdown } from "@fathom/shared";
 import { userEvent } from "@testing-library/user-event";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
-import { bodyOf } from "./test-support.tsx";
+import { bodyOf, renderApp } from "./test-support.tsx";
 import {
   answered,
   discussionAnswers,
@@ -24,6 +24,7 @@ import {
   page,
   personCounts,
   refused,
+  sashaId,
   sashasDiscussion,
   showSasha,
   timesAsked,
@@ -126,6 +127,46 @@ describe("a discussion's messages", () => {
     expect(
       timesAsked(fetch, `${sashasDiscussion}?before=${message(5).id}`),
     ).toBe(1);
+  });
+
+  // Sasha's details with her discussion open at a message, as a link to it opens them, noting
+  // which message the list moves to.
+  async function openAt(messageId: string) {
+    const movedTo: string[] = [];
+    vi.spyOn(Element.prototype, "scrollIntoView").mockImplementation(function (
+      this: Element,
+    ) {
+      movedTo.push(this.id);
+    });
+    renderApp(`/people?open=E2&discussion=person.${sashaId}&at=${messageId}`);
+    await screen.findByRole("list", { name: "Messages" });
+    return movedTo;
+  }
+
+  it("reads earlier messages until the one a link names is shown, and moves to it", async () => {
+    const fetch = discussionAnswers({
+      [`GET ${sashasDiscussion}`]: answered(page([message(5)], true)),
+      [`GET ${sashasDiscussion}?before=${message(5).id}`]: answered(
+        page([message(4)]),
+      ),
+    });
+    const movedTo = await openAt(message(4).id);
+    await waitFor(() => {
+      expect(movedTo).toEqual([`message-${message(4).id}`]);
+    });
+    expect(
+      timesAsked(fetch, `${sashasDiscussion}?before=${message(5).id}`),
+    ).toBe(1);
+  });
+
+  it("stays at the newest message when the one a link names is no longer there", async () => {
+    const fetch = discussionAnswers({
+      [`GET ${sashasDiscussion}`]: answered(page([message(5)])),
+    });
+    const movedTo = await openAt(message(4).id);
+    await screen.findByText("Fictional message 5");
+    expect(movedTo).toEqual([]);
+    expect(timesAsked(fetch, sashasDiscussion)).toBe(1);
   });
 
   it("says when earlier messages couldn't be read", async () => {

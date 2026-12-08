@@ -22,7 +22,6 @@ import {
   shownOn,
   signedIn,
   signedInRoute,
-  viewAndRecordSearch,
 } from "./signed-in-route.tsx";
 import { viewProps, viewSearchSchema } from "./table-view.ts";
 
@@ -116,19 +115,14 @@ export const historyRoute = createRoute({
 export const mentionsRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/mentions",
-  validateSearch: viewAndRecordSearch,
+  validateSearch: viewSearchSchema,
   component: function Mentions() {
     const navigate = mentionsRoute.useNavigate();
-    const { open, ...search } = mentionsRoute.useSearch();
     return (
       <MentionsPage
-        {...viewProps(search, (next, replace) => {
-          void navigate({ search: { ...next, open }, replace });
+        {...viewProps(mentionsRoute.useSearch(), (next, replace) => {
+          void navigate({ search: next, replace });
         })}
-        open={open}
-        onOpen={(next) => {
-          void navigate({ search: { ...search, open: next } });
-        }}
       />
     );
   },

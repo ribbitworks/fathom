@@ -745,9 +745,7 @@ export function AccountsPage({
           view={view}
           onView={onView}
           saved={views.saved}
-          open={openId}
-          onOpen={onOpen}
-          details={details}
+          shown={{ open: openId, onOpen, details }}
           timeline={onMode && tableTimeline.timeline}
         />
       )}

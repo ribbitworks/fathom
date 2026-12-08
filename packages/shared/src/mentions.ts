@@ -8,6 +8,7 @@ import { z } from "zod";
 import { discussedKindSchema } from "./discussions.ts";
 import { accountIdPattern, mentionedAccount } from "./mention-links.ts";
 import { parseNote } from "./notes.ts";
+import { keyNumberSchema } from "./record-keys.ts";
 
 export const mentionLimits = {
   // Accounts one message may mention.
@@ -79,6 +80,8 @@ export const mentionSchema = z.object({
   messageId: z.uuid(),
   kind: discussedKindSchema,
   recordId: z.uuid(),
+  // The record's key, which a link to the message opens it by.
+  keyNumber: keyNumberSchema,
   recordName: z.string(),
   authorName: z.string(),
   // The message's first words, without their formatting; null once it is deleted.

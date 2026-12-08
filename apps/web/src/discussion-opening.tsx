@@ -118,6 +118,7 @@ export function useDiscussionOpening(
         <DiscussionPanel
           key={`${shownNow.kind}-${shownNow.id}`}
           subject={shownNow}
+          at={value === address.note ? address.at : undefined}
           dataClass={discussionClass(access.dataClasses, shownNow.kind)}
           narrow={narrow}
           onChanged={setChanging}

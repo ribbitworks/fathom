@@ -269,10 +269,14 @@ export const signedInRoute = createRoute({
       mustChangePassword,
       passwords,
     } = signedIn.useRouteContext();
-    const { note, tableNote, file, discussion } = signedIn.useSearch();
+    const { note, tableNote, file, discussion, at } = signedIn.useSearch();
     const openNote = useAddressIn(besideAddress({ note, file }), besideSearch);
     const tableNoteAddress = useAddressIn(tableNote, tableNoteSearch);
-    const discussionAddress = useAddressIn(discussion, discussionSearch);
+    const discussionNote = useAddressIn(discussion, discussionSearch);
+    const discussionAddress = useMemo(
+      () => ({ ...discussionNote, at }),
+      [discussionNote, at],
+    );
     if (mustChangePassword) {
       return <FirstPasswordChange rules={passwords.rules} owner={user} />;
     }
