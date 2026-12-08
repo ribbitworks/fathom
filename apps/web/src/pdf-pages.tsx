@@ -44,10 +44,9 @@ export function PdfPages({
   useEffect(() => {
     if (!settled) return;
     const closed = new AbortController();
-    let opened: PdfDocument | undefined;
     void (async () => {
       try {
-        opened = await openPdf(await (await read()).arrayBuffer());
+        const opened = await openPdf(await (await read()).arrayBuffer());
         if (closed.signal.aborted) opened.close();
         else setDocument(opened);
       } catch (error) {
@@ -58,9 +57,11 @@ export function PdfPages({
     })();
     return () => {
       closed.abort();
-      opened?.close();
+      setDocument(undefined);
     };
   }, [address, settled]);
+  // Closed in the commit that lets its pages go, as a page drawing on a closed PDF fails.
+  useEffect(() => () => document?.close(), [document]);
   useEffect(() => {
     if (scroller === null) return;
     let settling: number | undefined;
