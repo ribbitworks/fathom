@@ -633,9 +633,8 @@ const goLinkRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/go/$kind/$keyNumber",
   loaderDeps: keptBeside,
-  loader: async ({ context, params, deps }) =>
+  loader: async ({ params, deps }) =>
     followLink(
-      context.queryClient,
       parseRecordLink(params.kind, params.keyNumber),
       `#${params.kind.toUpperCase()}-${params.keyNumber}`,
       deps,
@@ -649,13 +648,8 @@ const goKeyRoute = createRoute({
   getParentRoute: () => signedInRoute,
   path: "/go/$key",
   loaderDeps: keptBeside,
-  loader: async ({ context, params, deps }) =>
-    followLink(
-      context.queryClient,
-      parseRecordKey(params.key),
-      params.key,
-      deps,
-    ),
+  loader: async ({ params, deps }) =>
+    followLink(parseRecordKey(params.key), params.key, deps),
   component: function GoKey() {
     return <RecordNotShown {...goKeyRoute.useLoaderData()} />;
   },

@@ -132,31 +132,31 @@ describe("the Mentions page", () => {
     ]);
   });
 
-  it("opens a planned hire's mention by its key, which finds whom it was filled by", async () => {
-    // Given a mention on a planned hire
-    const hire = fictionalMention(4, {
-      kind: "hire",
-      recordName: "Fictional Hire",
-      authorName: "Fictional Recruiter",
-    });
-    const { history } = openPage({ "GET /api/mentions": listed([hire]) });
+  it("opens a person's mention on People by the person's own ID", async () => {
+    // Given a mention on a person's discussion
+    const { history } = openPage({ "GET /api/mentions": listed([oldest]) });
 
     // When its button is chosen
     await userEvent.click(
       await screen.findByRole("button", {
-        name: "Show message of Fictional Recruiter on Fictional Hire",
+        name: `Show message of ${oldest.authorName} on Avery Fictional`,
       }),
     );
 
-    // Then its link by key is followed
+    // Then People opens at once at the person, its discussion open at the message
     await waitFor(() => {
-      expect(history.location.pathname).toBe(
-        `/go/hire/${String(hire.keyNumber)}`,
-      );
+      expect(history.location.pathname).toBe("/people");
     });
-    expect(new URLSearchParams(history.location.search).get("at")).toBe(
-      hire.messageId,
-    );
+    const search = new URLSearchParams(history.location.search);
+    expect([
+      search.get("open"),
+      search.get("discussion"),
+      search.get("at"),
+    ]).toEqual([
+      oldest.recordId,
+      `person.${oldest.recordId}`,
+      oldest.messageId,
+    ]);
   });
 
   it("names its menu's action for the message it opens", async () => {

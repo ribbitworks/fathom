@@ -27,7 +27,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { actorFor } from "./access.ts";
 import { noDiscussion } from "./data/discussion-access.ts";
 import { nameOf } from "./data/mention-changes.ts";
-import { readKeyNumber } from "./data/record-keys.ts";
 import { rolesReadTogether } from "./data/mention-readers.ts";
 import { findStartingRole } from "./data/roles.ts";
 import { errorOf, ok } from "./test-app.ts";
@@ -97,7 +96,6 @@ describe("mentioning an account", () => {
       messageId: message.id,
       kind: "feature",
       recordId: id,
-      keyNumber: await readKeyNumber(test.connection, "feature", id),
       start: "Fictional words for @Someone",
       isNew: true,
     });
@@ -421,10 +419,10 @@ describe("an account's mentions", () => {
     // When the reader lists their mentions
     const { mentions } = await listed(reader.cookie);
 
-    // Then it is listed by the person's key, and reading its words is recorded
+    // Then it is listed, and reading its words is recorded
     expect(
-      mentions.find(({ messageId }) => messageId === message.id)?.keyNumber,
-    ).toBe(await readKeyNumber(test.connection, "person", personId));
+      mentions.find(({ messageId }) => messageId === message.id)?.recordId,
+    ).toBe(personId);
     const recorded = await test.connection
       .select({ subjectId: accessHistory.subjectId })
       .from(accessHistory)

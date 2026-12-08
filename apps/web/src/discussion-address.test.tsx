@@ -53,6 +53,27 @@ describe("a discussion kept in the address", () => {
     ).toBeDefined();
   });
 
+  it("opens from a link by the person's own ID, which gives way to the ID People shows", async () => {
+    // Given a link to Sasha's discussion, at a message, by her record's ID
+    discussionAnswers();
+    const history = renderApp(
+      `/people?open=${sashaId}&discussion=${sashasValue}&at=${messageId}`,
+    );
+
+    // When People has read the people
+    const opened = await discussionPanel();
+
+    // Then her details and discussion are open, by the ID People shows, still at the message
+    expect(opened).toBeDefined();
+    await waitFor(() => {
+      expect(searchOf(history).get("open")).toBe("E2");
+    });
+    expect([
+      searchOf(history).get("discussion"),
+      searchOf(history).get("at"),
+    ]).toEqual([sashasValue, messageId]);
+  });
+
   it("is taken out on the panel's ×, with the message it opened at", async () => {
     // Given Sasha's discussion opened from the address, at a message
     discussionAnswers();
