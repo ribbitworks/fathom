@@ -21,7 +21,13 @@ import {
 import { Anchor, Button, Group, Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { type ReactNode, useCallback, useMemo, useState } from "react";
+import {
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import {
   columnDraftActions,
   columnRemover,
@@ -385,6 +391,20 @@ export function PeoplePage({
     narrow,
   });
   const openOnceListed = useOpenOnceListed(query.data?.people, onOpen);
+  // A link by a person's or planned hire's own ID gives way to the ID People shows them by, once
+  // the people are read, so the link needs no read before the page.
+  useEffect(() => {
+    const people = query.data?.people;
+    if (
+      open === undefined ||
+      people === undefined ||
+      people.some(({ employeeId }) => employeeId === open)
+    ) {
+      return;
+    }
+    const linked = people.find(({ id }) => id === open);
+    if (linked !== undefined) onOpen?.(linked.employeeId, true);
+  }, [open, query.data, onOpen]);
   const changes = useSaving<PeopleData, Person>({
     queryKey: peopleQueryOn(day).queryKey,
     // The rows a save answers with are today's, so another day's table is read again instead.

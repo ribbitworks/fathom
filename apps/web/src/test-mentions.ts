@@ -12,7 +12,6 @@ export const fictionalMention = (
   messageId: `30000000-0000-4000-8000-${String(number).padStart(12, "0")}`,
   kind: "feature",
   recordId: `40000000-0000-4000-8000-${String(number).padStart(12, "0")}`,
-  keyNumber: number,
   recordName: `Fictional Feature ${String(number)}`,
   authorName: `Fictional Writer ${String(number)}`,
   start: `Fictional message ${String(number)}`,

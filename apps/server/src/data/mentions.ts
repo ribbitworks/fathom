@@ -3,13 +3,7 @@
 // Mentions of accounts in messages, read as the picker, the names on screen, and the account's own
 // list and count want them. Part of the data access layer.
 
-import {
-  type Database,
-  mentions,
-  messages,
-  recordKeys,
-  users,
-} from "@fathom/db";
+import { type Database, mentions, messages, users } from "@fathom/db";
 import {
   discussedKindSchema,
   discussionClass,
@@ -142,7 +136,6 @@ async function shownMentions(
         messageId: mentions.messageId,
         kind: messages.subjectKind,
         recordId: messages.subjectId,
-        keyNumber: recordKeys.keyNumber,
         authorName: users.name,
         body: messages.body,
         mentionedAt: mentions.mentionedAt,
@@ -151,14 +144,6 @@ async function shownMentions(
       .from(mentions)
       .innerJoin(messages, eq(messages.id, mentions.messageId))
       .innerJoin(users, eq(users.id, messages.authorId))
-      .innerJoin(
-        recordKeys,
-        and(
-          eq(recordKeys.kind, messages.subjectKind),
-          // Keys hold every kind's identifier as text.
-          eq(recordKeys.recordId, sql`${messages.subjectId}::text`),
-        ),
-      )
       .where(
         and(
           eq(mentions.userId, actor.user.id),

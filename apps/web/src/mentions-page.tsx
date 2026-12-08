@@ -106,8 +106,8 @@ export function MentionsPage({
   onView: (view: View, replace?: boolean) => void;
 }) {
   const openAtMessage = useOpenAtMessage();
-  const openAt = ({ kind, keyNumber, recordId, messageId }: Mention) => {
-    openAtMessage({ kind, keyNumber }, { kind, id: recordId }, messageId);
+  const openAt = ({ kind, recordId, messageId }: Mention) => {
+    openAtMessage({ kind, id: recordId }, messageId);
   };
   const mentions = useQuery(mentionsQuery);
   const rows = (mentions.data ?? []).map(rowOf);

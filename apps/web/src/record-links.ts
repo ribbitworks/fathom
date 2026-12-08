@@ -17,12 +17,11 @@ import {
   recordLookupSchema,
   shownRecordKey,
 } from "@fathom/shared";
-import { type QueryClient, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { redirect, useNavigate } from "@tanstack/react-router";
 import { getJson } from "./api.ts";
 import { discussionQuery, type Subject } from "./discussions.ts";
 import { type KeptBeside, openDiscussionValue } from "./note-address.ts";
-import { peopleQuery } from "./people.ts";
 import { type PlanTab, planAddress } from "./projects.ts";
 import type { LinkedPageOf } from "./column-details.tsx";
 
@@ -117,30 +116,21 @@ export const streamAddress = (streamId: string) =>
     search: { tab: "schedules", open: streamId },
   }) as const;
 
-// A person's or planned hire's details on People, which open by the ID People shows them by.
-export async function personAddress(
-  queryClient: QueryClient,
-  id: string,
-): Promise<{ to: "/people"; search: { open: string | undefined } }> {
-  const { people } = await queryClient.query(peopleQuery);
-  const row = people.find((one) => one.id === id);
-  return { to: "/people", search: { open: row?.employeeId } };
-}
+// A person's or planned hire's details on People, by their record's ID, which People gives way to
+// the ID it shows them by once its own read of the people is done, so nothing is read before it.
+export const personAddress = (id: string) =>
+  ({ to: "/people", search: { open: id } }) as const;
 
 export function useShowPerson(): (personId: string) => void {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   return (personId) => {
-    void personAddress(queryClient, personId).then((address) =>
-      navigate(address),
-    );
+    void navigate(personAddress(personId));
   };
 }
 
-async function recordAddress(
-  queryClient: QueryClient,
-  found: FoundRecord,
-): Promise<RecordAddress> {
+function recordAddress(
+  found: Pick<FoundRecord, "kind" | "id" | "table">,
+): RecordAddress {
   const { kind, id } = found;
   switch (kind) {
     case "feature":
@@ -165,7 +155,7 @@ async function recordAddress(
       };
     case "person":
     case "hire":
-      return personAddress(queryClient, id);
+      return personAddress(id);
     case "team":
       return {
         to: "/org-chart",
@@ -193,39 +183,26 @@ const withDiscussion = (
 });
 
 // Opens a record's page with its discussion open at a message, by the record's own address, for a
-// record the reader is known to read, such as a mention's, so no lookup by its key comes first and
-// the discussion is read beside the page. A planned hire still goes by its key, since one filled
-// opens the person who filled it.
-export function useOpenAtMessage(): (
-  key: RecordKeyOf,
-  subject: Subject,
-  at: string,
-) => void {
+// record the reader is known to read, such as a mention's, so no lookup by its key comes first. The
+// discussion is read beside the page's own reads.
+export function useOpenAtMessage(): (subject: Subject, at: string) => void {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  return (key, subject, at) => {
+  return (subject, at) => {
+    void navigate({
+      ...withDiscussion(recordAddress(subject), {
+        discussion: openDiscussionValue(subject),
+        at,
+      }),
+      replace: false,
+    });
     queryClient.infiniteQuery(discussionQuery(subject)).catch(() => undefined);
-    if (subject.kind === "hire") {
-      void navigate(discussionLink(key, subject, at));
-      return;
-    }
-    void recordAddress(queryClient, { result: "found", ...subject }).then(
-      (address) =>
-        navigate({
-          ...withDiscussion(address, {
-            discussion: openDiscussionValue(subject),
-            at,
-          }),
-          replace: false,
-        }),
-    );
   };
 }
 
 // What a link that opens no record shows: the key it names, as typed when it names none, and
 // whether its record was removed.
 export async function followLink(
-  queryClient: QueryClient,
   parsed: RecordKeyOf | undefined,
   typed: string,
   kept: Partial<KeptBeside> = {},
@@ -243,7 +220,7 @@ export async function followLink(
       ? redirect({ href: privatePagePath(lookup), replace: true })
       : redirect(
           withDiscussion(
-            await recordAddress(queryClient, lookup),
+            recordAddress(lookup),
             discussedKindSchema.safeParse(lookup.kind).success ? kept : {},
           ),
         );

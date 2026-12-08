@@ -48,7 +48,10 @@ async function follow(
 ) {
   const fetch = serverAnswers({
     "GET /api/session": () =>
-      Response.json({ ...fictionalUser, permissions: ["plan:view"] }),
+      Response.json({
+        ...fictionalUser,
+        permissions: ["plan:view", "people:view"],
+      }),
     ...answers,
   });
   const history = renderApp("/");
@@ -113,11 +116,11 @@ describe("a link to a record found", () => {
       },
     );
     await waitFor(() => {
-      expect(history.location.pathname).toBe("/people");
+      expect(
+        Object.fromEntries(new URLSearchParams(history.location.search)),
+      ).toEqual({ open: "FX-301", discussion: `person.${recordId}` });
     });
-    expect(
-      Object.fromEntries(new URLSearchParams(history.location.search)),
-    ).toEqual({ open: "FX-301", discussion: `person.${recordId}` });
+    expect(history.location.pathname).toBe("/people");
   });
 
   it("passes no discussion on to a kind of record that has none", async () => {
@@ -162,14 +165,14 @@ describe("a link to a record found", () => {
         "GET /api/people": peopleAnswer,
       });
       await waitFor(() => {
-        expect(history.location.pathname).toBe("/people");
+        expect(history.location.search).toBe("?open=FX-301");
       });
-      expect(history.location.search).toBe("?open=FX-301");
+      expect(history.location.pathname).toBe("/people");
     },
   );
 
   it("opens People alone for someone People doesn't list", async () => {
-    const { history } = await follow("/go/person/3", {
+    const { history, fetch } = await follow("/go/person/3", {
       "GET /api/go/person/3": lookup({
         result: "found",
         kind: "person",
@@ -178,9 +181,15 @@ describe("a link to a record found", () => {
       "GET /api/people": peopleAnswer,
     });
     await waitFor(() => {
-      expect(history.location.pathname).toBe("/people");
+      expect(fetch.mock.calls.some(([url]) => url === "/api/people")).toBe(
+        true,
+      );
     });
-    expect(history.location.search).toBe("");
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(history.location.pathname).toBe("/people");
+    expect(history.location.search).toBe(`?open=${otherId}`);
   });
 
   it.each([
