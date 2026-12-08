@@ -41,7 +41,8 @@ export function useDiscussionOpening(
   // Whether a message is being written, with words in it, in the discussion last shown, which then
   // stays open whatever the address does, so Back loses no words, and showing another record asks
   // first. Kept apart from what is drawn, so starting a message never draws the page again; ending
-  // one does, so a panel the address no longer keeps goes.
+  // one does, so a panel the address no longer keeps goes. Drawing reads it on purpose: every
+  // change that moves the panel draws, by the address or by ending.
   const changing = useRef(false);
   const [, drawAgain] = useReducer((times: number) => times + 1, 0);
   const setChanging = useCallback((now: boolean) => {

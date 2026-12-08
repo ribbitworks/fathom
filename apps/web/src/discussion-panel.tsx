@@ -197,6 +197,19 @@ function useMarkingRead(subject: Subject, newest: readonly Message[]) {
   }, [unread, subject, queryClient]);
 }
 
+// Readers added while the discussion was closed show once it reopens.
+function useReadersReadAgain({ kind, id }: Subject) {
+  const queryClient = useQueryClient();
+  useEffect(
+    () => () =>
+      void queryClient.invalidateQueries({
+        queryKey: mentionableQuery({ kind, id }).queryKey,
+        refetchType: "none",
+      }),
+    [queryClient, kind, id],
+  );
+}
+
 export function DiscussionPanel({
   subject,
   dataClass,
@@ -215,6 +228,7 @@ export function DiscussionPanel({
   const discussion = useInfiniteQuery(discussionQuery(subject));
   // Once the messages have come, so as not to hold them up.
   useQuery({ ...mentionableQuery(subject), enabled: discussion.isSuccess });
+  useReadersReadAgain(subject);
   const messages = messagesOf(discussion.data);
   const newestId = messages.at(-1)?.id;
   useMarkingRead(subject, discussion.data?.pages[0]?.messages ?? noMessages);
