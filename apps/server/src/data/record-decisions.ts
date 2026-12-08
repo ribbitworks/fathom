@@ -230,7 +230,6 @@ export async function approveRecordDrafts(
         const row = { ...values, ...kind.added?.(rows, after) };
         await transaction.insert(table).values({ id, ...row } as never);
         rows.set(id, row);
-        await kind.onAdded?.(transaction, id);
       } else {
         await transaction
           .update(table)
@@ -294,7 +293,6 @@ export async function approveRecordDrafts(
         undefined,
       ),
     );
-    await kind.onRemoving?.(transaction, id);
     await transaction.delete(kind.table).where(eq(idOf(kind.table), id));
   }
   for (const kind of recordKinds) {
@@ -313,9 +311,10 @@ export async function rejectRecordDrafts(
   transaction: Transaction,
   asked: readonly RecordRef[],
   reason: string,
+  readState: () => Promise<RecordsState>,
 ): Promise<Change[]> {
   if (asked.length === 0) return [];
-  const state = await readRecordsState(transaction);
+  const state = await readState();
   requireRecordDrafts(state, asked);
   if (usingRecords(state, asked).length > 0) {
     throw new ConflictError(

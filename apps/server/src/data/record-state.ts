@@ -16,7 +16,6 @@ import {
   seesView,
 } from "@fathom/shared";
 import type { PgTable } from "drizzle-orm/pg-core";
-import type { Transaction } from "./changes.ts";
 import {
   draftBetween,
   type Draft,
@@ -89,9 +88,6 @@ export interface RecordKind {
   idsInValue?: Readonly<
     Record<string, { kind: RecordType; ids: (value: unknown) => string[] }>
   >;
-  // What approving does beyond a record's own row, once the row is added and before it is removed.
-  onAdded?: (transaction: Transaction, id: string) => Promise<void>;
-  onRemoving?: (transaction: Transaction, id: string) => Promise<void>;
 }
 
 export type Referred = "person" | "choice" | "feature-team";
