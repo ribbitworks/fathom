@@ -30,6 +30,6 @@ Change history and Access history list what was done in Fathom, newest first. Th
 - **Where:** The record whose discussion holds the message; a new mention's is semibold in the link colour, read aloud as new.
 - **Message:** The message's first words without their formatting, or Message deleted, dimmed.
 - **When:** The day and time of day, a date column holding the moment: it sorts by the time, Oldest first or Newest first, is searched as shown, and filters by the day where the reader is.
-- **Opening a mention:** The row's button, or Show message in its menu, opens the record's page by its key, with its details and discussion open, the list moved to the message. Earlier messages are read until it is shown; one deleted for good leaves the list at the newest.
+- **Opening a mention:** The row's button, or Show message in its menu, opens the record's page, with its details and discussion open, the list moved to the message. It goes to the page straight away, since the reader reads the discussion, and reads the discussion beside the page; a planned hire's goes by its key, which opens the person who filled it. Earlier messages are read until it is shown; one deleted for good leaves the list at the newest.
 - **Every mention:** The page reads each page of 200 the server sends until none are older, so its search and sort cover them all.
 - **Access history:** Showing a mention on a person's or planned hire's discussion counts as reading it, recorded once a day, as [Access history help](../../help/access-history.md) sets out.

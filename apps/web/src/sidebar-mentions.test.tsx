@@ -5,7 +5,7 @@
 // simulated.
 
 import type { SidebarSection } from "@fathom/shared";
-import { within } from "@testing-library/react";
+import { waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -172,5 +172,45 @@ describe("Mentions in the sidebar", () => {
         name: "Mentions, 2 new",
       }),
     ).toBeDefined();
+  });
+
+  it("waits for a page's own reads before reading the count again", async () => {
+    // Given a page whose read is held
+    let answerMentions: (answer: Response) => void = () => undefined;
+    const fetch = serverAnswers({
+      "GET /api/session": signedIn,
+      "GET /api/mentions/count": () => Response.json({ new: 1 }),
+      "GET /api/account-settings": () =>
+        Response.json({ foldedSections: [], lastPages: {} }),
+      "GET /api/mentions": () =>
+        new Promise<Response>((resolve) => {
+          answerMentions = resolve;
+        }),
+    });
+    const counts = () =>
+      fetch.mock.calls.filter(([url]) => url === "/api/mentions/count").length;
+    renderApp("/help");
+    await within(await history()).findByRole("link", {
+      name: "Mentions, 1 new",
+    });
+    const before = counts();
+
+    // When that page opens, and its read is answered
+    await userEvent.click(
+      within(await history()).getByRole("link", { name: "Mentions, 1 new" }),
+    );
+    await waitFor(() => {
+      expect(fetch.mock.calls.some(([url]) => url === "/api/mentions")).toBe(
+        true,
+      );
+    });
+    const whileReading = counts();
+    answerMentions(Response.json({ mentions: [], olderBefore: false }));
+
+    // Then the count is read only once the page's read is done
+    await waitFor(() => {
+      expect(counts()).toBe(before + 1);
+    });
+    expect(whileReading).toBe(before);
   });
 });

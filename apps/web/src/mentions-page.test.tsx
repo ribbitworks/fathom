@@ -104,7 +104,7 @@ describe("the Mentions page", () => {
   });
 
   it("opens a mention's record from its button, with the discussion open at the message", async () => {
-    // Given a mention
+    // Given a mention on a feature
     const { history } = openPage({
       "GET /api/mentions": listed([newest, oldest]),
     });
@@ -116,15 +116,47 @@ describe("the Mentions page", () => {
       }),
     );
 
-    // Then the address follows the record's key, its discussion open at the message
+    // Then the feature's page opens straight away, its discussion open at the message
     await waitFor(() => {
-      expect(history.location.pathname).toBe("/go/feature/3");
+      expect(history.location.pathname).toBe("/features");
     });
     const search = new URLSearchParams(history.location.search);
-    expect([search.get("discussion"), search.get("at")]).toEqual([
+    expect([
+      search.get("open"),
+      search.get("discussion"),
+      search.get("at"),
+    ]).toEqual([
+      newest.recordId,
       `feature.${newest.recordId}`,
       newest.messageId,
     ]);
+  });
+
+  it("opens a planned hire's mention by its key, which finds whom it was filled by", async () => {
+    // Given a mention on a planned hire
+    const hire = fictionalMention(4, {
+      kind: "hire",
+      recordName: "Fictional Hire",
+      authorName: "Fictional Recruiter",
+    });
+    const { history } = openPage({ "GET /api/mentions": listed([hire]) });
+
+    // When its button is chosen
+    await userEvent.click(
+      await screen.findByRole("button", {
+        name: "Show message of Fictional Recruiter on Fictional Hire",
+      }),
+    );
+
+    // Then its link by key is followed
+    await waitFor(() => {
+      expect(history.location.pathname).toBe(
+        `/go/hire/${String(hire.keyNumber)}`,
+      );
+    });
+    expect(new URLSearchParams(history.location.search).get("at")).toBe(
+      hire.messageId,
+    );
   });
 
   it("names its menu's action for the message it opens", async () => {

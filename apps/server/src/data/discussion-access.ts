@@ -35,17 +35,24 @@ export interface Subject {
 export async function requireDiscussion(
   database: Database,
   actor: Actor,
-  { kind, id }: Subject,
+  subject: Subject,
 ): Promise<void> {
-  if (!isId(id) || !readsDiscussionsOf(actor, kind)) {
+  if (!(await readsDiscussion(database, actor, subject))) {
     throw new NotFoundError(noDiscussion);
   }
+}
+
+// Whether the actor reads one record's discussion, by the same rule, reading that record alone.
+export async function readsDiscussion(
+  database: Database,
+  actor: Actor,
+  { kind, id }: Subject,
+): Promise<boolean> {
+  if (!isId(id) || !readsDiscussionsOf(actor, kind)) return false;
   const readBy = await readByPermissions(database, { kind, id });
-  const shown =
-    readBy === undefined
-      ? (await shownRecord(database, actor, kind, id)) !== undefined
-      : readBy(actor);
-  if (!shown) throw new NotFoundError(noDiscussion);
+  return readBy === undefined
+    ? (await shownRecord(database, actor, kind, id)) !== undefined
+    : readBy(actor);
 }
 
 // The record each message given is about, for those still in the database.
