@@ -37,7 +37,7 @@ You're done when your message is last in the discussion.
 
 ## Mentioning Someone
 
-A mention names someone in a message, so they can tell it's meant for them. You can mention anyone who reads the discussion.
+A mention names someone in a message, so they can tell it's meant for them. They find it on [Mentions](mentions.md). You can mention anyone who reads the discussion.
 
 1. While writing a message, type **@**. A list of people who read the discussion opens, each name with its role under it. It shows up to 10 of them, and never you.
 2. Type the start of any word in a name, such as `lead` for Feature Lead, to narrow the list.

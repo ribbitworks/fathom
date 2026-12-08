@@ -4,7 +4,7 @@
 // its record's page with the discussion open at the message.
 
 import type { Mention } from "@fathom/shared";
-import { Loader, Stack, Text, VisuallyHidden } from "@mantine/core";
+import { Loader, Stack } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { formatMoment } from "./day-formats.ts";
@@ -14,7 +14,8 @@ import { LiveRecordGrid } from "./live-record-grid.tsx";
 import { discussionLink } from "./record-links.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { mentionsQuery } from "./mentions.ts";
-import classes from "./mentions-page.module.css";
+import { MentionStart } from "./mention-start.tsx";
+import { NewWords } from "./new-words.tsx";
 import { PageHeader } from "./page-header.tsx";
 import { tablePageClasses } from "./page-styles.ts";
 import {
@@ -32,7 +33,7 @@ interface MentionRow extends GridRecord {
   where: string;
   who: string;
   message: string;
-  // The moment, which sorts as text in the order of time.
+  // The moment, which sorts in the order of time.
   when: string;
   mention: Mention;
 }
@@ -60,36 +61,23 @@ function columnsOf(rows: readonly MentionRow[]): Column<MentionRow, never>[] {
       ...ownValueColumn<MentionRow, never>("where", "Where", "text", {
         required: true,
       }),
-      content: ({ where, mention }) =>
-        mention.isNew ? (
-          <span className={classes.fresh}>
-            {where}
-            <VisuallyHidden>, new</VisuallyHidden>
-          </span>
-        ) : (
-          where
-        ),
+      content: ({ where, mention }) => (
+        <NewWords isNew={mention.isNew} heard=", new">
+          {where}
+        </NewWords>
+      ),
     },
     wordsColumn<MentionRow, never>("who", "Who", rows, { required: true }),
     {
       ...ownValueColumn<MentionRow, never>("message", "Message", "text"),
-      content: ({ message, mention }) =>
-        mention.start === null ? (
-          <Text span inherit c="dimmed">
-            Message deleted
-          </Text>
-        ) : (
-          message
-        ),
+      content: ({ mention }) => <MentionStart start={mention.start} />,
     },
     {
-      ...ownValueColumn<MentionRow, never>("when", "When", "text", {
+      ...ownValueColumn<MentionRow, never>("when", "When", "date", {
         required: true,
       }),
       content: ({ when }) => formatMoment(when),
       cellChars: momentChars,
-      // Its value is the moment as the server sends it, not words to search.
-      searched: false,
     },
   ];
 }
@@ -105,6 +93,7 @@ const mentionsTable = (
   nameOf: (row) => row.name,
   nameColumn: "where",
   columnsFor: (_fields, _lists, _order, records) => columnsOf(records),
+  showsAs: "Show message",
   showDetails: (row) => {
     onOpen(row.mention);
   },

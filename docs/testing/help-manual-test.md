@@ -125,7 +125,7 @@ Start with Start Fathom. Record each step's result as [Manual Test Basics](manua
 - [ ] `23BA` Select **Overview** under **Plan** in the left-hand menu.
   - **Expected:**
     - A greeting such as "Good morning, Team Member", with "Acting as Team Member" under it, dimmed.
-    - Under it, a **Mentions (1)** card lists **Engineering Manager** on **Offline Sync**, the start of the message dimmed, and when, with **Show on Mentions** under it.
+    - Under it, a **Mentions (1)** card lists 'Engineering Manager' on 'Offline Sync', the start of the message dimmed, and when, with **Show on Mentions** under it.
     - Under the card, a bordered section shows **Plan**, listing **See What's Planned** and **Look at a Project**, then **People**, listing **Find Someone** and **Look at the Teams**, then **History**, listing **Follow What Changed**.
     - Each job's row shows, on one line, a chevron pointing right, its name, the page where it's done, such as **Features**, and **Help** at the right.
     - No finer tasks show.

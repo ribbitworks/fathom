@@ -1206,7 +1206,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `7C3E` Select **Show on Mentions**.
   - **Expected:**
     - The **Mentions** page opens, dark, its one row easy to read.
-    - **Offline Sync**, under **Where**, is in bold in the link colour.
+    - 'Offline Sync', under **Where**, is in bold in the link colour.
     - **Mentions** in the left-hand menu is in bold, its **1** easy to see.
   - **Notes:**
 

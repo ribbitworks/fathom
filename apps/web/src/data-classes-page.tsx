@@ -243,7 +243,7 @@ export function DataClassesPage({
           view={view}
           onView={onView}
           saved={views.saved}
-          shown={{ open: open, onOpen, details }}
+          shown={{ open, onOpen, details }}
         />
       )}
       {seesColumns && (columnsRead.isError || lists.isError) && (

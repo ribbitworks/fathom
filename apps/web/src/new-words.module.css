@@ -1,0 +1,8 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+
+/* Words naming something new to the reader. */
+
+.fresh {
+  color: var(--mantine-color-anchor);
+  font-weight: 600;
+}

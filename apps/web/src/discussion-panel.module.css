@@ -29,9 +29,3 @@
 .writing {
   flex: 1;
 }
-
-/* A row's value naming messages new to the reader. */
-.fresh {
-  color: var(--mantine-color-anchor);
-  font-weight: 600;
-}

@@ -9,17 +9,17 @@ import {
   readsDiscussionsOf,
   recordsReads,
 } from "@fathom/shared";
-import { Text, VisuallyHidden } from "@mantine/core";
+import { Text } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createContext, useContext } from "react";
 import type { DiscussionOpening } from "./discussion-opening.tsx";
-import classes from "./discussion-panel.module.css";
 import {
   countsQuery,
   discussionQuery,
   mentionableQuery,
   type Subject,
 } from "./discussions.ts";
+import { NewWords } from "./new-words.tsx";
 import { Row, textRow } from "./record-detail-row.tsx";
 import { changeId } from "./record-editing.tsx";
 
@@ -42,13 +42,10 @@ export const DiscussionProvider = DiscussionContext.Provider;
 // How many messages a discussion holds, and how many are new to the reader.
 function CountWords({ messages, fresh }: { messages: number; fresh: number }) {
   const said = `${String(messages)} ${messages === 1 ? "message" : "messages"}`;
-  return fresh === 0 ? (
-    <Text inherit>{said}</Text>
-  ) : (
-    <Text inherit className={classes.fresh}>
+  return (
+    <NewWords isNew={fresh > 0} heard={`, ${String(fresh)} new`}>
       {said}
-      <VisuallyHidden>, {String(fresh)} new</VisuallyHidden>
-    </Text>
+    </NewWords>
   );
 }
 

@@ -13,6 +13,7 @@ import {
 } from "./table-view.ts";
 import { applyView, useSteadyOrder } from "./table-rows.ts";
 import { folded } from "@fathom/shared";
+import { formatMoment } from "./day-formats.ts";
 import { decimal } from "./numbers.ts";
 import {
   type Row,
@@ -75,6 +76,61 @@ describe("searching", () => {
     expect(filtered("2024-03-15", undefined)).toEqual(["c", "e"]);
     expect(filtered(undefined, "2024-03-01")).toEqual(["a", "d", "e"]);
     expect(filtered(undefined, "2024-02-29")).toEqual([]);
+  });
+
+  it("sorts moments in a date column by their time, searches them as shown, and filters them by day", () => {
+    // Midday, so each falls on the same day wherever the test runs
+    const later: Row = {
+      id: "f",
+      name: "Cy",
+      start: "2024-03-15T13:00:00.000Z",
+      levels: [],
+    };
+    const earlier: Row = {
+      id: "g",
+      name: "Di",
+      start: "2024-03-15T11:00:00.000Z",
+      levels: [],
+    };
+    const moments = [later, earlier];
+    expect(
+      ids(
+        applyView(
+          moments,
+          columns,
+          view({ sort: [{ key: "start", descending: false }] }),
+        ),
+      ),
+    ).toEqual(["g", "f"]);
+    expect(
+      ids(
+        applyView(
+          moments,
+          columns,
+          view({ search: formatMoment(later.start) }),
+        ),
+      ),
+    ).toEqual(["f"]);
+    expect(
+      ids(
+        applyView(
+          moments,
+          columns,
+          view({
+            filters: { start: { from: "2024-03-15", to: "2024-03-15" } },
+          }),
+        ),
+      ),
+    ).toEqual(["f", "g"]);
+    expect(
+      ids(
+        applyView(
+          moments,
+          columns,
+          view({ filters: { start: { from: "2024-03-16" } } }),
+        ),
+      ),
+    ).toEqual([]);
   });
 
   it("leaves out a column not searched, still filtering and sorting by it", () => {

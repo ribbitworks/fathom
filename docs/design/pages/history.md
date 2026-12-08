@@ -26,10 +26,10 @@ Change history and Access history list what was done in Fathom, newest first. Th
 ## Mentions
 
 - **Who sees it:** Every role, each account seeing its own mentions, only those in discussions its role acted as reads now.
-- **Parts:** The shared table, as [Tables](../../standards/ui-conventions/tables.md) sets out, of Where, Who, Message and When, newest first, with no saved views and no Export, as [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out.
+- **Parts:** The shared table, as [Tables](../../standards/ui-conventions/tables.md) sets out, of Where, Who, Message and When, newest first, with no saved views, no last view kept, and no Export, as [Exporting](../../standards/ui-conventions/tables.md#exporting) sets out.
 - **Where:** The record whose discussion holds the message; a new mention's is semibold in the link colour, read aloud as new.
 - **Message:** The message's first words without their formatting, or Message deleted, dimmed.
-- **When:** The day and time of day, sorting by the moment.
-- **Opening a mention:** The row's details button, or Show details in its menu, opens the record's page by its key, with its details and discussion open, the list moved to the message. Earlier messages are read until it is shown; one deleted for good leaves the list at the newest.
+- **When:** The day and time of day, a date column holding the moment: it sorts by the time, Oldest first or Newest first, is searched as shown, and filters by the day where the reader is.
+- **Opening a mention:** The row's button, or Show message in its menu, opens the record's page by its key, with its details and discussion open, the list moved to the message. Earlier messages are read until it is shown; one deleted for good leaves the list at the newest.
 - **Every mention:** The page reads each page of 200 the server sends until none are older, so its search and sort cover them all.
 - **Access history:** Showing a mention on a person's or planned hire's discussion counts as reading it, recorded once a day, as [Access history help](../../help/access-history.md) sets out.
