@@ -16,13 +16,13 @@
 1. Type in the search box: a record's name, a person's name or a word from the message.
 1. To see only one writer's mentions, open the **Who** column's menu and filter by their name.
 
-As on any table, you can also sort by a column from its menu. For **When**, **Sort A to Z** puts the oldest first.
+As on any table, you can also sort or filter by a column from its menu. **When** filters by day.
 
 You're done when you find the mention you want.
 
 ### Read a Mention in Its Discussion
 
-Point at its row and select the details button at the right of its **Where**. The record's page opens with its details, and its discussion open under them at the message that mentions you.
+Point at its row and select the button at the right of its **Where**, or **Show message** in its menu. The record's page opens with its details, and its discussion open under them at the message that mentions you.
 
 You're done when you see the message in its discussion.
 

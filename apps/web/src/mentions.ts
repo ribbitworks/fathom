@@ -37,20 +37,27 @@ async function readMentions(
   }
 }
 
+// Every read of the account's mentions, read again once a discussion is read.
+export const mentionsKey = ["mentions"] as const;
+
+// Every page of them, read again as the page opens or a discussion is read, not each time the
+// window comes back to the front.
 export const mentionsQuery = queryOptions({
-  queryKey: ["mentions", "all"],
+  queryKey: [...mentionsKey, "all"],
+  refetchOnWindowFocus: false,
   queryFn: ({ signal }) => readMentions(signal, false),
 });
 
 // The new ones alone, read again whenever the count of them changes.
 export const newMentionsQuery = (count: number) =>
   queryOptions({
-    queryKey: ["mentions", "new", count],
+    queryKey: [...mentionsKey, "new", count],
+    refetchOnWindowFocus: false,
     queryFn: ({ signal }) => readMentions(signal, true),
   });
 
 export const mentionCountQuery = queryOptions({
-  queryKey: ["mentions", "count"],
+  queryKey: [...mentionsKey, "count"],
   queryFn: ({ signal }) =>
     getJson("/api/mentions/count", mentionCountSchema, signal),
 });

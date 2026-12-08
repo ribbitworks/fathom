@@ -12,7 +12,13 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { describeProblem } from "./api.ts";
 import { formatMoment } from "./day-formats.ts";
 import { messageQuestion, useDiscardQuestion } from "./discard-question.tsx";
@@ -28,6 +34,7 @@ import {
   type Subject,
 } from "./discussions.ts";
 import { focusSoon } from "./focus.ts";
+import { mentionsKey } from "./mentions.ts";
 import { NoteView } from "./note-view.tsx";
 import { messageWriting, useNoteWriter } from "./note-writer.tsx";
 import { useKeptShare } from "./height-share-edge.tsx";
@@ -49,7 +56,11 @@ const messageElementId = (messageId: string) => `message-${messageId}`;
 
 // The message a link names: earlier pages are read until it is among them, then the list moves to
 // it, once. One no longer there leaves the list at the newest.
-function useMovedToMessage(subject: Subject, at: string | undefined) {
+function useMovedToMessage(
+  subject: Subject,
+  at: string | undefined,
+  list: RefObject<HTMLDivElement | null>,
+) {
   const moved = useRef(at === undefined);
   const { isSuccess, hasNextPage, fetchNextPage, data } = useInfiniteQuery(
     discussionQuery(subject),
@@ -57,9 +68,15 @@ function useMovedToMessage(subject: Subject, at: string | undefined) {
   const shown =
     at !== undefined && messagesOf(data).some(({ id }) => id === at);
   useEffect(() => {
-    if (moved.current || !isSuccess || at === undefined) return;
+    if (
+      moved.current ||
+      !isSuccess ||
+      at === undefined ||
+      list.current === null
+    )
+      return;
     if (shown) {
-      for (const element of document.querySelectorAll(
+      for (const element of list.current.querySelectorAll(
         `[id="${messageElementId(at)}"]`,
       )) {
         element.scrollIntoView({ block: "center" });
@@ -71,7 +88,7 @@ function useMovedToMessage(subject: Subject, at: string | undefined) {
       // A read already under way is waited for, not started again.
       void fetchNextPage({ cancelRefetch: false });
     }
-  }, [at, shown, isSuccess, hasNextPage, fetchNextPage]);
+  }, [at, shown, isSuccess, hasNextPage, fetchNextPage, list]);
 }
 
 function MessageItem({
@@ -219,7 +236,11 @@ function useMarkingRead(subject: Subject, newest: readonly Message[]) {
           },
     );
     markRead(subject, unread).then(
-      () => queryClient.invalidateQueries(countsQuery(subject.kind)),
+      async () =>
+        Promise.all([
+          queryClient.invalidateQueries(countsQuery(subject.kind)),
+          queryClient.invalidateQueries({ queryKey: mentionsKey }),
+        ]),
       // New counts are a guide, read again later, so a failure to mark them is left unsaid.
       () => undefined,
     );
@@ -274,7 +295,7 @@ export function DiscussionPanel({
     if (newestId === undefined || list.current === null) return;
     list.current.scrollTop = list.current.scrollHeight;
   }, [newestId, writing]);
-  useMovedToMessage(subject, at);
+  useMovedToMessage(subject, at, list);
   const posting = useIsMutating({ mutationKey: postingKey }) > 0;
   const { share, keep } = useKeptShare(messagesShare.key, messagesShare.start);
   const noteChanged = useCallback(

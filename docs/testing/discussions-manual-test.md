@@ -400,19 +400,22 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 ### DISC-09: A Mention Opens at Its Message
 
-**Account:** Feature Lead, `feature.lead@fathom.test`, changed from DISC-08.
+**Account:** Engineering Director, `engineering.director@fathom.test`, the same as DISC-08. Step `C41D` signs in as another account.
 
 **Preconditions:** Continues from DISC-08.
 
-- [ ] `C41D` Sign out, and sign in as Feature Lead, `feature.lead@fathom.test`.
-  - **Expected:** **Mentions** in the left-hand menu is in bold, with a count after it.
+- [ ] `C41D` Sign out, and sign in as the Feature Lead, `feature.lead@fathom.test`.
+  - **Expected:** **Mentions** in the left-hand menu is in bold, with **2** after it.
   - **Notes:**
 
 - [ ] `E6A2` Select the **Mentions** page in the left-hand menu.
-  - **Expected:** The first row's **Where** is **Offline Sync**, in bold in the link colour, with **Engineering Director** under **Who** and "@Feature Lead can you look?" under **Message**.
+  - **Expected:** The first row reads, in order:
+    - **Where:** 'Offline Sync', in bold in the link colour.
+    - **Who:** 'Engineering Director'.
+    - **Message:** "@Feature Lead can you look?"
   - **Notes:**
 
-- [ ] `5F0B` Point at the first row and select its details button.
+- [ ] `5F0B` Point at the first row and select its **Show message** button.
   - **Expected:**
     - The **Features** page opens, with the side panel of 'Offline Sync'.
     - The Discussion panel is open under it.

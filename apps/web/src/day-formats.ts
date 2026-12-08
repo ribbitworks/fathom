@@ -44,6 +44,16 @@ export function formatMoment(value: string): string {
   return moment.format(new Date(value));
 }
 
+// The day a moment falls on where the reader is, as YYYY-MM-DD.
+export const localDayOf = (moment: string): string =>
+  localDay.format(new Date(moment));
+
+const localDay = new Intl.DateTimeFormat("en-CA", {
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 // The day of a moment, such as when something was saved, as people read it where they are, with its
 // year.
 export function formatMomentDay(moment: string): string {

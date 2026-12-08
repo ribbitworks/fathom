@@ -55,7 +55,14 @@ export function RowControls({
 }: {
   // The record named, whether its details are open, and showing or closing them, for a record that
   // has them.
-  details?: { name: string; open: boolean; onShow: () => void } | undefined;
+  details?:
+    | {
+        name: string;
+        showsAs?: string | undefined;
+        open: boolean;
+        onShow: () => void;
+      }
+    | undefined;
   // The row's menu, opened from its ⋯.
   menu?: ReactNode;
 }) {
@@ -64,7 +71,7 @@ export function RowControls({
       {details !== undefined && (
         <OpenBesideButton
           tabIndex={-1}
-          label={`Show details of ${details.name}`}
+          label={`${details.showsAs ?? "Show details"} of ${details.name}`}
           expanded={details.open}
           onOpen={details.onShow}
         />

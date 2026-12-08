@@ -20,6 +20,7 @@ import { formatMoment } from "./day-formats.ts";
 import classes from "./home.module.css";
 import { helpDestination } from "./help-pages.ts";
 import { Icon } from "./icons.tsx";
+import { MentionStart } from "./mention-start.tsx";
 import { newMentionsQuery, useNewMentions } from "./mentions.ts";
 import { helpPageOf } from "./overview-jobs.ts";
 import { overviewPlace, type PagePart } from "./overview-places.ts";
@@ -216,7 +217,7 @@ function MentionsCard() {
               </Text>
               {` on ${mention.recordName}`}
               <Text span inherit c="dimmed">
-                : {mention.start}
+                : <MentionStart start={mention.start} />
               </Text>
             </Text>
             <Text span fz="sm" c="dimmed" className={classes.place}>

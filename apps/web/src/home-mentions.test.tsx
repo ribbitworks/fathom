@@ -59,6 +59,19 @@ describe("the Overview's Mentions card", () => {
     ]);
   });
 
+  it("says a deleted message was deleted", async () => {
+    // Given a new mention whose message was deleted since
+    openOverview(1, [fictionalMention(1, { isNew: true, start: null })]);
+
+    // When the Overview opens
+    const card = await screen.findByRole("region", { name: "Mentions (1)" });
+
+    // Then the mention says so after who and where
+    expect(within(card).getByRole("listitem").textContent).toContain(
+      "Fictional Writer 1 on Fictional Feature 1: Message deleted",
+    );
+  });
+
   it("sits between the greeting and the jobs", async () => {
     // Given a new mention
     openOverview(1, [newMention(1)]);

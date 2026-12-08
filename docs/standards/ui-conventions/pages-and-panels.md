@@ -42,7 +42,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Example:** As the Engineering Director, Mentions under History reads 2. Fold History while on another page: its heading reads History 2.
 - **New mentions on the Overview:** A Mentions card between the greeting and the jobs lists only the new mentions, newest first, as who on what, the message's start dimmed, and when, dimmed, with Show on Mentions under them. It shows only while some are new, and asks the server for the new ones alone, so the Overview records no reads of discussions it doesn't show. The Mentions page itself is in [History Pages](../../design/pages/history.md#mentions).
   - **Drawn by:** `MentionsCard` in `apps/web/src/home.tsx`, reading `newMentionsQuery` in `apps/web/src/mentions.ts`; its times are `formatMoment` in `apps/web/src/day-formats.ts`.
-  - **Example:** As the Engineering Director, the Overview's Mentions (2) card lists Product Manager on Mobile Approvals and Product Manager on Harbor 2.
+  - **Example:** As the Engineering Director, the Overview's Mentions (2) card lists Product Manager on Harbor 2, then Product Manager on Mobile Approvals.
 
 ## The Page Heading
 

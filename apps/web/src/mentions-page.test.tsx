@@ -5,7 +5,7 @@
 // day, opening one at its message, every page of them read, and no Export.
 
 import type { Mention } from "@fathom/shared";
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatMoment } from "./day-formats.ts";
@@ -91,7 +91,7 @@ describe("the Mentions page", () => {
     await screen.findByText("Fictional Feature 4");
 
     // When When is sorted oldest first
-    await choose("When", "Sort A to Z");
+    await choose("When", "Oldest first");
 
     // Then the morning's comes first, and the address keeps the sort
     await waitFor(async () => {
@@ -112,7 +112,7 @@ describe("the Mentions page", () => {
     // When its button is chosen
     await userEvent.click(
       await screen.findByRole("button", {
-        name: "Show details of Fictional Lead on Fictional Sync",
+        name: "Show message of Fictional Lead on Fictional Sync",
       }),
     );
 
@@ -125,6 +125,21 @@ describe("the Mentions page", () => {
       `feature.${newest.recordId}`,
       newest.messageId,
     ]);
+  });
+
+  it("names its menu's action for the message it opens", async () => {
+    // Given a mention
+    openPage({ "GET /api/mentions": listed([newest]) });
+
+    // When its row is right-clicked
+    fireEvent.contextMenu(await screen.findByText("Fictional Lead"));
+
+    // Then its menu offers Show message, not Show details
+    expect(
+      within(await screen.findByRole("menu"))
+        .getAllByRole("menuitem")
+        .map(({ textContent }) => textContent),
+    ).toEqual(["Show message"]);
   });
 
   it("offers no Export, since it would export messages' words", async () => {

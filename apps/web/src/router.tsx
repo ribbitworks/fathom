@@ -89,7 +89,6 @@ import {
   signedIn,
   signedInRoute,
   useLinkedColumn,
-  viewAndRecordSearch,
 } from "./signed-in-route.tsx";
 import { SignIn } from "./sign-in.tsx";
 import {
@@ -152,6 +151,11 @@ const homeRoute = createRoute({
   component: Home,
 });
 
+// A table's view, and the record whose details are shown beside it, by its
+// identifier: the address of Roles, and with a mode, of Accounts and a page under Mine.
+const viewAndRecordSearch = viewSearchSchema.extend({
+  open: z.uuid().optional().catch(undefined),
+});
 
 // The same, with whether the page shows its table or the table's timeline: the address of Accounts
 // and a page under Mine, whose tables have dates.

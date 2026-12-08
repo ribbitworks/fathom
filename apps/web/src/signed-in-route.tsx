@@ -53,11 +53,7 @@ import { PageNotFound } from "./problems.tsx";
 import { readAhead } from "./read-ahead.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import { sessionQuery } from "./session.ts";
-import {
-  viewOfAddress,
-  type ViewSearch,
-  viewSearchSchema,
-} from "./table-view.ts";
+import { viewOfAddress, type ViewSearch } from "./table-view.ts";
 import { setTimeZone, setWorkingDays } from "./today.ts";
 
 export const rootRoute = createRootRouteWithContext<{
@@ -303,12 +299,6 @@ export const signedInRoute = createRoute({
 // and kept until the table has opened its menu, then let go, so drawing the table again, as
 // switching to the Board and back does, doesn't open it again.
 export const linkedColumnSearch = z.uuid().optional().catch(undefined);
-
-// A table's view, and the record whose details are shown beside it, by its identifier: the address
-// of Roles and Mentions, and with a mode, of Accounts and a page under Mine.
-export const viewAndRecordSearch = viewSearchSchema.extend({
-  open: z.uuid().optional().catch(undefined),
-});
 
 export function useLinkedColumn<Search extends { column?: string | undefined }>(
   column: string | undefined,

@@ -49,9 +49,11 @@ describe("Mentions in the sidebar", () => {
     const mentions = await within(await history()).findByRole("link", {
       name: "Mentions, 2 new",
     });
-    expect(within(await history()).getAllByRole("link").at(-1)).toBe(
-      mentions,
-    );
+    expect(
+      within(await history())
+        .getAllByRole("link")
+        .at(-1),
+    ).toBe(mentions);
   });
 
   it("shows no count while none are new", async () => {

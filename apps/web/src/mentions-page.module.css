@@ -1,8 +1,0 @@
-/* SPDX-License-Identifier: Apache-2.0 */
-
-/* The Mentions page's own look: a new mention's Where, semibold in the link colour. */
-
-.fresh {
-  font-weight: 600;
-  color: var(--mantine-color-anchor);
-}

@@ -494,7 +494,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
               table.showDetails?.(record);
             }}
           >
-            Show details
+            {table.showsAs ?? "Show details"}
           </Menu.Item>
         ),
       (table.keyOf !== undefined || table.addressOf !== undefined) && (

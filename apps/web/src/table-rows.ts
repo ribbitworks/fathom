@@ -20,7 +20,12 @@ import { useState } from "react";
 import { lengthDays } from "./duration-cells.ts";
 import { fileNamesIn } from "./file-values.ts";
 import { decimal } from "./numbers.ts";
-import { formatDayOrMonth, formatMonth } from "./day-formats.ts";
+import {
+  formatDayOrMonth,
+  formatMoment,
+  formatMonth,
+  localDayOf,
+} from "./day-formats.ts";
 import {
   asText,
   type CellValue,
@@ -91,13 +96,17 @@ const monthRules: Rules = {
 };
 
 // A date that only its month is known for sorts as the month's first day, and is in a range when
-// any of its days is.
+// any of its days is. A moment, such as when a message was posted, sorts by its time, is searched
+// as shown, and is in a range by its day where the reader is.
 const dateRules: Rules = {
-  ...calendarRules(formatDayOrMonth),
+  ...calendarRules((value) =>
+    isMoment(value) ? formatMoment(value) : formatDayOrMonth(value),
+  ),
   compare: (_column, a, b) =>
     firstDayOf(asText(a)).localeCompare(firstDayOf(asText(b))),
   matches: (value, { from, to }) => {
-    const held = asText(value);
+    const given = asText(value);
+    const held = isMoment(given) ? localDayOf(given) : given;
     const bound = (day: string) => (isMonth(held) ? monthOf(day) : day);
     return (
       (from !== undefined || to !== undefined) &&
@@ -106,6 +115,8 @@ const dateRules: Rules = {
     );
   },
 };
+
+const isMoment = (value: string) => value.includes("T");
 
 const firstDayOf = (value: string) => (isMonth(value) ? `${value}-01` : value);
 

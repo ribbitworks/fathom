@@ -187,9 +187,20 @@ describe("a discussion's messages", () => {
 });
 
 describe("marking a discussion read", () => {
-  it("marks it read up to the newest message shown, then reads the counts again", async () => {
-    const fetch = discussionAnswers();
+  it("marks it read up to the newest message shown, then reads the counts and mentions again", async () => {
+    let markedRead = () => {};
+    const marking = new Promise<void>((resolve) => {
+      markedRead = resolve;
+    });
+    const fetch = discussionAnswers({
+      [`PUT ${sashasDiscussion}/read`]: async () => {
+        await marking;
+        return new Response(null, { status: 204 });
+      },
+    });
     await openSashas();
+    const mentionCounts = timesAsked(fetch, "/api/mentions/count");
+    markedRead();
     await waitFor(() => {
       expect(bodyOf(fetch, "PUT", `${sashasDiscussion}/read`)).toEqual([
         { messageId: message(2).id },
@@ -197,6 +208,11 @@ describe("marking a discussion read", () => {
     });
     await waitFor(() => {
       expect(timesAsked(fetch, personCounts)).toBe(2);
+    });
+    await waitFor(() => {
+      expect(timesAsked(fetch, "/api/mentions/count")).toBeGreaterThan(
+        mentionCounts,
+      );
     });
   });
 

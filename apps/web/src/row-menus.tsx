@@ -490,6 +490,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
       record && showDetails !== undefined && !isPending(record)
         ? {
             name: table.nameOf(record),
+            showsAs: table.showsAs,
             open,
             onShow: () => {
               if (open && closeSelected !== undefined) closeSelected(record.id);
