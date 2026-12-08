@@ -7,6 +7,7 @@ import { MantineProvider } from "@mantine/core";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { FilePlace } from "./api.ts";
 import { openPdf, type PdfDocument } from "./pdf-document.ts";
 import { PdfPages } from "./pdf-pages.tsx";
 import { type Watched, watchingPages } from "./test-pdf-pages.ts";
@@ -32,12 +33,12 @@ afterEach(() => {
   vi.mocked(openPdf).mockReset();
 });
 
-const place = {
+const place: FilePlace = {
   kind: "person",
   recordId: "p1",
   columnId: "f1",
   fileId: "0b5f6a3e-8d0c-4f2a-9a51-3c7e2b1d4f60",
-} as const;
+};
 
 // A promise the test settles.
 function later<Value>() {
@@ -53,14 +54,23 @@ function later<Value>() {
 
 function renderPages() {
   const onFailed = vi.fn();
-  const view = render(
-    <QueryClientProvider client={new QueryClient()}>
+  const client = new QueryClient();
+  const drawn = (shown: FilePlace) => (
+    <QueryClientProvider client={client}>
       <MantineProvider theme={testTheme}>
-        <PdfPages place={place} onFailed={onFailed} />
+        <PdfPages place={shown} onFailed={onFailed} />
       </MantineProvider>
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
-  return { ...view, onFailed };
+  const view = render(drawn(place));
+  return {
+    ...view,
+    onFailed,
+    // Shows the file from another place, so its PDF is read again.
+    moveTo: (shown: FilePlace) => {
+      view.rerender(drawn(shown));
+    },
+  };
 }
 
 const pdf = (draw: PdfDocument["draw"]) => ({
@@ -131,6 +141,40 @@ describe("a PDF's pages taken away while pdf.js works", () => {
 
     // Then nothing is said
     expect(onFailed).not.toHaveBeenCalled();
+  });
+
+  it("stop a page drawing before its PDF is closed to be read again", async () => {
+    // Given a page drawing
+    const drawing = later<undefined>();
+    const draw = vi.fn<PdfDocument["draw"]>(() => drawing.promise);
+    const first = pdf(draw);
+    const stoppedWhenClosed: boolean[] = [];
+    first.close.mockImplementation(() => {
+      stoppedWhenClosed.push(draw.mock.calls[0]?.[3].aborted ?? false);
+    });
+    vi.mocked(openPdf)
+      .mockResolvedValueOnce(first)
+      .mockReturnValueOnce(later<PdfDocument>().promise);
+    const { onFailed, moveTo } = renderPages();
+    pages.near(await screen.findByRole("img", { name: "Page 1 of 1" }), true);
+    await waitFor(() => {
+      expect(draw).toHaveBeenCalledOnce();
+    });
+
+    // When the PDF is read again, so the first is closed and its drawing fails
+    moveTo({ ...place, recordId: "p2" });
+    await waitFor(() => {
+      expect(first.close).toHaveBeenCalledOnce();
+    });
+    await act(async () => {
+      drawing.reject(new Error("Worker was destroyed"));
+      await settled(drawing.promise);
+    });
+
+    // Then the drawing was stopped first, nothing is said, and the pages wait for the PDF read again
+    expect(stoppedWhenClosed).toEqual([true]);
+    expect(onFailed).not.toHaveBeenCalled();
+    expect(screen.getByRole("status", { name: "Loading" })).toBeDefined();
   });
 
   it("keep a page let go while it drew as not drawn", async () => {
