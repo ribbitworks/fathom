@@ -93,10 +93,13 @@ const noFeatures: IdentifiedChoice[] = [];
 // to Features, which the server sends only to a role that sees them.
 export function useLinkedFeatures(
   fields: readonly Pick<Field, "linkedTable">[],
+  // Unless read, the features are taken as last read.
+  read = true,
 ): IdentifiedChoice[] {
   const plan = useQuery({
     ...projectPlanQuery,
-    enabled: fields.some(({ linkedTable }) => linkedTable === "features"),
+    enabled:
+      read && fields.some(({ linkedTable }) => linkedTable === "features"),
   });
   return plan.data === undefined
     ? noFeatures

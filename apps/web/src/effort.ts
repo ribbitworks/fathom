@@ -47,10 +47,13 @@ export function useEffortConversions(
   {
     always = false,
     table = "",
+    read = true,
   }: {
     always?: boolean;
     // The table the columns are on, where the page shows one of several.
     table?: string;
+    // Unless read, the conversions are taken as last read.
+    read?: boolean;
   } = {},
 ): {
   conversions: EffortConversions | undefined;
@@ -59,7 +62,10 @@ export function useEffortConversions(
   retry: () => void;
 } {
   const needed = always || holdsEffort(fields);
-  const query = useQuery({ ...effortConversionsQuery, enabled: needed });
+  const query = useQuery({
+    ...effortConversionsQuery,
+    enabled: read && needed,
+  });
   // The query is shared, so another reader's load or failure counts here only where needed.
   const missing = needed && query.data === undefined;
   const [drawnTable, setDrawnTable] = useState<string>();

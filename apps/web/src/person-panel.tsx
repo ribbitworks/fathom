@@ -60,7 +60,7 @@ import {
 } from "./record-details.tsx";
 import { ChoiceRenamings, inUnitsWords, Row } from "./record-detail-row.tsx";
 import { onRow } from "./grid-columns.tsx";
-import { choiceRenamings, heldBack } from "./grid-drafts.ts";
+import { choiceRenamings, heldBack, isPendingId } from "./grid-drafts.ts";
 import { shownSchema } from "./live-records.ts";
 import { colourOf } from "./record-table.ts";
 import {
@@ -161,17 +161,20 @@ export function PersonPanel({
       ) => { action?: ReactNode; form?: ReactNode })
     | undefined;
 } & ShownPerson) {
-  const query = useQuery(peopleQueryOn(shownOn));
-  const lists = useQuery(listsQuery);
-  const linkedFeatures = useLinkedFeatures(query.data?.fields ?? []);
-  const effort = useEffortConversions(query.data?.fields);
+  // While a record being added saves, what the page last read is shown, and nothing is read again
+  // until the server answers, so the add goes first.
+  const read = adding === undefined || !isPendingId(adding);
+  const query = useQuery({ ...peopleQueryOn(shownOn), enabled: read });
+  const lists = useQuery({ ...listsQuery, enabled: read });
+  const linkedFeatures = useLinkedFeatures(query.data?.fields ?? [], read);
+  const effort = useEffortConversions(query.data?.fields, { read });
   const navigate = useNavigate();
   const showHire = useShowPerson();
   const renamings = useMemo(
     () => choiceRenamings(lists.data ?? []),
     [lists.data],
   );
-  const teamColourOf = useTeamColours();
+  const teamColourOf = useTeamColours(read);
   const { closeStale, editingOf } = usePersonEditing(notes);
   // A column that offers units is edited in the unit People shows at first, and the unit can be
   // changed while editing without changing the table.
@@ -621,6 +624,7 @@ export function PersonPanel({
           )}
           {!isHire(person) && (
             <PersonFeatureTeams
+              read={read}
               shownOn={shownOn}
               personId={person.id}
               employeeId={person.employeeId}
