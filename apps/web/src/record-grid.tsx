@@ -31,7 +31,11 @@ import { PanelMenusContext } from "./panel-menu.tsx";
 import { usePublishDraft } from "./publish-draft.tsx";
 import { gridSaving } from "./grid-saving.ts";
 import { useRowReuse } from "./grid-row-reuse.ts";
-import { gridSelection, useGridState } from "./grid-selection.ts";
+import {
+  gridSelection,
+  useActiveRowOnClose,
+  useGridState,
+} from "./grid-selection.ts";
 import { recordTableClasses, tablePageClasses } from "./page-styles.ts";
 import rowControls from "./row-controls.module.css";
 import type { GridRecord, RecordGridProps } from "./record-table.ts";
@@ -118,6 +122,7 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
   const state = useGridState<Rec, Change>();
   const withState = { ...withRows, ...state, ...useRowReuse(state) };
   const withSelection = { ...withState, ...gridSelection(withState) };
+  useActiveRowOnClose(withSelection);
   const withLayout = {
     ...withSelection,
     ...useGridLayout(withSelection),
@@ -166,7 +171,6 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
     panelMenuItems,
     header,
     sidePanels,
-    selected,
     pagePanel,
     exportQuestion,
     bar,
@@ -338,18 +342,11 @@ function DrawnGrid<Rec extends GridRecord, Change, Request>(
                     columns={span}
                     activeAt={activeAt}
                     activeRow={(place) => activeOf(place).row}
-                    // The rows of the record whose details are open stay drawn too,
-                    // so focus can go back to them as the details close.
                     held={[
                       editing?.row,
                       menuFor === undefined
                         ? undefined
                         : rows.findIndex((row) => rowKey(row) === menuFor.key),
-                      ...(selected === undefined
-                        ? []
-                        : rows.flatMap((row, index) =>
-                            row.record?.id === selected ? [index] : [],
-                          )),
                     ]}
                     draw={drawRows}
                     onShown={grid.rowReuse.onShown}
