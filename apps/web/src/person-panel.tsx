@@ -82,8 +82,15 @@ export { personPanelId };
 
 const byName = new Intl.Collator(undefined, { sensitivity: "base" });
 
+// The person shown: the one the address names, or the record New is adding, shown by its own ID
+// while it has none to be named by.
+export type ShownPerson =
+  | { employeeId: string; adding?: undefined }
+  | { employeeId: string | undefined; adding: string };
+
 export function PersonPanel({
   employeeId,
+  adding,
   show,
   showDates,
   showNextChange = false,
@@ -118,7 +125,6 @@ export function PersonPanel({
   changesFrom?: string | undefined;
   // The columns that change from that day.
   changing?: readonly string[] | undefined;
-  employeeId: string;
   // What the Draft menu of the page beside it shows.
   show: Show;
   showDates: boolean;
@@ -154,7 +160,7 @@ export function PersonPanel({
         columns: readonly Column[],
       ) => { action?: ReactNode; form?: ReactNode })
     | undefined;
-}) {
+} & ShownPerson) {
   const query = useQuery(peopleQueryOn(shownOn));
   const lists = useQuery(listsQuery);
   const linkedFeatures = useLinkedFeatures(query.data?.fields ?? []);
@@ -181,22 +187,26 @@ export function PersonPanel({
   // Someone who has left by another day isn't among its people, so they are shown as they are
   // today, only read, beside those still reporting to them then.
   const departed =
-    found === undefined
+    found === undefined && employeeId !== undefined
       ? departedOn(todays.data?.people, employeeId, shownOn)
       : undefined;
   const people = departed === undefined ? onDay : [...onDay, departed];
-  const shownId = useShownId(
+  const followedId = useShownId(
     employeeId,
     query.data === undefined ? undefined : people,
   );
+  const shownId = adding ?? followedId;
   const drafted = people.find(({ id }) => id === shownId);
   const renamed =
-    namedBy(people, employeeId) === undefined ? drafted?.employeeId : undefined;
+    adding === undefined && namedBy(people, employeeId) === undefined
+      ? drafted?.employeeId
+      : undefined;
   const follow = useEffectEvent(onFollow);
   useEffect(() => {
     if (renamed !== undefined) follow(renamed);
   }, [renamed]);
-  const shown = drafted?.id ?? employeeId;
+  // The page shows the panel only with an ID or a record being added.
+  const shown = drafted?.id ?? (adding === undefined ? employeeId : adding);
   const frame = (
     title: string,
     content: ReactNode,
@@ -271,11 +281,12 @@ export function PersonPanel({
           ? "Details"
           : rowName(unlisted.person, lists.data),
         <>
-          <Text>
-            {unlisted === undefined
-              ? `No one has ID ${employeeId}.`
-              : `Not employed on ${formatDay(unlisted.day)}.`}
-          </Text>
+          {unlisted !== undefined ? (
+            <Text>Not employed on {formatDay(unlisted.day)}.</Text>
+          ) : (
+            // A record being added is shown once its draft row is drawn, a moment after Add.
+            employeeId !== undefined && <Text>No one has ID {employeeId}.</Text>
+          )}
           {timeline !== undefined && unlisted !== undefined && (
             <TimelinePreview
               personId={unlisted.person.id}

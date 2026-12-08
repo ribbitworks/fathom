@@ -131,6 +131,13 @@ export function isUndo(event: KeyboardEvent): boolean {
 interface Waiting {
   merges: ((data: unknown) => unknown)[];
   rereads: boolean;
+  // The changes shown that the server hasn't answered yet, in the order made.
+  unanswered: Set<Unanswered>;
+}
+
+interface Unanswered {
+  queryKey: QueryKey;
+  next: (data: unknown) => unknown;
 }
 
 // Kept for the data rather than the page, since a save may finish on another page showing it.
@@ -140,9 +147,45 @@ function waitingFor(client: QueryClient, queryKey: QueryKey): Waiting {
   const byKey = waitingByClient.get(client) ?? new Map<string, Waiting>();
   waitingByClient.set(client, byKey);
   const key = hashKey(queryKey);
-  const waiting = byKey.get(key) ?? { merges: [], rereads: false };
+  const waiting = byKey.get(key) ?? {
+    merges: [],
+    rereads: false,
+    unanswered: new Set(),
+  };
   byKey.set(key, waiting);
   return waiting;
+}
+
+const reapplying = new WeakSet<QueryClient>();
+
+// Takes a change the server answered out of those shown on a read.
+function settleShown(client: QueryClient, shown: Unanswered): void {
+  waitingFor(client, shown.queryKey).unanswered.delete(shown);
+}
+
+// A read that lands while changes save holds none of them, so they are shown on it again, in the
+// order made, whichever page reads it. Until the save settles, an Undo's change shows the data as
+// it was before the change undone, and a read made once the server has saved a change but before
+// it answers shows that change twice.
+function reapplyOnRead(client: QueryClient): void {
+  if (reapplying.has(client)) return;
+  reapplying.add(client);
+  client.getQueryCache().subscribe((event) => {
+    if (
+      event.type !== "updated" ||
+      event.action.type !== "success" ||
+      event.action.manual === true
+    ) {
+      return;
+    }
+    const unanswered = waitingByClient
+      .get(client)
+      ?.get(event.query.queryHash)?.unanswered;
+    if (unanswered === undefined || unanswered.size === 0) return;
+    client.setQueryData(event.query.queryKey as QueryKey, (data: unknown) =>
+      [...unanswered].reduce((shown, { next }) => next(shown), data),
+    );
+  });
 }
 
 // Whether the data is being read, or is due to be: a read a save cancels must be made after it, and
@@ -169,6 +212,9 @@ export const undoOffered =
   (changeSetId: string | null, before: Data) => {
     undoable(saving?.undoable === false ? null : changeSetId, before);
   };
+
+// A change as sent, with when it was made.
+type Sent<Data, Row> = Change<Data, Row> & { made: number };
 
 // Changes to the data under one query key. A failed change goes back to the data as it was just
 // before it, which briefly hides any later changes still waiting to save until the data is reloaded.
@@ -205,7 +251,7 @@ export function useSaving<Data, Row = never>({
   const change = useMutation({
     mutationKey: changeKey,
     scope: { id: JSON.stringify(queryKey) },
-    mutationFn: ({ save }: Change<Data, Row> & { made: number }) => save(),
+    mutationFn: ({ save }: Sent<Data, Row>) => save(),
     onMutate: async ({ next }) => {
       if (beingRead(queryClient, queryKey)) {
         waitingFor(queryClient, queryKey).rereads = true;
@@ -213,9 +259,16 @@ export function useSaving<Data, Row = never>({
       await queryClient.cancelQueries({ queryKey });
       const before = queryClient.getQueryData(queryKey) as Data;
       queryClient.setQueryData(queryKey, next(before));
-      return { before };
+      const shown: Unanswered = {
+        queryKey,
+        next: next as (data: unknown) => unknown,
+      };
+      reapplyOnRead(queryClient);
+      waitingFor(queryClient, queryKey).unanswered.add(shown);
+      return { before, shown };
     },
     onError: (error, { failure, onFailed, onRefused, about }, context) => {
+      settleShown(queryClient, (context as { shown: Unanswered }).shown);
       waitingFor(queryClient, queryKey).rereads = true;
       queryClient.setQueryData(queryKey, (context as { before: Data }).before);
       onFailed?.();
@@ -228,6 +281,7 @@ export function useSaving<Data, Row = never>({
       );
     },
     onSuccess: (saved, { onSaved, made }, context) => {
+      settleShown(queryClient, context.shown);
       savedLast.current = made;
       const { changeSetId, rows, data: answered } = answerOf(saved);
       const waiting = waitingFor(queryClient, queryKey);

@@ -50,7 +50,8 @@ const trapsFirst = "data-autofocus";
 const markedAsked = "data-asked-focus";
 
 // Puts focus on the element asked for as a record's details open, or are asked again while open,
-// else on its title as each record opens.
+// else on its title as each record opens. A record being added that is then saved is still the
+// same record, so its saving moves nothing.
 export function useDetailsFocus(recordId: string, titleId: string) {
   const wanted = useSyncExternalStore(asked.subscribe, asked.get);
   const opened = useRef<string>(undefined);
@@ -74,10 +75,32 @@ export function useDetailsFocus(recordId: string, titleId: string) {
         { once: true },
       );
       focusInViewSoon(at, titleId);
-    } else if (opened.current !== shown) focusSoon(titleId);
+    } else if (
+      opened.current !== shown &&
+      !replaces(opened.current, recordId, titleId)
+    ) {
+      focusSoon(titleId);
+    }
     opened.current = shown;
   }, [recordId, titleId, wanted]);
 }
+
+// The draft row the record added last stood in for while it saved.
+let added: { pending: string; saved: string } | undefined;
+
+export function addedAs(pending: string, saved: string): void {
+  added = { pending, saved };
+}
+
+// Whether the record shown is the one added last, replacing the draft row shown before it.
+const replaces = (
+  before: string | undefined,
+  recordId: string,
+  titleId: string,
+) =>
+  added !== undefined &&
+  added.saved === recordId &&
+  before === `${added.pending} ${titleId}`;
 
 // The cell a record's details were opened from, other than its name, as a Files cell opens them.
 let openedFrom: { recordId: string; columnKey: string } | undefined;

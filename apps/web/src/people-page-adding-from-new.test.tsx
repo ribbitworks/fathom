@@ -179,13 +179,20 @@ describe("adding from New", () => {
     });
   });
 
-  it("keeps the form while an add is saved, and leaves a newer one as it is when the add fails", async () => {
-    // Given an add still being saved
+  // Adds Casey Fictional from New person, giving the answer to send once the test is ready for it.
+  async function heldAdd() {
     let answer: (response: Response) => void = () => undefined;
+    let answered = false;
     const fetch = await openNew(hiringEditor, {
       "POST /api/people": () =>
         new Promise<Response>((resolve) => {
           answer = resolve;
+        }),
+      "GET /api/people": () =>
+        Response.json({
+          people: answered ? [avery, blake, casey] : [avery, blake],
+          fields: [site, role],
+          order,
         }),
     });
     await typeInto("Name", "Casey Fictional");
@@ -193,56 +200,84 @@ describe("adding from New", () => {
     await choose("Position", "Engineer");
     await choose("Site", "Harbour");
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
-    // When the panel's close button is pressed
-    await userEvent.click(
-      screen.getByRole("button", { name: "Close New person" }),
-    );
-    // Then the form stays
-    expect(await form("New person")).toBeDefined();
-    // When New is pressed, the add discarded, and the add then fails
+    return {
+      fetch,
+      answer: (response: Response) => {
+        answered = response.ok;
+        act(() => {
+          answer(response);
+        });
+      },
+    };
+  }
+
+  it("closes the form and shows the person's details as soon as they are added", async () => {
+    // Given an add still being saved
+    await heldAdd();
+    // Then the form is closed and the person's details show
+    expect(
+      await screen.findByRole("region", { name: "Casey Fictional" }),
+    ).toBeDefined();
+    expect(screen.queryByRole("region", { name: "New person" })).toBeNull();
+  });
+
+  it("leaves a newer form as it is when an add fails", async () => {
+    // Given an add still being saved
+    const { answer } = await heldAdd();
+    // When New is pressed, and the add then fails
     await userEvent.click(screen.getByRole("button", { name: "New person" }));
-    await answerQuestion("Discard the new person?", "Discard");
     await typeInto("Name", "Dee Fictional");
-    act(() => {
-      answer(new Response(null, { status: 500 }));
-    });
-    await waitFor(() => {
-      expect(bodyOf(fetch, "POST", "/api/people")).toHaveLength(1);
-    });
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
+    answer(new Response(null, { status: 500 }));
+    expect(await screen.findByText(/^Fathom could not add/)).toBeDefined();
     // Then the newer form stays as it is
     expect(field("Name").value).toBe("Dee Fictional");
   });
 
+  it("closes the details of a person being added, which stay closed once saved", async () => {
+    // Given a person's details shown as their add is saved
+    const { answer } = await heldAdd();
+    const details = await screen.findByRole("region", {
+      name: "Casey Fictional",
+    });
+    // When they are closed, and the add then saved
+    await userEvent.click(
+      within(details).getByRole("button", { name: "Close details" }),
+    );
+    // Then they close, and stay closed
+    expect(
+      screen.queryByRole("region", { name: "Casey Fictional" }),
+    ).toBeNull();
+    answer(Response.json({ ids: ["p9"], changeSetId: s1 }, { status: 201 }));
+    // The saved row, read again, has the Start the server gave it.
+    await waitFor(() => {
+      expect(
+        screen
+          .getAllByRole("row")
+          .some(({ textContent }) =>
+            /Casey Fictional.*Mar 1, 2024/u.test(textContent),
+          ),
+      ).toBe(true);
+    });
+    expect(
+      screen.queryByRole("region", { name: "Casey Fictional" }),
+    ).toBeNull();
+  });
+
   it("leaves a form opened while an add is saved as it is", async () => {
     // Given an add still being saved
-    let answer: (response: Response) => void = () => undefined;
-    const fetch = await openNew(hiringEditor, {
-      "POST /api/people": () =>
-        new Promise<Response>((resolve) => {
-          answer = resolve;
-        }),
-    });
-    await typeInto("Name", "Casey Fictional");
-    await typeInto("ID", "E9");
-    await choose("Position", "Engineer");
-    await choose("Site", "Harbour");
-    await userEvent.click(screen.getByRole("button", { name: "Add" }));
-    // When New is pressed, the add asked about, and the add then saved
+    const { fetch, answer } = await heldAdd();
+    // When New is pressed, and the add then saved
     await userEvent.click(screen.getByRole("button", { name: "New person" }));
-    await answerQuestion("Discard the new person?", "Discard");
     await typeInto("Name", "Dee Fictional");
-    act(() => {
-      answer(Response.json({ ids: ["p9"], changeSetId: s1 }, { status: 201 }));
-    });
+    answer(Response.json({ ids: ["p9"], changeSetId: s1 }, { status: 201 }));
     // Then, once it is saved, the new form stays, with what was typed in it
+    const reads = () =>
+      fetch.mock.calls.filter(
+        ([url, init]) => url === "/api/people" && init?.method === undefined,
+      ).length;
+    const before = reads();
     await waitFor(() => {
-      expect(bodyOf(fetch, "POST", "/api/people")).toHaveLength(1);
-    });
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(reads()).toBeGreaterThan(before);
     });
     expect(await form("New person")).toBeDefined();
     expect(field("Name").value).toBe("Dee Fictional");

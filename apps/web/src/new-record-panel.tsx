@@ -7,7 +7,13 @@
 // before discarding it.
 
 import { Button, Group } from "@mantine/core";
-import { type MouseEvent, type ReactNode, useEffect, useRef } from "react";
+import {
+  type MouseEvent,
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+} from "react";
 import type { Refusal } from "./api.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { DetailSections } from "./record-details.tsx";
@@ -107,12 +113,12 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
     found: readonly { column: string; message: string }[],
   ) => readonly { column: string; message: string }[];
   onRefused: (found: readonly { column: string; message: string }[]) => void;
-  // The server's refusal of a value the form opens with, where it came once the form had closed.
+  // The server's refusal of a value, where it came once the form had closed and opened again.
   refusedAtOpen?: readonly { column: string; message: string }[] | undefined;
-  // Takes a refusal of a value that comes once the form has closed, for a page that opens it again,
-  // such as one showing the record's details while it is added; without it, a notification says it.
+  // Takes a refusal of a value that comes once the form has closed, saying whether the form opens
+  // again to name it; if not, a notification says it.
   onRefusedClosed?:
-    | ((found: readonly { column: string; message: string }[]) => void)
+    | ((found: readonly { column: string; message: string }[]) => boolean)
     | undefined;
   // Adds the record, given what to do with the server's refusal of a value: name it under its field,
   // saying whether the form, still shown, has that field.
@@ -129,13 +135,14 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
       stillShown.current = false;
     };
   }, []);
-  // The refusal it opens with is named once.
-  const refusedFirst = useRef(refusedAtOpen);
+  const nameRefused = useEffectEvent(
+    (found: readonly { column: string; message: string }[]) => {
+      onRefused(found);
+    },
+  );
   useEffect(() => {
-    if (refusedFirst.current === undefined) return;
-    onRefused(refusedFirst.current);
-    refusedFirst.current = undefined;
-  }, [onRefused]);
+    if (refusedAtOpen !== undefined) nameRefused(refusedAtOpen);
+  }, [refusedAtOpen]);
   const add = () => {
     if (unfinished) return;
     const found = withRefused(
@@ -153,9 +160,8 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
       ({ reason, field }) => {
         if (!columns.some(({ key }) => key === field)) return false;
         const found = [{ column: field, message: reason }];
-        if (stillShown.current) onRefused(found);
-        else if (onRefusedClosed === undefined) return false;
-        else onRefusedClosed(found);
+        if (!stillShown.current) return onRefusedClosed?.(found) === true;
+        onRefused(found);
         return true;
       },
     );

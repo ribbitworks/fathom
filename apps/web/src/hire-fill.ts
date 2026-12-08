@@ -15,6 +15,7 @@ import {
 } from "@fathom/shared";
 import { isHire, stateMeaning } from "./people-rows.ts";
 import { heldBack } from "./grid-drafts.ts";
+import type { PeopleData } from "./people.ts";
 import type { FormUnits } from "./record-editing.tsx";
 import type { CellValue } from "./table-view.ts";
 
@@ -38,6 +39,29 @@ export const newFilling = (
   values: {},
   units,
 });
+
+// The people as they show while a fill saves: the hire marked filled, by the person chosen, if any.
+export const withFill =
+  (hire: Pick<Person, "id">, request: HireFill) =>
+  (data: PeopleData): PeopleData => ({
+    ...data,
+    people: data.people.map((other) =>
+      other.id === hire.id
+        ? {
+            ...other,
+            filler: request.by === "existing person" ? request.personId : null,
+          }
+        : other,
+    ),
+  });
+
+// Whether a person is the one a fill made or chose.
+export const filledBy =
+  (request: HireFill) =>
+  ({ id, employeeId }: Pick<Person, "id" | "employeeId">): boolean =>
+    request.by === "new person"
+      ? employeeId === request.employeeId
+      : id === request.personId;
 
 export const fillQuestion = {
   title: "Stop filling this planned hire?",

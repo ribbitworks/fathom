@@ -2,6 +2,7 @@
 
 // The People page.
 
+import { useNewForm } from "./new-form.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import type {
   ClassAccess,
@@ -20,14 +21,7 @@ import {
 import { Anchor, Button, Group, Loader, Stack } from "@mantine/core";
 import { useIsMutating, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  type ReactNode,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 import {
   columnDraftActions,
   columnRemover,
@@ -59,11 +53,16 @@ import {
   namedBy,
   usePersonDiscussion,
   usePersonNotes,
+  useOpenOnceListed,
   useShownId,
   useTodaysPeople,
 } from "./person-editing.tsx";
 import { useDiscardQuestion } from "./discard-question.tsx";
-import { PersonPanel, personPanelId } from "./person-panel.tsx";
+import {
+  PersonPanel,
+  personPanelId,
+  type ShownPerson,
+} from "./person-panel.tsx";
 import { useNarrow } from "./side-panel.tsx";
 import { tablePageClasses } from "./page-styles.ts";
 import {
@@ -77,7 +76,9 @@ import {
   canFill,
   fillQuestion,
   type HireFilling,
+  filledBy,
   newFilling,
+  withFill,
 } from "./hire-fill.ts";
 import {
   columnsFor,
@@ -85,7 +86,6 @@ import {
   PeopleGrid,
   peopleKeys,
 } from "./people-grid.tsx";
-import { isPending, pendingId } from "./grid-drafts.ts";
 import { focusWhereOpened } from "./details-focus.ts";
 import { focusTableOrHeading } from "./grid-row.tsx";
 import type { LinkedColumn } from "./record-table.ts";
@@ -268,17 +268,24 @@ export function PeoplePage({
   });
   // A record's details, or one being added, and a note of its being written, beside the table.
   const notes = usePersonNotes();
-  const [beingAdded, setBeingAdded] = useState<NewRecord>();
-  // Each New starts a form afresh, with none of a discarded one's fields.
-  const [forms, setForms] = useState(0);
-  // The record just added, by Fathom's own ID, whose details show once People has it.
-  const justAdded = useRef<(person: Person) => boolean>(undefined);
-  // The add being saved, so its outcome changes nothing once the form is closed or replaced.
-  const submitted = useRef<NewRecord>(undefined);
   // A planned hire being filled in its details.
   const [filling, setFilling] = useState<HireFilling>();
   const mayFill = changesRows && canEditHires && view.show !== "live";
-  const shownId = useShownId(open, query.data?.people);
+  const added = useNewForm<NewRecord>({
+    // Adding is on today alone.
+    place: day ?? "",
+    opened: open,
+    addressOf: (saved) =>
+      query.data?.people.find((person) => person.id === saved)?.employeeId,
+    onOpen:
+      onOpen &&
+      ((employeeId) => {
+        onOpen(employeeId, true);
+      }),
+  });
+  const beingAdded = added.form;
+  const followedId = useShownId(open, query.data?.people);
+  const shownId = added.shown ?? followedId;
   // Showing another record, as by Back, leaves the fill of the one before.
   const [fillShown, setFillShown] = useState(shownId);
   if (fillShown !== shownId) {
@@ -291,7 +298,7 @@ export function PeoplePage({
   const [dayShown, setDayShown] = useState(day);
   if (dayShown !== day) {
     setDayShown(day);
-    setBeingAdded(undefined);
+    added.close();
     setFilling(undefined);
   }
   const shownRecord = query.data?.people.find(({ id }) => id === shownId);
@@ -306,17 +313,13 @@ export function PeoplePage({
   const leave = (go: () => void) => {
     leavingForms(
       [
-        // An add being saved is let go: once its form is closed, its outcome changes nothing.
         {
           saving: false,
           question:
             beingAdded !== undefined && entered(beingAdded)
               ? recordQuestion(beingAdded.kind)
               : undefined,
-          close: () => {
-            submitted.current = undefined;
-            setBeingAdded(undefined);
-          },
+          close: added.close,
         },
         {
           saving: false,
@@ -339,8 +342,15 @@ export function PeoplePage({
   const shownPerson =
     shownRecord ??
     (day === undefined ? undefined : namedBy(todays.data?.people, open));
+  const shownInPanel: ShownPerson | undefined =
+    added.shown !== undefined
+      ? { employeeId: open, adding: added.shown }
+      : open === undefined
+        ? undefined
+        : { employeeId: open };
   const closeShown = () => {
     leave(() => {
+      added.leave();
       onOpen?.(undefined);
       if (shownPerson === undefined) focusTableOrHeading();
       else focusWhereOpened(shownPerson.id, "preferredName");
@@ -354,6 +364,7 @@ export function PeoplePage({
   };
   const showRecord = (employeeId: string | undefined, replace = false) => {
     leave(() => {
+      added.leave();
       onOpen?.(employeeId, replace);
     });
   };
@@ -373,15 +384,7 @@ export function PeoplePage({
     open,
     narrow,
   });
-  useEffect(() => {
-    if (justAdded.current === undefined) return;
-    const added = query.data?.people.find(
-      (one) => justAdded.current?.(one) === true && !isPending(one),
-    );
-    if (added === undefined) return;
-    justAdded.current = undefined;
-    onOpen?.(added.employeeId, true);
-  }, [query.data, onOpen]);
+  const openOnceListed = useOpenOnceListed(query.data?.people, onOpen);
   const changes = useSaving<PeopleData, Person>({
     queryKey: peopleQueryOn(day).queryKey,
     // The rows a save answers with are today's, so another day's table is read again instead.
@@ -424,18 +427,7 @@ export function PeoplePage({
     setFilling((current) => current && { ...current, saving: true });
     save({
       // Readers who see Personal details are told who; the reload says for the rest.
-      next: (data) => ({
-        ...data,
-        people: data.people.map((other) =>
-          other.id === hire.id
-            ? {
-                ...other,
-                filler:
-                  request.by === "existing person" ? request.personId : null,
-              }
-            : other,
-        ),
-      }),
+      next: withFill(hire, request),
       save: () => fillHire(hire.id, request),
       failure: `Fathom could not fill ${noticeName(hire, lists.data as List[])}.`,
       onFailed: () => {
@@ -443,10 +435,7 @@ export function PeoplePage({
       },
       onSaved: (changeSetId, before) => {
         setFilling(undefined);
-        justAdded.current = ({ id, employeeId }) =>
-          request.by === "new person"
-            ? employeeId === request.employeeId
-            : id === request.personId;
+        openOnceListed(filledBy(request));
         undoable(changeSetId, before);
       },
     });
@@ -540,13 +529,9 @@ export function PeoplePage({
                       name: "details",
                       node: (
                         <NewPersonPanel
-                          key={forms}
+                          key={added.key}
                           record={beingAdded}
-                          onRecord={(update) => {
-                            setBeingAdded(
-                              (current) => current && update(current),
-                            );
-                          }}
+                          onRecord={added.update}
                           people={query.data.people}
                           lists={lists.data}
                           allColumns={columnsFor(
@@ -572,25 +557,15 @@ export function PeoplePage({
                           )}
                           narrow={narrow}
                           notes={notes}
+                          onRefusedClosed={added.refusedClosed}
                           onAdd={(request, refused) => {
                             afterNote(notes, question.ask, () => {
-                              const id = pendingId();
-                              const saving = { ...beingAdded, saving: true };
-                              submitted.current = saving;
-                              setBeingAdded(saving);
+                              const { id, onSaved, onFailed } =
+                                added.add(beingAdded);
                               actions.add(
                                 [{ id, request }],
-                                ([saved]) => {
-                                  if (submitted.current !== saving) return;
-                                  submitted.current = undefined;
-                                  setBeingAdded(undefined);
-                                  justAdded.current = ({ id }) => id === saved;
-                                },
-                                () => {
-                                  if (submitted.current !== saving) return;
-                                  submitted.current = undefined;
-                                  setBeingAdded({ ...saving, saving: false });
-                                },
+                                onSaved,
+                                onFailed,
                                 refused,
                               );
                             });
@@ -605,7 +580,7 @@ export function PeoplePage({
                     },
                   ]),
               ...(beingAdded !== undefined ||
-              open === undefined ||
+              shownInPanel === undefined ||
               onOpen === undefined
                 ? []
                 : [
@@ -617,7 +592,7 @@ export function PeoplePage({
                         <PersonPanel
                           timeline={personTimeline.details}
                           shownOn={day}
-                          employeeId={open}
+                          {...shownInPanel}
                           show={view.show}
                           units={view}
                           showDates={showDates}
@@ -802,8 +777,7 @@ export function PeoplePage({
                       onClick={() => {
                         leave(() => {
                           onOpen?.(undefined);
-                          setForms((count) => count + 1);
-                          setBeingAdded(newRecord(view.units));
+                          added.start(newRecord(view.units));
                         });
                       }}
                     >

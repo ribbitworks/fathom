@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/projects.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-07"
 ---
 
 # Manual Test: Drafts of Projects, Proposals, Customers and Milestones
@@ -242,7 +242,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `37E1` Select **Add**.
   - **Expected:**
-    - The side panel closes.
+    - The form closes, and the side panel shows `Sign-off`'s details.
     - `Sign-off` is added.
     - It has a hollow yellow dot in its slot.
   - **Notes:**

@@ -39,13 +39,14 @@ import {
 const table = { recordProblem, request: requestFromChanges };
 
 // What has been entered for a record being added: its kind, its values by column, the columns
-// cleared when State changed its kind, the units its numbers are in, and whether it is being saved.
+// cleared when State changed its kind, the units its numbers are in, and the server's refusal of a
+// value that came once the form had closed.
 export interface NewRecord {
   kind: string;
   values: Record<string, CellValue>;
   cleared: string[];
   units: FormUnits;
-  saving?: boolean;
+  refused?: readonly { column: string; message: string }[] | undefined;
 }
 
 export const newRecord = (units: FormUnits): NewRecord => ({
@@ -67,6 +68,7 @@ export function NewPersonPanel({
   narrow,
   notes,
   onAdd,
+  onRefusedClosed,
   onCancel,
 }: {
   record: NewRecord;
@@ -80,6 +82,9 @@ export function NewPersonPanel({
   narrow: boolean;
   notes: NoteOpening;
   onAdd: (request: RowRequest, refused: (refusal: Refusal) => boolean) => void;
+  onRefusedClosed: (
+    found: readonly { column: string; message: string }[],
+  ) => boolean;
   onCancel: () => void;
 }) {
   const { editingOf, refuseEntered, withRefused, unfinished } =
@@ -170,7 +175,7 @@ export function NewPersonPanel({
       panelId={personPanelId}
       title={title}
       narrow={narrow}
-      saving={record.saving === true}
+      saving={false}
       table={table}
       columns={columns}
       kind={kind}
@@ -182,6 +187,8 @@ export function NewPersonPanel({
       onRefused={(found) => {
         refuseEntered(newRecordId, found, shownColumns);
       }}
+      refusedAtOpen={record.refused}
+      onRefusedClosed={onRefusedClosed}
       onAdd={onAdd}
       onCancel={onCancel}
     >

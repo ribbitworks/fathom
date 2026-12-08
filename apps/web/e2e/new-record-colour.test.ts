@@ -7,7 +7,11 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import { projectDetails } from "./test-projects.ts";
-import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
+import {
+  addedAt,
+  settleChangesSince,
+  unpublishedKeys,
+} from "./test-requests.ts";
 
 const labelsIn = async (panel: ReturnType<Page["getByRole"]>) =>
   (await panel.locator("dt").allInnerTexts()).map((label) => label.trim());
@@ -21,6 +25,18 @@ async function chooseTeal(page: Page, one: string) {
   await panel.getByRole("button", { name: "Change Colour" }).click();
   await page.getByRole("option", { name: "Teal" }).click();
   return { panel, name };
+}
+
+// Adds the record named in its New panel, waiting for the server's answer.
+async function add(
+  page: Page,
+  panel: ReturnType<Page["getByRole"]>,
+  path: string,
+) {
+  const saved = addedAt(page, path);
+  await panel.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(panel).toHaveCount(0);
+  expect((await saved).ok()).toBe(true);
 }
 
 test.describe("as the Feature Lead", () => {
@@ -38,8 +54,7 @@ test.describe("as the Feature Lead", () => {
     const { panel, name } = await chooseTeal(page, "feature");
     const labels = await labelsIn(panel);
     expect(labels.indexOf("Colour")).toBe(labels.indexOf("Feature team") + 1);
-    await panel.getByRole("button", { name: "Add", exact: true }).click();
-    await expect(panel).toHaveCount(0);
+    await add(page, panel, "/api/features");
 
     // Then the drafted feature has Teal as its colour
     const answer = await page.request.get("/api/projects");
@@ -80,8 +95,7 @@ test.describe("as the Product Manager", () => {
       .getByRole("button", { name: "Add activity" })
       .click();
     const { panel, name } = await chooseTeal(page, "activity");
-    await panel.getByRole("button", { name: "Add", exact: true }).click();
-    await expect(panel).toHaveCount(0);
+    await add(page, panel, "/api/activities");
 
     // Then the drafted activity has Teal as its colour
     const answer = await page.request.get("/api/projects");

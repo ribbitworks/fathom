@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/projects.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 # Fathom: Projects Page
@@ -32,7 +32,7 @@ Projects holds the plan's projects, proposals, customers and milestones, each on
   - **Drafts:** one drafted to be removed no longer counts, unless the removal was rejected, since it stays until its draft is discarded or sent again. The server still refuses a removal another draft makes untrue meanwhile, or one a record the role can't see makes, naming only what the role sees.
 - **Show on Milestones:** a project's row menu opens the Milestones tab filtered to it.
 - **Activities column:** for those who see features, names each project's activities on one line, cut short, every name in its tip; read only, since an activity moves on [Activities](activities.md).
-- **New:** a form in the side panel; Project starts as the one the table is filtered to.
+- **New:** a form in the side panel; Project starts as the one the table is filtered to. Add shows the record's details at once, as [A page's New form](../../standards/ui-conventions/entering-and-saving.md#entering-data) sets out.
 - **Added columns:** each tab's own, after its built-in columns, added with New column at the right of the heading, for those who edit the plan and see people, in the shared column dialog, with New list last in a choice column's List picker. At 100 added columns, drafts included, New column is turned off, with the reason naming the tab's table, such as "The Projects table holds at most 100 added columns.", above the table. It counts only the columns the reader's role sees; the server counts every one, and its refusal shows at the foot of the column dialog.
   - **Like Features' and Activities':** searched, sorted, filtered, broken down by Metrics, exported and drafted as any added column, and filled in each New form.
   - **Effort columns:** shown in the units Effort is, as [Units](../visual-design.md#components) sets out. A tab reads the conversions only once its table, or one its forms add to, has one.

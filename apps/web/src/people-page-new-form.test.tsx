@@ -52,14 +52,17 @@ describe("a value refused in People's New person form", () => {
       await screen.findByRole("option", { name: "Fictional Engineer" }),
     );
     await userEvent.click(within(form).getByRole("button", { name: "Add" }));
+    // The form closes as the add is sent, and opens again with the refusal.
+    let reopened = id;
     await waitFor(() => {
-      expect(saidUnder(id)).toContain(reason);
+      reopened = screen.getByRole<HTMLInputElement>("textbox", { name: "ID" });
+      expect(saidUnder(reopened)).toContain(reason);
     });
     expect([
-      id.value,
-      id.getAttribute("aria-invalid"),
+      reopened.value,
+      reopened.getAttribute("aria-invalid"),
       document.activeElement,
-    ]).toEqual(["E9", "true", id]);
+    ]).toEqual(["E9", "true", reopened]);
   });
 });
 

@@ -5,7 +5,7 @@
 
 import { act, fireEvent, render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { focusOnOpening, useDetailsFocus } from "./details-focus.ts";
+import { addedAs, focusOnOpening, useDetailsFocus } from "./details-focus.ts";
 
 function Details({ recordId }: { recordId: string }) {
   useDetailsFocus(recordId, "title");
@@ -73,7 +73,7 @@ describe("focus as a record's details open", () => {
     ).toBe(true);
   });
 
-  it("shows the value asked for whole as it takes focus, however it comes to it", () => {
+  it("shows the value asked for whole as it takes focus, however it comes to it", async () => {
     const shown = vi
       .spyOn(Element.prototype, "scrollIntoView")
       .mockImplementation(() => undefined);
@@ -85,6 +85,36 @@ describe("focus as a record's details open", () => {
       files.focus();
     });
     expect(shown.mock.contexts).toContain(files);
+    // Its opening's own focus comes on a later frame.
+    await waitFor(() => {
+      expect(shown.mock.calls.length).toBeGreaterThan(1);
+    });
     shown.mockRestore();
+  });
+
+  it("stays where it is as a record being added is saved, and goes to the name of another opened", async () => {
+    // Given a record's details shown from its draft row, with focus moved off its name
+    const { rerender } = render(<Details recordId="r1" />);
+    rerender(<Details recordId="pending-1" />);
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe("title");
+    });
+    document.getElementById("files")?.focus();
+    // When it is saved
+    addedAs("pending-1", "r9");
+    rerender(<Details recordId="r9" />);
+    // Then focus stays where it was
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(document.activeElement?.id).toBe("files");
+    // When another record being added is followed by one opened from elsewhere
+    rerender(<Details recordId="pending-2" />);
+    document.getElementById("files")?.focus();
+    rerender(<Details recordId="r2" />);
+    // Then focus goes to its name
+    await waitFor(() => {
+      expect(document.activeElement?.id).toBe("title");
+    });
   });
 });

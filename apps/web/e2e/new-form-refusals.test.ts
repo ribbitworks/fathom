@@ -139,7 +139,7 @@ test("the page's own New proposal names a taken name under Name, with focus in i
   await name.fill("Fleet Tracking Bid");
   await form.getByRole("button", { name: "Add", exact: true }).click();
 
-  // Then the server's refusal is under Name, with focus in it, and the form stays open
+  // Then the form opens again with the server's refusal under Name, with focus in it
   const reason = "Another proposal has that name";
   await expect(name).toHaveAccessibleDescription(new RegExp(reason));
   await expect(name).toHaveAttribute("aria-invalid", "true");

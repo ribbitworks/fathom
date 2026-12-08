@@ -3,6 +3,7 @@
 // The last row under a record's Details, opening its discussion beside them: how many messages it
 // holds, marked while any are new.
 
+import { isPendingId } from "./grid-drafts.ts";
 import {
   discussionClass,
   readsDiscussionsOf,
@@ -97,6 +98,7 @@ function CountedRow({
 export function DiscussionRow({ subject }: { subject: Subject }) {
   const opening = useContext(DiscussionContext);
   return opening !== undefined &&
+    !isPendingId(subject.id) &&
     readsDiscussionsOf(opening.access, subject.kind) ? (
     <CountedRow subject={subject} opening={opening} />
   ) : null;
