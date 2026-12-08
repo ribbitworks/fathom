@@ -104,3 +104,24 @@ export const publishButton = (page: Page) =>
   page.getByRole("button", { name: /^Publish \d+ changes?$/u });
 export const publishNamed = (count: number) =>
   `Publish ${String(count)} change${count === 1 ? "" : "s"}`;
+
+// The server's answer to what the page adds at an address, as a New form closes before it comes.
+export const addedAt = (page: Page, path: string) =>
+  page.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      new URL(response.url()).pathname === path,
+  );
+
+// Holds what the page adds at an address until the release returned is called.
+export async function holdAdding(page: Page, path: string) {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(`**${path}`, async (route) => {
+    if (route.request().method() === "POST") await held;
+    await route.continue();
+  });
+  return release;
+}

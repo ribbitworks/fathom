@@ -425,7 +425,8 @@ describe("the page around its tables", () => {
     ).toBeTruthy();
   });
 
-  it("shows a record's details as it is added, and its form again once refused", async () => {
+  it("opens the form again, with what was entered, once an add shown in its details is refused", async () => {
+    // Given a customer added, its details showing while it saves
     let finish: (answer: Response) => void = () => undefined;
     await openPage("/projects?tab=customers", plan(), {
       "POST /api/customers": () =>
@@ -436,11 +437,12 @@ describe("the page around its tables", () => {
     await userEvent.click(await newButton("customer"));
     await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Slow");
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
-    const details = await screen.findByRole("region", { name: "Slow" });
-    expect(
-      within(details).queryByRole("button", { name: /^Change / }),
-    ).toBeNull();
+    await screen.findByRole("region", { name: "Slow" });
+
+    // When the server refuses it
     finish(Response.json({ error: "Refused" }, { status: 409 }));
+
+    // Then the form is back, with what was entered
     expect(await screen.findByText("Refused")).toBeTruthy();
     expect(
       screen.getByRole<HTMLInputElement>("textbox", { name: "Name" }).value,

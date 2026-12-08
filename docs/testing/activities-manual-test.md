@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/pages/activities.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-07"
 ---
 
 # Manual Test: Activities
@@ -93,7 +93,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `45A2` Select **Add**.
   - **Expected:**
-    - The form closes.
+    - The form closes, and the side panel shows the details of 'Cutover rehearsal'.
     - 'Cutover rehearsal' shows in the table with a hollow yellow dot before its name.
     - Its **Project** reads 'P-2001 Crane Control'.
     - Its **Status** reads **Possible**.

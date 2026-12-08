@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 # Fathom: People Page
@@ -121,7 +121,7 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
 
 ### Adding a Person or Planned Hire
 
-- **New person:** Opens a form with State first, then Details, People's other columns that can be typed in, in its order, then Columns. A hiring state makes it a planned hire. It offers only the kinds the reader may add, as the table's empty row does.
+- **New person:** Opens a form with State first, then Details, People's other columns that can be typed in, in its order, then Columns. A hiring state makes it a planned hire. It offers only the kinds the reader may add, as the table's empty row does. Add shows the record's details at once, as [A page's New form](../../standards/ui-conventions/entering-and-saving.md#entering-data) sets out.
   - Changing the kind clears values the new kind lacks, and a grey line names them.
 - **A planned hire's empty Name:** Shows in grey its position and ID, the name it will be shown by.
 

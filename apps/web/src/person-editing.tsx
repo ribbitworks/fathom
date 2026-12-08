@@ -12,6 +12,8 @@ import {
   useNoteEditing,
 } from "./note-editing.tsx";
 import { useDiscussionOpening } from "./discussion-opening.tsx";
+import { isPending } from "./grid-drafts.ts";
+import { useOpenOnce } from "./new-form.ts";
 import { peopleQuery } from "./people.ts";
 import type { RowChange } from "./people-rows.ts";
 import {
@@ -89,4 +91,23 @@ export function useShownId(
   return followed !== undefined && followed.open === open
     ? followed.id
     : undefined;
+}
+
+// Opens a person's details once the people list them as saved, given which person.
+export function useOpenOnceListed(
+  people: readonly Person[] | undefined,
+  onOpen: ((employeeId: string, replace: boolean) => void) | undefined,
+): (wanted: (person: Person) => boolean) => void {
+  const [wanted, setWanted] = useState<(person: Person) => boolean>();
+  const listed =
+    wanted === undefined
+      ? undefined
+      : people?.find((one) => wanted(one) && !isPending(one));
+  useOpenOnce(listed?.employeeId, (employeeId) => {
+    setWanted(undefined);
+    onOpen?.(employeeId, true);
+  });
+  return (match) => {
+    setWanted(() => match);
+  };
 }

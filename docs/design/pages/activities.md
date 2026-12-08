@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/pages/features.md", "docs/help/activities.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-07"
 ---
 
 # Fathom: Activities Page
@@ -34,7 +34,7 @@ Activities lists the work releases and projects need that isn't a feature, such 
   - **Project:** names a project with its Project ID first, as Features' Projects does.
   - **Moving:** choosing a value in the empty one moves the activity there, as a draft, and clears the other.
   - **Clearing:** clearing the filled one is refused under the row, as any refused value is: "Choose a release or a project".
-- **New activity:** the shared New form, with Release and Project as two pickers, neither marked required. On Activities filtered to one project or one release, it starts with that one, as Add activity in its details does; what it starts with isn't anything entered, so Cancel closes it without asking. Add with neither, or both, is refused under Release, with focus there, and nothing is sent: "Choose a release or a project", or "Choose a release or a project, not both".
+- **New activity:** the shared New form, with Release and Project as two pickers, neither marked required. On Activities filtered to one project or one release, it starts with that one, as Add activity in its details does; what it starts with isn't anything entered, so Cancel closes it without asking. Add with neither, or both, is refused under Release, with focus there, and nothing is sent: "Choose a release or a project", or "Choose a release or a project, not both". Add shows the activity's details at once, as [A page's New form](../../standards/ui-conventions/entering-and-saving.md#entering-data) sets out.
 
 ## Grouping
 

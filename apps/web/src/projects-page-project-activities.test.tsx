@@ -18,6 +18,7 @@ import {
   addingAnswer,
   activity,
   answers,
+  newButton,
   openPage,
   plan,
   project,
@@ -393,5 +394,49 @@ describe("New activity on Activities filtered to one project or release", () => 
     );
     const form = await screen.findByRole("region", { name: "New activity" });
     expect(form.textContent).toContain("Fictional Release");
+  });
+});
+
+describe("a project's details while it is being added", () => {
+  it("offer nothing that acts on it until it is saved", async () => {
+    // Given a project added, its save still waiting
+    await openPage(
+      "/projects",
+      projectPlan(),
+      {
+        ...answers,
+        ...withRelease,
+        "POST /api/projects": () => new Promise<Response>(() => undefined),
+      },
+      featuresEditor,
+    );
+    await userEvent.click(await newButton("project"));
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Name" }),
+      "Fictional Pier",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Add" }));
+
+    // Then its details show, with no pencil, list action, discussion or menu
+    const details = await screen.findByRole("region", {
+      name: /Fictional Pier/u,
+    });
+    expect(
+      within(details)
+        .queryAllByRole("button")
+        .map(({ textContent }) => textContent)
+        .filter((words) =>
+          ["Add activity", "Add milestone", "Show milestones"].some((action) =>
+            words.includes(action),
+          ),
+        ),
+    ).toEqual([]);
+    expect(
+      within(details).queryByRole("button", { name: /^Change / }),
+    ).toBeNull();
+    expect(within(details).queryByText("Discussion")).toBeNull();
+    expect(
+      within(details).queryByRole("button", { name: /^Actions for / }),
+    ).toBeNull();
   });
 });

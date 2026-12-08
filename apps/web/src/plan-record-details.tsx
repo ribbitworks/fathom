@@ -38,6 +38,7 @@ import {
   viewedDraft,
 } from "./status-mark.tsx";
 import { formatDay } from "./day-formats.ts";
+import { isPending } from "./grid-drafts.ts";
 
 export interface MilestoneMenu {
   decide: (asking: Asking, ref: RecordRef) => void;
@@ -149,7 +150,8 @@ export function ProjectMilestones({
   showMilestones: (project: Project) => void;
   showMilestone: (milestone: Milestone) => void;
 }) {
-  const editable = canEdit && !removedWhenApplied(project);
+  const pending = isPending(project);
+  const editable = canEdit && !removedWhenApplied(project) && !pending;
   const publishDraft = usePublishDraft();
   // Under Drafts applied, rejected drafts taken back, as the Milestones tab takes them back.
   const milestones =
@@ -171,15 +173,17 @@ export function ProjectMilestones({
         <Text component="h3" id="project-milestones" fz="sm" fw={600} m={0}>
           Milestones
         </Text>
-        <Button
-          variant="subtle"
-          size="compact-sm"
-          onClick={() => {
-            showMilestones(project);
-          }}
-        >
-          Show milestones
-        </Button>
+        {!pending && (
+          <Button
+            variant="subtle"
+            size="compact-sm"
+            onClick={() => {
+              showMilestones(project);
+            }}
+          >
+            Show milestones
+          </Button>
+        )}
       </Group>
       {milestones.length === 0 && (
         <Text fz="sm" c="dimmed">

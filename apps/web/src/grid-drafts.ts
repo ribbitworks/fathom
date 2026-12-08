@@ -33,8 +33,9 @@ const pendingPrefix = "pending-";
 
 export const pendingId = () => `${pendingPrefix}${crypto.randomUUID()}`;
 
-export const isPending = (record: GridRecord) =>
-  record.id.startsWith(pendingPrefix);
+export const isPendingId = (id: string) => id.startsWith(pendingPrefix);
+
+export const isPending = (record: GridRecord) => isPendingId(record.id);
 
 // Whether a record's values cannot change for now, whoever may change it: while it is drafted to be
 // removed, until the draft is discarded, or while it is being added.

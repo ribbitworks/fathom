@@ -77,6 +77,150 @@ describe("saving a change", () => {
   });
 });
 
+describe("a read while a change saves", () => {
+  type Items = { items: string[] };
+  const read = (client: QueryClient, key = queryKey) =>
+    act(async () => {
+      await client.query({
+        queryKey: key,
+        queryFn: () => ({ items: ["one"] }),
+      });
+    });
+
+  // Saves a change adding an item, beside another saving of the same data, giving how to answer it.
+  async function saving(client: QueryClient) {
+    const hooks = renderHook(
+      () => [
+        useSaving<Items>({ queryKey, removed: "Removed.", blocked: false }),
+        useSaving<Items>({ queryKey, removed: "Removed.", blocked: false }),
+      ],
+      { wrapper: wrapperFor(client) },
+    );
+    let answer: ((changeSetId: string) => void) | undefined;
+    let fail: ((error: Error) => void) | undefined;
+    act(() => {
+      hooks.result.current[0]?.save({
+        next: (data) => ({ items: [...data.items, "two"] }),
+        save: () =>
+          new Promise<string>((resolve, reject) => {
+            answer = resolve;
+            fail = reject;
+          }),
+        failure: "Could not save.",
+      });
+    });
+    await waitFor(() => {
+      expect(client.getQueryData(queryKey)).toEqual({ items: ["one", "two"] });
+    });
+    const settled = async () => {
+      await waitFor(() => {
+        expect(client.isMutating()).toBe(0);
+      });
+    };
+    return {
+      hooks,
+      answer: async () => {
+        act(() => {
+          answer?.("change-set-1");
+        });
+        await settled();
+      },
+      fail: async () => {
+        act(() => {
+          fail?.(new Error("down"));
+        });
+        await settled();
+      },
+    };
+  }
+
+  it("shows the change on what was read, once, though another page's saving reads the same data", async () => {
+    // Given a change saving
+    const client = new QueryClient();
+    const { answer } = await saving(client);
+    // When the data is read again before the server answers
+    await read(client);
+    // Then the item still shows, once
+    expect(client.getQueryData(queryKey)).toEqual({ items: ["one", "two"] });
+    await answer();
+  });
+
+  it("shows the changes of both savings of the same data on what was read, in the order made", async () => {
+    // Given a change saving from each of two savings of the same data
+    const client = new QueryClient();
+    const { hooks, answer } = await saving(client);
+    let third: ((changeSetId: string) => void) | undefined;
+    act(() => {
+      hooks.result.current[1]?.save({
+        next: (data) => ({ items: [...data.items, "three"] }),
+        save: () =>
+          new Promise<string>((resolve) => {
+            third = resolve;
+          }),
+        failure: "Could not save.",
+      });
+    });
+    await waitFor(() => {
+      expect(client.getQueryData(queryKey)).toEqual({
+        items: ["one", "two", "three"],
+      });
+    });
+    // When the data is read again before the server answers either
+    await read(client);
+    // Then both show, in the order made
+    expect(client.getQueryData(queryKey)).toEqual({
+      items: ["one", "two", "three"],
+    });
+    // The second is sent once the first is answered.
+    const answered = answer();
+    await waitFor(() => {
+      expect(third).toBeDefined();
+    });
+    act(() => {
+      third?.("change-set-2");
+    });
+    await answered;
+  });
+
+  it("shows the change on what was read once the page saving it has gone", async () => {
+    // Given a change saving, from a page then left
+    const client = new QueryClient();
+    const { hooks, answer } = await saving(client);
+    hooks.unmount();
+    // When the data is read again before the server answers
+    await read(client);
+    // Then the item still shows
+    expect(client.getQueryData(queryKey)).toEqual({ items: ["one", "two"] });
+    await answer();
+  });
+
+  it("leaves other data read as it is", async () => {
+    // Given a change saving
+    const client = new QueryClient();
+    const { answer } = await saving(client);
+    // When other data is read
+    await read(client, ["saving-test", "another day"]);
+    // Then it is as read
+    expect(client.getQueryData(["saving-test", "another day"])).toEqual({
+      items: ["one"],
+    });
+    await answer();
+  });
+
+  it("shows what was read alone once the server has answered, whether saved or not", async () => {
+    for (const answering of ["answer", "fail"] as const) {
+      // Given a change answered
+      const client = new QueryClient();
+      const sent = await saving(client);
+      await (answering === "answer" ? sent.answer() : sent.fail());
+      // When the data is read again
+      await read(client);
+      // Then it is as read
+      expect(client.getQueryData(queryKey)).toEqual({ items: ["one"] });
+    }
+  });
+});
+
 describe("a change the server refuses", () => {
   // Saves a change the server answers with the error given, its refusal shown in place when the
   // page says it could be.
