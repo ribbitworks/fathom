@@ -5,6 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openFeatureDiscussion } from "./test-discussions.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
@@ -12,16 +13,7 @@ test("lists the readers over the panels on @, and posts the one picked as a ment
   page,
 }) => {
   // Given a feature's discussion, beside its details, with a message being written
-  await page.goto("/features");
-  await page
-    .getByRole("row", { name: /Mobile Approvals/ })
-    .first()
-    .hover();
-  await page
-    .getByRole("button", { name: "Show details of Mobile Approvals" })
-    .click();
-  await page.getByRole("button", { name: "Open Discussion" }).click();
-  const discussion = page.getByRole("region", { name: "Discussion" });
+  const discussion = await openFeatureDiscussion(page, "Mobile Approvals");
   await discussion.getByRole("button", { name: "Add message" }).click();
 
   // When @ is typed

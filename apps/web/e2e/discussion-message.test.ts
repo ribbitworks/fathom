@@ -5,6 +5,7 @@
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
+import { openFeatureDiscussion } from "./test-discussions.ts";
 
 test.use({ storageState: signedInAs("productManager") });
 
@@ -12,16 +13,7 @@ test("refuses an empty message until words are typed, keeps them on Esc, and pos
   page,
 }) => {
   // Given a feature's discussion, beside its details
-  await page.goto("/features");
-  await page
-    .getByRole("row", { name: /Mobile Approvals/ })
-    .first()
-    .hover();
-  await page
-    .getByRole("button", { name: "Show details of Mobile Approvals" })
-    .click();
-  await page.getByRole("button", { name: "Open Discussion" }).click();
-  const discussion = page.getByRole("region", { name: "Discussion" });
+  const discussion = await openFeatureDiscussion(page, "Mobile Approvals");
   await expect(
     discussion.getByRole("list", { name: "Messages" }),
   ).toBeVisible();
@@ -61,16 +53,7 @@ test("keeps a message being written through Back, and closes the discussion once
   page,
 }) => {
   // Given a message being written in a feature's discussion
-  await page.goto("/features");
-  await page
-    .getByRole("row", { name: /Mobile Approvals/ })
-    .first()
-    .hover();
-  await page
-    .getByRole("button", { name: "Show details of Mobile Approvals" })
-    .click();
-  await page.getByRole("button", { name: "Open Discussion" }).click();
-  const discussion = page.getByRole("region", { name: "Discussion" });
+  const discussion = await openFeatureDiscussion(page, "Mobile Approvals");
   await discussion.getByRole("button", { name: "Add message" }).click();
   await page.keyboard.type("Fictional words kept through Back");
 
