@@ -92,8 +92,7 @@ import {
 } from "./list-approvals.ts";
 import { approveRecordDrafts, rejectRecordDrafts } from "./record-decisions.ts";
 import { readOnce } from "./planning-records.ts";
-import { readRecordsState } from "./records.ts";
-import { kindOf, refuseRemovingNamed } from "./records.ts";
+import { kindOf, readRecordsState, refuseRemovingNamed } from "./records.ts";
 import {
   insertLiveValues,
   insertValues,
@@ -532,18 +531,19 @@ export async function approveDrafts(
       }
       await insertValues(transaction, values.flat());
       if (asked.people.length > 0) {
+        // Approving lists or columns changes the columns and choices people are read with, and fills
+        // may add people.
+        const peopleAsChecked =
+          !asksForLists(asked) &&
+          !asksForColumns(asked) &&
+          sameIds(asked.people, requested.people);
         made.push(
           ...(await approvePeopleIn(
             transaction,
             actor,
             asked.people,
             today,
-            // Approving lists or columns may change people's drafts, and fills may add people.
-            asksForLists(asked) ||
-              asksForColumns(asked) ||
-              !sameIds(asked.people, requested.people)
-              ? undefined
-              : seen,
+            peopleAsChecked ? seen : undefined,
           )),
         );
       }
@@ -643,16 +643,23 @@ export async function rejectDrafts(
       today,
       "reject",
     );
+    // Nothing is written before the records' drafts are rejected, so one read serves every step.
+    const readPlan = readOnce(() => readRecordsState(transaction));
     await checkRecordsAsked(
       transaction,
       actor,
       asked.records,
       today,
       "reject",
-      () => readRecordsState(transaction),
+      readPlan,
     );
-    await refuseUsedAcross(transaction, asked);
-    const made = await rejectRecordDrafts(transaction, asked.records, reason);
+    await refuseUsedAcross(transaction, asked, readPlan);
+    const made = await rejectRecordDrafts(
+      transaction,
+      asked.records,
+      reason,
+      readPlan,
+    );
     if (asksForLists(asked)) {
       made.push(...(await rejectListDrafts(transaction, actor, asked, reason)));
     }

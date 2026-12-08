@@ -361,7 +361,27 @@ async function readSingleValues(
 ): Promise<Map<string, Map<string, FieldValue>>> {
   const found = new Map<string, Map<string, FieldValue>>();
   if (recordIds.length === 0 || fieldIds.length === 0) return found;
-  const rows = await reader
+  for (const { fieldId, ...row } of await selectSingleValues(
+    reader,
+    recordIds,
+    fieldIds,
+    owner,
+  )) {
+    const recordId = String(row.recordId);
+    const byField = found.get(recordId) ?? new Map<string, FieldValue>();
+    byField.set(fieldId, singleValue(row));
+    found.set(recordId, byField);
+  }
+  return found;
+}
+
+function selectSingleValues(
+  reader: Reader,
+  recordIds: readonly string[],
+  fieldIds: readonly string[],
+  owner: ValueOwner,
+) {
+  return reader
     .select({
       recordId: ownerColumn(owner),
       fieldId: fieldValues.fieldId,
@@ -393,28 +413,15 @@ async function readSingleValues(
         ),
       ),
     );
-  for (const { fieldId, ...row } of rows) {
-    const recordId = String(row.recordId);
-    const byField = found.get(recordId) ?? new Map<string, FieldValue>();
-    byField.set(fieldId, singleValue(row));
-    found.set(recordId, byField);
-  }
-  return found;
 }
 
-// A row's one value, from the first of its columns that holds one, a length's before a link's.
-function singleValue(row: {
-  type: string;
-  linkAddress: string | null;
-  linkText: string | null;
-  note: string | null;
-  number: number | null;
-  flag: boolean | null;
-  text: string | null;
-  date: string | null;
-  durationAmount: number | null;
-  durationUnit: string | null;
-}): FieldValue {
+type SingleValueRow = Omit<
+  Awaited<ReturnType<typeof selectSingleValues>>[number],
+  "recordId" | "fieldId"
+>;
+
+// A row's one value: the database lets a row hold only one.
+function singleValue(row: SingleValueRow): FieldValue {
   if (row.durationAmount !== null) {
     return {
       amount: row.durationAmount,

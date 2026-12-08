@@ -29,7 +29,7 @@ import { readHireDrafts } from "./hire-reads.ts";
 import { addedChoices } from "./list-state.ts";
 import { withUsedRecords } from "./bound-drafts.ts";
 import { type RecordsState, refKey, stateOf } from "./record-state.ts";
-import { readRecordsState, recordKinds } from "./records.ts";
+import { recordKinds } from "./records.ts";
 import { choicesMadeWithColumn } from "./new-lists.ts";
 
 // The published drafts of columns, by column, as they make each column: removals left out.
@@ -186,6 +186,7 @@ const usedTogether =
 export async function refuseUsedAcross(
   transaction: Transaction,
   asked: DraftsRequest,
+  readState: () => Promise<RecordsState>,
 ): Promise<void> {
   const state = await readColumnsState(transaction);
   const onLists = draftedColumns(state).filter(
@@ -209,10 +210,7 @@ export async function refuseUsedAcross(
     ...[...(await readHireDrafts(transaction))].filter(
       ([id]) => !asked.plannedHires.includes(id),
     ),
-    ...valueHolders(
-      await readRecordsState(transaction),
-      (ref) => !rejected.has(refKey(ref)),
-    ),
+    ...valueHolders(await readState(), (ref) => !rejected.has(refKey(ref))),
   ];
   for (const [, draft] of others) {
     const used = usedByRecord(state, draft);
