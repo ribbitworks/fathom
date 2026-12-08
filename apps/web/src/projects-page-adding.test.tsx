@@ -3,7 +3,7 @@
 // Tests for adding records on the Projects page against a simulated server: in the side panel, and
 // by pasting rows into a table, all saved by one request as one change.
 
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { act } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -147,14 +147,57 @@ describe("adding a record in the side panel", () => {
     });
   });
 
-  it("adds a milestone to the project the table is filtered to, then shows its details", async () => {
+  it("adds a milestone to the project chosen in its form, with no project filter", async () => {
+    const after = plan({
+      projects: [
+        project({ milestones: [milestone({ id: newId, name: "Handover" })] }),
+      ],
+    });
+    const { fetch, held } = await openPage("/projects?tab=milestones", plan(), {
+      "POST /api/milestones": addingAnswer(() => after),
+    });
+    await userEvent.click(await newButton("milestone"));
+    await userEvent.type(
+      screen.getByRole("textbox", { name: "Name" }),
+      "Handover",
+    );
+    const form = screen.getByRole("region", { name: "New milestone" });
+    await userEvent.click(
+      within(form).getByRole("button", { name: "Change Project" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("option", { name: /Fictional Project/ }),
+    );
+    await userEvent.type(
+      within(form).getByRole("textbox", { name: /^Due/ }),
+      "20300901",
+    );
+    held.plan = after;
+    await userEvent.click(within(form).getByRole("button", { name: "Add" }));
+    expect(
+      await screen.findByRole("region", { name: "Handover" }),
+    ).toBeTruthy();
+    expect(sent(fetch, "POST /api/milestones")).toEqual([
+      {
+        records: [expect.objectContaining({ name: "Handover", projectId })],
+      },
+    ]);
+  });
+
+  it("adds a milestone to the project the table is filtered to, showing its details as it saves", async () => {
+    let answer: () => void = () => undefined;
     const after = plan({
       projects: [
         project({ milestones: [milestone({ id: newId, name: "Handover" })] }),
       ],
     });
     const { fetch, held, history } = await openPage("/projects", plan(), {
-      "POST /api/milestones": addingAnswer(() => after),
+      "POST /api/milestones": () =>
+        new Promise<Response>((resolve) => {
+          answer = () => {
+            resolve(addingAnswer(() => after)());
+          };
+        }),
     });
     const menu = await rowMenu("Fictional Project");
     await chooseFrom(menu, "Show on Milestones");
@@ -171,8 +214,13 @@ describe("adding a record in the side panel", () => {
     expect(date.value).toBe("2030-09-01");
     held.plan = after;
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
-    await waitFor(() => {
-      expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
+    expect(
+      await screen.findByRole("region", { name: "Handover" }),
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Add" })).toBeNull();
+    expect(history.location.search).not.toContain(newId);
+    act(() => {
+      answer();
     });
     expect(sent(fetch, "POST /api/milestones")).toEqual([
       {
@@ -188,10 +236,10 @@ describe("adding a record in the side panel", () => {
         ],
       },
     ]);
-    expect(
-      await screen.findByRole("region", { name: "Handover" }),
-    ).toBeTruthy();
-    expect(history.location.search).toContain(newId);
+    await waitFor(() => {
+      expect(history.location.search).toContain(newId);
+    });
+    expect(screen.getByRole("region", { name: "Handover" })).toBeTruthy();
   });
 
   it("keeps what was entered when the server refuses it", async () => {

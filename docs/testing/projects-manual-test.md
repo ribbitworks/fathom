@@ -602,7 +602,7 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
   - **Expected:**
     - The side panel opens, headed 'Factory test', with its key under the name.
     - Under **Details** are **Name**, **Project**, **Due**, **Customer delivery** and **Discussion**.
-    - **Project** reads 'Crane Control', as a link, with no change button beside it.
+    - **Project** reads 'P-2001 Crane Control', its name a link, with no change button beside it.
   - **Notes:**
 
 - [ ] `139F` Select the change button beside **Name**, type a space and `passed` at the end, and press Enter.

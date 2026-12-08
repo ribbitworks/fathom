@@ -425,9 +425,9 @@ describe("the page around its tables", () => {
     ).toBeTruthy();
   });
 
-  it("changes nothing while a record is being added", async () => {
+  it("shows a record's details as it is added, and its form again once refused", async () => {
     let finish: (answer: Response) => void = () => undefined;
-    const { history } = await openPage("/projects?tab=customers", plan(), {
+    await openPage("/projects?tab=customers", plan(), {
       "POST /api/customers": () =>
         new Promise<Response>((resolve) => {
           finish = resolve;
@@ -436,14 +436,16 @@ describe("the page around its tables", () => {
     await userEvent.click(await newButton("customer"));
     await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "Slow");
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
-    await userEvent.click(screen.getByRole("tab", { name: "Proposals" }));
-    expect(history.location.search).toContain("tab=customers");
-    await userEvent.click(
-      screen.getByRole("button", { name: "Close New customer" }),
-    );
-    expect(screen.getByRole("button", { name: "Add" })).toBeTruthy();
+    const details = await screen.findByRole("region", { name: "Slow" });
+    expect(
+      within(details).queryByRole("button", { name: /^Change / }),
+    ).toBeNull();
     finish(Response.json({ error: "Refused" }, { status: 409 }));
     expect(await screen.findByText("Refused")).toBeTruthy();
+    expect(
+      screen.getByRole<HTMLInputElement>("textbox", { name: "Name" }).value,
+    ).toBe("Slow");
+    expect(screen.getByRole("button", { name: "Add" })).toBeTruthy();
   });
 
   it("closes the milestone dialog with Esc", async () => {

@@ -79,6 +79,8 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
   unfinished,
   withRefused,
   onRefused,
+  refusedAtOpen,
+  onRefusedClosed,
   onAdd,
   onCancel,
   action = "Add",
@@ -105,6 +107,13 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
     found: readonly { column: string; message: string }[],
   ) => readonly { column: string; message: string }[];
   onRefused: (found: readonly { column: string; message: string }[]) => void;
+  // The server's refusal of a value the form opens with, where it came once the form had closed.
+  refusedAtOpen?: readonly { column: string; message: string }[] | undefined;
+  // Takes a refusal of a value that comes once the form has closed, for a page that opens it again,
+  // such as one showing the record's details while it is added; without it, a notification says it.
+  onRefusedClosed?:
+    | ((found: readonly { column: string; message: string }[]) => void)
+    | undefined;
   // Adds the record, given what to do with the server's refusal of a value: name it under its field,
   // saying whether the form, still shown, has that field.
   onAdd: (request: Request, refused: (refusal: Refusal) => boolean) => void;
@@ -120,6 +129,13 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
       stillShown.current = false;
     };
   }, []);
+  // The refusal it opens with is named once.
+  const refusedFirst = useRef(refusedAtOpen);
+  useEffect(() => {
+    if (refusedFirst.current === undefined) return;
+    onRefused(refusedFirst.current);
+    refusedFirst.current = undefined;
+  }, [onRefused]);
   const add = () => {
     if (unfinished) return;
     const found = withRefused(
@@ -135,10 +151,11 @@ export function NewRecordPanel<Rec extends GridRecord, Change, Request>({
         kind,
       ),
       ({ reason, field }) => {
-        if (!stillShown.current || !columns.some(({ key }) => key === field)) {
-          return false;
-        }
-        onRefused([{ column: field, message: reason }]);
+        if (!columns.some(({ key }) => key === field)) return false;
+        const found = [{ column: field, message: reason }];
+        if (stillShown.current) onRefused(found);
+        else if (onRefusedClosed === undefined) return false;
+        else onRefusedClosed(found);
         return true;
       },
     );
