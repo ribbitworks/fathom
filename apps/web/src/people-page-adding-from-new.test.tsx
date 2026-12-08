@@ -4,7 +4,7 @@
 
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import { addToMonth, monthOf } from "@fathom/shared";
+import { addToMonth, monthOf, startingEffortConversions } from "@fathom/shared";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { bodyOf, detailRow } from "./test-support.tsx";
 import {
@@ -22,6 +22,7 @@ import {
   avery,
   blake,
   order,
+  inRow,
   peopleAnswer,
   refused,
   type Answers,
@@ -180,10 +181,24 @@ describe("adding from New", () => {
   });
 
   // Adds Casey Fictional from New person, giving the answer to send once the test is ready for it.
-  async function heldAdd() {
+  // An Effort column, whose conversions the details read.
+  const rework = {
+    id: "f3",
+    keyNumber: 1,
+    name: "Rework",
+    type: "effort",
+    listId: null,
+    visibility: "general",
+    multiple: false,
+    required: false,
+  };
+
+  async function heldAdd(fields: readonly object[] = [site, role]) {
     let answer: (response: Response) => void = () => undefined;
     let answered = false;
     const fetch = await openNew(hiringEditor, {
+      "GET /api/effort-conversions": () =>
+        Response.json(startingEffortConversions),
       "POST /api/people": () =>
         new Promise<Response>((resolve) => {
           answer = resolve;
@@ -191,7 +206,7 @@ describe("adding from New", () => {
       "GET /api/people": () =>
         Response.json({
           people: answered ? [avery, blake, casey] : [avery, blake],
-          fields: [site, role],
+          fields,
           order,
         }),
     });
@@ -199,9 +214,11 @@ describe("adding from New", () => {
     await typeInto("ID", "E9");
     await choose("Position", "Engineer");
     await choose("Site", "Harbour");
+    const clickedAt = fetch.mock.calls.length;
     await userEvent.click(screen.getByRole("button", { name: "Add" }));
     return {
       fetch,
+      clickedAt,
       answer: (response: Response) => {
         answered = response.ok;
         act(() => {
@@ -219,6 +236,27 @@ describe("adding from New", () => {
       await screen.findByRole("region", { name: "Casey Fictional" }),
     ).toBeDefined();
     expect(screen.queryByRole("region", { name: "New person" })).toBeNull();
+  });
+
+  it("reads nothing more until the server answers the add", async () => {
+    // Given an add still being saved, with the person's details shown
+    const { fetch, clickedAt, answer } = await heldAdd([site, role, rework]);
+    await screen.findByRole("region", { name: "Casey Fictional" });
+    await act(async () => {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+    // Then nothing has been read since Add
+    const readsSince = () =>
+      fetch.mock.calls
+        .slice(clickedAt)
+        .filter(([, init]) => init?.method === undefined)
+        .map(([url]) => url);
+    expect(readsSince()).toEqual([]);
+    // And once it is answered, the people are read again
+    answer(Response.json({ ids: ["p9"], changeSetId: s1 }, { status: 201 }));
+    await waitFor(() => {
+      expect(readsSince()).toContain("/api/people");
+    });
   });
 
   it("leaves a newer form as it is when an add fails", async () => {
@@ -243,10 +281,17 @@ describe("adding from New", () => {
     await userEvent.click(
       within(details).getByRole("button", { name: "Close details" }),
     );
-    // Then they close, and stay closed
+    // Then they close, with focus on the person's name, and stay closed
     expect(
       screen.queryByRole("region", { name: "Casey Fictional" }),
     ).toBeNull();
+    const row = screen
+      .getAllByText(/Casey Fictional/u)
+      .map((name) => name.closest("tr"))
+      .find((found) => found !== null) as HTMLElement;
+    await waitFor(() => {
+      expect(document.activeElement).toBe(inRow(row, "Name"));
+    });
     answer(Response.json({ ids: ["p9"], changeSetId: s1 }, { status: 201 }));
     // The saved row, read again, has the Start the server gave it.
     await waitFor(() => {

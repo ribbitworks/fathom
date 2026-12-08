@@ -39,9 +39,11 @@ export const orgChartQueryOn = dayQuery(
 export const orgChartQuery = orgChartQueryOn(undefined);
 
 // Each person's reporting team colour, by their id, as the org chart sets it: none for someone with
-// no colour, or while the chart loads.
-export function useTeamColours(): (personId: string) => PaletteColour | null {
-  const chart = useQuery(orgChartQuery);
+// no colour, or while the chart loads. Unless read, the chart is taken as last read.
+export function useTeamColours(
+  read = true,
+): (personId: string) => PaletteColour | null {
+  const chart = useQuery({ ...orgChartQuery, enabled: read });
   const colours = useMemo(
     () =>
       new Map(

@@ -398,9 +398,9 @@ describe("New activity on Activities filtered to one project or release", () => 
 });
 
 describe("a project's details while it is being added", () => {
-  it("offer nothing that acts on it until it is saved", async () => {
+  it("offer nothing that acts on it, and read nothing of it, until it is saved", async () => {
     // Given a project added, its save still waiting
-    await openPage(
+    const { fetch } = await openPage(
       "/projects",
       projectPlan(),
       {
@@ -438,5 +438,8 @@ describe("a project's details while it is being added", () => {
     expect(
       within(details).queryByRole("button", { name: /^Actions for / }),
     ).toBeNull();
+    expect(
+      fetch.mock.calls.filter(([url]) => url.includes("pending-")),
+    ).toEqual([]);
   });
 });

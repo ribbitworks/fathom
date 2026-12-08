@@ -65,6 +65,7 @@ import { RecordKey } from "./record-key.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import type { View } from "./table-view.ts";
 import type { Saving } from "./saving.ts";
+import { isPending } from "./grid-drafts.ts";
 
 export const panelId = "project-record-panel";
 export const panelTitleId = "project-record-panel-title";
@@ -234,9 +235,10 @@ export function recordPanel({
   const { type, record: shown, held, ownDraft } = found;
   const columns = withAdding(found.columns(), adds(type));
   const canEdit = editsKind(type);
-  // Projects and proposals, which name features, show their scope history to those who see them.
+  // Projects and proposals, which name features, show their scope history to those who see them,
+  // once saved.
   const scope =
-    "featureIds" in held && seesFeatures ? (
+    "featureIds" in held && seesFeatures && !isPending(held) ? (
       <ScopeHistory
         type={isProposal(held) ? "proposal" : "project"}
         record={held}

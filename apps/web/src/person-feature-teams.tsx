@@ -16,6 +16,7 @@ export function PersonFeatureTeams({
   employeeId,
   seesFeatureTeams,
   shownOn,
+  read = true,
 }: {
   // The day the details show, or none for today.
   shownOn?: string | undefined;
@@ -23,10 +24,12 @@ export function PersonFeatureTeams({
   // The person's Employee ID, which keeps their details open beside the team.
   employeeId: string;
   seesFeatureTeams: boolean;
+  // Unless read, the teams are taken as last read, as for someone being added, who leads none.
+  read?: boolean;
 }) {
   const query = useQuery({
     ...featureTeamsQueryOn(shownOn),
-    enabled: seesFeatureTeams,
+    enabled: seesFeatureTeams && read,
   });
   if (!seesFeatureTeams) return null;
   const led = (query.data?.teams ?? []).filter(
