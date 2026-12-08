@@ -110,6 +110,9 @@ or tool adds one, remove it.
 - Before the owner's screen check, a separate agent reviews screenshots of each
   changed screen; see
   [agent-workflow.md § Workflow](docs/standards/agent-workflow.md#workflow).
+- Plan and time a change's speed as
+  [agent-workflow.md § The Performance Plan](docs/standards/agent-workflow.md#the-performance-plan)
+  sets out.
 
 ### Comments
 
