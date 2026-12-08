@@ -142,6 +142,8 @@ export const besideSearch = (
 export interface OpenNoteAddress {
   note: string | undefined;
   onNote: (note: string | undefined, replace: boolean) => void;
+  // A message in the discussion open, which a link named.
+  at?: string | undefined;
 }
 
 // Given by the signed-in pages; without it, as when a panel is drawn on its own, a note is kept in

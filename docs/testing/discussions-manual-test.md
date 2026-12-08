@@ -16,7 +16,7 @@ Verifies what only a person can judge of a record's discussion:
 - How the Discussion row and the discussion's panel look, stacked under a record's details and on a narrow screen. The [Dark Mode](dark-mode-manual-test.md) manual test checks them in dark mode.
 - Writing and posting a message with formatting, and how it reads.
 - How an edited and a deleted message read.
-- Mentioning someone with @, and how a mention reads.
+- Mentioning someone with @, how a mention reads, and opening it from **Mentions** at its message.
 - The keyboard and focus, and the question before words typed are lost.
 - New messages, as one account posts and another reads.
 - A person's discussion, seen only by roles that see Personal details.
@@ -396,4 +396,25 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
 
 - [ ] `7308` Select **Post**.
   - **Expected:** The last message reads "@Feature Lead can you look?", the mention in the link colour on a pale tint.
+  - **Notes:**
+
+### DISC-09: A Mention Opens at Its Message
+
+**Account:** Feature Lead, `feature.lead@fathom.test`, changed from DISC-08.
+
+**Preconditions:** Continues from DISC-08.
+
+- [ ] `C41D` Sign out, and sign in as Feature Lead, `feature.lead@fathom.test`.
+  - **Expected:** **Mentions** in the left-hand menu is in bold, with a count after it.
+  - **Notes:**
+
+- [ ] `E6A2` Select the **Mentions** page in the left-hand menu.
+  - **Expected:** The first row's **Where** is **Offline Sync**, in bold in the link colour, with **Engineering Director** under **Who** and "@Feature Lead can you look?" under **Message**.
+  - **Notes:**
+
+- [ ] `5F0B` Point at the first row and select its details button.
+  - **Expected:**
+    - The **Features** page opens, with the side panel of 'Offline Sync'.
+    - The Discussion panel is open under it.
+    - The message "@Feature Lead can you look?" is in view.
   - **Notes:**

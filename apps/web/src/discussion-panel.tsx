@@ -45,6 +45,35 @@ const addMessageId = "discussion-add";
 const messagesShare = { key: "fathom-discussion-messages-share", start: 40 };
 const writerId = "discussion-message";
 
+const messageElementId = (messageId: string) => `message-${messageId}`;
+
+// The message a link names: earlier pages are read until it is among them, then the list moves to
+// it, once. One no longer there leaves the list at the newest.
+function useMovedToMessage(subject: Subject, at: string | undefined) {
+  const moved = useRef(at === undefined);
+  const { isSuccess, hasNextPage, fetchNextPage, data } = useInfiniteQuery(
+    discussionQuery(subject),
+  );
+  const shown =
+    at !== undefined && messagesOf(data).some(({ id }) => id === at);
+  useEffect(() => {
+    if (moved.current || !isSuccess || at === undefined) return;
+    if (shown) {
+      for (const element of document.querySelectorAll(
+        `[id="${messageElementId(at)}"]`,
+      )) {
+        element.scrollIntoView({ block: "center" });
+      }
+      moved.current = true;
+    } else if (!hasNextPage) {
+      moved.current = true;
+    } else {
+      // A read already under way is waited for, not started again.
+      void fetchNextPage({ cancelRefetch: false });
+    }
+  }, [at, shown, isSuccess, hasNextPage, fetchNextPage]);
+}
+
 function MessageItem({
   message,
   subject,
@@ -53,7 +82,7 @@ function MessageItem({
   subject: Subject;
 }) {
   return (
-    <li className={classes.message}>
+    <li id={messageElementId(message.id)} className={classes.message}>
       <div className={classes.head}>
         <Text span fz="sm" className={classes.author}>
           {message.authorName}
@@ -212,12 +241,15 @@ function useReadersReadAgain({ kind, id }: Subject) {
 
 export function DiscussionPanel({
   subject,
+  at,
   dataClass,
   narrow,
   onChanged,
   onClose,
 }: {
   subject: Subject;
+  // The message a link names, which the list moves to as it opens.
+  at?: string | undefined;
   // The class its messages are kept in, marked before the title.
   dataClass: Tier;
   narrow: boolean;
@@ -242,6 +274,7 @@ export function DiscussionPanel({
     if (newestId === undefined || list.current === null) return;
     list.current.scrollTop = list.current.scrollHeight;
   }, [newestId, writing]);
+  useMovedToMessage(subject, at);
   const posting = useIsMutating({ mutationKey: postingKey }) > 0;
   const { share, keep } = useKeptShare(messagesShare.key, messagesShare.start);
   const noteChanged = useCallback(

@@ -1,15 +1,17 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The Mentions page: every mention of the account in a message, on the shared table, with a
-// mention's details beside it.
+// The Mentions page: every mention of the account in a message, on the shared table, each opening
+// its record's page with the discussion open at the message.
 
 import type { Mention } from "@fathom/shared";
 import { Loader, Stack, Text, VisuallyHidden } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { formatMoment } from "./day-formats.ts";
 import { ownValueColumn, wordsColumn } from "./grid-columns.tsx";
 import { liveTableParts } from "./live-table.ts";
 import { LiveRecordGrid } from "./live-record-grid.tsx";
+import { discussionLink } from "./record-links.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { mentionsQuery } from "./mentions.ts";
 import classes from "./mentions-page.module.css";
@@ -21,13 +23,11 @@ import {
   readOnlyTableParts,
   type RecordTable,
 } from "./record-table.ts";
-import { LiveRecordPanel } from "./record-details.tsx";
-import { useNarrow } from "./side-panel.tsx";
 import type { View } from "./table-view.ts";
 
 interface MentionRow extends GridRecord {
   draft?: undefined;
-  // Who on where, naming the mention's details.
+  // Who on where, naming the mention.
   name: string;
   where: string;
   who: string;
@@ -95,7 +95,7 @@ function columnsOf(rows: readonly MentionRow[]): Column<MentionRow, never>[] {
 }
 
 const mentionsTable = (
-  onOpen: (id: string) => void,
+  onOpen: (mention: Mention) => void,
 ): RecordTable<MentionRow, never, undefined> => ({
   ...readOnlyTableParts,
   ...liveTableParts,
@@ -106,25 +106,23 @@ const mentionsTable = (
   nameColumn: "where",
   columnsFor: (_fields, _lists, _order, records) => columnsOf(records),
   showDetails: (row) => {
-    onOpen(row.id);
+    onOpen(row.mention);
   },
 });
-
-const panelId = "mention-panel";
 
 export function MentionsPage({
   view,
   onView,
-  open,
-  onOpen,
 }: {
   view: View;
   onView: (view: View, replace?: boolean) => void;
-  // The mention whose details are shown beside the table, by its message's identifier.
-  open: string | undefined;
-  onOpen: (id: string | undefined) => void;
 }) {
-  const narrow = useNarrow();
+  const navigate = useNavigate();
+  const openAt = ({ kind, keyNumber, recordId, messageId }: Mention) => {
+    void navigate(
+      discussionLink({ kind, keyNumber }, { kind, id: recordId }, messageId),
+    );
+  };
   const mentions = useQuery(mentionsQuery);
   const rows = (mentions.data ?? []).map(rowOf);
   return (
@@ -140,29 +138,11 @@ export function MentionsPage({
       ) : (
         <LiveRecordGrid
           records={rows}
-          table={mentionsTable(onOpen)}
+          table={mentionsTable(openAt)}
           order={columnOrder}
           view={view}
           onView={onView}
           saved={undefined}
-          open={open}
-          onOpen={onOpen}
-          details={(row, onClose) => ({
-            key: "mention",
-            id: panelId,
-            name: "the mention's details",
-            node: (
-              <LiveRecordPanel
-                key={row.id}
-                id={panelId}
-                record={row}
-                columns={columnsOf(rows)}
-                recordKey={undefined}
-                narrow={narrow}
-                onClose={onClose}
-              />
-            ),
-          })}
         />
       )}
     </Stack>

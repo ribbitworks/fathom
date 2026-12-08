@@ -5,6 +5,7 @@
 
 import {
   accessHistory,
+  features,
   mentions as mentionRows,
   messages,
   userRoles,
@@ -465,7 +466,7 @@ describe("an account's mentions", () => {
 
   it("reads past mentions it hides to fill a page", async () => {
     // Given a page's worth and one more of mentions in a discussion the reader reads, and newer
-    // ones on a record that isn't there
+    // ones on a feature removed since
     const writer = await featureReader();
     const reader = await featureReader();
     const id = await newFeature();
@@ -491,7 +492,9 @@ describe("an account's mentions", () => {
       );
     };
     await mentionsOn(id, 0);
-    await mentionsOn(randomUUID(), page + 1);
+    const removed = await newFeature();
+    await test.connection.delete(features).where(eq(features.id, removed));
+    await mentionsOn(removed, page + 1);
 
     // When the reader lists them
     const first = await listed(reader.cookie);
