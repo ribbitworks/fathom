@@ -265,6 +265,43 @@ describe("showing another record", () => {
       );
     });
   });
+
+  // A message being written in Sasha's discussion, then the address showing Uma, as Back would.
+  async function writeThenGoBack(
+    more: Parameters<typeof discussionAnswers>[0],
+  ) {
+    discussionAnswers(more);
+    const { history } = await openSashas();
+    await typeMessage("Fictional words");
+    act(() => {
+      history.push("/people?open=E3");
+    });
+    await panel("Uma Fictional");
+  }
+
+  it("closes the discussion the address no longer keeps once its message is discarded", async () => {
+    await writeThenGoBack({});
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await userEvent.click(
+      within(await discardQuestion()).getByRole("button", { name: "Discard" }),
+    );
+    await waitFor(() => {
+      expect(screen.queryByRole("region", { name: "Discussion" })).toBeNull();
+    });
+  });
+
+  it("closes the discussion the address no longer keeps once its message is posted", async () => {
+    await writeThenGoBack({
+      [`POST ${sashasDiscussion}/messages`]: () =>
+        Response.json(page([message(1), message(3, { own: true })]), {
+          status: 201,
+        }),
+    });
+    await userEvent.click(screen.getByRole("button", { name: "Post" }));
+    await waitFor(() => {
+      expect(screen.queryByRole("region", { name: "Discussion" })).toBeNull();
+    });
+  });
 });
 
 describe("on other pages", () => {
@@ -340,6 +377,7 @@ describe("reading ahead", () => {
       await within(await discussionPanel()).findByText("Fictional message 1"),
     ).toBeDefined();
     expect(timesAsked(fetch, customersDiscussion)).toBe(1);
+    expect(timesAsked(fetch, `${customersDiscussion}/mentionable`)).toBe(1);
   });
 
   it("reads a General discussion as focus comes to its row", async () => {

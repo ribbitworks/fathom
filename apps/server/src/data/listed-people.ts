@@ -109,7 +109,7 @@ export const hiddenWithoutDates = (
 ): boolean =>
   table === "people" ? !currentOn(person, today) : notStarted(person, today);
 
-// Whether People lists a person today to a reader, judged by their live dates.
+// Whether People lists a person today to a reader, judged by the dates given.
 export const listedToday = (
   seesDates: boolean,
   person: Recorded,

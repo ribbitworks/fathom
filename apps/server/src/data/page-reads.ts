@@ -36,7 +36,6 @@ export async function seenLists(
   );
 }
 
-// Schedules are read by those who see features or the configuration.
 export const streamReaders = ["features:view", "configuration:view"] as const;
 
 export function seenStreams(

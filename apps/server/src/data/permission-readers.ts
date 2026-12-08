@@ -95,9 +95,9 @@ const listedLive =
 // within its project, so only while no draft could move it to a feature, and a filled planned hire
 // may give way to its person. Every schedule a release could be drafted into is listed.
 const readsWithoutPage: Partial<Record<DiscussedKind, ReadsWithoutPage>> = {
-  ...Object.fromEntries(
+  ...(Object.fromEntries(
     listedPlanKinds.map((kind) => [kind, listedLive(kind)]),
-  ),
+  ) as Record<ListedPlanKind, ReadsWithoutPage>),
   milestone: async (database, id) =>
     readWhere(
       database,

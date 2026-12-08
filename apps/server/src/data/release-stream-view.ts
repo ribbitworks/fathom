@@ -125,11 +125,11 @@ export function streamsOut(
     .map(({ id }) => streamOut(state, makers, id, today));
 }
 
-// A stream as a reader may see it, its releases only to those who may read releases, as the
-// release kind sets out.
 export const seesReleases = (access: ClassAccess): boolean =>
   readsKind(releaseKind, access);
 
+// A stream as a reader may see it, its releases only to those who may read releases, as the
+// release kind sets out.
 export const streamAsSeen =
   (access: ClassAccess) =>
   (stream: ReleaseStream): ReleaseStream =>

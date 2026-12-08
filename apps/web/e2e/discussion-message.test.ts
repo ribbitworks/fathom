@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI test of writing a message in a record's discussion: an empty one refused, Esc keeping words
-// typed, and Ctrl+Enter posting.
+// UI tests of writing a message in a record's discussion: an empty one refused, Esc keeping words
+// typed, Ctrl+Enter posting, and a message kept through Back until discarded.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -55,4 +55,41 @@ test("refuses an empty message until words are typed, keeps them on Esc, and pos
   await expect(
     discussion.getByRole("button", { name: "Add message" }),
   ).toBeFocused();
+});
+
+test("keeps a message being written through Back, and closes the discussion once it is discarded", async ({
+  page,
+}) => {
+  // Given a message being written in a feature's discussion
+  await page.goto("/features");
+  await page
+    .getByRole("row", { name: /Mobile Approvals/ })
+    .first()
+    .hover();
+  await page
+    .getByRole("button", { name: "Show details of Mobile Approvals" })
+    .click();
+  await page.getByRole("button", { name: "Open Discussion" }).click();
+  const discussion = page.getByRole("region", { name: "Discussion" });
+  await discussion.getByRole("button", { name: "Add message" }).click();
+  await page.keyboard.type("Fictional words kept through Back");
+
+  // When Back takes the discussion out of the address
+  await page.goBack();
+
+  // Then the message stays
+  await expect(discussion.getByRole("textbox", { name: "Message" })).toHaveText(
+    "Fictional words kept through Back",
+  );
+
+  // And discarding it closes the discussion
+  await discussion.getByRole("button", { name: "Cancel" }).click();
+  await page
+    .getByRole("dialog", { name: "Discard the message?" })
+    .getByRole("button", { name: "Discard" })
+    .click();
+  await expect(discussion).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: "Open Discussion" }),
+  ).toBeVisible();
 });
