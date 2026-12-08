@@ -9,9 +9,11 @@ import { focusInViewSoon } from "./focus.ts";
 import type { ShownGrid } from "./grid-groups.tsx";
 import {
   type Cell,
+  cellIdOf,
   type NewRow,
   type OpenMenu,
   type Place,
+  type PlaceStore,
   placeStore,
   type Row,
   type ShownProblem,
@@ -88,6 +90,49 @@ export function useGridState<Rec extends GridRecord, Change>() {
   };
 }
 
+// Makes a record's row the table's selected cell as its details close, unless one of its rows
+// already is, so the row stays drawn for focus to go back to. A cell focused meanwhile, as when the
+// details close by Back, stays the selected one.
+export function useActiveRowOnClose<Rec extends GridRecord>({
+  rows,
+  rowKey,
+  keys,
+  activeAt,
+  selected,
+}: {
+  rows: readonly Row<Rec>[];
+  rowKey: (row: Row<Rec>) => string;
+  keys: readonly string[];
+  activeAt: PlaceStore;
+  selected?: string | undefined;
+}): void {
+  const shownBefore = useRef(selected);
+  useLayoutEffect(() => {
+    const closed = shownBefore.current;
+    shownBefore.current = selected;
+    if (closed === undefined || selected !== undefined) return;
+    const place = activeAt.get();
+    const focused =
+      place !== undefined &&
+      document
+        .getElementById(cellIdOf(place))
+        ?.contains(document.activeElement) === true;
+    const ofRecord = rows.filter(({ record }) => record?.id === closed);
+    const [first] = ofRecord;
+    if (
+      focused ||
+      first === undefined ||
+      ofRecord.some((row) => rowKey(row) === place?.row)
+    )
+      return;
+    const column =
+      place !== undefined && keys.includes(place.column)
+        ? place.column
+        : String(keys[0]);
+    activeAt.set({ row: rowKey(first), column });
+  });
+}
+
 export type StateGrid<Rec extends GridRecord, Change, Request> = ShownGrid<
   Rec,
   Change,
@@ -136,7 +181,7 @@ export function gridSelection<Rec extends GridRecord, Change, Request>(
   const rowKeys = rows.map(rowKey);
   const keys = columns.map((column) => column.key);
   const cellId = (row: number, column: number) =>
-    `cell-${String(rowKeys.at(row))}-${String(keys.at(column))}`;
+    cellIdOf({ row: String(rowKeys.at(row)), column: String(keys.at(column)) });
   // The row and column of a cell, which is always within the table.
   const at = (cell: Cell) => ({
     row: rows[cell.row] as Row<Rec>,
@@ -192,7 +237,7 @@ export function gridSelection<Rec extends GridRecord, Change, Request>(
   const focusNew = (newKey: number) => {
     const place = { row: `new-${String(newKey)}`, column: String(keys[0]) };
     activeAt.set(place);
-    focusInViewSoon(`cell-${place.row}-${place.column}`);
+    focusInViewSoon(cellIdOf(place));
   };
 
   const moveTo = (row: number, column: number) => {
