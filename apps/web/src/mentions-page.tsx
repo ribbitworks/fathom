@@ -6,12 +6,11 @@
 import type { Mention } from "@fathom/shared";
 import { Loader, Stack } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import { formatMoment } from "./day-formats.ts";
 import { ownValueColumn, wordsColumn } from "./grid-columns.tsx";
 import { liveTableParts } from "./live-table.ts";
 import { LiveRecordGrid } from "./live-record-grid.tsx";
-import { discussionLink } from "./record-links.ts";
+import { useOpenAtMessage } from "./record-links.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { mentionsQuery } from "./mentions.ts";
 import { MentionStart } from "./mention-start.tsx";
@@ -106,11 +105,9 @@ export function MentionsPage({
   view: View;
   onView: (view: View, replace?: boolean) => void;
 }) {
-  const navigate = useNavigate();
+  const openAtMessage = useOpenAtMessage();
   const openAt = ({ kind, keyNumber, recordId, messageId }: Mention) => {
-    void navigate(
-      discussionLink({ kind, keyNumber }, { kind, id: recordId }, messageId),
-    );
+    openAtMessage({ kind, keyNumber }, { kind, id: recordId }, messageId);
   };
   const mentions = useQuery(mentionsQuery);
   const rows = (mentions.data ?? []).map(rowOf);

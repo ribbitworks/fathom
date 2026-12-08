@@ -20,7 +20,7 @@ import {
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { redirect, useNavigate } from "@tanstack/react-router";
 import { getJson } from "./api.ts";
-import type { Subject } from "./discussions.ts";
+import { discussionQuery, type Subject } from "./discussions.ts";
 import { type KeptBeside, openDiscussionValue } from "./note-address.ts";
 import { peopleQuery } from "./people.ts";
 import { type PlanTab, planAddress } from "./projects.ts";
@@ -191,6 +191,36 @@ const withDiscussion = (
   search: { ...("search" in address ? address.search : {}), discussion, at },
   replace: true,
 });
+
+// Opens a record's page with its discussion open at a message, by the record's own address, for a
+// record the reader is known to read, such as a mention's, so no lookup by its key comes first and
+// the discussion is read beside the page. A planned hire still goes by its key, since one filled
+// opens the person who filled it.
+export function useOpenAtMessage(): (
+  key: RecordKeyOf,
+  subject: Subject,
+  at: string,
+) => void {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  return (key, subject, at) => {
+    queryClient.infiniteQuery(discussionQuery(subject)).catch(() => undefined);
+    if (subject.kind === "hire") {
+      void navigate(discussionLink(key, subject, at));
+      return;
+    }
+    void recordAddress(queryClient, { result: "found", ...subject }).then(
+      (address) =>
+        navigate({
+          ...withDiscussion(address, {
+            discussion: openDiscussionValue(subject),
+            at,
+          }),
+          replace: false,
+        }),
+    );
+  };
+}
 
 // What a link that opens no record shows: the key it names, as typed when it names none, and
 // whether its record was removed.

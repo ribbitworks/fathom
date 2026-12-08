@@ -8,9 +8,14 @@ import {
   mentionCountSchema,
   mentionsSchema,
 } from "@fathom/shared";
-import { queryOptions, useQuery } from "@tanstack/react-query";
+import {
+  queryOptions,
+  useIsFetching,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { useRouterState } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { getJson } from "./api.ts";
 
 // Every page of them, newest first, each from before the last one read, so a table can search and
@@ -66,16 +71,29 @@ export const mentionCountQuery = queryOptions({
 export const useNewMentions = (): number =>
   useQuery(mentionCountQuery).data?.new ?? 0;
 
-// The same, read again as each page opens, so the sidebar's count follows mentions posted since
-// without a timer keeping the session alive.
-export function useNewMentionsEachPage(): number {
+// Asks for the count again as each page opens, so the sidebar's count follows mentions posted since
+// without a timer keeping the session alive. It waits until the page's own reads are done, so it
+// never holds them up, and draws nothing, so only it follows what is being read.
+export function MentionsAskedEachPage(): null {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
-  const count = useQuery(mentionCountQuery);
-  const { refetch } = count;
+  const busy = useIsFetching() > 0;
+  const queryClient = useQueryClient();
+  const asked = useRef(pathname);
   useEffect(() => {
-    void refetch({ cancelRefetch: false });
-  }, [pathname, refetch]);
-  return count.data?.new ?? 0;
+    if (busy || asked.current === pathname) return;
+    // A page's reads start as it draws, just after it opens.
+    const timer = setTimeout(() => {
+      asked.current = pathname;
+      void queryClient.refetchQueries(
+        { queryKey: mentionCountQuery.queryKey },
+        { cancelRefetch: false },
+      );
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+    };
+  }, [pathname, busy, queryClient]);
+  return null;
 }

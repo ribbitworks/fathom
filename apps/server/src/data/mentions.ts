@@ -24,7 +24,7 @@ import {
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import {
-  discussionReader,
+  readsDiscussion,
   requireDiscussion,
   type Subject,
 } from "./discussion-access.ts";
@@ -235,7 +235,7 @@ async function listMentions(
 }
 
 // How many of the actor's mentions are new, among the discussions they read now, reading only the
-// kinds that have new ones.
+// records that have new ones, each alone, rather than their kinds' pages, since few have.
 async function countMentions(
   database: Database,
   actor: Actor,
@@ -250,14 +250,18 @@ async function countMentions(
     .innerJoin(messages, eq(messages.id, mentions.messageId))
     .where(and(eq(mentions.userId, actor.user.id), isNewMention))
     .groupBy(messages.subjectKind, messages.subjectId);
-  const reads = discussionReader(database, actor);
-  let total = 0;
-  for (const { kind, id, new: count } of counted) {
-    // The database's check keeps every row to the discussed kinds.
-    const subject = { kind: discussedKindSchema.parse(kind), id };
-    if (await reads(subject)) total += count;
-  }
-  return total;
+  const read = await Promise.all(
+    counted.map(async ({ kind, id, new: count }) =>
+      // The database's check keeps every row to the discussed kinds.
+      (await readsDiscussion(database, actor, {
+        kind: discussedKindSchema.parse(kind),
+        id,
+      }))
+        ? count
+        : 0,
+    ),
+  );
+  return read.reduce((total, count) => total + count, 0);
 }
 
 export interface MentionAccess {

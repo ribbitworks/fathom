@@ -64,7 +64,7 @@ import {
 } from "./mine-section.tsx";
 import { initials } from "./names.ts";
 import { useCutTip } from "./cut-tip.ts";
-import { useNewMentionsEachPage } from "./mentions.ts";
+import { MentionsAskedEachPage, useNewMentions } from "./mentions.ts";
 import {
   NewCount,
   RailTip,
@@ -221,7 +221,7 @@ const Sidebar = memo(function Sidebar({
   const access = { permissions, dataClasses };
   const isCurrentPage = useCurrentPage();
   const counted: Record<NonNullable<Item["counts"]>, number> = {
-    mentions: useNewMentionsEachPage(),
+    mentions: useNewMentions(),
   };
   const freshIn = ({ counts }: Item) =>
     // The count is always one of the fixed kinds.
@@ -232,6 +232,7 @@ const Sidebar = memo(function Sidebar({
     isCurrentPage({ to: item.to }, item.nested === true);
   return (
     <Stack gap={22}>
+      <MentionsAskedEachPage />
       {sections.map((section) => {
         const items = section.items.filter((item) => opens(item, access));
         // Mine comes after Plan and People, before Administration, whether or not that shows.
