@@ -41,6 +41,8 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
   onValue,
   onAdd,
   onCancel,
+  refusedAtOpen,
+  onRefusedClosed,
 }: {
   title: string;
   table: RecordTable<Rec, PlanChange, Request>;
@@ -59,7 +61,10 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
   onValue: (key: string, value: CellValue) => void;
   onAdd: (request: Request, refused: (refusal: Refusal) => boolean) => void;
   onCancel: () => void;
-}) {
+} & Pick<
+  Parameters<typeof NewRecordPanel>[0],
+  "refusedAtOpen" | "onRefusedClosed"
+>) {
   const kind = table.kinds?.[0] ?? "";
   const {
     columns,
@@ -117,6 +122,8 @@ export function NewPlanRecordPanel<Rec extends GridRecord, Request>({
       }}
       onAdd={onAdd}
       onCancel={onCancel}
+      refusedAtOpen={refusedAtOpen}
+      onRefusedClosed={onRefusedClosed}
     >
       {addedColumns.length > 0 ? (
         <>

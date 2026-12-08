@@ -129,7 +129,7 @@ export function ProjectsPage({
   applied,
   onApply,
   canShareViews = false,
-  open,
+  open: opened,
   onOpen,
   onMilestonesOf,
   onFeaturesOf,
@@ -202,30 +202,43 @@ export function ProjectsPage({
     starting?: FormValues;
     units: FormUnits;
     saving?: boolean;
+    // The server's refusal of a value, which came once the form had closed.
+    refused?: readonly { column: string; message: string }[] | undefined;
   }>();
   // Each New starts a form afresh, with none of a discarded one's fields.
   const [forms, setForms] = useState(0);
   const form = beingAdded?.tab === tab ? beingAdded : undefined;
+  // The record being added on a tab: its details show from the row the page shows while it saves,
+  // then, once the plan holds it as saved, from it, until the address opens it. Opening another
+  // record, or another tab, leaves it.
+  const [adding, setAdding] = useState<{
+    tab: PlanTab;
+    pending: string;
+    saved?: string;
+  }>();
+  const added = adding?.tab === tab ? adding : undefined;
+  const savedShown =
+    added?.saved !== undefined &&
+    query.data !== undefined &&
+    holdsPlanRecord(query.data, added.saved);
+  const open =
+    added === undefined ? opened : savedShown ? added.saved : added.pending;
   const notes = useNoteEditing(panelTitleId);
   const note = notes.note(form === undefined ? open : newRecordId);
   const discussion = useDiscussionOpening(access, panelTitleId);
   const discussed = discussion.panel(form === undefined ? open : undefined);
-  // The record just added, whose details show once the plan has it.
-  const [justAdded, setJustAdded] = useState<string>();
-  const openedAdded = useRef<string>(undefined);
   const question = useDiscardQuestion();
+  if (added?.saved !== undefined && opened === added.saved) {
+    setAdding(undefined);
+  }
+  const toOpen = savedShown ? added.saved : undefined;
+  // Opened once, though the page draws again before the address has it.
+  const openedSaved = useRef<string>(undefined);
   useEffect(() => {
-    if (
-      justAdded === undefined ||
-      query.data === undefined ||
-      !holdsPlanRecord(query.data, justAdded)
-    ) {
-      return;
-    }
-    if (openedAdded.current === justAdded) return;
-    openedAdded.current = justAdded;
-    onOpen?.(justAdded);
-  }, [justAdded, query.data, onOpen]);
+    if (toOpen === undefined || openedSaved.current === toOpen) return;
+    openedSaved.current = toOpen;
+    onOpen?.(toOpen);
+  }, [toOpen, onOpen]);
   const [decision, setDecision] = useState<Decision>();
   const [deciding, setDeciding] = useState(false);
   // A milestone being added to a project, or changed, in the project's panel.
@@ -359,6 +372,7 @@ export function ProjectsPage({
     };
     const openRecord = (record: { id: string }) => {
       leave(() => {
+        setAdding(undefined);
         onOpen?.(record.id);
       });
     };
@@ -380,6 +394,7 @@ export function ProjectsPage({
     };
     const closeOpen = () => {
       leave(() => {
+        setAdding(undefined);
         onOpen?.(undefined);
         if (onBoard) focusCard(String(open));
         else focusWhereOpened(String(open), "name");
@@ -490,6 +505,12 @@ export function ProjectsPage({
               records={records}
               values={form.values}
               saving={form.saving === true}
+              refusedAtOpen={form.refused}
+              onRefusedClosed={(found) => {
+                setBeingAdded(
+                  (current) => current && { ...current, refused: found },
+                );
+              }}
               narrow={narrow}
               panelId={panelId}
               added={planned.columns(plan)}
@@ -509,16 +530,27 @@ export function ProjectsPage({
               }}
               onAdd={(request, refused) => {
                 afterNote(notes, question.ask, () => {
-                  const pending = { ...form, saving: true };
-                  setBeingAdded(pending);
+                  const id = pendingId();
+                  setBeingAdded(undefined);
+                  setAdding({ tab, pending: id });
                   actions.add(
-                    [{ id: pendingId(), request }],
+                    [{ id, request }],
                     ([saved]) => {
-                      setBeingAdded(undefined);
-                      setJustAdded(saved);
+                      setAdding((shown) =>
+                        shown?.pending === id && saved !== undefined
+                          ? { ...shown, saved }
+                          : shown,
+                      );
                     },
                     () => {
-                      setBeingAdded({ ...pending, saving: false });
+                      setAdding((shown) =>
+                        shown?.pending === id ? undefined : shown,
+                      );
+                      setBeingAdded({
+                        ...form,
+                        saving: false,
+                        refused: undefined,
+                      });
                     },
                     refused,
                   );

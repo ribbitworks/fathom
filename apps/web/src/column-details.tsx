@@ -9,7 +9,7 @@ import { addedColumnsTitle } from "./added-columns.ts";
 import { DiscussionRow } from "./discussion-row.tsx";
 import type { FilesPlace } from "./files-field.tsx";
 import { focusSoon } from "./focus.ts";
-import { heldBack } from "./grid-drafts.ts";
+import { heldBack, isPending } from "./grid-drafts.ts";
 import type { NoteContext, NoteOpening } from "./note-editing.tsx";
 import { NamerName, partsShown } from "./plan-table.tsx";
 import {
@@ -157,7 +157,7 @@ export function ColumnDetails<Change>({
           >
             {shown.map(rowOf)}
             {index === sections.length - 1 && ownRows}
-            {index === 0 && discussion !== undefined && (
+            {index === 0 && discussion !== undefined && !isPending(record) && (
               <DiscussionRow subject={{ kind: discussion, id: record.id }} />
             )}
           </RecordSection>

@@ -286,8 +286,9 @@ describe("the Features page", () => {
         "Fictional Pending",
       );
       await userEvent.click(screen.getByRole("button", { name: "Add" }));
-      expect(await screen.findByText("Fictional Pending")).toBeDefined();
-      expect(screen.getByRole("grid").textContent).not.toContain("null");
+      const grid = screen.getByRole("grid");
+      expect(await within(grid).findByText("Fictional Pending")).toBeDefined();
+      expect(grid.textContent).not.toContain("null");
       answer(Response.json({ plan: start, changeSetId }));
     });
 
