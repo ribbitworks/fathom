@@ -26,12 +26,15 @@ const pages = [
     path: "/people",
     edited: "employeeId",
     draftOf: (id) => `/api/people/${id}/draft`,
+    discussed: true,
   },
   {
     name: "Features",
     path: "/features",
     edited: "name",
     draftOf: (id) => `/api/records/feature/${id}/draft`,
+    discussed: true,
+    noted: true,
   },
   // A month's cell opens a form rather than being edited in place.
   { name: "Allocations", path: "/capacity?mode=allocations" },
@@ -48,14 +51,19 @@ function installTimer() {
       () => (startedAt ??= performance.now()),
       true,
     );
-  window.startTimer = (shown, from) => {
+  const stop = () => {
+    document.body.getBoundingClientRect();
+    window.timeTaken = performance.now() - startedAt;
+  };
+  // Settling waits a task more, so the page drawn again by what a panel does once it shows counts.
+  window.startTimer = (shown, from, settles = false) => {
     startedAt = from;
     window.timeTaken = undefined;
     const observer = new MutationObserver(() => {
       if (!shown()) return;
       observer.disconnect();
-      document.body.getBoundingClientRect();
-      window.timeTaken = performance.now() - startedAt;
+      if (settles) setTimeout(stop, 0);
+      else stop();
     });
     observer.observe(document, {
       subtree: true,
@@ -76,12 +84,39 @@ async function timeTaken(page) {
   return taken.jsonValue();
 }
 
-async function timeUntilShown(page, selector, act) {
-  await page.evaluate((shown) => {
-    window.startTimer(() => document.querySelector(shown));
-  }, selector);
+// Times an action until what it shows is in the page, or until what it closes is gone.
+async function timeUntil(
+  page,
+  selector,
+  act,
+  { gone = false, settles = false } = {},
+) {
+  await page.evaluate(
+    ([selector, gone, settles]) => {
+      window.startTimer(
+        () => Boolean(document.querySelector(selector)) !== gone,
+        undefined,
+        settles,
+      );
+    },
+    [selector, gone, settles],
+  );
   await act();
   return timeTaken(page);
+}
+
+// So a panel that makes the page draw again fails.
+async function timePanel(page, name, closeLabel, open) {
+  const close = `[aria-label='${closeLabel}']`;
+  return {
+    [`opening ${name}`]: await timeUntil(page, close, open, { settles: true }),
+    [`closing ${name}`]: await timeUntil(
+      page,
+      close,
+      () => page.getByRole("button", { name: closeLabel }).click(),
+      { gone: true, settles: true },
+    ),
+  };
 }
 
 // Takes the edit's draft back afterwards, so each round edits a record with no draft.
@@ -130,7 +165,7 @@ async function timePage(page, timed) {
   const row = page.locator("main [role=grid] tbody tr").nth(rowIndex);
   await row.hover();
   const menu = row.getByRole("button", { name: /^Actions for / }).first();
-  times["opening a row's ⋯"] = await timeUntilShown(
+  times["opening a row's ⋯"] = await timeUntil(
     page,
     "[role=menu] [role=menuitem]",
     () => menu.click(),
@@ -144,12 +179,26 @@ async function timePage(page, timed) {
 
   await row.hover();
   const details = row.getByRole("button", { name: /^Show details of / });
-  times["opening details"] = await timeUntilShown(
+  times["opening details"] = await timeUntil(
     page,
     "[aria-label='Close details']",
     () => details.first().click(),
   );
+  if (timed.discussed)
+    Object.assign(
+      times,
+      await timePanel(page, "its discussion", "Close Discussion", () =>
+        page.getByRole("button", { name: "Open Discussion" }).click(),
+      ),
+    );
   await page.getByRole("button", { name: "Close details" }).click();
+  if (timed.noted)
+    Object.assign(
+      times,
+      await timePanel(page, "a note", "Close note", () =>
+        row.locator("[role=gridcell][id$='-note']").click(),
+      ),
+    );
 
   if (timed.edited !== undefined)
     times["editing a cell"] = await timeEdit(page, row, timed);

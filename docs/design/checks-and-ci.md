@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/workflows/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-03"
+last_updated: 2026-12-07
 ---
 
 # Checks and CI
@@ -117,10 +117,14 @@ flowchart TD
 
 ## The Speed Check
 
-The Speed workflow times a few main actions on a pull request's production build against its base's. It isn't a required check, and no local command runs it.
+The Speed workflow times a few main actions on a pull request's production build against its base's. It isn't a required check. Locally, `node scripts/speed.mjs <base URL> <its password file> <change's URL> <its password file>` times the same actions on two copies already served.
 
 - **When:** the pull request changes the web app, the server, or a package or dependency they use. Tests and documentation alone don't count.
-- **What it times:** the first paint of People, Features and Capacity's Allocations, then opening a row's ⋯ and its details, with less motion. On People and Features, it also times editing a cell until its draft's mark shows.
+- **What it times,** with less motion:
+  - **Every page:** the first paint of People, Features and Capacity's Allocations, then opening a row's ⋯ and its details.
+  - **People and Features:** opening and closing the record's discussion, and editing a cell until its draft's mark shows.
+  - **Features:** opening and closing a note's panel.
+  - **Panels:** opening and closing them is timed so a panel that draws the page again fails.
 - **How:** one runner builds and serves both versions, each with its own seeded database, and takes turns timing them. Each action's times are compared by their medians.
 - **Fails:** when an action is slower than the base, or goes over its budget, by more than 5% or 10 ms, whichever is larger. The budgets are 100 ms an action and 600 ms for a first paint. It's timed again before it fails.
 - **Already over budget:** an action the base takes over its budget on is held only to being no slower.

@@ -4,7 +4,7 @@ category: "Standards"
 audience: "AI Coding Assistant"
 applies_to: ["**/*"]
 dependencies: ["docs/standards/code-review.md", "docs/standards/testing.md", "docs/standards/documentation.md"]
-last_updated: "2026-12-06"
+last_updated: 2026-12-07
 ---
 
 # Agent Workflow
@@ -144,6 +144,13 @@ or "the project's targeted tests", use the ones it names.
 
 Complete these steps, in order, for every change:
 
+1. **Performance plan:** before building a change to code, write its plan, as
+   [The Performance Plan](#the-performance-plan) sets out. It goes in the pull
+   request's description. A change to documentation or tests alone skips this
+   step and the next.
+1. **Timing:** once it is built, and before any screen check, time it against
+   `main`, as [The Performance Plan](#the-performance-plan) sets out, whether
+   or not it changes a screen.
 1. **UI verification:** for any change to a screen, have the owner verify the
    screens (layout, controls, wording, behaviour) before running the tests or
    the code review, and iterate until the owner approves the UX. A build to run
@@ -209,6 +216,46 @@ feedback:
 - Repeat the code review too if the changes go beyond the reported findings or
   UI feedback, or if owner feedback adds new content.
 - Then commit and push again.
+
+### The Performance Plan
+
+A change to code plans its speed before it is built, and is timed before
+anyone checks it, against the budget in
+[Checks and CI § The Speed Check](../design/checks-and-ci.md#the-speed-check).
+In Restrictive mode, which builds nothing, the plan alone is written.
+
+- **The plan:** in the pull request's description, written before building:
+  - **Reads:** what the change reads from the server or the database, for
+    which records, and how many rows at the seed's size and at ten times it.
+  - **How often:** on page load, on each action, on each keystroke, or per
+    row.
+  - **Kept in the browser:** small lists, such as accounts, choices, roles
+    and a record's readers, are read once and filtered in the browser, not
+    read again on each keystroke or open.
+  - **Shared reads:** reuse what the page already read; never a read per row
+    or per role where one query does.
+  - **Redraws:** what a click draws again; opening or closing a panel never
+    draws the table again.
+  - **Expected time:** against the budget.
+- **An action that opens a page:** judged by that page's first paint budget,
+  not an action's.
+- **Simple fixes only:** speed matters, but not at the cost of significant
+  complexity. Make a fix that removes a wait or a read. A fix that would need
+  new machinery to save tens of milliseconds is asked about instead; a
+  subagent reports it rather than asking.
+- **Timing:** time the change and `main` on production builds, taking turns,
+  and put the numbers in the pull request:
+  - **What:** each new action, from the click until it shows, and each page
+    load and request the change affects.
+  - **Over budget:** much faster than before still fails while it is over the
+    budget.
+  - **Running `main`:** from a `git archive` of `origin/main` in a scratch
+    folder, with its own database and ports, never in another checkout, and
+    stopped once timed.
+  - **The Speed check's actions:** `node scripts/speed.mjs` times them on two
+    copies already served, as
+    [Checks and CI § The Speed Check](../design/checks-and-ci.md#the-speed-check)
+    describes.
 
 ### Pushing and Pull Requests
 
