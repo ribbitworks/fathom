@@ -238,11 +238,7 @@ const Sidebar = memo(function Sidebar({
         // Mine comes after Plan and People, before Administration, whether or not that shows.
         const mine = section.label === mineBefore &&
           showsMine(access.permissions) && (
-            <MineSection
-              key={mineLabel}
-              rail={rail}
-              permissions={access.permissions}
-            />
+            <MineSection key={mineLabel} rail={rail} access={access} />
           );
         if (items.length === 0) return mine;
         return [

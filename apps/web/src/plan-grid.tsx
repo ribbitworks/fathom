@@ -3,7 +3,7 @@
 // One of the plan's tables on its page, with the columns added to it and the dialog that sets them
 // up.
 
-import type { List, Permission, PlanTable, ProjectPlan } from "@fathom/shared";
+import type { ClassAccess, List, PlanTable, ProjectPlan } from "@fathom/shared";
 import {
   columnDraftActions,
   ColumnModal,
@@ -29,7 +29,7 @@ export function PlanGrid<
   changes,
   columnDialog,
   listsToOffer,
-  permissions,
+  access,
   actions,
   ...props
 }: Omit<
@@ -42,7 +42,7 @@ export function PlanGrid<
   columnDialog: ReturnType<typeof useColumnDialog>;
   // Every list a new column could draw on, once read; the plan holds only those columns already do.
   listsToOffer: List[] | undefined;
-  permissions: readonly Permission[];
+  access: ClassAccess;
 }) {
   const { table, withColumns } = columnsOf;
   const { fields, order, lists } = columnsOf.columns(plan);
@@ -74,7 +74,7 @@ export function PlanGrid<
         fields={fields}
         lists={listsToOffer ?? lists}
         saving={changes}
-        permissions={permissions}
+        access={access}
         withColumns={withColumns}
         newColumnButton={newColumnId}
       />

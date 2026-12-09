@@ -10,7 +10,7 @@ import {
   isCalculatedType,
   type LinkedTable,
   linkedTableSchema,
-  type Permission,
+  type ClassAccess,
   personLengths,
   pageNameField,
   privatePageLengths,
@@ -40,8 +40,8 @@ import {
 } from "react";
 import { ApiError, describeProblem } from "./api.ts";
 import {
-  linkableTables,
   tablesOffered,
+  linkableTables,
   typesOffered,
 } from "./column-dialog.tsx";
 import { Count } from "./counted-input.tsx";
@@ -134,14 +134,14 @@ export const columnRequests = (columns: readonly TypedColumn[]) =>
 export function NewPageDialog({
   opened,
   pages,
-  permissions,
+  access,
   onClose,
 }: {
   opened: boolean;
   // The maker's pages, whose names a new page can't take.
   pages: readonly ListedPrivatePage[];
-  // The role's permissions, which decide the tables a Record column may link to.
-  permissions: readonly Permission[];
+  // The role's access, which decides the tables a Record column may link to.
+  access: ClassAccess;
   onClose: () => void;
 }) {
   const question = useDiscardQuestion();
@@ -181,7 +181,7 @@ export function NewPageDialog({
           onTyped={setTyped}
           onBusy={setBusy}
           pages={pages}
-          permissions={permissions}
+          access={access}
           onCancel={leave}
           onMade={close}
         />
@@ -193,14 +193,14 @@ export function NewPageDialog({
 
 function NewPageSteps({
   pages,
-  permissions,
+  access,
   onTyped,
   onBusy,
   onCancel,
   onMade,
 }: {
   pages: readonly ListedPrivatePage[];
-  permissions: readonly Permission[];
+  access: ClassAccess;
   onTyped: (typed: boolean) => void;
   onBusy: (busy: boolean) => void;
   onCancel: () => void;
@@ -271,7 +271,7 @@ function NewPageSteps({
     { key: String(nextKey), name: "", type: "text", listId: null },
   ];
   const problems = columnProblems(shown.slice(0, -1));
-  const tables = linkableTables(permissions);
+  const tables = linkableTables(access);
   // Its heading shows only while a column draws on a list or links to a table.
   const asked = [
     ...(shown.some(({ type }) => type === "choice") ? ["List"] : []),

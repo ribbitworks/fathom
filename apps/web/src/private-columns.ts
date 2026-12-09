@@ -6,11 +6,10 @@ import {
   type Field,
   type FieldRequest,
   isCalculatedType,
-  type Permission,
+  type LinkedTable,
   type PrivatePage,
   privateColumnSchema,
 } from "@fathom/shared";
-import { linkableTables } from "./column-dialog.tsx";
 import type { WithColumns } from "./column-editing.tsx";
 import type { ColumnPlace } from "./column-places.ts";
 import {
@@ -52,11 +51,12 @@ const inClass = (
 export const pagePlace = (
   // The page, and the column its table names each row by.
   { id, nameColumn }: { id: string; nameColumn: string },
-  permissions: readonly Permission[],
+  // The tables the role's Record columns may link to, a new one starting on the first.
+  linkable: readonly LinkedTable[],
 ): ColumnPlace<PrivatePage> => ({
   generalOnly: false,
   newLists: false,
-  firstLinked: linkableTables(permissions)[0],
+  firstLinked: linkable[0],
   offers: (type) => !isCalculatedType(type),
   // Only the column naming each row is required, and always.
   canBeRequired: () => false,

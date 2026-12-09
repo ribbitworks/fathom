@@ -71,6 +71,7 @@ import {
   reportingOf,
 } from "./seed-records.ts";
 import { seedFiles, unseedFiles } from "./seeded-files.ts";
+import { seedLinks, unseedLinks } from "./seeded-links.ts";
 import { unseed } from "./unseed.ts";
 
 // The development data set's size.
@@ -371,6 +372,11 @@ export async function seedCommand(
       if (await seedFiles(database)) {
         console.log("Added fictional files to a project");
       }
+      if (await seedLinks(database)) {
+        console.log(
+          "Added a fictional Record column linking activities to customers",
+        );
+      }
       if (await seedDiscussions(database, organization)) {
         console.log("Added discussions written by the personas");
       }
@@ -436,6 +442,7 @@ export async function seedCommand(
       // release streams and feature teams they name, and projects and proposals before people, whom
       // they name as owners.
       await unseedFiles(database);
+      await unseedLinks(database);
       await unseedAllocations(database, organization);
       const keptWithFeatures = await unseedFeatures(
         database,

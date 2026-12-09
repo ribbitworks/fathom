@@ -118,7 +118,6 @@ export function ProjectsPage({
   tab,
   onTab,
   approves = [],
-  permissions = [],
   access,
   canEditColumns = false,
   editsFeatureTeams = false,
@@ -559,7 +558,7 @@ export function ProjectsPage({
           changes={changes}
           columnDialog={columnDialog}
           listsToOffer={listsToOffer.data}
-          permissions={permissions}
+          access={access}
           linkedColumn={linkedColumn}
           panels={panelsWith(type, tableOf, records, actions)}
           records={rows ?? records}

@@ -5,7 +5,7 @@
 // as taken, but not where it refuses a column past its table's cap. The schedule's end, the
 // milestone, the account and the reject dialogs are tested with the rest of their own tests.
 
-import { tooManyAddedColumns } from "@fathom/shared";
+import { defaultClasses, tooManyAddedColumns } from "@fathom/shared";
 import { screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -136,7 +136,7 @@ describe("a refused Save puts focus in the field refused", () => {
         place={tablePlace("people")}
         fields={[]}
         lists={[]}
-        permissions={[]}
+        access={{ permissions: [], dataClasses: defaultClasses }}
         onSaved={() => undefined}
         onChanged={() => undefined}
         {...dialogProps}

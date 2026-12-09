@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of a Record column on People: added through New column, linking to People or to
-// Features, then a person or a feature linked from the keyboard in a cell, by typing part of a name.
+// UI tests of a Record column on People: added through New column, linking to People, Features or
+// Projects, then a record linked from the keyboard in a cell, by typing part of its name.
 
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
@@ -27,6 +27,12 @@ const cases = [
     linkedTable: "features",
     typed: "Barcode",
     linked: "Barcode Scanning",
+  },
+  {
+    table: "Projects",
+    linkedTable: "projects",
+    typed: "Crane",
+    linked: "P-2001 Crane Control",
   },
 ];
 

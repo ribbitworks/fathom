@@ -4,11 +4,11 @@
 // sending again a column's draft.
 
 import type {
+  ClassAccess,
   ColumnTable,
   PlanColumns,
   Field,
   List,
-  Permission,
   Tier,
 } from "@fathom/shared";
 import { Modal } from "@mantine/core";
@@ -120,7 +120,7 @@ export function ColumnModal<Data>({
   place,
   fields,
   lists,
-  permissions = [],
+  access,
   saving: { save, shown, undoable, done },
   withColumns,
   newColumnButton,
@@ -132,8 +132,9 @@ export function ColumnModal<Data>({
   place: ColumnPlace<Data>;
   fields: Field[];
   lists: List[];
-  // The role's permissions, which decide the classes a column may be moved to.
-  permissions?: readonly Permission[];
+  // The role's access, which decides the classes a column may be moved to and the tables it may
+  // link to.
+  access: ClassAccess;
   saving: ColumnSaving<Data>;
   withColumns: WithColumns<Data>;
   // The button focus returns to once a new column is saved, or one is removed.
@@ -226,7 +227,7 @@ export function ColumnModal<Data>({
           }
         }
         opened={opened && moving !== undefined}
-        permissions={permissions}
+        permissions={access.permissions}
         onClose={close}
       />
       <Modal
@@ -253,7 +254,7 @@ export function ColumnModal<Data>({
             onCancel={leave}
             onBusy={setBusy}
             onChanged={setChanged}
-            permissions={permissions}
+            access={access}
             {...(ownDays === undefined ? {} : { ownDays })}
           />
         )}

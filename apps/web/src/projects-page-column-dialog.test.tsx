@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 describe("the column dialog on Features", () => {
-  it("offers People and Features as a Record column's Table, starting on Features", async () => {
+  it("offers each table the role sees as a Record column's Table, starting on Features", async () => {
     await openWith(withColumns());
     const dialog = await newColumn();
     await chooseIn(dialog, "Type", "Record");
@@ -37,7 +37,17 @@ describe("the column dialog on Features", () => {
       (await screen.findAllByRole("option")).map(
         ({ textContent }) => textContent,
       ),
-    ).toEqual(["People", "Features"]);
+    ).toEqual([
+      "People",
+      "Features",
+      "Projects",
+      "Proposals",
+      "Customers",
+      "Milestones",
+      "Activities",
+      "Releases",
+      "Schedules",
+    ]);
   });
 
   it("adds a column with a new list, its choices typed one at a time, and reads the lists again", async () => {
