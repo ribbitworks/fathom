@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 ---
 
 # Fathom: Domain Model
@@ -285,9 +285,9 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
   - **At most 100 a table:** as `mostAddedColumns` in `packages/shared/src/column-policies.ts` sets, counting the live columns and the drafts adding one: those published, rejected ones included, and the editor's own unpublished ones. A column drafted to be removed counts until its removal is approved. Drafting, publishing or undoing the discard of a column past it is refused, and so is approving drafts that together would pass it.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.
   - **Other types:** a Text, Number, Date, Duration, Effort, Checkbox, Web link, Note, Record or calculated field has a class of its own.
-  - **Record:** names the table it links to, which never changes, and whether it takes one record or several. A column on any of People, Features and Activities may link to any linked table, below, though New column offers only People and Features. A new one starts on its own table's records, or on Features for Activities. Columns on the other tables link to no table yet.
+  - **Record:** names the table it links to, which never changes, and whether it takes one record or several. A column on any of People, Features and Activities may link to any linked table, below, and New column offers each the role sees. A new one starts on its own table's records, or on Features for Activities. Columns on the other tables link to no table yet.
   - **Other linked tables:** the server holds and reads links to every table in `linkableTables`: People, Features, Projects, Proposals, Customers, Milestones, Releases, Schedules, Feature teams, Activities and Planned hires.
-    - **Taken by the server:** a Record column on People, Features, Activities or a private page may link to any of them. New column offers only People and Features.
+    - **Offered:** a Record column on People, Features, Activities or a private page may link to any of them. New column's Table offers each the role sees, by `linkedTablePolicies`, in the order `tableOrder` in `apps/web/src/column-dialog.tsx` sets.
     - **Shown:** each table's records come from the read its own page makes, through `useLinkable` in `apps/web/src/linkable-reads.ts`, read only while a column links to the table. A planned hire once filled is named as the person who filled it, and its link opens them, through the People read's `hiresFilled`: sent only on today's read, only to those who see the whole hiring plan, and only for people the reader is shown, and recorded in the access history as a view of the hiring plan.
     - **Removing a linked record:** removing a record of any linked table, whether by approving its removal or with the record it belongs to, such as a project's milestones, takes private pages' links to it off, and is refused, naming the column to an approver who sees it, while another record's value links to it. The refusal is judged once the whole approval is made, so a value held by any record it removes, of any kind, goes with that record and doesn't refuse it. `removePrivateLinksTo` and `refuseLinkedRemovals` in `apps/server/src/data/linked-records.ts` hold the rules for every table.
   - **Linking to the other table:** a Record column linking to a table other than its own table's, such as People to Features, or Features or Activities to People, is seen only by roles that see both tables, each by the sight [Roles](../product/roles.md#data-classes) sets out for it. For any other role, the column, its values in every record, its drafts and its changes are left out everywhere, and only an editor who sees the linked table may add it or give it values. `seesColumnOf` in `packages/shared/src/column-policies.ts` holds the rule, with the column's class, and `linkedTablePolicies` there each linked table's sight.
@@ -332,7 +332,6 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 | Record | One record of the table it links to, or several | Records of that table that exist; its table never changes |
 | Files | Files, newest upload first, each shown by its name | Up to 10; never required, and never a private page's first column |
 
-- **Not built yet:** New column offering tables other than People and Features, which the server already takes, as [Tables and Columns](#tables-and-columns) sets out.
 - **Web link:** only http and https addresses, on the internet or a local network, by name or IP address. An address typed without a scheme is taken as https only when its host has a dot. What else is refused, and why, is in the [Security Plan](../security/security-plan.md#tampering).
 - **Note:** what a note may hold, including the one HTML tag it may hold for text colour, is in [Visual Design](visual-design.md#components) under Notes.
 - **Plain text:** built-in text, such as names and a feature's description, and a Text field's value hold no control characters or marks that change which way text runs.

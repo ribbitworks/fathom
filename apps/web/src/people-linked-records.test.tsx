@@ -362,7 +362,7 @@ describe("the New column dialog's tables", () => {
     );
   };
 
-  it("offers People and Features, adding a column linking to Features", async () => {
+  it("offers each table the role sees, adding a column linking to Features", async () => {
     const { fetch, dialog } = await openNewColumn({
       "GET /api/people": peopleOf(),
       "POST /api/people/columns": () =>
@@ -372,7 +372,17 @@ describe("the New column dialog's tables", () => {
         ),
     });
     await userEvent.type(within(dialog).getByLabelText("Name"), "Main Feature");
-    expect(await tablesOffered(dialog)).toEqual(["People", "Features"]);
+    expect(await tablesOffered(dialog)).toEqual([
+      "People",
+      "Features",
+      "Projects",
+      "Proposals",
+      "Customers",
+      "Milestones",
+      "Activities",
+      "Releases",
+      "Schedules",
+    ]);
     await userEvent.click(screen.getByRole("option", { name: "Features" }));
     await userEvent.click(
       within(dialog).getByRole("button", { name: "Add column" }),
@@ -384,7 +394,7 @@ describe("the New column dialog's tables", () => {
     });
   });
 
-  it("offers only People to a role that doesn't see Features", async () => {
+  it("offers neither the plan's tables nor Releases to a role that doesn't see them", async () => {
     const { dialog } = await openNewColumn({
       "GET /api/session": session([
         "configuration:edit",
@@ -394,7 +404,30 @@ describe("the New column dialog's tables", () => {
       ]),
       "GET /api/people": peopleOf(),
     });
-    expect(await tablesOffered(dialog)).toEqual(["People"]);
+    expect(await tablesOffered(dialog)).toEqual(["People", "Schedules"]);
+  });
+
+  it("offers Feature teams and Planned hires to a role that sees them", async () => {
+    // Given a role that sees feature teams and the hiring plan, and nothing of the plan
+    const { dialog } = await openNewColumn({
+      "GET /api/session": session([
+        "configuration:edit",
+        "configuration:view",
+        "people:edit",
+        "people:view",
+        "feature-teams:view",
+        "hiring-plan:view",
+        "confidential:view",
+      ]),
+      "GET /api/people": peopleOf(),
+    });
+    // When the Table list opens, then both come last
+    expect(await tablesOffered(dialog)).toEqual([
+      "People",
+      "Schedules",
+      "Feature teams",
+      "Planned hires",
+    ]);
   });
 });
 

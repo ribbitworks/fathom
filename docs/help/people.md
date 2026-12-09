@@ -149,7 +149,7 @@ You're done once the fill is approved. The person then takes the hire's place.
 1. If you chose a calculated type, choose what it works out from, as **Work Out a Date or Length**, below, sets out.
 1. If you chose **Choice from a list**, choose the list. The column takes the list's class.
 1. To let each person hold more than one of the list's choices, tick **Several choices**.
-1. If you chose **Record**, choose its **Table**: **People** or **Features**, whichever your role sees. To let each person link to more than one record, tick **Several records**.
+1. If you chose **Record**, choose its **Table**: **People**, **Features**, **Projects**, **Proposals**, **Customers**, **Milestones**, **Activities**, **Releases**, **Schedules**, **Feature teams** or **Planned hires**. Only the tables your role sees are offered. To let each person link to more than one record, tick **Several records**.
 1. For any other type, choose the column's **Class**, if your role can set classes.
 1. Tick **Required** if every person must have a value in it.
 1. Select **Add column**.
@@ -176,17 +176,19 @@ You're done when the box shows your change, with a hollow dot until you publish 
 
 ### Link a Person
 
-A **Record** column links each person to records of its table: to people, such as their mentor, or to features, such as the one they work on most.
+A **Record** column links each person to records of its table: to people, such as their mentor, to features, such as the one they work on most, or to any other table it names, such as a project or a planned hire.
 
-A column linking to **Features** shows only to roles that see Features too. Everyone else doesn't see it, its values or its changes.
+A column linking to another table, such as **Features** or **Projects**, shows only to roles that see that table too. Everyone else doesn't see it, its values or its changes. A column linking to **Planned hires** also needs sight of the hiring plan.
 
 1. Select the person's cell in the column, and press Enter.
 1. Type part of a name.
-1. Press Enter to choose the person or feature.
+1. Press Enter to choose the record.
 
 In a column taking several records, choose each one in turn. A person who has left stays where they're linked, but isn't offered again.
 
-Open the person's details to follow a link: a linked person's name opens their details, and a linked feature's opens it on Features. While someone links to a person or feature, approving its removal is refused until the link is taken off.
+A project or proposal shows its ID before its name, a milestone its project after its name, and a release its schedule before its name. Once a planned hire is filled, it shows the person who filled it.
+
+Open the person's details to follow a link: a linked person's name opens their details, and any other record opens on its own page, such as a project on Projects, a release on Releases or a feature team on the Org chart. While someone links to a record, approving its removal is refused until the link is taken off.
 
 You're done when the cell shows the name, with a hollow dot until you publish it.
 

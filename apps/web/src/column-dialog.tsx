@@ -4,6 +4,7 @@
 
 import {
   calculationProblem,
+  type ClassAccess,
   classNames,
   type Field,
   type FieldRequest,
@@ -19,9 +20,7 @@ import {
   type List,
   listLengths,
   personLengths,
-  type Permission,
   removedWhenApplied,
-  seesColumnTable,
   type Tier,
   sameName,
 } from "@fathom/shared";
@@ -80,15 +79,33 @@ export const typesOffered = Object.entries(typeNames).map(
 
 const firstType = fieldTypeSchema.parse(typesOffered[0]?.value);
 
-// The tables a Record column may be made to link to: those whose records' removal frees them of
-// links, as the server refuses the rest.
-const tablesInDialog = ["people", "features"] as const;
+// Every table a Record column may link to, in the order offered, which the compiler checks names
+// each.
+const tableOrder: Readonly<Record<LinkedTable, number>> = {
+  people: 1,
+  features: 2,
+  projects: 3,
+  proposals: 4,
+  customers: 5,
+  milestones: 6,
+  activities: 7,
+  releases: 8,
+  schedules: 9,
+  feature_teams: 10,
+  planned_hires: 11,
+};
+
+const tablesInDialog = linkedTableSchema.options.toSorted(
+  // Each table is one of the fixed linked tables.
+  // eslint-disable-next-line security/detect-object-injection
+  (one, other) => tableOrder[one] - tableOrder[other],
+);
 
 // The tables a Record column may link to: those the role sees.
-export const linkableTables = (
-  permissions: readonly Permission[],
-): LinkedTable[] =>
-  tablesInDialog.filter((linked) => seesColumnTable(permissions, linked));
+export const linkableTables = (access: ClassAccess): LinkedTable[] =>
+  // Each table is one of the fixed linked tables.
+  // eslint-disable-next-line security/detect-object-injection
+  tablesInDialog.filter((linked) => linkedTablePolicies[linked].sees(access));
 
 export const tablesOffered = (tables: readonly LinkedTable[]) =>
   tables.map((linked) => ({
@@ -108,14 +125,15 @@ export function ColumnDialog({
   onCancel,
   onBusy,
   onChanged,
-  permissions,
+  access,
   ownDays = [],
 }: {
   place: Omit<ColumnPlace, "remove" | "moveClass" | "kept">;
   // The table's own dates a calculated column may use, such as People's Start and End.
   ownDays?: readonly OwnDay[];
-  // The role's permissions, which decide whether and to which classes the column may be given.
-  permissions: readonly Permission[];
+  // The role's access, which decides whether and to which classes the column may be given, and the
+  // tables it may link to.
+  access: ClassAccess;
   // The column being changed; absent when adding one.
   field?: Field;
   fields: Field[];
@@ -151,6 +169,8 @@ export function ColumnDialog({
     ({ value }) =>
       place.offers(value) && (value !== "record" || firstLinked !== undefined),
   );
+  const { permissions } = access;
+  const tables = linkableTables(access);
   const [required, setRequired] = useState(field?.required ?? false);
   // The unit a Duration column's bare number takes; weeks to start, as plans are mostly in weeks.
   const [unit, setUnit] = useState<DurationUnit>(field?.unit ?? "wk");
@@ -384,9 +404,7 @@ export function ColumnDialog({
                   }
                   disabled={field !== undefined}
                   data={tablesOffered(
-                    field === undefined
-                      ? linkableTables(permissions)
-                      : [linkedTable],
+                    field === undefined ? tables : [linkedTable],
                   )}
                   value={linkedTable}
                   onChange={(value) => {

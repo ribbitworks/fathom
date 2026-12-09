@@ -375,7 +375,6 @@ export const featuresRoute = createRoute({
       <ProjectsPage
         linkedColumn={linkedColumn}
         tab="features"
-        permissions={permissions}
         access={access}
         canEditColumns={editsColumnsOf(permissions, "features")}
         editsFeatureTeams={editsFeatureTeams(permissions)}
@@ -472,7 +471,6 @@ export const activitiesRoute = createRoute({
       <ProjectsPage
         linkedColumn={linkedColumn}
         tab="activities"
-        permissions={permissions}
         access={access}
         canEditColumns={editsColumnsOf(permissions, "activities")}
         editsFeatureTeams={editsFeatureTeams(permissions)}
@@ -532,7 +530,6 @@ export const projectsRoute = createRoute({
       <ProjectsPage
         linkedColumn={linkedColumn}
         tab={tab ?? "projects"}
-        permissions={permissions}
         access={access}
         canEditColumns={editsColumnsOf(permissions, tab ?? "projects")}
         canShareViews={sharesViews(tab ?? "projects", permissions)}

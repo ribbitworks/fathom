@@ -125,13 +125,13 @@ You can add your own columns to Features if your role edits features and sees pe
 1. If you chose **Choice from a list**, choose a list. Only lists whose class is **General** are offered, since everyone who sees features sees these columns.
 1. If the list you need isn't there, choose **New list**, last under **List**, instead. Give the list a name, then type each choice in the row that starts with **+** under **Choices**, pressing Enter after each, or paste several, one to a line. To take one out, select **Remove** in its **⋯** menu. The new list is approved with the column.
 1. To let each feature hold more than one of the list's choices, tick **Several choices**.
-1. If you chose **Record**, choose its **Table**: **People** or **Features**. It starts on **Features**. To let each feature link to more than one record, tick **Several records**.
+1. If you chose **Record**, choose its **Table**: **People**, **Features**, **Projects**, **Proposals**, **Customers**, **Milestones**, **Activities**, **Releases**, **Schedules**, **Feature teams** or **Planned hires**. Only the tables your role sees are offered. It starts on **Features**. To let each feature link to more than one record, tick **Several records**.
 1. Unless it's a **Checkbox**, **Files** or calculated column, tick **Required** if every feature must have a value in it. A required column linking to **People** is required only of those whose role sees People.
 1. Select **Add column**.
 
-A **Record** column names each linked feature or person. In the feature's details, select a linked name to open that feature, or that person on People.
+A **Record** column names each linked record. In the feature's details, select a linked name to open it: a feature, project or proposal here, and any other record on its own page, such as a person on People or a customer on Projects.
 
-A column linking to **People** shows only to roles that see People too. Everyone else doesn't see it, its values or its changes.
+A column linking to another table, such as **People** or **Customers**, shows only to roles that see that table too. Everyone else doesn't see it, its values or its changes.
 
 Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 

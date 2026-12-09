@@ -4,7 +4,7 @@
 
 import {
   type List,
-  type Permission,
+  type ClassAccess,
   type PrivatePage,
   privateViewTable,
 } from "@fathom/shared";
@@ -18,6 +18,7 @@ import { useEffortConversions } from "./effort.ts";
 import { focusSoon } from "./focus.ts";
 import { focusWhereOpened } from "./details-focus.ts";
 import { useLinkable } from "./linkable-reads.ts";
+import { linkableTables } from "./column-dialog.tsx";
 import { listsQuery, liveLists } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { afterNote, useNoteEditing } from "./note-editing.tsx";
@@ -80,7 +81,7 @@ const tableOf = (
 
 export function PrivatePageScreen({
   pageId,
-  permissions,
+  access,
   view,
   onView,
   applied,
@@ -91,8 +92,8 @@ export function PrivatePageScreen({
   onOpen,
 }: TableModeProps & {
   pageId: string;
-  // The role's permissions, which decide the classes and tables a column may be given.
-  permissions: readonly Permission[];
+  // The role's access, which decides the classes and tables a column may be given.
+  access: ClassAccess;
   view: View;
   onView: ChangeView;
   // The row whose details are open, by Fathom's own ID.
@@ -194,7 +195,7 @@ export function PrivatePageScreen({
   const { table, fields, order, lists: shownLists, name, key } = shown;
   const place = pagePlace(
     { id: pageId, nameColumn: table.nameColumn },
-    permissions,
+    linkableTables(access),
   );
   const openedRow = rows.find(({ id }) => id === open);
   // A row removed with its note open closes the note too.
@@ -203,7 +204,7 @@ export function PrivatePageScreen({
     pageId,
     place,
     columnDialog,
-    permissions,
+    permissions: access.permissions,
     changes,
     nameOf: table.nameOf,
     ask: removal.ask,
@@ -310,7 +311,7 @@ export function PrivatePageScreen({
           fields={fields}
           lists={shownLists}
           saving={changes}
-          permissions={permissions}
+          access={access}
           withColumns={withPageColumns}
           newColumnButton={newPageColumnId}
         />

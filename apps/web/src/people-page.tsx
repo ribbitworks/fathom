@@ -701,7 +701,7 @@ export function PeoplePage({
           fields={query.data.fields}
           lists={lists.data}
           saving={changes}
-          permissions={access.permissions}
+          access={access}
           ownDays={peopleOwnDays(access.dataClasses, access.permissions)}
           withColumns={withPeopleColumns}
           newColumnButton={newColumnId}

@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/mine-section.tsx", "apps/web/src/new-page-dialog.tsx", "apps/web/src/private-page.tsx", "apps/web/src/private-table.ts", "apps/web/src/private-row-panel.tsx", "apps/web/src/private-row-actions.ts", "apps/web/src/private-columns.ts", "apps/web/src/private-pages.ts"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/domain-model.md", "docs/help/private-pages.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-08"
 ---
 
 # Fathom: Mine and Private Pages
@@ -39,7 +39,7 @@ One dialog, titled New page, in two steps: the name, then the columns.
   - **The first row:** Name, Text, naming each row of the page. Its name and type can change, but it stays first and has no ×. Its types are only those that can name a row: Text, Number and Date.
   - **Types:** every column type, in the order the column dialog offers them, but Duration, whose unit this dialog has no field for, and the calculated types, which work out from a table's other columns. An Effort column needs no setting, so it is offered, after Date.
   - **Lists:** Choice from a list offers the lists on Lists as they are live, with their drafts undone, leaving out a retired list and one only drafted to be added, since a page saves at once and its own lists wait for #215.
-  - **Record:** offered to a role that sees People or Features, and Table offers those it sees.
+  - **Record:** offered to a role that sees any table a Record column may link to, and Table offers each one it sees.
   - **Class:** every column made here is General.
   - **Refusals:** under its field, with focus on the first: Name needed, Another column has that name for the later of two and for one called Key or Actions, the names of the column of row keys and of the hidden column of row menus, and List needed.
 - **Back:** returns to the name, keeping the columns.

@@ -4,9 +4,9 @@
 
 import { screen } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
-import type { ColumnTable } from "@fathom/shared";
+import { type ColumnTable, defaultClasses } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { ColumnDialog } from "./column-dialog.tsx";
+import { ColumnDialog, linkableTables } from "./column-dialog.tsx";
 import { tablePlace } from "./column-places.ts";
 import { show } from "./test-release-dialogs.tsx";
 
@@ -16,7 +16,10 @@ async function typesOn(table: ColumnTable): Promise<string[]> {
       place={tablePlace(table)}
       fields={[]}
       lists={[]}
-      permissions={["people:view", "features:view"]}
+      access={{
+        permissions: ["people:view", "features:view"],
+        dataClasses: defaultClasses,
+      }}
       onSaved={() => undefined}
       onChanged={() => undefined}
       onCancel={() => undefined}
@@ -38,5 +41,31 @@ describe("the column dialog's types", () => {
     const types = await typesOn("proposals");
     expect(types).not.toContain("Record");
     expect(types).toContain("Web link");
+  });
+});
+
+describe("the tables a Record column may link to", () => {
+  const personalReader = [
+    "people:view",
+    "hiring-plan:view",
+    "personal:view",
+  ] as const;
+
+  it("judges Planned hires by the organization's classes", () => {
+    // Given a role that sees Personal data but not Confidential data
+    // Then it is offered Planned hires where the organization keeps the hiring plan Personal
+    expect(
+      linkableTables({
+        permissions: personalReader,
+        dataClasses: { ...defaultClasses, hiringPlan: "personal" },
+      }),
+    ).toEqual(["people", "planned_hires"]);
+    // And not where the organization keeps it Confidential
+    expect(
+      linkableTables({
+        permissions: personalReader,
+        dataClasses: defaultClasses,
+      }),
+    ).toEqual(["people"]);
   });
 });

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-01"
+last_updated: "2026-12-08"
 ---
 
 # Manual Test: Link Columns
@@ -16,6 +16,8 @@ Verifies what only a person can judge of Record columns:
 - Choosing a record from the keyboard in a cell, on People and on Features.
 - Following a linked name from a record's details to that record's details, on its own page.
 - Choosing the table a column on People links to, and following a linked feature from People to Features.
+- Following a linked customer from Activities to Projects.
+- Linking a feature to a project, shown with its Project ID, and following it to its details.
 
 ## Test Environment
 
@@ -40,6 +42,8 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 - **Depends on cell:** a cell in the **Depends on** column, which LINK-03 adds at the right end of the Features table; scroll right to reach it.
 - **For feature cell:** a cell in the **For feature** column, which LINK-04 adds at the right end of the Activities table; scroll right to reach it.
 - **Main feature cell:** a cell in the **Main feature** column, which LINK-05 adds at the right end of the People table; scroll right to reach it.
+- **For customer cell:** a cell in the **For customer** column of the Activities table, after **Staffed**; scroll right to reach it.
+- **For project cell:** a cell in the **For project** column, which LINK-07 adds at the right end of the Features table; scroll right to reach it.
 
 ## Test Cases
 
@@ -166,7 +170,18 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** **Table** follows **Type**, reading **People**.
   - **Notes:**
 - [ ] `9E41` Open the **Table** list.
-  - **Expected:** It offers **People**, then **Features**.
+  - **Expected:** It offers, in order:
+    - **People**
+    - **Features**
+    - **Projects**
+    - **Proposals**
+    - **Customers**
+    - **Milestones**
+    - **Activities**
+    - **Releases**
+    - **Schedules**
+    - **Feature teams**
+    - **Planned hires**
   - **Notes:**
 - [ ] `C05B` Choose **Features**.
   - **Expected:** **Table** reads **Features**.
@@ -187,4 +202,53 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The **Features** page opens, highlighted in the left-hand menu.
     - The details panel shows 'Barcode Scanning''s details.
+  - **Notes:**
+
+### LINK-06: An Activity's Linked Customer Opens on Projects
+
+**Account:** Product Manager, `product.manager@fathom.test`, changed from LINK-05.
+
+**Preconditions:** Signed in with this account. **Activities** page open from the left-hand menu.
+
+- [ ] `4E2B` Read 'Data migration''s For customer cell.
+  - **Expected:** The cell reads "Bluefin Harbour Authority".
+  - **Notes:**
+- [ ] `A91C` Open 'Data migration''s details from the row's details button.
+  - **Expected:** Under **For customer**, "Bluefin Harbour Authority" shows as a link.
+  - **Notes:**
+- [ ] `C3F0` Select **Bluefin Harbour Authority** there.
+  - **Expected:**
+    - The **Projects** page opens, highlighted in the left-hand menu, on its **Customers** tab.
+    - The details panel shows 'Bluefin Harbour Authority''s details.
+  - **Notes:**
+
+### LINK-07: A Feature's Linked Project Shows Its Project ID
+
+**Account:** Product Manager, `product.manager@fathom.test`, the same as LINK-06.
+
+**Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
+
+- [ ] `7B5D` Select **New column**.
+  - **Expected:** The **New column** dialog opens.
+  - **Notes:**
+- [ ] `E2A8` Type `For project` in **Name**.
+  - **Expected:** **Name** reads "For project".
+  - **Notes:**
+- [ ] `1F63` Choose **Record** in **Type**.
+  - **Expected:** **Table** follows **Type**, reading **Features**.
+  - **Notes:**
+- [ ] `95CE` Choose **Projects** in **Table**.
+  - **Expected:** **Table** reads **Projects**.
+  - **Notes:**
+- [ ] `3A47` Select **Add column**.
+  - **Expected:** The dialog closes, and a **For project** column is at the right end of the table.
+  - **Notes:**
+- [ ] `D8E1` Choose 'Crane Control' in 'Offline Sync''s For project cell.
+  - **Expected:** The cell reads "P-2001 Crane Control".
+  - **Notes:**
+- [ ] `0C9F` Open 'Offline Sync''s details from the row's details button.
+  - **Expected:** Under **For project**, a link reads "P-2001 Crane Control", with "P-2001" dimmed.
+  - **Notes:**
+- [ ] `B64A` Select **Crane Control** there.
+  - **Expected:** The details panel beside the Features table shows 'Crane Control''s details.
   - **Notes:**

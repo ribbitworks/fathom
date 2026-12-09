@@ -6,6 +6,7 @@
 import {
   type ListedPrivatePage,
   pageNeeds,
+  type ClassAccess,
   type Permission,
   privatePageCaps,
   reaches,
@@ -139,10 +140,10 @@ function ShowAllControl({
 
 export function MineSection({
   rail,
-  permissions,
+  access,
 }: {
   rail: boolean;
-  permissions: readonly Permission[];
+  access: ClassAccess;
 }) {
   const pages = useQuery(privatePagesQuery);
   const listed = pages.data ?? [];
@@ -223,7 +224,7 @@ export function MineSection({
       <NewPageDialog
         opened={making}
         pages={listed}
-        permissions={permissions}
+        access={access}
         onClose={close}
       />
     </>
