@@ -82,8 +82,8 @@ function keysPasted(content: Fragment, origin: string): Fragment {
 }
 
 // The editor's links to records by key, for a writer at the address Fathom is open at. The records
-// to link are read on the first letter typed after #, kept for a minute, and narrowed in the
-// browser as each letter is typed.
+// to link are read as # is typed, kept for a minute, and narrowed in the browser as each letter is
+// typed.
 export const recordKeysExtension = (
   origin: string,
   kept: () => Promise<readonly RecordToLink[]>,
@@ -130,6 +130,20 @@ export const recordKeysExtension = (
               text: shownRecordKey(props),
               marks,
             }));
+          },
+        }),
+        new Plugin({
+          key: new PluginKey("records read on #"),
+          props: {
+            // Started on the # itself, so the read is done by the time the next letter is typed.
+            handleTextInput: (view, from, _to, text) => {
+              if (
+                text === "#" &&
+                !joinsKeyMark(view.state.doc.textBetween(from - 1, from))
+              )
+                kept().catch(() => undefined);
+              return false;
+            },
           },
         }),
         new Plugin({

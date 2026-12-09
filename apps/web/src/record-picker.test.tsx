@@ -105,12 +105,14 @@ async function written() {
 const origin = window.location.origin;
 
 describe("linking a record with #", () => {
-  it("lists nothing, and asks nothing, for # alone", async () => {
+  it("lists nothing for # alone, but starts reading the records to link", async () => {
     const fetch = server();
     writing();
     await userEvent.keyboard("#");
     expect(screen.queryByRole("listbox")).toBeNull();
-    expect(fetch).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(listings(fetch)).toBe(1);
+    });
   });
 
   it("lists the records found by what is typed, each by key and name with its kind, the first highlighted", async () => {
