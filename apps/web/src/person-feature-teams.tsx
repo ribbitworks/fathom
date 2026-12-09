@@ -2,6 +2,7 @@
 
 // The Feature teams section of a person's details, listing the teams they lead.
 
+import { freshFor } from "./api.ts";
 import type { FeatureTeam } from "@fathom/shared";
 import { Anchor, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
@@ -30,6 +31,7 @@ export function PersonFeatureTeams({
   const query = useQuery({
     ...featureTeamsQueryOn(shownOn),
     enabled: seesFeatureTeams && read,
+    staleTime: freshFor,
   });
   if (!seesFeatureTeams) return null;
   const led = (query.data?.teams ?? []).filter(

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Requests between a UI test's page and the server: those a test sends straight from the page, such
-// as to discard what it drafted, and those the page sends to save a change.
+// as to discard what it drafted, and those the page sends to save a change or to read.
 
 import {
   draftsAskedOf,
@@ -48,21 +48,37 @@ function keepsPlace(request: Request, path: string): boolean {
   );
 }
 
-// The changes the page sends to be saved, from when it starts watching, as method and path, leaving
-// out the requests that only keep where the account is.
-export function changesSent(page: Page): string[] {
-  const changes: string[] = [];
+// The page's requests to the API, from when it starts watching, as each is described, leaving out
+// those not described.
+function requestsSent(
+  page: Page,
+  describe: (request: Request, path: string) => string | undefined,
+): string[] {
+  const sent: string[] = [];
   page.on("request", (request) => {
     const path = new URL(request.url()).pathname;
-    if (
-      request.method() !== "GET" &&
-      path.startsWith("/api/") &&
-      !keepsPlace(request, path)
-    )
-      changes.push(`${request.method()} ${path}`);
+    const described = path.startsWith("/api/")
+      ? describe(request, path)
+      : undefined;
+    if (described !== undefined) sent.push(described);
   });
-  return changes;
+  return sent;
 }
+
+// The changes the page sends to be saved, as method and path, leaving out the requests that only
+// keep where the account is.
+export const changesSent = (page: Page): string[] =>
+  requestsSent(page, (request, path) =>
+    request.method() === "GET" || keepsPlace(request, path)
+      ? undefined
+      : `${request.method()} ${path}`,
+  );
+
+// The paths the page reads, once for each read.
+export const readsSent = (page: Page): string[] =>
+  requestsSent(page, (request, path) =>
+    request.method() === "GET" ? path : undefined,
+  );
 
 // The account's unpublished changes, read through the page's context rather than the page, so it
 // works before the page opens Fathom.

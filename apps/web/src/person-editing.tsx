@@ -3,6 +3,7 @@
 // What changing a person or planned hire needs beyond any record's editing: its notes and discussion,
 // each in a panel of its own under the details, and which person the address names.
 
+import { freshFor } from "./api.ts";
 import type { ClassAccess, Person } from "@fathom/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
@@ -62,6 +63,7 @@ export const useTodaysPeople = ({
 }) =>
   useQuery({
     ...peopleQuery,
+    staleTime: freshFor,
     enabled:
       day !== undefined &&
       (changesFrom !== undefined ||

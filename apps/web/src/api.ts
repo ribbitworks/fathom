@@ -240,6 +240,10 @@ export function describeProblem(error: unknown, fallback: string): string {
     : fallback;
 }
 
+// How long a read is used as it stands, so a panel opened beside a page, or straight after its row
+// was pointed at, uses what was just read rather than reading it again. A change marks it old at once.
+export const freshFor = 10_000;
+
 // A read of something as it is today, or as of a chosen day, keeping what is shown while another
 // day's loads, with any more of the address's terms the read asks for, each part of its key.
 export const dayQuery =

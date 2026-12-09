@@ -9,6 +9,7 @@ import { focusManager } from "@tanstack/react-query";
 import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { freshFor } from "./api.ts";
 import {
   bodyOf,
   chooseIn,
@@ -59,7 +60,10 @@ const conversionsRead = (fetch: Awaited<ReturnType<typeof open>>) =>
   fetch.mock.calls.filter(([url]) => url.endsWith("/api/effort-conversions"))
     .length;
 // Leaves the window and comes back, when what the page shows is read again.
+// Returns to the window once what was read is no longer fresh.
 const returnToWindow = () => {
+  const now = Date.now() + freshFor;
+  vi.spyOn(Date, "now").mockImplementation(() => now);
   act(() => {
     focusManager.setFocused(false);
     focusManager.setFocused(true);
@@ -69,6 +73,7 @@ const returnToWindow = () => {
 afterEach(() => {
   focusManager.setFocused(undefined);
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
 });
 
 describe("an Effort column", () => {

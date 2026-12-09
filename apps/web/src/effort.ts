@@ -13,7 +13,7 @@ import {
 } from "@fathom/shared";
 import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ApiError, forbidden, getJson } from "./api.ts";
+import { ApiError, forbidden, freshFor, getJson } from "./api.ts";
 import { decimal } from "./numbers.ts";
 import { type ColumnUnit, unitAmountWords } from "./table-view.ts";
 
@@ -65,6 +65,7 @@ export function useEffortConversions(
   const query = useQuery({
     ...effortConversionsQuery,
     enabled: read && needed,
+    staleTime: freshFor,
   });
   // The query is shared, so another reader's load or failure counts here only where needed.
   const missing = needed && query.data === undefined;

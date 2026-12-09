@@ -2,6 +2,7 @@
 
 // One person's or planned hire's details in a side panel, beside People or the org chart.
 
+import { freshFor } from "./api.ts";
 import { leftBy, type Person, type Show } from "@fathom/shared";
 import { Alert, Button, Group, Loader, Text } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
@@ -165,8 +166,12 @@ export function PersonPanel({
   // While a record being added saves, what the page last read is shown, and nothing is read again
   // until the server answers, so the add goes first.
   const read = adding === undefined || !isPendingId(adding);
-  const query = useQuery({ ...peopleQueryOn(shownOn), enabled: read });
-  const lists = useQuery({ ...listsQuery, enabled: read });
+  const query = useQuery({
+    ...peopleQueryOn(shownOn),
+    enabled: read,
+    staleTime: freshFor,
+  });
+  const lists = useQuery({ ...listsQuery, enabled: read, staleTime: freshFor });
   const linked = useLinkable(query.data?.fields, {
     people: query.data?.people,
     hiresFilled: query.data?.hiresFilled,
