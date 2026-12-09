@@ -363,6 +363,7 @@ export {
   sameRecordKey,
   shownRecordKey,
   type KeyKind,
+  keyKindName,
   keyKindSchema,
   unseenKeyKinds,
 } from "./record-keys.ts";

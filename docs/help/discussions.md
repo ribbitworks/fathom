@@ -52,3 +52,10 @@ Fathom refuses a message, keeping your words, and says why under the editor:
 - "Use at most 20 mentions in a message": the message mentions too many people.
 
 You're done when the posted message shows the name after **@**.
+
+## Naming a Record
+
+1. While writing a message, type **#** and the start of any word in the record's name, or the start of its key.
+2. Select the record from the list. Its key goes in, such as **#FEATURE-123**.
+
+You're done when the posted message shows the key and the record's name, linked to it. See [Keys and links](keys-and-links.md#name-a-record-in-a-note).

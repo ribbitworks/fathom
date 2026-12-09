@@ -5,6 +5,7 @@
 
 import { z } from "zod";
 import type { DraftKind } from "./drafts.ts";
+import { capitalized } from "./text.ts";
 
 // Each kind is its word in lower case, as a link names it. The migration that numbers records names
 // the same kinds.
@@ -62,6 +63,12 @@ export const unseenKeyKinds: Record<KeyKind, string> = {
   page: "a private page",
   row: "a private row",
 };
+
+// A kind as a list of records names it, such as Planned hire.
+export const keyKindName = (kind: KeyKind): string =>
+  // The kind is always one of the fixed kinds.
+  // eslint-disable-next-line security/detect-object-injection
+  capitalized(unseenKeyKinds[kind].replace(/^an? /u, ""));
 
 // Four or five of the thirty characters that can't be taken for one another, as the database makes
 // them.

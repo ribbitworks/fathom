@@ -7,6 +7,7 @@ import {
   parseRecordKey,
   parseRecordLink,
   type RecordKeyOf,
+  shownRecordKey,
 } from "./record-keys.ts";
 
 export interface KeyInText {
@@ -80,4 +81,31 @@ export function keysInText(text: string, origin: string): KeyInText[] {
     keys.push({ key, start: match.index, end: match.index + match[0].length });
   }
   return [...links, ...keys].sort((one, other) => one.start - other.start);
+}
+
+// Whether a # typed after these words would be joined to them, as in C# or an address, and start
+// no key, by the same rule that finds keys in words.
+export const joinsKeyMark = (before: string): boolean => {
+  const probe = `${before}#feature-1`;
+  return !keysInText(probe, "").some(({ start }) => start === before.length);
+};
+
+// The words with each key and Fathom link written as the key, such as #FEATURE-9, as a note keeps
+// it.
+export function withKeysWritten(text: string, origin: string): string {
+  let written = "";
+  let after = 0;
+  for (const { key, start, end } of keysInText(text, origin)) {
+    written += text.slice(after, start) + shownRecordKey(key);
+    after = end;
+  }
+  return written + text.slice(after);
+}
+
+// The key a word is, written as a note keeps it, when the word is a whole key or Fathom link.
+export function keyOfWord(word: string, origin: string): string | undefined {
+  const [found] = keysInText(word, origin);
+  return found?.start === 0 && found.end === word.length
+    ? shownRecordKey(found.key)
+    : undefined;
 }

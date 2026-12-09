@@ -17,7 +17,7 @@ import {
   useNoteWriter,
   type WritingSetup,
 } from "./note-writer.tsx";
-import pickerClasses from "./mention-picker.module.css";
+import pickerClasses from "./suggestion-list.module.css";
 import { testTheme } from "./test-support.tsx";
 
 beforeAll(() => {
@@ -317,6 +317,16 @@ describe("mentioning in a message", () => {
       expect(screen.queryByText("No matches")).toBeNull();
     });
     expect(await written()).toBe("@zz");
+  });
+
+  it("says No matches for an @ alone where no one else reads the discussion", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.resolve(Response.json({ accounts: [] }))),
+    );
+    writing();
+    await userEvent.keyboard("@");
+    expect(await screen.findByText("No matches")).toBeDefined();
   });
 
   it("says when the readers can't be listed", async () => {

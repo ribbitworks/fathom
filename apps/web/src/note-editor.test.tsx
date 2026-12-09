@@ -5,6 +5,7 @@
 
 import { colourTag } from "@fathom/shared";
 import { MantineProvider } from "@mantine/core";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { beforeAll, describe, expect, it, vi } from "vitest";
@@ -23,16 +24,18 @@ function sheet(note: string, canEdit = true) {
   const onSave = vi.fn();
   const onClose = vi.fn();
   render(
-    <MantineProvider theme={testTheme}>
-      <NotePanel
-        id="note"
-        title="Fictional Note"
-        note={note}
-        canEdit={canEdit}
-        onSave={onSave}
-        onClose={onClose}
-      />
-    </MantineProvider>,
+    <QueryClientProvider client={new QueryClient()}>
+      <MantineProvider theme={testTheme}>
+        <NotePanel
+          id="note"
+          title="Fictional Note"
+          note={note}
+          canEdit={canEdit}
+          onSave={onSave}
+          onClose={onClose}
+        />
+      </MantineProvider>
+    </QueryClientProvider>,
   );
   return { onSave, onClose };
 }

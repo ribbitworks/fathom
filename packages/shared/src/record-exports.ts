@@ -359,7 +359,20 @@ export {
   scheduleColumnNames,
   shownColumnNames,
 } from "./column-headings.ts";
-export { fathomLinkKey, type KeyInText, keysInText } from "./keys-in-text.ts";
+export {
+  fathomLinkKey,
+  joinsKeyMark,
+  type KeyInText,
+  keyOfWord,
+  keysInText,
+  withKeysWritten,
+} from "./keys-in-text.ts";
+export {
+  type RecordToLink,
+  recordsToLinkSchema,
+  mostFoundRecords,
+  recordsFound,
+} from "./record-find.ts";
 export {
   mostNamedKeys,
   type NamedKey,

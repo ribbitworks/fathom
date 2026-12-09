@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from "vitest";
 import {
+  keyKindName,
   parseRecordKey,
   parseRecordLink,
   recordKey,
@@ -122,5 +123,16 @@ describe("comparing keys", () => {
         { kind: "page", code: "4X9T" },
       ),
     ).toBe(false);
+  });
+});
+
+describe("naming a kind", () => {
+  it.each([
+    ["feature", "Feature"],
+    ["hire", "Planned hire"],
+    ["activity", "Activity"],
+    ["page", "Private page"],
+  ] as const)("names %j as %j", (kind, name) => {
+    expect(keyKindName(kind)).toBe(name);
   });
 });
