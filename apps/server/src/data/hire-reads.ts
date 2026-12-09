@@ -153,11 +153,19 @@ export async function readHires(
 ): Promise<Hires & { includedPersonal: boolean }> {
   requirePermission(actor, "people:view");
   const today = asOf ?? (await readToday(database));
-  return database.transaction(
+  const { hires, wholePlan, includedPersonal } = await database.transaction(
     (transaction) => readHiresIn(transaction, actor, today),
     { isolationLevel: "repeatable read", accessMode: "read only" },
   );
+  return { hires, wholePlan, includedPersonal };
 }
+
+// The hires read, and, for those who see the whole plan, who filled each hire left out because its
+// person is shown instead: the person's identifier, by hire.
+export type HiresRead = Hires & {
+  includedPersonal: boolean;
+  filled: ReadonlyMap<string, string>;
+};
 
 // The hires the actor may see, as readHires sets out, read within a transaction of the caller's.
 export async function readHiresIn(
@@ -172,7 +180,7 @@ export async function readHiresIn(
     // People's columns with those the actor drafted to be added, where the caller read them already.
     columns?: TableColumns;
   } = {},
-): Promise<Hires & { includedPersonal: boolean }> {
+): Promise<HiresRead> {
   const wholePlan = seesSensitivity(actor, "hiring-plan");
   const withDrafts = wholePlan && !approvedOnly;
   // Columns drafted to be added are seen only by those who see the whole plan's drafts.
@@ -268,6 +276,7 @@ export async function readHiresIn(
     }),
   );
   const keys = await readKeyNumbers(transaction, "hire");
+  const filled = new Map<string, string>();
   const hires = versions.flatMap(({ id, before, draft, hire }): Hire[] => {
     const filledBy = text(before?.filledBy);
     const filler = filledBy === null ? undefined : named.get(filledBy);
@@ -280,6 +289,7 @@ export async function readHiresIn(
         filler.startDate === null ||
         filler.startDate <= today)
     ) {
+      if (wholePlan) filled.set(id, filledBy);
       return [];
     }
     const managerId = text(hire.managerId);
@@ -414,7 +424,7 @@ export async function readHiresIn(
     ((seesPositions && recordsReads(tierOf("positionId"))) ||
       (seesStates && recordsReads(tierOf("stateId"))) ||
       shownColumns.some(({ tier }) => recordsReads(tier)));
-  return { hires, wholePlan, includedPersonal };
+  return { hires, wholePlan, includedPersonal, filled };
 }
 
 // A hire as a row of the People table: its name, if any, as its preferred name, its requisition or

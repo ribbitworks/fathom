@@ -293,6 +293,9 @@ export const peopleSchema = peopleColumnsSchema.extend({
   people: z.array(personSchema),
   // Set for users who cannot see the Positions list's tier, who see no Position column.
   positionHidden: z.literal(true).optional(),
+  // Today, for users who see the hiring plan, the person each filled planned hire gave way to, by
+  // hire, among the people sent, so a link to the hire names and opens them.
+  hiresFilled: z.record(z.string(), z.string()).optional(),
 });
 
 // Whether someone has left by a day: their end date has passed.

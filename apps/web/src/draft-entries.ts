@@ -39,7 +39,7 @@ import type { DraftPlace } from "./draft-places.ts";
 import { type DraftTarget, targetSelection } from "./draft-targets.ts";
 import type { Columns, DraftSelection } from "./drafts.ts";
 import { teamPersonNamer } from "./feature-teams.ts";
-import { linkableRecords } from "./linkable-records.ts";
+import { linkableFrom, tablesLinked } from "./linkable-records.ts";
 import { liveLists } from "./lists.ts";
 import { makerNames } from "./names.ts";
 import type { PeopleData } from "./people.ts";
@@ -52,6 +52,7 @@ import {
 } from "./planning-settings.ts";
 import { planDraftFields } from "./project-grids.tsx";
 import {
+  allPlanColumns,
   listedPlanRecords,
   planColumnsByTable,
   planNodes,
@@ -64,7 +65,8 @@ import {
 } from "./allocation-draft-words.ts";
 import { columnsWithReleases, recordNodes, shownColour } from "./releases.ts";
 import { formatDay } from "./day-formats.ts";
-import { addedColumnsOf } from "./added-columns.ts";
+import { addedColumnsOf, type LinkableRecords } from "./added-columns.ts";
+import { today } from "./today.ts";
 import { draftFieldsOf } from "./plan-table.tsx";
 import type { Column } from "./record-table.ts";
 
@@ -367,7 +369,7 @@ function columnEntries(
 function personEntries(
   data: PeopleData,
   lists: readonly List[],
-  features: readonly Choice[],
+  linked: LinkableRecords,
 ): Entry[] {
   return draftedPeople(data).map((drafted) =>
     entry(
@@ -385,7 +387,7 @@ function personEntries(
             data.fields,
             lists,
             data.people,
-            features,
+            linked,
           ).map((field) =>
             credited(fieldPhrase(field), field.key, drafted.draft),
           ),
@@ -627,8 +629,9 @@ function planEntries(
   plan: ProjectPlan,
   picks: PlanChoices,
   streams: readonly ReleaseStream[],
+  linked: LinkableRecords,
 ): Entry[] {
-  const offered = tableChoices(plan, picks, streams);
+  const offered = { ...tableChoices(plan, picks, streams), linked };
   return listedPlanRecords(plan, streams).flatMap(({ kind, record, name }) => {
     const { draft } = record;
     if (draft === undefined) return [];
@@ -685,12 +688,24 @@ export function entriesOf(read: DraftReads): Entry[] {
   const listsData = read.lists ?? [];
   const { plan: planData, settings: settingsData, releases } = read;
   const streams = releases?.streams ?? [];
+  // Every table's records a Record column of People or the plan may link to, from what was read.
+  const linked = linkableFrom(
+    tablesLinked([
+      ...peopleData.fields,
+      ...(planData === undefined ? [] : allPlanColumns(planData).fields),
+    ]),
+    {
+      people: peopleData.people,
+      hiresFilled: peopleData.hiresFilled,
+      lists: listsData,
+      plan: planData,
+      streams,
+      teams: read.teams,
+    },
+    today(),
+  );
   return [
-    ...personEntries(
-      peopleData,
-      listsData,
-      planData === undefined ? [] : linkableRecords(planData.features),
-    ),
+    ...personEntries(peopleData, listsData, linked),
     ...columnEntries(peopleData, listsData),
     ...listEntries(listsData),
     ...(releases === undefined ? [] : recordEntries(releases)),
@@ -709,7 +724,7 @@ export function entriesOf(read: DraftReads): Entry[] {
     ),
     ...(planData === undefined || read.choices === undefined
       ? []
-      : planEntries(planData, read.choices, streams)),
+      : planEntries(planData, read.choices, streams, linked)),
     ...(settingsData === undefined ? [] : settingsEntries(settingsData)),
     ...(read.allocations === undefined
       ? []

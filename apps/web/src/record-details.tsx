@@ -7,7 +7,7 @@ import type { RecordKeyOf } from "@fathom/shared";
 import { ActionIcon, Anchor, Group, Stack, Text } from "@mantine/core";
 import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { ColouredName } from "./colour-swatch.tsx";
-import type { Identified } from "./identified.ts";
+import { type Identified, isIdentifiedChoice } from "./identified.ts";
 import { useDetailsFocus } from "./details-focus.ts";
 import { usePanelMenu } from "./panel-menu.tsx";
 import { RecordKey } from "./record-key.tsx";
@@ -328,20 +328,20 @@ export function RecordLinks({
   const named = column.choices.filter(({ id }) => ids.includes(id));
   return (
     <RecordLinkList
-      links={named.map(({ id, label }) => ({
-        id,
+      links={named.map((choice) => ({
+        id: choice.id,
         name: (
           <RecordName
             record={
-              column.named?.find((record) => record.id === id) ?? {
-                id,
-                name: label,
-              }
+              column.named?.find((record) => record.id === choice.id) ??
+              (isIdentifiedChoice(choice)
+                ? choice.record
+                : { id: choice.id, name: choice.label })
             }
           />
         ),
         onShow: () => {
-          onShow(id);
+          onShow(choice.id);
         },
       }))}
     />

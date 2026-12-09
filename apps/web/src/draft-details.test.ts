@@ -11,6 +11,7 @@ import {
   personDraftFields,
 } from "./draft-details.tsx";
 import { formatDay } from "./day-formats.ts";
+import type { LinkableRecords } from "./added-columns.ts";
 import { choice } from "./lists.ts";
 import { phraseText } from "./phrase.tsx";
 import { fictionalFile, filesField } from "./test-support.tsx";
@@ -239,10 +240,12 @@ describe("a draft's details", () => {
       [mainFeature],
       [],
       [],
-      [
-        choice("r1", "Fictional Offline Sync", false),
-        choice("r2", "Fictional Voice Notes", false),
-      ],
+      {
+        features: [
+          choice("r1", "Fictional Offline Sync", false),
+          choice("r2", "Fictional Voice Notes", false),
+        ],
+      },
     );
     expect(field?.field).toEqual({
       field: "value",
@@ -252,7 +255,7 @@ describe("a draft's details", () => {
     });
   });
 
-  it("leaves out a change to a column linking to a table whose records it can't name", () => {
+  describe("a column linking to Projects", () => {
     const project: Field = {
       id: "f3",
       keyNumber: 3,
@@ -264,31 +267,52 @@ describe("a draft's details", () => {
       multiple: false,
       required: false,
     };
-    const fields = personDraftFields(
-      {
-        id: "p1",
-        keyNumber: 1,
-        preferredName: "Fictional Lead",
-        employeeId: "p1",
-        positionId: "position-1",
-        values: {},
-        links: {},
-        linked: { f3: ["r2"] },
-      },
-      {
-        action: "changed",
-        changed: ["f3"],
-        live: { values: {}, links: {}, linked: {} },
-        state: "waiting",
-        madeBy: null,
-        madeAt: null,
-      },
-      [project],
-      [],
-      [],
-      [choice("r2", "Fictional Voice Notes", false)],
-    );
-    expect(fields).toEqual([]);
+    // A draft linking a person to a project, with the records of the tables read given.
+    const linkingDraft = (linked: LinkableRecords) =>
+      personDraftFields(
+        {
+          id: "p1",
+          keyNumber: 1,
+          preferredName: "Fictional Lead",
+          employeeId: "p1",
+          positionId: "position-1",
+          values: {},
+          links: {},
+          linked: { f3: ["r2"] },
+        },
+        {
+          action: "changed",
+          changed: ["f3"],
+          live: { values: {}, links: {}, linked: {} },
+          state: "waiting",
+          madeBy: null,
+          madeAt: null,
+        },
+        [project],
+        [],
+        [],
+        linked,
+      );
+
+    it("names the records a draft links a person to", () => {
+      const [field] = linkingDraft({
+        projects: [choice("r2", "P-1 Fictional Harbour", false)],
+      });
+      expect(field?.field).toEqual({
+        field: "value",
+        column: "Main Project",
+        oldValue: [],
+        newValue: ["P-1 Fictional Harbour"],
+      });
+    });
+
+    it("leaves out the change while the table's records weren't read", () => {
+      expect(
+        linkingDraft({
+          features: [choice("r2", "Fictional Voice Notes", false)],
+        }),
+      ).toEqual([]);
+    });
   });
 
   it("names the files a draft adds to a Files column and removes from it, as the change history does", () => {

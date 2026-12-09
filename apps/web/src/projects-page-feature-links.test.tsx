@@ -22,6 +22,7 @@ import {
   later,
   openPage,
   ownerId,
+  projectStreamId,
   rowMenu,
   saved,
   second,
@@ -96,6 +97,44 @@ describe("a link column on Features", () => {
     );
     expect(
       await screen.findByRole("region", { name: first.name }),
+    ).toBeDefined();
+  });
+});
+
+describe("a link column on Features linking to Schedules", () => {
+  it("names the linked schedule in a feature's details, opening it on Releases", async () => {
+    // Given a feature linking to the plan's schedule
+    const schedule = {
+      ...dependsOn,
+      name: "Fictional Schedule",
+      linkedTable: "schedules" as const,
+    };
+    const linking = { ...later, linked: { [schedule.id]: [projectStreamId] } };
+    await openPage(
+      `/features?open=${later.id}`,
+      featurePlan({
+        features: [linking, second, first],
+        featureColumns: {
+          fields: [schedule],
+          order: ["name", schedule.id],
+          lists: [],
+        },
+      }),
+      answers,
+      featureEditor,
+    );
+    const details = await screen.findByRole("region", { name: later.name });
+
+    // When the schedule's name is followed
+    await userEvent.click(
+      await within(detailRow(schedule.name, details)).findByRole("button", {
+        name: "Fictional Stream",
+      }),
+    );
+
+    // Then Releases opens
+    expect(
+      await screen.findByRole("heading", { name: "Releases" }),
     ).toBeDefined();
   });
 });

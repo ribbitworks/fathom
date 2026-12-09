@@ -68,6 +68,7 @@ export interface PeopleAccess {
     fields: Field[];
     order: string[];
     positionHidden?: true;
+    hiresFilled?: Record<string, string>;
   }>;
   // Today's reporting lines as approved, with General details only, each person's draft of their
   // manager and team name beside, and the chart as drafts make it, as the reader may see them.
@@ -369,6 +370,9 @@ export function createPeopleAccess(database: Database): PeopleAccess {
         people: read.people,
         ...columns,
         ...(read.positionHidden ? { positionHidden: true as const } : {}),
+        ...(read.hiresFilled === undefined
+          ? {}
+          : { hiresFilled: read.hiresFilled }),
       };
     },
     readTimeline: async (actor, personId) => {

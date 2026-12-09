@@ -17,6 +17,7 @@ import {
   seesNextChange,
   unseenMark,
 } from "@fathom/shared";
+import { hiresFilledShown, hiringPlanShown } from "./hires-filled.ts";
 import { firstOffered, listChoices } from "./built-in-lists.ts";
 import {
   type Actor,
@@ -103,6 +104,9 @@ export interface PeopleRead {
   reorganizationsViewed: boolean;
   // Whether it included planned values, such as a coming Position, which it records apart too.
   plannedValuesViewed: boolean;
+  // Today, for those who see the hiring plan: who filled each hire left out because its person is
+  // read instead, by hire.
+  hiresFilled?: Record<string, string>;
 }
 
 const byName = new Intl.Collator("en", { sensitivity: "base" });
@@ -625,7 +629,17 @@ async function readPeopleIn(
           approvedOnly: on !== undefined,
           columns: allColumns,
         })
-      : { hires: [], includedPersonal: false, wholePlan: false };
+      : {
+          hires: [],
+          includedPersonal: false,
+          wholePlan: false,
+          filled: new Map<string, string>(),
+        };
+  const hiresFilled =
+    on === undefined
+      ? hiresFilledShown(hiring.filled, new Set(shown.map(({ id }) => id)))
+      : {};
+  const fillsShown = Object.keys(hiresFilled).length > 0;
   const teamOf = new Map(
     shown.map(({ id, teamName }) => [id, teamName ?? null]),
   );
@@ -702,9 +716,13 @@ async function readPeopleIn(
             recordsReads(allColumns.positionTier)) ||
           (seesStates && recordsReads(statesTier)))) ||
       hiring.includedPersonal,
+    ...(fillsShown ? { hiresFilled } : {}),
     hiringPlanViewed:
-      (hiring.wholePlan && hiring.hires.length > 0) ||
-      nextReveals("hiringPlan"),
+      hiringPlanShown({
+        wholePlan: hiring.wholePlan,
+        hires: hiring.hires.length,
+        filled: hiresFilled,
+      }) || nextReveals("hiringPlan"),
     reorganizationsViewed:
       nextReveals("reorganizations") ||
       (on === undefined

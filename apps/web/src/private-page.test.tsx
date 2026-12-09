@@ -8,6 +8,7 @@ import { act, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { peopleAnswer } from "./test-people-page.tsx";
+import { fictionalStream, streamId, streamsAnswer } from "./test-releases.ts";
 import {
   dueField,
   followUps,
@@ -20,6 +21,7 @@ import {
 } from "./test-private-pages.ts";
 import {
   changesSent,
+  detailRow,
   findSidebar,
   fictionalUser,
   recordCell,
@@ -108,6 +110,54 @@ describe("a Record column on a page", () => {
     await waitFor(() => {
       expect(recordCell("r1", "mentor")?.textContent).toBe("Avery Fictional");
     });
+  });
+});
+
+describe("a Record column on a page linking to Schedules", () => {
+  const linkingRow = "50000000-0000-4000-8000-000000000001";
+
+  it("opens a linked schedule from a row's details on Releases", async () => {
+    // Given a row linking to a schedule
+    const page = followUps([
+      {
+        ...row(linkingRow, "Check offline conflicts"),
+        linked: { plan: [streamId] },
+      },
+    ]);
+    serverAnswers({
+      ...pageAnswers({
+        ...page,
+        columns: [
+          ...page.columns,
+          {
+            id: "plan",
+            name: "Fictional Plan",
+            type: "record",
+            listId: null,
+            visibility: "general",
+            linkedTable: "schedules",
+            multiple: false,
+          },
+        ],
+      }),
+      "GET /api/release-streams": streamsAnswer([fictionalStream()]),
+    });
+    renderApp(`/mine/${pageId}?open=${linkingRow}`);
+    const details = await screen.findByRole("region", {
+      name: "Check offline conflicts",
+    });
+
+    // When the schedule's name is followed
+    await userEvent.click(
+      await within(detailRow("Fictional Plan", details)).findByRole("button", {
+        name: "Fictional Majors",
+      }),
+    );
+
+    // Then Releases opens
+    expect(
+      await screen.findByRole("heading", { name: "Releases" }),
+    ).toBeDefined();
   });
 });
 

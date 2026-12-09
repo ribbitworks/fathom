@@ -144,6 +144,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
 - **Expected:** A month, never a day, so the placeholder doesn't leak the exact date. People's Start shows it, with an Expected mark, to a role sent people's start dates but not the target date. A role sent neither has no Start column; a hire's details name its month under its name. How it is worked out is in the [Domain Model](../design/domain-model.md#planned-hires).
 - **Counts:** Counts, such as reports per manager, follow what each reader sees, so each hire or new employee counts once.
 - **The hiring plan:** View Hiring plan shows every planned hire with its target date, drafts and history, and needs View People. Edit Hiring plan adds, changes and removes planned hires, and needs Edit People. Both also need the hiring plan's class, Confidential unless moved; View Confidential data alone doesn't show it.
+- **Who filled a hire:** A Record column linking to a filled hire names, and opens, the person who filled it, to roles that see the hiring plan, its class included, and that person, since those roles see both already. People tells roles that see the hiring plan's class who filled each hire only on today's read, and the access history records it as a view of the hiring plan.
 - **Target dates:** A hire's target date shows in the Start column to everyone who sees the hiring plan, since it is part of the plan, while people's start dates stay Personal.
 - **States:** Whoever may change planned hires makes every move between hiring states.
 

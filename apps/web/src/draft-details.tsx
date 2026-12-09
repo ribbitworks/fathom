@@ -8,16 +8,18 @@ import {
   builtInFieldNames,
   type ChangedField,
   type ChangeValue,
-  type Choice,
   type Field,
-  type LinkedTable,
   type List,
   type Person,
   type PersonDraft,
 } from "@fathom/shared";
 import { Menu, type MenuItemProps, Text } from "@mantine/core";
 import type { ReactNode } from "react";
-import { effortInDetail, kindOf } from "./added-columns.ts";
+import {
+  effortInDetail,
+  kindOf,
+  type LinkableRecords,
+} from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { describeField } from "./changes.ts";
 import { makerUnknown, nameAs } from "./names.ts";
@@ -223,14 +225,14 @@ export function personDraftFields(
   lists: readonly List[],
   // Absent where the people are not to hand, when an old manager goes unnamed.
   people?: readonly Person[],
-  // The features a Record column may link to, for a role that sees them.
-  features: readonly Choice[] = [],
+  // The records of the other tables a Record column may link to, for a role that sees them.
+  linked: LinkableRecords = {},
 ): DraftField[] {
   // The records a Record column offers, by the table it links to. A change to a column linking to
-  // another table is left out, since its records can't be named here.
-  const linkedChoices: Partial<Record<LinkedTable, () => readonly Choice[]>> = {
-    people: () => linkablePeople(people ?? [], lists, today()),
-    features: () => features,
+  // a table whose records weren't read is left out, since they can't be named here.
+  const linkedChoices: LinkableRecords = {
+    ...linked,
+    people: linkablePeople(people ?? [], lists, today()),
   };
   return draft.changed.flatMap((key): DraftField[] => {
     // Only a planned hire's draft fills it, naming the person only to those who see them, then the
@@ -321,12 +323,12 @@ export function personDraftFields(
     }
     const field = fields.find(({ id }) => id === key);
     // A choice may come from any list, as the column's may have changed.
-    const choicesOf =
+    const choices =
       field?.linkedTable == null
-        ? () => lists.flatMap(({ choices }) => choices)
+        ? lists.flatMap((list) => list.choices)
         : linkedChoices[field.linkedTable];
-    if (choicesOf === undefined) return [];
-    const column = { choices: choicesOf() };
+    if (choices === undefined) return [];
+    const column = { choices };
     const kind = cellKinds[kindOf(field?.type ?? "choice")];
     // An effort is held in hours, in its own map, and shown in them.
     const words = (from: PersonDraft["live"]) =>

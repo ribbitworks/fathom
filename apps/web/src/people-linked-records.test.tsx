@@ -19,7 +19,13 @@ import {
   answers as planAnswers,
   featurePlan,
   first,
+  project,
 } from "./test-projects-page.tsx";
+import {
+  fictionalRelease,
+  fictionalStream,
+  streamsAnswer,
+} from "./test-releases.ts";
 
 const mentor = {
   id: "f1",
@@ -166,30 +172,123 @@ describe("a link column on People linking to Features", () => {
   });
 });
 
-describe("a link column on People linking to Releases", () => {
-  it("offers no record to open in a person's details, only the change", async () => {
-    const release = {
-      ...mentor,
-      id: "f5",
-      name: "Release",
-      linkedTable: "releases",
-    };
+describe("a link column on People linking to other tables", () => {
+  const linking = (id: string, name: string, linkedTable: string) => ({
+    ...mentor,
+    id,
+    name,
+    linkedTable,
+  });
+
+  it("names a linked project in its cell, its Project ID first", async () => {
+    // Given a column linking to Projects, and a person linking to one
+    await openPeopleWith(
+      peopleHolding(
+        [personWith("p1", "Avery Fictional", "linked", { f6: [project().id] })],
+        [linking("f6", "Main Project", "projects")],
+      ),
+      {
+        ...planAnswers,
+        "GET /api/projects": () =>
+          Response.json(featurePlan({ projects: [project()] })),
+      },
+    );
+    // Then the cell names the project
+    await waitFor(() => {
+      expect(cell("p1", "f6").textContent).toBe("FP-1 Fictional Project");
+    });
+  });
+
+  it("names a linked release with its schedule in a person's details, opening it on Releases", async () => {
+    // Given a column linking to Releases, and a person linking to one
     await openPeopleWith(
       peopleHolding(
         [personWith("p1", "Avery Fictional", "linked", { f5: ["r1"] })],
-        [release],
+        [linking("f5", "Release", "releases")],
       ),
+      {
+        "GET /api/release-streams": streamsAnswer([
+          fictionalStream({
+            releases: [fictionalRelease({ id: "r1", name: "Harbour" })],
+          }),
+        ]),
+      },
+      "/people?open=p1",
+    );
+    // When the person's details open
+    const details = await screen.findByRole("region", {
+      name: "Avery Fictional",
+    });
+    // Then the release is a link naming its schedule, which opens Releases
+    await userEvent.click(
+      await within(detailRow("Release", details)).findByRole("button", {
+        name: "Fictional Majors: Harbour",
+      }),
+    );
+    expect(
+      await screen.findByRole("heading", { name: "Releases" }),
+    ).toBeDefined();
+  });
+
+  it("names a linked feature team in its cell", async () => {
+    await openPeopleWith(
+      peopleHolding(
+        [personWith("p1", "Avery Fictional", "linked", { f7: ["t1"] })],
+        [linking("f7", "Helps", "feature_teams")],
+      ),
+      {
+        "GET /api/feature-teams": () =>
+          Response.json({
+            teams: [
+              {
+                id: "t1",
+                keyNumber: 1,
+                name: "Fictional Search",
+                leadId: null,
+                colour: null,
+                members: [],
+                names: {},
+              },
+            ],
+          }),
+      },
+    );
+    await waitFor(() => {
+      expect(cell("p1", "f7").textContent).toBe("Fictional Search");
+    });
+  });
+
+  it("names a filled planned hire as the person who filled it, opening their details", async () => {
+    // Given a column linking to Planned hires, and a person linking to a hire Casey filled
+    const buddyFor = linking("f8", "Buddy for", "planned_hires");
+    await openPeopleWith(
+      () =>
+        Response.json({
+          people: [
+            personWith("p1", "Avery Fictional", "linked", { f8: ["h9"] }),
+            blake,
+            casey,
+          ],
+          fields: [buddyFor],
+          order: ["preferredName", "employeeId", "f8"],
+          hiresFilled: { h9: "p3" },
+        }),
       {},
       "/people?open=p1",
     );
     const details = await screen.findByRole("region", {
       name: "Avery Fictional",
     });
+    // When the linked name is followed
+    await userEvent.click(
+      await within(detailRow("Buddy for", details)).findByRole("button", {
+        name: "Casey Fictional",
+      }),
+    );
+    // Then Casey's details open
     expect(
-      within(detailRow("Release", details))
-        .getAllByRole("button")
-        .map((button) => button.getAttribute("aria-label")),
-    ).toEqual(["Change Release"]);
+      await screen.findByRole("region", { name: "Casey Fictional" }),
+    ).toBeDefined();
   });
 });
 

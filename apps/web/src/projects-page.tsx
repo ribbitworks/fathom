@@ -79,7 +79,7 @@ import {
   recordPanel,
 } from "./plan-record-panel.tsx";
 import { MilestoneDialog } from "./milestone-dialog.tsx";
-import { useShowPerson } from "./record-links.ts";
+import { useNavigateAway, useShowPerson } from "./record-links.ts";
 import { newButtonId, PlanPageHeading, tabsId } from "./plan-page-heading.tsx";
 import { planRecordActions } from "./plan-record-actions.ts";
 import { focusWhereOpened } from "./details-focus.ts";
@@ -298,6 +298,7 @@ export function ProjectsPage({
       go,
     );
   };
+  const navigateAway = useNavigateAway(leave);
   const showPersonHere = (personId: string) => {
     leave(() => {
       showPerson(personId);
@@ -418,6 +419,7 @@ export function ProjectsPage({
         },
         showPerson: showPersonHere,
         showHire: showPersonHere,
+        showAt: navigateAway,
       },
       onChange: (type, record, change, saving) => {
         actionsFor<PlanRecord, unknown>(type).update(record, change, saving);

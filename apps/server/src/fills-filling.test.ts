@@ -2,9 +2,15 @@
 
 // Integration tests for filling planned hires, against a migrated PostgreSQL server: with a new
 // person or someone already in Fathom, and which hires can be filled. Who may fill a hire is checked
-// with every other route in permissions.test.ts.
+// with every other route in permissions.test.ts, and who is told who filled a hire.
 
-import { type Field, type Hire } from "@fathom/shared";
+import {
+  type DataClasses,
+  type Field,
+  type Hire,
+  seesHiringPlan,
+  startingRoles,
+} from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   errorOf,
@@ -102,6 +108,56 @@ describe("filling a planned hire with a new person", () => {
     expect(added?.startDate).toBe("2099-04-01");
     expect((await liveHire(id))?.filledBy).toBe(added?.id);
     expect(await rowOf(id)).toBeUndefined();
+  });
+
+  const readingPeople = Object.entries(startingRoles).filter(
+    ([, { permissions }]) => permissions.includes("people:view"),
+  );
+
+  it.each(readingPeople)(
+    "names who filled a hire to the %s role only while it sees the hiring plan",
+    async (role, { permissions }) => {
+      // Given a hire filled with a new person, and approved
+      const id = await hire({ managerId: await person() });
+      const body = newPerson();
+      await filled(id, body);
+      await approved({ plannedHires: [id] });
+      const added = (await livePerson(body.preferredName))?.id;
+      const reader = await test.signedIn(permissions);
+      const { settings } = await ok<{
+        settings: { dataClasses: DataClasses };
+      }>(await send(reader, "GET", "/api/session"));
+
+      // When the role reads People
+      const read = await ok<{ hiresFilled?: Record<string, string> }>(
+        await send(reader, "GET", "/api/people"),
+      );
+
+      // Then it is told who filled the hire only while it sees the hiring plan's class
+      expect(
+        new Map(Object.entries(read.hiresFilled ?? {})).get(id),
+        role,
+      ).toBe(
+        seesHiringPlan({ permissions, dataClasses: settings.dataClasses })
+          ? added
+          : undefined,
+      );
+    },
+  );
+
+  it("names who filled a hire on today's read alone", async () => {
+    // Given a hire filled with a new person, and approved
+    const id = await hire({ managerId: await person() });
+    await filled(id, newPerson());
+    await approved({ plannedHires: [id] });
+
+    // When People is read on another day
+    const later = await ok<{ hiresFilled?: Record<string, string> }>(
+      await send(editor, "GET", "/api/people?on=2100-01-01"),
+    );
+
+    // Then nobody is named
+    expect(later.hiresFilled).toBeUndefined();
   });
 
   it("flags the person as a manager and moves a planned manager's hires to them", async () => {
