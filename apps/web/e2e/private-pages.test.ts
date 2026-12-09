@@ -128,7 +128,8 @@ test("cuts a long page name short in the top bar before the account's, keeping i
 }) => {
   // Given a page with a long name, at 680 pixels, where the name doesn't fit
   await page.setViewportSize({ width: 680, height: 800 });
-  const name = `Fictional follow-ups for the spring round ${Date.now().toString(36)}`;
+  // Overflows its room whatever letters the stamp has, within the 60-character page name limit.
+  const name = `Fictional follow-ups for the spring planning round ${Date.now().toString(36)}`;
   await openNewPage(page, made, name, [{ name: "Name", type: "text" }]);
   await page.evaluate("document.fonts.ready");
   const bar = page.getByRole("banner");
