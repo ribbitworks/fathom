@@ -4,7 +4,7 @@
 // rail too, and on History's heading while the section is folded, with the server's responses
 // simulated.
 
-import type { SidebarSection } from "@fathom/shared";
+import { defaultAccountSettings, type SidebarSection } from "@fathom/shared";
 import { waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -27,7 +27,7 @@ function answers(fresh: number, foldedSections: SidebarSection[] = []) {
     "GET /api/session": signedIn,
     "GET /api/mentions/count": () => Response.json({ new: count }),
     "GET /api/account-settings": () =>
-      Response.json({ foldedSections, lastPages: {} }),
+      Response.json({ ...defaultAccountSettings, foldedSections }),
   });
   return (next: number) => {
     count = next;

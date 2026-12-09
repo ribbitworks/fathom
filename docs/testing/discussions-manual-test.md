@@ -15,7 +15,8 @@ Verifies what only a person can judge of a record's discussion:
 
 - How the Discussion row and the discussion's panel look, stacked under a record's details and on a narrow screen. The [Dark Mode](dark-mode-manual-test.md) manual test checks them in dark mode.
 - Writing and posting a message with formatting, and how it reads.
-- How an edited and a deleted message read.
+- How an edited and a deleted message read, editing and deleting an own message, and Undo.
+- Messages newest first, chosen in the account menu.
 - Mentioning someone with @, how a mention reads, and opening it from **Mentions** at its message.
 - The keyboard and focus, and the question before words typed are lost.
 - New messages, as one account posts and another reads.
@@ -417,4 +418,88 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The **Features** page opens, with the side panel of 'Offline Sync'.
     - The Discussion panel is open under it.
     - The message "@Feature Lead can you look?" is in view.
+  - **Notes:**
+
+### DISC-10: An Own Message Is Edited and Deleted
+
+**Account:** Feature Lead, `feature.lead@fathom.test`, the same as DISC-09.
+
+**Preconditions:** Continues from DISC-09.
+
+- [ ] `0B61` Select **Add message**.
+  - **Expected:** The editor opens, with the cursor in it.
+  - **Notes:**
+
+- [ ] `8A24` Type `Looking today`.
+  - **Expected:** The editor holds "Looking today".
+  - **Notes:**
+
+- [ ] `4DA1` Select **Post**.
+  - **Expected:**
+    - "Looking today" is the last message, from Feature Lead.
+    - It has a **⋯** button at its right, level with its author; the messages of other accounts have none.
+  - **Notes:**
+
+- [ ] `CCE0` Select the **⋯** of "Looking today".
+  - **Expected:** A menu opens with **Edit message** and **Delete message…**, the second in red.
+  - **Notes:**
+
+- [ ] `E5B8` Select **Edit message**.
+  - **Expected:**
+    - An editor about two lines tall, holding "Looking today", opens in the message's place, with **Cancel** and **Save** in view under it.
+    - The cursor is in the editor, after "today".
+    - **Add message** still shows in the panel's foot.
+  - **Notes:**
+
+- [ ] `56F2` Type a space, then `and tomorrow`.
+  - **Expected:** The editor holds "Looking today and tomorrow".
+  - **Notes:**
+
+- [ ] `D68F` Press Cmd+Enter on a Mac, or Ctrl+Enter elsewhere.
+  - **Expected:**
+    - The editor closes, and the message reads "Looking today and tomorrow".
+    - ", edited" follows its date and time, dimmed.
+    - Focus is on its **⋯**.
+  - **Notes:**
+
+- [ ] `8E08` Press Enter.
+  - **Expected:** The menu opens, with **Edit message** and **Delete message…**.
+  - **Notes:**
+
+- [ ] `83D2` Select **Delete message…**.
+  - **Expected:** A dialog asks "Delete the message?", saying its words stay in the change history, with **Cancel** and **Delete**, Delete in red.
+  - **Notes:**
+
+- [ ] `5727` Select **Delete**.
+  - **Expected:**
+    - The message reads "Message deleted", dimmed and in italics, with no **⋯**.
+    - A notification reads "Deleted the message.", with **Undo**.
+  - **Notes:**
+
+### DISC-11: Messages Read Newest First
+
+**Account:** Feature Lead, `feature.lead@fathom.test`, the same as DISC-10.
+
+**Preconditions:** Continues from DISC-10.
+
+- [ ] `F5F2` Open the account menu at the top bar's right end.
+  - **Expected:** Under **Appearance**, **Messages** offers **Oldest first** and **Newest first**, with a tick beside **Oldest first**.
+  - **Notes:**
+
+- [ ] `6054` Select **Newest first**.
+  - **Expected:**
+    - The Discussion panel's messages run newest first, "Message deleted" at the top, in view.
+    - **Add message** is above the messages, not in the panel's foot.
+  - **Notes:**
+
+- [ ] `2977` Select **Add message**.
+  - **Expected:** The editor opens above the messages, with the cursor in it, and the messages still show under it.
+  - **Notes:**
+
+- [ ] `685F` Type `Newest on top`.
+  - **Expected:** The editor holds "Newest on top".
+  - **Notes:**
+
+- [ ] `3FBF` Press Cmd+Enter on a Mac, or Ctrl+Enter elsewhere.
+  - **Expected:** "Newest on top" is the first message, and **Add message** is back above it, with focus on it.
   - **Notes:**

@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A record's discussion, in a panel stacked under its details: its messages, oldest first, and a
-// message written in the shared editor and posted to it.
+// A record's discussion, in a panel stacked under its details: its messages, in the order the
+// account chose, a message written in the shared editor and posted to it, and the reader's own
+// messages edited or deleted, with Undo.
 
-import { type Message, messageProblem, type Tier } from "@fathom/shared";
-import { Alert, Button, Group, Loader, Stack, Text } from "@mantine/core";
+import { type Message, type Tier } from "@fathom/shared";
+import { Alert, Button, Group, Loader, Text } from "@mantine/core";
 import {
   useInfiniteQuery,
   useIsMutating,
@@ -19,9 +20,19 @@ import {
   useRef,
   useState,
 } from "react";
+import { useMessageOrder } from "./account-settings.ts";
 import { describeProblem } from "./api.ts";
-import { formatMoment } from "./day-formats.ts";
-import { messageQuestion, useDiscardQuestion } from "./discard-question.tsx";
+import {
+  changesQuestion,
+  messageQuestion,
+  useDiscardQuestion,
+} from "./discard-question.tsx";
+import {
+  MessageForm,
+  MessageItem,
+  messageElementId,
+} from "./discussion-message.tsx";
+import { useMessageEditing } from "./discussion-editing.tsx";
 import classes from "./discussion-panel.module.css";
 import {
   countsQuery,
@@ -35,8 +46,7 @@ import {
 } from "./discussions.ts";
 import { focusSoon } from "./focus.ts";
 import { mentionsKey } from "./mentions.ts";
-import { NoteView } from "./note-view.tsx";
-import { messageWriting, useNoteWriter } from "./note-writer.tsx";
+import { messageInPlace, messageWriting } from "./note-writer.tsx";
 import { useKeptShare } from "./height-share-edge.tsx";
 import { SidePanelFrame, sidePanelScroll } from "./side-panel.tsx";
 import { DraftedItem, MarkRow } from "./status-mark.tsx";
@@ -51,8 +61,6 @@ const addMessageId = "discussion-add";
 // editor's: enough to keep a few messages in view in a panel stacked under the details.
 const messagesShare = { key: "fathom-discussion-messages-share", start: 40 };
 const writerId = "discussion-message";
-
-const messageElementId = (messageId: string) => `message-${messageId}`;
 
 // The message a link names: earlier pages are read until it is among them, then the list moves to
 // it, once. One no longer there leaves the list at the newest.
@@ -91,45 +99,17 @@ function useMovedToMessage(
   }, [at, shown, isSuccess, hasNextPage, fetchNextPage, list]);
 }
 
-function MessageItem({
-  message,
-  subject,
-}: {
-  message: Message;
-  subject: Subject;
-}) {
-  return (
-    <li id={messageElementId(message.id)} className={classes.message}>
-      <div className={classes.head}>
-        <Text span fz="sm" className={classes.author}>
-          {message.authorName}
-        </Text>
-        <Text span fz="xs" c="dimmed">
-          <time dateTime={message.postedAt}>
-            {formatMoment(message.postedAt)}
-          </time>
-          {message.editedAt !== null && message.body !== null && ", edited"}
-        </Text>
-      </div>
-      {message.body === null ? (
-        <Text fz="sm" c="dimmed" fs="italic">
-          Message deleted
-        </Text>
-      ) : (
-        <NoteView note={message.body} mentionsOf={subject} />
-      )}
-    </li>
-  );
-}
-
 // The message being written, posted with Post or Cmd or Ctrl+Enter, the editor closing once it is.
 function MessageWriter({
   subject,
+  inPlace,
   onChanged,
   onPosted,
   onCancel,
 }: {
   subject: Subject;
+  // Whether it is written above the messages, newest first, rather than in the panel's foot.
+  inPlace: boolean;
   onChanged: (changed: boolean) => void;
   onPosted: () => void;
   onCancel: () => void;
@@ -149,68 +129,31 @@ function MessageWriter({
       void queryClient.invalidateQueries(countsQuery(subject.kind));
     },
   });
-  const send = () => {
-    if (post.isPending) return;
-    const body = current();
-    const found = messageProblem(body);
-    setProblem(found);
-    if (found !== undefined) {
-      focusSoon(focusId);
-      return;
-    }
-    post.mutate(body, {
-      onSuccess: onPosted,
-      onError: (error) => {
-        setProblem(
-          describeProblem(
-            error,
-            "Fathom could not post the message. Try again.",
-          ),
-        );
-      },
-    });
-  };
-  const { writer, focusId, current, changed } = useNoteWriter({
-    id: writerId,
-    note: "",
-    setup: messageWriting(subject, queryClient),
-    onSubmit: send,
-    onEmptyEscape: onCancel,
-    refused: problem !== undefined,
-  });
-  // An empty message's refusal goes once words are typed; the server's stays until posted again.
-  const [wasChanged, setWasChanged] = useState(changed);
-  if (wasChanged !== changed) {
-    setWasChanged(changed);
-    if (changed && problem === messageProblem("")) setProblem(undefined);
-  }
-  useEffect(() => {
-    onChanged(changed);
-  }, [changed, onChanged]);
-  // A writer closed by its panel, rather than by its buttons, leaves nothing being written.
-  useEffect(
-    () => () => {
-      onChanged(false);
-    },
-    [onChanged],
-  );
   return (
-    <Stack gap="xs" className={classes.writing}>
-      {writer}
-      {problem !== undefined && (
-        <Text fz="sm" c="red" role="alert">
-          {problem}
-        </Text>
-      )}
-      <Group justify="flex-end" gap="xs">
-        <Button variant="default" disabled={post.isPending} onClick={onCancel}>
-          Cancel
-        </Button>
-        <Button loading={post.isPending} onClick={send}>
-          Post
-        </Button>
-      </Group>
-    </Stack>
+    <MessageForm
+      id={writerId}
+      note=""
+      setup={(inPlace ? messageInPlace : messageWriting)(subject, queryClient)}
+      action="Post"
+      sending={post.isPending}
+      problem={problem}
+      onProblem={setProblem}
+      onSend={(body) => {
+        post.mutate(body, {
+          onSuccess: onPosted,
+          onError: (error) => {
+            setProblem(
+              describeProblem(
+                error,
+                "Fathom could not post the message. Try again.",
+              ),
+            );
+          },
+        });
+      }}
+      onCancel={onCancel}
+      onChanged={onChanged}
+    />
   );
 }
 
@@ -274,7 +217,7 @@ export function DiscussionPanel({
   // The class its messages are kept in, marked before the title.
   dataClass: Tier;
   narrow: boolean;
-  // Whether a message is being written, with words in it.
+  // Whether a message is being written or edited, with changes in it.
   onChanged: (changed: boolean) => void;
   onClose: () => void;
 }) {
@@ -282,36 +225,100 @@ export function DiscussionPanel({
   // Once the messages have come, so as not to hold them up.
   useQuery({ ...mentionableQuery(subject), enabled: discussion.isSuccess });
   useReadersReadAgain(subject);
-  const messages = messagesOf(discussion.data);
-  const newestId = messages.at(-1)?.id;
+  const { newestFirst } = useMessageOrder();
+  const oldestFirst = messagesOf(discussion.data);
+  const messages = newestFirst ? oldestFirst.toReversed() : oldestFirst;
+  const newestId = oldestFirst.at(-1)?.id;
   useMarkingRead(subject, discussion.data?.pages[0]?.messages ?? noMessages);
   const [writing, setWriting] = useState(false);
-  const [changed, setChanged] = useState(false);
+  const [written, setWritten] = useState(false);
   const question = useDiscardQuestion();
+  const editing = useMessageEditing({
+    subject,
+    question,
+    onDeleted: () => {
+      focusSoon(writing ? writerId : addMessageId);
+    },
+  });
+  const { edited } = editing;
   const list = useRef<HTMLDivElement>(null);
   // Opens at the newest message, and moves to the newest posted, or back to it as the editor opens
   // and the list shrinks, but stays put as earlier ones load.
   useEffect(() => {
     if (newestId === undefined || list.current === null) return;
-    list.current.scrollTop = list.current.scrollHeight;
-  }, [newestId, writing]);
+    list.current.scrollTop = newestFirst ? 0 : list.current.scrollHeight;
+  }, [newestId, writing, newestFirst]);
   useMovedToMessage(subject, at, list);
   const posting = useIsMutating({ mutationKey: postingKey }) > 0;
   const { share, keep } = useKeptShare(messagesShare.key, messagesShare.start);
-  const noteChanged = useCallback(
-    (now: boolean) => {
-      setChanged(now);
-      onChanged(now);
-    },
-    [onChanged],
-  );
+  useEffect(() => {
+    onChanged(written || edited);
+  }, [written, edited, onChanged]);
+  const noteWritten = useCallback((now: boolean) => {
+    setWritten(now);
+  }, []);
   const stopWriting = () => {
     setWriting(false);
     focusSoon(addMessageId);
   };
   const asked = (go: () => void) => {
-    question.ask(changed ? messageQuestion : undefined, go);
+    question.ask(
+      edited && written
+        ? changesQuestion("messages")
+        : edited
+          ? changesQuestion("message")
+          : written
+            ? messageQuestion
+            : undefined,
+      go,
+    );
   };
+  const writer = writing ? (
+    <MessageWriter
+      subject={subject}
+      inPlace={newestFirst}
+      onChanged={noteWritten}
+      onPosted={stopWriting}
+      onCancel={() => {
+        question.ask(written ? messageQuestion : undefined, stopWriting);
+      }}
+    />
+  ) : (
+    <Group>
+      <Button
+        id={addMessageId}
+        variant="default"
+        disabled={!discussion.isSuccess}
+        onClick={() => {
+          setWriting(true);
+          focusSoon(writerId);
+        }}
+      >
+        Add message
+      </Button>
+    </Group>
+  );
+  const earlier = (
+    <>
+      {discussion.hasNextPage && (
+        <Group justify="center" my="xs">
+          <Button
+            variant="default"
+            size="xs"
+            loading={discussion.isFetchingNextPage}
+            onClick={() => void discussion.fetchNextPage()}
+          >
+            Show earlier messages
+          </Button>
+        </Group>
+      )}
+      {discussion.isFetchNextPageError && (
+        <Alert color="red" role="alert" my="xs">
+          Fathom could not load earlier messages. Try again in a moment.
+        </Alert>
+      )}
+    </>
+  );
   return (
     <SidePanelFrame
       id={discussionPanelId}
@@ -330,10 +337,11 @@ export function DiscussionPanel({
         onClose: () => {
           if (!posting) asked(onClose);
         },
-        byEscape: !writing,
+        byEscape: !writing && !editing.editing,
       }}
-      // With no messages, the editor has nothing to share the height with.
-      {...(writing && messages.length > 0
+      // With no messages, the editor has nothing to share the height with; newest first, it is
+      // written above them, and the panel has no foot.
+      {...(writing && messages.length > 0 && !newestFirst
         ? {
             footEdge: {
               label: "Resize heights of messages and editor",
@@ -342,35 +350,12 @@ export function DiscussionPanel({
             },
           }
         : {})}
-      foot={
-        writing ? (
-          <MessageWriter
-            subject={subject}
-            onChanged={noteChanged}
-            onPosted={stopWriting}
-            onCancel={() => {
-              asked(stopWriting);
-            }}
-          />
-        ) : (
-          <Group>
-            <Button
-              id={addMessageId}
-              variant="default"
-              disabled={!discussion.isSuccess}
-              onClick={() => {
-                setWriting(true);
-                focusSoon(writerId);
-              }}
-            >
-              Add message
-            </Button>
-          </Group>
-        )
-      }
+      {...(newestFirst ? {} : { foot: writer })}
     >
       {question.dialog}
+      {editing.dialog}
       <div ref={list} className={sidePanelScroll}>
+        {newestFirst && <div className={classes.above}>{writer}</div>}
         {discussion.isPending && <Loader role="status" aria-label="Loading" />}
         {discussion.isError && !discussion.isFetchNextPageError && (
           <Alert color="red" role="alert">
@@ -387,23 +372,7 @@ export function DiscussionPanel({
             </Group>
           </Alert>
         )}
-        {discussion.hasNextPage && (
-          <Group justify="center" mb="xs">
-            <Button
-              variant="default"
-              size="xs"
-              loading={discussion.isFetchingNextPage}
-              onClick={() => void discussion.fetchNextPage()}
-            >
-              Show earlier messages
-            </Button>
-          </Group>
-        )}
-        {discussion.isFetchNextPageError && (
-          <Alert color="red" role="alert" mb="xs">
-            Fathom could not load earlier messages. Try again in a moment.
-          </Alert>
-        )}
+        {!newestFirst && earlier}
         {discussion.isSuccess && messages.length === 0 && (
           <Text fz="sm" c="dimmed">
             No messages yet.
@@ -416,10 +385,18 @@ export function DiscussionPanel({
                 key={message.id}
                 message={message}
                 subject={subject}
+                editor={editing.editorOf(message)}
+                onEdit={(body) => {
+                  editing.onEdit(message, body);
+                }}
+                onDelete={() => {
+                  editing.onDelete(message);
+                }}
               />
             ))}
           </ul>
         )}
+        {newestFirst && earlier}
       </div>
     </SidePanelFrame>
   );

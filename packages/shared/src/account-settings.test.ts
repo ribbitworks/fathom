@@ -15,6 +15,7 @@ describe("a change to an account's settings", () => {
   it.each([
     ["sections folded and opened", { folds: { mine: true, help: false } }],
     ["the last pages", { lastPages: { plan: "/features", mine: "page-1" } }],
+    ["the messages' order", { newestFirst: true }],
     ["no fold", { folds: {} }],
     ["nothing", {}],
   ])("takes %s", (_, change) => {
@@ -29,6 +30,7 @@ describe("a change to an account's settings", () => {
     ["a last page in no section", { lastPages: { reports: "/reports" } }],
     ["an empty last page", { lastPages: { plan: "" } }],
     ["a last page too long", { lastPages: { plan: "x".repeat(201) } }],
+    ["an order that isn't yes or no", { newestFirst: "newest" }],
   ])("refuses %s", (_, change) => {
     expect(accountSettingsChangeSchema.safeParse(change).success).toBe(false);
   });
@@ -38,6 +40,7 @@ describe("a change applied to the settings kept", () => {
   const kept = {
     foldedSections: ["plan", "history"] as SidebarSection[],
     lastPages: { plan: "/projects", help: "/help" },
+    newestFirst: false,
   };
 
   it("folds and opens only the sections it names, keeping the rest, in the sidebar's order", () => {
@@ -52,6 +55,13 @@ describe("a change applied to the settings kept", () => {
     expect(
       withSettingsChange(kept, { lastPages: { plan: "/features" } }).lastPages,
     ).toEqual({ plan: "/features", help: "/help" });
+  });
+
+  it("chooses the messages' order, keeping the folds and pages", () => {
+    expect(withSettingsChange(kept, { newestFirst: true })).toEqual({
+      ...kept,
+      newestFirst: true,
+    });
   });
 
   it("keeps everything for a change of nothing", () => {
@@ -75,10 +85,12 @@ describe("settings as stored", () => {
       knownAccountSettings({
         foldedSections: ["help", "plan"],
         lastPages: { plan: "/features", mine: "page-1" },
+        newestFirst: true,
       }),
     ).toEqual({
       foldedSections: ["plan", "help"],
       lastPages: { plan: "/features", mine: "page-1" },
+      newestFirst: true,
     });
   });
 
@@ -89,7 +101,11 @@ describe("settings as stored", () => {
     ["a page's key too long", { plan: "x".repeat(201) }],
   ])("leaves out %s", (_, lastPages) => {
     expect(
-      knownAccountSettings({ foldedSections: ["fictional"], lastPages }),
-    ).toEqual({ foldedSections: [], lastPages: {} });
+      knownAccountSettings({
+        foldedSections: ["fictional"],
+        lastPages,
+        newestFirst: false,
+      }),
+    ).toEqual({ foldedSections: [], lastPages: {}, newestFirst: false });
   });
 });

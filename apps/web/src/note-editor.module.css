@@ -7,6 +7,15 @@
   min-height: 15rem;
 }
 
+/* A message written among the messages: two lines at first, growing to eight, then scrolling, so
+   its buttons stay in view in a panel stacked under a record's details. Its height holds its
+   padding, so the lines are counted apart from it. */
+.short :global(.ProseMirror) {
+  min-height: calc(2lh + 2 * var(--mantine-spacing-md));
+  max-height: calc(8lh + 2 * var(--mantine-spacing-md));
+  overflow-y: auto;
+}
+
 /* A message's writer fills the room its panel gives it, which an edge above it shares with the
    messages, and scrolls in it. Each part fills the one around it, apart from what is hidden. */
 .filling:not([hidden]) {

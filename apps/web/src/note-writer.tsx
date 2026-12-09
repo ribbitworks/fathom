@@ -19,6 +19,7 @@ import {
   Stack,
   Text,
   Textarea,
+  type TextareaProps,
 } from "@mantine/core";
 import { RichTextEditor } from "@mantine/tiptap";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
@@ -42,6 +43,7 @@ import { recordKeysExtension } from "./record-picker.tsx";
 import { recordsToLinkQuery } from "./record-names.ts";
 import { fathomOrigin } from "./record-links.ts";
 import { docToNote, noteToDoc } from "./note-markdown.ts";
+import { Selection } from "@tiptap/pm/state";
 import classes from "./note-editor.module.css";
 import { colourText, noteExtensions } from "./note-format.ts";
 
@@ -214,8 +216,10 @@ function LinkControl({ id, editor }: { id: string; editor: Editor }) {
 export type WritingSetup = {
   headingsAndColour: boolean;
   reads: boolean;
-  // Whether it fills the room it's given and scrolls in it, rather than growing with what's written.
-  fills: boolean;
+  // How tall it is: filling the room it's given and scrolling in it, growing with what's written from
+  // a note's height, or growing from two lines to eight and scrolling past them, small enough to
+  // write among a panel's messages.
+  size: "fills" | "grows" | "short";
 } & (
   | { name: "Note"; discussion?: undefined; mentionable?: undefined }
   | {
@@ -230,7 +234,7 @@ export const noteWriting: WritingSetup = {
   name: "Note",
   headingsAndColour: true,
   reads: true,
-  fills: false,
+  size: "grows",
 };
 
 export const messageWriting = (
@@ -243,11 +247,69 @@ export const messageWriting = (
     queryClient.query({ ...mentionableQuery(discussion), staleTime: "static" }),
   headingsAndColour: false,
   reads: false,
-  fills: true,
+  size: "fills",
 });
 
-// How many lines a note's Markdown shows at first, as many as its editor.
-const noteRows = 10;
+// A message written among the messages rather than in the panel's foot, such as one edited in its
+// place, short enough to keep its buttons in view in a panel stacked under a record's details.
+export const messageInPlace = (
+  discussion: Subject,
+  queryClient: QueryClient,
+): WritingSetup => ({
+  ...messageWriting(discussion, queryClient),
+  size: "short",
+});
+
+// How each size draws the editor and the Markdown: a note's Markdown shows as many lines at first
+// as its editor, and a short writer's two at first and eight at most, as its editor does.
+const sizes: Record<
+  WritingSetup["size"],
+  {
+    // What holds the writer and its editor, filling the room given where it fills.
+    holder?: string | undefined;
+    editor: string | undefined;
+    editorParts: {
+      Typography?: string | undefined;
+      content?: string | undefined;
+    };
+    markdown: Partial<TextareaProps>;
+  }
+> = {
+  fills: {
+    holder: classes.filling,
+    editor: classes.filling,
+    editorParts: {
+      Typography: classes.filling,
+      content: classes.fillingContent,
+    },
+    markdown: {
+      classNames: {
+        root: classes.filling,
+        wrapper: classes.filling,
+        input: [classes.markdown, classes.fillingContent].join(" "),
+      },
+    },
+  },
+  grows: {
+    editor: classes.editor,
+    editorParts: {},
+    markdown: {
+      autosize: true,
+      minRows: 10,
+      classNames: { input: classes.markdown },
+    },
+  },
+  short: {
+    editor: classes.short,
+    editorParts: {},
+    markdown: {
+      autosize: true,
+      minRows: 2,
+      maxRows: 8,
+      classNames: { input: classes.markdown },
+    },
+  },
+};
 
 type View = "note" | "editor" | "markdown";
 
@@ -318,12 +380,21 @@ export function useNoteWriter({
   // Whether the editor holds a note different from the one opened, kept as it is typed, which does
   // not draw the page again.
   const [edited, setEdited] = useState(false);
+  // Whether the editor holds nothing, kept as it is typed, as whether it is edited is.
+  const [blank, setBlank] = useState(original === "");
   const editor = useEditor({
     extensions,
     content: noteToDoc(note),
     immediatelyRender: true,
     editorProps: { attributes: editorAttributes(id, setup.name, refused) },
     shouldRerenderOnTransaction: false,
+    // Writing is taken up where the words end, as a field's is once focused.
+    onCreate: ({ editor: created }) => {
+      created.commands.command(({ tr }) => {
+        tr.setSelection(Selection.atEnd(tr.doc));
+        return true;
+      });
+    },
   });
   useEffect(() => {
     editor.setOptions({
@@ -338,12 +409,15 @@ export function useNoteWriter({
     if (next === "editor") {
       editor.commands.setContent(noteToDoc(kept));
       setEdited(kept !== original);
+      setBlank(kept === "");
     } else setMarkdown(kept);
     setView(next);
   };
   useEffect(() => {
     const update = () => {
-      setEdited(clean(docToNote(editor.getJSON())) !== original);
+      const now = clean(docToNote(editor.getJSON()));
+      setEdited(now !== original);
+      setBlank(now === "");
     };
     editor.on("update", update);
     return () => {
@@ -351,9 +425,11 @@ export function useNoteWriter({
     };
   }, [editor, original, clean]);
   const changed = view === "editor" ? edited : clean(markdown) !== original;
+  const empty = view === "editor" ? blank : clean(markdown) === "";
   const clear = () => {
     editor.commands.clearContent();
     setMarkdown("");
+    setBlank(true);
   };
   // Caught before the editor hears them, so Cmd or Ctrl+Enter makes no line break.
   const keys = (event: KeyboardEvent) => {
@@ -374,7 +450,8 @@ export function useNoteWriter({
     event.stopPropagation();
     answer();
   };
-  const fillingClass = setup.fills ? classes.filling : undefined;
+  const size = sizes[setup.size];
+  const fillingClass = size.holder;
   const writer: ReactNode = (
     <Stack gap="sm" className={fillingClass} onKeyDownCapture={keys}>
       <SegmentedControl
@@ -410,15 +487,8 @@ export function useNoteWriter({
         {/* @mantine/tiptap's types load Tiptap's CommonJS declarations of the same editor. */}
         <RichTextEditor
           editor={editor as never}
-          className={[
-            setup.fills ? classes.filling : classes.editor,
-            refused ? classes.refused : "",
-          ].join(" ")}
-          classNames={
-            setup.fills
-              ? { Typography: classes.filling, content: classes.fillingContent }
-              : {}
-          }
+          className={[size.editor, refused ? classes.refused : ""].join(" ")}
+          classNames={size.editorParts}
         >
           {/* Stays in sight as a long note scrolls under it. */}
           <RichTextEditor.Toolbar sticky stickyOffset={0}>
@@ -459,19 +529,7 @@ export function useNoteWriter({
         <Textarea
           id={`${id}-markdown`}
           aria-label="Markdown"
-          {...(setup.fills
-            ? {
-                classNames: {
-                  root: classes.filling,
-                  wrapper: classes.filling,
-                  input: [classes.markdown, classes.fillingContent].join(" "),
-                },
-              }
-            : {
-                autosize: true,
-                minRows: noteRows,
-                classNames: { input: classes.markdown },
-              })}
+          {...size.markdown}
           error={refused}
           value={markdown}
           onChange={(event) => {
@@ -488,6 +546,7 @@ export function useNoteWriter({
     current,
     clear,
     changed,
+    empty,
     reading: view === "note" && clean(markdown) === original,
   };
 }

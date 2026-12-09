@@ -45,7 +45,10 @@ describe("an account's own settings", () => {
       });
 
       // Then they are kept for it, in the sidebar's order, and not for the other
-      const kept = { foldedSections: ["mine", "help"], lastPages: {} };
+      const kept = {
+        ...defaultAccountSettings,
+        foldedSections: ["mine", "help"],
+      };
       expect([response.statusCode, response.json()]).toEqual([200, kept]);
       expect(await settingsOf(cookie)).toEqual(kept);
       expect(await settingsOf(other.cookie)).toEqual(defaultAccountSettings);
@@ -65,6 +68,7 @@ describe("an account's own settings", () => {
     expect(await settingsOf(cookie)).toEqual({
       foldedSections: ["plan", "help"],
       lastPages: { plan: "/features" },
+      newestFirst: false,
     });
   });
 
@@ -80,6 +84,7 @@ describe("an account's own settings", () => {
     expect(response.json()).toEqual({
       foldedSections: ["people", "history"],
       lastPages: { plan: "/features", help: "/help" },
+      newestFirst: false,
     });
   });
 
@@ -108,7 +113,28 @@ describe("an account's own settings", () => {
     expect(await settingsOf(cookie)).toEqual({
       foldedSections: [],
       lastPages: { plan: "/projects" },
+      newestFirst: false,
     });
+  });
+
+  it("keeps the messages' order chosen, with the folds kept, for the account alone", async () => {
+    // Given an account with a folded section, and another account
+    const { cookie } = await test.signedIn("executive");
+    const other = await test.signedIn("executive");
+    await changed(cookie, { folds: { help: true } });
+
+    // When it chooses newest first
+    const response = await changed(cookie, { newestFirst: true });
+
+    // Then the order is kept with its fold and read back, and the other account keeps oldest first
+    const kept = {
+      ...defaultAccountSettings,
+      foldedSections: ["help"],
+      newestFirst: true,
+    };
+    expect([response.statusCode, response.json()]).toEqual([200, kept]);
+    expect(await settingsOf(cookie)).toEqual(kept);
+    expect((await settingsOf(other.cookie)).newestFirst).toBe(false);
   });
 
   it("refuses a section the sidebar doesn't have", async () => {

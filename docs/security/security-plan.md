@@ -186,10 +186,10 @@ flowchart LR
   - **Reading:** reading it leaves out the filters, sorts, breakdowns, groupings and columns on what the role can no longer see, the whole view once the role no longer opens its page, and a saved view the account may no longer apply.
   - **History:** neither history records it.
   - **Accepted:** its search is kept as typed, so it may name something the role no longer sees, though only to the account that typed it.
-- **Account settings:** Each account's own settings, such as the sidebar's folded sections and the last page opened in each, are read and changed only by that account, any signed-in role alike. The route names no account, so it can reach no other's.
+- **Account settings:** Each account's own settings, such as the sidebar's folded sections, the last page opened in each and the messages' order, are read and changed only by that account, any signed-in role alike. The route names no account, so it can reach no other's.
   - **Changing:** a change refuses anything but the settings' own fields and values, such as a section the sidebar doesn't have.
-  - **Accepted:** a last page is any key of up to 200 characters, never checked against the section's pages, since it reaches only the account that sent it, and a key the sidebar doesn't have shows nothing. Each change names only the sections it folds or opens, and their last pages, and is applied to those kept, so one browser never undoes another's changes.
-  - **Data:** General; which sections an account folds, and which page it opened last in each, tell nothing of the organization's data.
+  - **Accepted:** a last page is any key of up to 200 characters, never checked against the section's pages, since it reaches only the account that sent it, and a key the sidebar doesn't have shows nothing. Each change names only the sections it folds or opens, their last pages, or the order, and is applied to those kept, so one browser never undoes another's changes.
+  - **Data:** General; which sections an account folds, which page it opened last in each, and the order it reads messages in, tell nothing of the organization's data.
   - **History:** neither history records them. They go with the account.
 - **Private pages:** A page a person makes, with its columns, rows and values, is read and changed only by its maker, while their role holds Make private pages.
   - **Anyone else:** another user, an Administrator included, is answered "There is no such page", exactly as for a page nobody made, whether reading the page or renaming, moving or removing it, or adding, changing or removing a column or a row. So a page's existence never shows. A maker who loses the permission is answered the same, and their pages come back with it.

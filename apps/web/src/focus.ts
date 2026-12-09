@@ -71,11 +71,39 @@ export function wholeInView(element: HTMLElement | null): void {
   element?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
-// Focuses the first control found once drawn, as focusSoon does, and shows all of it.
-export function focusInViewSoon(...ids: string[]): void {
-  soon(firstOf(ids), (element) => {
+// Scrolls the frame holding an element so the element starts at its top, leaving every frame around
+// that one, such as the panel's and the page's, where it is.
+function atTopOfItsFrame(element: HTMLElement): void {
+  let frame = element.parentElement;
+  while (
+    frame !== null &&
+    !["auto", "scroll"].includes(getComputedStyle(frame).overflowY)
+  ) {
+    frame = frame.parentElement;
+  }
+  if (frame === null || frame.scrollHeight <= frame.clientHeight) return;
+  frame.scrollTop +=
+    element.getBoundingClientRect().top - frame.getBoundingClientRect().top;
+}
+
+// Focuses the first control found once drawn, as focusSoon does, and shows all of it. Given what
+// holds it, such as an editor with the heading over it, it starts that at the top of its frame
+// instead, as the control alone would leave the heading hidden, and shows the control's own end,
+// where a long text's cursor is.
+export function focusInViewSoon(
+  ids: string | readonly string[],
+  shownAtTop?: string,
+): void {
+  soon(firstOf(typeof ids === "string" ? [ids] : ids), (element) => {
     focus(element);
-    wholeInView(element);
+    const holder =
+      shownAtTop === undefined ? null : document.getElementById(shownAtTop);
+    if (holder === null) {
+      wholeInView(element);
+      return;
+    }
+    atTopOfItsFrame(holder);
+    element.scrollTop = element.scrollHeight;
   });
 }
 

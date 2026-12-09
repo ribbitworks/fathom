@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-12-08"
+last_updated: "2026-12-09"
 ---
 
 # Fathom: Domain Model
@@ -306,7 +306,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 - **Last view:** The view an account last showed on a page with a Views menu, one for each account and page.
   - **What it holds:** the table shown, which on Projects and Releases is its tab, the view as a saved view holds it, the saved view it started from, if any, and the page's mode, such as Features' Board.
   - **The account's own setting:** never a draft, with no change history, and removed only if the account is. Deleting the saved view it started from keeps the rest of it.
-- **Account settings:** The settings an account keeps for itself on the server, one set for each account: the sidebar's folded sections, and the last page opened in each section. Like the last view, never a draft, with no change history, and removed only if the account is.
+- **Account settings:** The settings an account keeps for itself on the server, one set for each account: the sidebar's folded sections, the last page opened in each section, and whether discussions list their messages newest first. Like the last view, never a draft, with no change history, and removed only if the account is.
 - **Custom table:** A table users define, with a name, a class, and its field definitions. Not built yet.
 - **Custom record:** One row of a custom table, holding values for its fields.
 - **Custom value:** The value of one custom field for one record, built-in or custom.

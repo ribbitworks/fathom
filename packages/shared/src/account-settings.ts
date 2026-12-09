@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The settings an account keeps for itself on the server, such as the sidebar's folded sections,
-// as they are sent and changed.
+// The settings an account keeps for itself on the server, such as the sidebar's folded sections
+// and the order of a discussion's messages, as they are sent and changed.
 
 import { z } from "zod";
 
@@ -29,6 +29,7 @@ export const accountSettingsSchema = z.object({
   foldedSections: z.array(sidebarSectionSchema),
   // The last page opened in each section, which stays under its heading while it is folded.
   lastPages: z.partialRecord(sidebarSectionSchema, pageKeySchema),
+  newestFirst: z.boolean(),
 });
 
 export type AccountSettings = z.infer<typeof accountSettingsSchema>;
@@ -37,14 +38,17 @@ export type AccountSettings = z.infer<typeof accountSettingsSchema>;
 export const defaultAccountSettings: AccountSettings = {
   foldedSections: [],
   lastPages: {},
+  newestFirst: false,
 };
 
-// A change to some of an account's settings: each section folded or opened, and each section's last
-// page, applied to those kept, so a change from one browser never undoes another's.
+// A change to some of an account's settings: each section folded or opened, each section's last
+// page and the messages' order, applied to those kept, so a change from one browser never undoes
+// another's.
 export const accountSettingsChangeSchema = z
   .object({
     folds: z.partialRecord(sidebarSectionSchema, z.boolean()),
     lastPages: z.partialRecord(sidebarSectionSchema, pageKeySchema),
+    newestFirst: z.boolean(),
   })
   .partial()
   .strict();
@@ -62,8 +66,10 @@ export const inSidebarOrder = (
 export function knownAccountSettings(stored: {
   foldedSections: readonly string[];
   lastPages: Readonly<Record<string, unknown>>;
+  newestFirst: boolean;
 }): AccountSettings {
   return {
+    newestFirst: stored.newestFirst,
     foldedSections: inSidebarOrder(
       stored.foldedSections.flatMap((section) => {
         const known = sidebarSectionSchema.safeParse(section);
@@ -80,7 +86,8 @@ export function knownAccountSettings(stored: {
   };
 }
 
-// The settings kept with a change applied: its sections folded or opened, and its last pages added.
+// The settings kept with a change applied: its sections folded or opened, its last pages added and
+// any order chosen.
 export function withSettingsChange(
   kept: AccountSettings,
   change: AccountSettingsChange,
@@ -92,5 +99,6 @@ export function withSettingsChange(
   return {
     foldedSections: sidebarSections.filter(folded),
     lastPages: { ...kept.lastPages, ...change.lastPages },
+    newestFirst: change.newestFirst ?? kept.newestFirst,
   };
 }

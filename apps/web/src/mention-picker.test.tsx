@@ -230,12 +230,22 @@ describe("mentioning in a message", () => {
 
   it("leaves one space after a mention picked before a space already there", async () => {
     server();
-    writing(`${space}there`);
+    const content = writing(`Ask:${space}there`);
+    // The writer starts after what it holds, once drawn, so the cursor is then put before the space,
+    // after a colon, since the editor ignores a cursor moved to the very start just after focus.
+    const text = content.querySelector("p")?.firstChild ?? null;
+    await waitFor(() => {
+      expect(getSelection()?.focusOffset).toBe(text?.textContent?.length);
+    });
+    act(() => {
+      getSelection()?.collapse(text, "Ask:".length);
+      document.dispatchEvent(new Event("selectionchange"));
+    });
     await userEvent.keyboard("@lea");
     await screen.findByRole("option", { name: /Fictional Feature Lead/u });
     await userEvent.keyboard("{Enter}");
     expect(await written()).toBe(
-      `${mentionMarkdown("lead", "Fictional Feature Lead")} there`,
+      `Ask:${mentionMarkdown("lead", "Fictional Feature Lead")} there`,
     );
   });
 
