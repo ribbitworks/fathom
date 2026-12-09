@@ -3,7 +3,13 @@
 // Tests for finding records' keys, and links to them, in a note's or message's words.
 
 import { describe, expect, it } from "vitest";
-import { fathomLinkKey, keysInText } from "./keys-in-text.ts";
+import {
+  fathomLinkKey,
+  joinsKeyMark,
+  keyOfWord,
+  keysInText,
+  withKeysWritten,
+} from "./keys-in-text.ts";
 import { recordKey } from "./record-keys.ts";
 
 const origin = "https://fathom.example.com";
@@ -138,4 +144,45 @@ describe("the record a link names", () => {
   ])("is none in %j", (address) => {
     expect(fathomLinkKey(address, origin)).toBeUndefined();
   });
+});
+
+describe("a # joined to the words before it", () => {
+  it.each(["C", "page9", "a_", "path/", "#", "&"])(
+    "is joined after %j",
+    (before) => {
+      expect(joinsKeyMark(before)).toBe(true);
+    },
+  );
+
+  it.each(["", "See ", "(", "，"])("starts a key after %j", (before) => {
+    expect(joinsKeyMark(before)).toBe(false);
+  });
+});
+
+describe("writing keys as a note keeps them", () => {
+  it("writes a pasted Fathom link, and a key in lower case, as the key", () => {
+    expect(
+      withKeysWritten(`See ${origin}/go/feature/9. And #hire-3, too`, origin),
+    ).toBe("See #FEATURE-9. And #HIRE-3, too");
+  });
+
+  it("leaves words with no key or Fathom link as they are", () => {
+    const words = "See https://elsewhere.example.com/go/feature/9 and TEAM-2";
+    expect(withKeysWritten(words, origin)).toBe(words);
+  });
+
+  it.each([
+    ["#feature-9", "#FEATURE-9"],
+    [`${origin}/go/feature/9`, "#FEATURE-9"],
+    ["#page-4x9t", "#PAGE-4X9T"],
+  ])("makes the word %j the key %j", (word, key) => {
+    expect(keyOfWord(word, origin)).toBe(key);
+  });
+
+  it.each(["#feature-9.", "x#feature-9", "FEATURE-9", "#feature-0", "words"])(
+    "makes no key of the word %j",
+    (word) => {
+      expect(keyOfWord(word, origin)).toBeUndefined();
+    },
+  );
 });

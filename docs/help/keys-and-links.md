@@ -44,13 +44,16 @@ You're done when a notification says "Link copied." or "Key copied."
 
 ### Name a Record in a Note
 
-In a note or a message, a record's key or link shows as the key and the record's name, linked to the record.
+In a note or a message, a record's key shows as the key and the record's name, linked to the record.
 
 1. Open the note or message to write it.
-1. Type the record's key with its **#**, such as `#FEATURE-123`, or paste a link to it.
-1. Save the note, or send the message.
+1. Type **#** and the start of any word in the record's name, such as `#cedar`, or the start of its key, such as `#feature-1`. A list shows the records you can see that match, up to 10, of the kinds that have a discussion, with their kind under each.
+1. Select the record, or press Enter for the highlighted one. Its key goes in, such as **#FEATURE-123**.
+1. Save the note, or post the message.
 
-You're done when the key shows with the record's name after it. While you write, the **Editor** tab shows the key or link as typed; the name shows once the note is saved or you select the **Note** tab.
+You can also type a whole key followed by a space, or paste a link to a record. Either one becomes the record's key as you write.
+
+You're done when the key shows with the record's name after it. While you write, the **Editor** tab shows the key alone; the name shows once the note is saved or you select the **Note** tab.
 
 Someone whose role doesn't see the record sees only its kind, such as "a planned hire", and no link. A link you give words of its own keeps them, and opens the record here. In a **Web link** column, a link to a record with no text of its own shows its key and name too.
 

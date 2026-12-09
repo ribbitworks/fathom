@@ -41,6 +41,7 @@ import type {
   TimeZoneSetting,
   Unpublished,
   CodedRecordKey,
+  RecordToLink,
   NamedKey,
   RecordKeyKind,
   RecordKeyOf,
@@ -105,7 +106,11 @@ import {
 } from "./account-settings.ts";
 import * as views from "./views.ts";
 import { createRecordFinders, findKeyedRecord } from "./record-links.ts";
-import { createRecordNamers, nameRecords } from "./record-names.ts";
+import {
+  createRecordNamers,
+  recordsToLink,
+  nameRecords,
+} from "./record-names.ts";
 import { recordEditor } from "./draft-editors.ts";
 import {
   createReleaseAccess,
@@ -160,6 +165,8 @@ export interface DataAccess {
   findPrivateRecord(actor: Actor, key: CodedRecordKey): Promise<RecordLookup>;
   // Each key's kind, with its record's name where the actor is shown the record, in the order asked.
   nameRecords(actor: Actor, keys: readonly RecordKeyOf[]): Promise<NamedKey[]>;
+  // Every record of the discussed kinds the actor is shown, to link with #.
+  recordsToLink(actor: Actor): Promise<RecordToLink[]>;
   readGreeting(actor: Actor): Promise<string>;
   // Settings for the whole of Fathom, which every signed-in user's screens follow, so reading them
   // checks no permission.
@@ -345,6 +352,7 @@ export function createDataAccess(
       findKeyedRecord(database, finders, actor, kind, keyNumber),
     findPrivateRecord: (actor, key) => findPrivateRecord(database, actor, key),
     nameRecords: (actor, keys) => nameRecords(database, namers, actor, keys),
+    recordsToLink: (actor) => recordsToLink(database, actor),
     switchRole: (actor, sessionId, roleId) =>
       switchRole(database, actor.user.id, sessionId, roleId),
     keepSessionRole: (token, roleId) =>

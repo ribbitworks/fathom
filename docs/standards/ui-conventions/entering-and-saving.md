@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-07"
+last_updated: "2026-12-08"
 ---
 
 # Entering and Saving Data
@@ -25,11 +25,15 @@ Part of [UI Conventions](../ui-conventions.md): fields, choices, entering data f
   - **Example:** On the Org chart, choose Feature teams, open Search's details and change its Lead: under each person's name are their position and the name of the team they're on, or whom they report to where it has none, such as Engineering Manager, reports to Mateo Quintero Reynoso under Max Munk.
 - **Highlighting:** In every picker, nothing is highlighted while nothing is typed, including once the search is emptied, until an arrow key moves to an option or the pointer points at one, so Enter finishes and keeps the value. Once something is typed, the first match is highlighted, so Enter or Tab picks it.
   - **A refused choice:** Shown again in the box, it is highlighted itself, never another choice whose name holds its words; where it may no longer be picked, nothing is. So Enter and Tab keep it.
-  - **Drawn by:** `ChoicePicker` in `apps/web/src/choice-picker.tsx`, and `MentionList` in `apps/web/src/mention-picker.tsx`.
+  - **Drawn by:** `ChoicePicker` in `apps/web/src/choice-picker.tsx`, and `SuggestionList` in `apps/web/src/suggestion-list.tsx`.
   - **Example:** On People, open a person's Reports to cell, type `Max`, then delete it: nothing is highlighted, and Enter closes the list, keeping whom they report to.
 - **Mentioning:** Typing @ in a message, or a full-width ＠, lists up to 10 accounts that read its discussion, never the writer's own, by name with the role under it, narrowed to those with a word in their name starting with what follows the @. An @ straight after a letter or digit, as in an email address, lists none. Picking one puts the mention in the message, followed by a space, and Enter or Tab pressed before the list comes picks its first account. Esc closes the list and keeps what was typed. Where no account matches, the list says No matches, and where the accounts can't be listed, Accounts couldn't be listed.
-  - **Drawn by:** `mentionExtension` and `MentionList` in `apps/web/src/mention-picker.tsx`, added to the writer by `useNoteWriter` in `apps/web/src/note-writer.tsx` when given a discussion.
+  - **Drawn by:** `mentionExtension` in `apps/web/src/mention-picker.tsx`, its list by `suggestionList` in `apps/web/src/suggestion-list.tsx`, added to the writer by `useNoteWriter` in `apps/web/src/note-writer.tsx` when given a discussion.
   - **Example:** In Offline Sync's discussion, type @ in a new message, then `Tea`: Team Member is highlighted, and Enter mentions them.
+- **Linking a record:** Typing # and something after it in a note or a message lists up to 10 records the writer is shown, of the kinds that have discussions, read on the first letter, kept for a minute and narrowed as each letter is typed, each as its key, dimmed, then its name, with its kind under it. A key's start, such as `feature-1`, finds that kind's records whose number starts so, lowest first; anything else finds records with a word in their name starting with it, by name. A # alone, or straight after a letter or digit, as in C#, lists none. Picking one puts its key in, followed by a space. Enter or Tab pressed before the list comes picks its first record, or, after a whole key, only that key's record. Esc closes the list and keeps what was typed. No matches and Records couldn't be listed are said as for mentioning.
+  - **Typed or pasted:** A whole key typed with a space after it, in any letter case, and a link to a record typed or pasted, go in as the key, such as #FEATURE-123. A pasted link with words of its own, and anything in code, stay as pasted.
+  - **Drawn by:** `recordKeysExtension` in `apps/web/src/record-picker.tsx`, its list by `suggestionList` in `apps/web/src/suggestion-list.tsx`, added to every writer by `useNoteWriter` in `apps/web/src/note-writer.tsx`; found by `recordsFound` in `packages/shared/src/record-find.ts` among the records from the server's `recordsToLink` in `apps/server/src/data/record-names.ts`.
+  - **Example:** In Offline Sync's discussion, type `#cedar` in a new message: Cedar Valley Clinics is listed with its key and Customer under it, and Enter puts its key in.
 - **Choosing none:** A picker for a value that takes one choice, and need not have one, offers the column's word for an empty value, such as None, No manager or Later, as its first option, with a line under it, until something is typed. Choosing it empties the value.
   - **Highlighting:** Nothing is highlighted until something is typed, as [Highlighting](#choices) sets out for every picker. So none is always in sight, but Enter never picks it unasked.
   - **Drawn by:** `ChoicePicker` in `apps/web/src/choice-picker.tsx`, given the word through `cellKinds` in `apps/web/src/cell-kinds.tsx` from the column's `emptyLabel`.

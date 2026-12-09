@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 
-/* The accounts @ offers, drawn as the options of every drop-down list. */
+/* The options a character typed in the editor offers, drawn as those of every drop-down list. */
 
 /* The list is drawn on the page's body, under the side panels unless raised to the drop-down layer. */
 .layer {

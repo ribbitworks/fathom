@@ -35,6 +35,7 @@ import Strike from "@tiptap/extension-strike";
 import TextNode from "@tiptap/extension-text";
 import { UndoRedo } from "@tiptap/extensions";
 import type { Options } from "rehype-sanitize";
+import { fathomLinkOf } from "./record-links.ts";
 
 // The text shade of a palette colour, readable in light and dark mode alike.
 export const colourText = (colour: string) =>
@@ -118,9 +119,12 @@ export const noteExtensions = [
     protocols: [],
     isAllowedUri: (address) => noteAddress(address) !== null,
     // A Help page's file name typed or pasted, such as lists.md, is never made a link to the .md
-    // domain; a link to a Help page is set with the link button.
+    // domain; a link to a Help page is set with the link button. A Fathom link typed becomes its
+    // key instead.
     shouldAutoLink: (text) =>
-      !isMarkdownFile(text) && webAddress(text) !== null,
+      !isMarkdownFile(text) &&
+      webAddress(text) !== null &&
+      fathomLinkOf(text) === undefined,
   }),
 ];
 

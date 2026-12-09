@@ -21,7 +21,7 @@ import {
   Textarea,
 } from "@mantine/core";
 import { RichTextEditor } from "@mantine/tiptap";
-import type { QueryClient } from "@tanstack/react-query";
+import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { type Editor, useEditor, useEditorState } from "@tiptap/react";
 import {
   type KeyboardEvent,
@@ -38,6 +38,9 @@ import { composingWord } from "./composing.ts";
 import { type Account, mentionExtension } from "./mention-picker.tsx";
 import { mentionableQuery, type Subject } from "./discussions.ts";
 import { NoteView } from "./note-view.tsx";
+import { recordKeysExtension } from "./record-picker.tsx";
+import { recordsToLinkQuery } from "./record-names.ts";
+import { fathomOrigin } from "./record-links.ts";
 import { docToNote, noteToDoc } from "./note-markdown.ts";
 import classes from "./note-editor.module.css";
 import { colourText, noteExtensions } from "./note-format.ts";
@@ -207,7 +210,7 @@ function LinkControl({ id, editor }: { id: string; editor: Editor }) {
 }
 
 // A note, or a message, which is written in a discussion, offers its readers to mention with @ and
-// keeps its mentions.
+// keeps its mentions. Both link records with #.
 export type WritingSetup = {
   headingsAndColour: boolean;
   reads: boolean;
@@ -294,15 +297,17 @@ export function useNoteWriter({
     (markdown: string) => cleanNote(markdown, noun),
     [noun],
   );
+  const queryClient = useQueryClient();
   // A writer's discussion stays the same while it is open.
-  const [extensions] = useState(() =>
-    setup.discussion === undefined
-      ? noteExtensions
-      : [
-          ...noteExtensions,
-          mentionExtension(setup.discussion, setup.mentionable),
-        ],
-  );
+  const [extensions] = useState(() => [
+    ...noteExtensions,
+    recordKeysExtension(fathomOrigin(), async () =>
+      queryClient.query(recordsToLinkQuery),
+    ),
+    ...(setup.discussion === undefined
+      ? []
+      : [mentionExtension(setup.discussion, setup.mentionable)]),
+  ]);
   // A note opens as it reads, with its links to follow, and an empty one ready to write.
   const [view, setView] = useState<View>(
     setup.reads && note !== "" ? "note" : "editor",

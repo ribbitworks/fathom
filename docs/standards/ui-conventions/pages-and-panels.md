@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-08"
 ---
 
 # Pages and Panels
@@ -76,6 +76,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Example:** The key under Offline Sync's title in its details beside Features.
 - **A key in text:** A key in a note's or message's words, such as #FEATURE-123, or a link to a record whose words are its address, shows as the key, dimmed, then the record's name, linked to the record's details on its own page in the same tab. A reader not shown the record sees its kind alone, dimmed and not a link, such as a planned hire, the same for a removed record and a key naming nothing. Until the name comes, and if it can't, the key shows as typed.
   - **Its own words:** A link to a record with words of its own keeps them, and opens the record in the same tab.
+  - **Writing:** The editor shows a key as it is kept, such as #FEATURE-123; a link to a record typed or pasted goes in as its key, as [Linking a record](entering-and-saving.md#choices) sets out.
   - **Left as typed:** A key in code or in a link's words, in a Notes cell's first words, and every key on a Help page.
   - **In a Web link cell:** A cell whose address is a link to a record shows it the same way, unless the link has text of its own.
   - **Together:** Every key on a page or panel is named at once, 200 to a request.

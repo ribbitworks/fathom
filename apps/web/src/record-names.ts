@@ -1,17 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // The names of the records keys name, as the reader is shown them: every key a page draws is asked
-// for in one request, and each name kept as any other read is.
+// for in one request, and each name kept as any other read is. Also the records a writer may link
+// with #.
 
 import {
+  recordsToLinkSchema,
   mostNamedKeys,
   type NamedKey,
   namedRecordsSchema,
   type RecordKeyOf,
   recordKey,
 } from "@fathom/shared";
-import { useQuery } from "@tanstack/react-query";
-import { sendJsonFor } from "./api.ts";
+import { queryOptions, useQuery } from "@tanstack/react-query";
+import { getJson, sendJsonFor } from "./api.ts";
 import { afterDrawing, createBatcher } from "./batcher.ts";
 
 // Names each record key asked for.
@@ -42,3 +44,15 @@ export const useRecordName = (record: RecordKeyOf) => {
     queryFn: () => nameOf(key),
   });
 };
+
+// Records come and go seldom while a page is open, so the list read for # is kept a while.
+const recordsToLinkFreshFor = 60_000;
+
+// Every record the reader may link with #, read once for the page and kept a while.
+export const recordsToLinkQuery = queryOptions({
+  queryKey: ["records-to-link"],
+  staleTime: recordsToLinkFreshFor,
+  queryFn: async ({ signal }) =>
+    (await getJson("/api/records/to-link", recordsToLinkSchema, signal))
+      .records,
+});

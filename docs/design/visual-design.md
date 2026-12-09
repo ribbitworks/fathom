@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-08"
 ---
 
 # Fathom: Visual Design
@@ -253,6 +253,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **A text field with an × to empty it:** `ClearableInput` in `clearable-input.tsx`.
 - **A record's files:** `FilesField` in `files-field.tsx`, in a details panel, a New form or a dialog changing a saved record, given where the record keeps its files as a `FilesPlace`; a file read from the server is saved by the browser through `saveBlob` in `downloads.ts`, as exports are.
 - **Choosing from a list:** `ChoicePicker` in `choice-picker.tsx`, with its New option given by a column's `adds`, and the plan's New form it opens, stacked under the picker's panel, from `useAddFromPanel` in `add-from-panel.tsx`.
+- **A list a character typed in the editor opens:** `suggestionList` in `suggestion-list.tsx`, given what it offers, as @ offers accounts in `mention-picker.tsx` and # offers records in `record-picker.tsx`, with `insertPicked` putting the choice in.
 - **Typing a list's choices:** `ChoiceEntryRow` in `choice-entry-row.tsx`, the empty row starting with + where a choice is typed or several pasted, with `useChoiceEntry` in `choice-entry.ts` and the refusals in `choice-rules.ts`, on a list's panel and in a column's dialog for a new list, through `NewListChoices` in `new-list-choices.tsx`.
 - **Adding another kind of record from a record's details:** the same stacked New form, from `useAddFromPanel`'s `addActivity`, wired to Add activity by `addingActivity` in `activity-list.tsx`.
 - **A group of choices in a menu, the chosen one ticked:** `MenuChoices` in `app-menu.tsx`.

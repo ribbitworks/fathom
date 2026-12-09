@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-08"
 ---
 
 # Manual Test: Record Keys and Links
@@ -20,6 +20,7 @@ Verifies records' keys and links, as the [Domain Model](../design/domain-model.m
 - A link a role may not follow.
 - Keys in a note shown as their records, and following them.
 - A key in a note to a record the reader can't see.
+- Linking a record while writing, with # and by pasting its link.
 
 ## Test Environment
 
@@ -397,4 +398,50 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The details open beside the table, titled **Cedar Valley Clinics**.
     - The second line of its **Notes** reads "Their rollout waits on a planned hire."
     - "a planned hire" is in grey, with no key and no link.
+  - **Notes:**
+
+### KEY-13: A Record Is Linked While Writing
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, changed from KEY-12.
+
+**Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
+
+- [ ] `5595` Select the details button over 'Offline Sync''s **Name** cell.
+  - **Expected:** The details open beside the table, titled **Offline Sync**.
+  - **Notes:**
+
+- [ ] `101E` Select the key under the title, then **Copy link**.
+  - **Expected:** A notification says "Link copied."
+  - **Notes:**
+
+- [ ] `BAC0` Select the **Discussion** row, the last under **Details**.
+  - **Expected:** The panel headed **Discussion** opens under the details.
+  - **Notes:**
+
+- [ ] `A200` Select **Add message**.
+  - **Expected:** The editor opens, with the cursor in it.
+  - **Notes:**
+
+- [ ] `3C01` Type `#cedar`.
+  - **Expected:**
+    - A list opens by the **#**.
+    - Its one option is a key in grey starting **#CUSTOMER-**, then **Cedar Valley Clinics**, with **Customer** dimmed under it.
+    - The option is highlighted.
+  - **Notes:**
+
+- [ ] `E569` Press Enter.
+  - **Expected:**
+    - The list closes.
+    - The editor reads a key starting **#CUSTOMER-**, then a space, in place of `#cedar`.
+  - **Notes:**
+
+- [ ] `77C5` Paste the link copied in `101E`, with Cmd+V on a Mac or Ctrl+V elsewhere.
+  - **Expected:** A key starting **#FEATURE-** shows after the first key, in place of the link's web address.
+  - **Notes:**
+
+- [ ] `8760` Select **Post**.
+  - **Expected:**
+    - The last message reads a key starting **#CUSTOMER-**, **Cedar Valley Clinics**, a key starting **#FEATURE-**, then **Offline Sync**.
+    - Each key is in grey and not underlined.
+    - **Cedar Valley Clinics** and **Offline Sync** are underlined links.
   - **Notes:**

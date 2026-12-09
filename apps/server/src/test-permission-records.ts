@@ -17,6 +17,7 @@ export const recordRoutes: Route[] = [
     needs: signedIn,
     body: () => ({ keys: ["FEATURE-1"] }),
   },
+  { method: "GET", pattern: "/api/records/to-link", needs: signedIn },
   // Who may add or open a file depends on its column and record, which the file transfer tests
   // cover for each starting role.
   { method: "POST", pattern: "/api/files/:columnId", needs: signedIn },
