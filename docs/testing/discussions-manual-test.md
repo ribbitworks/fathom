@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/standards/ui-conventions/pages-and-panels.md"]
-last_updated: "2026-12-07"
+last_updated: "2026-12-09"
 ---
 
 # Manual Test: Discussions
@@ -40,10 +40,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the side panel, the open button and the class mark. This test adds:
-
-- **Discussion row:** the last row under **Details** in a record's side panel, labelled **Discussion**.
-- **Discussion panel:** the panel headed **Discussion** that opens under a record's side panel from its Discussion row.
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the side panel, the Discussion row, the Discussion panel, the open button and the class mark.
 
 ## Test Cases
 

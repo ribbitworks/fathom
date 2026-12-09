@@ -3,8 +3,8 @@ title: "Manual Test: Acceptance, Reviewing the Plan"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-features-and-a-release-manual-test.md", "docs/help/working-as-a-project-manager.md", "docs/help/drafts-page.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-features-and-a-release-manual-test.md", "docs/help/working-as-a-project-manager.md", "docs/help/drafts-page.md", "docs/help/discussions.md", "docs/help/keys-and-links.md", "docs/help/mentions.md", "docs/product/roles.md"]
+last_updated: "2026-12-09"
 ---
 
 # Manual Test: Acceptance, Reviewing the Plan
@@ -16,6 +16,7 @@ Verifies that a Project Manager decides a Product Manager's first plan and keeps
 - The release is rejected with a reason.
 - Everything else is approved in one pass.
 - The Project Manager then changes a project's owner, adds a milestone, reads the project's scope history and goes from the project to its features.
+- The Project Manager mentions the Product Manager in a feature's discussion and names another feature by its key, for [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) to read.
 
 ## Test Environment
 
@@ -39,7 +40,7 @@ This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../man
 
 ## Test Cases
 
-Run the test cases in order, in about 20 minutes, straight after [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
+Run the test cases in order, in about 25 minutes, straight after [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md). Check each step whose expected result you see, and write anything else under its notes.
 
 ### REVIEW-01: The Release Is Rejected With a Reason
 
@@ -174,6 +175,51 @@ Run the test cases in order, in about 20 minutes, straight after [Planning Featu
 
 - [ ] `EB97` Select the **×** on the pill.
   - **Expected:** The pill is gone, and the table lists the three features.
+  - **Notes:**
+
+### REVIEW-05: A Feature's Discussion Asks the Product Manager, Naming Another Feature
+
+**Account:** Project Manager, `tomas.reed@fathom.test`, the same as REVIEW-04.
+
+**Preconditions:** REVIEW-04 done. **Features** page open, listing the three features.
+
+- [ ] `B941` Select the details button at the right of the **Name** cell of `Fictional Lamp Schedule`, and write down the key under its name.
+  - **Expected:** The side panel is headed `Fictional Lamp Schedule`, with a key starting "#FEATURE-" under it.
+  - **Notes:**
+
+- [ ] `CD2B` Select the details button at the right of the **Name** cell of `Fictional Tide Tables`.
+  - **Expected:** The side panel is headed `Fictional Tide Tables`.
+  - **Notes:**
+
+- [ ] `B91E` Select the **Discussion** row.
+  - **Expected:** The Discussion panel opens under the side panel, reading "No messages yet."
+  - **Notes:**
+
+- [ ] `6B9A` Select **Add message**.
+  - **Expected:** An editor opens at the bottom of the panel, with the cursor in it.
+  - **Notes:**
+
+- [ ] `1370` Type `@pri`.
+  - **Expected:**
+    - A list of accounts opens by the **@**.
+    - **Priya Lund** is highlighted, with **Product Manager** under it.
+  - **Notes:**
+
+- [ ] `0ED3` Press Enter.
+  - **Expected:**
+    - The list closes.
+    - The editor shows **@Priya Lund**.
+  - **Notes:**
+
+- [ ] `31F7` Type `can this ship before`, a space, the key written down in `B941`, a space, then `does?`.
+  - **Expected:** The editor reads "@Priya Lund can this ship before", the key, then "does?".
+  - **Notes:**
+
+- [ ] `16F5` Select **Post**.
+  - **Expected:**
+    - The message shows under `Tomas Reed`.
+    - It reads "@Priya Lund can this ship before", the key, `Fictional Lamp Schedule`, then "does?".
+    - The key is dimmed, and `Fictional Lamp Schedule` after it is a link.
   - **Notes:**
 
 **Afterwards:** Run [Staffing the Work](acceptance-staffing-the-work-manual-test.md) next, on this installation. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

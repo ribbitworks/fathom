@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["docs/testing/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-09"
 ---
 
 # Manual Test Basics
@@ -217,6 +217,8 @@ This deletes the installation's containers, its database, its secrets and its fo
   - **A side panel's:** the **⋯** at the top of a side panel, just before its **×**, opens the same menu, less **Show details**.
 - **Details button:** the small button drawn as a box with a line down its right side, at the right of a row's **Name** cell, or its first cell where that column has no heading, with a **⋯** button after it, both shown while the row is pointed at.
 - **Side panel:** the panel on the right that opens from **Show details** in a row's ⋯ menu, or from the details button. Steps also call it the details panel.
+- **Discussion row:** the last row under **Details** in a record's side panel, labelled **Discussion**.
+- **Discussion panel:** the panel headed **Discussion** that opens under a record's side panel from its Discussion row.
   - **Its top:** it is headed with the record's name, and its close button, an **×**, is at its top right.
   - **Its ⋯:** a record's details have a **⋯** button just before the **×**, except where the record offers nothing but **Show details**, and in a person's details beside the Org chart.
 - **Open button:** a small box with its right side marked, at the right of a note in a side panel, in place of a change button, shown as a change button is.

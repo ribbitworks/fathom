@@ -3,8 +3,8 @@ title: "Manual Test: Acceptance, Deciding the Changes"
 category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
-dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-staffing-the-work-manual-test.md", "docs/help/how-work-moves-between-roles.md", "docs/help/working-as-a-product-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/product/roles.md"]
-last_updated: "2026-12-04"
+dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-staffing-the-work-manual-test.md", "docs/help/how-work-moves-between-roles.md", "docs/help/working-as-a-product-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/help/mentions.md", "docs/help/discussions.md", "docs/help/keys-and-links.md", "docs/product/roles.md"]
+last_updated: "2026-12-09"
 ---
 
 # Manual Test: Acceptance, Deciding the Changes
@@ -14,6 +14,7 @@ last_updated: "2026-12-04"
 Verifies that work passes between roles until nothing waits, as [How Work Moves Between Roles](../../help/how-work-moves-between-roles.md) describes:
 
 - The Product Manager changes the release the Project Manager rejected and sends it again, and takes a feature off the proposal with a reason.
+- The Product Manager reads the Project Manager's mention at its message, and follows the feature it names.
 - Publishing then asks the Product Manager which owner of a project to keep: the one the Product Manager chose, or the one the Project Manager published since.
 - The Product Manager approves the Feature Lead's, the Engineering Manager's and the Project Manager's drafts of the plan.
 - The Engineering Director approves the feature teams' changes, the allocation and the Product Manager's drafts, then reads the plan the team has built and how the rejected release went.
@@ -41,7 +42,7 @@ What [Staffing the Work](acceptance-staffing-the-work-manual-test.md) left, run 
 
 ## Test Cases
 
-Run the test cases in order, in about 30 minutes, straight after [Staffing the Work](acceptance-staffing-the-work-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Added Columns](acceptance-added-columns-manual-test.md) follows on from the last test case.
+Run the test cases in order, in about 35 minutes, straight after [Staffing the Work](acceptance-staffing-the-work-manual-test.md). Check each step whose expected result you see, and write anything else under its notes. [Added Columns](acceptance-added-columns-manual-test.md) follows on from the last test case.
 
 ### DECIDE-01: The Rejected Release Is Changed and Sent Again
 
@@ -90,11 +91,42 @@ Run the test cases in order, in about 30 minutes, straight after [Staffing the W
     - **Ships on** reads June 30 of next year.
   - **Notes:**
 
-### DECIDE-02: A Feature Is Taken Off the Proposal, and Publishing Asks Which Owner to Keep
+### DECIDE-06: The Product Manager Reads a Mention at Its Message
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as DECIDE-01.
 
 **Preconditions:** DECIDE-01 done.
+
+- [ ] `73B5` Select the **Overview** page in the left-hand menu.
+  - **Expected:**
+    - **Mentions** in the left-hand menu is in bold, with **1** after it.
+    - A card headed "Mentions (1)" under the greeting reads `Tomas Reed` on `Fictional Tide Tables`, then, dimmed, a message starting "@Priya Lund can this ship before".
+  - **Notes:**
+
+- [ ] `ECCE` Select **Show on Mentions** under the card.
+  - **Expected:** The **Mentions** page opens, with one row reading, in order:
+    - **Where:** `Fictional Tide Tables`.
+    - **Who:** `Tomas Reed`.
+    - **Message:** starting "@Priya Lund can this ship before".
+  - **Notes:**
+
+- [ ] `6B65` Point at the row and select its **Show message** button.
+  - **Expected:**
+    - The **Features** page opens, with the side panel of `Fictional Tide Tables`.
+    - The Discussion panel is open under it, with the message of `Tomas Reed` in view.
+    - In the message, the key of `Fictional Lamp Schedule` is dimmed, with `Fictional Lamp Schedule` after it as a link.
+    - **Mentions** in the left-hand menu is no longer bold, with no number after it.
+  - **Notes:**
+
+- [ ] `165D` Select `Fictional Lamp Schedule` in the message.
+  - **Expected:** The side panel is headed `Fictional Lamp Schedule`.
+  - **Notes:**
+
+### DECIDE-02: A Feature Is Taken Off the Proposal, and Publishing Asks Which Owner to Keep
+
+**Account:** Product Manager, `priya.lund@fathom.test`, the same as DECIDE-06.
+
+**Preconditions:** DECIDE-06 done.
 
 - [ ] `0C07` Select the **Projects** page in the left-hand menu.
   - **Expected:** The **Projects** page opens.
