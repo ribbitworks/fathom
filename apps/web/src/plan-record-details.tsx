@@ -26,7 +26,7 @@ import {
 import { type PlanTab, streamOfReleaseGroup } from "./projects.ts";
 import { Row } from "./record-detail-row.tsx";
 import { RecordLink } from "./record-details.tsx";
-import { linkedRecords } from "./record-links.ts";
+import { linkedRecords, type RecordAddress } from "./record-links.ts";
 import { type RecordNode, recordNode } from "./record-drafts.ts";
 import { noDrafts } from "./drafts.ts";
 import { usePublishDraft } from "./publish-draft.tsx";
@@ -55,6 +55,7 @@ export interface Follow {
   showRelease: (releaseId: string) => void;
   showPerson: (personId: string) => void;
   showHire: (hireId: string) => void;
+  showAt: (address: RecordAddress) => void;
 }
 
 const onTabOf =

@@ -23,7 +23,7 @@ import {
   defaultClasses,
   personLengths,
 } from "@fathom/shared";
-import { addedColumn } from "./added-columns.ts";
+import { addedColumn, type LinkableRecords } from "./added-columns.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { linkablePeople } from "./linkable-records.ts";
 import { personDraftFields } from "./draft-details.tsx";
@@ -86,6 +86,8 @@ import {
   kindOfMeaning,
 } from "./people-requests.ts";
 
+const noneLinked: LinkableRecords = {};
+
 export type PeopleActions = RecordActions<Person, RowChange, RowRequest>;
 
 export type Column = RecordColumn<Person, RowChange>;
@@ -125,7 +127,8 @@ export interface PeopleColumnOptions {
   showPosition?: boolean;
   showHireDates?: boolean;
   canAddHires?: boolean;
-  linkedFeatures?: readonly Choice[];
+  // The records of the tables other than People a Record column may link a row to.
+  linked?: LinkableRecords;
   effortConversions?: EffortConversions | undefined;
   // Given for a role sent people's Next change, with the link that shows People on a day.
   nextChange?: { dayLink: DayLink | undefined } | undefined;
@@ -147,7 +150,7 @@ export function columnsFor(
     showPosition = true,
     showHireDates = showDates,
     canAddHires = false,
-    linkedFeatures = [],
+    linked = noneLinked,
     effortConversions,
     nextChange,
   }: PeopleColumnOptions = {},
@@ -173,8 +176,8 @@ export function columnsFor(
   });
   const [reportsTo, team] = reportingColumns(people, lists, today());
   const linkable = {
+    ...linked,
     people: linkablePeople(people, lists, today()),
-    features: linkedFeatures,
   };
   const featureTeams = featureTeamsColumn(people);
   const position: Column = {
@@ -420,7 +423,7 @@ function peopleTable(
   changesFrom: ChangesFrom | undefined,
   teamColourOf: (personId: string) => PaletteColour | null,
   asOn: string,
-  linkedFeatures: readonly Choice[],
+  linked: LinkableRecords,
   effortConversions: EffortConversions | undefined,
   nextChange: PeopleColumnOptions["nextChange"],
 ): RecordTable<Person, RowChange, RowRequest> {
@@ -454,7 +457,7 @@ function peopleTable(
         showPosition,
         showHireDates: seesHiringPlan,
         canAddHires: canEditHires,
-        linkedFeatures,
+        linked,
         effortConversions,
         nextChange,
       }),
@@ -553,7 +556,7 @@ function peopleTable(
         ),
     liveRecords: (records) => liveAmong(people, records),
     draftFields: (person, draft, fields, lists) =>
-      personDraftFields(person, draft, fields, lists, people, linkedFeatures),
+      personDraftFields(person, draft, fields, lists, people, linked),
     recordProblem,
     request: requestFromChanges,
     kindOfNewRow: (values) =>
@@ -596,8 +599,8 @@ type PeopleGridProps = Omit<
   teamColourOf?: (personId: string) => PaletteColour | null;
   // The day People shows, which an export says it is as on; today when not given.
   day?: string | undefined;
-  // The features a Record column may link a row to, for a role that sees them.
-  linkedFeatures?: readonly Choice[];
+  // The records of the tables other than People a Record column may link a row to.
+  linked?: LinkableRecords;
   // What an Effort column is shown in other units by, where the role is sent it.
   effortConversions?: EffortConversions | undefined;
   // Whether the user is sent people's Next change, and the link that shows People on a day.
@@ -617,7 +620,7 @@ export function PeopleGrid({
   changesFrom,
   teamColourOf = noTeamColour,
   day,
-  linkedFeatures = [],
+  linked = noneLinked,
   effortConversions,
   showNextChange = false,
   dayLink,
@@ -648,7 +651,7 @@ export function PeopleGrid({
         changesFrom,
         teamColourOf,
         shownDay,
-        linkedFeatures,
+        linked,
         effortConversions,
         showNextChange ? { dayLink: days } : undefined,
       ),
@@ -667,7 +670,7 @@ export function PeopleGrid({
       changesFrom,
       teamColourOf,
       shownDay,
-      linkedFeatures,
+      linked,
       effortConversions,
       showNextChange,
       days,

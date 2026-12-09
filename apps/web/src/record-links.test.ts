@@ -11,6 +11,7 @@ describe("linkedRecords", () => {
     showRecord: vi.fn(),
     showPerson: vi.fn(),
     showHire: vi.fn(),
+    showAt: vi.fn(),
   });
 
   it("follows a planned hire by its own address", () => {
@@ -26,10 +27,36 @@ describe("linkedRecords", () => {
     expect(followed.showRecord).toHaveBeenCalledWith("projects", "r1");
   });
 
-  it.each(["releases", "schedules", "feature_teams"] as const)(
-    "follows no link to %s",
-    (linksTo) => {
-      expect(linkedRecords(follow())({ key: "f1", linksTo })).toBeUndefined();
+  it.each([
+    [
+      "releases",
+      {
+        to: "/releases/{-$streamId}",
+        params: { streamId: undefined },
+        search: { open: "r1" },
+      },
+    ],
+    [
+      "schedules",
+      {
+        to: "/releases/{-$streamId}",
+        params: { streamId: undefined },
+        search: { tab: "schedules", open: "r1" },
+      },
+    ],
+    [
+      "feature_teams",
+      { to: "/org-chart", search: { teams: "feature", featureTeam: "r1" } },
+    ],
+  ] as const)(
+    "follows a link to %s to the page that opens it",
+    (linksTo, address) => {
+      // Given a column linking to the table
+      const followed = follow();
+      // When a record it links to is followed
+      linkedRecords(followed)({ key: "f1", linksTo })?.("r1");
+      // Then the page that shows that kind of record opens with it
+      expect(followed.showAt).toHaveBeenCalledWith(address);
     },
   );
 });

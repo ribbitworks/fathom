@@ -36,7 +36,8 @@ import { changedFrom, managerChangesFrom } from "./person-change.ts";
 import type { NoteOpening } from "./note-editing.tsx";
 import { useEffortConversions } from "./effort.ts";
 import { useChosenUnits } from "./record-editing.tsx";
-import { peopleQueryOn, useLinkedFeatures } from "./people.ts";
+import { peopleQueryOn } from "./people.ts";
+import { useLinkable } from "./linkable-reads.ts";
 import { planAddress } from "./projects.ts";
 import { departedOn } from "./people-departed.ts";
 import { linkedRecords, useShowPerson } from "./record-links.ts";
@@ -166,7 +167,12 @@ export function PersonPanel({
   const read = adding === undefined || !isPendingId(adding);
   const query = useQuery({ ...peopleQueryOn(shownOn), enabled: read });
   const lists = useQuery({ ...listsQuery, enabled: read });
-  const linkedFeatures = useLinkedFeatures(query.data?.fields ?? [], read);
+  const linked = useLinkable(query.data?.fields, {
+    people: query.data?.people,
+    hiresFilled: query.data?.hiresFilled,
+    own: ["people"],
+    read,
+  });
   const effort = useEffortConversions(query.data?.fields, { read });
   const navigate = useNavigate();
   const showHire = useShowPerson();
@@ -324,7 +330,7 @@ export function PersonPanel({
       {
         showPosition: query.data.positionHidden !== true,
         showHireDates,
-        linkedFeatures,
+        linked,
         effortConversions: effort.conversions,
         ...(showNextChange
           ? { nextChange: { dayLink: timeline?.dayLink } }
@@ -441,8 +447,8 @@ export function PersonPanel({
   // view decides how they show.
   // The person shown is found by the drafted person's id, so is always one.
   const ownDraft = (drafted as Person).draft;
-  // How a Record column's records are followed: a person's details here, or a record of the plan on
-  // its page.
+  // How a Record column's records are followed: a person's details here, or any other record on its
+  // own page.
   const linkedPageOf = linkedRecords({
     showRecord: (tab, id) => {
       void navigate(planAddress(tab, id));
@@ -451,6 +457,9 @@ export function PersonPanel({
       onPerson((asShown.find((one) => one.id === id) as Person).employeeId);
     },
     showHire,
+    showAt: (address) => {
+      void navigate(address);
+    },
   });
   const linkedLinks = (column: Column) => {
     const ids = column.value(person) as string[];

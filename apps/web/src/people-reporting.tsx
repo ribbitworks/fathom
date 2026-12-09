@@ -25,6 +25,7 @@ import {
 } from "./people-rows.ts";
 import { leftWarning } from "./status-mark.tsx";
 import type { CellValue } from "./table-view.ts";
+import { madeOnce } from "./made-once.ts";
 
 // What a planned hire has but a person does not.
 export const hiresOnly = (kind: string) => kind === hireKind;
@@ -117,24 +118,18 @@ export const chosen = (id: string | null | undefined): string[] =>
 
 // The columns made for each set of people, which stays the same while the page shows it, so the
 // choices are not made again each time the table is drawn.
-const madeFor = new WeakMap<
-  readonly Person[],
-  { day: string; lists: readonly List[]; columns: [Column, Column] }
->();
+const madeFor = madeOnce<[Column, Column]>();
 
 // The Reports to column, picking from the people and planned managers given, and the Reporting team
 // column, which follows from it.
-export function reportingColumns(
+export const reportingColumns = (
   people: readonly Person[],
   lists: readonly List[],
   today: string,
-): [Column, Column] {
-  const made = madeFor.get(people);
-  if (made?.day === today && made.lists === lists) return made.columns;
-  const columns = makeReportingColumns(people, lists, today);
-  madeFor.set(people, { day: today, lists, columns });
-  return columns;
-}
+): [Column, Column] =>
+  madeFor(people, [lists, today], () =>
+    makeReportingColumns(people, lists, today),
+  );
 
 function makeReportingColumns(
   people: readonly Person[],

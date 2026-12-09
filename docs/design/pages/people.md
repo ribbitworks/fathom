@@ -79,7 +79,7 @@ Person details open beside People or the Org chart, as [Details Panels](../../st
   - Timeline, for a person, not a planned hire, for those who see start and end dates: the next day of changes after the day shown and the latest on or before it, then Show timeline
 - **Same as People:** The panel shows only what People shows the reader, and follows the Draft menu beside it. Personal details shown are recorded in the access history.
 - **Who gets it:** Readers who see the chart but not people have no panel.
-- **Following:** Choosing a manager, a report, or a person a Record column links to shows them in the panel. A feature a Record column links to opens on Features.
+- **Following:** Choosing a manager, a report, or a person a Record column links to shows them in the panel, as does a filled planned hire, shown as the person who filled it. Any other record a Record column links to opens on its own page: the plan's records on Features, Activities or Projects' tabs, a release or schedule on Releases, and a feature team on the Org chart.
 - **Editing:** A value the reader may change on People has a pencil opening its cell's editor, and so does Team name. Reporting team, Feature teams and Direct reports have none.
 - **Another date:** The panel shows the person then. Only Reports to has a pencil.
   - **Someone who has left by then:** shown as they are today, marked Left, with End's warning while people still report to them then, and no pencil.

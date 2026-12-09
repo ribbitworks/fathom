@@ -50,6 +50,7 @@ import {
 import { queryOptions } from "@tanstack/react-query";
 import { getJson, sendDeleteFor, sendJson, sendJsonFor } from "./api.ts";
 import type { CellChange } from "./cell-kinds.tsx";
+import type { LinkableRecords } from "./added-columns.ts";
 import { choice } from "./lists.ts";
 import { type RecordNode, recordNode } from "./record-drafts.ts";
 import {
@@ -285,8 +286,14 @@ export const identifiedLabel = ({
   externalId?: string | null;
 }) => (externalId == null ? name : `${externalId} ${name}`);
 
+// A milestone named with its project, ID first, as beside records of other kinds.
+export const milestoneLabel = (
+  milestone: { name: string },
+  project: { name: string; externalId?: string | null },
+) => `${milestone.name} of ${identifiedLabel(project)}`;
+
 // Every release, named with its schedule, as beside records of other kinds.
-const scheduledReleases = (streams: readonly ReleaseStream[]) =>
+export const scheduledReleases = (streams: readonly ReleaseStream[]) =>
   streams.flatMap((stream) =>
     stream.releases.map((release) => ({
       stream,
@@ -347,7 +354,7 @@ export function listedPlanRecords(
         kind: "milestone" as const,
         record,
         subject: projectSubjects.milestone(record.name, project.name),
-        name: `${record.name} of ${identifiedLabel(project)}`,
+        name: milestoneLabel(record, project),
       })),
     ]),
     ...plan.activities.map((record) => ({
@@ -483,6 +490,8 @@ export interface TableChoices {
   releases: Choice[];
   // The activities, for a page whose role sees them.
   activities?: readonly Activity[] | undefined;
+  // The records of the tables other than the plan's own a Record column may link to.
+  linked?: LinkableRecords | undefined;
   featureColumns: PlanColumns;
   activityColumns: PlanColumns;
   proposalColumns: PlanColumns;

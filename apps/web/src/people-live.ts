@@ -13,6 +13,7 @@ import { today } from "./today.ts";
 import { type ChangesFrom } from "./person-change.ts";
 import { detailKeys } from "./people-rows.ts";
 import { notShown } from "./draft-details.tsx";
+import { madeOnce } from "./made-once.ts";
 
 // Who each person reports to, live or as drafted, whoever the people shown name as a manager.
 export function managersNamed(people: readonly Person[]): Map<string, string> {
@@ -29,15 +30,10 @@ export function managersNamed(people: readonly Person[]): Map<string, string> {
 // Everyone as they are live, without drafts: those only drafted to be added are left out, and each
 // detail and column a draft changes has its live value back, with each person's manager, and their
 // team, named as the manager's live team name has it.
-const liveMade = new WeakMap<readonly Person[], Person[]>();
+const liveMade = madeOnce<Person[]>();
 
-export function livePeople(people: readonly Person[]): Person[] {
-  const made = liveMade.get(people);
-  if (made !== undefined) return made;
-  const live = makeLivePeople(people);
-  liveMade.set(people, live);
-  return live;
-}
+export const livePeople = (people: readonly Person[]): Person[] =>
+  liveMade(people, [], () => makeLivePeople(people));
 
 const liveById = (people: readonly Person[] | undefined) =>
   new Map(livePeople(people ?? []).map((one) => [one.id, one]));

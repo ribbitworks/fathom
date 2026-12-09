@@ -11,11 +11,18 @@ import type {
   Show,
 } from "@fathom/shared";
 import { useMemo } from "react";
+import { useLinkable } from "./linkable-reads.ts";
+import { planOwnTables } from "./linkable-records.ts";
 import { customerFilter } from "./customer-filter.ts";
 import { recordsAsShown } from "./live-records.ts";
 import { planRenamings, releaseChanges } from "./plan-renamings.ts";
 import { livePlanRecords } from "./plan-table.tsx";
-import { allMilestones, type PlanRecord, tableChoices } from "./projects.ts";
+import {
+  allMilestones,
+  allPlanColumns,
+  type PlanRecord,
+  tableChoices,
+} from "./projects.ts";
 import { useSteadyValue } from "./steady.ts";
 import type { View } from "./table-view.ts";
 
@@ -37,6 +44,13 @@ export function usePlanShown({
   // Whether the page shows its records' activities to this role.
   seesActivities: boolean;
 }) {
+  // The records of the tables the plan's Record columns link to that its own choices don't hold, from
+  // the reads the page already makes where it can.
+  const linked = useLinkable(plan && allPlanColumns(plan).fields, {
+    plan,
+    streams,
+    own: seesActivities ? [...planOwnTables, "activities"] : planOwnTables,
+  });
   const steadyView = useSteadyValue(view);
   const { show } = steadyView;
   return useMemo(() => {
@@ -54,6 +68,7 @@ export function usePlanShown({
       ...(seesActivities ? { activities: asShown(plan.activities, view) } : {}),
       releaseChanges: releaseChanges(streams, view),
       renamings,
+      linked,
     });
     const live = choicesIn("live");
     const choices = { ...choicesIn(show), live };
@@ -82,5 +97,5 @@ export function usePlanShown({
       customerFilter: customerFilter(steadyView, customerLinks),
       milestones: allMilestones(plan),
     };
-  }, [plan, picks, streams, effort, steadyView, show, seesActivities]);
+  }, [plan, picks, streams, effort, steadyView, show, seesActivities, linked]);
 }

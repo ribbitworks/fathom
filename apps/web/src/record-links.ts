@@ -25,7 +25,7 @@ import { type KeptBeside, openDiscussionValue } from "./note-address.ts";
 import { type PlanTab, planAddress } from "./projects.ts";
 import type { LinkedPageOf } from "./column-details.tsx";
 
-type RecordAddress =
+export type RecordAddress =
   | ReturnType<typeof planAddress>
   | {
       to: "/releases/{-$streamId}";
@@ -116,6 +116,17 @@ export const streamAddress = (streamId: string) =>
     search: { tab: "schedules", open: streamId },
   }) as const;
 
+// A release's details on Releases.
+export const releaseAddress = (releaseId: string) =>
+  ({ ...releasesAddress, search: { open: releaseId } }) as const;
+
+// A feature team on the Org chart's feature teams.
+export const teamAddress = (teamId: string) =>
+  ({
+    to: "/org-chart",
+    search: { teams: "feature", featureTeam: teamId },
+  }) as const;
+
 // A person's or planned hire's details on People, by their record's ID, which People gives way to
 // the ID it shows them by once its own read of the people is done, so nothing is read before it.
 export const personAddress = (id: string) =>
@@ -148,19 +159,12 @@ function recordAddress(
     case "schedule":
       return streamAddress(id);
     case "release":
-      return {
-        to: "/releases/{-$streamId}",
-        params: { streamId: undefined },
-        search: { open: id },
-      };
+      return releaseAddress(id);
     case "person":
     case "hire":
       return personAddress(id);
     case "team":
-      return {
-        to: "/org-chart",
-        search: { teams: "feature", featureTeam: id },
-      };
+      return teamAddress(id);
     case "list":
       return { to: "/lists/{-$listId}", params: { listId: id } };
     case "column":
@@ -232,11 +236,13 @@ export async function followLink(
 }
 
 // What following a Record column's records needs: a planned hire is followed by its address, as it
-// may not be among the people a page shows.
+// may not be among the people a page shows, and a record no page of the plan or People shows, such
+// as a release, on the page that does.
 interface FollowLinked {
   showRecord: (tab: PlanTab, id: string) => void;
   showPerson: (personId: string) => void;
   showHire: (hireId: string) => void;
+  showAt: (address: RecordAddress) => void;
 }
 
 const onTab =
@@ -253,12 +259,30 @@ const toHire = (follow: FollowLinked, id: string): void => {
   follow.showHire(id);
 };
 
-// How a Record column's records are followed: to the plan's pages, or to the person or planned hire
-// on People. Releases, schedules and feature teams have no tab of the plan to open on, so aren't
-// followed.
+// Opens a record's address once the page has been left as it asks, such as after asking to discard
+// what is being written.
+export function useNavigateAway(
+  leave: (then: () => void) => void,
+): (address: RecordAddress) => void {
+  const navigate = useNavigate();
+  return (address) => {
+    leave(() => {
+      void navigate(address);
+    });
+  };
+}
+
+const at =
+  (address: (id: string) => RecordAddress) =>
+  (follow: FollowLinked, id: string): void => {
+    follow.showAt(address(id));
+  };
+
+// How a Record column's records are followed: to the plan's pages, to the person or planned hire on
+// People, or to the page that shows a release, a schedule or a feature team.
 const linkedTablePages: Record<
   LinkedTable,
-  ((follow: FollowLinked, id: string) => void) | undefined
+  (follow: FollowLinked, id: string) => void
 > = {
   people: toPerson,
   features: onTab("features"),
@@ -266,9 +290,9 @@ const linkedTablePages: Record<
   proposals: onTab("proposals"),
   customers: onTab("customers"),
   milestones: onTab("milestones"),
-  releases: undefined,
-  schedules: undefined,
-  feature_teams: undefined,
+  releases: at(releaseAddress),
+  schedules: at(streamAddress),
+  feature_teams: at(teamAddress),
   activities: onTab("activities"),
   planned_hires: toHire,
 };

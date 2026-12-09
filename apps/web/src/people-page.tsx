@@ -4,13 +4,8 @@
 
 import { useNewForm } from "./new-form.ts";
 import { LoadProblem } from "./load-problem.tsx";
-import type {
-  ClassAccess,
-  DecidedKind,
-  HireFill,
-  List,
-  Person,
-} from "@fathom/shared";
+import type { PeoplePageProps } from "./people-page-props.ts";
+import type { HireFill, List, Person } from "@fathom/shared";
 import {
   addedColumnsRefusal,
   defaultClasses,
@@ -40,11 +35,7 @@ import { listsQuery } from "./lists.ts";
 import { focusSoon } from "./focus.ts";
 import { DateControl } from "./date-control.tsx";
 import { PageHeader } from "./page-header.tsx";
-import {
-  TableModeSwitch,
-  type TableModeProps,
-  useTimelineSwitch,
-} from "./timeline-switch.tsx";
+import { TableModeSwitch, useTimelineSwitch } from "./timeline-switch.tsx";
 import { useTeamColours } from "./org-chart.ts";
 import {
   type NewRecord,
@@ -94,25 +85,22 @@ import {
 } from "./people-grid.tsx";
 import { focusWhereOpened } from "./details-focus.ts";
 import { focusTableOrHeading } from "./grid-row.tsx";
-import type { LinkedColumn } from "./record-table.ts";
 import { fillHire } from "./hires.ts";
 import { isHire, noticeName, peopleAndHires } from "./people-rows.ts";
 import {
   type PeopleData,
   peopleQuery,
   peopleQueryOn,
-  useLinkedFeatures,
   withSavedPeople,
 } from "./people.ts";
 import { peopleRecordActions } from "./people-actions.ts";
+import { useLinkable } from "./linkable-reads.ts";
 import { useSaving } from "./saving.ts";
 import { changesOf, PageChanges } from "./saves-settled.ts";
 import { useSteady } from "./steady.ts";
-import type { ChangeView } from "./table-view-changes.ts";
 import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import { formatDay } from "./day-formats.ts";
-import type { View } from "./table-view.ts";
 import { usePersonTimeline } from "./person-timeline.tsx";
 import { today } from "./today.ts";
 import { changesFromDay } from "./people-live.ts";
@@ -148,49 +136,7 @@ export function PeoplePage({
   mode,
   onMode,
   linkedColumn,
-}: TableModeProps & {
-  // Whether the shown person's timeline is open under their details, and opening or closing it.
-  timeline?: { opened: boolean; onShow: (shown: boolean) => void } | undefined;
-  // An added column a link opens, whose menu the table opens with open.
-  linkedColumn?: LinkedColumn | undefined;
-  // The day People is shown as of, and how to choose another, for a role that sees other dates.
-  // On another day only a person's manager changes, from that day, in their details, for a role
-  // that may date a change then, as on the Org chart; the rest is read only.
-  dates?:
-    | {
-        day: string | undefined;
-        laterDays: boolean;
-        changes: boolean;
-        // The columns that change from the day, when any do.
-        changing?: readonly string[];
-        onDay: (day: string | undefined) => void;
-      }
-    | undefined;
-  canEdit: boolean;
-  // Whether the user may change planned hires too.
-  canEditHires?: boolean;
-  // The kinds of draft the user's role approves and rejects.
-  approves?: readonly DecidedKind[];
-  canEditColumns: boolean;
-  showDates: boolean;
-  // Whether the user is sent the hiring plan: planned hires' target dates, drafts and history.
-  seesHiringPlan: boolean;
-  view: View;
-  onView: ChangeView;
-  // The saved view the view started from, and how to apply one, replacing the current address
-  // rather than adding to its history when asked.
-  applied: string | undefined;
-  onApply: (view: View, id: string, replace?: boolean) => void;
-  // The person whose details are shown beside the table, by Employee ID, and showing someone's, or
-  // nobody's.
-  open?: string | undefined;
-  onOpen?: (employeeId: string | undefined, replace?: boolean) => void;
-  // Whether the reader sees feature teams, which a person's details then list.
-  seesFeatureTeams?: boolean;
-  // The role's permissions and the classes people's details are kept in, which mark the columns
-  // holding them and decide the classes a column may be moved to.
-  access?: ClassAccess;
-}) {
+}: PeoplePageProps) {
   const tableTimeline = useTimelineSwitch(mode);
   const showNextChange = seesNextChange(access);
   // The timeline shows people as they are today; a day chosen on the table is for the table alone,
@@ -214,7 +160,11 @@ export function PeoplePage({
       `${peopleAndHires(isHire)(rows)} on ${formatDay(shownDay ?? opened)}`,
     [shownDay, opened],
   );
-  const linkedFeatures = useLinkedFeatures(query.data?.fields ?? []);
+  const linked = useLinkable(query.data?.fields, {
+    people: query.data?.people,
+    hiresFilled: query.data?.hiresFilled,
+    own: ["people"],
+  });
   const effort = useEffortConversions(query.data?.fields);
   const teamColourOf = useTeamColours();
   // Changes to rows, columns, and anything undated are made on today.
@@ -392,7 +342,8 @@ export function PeoplePage({
   });
   const openOnceListed = useOpenOnceListed(query.data?.people, onOpen);
   // A link by a person's or planned hire's own ID gives way to the ID People shows them by, once
-  // the people are read, so the link needs no read before the page.
+  // the people are read, so the link needs no read before the page; a filled planned hire's, to
+  // that of the person who filled it.
   useEffect(() => {
     const people = query.data?.people;
     if (
@@ -402,7 +353,9 @@ export function PeoplePage({
     ) {
       return;
     }
-    const linked = people.find(({ id }) => id === open);
+    const fillers = new Map(Object.entries(query.data?.hiresFilled ?? {}));
+    const shownId = fillers.get(open) ?? open;
+    const linked = people.find(({ id }) => id === shownId);
     if (linked !== undefined) onOpen?.(linked.employeeId, true);
   }, [open, query.data, onOpen]);
   const changes = useSaving<PeopleData, Person>({
@@ -521,7 +474,7 @@ export function PeoplePage({
           <PeopleGrid
             showNextChange={showNextChange}
             dayLink={personTimeline.dayLink}
-            linkedFeatures={linkedFeatures}
+            linked={linked}
             effortConversions={effort.conversions}
             selected={shownId}
             closeSelected={closeShown}
@@ -564,7 +517,7 @@ export function PeoplePage({
                               showPosition: !positionHidden,
                               showHireDates: seesHiringPlan,
                               canAddHires: canEditHires,
-                              linkedFeatures,
+                              linked,
                               effortConversions: effort.conversions,
                               ...(showNextChange
                                 ? {

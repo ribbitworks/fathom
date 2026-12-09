@@ -11,14 +11,13 @@ import {
 import { useMemo } from "react";
 import { Button, Loader, Stack } from "@mantine/core";
 import { useQuery } from "@tanstack/react-query";
-import { useNavigate } from "@tanstack/react-router";
 import type { AddedColumnSources } from "./added-columns.ts";
 import { useDiscardQuestion } from "./discard-question.tsx";
 import { ColumnModal, useColumnDialog } from "./column-editing.tsx";
 import { useEffortConversions } from "./effort.ts";
 import { focusSoon } from "./focus.ts";
 import { focusWhereOpened } from "./details-focus.ts";
-import { linkablePeople } from "./linkable-records.ts";
+import { useLinkable } from "./linkable-reads.ts";
 import { listsQuery, liveLists } from "./lists.ts";
 import { LoadProblem } from "./load-problem.tsx";
 import { afterNote, useNoteEditing } from "./note-editing.tsx";
@@ -31,7 +30,6 @@ import {
 import { PageMenu } from "./page-menu.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
 import { tablePageClasses } from "./page-styles.ts";
-import { peopleQuery, useLinkedFeatures } from "./people.ts";
 import {
   newPageColumnId,
   pagePlace,
@@ -47,7 +45,11 @@ import {
 } from "./private-table.ts";
 import { planAddress } from "./projects.ts";
 import { RecordGrid } from "./record-grid.tsx";
-import { linkedRecords, useShowPerson } from "./record-links.ts";
+import {
+  linkedRecords,
+  useNavigateAway,
+  useShowPerson,
+} from "./record-links.ts";
 import { useRemovalQuestion } from "./removal-question.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import { useSaving } from "./saving.ts";
@@ -57,7 +59,6 @@ import { PrivateRing } from "./status-mark.tsx";
 import { useSteady } from "./steady.ts";
 import { TableTips } from "./table-tips.tsx";
 import { TableReasonLine, useTurnedOff } from "./turned-off.tsx";
-import { today } from "./today.ts";
 import type { View } from "./table-view.ts";
 import type { ChangeView } from "./table-view-changes.ts";
 
@@ -116,26 +117,16 @@ export function PrivatePageScreen({
     }),
   });
   const effort = useEffortConversions(head.data?.columns);
-  // The tables the page's Record columns link to.
-  const linked = new Set(
-    head.data?.columns.map(({ linkedTable }) => linkedTable),
-  );
-  const features = useLinkedFeatures(
-    Array.from(linked, (linkedTable) => ({ linkedTable })),
-  );
-  const people = useQuery({
-    ...peopleQuery,
-    enabled: linked.has("people"),
-  }).data?.people;
+  const linkable = useLinkable(head.data?.columns);
   const narrow = useNarrow();
   const notes = useNoteEditing(privateRowTitleId);
   const question = useDiscardQuestion();
-  const navigate = useNavigate();
   const showPerson = useShowPerson();
   // Anything that leaves a note being changed asks first.
   const leave = (go: () => void, kept?: () => void) => {
     afterNote(notes, question.ask, go, kept);
   };
+  const navigateAway = useNavigateAway(leave);
   const openRow = useSteady(({ id }: PrivateRecord) => {
     leave(() => {
       onOpen(id);
@@ -150,21 +141,14 @@ export function PrivatePageScreen({
       pageId,
       head.data,
       live,
-      {
-        linkable: {
-          features,
-          people: linkablePeople(people ?? [], live, today()),
-        },
-        conversions: effort.conversions,
-      },
+      { linkable, conversions: effort.conversions },
       openRow,
     );
   }, [
     pageId,
     head.data,
     lists.data,
-    features,
-    people,
+    linkable,
     effort.loading,
     effort.conversions,
     openRow,
@@ -257,12 +241,11 @@ export function PrivatePageScreen({
       narrow,
       linkedPageOf: linkedRecords({
         showRecord: (tab, id) => {
-          leave(() => {
-            void navigate(planAddress(tab, id));
-          });
+          navigateAway(planAddress(tab, id));
         },
         showPerson: showPersonHere,
         showHire: showPersonHere,
+        showAt: navigateAway,
       }),
       onChange: (change, saving) => {
         actions.update(openedRow, change, saving);
