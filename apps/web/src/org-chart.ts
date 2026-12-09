@@ -21,7 +21,7 @@ import {
 } from "@fathom/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo } from "react";
-import { dayQuery, sendJson } from "./api.ts";
+import { dayQuery, freshFor, sendJson } from "./api.ts";
 import { isHire, personKeyOf } from "./people-rows.ts";
 import type { ViewSearch } from "./table-view.ts";
 import { formatDay } from "./day-formats.ts";
@@ -43,7 +43,11 @@ export const orgChartQuery = orgChartQueryOn(undefined);
 export function useTeamColours(
   read = true,
 ): (personId: string) => PaletteColour | null {
-  const chart = useQuery({ ...orgChartQuery, enabled: read });
+  const chart = useQuery({
+    ...orgChartQuery,
+    enabled: read,
+    staleTime: freshFor,
+  });
   const colours = useMemo(
     () =>
       new Map(

@@ -15,7 +15,7 @@ import {
   type InfiniteData,
   queryOptions,
 } from "@tanstack/react-query";
-import { getJson, sendJson, sendJsonFor } from "./api.ts";
+import { freshFor, getJson, sendJson, sendJsonFor } from "./api.ts";
 
 // The record a discussion is about.
 export interface Subject {
@@ -32,10 +32,6 @@ export const countsQuery = (kind: DiscussedKind) =>
     queryFn: () =>
       getJson(`/api/discussions/counts/${kind}`, messageCountsSchema),
   });
-
-// How long a discussion read is used as it stands, so one read as its row is pointed at isn't read
-// again as the panel opens straight after.
-const freshFor = 10_000;
 
 // Every account that may be mentioned in the discussion, kept while it is open, so @ lists them at
 // once and narrows them as a name is typed.

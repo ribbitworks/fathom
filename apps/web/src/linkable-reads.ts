@@ -11,6 +11,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import type { LinkableRecords } from "./added-columns.ts";
+import { freshFor } from "./api.ts";
 import { featureTeamsQuery } from "./feature-teams.ts";
 import {
   type LinkedRead,
@@ -52,15 +53,31 @@ export function useLinkable(
     // eslint-disable-next-line security/detect-object-injection
     givenReads[linkedRead] === undefined &&
     uses(linkedRead);
-  const people = useQuery({ ...peopleQuery, enabled: needs("people") }).data;
-  const lists = useQuery({ ...listsQuery, enabled: needs("lists") }).data;
-  const plan = useQuery({ ...projectPlanQuery, enabled: needs("plan") }).data;
+  const people = useQuery({
+    ...peopleQuery,
+    enabled: needs("people"),
+    staleTime: freshFor,
+  }).data;
+  const lists = useQuery({
+    ...listsQuery,
+    enabled: needs("lists"),
+    staleTime: freshFor,
+  }).data;
+  const plan = useQuery({
+    ...projectPlanQuery,
+    enabled: needs("plan"),
+    staleTime: freshFor,
+  }).data;
   const streams = useQuery({
     ...releaseStreamsQuery,
     enabled: needs("streams"),
+    staleTime: freshFor,
   }).data?.streams;
-  const teams = useQuery({ ...featureTeamsQuery, enabled: needs("teams") }).data
-    ?.teams;
+  const teams = useQuery({
+    ...featureTeamsQuery,
+    enabled: needs("teams"),
+    staleTime: freshFor,
+  }).data?.teams;
   // The tables as one value, and only the reads they use, so the records are made again only when
   // those change.
   const tablesKey = tables.join();
