@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/ui-conventions.md"]
-last_updated: "2026-12-08"
+last_updated: "2026-12-10"
 ---
 
 # Fathom: Visual Design
@@ -37,7 +37,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   - **Something new:** A page holding new things, such as Mentions, is semibold with its count, and a folded heading counts what its hidden pages hold, as [The Sidebar](../standards/ui-conventions/pages-and-panels.md#the-sidebar) sets out.
   - **Help:** The last section, open to everyone, holding Help pages and About Fathom.
 - **Top bar:** It names where the user is, as [The Top Bar](../standards/ui-conventions/pages-and-panels.md#the-top-bar) sets out, and holds the account menu.
-  - **Account menu:** The email address, then the role acted as, then Change name…, Change password…, Appearance (System, Light, Dark), and Sign out.
+  - **Account menu:** The email address, then the role acted as, then Change name…, Change password…, Appearance (System, Light, Dark), Messages (Oldest first, Newest first), and Sign out.
   - **Several roles:** A Role group ticks the role acted as. Choosing another switches at once, without signing in again; a page the new role doesn't allow gives way to the first one it does.
   - **Mine:** After People, for a role that makes private pages: the user's own pages, each after the private ring, the first 8 then Show all (n), then New page, as [Mine](pages/mine.md#the-sidebar) sets out.
 - **Collapsed sidebar:** A rail of icons, each naming its page on hover or focus. A private page shows its first character after its ring in place of an icon. Each item keeps its height, and a section's heading becomes a thin line of the same height, so nothing moves. It follows the folds, as the open sidebar does; an open Mine shows its first 8, then a ⋯. The choice is remembered.

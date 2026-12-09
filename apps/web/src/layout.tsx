@@ -4,7 +4,7 @@
 // bar with the user's account menu and its dialogs.
 
 import { AboutBox, build } from "./about.tsx";
-import { accountSettingsQuery } from "./account-settings.ts";
+import { accountSettingsQuery, useMessageOrder } from "./account-settings.ts";
 import { AppMenu, MenuChoices } from "./app-menu.tsx";
 import {
   type AccountRole,
@@ -106,6 +106,26 @@ function AppearanceChoices() {
       }))}
       chosen={colorScheme}
       onChoose={setColorScheme}
+    />
+  );
+}
+
+const messageOrders = [
+  { value: "oldest", label: "Oldest first" },
+  { value: "newest", label: "Newest first" },
+] as const;
+
+// The order every discussion lists its messages in, kept for the account.
+function MessageOrderChoices() {
+  const { newestFirst, choose } = useMessageOrder();
+  return (
+    <MenuChoices
+      label="Messages"
+      choices={messageOrders}
+      chosen={newestFirst ? "newest" : "oldest"}
+      onChoose={(order) => {
+        choose(order === "newest");
+      }}
     />
   );
 }
@@ -551,6 +571,7 @@ export const Layout = memo(function Layout({
                   Change password…
                 </Menu.Item>
                 <AppearanceChoices />
+                <MessageOrderChoices />
                 <Menu.Divider />
                 <Menu.Item onClick={() => void handleSignOut()}>
                   Sign out

@@ -5,11 +5,18 @@
 // says the user is, how each person chooses light or dark mode, and how the sidebar opens and closes
 // on narrow screens.
 
-import { defaultClasses, type Permission } from "@fathom/shared";
+import {
+  type AccountSettingsChange,
+  defaultAccountSettings,
+  defaultClasses,
+  type Permission,
+  withSettingsChange,
+} from "@fathom/shared";
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
+  bodyOf,
   fictionalUser,
   onNarrowScreen,
   overviewGreeting,
@@ -282,6 +289,53 @@ describe("the top bar", () => {
   });
 });
 
+describe("choosing the messages' order", () => {
+  const accountMenu = () => screen.getByRole("button", { name: /^Account,/ });
+  const changePath = "PATCH /api/account-settings";
+
+  it("offers Oldest first, chosen at first, and Newest first under Messages, keeping the one chosen", async () => {
+    let kept = defaultAccountSettings;
+    const fetch = serverAnswers({
+      "GET /api/session": signedIn,
+      "GET /api/account-settings": () => Response.json(kept),
+      [changePath]: (init?: RequestInit) => {
+        kept = withSettingsChange(
+          kept,
+          JSON.parse(init?.body as string) as AccountSettingsChange,
+        );
+        return Response.json(kept);
+      },
+    });
+    renderApp("/");
+    await screen.findByText(overviewGreeting);
+    await userEvent.click(accountMenu());
+    const group = await screen.findByRole("group", { name: "Messages" });
+    expect(
+      within(group)
+        .getAllByRole("menuitem")
+        .map((item) => item.textContent),
+    ).toEqual(["Oldest first, chosen", "Newest first"]);
+
+    await userEvent.click(
+      within(group).getByRole("menuitem", { name: "Newest first" }),
+    );
+
+    await waitFor(() => {
+      expect(kept.newestFirst).toBe(true);
+    });
+    expect(
+      bodyOf(fetch, "PATCH", "/api/account-settings").filter(
+        (body) =>
+          typeof body === "object" && body !== null && "newestFirst" in body,
+      ),
+    ).toEqual([{ newestFirst: true }]);
+    await userEvent.click(accountMenu());
+    expect(
+      await screen.findByRole("menuitem", { name: "Newest first, chosen" }),
+    ).toBeDefined();
+  });
+});
+
 describe("choosing light or dark mode", () => {
   const stored = "mantine-color-scheme-value";
   const shown = () =>
@@ -472,6 +526,7 @@ describe("switching role", () => {
         Response.json({
           foldedSections: ["help"],
           lastPages: { plan: "/" },
+          newestFirst: false,
         }),
       "PUT /api/session/role": () => {
         session = actingAs(keepers);

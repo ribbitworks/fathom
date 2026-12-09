@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-09"
 ---
 
 # Manual Test: Dark Mode
@@ -567,8 +567,38 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The editor, its toolbar, **Cancel** and **Post** are easy to read.
   - **Notes:**
 
-- [ ] `2B9F` Select **Cancel**.
-  - **Expected:** The editor closes.
+- [ ] `968B` Type `Dark check`.
+  - **Expected:** "Dark check" is easy to read in the editor.
+  - **Notes:**
+
+- [ ] `55D4` Select **Post**.
+  - **Expected:** "Dark check" is the last message, with a **⋯** at its right, easy to see.
+  - **Notes:**
+
+- [ ] `B00D` Select the **⋯** of "Dark check".
+  - **Expected:** A dark menu opens, **Edit message** easy to read and **Delete message…** in red, easy to read.
+  - **Notes:**
+
+- [ ] `CC6F` Select **Edit message**.
+  - **Expected:** The editor holding "Dark check", its toolbar, **Cancel** and **Save** are easy to read in the message's place.
+  - **Notes:**
+
+- [ ] `FA2B` Select **Cancel**.
+  - **Expected:** The message reads "Dark check" again.
+  - **Notes:**
+
+- [ ] `B2D5` Select the **⋯** of "Dark check".
+  - **Expected:** The menu opens.
+  - **Notes:**
+
+- [ ] `9F1E` Select **Delete message…**.
+  - **Expected:** A dark dialog asks "Delete the message?", its words easy to read and **Delete** in red.
+  - **Notes:**
+
+- [ ] `C5F7` Select **Delete**.
+  - **Expected:**
+    - "Message deleted", dimmed and in italics, is easy to read.
+    - The notification and its **Undo** are easy to read.
   - **Notes:**
 
 - [ ] `9C3D` Select **×** at the top right of the Discussion panel.
@@ -1211,7 +1241,9 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `B62F` Open the account menu.
-  - **Expected:** The role menu's ticks and role names are easy to read.
+  - **Expected:**
+    - The role menu's ticks and role names are easy to read.
+    - **Messages**, with **Oldest first** and **Newest first**, is easy to read, with a tick beside **Oldest first**.
   - **Notes:**
 
 - [ ] `40B0` Press Esc.

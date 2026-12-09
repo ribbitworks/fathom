@@ -33,7 +33,7 @@ const opened: AccountSettings["lastPages"] = { help: "/help" };
 const settings = (
   foldedSections: SidebarSection[] = [],
   lastPages = opened,
-): AccountSettings => ({ foldedSections, lastPages });
+): AccountSettings => ({ foldedSections, lastPages, newestFirst: false });
 
 // The server keeping each change as it does, applied to what it keeps.
 function keptByServer(start: AccountSettings) {

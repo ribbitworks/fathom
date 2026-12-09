@@ -14,7 +14,7 @@ A discussion is a running list of messages about one record, such as a feature, 
 1. Open the record's details.
 2. Find **Discussion**, the last row under **Details**. It says how many messages there are, such as "8 messages". While some are new to you, it's in the link colour.
 3. Select the row. The discussion opens in a panel under the details, scrolled to the newest message.
-4. Select **Show earlier messages** at the top to read older ones.
+4. Select **Show earlier messages** to read older ones. It's at the top, or at the bottom when the newest messages come first.
 
 Opening the discussion marks its messages read, so the row's count turns plain.
 
@@ -22,18 +22,32 @@ The page's address keeps the discussion open, so reloading the page, or sharing 
 
 Each message shows who wrote it and when. A message changed after it was posted says "edited". A deleted message reads "Message deleted" in its place.
 
+Messages run oldest first. To read the newest first in every discussion, open the account menu at the top right and choose **Newest first** under **Messages**. Fathom keeps the choice with your account, so it follows you to any browser.
+
 ## Writing a Message
 
 1. Open the discussion.
-2. Select **Add message** at the bottom of its panel.
+2. Select **Add message** at the bottom of its panel, or at the top when the newest messages come first.
 3. Type your message. The toolbar adds bold, lists, links and the like, or select **Markdown** to type Markdown.
 4. Select **Post**, or press Cmd+Enter on a Mac or Ctrl+Enter elsewhere.
 
-The message shows last in the list, and the editor closes. Select **Cancel** to stop writing; if you've typed anything, Fathom asks before it's lost.
+The message shows with the newest, and the editor closes. Select **Cancel** to stop writing; if you've typed anything, Fathom asks before it's lost.
 
 Every message posted is kept in the [change history](change-history.md), seen only by those who read the discussion.
 
-You're done when your message is last in the discussion.
+You're done when your message is the newest in the discussion.
+
+## Editing or Deleting Your Message
+
+Only your own messages can be edited or deleted. The words they had stay in the [change history](change-history.md).
+
+1. Select the **⋯** at the right of your message.
+2. Select **Edit message**, change the words, then select **Save**, or press Cmd+Enter on a Mac or Ctrl+Enter elsewhere. The message then says "edited".
+3. Or select **Delete message…**, then **Delete**. The message reads "Message deleted" in its place.
+
+To take a change back, select **Undo** in the notification after a deletion, or press Cmd+Z on a Mac or Ctrl+Z elsewhere.
+
+You're done when the message reads as you changed it.
 
 ## Mentioning Someone
 

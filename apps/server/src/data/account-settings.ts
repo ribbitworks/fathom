@@ -24,6 +24,7 @@ async function keptSettings(
     .select({
       foldedSections: accountSettings.foldedSections,
       lastPages: accountSettings.lastPages,
+      newestFirst: accountSettings.newestFirst,
     })
     .from(accountSettings)
     .where(eq(accountSettings.userId, actor.user.id));
@@ -41,7 +42,7 @@ export async function changeAccountSettings(
   actor: Actor,
   change: AccountSettingsChange,
 ): Promise<AccountSettings> {
-  if (change.folds === undefined && change.lastPages === undefined)
+  if (Object.values(change).every((part) => part === undefined))
     return readAccountSettings(database, actor);
   return database.transaction(async (transaction) => {
     await transaction

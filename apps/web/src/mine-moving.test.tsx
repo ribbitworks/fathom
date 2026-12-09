@@ -75,7 +75,11 @@ function answers({
       ...pageAnswers(followUps([])),
       "GET /api/private-pages": () => Response.json(kept),
       "GET /api/account-settings": () =>
-        Response.json({ foldedSections: folded, lastPages: {} }),
+        Response.json({
+          foldedSections: folded,
+          lastPages: {},
+          newestFirst: false,
+        }),
       ...Object.fromEntries(
         pages.map(({ id }) => [`PUT ${movePath(id)}`, moved(id)]),
       ),

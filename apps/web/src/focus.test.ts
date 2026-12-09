@@ -7,6 +7,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   focusFoundSoon,
+  focusInViewSoon,
   focusRefusedSoon,
   focusSoon,
   holdKeys,
@@ -186,6 +187,108 @@ describe("focusing a control a change draws", () => {
     vi.runAllTimers();
 
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+// Sets what jsdom doesn't lay out: an element's height, the height of what it holds, and its top.
+const laidOut = (
+  element: HTMLElement,
+  { height, holds, top }: { height: number; holds: number; top: number },
+) => {
+  Object.defineProperty(element, "clientHeight", {
+    value: height,
+    configurable: true,
+  });
+  Object.defineProperty(element, "scrollHeight", {
+    value: holds,
+    configurable: true,
+  });
+  element.getBoundingClientRect = () => new DOMRect(0, top, 0, height);
+};
+
+describe("focusing a control in a list, with what holds it at the list's top", () => {
+  const drawn = () => {
+    const page = document.createElement("div");
+    page.style.overflowY = "auto";
+    laidOut(page, { height: 900, holds: 2000, top: 0 });
+    const list = document.createElement("ul");
+    list.style.overflowY = "auto";
+    laidOut(list, { height: 400, holds: 1200, top: 100 });
+    list.scrollTop = 300;
+    const wrapper = document.createElement("div");
+    laidOut(wrapper, { height: 1200, holds: 1200, top: 0 });
+    const message = document.createElement("li");
+    message.id = "message";
+    laidOut(message, { height: 200, holds: 200, top: 350 });
+    const editor = document.createElement("div");
+    editor.id = "editor";
+    editor.tabIndex = 0;
+    laidOut(editor, { height: 160, holds: 480, top: 380 });
+    message.append(editor);
+    wrapper.append(message);
+    list.append(wrapper);
+    page.append(list);
+    document.body.append(page);
+    return { page, list, editor };
+  };
+
+  it("scrolls only the list, so the message starts at its top, and shows the editor's end", () => {
+    vi.useFakeTimers();
+    const { page, list, editor } = drawn();
+
+    focusInViewSoon("editor", "message");
+    vi.runAllTimers();
+
+    expect(document.activeElement).toBe(editor);
+    expect(list.scrollTop).toBe(550);
+    expect(page.scrollTop).toBe(0);
+    expect(editor.scrollTop).toBe(480);
+  });
+
+  it("leaves the page as it is when the list holding it isn't full", () => {
+    vi.useFakeTimers();
+    const { page, list, editor } = drawn();
+    laidOut(list, { height: 1200, holds: 1200, top: 100 });
+    list.scrollTop = 0;
+
+    focusInViewSoon("editor", "message");
+    vi.runAllTimers();
+
+    expect(document.activeElement).toBe(editor);
+    expect(list.scrollTop).toBe(0);
+    expect(page.scrollTop).toBe(0);
+  });
+
+  it("leaves every frame as it is when nothing holding it scrolls", () => {
+    vi.useFakeTimers();
+    const message = document.createElement("li");
+    message.id = "message";
+    const editor = document.createElement("div");
+    editor.id = "editor";
+    editor.tabIndex = 0;
+    message.append(editor);
+    document.body.append(message);
+
+    focusInViewSoon("editor", "message");
+    vi.runAllTimers();
+
+    expect(document.activeElement).toBe(editor);
+    expect(document.documentElement.scrollTop).toBe(0);
+  });
+
+  it("shows the control whole when what holds it has gone", () => {
+    vi.useFakeTimers();
+    const editor = document.createElement("div");
+    editor.id = "editor";
+    editor.tabIndex = 0;
+    const shown = vi.fn();
+    editor.scrollIntoView = shown;
+    document.body.append(editor);
+
+    focusInViewSoon("editor", "message");
+    vi.runAllTimers();
+
+    expect(shown).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" });
   });
 });
 

@@ -74,7 +74,7 @@ export function useDetailsFocus(recordId: string, titleId: string) {
         },
         { once: true },
       );
-      focusInViewSoon(at, titleId);
+      focusInViewSoon([at, titleId]);
     } else if (
       opened.current !== shown &&
       !replaces(opened.current, recordId, titleId)

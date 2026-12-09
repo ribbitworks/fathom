@@ -25,7 +25,18 @@
   font-weight: 600;
 }
 
-/* The message being written, filling the panel's foot. */
+/* The ⋯ of the reader's own message, at the end of its head. */
+.more {
+  margin-inline-start: auto;
+}
+
+/* The message being written, filling the panel's foot, or its place in the list while edited. */
 .writing {
   flex: 1;
+}
+
+/* Add message and the message being written, first in the list while the newest is first, so a
+   message being written scrolls with the messages rather than taking their room. */
+.above {
+  padding: var(--mantine-spacing-xs) 0;
 }

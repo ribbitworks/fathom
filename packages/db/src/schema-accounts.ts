@@ -57,6 +57,7 @@ export const accountSettings = fathomSchema.table("account_settings", {
     .$type<Record<string, unknown>>()
     .notNull()
     .default({}),
+  newestFirst: boolean("newest_first").notNull().default(false),
 });
 
 // Signed-in sessions. Each records the address and browser it was signed in from, for

@@ -1,21 +1,30 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A record's discussion as the browser reads it: a page of messages at a time, how many each record
-// of a kind has, posting to it and marking it read.
+// of a kind has, posting, editing and deleting its messages, and marking it read.
 
 import {
   type Discussion,
   type DiscussedKind,
   discussionSchema,
   mentionableSchema,
+  type Message,
   messageCountsSchema,
+  savedSchema,
 } from "@fathom/shared";
 import {
   infiniteQueryOptions,
   type InfiniteData,
   queryOptions,
 } from "@tanstack/react-query";
-import { freshFor, getJson, sendJson, sendJsonFor } from "./api.ts";
+import {
+  freshFor,
+  getJson,
+  sendDeleteFor,
+  sendJson,
+  sendJsonFor,
+} from "./api.ts";
+import { changeSetOf } from "./saving.ts";
 
 // The record a discussion is about.
 export interface Subject {
@@ -83,6 +92,31 @@ export const postMessage = (subject: Subject, body: string) =>
     { body },
     discussionSchema,
   );
+
+// The discussion's pages read so far, with one message changed.
+export const withMessage = (
+  data: InfiniteData<Discussion>,
+  id: string,
+  change: (message: Message) => Message,
+): InfiniteData<Discussion> => ({
+  ...data,
+  pages: data.pages.map((page) => ({
+    ...page,
+    messages: page.messages.map((message) =>
+      message.id === id ? change(message) : message,
+    ),
+  })),
+});
+
+const messagePath = (id: string) => `/api/messages/${encodeURIComponent(id)}`;
+
+// Edits the author's own message, answering the change set it was saved in, for Undo.
+export const editMessage = (id: string, body: string) =>
+  changeSetOf(sendJsonFor("PATCH", messagePath(id), { body }, savedSchema));
+
+// Deletes the author's own message, answering the change set it was saved in, for Undo.
+export const deleteMessage = (id: string) =>
+  changeSetOf(sendDeleteFor(messagePath(id), savedSchema));
 
 // Marks the discussion read up to the newest message shown, so one posted meanwhile stays new.
 export const markRead = (subject: Subject, messageId: string) =>
