@@ -4,7 +4,7 @@ category: "Guide"
 audience: "Contributors"
 applies_to: ["package.json", "scripts/**", ".github/workflows/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: 2026-12-07
+last_updated: 2026-12-09
 ---
 
 # Checks and CI
@@ -89,6 +89,7 @@ flowchart TD
 
 - **When:** these checks run before the code review and before a push. Each round of fixes, from a review or from the maintainer's feedback, runs `pnpm test:changed --unit`.
 - **UI tests:** a change that alters a form's behaviour also runs `pnpm test:ui`. Neither `pnpm check:push` nor the Check workflow runs it, as [ADR 0013](../adr/0013-ui-tests.md) sets out.
+  - **With `pnpm dev --built`:** the top bar's tests wait for the development label, which the built copy doesn't show, so they fail there. Run `pnpm test:ui` with plain `pnpm dev`.
 - **Help pages:** a change to a Help page isn't documentation alone, since Help is built into Fathom, so it runs `pnpm test:changed`, and every check on GitHub.
 
 ## The Check on GitHub
