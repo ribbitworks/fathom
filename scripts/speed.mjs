@@ -158,6 +158,24 @@ async function timeEdit(page, row, { edited, draftOf }) {
   return time;
 }
 
+// Times typing # and a letter in a message until the list of records to link shows, then clears
+// the message, so nothing is posted.
+async function timeRecordList(page) {
+  await page.getByRole("button", { name: "Open Discussion" }).click();
+  await page.getByRole("button", { name: "Add message" }).click();
+  await page.getByRole("textbox", { name: "Message" }).click();
+  const time = await timeUntil(
+    page,
+    "[role=listbox][aria-label='Records']",
+    () => page.keyboard.type("#a"),
+  );
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("ControlOrMeta+A");
+  await page.keyboard.press("Backspace");
+  await page.getByRole("button", { name: "Close Discussion" }).click();
+  return time;
+}
+
 async function timePage(page, timed) {
   await page.goto(timed.path, { waitUntil: "networkidle" });
   const times = { [firstPaint]: await timeTaken(page) };
@@ -184,13 +202,15 @@ async function timePage(page, timed) {
     "[aria-label='Close details']",
     () => details.first().click(),
   );
-  if (timed.discussed)
+  if (timed.discussed) {
     Object.assign(
       times,
       await timePanel(page, "its discussion", "Close Discussion", () =>
         page.getByRole("button", { name: "Open Discussion" }).click(),
       ),
     );
+    times["typing # and a letter"] = await timeRecordList(page);
+  }
   await page.getByRole("button", { name: "Close details" }).click();
   if (timed.noted)
     Object.assign(
