@@ -364,6 +364,7 @@ export {
   addedColumnsOfLinked,
   builtInShownTier,
   lookupShowable,
+  lookupShownTier,
   isAddedColumnId,
 } from "./lookups.ts";
 export {

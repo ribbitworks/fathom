@@ -90,6 +90,8 @@ describe("reading a page", () => {
         linkedTable: null,
         multiple: false,
         unit: null,
+        lookupVia: null,
+        lookupShows: null,
       },
       expect.objectContaining({ id: number, name: "Number" }),
     ]);

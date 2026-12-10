@@ -67,6 +67,7 @@ import { linkingTableOf } from "./linked-people.ts";
 import { currentOn, datesOf } from "./listed-people.ts";
 import { readsKind } from "./record-state.ts";
 import { recordKinds } from "./records.ts";
+import { readColumnsById } from "./values.ts";
 import {
   opensAnyViews,
   readKeptViewChanges,
@@ -246,6 +247,23 @@ export async function readRejected(
   );
 }
 
+// The class now of each private page's column the rows change, as its page reads it, so a lookup
+// is as sensitive as the column it shows. A column since removed has none.
+async function pageColumnTiersNow(
+  database: HistoryReader,
+  rows: readonly StoredChange[],
+): Promise<Map<string, Tier>> {
+  const ids = [
+    ...new Set(
+      rows
+        .filter(({ recordType }) => recordType === "private-column")
+        .map(({ recordId }) => recordId),
+    ),
+  ];
+  const columns = ids.length === 0 ? [] : await readColumnsById(database, ids);
+  return new Map(columns.map(({ id, tier }) => [id, tier]));
+}
+
 // Leaves out the changes the actor may not see: those to kinds of record their role does not cover,
 // those kept with another user's personal saved view, and those in tiers they do not see, as sensitive as
 // they were when made or are now, whichever is more: a person's choices in a column whose list has
@@ -262,6 +280,7 @@ export async function visibleRows(
 ): Promise<{ row: StoredChange; tier: Tier }[]> {
   const listTier = await listTiersNow(database, facts);
   const hireTierNow = await readHireTier(database);
+  const pageColumnTier = await pageColumnTiersNow(database, rows);
   // A person's details are as sensitive as they are now, such as a position as its list, their
   // choices, and a planned hire's, as the lists they come from, and as their column's list, even
   // once the column is deleted or draws on another list, and their links as the web link column's
@@ -340,6 +359,9 @@ export async function visibleRows(
       : []),
     ...(row.recordType === "feature-team"
       ? [featureTeamTier(actor.dataClasses)(row.field)]
+      : []),
+    ...(row.recordType === "private-column"
+      ? [pageColumnTier.get(row.recordId)].filter((tier) => tier !== undefined)
       : []),
     ...(row.recordType === "planned-hire"
       ? [

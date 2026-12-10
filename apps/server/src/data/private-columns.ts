@@ -32,6 +32,11 @@ import { readPageColumnOrder, writePageColumnOrder } from "./column-order.ts";
 import { columnRow, duplicateField, noField } from "./column-state.ts";
 import { seesLinksTo } from "./column-types.ts";
 import { checkLiveLists, checkValuesFit } from "./fields.ts";
+import {
+  checkedPageColumn,
+  refuseRemovingFollowed,
+  takeOffHiddenFollowers,
+} from "./private-lookups.ts";
 import { refusePastCaps } from "./private-page-caps.ts";
 import { changingPage } from "./private-page-changes.ts";
 import {
@@ -66,6 +71,8 @@ const columnFields = [
   "multiple",
   "required",
   "unit",
+  "lookupVia",
+  "lookupShows",
 ] as const;
 
 const columnChanges = (
@@ -102,6 +109,8 @@ const requestedRow = (
     multiple: request.multiple,
     required,
     unit: request.unit ?? null,
+    lookupVia: request.lookupVia ?? null,
+    lookupShows: request.lookupShows ?? null,
   }),
   pageId,
 });
@@ -128,8 +137,12 @@ export async function addColumns(
   transaction: Transaction,
   actor: Actor,
   pageId: string,
-  rows: readonly FieldRow[],
+  asked: readonly FieldRow[],
 ): Promise<Change[]> {
+  const rows: FieldRow[] = [];
+  for (const row of asked) {
+    rows.push(await checkedPageColumn(transaction, actor, pageId, row));
+  }
   await checkLiveLists(
     transaction,
     rows.flatMap(({ listId }) => (listId === null ? [] : [listId])),
@@ -139,7 +152,7 @@ export async function addColumns(
     pageId,
     (await readPageColumns(transaction, pageId)).map(({ id }) => id),
   );
-  await transaction.insert(fields).values([...rows]);
+  await transaction.insert(fields).values(rows);
   await refusePastCaps(transaction, actor, { columnsOn: [pageId] });
   const added = await checkedColumns(
     transaction,
@@ -230,8 +243,13 @@ export async function changeColumn(
   return savingColumn(database, actor, pageId, async (transaction, page) => {
     const before = await seenColumn(transaction, actor, page, id);
     if (request.type !== before.type) throw new BadRequestError(sameType);
-    const after = requestedRow(id, page.id, request, before.required);
-    if (after.linkedTable !== before.linkedTable) {
+    const after = await checkedPageColumn(
+      transaction,
+      actor,
+      page.id,
+      requestedRow(id, page.id, request, before.required),
+    );
+    if (after.type === "record" && after.linkedTable !== before.linkedTable) {
       throw new BadRequestError(sameTable);
     }
     if (after.listId !== null && after.listId !== before.listId) {
@@ -246,6 +264,9 @@ export async function changeColumn(
         visibility: after.visibility,
         multiple: after.multiple,
         unit: after.unit,
+        linkedTable: after.linkedTable,
+        lookupVia: after.lookupVia,
+        lookupShows: after.lookupShows,
       })
       .where(eq(fields.id, id));
     const [changed] = await checkedColumns(transaction, actor, [after.id]);
@@ -266,7 +287,8 @@ export const columnsRemoved = (columns: readonly ColumnInfo[]): Change[] =>
     columnChanges(column.id, "deleted", column, undefined, column.tier),
   );
 
-// Removes a column and its values, other than the first, which names each row.
+// Removes a column and its values, other than the first, which names each row, with the lookups
+// following it that its maker no longer sees.
 export async function removeColumn(
   database: Database,
   actor: Actor,
@@ -276,6 +298,8 @@ export async function removeColumn(
   return changingPage(database, actor, pageId, async (transaction, page) => {
     const column = await seenColumn(transaction, actor, page, id);
     if (id === page.firstFieldId) throw new ConflictError(firstStays);
+    const hidden = await takeOffHiddenFollowers(transaction, actor, column);
+    await refuseRemovingFollowed(transaction, actor, column);
     const rows = await pageRows(transaction, page.id);
     const values = await rowValues(
       transaction,
@@ -284,7 +308,7 @@ export async function removeColumn(
     );
     await transaction.delete(fields).where(eq(fields.id, id));
     return [
-      ...columnsRemoved([column]),
+      ...columnsRemoved([column, ...hidden]),
       ...rows.flatMap((row) =>
         rowChanges(row.id, "changed", values.get(row.id), {}, [column]),
       ),

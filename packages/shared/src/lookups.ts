@@ -68,3 +68,14 @@ export const builtInShownTier = (
   (table === "people" || table === "planned_hires"
     ? builtInColumnTiers(tiers).get(key)
     : undefined) ?? "general";
+
+// The class of the column a lookup shows: an added one's, as given, or a built-in one's.
+export const lookupShownTier = <Added extends Tier | undefined>(
+  table: LinkedTable,
+  shows: string,
+  builtIn: BuiltInTiers,
+  addedTier: (id: string) => Added,
+): Tier | Added =>
+  isAddedColumnId(shows)
+    ? addedTier(shows)
+    : builtInShownTier(table, shows, builtIn);

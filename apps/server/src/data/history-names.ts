@@ -136,8 +136,11 @@ const calculationIn = (row: StoredChange, value: unknown) =>
     ? calculationSchema.safeParse(value).data
     : undefined;
 
-// A lookup's settings naming the columns it follows, an added one by its identifier.
+// A lookup's settings naming the columns it follows, an added one by its identifier, on a table or
+// on a private page.
 const lookupFields = new Set(["lookupVia", "lookupShows"]);
+const isColumn = (recordType: string) =>
+  recordType === "field" || recordType === "private-column";
 
 // What a built-in column a lookup shows is named by among the history's names, by the lookup and
 // the column's key, since a key names a column only on its own table.
@@ -153,12 +156,12 @@ export function nameLookupsShown(
     rows
       .filter(
         ({ recordType, field }) =>
-          recordType === "field" && field === "linkedTable",
+          isColumn(recordType) && field === "linkedTable",
       )
       .map((row) => [`${row.changeSetId} ${row.recordId}`, row]),
   );
   for (const row of rows) {
-    if (row.recordType !== "field" || row.field !== "lookupShows") continue;
+    if (!isColumn(row.recordType) || row.field !== "lookupShows") continue;
     const moved = tableChanges.get(`${row.changeSetId} ${row.recordId}`);
     const latest = facts.linkedTables.get(row.recordId);
     for (const [key, table] of [
@@ -184,7 +187,7 @@ export function referencedIds(row: StoredChange): string[] {
     return calculation === undefined ? [] : [calculation];
   });
   if (calculations.length > 0) return calculations.flatMap(columnsUsed);
-  if (row.recordType === "field" && lookupFields.has(row.field)) {
+  if (isColumn(row.recordType) && lookupFields.has(row.field)) {
     return values.filter(
       (value): value is string =>
         typeof value === "string" && isAddedColumnId(value),
@@ -480,7 +483,7 @@ export function shown(
     return value === null ? null : named(namedInColumn(value));
   }
   if (row.field === "definition") return null;
-  if (row.recordType === "field" && lookupFields.has(row.field)) {
+  if (isColumn(row.recordType) && lookupFields.has(row.field)) {
     if (typeof value !== "string") return null;
     return (
       name(
