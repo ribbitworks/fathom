@@ -62,7 +62,12 @@ import {
   namedIn,
 } from "./allocation-rows.ts";
 import { allocatedToGrouping } from "./allocation-groups.ts";
-import { MonthGrid, type MonthGridProps } from "./month-grid.tsx";
+import {
+  MonthGrid,
+  type MonthGridProps,
+  openingMonth,
+  useCountedMonth,
+} from "./month-grid.tsx";
 import { useSavedViews } from "./saved-views.tsx";
 import { orgChartQuery } from "./org-chart.ts";
 import { monthManagers } from "./planned-hire-months.ts";
@@ -166,6 +171,7 @@ export function CapacityAllocations({
   applied,
   onApply,
   canShareViews,
+  day,
   open,
   onOpen,
   approves = noKinds,
@@ -181,6 +187,8 @@ export function CapacityAllocations({
   onOpen: (id: string | undefined, replace?: boolean) => void;
 }) {
   const [range] = useState(() => gridMonthsAround(now));
+  const opening = openingMonth(day, now, range);
+  const counted = useCountedMonth(opening);
   const monthsRead = useQuery(teamMonthsQuery(range));
   const allocationsRead = useQuery(allocationsQuery);
   const views = useSavedViews({
@@ -190,6 +198,7 @@ export function CapacityAllocations({
     applied,
     onApply,
     canShare: canShareViews,
+    time: { kept: "month", shown: () => `${counted.get()}-01`, asked: day },
   });
   const chartRead = useQuery(orgChartQuery);
   const teamMonths = monthsRead.data;
@@ -745,6 +754,8 @@ export function CapacityAllocations({
         canEdit={false}
         now={now}
         range={range}
+        opening={opening}
+        counted={counted}
         view={view}
         onView={onView}
         views={views}

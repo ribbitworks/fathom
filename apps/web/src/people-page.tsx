@@ -219,6 +219,10 @@ export function PeoplePage({
     mode,
     onApply,
     canShare: sharesViews("people", access.permissions),
+    time:
+      dates === undefined || tableTimeline.shows
+        ? undefined
+        : { kept: "day", shown: () => dates.day ?? today(), asked: dates.day },
     blocked: columnDialog.opened || decisionDialog.opened,
     keys: peopleKeys(query.data?.fields),
   });

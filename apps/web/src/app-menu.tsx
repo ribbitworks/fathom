@@ -7,6 +7,7 @@ import {
   Menu,
   type MenuDropdownProps,
   type MenuProps,
+  Text,
   VisuallyHidden,
 } from "@mantine/core";
 import {
@@ -135,8 +136,13 @@ export function MenuChoices<Value extends string>({
   label?: string | undefined;
   // Read aloud for choices with no label shown, whose words alone don't say what they choose.
   spokenLabel?: string | undefined;
-  // Each choice's words, with any marks they carry, such as a draft's dot.
-  choices: readonly { value: Value; label: ReactNode }[];
+  // Each choice's words, with any marks they carry, such as a draft's dot, and any note dimmed at
+  // its end, such as the day a saved view opens on.
+  choices: readonly {
+    value: Value;
+    label: ReactNode;
+    note?: string | undefined;
+  }[];
   chosen: Value | undefined;
   onChoose: (value: Value) => void;
   // False where the menu sets the group apart itself.
@@ -152,11 +158,21 @@ export function MenuChoices<Value extends string>({
           <Menu.Item
             key={choice.value}
             leftSection={<Tick chosen={chosen === choice.value} />}
+            rightSection={
+              choice.note !== undefined && (
+                <Text span fz="xs" c="dimmed" aria-hidden>
+                  {choice.note}
+                </Text>
+              )
+            }
             onClick={() => {
               onChoose(choice.value);
             }}
           >
             {choice.label}
+            {choice.note !== undefined && (
+              <VisuallyHidden>, {choice.note}</VisuallyHidden>
+            )}
             {chosen === choice.value && (
               <VisuallyHidden>, chosen</VisuallyHidden>
             )}

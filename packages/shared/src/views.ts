@@ -210,6 +210,7 @@ export const viewDefinitionSchema = z.object({
   retired: z.literal(true).optional().catch(undefined),
   choices: looseByColumn(choiceValue),
   onTimeline: looseTimeline,
+  day: daySchema.optional().catch(undefined),
 });
 
 // What a view sets besides its search, which versions show, its filters and its sort, each left out
@@ -246,6 +247,8 @@ export interface ViewSettings {
   choices?: ViewChoices | undefined;
   // The rows on the table's timeline, in the order added, each with its colour.
   onTimeline?: string[] | undefined;
+  // The day, or a month's first day, a saved view opens the page on, when kept.
+  day?: string | undefined;
 }
 
 // The view as read from the address or a saved view, and as written to them.
@@ -304,6 +307,7 @@ export const strictDefinitionSchema = z.object({
     .max(timelineLimit)
     .refine(distinctRefs, "Repeated row")
     .optional(),
+  day: daySchema.optional(),
   // Checked against the view's table where it is saved.
   choices: z
     .record(columnKey, choiceValue.optional())

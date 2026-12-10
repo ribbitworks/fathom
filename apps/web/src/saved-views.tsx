@@ -5,8 +5,11 @@
 
 import {
   changeSetIdSchema,
+  type KeptTime,
+  keptTimeOf,
   type ListedView,
   listedViewSchema,
+  monthOf,
   savedSchema,
   type SavedView,
   type SavedViewChange,
@@ -17,16 +20,17 @@ import {
 } from "@fathom/shared";
 import { Modal } from "@mantine/core";
 import { type QueryKey, queryOptions, useQuery } from "@tanstack/react-query";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useMemo, useState } from "react";
 import { z } from "zod";
 import { getJson, sendDeleteFor, sendJsonFor } from "./api.ts";
+import { formatDay, formatMonth } from "./day-formats.ts";
 import { useLastView } from "./last-views.ts";
 import { notifySuccess } from "./notices.tsx";
 import { useRemovalQuestion } from "./removal-question.tsx";
 import { useSaving } from "./saving.ts";
 import { useSteady } from "./steady.ts";
 import { type SavedViews, type ViewPart, viewScopes } from "./views-menu.tsx";
-import { savedFor, type View } from "./table-view.ts";
+import { type ApplyView, savedFor, type View } from "./table-view.ts";
 import {
   type NamedView,
   type SavedViewResult,
@@ -93,12 +97,27 @@ const nameable = (view: ListedView): NamedView => ({
   scope: isUsable(view) ? view.scope : "personal",
 });
 
-// Naming a saved view: a new one for the view shown, with what saving it keeps, or one to rename.
+// Naming a saved view: a new one for the view shown, with what saving it keeps and the day it may
+// keep, or one to rename.
 type Naming =
-  | { view: View; parts: readonly ViewPart[] }
+  | { view: View; parts: readonly ViewPart[]; day: string | undefined }
   | { renaming: SavedView | UnusableView };
 
-type Handlers = Omit<SavedViews, "views" | "unusable" | "applied">;
+// The time a page shows, for a page whose saved views may keep it: People's day, or the month a
+// month grid's count is for.
+export interface ShownTime {
+  kept: KeptTime;
+  // The day, or the month's first day, shown now.
+  shown: () => string;
+  // The day the address asks for, which a view just saved stays on; none for today.
+  asked: string | undefined;
+}
+
+// A definition keeping the day given, if any.
+const onDay = (view: View, day: string | undefined) =>
+  day === undefined ? savedFor(view) : { ...savedFor(view), day };
+
+type Handlers = Omit<SavedViews, "views" | "unusable" | "applied" | "keptOn">;
 
 const noViews: ListedView[] = [];
 
@@ -112,6 +131,7 @@ export function useSavedViews({
   mode,
   onApply,
   canShare,
+  time,
   blocked = false,
   keys,
 }: {
@@ -123,8 +143,10 @@ export function useSavedViews({
   applied: string | undefined;
   // The page's mode, such as Features' Board, for a page with modes.
   mode?: string | undefined;
-  onApply: (view: View, id: string, replace?: boolean) => void;
+  onApply: ApplyView;
   canShare: boolean;
+  // For a page whose views may keep the time it shows, and only while it shows other times.
+  time?: ShownTime | undefined;
   // While another of the page's dialogs is open, which Cmd+Z leaves alone.
   blocked?: boolean;
   // What the page's table has, for a table whose columns change, so its last view names no other.
@@ -149,10 +171,15 @@ export function useSavedViews({
   // What acting on a view does now, as the page's handlers and the views' state change.
   const handlers: Handlers = {
     onApply: (shown, id) => {
-      onApply(shown, id);
+      onApply(
+        shown,
+        id,
+        false,
+        listed.filter(isUsable).find((each) => each.id === id)?.definition.day,
+      );
     },
     onSave: (shown, parts) => {
-      setNaming({ view: shown, parts });
+      setNaming({ view: shown, parts, day: time?.shown() });
       setOpened(true);
     },
     onRename: (view) => {
@@ -160,7 +187,7 @@ export function useSavedViews({
       setOpened(true);
     },
     onUpdate: (view, shown) => {
-      const definition = savedFor(shown);
+      const definition = onDay(shown, view.definition.day);
       changes.save({
         next: (data) => withView(data, { ...view, definition }),
         save: async () =>
@@ -207,6 +234,16 @@ export function useSavedViews({
       });
     },
   };
+  const kept = keptTimeOf(table);
+  const keptOn = useCallback(
+    ({ definition: { day } }: SavedView) =>
+      day === undefined
+        ? undefined
+        : kept === "month"
+          ? formatMonth(monthOf(day))
+          : formatDay(day),
+    [kept],
+  );
   const onApplyNow = useSteady(handlers.onApply);
   const onSaveNow = useSteady(handlers.onSave);
   const onRenameNow = useSteady(handlers.onRename);
@@ -220,6 +257,7 @@ export function useSavedViews({
       views: listed.filter(isUsable),
       unusable: listed.filter(isUnusable),
       applied,
+      keptOn,
       onApply: onApplyNow,
       onSave: onSaveNow,
       onRename: onRenameNow,
@@ -231,6 +269,7 @@ export function useSavedViews({
     [
       listed,
       applied,
+      keptOn,
       onApplyNow,
       onSaveNow,
       onRenameNow,
@@ -253,7 +292,7 @@ export function useSavedViews({
       },
     );
     if (naming !== undefined && "view" in naming) {
-      onApply(naming.view, view.id, true);
+      onApply(naming.view, view.id, true, time?.asked);
     }
   };
 
@@ -289,15 +328,22 @@ export function useSavedViews({
           <ViewDialog
             {...("renaming" in naming
               ? { view: nameable(naming.renaming) }
-              : { canSaveShared: canShare, saves: naming.parts })}
+              : {
+                  canSaveShared: canShare,
+                  saves: naming.parts,
+                  keeps: time?.kept,
+                })}
             views={listed.map(nameable)}
-            save={(name, scope) =>
+            save={(name, scope, keepsTime) =>
               "renaming" in naming
                 ? updateView(table, naming.renaming.id, { name })
                 : createView(table, {
                     name,
                     scope,
-                    definition: savedFor(naming.view),
+                    definition: onDay(
+                      naming.view,
+                      keepsTime ? naming.day : undefined,
+                    ),
                   })
             }
             onSaved={named}

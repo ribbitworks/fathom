@@ -369,7 +369,7 @@ To turn the headings round, select **Group by** again, and choose the second ord
 
 To show one list again, choose **Clear grouping**, at the end of the menu, or **None** under **Group by**. Either clears **Then by** too.
 
-Save a view to keep a grouping you use often. See [Saved views](saved-views.md).
+Save a view to keep a grouping you use often. A view can keep the date shown too, such as the day a reorganization starts. See [Saved views](saved-views.md#keep-a-views-day).
 
 You're done when the rows show under the headings you chose.
 

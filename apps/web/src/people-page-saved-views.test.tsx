@@ -494,11 +494,19 @@ describe("saved views", () => {
     const dialog = await screen.findByRole("dialog", { name: "Save view" });
     await userEvent.keyboard("theirs");
     expect(within(dialog).queryByText("Another view has that name")).toBeNull();
-    await userEvent.click(within(dialog).getByRole("checkbox"));
+    await userEvent.click(
+      within(dialog).getByRole("checkbox", {
+        name: "Share with everyone who sees this page",
+      }),
+    );
     expect(
       within(dialog).getByText("Another view has that name"),
     ).toBeDefined();
-    await userEvent.click(within(dialog).getByRole("checkbox"));
+    await userEvent.click(
+      within(dialog).getByRole("checkbox", {
+        name: "Share with everyone who sees this page",
+      }),
+    );
     expect(within(dialog).queryByText("Another view has that name")).toBeNull();
   });
 
@@ -514,7 +522,11 @@ describe("saved views", () => {
     expect(
       await within(dialog).findByText("Another view has that name"),
     ).toBeDefined();
-    await userEvent.click(within(dialog).getByRole("checkbox"));
+    await userEvent.click(
+      within(dialog).getByRole("checkbox", {
+        name: "Share with everyone who sees this page",
+      }),
+    );
     expect(within(dialog).queryByText("Another view has that name")).toBeNull();
   });
 

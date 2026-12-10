@@ -351,6 +351,14 @@ export function viewOfAddress<Search extends ViewSearch>(
 // it, for any page whose route reads its address with viewSearchSchema. `go` sets the address,
 // replacing the current entry in its history when asked. A changed view still names the saved view
 // it started from, until it is cleared.
+// Shows a saved view, on the day it keeps, or on today for one that keeps none.
+export type ApplyView = (
+  view: View,
+  id: string,
+  replace?: boolean,
+  day?: string,
+) => void;
+
 export function viewProps<Search extends ViewSearch>(
   search: Search,
   go: (search: ViewSearch & Record<string, unknown>, replace: boolean) => void,
@@ -361,27 +369,35 @@ export function viewProps<Search extends ViewSearch>(
   view: View;
   applied: string | undefined;
   onView: (view: View, replace?: boolean) => void;
-  onApply: (view: View, id: string, replace?: boolean) => void;
+  onApply: ApplyView;
 } {
   // The view as the address holds it, each choice under its own name.
   const addressFor = (view: View) => {
     const { choices: kept, ...written } = searchFor(view);
     return { ...written, ...kept };
   };
+  // The address on the day given, or on today for none.
+  const onDay = (
+    written: ViewSearch & Record<string, unknown>,
+    day: string | undefined,
+  ) => (day === undefined ? written : { ...written, day });
   return {
     view: viewOfAddress(search, choiceKeys),
     applied: search.view,
     onView: (view, replace = false) => {
       const written = addressFor(view);
       go(
-        search.view === undefined || Object.keys(written).length === 0
-          ? written
-          : { ...written, view: search.view },
+        onDay(
+          search.view === undefined || Object.keys(written).length === 0
+            ? written
+            : { ...written, view: search.view },
+          search.day,
+        ),
         replace,
       );
     },
-    onApply: (view, id, replace = false) => {
-      go({ ...addressFor(view), view: id }, replace);
+    onApply: (view, id, replace = false, day) => {
+      go(onDay({ ...addressFor(view), view: id }, day), replace);
     },
   };
 }

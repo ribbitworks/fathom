@@ -13,10 +13,16 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { MonthGrid, monthGridCount } from "./month-grid.tsx";
+import {
+  MonthGrid,
+  monthGridCount,
+  openingMonth,
+  useCountedMonth,
+} from "./month-grid.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import { emptyView, type View } from "./table-view.ts";
 import {
+  type PersonMonths,
   readOnlyMonthActions,
   teamMonthRecords,
   teamMonthsTable,
@@ -294,6 +300,15 @@ describe("the strip of quarters", () => {
   });
 });
 
+type Opened = Parameters<typeof MonthGrid<PersonMonths>>[0];
+
+// A grid opening as a page opens it, on the current month.
+function OpenedGrid(props: Omit<Opened, "opening" | "counted">) {
+  const opening = openingMonth(undefined, props.now, props.range);
+  const counted = useCountedMonth(opening);
+  return <MonthGrid {...props} opening={opening} counted={counted} />;
+}
+
 describe("a grid of months that doesn't hold today", () => {
   const savedViews = {
     views: [],
@@ -306,13 +321,14 @@ describe("a grid of months that doesn't hold today", () => {
     onDelete: noop,
     onDeleteUnusable: noop,
     onScope: noop,
+    keptOn: () => undefined,
   };
 
   it("chooses no quarter, and counts the current month, before and after Today", async () => {
     // Given a grid of months years from today
     render(
       <MantineProvider theme={testTheme}>
-        <MonthGrid
+        <OpenedGrid
           what="the months"
           reads={[]}
           table={teamMonthsTable(
@@ -383,6 +399,7 @@ describe("a panel opening beside the grid", () => {
     onDelete: noop,
     onDeleteUnusable: noop,
     onScope: noop,
+    keptOn: () => undefined,
   };
   const range = { from: "2026-03", to: "2028-02" };
   const records = teamMonthRecords(fictionalTeamMonths, undefined, "both");
@@ -415,7 +432,7 @@ describe("a panel opening beside the grid", () => {
     onView: (view: View) => void,
   ) => (
     <MantineProvider theme={testTheme}>
-      <MonthGrid
+      <OpenedGrid
         what="the months"
         reads={[]}
         table={table}

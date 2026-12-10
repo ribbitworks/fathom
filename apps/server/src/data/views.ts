@@ -30,6 +30,8 @@ import {
   viewDefinitionSchema,
   viewScopeSchema,
   type ViewTable,
+  daysSeenBy,
+  keptDaySent,
 } from "@fathom/shared";
 import { and, asc, eq, or, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -45,6 +47,7 @@ import {
 } from "./changes.ts";
 import { seesColumn, seesPrivateColumn } from "./column-types.ts";
 import { checkedPage } from "./private-page-reads.ts";
+import { readToday } from "./today.ts";
 import {
   readViewColumns,
   type ViewColumns,
@@ -307,15 +310,32 @@ export function sentTo(
   });
 }
 
-function toListedView(row: ViewRow, actor: Actor, table: Table): ListedView {
+// The day a view keeps, as the actor is sent it.
+const dayFor = (
+  actor: Actor,
+  table: Table,
+  day: string | undefined,
+  today: string,
+) => keptDaySent(table.name, day, today, daysSeenBy(actor));
+
+function toListedView(
+  row: ViewRow,
+  actor: Actor,
+  table: Table,
+  today: string,
+): ListedView {
   const definition = definitionOf(row);
+  const day = dayFor(actor, table, definition.day, today);
   const missing = missingFor(actor, table, definition);
   if (!usable(missing)) return { id: row.id, name: row.name, missing };
   return {
     id: row.id,
     name: row.name,
     scope: viewScopeSchema.parse(row.scope),
-    definition: sentTo(actor, table, definition),
+    definition: {
+      ...sentTo(actor, table, definition),
+      ...(day === undefined ? {} : { day }),
+    },
     canChange: mayChange(actor, table.name, row.createdBy, row.scope),
     canShare: mayShare(actor, table.name, row.createdBy),
   };
@@ -330,6 +350,7 @@ export async function readViews(
 ): Promise<ListedView[]> {
   await requireOpens(reader, actor, name);
   const table = await readTable(reader, name, actor.user.id);
+  const today = await readToday(reader);
   const rows = await reader
     .select()
     .from(savedViews)
@@ -348,7 +369,7 @@ export async function readViews(
       (row) =>
         isOwnPersonal(actor, row) || sees(actor, table, definitionOf(row)),
     )
-    .map((row) => toListedView(row, actor, table));
+    .map((row) => toListedView(row, actor, table, today));
 }
 
 // Refuses a view that filters, sorts, breaks down, or groups at either level by a column the actor
@@ -382,6 +403,19 @@ export function requireSeen(
     throw new BadRequestError(unknownChoices);
   }
   return mostSensitive(usedTiers(actor, table, definition));
+}
+
+// Refuses a day kept on a table that keeps none, or one the actor's role doesn't see people on.
+function requireDaySeen(
+  actor: Actor,
+  table: Table,
+  definition: ViewDefinition,
+  today: string,
+): void {
+  const { day } = definition;
+  if (day !== undefined && dayFor(actor, table, day, today) !== day) {
+    throw new BadRequestError(unknownChoices);
+  }
 }
 
 // A view as stored, leaving out what is not set.
@@ -428,13 +462,15 @@ export async function createView(
     database.transaction(async (transaction) => {
       const table = await readTable(transaction, name, actor.user.id);
       const tier = requireSeen(actor, table, request.definition);
+      const today = await readToday(transaction);
+      requireDaySeen(actor, table, request.definition, today);
       await transaction.insert(savedViews).values(row);
       const changeSetId = await recordChanges(
         transaction,
         actor,
         viewChanges(row.id, "created", undefined, row, tier),
       );
-      return { result: toListedView(row, actor, table), changeSetId };
+      return { result: toListedView(row, actor, table, today), changeSetId };
     }),
   );
 }
@@ -493,10 +529,18 @@ export async function updateView(
       ) {
         throw new ForbiddenError(notSharer);
       }
+      const today = await readToday(transaction);
+      if (change.definition !== undefined) {
+        requireDaySeen(actor, table, change.definition, today);
+      }
       // The actor was not sent the order, hidden or shown columns, or widths of columns they may not
-      // see, so keeps those already set.
+      // see, or a day their role doesn't see, so keeps those already set.
       const keepingUnseen = (row: ViewRow, definition: ViewDefinition) => {
         const kept = definitionOf(row);
+        const unseenDay =
+          dayFor(actor, table, kept.day, today) === undefined
+            ? kept.day
+            : undefined;
         const unseen = (key: string) => !seesViewColumn(actor, table, key);
         const widths = {
           ...widthsSeen(actor, table, kept.widths, false),
@@ -525,6 +569,7 @@ export async function updateView(
           hidden: keptUnseen(kept.hidden, definition.hidden),
           shown: keptUnseen(kept.shown, definition.shown),
           widths: Object.keys(widths).length === 0 ? undefined : widths,
+          day: definition.day ?? unseenDay,
         };
       };
       const after: ViewRow = {
@@ -563,7 +608,7 @@ export async function updateView(
               .where(eq(savedViews.id, id)),
         );
       }
-      return { result: toListedView(after, actor, table), changeSetId };
+      return { result: toListedView(after, actor, table, today), changeSetId };
     }),
   );
 }

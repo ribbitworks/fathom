@@ -242,7 +242,7 @@ export function OrgChartPage({
   const { view, applied, onView, onApply } = viewProps(
     // A team shown alone is kept in a view by its lead's own ID, though an old address names them
     // by Employee ID, and one not on the chart is no part of it.
-    chartViewSearch({ ...search, team: lead?.id }),
+    { ...chartViewSearch({ ...search, team: lead?.id }), day: search.day },
     (next, replace) => {
       go(
         {
@@ -250,8 +250,8 @@ export function OrgChartPage({
           open: search.open,
           timeline: search.timeline,
           featureTeam: search.featureTeam,
-          day: search.day,
           ...chartAddressOf(next),
+          day: next.day,
         },
         replace,
       );
@@ -265,6 +265,9 @@ export function OrgChartPage({
     applied,
     onApply,
     canShare: canShareViews,
+    time: otherDates
+      ? { kept: "day", shown: () => day ?? today(), asked: day }
+      : undefined,
   });
   const { save, undoable } = useSaving<PeopleData, Person>({
     queryKey: peopleQuery.queryKey,

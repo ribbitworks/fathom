@@ -16,6 +16,7 @@ import {
   useCallback,
   useLayoutEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -34,7 +35,7 @@ import type { RecordActions, RecordTable } from "./record-table.ts";
 import type { SidePanel } from "./side-panel.tsx";
 import type { SavedViews, ViewChoice } from "./views-menu.tsx";
 import { formatMonth } from "./day-formats.ts";
-import type { View } from "./table-view.ts";
+import type { ApplyView, View } from "./table-view.ts";
 import { TableTips } from "./table-tips.tsx";
 import { type ValueStore, valueStore } from "./value-store.ts";
 import {
@@ -61,8 +62,31 @@ export interface MonthGridProps {
   onView: (view: View, replace?: boolean) => void;
   // The saved view the view started from, as the address names it.
   applied: string | undefined;
-  onApply: (view: View, id: string, replace?: boolean) => void;
+  onApply: ApplyView;
   canShareViews: boolean;
+  // The first day of the month a saved view opens the grid on, as the address keeps it.
+  day?: string | undefined;
+}
+
+// The month a grid opens on: the one asked for while the grid holds it, or else the current month.
+export const openingMonth = (
+  asked: string | undefined,
+  now: string,
+  range: MonthRange,
+): string =>
+  asked !== undefined &&
+  monthOf(asked) >= range.from &&
+  monthOf(asked) <= range.to
+    ? monthOf(asked)
+    : monthOf(now);
+
+// The month a grid's count is for, which only the count and saving a view read, so scrolling never
+// redraws the table.
+export function useCountedMonth(opening: string): ValueStore<string, string> {
+  const [counted] = useState(() =>
+    valueStore<string>((kept, next) => kept === next, opening),
+  );
+  return counted;
 }
 
 // A month grid has no added columns, keeping the same empty lists from one drawing to the next, so
@@ -80,6 +104,8 @@ export function MonthGrid<Rec extends MonthRow>({
   canEdit,
   now,
   range,
+  opening,
+  counted: countedMonth,
   view: asked,
   onView,
   views,
@@ -101,6 +127,10 @@ export function MonthGrid<Rec extends MonthRow>({
   now: string;
   // The months the grid holds.
   range: MonthRange;
+  // The month the grid opens on, and the month its count is for, as `openingMonth` and
+  // `useCountedMonth` give them.
+  opening: string;
+  counted: ValueStore<string, string>;
   view: View;
   onView: (view: View, replace?: boolean) => void;
   // The grid's saved views, and the dialogs that name and delete them.
@@ -115,11 +145,6 @@ export function MonthGrid<Rec extends MonthRow>({
   // The view as asked, kept the same while the address changes in other ways, such as for a panel
   // beside the grid, so its rows needn't be drawn again.
   const view = useSteadyValue(asked);
-  // The month the count is for, which only the count listens for, so scrolling never redraws the
-  // table; the current month, where the grid opens, until the strip says otherwise.
-  const [countedMonth] = useState(() =>
-    valueStore<string>((kept, next) => kept === next, monthOf(now)),
-  );
   const countedTable = useMemo(
     () => (table === undefined ? undefined : countedAsPeople(table)),
     [table],
@@ -135,9 +160,14 @@ export function MonthGrid<Rec extends MonthRow>({
   const onViewNow = useSteady(onView);
   const above = useCallback(
     () => (
-      <MonthStrip range={range} now={now} onCountedMonth={countedMonth.set} />
+      <MonthStrip
+        range={range}
+        now={now}
+        opening={opening}
+        onCountedMonth={countedMonth.set}
+      />
     ),
-    [range, now, countedMonth],
+    [range, now, opening, countedMonth],
   );
   if (reads.some(({ isError }) => isError)) {
     return (
@@ -179,7 +209,7 @@ export function MonthGrid<Rec extends MonthRow>({
         onView={onViewNow}
         saved={views.saved}
         viewChoices={viewChoices}
-        opensAtColumn={scrollTargetFor(monthOf(now), range.from)}
+        opensAtColumn={scrollTargetFor(opening, range.from)}
         withDrafts
         columnBorders
         above={above}
@@ -332,15 +362,18 @@ function useOnScreen(months: readonly string[], scroll: TableScroll) {
 
 // The strip of the grid's quarters: a quarter chosen, or reached by an arrow, is scrolled to just
 // after the frozen columns and selected until the grid moves elsewhere; Today goes back to the
-// current month. Drawn again only when its months, today or the table's scrolling change, not each
-// time the grid is, such as when focus moves from cell to cell.
+// current month, and a saved view applied goes to the month it opens on. Drawn again only when its
+// months, today, that month or the table's scrolling change, not each time the grid is, such as when
+// focus moves from cell to cell.
 const MonthStrip = memo(function MonthStrip({
   range,
   now,
+  opening,
   onCountedMonth,
 }: {
   range: MonthRange;
   now: string;
+  opening: string;
   onCountedMonth: (month: string) => void;
 }) {
   const scroll = useTableScroll();
@@ -350,19 +383,23 @@ const MonthStrip = memo(function MonthStrip({
   );
   const quarters = useMemo(() => monthQuarters(months), [months]);
   const onScreen = useOnScreen(months, scroll);
-  const current = quarters.find(({ months: held }) =>
-    held.includes(monthOf(now)),
-  )?.start;
+  const quarterOf = useCallback(
+    (month: string) =>
+      quarters.find(({ months: held }) => held.includes(month))?.start,
+    [quarters],
+  );
+  const current = quarterOf(monthOf(now));
   // The quarter last chosen, the month the grid was moved to, and where the grid then was. The grid
-  // opens at the current month, as Today goes back to it, so the current quarter is chosen from the
-  // first, until the grid moves from where it opened.
+  // opens at its opening month, as Today goes back to the current one, so that month's quarter is
+  // chosen from the first, until the grid moves from where it opened.
   const [chosen, setChosen] = useState<
     { key: string; month: string; left: number | undefined } | undefined
-  >(() =>
-    current === undefined
+  >(() => {
+    const key = quarterOf(opening);
+    return key === undefined
       ? undefined
-      : { key: current, month: monthOf(now), left: undefined },
-  );
+      : { key, month: opening, left: undefined };
+  });
   // Where the grid was when the quarter was chosen, or, for the one chosen as it opens, where it
   // opened, once known.
   const chosenLeft = chosen?.left ?? onScreen.opened;
@@ -399,6 +436,19 @@ const MonthStrip = memo(function MonthStrip({
     const left = (scroll.box() as HTMLDivElement).scrollLeft;
     setChosen({ key: quarter, month, left });
   };
+  // A saved view applied while the grid shows moves it to the month the view opens on.
+  const goToNow = useSteady(goTo);
+  const openedOn = useRef(opening);
+  useLayoutEffect(() => {
+    if (openedOn.current === opening) return;
+    openedOn.current = opening;
+    // The month opened on is always in one of the grid's quarters.
+    quarters
+      .filter(({ months: held }) => held.includes(opening))
+      .forEach(({ start }) => {
+        goToNow(opening, start);
+      });
+  }, [opening, goToNow, quarters]);
   // The arrows step from the month the count is for.
   const { previous, next } = quarterSteps(quarters, counted ?? monthOf(now));
   const stepTo = (quarter: MonthQuarter) => {

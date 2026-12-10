@@ -92,6 +92,7 @@ To come back to a tab as you've set it up, with its grouping and search, save it
 1. Select **Views**, the last button after the search box.
 1. Select **Save view…**.
 1. Type the view's **Name**.
+1. To have it open on the month the count is for, tick **Keep this month**.
 1. Select **Save view**.
 
 See [Saved views](saved-views.md#save-a-view).

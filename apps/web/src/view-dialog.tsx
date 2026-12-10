@@ -3,6 +3,7 @@
 // The dialog for naming a saved view, when saving a view or renaming one.
 
 import {
+  type KeptTime,
   type ListedView,
   sameName,
   viewLengths,
@@ -41,14 +42,21 @@ export function ViewDialog({
   onBusy,
   saves,
   canSaveShared = false,
+  keeps,
 }: {
   // The saved view being renamed; absent when saving a new one.
   view?: NamedView | undefined;
   // What saving keeps, listed under the name; absent when renaming.
   saves?: readonly ViewPart[];
   canSaveShared?: boolean;
+  // The time shown that a new view may keep, for a page that shows other times.
+  keeps?: KeptTime | undefined;
   views: readonly NamedView[];
-  save: (name: string, scope: ViewScope) => Promise<SavedViewResult>;
+  save: (
+    name: string,
+    scope: ViewScope,
+    keepsTime: boolean,
+  ) => Promise<SavedViewResult>;
   onSaved: (saved: SavedViewResult) => void;
   onCancel: () => void;
   onBusy: (busy: boolean) => void;
@@ -56,10 +64,11 @@ export function ViewDialog({
   const [name, setName] = useState(view?.name ?? "");
   const [tried, setTried] = useState(false);
   const [scope, setScope] = useState<ViewScope>(view?.scope ?? "personal");
+  const [keepsTime, setKeepsTime] = useState(false);
   // What was last sent, so a refusal of its name as taken no longer applies once either changes.
   const [sent, setSent] = useState({ name: "", scope });
   const saving = useMutation({
-    mutationFn: (sending: string) => save(sending, scope),
+    mutationFn: (sending: string) => save(sending, scope, keepsTime),
     onMutate: () => {
       onBusy(true);
     },
@@ -119,6 +128,15 @@ export function ViewDialog({
             checked={scope === "shared"}
             onChange={(event) => {
               setScope(event.currentTarget.checked ? "shared" : "personal");
+            }}
+          />
+        )}
+        {keeps !== undefined && (
+          <Checkbox
+            label={keeps === "day" ? "Keep this day" : "Keep this month"}
+            checked={keepsTime}
+            onChange={(event) => {
+              setKeepsTime(event.currentTarget.checked);
             }}
           />
         )}
