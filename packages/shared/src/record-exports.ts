@@ -321,6 +321,14 @@ export {
   viewTableSchema,
 } from "./view-tables.ts";
 export {
+  dayShown,
+  type DaysSeen,
+  daysSeenBy,
+  keptDaySent,
+  type KeptTime,
+  keptTimeOf,
+} from "./view-days.ts";
+export {
   firstTableOf,
   fixedViewPageSchema,
   type LastView,

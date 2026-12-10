@@ -489,10 +489,10 @@ const peopleRoute = createRoute({
         showDates={seesEmployment(access)}
         seesHiringPlan={seesHiringPlan(access)}
         {...viewProps(
-          search,
+          { ...search, day: asked },
           (next, replace) => {
             void navigate({
-              search: { ...next, open, ...notes, day, timeline, mode },
+              search: { ...next, open, ...notes, timeline, mode },
               replace,
             });
           },

@@ -36,7 +36,7 @@ You're done when the chart shows only that manager and their team.
 
 ### Save a View of the Chart
 
-A view keeps how you've set up the chart, so you can come back to it. It keeps whether the chart shows reporting teams or feature teams, the **Draft** menu's choice, the levels shown, and a team shown alone. It doesn't keep the date or the person you found.
+A view keeps how you've set up the chart, so you can come back to it. It keeps whether the chart shows reporting teams or feature teams, the **Draft** menu's choice, the levels shown, and a team shown alone. It doesn't keep the person you found. It keeps the date only when you tick **Keep this day**, for roles that see other dates.
 
 1. Set up the chart the way you want it.
 1. Select **Views**, the last of the buttons on the left above the chart.

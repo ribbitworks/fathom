@@ -177,7 +177,7 @@ describe("the org chart's saved views", () => {
     ]);
   });
 
-  it("applies a saved view of feature teams at every level, leaving the day", async () => {
+  it("applies a saved view of feature teams at every level, on today for one keeping no day", async () => {
     const view = {
       id: savedId,
       name: "Feature teams",
@@ -198,12 +198,30 @@ describe("the org chart's saved views", () => {
     await waitFor(() => {
       expect(
         Object.fromEntries(new URLSearchParams(history.location.search)),
-      ).toEqual({
-        day: "2026-12-01",
-        teams: "feature",
-        levels: "all",
-        view: savedId,
-      });
+      ).toEqual({ teams: "feature", levels: "all", view: savedId });
+    });
+  });
+
+  it("applies a saved view on the day it keeps", async () => {
+    const view = {
+      id: savedId,
+      name: "Feature teams",
+      scope: "shared",
+      definition: { choices: { teams: "feature" }, day: "2026-11-02" },
+      canChange: false,
+      canShare: false,
+    };
+    const { history } = openViews("/org-chart", () => Response.json([view]));
+
+    await userEvent.click(await screen.findByRole("button", { name: "Views" }));
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: /^Feature teams/u }),
+    );
+
+    await waitFor(() => {
+      expect(
+        Object.fromEntries(new URLSearchParams(history.location.search)),
+      ).toEqual({ teams: "feature", view: savedId, day: "2026-11-02" });
     });
   });
 

@@ -189,6 +189,8 @@ export interface SavedViews {
   // The user's own personal views their role can no longer use, which they may rename or delete.
   unusable: readonly UnusableView[];
   applied: string | undefined;
+  // The day or month a view opens on, as its line names it, for one that keeps one.
+  keptOn: (saved: SavedView) => string | undefined;
   onApply: (view: View, id: string) => void;
   // Opens the dialog naming a new saved view for the table's view, listing what saving it keeps.
   onSave: (view: View, parts: readonly ViewPart[]) => void;
@@ -565,9 +567,11 @@ export function ViewsMenu({
                       }}
                     />
                   ))}
-                  choices={grouped
-                    .sort(byName)
-                    .map((each) => ({ value: each.id, label: each.name }))}
+                  choices={grouped.sort(byName).map((each) => ({
+                    value: each.id,
+                    label: each.name,
+                    note: saved.keptOn(each),
+                  }))}
                   chosen={saved.applied}
                   onChoose={(id) => {
                     // The view chosen, always one of the group's: an early return for none

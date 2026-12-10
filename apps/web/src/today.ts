@@ -7,7 +7,9 @@
 // down.
 
 import {
+  type DaysSeen,
   dayIn,
+  dayShown,
   defaultTimeZone,
   knowsTimeZone,
   startingWorkingWeek,
@@ -48,12 +50,7 @@ export const dayOf = (moment: string): string =>
 
 // The day a page should be shown as of, or undefined for today: only a day the reader's role sees
 // the classes of data for.
-export function shownDay(
+export const shownDay = (
   asked: string | undefined,
-  sees: { otherDates: boolean; futureDates: boolean },
-): string | undefined {
-  if (asked === undefined || asked === today() || !sees.otherDates) {
-    return undefined;
-  }
-  return asked > today() && !sees.futureDates ? undefined : asked;
-}
+  sees: DaysSeen,
+): string | undefined => dayShown(asked, today(), sees);

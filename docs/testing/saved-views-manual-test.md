@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-09"
 ---
 
 # Manual Test: Saved Views
@@ -16,6 +16,8 @@ Verifies how personal and shared views look and work, as seen from more than one
 - On People: the Views menu's two groups, saving a view as personal or shared, sharing a view and stopping sharing it, the menu and dialog by keyboard, moving a column for one account, deleting views, and hiding a column and showing it again.
 - That a view on Features is shared by its table and Board.
 - That a view on the Org chart keeps the team shown alone and the levels shown.
+- That a view on People keeps the day shown when asked, and that a shared view kept on a later day opens on today for a role that doesn't see later days.
+- That a view on Capacity's Feature teams keeps its month.
 
 ## Test Environment
 
@@ -439,3 +441,114 @@ Proved by automated tests in `apps/web/src/capacity-page.test.tsx` and `apps/web
 ### VIEW-17: Accounts Are on the Shared Table, With a Saved View
 
 Proved by automated tests in `apps/web/src/accounts-page.test.tsx`.
+
+### VIEW-18: A View on People Keeps Its Day
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, in the main window, changed from VIEW-16.
+
+**Preconditions:** In the main window, sign out, sign in with this account, and select the **People** page in the left-hand menu. The second window is signed in as Feature Lead, as VIEW-02 leaves it.
+
+- [ ] `B5EA` Open the Views menu.
+  - **Expected:** Under **Shared views**, `Next reorganization` has a later date, dimmed, at the right end of its line.
+  - **Notes:**
+
+- [ ] `EA91` Select `Next reorganization`.
+  - **Expected:**
+    - The Views menu's button reads `Next reorganization`, with no dot.
+    - **Date** in the date row reads the date beside the view's name.
+  - **Notes:**
+
+- [ ] `913F` In the date row, select **Today**.
+  - **Expected:**
+    - **Date** reads today.
+    - The Views menu's button still reads `Next reorganization`, with no dot.
+  - **Notes:**
+
+- [ ] `A048` Open the Views menu and select **Clear view**.
+  - **Expected:** The Views menu's button reads **Views**.
+  - **Notes:**
+
+- [ ] `F422` In the date row, select the left arrow.
+  - **Expected:** **Date** reads a month before today.
+  - **Notes:**
+
+- [ ] `A6AF` Search for `el`.
+  - **Expected:** The table shows only the rows matching `el`.
+  - **Notes:**
+
+- [ ] `4A13` Open the Views menu and select **Save view…**.
+  - **Expected:** The dialog shows a checkbox, **Keep this day**, not ticked.
+  - **Notes:**
+
+- [ ] `49BE` Tick **Keep this day**.
+  - **Expected:** The checkbox is ticked.
+  - **Notes:**
+
+- [ ] `6EBB` Type `Fictional month back` in **Name** and press Enter.
+  - **Expected:**
+    - The dialog closes.
+    - The Views menu's button reads `Fictional month back`.
+    - **Date** still reads a month before today.
+  - **Notes:**
+
+- [ ] `2CC3` In the date row, select **Today**.
+  - **Expected:**
+    - **Date** reads today.
+    - The Views menu's button still reads `Fictional month back`, with no dot.
+  - **Notes:**
+
+- [ ] `2BD5` Open the Views menu.
+  - **Expected:** Under **My views**, `Fictional month back` has the date a month before today at the right end of its line.
+  - **Notes:**
+
+- [ ] `CBDF` Select `Fictional month back`.
+  - **Expected:** **Date** reads a month before today.
+  - **Notes:**
+
+- [ ] `1DDF` Open the Views menu and select **Delete view**.
+  - **Expected:** A notification reads "Deleted the Fictional month back view.", with **Undo**.
+  - **Notes:**
+
+- [ ] `DC84` In the second window, select the **People** page in the left-hand menu.
+  - **Expected:** The People table shows, with no date row.
+  - **Notes:**
+
+- [ ] `7635` In the second window, open the Views menu.
+  - **Expected:** Under **Shared views**, `Next reorganization` shows with no date beside it.
+  - **Notes:**
+
+- [ ] `697A` In the second window, select `Next reorganization`.
+  - **Expected:**
+    - The Views menu's button reads `Next reorganization`.
+    - The table still shows, with no date row.
+  - **Notes:** The Feature Lead doesn't see people on other dates, so the view opens on today and names no date.
+
+**Afterwards:** In both windows, open the Views menu and select **Clear view**.
+
+### VIEW-19: A View on Capacity's Feature Teams Keeps Its Month
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, in the main window, as VIEW-18 leaves it.
+
+**Preconditions:** Select the **Capacity** page in the left-hand menu, then the **Feature teams** tab.
+
+- [ ] `FD61` Open the Views menu.
+  - **Expected:** Under **Shared views**, `Next quarter` has the next quarter's first month, such as "Apr 2027", dimmed, at the right end of its line.
+  - **Notes:**
+
+- [ ] `EF45` Select `Next quarter`.
+  - **Expected:**
+    - The count after **Group by** starts with that month.
+    - That month's heading is filled blue, second in view.
+    - The rows are grouped by manager.
+  - **Notes:**
+
+- [ ] `D445` Open the Views menu and select **Clear view**.
+  - **Expected:**
+    - The Views menu's button reads **Views**.
+    - The count after **Group by** still starts with the next quarter's first month.
+    - The rows are no longer grouped.
+  - **Notes:**
+
+- [ ] `6F2A` Select **Today** in the strip above the grid.
+  - **Expected:** The count after **Group by** starts with the current month.
+  - **Notes:**

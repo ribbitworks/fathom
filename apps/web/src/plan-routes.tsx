@@ -308,6 +308,7 @@ export const capacityRoute = createRoute({
           // eslint-disable-next-line security/detect-object-injection
           capacityTabChoices[mode],
         )}
+        day={search.day}
         opensSettings={opensWith(pageNeeds["planning-settings"], access)}
       />
     );

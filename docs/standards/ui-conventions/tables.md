@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-09"
 ---
 
 # Tables, Addresses and Search
@@ -118,6 +118,8 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Example:** Show retired (1) in the Views menu on Releases, once Patches' retirement is approved; Over and Under on Capacity's Allocations.
 - **Saved views on every page:** Every page with saved views gets them from one hook, so no page has its own. The hook reads the table's views; saves, renames, updates, shares and deletes them; and draws the Save view and Rename view dialogs.
   - **What a view keeps:** The search, filters, sort, groupings, metrics and column choices.
+  - **A view's day:** On a page showing a day or month, People, the Org chart and Capacity's grids, Save view offers Keep this day, or Keep this month, off by default, to a role offered other days. A view kept on a day opens on it, and its line in the Views menu names it, dimmed at the row's end; one keeping none opens on today. Update view keeps the view's day. Saving refuses a day the role doesn't see, and a reader whose role doesn't see a shared view's day is sent the view without it, so it opens on today, saying nothing of the plan.
+    - **Drawn by:** `keptDaySent` in `packages/shared/src/view-days.ts`, which the server sends each reader through; the page's `ShownTime`, given to `useSavedViews`; and `ApplyView` in `apps/web/src/table-view.ts`, which puts the day in the address.
   - **Its name:** Unique, ignoring letter case, among the table's shared views and among each user's personal views on it.
   - **Personal:** Only its maker sees and changes it, and only they see its changes in the change history. A view the maker's role can no longer use is sent by name and what it's missing, never its filters. It shows dimmed under My views, with a line saying so, and offers only Rename… and Delete…, neither undone.
   - **Shared:** Sharing shows others only the changes made after it. Stopping sharing hides them all again; only the maker may stop sharing, and only while they may still share.

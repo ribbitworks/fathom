@@ -308,6 +308,7 @@ describe("the seed command", () => {
         "Added fictional files to a project",
         "Added a fictional Record column linking activities to customers",
         "Added discussions written by the personas",
+        "Added shared views kept on later days",
         "Added drafts made by the personas",
         "Added drafts of planned hires made by the personas",
         "Added drafts of lists and columns made by the personas",

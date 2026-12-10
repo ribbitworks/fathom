@@ -6,7 +6,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { MonthGrid, type MonthGridProps } from "./month-grid.tsx";
+import {
+  MonthGrid,
+  type MonthGridProps,
+  openingMonth,
+  useCountedMonth,
+} from "./month-grid.tsx";
 import { orgChartQuery } from "./org-chart.ts";
 import { hireRows, monthManagers } from "./planned-hire-months.ts";
 import { useSavedViews } from "./saved-views.tsx";
@@ -30,6 +35,7 @@ export function CapacityFeatureTeams({
   applied,
   onApply,
   canShareViews,
+  day,
 }: MonthGridProps & {
   // Whether the reader sees planned hires, each a row of its own.
   seesHires: boolean;
@@ -38,6 +44,8 @@ export function CapacityFeatureTeams({
   changesDates: boolean;
 }) {
   const [range] = useState(() => gridMonthsAround(now));
+  const opening = openingMonth(day, now, range);
+  const counted = useCountedMonth(opening);
   const read = teamMonthsQuery(range);
   const query = useQuery(read);
   const views = useSavedViews({
@@ -47,6 +55,7 @@ export function CapacityFeatureTeams({
     applied,
     onApply,
     canShare: canShareViews,
+    time: { kept: "month", shown: () => `${counted.get()}-01`, asked: day },
   });
   const actions = useTeamMonthActions(range, now, views.opened);
   const chartRead = useQuery({ ...orgChartQuery, enabled: seesHires });
@@ -88,6 +97,8 @@ export function CapacityFeatureTeams({
       canEdit={editsTeams}
       now={now}
       range={range}
+      opening={opening}
+      counted={counted}
       view={view}
       onView={onView}
       views={views}
