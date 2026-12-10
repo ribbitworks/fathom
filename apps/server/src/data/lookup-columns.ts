@@ -15,8 +15,8 @@ import { type ColumnsState, draftedField, isOnTable } from "./column-state.ts";
 import { typeOf } from "./column-types.ts";
 import type { Recorded } from "./draft-records.ts";
 
-const chooseRecordColumn = "Choose a Record column on this table";
-const chooseShown = "Choose a column of the table it links to";
+export const chooseRecordColumn = "Choose a Record column on this table";
+export const chooseShown = "Choose a column of the table it links to";
 
 // The Record column a lookup follows, as its drafts make it, if it is one on the lookup's table.
 function viaOf(state: ColumnsState, field: Recorded): Recorded | undefined {

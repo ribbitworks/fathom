@@ -12,6 +12,7 @@ import {
   builtInShownTier,
   isAddedColumnId,
   lookupShowable,
+  lookupShownTier,
 } from "./lookups.ts";
 
 const tiers: BuiltInTiers = {
@@ -68,6 +69,20 @@ describe("builtInShownTier", () => {
     ["feature_teams", "leadId", "general"],
   ] as const)("is %s's %s as %s", (table, key, tier) => {
     expect(builtInShownTier(table, key, tiers)).toBe(tier);
+  });
+});
+
+describe("lookupShownTier", () => {
+  const added = "00000000-0000-4000-8000-000000000001";
+  const addedTier = (id: string) => (id === added ? "confidential" : undefined);
+
+  it("is an added column's class as given, and a built-in column's own", () => {
+    expect(lookupShownTier("people", added, tiers, addedTier)).toBe(
+      "confidential",
+    );
+    expect(lookupShownTier("people", "positionId", tiers, addedTier)).toBe(
+      "personal",
+    );
   });
 });
 

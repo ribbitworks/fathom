@@ -78,18 +78,15 @@ describe("privateColumnRequestSchema", () => {
     expect(privateColumnRequestSchema.parse(mentor)).toMatchObject(mentor);
   });
 
-  it("refuses a lookup", () => {
-    expect(
-      messages(
-        privateColumnRequestSchema.safeParse({
-          name: "Mentor's name",
-          type: "lookup",
-          visibility: "general",
-          lookupVia: randomUUID(),
-          lookupShows: "preferredName",
-        }),
-      ),
-    ).toEqual(["A page's columns can't be lookups"]);
+  it("takes a lookup", () => {
+    const shown = {
+      name: "Mentor's name",
+      type: "lookup",
+      visibility: "general",
+      lookupVia: randomUUID(),
+      lookupShows: "preferredName",
+    };
+    expect(privateColumnRequestSchema.parse(shown)).toMatchObject(shown);
   });
 
   it("refuses a calculated column", () => {
@@ -193,6 +190,25 @@ describe("privatePageRequestSchema", () => {
         }),
       ),
     ).toEqual(["Only the first column is required"]);
+  });
+
+  it("refuses a lookup in a new page, which has no Record column yet", () => {
+    expect(
+      messages(
+        privatePageRequestSchema.safeParse({
+          name: "Mentors",
+          columns: [
+            numberColumn("Count"),
+            {
+              ...numberColumn("Mentor's name"),
+              type: "lookup",
+              lookupVia: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f60",
+              lookupShows: "preferredName",
+            },
+          ],
+        }),
+      ),
+    ).toEqual(["Add lookups once the page is made"]);
   });
 
   it("refuses two columns of one name, ignoring letter case", () => {

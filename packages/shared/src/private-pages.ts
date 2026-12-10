@@ -91,6 +91,10 @@ export const privateColumnSchema = z.object({
   linkedTable: linkedTableSchema.nullish(),
   // A Duration column's unit; none for every other type.
   unit: durationUnitSchema.nullish(),
+  // The Record column on the page a lookup follows, and the column it shows; none for every other
+  // type.
+  lookupVia: z.string().nullish(),
+  lookupShows: z.string().nullish(),
 });
 
 export type PrivateColumn = z.infer<typeof privateColumnSchema>;
@@ -140,8 +144,7 @@ export const privateColumnRequestSchema = fieldRequestSchema
   .refine(
     ({ type }) => !isCalculatedType(type),
     "A page's columns can't be calculated",
-  )
-  .refine(({ type }) => type !== "lookup", "A page's columns can't be lookups");
+  );
 
 export type PrivateColumnRequest = z.infer<typeof privateColumnRequestSchema>;
 
@@ -168,6 +171,15 @@ export const privatePageRequestSchema = z
         code: "custom",
         message: "Only the first column is required",
         path: ["columns"],
+      });
+    }
+    // A lookup follows a Record column already on the page.
+    const lookup = columns.findIndex(({ type }) => type === "lookup");
+    if (lookup !== -1) {
+      context.addIssue({
+        code: "custom",
+        message: "Add lookups once the page is made",
+        path: ["columns", lookup, "type"],
       });
     }
     const names = columns.map(({ name }) => name.toLowerCase());

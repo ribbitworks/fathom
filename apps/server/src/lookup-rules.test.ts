@@ -1,9 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for what a lookup may follow and show, against the columns as drafts make them, the table
-// it keeps, and the columns its changes name.
+// Tests for what a lookup may follow and show, against the columns as drafts make them, on a table
+// or a private page, the table it keeps, and the columns its changes name.
 
+import {
+  defaultClasses,
+  type Permission,
+  permissionSchema,
+} from "@fathom/shared";
 import { describe, expect, it } from "vitest";
+import {
+  refuseClassGap,
+  refuseRemovingUsed,
+} from "./data/calculated-columns.ts";
 import type { ColumnsState } from "./data/column-state.ts";
 import type { Recorded } from "./data/draft-records.ts";
 import type { StoredChange } from "./data/changes.ts";
@@ -18,6 +27,7 @@ import {
   refuseUnusableLookup,
   withLookupTable,
 } from "./data/lookup-columns.ts";
+import { checkedPageField } from "./data/private-lookups.ts";
 
 const ids = {
   mentor: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f60",
@@ -230,5 +240,220 @@ describe("a lookup's change in the history", () => {
     expect(shown(row, row.oldValue, name)).toBe("Name");
     expect(shown(row, row.newValue, name)).toBe("Status");
     expect(shown(row, "unknown", name)).toBeNull();
+  });
+
+  it("names a lookup's change on a private page as one on a table", () => {
+    const known = facts();
+    const row = {
+      ...change("preferredName", ids.note),
+      recordType: "private-column",
+    };
+    nameLookupsShown([row], known);
+    const name = (id: string) => known.names.get(id);
+    expect(shown(row, row.oldValue, name)).toBe("Name");
+    expect(shown(row, row.newValue, name)).toBe("Desk");
+    expect(referencedIds(row)).toEqual([ids.note]);
+  });
+});
+
+describe("a lookup on a private page", () => {
+  const page = {
+    mentor: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f70",
+    name: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f71",
+    confidential: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f72",
+    award: "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f73",
+  };
+  const onPage = (fields: Recorded) =>
+    column({ tableName: "private", ...fields });
+  const pageLookup = (shows: unknown, visibility = "general") =>
+    onPage({
+      name: "Mentor's desk",
+      type: "lookup",
+      visibility,
+      lookupVia: page.mentor,
+      lookupShows: shows,
+    });
+  const pageState: ColumnsState = {
+    ...state,
+    fields: new Map([
+      ...state.fields,
+      [
+        page.mentor,
+        onPage({ name: "Mentor", type: "record", linkedTable: "people" }),
+      ],
+      [page.name, { ...pageLookup(ids.note), linkedTable: "people" }],
+      [
+        page.confidential,
+        column({
+          name: "Fictional Confidential",
+          type: "text",
+          visibility: "confidential",
+        }),
+      ],
+      [
+        page.award,
+        column({
+          name: "Fictional Award",
+          type: "text",
+          visibility: "personal",
+        }),
+      ],
+    ]),
+  };
+  const everything = permissionSchema.options;
+  const withoutConfidential = everything.filter(
+    (permission) => !permission.startsWith("confidential:"),
+  );
+  const access = (permissions: readonly Permission[] = everything) => ({
+    permissions,
+    dataClasses: defaultClasses,
+  });
+  const checked = (
+    id: string,
+    field: Recorded,
+    options: {
+      viaOnPage?: boolean;
+      permissions?: readonly Permission[];
+      hiddenUsers?: ReadonlySet<string>;
+      keptHidden?: boolean;
+    } = {},
+  ) =>
+    checkedPageField(pageState, id, field, {
+      viaOnPage: options.viaOnPage ?? true,
+      access: access(options.permissions),
+      dataClasses: defaultClasses,
+      hiddenUsers: options.hiddenUsers ?? new Set(),
+      keptHidden: options.keptHidden ?? false,
+    });
+  const refusalOfPage = (...args: Parameters<typeof checked>) => {
+    try {
+      checked(...args);
+      return undefined;
+    } catch (error) {
+      return (error as Error).message;
+    }
+  };
+  const added = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f7f";
+
+  it("takes a lookup following the page's Record column, keeping the table it links to", () => {
+    expect(checked(added, pageLookup("preferredName")).linkedTable).toBe(
+      "people",
+    );
+  });
+
+  it("refuses following a Record column that isn't on its page", () => {
+    expect(
+      refusalOfPage(added, pageLookup("preferredName"), { viaOnPage: false }),
+    ).toBe("Choose a Record column on this page");
+  });
+
+  it.each([
+    ["nothing", null],
+    ["a column that isn't live", "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f7e"],
+    ["a column a lookup can't show", ids.featureNote],
+  ])("refuses showing %s", (_which, shows) => {
+    expect(refusalOfPage(added, pageLookup(shows))).toBe(
+      "Choose a column of the table it links to",
+    );
+  });
+
+  it("refuses showing a column its maker doesn't see, without naming it", () => {
+    expect(
+      refusalOfPage(added, pageLookup(page.confidential, "confidential"), {
+        permissions: withoutConfidential,
+      }),
+    ).toBe("Choose a column of the table it links to");
+  });
+
+  it("refuses a looser class than the column it shows", () => {
+    expect(refusalOfPage(added, pageLookup(page.award))).toBe(
+      "Fictional Award is Personal, so Mentor's desk needs that class or a stricter one",
+    );
+  });
+
+  const movedMentor = onPage({
+    name: "Mentor",
+    type: "record",
+    linkedTable: "people",
+    visibility: "personal",
+  });
+
+  it("refuses moving the page's Record column to a stricter class than a lookup following it", () => {
+    expect(refusalOfPage(page.mentor, movedMentor)).toBe(
+      "Mentor's desk follows Mentor, so give Mentor's desk that class first",
+    );
+  });
+
+  it("names no lookup its maker no longer sees in refusing a move of its Record column", () => {
+    expect(
+      refusalOfPage(page.mentor, movedMentor, {
+        hiddenUsers: new Set([page.name]),
+      }),
+    ).toBe("A column on this page follows Mentor, so remove Mentor first");
+  });
+
+  it("puts back a lookup kept hidden without checking what it shows", () => {
+    const gone = "8a1c3e52-6f0b-4c1d-9a7e-1b2c3d4e5f7d";
+    const hidden = checked(added, pageLookup(gone), {
+      permissions: withoutConfidential,
+      keptHidden: true,
+    });
+    expect(hidden.linkedTable).toBe("people");
+  });
+
+  it("refuses putting back a lookup kept hidden looser than its Record column", () => {
+    const strictMentor = new Map(pageState.fields).set(
+      page.mentor,
+      movedMentor,
+    );
+    expect(() =>
+      checkedPageField(
+        { ...pageState, fields: strictMentor },
+        added,
+        pageLookup(page.confidential),
+        {
+          viaOnPage: true,
+          access: access(),
+          dataClasses: defaultClasses,
+          hiddenUsers: new Set(),
+          keptHidden: true,
+        },
+      ),
+    ).toThrow(
+      "Mentor is Personal, so Mentor's desk needs that class or a stricter one",
+    );
+  });
+
+  it("checks only the class of a column no lookup follows", () => {
+    const desk = onPage({ name: "Desk", type: "text" });
+    expect(checked(added, desk)).toBe(desk);
+  });
+
+  it("holds back removing the page's own Record column, naming no hidden lookup", () => {
+    expect(() => {
+      refuseRemovingUsed(pageState, page.mentor, "Mentor");
+    }).toThrow("Mentor's desk follows Mentor");
+    expect(() => {
+      refuseRemovingUsed(
+        pageState,
+        page.mentor,
+        "Mentor",
+        new Set([page.name]),
+      );
+    }).toThrow("A column on this page follows Mentor, so remove Mentor first");
+  });
+
+  it("holds back no removal or move of a shared column a page's lookup shows", () => {
+    expect(() => {
+      refuseRemovingUsed(pageState, ids.note, "Desk");
+    }).not.toThrow();
+    expect(() => {
+      refuseClassGap(
+        pageState,
+        ids.note,
+        column({ name: "Desk", type: "text", visibility: "confidential" }),
+        defaultClasses,
+      );
+    }).not.toThrow();
   });
 });

@@ -4,7 +4,7 @@
 // how they are recorded in the change history. Part of the data access layer.
 
 import { readToday } from "./today.ts";
-import { storedTier } from "../access.ts";
+import { mostSensitive, storedTier } from "../access.ts";
 import {
   type LinkedRecords,
   linkedValueColumn,
@@ -34,8 +34,10 @@ import {
   durationUnitSchema,
   type FileRef,
   fileRefSchema,
+  isAddedColumnId,
   type Link,
   linkedTableSchema,
+  lookupShownTier,
   type RecordTable,
   tableRecordKinds,
   type Tier,
@@ -216,11 +218,54 @@ async function columnsWhere(
     .leftJoin(lists, eq(lists.id, fields.listId))
     .where(condition)
     .orderBy(asc(fields.id));
-  return rows.map(({ field, visibility, retired }) => ({
-    ...field,
-    tier: valuesTier(field, visibility),
-    listRetired: retired ?? false,
-  }));
+  return withShownTiers(
+    reader,
+    rows.map(({ field, visibility, retired }) => ({
+      ...field,
+      tier: valuesTier(field, visibility),
+      listRetired: retired ?? false,
+    })),
+  );
+}
+
+// The columns given, a lookup on a private page taking the class of the column it shows where that
+// is stricter. Nothing holds a shown column's class to a private lookup's, since nobody else sees a
+// page, so its maker sees what it shows only while they see that column.
+async function withShownTiers(
+  reader: Reader,
+  columns: ColumnInfo[],
+): Promise<ColumnInfo[]> {
+  // A page's lookup is kept only with what it shows, as checkedPageField checks.
+  const lookups = new Map(
+    columns.flatMap((column) =>
+      column.tableName === privateTable &&
+      column.type === "lookup" &&
+      column.lookupShows !== null
+        ? [[column, column.lookupShows] as const]
+        : [],
+    ),
+  );
+  if (lookups.size === 0) return columns;
+  const shownIds = [...lookups.values()].filter(isAddedColumnId);
+  const shown = new Map(
+    (shownIds.length === 0 ? [] : await readColumnsById(reader, shownIds)).map(
+      ({ id, tier }) => [id, tier],
+    ),
+  );
+  const builtIn = await readBuiltInTiers(reader);
+  return columns.map((column) => {
+    const shows = lookups.get(column);
+    if (shows === undefined) return column;
+    const tier = lookupShownTier(
+      linkedTableSchema.parse(column.linkedTable),
+      shows,
+      builtIn,
+      (id) => shown.get(id),
+    );
+    return tier === undefined
+      ? column
+      : { ...column, tier: mostSensitive([column.tier, tier]) };
+  });
 }
 
 // Each of People's columns, built-in and added, by key, with its name and the class of its values.

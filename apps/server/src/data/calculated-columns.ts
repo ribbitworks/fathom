@@ -16,6 +16,7 @@ import {
   type DaySource,
   isAddedColumnId,
   isBuiltInDay,
+  type BuiltInTiers,
   type LengthSource,
   linkedTableSchema,
   lookupShowable,
@@ -36,6 +37,7 @@ import { lockDrafts } from "./drafts.ts";
 import type { Recorded } from "./draft-records.ts";
 import { type ListsState, listTier } from "./list-state.ts";
 import { refuseUnusableLookup } from "./lookup-columns.ts";
+import { privateTable } from "./values.ts";
 
 const calculationOf = (field: Recorded) =>
   typeOf(field).settings(field).calculation;
@@ -58,15 +60,33 @@ const uses = (field: Recorded | undefined, id: string) =>
 const follows = (field: Recorded) =>
   field.type === "lookup" ? "follows" : "works out from";
 
+// A lookup on a private page follows a column of a shared table without holding it back, since only
+// the page's maker may know of the page; its class follows the shown column's as it is read instead.
+const onPage = (field: Recorded | undefined) =>
+  field?.tableName === privateTable;
+
 // Each calculated column or lookup, as it is live and as its draft makes it, that follows a column.
-function usersOf(state: ColumnsState, id: string): Recorded[] {
+function usersOf(
+  state: ColumnsState,
+  id: string,
+): { id: string; version: Recorded }[] {
   const ids = new Set([...state.fields.keys(), ...state.fieldDrafts.keys()]);
+  const countsPageUsers = onPage(state.fields.get(id));
   return [...ids].flatMap((other) =>
-    [state.fields.get(other), draftedField(state, other)].filter(
-      (version): version is Recorded => uses(version, id),
-    ),
+    [state.fields.get(other), draftedField(state, other)]
+      .filter(
+        (version): version is Recorded =>
+          uses(version, id) && (countsPageUsers || !onPage(version)),
+      )
+      .map((version) => ({ id: other, version })),
   );
 }
+
+// A refusal for a lookup on a private page its maker no longer sees, which names no lookup.
+const hiddenFollows = (name: unknown) =>
+  new ConflictError(
+    `A column on this page follows ${String(name)}, so remove ${String(name)} first`,
+  );
 
 // Refuses a calculation whose Start, End or Add names a column that isn't a Date column, or a
 // Duration column for Add, on the calculated column's own table, as its drafts make the table.
@@ -107,14 +127,17 @@ export function refuseUnusableColumns(
 }
 
 // Refuses removing a column, or discarding one drafted to be added, while a calculated column or a
-// lookup, live or as its draft makes it, follows it.
+// lookup, live or as its draft makes it, follows it; one hidden from the remover is not named.
 export function refuseRemovingUsed(
   state: ColumnsState,
   id: string,
   name: unknown,
+  hiddenUsers: ReadonlySet<string> = new Set(),
 ): void {
-  const [user] = usersOf(state, id);
-  if (user !== undefined) {
+  const [found] = usersOf(state, id);
+  if (found !== undefined) {
+    if (hiddenUsers.has(found.id)) throw hiddenFollows(name);
+    const user = found.version;
     const called = String(user.name);
     throw new ConflictError(
       `${called} ${follows(user)} ${String(name)}, so change or remove ${called} first`,
@@ -158,11 +181,14 @@ function refuseLooserUser(
   id: string,
   input: string,
   to: Tier,
+  hiddenUsers: ReadonlySet<string> = new Set(),
 ) {
-  const user = usersOf(state, id).find((version) =>
+  const found = usersOf(state, id).find(({ version }) =>
     looser(columnTier(state, version), to),
   );
-  if (user !== undefined) {
+  if (found !== undefined) {
+    if (hiddenUsers.has(found.id)) throw hiddenFollows(input);
+    const user = found.version;
     throw new ConflictError(
       `${String(user.name)} ${follows(user)} ${input}, so give ${String(user.name)} that class first`,
     );
@@ -182,6 +208,31 @@ const builtInListTier = (lists: ListsState, key: string): Tier =>
     ),
   );
 
+const builtInTiersOf = (
+  state: ColumnsState,
+  dataClasses: DataClasses,
+): BuiltInTiers => ({
+  positionTier: builtInListTier(state.lists, "positions"),
+  stateTier: builtInListTier(state.lists, "hiring-states"),
+  dataClasses,
+});
+
+// The classes of the column a lookup shows, live and as its drafts make it.
+export function shownTiers(
+  state: ColumnsState,
+  field: Recorded,
+  shows: string,
+  dataClasses: DataClasses,
+): Tier[] {
+  const linked = linkedTableSchema.parse(field.linkedTable);
+  const builtIn = builtInTiersOf(state, dataClasses);
+  if (!isAddedColumnId(shows))
+    return [builtInShownTier(linked, shows, builtIn)];
+  return [state.fields.get(shows), draftedField(state, shows)]
+    .filter((version): version is Recorded => version !== undefined)
+    .map((version) => columnTier(state, version));
+}
+
 // A column a calculation or lookup follows, by name and class: People's own date as the Data classes
 // page names it, a built-in column a lookup shows as its table heads it, or an added column as its
 // drafts make it; none for a column gone.
@@ -196,11 +247,7 @@ function inputOf(
     return {
       // eslint-disable-next-line security/detect-object-injection -- one of the fixed linked tables
       name: String(lookupShowable[linked].get(used)),
-      tier: builtInShownTier(linked, used, {
-        positionTier: builtInListTier(state.lists, "positions"),
-        stateTier: builtInListTier(state.lists, "hiring-states"),
-        dataClasses,
-      }),
+      tier: builtInShownTier(linked, used, builtInTiersOf(state, dataClasses)),
     };
   }
   if (isBuiltInDay(used)) {
@@ -221,15 +268,31 @@ export function refuseClassGap(
   id: string,
   field: Recorded,
   dataClasses: DataClasses,
+  hiddenUsers: ReadonlySet<string> = new Set(),
 ): void {
-  const tier = columnTier(state, field);
   for (const used of columnsFollowed(field)) {
-    const input = inputOf(state, field, used, dataClasses);
-    if (input !== undefined && looser(tier, input.tier)) {
-      throw needsStricter(input.name, input.tier, field.name);
-    }
+    refuseLooserThan(state, field, used, dataClasses);
   }
-  refuseLooserUser(state, id, String(field.name), tier);
+  refuseLooserUser(
+    state,
+    id,
+    String(field.name),
+    columnTier(state, field),
+    hiddenUsers,
+  );
+}
+
+// Refuses a calculated column or lookup of a looser class than one column it follows.
+export function refuseLooserThan(
+  state: ColumnsState,
+  field: Recorded,
+  used: string,
+  dataClasses: DataClasses,
+): void {
+  const input = inputOf(state, field, used, dataClasses);
+  if (input !== undefined && looser(columnTier(state, field), input.tier)) {
+    throw needsStricter(input.name, input.tier, field.name);
+  }
 }
 
 // Refuses moving a built-in detail or list of People to a class stricter than a calculated column

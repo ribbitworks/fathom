@@ -4,7 +4,7 @@ category: "Domain"
 audience: "Contributors"
 applies_to: ["packages/shared/src/**", "packages/db/**", "apps/server/src/**"]
 dependencies: ["docs/product/domain.md", "docs/product/roles.md"]
-last_updated: "2026-12-09"
+last_updated: "2026-12-10"
 ---
 
 # Fathom: Domain Model
@@ -299,7 +299,9 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
     - **What it shows:** a built-in column of the linked table, or an added one that isn't a Record field or a lookup. A built-in column that names records, such as a feature team's lead, is offered, since everyone who sees its table sees its heading, and it names only the records the reader is shown. People's Feature teams and Next change are not offered, since more than their class decides who sees them.
     - **Who sees it:** it keeps its Record field's linked table, so it is seen only by roles that see that table, and its class is at least as strict as both fields it follows, as a calculated field's is.
     - **What it follows:** neither field can be removed while it follows them, nor be moved to a stricter class than it; nor can a list either draws on, the Positions and Hiring states lists included.
-    - **Its values:** worked out in the browser from the linked table's records the reader's own page reads, not yet built. Never required, and not yet offered on a private page or by New column.
+    - **Its values:** worked out in the browser from the linked table's records the reader's own page reads, not yet built. Never required, and not yet offered by New column.
+    - **On a private page:** it follows a Record column on its own page, made before it, and shows a live column its maker sees, never a draft, as `checkedPageField` in `apps/server/src/data/private-lookups.ts` checks. A new page has none, as it has no Record column yet. The page's Record column can't be removed, or moved to a stricter class, while it follows it. A lookup its maker no longer sees is the exception: it is removed with its Record column, or its page, and Undo puts them back, the lookup still hidden. While it stays, a refusal it causes names no lookup.
+    - **A table's column on a private page:** no one else knows of the page, so a lookup there holds back no change to a table's column it shows. It is read, and its changes in the history judged, at the stricter of its own class and that column's, and left out once its maker no longer sees it. If that column is removed, the lookup stays and shows nothing.
   - **Checkbox:** is never required, since an unticked box is a value, No.
   - **On People:** planned hires have every field too, as [Planned Hires](#planned-hires) sets out.
   - **Changing:** its type is fixed once it is added. It can be made required only once every record has a value, and single-choice only once none has several. Its list cannot change while it has values.

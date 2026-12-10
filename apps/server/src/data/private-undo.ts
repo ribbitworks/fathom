@@ -35,6 +35,10 @@ import { seesLinksTo, seesPrivateColumn } from "./column-types.ts";
 import { checkLiveLists } from "./fields.ts";
 import { withoutGoneFiles } from "./files-asked.ts";
 import { withoutGoneLinks } from "./linked-records.ts";
+import {
+  checkedPageColumn,
+  refuseRemovingFollowed,
+} from "./private-lookups.ts";
 import { refusePastCaps } from "./private-page-caps.ts";
 import { lockPageOrder } from "./private-page-changes.ts";
 import {
@@ -109,9 +113,13 @@ export function requirePrivateUndo(actor: Actor, madeBy: string | null): void {
   }
 }
 
+// A page's lookups come after its other columns, so each is put back after the Record column it
+// follows.
+const isLookup = (record: Undone) => record.old.get("type") === "lookup";
 const byKind = (first: Undone, second: Undone) =>
   privateRecordKinds.indexOf(first.recordType as PrivateRecordKind) -
-  privateRecordKinds.indexOf(second.recordType as PrivateRecordKind);
+    privateRecordKinds.indexOf(second.recordType as PrivateRecordKind) ||
+  Number(isLookup(first)) - Number(isLookup(second));
 
 const text = (value: unknown) => String(value);
 // A removed page's order of its columns, as its history kept it.
@@ -153,10 +161,28 @@ const valuesBefore = (record: Undone) =>
       : valueRows(record.id, fieldId, value, "private-row");
   });
 
+// Who undoes, and the page's lookups taken off hidden from them, which are put back hidden.
+interface PuttingBack {
+  actor: Actor;
+  keptHidden: ReadonlySet<string>;
+}
+
 interface PrivateUndo {
-  recreate: (transaction: Transaction, record: Undone) => Promise<void>;
-  restore: (transaction: Transaction, record: Undone) => Promise<void>;
-  remove: (transaction: Transaction, id: string) => Promise<void>;
+  recreate: (
+    transaction: Transaction,
+    record: Undone,
+    putting: PuttingBack,
+  ) => Promise<void>;
+  restore: (
+    transaction: Transaction,
+    record: Undone,
+    putting: PuttingBack,
+  ) => Promise<void>;
+  remove: (
+    transaction: Transaction,
+    id: string,
+    putting: PuttingBack,
+  ) => Promise<void>;
 }
 
 const undoers: Readonly<Record<PrivateRecordKind, PrivateUndo>> = {
@@ -202,38 +228,64 @@ const undoers: Readonly<Record<PrivateRecordKind, PrivateUndo>> = {
     },
   },
   "private-column": {
-    recreate: async (transaction, record) => {
+    recreate: async (transaction, record, { actor, keptHidden }) => {
       const listId = putBack<string | null>(record, "listId", null, text);
       await checkLiveLists(transaction, listId === null ? [] : [listId]);
-      await transaction.insert(fields).values({
-        id: record.id,
-        tableName: privateTable,
-        pageId: text(record.old.get("pageId")),
-        name: text(record.old.get("name")),
-        type: text(record.old.get("type")),
-        listId,
-        visibility: putBack<string | null>(record, "visibility", null, text),
-        linkedTable: putBack<string | null>(record, "linkedTable", null, text),
-        unit: putBack<string | null>(record, "unit", null, text),
-        multiple: flag(record.old.get("multiple")),
-        required: flag(record.old.get("required")),
-      });
+      const asText = (field: string) =>
+        putBack<string | null>(record, field, null, text);
+      const pageId = text(record.old.get("pageId"));
+      await transaction.insert(fields).values(
+        await checkedPageColumn(
+          transaction,
+          actor,
+          pageId,
+          {
+            id: record.id,
+            tableName: privateTable,
+            pageId,
+            name: text(record.old.get("name")),
+            type: text(record.old.get("type")),
+            listId,
+            visibility: asText("visibility"),
+            linkedTable: asText("linkedTable"),
+            unit: asText("unit"),
+            multiple: flag(record.old.get("multiple")),
+            required: flag(record.old.get("required")),
+            calculation: null,
+            lookupVia: asText("lookupVia"),
+            lookupShows: asText("lookupShows"),
+          },
+          keptHidden.has(record.id),
+        ),
+      );
     },
-    restore: async (transaction, record) => {
+    restore: async (transaction, record, { actor }) => {
       // Its page is locked, and it is not changed since, so still there.
       const [column] = await transaction
         .select()
         .from(fields)
         .where(eq(fields.id, record.id));
       const current = column as FieldRow;
-      const wanted: FieldRow = {
-        ...current,
-        name: putBack(record, "name", current.name, text),
-        listId: putBack(record, "listId", current.listId, text),
-        visibility: putBack(record, "visibility", current.visibility, text),
-        multiple: putBack(record, "multiple", current.multiple, flag),
-        unit: putBack(record, "unit", current.unit, text),
-      };
+      const wanted = await checkedPageColumn(
+        transaction,
+        actor,
+        String(current.pageId),
+        {
+          ...current,
+          name: putBack(record, "name", current.name, text),
+          listId: putBack(record, "listId", current.listId, text),
+          visibility: putBack(record, "visibility", current.visibility, text),
+          multiple: putBack(record, "multiple", current.multiple, flag),
+          unit: putBack(record, "unit", current.unit, text),
+          lookupVia: putBack(record, "lookupVia", current.lookupVia, text),
+          lookupShows: putBack(
+            record,
+            "lookupShows",
+            current.lookupShows,
+            text,
+          ),
+        },
+      );
       await checkColumnFits(transaction, current, wanted);
       await transaction
         .update(fields)
@@ -243,10 +295,16 @@ const undoers: Readonly<Record<PrivateRecordKind, PrivateUndo>> = {
           visibility: wanted.visibility,
           multiple: wanted.multiple,
           unit: wanted.unit,
+          linkedTable: wanted.linkedTable,
+          lookupVia: wanted.lookupVia,
+          lookupShows: wanted.lookupShows,
         })
         .where(eq(fields.id, record.id));
     },
-    remove: async (transaction, id) => {
+    remove: async (transaction, id, { actor }) => {
+      for (const column of await readColumnsById(transaction, [id])) {
+        await refuseRemovingFollowed(transaction, actor, column);
+      }
       await transaction.delete(fields).where(eq(fields.id, id));
     },
   },
@@ -395,16 +453,43 @@ export async function undoPrivateChanges(
   made: readonly StoredChange[],
 ): Promise<string | null> {
   // A column the undo takes away is judged by the table recorded with it, as it's gone by the end.
-  if (
-    made.some(
-      ({ tier, field, oldValue, newValue }) =>
-        !seesClass(actor.permissions, storedTier(tier)) ||
-        (field === "linkedTable" && !seesLinksTo(actor, newValue ?? oldValue)),
-    )
-  ) {
-    throw new ForbiddenError();
-  }
+  const unseen = new Set(
+    made
+      .filter(
+        ({ tier, field, oldValue, newValue }) =>
+          !seesClass(actor.permissions, storedTier(tier)) ||
+          (field === "linkedTable" &&
+            !seesLinksTo(actor, newValue ?? oldValue)),
+      )
+      .map(({ recordId }) => recordId),
+  );
   const changed = recordsOf(made);
+  // Only a page's lookups taken off hidden with the Record column they follow, by this change set,
+  // may be unseen; they are put back hidden with it.
+  const recordColumnsRemoved = new Set(
+    changed
+      .filter(
+        (record) =>
+          record.recordType === "private-column" &&
+          record.action === "deleted" &&
+          record.old.get("type") === "record",
+      )
+      .map(({ id }) => id),
+  );
+  const keptHidden = new Set(
+    changed
+      .filter(
+        (record) =>
+          unseen.has(record.id) &&
+          record.recordType === "private-column" &&
+          record.action === "deleted" &&
+          isLookup(record) &&
+          recordColumnsRemoved.has(String(record.old.get("lookupVia"))),
+      )
+      .map(({ id }) => id),
+  );
+  if (unseen.size > keptHidden.size) throw new ForbiddenError();
+  const putting = { actor, keptHidden };
   await lockPages(transaction, actor, changed);
   await refuseChangedSince(transaction, made, changed);
   const rows = await withoutGoneFiles(
@@ -415,7 +500,7 @@ export async function undoPrivateChanges(
   const ascending = [...records].sort(byKind);
   const recreated = ascending.filter(({ action }) => action === "deleted");
   for (const record of recreated) {
-    await undoerOf(record).recreate(transaction, record);
+    await undoerOf(record).recreate(transaction, record, putting);
   }
   if (recreated.length > 0) {
     const ofKind = (kind: PrivateRecordKind) =>
@@ -427,22 +512,27 @@ export async function undoPrivateChanges(
     });
   }
   for (const record of ascending.filter(({ action }) => action === "changed")) {
-    await undoerOf(record).restore(transaction, record);
+    await undoerOf(record).restore(transaction, record, putting);
   }
   for (const record of ascending
     .filter(({ action }) => action === "created")
     .reverse()) {
-    await undoerOf(record).remove(transaction, record.id);
+    await undoerOf(record).remove(transaction, record.id, putting);
   }
-  // The columns put back, and those whose values are, as they are now, seen by the actor, refused as
-  // a change made in an unseen class is.
+  // The columns put back, but for lookups kept hidden, and those whose values are, as they are now,
+  // seen by the actor, refused as a change made in an unseen class is.
   const columns = await readColumnsById(transaction, [
     ...records
       .filter(({ recordType }) => recordType === "private-column")
       .map(({ id }) => id),
     ...valueColumnsOf(rows),
   ]);
-  if (columns.some((column) => !seesPrivateColumn(actor, column))) {
+  if (
+    columns.some(
+      (column) =>
+        !keptHidden.has(column.id) && !seesPrivateColumn(actor, column),
+    )
+  ) {
     throw new ForbiddenError();
   }
   // A change whose links to put back are all gone changes nothing.

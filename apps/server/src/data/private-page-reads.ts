@@ -125,9 +125,16 @@ export async function seenColumns(
 }
 
 const columnOut = (column: ColumnInfo): PrivateColumn => {
-  const { type, listId, visibility, linkedTable, multiple, unit } = typeOf(
-    column,
-  ).settings({ ...column });
+  const {
+    type,
+    listId,
+    visibility,
+    linkedTable,
+    multiple,
+    unit,
+    lookupVia,
+    lookupShows,
+  } = typeOf(column).settings({ ...column });
   return {
     id: column.id,
     name: column.name,
@@ -137,6 +144,8 @@ const columnOut = (column: ColumnInfo): PrivateColumn => {
     linkedTable,
     multiple,
     unit,
+    lookupVia,
+    lookupShows,
   };
 };
 
