@@ -138,6 +138,53 @@ describe("a person's timeline", () => {
     expect(history.location.search).toContain("timeline=true");
   });
 
+  it("words a column's change with its values on the org chart too", async () => {
+    const desk = {
+      id: "f3",
+      keyNumber: 3,
+      name: "Desk",
+      type: "text",
+      listId: null,
+      visibility: "general",
+      multiple: false,
+      required: false,
+      dated: true,
+    };
+    const at = (text: string) => ({ links: {}, texts: { f3: text } });
+    editAnswers({
+      "GET /api/feature-teams": () => Response.json({ teams: [] }),
+      "GET /api/people": () =>
+        Response.json({
+          people: [robin, sasha, uma],
+          fields: [desk],
+          order: ["preferredName", "employeeId", "positionId", "f3"],
+        }),
+      "GET /api/people/2/timeline": () =>
+        Response.json({
+          days: [
+            {
+              day: "2024-03-01",
+              changes: [
+                {
+                  field: "column",
+                  column: { id: "f3", name: "Desk" },
+                  columnValue: at("North 2"),
+                  columnWas: at("North 4-12"),
+                },
+              ],
+            },
+          ],
+        }),
+    });
+    renderApp("/org-chart?open=E2&timeline=true");
+
+    await waitFor(() => {
+      expect(timelinePanel()?.textContent).toContain(
+        "Desk North 2 changed from North 4-12",
+      );
+    });
+  });
+
   // The timeline open beside Sasha's details, as its address keeps it.
   const openedTimeline = async (
     more: Record<string, () => Response> = {},

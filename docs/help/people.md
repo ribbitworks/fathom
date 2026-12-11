@@ -90,13 +90,23 @@ On another day, the table lists the people employed then, with their positions, 
 
 A future day also lists every planned hire not yet filled. A past day lists none, since past plans aren't kept.
 
-On a past day, you can change someone's manager in **Reports to**, from the day shown, if your role changes Personal details. On a future day, you can do the same to plan a reorganization, if your role changes Confidential data too. Only those who see Confidential data see the plan. On today, they see the coming manager in grey after the current one in the person's details, such as *Ana Ruiz from Mar 1, 2027*, and the Drafts page shows the plan as *Reports to from Lena Fischer to Ana Ruiz on Mar 1, 2027*. To take a plan back, choose the manager before it again on its day. **Position** and **Has reports** change the same way from the day shown, as a promotion planned for a later day if your role changes Confidential data, shown in grey in the details on today, such as *Senior Engineer from Mar 1, 2027*. The table shows today's values alone. A manager can't change before the person started, or before their current **Reporting since** day; pointing at **Reports to** names the first day it can, such as *Changes to manager cannot be made before May 6, 2025.* Everything else is changed on today. Otherwise, nothing can be changed on another day, and the table shows people as they're approved.
+On a past day, you can change someone's manager in **Reports to**, from the day shown, if your role changes Personal details. On a future day, you can do the same to plan a reorganization, if your role changes Confidential data too. Only those who see Confidential data see the plan.
+
+On today, they see the coming manager in grey after the current one in the person's details, such as *Ana Ruiz from Mar 1, 2027*. The Drafts page shows the plan as *Reports to from Lena Fischer to Ana Ruiz on Mar 1, 2027*. To take a plan back, choose the manager before it again on its day.
+
+**Position** and **Has reports** change the same way from the day shown, as a promotion planned for a later day if your role changes Confidential data. On today, the details show it in grey, such as *Senior Engineer from Mar 1, 2027*. The table shows today's values alone.
+
+A column added with **Changes over time** changes the same way, such as a **Site** planned to move. The details show *Ashgrove from Mar 11, 2027*, and the Drafts page shows *Site from Kestrel Bay to Ashgrove on Mar 11, 2027*. A value emptied from a later day shows as *None*.
+
+A manager can't change before the person started, or before their current **Reporting since** day. Pointing at **Reports to** names the first day it can, such as *Changes to manager cannot be made before May 6, 2025.*
+
+Everything else is changed on today. Otherwise, nothing can be changed on another day, and the table shows people as they're approved.
 
 You're done when the table shows the day you chose.
 
 ### See Someone's Timeline
 
-A person's timeline lists the days something about them changed, or will: the planned hire they filled, their start, each new position and manager, whether they have reports, the feature teams they joined, led and left, and their end. A manager's also lists the direct reports who joined and left their team, and the members who joined and left the feature teams they led, such as *Direct reports Simone Jean added, with 2 others*. Your role needs to see start and end dates.
+A person's timeline lists the days something about them changed, or will: the planned hire they filled, their start, each new position and manager, whether they have reports, each new value in a column that changes over time, such as *Site Ashgrove changed from Kestrel Bay*, the feature teams they joined, led and left, and their end. A manager's also lists the direct reports who joined and left their team, and the members who joined and left the feature teams they led, such as *Direct reports Simone Jean added, with 2 others*. Your role needs to see start and end dates.
 
 1. Open the person's details. The **Timeline** section at the end shows the next change to come and the latest.
 1. Select **Show timeline**. The timeline opens under the details, newest first, with planned days above the red line that marks today.
@@ -152,8 +162,11 @@ You're done once the fill is approved. The person then takes the hire's place.
 1. To let each person hold more than one of the list's choices, tick **Several choices**.
 1. If you chose **Record**, choose its **Table**: **People**, **Features**, **Projects**, **Proposals**, **Customers**, **Milestones**, **Activities**, **Releases**, **Schedules**, **Feature teams** or **Planned hires**. Only the tables your role sees are offered. To let each person link to more than one record, tick **Several records**.
 1. For any other type, choose the column's **Class**, if your role can set classes.
+1. Leave **Changes over time** ticked to keep each person's past values, and plan later ones, as **Position** does. Untick it for a value that only ever holds today's.
 1. Tick **Required** if every person must have a value in it.
 1. Select **Add column**.
+
+**Changes over time** is offered for every type but **Note**, **Files**, **Lookup** and the calculated ones. It can't change once the column is made: **Edit column…** shows it greyed out.
 
 An empty box means No, so a **Checkbox** column never asks for **Required**, and nor does a calculated column or a lookup, which are worked out, or a **Files** column.
 

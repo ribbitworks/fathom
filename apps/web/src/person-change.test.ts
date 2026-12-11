@@ -5,7 +5,7 @@
 
 import { noColumnValues, type Person } from "@fathom/shared";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { changesFromDay } from "./people-live.ts";
+import { changesFromDay, changingOnDay } from "./people-live.ts";
 import {
   changedFrom,
   datedChange,
@@ -64,10 +64,50 @@ describe("a change of manager from an earlier day", () => {
     });
   });
 
+  it("dates a value in a column that changes over time from that day, and no other", () => {
+    expect(
+      datedChange(
+        { texts: { f1: "North 2" }, values: { f2: ["c1"] } },
+        live(),
+        day,
+        ["managerId", "f1"],
+      ),
+    ).toEqual({
+      texts: { f1: "North 2" },
+      values: { f2: ["c1"] },
+      valuesFrom: { f1: day },
+    });
+  });
+
   it("gives no date when no manager is chosen for someone with no live line", () => {
     expect(
       datedChange({ managerId: null }, live({ manager: null }), day),
     ).toEqual({ managerId: null });
+  });
+});
+
+describe("the columns that change from another day", () => {
+  const field = (id: string, dated?: boolean) => ({
+    id,
+    keyNumber: 1,
+    name: id,
+    type: "text" as const,
+    listId: null,
+    visibility: "general" as const,
+    multiple: false,
+    required: false,
+    ...(dated === undefined ? {} : { dated }),
+  });
+  const fields = [field("f1", true), field("f2", false), field("f3")];
+
+  it("add those that change over time where values change then", () => {
+    expect(
+      changingOnDay(["managerId", "positionId", "isManager"], true, fields),
+    ).toEqual(["managerId", "positionId", "isManager", "f1"]);
+  });
+
+  it("add none where only the manager may change", () => {
+    expect(changingOnDay(["managerId"], false, fields)).toEqual(["managerId"]);
   });
 });
 

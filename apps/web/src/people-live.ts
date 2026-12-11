@@ -4,6 +4,7 @@
 
 import {
   leftBy,
+  type Field,
   type Person,
   type PersonDraft,
   type Show,
@@ -37,6 +38,20 @@ export const livePeople = (people: readonly Person[]): Person[] =>
 
 const liveById = (people: readonly Person[] | undefined) =>
   new Map(livePeople(people ?? []).map((one) => [one.id, one]));
+
+// The columns that change from another day: those named, and, where values change then, every column
+// that changes over time.
+export const changingOnDay = (
+  changing: readonly string[],
+  changesValues: boolean,
+  fields: readonly Pick<Field, "id" | "dated">[],
+): string[] =>
+  changesValues
+    ? [
+        ...changing,
+        ...fields.filter(({ dated }) => dated === true).map(({ id }) => id),
+      ]
+    : [...changing];
 
 // Changes made from a day, judged by today's people as they are live, before today's are read too,
 // and from a later day by its people as they are live.

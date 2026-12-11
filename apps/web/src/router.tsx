@@ -447,6 +447,10 @@ const peopleRoute = createRoute({
     // Columns and planned hires are changed on today alone; people's managers change from another
     // day too, for roles that may date a change then.
     const onToday = day === undefined;
+    const linesOnDay =
+      day !== undefined && changesLinesOn(access, day, today());
+    const valuesOnDay =
+      day !== undefined && changesValuesOn(access, day, today());
     return (
       <PeoplePage
         linkedColumn={linkedColumn}
@@ -463,21 +467,12 @@ const peopleRoute = createRoute({
             ? {
                 day,
                 laterDays: futureDates,
-                changes:
-                  day !== undefined &&
-                  (changesLinesOn(access, day, today()) ||
-                    changesValuesOn(access, day, today())),
-                changing:
-                  day === undefined
-                    ? []
-                    : [
-                        ...(changesLinesOn(access, day, today())
-                          ? ["managerId"]
-                          : []),
-                        ...(changesValuesOn(access, day, today())
-                          ? ["positionId", "isManager"]
-                          : []),
-                      ],
+                changes: linesOnDay || valuesOnDay,
+                changesValues: valuesOnDay,
+                changing: [
+                  ...(linesOnDay ? ["managerId"] : []),
+                  ...(valuesOnDay ? ["positionId", "isManager"] : []),
+                ],
                 onDay: (next) => {
                   void navigate({
                     search: { ...search, open, day: next, timeline, mode },

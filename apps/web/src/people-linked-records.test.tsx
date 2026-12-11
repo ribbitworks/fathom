@@ -341,6 +341,7 @@ describe("the New column dialog", () => {
     await waitFor(() => {
       expect(bodyOf(fetch, "POST", "/api/people/columns")).toEqual([
         {
+          dated: true,
           name: "Buddies",
           type: "record",
           visibility: "general",

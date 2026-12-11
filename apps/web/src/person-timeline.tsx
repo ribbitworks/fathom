@@ -5,6 +5,7 @@
 
 import {
   builtInColumnNames,
+  type HeldColumnValues,
   nextChangeDay,
   type Person,
   type Show,
@@ -19,6 +20,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { getJson } from "./api.ts";
 import { valueText } from "./changes.ts";
+import type { HeldWords } from "./coming-values.tsx";
 import { emptiedWords, noneInSentence } from "./draft-marks.ts";
 import { foldControl } from "./folded-note.tsx";
 import { focusSoon } from "./focus.ts";
@@ -54,7 +56,7 @@ export const personTimelineQuery = (personId: string) =>
 // where its name reads badly with No before it, what none is called.
 const fields: Record<
   TimelineField,
-  { name: string; links?: keyof TimelineLinks; none?: string }
+  { name: string; links?: RecordLink; none?: string }
 > = {
   filled: { name: "Filled", links: "hire" },
   start: { name: "Start" },
@@ -74,15 +76,45 @@ const fields: Record<
   end: { name: "End" },
 };
 
+type RecordLink = "person" | "team" | "hire";
+
 // How a change's records link: a person to their details, a team to the org chart, a planned hire
-// by its key.
+// by its key; and an added column's value in words, null for an empty one, and none for one that
+// can't be read.
 export interface TimelineLinks {
   person: (record: TimelineRecord) => (() => void) | undefined;
   team: (record: TimelineRecord) => (() => void) | undefined;
   hire: (record: TimelineRecord) => (() => void) | undefined;
+  column?: HeldWords;
 }
 
-const linkOf = (kind: keyof TimelineLinks, links: TimelineLinks) => {
+type Shown = TimelineRecord | boolean | string | null;
+
+// A change's value and what it was, an added column's in words, so each reads as a field's does;
+// none where the column's values can't be read, which names the column alone.
+function valuesOf(
+  change: TimelineChange,
+  links: TimelineLinks,
+): { value?: Shown | undefined; was?: Shown | undefined } {
+  if (change.field !== "column") return change;
+  const { column, columnValue, columnWas } = change;
+  const { column: words } = links;
+  if (column === undefined || words === undefined) return {};
+  const shown = (held: HeldColumnValues | null | undefined) =>
+    held == null ? held : words(column.id, held);
+  const value = shown(columnValue);
+  const was = shown(columnWas);
+  // A value that can't be read leaves the column named alone, rather than saying it was emptied.
+  if (
+    (columnValue !== undefined && value === undefined) ||
+    (columnWas !== undefined && was === undefined)
+  ) {
+    return {};
+  }
+  return { value, was };
+}
+
+const linkOf = (kind: RecordLink, links: TimelineLinks) => {
   switch (kind) {
     case "person":
       return links.person;
@@ -104,8 +136,14 @@ export function timelineWords(
   links: TimelineLinks,
 ): Phrase {
   const { links: kind, none, ...field } = fields[change.field];
-  const name = change.column?.name ?? field.name;
-  const value = (held: TimelineRecord | boolean) => {
+  const { column } = change;
+  const name =
+    column === undefined
+      ? field.name
+      : (links.column?.columnName?.(column.id) ?? column.name);
+  const { value: changed, was } = valuesOf(change, links);
+  const value = (held: TimelineRecord | boolean | string) => {
+    if (typeof held === "string") return { value: held };
     if (typeof held === "boolean") {
       return { value: String(valueText(change.field, held)) };
     }
@@ -113,13 +151,11 @@ export function timelineWords(
     const shown = change.field === "filled" ? `#${held.name}` : held.name;
     return onShow === undefined ? { value: shown } : { value: shown, onShow };
   };
-  if (change.value === undefined) return [{ strong: name }];
+  if (changed === undefined) return [{ strong: name }];
   const words: Phrase[number][] = [
     { strong: name },
     " ",
-    change.value === null
-      ? { value: emptiedWords(name, none) }
-      : value(change.value),
+    changed === null ? { value: emptiedWords(name, none) } : value(changed),
   ];
   if (change.part !== undefined) words.push(` ${change.part}`);
   if (change.team !== undefined) {
@@ -128,11 +164,11 @@ export function timelineWords(
       ...shownBy(links.team(change.team)),
     });
   }
-  if (change.was !== undefined) {
+  if (was !== undefined) {
     words.push(
-      ...(change.was === null
+      ...(was === null
         ? [` changed from ${noneInSentence(name, none)}`]
-        : [" changed from ", value(change.was)]),
+        : [" changed from ", value(was)]),
     );
   }
   if (change.others !== undefined) {
@@ -330,6 +366,7 @@ export function usePersonTimeline({
   showRecord,
   open,
   narrow,
+  columnWords,
 }: {
   people: readonly Person[] | undefined;
   shown: Person | undefined;
@@ -346,6 +383,7 @@ export function usePersonTimeline({
   showRecord: (employeeId: string) => void;
   open: string | undefined;
   narrow: boolean;
+  columnWords: HeldWords;
 }): {
   stacked: (panels: SidePanel[]) => SidePanel[];
   // Moving People to a day, whether or not anyone's details are shown.
@@ -390,6 +428,7 @@ export function usePersonTimeline({
               });
             });
           },
+    column: columnWords,
   };
   const panel: SidePanel | undefined = opened
     ? {

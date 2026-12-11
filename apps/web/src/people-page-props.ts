@@ -14,7 +14,7 @@ export type PeoplePageProps = TableModeProps & {
   // An added column a link opens, whose menu the table opens with open.
   linkedColumn?: LinkedColumn | undefined;
   // The day People is shown as of, and how to choose another, for a role that sees other dates.
-  // On another day only a person's manager changes, from that day, in their details, for a role
+  // On another day only the columns named change, from that day, in a person's details, for a role
   // that may date a change then, as on the Org chart; the rest is read only.
   dates?:
     | {
@@ -23,6 +23,8 @@ export type PeoplePageProps = TableModeProps & {
         changes: boolean;
         // The columns that change from the day, when any do.
         changing?: readonly string[];
+        // Whether values change from the day too, and with them every column that changes over time.
+        changesValues?: boolean;
         onDay: (day: string | undefined) => void;
       }
     | undefined;

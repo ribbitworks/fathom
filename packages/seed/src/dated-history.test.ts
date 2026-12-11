@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests for the fictional organization's dated values: everyone's from the start, a few earlier
-// positions, and one manager marked once their first report came.
+// positions, one manager marked once their first report came, and earlier levels and sites.
 
 import { fictionalOrganization } from "@fathom/fixtures";
 import { addMonths } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { seededDatedValues } from "./dated-history.ts";
+import { levelColumn, siteColumn } from "@fathom/fixtures";
+import { seededColumnRows, seededDatedValues } from "./dated-history.ts";
 
 const organization = fictionalOrganization({ size: 150 });
 const rowsOf = seededDatedValues(organization);
@@ -100,5 +101,64 @@ describe("the fictional organization's dated values", () => {
         flag: true,
       },
     ]);
+  });
+});
+
+describe("the fictional organization's values in columns that change over time", () => {
+  const columnRowsOf = seededColumnRows(organization);
+  const rows = organization.people.flatMap((person) => columnRowsOf(person));
+  const changed = (fieldId: string) =>
+    rows.filter((row) => row.fieldId === fieldId && row.fromDate !== null);
+
+  it("keeps everyone's site and level from the start", () => {
+    for (const person of organization.people) {
+      expect(
+        columnRowsOf(person)
+          .filter(({ fromDate }) => fromDate === null)
+          .map(({ fieldId }) => fieldId),
+      ).toEqual([siteColumn.id, levelColumn.id]);
+    }
+  });
+
+  it("gives those promoted their level from the end of their first year", () => {
+    const promoted = all.filter(({ rows: own }) =>
+      own.some(
+        ({ builtIn, fromDate }) =>
+          builtIn === "positionId" && fromDate !== null,
+      ),
+    );
+    const levels = changed(levelColumn.id);
+    expect(levels.length).toBeGreaterThan(0);
+    for (const level of levels) {
+      const { person } = promoted.find(
+        ({ person: one }) => one.id === level.personId,
+      ) as (typeof promoted)[number];
+      expect(level).toEqual({
+        personId: person.id,
+        fieldId: levelColumn.id,
+        fromDate: addMonths(String(person.startDate), 12),
+        choiceId: person.values[levelColumn.id]?.[0],
+      });
+    }
+  });
+
+  it("moves two others to their site, and plans one of them to move again", () => {
+    const sites = changed(siteColumn.id);
+    const past = sites.filter(
+      ({ fromDate }) => String(fromDate) <= organization.referenceDate,
+    );
+    const planned = sites.filter(
+      ({ fromDate }) => String(fromDate) > organization.referenceDate,
+    );
+    expect(new Set(past.map(({ personId }) => personId)).size).toBe(2);
+    expect(planned.map(({ fromDate }) => fromDate)).toEqual([
+      addMonths(organization.referenceDate, 3),
+    ]);
+    const [move] = planned;
+    const before = rows.filter(
+      ({ personId, fieldId }) =>
+        personId === move?.personId && fieldId === siteColumn.id,
+    );
+    expect(new Set(before.map(({ choiceId }) => choiceId)).size).toBe(3);
   });
 });

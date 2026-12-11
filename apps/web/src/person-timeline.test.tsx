@@ -112,6 +112,102 @@ describe("a timeline's change in words", () => {
     expect(words(change)).toBe(expected);
   });
 
+  describe("a column that changes over time", () => {
+    const desk = { id: "f1", name: "Desk" };
+    const withColumns: TimelineLinks = {
+      ...noLinks,
+      column: (id, held) =>
+        id === desk.id ? (held.texts?.["f1"] ?? null) : undefined,
+    };
+    const at = (text: string) => ({ links: {}, texts: { f1: text } });
+
+    it.each<[string, TimelineChange, string]>([
+      [
+        "a new value, from the last",
+        {
+          field: "column",
+          column: desk,
+          columnValue: at("North 2"),
+          columnWas: at("North 4-12"),
+        },
+        "Desk North 2 changed from North 4-12",
+      ],
+      [
+        "a first value",
+        { field: "column", column: desk, columnValue: at("North 2") },
+        "Desk North 2",
+      ],
+      [
+        "a value emptied",
+        {
+          field: "column",
+          column: desk,
+          columnValue: null,
+          columnWas: at("North 2"),
+        },
+        "Desk No desk changed from North 2",
+      ],
+      [
+        "a value after none",
+        {
+          field: "column",
+          column: desk,
+          columnValue: at("North 2"),
+          columnWas: null,
+        },
+        "Desk North 2 changed from no desk",
+      ],
+    ])("reads %s", (_case, change, expected) => {
+      expect(words(change, withColumns)).toBe(expected);
+    });
+
+    it("names the column alone where its values can't be read", () => {
+      const change: TimelineChange = {
+        field: "column",
+        column: desk,
+        columnValue: at("North 2"),
+        columnWas: at("North 4-12"),
+      };
+      expect(words(change)).toBe("Desk");
+      expect(
+        words({ ...change, column: { id: "f9", name: "Room" } }, withColumns),
+      ).toBe("Room");
+      expect(
+        words(
+          {
+            ...change,
+            columnValue: { links: {}, texts: {} },
+            columnWas: { links: {}, linked: { f1: ["r1"] } },
+          },
+          {
+            ...noLinks,
+            column: (_id, held) => (held.linked ? undefined : null),
+          },
+        ),
+      ).toBe("Desk");
+    });
+
+    it("names the column as the page does, such as by a drafted rename", () => {
+      const renamed = Object.assign(withColumns.column ?? (() => null), {
+        columnName: (id: string) => (id === desk.id ? "Workplace" : undefined),
+      });
+      const change: TimelineChange = {
+        field: "column",
+        column: desk,
+        columnValue: at("North 2"),
+      };
+      expect(words(change, { ...noLinks, column: renamed })).toBe(
+        "Workplace North 2",
+      );
+      expect(
+        words(
+          { ...change, column: { id: "f9", name: "Room" } },
+          { ...noLinks, column: renamed },
+        ),
+      ).toBe("Room");
+    });
+  });
+
   it("links a manager to their details and a team to the org chart where they can open", async () => {
     const person = vi.fn();
     const team = vi.fn();

@@ -514,6 +514,23 @@ export const canChangeOverTime = (type: FieldType): boolean =>
   // eslint-disable-next-line security/detect-object-injection
   type === "choice" || heldAlone[type].datable;
 
+const comingValuePrefix = "comingValue:";
+const comingDayPrefix = "comingValueFrom:";
+
+// The fields a column's coming value and its day are sent in.
+export const comingValueField = (fieldId: string) =>
+  `${comingValuePrefix}${fieldId}`;
+export const comingDayField = (fieldId: string) =>
+  `${comingDayPrefix}${fieldId}`;
+
+// The column a coming value's field or its day's field is for, or null for any other field.
+export const columnOfComing = (field: string): string | null =>
+  field.startsWith(comingDayPrefix)
+    ? field.slice(comingDayPrefix.length)
+    : field.startsWith(comingValuePrefix)
+      ? field.slice(comingValuePrefix.length)
+      : null;
+
 // The fields a column's refusals name, so the column dialog shows each under its own: a name another
 // column has, and a new list's name another list has.
 export const columnNameField = "name";

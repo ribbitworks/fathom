@@ -16,6 +16,9 @@ import {
   seesField,
   seesNextChange,
   unseenMark,
+  columnOfComing,
+  comingDayField,
+  comingValueField,
 } from "@fathom/shared";
 import { hiresFilledShown, hiringPlanShown } from "./hires-filled.ts";
 import { firstOffered, listChoices } from "./built-in-lists.ts";
@@ -55,9 +58,6 @@ import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { draftedLineOn, readLines, shownReporting, text } from "./reporting.ts";
 import {
-  columnOfComing,
-  comingDayField,
-  comingValueField,
   type DatedDayField,
   datedDayFieldsOf,
   datedFieldsOn,

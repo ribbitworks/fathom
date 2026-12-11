@@ -22,11 +22,20 @@ import {
   teams,
   valueField,
   removePrivateLinks,
+  columnRowInForceOn,
   managerMarkOn,
   positionOn,
 } from "@fathom/db";
 import type { FictionalOrganization } from "@fathom/fixtures";
-import { and, count, eq, getTableColumns, inArray, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  eq,
+  getTableColumns,
+  inArray,
+  isNotNull,
+  sql,
+} from "drizzle-orm";
 import { removeFeatureTeams } from "./feature-teams.ts";
 import { removeSeededHires } from "./hires.ts";
 import { type SeededChange, valueTiers } from "./recorded.ts";
@@ -163,6 +172,29 @@ export async function unseed(
       })
       .from(fieldValues)
       .where(inArray(fieldValues.personId, presentIds));
+    held.push(
+      ...(
+        await transaction
+          .select({
+            personId: datedValues.personId,
+            fieldId: sql<string>`${datedValues.fieldId}`,
+            choiceId: datedValues.choiceId,
+          })
+          .from(datedValues)
+          .where(
+            and(
+              inArray(datedValues.personId, presentIds),
+              isNotNull(datedValues.fieldId),
+              columnRowInForceOn(organization.referenceDate),
+            ),
+          )
+      ).map((row) => ({
+        ...row,
+        linkAddress: null,
+        linkText: null,
+        note: null,
+      })),
+    );
     for (const row of present) {
       const byColumn = new Map<string, string[]>();
       const single: Record<string, { address: string; text: string } | string> =
@@ -223,12 +255,19 @@ export async function unseed(
         .from(fields)
         .where(eq(fields.id, column.id));
       if (row === undefined) continue;
-      const used = await total(
-        transaction
-          .select({ total: count() })
-          .from(fieldValues)
-          .where(eq(fieldValues.fieldId, column.id)),
-      );
+      const used =
+        (await total(
+          transaction
+            .select({ total: count() })
+            .from(fieldValues)
+            .where(eq(fieldValues.fieldId, column.id)),
+        )) +
+        (await total(
+          transaction
+            .select({ total: count() })
+            .from(datedValues)
+            .where(eq(datedValues.fieldId, column.id)),
+        ));
       const drafted = await total(
         transaction
           .select({ total: count() })

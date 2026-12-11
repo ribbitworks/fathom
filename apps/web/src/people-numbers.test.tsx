@@ -357,6 +357,7 @@ describe("a Number column", () => {
     await waitFor(() => {
       expect(bodyOf(fetch, "POST", "/api/people/columns")).toEqual([
         {
+          dated: true,
           name: "Rank",
           type: "number",
           visibility: "general",

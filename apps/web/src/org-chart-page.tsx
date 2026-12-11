@@ -66,6 +66,7 @@ import { leavingForms } from "./note-editing.tsx";
 import { departedChoice, departedOffered } from "./people-departed.ts";
 import { PersonPanel, personPanelId } from "./person-panel.tsx";
 import { usePersonTimeline } from "./person-timeline.tsx";
+import { usePeopleColumnWords } from "./people-column-words.ts";
 import { type PeopleData, peopleQuery, withSavedPeople } from "./people.ts";
 import { undoOffered, useSaving } from "./saving.ts";
 import { changesOf, PageChanges } from "./saves-settled.ts";
@@ -310,6 +311,7 @@ export function OrgChartPage({
         },
       }
     : undefined;
+  const columnWords = usePeopleColumnWords(people.data);
   const personTimeline = usePersonTimeline({
     people: people.data?.people,
     shown: people.data?.people.find(({ id }) => id === shownId),
@@ -325,6 +327,7 @@ export function OrgChartPage({
     showRecord: showPerson,
     open: search.open,
     narrow,
+    columnWords,
   });
   const dateRow = dayChoice !== undefined && (
     <DateControl day={day} {...dayChoice} />

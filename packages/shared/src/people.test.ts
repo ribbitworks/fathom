@@ -6,6 +6,9 @@ import { randomUUID } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   canBeRequired,
+  columnOfComing,
+  comingDayField,
+  comingValueField,
   fieldRequestSchema,
   fieldTypeSchema,
   leftBy,
@@ -706,5 +709,18 @@ describe("leftBy", () => {
     ["an end date not sent", undefined],
   ])("never has someone with %s left", (_, endDate) => {
     expect(leftBy({ endDate }, "2099-12-31")).toBe(false);
+  });
+});
+
+describe("coming value fields", () => {
+  it("names the fields a column's coming value and its day are sent in", () => {
+    expect(comingValueField("f1")).toBe("comingValue:f1");
+    expect(comingDayField("f1")).toBe("comingValueFrom:f1");
+  });
+
+  it("finds the column of either field, and none for any other field", () => {
+    expect(columnOfComing(comingValueField("f1"))).toBe("f1");
+    expect(columnOfComing(comingDayField("f1"))).toBe("f1");
+    expect(columnOfComing("preferredName")).toBeNull();
   });
 });

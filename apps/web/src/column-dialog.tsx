@@ -121,6 +121,8 @@ export const tablesOffered = (tables: readonly LinkedTable[]) =>
     label: linkedTablePolicies[linked].name,
   }));
 
+const fixedOverTime = "A column cannot start or stop changing over time";
+
 export function ColumnDialog({
   place,
   field,
@@ -185,6 +187,9 @@ export function ColumnDialog({
   const { permissions } = access;
   const tables = linkableTables(access);
   const [required, setRequired] = useState(field?.required ?? false);
+  // Ticked to start with where it may be, as most of a person's details change over time.
+  const [dated, setDated] = useState(field?.dated ?? true);
+  const datedOffered = place.canChangeOverTime(type);
   // The unit a Duration column's bare number takes; weeks to start, as plans are mostly in weeks.
   const [unit, setUnit] = useState<DurationUnit>(field?.unit ?? "wk");
   const [picks, setPicks] = useState(
@@ -225,6 +230,7 @@ export function ColumnDialog({
     linkedTable,
     multiple,
     required,
+    dated,
     unit,
     picks,
     lookupPicks: lookup.picks,
@@ -286,6 +292,8 @@ export function ColumnDialog({
         list.id === field?.listId,
     );
   const needsList = type === "choice" && listId === null;
+  // Set only when the column is made.
+  const datedAsked = field === undefined && datedOffered ? { dated } : {};
   const listProblem = tried && needsList ? "List needed" : undefined;
   // A new list drafted with the column, offered only on a table whose editors don't make lists.
   const offersNewList = place.newLists && field === undefined;
@@ -345,6 +353,7 @@ export function ColumnDialog({
                 lookupShows !== null
                   ? { lookupVia: lookup.picks.via, lookupShows }
                   : {}),
+                ...datedAsked,
               }
             : {
                 name: name.trim(),
@@ -355,6 +364,7 @@ export function ColumnDialog({
                   : { listId: listId as string }),
                 multiple,
                 required,
+                ...datedAsked,
               },
           {
             onError: () => {
@@ -535,6 +545,17 @@ export function ColumnDialog({
               }}
             />
           </>
+        )}
+        {datedOffered && (
+          <Checkbox
+            label="Changes over time"
+            description={field === undefined ? undefined : fixedOverTime}
+            checked={field === undefined ? dated : field.dated === true}
+            disabled={field !== undefined}
+            onChange={(event) => {
+              setDated(event.currentTarget.checked);
+            }}
+          />
         )}
         {place.canBeRequired(type) && (
           <Checkbox

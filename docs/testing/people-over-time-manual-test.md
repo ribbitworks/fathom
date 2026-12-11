@@ -2,16 +2,16 @@
 title: "Manual Test: People Over Time"
 category: "How-To"
 audience: "Contributors"
-applies_to: ["apps/web/src/people-page.tsx", "apps/web/src/people-actions.ts", "apps/web/src/people-grid.tsx", "apps/web/src/person-panel.tsx", "apps/web/src/date-control.tsx", "apps/server/src/data/people.ts", "apps/server/src/data/people-reads.ts", "apps/server/src/data/people-table-reads.ts", "apps/server/src/data/person-fields.ts", "packages/seed/src/**", "packages/fixtures/src/**", "apps/web/src/person-timeline.tsx", "apps/web/src/record-timeline.tsx", "apps/server/src/data/person-timeline.ts", "apps/web/src/coming-manager.tsx", "apps/web/src/draft-details.tsx", "apps/server/src/data/planned-lines.ts", "apps/server/src/data/timeline-drafts.ts"]
+applies_to: ["apps/web/src/people-page.tsx", "apps/web/src/people-actions.ts", "apps/web/src/people-grid.tsx", "apps/web/src/person-panel.tsx", "apps/web/src/date-control.tsx", "apps/server/src/data/people.ts", "apps/server/src/data/people-reads.ts", "apps/server/src/data/people-table-reads.ts", "apps/server/src/data/person-fields.ts", "packages/seed/src/**", "packages/fixtures/src/**", "apps/web/src/person-timeline.tsx", "apps/web/src/record-timeline.tsx", "apps/server/src/data/person-timeline.ts", "apps/web/src/coming-manager.tsx", "apps/web/src/draft-details.tsx", "apps/server/src/data/planned-lines.ts", "apps/server/src/data/timeline-drafts.ts", "apps/web/src/coming-values.tsx", "apps/web/src/column-dialog.tsx"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/org-chart-manual-test.md"]
-last_updated: "2026-12-06"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: People Over Time
 
 ## Scope
 
-Verifies reading the **People** page on another date: the date row above its table, who is listed on an earlier and a later date, planned hires on later dates, a person's details beside the table on that date, changing a manager from an earlier date in the table, a role that sees no other dates, a person's timeline: its preview, its panel, a day chosen from it, closing it, and a leaver's details and timeline on a day after they left; and a change of manager planned for a later date: drafted, shown in grey in the details on today, approved, read on its date, seen only by roles that see future reorganizations, and taken back; a manager's timeline listing their reports joining and leaving; and a change of Position planned for a later date.
+Verifies reading the **People** page on another date: the date row above its table, who is listed on an earlier and a later date, planned hires on later dates, a person's details beside the table on that date, changing a manager from an earlier date in the table, a role that sees no other dates, a person's timeline: its preview, its panel, a day chosen from it, closing it, and a leaver's details and timeline on a day after they left; and a change of manager planned for a later date: drafted, shown in grey in the details on today, approved, read on its date, seen only by roles that see future reorganizations, and taken back; a manager's timeline listing their reports joining and leaving; a change of Position planned for a later date; and a column that changes over time: offered in New column, its coming value and timeline, and a change to it planned for a later date.
 
 ## Test Environment
 
@@ -295,8 +295,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `77CA` Select the details button of 'Simone Jean', then **Show timeline** at the end of the details.
   - **Expected:**
     - The timeline opens under the details.
-    - Its latest day, one year after the start, reads "**Position** Software Engineer changed from Test Engineer".
-    - The earliest day reads **Start**, then "**Position** Test Engineer", then **Reports to** and 'Viktoria Holmberg'.
+    - Its day one year after the start reads "**Position** Software Engineer changed from Test Engineer", then "**Level** P3 changed from P2".
+    - The earliest day reads **Start**, then "**Position** Test Engineer", **Reports to** and 'Viktoria Holmberg', "**Level** P2", then "**Site** Corran Quay".
   - **Notes:**
 
 ### PEOPLE-TIME-08: A Change of Manager Planned for a Later Date
@@ -519,6 +519,80 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `26A5` Open **Drafts** from the left-hand menu, then **Private**.
   - **Expected:** The row of 'Candice Swift' reads, under **What changes**, "**Position** from" the position noted "to" the position chosen "on" the date chosen.
+  - **Notes:**
+
+**Afterwards:** Run Restore the Seed Data.
+
+### PEOPLE-TIME-13: Changes Over Time in New Column
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as PEOPLE-TIME-12.
+
+**Preconditions:** Signed in with this account. **People** page open from the left-hand menu, showing today.
+
+- [ ] `C41E` Select **New column**.
+  - **Expected:**
+    - The **New column** dialog opens, its **Type** **Text**.
+    - **Changes over time** is ticked, above **Required**.
+  - **Notes:**
+
+- [ ] `A9F2` Select **Cancel**.
+  - **Expected:** The dialog closes, and no column is added.
+  - **Notes:**
+
+### PEOPLE-TIME-14: A Column's Coming Value and Timeline
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as PEOPLE-TIME-13.
+
+**Preconditions:** Run Restore the Seed Data. Signed in with this account. **People** page open from the left-hand menu, showing today.
+
+- [ ] `3E68` Type `Lilian` in the search box.
+  - **Expected:** One row shows, 'Lilian Lang', whose **Site** reads 'Kestrel Bay'.
+  - **Notes:**
+
+- [ ] `B0D3` Select the details button of 'Lilian Lang'.
+  - **Expected:** In the details, **Site**:
+    - Reads 'Kestrel Bay'.
+    - Then, in grey, 'Ashgrove from' a day three months from today.
+  - **Notes:**
+
+- [ ] `62FA` Select **Show timeline** at the end of the details.
+  - **Expected:**
+    - The timeline opens under the details.
+    - Its latest day, three months from today, reads "**Site** Ashgrove changed from Kestrel Bay".
+    - A day a year and a half after the start reads "**Site** Kestrel Bay changed from Northmere Labs".
+    - The earliest day reads **Start**, and lists "**Site** Northmere Labs".
+  - **Notes:**
+
+### PEOPLE-TIME-15: A Column's Change Planned for a Later Date
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as PEOPLE-TIME-14.
+
+**Preconditions:** Run Restore the Seed Data. Signed in with this account. **People** page open from the left-hand menu, showing today.
+
+- [ ] `E1C4` Type `Simone Jean` in the search box.
+  - **Expected:** One row shows, 'Simone Jean', whose **Site** reads 'Corran Quay'.
+  - **Notes:**
+
+- [ ] `7C25` In the date row, select the right arrow three times.
+  - **Expected:** The **Date** box shows the first day of the month three months from now.
+  - **Notes:**
+
+- [ ] `D8A4` Select the **Site** cell of 'Simone Jean', press Enter, and choose 'Ashgrove'.
+  - **Expected:** **Site** reads 'Ashgrove', after a hollow yellow dot.
+  - **Notes:**
+
+- [ ] `40BE` Select **Today** in the date row.
+  - **Expected:** **Site** reads 'Corran Quay' alone, after a hollow yellow dot.
+  - **Notes:**
+
+- [ ] `F37C` Select the details button of 'Simone Jean'.
+  - **Expected:** In the details, **Site**:
+    - Reads 'Corran Quay', after a hollow yellow dot.
+    - Then, in grey, 'Ashgrove from' the date chosen.
+  - **Notes:**
+
+- [ ] `19E6` Open **Drafts** from the left-hand menu, then **Not published**.
+  - **Expected:** The row of 'Simone Jean' reads, under **What changes**, "**Site** from Corran Quay to Ashgrove on" the date chosen.
   - **Notes:**
 
 **Afterwards:** Run Restore the Seed Data.

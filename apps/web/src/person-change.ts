@@ -3,7 +3,12 @@
 // Saving a change to one person or planned hire, as People's cells and the Person details panel both
 // do: shown at once, then saved as a draft, and dating a change of manager made from another day.
 
-import { lineChangesFrom, lineFirstDay, type Person } from "@fathom/shared";
+import {
+  askedColumnIds,
+  lineChangesFrom,
+  lineFirstDay,
+  type Person,
+} from "@fathom/shared";
 import { formatDay } from "./day-formats.ts";
 import { withCellChange, withoutColumnValues } from "./added-columns.ts";
 import { hireChange, updateHire } from "./hires.ts";
@@ -58,12 +63,14 @@ export const personUpdate = (
 
 // A change from another day: a new manager from that day, or, back to the live manager, from the live
 // line's own date, so the drafted change is withdrawn rather than the line moved; a new Position or
-// Has reports from that day.
+// Has reports, or value in a column that changes over time, from that day.
 export function datedChange(
   change: RowChange,
   live: Person,
   day: string,
+  changing: readonly string[] = [],
 ): RowChange {
+  const dated = askedColumnIds(change).filter((id) => changing.includes(id));
   const managerFrom =
     change.managerId === undefined
       ? undefined
@@ -75,6 +82,9 @@ export function datedChange(
     ...(typeof managerFrom === "string" ? { managerFrom } : {}),
     ...(change.positionId === undefined ? {} : { positionFrom: day }),
     ...(change.isManager === undefined ? {} : { isManagerFrom: day }),
+    ...(dated.length === 0
+      ? {}
+      : { valuesFrom: Object.fromEntries(dated.map((id) => [id, day])) }),
   };
 }
 
@@ -85,8 +95,8 @@ export interface ChangesFrom {
   day: string;
   today: ReadonlyMap<string, Person>;
   lines: ReadonlyMap<string, Person>;
-  // The columns that change from the day: Reports to, and Position and Has reports where the role
-  // may change values then.
+  // The columns that change from the day: Reports to, and Position, Has reports and the columns that
+  // change over time where the role may change values then.
   changing: readonly string[];
 }
 
@@ -112,4 +122,5 @@ export const changedFrom = (
   change: RowChange,
   id: string,
   from: ChangesFrom,
-): RowChange => datedChange(change, from.lines.get(id) as Person, from.day);
+): RowChange =>
+  datedChange(change, from.lines.get(id) as Person, from.day, from.changing);

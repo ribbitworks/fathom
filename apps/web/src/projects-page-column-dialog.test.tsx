@@ -50,6 +50,18 @@ describe("the column dialog on Features", () => {
     ]);
   });
 
+  it("offers no Changes over time, which only People's columns may", async () => {
+    await openWith(withColumns());
+    const dialog = await newColumn();
+    await chooseIn(dialog, "Type", "Text");
+    expect(
+      within(dialog).queryByRole("checkbox", { name: "Changes over time" }),
+    ).toBeNull();
+    expect(
+      within(dialog).getByRole("checkbox", { name: "Required" }),
+    ).toBeDefined();
+  });
+
   it("adds a column with a new list, its choices typed one at a time, and reads the lists again", async () => {
     // Given the New column dialog, with New list chosen
     const path = "POST /api/features/columns";

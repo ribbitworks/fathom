@@ -184,6 +184,30 @@ describe("the tip of a drafted Next change", () => {
     );
     expect(nextChangeDraftedWords(person("2027-01-04"))).toBeUndefined();
   });
+
+  it("gives a column's change with its values, where the column's values can be read", () => {
+    const at = (text: string) => ({ links: {}, texts: { f1: text } });
+    const moved: Person = {
+      ...person("2027-01-04"),
+      nextChangeDrafted: {
+        day: "2027-01-04",
+        change: {
+          field: "column",
+          column: { id: "f1", name: "Desk" },
+          columnValue: at("North 2"),
+          columnWas: at("North 4-12"),
+          draft: { state: "waiting", unpublished: true },
+        },
+      },
+    };
+    const column = nextChangeColumn(undefined, (id, held) =>
+      id === "f1" ? held.texts?.["f1"] : undefined,
+    );
+
+    expect(column.draftedChange?.(moved)).toBe(
+      "Desk North 2 changed from North 4-12 on Jan 4, 2027",
+    );
+  });
 });
 
 describe("a column with a coming value beside Next change", () => {
@@ -200,6 +224,12 @@ describe("a column with a coming value beside Next change", () => {
         ],
       }).changesWith,
     ).toEqual(["managerId"]);
+    expect(
+      comingMarkedOnNextChange({
+        ...column,
+        changesWith: ["f1", "comingValue:f1", "comingValueFrom:f1"],
+      }).changesWith,
+    ).toEqual(["f1"]);
     expect(comingMarkedOnNextChange(column)).toBe(column);
   });
 });

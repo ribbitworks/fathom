@@ -5,15 +5,14 @@
 // values. Part of the data access layer.
 
 import { datedValues, fieldOfValue, valueField } from "@fathom/db";
-import { and, eq, gt, isNotNull } from "drizzle-orm";
-import type { Transaction } from "./changes.ts";
 import {
   columnOfComing,
   comingDayField,
   comingValueField,
-  datedDayFieldsIn,
-  valueDayField,
-} from "./dated-changes.ts";
+} from "@fathom/shared";
+import { and, eq, gt, isNotNull } from "drizzle-orm";
+import type { Transaction } from "./changes.ts";
+import { datedDayFieldsIn, valueDayField } from "./dated-changes.ts";
 import { readPlannedColumnValues } from "./dated-reads.ts";
 import { type Draft, type Recorded, same } from "./draft-records.ts";
 import { shownValuesOf } from "./person-fields.ts";
