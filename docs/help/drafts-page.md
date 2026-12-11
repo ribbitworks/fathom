@@ -88,7 +88,7 @@ You can discard a draft you changed. See [Drafts](drafts.md#what-happens-to-a-dr
 1. Select **To decide** or **All drafts**.
 1. Open the draft's row's **⋯** menu, or the **⋯** at the top of its details.
 1. Select **Discard draft**. If the draft was rejected, you can select **Resubmit** instead, to send it for approval again unchanged.
-1. If you discarded the draft, select **Private** in the top bar, then **Submit**. Others still see the draft until you do.
+1. If you discarded the draft, select **Private** in the top bar, then **Submit**. Others still see the draft until you do, and the **Private** tab lists it as **Discarded**.
 
 You're done when a discarded draft leaves the table, and its record is back as it was. A notice offers **Undo**. A resubmitted draft reads **Waiting** again.
 
