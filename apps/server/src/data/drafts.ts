@@ -426,11 +426,9 @@ export async function keepUnpublished(
     kept === undefined || Object.keys(kept.startedFrom).length === 0
       ? published
       : withOwnFields(published, kept);
-  // Changed again, a change a rejection gave back is rejected no longer, as a published draft isn't.
   const values = {
     action: row.action,
     fields: row.fields,
-    reason: null,
     writtenAt: new Date(),
     startedFrom: startedFrom(
       kept?.startedFrom ?? {},
