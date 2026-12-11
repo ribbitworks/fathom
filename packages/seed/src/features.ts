@@ -40,7 +40,8 @@ const kindColumnId = fictionalId("field:kind");
 const kindId = (kind: string) => fictionalId(`list-item:kind:${kind}`);
 
 // Each feature's cycle is counted from the one the seed day falls in, before it when negative, or
-// null for Later, in Platform's cycles unless it names another schedule.
+// null for Later, in Platform's cycles unless it names another schedule; so is the cycle it starts
+// in, where it starts before its target.
 export interface SeededFeature extends SeededPlanning {
   key: string;
   name: string;
@@ -50,6 +51,7 @@ export interface SeededFeature extends SeededPlanning {
   kind?: (typeof kinds)[number];
   stream?: StreamName;
   cycle: number | null;
+  start?: number;
   hours: number | null;
   description: string | null;
 }
@@ -105,6 +107,7 @@ export const seededFeatures: readonly SeededFeature[] = [
     customers: ["harbour", "clinics"],
     note: "**Field crews** asked for this first.\n\n- Queue changes while offline\n- Show what is waiting to send",
     cycle: 0,
+    start: -1,
     hours: 960,
     team: 0,
     description: "Keep working through a dropped connection.",
@@ -173,6 +176,7 @@ export const seededFeatures: readonly SeededFeature[] = [
     neededIn: 9,
     kind: "New",
     cycle: 3,
+    start: 1,
     hours: 1200,
     team: null,
     description: null,
@@ -316,12 +320,18 @@ export async function seedFeatures(
       } = placing.get(feature.stream ?? defaultStream) as StreamPlacing;
       const cycle =
         feature.cycle === null ? undefined : cycles.at(current + feature.cycle);
+      const start =
+        feature.start === undefined
+          ? undefined
+          : cycles.at(current + feature.start);
       const row = {
         name: feature.name,
         ...planningOf(feature),
         customerIds: (feature.customers ?? []).map(customerId).sort(),
         targetStreamId: cycle === undefined ? null : targetStreamId,
         targetCycle: cycle?.startsOn ?? null,
+        startStreamId: start === undefined ? null : targetStreamId,
+        startCycle: start?.startsOn ?? null,
         estimateHours: feature.hours,
         description: feature.description,
         note: feature.note ?? null,

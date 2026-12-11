@@ -16,8 +16,12 @@ import {
   planColumnNames,
   shownColourOf,
   shownColumnNames,
+  type TeamSize,
+  type TeamSizeSettings,
+  type TeamSpan,
+  teamSize,
 } from "@fathom/shared";
-import { formatMonth } from "./day-formats.ts";
+import { formatDay, formatMonth } from "./day-formats.ts";
 import { effortColumn } from "./effort-column.tsx";
 import { choice } from "./lists.ts";
 import {
@@ -34,6 +38,7 @@ import {
 } from "./record-table.ts";
 import { colourWords } from "./colours.ts";
 import { rankOfNone } from "./row-groups.ts";
+import { Tipped } from "./table-tips.tsx";
 
 // The planned work whose rows these columns draw.
 export type Planned = Feature | Activity;
@@ -82,6 +87,56 @@ function staffedColumn<Rec extends Planned>(
     // Allocations' drafts change it, never the record's own, so its draft never names it.
     live: () => [],
     change: () => ({}),
+  };
+}
+
+export const teamSizeColumnKey = "teamSize";
+
+const counted = (count: number, one: string) =>
+  `${count} ${one}${count === 1 ? "" : "s"}`;
+
+// What a team size was worked out over, such as Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h.
+// Includes a 10% buffer.
+function teamSizeTip(size: TeamSize): string {
+  const units =
+    "months" in size
+      ? counted(size.months, "month")
+      : counted(size.workingDays, "working day");
+  const span = `${formatDay(size.first)} to ${formatDay(size.last)}: ${units} at ${String(size.hoursEach)} h`;
+  return size.bufferPercent === 0
+    ? span
+    : `${span}. Includes a ${String(size.bufferPercent)}% buffer`;
+}
+
+// The people a record's effort needs over its span, to one decimal, worked out rather than entered,
+// and empty without effort or a span; its tip says what it was worked out over.
+export function teamSizeColumn<Rec extends Planned>(
+  settings: TeamSizeSettings,
+  spanOf: (record: Partial<Rec>) => TeamSpan | undefined,
+  changesWith: readonly string[],
+): Column<Rec, PlanChange> {
+  const sizeOf = (record: Partial<Rec>) => {
+    const span = spanOf(record);
+    return span === undefined
+      ? undefined
+      : teamSize(record.estimateHours ?? null, span, settings);
+  };
+  const shown = (record: Partial<Rec>) =>
+    sizeOf(record)?.people.toFixed(1) ?? "";
+  return {
+    ...field<Rec>(teamSizeColumnKey, shownColumnNames.teamSize, "number", {
+      readOnly: true,
+    }),
+    changesWith,
+    value: shown,
+    live: (draft, record) => shown({ ...record, ...draft.live } as Partial<Rec>),
+    change: () => ({}),
+    content: (record) => {
+      const size = sizeOf(record);
+      return size === undefined ? null : (
+        <Tipped tip={teamSizeTip(size)}>{size.people.toFixed(1)}</Tipped>
+      );
+    },
   };
 }
 

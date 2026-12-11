@@ -24,6 +24,7 @@ import {
   feature,
   featureDraft,
   recordDraft,
+  teamSizeSettings,
 } from "./test-support.tsx";
 
 const cycles = [
@@ -123,9 +124,11 @@ describe("the Features table", () => {
   });
 
   it("starts its columns in the order a feature's details group them", () => {
-    expect(columns.map(({ key }) => key)).toEqual(
-      featureColumnGroups.flatMap(({ keys }) => keys),
-    );
+    expect(
+      featureColumns(choices({ cycles, teamSize: teamSizeSettings })).map(
+        ({ key }) => key,
+      ),
+    ).toEqual(featureColumnGroups.flatMap(({ keys }) => keys));
     expect(columns.map(({ key }) => key)).toEqual([
       "name",
       "statusId",
@@ -140,6 +143,7 @@ describe("the Features table", () => {
       "sizeId",
       "riskId",
       "release",
+      "startCycle",
       "targetCycle",
       "featureTeamId",
       "staffed",
@@ -590,10 +594,14 @@ describe("the Staffed column", () => {
     expect(staffed?.value(live as Feature)).toEqual([staffedChoices.no]);
   });
 
-  it("follows the details' Planning group, after Feature team", () => {
+  it("follows the details' Planning group, after Feature team and Team size", () => {
     const planning = featureColumnGroups.find(
       ({ title }) => title === "Planning",
     );
-    expect(planning?.keys.slice(-2)).toEqual(["featureTeamId", "staffed"]);
+    expect(planning?.keys.slice(-3)).toEqual([
+      "featureTeamId",
+      "teamSize",
+      "staffed",
+    ]);
   });
 });

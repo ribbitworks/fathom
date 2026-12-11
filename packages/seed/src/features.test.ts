@@ -244,6 +244,27 @@ describe("seeding features", () => {
     expect(inProgress?.targetCycle).toBe("2026-10-01");
   });
 
+  it("starts some features cycles before their target, and the rest in it", async () => {
+    await seedReleases(connection, today);
+    await seedFeatures(connection, today, []);
+    const found = await everyFeature();
+    const startOf = (key: string) =>
+      found.find(({ id }) => id === featureId(key));
+    expect(startOf("offline-sync")).toMatchObject({
+      startStreamId: streamId({ name: "Platform" }),
+      startCycle: "2026-07-01",
+      targetCycle: "2026-10-01",
+    });
+    expect(startOf("report-builder")).toMatchObject({
+      startCycle: "2027-01-01",
+      targetCycle: "2027-07-01",
+    });
+    expect(startOf("mobile-approvals")).toMatchObject({
+      startStreamId: null,
+      startCycle: null,
+    });
+  });
+
   it("gives each feature its priority, size and risk from the built-in lists, or none", async () => {
     await seedReleases(connection, today);
     await seedFeatures(connection, today, []);

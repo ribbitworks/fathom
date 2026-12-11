@@ -7,6 +7,7 @@
 import type {
   Choice,
   Feature,
+  TeamSizeSettings,
   ColumnTable,
   Field,
   FileRef,
@@ -365,6 +366,15 @@ export const feature = (more: Partial<Feature> = {}): Feature =>
     featureTeamId: "t1",
     ...more,
   });
+
+// Team sizes worked out at 128 h a month, with a 10% buffer.
+export const teamSizeSettings: TeamSizeSettings = {
+  hoursPerDay: 8,
+  daysPerMonth: 20,
+  focusPercent: 80,
+  bufferPercent: 10,
+  workingDays: [0, 1, 2, 3, 4],
+};
 
 export const cycleChoice = (id: string, label: string) => ({
   id,

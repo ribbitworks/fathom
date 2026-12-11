@@ -5,7 +5,10 @@
 import { planLinkable } from "./linkable-records.ts";
 import {
   type Choice,
+  cycleOrderProblem,
+  cycleSpan,
   type Feature,
+  featureCycles,
   featureKeptBy,
   planColumnNames,
   type Project,
@@ -41,13 +44,17 @@ import {
   type ColumnGroup,
   type RecordTable,
   type RowGrouping,
+  type RowProblem,
 } from "./record-table.ts";
+import type { CellValue } from "./table-view.ts";
 import { type RowGroup, rankOfNone } from "./row-groups.ts";
 import {
   byNeededBy,
   planningColumns,
   staffedColumnKey,
   colourFormColumn,
+  teamSizeColumn,
+  teamSizeColumnKey,
 } from "./planning-columns.tsx";
 
 // A column of the projects or proposals that name a feature. It is set on a feature once it is added.
@@ -64,14 +71,82 @@ function featureNamersColumn(
   };
 }
 
-const cycleOf = (target: {
-  targetStreamId?: string | null | undefined;
-  targetCycle?: string | null | undefined;
-}): string[] =>
-  typeof target.targetStreamId === "string" &&
-  typeof target.targetCycle === "string"
-    ? [cycleChoiceId(target.targetStreamId, target.targetCycle)]
+// The cycle a feature's stream and first day name, as a choice, or none.
+const cycleIn = (
+  streamId: string | null | undefined,
+  cycle: string | null | undefined,
+): string[] =>
+  typeof streamId === "string" && typeof cycle === "string"
+    ? [cycleChoiceId(streamId, cycle)]
     : [];
+
+const cycleOf = (target: Partial<Feature>): string[] =>
+  cycleIn(target.targetStreamId, target.targetCycle);
+
+const startOf = (feature: Partial<Feature>): string[] =>
+  cycleIn(feature.startStreamId, feature.startCycle);
+
+// The cycle a feature starts in: by default its target cycle, which an empty one stands in with. It
+// is chosen from the target's schedule, or from any while the target is empty.
+function startColumn(cycles: readonly Choice[]): Column<Feature, PlanChange> {
+  const labelOf = new Map(cycles.map(({ id, label }) => [id, label]));
+  return {
+    ...field<Feature>("startCycle", planColumnNames.startCycle, "choice", {
+      choices: [...cycles],
+    }),
+    value: startOf,
+    live: (draft) => startOf(draft.live as Partial<Feature>),
+    change: (value) => {
+      const { targetStreamId, targetCycle } = targetOf(
+        (value as string[]).at(0),
+      );
+      return { startStreamId: targetStreamId, startCycle: targetCycle };
+    },
+    standIn: (feature) => {
+      const [target] = cycleOf(feature);
+      return target === undefined ? "" : (labelOf.get(target) ?? "");
+    },
+    pickableOn: (choice, feature) =>
+      feature?.targetStreamId == null ||
+      targetOf(choice.id).targetStreamId === feature.targetStreamId,
+  };
+}
+
+// The span a feature's team size is worked out over, from its start cycle's first month, or its
+// target's, to its target cycle's last; none without a target.
+const featureSpan =
+  (months: TableChoices["cycleMonths"]) => (feature: Partial<Feature>) => {
+    if (feature.targetCycle == null) return undefined;
+    const cycles = featureCycles({
+      startStreamId: feature.startStreamId ?? null,
+      startCycle: feature.startCycle ?? null,
+      targetStreamId: feature.targetStreamId ?? null,
+      targetCycle: feature.targetCycle,
+    });
+    if (cycles === undefined) return undefined;
+    const first = months?.get(cycleChoiceId(cycles.streamId, cycles.firstCycle));
+    const last = months?.get(cycleChoiceId(cycles.streamId, cycles.lastCycle));
+    return first === undefined || last === undefined
+      ? undefined
+      : cycleSpan(first, last);
+  };
+
+// Why a feature's start and target cycles, taken together, can't be so: a start after the target,
+// named under the column changed, or under Start cycle for a new feature.
+export function featureRecordProblem(
+  values: Record<string, CellValue>,
+  _others: () => Record<string, CellValue>[],
+  changed?: string,
+): RowProblem | undefined {
+  const firstDayOf = (key: string) =>
+    targetOf((values[key] as string[] | undefined)?.at(0)).targetCycle;
+  const column = changed === "targetCycle" ? "targetCycle" : "startCycle";
+  const message = cycleOrderProblem(
+    { start: firstDayOf("startCycle"), target: firstDayOf("targetCycle") },
+    column === "targetCycle" ? "target" : "start",
+  );
+  return message === undefined ? undefined : { message, column };
+}
 
 export const releaseColumnKey = "release";
 
@@ -133,8 +208,10 @@ export const featureColumnGroups: readonly ColumnGroup[] = [
       "sizeId",
       "riskId",
       releaseColumnKey,
+      "startCycle",
       "targetCycle",
       "featureTeamId",
+      teamSizeColumnKey,
       staffedColumnKey,
     ],
   },
@@ -187,7 +264,17 @@ export function featureColumns(
       live: (draft) => cycleOf(draft.live as Partial<Feature>),
       change: (value) => targetOf((value as string[]).at(0)),
     },
+    startColumn(choices.cycles),
     releaseColumn(choices),
+    ...(choices.teamSize === undefined
+      ? []
+      : [
+          teamSizeColumn<Feature>(
+            choices.teamSize,
+            featureSpan(choices.cycleMonths),
+            ["estimateHours", "startCycle", "targetCycle"],
+          ),
+        ]),
   ];
   return inGroupsThenAdded(builtIn, featureColumnGroups, {
     fields,
@@ -244,6 +331,7 @@ const groupedByName = new Set([
 const groupedByChoice = (column: Column<Feature, PlanChange>) =>
   holdsChoices(column) &&
   column.key !== "targetCycle" &&
+  column.key !== "startCycle" &&
   column.key !== releaseColumnKey;
 
 // Why a feature with allocations can't be removed. Being staffed, an allocation giving it a month,
@@ -283,6 +371,7 @@ export function featureTable(
       ...byListed,
     ],
     request: (changes) => valuedRequest(changes) as FeatureFields,
+    recordProblem: featureRecordProblem,
     showDetails: onOpen,
     // Allocations keep a feature first, as the server checks them first.
     removeTurnedOff: (feature) =>
