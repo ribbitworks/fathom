@@ -64,13 +64,15 @@ A feature needs none of these links: one with no project or proposal is an idea 
 ### Feature
 
 - **Fields:** a name, required and unique ignoring letter case, and a status, required.
-  - **Optional:** a description, plain text up to 200 characters, its Needed by month, customers likely to want it, a note, a target cycle, an estimate, a size, a priority, a risk, a feature team, a colour, and the projects and proposals that name it.
+  - **Optional:** a description, plain text up to 200 characters, its Needed by month, customers likely to want it, a note, a target cycle, a start cycle, an estimate, a size, a priority, a risk, a feature team, a colour, and the projects and proposals that name it.
   - **Added columns:** its values in the columns added to Features are part of its draft. Kind, product, initiative, theme and complexity are columns users add.
 - **Status:** a choice of the built-in Statuses list, a list with meanings that activities share. Fathom acts on the meaning, while each organization names and divides its statuses its own way.
   - **Possible:** a new feature starts in the first status meaning Possible. A possible feature is the same record a planned one is, so it is planned, staffed and released without being copied.
   - **What counts:** possible features count toward the forecast but not toward over-allocation, and Done or Cancelled ones raise no warnings.
 - **Needed by:** a month and year, the Product Manager's rough wish. It is kept apart from the target cycle, the commitment made in planning, so a rough wish never reads as one.
 - **Timing:** it targets a cycle, or none, and is then in Later.
+  - **Start cycle:** the cycle work starts in, in the target cycle's schedule and never after it; empty, it is the target cycle. A feature counts as in every cycle from its start to its target, so a release's rules cover both.
+  - **Team size:** the people its estimate, with the buffer, needs over the whole months from its start cycle's first to its target cycle's last, at the planning settings' hours a month after focus. It is worked out, never kept.
   - **Release:** it ships in the release that includes its target cycle.
   - **Months:** its start and end months follow from its allocations, and one with no allocations is placed only by its target cycle. Only milestones have dates to the day.
 - **Ownership:** it has no owner of its own: its owner is its feature team's lead. A feature whose status means Planned or In progress and has no feature team is warned about.
@@ -116,6 +118,7 @@ One record for the whole of Fathom, which capacity and forecasts are worked out 
 - **Estimates:** a draft changes no estimate's units until it is approved.
 - **Person-weeks:** a person-week holds a person-day for each working day.
 - **Weeks:** the rules for working days and for cutting time into weeks are in `packages/shared/src/working-week.ts`.
+- **Team size:** a [feature's team size](#feature) is worked out with the hours a day, working days a month, default focus and default buffer, by the one rule in `packages/shared/src/team-size.ts`.
 
 | Setting | Starting value | Allowed |
 | --- | --- | --- |

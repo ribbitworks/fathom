@@ -95,7 +95,7 @@ function startColumn(cycles: readonly Choice[]): Column<Feature, PlanChange> {
       choices: [...cycles],
     }),
     value: startOf,
-    live: (draft) => startOf(draft.live as Partial<Feature>),
+    live: (draft) => startOf(draft.live),
     change: (value) => {
       const { targetStreamId, targetCycle } = targetOf(
         (value as string[]).at(0),
@@ -138,11 +138,14 @@ export function featureRecordProblem(
   _others: () => Record<string, CellValue>[],
   changed?: string,
 ): RowProblem | undefined {
-  const firstDayOf = (key: string) =>
-    targetOf((values[key] as string[] | undefined)?.at(0)).targetCycle;
+  const firstDayOf = (value: CellValue | undefined) =>
+    targetOf((value as string[] | undefined)?.at(0)).targetCycle;
   const column = changed === "targetCycle" ? "targetCycle" : "startCycle";
   const message = cycleOrderProblem(
-    { start: firstDayOf("startCycle"), target: firstDayOf("targetCycle") },
+    {
+      start: firstDayOf(values.startCycle),
+      target: firstDayOf(values.targetCycle),
+    },
     column === "targetCycle" ? "target" : "start",
   );
   return message === undefined ? undefined : { message, column };
@@ -261,7 +264,7 @@ export function featureColumns(
         emptyLabel: "Later",
       }),
       value: cycleOf,
-      live: (draft) => cycleOf(draft.live as Partial<Feature>),
+      live: (draft) => cycleOf(draft.live),
       change: (value) => targetOf((value as string[]).at(0)),
     },
     startColumn(choices.cycles),

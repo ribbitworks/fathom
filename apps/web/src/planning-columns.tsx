@@ -93,7 +93,7 @@ function staffedColumn<Rec extends Planned>(
 export const teamSizeColumnKey = "teamSize";
 
 const counted = (count: number, one: string) =>
-  `${count} ${one}${count === 1 ? "" : "s"}`;
+  `${String(count)} ${one}${count === 1 ? "" : "s"}`;
 
 // What a team size was worked out over, such as Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h.
 // Includes a 10% buffer.

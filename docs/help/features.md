@@ -6,6 +6,7 @@
 
 - **Schedules and cycles:** a schedule is a repeating set of cycles of a set length, such as **Platform**'s quarters. Its releases ship the features planned in its cycles. You set them up on [Releases](releases.md).
 - **Target cycle:** the cycle a feature is planned to ship in. **Later** holds the features that don't target a cycle yet.
+- **Start cycle:** the cycle work on a feature starts in. Left empty, it's the **Target cycle**, shown in grey italics.
 - **Feature team:** a group that works on features together, whoever its members report to.
 - **Drafts:** every change you make here is a draft. Nobody else sees it until you submit it from **Private** in the top bar. A violet ring marks a change only you see.
 - **Approval:** a draft goes live once someone whose role approves features and releases approves it on the **Drafts** page.
@@ -257,5 +258,8 @@ You're done when the row is struck through. It's removed once the removal is app
 - **Risk** says how much could go wrong in building it, from **Low** to **High**.
 - **Priority**, **Size** and **Risk** are optional. Their choices are kept on the **Lists** page.
 - **Release** follows from **Target cycle**, so you can't change it.
+- **Start cycle** offers only the cycles of the **Target cycle**'s schedule, or every schedule's while **Target cycle** is empty. It can't be after **Target cycle**: Fathom refuses it with "Start cycle is after the Target cycle", or "Target cycle is before the Start cycle" when you change the target.
+- **Team size** is how many people the feature's **Effort** needs, with the buffer, from the start of its **Start cycle** to the end of its **Target cycle**, such as 2.9. Point at it to see what it's worked out from, such as "Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h. Includes a 10% buffer". It's empty without **Effort** or a **Target cycle**.
+- Fathom works out **Team size** from the planning settings, so you can't change it. It shows only if your role sees the planning settings.
 - **Staffed** says **Yes** when someone is allocated to a planned or in-progress feature, and **No** when nobody is. It's empty for other features.
 - Fathom works out **Staffed** from the allocations, so you can't change it. To find features nobody is on, filter **Staffed** to **No**.
