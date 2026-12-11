@@ -132,7 +132,10 @@ describe("a private change's own fields", () => {
 
     await saved(alice, "DELETE", `/api/people/${person}/draft`);
 
-    expect((await personOf(alice, person))?.draft).toBeUndefined();
+    expect((await personOf(alice, person))?.draft).toMatchObject({
+      changed: [],
+      unpublished: true,
+    });
     expect(await publish(alice)).toBe(1);
     expect(await publishedOf(person)).toBeUndefined();
   });

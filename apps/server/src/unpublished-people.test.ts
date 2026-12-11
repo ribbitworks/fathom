@@ -168,6 +168,30 @@ describe("drafts of people, until published", () => {
     await discard(bob);
   });
 
+  it("come as taking back the published draft, once its maker discards it privately", async () => {
+    const [person = ""] = await livePeople(1);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      values: { [siteColumn.id]: [north.id] },
+    });
+    await publish(alice);
+    await saved(alice, "DELETE", `/api/people/${person}/draft`);
+
+    expect((await personOf(alice, person))?.draft).toMatchObject({
+      action: "changed",
+      changed: [],
+      unpublished: true,
+      shared: {
+        fields: expect.objectContaining({
+          values: { [siteColumn.id]: [north.id] },
+        }) as unknown,
+      },
+    });
+    expect((await personOf(approver, person))?.values[siteColumn.id]).toEqual([
+      north.id,
+    ]);
+    await discard(alice);
+  });
+
   it("are discarded all at once, privately, and the discard can be undone", async () => {
     const [person = ""] = await livePeople(1);
     const published = unique("Fictional Published");
@@ -250,7 +274,10 @@ describe("drafts of people, until published", () => {
     });
     await publish(alice);
     await saved(alice, "DELETE", `/api/people/${person}/draft`);
-    expect(await personOf(alice, person)).not.toHaveProperty("draft");
+    expect((await personOf(alice, person))?.draft).toMatchObject({
+      changed: [],
+      unpublished: true,
+    });
     expect(await unpublished(alice)).toEqual([
       { subject: original, discarded: true },
     ]);

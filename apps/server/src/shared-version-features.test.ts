@@ -89,4 +89,34 @@ describe("a private change to a feature over a published draft", () => {
       reason,
     });
   });
+
+  it("comes as taking that draft back, once its maker discards it privately", async () => {
+    // Given a live feature the approver renames, published
+    const feature = await liveFeature();
+    const published = unique("Fictional Published");
+    await put(feature.id, { name: published }, approver.cookie);
+
+    // When the approver discards the rename privately
+    const discarded = await test.request(
+      approver.cookie,
+      "DELETE",
+      `/api/records/feature/${feature.id}/draft`,
+      undefined,
+      { publish: false },
+    );
+    expect(discarded.statusCode, discarded.body).toBe(200);
+
+    // Then the approver reads a change holding nothing over the published rename
+    const draft = (await readPlan(approver.cookie)).features.find(
+      ({ id }) => id === feature.id,
+    )?.draft;
+    expect(draft).toMatchObject({
+      action: "changed",
+      changed: [],
+      unpublished: true,
+      shared: {
+        fields: expect.objectContaining({ name: published }) as unknown,
+      },
+    });
+  });
 });

@@ -20,7 +20,9 @@ import { BadRequestError, ConflictError } from "../errors.ts";
 import {
   type Draft,
   draftFields,
+  listedDraft,
   type Recorded,
+  takesBack,
   type Viewer,
 } from "./draft-records.ts";
 import {
@@ -29,7 +31,7 @@ import {
   sharedVersion,
   viewerMarks,
 } from "./draft-makers.ts";
-import { readKindsDrafts } from "./drafts.ts";
+import { readKindsDrafts, readTakingBack } from "./drafts.ts";
 import { activityKind } from "./activity-kinds.ts";
 import { allocationKind, allocationProblem } from "./allocation-kinds.ts";
 import { planningSettingsKind } from "./planning-settings-kind.ts";
@@ -291,6 +293,32 @@ export async function readRecordsState(
   return Object.assign(emptyRecords(), Object.fromEntries(entries));
 }
 
+// The records as a read shows them to the viewer: with their taking back of a published draft, which
+// the state rules check leaves out, so the reader is told what the change does.
+export async function withTakingBack(
+  reader: Reader,
+  viewer: string,
+  state: RecordsState,
+): Promise<RecordsState> {
+  const types = recordKinds.map(({ type }) => type);
+  const takingBack = await readTakingBack(reader, types, viewer);
+  return Object.assign(
+    emptyRecords(),
+    Object.fromEntries(
+      types.map((type) => {
+        const kind = stateOf(state, type);
+        const taken = takingBack(type);
+        return [
+          type,
+          taken.size === 0
+            ? kind
+            : { ...kind, drafts: new Map([...kind.drafts, ...taken]) },
+        ];
+      }),
+    ),
+  );
+}
+
 // Who changed each record's draft, and when, by kind, as the viewer may see it, and the drafts the
 // viewer may discard, by record.
 export interface Makers {
@@ -338,11 +366,13 @@ export function recordDraftOut(
   const draft = stateOf(state, kind.type).drafts.get(id);
   if (draft === undefined) return undefined;
   const live = stateOf(state, kind.type).live.get(id);
-  const touched = draftFields(live, draft);
+  const listed = listedDraft(draft);
+  const touched = draftFields(live, listed);
   const together = togetherWith(kind.changedTogether ?? []);
-  const changed = [...kind.fields, ...valueFieldsIn(live, draft.fields)].filter(
-    (name) => together(name).some((other) => touched.includes(other)),
-  );
+  const changed = [
+    ...kind.fields,
+    ...valueFieldsIn(live, listed.fields),
+  ].filter((name) => together(name).some((other) => touched.includes(other)));
   const maker = makers.byKind.get(kind.type)?.get(id);
   // The changed fields' values in a version of the record: live, or as a published draft makes it.
   const valuesIn = (version: Recorded) =>
@@ -366,7 +396,7 @@ export function recordDraftOut(
     );
   return {
     action: draft.action,
-    changed,
+    changed: takesBack(draft) ? [] : changed,
     live: live === undefined ? {} : valuesIn(live),
     ...sharedVersion(draft, { before: live, valuesIn, editorsIn, maker }),
     uses: usesOf(kind, state, id),

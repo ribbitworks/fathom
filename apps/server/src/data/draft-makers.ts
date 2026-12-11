@@ -168,6 +168,28 @@ export function makersOf(
       });
     }
   }
+  // The viewer's own discard still to publish leaves nothing of theirs standing, but it is their
+  // change, shown over the draft it takes back, so it is theirs to discard. The latest names it.
+  for (const row of [...marked].reverse()) {
+    if (
+      own.has(row.recordId) &&
+      !makers.has(row.recordId) &&
+      row.counts &&
+      row.unpublished &&
+      row.makerId === viewer.userId &&
+      endsDraft(row, makerKinds)
+    ) {
+      makers.set(row.recordId, {
+        madeBy: row.madeBy,
+        madeAs: row.madeAs,
+        madeAt: row.madeAt,
+        editors: [row.madeBy],
+        fieldEditors: new Map(),
+        needsOtherApprover: false,
+        changedByUser: true,
+      });
+    }
+  }
   return makers;
 }
 

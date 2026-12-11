@@ -24,7 +24,9 @@ import {
   startedFrom,
   tidy,
   toDraft,
+  toUnpublished,
   type Viewer,
+  wantsNoDraft,
   withOwnFields,
 } from "./draft-records.ts";
 
@@ -142,6 +144,60 @@ export function draftsOfKind(
     else found.set(row.recordId, shared ? { ...draft, shared } : draft);
   }
   return found;
+}
+
+// The viewer's own private changes taking back a published draft, by record: each holds no fields,
+// as the record is live to the viewer, over the draft it takes back. Rules see such a record with no
+// draft, as draftsOfKind gives it; a read shows the change, so the viewer is told what it does. A
+// record the published draft adds has no live version for the change to show, so it is left out.
+export function takingBackOfKind(
+  recordType: DraftKind,
+  rows: { published: readonly DraftRow[]; own: readonly PrivateRow[] },
+): Map<string, Draft> {
+  const published = draftsOfKind(recordType, { ...rows, own: [] });
+  return new Map(
+    rows.own
+      .filter((row) => row.recordType === recordType && wantsNoDraft(row))
+      .flatMap((row): [string, Draft][] => {
+        const shared = published.get(row.recordId);
+        return shared === undefined || shared.action === "created"
+          ? []
+          : [[row.recordId, { ...toUnpublished(row), shared }]];
+      }),
+  );
+}
+
+// The viewer's taking back of published drafts of the kinds given, by kind, for a read to show: the
+// viewer's own changes are read first, so the published drafts of only those records are read.
+export async function readTakingBack(
+  reader: Reader,
+  recordTypes: readonly DraftKind[],
+  viewer: string,
+): Promise<(recordType: DraftKind) => Map<string, Draft>> {
+  const ids = (
+    await reader
+      .select({
+        recordId: privateChanges.recordId,
+        action: privateChanges.action,
+        fields: privateChanges.fields,
+      })
+      .from(privateChanges)
+      .where(
+        and(
+          inArray(privateChanges.recordType, [...recordTypes]),
+          eq(privateChanges.userId, viewer),
+        ),
+      )
+  )
+    .filter(wantsNoDraft)
+    .map(({ recordId }) => recordId);
+  const rows =
+    ids.length === 0
+      ? { published: [], own: [] }
+      : await readDraftRows(reader, recordTypes, ids, viewer);
+  return byKindRead(recordTypes, (recordType) =>
+    takingBackOfKind(recordType, rows),
+  );
 }
 
 // The drafts of the records of one kind given, or of every record of that kind, as draftsOfKind

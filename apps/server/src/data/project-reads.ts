@@ -65,6 +65,7 @@ import { readRecordMakers } from "./record-makers.ts";
 import {
   type Makers,
   readRecordsState,
+  withTakingBack,
   type RecordDraftOut,
   recordExtras,
   recordKeyNumber,
@@ -556,7 +557,7 @@ export async function planOut(
   const { state, partlySeen } = await seenState(
     transaction,
     viewer,
-    read,
+    await withTakingBack(transaction, viewer.user.id, read),
     unseen,
     today,
   );

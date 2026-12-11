@@ -33,7 +33,9 @@ import {
   type Draft,
   drafted,
   draftFields,
+  listedDraft,
   type Recorded,
+  takesBack,
 } from "./draft-records.ts";
 import {
   draftMakers,
@@ -44,7 +46,7 @@ import {
   type Maker,
 } from "./draft-makers.ts";
 import { fillsBeyondSight } from "./fills.ts";
-import { readPersonDrafts } from "./drafts.ts";
+import { readPersonDrafts, readTakingBack } from "./drafts.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import {
   type LiveValues,
@@ -395,7 +397,12 @@ async function readPeopleIn(
     changesValuesOn(actor, on, today);
   const read = await readLive(database, allColumns, { asOf: day });
   const draftsReadAll = withDrafts
-    ? await readPersonDrafts(database, undefined, actor.user.id)
+    ? new Map([
+        ...(await readPersonDrafts(database, undefined, actor.user.id)),
+        ...(await readTakingBack(database, ["person"], actor.user.id))(
+          "person",
+        ),
+      ])
     : new Map<string, Draft>();
   const draftsAll = withoutUnseenDays(
     draftsReadAll,
@@ -599,7 +606,7 @@ async function readPeopleIn(
       const at = fieldOrder.indexOf(field);
       return at === -1 ? fieldOrder.length : at;
     };
-    const drafts = draftFields(before, draft);
+    const drafts = draftFields(before, listedDraft(draft));
     const held = [
       ...(reading === undefined
         ? drafts
@@ -656,7 +663,7 @@ async function readPeopleIn(
 
     return {
       action: draft.action,
-      changed: fields.map(readerKeyOf),
+      changed: takesBack(draft) ? [] : fields.map(readerKeyOf),
       live: liveValues,
       ...sharedVersion(draft, {
         before,

@@ -44,7 +44,9 @@ import {
   type Draft,
   drafted,
   draftFields,
+  listedDraft,
   type Recorded,
+  takesBack,
   type Viewer,
 } from "./draft-records.ts";
 import {
@@ -54,7 +56,7 @@ import {
   fieldEditorsOf,
   sharedVersion,
 } from "./draft-makers.ts";
-import { readDrafts } from "./drafts.ts";
+import { readDrafts, readTakingBack } from "./drafts.ts";
 import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { notStarted } from "./people-reads.ts";
@@ -205,7 +207,12 @@ export async function readHiresIn(
         columns.map(({ id }) => id),
       ),
       drafts: withDrafts
-        ? await readHireDrafts(transaction, undefined, actor.user.id)
+        ? new Map([
+            ...(await readHireDrafts(transaction, undefined, actor.user.id)),
+            ...(await readTakingBack(transaction, [recordType], actor.user.id))(
+              recordType,
+            ),
+          ])
         : new Map<string, Draft>(),
     },
     "people",
@@ -353,7 +360,7 @@ export async function readHiresIn(
     draft: Draft | undefined,
   ): { draft?: HireDraft } {
     if (draft === undefined) return {};
-    const drafted = draftFields(before, draft);
+    const drafted = draftFields(before, listedDraft(draft));
     const seen = (field: string) => {
       const fieldId = fieldOfValue(field);
       return fieldId === null ? seesField(field) : shownValue.has(fieldId);
@@ -408,7 +415,7 @@ export async function readHiresIn(
     const maker = makers.get(id);
     const seenDraft: HireDraft = {
       action: draft.action,
-      changed: fields.map(readerKeyOf),
+      changed: takesBack(draft) ? [] : fields.map(readerKeyOf),
       live: liveValues,
       ...sharedVersion(draft, {
         before,
