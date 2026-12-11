@@ -56,7 +56,7 @@ describe("a fill's draft", () => {
     expect((await rowOf(added))?.draft?.state).toBe("rejected");
   });
 
-  it("is resubmitted whole from any part of it", async () => {
+  it("is submitted again whole from any part of it", async () => {
     const id = await hire();
     const body = newPerson();
     await filled(id, body);
@@ -64,7 +64,9 @@ describe("a fill's draft", () => {
     const added = String((await rowNamed(body.preferredName))?.id);
 
     await ok(
-      await send(editor, "DELETE", `/api/people/${added}/draft/rejection`),
+      await send(editor, "POST", "/api/unpublished/publish", {
+        drafts: { people: [added] },
+      }),
     );
 
     expect((await hireOf(id))?.draft?.state).toBe("waiting");

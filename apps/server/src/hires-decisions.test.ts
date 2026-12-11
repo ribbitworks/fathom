@@ -14,6 +14,7 @@ import {
   errorOf,
   ok,
   otherTestPosition,
+  rejectedInPlace,
   testPosition,
   unique,
   type User,
@@ -63,55 +64,36 @@ describe("a hire's draft", () => {
     expect((await hireSeen(id))?.draft).toBeUndefined();
   });
 
-  it("is rejected with a reason, resent unchanged, and rejected again", async () => {
+  it("is rejected with a reason, back with its maker until submitted again", async () => {
     const id = await liveHire();
     await changed(id, { requisition: unique("Fictional-Rejected") });
-    const reject = async (reason: string) =>
-      ok(
-        await send(approver, "POST", "/api/drafts/rejection", {
-          plannedHires: [id],
-          reason,
-        }),
-      );
-    await reject("Fictional reason");
+    const reject = async () =>
+      send(approver, "POST", "/api/drafts/rejection", {
+        plannedHires: [id],
+        reason: "Fictional reason",
+      });
+    await ok(await reject());
     expect((await hireSeen(id))?.draft).toMatchObject({
       state: "rejected",
       reason: "Fictional reason",
     });
-    // Rejecting again for the same reason records nothing more.
-    const rejections = async () =>
-      (await test.historyOf(id)).filter(({ field }) => field === "rejected");
-    const once = (await rejections()).length;
-    await reject("Fictional reason");
-    expect(await rejections()).toHaveLength(once);
-    await reject("Another fictional reason");
-    expect((await rejections()).at(-1)).toMatchObject({
-      oldValue: "Fictional reason",
-      newValue: "Another fictional reason",
+    expect((await reject()).statusCode).toBe(404);
+    expect((await approve({ plannedHires: [id] })).statusCode).toBe(404);
+    await changed(id, { stateId: recruiting });
+    expect((await hireSeen(id))?.draft).toMatchObject({
+      state: "rejected",
+      reason: "Fictional reason",
     });
-    const refused = await approve({ plannedHires: [id] });
-    expect(refused.statusCode).toBe(409);
     await ok(
-      await send(editor, "DELETE", `/api/planned-hires/${id}/draft/rejection`),
+      await send(editor, "POST", "/api/unpublished/publish", {
+        drafts: { plannedHires: [id] },
+      }),
     );
     expect((await hireSeen(id))?.draft).toMatchObject({ state: "waiting" });
     expect(
       (await send(editor, "DELETE", `/api/planned-hires/${id}/draft/rejection`))
         .statusCode,
     ).toBe(409);
-  });
-
-  it("clears its rejection when changed again", async () => {
-    const id = await liveHire();
-    await changed(id, { stateId: open });
-    await ok(
-      await send(approver, "POST", "/api/drafts/rejection", {
-        plannedHires: [id],
-        reason: "Fictional reason",
-      }),
-    );
-    await changed(id, { stateId: recruiting });
-    expect((await hireSeen(id))?.draft?.state).toBe("waiting");
   });
 
   it("is decided only by Approvers who see people and Confidential data, and only when there", async () => {
@@ -362,11 +344,10 @@ describe("undoing changes to the hiring plan", () => {
     await ok(await send(who, "POST", `/api/undo/${dated.changeSetId}`));
     expect((await hireSeen(id))?.draft).toBeUndefined();
     await ok(await change(id, { targetDate: "2027-08-15" }, who));
-    await ok(
-      await send(approver, "POST", "/api/drafts/rejection", {
-        plannedHires: [id],
-        reason: "Fictional reason",
-      }),
+    await rejectedInPlace(
+      test,
+      { type: "planned-hire", id },
+      "Fictional reason",
     );
     await ok(
       await send(who, "DELETE", `/api/planned-hires/${id}/draft/rejection`),
