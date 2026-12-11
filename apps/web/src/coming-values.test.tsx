@@ -223,4 +223,41 @@ describe("a coming Position and Has reports in their columns", () => {
       ),
     ).toEqual([`Position from ${notShown} to Engineer on Mar 1, 2027`]);
   });
+
+  it("is worded on the Drafts page by its days when a draft moves only the day", () => {
+    const words = (shown: Person) =>
+      personDraftFields(shown, shown.draft as PersonDraft, [], [positions]).map(
+        (field) => phraseText(fieldPhrase(field)),
+      );
+    expect(
+      words(
+        person({
+          comingPositionId: "senior",
+          comingPositionFrom: day,
+          // As the server lists it: the coming value with its day.
+          draft: draft(
+            ["nextChange", "comingPositionId", "comingPositionFrom"],
+            {
+              comingPositionId: "senior",
+              comingPositionFrom: "2027-02-01",
+            },
+          ),
+        }),
+      ),
+    ).toEqual([
+      "Position Senior Engineer moved from Feb 1, 2027 to Mar 1, 2027",
+    ]);
+    expect(
+      words(
+        person({
+          comingIsManager: true,
+          comingIsManagerFrom: day,
+          draft: draft(["comingIsManagerFrom"], {
+            comingIsManager: true,
+            comingIsManagerFrom: "2027-02-01",
+          }),
+        }),
+      ),
+    ).toEqual(["Has reports Yes moved from Feb 1, 2027 to Mar 1, 2027"]);
+  });
 });

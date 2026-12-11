@@ -75,6 +75,50 @@ function reportingValues(
   }
 }
 
+// A change to a value coming on a later day in words, as other changes read, with its day after, such
+// as Position from Engineer to Senior Engineer on Mar 1, 2027; a draft moving only the day says the
+// days, such as Position Senior Engineer moved from Feb 1, 2027 to Mar 1, 2027.
+function comingChange(
+  key: string,
+  name: string,
+  before: string,
+  after: string,
+  liveFrom: string | null | undefined,
+  draftedFrom: string | null | undefined,
+): DraftField {
+  if (
+    before === after &&
+    typeof liveFrom === "string" &&
+    typeof draftedFrom === "string" &&
+    liveFrom !== draftedFrom
+  ) {
+    return {
+      key,
+      field: { field: key, oldValue: liveFrom, newValue: draftedFrom },
+      phrase: [
+        { strong: name },
+        " ",
+        { value: after },
+        ` moved from ${formatDay(liveFrom)} to ${formatDay(draftedFrom)}`,
+      ],
+    };
+  }
+  // One side always has a day, since the draft changes when a value comes.
+  const day = (draftedFrom ?? liveFrom) as string;
+  return {
+    key,
+    field: { field: key, oldValue: before, newValue: after },
+    phrase: [
+      { strong: name },
+      " from ",
+      { value: before },
+      " to ",
+      { value: after },
+      ` on ${formatDay(day)}`,
+    ],
+  };
+}
+
 // A change to a person's coming manager in words, as other changes read, with its day after, such as
 // Reports to from Lena Fischer to Ana Ruiz on Mar 1, 2027: each side the manager coming then, or
 // today's manager when none is.
@@ -94,21 +138,25 @@ function comingField(
   const after = nameOf(
     person.comingFrom === undefined ? current : person.comingManager?.id,
   );
-  // One side always has a day, since the draft changes when a manager comes.
-  const day = (person.comingFrom ?? live.comingFrom) as string;
-  return {
-    key: "comingManagerId",
-    field: { field: "comingManagerId", oldValue: before, newValue: after },
-    phrase: [
-      { strong: "Reports to" },
-      " from ",
-      { value: before },
-      " to ",
-      { value: after },
-      ` on ${formatDay(day)}`,
-    ],
-  };
+  return comingChange(
+    "comingManagerId",
+    "Reports to",
+    before,
+    after,
+    live.comingFrom,
+    person.comingFrom,
+  );
 }
+
+// The coming value each coming day is for, worded alone when a draft moves only the day.
+const comingValueOfDay = new Map<
+  string,
+  "comingManagerId" | "comingPositionId" | "comingIsManager"
+>([
+  ["comingFrom", "comingManagerId"],
+  ["comingPositionFrom", "comingPositionId"],
+  ["comingIsManagerFrom", "comingIsManager"],
+]);
 
 const datedDayKeys = new Set([
   "positionFrom",
@@ -155,25 +203,11 @@ function comingValueField(
         ? person.comingPositionId
         : person.comingIsManager,
   );
-  // One side always has a day, since the draft changes when a value comes.
-  const day = (draftedFrom ?? liveFrom) as string;
-  return {
-    key,
-    field: { field: key, oldValue: before, newValue: after },
-    phrase: [
-      // Every built-in column is named.
-      {
-        strong: builtInColumnNames.get(
-          position ? "positionId" : "isManager",
-        ) as string,
-      },
-      " from ",
-      { value: before },
-      " to ",
-      { value: after },
-      ` on ${formatDay(day)}`,
-    ],
-  };
+  // Every built-in column is named.
+  const name = builtInColumnNames.get(
+    position ? "positionId" : "isManager",
+  ) as string;
+  return comingChange(key, name, before, after, liveFrom, draftedFrom);
 }
 
 // The feature teams a fill has its person join and lead once approved, by name, judged from the
@@ -254,11 +288,18 @@ export function personDraftFields(
     }
     // A change to the coming manager is one line, named by its day, as is a coming Position's or Has
     // reports'; a dated detail's own day is said with its change.
-    if (datedDayKeys.has(key)) return [];
+    const valueKey = comingValueOfDay.get(key);
+    if (valueKey !== undefined && !draft.changed.includes(valueKey)) {
+      return [
+        valueKey === "comingManagerId"
+          ? comingField(person, draft.live, people)
+          : comingValueField(valueKey, person, draft.live, lists),
+      ];
+    }
+    if (datedDayKeys.has(key) || key === "comingFrom") return [];
     if (key === "comingPositionId" || key === "comingIsManager") {
       return [comingValueField(key, person, draft.live, lists)];
     }
-    if (key === "comingFrom") return [];
     // Next change follows from the days the draft changes, which name it.
     if (key === "nextChange") return [];
     if (key === "comingManagerId") {
