@@ -241,7 +241,9 @@ describe("a person's coming manager", () => {
       personDraftFields(unseen, unseen.draft as PersonDraft, [], []).map(
         (field) => phraseText(fieldPhrase(field)),
       ),
-    ).toEqual([`Reports to from ${notShown} to ${notShown} on Mar 1, 2027`]);
+    ).toEqual([
+      `Reports to from ${notShown} on Feb 1, 2027 to ${notShown} on Mar 1, 2027`,
+    ]);
   });
 });
 

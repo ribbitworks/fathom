@@ -261,6 +261,31 @@ describe("a coming Position and Has reports in their columns", () => {
       ),
     ).toEqual(["Has reports Yes moved from Feb 1, 2027 to Mar 1, 2027"]);
   });
+
+  it("names a replaced plan's day on the Drafts page when the new value comes on another", () => {
+    const words = (shown: Person) =>
+      personDraftFields(shown, shown.draft as PersonDraft, [], [positions]).map(
+        (field) => phraseText(fieldPhrase(field)),
+      );
+    const replacing = (from: string) =>
+      words(
+        person({
+          comingPositionId: "eng",
+          comingPositionFrom: from,
+          positionId: "eng",
+          draft: draft(["comingPositionId", "comingPositionFrom"], {
+            comingPositionId: "senior",
+            comingPositionFrom: "2027-04-01",
+          }),
+        }),
+      );
+    expect(replacing(day)).toEqual([
+      "Position from Senior Engineer on Apr 1, 2027 to Engineer on Mar 1, 2027",
+    ]);
+    expect(replacing("2027-04-01")).toEqual([
+      "Position from Senior Engineer to Engineer on Apr 1, 2027",
+    ]);
+  });
 });
 
 describe("a coming value in a column that changes over time", () => {
