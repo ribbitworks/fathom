@@ -305,8 +305,11 @@ export const noMakers: Makers = {
 
 // A record's draft as the API sends it, or undefined when it has none.
 // A record's draft as read, which always says who last changed each field.
-export type RecordDraftOut = RecordDraft & {
+export type RecordDraftOut = Omit<RecordDraft, "shared"> & {
   changedBy: NonNullable<RecordDraft["changedBy"]>;
+  shared?: NonNullable<RecordDraft["shared"]> & {
+    changedBy: Record<string, string | null>;
+  };
 };
 
 // What a plan record's draft sends after its change, with the viewer's marks by the plan's own

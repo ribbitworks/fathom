@@ -116,9 +116,7 @@ function columnDraftOf(draft: RecordDraftOut): ValuedDraft {
           shared: {
             ...shared,
             fields: valuesIn(shared.fields),
-            ...(shared.changedBy === undefined
-              ? {}
-              : { changedBy: editorsIn(shared.changedBy) }),
+            changedBy: editorsIn(shared.changedBy),
           },
         }),
     changedBy: editorsIn(draft.changedBy),
