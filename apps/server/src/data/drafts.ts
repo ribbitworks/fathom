@@ -12,7 +12,7 @@ import {
   type Reader,
 } from "@fathom/db";
 import { type DraftKind } from "@fathom/shared";
-import { and, eq, inArray, ne, type SQL, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, ne, type SQL, sql } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
 import { broughtUpToDate } from "./feature-team-scheduled.ts";
 import {
@@ -245,8 +245,8 @@ export async function overPublished<
 }
 
 // The records of one kind given that a draft removes, as the editor, when given, sees the drafts, in
-// one chunk of ids. A published removal that was rejected keeps its record, which others may still
-// link to.
+// one chunk of ids. A removal that was rejected, published or given back to its maker, keeps its
+// record, which others may still link to.
 export async function removedByDrafts(
   reader: Reader,
   recordType: string,
@@ -256,7 +256,7 @@ export async function removedByDrafts(
   const removing = new Set<string>();
   const removals = [
     { table: drafts, kept: ne(drafts.state, "rejected") },
-    { table: privateChanges, kept: undefined },
+    { table: privateChanges, kept: isNull(privateChanges.reason) },
   ];
   for (const { table, kept } of removals) {
     for (const { recordId } of await reader
@@ -426,9 +426,11 @@ export async function keepUnpublished(
     kept === undefined || Object.keys(kept.startedFrom).length === 0
       ? published
       : withOwnFields(published, kept);
+  // Changed again, a change a rejection gave back is rejected no longer, as a published draft isn't.
   const values = {
     action: row.action,
     fields: row.fields,
+    reason: null,
     writtenAt: new Date(),
     startedFrom: startedFrom(
       kept?.startedFrom ?? {},
