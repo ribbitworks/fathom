@@ -37,7 +37,6 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
     | "withActions"
     | "frozenCell"
     | "recordDraft"
-    | "liveStandIn"
   >,
 ) {
   const {
@@ -48,7 +47,6 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
     withActions,
     frozenCell,
     recordDraft,
-    liveStandIn,
   } = grid;
   const liveCellBeside = (
     record: Rec | undefined,
@@ -148,7 +146,9 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
       >
         {columns.flatMap((column, columnIndex) => {
           const standIn = unlessWarned(
-            liveStandIn(record, column),
+            // Worked out from the record as it is live, so a stand-in made from other cells uses
+            // their live values too.
+            standInOf(column, liveRecord),
             liveWarning(column),
           );
           const liveShown = changedIn(draft, column)
