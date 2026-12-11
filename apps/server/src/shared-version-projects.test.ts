@@ -43,6 +43,7 @@ describe("a private change to a project over a published draft", () => {
       action: "changed",
       changed: [],
       unpublished: true,
+      takesBack: true,
       shared: {
         fields: expect.objectContaining({ name: published }) as unknown,
       },

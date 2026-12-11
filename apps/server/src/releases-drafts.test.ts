@@ -289,6 +289,29 @@ describe("unpublished changes to the plan's records", () => {
     expect(await subjects()).toEqual([`the schedule ${name}`]);
   });
 
+  it("show the maker's private discard of a published rename as taking it back", async () => {
+    const stream = await liveStream();
+    const renamed = `${stream.name} Published`;
+    const published = await test.request(
+      maker.cookie,
+      "PUT",
+      `/api/release-streams/${stream.id}`,
+      { name: renamed },
+    );
+    expect(published.statusCode, published.body).toBe(200);
+
+    await quietly("DELETE", `/api/records/release-stream/${stream.id}/draft`);
+
+    expect((await readStream(stream.id, maker.cookie))?.draft).toMatchObject({
+      changed: [],
+      unpublished: true,
+      takesBack: true,
+      shared: {
+        fields: expect.objectContaining({ name: renamed }) as unknown,
+      },
+    });
+  });
+
   it("are taken back, all at once, recording what that changes", async () => {
     const stream = await liveStream();
     await quietly("PUT", `/api/release-streams/${stream.id}`, {

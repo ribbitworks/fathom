@@ -18,20 +18,11 @@ export interface DraftLike {
   moved?: boolean;
   // Whether it holds the user's own private changes, which only they see until they submit them.
   unpublished?: boolean | undefined;
-  // The fields it changes, and, for a private change, the published draft it stands over.
-  changed?: readonly string[] | undefined;
-  shared?: unknown;
-  // Whether it is the user's private change taking back that draft, where that's said outright.
+  // Whether it is the user's private change taking back the published draft it stands over.
   takesBack?: boolean | undefined;
 }
 
-// Whether a draft is the user's private change taking back the published draft it stands over,
-// changing nothing itself.
-export const takesBack = (draft: DraftLike): boolean =>
-  draft.takesBack ??
-  (draft.unpublished === true &&
-    draft.shared !== undefined &&
-    draft.changed?.length === 0);
+const takesBack = (draft: DraftLike): boolean => draft.takesBack === true;
 
 const takingBackWords = "Discards the draft";
 

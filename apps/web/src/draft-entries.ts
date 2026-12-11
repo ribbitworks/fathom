@@ -34,7 +34,6 @@ import {
   type ReleaseStreams,
 } from "@fathom/shared";
 import { addedClass, describeField, describeValue } from "./changes.ts";
-import { takesBack } from "./draft-marks.ts";
 import { fieldPhrase, personDraftFields } from "./draft-details.tsx";
 import type { DraftPlace } from "./draft-places.ts";
 import { type DraftTarget, targetSelection } from "./draft-targets.ts";
@@ -136,8 +135,7 @@ function entry(
     discardable?: boolean | undefined;
     madeWith?: ColumnTable | undefined;
     saving?: boolean | undefined;
-    changed?: readonly string[] | undefined;
-    shared?: unknown;
+    takesBack?: true | undefined;
   },
   kind: DraftKind,
   name: string,
@@ -164,7 +162,7 @@ function entry(
     details,
     reason: draft.state === "rejected" ? draft.reason : undefined,
     unpublished: draft.unpublished === true,
-    ...(takesBack(draft) ? { takesBack: true as const } : {}),
+    ...(draft.takesBack === true ? { takesBack: true as const } : {}),
     needsOtherApprover: draft.needsOtherApprover === true,
     discardable: draft.discardable === true,
     target,

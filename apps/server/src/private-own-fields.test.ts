@@ -135,6 +135,7 @@ describe("a private change's own fields", () => {
     expect((await personOf(alice, person))?.draft).toMatchObject({
       changed: [],
       unpublished: true,
+      takesBack: true,
     });
     expect(await publish(alice)).toBe(1);
     expect(await publishedOf(person)).toBeUndefined();
