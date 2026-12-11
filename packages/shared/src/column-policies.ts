@@ -12,7 +12,12 @@ import {
   seesHiringPlan,
 } from "./data-classes.ts";
 import type { ApprovePermission } from "./drafts.ts";
-import { canBeRequired, type FieldType, type LinkedTable } from "./people.ts";
+import {
+  canBeRequired,
+  canChangeOverTime,
+  type FieldType,
+  type LinkedTable,
+} from "./people.ts";
 import { mayEditPrivatePage } from "./private-pages.ts";
 import type { RecordKeyKind } from "./record-keys.ts";
 
@@ -48,6 +53,8 @@ export const columnTablePolicies: Readonly<
       // Whether its records are added only in a dialog, which takes no note, so a note column there is
       // never required.
       addedInDialog?: true;
+      // Whether its columns may keep their values over time, as a person's Position does.
+      dated?: true;
     }
   >
 > = {
@@ -58,6 +65,7 @@ export const columnTablePolicies: Readonly<
     approveWith: ["people:approve"],
     generalOnly: false,
     newLists: false,
+    dated: true,
   },
   features: {
     name: "Features",
@@ -106,6 +114,15 @@ export const canBeRequiredOn = (table: ColumnTable, type: FieldType): boolean =>
   // The table is always one of the fixed tables.
   // eslint-disable-next-line security/detect-object-injection
   !(type === "note" && columnTablePolicies[table].addedInDialog === true);
+
+// Whether a column of the type can keep its values over time on a table.
+export const canChangeOverTimeOn = (
+  table: ColumnTable,
+  type: FieldType,
+): boolean =>
+  // The table is always one of the fixed tables.
+  // eslint-disable-next-line security/detect-object-injection
+  columnTablePolicies[table].dated === true && canChangeOverTime(type);
 
 // The table a new Record column on each table links to until another is chosen. The other tables'
 // columns link to no table.

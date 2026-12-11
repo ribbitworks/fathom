@@ -9,13 +9,24 @@ import {
   type DatedDetails,
   datedRows,
   datedValues,
+  fromDay,
   inChunks,
   managerMarkOn,
   people,
   positionOn,
+  valueField,
 } from "@fathom/db";
-import { and, eq, inArray, isNotNull, isNull, lte, or, sql } from "drizzle-orm";
-import type { Transaction } from "./changes.ts";
+import {
+  and,
+  eq,
+  getTableColumns,
+  inArray,
+  isNull,
+  lte,
+  or,
+  sql,
+} from "drizzle-orm";
+import { stableJson, type Transaction } from "./changes.ts";
 import type { Recorded } from "./draft-records.ts";
 
 // Keeps each person's details given from the day given, or from the start, in place of any of the
@@ -48,8 +59,20 @@ export async function keepDatedDetails(
   }
 }
 
-// Drops each of the people's details kept from a later day that only repeats the one before it, as
-// taking a plan back by setting the value in force the day before leaves.
+// The columns of dated_values holding a value.
+export const heldColumns = Object.fromEntries(
+  Object.entries(getTableColumns(datedValues)).filter(
+    ([name]) =>
+      !["id", "personId", "builtIn", "fieldId", "fromDate"].includes(name),
+  ),
+);
+
+// A row's day to sort by, the first, which has none, earliest.
+const dayOrder = (day: string | null) => day ?? "";
+
+// Drops each of the people's details and values kept from a later day that only repeat the day
+// before, as taking a plan back by setting the value in force the day before leaves. A day of a
+// column holding several choices or records repeats the one before when it holds the same ones.
 export async function dropRepeatedPlans(
   transaction: Pick<Transaction, "select" | "delete">,
   personIds: readonly string[],
@@ -60,67 +83,79 @@ export async function dropRepeatedPlans(
     .select({
       personId: datedValues.personId,
       builtIn: datedValues.builtIn,
+      fieldId: datedValues.fieldId,
       fromDate: datedValues.fromDate,
-      choiceId: datedValues.choiceId,
-      flag: datedValues.flag,
+      ...heldColumns,
     })
     .from(datedValues)
-    .where(
-      and(
-        inArray(datedValues.personId, [...personIds]),
-        isNotNull(datedValues.builtIn),
-      ),
-    )
-    .orderBy(
-      datedValues.personId,
-      datedValues.builtIn,
-      sql`coalesce(${datedValues.fromDate}, '-infinity'::date)`,
+    .where(inArray(datedValues.personId, [...personIds]));
+  // Each person's detail or column's days, each with what it holds.
+  const days = new Map<string, Map<string | null, string[]>>();
+  for (const { personId, builtIn, fieldId, fromDate, ...value } of rows) {
+    // Each row names a built-in detail or a column.
+    const key = `${personId} ${builtIn ?? String(fieldId)}`;
+    const byDay = days.get(key) ?? new Map<string | null, string[]>();
+    byDay.set(fromDate, [...(byDay.get(fromDate) ?? []), stableJson(value)]);
+    days.set(key, byDay);
+  }
+  for (const [key, byDay] of days) {
+    const [personId = "", column = ""] = key.split(" ");
+    const ordered = [...byDay].sort(([first], [second]) =>
+      dayOrder(first).localeCompare(dayOrder(second)),
     );
-  const repeats = rows.filter((row, place) => {
-    const before = rows[place - 1];
-    return (
-      row.fromDate !== null &&
-      row.fromDate > today &&
-      before?.personId === row.personId &&
-      before.builtIn === row.builtIn &&
-      before.choiceId === row.choiceId &&
-      before.flag === row.flag
-    );
-  });
-  for (const { personId, builtIn, fromDate } of repeats) {
-    await transaction
-      .delete(datedValues)
-      .where(
-        and(
-          eq(datedValues.personId, personId),
-          eq(datedValues.builtIn, String(builtIn)),
-          eq(datedValues.fromDate, String(fromDate)),
-        ),
-      );
+    for (const [place, [fromDate, held]] of ordered.entries()) {
+      const before = ordered[place - 1]?.[1];
+      if (
+        fromDate === null ||
+        fromDate <= today ||
+        before === undefined ||
+        stableJson([...held].sort()) !== stableJson([...before].sort())
+      ) {
+        continue;
+      }
+      await transaction
+        .delete(datedValues)
+        .where(
+          and(
+            eq(datedValues.personId, personId),
+            or(
+              eq(datedValues.builtIn, column),
+              sql`${datedValues.fieldId}::text = ${column}`,
+            ),
+            eq(datedValues.fromDate, fromDate),
+          ),
+        );
+    }
   }
 }
 
-// The day each of a person's dated details in force today took effect from, by detail, null for a
-// first value, which holds from the start.
+// The day each of a person's dated details and values in force today took effect from, by detail or
+// value field, null for a first value, which holds from the start.
 export async function currentDays(
   reader: Pick<Transaction, "select">,
   personId: string,
   today: string,
 ): Promise<Map<string, string | null>> {
   const rows = await reader
-    .select({ builtIn: datedValues.builtIn, fromDate: datedValues.fromDate })
+    .select({
+      builtIn: datedValues.builtIn,
+      fieldId: datedValues.fieldId,
+      fromDate: datedValues.fromDate,
+    })
     .from(datedValues)
     .where(
       and(
         eq(datedValues.personId, personId),
-        isNotNull(datedValues.builtIn),
         or(isNull(datedValues.fromDate), lte(datedValues.fromDate, today)),
       ),
     )
-    .orderBy(sql`coalesce(${datedValues.fromDate}, '-infinity'::date)`);
-  // Built-in rows always name their detail; the latest kept is the one in force.
+    .orderBy(fromDay(datedValues.fromDate));
+  // Each row names a built-in detail or a column; the latest kept is the one in force.
   return new Map(
-    rows.map(({ builtIn, fromDate }) => [String(builtIn), fromDate]),
+    rows.map(({ builtIn, fieldId, fromDate }) => [
+      builtIn ?? valueField(String(fieldId)),
+      fromDate,
+    ]),
   );
 }
 

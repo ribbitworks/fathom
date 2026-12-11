@@ -89,6 +89,19 @@ describe("privateColumnRequestSchema", () => {
     expect(privateColumnRequestSchema.parse(shown)).toMatchObject(shown);
   });
 
+  it("refuses a column that changes over time", () => {
+    expect(
+      messages(
+        privateColumnRequestSchema.safeParse({
+          name: "Site",
+          type: "text",
+          visibility: "general",
+          dated: true,
+        }),
+      ),
+    ).toEqual(["A page's columns can't change over time"]);
+  });
+
   it("refuses a calculated column", () => {
     expect(
       messages(

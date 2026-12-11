@@ -3,10 +3,12 @@
 // A person's timeline: each day something about them changed, or will, worked out from what the
 // reader's role may see. Part of the data access layer.
 
+import { sameValue as sameHeld } from "./changes.ts";
 import { lineSeen } from "./planned-lines.ts";
 import type { TeamChange } from "./manager-timeline.ts";
 import {
   byName,
+  type HeldColumnValues,
   inForceOn,
   type TimelineChange,
   type TimelineDay,
@@ -36,6 +38,8 @@ export interface TimelineSources {
   // A person's positions and manager marks, with which of them the reader sees.
   positions: DatedSource<TimelineRecord>;
   managerMarks: DatedSource<boolean>;
+  // The columns that change over time the reader sees, in their order.
+  columns?: readonly ColumnSource[];
   // For a manager, the reports who joined and left their team, and the members of feature teams they
   // led then.
   reports?: readonly TeamChange[];
@@ -101,16 +105,18 @@ const sameValue = (one: TimelineValue, other: TimelineValue) =>
     ? one.id === other?.id
     : one === other;
 
-// The changes of a dated detail the reader sees, each from the day it takes effect, with what it
-// changed from; a value kept as it was is no change. The Start day shows the value in force then,
-// where asked for, and only later values are changes. A change from a value before today's needs
-// sight of past values, so today's value says what it changed from only to those who see them.
-export function datedChanges<Value extends TimelineValue>(
-  field: TimelineField,
+// The changes of a dated detail or value the reader sees, each from the day it takes effect, with
+// what it changed from; a value kept as it was is no change. The Start day shows the value in force
+// then, where asked for, and only later values are changes. A change from a value before today's
+// needs sight of past values, so today's value says what it changed from only to those who see them.
+function datedSteps<Value>(
   { values, today, sees }: DatedSource<Value>,
   start: string | null,
-  { showsFirst }: { showsFirst: boolean },
-): { day: string; change: TimelineChange }[] {
+  {
+    showsFirst,
+    same,
+  }: { showsFirst: boolean; same: (one: Value, other: Value) => boolean },
+): { day: string; value: Value; was?: { value: Value } }[] {
   const current = inForceOn(values, today);
   const first =
     start === null ? values[0] : (inForceOn(values, start) ?? values[0]);
@@ -125,17 +131,58 @@ export function datedChanges<Value extends TimelineValue>(
     if (place < from) return [];
     if (place === from) {
       return showsFirst && start !== null && seen(place, false)
-        ? [{ day: start, change: { field, value } }]
+        ? [{ day: start, value }]
         : [];
     }
     const before = values[place - 1] as (typeof values)[number];
-    return fromDate === null ||
-      sameValue(value, before.value) ||
-      !seen(place, true)
+    return fromDate === null || same(value, before.value) || !seen(place, true)
       ? []
-      : [{ day: fromDate, change: { field, value, was: before.value } }];
+      : [{ day: fromDate, value, was: { value: before.value } }];
   });
 }
+
+export const datedChanges = <Value extends TimelineValue>(
+  field: TimelineField,
+  source: DatedSource<Value>,
+  start: string | null,
+  { showsFirst }: { showsFirst: boolean },
+): { day: string; change: TimelineChange }[] =>
+  datedSteps(source, start, { showsFirst, same: sameValue }).map(
+    ({ day, value, was }) => ({
+      day,
+      change: {
+        field,
+        value,
+        ...(was === undefined ? {} : { was: was.value }),
+      },
+    }),
+  );
+
+// An added column's value, in a record's shape, or null for none.
+type ColumnHeld = HeldColumnValues | null;
+
+// A column that changes over time, and its values, as a dated detail's.
+export interface ColumnSource {
+  column: TimelineRecord;
+  source: DatedSource<ColumnHeld>;
+}
+
+const columnChanges = (
+  { column, source }: ColumnSource,
+  start: string | null,
+): { day: string; change: TimelineChange }[] =>
+  datedSteps(source, start, {
+    showsFirst: true,
+    same: sameHeld,
+  }).map(({ day, value, was }) => ({
+    day,
+    change: {
+      field: "column",
+      column,
+      columnValue: value,
+      ...(was === undefined ? {} : { columnWas: was.value }),
+    },
+  }));
 
 const fieldOrder = new Map<TimelineField, number>(
   timelineFieldSchema.options.map((field, place) => [field, place]),
@@ -160,6 +207,7 @@ export function timelineDays({
   leads,
   positions,
   managerMarks,
+  columns = [],
   reports = [],
   members = [],
 }: TimelineSources): TimelineDay[] {
@@ -174,6 +222,7 @@ export function timelineDays({
   for (const { day, change } of [
     ...datedChanges("position", positions, start, { showsFirst: true }),
     ...datedChanges("hasReports", managerMarks, start, { showsFirst: false }),
+    ...columns.flatMap((column) => columnChanges(column, start)),
     ...grouped("reports", reports),
     ...grouped("members", members),
   ]) {

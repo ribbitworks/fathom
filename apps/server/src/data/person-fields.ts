@@ -3,6 +3,7 @@
 // A person's details: their fields and the tiers that cover them, their values, and the checks on
 // the values asked for and the changes recorded. Part of the data access layer.
 
+import { datedDayFieldsIn } from "./dated-changes.ts";
 import { type Database, fieldOfValue, people, type Reader } from "@fathom/db";
 import {
   askedColumnIds,
@@ -29,6 +30,7 @@ import {
   type SomeRequestedColumnValues,
   type Texts,
   textProblem,
+  type HeldColumnValues,
 } from "@fathom/shared";
 import { personTier, requiredOf } from "./person-tiers.ts";
 import { inArray } from "drizzle-orm";
@@ -336,6 +338,22 @@ export const shownValuesOf = (record: Recorded, shows: Shows) => ({
   ...columnValuesOf(record, shows),
 });
 
+// One column's value in a record's shape, holding only the maps it is in, or null for none, so an
+// empty value is none too.
+export function heldValueOf(
+  columnId: string,
+  value: unknown,
+): HeldColumnValues | null {
+  if (value === null || value === undefined) return null;
+  const held = Object.entries(
+    shownValuesOf(
+      { [valueField(columnId)]: value },
+      (shown) => shown === columnId,
+    ),
+  ).filter(([, byColumn]) => columnId in byColumn);
+  return held.length === 0 ? null : { links: {}, ...Object.fromEntries(held) };
+}
+
 // The changes between two versions of a person, with each field's tier.
 export function personChanges(
   columns: TableColumns,
@@ -346,7 +364,15 @@ export function personChanges(
 ): Change[] {
   const fieldNames = [
     ...personFields,
-    ...new Set(valueFieldsIn(before, after)),
+    ...new Set([
+      ...valueFieldsIn(before, after),
+      // The days of columns' values, which personFields doesn't name as it does Position's.
+      ...[before, after].flatMap((version) =>
+        datedDayFieldsIn(version ?? {})
+          .map(([, dayField]) => dayField)
+          .filter((dayField) => !personFields.includes(dayField)),
+      ),
+    ]),
   ];
   return changesBetween(
     "person",

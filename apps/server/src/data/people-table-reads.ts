@@ -55,11 +55,18 @@ import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { draftedLineOn, readLines, shownReporting, text } from "./reporting.ts";
 import {
+  columnOfComing,
+  comingDayField,
+  comingValueField,
+  type DatedDayField,
+  datedDayFieldsOf,
   datedFieldsOn,
   detailOfField,
+  valueDayField,
   withTodaysDetails,
 } from "./dated-changes.ts";
 import {
+  comingColumnValuesShown,
   comingValueFields,
   comingValuesShown,
   plannedValuesAsComing,
@@ -161,7 +168,11 @@ async function draftsOn(
   reader: Transaction,
   stored: ReadonlyMap<string, Draft>,
   live: ReadonlyMap<string, Recorded>,
-  { today, day }: { today: string; day: string },
+  {
+    today,
+    day,
+    dated,
+  }: { today: string; day: string; dated: readonly DatedDayField[] },
 ): Promise<Map<string, Draft>> {
   const planned = await readPlannedValues(reader, today);
   const drafts = await withTodaysDetails(reader, stored, today);
@@ -176,18 +187,19 @@ async function draftsOn(
     [...drafts].flatMap(([id, draft]): [string, Draft][] => {
       const before = live.get(id);
       if (before === undefined) return [[id, draft]];
-      const dated = datedFieldsOn(draft.fields, {
+      const inForce = datedFieldsOn(draft.fields, {
         day,
         today,
         planned: planned.get(id),
+        dated,
       });
       if (!changesLine(draft)) {
-        return draft.action !== "changed" || Object.keys(dated).length > 0
-          ? [[id, { ...draft, fields: dated }]]
+        return draft.action !== "changed" || Object.keys(inForce).length > 0
+          ? [[id, { ...draft, fields: inForce }]]
           : [];
       }
       const rest = Object.fromEntries(
-        Object.entries(dated).filter(
+        Object.entries(inForce).filter(
           ([field]) => field !== "managerId" && field !== "managerFrom",
         ),
       );
@@ -230,7 +242,21 @@ function withLineEditors(
 ): Maker | undefined {
   if (maker === undefined) return undefined;
   const editors = new Map(maker.fieldEditors);
-  for (const keys of changedTogether) {
+  // A column's value and day, and its coming value and day today, are one change too.
+  const columnIds = new Set(
+    [...editors.keys()].flatMap(
+      (field) => fieldOfValue(detailOfField(field)) ?? [],
+    ),
+  );
+  for (const keys of [
+    ...changedTogether,
+    ...[...columnIds].map((id) => [
+      valueField(id),
+      valueDayField(id),
+      comingValueField(id),
+      comingDayField(id),
+    ]),
+  ]) {
     const editor = keys.find((field) => editors.has(field));
     if (editor === undefined) continue;
     for (const field of keys) {
@@ -354,6 +380,11 @@ async function readPeopleIn(
       seesSensitivity(actor, tierOf(field)),
     ),
     ...columns.map(({ id }) => valueField(id)),
+    ...(valuesComing
+      ? columns
+          .filter(({ dated }) => dated)
+          .flatMap(({ id }) => [comingValueField(id), comingDayField(id)])
+      : []),
     ...(nextShown ? ["nextChange"] : []),
   ]);
   const withDrafts =
@@ -408,7 +439,11 @@ async function readPeopleIn(
       drafts:
         on === undefined
           ? draftsRead
-          : await draftsOn(database, draftsRead, liveRead, { today, day }),
+          : await draftsOn(database, draftsRead, liveRead, {
+              today,
+              day,
+              dated: datedDayFieldsOf(allColumns),
+            }),
     },
     "people",
     day,
@@ -538,6 +573,9 @@ async function readPeopleIn(
         ...shownValuesOf(person, (columnId) =>
           shownFields.has(valueField(columnId)),
         ),
+        ...comingColumnValuesShown(person, (columnId) =>
+          shownFields.has(comingValueField(columnId)),
+        ),
         ...(nextShown ? { nextChange: nexts.get(id)?.drafted ?? null } : {}),
         ...(nextShown && nexts.get(id)?.moved !== undefined
           ? { nextChangeDrafted: nexts.get(id)?.moved }
@@ -573,6 +611,7 @@ async function readPeopleIn(
     const liveValues: PersonDraft["live"] & LiveValues = noLiveValues();
     if (before !== undefined) {
       for (const field of fields) {
+        if (columnOfComing(field) !== null) continue;
         const fieldId = fieldOfValue(field);
         // The fields are the person's own, named just above.
         /* eslint-disable security/detect-object-injection */
@@ -594,6 +633,12 @@ async function readPeopleIn(
         }
         /* eslint-enable security/detect-object-injection */
       }
+      Object.assign(
+        liveValues,
+        comingColumnValuesShown(before, (columnId) =>
+          fields.some((field) => columnOfComing(field) === columnId),
+        ),
+      );
     }
     const maker = makers.get(id);
 
@@ -736,11 +781,18 @@ async function readPeopleIn(
       nextReveals("plannedValues") ||
       (on === undefined
         ? shown.some(
-            ({ comingPositionFrom, comingIsManagerFrom, draft }) =>
+            ({
+              comingPositionFrom,
+              comingIsManagerFrom,
+              comingValuesFrom,
+              draft,
+            }) =>
               comingPositionFrom !== undefined ||
               comingIsManagerFrom !== undefined ||
+              comingValuesFrom !== undefined ||
               typeof draft?.live.comingPositionFrom === "string" ||
-              typeof draft?.live.comingIsManagerFrom === "string",
+              typeof draft?.live.comingIsManagerFrom === "string" ||
+              draft?.live.comingValuesFrom !== undefined,
           )
         : on > today && seesField(access, "plannedValues")),
   };

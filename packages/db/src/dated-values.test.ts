@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests of a person's dated values: one value for each detail and day, of its own kind, and what
-// removing a person or choice does, against a real PostgreSQL server.
+// Tests of a person's dated values: one value for each detail and day, of its own kind, the columns
+// that may keep them, and what removing a person or choice does, against a real PostgreSQL server.
 
 import { startTestDatabase, type TestDatabase } from "@fathom/test-utils";
 import type { Client } from "pg";
@@ -138,6 +138,19 @@ describe("a person's dated values", () => {
           ),
         ),
       ).toBe(checkViolation);
+    });
+  });
+
+  it("are kept for a column only on People, and only of a type that may change over time", async () => {
+    await withClient(database.app, async (client) => {
+      const add = (table: string, type: string) =>
+        client.query(
+          "INSERT INTO fields (table_name, name, type, visibility, dated) VALUES ($1, $2, $3, 'general', true)",
+          [table, `Fictional Dated Column ${table} ${type}`, type],
+        );
+      await add("people", "text");
+      expect(await errorCodeOf(add("features", "text"))).toBe(checkViolation);
+      expect(await errorCodeOf(add("people", "note"))).toBe(checkViolation);
     });
   });
 

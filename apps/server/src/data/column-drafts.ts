@@ -6,6 +6,7 @@
 
 import { type Database, fields } from "@fathom/db";
 import {
+  canChangeOverTimeOn,
   columnNameField,
   type ColumnTable,
   columnTableOf,
@@ -119,11 +120,17 @@ const requested = (request: FieldRequest, tableName: unknown): Recorded => ({
   calculation: request.calculation ?? null,
   lookupVia: request.lookupVia ?? null,
   lookupShows: request.lookupShows ?? null,
+  // Set when the column is added; a change that names none keeps it.
+  ...(request.dated === undefined ? {} : { dated: request.dated }),
 });
 
 const sameType = "A column's type cannot change";
 
 const sameTable = "A Record column's table cannot change";
+
+const sameDating = "A column cannot start or stop changing over time";
+
+const datedOnPeople = "Only a People column changes over time";
 
 const listsOnLists = "A list for this table's columns is made on Lists";
 
@@ -217,6 +224,12 @@ export async function createField(
       throw new ConflictError(duplicateField, columnNameField);
     }
     refuseAddedColumnsPast(state, tableName, 1);
+    if (
+      request.dated === true &&
+      !canChangeOverTimeOn(tableName, request.type)
+    ) {
+      throw new BadRequestError(datedOnPeople);
+    }
     if (request.listId !== undefined) {
       await checkList(transaction, state, request.listId, badRequest);
     }
@@ -377,6 +390,9 @@ async function changeField(
   const kept = columnRow(id, field);
   if (kept.type !== request.type) {
     throw new BadRequestError(sameType);
+  }
+  if (request.dated !== undefined && request.dated !== kept.dated) {
+    throw new BadRequestError(sameDating);
   }
   const after = withLookupTable(state, {
     ...field,

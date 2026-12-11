@@ -4,6 +4,7 @@
 // order a day lists them.
 
 import { z } from "zod";
+import { heldColumnValuesSchema } from "./column-values.ts";
 import { daySchema } from "./days.ts";
 import { draftStateSchema } from "./drafts.ts";
 
@@ -14,6 +15,7 @@ export const timelineFieldSchema = z.enum([
   "position",
   "manager",
   "hasReports",
+  "column",
   "featureTeams",
   "leads",
   "reports",
@@ -53,6 +55,11 @@ export const timelineChangeSchema = z.object({
   others: z.number().int().min(1).optional(),
   // The feature team a member joined or left.
   team: timelineRecordSchema.optional(),
+  // The added column whose value changed, with the value and what it was in a record's shape, each
+  // null for none.
+  column: timelineRecordSchema.optional(),
+  columnValue: heldColumnValuesSchema.nullable().optional(),
+  columnWas: heldColumnValuesSchema.nullable().optional(),
   // The person's draft that makes the change, or takes it away, as the reader sees the draft.
   draft: z
     .object({

@@ -41,7 +41,9 @@ export {
   dataClasses,
   type DatedBuiltIn,
   datedBuiltIns,
+  datedTypes,
   datedValues,
+  fromDay,
   discussionReads,
   drafts,
   fields,
@@ -88,6 +90,7 @@ export {
 } from "./schema.ts";
 export type { PeopleDays } from "./schema-changes.ts";
 export {
+  columnRowInForceOn,
   datedRows,
   type DatedDetails,
   managerMarkOn,

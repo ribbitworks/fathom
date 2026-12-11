@@ -4,6 +4,8 @@
 // how they are recorded in the change history. Part of the data access layer.
 
 import { readToday } from "./today.ts";
+import { readDatedValues } from "./dated-reads.ts";
+import { singleValue } from "./held-values.ts";
 import { mostSensitive, storedTier } from "../access.ts";
 import {
   type LinkedRecords,
@@ -31,7 +33,6 @@ import {
   type BuiltInTiers,
   type ColumnTable,
   type Duration,
-  durationUnitSchema,
   type FileRef,
   fileRefSchema,
   isAddedColumnId,
@@ -329,12 +330,14 @@ export type FieldValue =
 
 // Each record's values, by record and column, for the records and columns given: chosen choices in
 // their list's order, links, notes, numbers, ticked boxes, texts, days, lengths, efforts, linked
-// records and files.
+// records and files. A person's columns that change over time give the value in force on the day
+// given, or today.
 export async function readValues(
   reader: Reader,
   recordIds: readonly string[],
   fieldIds: readonly string[],
   owner: ValueOwner,
+  day?: string,
 ): Promise<Map<string, Map<string, FieldValue>>> {
   const values = new Map<string, Map<string, FieldValue>>();
   for (const [recordId, byField] of await readChoices(
@@ -356,6 +359,22 @@ export async function readValues(
       for (const [fieldId, value] of byField) held.set(fieldId, value);
       values.set(recordId, held);
     }
+  }
+  if (owner !== "person" || recordIds.length === 0 || fieldIds.length === 0) {
+    return values;
+  }
+  // A column changing over time keeps its values in dated_values alone, so none of them is read
+  // twice.
+  for (const [recordId, byField] of await readDatedValues(
+    reader,
+    recordIds,
+    fieldIds,
+    day ?? (await readToday(reader)),
+  )) {
+    values.set(
+      recordId,
+      new Map([...(values.get(recordId) ?? []), ...byField]),
+    );
   }
   return values;
 }
@@ -458,29 +477,6 @@ function selectSingleValues(
         ),
       ),
     );
-}
-
-type SingleValueRow = Omit<
-  Awaited<ReturnType<typeof selectSingleValues>>[number],
-  "recordId" | "fieldId"
->;
-
-// A row's one value: the database lets a row hold only one.
-function singleValue(row: SingleValueRow): FieldValue {
-  if (row.durationAmount !== null) {
-    return {
-      amount: row.durationAmount,
-      unit: durationUnitSchema.parse(row.durationUnit),
-    };
-  }
-  if (row.date !== null) return { date: row.date };
-  if (row.text !== null) return { text: row.text };
-  if (row.flag !== null) return true;
-  if (row.number !== null) {
-    return row.type === "effort" ? { hours: row.number } : row.number;
-  }
-  if (row.note !== null) return row.note;
-  return { address: String(row.linkAddress), text: String(row.linkText) };
 }
 
 // The rows of columns holding several values each, as each record's value in each column, its

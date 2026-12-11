@@ -350,6 +350,7 @@ export {
 } from "./last-views.ts";
 export {
   canBeRequiredOn,
+  canChangeOverTimeOn,
   columnTablePolicies,
   editsColumnsOf,
   firstLinkedTables,

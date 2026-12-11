@@ -262,6 +262,99 @@ describe("a person's dated values on their timeline", () => {
   });
 });
 
+describe("a column that changes over time on a timeline", () => {
+  const desk = { id: "f1", name: "Fictional Desk" };
+  const held = (text: string) => ({ texts: { f1: text }, links: {} });
+
+  it("shows the value on the start day, then each change, an emptied one as none, after Position", () => {
+    const days = timelineDays(
+      sources({
+        start: "2025-02-03",
+        positions: {
+          values: [
+            { fromDate: null, value: engineer },
+            { fromDate: "2026-03-01", value: lead },
+          ],
+          today,
+          sees: seesAll,
+        },
+        columns: [
+          {
+            column: desk,
+            source: {
+              values: [
+                { fromDate: null, value: held("Harbour 4") },
+                { fromDate: "2026-03-01", value: held("North 2") },
+                // A value kept as it was is no change.
+                { fromDate: "2026-05-04", value: held("North 2") },
+                { fromDate: "2026-09-01", value: null },
+              ],
+              today,
+              sees: seesAll,
+            },
+          },
+        ],
+      }),
+    );
+
+    expect(days).toEqual([
+      {
+        day: "2025-02-03",
+        changes: [
+          { field: "start" },
+          { field: "position", value: engineer },
+          { field: "column", column: desk, columnValue: held("Harbour 4") },
+        ],
+      },
+      {
+        day: "2026-03-01",
+        changes: [
+          { field: "position", value: lead, was: engineer },
+          {
+            field: "column",
+            column: desk,
+            columnValue: held("North 2"),
+            columnWas: held("Harbour 4"),
+          },
+        ],
+      },
+      {
+        day: "2026-09-01",
+        changes: [
+          {
+            field: "column",
+            column: desk,
+            columnValue: null,
+            columnWas: held("North 2"),
+          },
+        ],
+      },
+    ]);
+  });
+
+  it("leaves out a planned change for a reader who doesn't see planned values", () => {
+    const days = timelineDays(
+      sources({
+        columns: [
+          {
+            column: desk,
+            source: {
+              values: [
+                { fromDate: null, value: held("Harbour 4") },
+                { fromDate: "2026-09-01", value: held("North 2") },
+              ],
+              today,
+              sees: { current: true, past: true, planned: false },
+            },
+          },
+        ],
+      }),
+    );
+
+    expect(days).toEqual([]);
+  });
+});
+
 describe("a dated detail's changes", () => {
   const changesOf = (
     values: { fromDate: string | null; value: typeof engineer }[],

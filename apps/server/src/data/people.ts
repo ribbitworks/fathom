@@ -38,7 +38,7 @@ import { columnsWithAdded } from "./added-columns.ts";
 import { readToday } from "./settings.ts";
 import { refuseDiscardingOthers } from "./record-discards.ts";
 import { changedReporting, defaultFrom, readLines, text } from "./reporting.ts";
-import { datedDays } from "./dated-changes.ts";
+import { datedChangeOf, datedDayFieldsOf, datedDays } from "./dated-changes.ts";
 import { currentDays } from "./dated-values.ts";
 import { readPlannedValues, withoutSameValues } from "./coming-values.ts";
 import { withoutSameLines } from "./planned-lines.ts";
@@ -294,12 +294,13 @@ export async function draftPersonChange(
   );
   const days = datedDays(
     actor,
-    change,
+    datedChangeOf(change, columns),
     {
       start: text(person.startDate),
       end: text(person.endDate),
       added: before === undefined,
       current: await currentDays(transaction, id, today),
+      dated: datedDayFieldsOf(columns),
     },
     today,
   );

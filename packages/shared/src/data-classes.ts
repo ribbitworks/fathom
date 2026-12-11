@@ -486,8 +486,8 @@ const heldElsewhere: Record<ClassifiedField, readonly string[]> = {
   managerHistory: [],
   featureTeamDates: [],
   futureReorganizations: [],
-  pastValues: ["Timelines' past Position and Has reports"],
-  plannedValues: ["Timelines' planned Position and Has reports"],
+  pastValues: ["Timelines' past Position, Has reports and column values"],
+  plannedValues: ["Timelines' planned Position, Has reports and column values"],
   hiringPlan: ["Planned hires' target dates, drafts and history"],
   personDiscussions: ["Discussions of people and planned hires"],
 };

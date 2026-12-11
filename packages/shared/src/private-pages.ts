@@ -144,6 +144,10 @@ export const privateColumnRequestSchema = fieldRequestSchema
   .refine(
     ({ type }) => !isCalculatedType(type),
     "A page's columns can't be calculated",
+  )
+  .refine(
+    ({ dated }) => dated !== true,
+    "A page's columns can't change over time",
   );
 
 export type PrivateColumnRequest = z.infer<typeof privateColumnRequestSchema>;

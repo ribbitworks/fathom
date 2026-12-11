@@ -135,13 +135,13 @@ describe("what shows a built-in detail", () => {
       "Org chart on other dates",
       "People on future dates",
       "Org chart on future dates",
-      "Timelines' past Position and Has reports",
+      "Timelines' past Position, Has reports and column values",
     ]);
     expect(shownIn("plannedValues")).toEqual([
       "People on future dates",
       "Org chart on future dates",
       "People's Next change",
-      "Timelines' planned Position and Has reports",
+      "Timelines' planned Position, Has reports and column values",
     ]);
   });
 

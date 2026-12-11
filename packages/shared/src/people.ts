@@ -18,6 +18,7 @@ import { draftActionSchema, draftShape } from "./drafts.ts";
 import {
   changedColumnValues,
   requestedColumnValues,
+  heldColumnValuesSchema,
   shownColumnValues,
   valuesSchema,
 } from "./column-values.ts";
@@ -140,12 +141,22 @@ export const fieldSchema = z.object({
   // built-in column's key or an added column's identifier; none for every other type.
   lookupVia: z.string().nullish(),
   lookupShows: z.string().nullish(),
+  // Whether a People column keeps its values over time; none for one that doesn't.
+  dated: z.boolean().optional(),
   // The table it is on, whose Approvers decide its drafts; one read without it is on People.
   table: columnTableSchema.optional(),
   draft: fieldDraftSchema.optional(),
 });
 
 export type Field = z.infer<typeof fieldSchema>;
+
+// On today, for users who see planned values, the first value planned for a later day of each column
+// changing over time that they see, in the maps the person's own values are in, and its day, by
+// column. A column with a day but no value is emptied from then.
+const comingColumnValues = {
+  comingValues: heldColumnValuesSchema.optional(),
+  comingValuesFrom: z.record(z.string(), day).optional(),
+};
 
 // A person's draft, as the user may see it: whether it adds, changes, or removes them, the columns
 // it changes, by key, and their live values, which a draft that adds someone has none of. Columns
@@ -170,6 +181,7 @@ export const personDraftSchema = z.object({
     comingPositionFrom: day.nullable().optional(),
     comingIsManager: z.boolean().nullable().optional(),
     comingIsManagerFrom: day.nullable().optional(),
+    ...comingColumnValues,
     teamName: z.string().nullable().optional(),
     isManager: z.boolean().optional(),
     stateId: z.string().optional(),
@@ -266,6 +278,7 @@ export const personSchema = z.object({
   comingPositionFrom: day.optional(),
   comingIsManager: z.boolean().optional(),
   comingIsManagerFrom: day.optional(),
+  ...comingColumnValues,
   // The name of the manager's team, the team the person is on; null while it has none, when it is
   // shown by its manager's name.
   team: z.string().nullable().optional(),
@@ -381,6 +394,9 @@ export const personChangeSchema = z.object({
   // The day a new Position or Has reports takes effect from, given only with it; today when not given.
   positionFrom: day.optional(),
   isManagerFrom: day.optional(),
+  // The day each new value of a column that changes over time takes effect from, by column, given
+  // only with the value; today for one not given.
+  valuesFrom: z.record(z.uuid(), day).optional(),
   startDate: day.nullable().optional(),
   endDate: day.nullable().optional(),
   stateId: z.uuid().optional(),
@@ -398,44 +414,92 @@ interface HeldAlone {
   value: string;
   requirable: boolean;
   several?: "may" | "always";
+  // Whether a People column of the type may keep its values over time: never one whose values
+  // can't be kept by day, such as a note or files, nor one worked out from or following others.
+  datable: boolean;
 }
 
 const heldAlone: Record<Exclude<FieldType, "choice">, HeldAlone> = {
-  link: { column: "A web link column", value: "link", requirable: true },
-  note: { column: "A note column", value: "note", requirable: true },
-  number: { column: "A number column", value: "number", requirable: true },
-  flag: { column: "A checkbox column", value: "box", requirable: false },
-  text: { column: "A text column", value: "text", requirable: true },
-  date: { column: "A date column", value: "date", requirable: true },
+  link: {
+    column: "A web link column",
+    value: "link",
+    requirable: true,
+    datable: true,
+  },
+  note: {
+    column: "A note column",
+    value: "note",
+    requirable: true,
+    datable: false,
+  },
+  number: {
+    column: "A number column",
+    value: "number",
+    requirable: true,
+    datable: true,
+  },
+  flag: {
+    column: "A checkbox column",
+    value: "box",
+    requirable: false,
+    datable: true,
+  },
+  text: {
+    column: "A text column",
+    value: "text",
+    requirable: true,
+    datable: true,
+  },
+  date: {
+    column: "A date column",
+    value: "date",
+    requirable: true,
+    datable: true,
+  },
   record: {
     column: "A link column",
     value: "record",
     requirable: true,
     several: "may",
+    datable: true,
   },
   files: {
     column: "A files column",
     value: "file",
     requirable: false,
     several: "always",
+    datable: false,
   },
   duration: {
     column: "A duration column",
     value: "length",
     requirable: true,
+    datable: true,
   },
-  effort: { column: "An effort column", value: "amount", requirable: true },
+  effort: {
+    column: "An effort column",
+    value: "amount",
+    requirable: true,
+    datable: true,
+  },
   calculated_date: {
     column: "A calculated date column",
     value: "date",
     requirable: false,
+    datable: false,
   },
   calculated_duration: {
     column: "A calculated duration column",
     value: "length",
     requirable: false,
+    datable: false,
   },
-  lookup: { column: "A lookup column", value: "value", requirable: false },
+  lookup: {
+    column: "A lookup column",
+    value: "value",
+    requirable: false,
+    datable: false,
+  },
 };
 
 // Whether a column of the type can be one that must be filled in.
@@ -443,6 +507,12 @@ export const canBeRequired = (type: FieldType): boolean =>
   // The type is always one of the fixed types.
   // eslint-disable-next-line security/detect-object-injection
   type === "choice" || heldAlone[type].requirable;
+
+// Whether a People column of the type may change over time.
+export const canChangeOverTime = (type: FieldType): boolean =>
+  // The type is always one of the fixed types.
+  // eslint-disable-next-line security/detect-object-injection
+  type === "choice" || heldAlone[type].datable;
 
 // The fields a column's refusals name, so the column dialog shows each under its own: a name another
 // column has, and a new list's name another list has.
@@ -487,6 +557,8 @@ export const fieldRequestSchema = z
     calculation: calculationSchema.optional(),
     lookupVia: z.uuid().optional(),
     lookupShows: z.string().trim().min(1).max(lookupShowsLength).optional(),
+    // Whether the column keeps its values over time, set only when it is added.
+    dated: z.boolean().optional(),
   })
   .superRefine((request, context) => {
     const issue = (message: string) => {
@@ -532,6 +604,9 @@ export const fieldRequestSchema = z
       request.lookupShows !== undefined
     ) {
       issue("Only a lookup column follows a Record column");
+    }
+    if (request.dated === true && !canChangeOverTime(request.type)) {
+      issue("This type can't change over time");
     }
     if (!isCalculatedType(request.type)) {
       if (request.calculation !== undefined) {

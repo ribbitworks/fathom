@@ -9,6 +9,7 @@ import {
   type TimelineDay,
   type TimelineField,
 } from "@fathom/shared";
+import { valueField } from "@fathom/db";
 
 // The field of a person's draft each change it can make comes from, to credit its editor.
 const draftFieldOf = new Map<TimelineField, string>([
@@ -57,7 +58,8 @@ const revealedBy = (
   if (found === undefined) return new Set();
   const { day, changes } = found;
   const fields = new Set(changes.map(({ field }) => field));
-  // A start's day lists the position and manager it starts with, which aren't changes planned.
+  // A start's day lists the position, manager and column values it starts with, which aren't changes
+  // planned.
   const planned = day > today && !fields.has("start");
   return new Set([
     ...(fields.has("filled") ? ["hiringPlan" as const] : []),
@@ -65,7 +67,8 @@ const revealedBy = (
     (day > today && plannedReports && fields.has("reports"))
       ? ["reorganizations" as const]
       : []),
-    ...(planned && (fields.has("position") || fields.has("hasReports"))
+    ...(planned &&
+    (fields.has("position") || fields.has("hasReports") || fields.has("column"))
       ? ["plannedValues" as const]
       : []),
   ]);
@@ -102,7 +105,12 @@ export function nextChangeOf(
     live: live?.day,
     drafted: drafted?.day,
     moved,
-    by: moved === undefined ? undefined : draftFieldOf.get(moved.change.field),
+    by:
+      moved === undefined
+        ? undefined
+        : moved.change.column === undefined
+          ? draftFieldOf.get(moved.change.field)
+          : valueField(moved.change.column.id),
     revealedLive: revealedBy(live, reading),
     revealedDrafted: revealedBy(drafted, reading),
   };

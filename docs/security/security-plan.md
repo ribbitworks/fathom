@@ -1,6 +1,6 @@
 # Fathom: Security Plan
 
-**Last updated:** 2026-12-10
+**Last updated:** 2026-12-11
 
 How Fathom guards against threats as it ships: its code, its container images and its Compose configuration. The machine, network, certificates, secrets and backups around it come from whoever runs it, as [Securing Your Environment](../operations/securing-your-environment.md) sets out. [How Data Is Safeguarded](../privacy/data-protection.md) covers who sees which data, and the [Security Policy](../../SECURITY.md) how to report a vulnerability.
 
@@ -120,7 +120,7 @@ flowchart LR
   - changes to Personal and Confidential data, without the values;
   - changes to the hiring plan without naming the planned hire, and views of planned hires' details, or of a Next change on the day a hire was filled, at most once a day, apart from views of people's;
   - views of planned reorganizations, Confidential, at most once a day, apart from views of people's: People or the Org chart on a later day, people's coming managers on today, a person's timeline with a planned manager, approved or drafted, or a report's planned move, a Next change on People whose day holds one, or later months' managers on Capacity;
-  - views of planned values, Confidential, such as a planned promotion, at most once a day, apart from views of people's: People or the Org chart on a later day, people's coming Position or Has reports, or a person's timeline or Next change with a planned value, approved or drafted;
+  - views of planned values, Confidential, such as a planned promotion, at most once a day, apart from views of people's: People or the Org chart on a later day, people's coming Position, Has reports or values in columns that change over time, or a person's timeline or Next change with a planned value, approved or drafted;
   - exports holding Personal or Confidential data, naming the table and its classified columns, or for a private page only the classes and how many columns hold each.
 - **Telling accounts apart:** Entries are kept by account, not by name, and show each account's email address beside its name. Whose details changed is shown only to readers who may see people; others see that a change was made, and by whom.
 - **Worth checking:** Accounts created, changes to an account's roles, changes to a role, deactivations, password resets, users' changes to their own name, changes to the password settings and moves between classes are marked worth checking. Reactivating an account isn't, since deactivating it was, nor is an export, as viewing Personal details isn't.
@@ -159,11 +159,11 @@ flowchart LR
       - **Where it's left out:** People's and the Org chart's drafts leave it out for a reader who doesn't see the class, a person drafted to be added with one included, and the change history records it in that class.
       - **Accepted:** refusals that keep reporting lines whole, such as unmarking a manager whom a plan names, count plans, so they tell an editor who doesn't see the class that one exists. Of the starting roles, only those who see the class change people.
       - **Proved by:** `apps/server/src/reporting-planned.test.ts`, `apps/server/src/data/planned-lines.test.ts` and `apps/server/src/data/person-fields.test.ts`.
-    - **A dated Position or Has reports:** a change of either from a later day is in planned values' class, Confidential unless moved, and from an earlier day in past values', Personal unless moved, from its draft to its day.
+    - **A dated Position, Has reports or column value:** a change of Position or Has reports, or of a value in a column that changes over time, from a later day is in planned values' class, Confidential unless moved, and from an earlier day in past values', Personal unless moved, from its draft to its day. A column's value takes its column's class too, and its linked table's sight for a Record column.
       - **Who:** only a role that changes people and past values drafts one from an earlier day, and one that changes planned values too from a later day; only an approver who sees that class decides it.
       - **Where it's left out:** People's and the Org chart's drafts leave a dated one out for a reader who doesn't see its day's class, a past-dated change of manager included, and with it the draft's rejection reason; the change history records it in its class.
       - **Accepted:** refusals that keep Has reports whole are judged by today's mark, so they may count a planned change; of the starting roles, only those who see the class change people.
-      - **Proved by:** `apps/server/src/dated-changes.test.ts` and `apps/server/src/data/planned-lines.test.ts`.
+      - **Proved by:** `apps/server/src/dated-changes.test.ts`, `apps/server/src/dated-column-values.test.ts`, `apps/server/src/dated-column-timeline.test.ts` and `apps/server/src/data/planned-lines.test.ts`.
     - **Accepted:** a role that approves people's drafts is told when one holds details it can't see, so it leaves the draft to another approver. Trying to decide the draft would tell it as much.
   - **Records a change links to:** named only to a role that reads their kind, as [Roles](../product/roles.md#what-each-role-can-do) sets out; a scope history, which lists only features, is empty to a role that doesn't see features.
   - **Who sees which changes:** changes to configuration, its lists, their choices and order, are seen by those who may open its pages, whether or not they see people; a table's columns go with its records, so changes to them are seen by those who see that table's records, People's with View People, Features', Activities' and Releases' with View Features, Schedules' with View Features or View Configuration, and Projects', Proposals', Customers' and Milestones' with View Plan, whether or not they see configuration; changes to people by those who see people, a shared view's by those who open its table's page, and a personal saved view's by its maker alone. Something saved with no change a reader may see is left out for them.

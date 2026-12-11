@@ -1,21 +1,57 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Each person's coming Position and Has reports, the first planned for a later day, live and as a
-// draft planning one makes them, for readers who see planned values. Part of the data access layer.
+// Each person's coming Position, Has reports and values in columns that change over time, the first
+// planned for a later day, live and as a draft planning one makes them, for readers who see planned
+// values. Part of the data access layer.
 
-import { datedValues } from "@fathom/db";
+import { datedValues, fieldOfValue, valueField } from "@fathom/db";
 import { and, eq, gt, isNotNull } from "drizzle-orm";
 import type { Transaction } from "./changes.ts";
-import type { Draft, Recorded } from "./draft-records.ts";
+import {
+  columnOfComing,
+  comingDayField,
+  comingValueField,
+  datedDayFieldsIn,
+  valueDayField,
+} from "./dated-changes.ts";
+import { readPlannedColumnValues } from "./dated-reads.ts";
+import { type Draft, type Recorded, same } from "./draft-records.ts";
+import { shownValuesOf } from "./person-fields.ts";
 
-// A dated detail's value from a later day: a Position's choice, or whether someone has reports.
+// A dated detail's or value's value from a later day: a Position's choice, whether someone has
+// reports, or a column's value, null for one emptying it.
 interface PlannedRow {
   fromDate: string;
-  value: string | boolean;
+  value: unknown;
 }
 
+// A detail or column that changes over time: its field, its day field, and the fields its coming
+// value is sent in.
+interface Dated {
+  builtIn: string;
+  dayField: string;
+  coming: string;
+  comingFrom: string;
+}
+
+const columnDated = (fieldId: string): Dated => ({
+  builtIn: valueField(fieldId),
+  dayField: valueDayField(fieldId),
+  coming: comingValueField(fieldId),
+  comingFrom: comingDayField(fieldId),
+});
+
+// The built-in details, and the columns of the fields given that change over time.
+const datedOf = (fields: Iterable<string>): Dated[] => [
+  ...dated,
+  ...[...new Set(fields)].flatMap((field) => {
+    const fieldId = fieldOfValue(field);
+    return fieldId === null ? [] : [columnDated(fieldId)];
+  }),
+];
+
 // Each dated detail, its day field, and the fields its coming value is sent in.
-const dated = [
+const dated: readonly Dated[] = [
   {
     builtIn: "positionId",
     dayField: "positionFrom",
@@ -28,17 +64,16 @@ const dated = [
     coming: "comingIsManager",
     comingFrom: "comingIsManagerFrom",
   },
-] as const;
+];
 
-type Detail = (typeof dated)[number];
-
-// The fields the coming values are sent in, which a reader is sent only on today.
+// The fields the built-in details' coming values are sent in, which a reader is sent only on today.
 export const comingValueFields = dated.flatMap(({ coming, comingFrom }) => [
   coming,
   comingFrom,
 ]);
 
-// Every person's dated details kept from a later day, earliest first, by person and detail.
+// Every person's dated details and values kept from a later day, earliest first, by person and
+// detail or value field.
 export async function readPlannedValues(
   reader: Pick<Transaction, "select">,
   today: string,
@@ -62,6 +97,18 @@ export async function readPlannedValues(
     )
     .orderBy(datedValues.fromDate);
   const planned = new Map<string, Map<string, PlannedRow[]>>();
+  for (const [id, byColumn] of await readPlannedColumnValues(
+    reader,
+    today,
+    personId,
+  )) {
+    planned.set(
+      id,
+      new Map(
+        [...byColumn].map(([fieldId, values]) => [valueField(fieldId), values]),
+      ),
+    );
+  }
   for (const { personId, builtIn, fromDate, choiceId, flag } of rows) {
     const own = planned.get(personId) ?? new Map<string, PlannedRow[]>();
     // Built-in rows from a later day always name their detail and hold its value.
@@ -70,7 +117,7 @@ export async function readPlannedValues(
       ...(own.get(detail) ?? []),
       {
         fromDate: fromDate as string,
-        value: (choiceId ?? flag) as string | boolean,
+        value: choiceId ?? flag,
       },
     ]);
     planned.set(personId, own);
@@ -83,10 +130,10 @@ function comingOf(
   now: unknown,
   rows: readonly PlannedRow[],
 ): PlannedRow | undefined {
-  return rows.find(({ value }) => value !== now);
+  return rows.find(({ value }) => !same(value, now));
 }
 
-const comingFields = (detail: Detail, row: PlannedRow | undefined) =>
+const comingFields = (detail: Dated, row: PlannedRow | undefined) =>
   row === undefined
     ? {}
     : { [detail.coming]: row.value, [detail.comingFrom]: row.fromDate };
@@ -98,7 +145,7 @@ export function withComingValues(
 ): Recorded {
   return Object.assign(
     { ...person },
-    ...dated.map((detail) =>
+    ...datedOf(planned?.keys() ?? []).map((detail) =>
       comingFields(
         detail,
         comingOf(person[detail.builtIn], planned?.get(detail.builtIn) ?? []),
@@ -118,12 +165,13 @@ export function plannedValuesAsComing(
 ): Draft {
   if (draft.action !== "changed") return draft;
   let fields = draft.fields;
-  for (const detail of dated) {
+  for (const detail of datedOf(
+    datedDayFieldsIn(draft.fields).map(([field]) => field),
+  )) {
     const day = fields[detail.dayField];
     if (typeof day !== "string" || day <= today) continue;
     // A draft keeps only what differs from today, so a plan of today's value holds none of its own.
-    const value = (fields[detail.builtIn] ?? person[detail.builtIn]) as
-      string | boolean;
+    const value = fields[detail.builtIn] ?? person[detail.builtIn] ?? null;
     const now = person[detail.builtIn];
     const rows = planned?.get(detail.builtIn) ?? [];
     const drafted = [
@@ -134,7 +182,7 @@ export function plannedValuesAsComing(
     const draftedComing = comingOf(now, drafted);
     const coming =
       draftedComing?.fromDate === live?.fromDate &&
-      draftedComing?.value === live?.value
+      same(draftedComing?.value, live?.value)
         ? { fromDate: day, value }
         : draftedComing;
     fields = Object.fromEntries(
@@ -178,7 +226,9 @@ export function withoutSameValues(
   today: string,
 ): Recorded {
   let shown = after;
-  for (const detail of dated) {
+  for (const detail of datedOf(
+    datedDayFieldsIn(after).map(([field]) => field),
+  )) {
     const day = shown[detail.dayField];
     if (typeof day !== "string" || day === today) continue;
     const rows = planned?.get(detail.builtIn) ?? [];
@@ -187,7 +237,7 @@ export function withoutSameValues(
       rows.filter(({ fromDate }) => fromDate < day).at(-1)?.value ??
       live[detail.builtIn];
     // The record drafted always holds the detail, the live one's when the draft doesn't change it.
-    if (shown[detail.builtIn] !== before) continue;
+    if (!same(shown[detail.builtIn], before)) continue;
     shown = Object.fromEntries(
       Object.entries({
         ...shown,
@@ -196,4 +246,28 @@ export function withoutSameValues(
     );
   }
   return shown;
+}
+
+// A person's coming values in the columns shown, and their days, as People sends them: a day with no
+// value is a value emptied from that day.
+export function comingColumnValuesShown(
+  person: Recorded,
+  shows: (columnId: string) => boolean,
+): Recorded {
+  const values: Recorded = {};
+  const days: Record<string, string> = {};
+  for (const [field, held] of Object.entries(person)) {
+    const columnId = columnOfComing(field);
+    if (columnId === null || !shows(columnId)) continue;
+    if (field === comingDayField(columnId)) {
+      // The column is one named by a field of the person's own.
+      // eslint-disable-next-line security/detect-object-injection
+      if (typeof held === "string") days[columnId] = held;
+    } else if (held !== null && held !== undefined) {
+      values[valueField(columnId)] = held;
+    }
+  }
+  return Object.keys(days).length === 0
+    ? {}
+    : { comingValues: shownValuesOf(values, shows), comingValuesFrom: days };
 }

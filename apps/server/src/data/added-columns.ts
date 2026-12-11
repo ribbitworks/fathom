@@ -63,6 +63,7 @@ export async function columnsWithAdded(
         name: String(field.name),
         ...settings,
         required: false,
+        dated: field.dated === true,
         tier: mostSensitive([
           type.tier(settings, (listId) => listTier(lists, listId)),
           type.tier(settings, (listId) => listTier(published, listId)),

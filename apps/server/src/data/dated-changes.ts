@@ -1,24 +1,87 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The days a change to a person gives the details that change over time, Position and Has reports,
-// checked as a change of manager's day is, and a person's draft as it stands on another day. Part of
-// the data access layer.
+// The days a change to a person gives Position, Has reports and the values of columns that change
+// over time, checked as a change of manager's day is, and a person's draft as it stands on another
+// day. Part of the data access layer.
 
-import { changesValuesOn, type ClassAccess } from "@fathom/shared";
+import { fieldOfValue } from "@fathom/db";
+import {
+  askedColumnIds,
+  changesValuesOn,
+  type ClassAccess,
+  type PersonChange,
+} from "@fathom/shared";
 import { BadRequestError } from "../errors.ts";
 import type { Transaction } from "./changes.ts";
 import type { Draft, Recorded } from "./draft-records.ts";
+import { readDatedValues } from "./dated-reads.ts";
 import { todaysDetails } from "./dated-values.ts";
+import { type ColumnInfo, valueField } from "./values.ts";
 
-// Each detail that changes over time, with the field its day is kept in.
-export const datedDayFields = [
+// A field that changes over time, and the field its day is kept in.
+export type DatedDayField = readonly [field: string, dayField: string];
+
+// Each built-in detail that changes over time, with the field its day is kept in.
+export const datedDayFields: readonly DatedDayField[] = [
   ["positionId", "positionFrom"],
   ["isManager", "isManagerFrom"],
-] as const;
+];
 
-// Taking back a plan changes only its day, which is still a change of its detail.
+const valueDayPrefix = "valueFrom:";
+
+// The field the day of a value in a column that changes over time is kept in, as positionFrom is
+// Position's.
+export const valueDayField = (fieldId: string): string =>
+  `${valueDayPrefix}${fieldId}`;
+
+// Each detail and column given that changes over time, with the field its day is kept in.
+export const datedDayFieldsOf = (
+  columns: readonly Pick<ColumnInfo, "id" | "dated">[],
+): DatedDayField[] => [
+  ...datedDayFields,
+  ...columns.flatMap(({ id, dated }): DatedDayField[] =>
+    dated ? [[valueField(id), valueDayField(id)]] : [],
+  ),
+];
+
+// Taking back a plan changes only its day, which is still a change of its detail or value.
 export const detailOfField = (field: string): string =>
-  datedDayFields.find(([, dayField]) => dayField === field)?.[0] ?? field;
+  datedDayFields.find(([, dayField]) => dayField === field)?.[0] ??
+  (field.startsWith(valueDayPrefix)
+    ? valueField(field.slice(valueDayPrefix.length))
+    : field);
+
+// The dated fields a record gives a day for, with their day fields.
+export const datedDayFieldsIn = (record: Recorded): DatedDayField[] =>
+  Object.keys(record).flatMap((dayField): DatedDayField[] => {
+    const field = detailOfField(dayField);
+    return field === dayField ? [] : [[field, dayField]];
+  });
+
+// A change's fields as the dated details and values are found in it: each detail it names, each
+// column's value it asks for by the value's field, and each column's day by the day's field. A day is
+// refused for a column that doesn't change over time.
+export function datedChangeOf(
+  change: PersonChange,
+  columns: readonly Pick<ColumnInfo, "id" | "dated">[],
+): Recorded {
+  const dated = new Set(
+    columns.flatMap(({ id, dated: changes }) => (changes ? [id] : [])),
+  );
+  const days = Object.entries(change.valuesFrom ?? {});
+  if (days.some(([fieldId]) => !dated.has(fieldId))) {
+    throw new BadRequestError("This column doesn't change over time");
+  }
+  return {
+    ...change,
+    ...Object.fromEntries(
+      askedColumnIds(change).map((fieldId) => [valueField(fieldId), true]),
+    ),
+    ...Object.fromEntries(
+      days.map(([fieldId, day]) => [valueDayField(fieldId), day]),
+    ),
+  };
+}
 
 // The days a change gives its dated details, to keep in the draft: a detail changed with no day, or
 // with today, takes effect today and keeps none, so a day kept from an earlier change goes. A day comes
@@ -32,18 +95,21 @@ export function datedDays(
     end,
     added,
     current = new Map(),
+    dated = datedDayFields,
   }: {
     start: string | null;
     end: string | null;
     added: boolean;
     // The day each detail in force today took effect from.
     current?: ReadonlyMap<string, string | null>;
+    // The fields that change over time, with their day fields.
+    dated?: readonly DatedDayField[];
   },
   today: string,
 ): Recorded {
   const days: Recorded = {};
-  for (const [field, dayField] of datedDayFields) {
-    // The fields are the fixed ones named above.
+  for (const [field, dayField] of dated) {
+    // The fields are Position's, Has reports' and dated columns' own.
     /* eslint-disable security/detect-object-injection */
     const day = change[dayField];
     if (change[field] === undefined) {
@@ -100,14 +166,16 @@ export function datedFieldsOn(
     day,
     today,
     planned,
+    dated = datedDayFields,
   }: {
     day: string;
     today: string;
     planned?: ReadonlyMap<string, readonly { fromDate: string }[]> | undefined;
+    dated?: readonly DatedDayField[];
   },
 ): Recorded {
   const notInForce = new Set<string>(
-    datedDayFields.flatMap(([field, dayField]) => {
+    dated.flatMap(([field, dayField]) => {
       // The fields are the dated details' own.
       // eslint-disable-next-line security/detect-object-injection
       const given = fields[dayField];
@@ -126,12 +194,12 @@ export function datedFieldsOn(
   );
 }
 
-// The dated details a changed draft gives a day for but holds no value of, since it keeps only what
-// differs from today, as a plan taken back by choosing today's value again does.
+// The dated details and values a changed draft gives a day for but holds no value of, since it
+// keeps only what differs from today, as a plan taken back by choosing today's value again does.
 const detailsHeldAsToday = (draft: Draft): string[] =>
   draft.action === "changed"
-    ? datedDayFields.flatMap(([field, dayField]) =>
-        dayField in draft.fields && !(field in draft.fields) ? [field] : [],
+    ? datedDayFieldsIn(draft.fields).flatMap(([field]) =>
+        field in draft.fields ? [] : [field],
       )
     : [];
 
@@ -145,25 +213,38 @@ export function withDetailsHeld(draft: Draft, today: Recorded): Draft {
     fields: {
       // The fields are the dated details' own.
       // eslint-disable-next-line security/detect-object-injection
-      ...Object.fromEntries(held.map((field) => [field, today[field]])),
+      ...Object.fromEntries(held.map((field) => [field, today[field] ?? null])),
       ...draft.fields,
     },
   };
 }
 
-// People's drafts on another day, each with today's value of a dated detail it gives only a day for.
+// People's drafts on another day, each with today's value of a dated detail or value it gives only a
+// day for.
 export async function withTodaysDetails(
   reader: Pick<Transaction, "select">,
   drafts: ReadonlyMap<string, Draft>,
   today: string,
 ): Promise<Map<string, Draft>> {
-  const todays = await todaysDetails(
-    reader,
-    [...drafts].flatMap(([id, draft]) =>
-      detailsHeldAsToday(draft).length > 0 ? [id] : [],
-    ),
-    today,
+  const held = [...drafts].flatMap(([id, draft]) =>
+    detailsHeldAsToday(draft).map((field) => [id, field] as const),
   );
+  const ids = [...new Set(held.map(([id]) => id))];
+  const todays = await todaysDetails(reader, ids, today);
+  const columnIds = [
+    ...new Set(held.flatMap(([, field]) => fieldOfValue(field) ?? [])),
+  ];
+  if (columnIds.length > 0) {
+    const values = await readDatedValues(reader, ids, columnIds, today);
+    for (const [id, own] of values) {
+      // Every person whose value is read has today's details read too.
+      const details = todays.get(id) as Recorded;
+      for (const [columnId, value] of own) {
+        details[valueField(columnId)] = value;
+      }
+      todays.set(id, details);
+    }
+  }
   return new Map(
     [...drafts].map(([id, draft]): [string, Draft] => [
       id,
@@ -171,3 +252,25 @@ export async function withTodaysDetails(
     ]),
   );
 }
+
+const comingValuePrefix = "comingValue:";
+const comingDayPrefix = "comingValueFrom:";
+
+// The fields a column's coming value and its day are sent in.
+export const comingValueField = (fieldId: string) =>
+  `${comingValuePrefix}${fieldId}`;
+export const comingDayField = (fieldId: string) =>
+  `${comingDayPrefix}${fieldId}`;
+
+// The column a coming value's field or its day's field is for, or null for any other field.
+export const columnOfComing = (field: string): string | null =>
+  field.startsWith(comingDayPrefix)
+    ? field.slice(comingDayPrefix.length)
+    : field.startsWith(comingValuePrefix)
+      ? field.slice(comingValuePrefix.length)
+      : null;
+
+// The column any of its fields is for, its value's, its day's, or its coming value's or day's, or
+// null for any other field.
+export const columnOfField = (field: string): string | null =>
+  fieldOfValue(detailOfField(field)) ?? columnOfComing(field);

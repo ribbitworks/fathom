@@ -12,18 +12,22 @@ import {
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
-import { columnsWithAdded } from "./added-columns.ts";
-import type { Transaction } from "./changes.ts";
+import { stableJson, type Transaction } from "./changes.ts";
 import type { Draft } from "./draft-records.ts";
 import { readPersonDrafts } from "./drafts.ts";
-import { datedDayFields } from "./dated-changes.ts";
+import {
+  datedDayFields,
+  datedDayFieldsOf,
+  valueDayField,
+} from "./dated-changes.ts";
+import { heldValueOf } from "./person-fields.ts";
 import {
   byFieldOrder,
   type DatedSource,
   type TimelineSources,
 } from "./person-timeline.ts";
 import { seesPersonField } from "./person-tiers.ts";
-import type { TableColumns } from "./values.ts";
+import { type TableColumns, valueField } from "./values.ts";
 import { daysSeen, lineSeen, withoutUnseenDays } from "./planned-lines.ts";
 import { draftedLines, lineFields } from "./reporting.ts";
 
@@ -32,8 +36,26 @@ export type DraftMark = Omit<NonNullable<TimelineChange["draft"]>, "removed">;
 
 // A change, told apart from others by what it changes, whoever else it was made for, so the same
 // change with or without a draft is one.
-const changeKey = ({ field, value, was, part, team }: TimelineChange) =>
-  JSON.stringify([field, value, was, part, team?.id]);
+const changeKey = ({
+  field,
+  value,
+  was,
+  part,
+  team,
+  column,
+  columnValue,
+  columnWas,
+}: TimelineChange) =>
+  stableJson([
+    field,
+    value,
+    was,
+    part,
+    team?.id,
+    column?.id,
+    columnValue,
+    columnWas,
+  ]);
 
 // The days a person's draft gives their timeline, from the days without it: a change only the draft
 // makes is marked with it, and a change it takes away stays, marked as removed by it.
@@ -156,8 +178,11 @@ export function draftedSources(
     // eslint-disable-next-line security/detect-object-injection
     const day = dayOf(fields[dayField]);
     const value =
-      given ??
-      (day === null ? undefined : inForceOn(source.values, today)?.value);
+      given !== undefined
+        ? given
+        : day === null
+          ? undefined
+          : inForceOn(source.values, today)?.value;
     return value === undefined
       ? source
       : {
@@ -176,6 +201,25 @@ export function draftedSources(
       typeof fields.isManager === "boolean" ? fields.isManager : undefined,
       "isManagerFrom",
     ),
+    ...(sources.columns === undefined
+      ? {}
+      : {
+          columns: sources.columns.map(({ column, source }) => {
+            const field = valueField(column.id);
+            return {
+              column,
+              source: drafted(
+                source,
+                field in fields
+                  ? // The field is the column's own.
+                    // eslint-disable-next-line security/detect-object-injection
+                    heldValueOf(column.id, fields[field])
+                  : undefined,
+                valueDayField(column.id),
+              ),
+            };
+          }),
+        }),
   };
 }
 
@@ -200,7 +244,7 @@ export interface TimelineDraft {
 // What a caller already read for the reader, so reading drafts for timelines doesn't read it again:
 // every person's drafts the reader may see, and the people's columns with the reader's added ones.
 export interface DraftReads {
-  drafts: ReadonlyMap<string, Draft>;
+  drafts?: ReadonlyMap<string, Draft>;
   columns: TableColumns;
 }
 
@@ -211,10 +255,10 @@ export async function draftsOf(
   actor: Actor,
   startOf: ReadonlyMap<string, string | null>,
   today: string,
-  read?: DraftReads,
+  read: DraftReads,
 ): Promise<Map<string, TimelineDraft>> {
   const all =
-    read?.drafts ??
+    read.drafts ??
     (await readPersonDrafts(reader, [...startOf.keys()], actor.user.id));
   const stored = new Map(
     [...all].filter(
@@ -240,7 +284,7 @@ async function shownDrafts(
   }: {
     startOf: ReadonlyMap<string, string | null>;
     today: string;
-    read: DraftReads | undefined;
+    read: DraftReads;
   },
 ): Promise<Map<string, TimelineDraft>> {
   const drafts = withoutUnseenDays(
@@ -249,14 +293,16 @@ async function shownDrafts(
     today,
     daysSeen(actor),
   );
-  const columns =
-    read?.columns ?? (await columnsWithAdded(reader, actor.user.id));
+  const { columns } = read;
+  const columnFields = new Set(datedDayFieldsOf(columns).flat());
   const shown = new Map(
     [...drafts].flatMap(([id, draft]) => {
       const sees = seesPersonField(actor, columns, [draft.fields]);
       const fields = Object.fromEntries(
         Object.entries(draft.fields).filter(
-          ([field]) => timelineFields.has(field) && sees(field),
+          ([field]) =>
+            (timelineFields.has(field) || columnFields.has(field)) &&
+            sees(field),
         ),
       );
       return Object.keys(fields).length === 0
