@@ -8,6 +8,7 @@ import type { QueryClient } from "@tanstack/react-query";
 import {
   type ClassAccess,
   type GuardedPage,
+  keptTimeOf,
   opensWith,
   pageNeeds,
   reaches,
@@ -157,7 +158,7 @@ export const shownOn = <Search extends ViewSearch>(
   view: viewOfAddress(search, choiceKeys),
   applied: search.view,
   mode,
-  day: search.day,
+  day: keptTimeOf(table) === undefined ? undefined : search.day,
 });
 
 // The page each client last checked the session for.

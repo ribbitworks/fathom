@@ -15,6 +15,7 @@ import {
   peopleAnswer,
   s1,
   viewer,
+  viewsButton,
   viewsMenu,
 } from "./test-people-page.tsx";
 
@@ -305,6 +306,82 @@ describe("a saved view keeping its day", () => {
         },
       ]);
     });
+  });
+
+  it("marks a view changed once off its day, and not on it", async () => {
+    // Given the view kept on a day, shown on that day
+    await openAt(`/people?day=${earlier}&search=avery&view=${kept}`, {
+      ...onEarlier,
+      "GET /api/views/people": () => Response.json([harbour]),
+    });
+
+    // Then it isn't marked changed
+    expect(
+      await screen.findByRole("button", { name: "Views: Harbour" }),
+    ).toBeDefined();
+
+    // And, on today, it is
+    await userEvent.click(screen.getByRole("button", { name: "Today" }));
+    expect(
+      await screen.findByRole("button", { name: "Views: Harbour, changed" }),
+    ).toBeDefined();
+  });
+
+  it("marks the views changed on another day with none applied, until Today", async () => {
+    // Given People on an earlier day, with no view applied
+    const { history } = await openAt(`/people?day=${earlier}`, onEarlier);
+
+    // Then the views are marked changed
+    expect(
+      await screen.findByRole("button", { name: "Views, changed" }),
+    ).toBeDefined();
+
+    // When Today is chosen
+    await userEvent.click(screen.getByRole("button", { name: "Today" }));
+
+    // Then they aren't
+    await waitFor(() => {
+      expect(address(history)).not.toContain("day=");
+    });
+    expect(viewsButton().getAttribute("aria-label")).toBe("Views");
+  });
+
+  it("keeps no day when a view is updated on today", async () => {
+    // Given the view kept on a day, shown on today
+    const { fetch } = await openAt(`/people?search=avery&view=${kept}`, {
+      ...onEarlier,
+      "GET /api/views/people": () => Response.json([harbour]),
+      [`PUT /api/views/people/${kept}`]: () =>
+        Response.json({ view: harbour, changeSetId: s1 }),
+    });
+
+    // When it is updated
+    await chooseView("Update view");
+
+    // Then it is sent without a day
+    await waitFor(() => {
+      expect(bodyOf(fetch, "PUT", `/api/views/people/${kept}`)).toEqual([
+        { definition: { search: "avery" } },
+      ]);
+    });
+  });
+
+  it("clears a view kept on a day back to today", async () => {
+    // Given the view kept on a day, shown on that day
+    const { history } = await openAt(
+      `/people?day=${earlier}&search=avery&view=${kept}`,
+      { ...onEarlier, "GET /api/views/people": () => Response.json([harbour]) },
+    );
+    await screen.findByRole("button", { name: "Views: Harbour" });
+
+    // When the view is cleared
+    await chooseView("Clear view");
+
+    // Then People shows today, with no view
+    await waitFor(() => {
+      expect(address(history)).not.toContain("view=");
+    });
+    expect(address(history)).not.toContain("day=");
   });
 
   it("keeps the day shown as the view changes", async () => {
