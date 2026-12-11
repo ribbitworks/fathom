@@ -88,8 +88,8 @@ describe("the Metrics panel's drafts", () => {
     expect(figures("P4")).toEqual(["4", share(4, 6)]);
   });
 
-  it("marks a figure a waiting draft moves with a yellow dot, one the user's unpublished change moves with a hollow dot, and one both move with the hollow dot alone", async () => {
-    // Given one person whose waiting draft moves them from P3 to P4, and another whose unpublished
+  it("marks a figure a waiting draft moves with a yellow dot, one the user's private change moves with the violet ring, and one both move with the ring alone", async () => {
+    // Given one person whose waiting draft moves them from P3 to P4, and another whose private
     // change moves them from no level to P3
     const draft = { state: "waiting" as const, madeBy: null, madeAt: null };
     const people = [
@@ -115,7 +115,7 @@ describe("the Metrics panel's drafts", () => {
     );
 
     // Then P4, which only the waiting draft moves, has the yellow dot; P3, which both move, and
-    // Empty, which only the unpublished change moves, have the hollow dot alone
+    // Empty, which only the private change moves, have the ring alone
     expect([
       marksOf("P4", "draftMark"),
       marksOf("P4", "privateMark"),
@@ -146,7 +146,7 @@ describe("the Metrics panel's drafts", () => {
   });
 
   it("marks, with Drafts applied, a figure a removal moves, though the removed are not counted", () => {
-    // Given one person drafted to be removed from P3, waiting, and another from P4, unpublished
+    // Given one person drafted to be removed from P3, waiting, and another from P4, private
     const removal = {
       action: "deleted" as const,
       changed: [],
@@ -171,7 +171,7 @@ describe("the Metrics panel's drafts", () => {
     );
 
     // Then P3's count has the yellow dot, and P4's figures and P3's share, of fewer people, the
-    // hollow one
+    // violet ring
     expect(figures("P3")).toEqual(["1", share(1, 4)]);
     expect([
       marksOf("P3", "draftMark"),
@@ -250,8 +250,8 @@ describe("the Metrics panel's drafts", () => {
     ).toBeDefined();
   });
 
-  it("says, live only, when the user's own unpublished change will move a figure", async () => {
-    // Given the user's own unpublished change moving a person from P3 to P4
+  it("says, live only, when the user's own private change will move a figure", async () => {
+    // Given the user's own private change moving a person from P3 to P4
     const people = [
       ...everyone,
       person("u", ["p4"], ["dev"], {
@@ -363,7 +363,7 @@ describe("the Metrics panel's drafts", () => {
     ]);
   });
 
-  it("marks a checkbox column's Yes with a hollow dot where the user's unpublished change ticks a box", () => {
+  it("marks a checkbox column's Yes with the violet ring where the user's private change ticks a box", () => {
     const unpublished = { ...waiting, unpublished: true };
     const added: Field = {
       ...level,

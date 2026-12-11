@@ -390,7 +390,7 @@ describe("a page under Mine", () => {
     });
   });
 
-  it("tints no row being typed in, marking it with the private hollow dot", async () => {
+  it("tints no row being typed in, marking it with the violet ring", async () => {
     serverAnswers(pageAnswers(followUps([])));
     renderApp(`/mine/${pageId}`);
     await screen.findByRole("grid", { name: "Follow-ups" });

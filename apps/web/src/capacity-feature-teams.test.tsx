@@ -173,7 +173,7 @@ describe("Capacity's Feature teams", () => {
         "draftRejected",
       ],
       [
-        "hollow for the reader's own unpublished changes",
+        "the violet ring for the reader's own private changes",
         { state: "waiting", unpublished: true },
         "privateMark",
       ],
