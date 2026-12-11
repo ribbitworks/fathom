@@ -9,7 +9,6 @@ import {
   percentageIn,
   wholeMonth,
 } from "./allocations.ts";
-import type { Feature } from "./features.ts";
 import { byMeaning } from "./lists.ts";
 import { monthsBetween } from "./monthly-grid.ts";
 import type { PlanningSettings } from "./planning-settings.ts";
@@ -22,15 +21,17 @@ export type HourSettings = Pick<
   "hoursPerDay" | "daysPerMonth" | "focusPercent"
 >;
 
+// The hours some working days of someone's time give, at the focus the settings give. The figures
+// are multiplied first and divided once, so one such as 110.25 h stays exact.
+export const focusedHours = (
+  { hoursPerDay, focusPercent }: Omit<HourSettings, "daysPerMonth">,
+  days: number,
+): number => (hoursPerDay * days * focusPercent) / hundredPercent;
+
 // The hours a whole month of someone's time gives: the month's working hours, at the focus the
-// settings give. The figures are multiplied first and divided once, so one such as 110.25 h stays
-// exact.
-export const allocationHours = ({
-  hoursPerDay,
-  daysPerMonth,
-  focusPercent,
-}: HourSettings): AllocationHours =>
-  (hoursPerDay * daysPerMonth * focusPercent) / hundredPercent;
+// settings give.
+export const allocationHours = (settings: HourSettings): AllocationHours =>
+  focusedHours(settings, settings.daysPerMonth);
 
 // The hours an allocation's percentages give over some months, at each month's percentage in force.
 export const hoursAllocated = (
@@ -77,14 +78,16 @@ export const effortNeeded = (
     ? undefined
     : (estimateHours * (hundredPercent + bufferPercent)) / hundredPercent;
 
-// The months a feature's target cycle covers, from its schedule's cycles; none without one.
-export function targetCycleMonths(
-  feature: Pick<Feature, "targetStreamId" | "targetCycle">,
-  streams: readonly Pick<ReleaseStream, "id" | "cycles">[],
+// The months a cycle covers, named by its schedule and first day, from its schedule's cycles, or
+// from those only as they are live while a draft changes them; none for no such cycle.
+export function cycleMonthsOf(
+  streamId: string | null,
+  cycle: string | null,
+  streams: readonly Pick<ReleaseStream, "id" | "cycles" | "liveCycles">[],
 ): string[] | undefined {
-  return streams
-    .find(({ id }) => id === feature.targetStreamId)
-    ?.cycles.find(({ startsOn }) => startsOn === feature.targetCycle)
+  const stream = streams.find(({ id }) => id === streamId);
+  return [...(stream?.cycles ?? []), ...(stream?.liveCycles ?? [])]
+    .find(({ startsOn }) => startsOn === cycle)
     ?.months.map(({ month }) => month);
 }
 

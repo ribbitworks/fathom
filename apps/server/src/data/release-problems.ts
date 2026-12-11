@@ -8,6 +8,7 @@ import {
   endsBeforeFirstCycle,
   endsTooEarly,
   namesPlannedWork,
+  notOfFeatureStream,
   patternStartFits,
   type ClassAccess,
   scheduleEndProblem,
@@ -21,7 +22,7 @@ import {
 import {
   endsOnOf,
   onCycles,
-  targetAsCycles,
+  featureAsCycles,
   type OnCyclesType,
   onStream,
   planned,
@@ -37,9 +38,6 @@ interface CycleRefusals {
   notOfStream: string;
 }
 
-// The refusal of a feature's cycle that isn't one of its schedule's.
-export const notOfFeatureStream = "Choose a cycle of the feature's schedule";
-
 // How each kind of record on a stream's cycles is refused: when a change of the stream's cycles
 // leaves it off them, and when the cycles asked for are not the stream's.
 const cycleRefusals: Readonly<Record<OnCyclesType, CycleRefusals>> = {
@@ -50,7 +48,7 @@ const cycleRefusals: Readonly<Record<OnCyclesType, CycleRefusals>> = {
   },
   feature: {
     offCycles: (name) =>
-      `The feature ${name} would no longer target a cycle of its schedule; change it first`,
+      `The feature ${name} would no longer be on cycles of its schedule; change it first`,
     notOfStream: notOfFeatureStream,
   },
 };
@@ -64,7 +62,7 @@ const unnamedOffCycles =
 const streamOf = ({ type, id, record }: Touched): string => {
   if (type === "release-stream") return id;
   return String(
-    type === "feature" ? targetAsCycles(record).streamId : record.streamId,
+    type === "feature" ? featureAsCycles(record).streamId : record.streamId,
   );
 };
 
@@ -156,12 +154,12 @@ export function retiredTargetProblem(
 ): string | undefined {
   for (const { type, id, record } of touched) {
     if (type !== "feature") continue;
-    const { streamId } = targetAsCycles(record);
+    const { streamId } = featureAsCycles(record);
     if (typeof streamId !== "string") continue;
     const stream = versionOf(state, "release-stream", streamId);
     if (stream?.retired !== true) continue;
     const live = stateOf(state, "feature").live.get(id);
-    if (live === undefined || targetAsCycles(live).streamId !== streamId) {
+    if (live === undefined || featureAsCycles(live).streamId !== streamId) {
       return `${String(stream.name)} is retired, so its cycles take no new features`;
     }
   }

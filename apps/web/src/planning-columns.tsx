@@ -37,7 +37,9 @@ import {
   type RowGrouping,
 } from "./record-table.ts";
 import { colourWords } from "./colours.ts";
+import { count, decimal, decimalTo, percentage } from "./numbers.ts";
 import { rankOfNone } from "./row-groups.ts";
+import { cycleUnitWords, lengthWords } from "./schedules.ts";
 import { Tipped } from "./table-tips.tsx";
 
 // The planned work whose rows these columns draw.
@@ -92,20 +94,18 @@ function staffedColumn<Rec extends Planned>(
 
 export const teamSizeColumnKey = "teamSize";
 
-const counted = (count: number, one: string) =>
-  `${String(count)} ${one}${count === 1 ? "" : "s"}`;
-
 // What a team size was worked out over, such as Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h a
 // month. Includes a 10% buffer.
 function teamSizeTip(size: TeamSize): string {
+  const hours = decimal(size.hoursEach);
   const units =
     "months" in size
-      ? `${counted(size.months, "month")} at ${String(size.hoursEach)} h a month`
-      : `${counted(size.workingDays, "working day")} at ${String(size.hoursEach)} h a day`;
+      ? `${lengthWords(size.months, "months")} at ${hours} h a month`
+      : `${count(size.workingDays)} working ${cycleUnitWords(size.workingDays, "days")} at ${hours} h a day`;
   const span = `${formatDay(size.first)} to ${formatDay(size.last)}: ${units}`;
   return size.bufferPercent === 0
     ? span
-    : `${span}. Includes a ${String(size.bufferPercent)}% buffer`;
+    : `${span}. Includes a ${percentage(size.bufferPercent)} buffer`;
 }
 
 // The people a record's effort needs over its span, to one decimal, worked out rather than entered,
@@ -121,20 +121,23 @@ export function teamSizeColumn<Rec extends Planned>(
       ? undefined
       : teamSize(record.estimateHours ?? null, span, settings);
   };
-  const shown = (record: Partial<Rec>) =>
-    sizeOf(record)?.people.toFixed(1) ?? "";
+  const shown = (record: Partial<Rec>) => {
+    const size = sizeOf(record);
+    return size === undefined ? "" : String(size.people);
+  };
   return {
     ...field<Rec>(teamSizeColumnKey, shownColumnNames.teamSize, "number", {
       readOnly: true,
     }),
     changesWith,
     value: shown,
-    live: (draft, record) => shown({ ...record, ...draft.live } as Partial<Rec>),
+    live: (draft, record) =>
+      shown({ ...record, ...draft.live } as Partial<Rec>),
     change: () => ({}),
     content: (record) => {
       const size = sizeOf(record);
       return size === undefined ? null : (
-        <Tipped tip={teamSizeTip(size)}>{size.people.toFixed(1)}</Tipped>
+        <Tipped tip={teamSizeTip(size)}>{decimalTo(size.people, 1)}</Tipped>
       );
     },
   };

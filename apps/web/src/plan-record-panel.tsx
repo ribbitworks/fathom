@@ -12,7 +12,11 @@ import {
   type Proposal,
   type Show,
 } from "@fathom/shared";
-import { featureColumnGroups, featureColumns } from "./feature-table.tsx";
+import {
+  featureColumnGroups,
+  featureColumns,
+  featureRecordProblem,
+} from "./feature-table.tsx";
 import { livePlanRecords, type PlanChange, savedKind } from "./plan-table.tsx";
 import {
   featureTeamColour,
@@ -51,7 +55,7 @@ import {
 import { ColourMenu, ColourRow } from "./colour-menu.tsx";
 import { ColumnDetails } from "./column-details.tsx";
 import { RecordPanel } from "./record-details.tsx";
-import type { Column, ColumnGroup } from "./record-table.ts";
+import type { Column, ColumnGroup, RecordTable } from "./record-table.ts";
 import type { NoteOpening } from "./note-editing.tsx";
 import {
   type Follow,
@@ -162,6 +166,7 @@ export function recordPanel({
     type: PlanRecordKind,
     records: readonly PlanRecord[],
     columns: () => readonly Column<never, PlanChange>[],
+    recordProblem?: RecordTable<never, PlanChange, unknown>["recordProblem"],
   ) => {
     const held = records.find(({ id }) => id === open);
     if (held === undefined) return undefined;
@@ -173,7 +178,7 @@ export function recordPanel({
       ).find(({ id }) => id === open) ?? (show === "live" ? undefined : held);
     return record === undefined
       ? undefined
-      : { type, record, held, columns, ownDraft: held.draft };
+      : { type, record, held, columns, ownDraft: held.draft, recordProblem };
   };
   const shownFrom: Readonly<Record<PlanTab, () => ReturnType<typeof shownOf>>> =
     {
@@ -212,11 +217,15 @@ export function recordPanel({
           milestoneColumns(choices),
         ),
       features: () =>
-        shownOf("feature", plan.features, () =>
-          featureColumns(choices, {
-            editsCommitments: editsKind("project"),
-            editsFeatureTeams,
-          }),
+        shownOf(
+          "feature",
+          plan.features,
+          () =>
+            featureColumns(choices, {
+              editsCommitments: editsKind("project"),
+              editsFeatureTeams,
+            }),
+          featureRecordProblem,
         ),
       activities: () =>
         shownOf("activity", plan.activities, () =>
@@ -232,7 +241,7 @@ export function recordPanel({
     )
     .find((one) => one !== undefined);
   if (found === undefined) return undefined;
-  const { type, record: shown, held, ownDraft } = found;
+  const { type, record: shown, held, ownDraft, recordProblem } = found;
   const columns = withAdding(found.columns(), adds(type));
   const canEdit = editsKind(type);
   // Projects and proposals, which name features, show their scope history to those who see them,
@@ -318,6 +327,7 @@ export function recordPanel({
           record={shown}
           kind={savedKind}
           ownDraft={ownDraft}
+          recordProblem={recordProblem}
           canEdit={canEdit}
           linkedPageOf={planLinks(follow)}
           onChange={(change, saving) => {

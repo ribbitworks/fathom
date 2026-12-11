@@ -1,17 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Tests of a work's team size, worked out from its effort over a span of whole months or working
-// days, and of the order of a feature's start and target cycles.
+// days.
 
 import { describe, expect, it } from "vitest";
 import { startingPlanningSettings } from "./planning-settings.ts";
-import {
-  cycleOrderProblem,
-  cycleSpan,
-  startAfterTarget,
-  targetBeforeStart,
-  teamSize,
-} from "./team-size.ts";
+import { cycleSpan, teamSize } from "./team-size.ts";
 import type { TeamSizeSettings } from "./planning-settings.ts";
 
 // 8 hours a day at 80% focus: 6.4 h a working day, and 128 h a month of 20 working days.
@@ -40,7 +34,8 @@ describe("a team size over whole months", () => {
     });
   });
 
-  it("counts a single month as one", () => {
+  it("rounds to one decimal", () => {
+    // 616 h over 3 months of 128 h is 1.604 people.
     expect(
       teamSize(
         560,
@@ -48,6 +43,9 @@ describe("a team size over whole months", () => {
         settings,
       )?.people,
     ).toBe(1.6);
+  });
+
+  it("counts a single month as one", () => {
     expect(
       teamSize(
         128,
@@ -156,51 +154,17 @@ describe("no team size", () => {
 });
 
 describe("the span of a start cycle and a target cycle", () => {
-  const cycle = (months: string[]) => ({
-    months: months.map((month) => ({ month, share: 1 })),
-  });
-
   it("runs from the start cycle's first month to the target cycle's last", () => {
     expect(
       cycleSpan(
-        cycle(["2027-04", "2027-05", "2027-06"]),
-        cycle(["2027-07", "2027-08", "2027-09"]),
+        ["2027-04", "2027-05", "2027-06"],
+        ["2027-07", "2027-08", "2027-09"],
       ),
     ).toEqual({ start: { month: "2027-04" }, end: { month: "2027-09" } });
   });
 
   it("is none for a cycle with no months", () => {
-    expect(cycleSpan(cycle([]), cycle(["2027-07"]))).toBeUndefined();
-    expect(cycleSpan(cycle(["2027-07"]), cycle([]))).toBeUndefined();
-  });
-});
-
-describe("the order of a feature's start and target cycles", () => {
-  const start = "2027-07-01";
-  const target = "2027-04-01";
-
-  it("refuses a start cycle after the target cycle, under Start cycle", () => {
-    expect(cycleOrderProblem({ start, target }, "start")).toBe(
-      startAfterTarget,
-    );
-    expect(startAfterTarget).toBe("Start cycle is after the Target cycle");
-  });
-
-  it("refuses a target cycle before the start cycle, under Target cycle", () => {
-    expect(cycleOrderProblem({ start, target }, "target")).toBe(
-      targetBeforeStart,
-    );
-    expect(targetBeforeStart).toBe("Target cycle is before the Start cycle");
-  });
-
-  it.each([
-    ["the same cycle", target, target],
-    ["a start before the target", target, start],
-    ["no start cycle", null, target],
-    ["no target cycle", start, null],
-  ])("takes %s", (_case, startCycle, targetCycle) => {
-    expect(
-      cycleOrderProblem({ start: startCycle, target: targetCycle }, "start"),
-    ).toBeUndefined();
+    expect(cycleSpan([], ["2027-07"])).toBeUndefined();
+    expect(cycleSpan(["2027-07"], [])).toBeUndefined();
   });
 });

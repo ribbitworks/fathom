@@ -9,7 +9,7 @@ import {
   effortNeeded,
   isForecast,
   plannedMonths,
-  targetCycleMonths,
+  cycleMonthsOf,
   allocationHours,
   hoursAllocated,
   remainingHours,
@@ -47,7 +47,7 @@ describe("effortNeeded", () => {
   });
 });
 
-describe("targetCycleMonths", () => {
+describe("cycleMonthsOf", () => {
   const streams = [
     {
       id: "s-majors",
@@ -65,25 +65,30 @@ describe("targetCycleMonths", () => {
     },
   ];
 
-  it("gives the months of the cycle a feature targets", () => {
-    expect(
-      targetCycleMonths(
-        { targetStreamId: "s-majors", targetCycle: "2027-01-01" },
-        streams,
-      ),
-    ).toEqual(["2027-01", "2027-02", "2027-03"]);
+  it("gives the months of the cycle named", () => {
+    expect(cycleMonthsOf("s-majors", "2027-01-01", streams)).toEqual([
+      "2027-01",
+      "2027-02",
+      "2027-03",
+    ]);
   });
 
-  it("gives none for a feature with no target, or one no longer laid out", () => {
-    expect(
-      targetCycleMonths({ targetStreamId: null, targetCycle: null }, streams),
-    ).toBeUndefined();
-    expect(
-      targetCycleMonths(
-        { targetStreamId: "s-majors", targetCycle: "2029-01-01" },
-        streams,
-      ),
-    ).toBeUndefined();
+  it("gives a cycle's months as it is live while a draft changes its schedule's cycles", () => {
+    const [drafted] = streams;
+    const live = [
+      {
+        ...drafted,
+        cycles: [],
+        liveCycles: drafted?.cycles ?? [],
+        id: "s-majors",
+      },
+    ];
+    expect(cycleMonthsOf("s-majors", "2027-01-01", live)).toHaveLength(3);
+  });
+
+  it("gives none for no cycle, or one no longer laid out", () => {
+    expect(cycleMonthsOf(null, null, streams)).toBeUndefined();
+    expect(cycleMonthsOf("s-majors", "2029-01-01", streams)).toBeUndefined();
   });
 });
 

@@ -139,7 +139,11 @@ export {
 } from "./projects.ts";
 export {
   cycleNamed,
+  cycleOrderProblem,
   featureCycles,
+  notOfFeatureStream,
+  startAfterTarget,
+  targetBeforeStart,
   type Feature,
   type ValuedDraft,
   type FeatureRequest,

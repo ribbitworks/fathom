@@ -128,13 +128,6 @@ describe("start cycles", () => {
     });
   });
 
-  it("starts and ends in the same cycle", async () => {
-    const streamId = await liveStream();
-    expect(
-      await draftFeature(span(streamId, cycle.third, cycle.third)),
-    ).toMatchObject({ startCycle: cycle.third, targetCycle: cycle.third });
-  });
-
   it("keeps a start with no target, in any schedule's cycle", async () => {
     const streamId = await liveStream();
     expect(
@@ -277,18 +270,6 @@ describe("when a stream's cycles change", () => {
     });
   });
 
-  it("moves a start with no target with its cycle", async () => {
-    const streamId = await liveStream();
-    const feature = await liveFeature({
-      start: { streamId, cycle: cycle.third },
-    });
-    await changeLength(streamId, cycle.second, 2);
-    expect(await shown(feature.id)).toMatchObject({
-      startCycle: "2027-06-01",
-      targetCycle: null,
-    });
-  });
-
   it("refuses a change that would push a feature past the day its schedule ends", async () => {
     const streamId = await liveStream("2027-10-15");
     const feature = await liveFeature(target(streamId, cycle.fourth));
@@ -404,17 +385,6 @@ describe("a retired stream's cycles", () => {
       .update(releaseStreams)
       .set({ retired: true })
       .where(eq(releaseStreams.id, streamId));
-
-  it("refuses a feature starting in a retired stream's cycle", async () => {
-    const streamId = await liveStream();
-    await retireStream(streamId);
-    const response = await post({
-      name: unique("Fictional Feature"),
-      start: { streamId, cycle: cycle.second },
-    });
-    expect(response.statusCode).toBe(409);
-    expect(errorOf(response)).toContain("is retired");
-  });
 
   it("refuses a feature onto a retired stream's cycle", async () => {
     const streamId = await liveStream();

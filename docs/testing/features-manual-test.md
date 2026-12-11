@@ -597,28 +597,40 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 
 - [ ] `639E` Look at the **Start cycle** cells of 'Offline Sync' and 'Scheduler API'.
   - **Expected:**
-    - 'Offline Sync' reads "Platform: 26.3", in plain type, and its **Target cycle** reads "Platform: 26.4".
-    - 'Scheduler API' reads "Platform: 27.1" in grey italics, the same as its **Target cycle**.
+    - 'Offline Sync' names Platform's cycle before the current one, in plain type, and its **Target cycle** names the current one.
+    - 'Scheduler API' names Platform's next cycle in grey italics, the same as its **Target cycle**.
   - **Notes:**
 
 - [ ] `25E1` Choose **Show details** in the ⋯ menu of 'Scheduler API'.
-  - **Expected:** Under **Planning**, **Start cycle** reads "Platform: 27.1" in grey italics, just above **Target cycle**.
+  - **Expected:** Under **Planning**, **Start cycle** names Platform's next cycle in grey italics, just above **Target cycle**.
   - **Notes:**
 
-- [ ] `A21C` Close the details. Select the **Start cycle** cell of 'Report Builder', and press Enter.
+- [ ] `2BFE` Close the details.
+  - **Expected:** The details close.
+  - **Notes:**
+
+- [ ] `A21C` Select the **Start cycle** cell of 'Report Builder', and press Enter.
   - **Expected:**
     - A list of choices opens, with **None** first.
-    - It offers only **Platform** cycles up to "Platform: 27.3", its **Target cycle**, and no **Field Apps** cycle.
+    - It offers only Platform's cycles, the last being Report Builder's **Target cycle**, and no **Field Apps** cycle.
   - **Notes:**
 
-- [ ] `B872` Press Esc. Select the **Target cycle** cell of 'Offline Sync', press Enter, and choose **Platform: 26.2**.
+- [ ] `4673` Press Esc.
+  - **Expected:** The list closes, and the cell is as it was.
+  - **Notes:**
+
+- [ ] `B872` Select the **Target cycle** cell of 'Offline Sync', and press Enter.
+  - **Expected:** A list of choices opens.
+  - **Notes:**
+
+- [ ] `8870` Choose the cycle before the **Start cycle** of 'Offline Sync'.
   - **Expected:**
     - "Target cycle is before the Start cycle" shows in red under 'Offline Sync'.
     - No violet ring marks the row.
   - **Notes:**
 
 - [ ] `3F68` Press Esc.
-  - **Expected:** The **Target cycle** cell of 'Offline Sync' reads "Platform: 26.4" again.
+  - **Expected:** The **Target cycle** cell of 'Offline Sync' names Platform's current cycle again.
   - **Notes:**
 
 ### FEAT-37: A Feature's Team Size Shows to Those Who See the Planning Settings
@@ -634,14 +646,22 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 - [ ] `80E8` Point at the **Team size** cell of 'Offline Sync'.
   - **Expected:**
     - The cell reads "1.3".
-    - A tip reads "Jul 1, 2026 to Dec 31, 2026: 6 months at 128 h a month".
+    - A tip names the first day of Platform's cycle before the current one, then the last day of the current cycle, then "6 months at 128 h a month".
   - **Notes:**
 
-- [ ] `01FC` Look at the **Team size** cell of 'Scheduler API'.
-  - **Expected:** It is empty, since 'Scheduler API' has no **Effort**.
+- [ ] `01FC` Look at the **Team size** cell of 'Scheduler API', which has no **Effort**.
+  - **Expected:** It is empty.
   - **Notes:**
 
-- [ ] `CCD2` Sign out, sign in as the Feature Lead, `feature.lead@fathom.test`, and open **Features**.
+- [ ] `5905` Sign out.
+  - **Expected:** The sign-in page shows.
+  - **Notes:**
+
+- [ ] `0128` Sign in as the Feature Lead, `feature.lead@fathom.test`.
+  - **Expected:** The Feature Lead's start page shows.
+  - **Notes:**
+
+- [ ] `CCD2` Select **Features** in the left-hand menu.
   - **Expected:**
     - No **Team size** column shows.
     - **Staffed** follows **Feature team**.

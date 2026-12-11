@@ -283,20 +283,34 @@ export const kindOf = (column: { kind: Kind }) => cellKinds[column.kind];
 export const offered = (column: AnyColumn, kind: string) =>
   column.offeredOn?.(kind) ?? true;
 
-// A column as a row's cell sees it: with the choices the row may be given, when they depend on it.
+// A column as a row's cell sees it: with the choices the row may be given, when they depend on it,
+// or on a new row's values so far.
 export function onRow<
   Rec extends GridRecord,
   Col extends {
     pickable?: ((choice: Choice) => boolean) | undefined;
     pickableOn?:
-      | ((choice: Choice, record: Rec | undefined, kind: string) => boolean)
+      | ((
+          choice: Choice,
+          record: Rec | undefined,
+          kind: string,
+          values?: Readonly<Record<string, CellValue>>,
+        ) => boolean)
       | undefined;
   },
->(column: Col, record: Rec | undefined, kind: string): Col {
+>(
+  column: Col,
+  record: Rec | undefined,
+  kind: string,
+  values?: Readonly<Record<string, CellValue>>,
+): Col {
   const { pickableOn } = column;
   return pickableOn === undefined
     ? column
-    : { ...column, pickable: (choice) => pickableOn(choice, record, kind) };
+    : {
+        ...column,
+        pickable: (choice) => pickableOn(choice, record, kind, values),
+      };
 }
 
 // Whether a kind of record's cells in a column cannot be changed.
