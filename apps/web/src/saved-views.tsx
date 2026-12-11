@@ -211,7 +211,11 @@ export function useSavedViews({
       setOpened(true);
     },
     onUpdate: (view, shown) => {
-      const definition = onDay(shown, shownDay);
+      // The day on screen, which on a month grid can be a month the address hasn't caught up with.
+      const definition = onDay(
+        shown,
+        time === undefined ? undefined : keptAs(time.shown(), time.today),
+      );
       changes.save({
         next: (data) => withView(data, { ...view, definition }),
         save: async () =>
