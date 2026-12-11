@@ -111,7 +111,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The Live row's Customer name cell shows a green dot alone.
   - **Notes:**
 - [ ] `3A97` Point at the hollow yellow dot in the Draft row's Customer name cell.
-  - **Expected:** A tip reads "Draft: changed from “Bluefin Harbour Authority”, unpublished, by Product Manager".
+  - **Expected:** A tip reads "Draft: filled in, private, by Product Manager".
   - **Notes:**
 - [ ] `7411` Open 'Data migration''s details from the Draft row's details button.
   - **Expected:** Under **Columns**, in order:
