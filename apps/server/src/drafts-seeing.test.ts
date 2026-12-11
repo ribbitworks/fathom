@@ -15,7 +15,12 @@ import { type Person, startingRoles } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { generalReader, type Method, testPosition } from "./test-app.ts";
+import {
+  generalReader,
+  type Method,
+  rejectedInPlace,
+  testPosition,
+} from "./test-app.ts";
 import {
   test,
   editor,
@@ -105,7 +110,11 @@ describe("drafts as people see them", () => {
         [personalColumn.field.id]: [String(personalColumn.choices[0]?.id)],
       },
     });
-    expect((await reject([other.id], "Fictional reason")).statusCode).toBe(200);
+    await rejectedInPlace(
+      test,
+      { type: "person", id: other.id },
+      "Fictional reason",
+    );
     expect((await seen(planner.cookie, other.id))?.draft).toMatchObject({
       state: "rejected",
       changed: ["preferredName"],

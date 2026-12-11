@@ -19,6 +19,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { emptyLists, listTier } from "./data/list-state.ts";
 import {
   generalReader,
+  rejectedInPlace,
   startTestApp,
   type TestApp,
   testPosition,
@@ -475,21 +476,19 @@ describe("approving a draft with the drafts it uses", () => {
     }
   });
 
-  it("approves nothing when a draft it uses was rejected", async () => {
+  it("approves nothing when a draft it uses was rejected where it stands", async () => {
     const { list, choices, field } = await addedColumn();
     const id = await personWith({ [field.id]: choiceIds(choices).slice(0, 1) });
-    expect(
-      (
-        await decide("rejection", {
-          people: [id],
-          lists: [list.id],
-          choices: choiceIds(choices),
-          columns: [field.id],
-          reason: "Not this quarter",
-        })
-      ).statusCode,
-    ).toBe(200);
-    await send("DELETE", `/api/people/${id}/draft/rejection`);
+    for (const record of [
+      { type: "list", id: list.id },
+      ...choiceIds(choices).map((choice) => ({
+        type: "list-item",
+        id: choice,
+      })),
+      { type: "field", id: field.id },
+    ]) {
+      await rejectedInPlace(test, record, "Not this quarter");
+    }
     const refused = await decide("approval", { people: [id] });
     expect(refused.statusCode).toBe(409);
     expect(await isLive(lists, list.id)).toBe(false);
