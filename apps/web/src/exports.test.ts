@@ -128,6 +128,16 @@ describe("exportValue", () => {
     const named = column({ kind: "text", standIn: () => "SDET, REQ-4100" });
     expect(exportValue(named, row(""))).toBe("SDET, REQ-4100");
   });
+
+  it("gives the choice an empty value is filled in with, as the table shows it", () => {
+    const filled = column({
+      kind: "choice",
+      choices: [choice("q2", "Majors: 27.2")],
+      value: (record) => record.cell as string[],
+      filledIn: () => ["q2"],
+    });
+    expect(exportValue(filled, row([]))).toBe("Majors: 27.2");
+  });
 });
 
 describe("exportHeading", () => {

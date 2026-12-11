@@ -700,3 +700,33 @@ describe("a month column", () => {
     ]);
   });
 });
+
+describe("a choice filled in for an empty value", () => {
+  const filledRows = [
+    { id: "set", cycle: ["q1"] },
+    { id: "filled", cycle: [] },
+  ];
+  const cycle: TableColumn<(typeof filledRows)[number]> = {
+    key: "cycle",
+    label: "Cycle",
+    kind: "choice",
+    multiple: false,
+    choices: [
+      { id: "q1", label: "Majors: 27.1" },
+      { id: "q2", label: "Majors: 27.2" },
+    ],
+    value: (row) => row.cycle,
+    filledIn: (row) => (row.id === "filled" ? ["q2", "gone"] : []),
+  };
+  const found = (more: Partial<View>) =>
+    applyView(filledRows, [cycle], view(more)).map(({ id }) => id);
+
+  it("is found by the words of the choice it shows", () => {
+    expect(found({ search: "27.2" })).toEqual(["filled"]);
+  });
+
+  it("is filtered by the choice it shows, not by one no longer offered", () => {
+    expect(found({ filters: { cycle: { any: ["q2"] } } })).toEqual(["filled"]);
+    expect(found({ filters: { cycle: { any: ["gone"] } } })).toEqual([]);
+  });
+});

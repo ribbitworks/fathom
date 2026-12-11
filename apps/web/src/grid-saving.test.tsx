@@ -100,6 +100,34 @@ describe("problems with a row", () => {
     expect(screen.queryByRole("alert")).toBeNull();
   });
 
+  it("drops a refusal once the cell is given its own value again", async () => {
+    // Given a refused Code, still being edited
+    const update = vi.fn();
+    const recordProblem = (
+      _values: unknown,
+      _others: unknown,
+      changed?: string,
+    ) => (changed === "code" ? { message: "Codes are fixed" } : undefined);
+    renderGadgets({
+      gadgets: [gadget("g1")],
+      table: gadgetTable(recordProblem),
+      given: actions({ update }),
+    });
+    act(() => {
+      document.getElementById("cell-g1-code")?.focus();
+    });
+    await userEvent.keyboard("NEW{Tab}");
+    expect(screen.getByRole("alert").textContent).toBe("Codes are fixed");
+
+    // When its own value is put back and saved
+    await userEvent.clear(screen.getByRole("textbox", { name: "Code" }));
+    await userEvent.keyboard("G1{Tab}");
+
+    // Then the refusal goes, and nothing is saved
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it("names a whole record's problem before a value still needed, and a value its column cannot take before both", async () => {
     const add = vi.fn();
     renderGadgets({
