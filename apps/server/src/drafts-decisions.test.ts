@@ -9,11 +9,12 @@ import {
   type List,
   type Permission,
   type Role,
+  type Unpublished,
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { generalApprover, testPosition } from "./test-app.ts";
+import { generalApprover, rejectedInPlace, testPosition } from "./test-app.ts";
 import {
   test,
   editor,
@@ -281,7 +282,7 @@ describe("approving and rejecting", () => {
       ).toBe(200);
     });
 
-    it("stop counting once discarded, but not once rejected or resubmitted", async () => {
+    it("stop counting once discarded, but not once rejected and submitted again", async () => {
       const own = await test.signedIn([...maker]);
       const discarded = await livePerson();
       await send(own.cookie, "PATCH", `/api/people/${discarded.id}`, {
@@ -306,11 +307,7 @@ describe("approving and rejecting", () => {
         (await reject([rejected.id], "Fictional reason", own.cookie))
           .statusCode,
       ).toBe(200);
-      const resent = await send(
-        own.cookie,
-        "DELETE",
-        `/api/people/${rejected.id}/draft/rejection`,
-      );
+      const resent = await send(own.cookie, "POST", "/api/unpublished/publish");
       expect(resent.statusCode, resent.body).toBe(200);
       expect((await approve([rejected.id], own.cookie)).json()).toEqual(
         refusal,
@@ -352,12 +349,22 @@ describe("approving and rejecting", () => {
     expect(missing.statusCode).toBe(404);
     expect((await reject([randomUUID()], "Fictional")).statusCode).toBe(404);
 
+    // A rejected draft is back with its makers, so is approved only once they submit it again.
     const person = await draftPerson();
     expect((await reject([person.id], "Fictional reason")).statusCode).toBe(
       200,
     );
-    // A rejected draft is back with its makers, so is approved only once sent again.
-    const rejected = await approve([person.id]);
+    expect((await approve([person.id])).statusCode).toBe(404);
+    await send(editor.cookie, "POST", "/api/unpublished/publish");
+    expect((await approve([person.id])).statusCode).toBe(200);
+    // One rejected where it stands waits for Resubmit.
+    const inPlace = await draftPerson();
+    await rejectedInPlace(
+      test,
+      { type: "person", id: inPlace.id },
+      "Fictional",
+    );
+    const rejected = await approve([inPlace.id]);
     expect(rejected.statusCode).toBe(409);
     expect(rejected.json()).toEqual({
       error:
@@ -366,9 +373,9 @@ describe("approving and rejecting", () => {
     await send(
       editor.cookie,
       "DELETE",
-      `/api/people/${person.id}/draft/rejection`,
+      `/api/people/${inPlace.id}/draft/rejection`,
     );
-    expect((await approve([person.id])).statusCode).toBe(200);
+    expect((await approve([inPlace.id])).statusCode).toBe(200);
     expect(await draftRow(person.id)).toBeUndefined();
     expect(await live(person.id)).toBeDefined();
 
@@ -419,7 +426,7 @@ describe("approving and rejecting", () => {
       .where(inArray(drafts.recordId, [clash, stray]));
   });
 
-  it("keeps rejected drafts with their reason, until they are changed again", async () => {
+  it("gives rejected drafts back to their maker with the reason, until they are changed again", async () => {
     const first = await livePerson();
     const second = await draftPerson();
     await saved("PATCH", `/api/people/${first.id}`, {
@@ -428,10 +435,18 @@ describe("approving and rejecting", () => {
     const response = await reject([first.id, second.id], "Fictional reason");
     expect(response.statusCode).toBe(200);
     const { changeSetId } = response.json<{ changeSetId: string }>();
-    expect(await draftRow(first.id)).toMatchObject({
-      state: "rejected",
-      reason: "Fictional reason",
-    });
+    expect(await draftRow(first.id)).toBeUndefined();
+    const reasons = async () =>
+      (await send(editor.cookie, "GET", "/api/unpublished"))
+        .json<Unpublished>()
+        .changes.map(({ key, reason }) => `${key} ${reason ?? "none"}`)
+        .sort();
+    expect(await reasons()).toEqual(
+      [
+        `person ${first.id} Fictional reason`,
+        `person ${second.id} Fictional reason`,
+      ].sort(),
+    );
     const rejection = await entry(editor.cookie, changeSetId);
     expect(rejection).toMatchObject({
       kind: "rejection",
@@ -450,15 +465,8 @@ describe("approving and rejecting", () => {
       ],
     });
     expect((await undo(changeSetId, approver.cookie)).statusCode).toBe(409);
-    // Rejecting again for the same reason changes nothing; for another, the reason changes.
-    expect(
-      (await reject([first.id], "Fictional reason")).json<{
-        changeSetId: string | null;
-      }>().changeSetId,
-    ).toBeNull();
-    await reject([first.id], "Another fictional reason");
-    // Changing a rejected draft makes it wait again once published; undoing the change before
-    // then leaves it rejected, as it was.
+    expect((await reject([first.id], "Another reason")).statusCode).toBe(404);
+    // Changed, or the change undone, it keeps the reason until submitted.
     const unpublished = { publish: false };
     const changed = await test.request(
       editor.cookie,
@@ -467,10 +475,11 @@ describe("approving and rejecting", () => {
       { preferredName: unique("Fictional Again") },
       unpublished,
     );
-    expect(await draftRow(first.id)).toMatchObject({
-      state: "rejected",
-      reason: "Another fictional reason",
-    });
+    const bothRejected = [
+      `person ${first.id} Fictional reason`,
+      `person ${second.id} Fictional reason`,
+    ].sort();
+    expect(await reasons()).toEqual(bothRejected);
     expect(
       (
         await test.request(
@@ -482,19 +491,23 @@ describe("approving and rejecting", () => {
         )
       ).statusCode,
     ).toBe(200);
-    expect(
-      (await send(editor.cookie, "GET", "/api/unpublished")).json<{
-        changes: unknown[];
-      }>().changes,
-    ).toEqual([]);
-    // Removing one waits again once published.
+    expect(await reasons()).toEqual(bothRejected);
     await saved("DELETE", `/api/people/${first.id}`);
-    expect((await draftRow(first.id))?.state).toBe("waiting");
-    await saved("DELETE", `/api/people/${second.id}/draft`);
-    expect(await draftRow(second.id)).toBeUndefined();
+    expect(await reasons()).toEqual(bothRejected);
+    expect(
+      (await send(editor.cookie, "POST", "/api/unpublished/publish"))
+        .statusCode,
+    ).toBe(200);
+    expect(await reasons()).toEqual([]);
+    expect(await draftRow(first.id)).toMatchObject({
+      action: "deleted",
+      state: "waiting",
+      reason: null,
+    });
+    expect((await draftRow(second.id))?.state).toBe("waiting");
   });
 
-  it("sends a rejected draft for approval again unchanged, which can be undone", async () => {
+  it("sends a draft rejected where it stands for approval again unchanged, which can be undone", async () => {
     const person = await livePerson();
     const name = unique("Fictional Resent");
     await saved("PATCH", `/api/people/${person.id}`, { preferredName: name });
@@ -507,7 +520,11 @@ describe("approving and rejecting", () => {
     expect(waiting.json()).toEqual({
       error: "Only a rejected draft can be resubmitted",
     });
-    await reject([person.id], "Fictional reason");
+    await rejectedInPlace(
+      test,
+      { type: "person", id: person.id },
+      "Fictional reason",
+    );
     const resent = await saved(
       "DELETE",
       `/api/people/${person.id}/draft/rejection`,
