@@ -308,6 +308,37 @@ describe("a coming value in a column that changes over time", () => {
     ).toEqual(["Desk from North 2 to North 4-12 on Mar 1, 2027"]);
   });
 
+  it("is live as before a draft that plans it, and as approved beside a draft changing it", () => {
+    const [plannedLive] = livePeople([
+      atDesk({
+        comingValues: {
+          links: {},
+          texts: { f1: "North 2", f2: "Kept" },
+        },
+        comingValuesFrom: { f1: day, f2: day },
+        draft: draft(changing, {}),
+      }),
+    ]);
+    expect([plannedLive?.comingValues, plannedLive?.comingValuesFrom]).toEqual([
+      { links: {}, texts: { f2: "Kept" } },
+      { f2: day },
+    ]);
+    const [movedLive] = livePeople([
+      atDesk({
+        comingValues: { links: {}, texts: { f1: "North 2" } },
+        comingValuesFrom: { f1: "2027-04-01" },
+        draft: draft(changing, {
+          comingValues: { links: {}, texts: { f1: "South 1" } },
+          comingValuesFrom: { f1: day },
+        }),
+      }),
+    ]);
+    expect([
+      movedLive?.comingValues?.texts,
+      movedLive?.comingValuesFrom,
+    ]).toEqual([{ f1: "South 1" }, { f1: day }]);
+  });
+
   it("says None for a value emptied from a later day", () => {
     expect(
       words(
