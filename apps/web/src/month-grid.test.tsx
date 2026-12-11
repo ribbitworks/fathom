@@ -13,11 +13,7 @@ import {
 } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  MonthGrid,
-  monthGridCount,
-  useViewMonths,
-} from "./month-grid.tsx";
+import { MonthGrid, monthGridCount, useViewMonths } from "./month-grid.tsx";
 import type { SidePanel } from "./side-panel.tsx";
 import { emptyView, type View } from "./table-view.ts";
 import {

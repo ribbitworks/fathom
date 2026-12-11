@@ -49,11 +49,7 @@ describe("a saved view keeping its month", () => {
 
   const counted = async () => (await screen.findByRole("status")).textContent;
 
-  it("keeps the month counted when Keep this month is ticked", async () => {
-    // Given the grid on the current month
-    const { fetch } = open("?grouping=manager");
-
-    // When the view is saved keeping the month
+  async function saveKeepingMonth() {
     await userEvent.click(
       await screen.findByRole("button", { name: "Views, changed" }),
     );
@@ -68,6 +64,14 @@ describe("a saved view keeping its month", () => {
       within(dialog).getByRole("textbox", { name: "Name" }),
       "Autumn{Enter}",
     );
+  }
+
+  it("keeps the month counted when Keep this month is ticked", async () => {
+    // Given the grid on the current month
+    const { fetch } = open("?grouping=manager");
+
+    // When the view is saved keeping the month
+    await saveKeepingMonth();
 
     // Then the month's first day is saved with it
     await waitFor(() => {
@@ -104,20 +108,7 @@ describe("a saved view keeping its month", () => {
     const { history } = open("?grouping=manager");
 
     // When the view is saved keeping the month
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Views, changed" }),
-    );
-    await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Save view…" }),
-    );
-    const dialog = await screen.findByRole("dialog", { name: "Save view" });
-    await userEvent.click(
-      within(dialog).getByRole("checkbox", { name: "Keep this month" }),
-    );
-    await userEvent.type(
-      within(dialog).getByRole("textbox", { name: "Name" }),
-      "Autumn{Enter}",
-    );
+    await saveKeepingMonth();
 
     // Then the address names the month the saved view keeps
     await waitFor(() => {
