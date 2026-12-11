@@ -581,8 +581,9 @@ export type ChartLevels = number | typeof allChartLevels;
 export const openLevels = 2;
 
 // The chart's view, kept in a saved view as the Views menu keeps any page's: what the Draft menu
-// shows, and the page's choices of which teams are drawn, the levels shown and the team shown alone,
-// each by its name in the address. The levels are a count in the address and a word in a view.
+// shows, the day shown, and the page's choices of which teams are drawn, the levels shown and the team
+// shown alone, each by its name in the address. The levels are a count in the address and a word in
+// a view.
 export function chartViewSearch(search: ChartSearch) {
   return {
     show: search.show,
