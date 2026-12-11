@@ -235,11 +235,7 @@ describe("Features opening on the view it last showed", () => {
 describe("Drafts opening on the view it last showed", () => {
   it.each([
     ["on the tab it showed", { choices: { tab: "all" } }, /^All drafts/u],
-    [
-      "on the role's first tab when its view was cleared",
-      {},
-      /^Not published/u,
-    ],
+    ["on the role's first tab when its view was cleared", {}, /^Private/u],
   ])("opens %s", async (_, definition, tab) => {
     openOn(
       "/drafts",

@@ -553,9 +553,9 @@ describe("a draft of the settings", () => {
     });
     await openSettings();
     // When
-    await chooseInRowMenu("Publish draft…");
+    await chooseInRowMenu("Submit for approval…");
     // Then
-    expect(await screen.findByText("Published 1 change.")).toBeDefined();
+    expect(await screen.findByText("Submitted 1 change.")).toBeDefined();
     expect(
       (
         bodyOf(fetch, "POST", "/api/unpublished/publish") as {

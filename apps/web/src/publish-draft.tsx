@@ -89,7 +89,7 @@ export function PublishDraftProvider({
         closeOnEscape={!publish.isPending}
         closeOnClickOutside={!publish.isPending}
         withCloseButton={!publish.isPending}
-        title={`Publish ${changeCount(along.length + 1)}?`}
+        title={`Submit ${changeCount(along.length + 1)}?`}
       >
         {asking !== undefined && (
           <form
@@ -102,13 +102,13 @@ export function PublishDraftProvider({
             <Stack gap="md">
               <CountedList items={named(asking.chosen)} />
               <div>
-                <Text fz="sm">Also publishes the changes it goes with:</Text>
+                <Text fz="sm">Also submits the changes it goes with:</Text>
                 <CountedList items={named(along)} mt={4} />
               </div>
               <DialogActions
                 error={null}
                 pending={publish.isPending}
-                label="Publish"
+                label="Submit"
                 onCancel={question.close}
               />
             </Stack>

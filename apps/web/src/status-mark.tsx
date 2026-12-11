@@ -26,6 +26,9 @@ import {
   type Was,
 } from "./draft-marks.ts";
 
+// What the violet ring of the user's own private change says.
+const privateWord = "Private";
+
 // How many characters a draft's dot takes in a table, with the space after it.
 export const draftMarkChars = 2;
 
@@ -41,23 +44,22 @@ const boxWordsWeight = 500;
 export const factBoxChars = (words: string): number =>
   Math.ceil(textChars(words, boxWordsWeight) * boxWordsScale) + kindBoxChars;
 
-export type Tone = "draft" | "rejected" | "live" | "unpublished" | "private";
+export type Tone = "draft" | "rejected" | "live" | "private";
 
 const toneClass = new Map<Tone, string | undefined>([
   ["draft", recordTableClasses.draftMark],
   ["rejected", recordTableClasses.draftRejected],
   ["live", recordTableClasses.liveMark],
-  ["unpublished", recordTableClasses.unpublishedMark],
   ["private", recordTableClasses.privateMark],
 ]);
 
-// A draft's tone: red once rejected, otherwise hollow while it holds the user's unpublished changes,
-// and yellow.
+// A draft's tone: red once rejected, otherwise the violet ring while it holds the user's private
+// changes, and yellow.
 const draftTone = (draft: DraftLike): Tone =>
   draft.state === "rejected"
     ? "rejected"
     : draft.unpublished === true
-      ? "unpublished"
+      ? "private"
       : "draft";
 
 // A dot alone, in its tone, offering its words as its tip; a rejected draft's dot sits in a ring, so
@@ -89,6 +91,18 @@ function Dot({
   );
 }
 
+// The violet ring alone, before words that already say it is private, such as a button's.
+export function PrivateDot() {
+  return (
+    <span
+      className={[toneClass.get("private"), marks.dotPlace].join(" ")}
+      aria-hidden="true"
+    >
+      <span className={recordTableClasses.statusDot} />
+    </span>
+  );
+}
+
 // The violet ring before the name of a page only its maker sees, read aloud where nothing else says
 // the page is private.
 export function PrivateRing({ spoken = false }: { spoken?: boolean }) {
@@ -101,8 +115,8 @@ export function PrivateRing({ spoken = false }: { spoken?: boolean }) {
   );
 }
 
-// A draft's dot, offering its words as its tip, with a second, hollow dot when a rejected draft holds
-// the user's unpublished changes, since a rejected dot cannot also be hollow.
+// A draft's dot, offering its words as its tip, with the violet ring after it when a rejected draft
+// holds the user's private changes, since a rejected dot cannot also be a ring.
 export function DraftDot({
   draft,
   from,
@@ -120,7 +134,7 @@ export function DraftDot({
         tip={draftTip(draft, { from, by, was, emptied, named })}
       />
       {draft.state === "rejected" && draft.unpublished === true && (
-        <Dot tone="unpublished" tip="Unpublished" />
+        <Dot tone="private" tip={privateWord} />
       )}
     </>
   );
@@ -239,7 +253,6 @@ export function DraftedItem({
   emptied,
   named,
   unpublished = false,
-  privately = false,
   part,
   slot = false,
   dataClass,
@@ -257,12 +270,9 @@ export function DraftedItem({
   emptied?: boolean | undefined;
   // The draft's change in words, where the value doesn't say what the draft does.
   named?: string | undefined;
-  // The user's own unpublished changes, where no draft is given to say so, or their words, such as
-  // a new row's that is not saved yet.
+  // The user's own private changes, where no draft is given to say so, or their words, such as a
+  // new row's that is not saved yet.
   unpublished?: boolean | string | undefined;
-  // Whether those unpublished changes are on a page only its maker sees, which has no drafts, so
-  // their hollow dot is in the private violet rather than the drafts' yellow.
-  privately?: boolean | undefined;
   part?: DraftedPart | undefined;
   slot?: boolean | undefined;
   // The class of the item's values, marked between its draft's dots and the item.
@@ -277,7 +287,7 @@ export function DraftedItem({
   const ownUnpublished =
     draft === undefined && unpublished !== false && show !== "live"
       ? unpublished === true
-        ? "Unpublished"
+        ? privateWord
         : unpublished
       : undefined;
   const kind = shown === undefined ? undefined : draftKind(shown);
@@ -297,10 +307,7 @@ export function DraftedItem({
         <Dot tone="live" tip={liveWaitingWords(draft)} />
       )}
       {ownUnpublished !== undefined && (
-        <Dot
-          tone={privately ? "private" : "unpublished"}
-          tip={ownUnpublished}
-        />
+        <Dot tone="private" tip={ownUnpublished} />
       )}
     </>
   );

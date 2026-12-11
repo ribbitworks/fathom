@@ -17,6 +17,7 @@ import { DraftItems, madeWords } from "./list-drafts.tsx";
 import { canPublish } from "./menu-offer.ts";
 import type { Phrase } from "./phrase.tsx";
 import type { RecordNode } from "./record-drafts.ts";
+import { discardWords } from "./draft-marks.ts";
 import { PanelMoreMenu } from "./panel-menu.tsx";
 import { actionsFor } from "./row-controls.tsx";
 
@@ -78,6 +79,7 @@ export function RecordMenu({
             othersApprove={draft.needsOtherApprover === true}
             rejected={draft.state === "rejected"}
             discardable={draft.discardable === true}
+            discard={discardWords(draft)}
             waits={waits}
             onApprove={() => {
               actions.decide("approve", ref);

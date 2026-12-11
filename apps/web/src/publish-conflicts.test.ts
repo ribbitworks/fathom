@@ -101,7 +101,7 @@ describe("a clash's words", () => {
     ["live", null, "Live"],
   ] as const)("says whose the other side is, %s by %s", (state, by, words) => {
     expect(sideWhose(site({ state, by }), "theirs")).toBe(words);
-    expect(sideWhose(site({ state, by }), "mine")).toBe("Unpublished");
+    expect(sideWhose(site({ state, by }), "mine")).toBe("Private");
   });
 });
 

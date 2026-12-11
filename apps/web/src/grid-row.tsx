@@ -53,7 +53,7 @@ import {
   FilledIn,
   MarkedItem,
 } from "./status-mark.tsx";
-import { wasWords } from "./draft-marks.ts";
+import { tintsBeside, wasWords } from "./draft-marks.ts";
 import {
   EmptyCell,
   FirstValue,
@@ -262,7 +262,8 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     // values the record holds, for a value worked out from others.
     const liveOf = (shownDraft: DraftOf<Rec>, column: Column<Rec, Change>) =>
       column.live(shownDraft, shownDraft === draft ? record : undefined);
-    // A row with a draft is tinted, and one a draft removes is struck through too. A new row being
+    // A row with a draft is tinted, unless the draft is private, and one a draft removes is struck
+    // through too. A new row being
     // filled in is tinted as the draft it will be, on a table whose records have drafts.
     let rowClass: string | undefined;
     const filling = row.newRow && !emptyNewRow(row.newRow);
@@ -270,10 +271,10 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
       rowClass =
         filling && withDrafts ? recordTableClasses.recordFillingRow : undefined;
     } else if (draft && marksRows) {
+      const tinted = besideLive(view.show) && tintsBeside(draft);
       rowClass = [
-        besideLive(view.show) ? recordTableClasses.draftRow : "",
-        besideLive(view.show) &&
-        rowState(draft, record?.cellDrafts) === "rejected"
+        tinted ? recordTableClasses.draftRow : "",
+        tinted && rowState(draft, record?.cellDrafts) === "rejected"
           ? recordTableClasses.rejectedRow
           : "",
         draft.action === "deleted" ? recordTableClasses.recordRemovedRow : "",
@@ -550,7 +551,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                         ? recordDraft(marked)
                         : undefined
                     }
-                    privately={!withDrafts}
                     unpublished={
                       newRowMarked &&
                       newRowWords(

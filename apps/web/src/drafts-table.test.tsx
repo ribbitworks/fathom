@@ -72,7 +72,7 @@ describe("a draft's row", () => {
     });
   });
 
-  it("says a new order reorders, and a draft not published is Not published", () => {
+  it("says a new order reorders, and a draft not published is Private", () => {
     const rows = draftRows(
       [
         entry("o1", { action: undefined, kind: "choice-order" }),
@@ -83,7 +83,7 @@ describe("a draft's row", () => {
     );
     expect(rows.map(({ change, state }) => [change, state])).toEqual([
       ["Reordered", "Waiting"],
-      ["Added", "Not published"],
+      ["Added", "Private"],
       ["Removed", "Waiting"],
     ]);
     // A new order is drawn as a change of its list.
@@ -208,7 +208,7 @@ describe("the Drafts table's columns", () => {
 describe("the page's tabs", () => {
   const approverTabs = tabsFor(["person"], true);
 
-  it("offer To decide only to a role that approves drafts, first, and Not published only to one that makes them", () => {
+  it("offer To decide only to a role that approves drafts, first, and Private only to one that makes them", () => {
     expect(approverTabs).toEqual(["decide", "unpublished", "all"]);
     expect(tabsFor([], true)).toEqual(["unpublished", "all"]);
     expect(tabsFor(["person"], false)).toEqual(["decide", "all"]);
@@ -250,7 +250,7 @@ describe("the page's tabs", () => {
     expect(draftsTabOf(emptyView, [])).toBe("all");
   });
 
-  it("put drafts to decide now on To decide, one's own changes on Not published, and every published draft on All drafts", () => {
+  it("put drafts to decide now on To decide, one's own changes on Private, and every published draft on All drafts", () => {
     const [own, decided, other] = draftRows(
       [
         entry("p1", { unpublished: true }),
@@ -269,7 +269,7 @@ describe("the page's tabs", () => {
     expect(tabsOf(other)).toEqual(["all"]);
   });
 
-  it("leave Made by out of Not published", () => {
+  it("leave Made by out of Private", () => {
     const keys = (tab: "unpublished" | "all") =>
       draftColumns([], tab).map(({ key }) => key);
     expect(keys("unpublished")).not.toContain("madeBy");

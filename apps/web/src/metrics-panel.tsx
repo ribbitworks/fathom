@@ -60,7 +60,7 @@ const aChange: DraftLike = { action: "changed", state: "waiting" };
 const yours: DraftLike = { ...aChange, unpublished: true };
 // The dot of what moves a figure, as a value's dot shows that draft in each view.
 const figureMarks: Record<FigureMove, { tone: Tone; tip: string }> = {
-  unpublished: { tone: "unpublished", tip: waitingWords(yours) },
+  unpublished: { tone: "private", tip: waitingWords(yours) },
   rejected: { tone: "rejected", tip: rejectedChangeWords },
   waiting: { tone: "draft", tip: waitingWords(aChange) },
   live: { tone: "live", tip: liveWaitingWords(aChange) },

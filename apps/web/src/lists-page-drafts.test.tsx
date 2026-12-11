@@ -54,8 +54,8 @@ describe("drafts on the Lists page", () => {
     });
     renderApp("/lists");
     const table = await listsGrid();
-    expect(within(table).getByText(/Draft: added, unpublished/)).toBeDefined();
-    expect(within(table).queryByText("Unpublished")).toBeNull();
+    expect(within(table).getByText(/Draft: added, private/)).toBeDefined();
+    expect(within(table).queryByText("Private")).toBeNull();
   });
 
   it("marks lists and choices with drafts in the table and the panel", async () => {
@@ -594,7 +594,7 @@ describe("drafts on the Lists page", () => {
 });
 
 describe("unpublished changes on the Lists page", () => {
-  const mine = "Nobody else sees these changes until they're published.";
+  const mine = "Nobody else sees these changes until they're submitted.";
   const draftOf = (more: object = {}) => ({
     action: "changed",
     changed: ["description"],
@@ -645,14 +645,12 @@ describe("unpublished changes on the Lists page", () => {
       },
     ]);
     // Each draft's own mark says it is unpublished, with no second mark beside it.
-    expect(
-      within(panel()).getAllByText(/, unpublished/).length,
-    ).toBeGreaterThan(1);
-    expect(within(panel()).queryByText("Unpublished")).toBeNull();
+    expect(within(panel()).getAllByText(/, private/).length).toBeGreaterThan(1);
+    expect(within(panel()).queryByText("Private")).toBeNull();
     let menu = await menuOf("Drafts of Locations");
     expect(within(menu).getAllByText(mine)).toHaveLength(2);
     // The menu's headings mark the drafts as the table does.
-    expect(menu.querySelectorAll('[class*="unpublishedMark"]')).toHaveLength(2);
+    expect(menu.querySelectorAll('[class*="privateMark"]')).toHaveLength(2);
     expect(
       within(menu).queryByRole("menuitem", { name: "Approve…" }),
     ).toBeNull();
@@ -693,8 +691,6 @@ describe("unpublished changes on the Lists page", () => {
     expect(heading?.querySelectorAll('[class*="draftRejected"]')).toHaveLength(
       1,
     );
-    expect(
-      heading?.querySelectorAll('[class*="unpublishedMark"]'),
-    ).toHaveLength(1);
+    expect(heading?.querySelectorAll('[class*="privateMark"]')).toHaveLength(1);
   });
 });

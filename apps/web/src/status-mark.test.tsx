@@ -123,7 +123,7 @@ describe("a draft's mark on screen", () => {
     expect(screen.queryByText("from Dec 1, 2026")).toBeNull();
   });
 
-  it("adds a hollow dot for a rejected draft's unpublished changes, since a red dot can't be hollow", () => {
+  it("adds the violet ring for a rejected draft's private changes, since a red dot can't be a ring", () => {
     renderIn(
       "both",
       <DraftedItem draft={{ ...rejected, unpublished: true }}>
@@ -134,7 +134,7 @@ describe("a draft's mark on screen", () => {
       screen.getAllByText("", { selector: '[aria-hidden="true"]' }),
     ).toHaveLength(2);
     expect(
-      screen.getByText(", Rejected, unpublished: Fictional reason."),
+      screen.getByText(", Rejected, private: Fictional reason."),
     ).toBeDefined();
   });
 
@@ -160,13 +160,13 @@ describe("a draft's mark on screen", () => {
     expect(screen.queryByText(/Rejected|Live/)).toBeNull();
   });
 
-  it("marks the user's own unpublished changes where no draft says so, except live only", () => {
+  it("marks the user's own private changes where no draft says so, except live only", () => {
     const item = <DraftedItem unpublished>Fictional Name</DraftedItem>;
     const { unmount } = renderIn("both", item);
-    expect(screen.getByText(", Unpublished")).toBeDefined();
+    expect(screen.getByText(", Private")).toBeDefined();
     unmount();
     renderIn("live", item);
-    expect(screen.queryByText(/Unpublished/)).toBeNull();
+    expect(screen.queryByText(/Private/)).toBeNull();
   });
 
   it("reads a part's change in place of the draft's words", () => {

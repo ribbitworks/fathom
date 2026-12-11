@@ -173,7 +173,7 @@ function PublishConflictsModal({
       opened={opened}
       onClose={onCancel}
       returnFocus={returnFocus}
-      title={`Publish ${total}?`}
+      title={`Submit ${total}?`}
       closeOnEscape={!pending}
       closeOnClickOutside={!pending}
       withCloseButton={!pending}
@@ -207,7 +207,7 @@ function PublishConflictsModal({
             {also.length > 0 && (
               <div>
                 <Text fz="sm" c="dimmed">
-                  Also published
+                  Also submitted
                 </Text>
                 <CountedList
                   mt={4}
@@ -221,7 +221,7 @@ function PublishConflictsModal({
             <DialogActions
               error={error}
               pending={pending}
-              label={`Publish ${total}`}
+              label={`Submit ${total}`}
               onCancel={onCancel}
               failure={couldNotPublish}
               turnedOff={stillToChoose(clashing.clashes, kept)}

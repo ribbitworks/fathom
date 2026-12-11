@@ -82,7 +82,7 @@ const changeNames = {
 const stateNames = {
   waiting: "Waiting",
   rejected: "Rejected",
-  unpublished: "Not published",
+  unpublished: "Private",
 } as const;
 
 const choicesOf = (labels: readonly string[]) =>
@@ -234,11 +234,11 @@ const groupedBy = ["change", "type", "area", "madeBy", "state"];
 
 export const draftsTabNames: Record<DraftsTab, string> = {
   decide: "To decide",
-  unpublished: "Not published",
+  unpublished: "Private",
   all: "All drafts",
 };
 
-// The tabs a role sees, in order: To decide for a role that approves drafts, Not published for one
+// The tabs a role sees, in order: To decide for a role that approves drafts, Private for one
 // that makes them, and All drafts for all; the first opens when the view names none.
 export const tabsFor = (
   approves: readonly DecidedKind[],
@@ -280,7 +280,7 @@ export function viewOnTab(
 }
 
 // Whether a draft is on a tab: one the reader may decide now on To decide, one's own unpublished
-// changes on Not published, and every published draft on All drafts.
+// changes on Private, and every published draft on All drafts.
 export function isOnTab(
   tab: DraftsTab,
   row: DraftRow,

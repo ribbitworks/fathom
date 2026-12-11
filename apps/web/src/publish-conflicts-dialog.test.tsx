@@ -14,6 +14,7 @@ import {
   serverAnswers,
   wholeText,
 } from "./test-support.tsx";
+import { submitFromTopBar } from "./test-drafts-page.tsx";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -95,9 +96,7 @@ async function publish(answers: (() => Response)[]) {
     "POST /api/unpublished/publish": inTurn(answers),
   });
   renderApp("/help/drafts");
-  await userEvent.click(
-    await screen.findByRole("button", { name: "Publish 2 changes" }),
-  );
+  await submitFromTopBar(2);
   return fetch;
 }
 
@@ -105,7 +104,7 @@ async function publishing(answers: (() => Response)[]) {
   const fetch = await publish(answers);
   return {
     fetch,
-    dialog: await screen.findByRole("dialog", { name: "Publish 2 changes?" }),
+    dialog: await screen.findByRole("dialog", { name: "Submit 2 changes?" }),
   };
 }
 
@@ -124,14 +123,14 @@ describe("publishing over a value someone else changed since", () => {
       name: "Site of Kai Lindqvist",
     });
     expect(within(sides).getByText("Lisbon")).toBeDefined();
-    expect(within(sides).getByText("Unpublished")).toBeDefined();
+    expect(within(sides).getByText("Private")).toBeDefined();
     expect(within(sides).getByText("Porto")).toBeDefined();
     expect(within(sides).getByText("Ana Brandt, waiting")).toBeDefined();
     expect(
       within(dialog).getByText(wholeText("Added Noor Haddad")),
     ).toBeDefined();
     const publish = within(dialog).getByRole("button", {
-      name: "Publish 2 changes",
+      name: "Submit 2 changes",
     });
     expect(publish).toHaveProperty("disabled", true);
     expect(
@@ -148,11 +147,11 @@ describe("publishing over a value someone else changed since", () => {
     ]);
     await userEvent.click(within(dialog).getByText("Porto"));
     const publish = within(dialog).getByRole("button", {
-      name: "Publish 2 changes",
+      name: "Submit 2 changes",
     });
     expect(publish).toHaveProperty("disabled", false);
     await userEvent.click(publish);
-    expect(await screen.findByText("Published 2 changes.")).toBeDefined();
+    expect(await screen.findByText("Submitted 2 changes.")).toBeDefined();
     expect(bodyOf(fetch, "POST", "/api/unpublished/publish").at(-1)).toEqual({
       resolutions: [
         {
@@ -194,7 +193,7 @@ describe("publishing over a value someone else changed since", () => {
       ).getByText("Porto"),
     );
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Publish 2 changes" }),
+      within(dialog).getByRole("button", { name: "Submit 2 changes" }),
     );
     expect(
       await within(dialog).findByText("Choose which Site to keep first"),
@@ -214,9 +213,9 @@ describe("publishing over a value someone else changed since", () => {
       ).getByText("Lisbon"),
     );
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Publish 2 changes" }),
+      within(dialog).getByRole("button", { name: "Submit 2 changes" }),
     );
-    expect(await screen.findByText("Published 2 changes.")).toBeDefined();
+    expect(await screen.findByText("Submitted 2 changes.")).toBeDefined();
     expect(
       bodyOf(fetch, "POST", "/api/unpublished/publish").at(-1),
     ).toMatchObject({
@@ -303,10 +302,10 @@ describe("publishing over a value someone else changed since", () => {
     ]);
     await userEvent.click(within(dialog).getByText("Porto"));
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Publish 2 changes" }),
+      within(dialog).getByRole("button", { name: "Submit 2 changes" }),
     );
     expect((await within(dialog).findByRole("alert")).textContent).toBe(
-      "Fathom could not publish the changes.",
+      "Fathom could not submit the changes.",
     );
   });
 
@@ -320,11 +319,9 @@ describe("publishing over a value someone else changed since", () => {
       "POST /api/unpublished/publish": refused({ conflicts: [clash] }),
     });
     renderApp("/help/drafts");
-    await userEvent.click(
-      await screen.findByRole("button", { name: "Publish 2 changes" }),
-    );
+    await submitFromTopBar(2);
     expect(
-      await screen.findByText("Fathom could not publish the changes."),
+      await screen.findByText("Fathom could not submit the changes."),
     ).toBeDefined();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
@@ -342,7 +339,7 @@ describe("publishing over a value someone else changed since", () => {
     ]);
     expect(
       await screen.findByText(
-        "Published 2 changes. 1 value was given up, since someone else changed it and this role can't see it.",
+        "Submitted 2 changes. 1 value was given up, since someone else changed it and this role can't see it.",
       ),
     ).toBeDefined();
   });

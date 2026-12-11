@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The user's unpublished changes in words: how many, what each does, and what publishing did.
+// The user's private changes in words: how many, what each does, and what submitting did.
 
 import type { Unpublished, UnpublishedPublished } from "@fathom/shared";
 import { count } from "./numbers.ts";
 import type { Phrase } from "./phrase.tsx";
 import { givenUpSentence } from "./publish-conflicts.ts";
 
-export const couldNotPublish = "Fathom could not publish the changes.";
+export const couldNotPublish = "Fathom could not submit the changes.";
 
 export const changeCount = (total: number) =>
   total === 1 ? "1 change" : `${count(total)} changes`;
 
-// What publishing did, as its notification says, with the changes it left since the acting role
+// What submitting did, as its notification says, with the changes it left since the acting role
 // may not make them, and those it gave up.
 export function publishedWords({
   total,
@@ -22,13 +22,13 @@ export function publishedWords({
   const gaveUp = givenUpSentence(givenUp);
   if (left === 0) {
     return total === 0
-      ? `Nothing was published.${gaveUp}`
-      : `Published ${changeCount(total)}.${gaveUp}`;
+      ? `Nothing was submitted.${gaveUp}`
+      : `Submitted ${changeCount(total)}.${gaveUp}`;
   }
   if (total === 0) {
-    return `Nothing was published. ${left === 1 ? "1 change needs" : `${count(left)} changes need`} another role.${gaveUp}`;
+    return `Nothing was submitted. ${left === 1 ? "1 change needs" : `${count(left)} changes need`} another role.${gaveUp}`;
   }
-  return `Published ${changeCount(total)}. ${left === 1 ? "1 needs" : `${count(left)} need`} another role.${gaveUp}`;
+  return `Submitted ${changeCount(total)}. ${left === 1 ? "1 needs" : `${count(left)} need`} another role.${gaveUp}`;
 }
 
 const verbs = new Map([

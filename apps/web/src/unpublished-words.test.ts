@@ -22,7 +22,7 @@ describe("what publishing did", () => {
         ],
       }),
     ).toBe(
-      "Nothing was published. 1 value was given up, since its column was removed.",
+      "Nothing was submitted. 1 value was given up, since its column was removed.",
     );
   });
 });

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for Publish going as soon as it is selected, with the server's answers simulated: it comes
-// back when publishing fails or takes long, and an answer lost on the way is found out, so nothing
-// is lost or published again.
+// Tests for the top bar's Private going as soon as Submit is selected, with the server's answers
+// simulated: it comes back when submitting fails or takes long, and an answer lost on the way is
+// found out, so nothing is lost or submitted again.
 
 import { screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
@@ -24,7 +24,7 @@ const listed = (...names: string[]) =>
     })),
   });
 
-// Selects Publish, whose answer waits until it is given, with the changes the server then lists.
+// Selects Submit, whose answer waits until it is given, with the changes the server then lists.
 async function publishing(names: string[]) {
   let answer: (response: Response) => void = () => undefined;
   let lose: (error: Error) => void = () => undefined;
@@ -45,7 +45,10 @@ async function publishing(names: string[]) {
   });
   renderApp("/help/drafts");
   await userEvent.click(
-    await screen.findByRole("button", { name: /^Publish/ }),
+    await screen.findByRole("button", { name: /^Private/ }),
+  );
+  await userEvent.click(
+    await screen.findByRole("menuitem", { name: /^Submit/ }),
   );
   return {
     fetch,
@@ -63,20 +66,20 @@ async function publishing(names: string[]) {
   };
 }
 
-const button = () => screen.queryByRole("button", { name: /^Publish/ });
+const button = () => screen.queryByRole("button", { name: /^Private/ });
 
 const gone = () =>
   waitFor(() => {
     expect(button()).toBeNull();
   });
 
-describe("Publish, once selected", () => {
-  it("goes before the server answers, and stays gone once published", async () => {
+describe("Private, once Submit is selected", () => {
+  it("goes before the server answers, and stays gone once submitted", async () => {
     const { answer } = await publishing(["Kai"]);
     await gone();
-    expect(screen.queryByText("Published 1 change.")).toBeNull();
+    expect(screen.queryByText("Submitted 1 change.")).toBeNull();
     answer(Response.json({ total: 1, left: 0 }), []);
-    expect(await screen.findByText("Published 1 change.")).toBeDefined();
+    expect(await screen.findByText("Submitted 1 change.")).toBeDefined();
     expect(button()).toBeNull();
   });
 
@@ -86,7 +89,7 @@ describe("Publish, once selected", () => {
     answer(Response.json({ error: "No longer fits" }, { status: 409 }));
     expect(await screen.findByText("No longer fits")).toBeDefined();
     const back = await screen.findByRole("button", {
-      name: "Publish 1 change",
+      name: "Private (1)",
     });
     await waitFor(() => {
       expect(document.activeElement).toBe(back);
@@ -108,20 +111,20 @@ describe("Publish, once selected", () => {
       ),
     );
     const question = await screen.findByRole("dialog", {
-      name: "Publish 1 change?",
+      name: "Submit 1 change?",
     });
     await userEvent.click(
       within(question).getByRole("button", { name: "Cancel" }),
     );
     const back = await screen.findByRole("button", {
-      name: "Publish 1 change",
+      name: "Private (1)",
     });
     await waitFor(() => {
       expect(document.activeElement).toBe(back);
     });
   });
 
-  it("comes back, busy, when publishing takes over a second", async () => {
+  it("comes back, busy, when submitting takes over a second", async () => {
     await publishing(["Kai"]);
     await gone();
     await waitFor(
@@ -140,18 +143,18 @@ describe("Publish, once selected", () => {
     expect(sent?.[1]?.keepalive).toBe(true);
   });
 
-  it("says what was published when the connection drops after the server published", async () => {
+  it("says what was submitted when the connection drops after the server submitted", async () => {
     const { fetch, lose } = await publishing(["Kai", "Noor"]);
     await gone();
     lose([]);
-    expect(await screen.findByText("Published 2 changes.")).toBeDefined();
+    expect(await screen.findByText("Submitted 2 changes.")).toBeDefined();
     expect(button()).toBeNull();
     expect(
       fetch.mock.calls.filter(([url]) => url === "/api/unpublished/publish"),
     ).toHaveLength(1);
   });
 
-  it("comes back with every change when the connection drops before the server published", async () => {
+  it("comes back with every change when the connection drops before the server submitted", async () => {
     const { lose } = await publishing(["Kai", "Noor"]);
     await gone();
     vi.useFakeTimers({ shouldAdvanceTime: true });
@@ -159,14 +162,14 @@ describe("Publish, once selected", () => {
     await vi.advanceTimersByTimeAsync(11_000);
     vi.useRealTimers();
     expect(
-      await screen.findByText("Fathom could not publish the changes."),
+      await screen.findByText("Fathom could not submit the changes."),
     ).toBeDefined();
     expect(
-      await screen.findByRole("button", { name: "Publish 2 changes" }),
+      await screen.findByRole("button", { name: "Private (2)" }),
     ).toBeDefined();
   });
 
-  it("waits for a publish still running when its connection drops", async () => {
+  it("waits for a submit still running when its connection drops", async () => {
     const { lose, list } = await publishing(["Kai", "Noor"]);
     await gone();
     lose(["Kai", "Noor"]);
@@ -177,11 +180,11 @@ describe("Publish, once selected", () => {
       { timeout: 2000 },
     );
     expect(
-      screen.queryByText("Fathom could not publish the changes."),
+      screen.queryByText("Fathom could not submit the changes."),
     ).toBeNull();
     list([]);
     expect(
-      await screen.findByText("Published 2 changes.", {}, { timeout: 3000 }),
+      await screen.findByText("Submitted 2 changes.", {}, { timeout: 3000 }),
     ).toBeDefined();
     expect(button()).toBeNull();
   });
@@ -198,7 +201,7 @@ describe("Publish, once selected", () => {
     );
     list([]);
     expect(
-      await screen.findByText("Published 2 changes.", {}, { timeout: 3000 }),
+      await screen.findByText("Submitted 2 changes.", {}, { timeout: 3000 }),
     ).toBeDefined();
   });
 });

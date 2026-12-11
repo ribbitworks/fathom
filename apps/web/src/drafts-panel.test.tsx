@@ -101,7 +101,7 @@ describe("a draft's details", () => {
     expect(within(details).queryByText("Record")).toBeNull();
   });
 
-  it("leaves Made by out on Not published", () => {
+  it("leaves Made by out on Private", () => {
     show({ one: entry({ unpublished: true }), tab: "unpublished" });
     expect(screen.queryByText("Made by")).toBeNull();
   });
@@ -219,7 +219,7 @@ describe("a draft's details", () => {
     [
       "one's own, not yet published",
       { one: entry({ unpublished: true }) },
-      "Nobody else sees these changes until they're published.",
+      "Nobody else sees these changes until they're submitted.",
     ],
     [
       "rejected",

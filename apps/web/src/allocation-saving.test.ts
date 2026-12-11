@@ -38,7 +38,7 @@ const allocations = (
 });
 
 describe("withAllocationChange", () => {
-  it("drafts a new allocation, unpublished, with the change's months", () => {
+  it("drafts a new allocation, private, with the change's months", () => {
     const changed = withAllocationChange(allocations(), {
       personId: person,
       featureId: feature,

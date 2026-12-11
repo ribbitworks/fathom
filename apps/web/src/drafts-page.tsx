@@ -317,7 +317,7 @@ export function DraftsPage({
               });
             }}
           >
-            Publish {changeCount(chosen.length)}
+            Submit {changeCount(chosen.length)}…
           </Button>
         </>
       );

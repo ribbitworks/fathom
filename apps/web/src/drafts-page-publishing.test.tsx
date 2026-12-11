@@ -17,6 +17,7 @@ import {
   type Answers,
   openDrafts,
   entries,
+  submitFromTopBar,
 } from "./test-drafts-page.tsx";
 
 afterEach(() => {
@@ -24,7 +25,7 @@ afterEach(() => {
 });
 
 describe("unpublished drafts on the Drafts page", () => {
-  it("lists one's own unpublished drafts under Not published alone", async () => {
+  it("lists one's own unpublished drafts under Private alone", async () => {
     await openDrafts(
       {
         "GET /api/people": peopleWith([
@@ -58,11 +59,11 @@ describe("unpublished drafts on the Drafts page", () => {
       ]);
     });
 
-    // And one's own unpublished draft is under Not published, with no Made by
-    await userEvent.click(screen.getByRole("tab", { name: /^Not published/u }));
+    // And one's own unpublished draft is under Private, with no Made by
+    await userEvent.click(screen.getByRole("tab", { name: /^Private/u }));
     await waitFor(async () => {
       expect(await entries()).toEqual([
-        "Blake Fictional, Draft: added, unpublished | Added | Not published | ID filled in: E-p2; Site filled in: Harbour | Person | People | Oct 30, 2026 | ",
+        "Blake Fictional, Draft: added, private | Added | Private | ID filled in: E-p2; Site filled in: Harbour | Person | People | Oct 30, 2026 | ",
       ]);
     });
     expect(
@@ -178,9 +179,9 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     });
     await userEvent.click(box("Blake Fictional"));
     await userEvent.click(
-      screen.getByRole("button", { name: "Publish 1 change" }),
+      screen.getByRole("button", { name: "Submit 1 change…" }),
     );
-    expect(await screen.findByText("Published 1 change.")).toBeDefined();
+    expect(await screen.findByText("Submitted 1 change.")).toBeDefined();
     expect(bodyOf(fetch, "POST", "/api/unpublished/publish")).toEqual([
       { drafts: selection({ people: [added.id] }) },
     ]);
@@ -200,14 +201,14 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     expect(box("Laptop in Equipment")).toHaveProperty("checked", true);
     expect(box("Blake Fictional")).toHaveProperty("checked", false);
     expect(
-      screen.getByRole("button", { name: "Publish 2 changes" }),
+      screen.getByRole("button", { name: "Submit 2 changes…" }),
     ).toBeDefined();
 
     // And unticking the choice unticks the list it uses
     await userEvent.click(box("Laptop in Equipment"));
     expect(box("Equipment")).toHaveProperty("checked", false);
     expect(
-      screen.queryByRole("button", { name: "Publish 2 changes" }),
+      screen.queryByRole("button", { name: "Submit 2 changes…" }),
     ).toBeNull();
 
     // And ticking the choice ticks the list it uses
@@ -261,11 +262,11 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
 
     // When Publish is chosen, which doesn't ask first
     await userEvent.click(
-      screen.getByRole("button", { name: "Publish 2 changes" }),
+      screen.getByRole("button", { name: "Submit 2 changes…" }),
     );
 
     // Then the ticked changes alone are published, and the page says so
-    expect(await screen.findByText("Published 2 changes.")).toBeDefined();
+    expect(await screen.findByText("Submitted 2 changes.")).toBeDefined();
     expect(bodyOf(fetch, "POST", "/api/unpublished/publish")).toEqual([
       { drafts: selection({ lists: ["l9"], choices: ["c90"] }) },
     ]);
@@ -319,7 +320,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     );
 
     // When Publish is chosen and the question cancelled, then focus is back on Publish
-    const publish = screen.getByRole("button", { name: "Publish 2 changes" });
+    const publish = screen.getByRole("button", { name: "Submit 2 changes…" });
     await userEvent.click(publish);
     await userEvent.click(
       await screen.findByRole("button", { name: "Cancel" }),
@@ -331,7 +332,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     // When Publish is chosen again, and the list's own name kept
     await userEvent.click(publish);
     const dialog = await screen.findByRole("dialog", {
-      name: "Publish 2 changes?",
+      name: "Submit 2 changes?",
     });
     expect(
       within(dialog).getByText(
@@ -340,11 +341,11 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     ).toBeDefined();
     await userEvent.click(within(dialog).getByText("Equipment"));
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Publish 2 changes" }),
+      within(dialog).getByRole("button", { name: "Submit 2 changes" }),
     );
 
     // Then the ticked changes are sent again with the value kept
-    expect(await screen.findByText("Published 2 changes.")).toBeDefined();
+    expect(await screen.findByText("Submitted 2 changes.")).toBeDefined();
     expect(bodyOf(fetch, "POST", "/api/unpublished/publish").at(-1)).toEqual({
       drafts: selection({ lists: ["l9"], choices: ["c90"] }),
       resolutions: [
@@ -433,7 +434,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     );
     await waitFor(() => {
       expect(
-        screen.queryByRole("button", { name: "Publish 2 changes" }),
+        screen.queryByRole("button", { name: "Submit 2 changes…" }),
       ).toBeNull();
     });
     await userEvent.clear(
@@ -478,12 +479,10 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
     );
 
     // When every change is published from the top bar
-    await userEvent.click(
-      screen.getByRole("button", { name: "Publish 4 changes" }),
-    );
+    await submitFromTopBar(4);
 
     // Then the page settles, with nothing left to publish from its heading
-    expect(await screen.findByText("Published 4 changes.")).toBeDefined();
+    expect(await screen.findByText("Submitted 4 changes.")).toBeDefined();
     await waitFor(() => {
       expect(
         screen.queryByRole("checkbox", {
@@ -492,7 +491,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
       ).toBeNull();
     });
     expect(
-      screen.queryByRole("button", { name: "Publish 2 changes" }),
+      screen.queryByRole("button", { name: "Submit 2 changes…" }),
     ).toBeNull();
   });
 
@@ -517,7 +516,7 @@ describe("publishing and discarding one's own changes on the Drafts page", () =>
   });
 
   it("links a change's details to the changes linked to it, each opening its own details", async () => {
-    // Given the list's details open on Not published
+    // Given the list's details open on Private
     await openOwn();
     await userEvent.click(
       await screen.findByRole("button", { name: "Show details of Equipment" }),

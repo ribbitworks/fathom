@@ -30,7 +30,7 @@ const typeInCell = async (id: string, column: string) => {
 };
 
 const markIn = (id: string, column: string) =>
-  recordCell(id, column)?.querySelector('[class*="unpublishedMark"]');
+  recordCell(id, column)?.querySelector('[class*="privateMark"]');
 
 describe("a changed cell whose save isn't answered yet", () => {
   it("shows its draft's mark on People", async () => {

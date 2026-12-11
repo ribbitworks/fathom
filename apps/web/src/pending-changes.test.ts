@@ -47,7 +47,7 @@ const own = (changed: string[], live: Record<string, unknown>) => ({
 });
 
 describe("a change to a record with no draft", () => {
-  it("drafts the field, unpublished, with its old value as live", () => {
+  it("drafts the field, private, with its old value as live", () => {
     expect(drafted(row(), { name: "New" }, { name: "New" })).toMatchObject({
       action: "changed",
       state: "waiting",

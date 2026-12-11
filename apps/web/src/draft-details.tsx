@@ -447,7 +447,7 @@ export const waitingSentence = (drafts: number) =>
     ? "This draft can't be decided until the rejected draft it waits on is resubmitted."
     : "These drafts can't be decided until the rejected drafts they wait on are resubmitted.";
 export const unpublishedWords =
-  "Nobody else sees these changes until they're published.";
+  "Nobody else sees these changes until they're submitted.";
 
 // A menu's item, turned off while it has a reason, with the reason in a line under it that describes
 // it, or while a line elsewhere in the menu, with the identifier given, says why. It is marked turned
