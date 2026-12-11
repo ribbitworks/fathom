@@ -7,11 +7,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { unique } from "./test-app.ts";
 import {
   alice,
+  approver,
   bob,
   reader,
   north,
   siteColumn,
   saved,
+  send,
   personOf,
   unpublished,
   publish,
@@ -121,6 +123,34 @@ describe("a rejected draft", () => {
       values: { [siteColumn.id]: [north.id] },
       draft: { unpublished: true, state: "rejected", reason },
     });
+  });
+
+  it("goes back to its maker, not to an approver who holds a change of their own to it", async () => {
+    // Given Alice's submitted name, and the approver's own private name for the same person
+    const [person = ""] = await livePeople(1);
+    const submitted = unique("Fictional Submitted");
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: submitted,
+    });
+    await publish(alice);
+    const own = unique("Fictional Own");
+    await saved(approver, "PATCH", `/api/people/${person}`, {
+      preferredName: own,
+    });
+
+    // When the approver rejects Alice's draft
+    await reject({ people: [person] });
+
+    // Then Alice has her name back, and the approver keeps only their own, never rejected
+    expect(await personOf(alice, person)).toMatchObject({
+      preferredName: submitted,
+      draft: { unpublished: true, state: "rejected", reason },
+    });
+    expect(await personOf(approver, person)).toMatchObject({
+      preferredName: own,
+      draft: { unpublished: true, state: "waiting" },
+    });
+    await send(approver, "POST", "/api/unpublished/discard");
   });
 
   it("goes back whole to whoever drafted a record's addition", async () => {

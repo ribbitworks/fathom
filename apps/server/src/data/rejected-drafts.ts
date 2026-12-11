@@ -23,18 +23,21 @@ import {
 
 // Whom a rejected draft goes back to, with the fields each gets: each maker the fields they last
 // changed, and whoever changed it last any field nobody is named for, such as one Fathom set. An
-// addition or a removal goes whole to whoever changed it first. None where no account made it.
+// addition goes whole to whoever added it, and a removal to whoever removed it, the draft's last
+// change. None where no account made it.
 export function givenBackTo(
   draft: Pick<Draft, "action" | "fields">,
-  maker: Pick<Maker, "fieldEditorIds" | "editorIds"> | undefined,
+  maker:
+    Pick<Maker, "fieldEditorIds" | "editorIds" | "firstEditorId"> | undefined,
 ): Map<string, Recorded> {
-  const accounts = (maker?.editorIds ?? []).filter(
-    (editor): editor is string => editor !== null,
-  );
-  const last = accounts.at(-1);
-  const [first] = accounts;
-  if (first === undefined || last === undefined) return new Map();
-  if (draft.action !== "changed") return new Map([[first, draft.fields]]);
+  const last = (maker?.editorIds ?? [])
+    .filter((editor): editor is string => editor !== null)
+    .at(-1);
+  if (last === undefined) return new Map();
+  if (draft.action === "created") {
+    return new Map([[maker?.firstEditorId ?? last, draft.fields]]);
+  }
+  if (draft.action === "deleted") return new Map([[last, draft.fields]]);
   const given = new Map<string, Recorded>();
   for (const [field, value] of Object.entries(draft.fields)) {
     const owner = maker?.fieldEditorIds.get(field) ?? last;
@@ -156,12 +159,14 @@ export async function rejectedIn(
   liveOf: (id: string) => Recorded | undefined,
 ): Promise<void> {
   const published = await readDrafts(transaction, recordType, ids);
+  // The published draft's makers only: the approver's own private changes are not part of it.
   const makers = await draftMakers(
     transaction,
     recordType,
     ids,
     everything,
     actor,
+    new Set(),
   );
   const kept: string[] = [];
   for (const id of ids) {

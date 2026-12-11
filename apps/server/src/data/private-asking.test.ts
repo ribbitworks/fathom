@@ -151,6 +151,7 @@ describe("who made the other side of a clash", () => {
     fieldEditors: new Map([["site", "Cleo"]]),
     fieldEditorIds: new Map(),
     editorIds: [],
+    firstEditorId: null,
     needsOtherApprover: false,
     changedByUser: false,
   };
