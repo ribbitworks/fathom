@@ -257,7 +257,7 @@ function DetailRow<Change>({
       changed={
         draft === undefined
           ? undefined
-          : { live: column.live(draft as never), draft }
+          : { live: column.live(draft as never, record as never), draft }
       }
       marked={ownDraft}
       elsewhere={column.changedElsewhere?.(record as never)}

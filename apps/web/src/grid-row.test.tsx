@@ -292,6 +292,40 @@ describe("a read-only table of drafts", () => {
     expect(rejectedRow.querySelector('[class*="rejectedCell"]')).not.toBeNull();
   });
 
+  it("works out a published draft's live value under a private change with that draft's record", () => {
+    const shown = gadgetTable();
+    const live = (_: unknown, one?: Gadget) => `from ${one?.code ?? "nothing"}`;
+    renderReadOnly({
+      table: {
+        ...shown,
+        columnsFor: (...given) =>
+          shown
+            .columnsFor(...given)
+            .map((column) =>
+              column.key === "code" ? { ...column, live } : column,
+            ),
+      },
+      gadgets: [
+        gadget("g1", {
+          code: "THEIRS",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["code"],
+            live: { code: "OLD", values: {}, links: {} },
+            unpublished: true,
+            shared: {
+              action: "changed",
+              state: "waiting",
+              fields: { code: "THEIRS", values: {}, links: {} },
+            },
+          },
+        }),
+      ],
+    });
+    expect(cellOf("g1", "code").textContent).toContain("from THEIRS");
+  });
+
   it("leaves a row the user's private change makes untinted", () => {
     renderReadOnly({
       gadgets: [
