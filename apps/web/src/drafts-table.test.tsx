@@ -192,6 +192,29 @@ describe("the Drafts table's columns", () => {
     expect(choicesOf("madeBy")).toEqual(["Ann Fictional", "Zed Fictional"]);
   });
 
+  it("count each value's ground in What changes' width, since a change is drawn wider than its words", () => {
+    const [moved] = draftRows(
+      [
+        entry("moved", {
+          details: [
+            [
+              { strong: "Site" },
+              " from ",
+              { value: "Corran Quay" },
+              " to ",
+              { value: "Kestrel Bay" },
+            ],
+            [{ strong: "Start" }, " filled in: ", { value: "Nov 2, 2026" }],
+          ],
+        }),
+      ],
+      reading,
+    );
+    const changes = columns.find(({ key }) => key === "changes");
+
+    expect(moved && changes?.trailingChars?.(moved)).toBe(1.5);
+  });
+
   it("put a record's facts after it", () => {
     const [waits] = draftRows([entry("waits")], reading);
     const record = draftColumns([]).find(({ key }) => key === "record");

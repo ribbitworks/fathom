@@ -15,7 +15,7 @@ import { otherApproverWords, waitingWords } from "./draft-details.tsx";
 import { joined, noDrafts } from "./drafts.ts";
 import type { Entry } from "./draft-entries.ts";
 import { placeAddress, placeKey } from "./draft-places.ts";
-import { PhraseList, phraseText } from "./phrase.tsx";
+import { lightPhrasesChars, PhraseList, phraseText } from "./phrase.tsx";
 import { fieldColumn } from "./grid-columns.tsx";
 import {
   type Column,
@@ -191,6 +191,7 @@ export function draftColumns(
     {
       ...column("changes", "What changes", "text"),
       content: ({ entry }) => <PhraseList phrases={entry.details} light />,
+      trailingChars: ({ entry }) => lightPhrasesChars(entry.details),
     },
     column(
       "type",
