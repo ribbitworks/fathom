@@ -16,7 +16,7 @@ const reads = (people: PeopleData, plan?: DraftReads["plan"]): DraftReads => ({
   choices:
     plan === undefined
       ? undefined
-      : ({
+      : {
           owners: [],
           statuses: [],
           featureStatuses: [],
@@ -24,7 +24,7 @@ const reads = (people: PeopleData, plan?: DraftReads["plan"]): DraftReads => ({
           priorities: [],
           sizes: [],
           risks: [],
-        }),
+        },
   settings: undefined,
   teams: undefined,
   chartPeople: undefined,
@@ -132,5 +132,41 @@ describe("the Drafts page's entries", () => {
     expect(own?.details.map(phraseText)).toEqual([
       expect.stringContaining("Customer Before"),
     ]);
+  });
+
+  it("marks a private change taking back the waiting draft under it", () => {
+    const [own] = entriesOf(
+      reads({
+        people: [
+          {
+            id: "p1",
+            keyNumber: 1,
+            preferredName: "Robin Fictional",
+            employeeId: "E-p1",
+            startDate: null,
+            endDate: null,
+            values: {},
+            draft: {
+              action: "changed",
+              changed: [],
+              live: { values: {} },
+              state: "waiting",
+              madeBy: "Fictional Editor",
+              madeAt: "2026-10-30T15:00:00.000Z",
+              unpublished: true,
+              shared: {
+                action: "changed",
+                state: "waiting",
+                fields: { preferredName: "Robin Waiting", values: {} },
+              },
+            },
+          },
+        ],
+        fields: [],
+        order: [],
+      } as never),
+    );
+    expect(own?.takesBack).toBe(true);
+    expect(own?.details).toEqual([]);
   });
 });

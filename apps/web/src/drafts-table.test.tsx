@@ -90,6 +90,15 @@ describe("a draft's row", () => {
     expect(rows[0]?.draft.action).toBe("changed");
   });
 
+  it("says a private change taking back a published draft discards it", () => {
+    const [row] = draftRows(
+      [entry("p1", { unpublished: true, takesBack: true })],
+      reading,
+    );
+    expect(row?.change).toBe("Discarded");
+    expect(row?.draft.takesBack).toBe(true);
+  });
+
   it("gives a rejected draft its reason, and one with no time recorded no day", () => {
     const [row] = draftRows(
       [

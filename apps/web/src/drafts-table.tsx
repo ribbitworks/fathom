@@ -78,6 +78,7 @@ const changeNames = {
   changed: "Changed",
   deleted: "Removed",
   reordered: "Reordered",
+  discarded: "Discarded",
 } as const;
 
 const stateNames = {
@@ -121,6 +122,7 @@ export function draftRows(
       state: one.state,
       reason: one.reason,
       unpublished: one.unpublished,
+      takesBack: one.takesBack === true,
       madeBy: one.who,
       needsOtherApprover: one.needsOtherApprover,
       discardable: one.discardable,
@@ -128,9 +130,11 @@ export function draftRows(
     },
     record: one.name,
     change:
-      one.action === undefined
-        ? changeNames.reordered
-        : changeNames[one.action],
+      one.takesBack === true
+        ? changeNames.discarded
+        : one.action === undefined
+          ? changeNames.reordered
+          : changeNames[one.action],
     changes: one.details.map(phraseText).join("; "),
     type: typeNames[one.kind],
     area: areaOf(one.decided),
