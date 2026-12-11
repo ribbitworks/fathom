@@ -1,0 +1,225 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Tests for Features' Start cycle, which stands in with the Target cycle when empty and is refused
+// after it, and Team size, worked out over the cycles from the feature's effort.
+
+import { MantineProvider } from "@mantine/core";
+import { render, screen } from "@testing-library/react";
+import type { Feature } from "@fathom/shared";
+import { describe, expect, it } from "vitest";
+import {
+  featureColumns,
+  featureRecordProblem,
+  featureTable,
+} from "./feature-table.tsx";
+import { teamSizeColumnKey } from "./planning-columns.tsx";
+import { TableTips, tipAttribute } from "./table-tips.tsx";
+import {
+  choices,
+  cycleChoice,
+  feature,
+  featureDraft,
+  teamSizeSettings,
+  testTheme,
+} from "./test-support.tsx";
+
+
+// Two schedules' quarters, Majors' from 27.1 to 27.3, and one of Minors'.
+const cycles = [
+  cycleChoice("s1 2027-01-01", "Majors: 27.1"),
+  cycleChoice("s1 2027-04-01", "Majors: 27.2"),
+  cycleChoice("s1 2027-07-01", "Majors: 27.3"),
+  cycleChoice("s2 2027-01-01", "Minors: 27.1"),
+];
+const quarterFrom = (month: number) => ({
+  months: [month, month + 1, month + 2].map((each) => ({
+    month: `2027-${String(each).padStart(2, "0")}`,
+    share: 1,
+  })),
+});
+const cycleMonths = new Map([
+  ["s1 2027-01-01", quarterFrom(1)],
+  ["s1 2027-04-01", quarterFrom(4)],
+  ["s1 2027-07-01", quarterFrom(7)],
+  ["s2 2027-01-01", quarterFrom(1)],
+]);
+
+const seeing = featureColumns(
+  choices({ cycles, cycleMonths, teamSize: teamSizeSettings }),
+);
+const unseeing = featureColumns(choices({ cycles, cycleMonths }));
+const columnOf = (columns: typeof seeing, key: string) => {
+  const found = columns.find((column) => column.key === key);
+  if (found === undefined) throw new Error(`No ${key} column`);
+  return found;
+};
+const start = columnOf(seeing, "startCycle");
+const team = columnOf(seeing, teamSizeColumnKey);
+
+const planned = (more: Partial<Feature> = {}) =>
+  feature({
+    estimateHours: 2000,
+    startStreamId: "s1",
+    startCycle: "2027-01-01",
+    targetStreamId: "s1",
+    targetCycle: "2027-04-01",
+    ...more,
+  });
+
+describe("a feature's Start cycle", () => {
+  it("comes just before the Target cycle", () => {
+    const keys = seeing.map(({ key }) => key);
+    expect(keys.indexOf("startCycle")).toBe(keys.indexOf("targetCycle") - 1);
+  });
+
+  it("shows its stream and cycle together, and saves them", () => {
+    expect(start.value(planned())).toEqual(["s1 2027-01-01"]);
+    expect(start.change(["s1 2027-04-01"])).toEqual({
+      startStreamId: "s1",
+      startCycle: "2027-04-01",
+    });
+    expect(start.change([])).toEqual({ startStreamId: null, startCycle: null });
+  });
+
+  it("stands in with the Target cycle when empty", () => {
+    const empty = planned({ startStreamId: null, startCycle: null });
+    expect(start.value(empty)).toEqual([]);
+    expect(start.standIn?.(empty)).toBe("Majors: 27.2");
+  });
+
+  it("stands in with nothing when the Target cycle is empty too", () => {
+    expect(start.standIn?.(feature())).toBe("");
+  });
+
+  it("reads a draft's live start", () => {
+    expect(
+      start.live(
+        featureDraft({
+          changed: ["startCycle"],
+          live: { startStreamId: "s1", startCycle: "2027-04-01" },
+        }),
+      ),
+    ).toEqual(["s1 2027-04-01"]);
+  });
+
+  it("offers only the Target cycle's schedule's cycles", () => {
+    const offered = (record: Feature | undefined) =>
+      cycles
+        .filter((choice) => start.pickableOn?.(choice, record, "") ?? true)
+        .map(({ id }) => id);
+    expect(offered(planned())).toEqual([
+      "s1 2027-01-01",
+      "s1 2027-04-01",
+      "s1 2027-07-01",
+    ]);
+    expect(offered(feature())).toEqual(cycles.map(({ id }) => id));
+    expect(offered(undefined)).toEqual(cycles.map(({ id }) => id));
+  });
+});
+
+describe("a feature's cycles out of order", () => {
+  const values = (startCycle: string[], targetCycle: string[]) => ({
+    startCycle,
+    targetCycle,
+  });
+
+  it("refuses a Start cycle after the Target cycle, under Start cycle", () => {
+    expect(
+      featureRecordProblem(
+        values(["s1 2027-07-01"], ["s1 2027-04-01"]),
+        () => [],
+        "startCycle",
+      ),
+    ).toEqual({
+      message: "Start cycle is after the Target cycle",
+      column: "startCycle",
+    });
+  });
+
+  it("refuses a Target cycle before the Start cycle, under Target cycle", () => {
+    expect(
+      featureRecordProblem(
+        values(["s1 2027-04-01"], ["s1 2027-01-01"]),
+        () => [],
+        "targetCycle",
+      ),
+    ).toEqual({
+      message: "Target cycle is before the Start cycle",
+      column: "targetCycle",
+    });
+  });
+
+  it("takes a start and target in the same cycle, or either empty", () => {
+    for (const [first, last] of [
+      [["s1 2027-04-01"], ["s1 2027-04-01"]],
+      [[], ["s1 2027-01-01"]],
+      [["s1 2027-07-01"], []],
+    ]) {
+      expect(
+        featureRecordProblem(values(first, last), () => [], "startCycle"),
+      ).toBeUndefined();
+    }
+  });
+
+  it("is checked by the Features table", () => {
+    expect(featureTable(choices({ cycles })).recordProblem).toBe(
+      featureRecordProblem,
+    );
+  });
+});
+
+describe("a feature's Team size", () => {
+  it("is offered only with what it is worked out from, before Staffed", () => {
+    const keys = seeing.map(({ key }) => key);
+    expect(keys.indexOf(teamSizeColumnKey)).toBe(keys.indexOf("staffed") - 1);
+    expect(unseeing.map(({ key }) => key)).not.toContain(teamSizeColumnKey);
+  });
+
+  it("is the effort with the buffer over the months from the start to the target's end", () => {
+    // 2000 h and 10% over 6 months at 128 h each.
+    expect(team.value(planned())).toBe("2.9");
+  });
+
+  it("counts from the target alone when the start is empty", () => {
+    // 2000 h and 10% over 3 months at 128 h each.
+    expect(
+      team.value(planned({ startStreamId: null, startCycle: null })),
+    ).toBe("5.7");
+  });
+
+  it("is empty without effort or a target", () => {
+    expect(team.value(planned({ estimateHours: null }))).toBe("");
+    expect(
+      team.value(planned({ targetStreamId: null, targetCycle: null })),
+    ).toBe("");
+  });
+
+  it("is never changed, and changes with the effort and both cycles", () => {
+    expect(team.readOnly).toBe(true);
+    expect(team.changesWith).toEqual([
+      "estimateHours",
+      "startCycle",
+      "targetCycle",
+    ]);
+  });
+
+  it("reads a draft's live team size from its live effort", () => {
+    expect(
+      team.live(
+        featureDraft({ changed: ["estimateHours"], live: { estimateHours: 560 } }),
+        planned(),
+      ),
+    ).toBe("0.8");
+  });
+
+  it("names its span, months, hours and buffer in its tip", () => {
+    render(
+      <MantineProvider theme={testTheme}>
+        <TableTips>{team.content?.(planned())}</TableTips>
+      </MantineProvider>,
+    );
+    expect(screen.getByText("2.9").getAttribute(tipAttribute)).toBe(
+      "Jan 1, 2027 to Jun 30, 2027: 6 months at 128 h. Includes a 10% buffer",
+    );
+  });
+});

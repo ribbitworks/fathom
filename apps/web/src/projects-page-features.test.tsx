@@ -574,6 +574,7 @@ describe("the Features page", () => {
         efforts: {},
         files: {},
         target: null,
+        start: null,
       },
     ]);
   });
@@ -624,6 +625,7 @@ describe("the Features page", () => {
             efforts: {},
             files: {},
             target: null,
+            start: null,
           },
         ],
       },

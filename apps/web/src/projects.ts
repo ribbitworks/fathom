@@ -15,6 +15,7 @@ import {
   type ActivityRequest,
   type Customer,
   type CustomerRequest,
+  type Cycle,
   type EffortConversions,
   type Feature,
   type PlanColumns,
@@ -44,6 +45,7 @@ import {
   planAnswerSchema,
   type SavedPlan,
   savedPlanSchema,
+  type TeamSizeSettings,
   scopeHistorySchema,
   unseenRelease,
 } from "@fathom/shared";
@@ -482,6 +484,10 @@ export interface TableChoices {
   cycles: Choice[];
   // The release each of those cycles is in, by its choice.
   releaseOfCycle: Map<string, ReleaseGroup>;
+  // The months each of those cycles holds, by its choice, which a team size is worked out over.
+  cycleMonths?: ReadonlyMap<string, Pick<Cycle, "months">> | undefined;
+  // What team sizes are worked out from, for a reader who sees them.
+  teamSize?: TeamSizeSettings | undefined;
   // The same choices as they are live, and the drafts renaming the records the tables name, or moving
   // them between releases, for a page showing drafts beside live.
   live?: TableChoices | undefined;
@@ -548,6 +554,19 @@ export const cycleChoices = (streams: readonly ReleaseStream[]): Choice[] =>
         withSchedule(stream, cycle.name),
         retired,
       ),
+    ),
+  );
+
+// Every stream's cycles' months, by their choices.
+export const cycleMonths = (
+  streams: readonly ReleaseStream[],
+): ReadonlyMap<string, Pick<Cycle, "months">> =>
+  new Map(
+    streams.flatMap((stream) =>
+      namedCycles(stream).map(({ cycle }) => [
+        cycleChoiceId(stream.id, cycle.startsOn),
+        cycle,
+      ]),
     ),
   );
 
@@ -673,6 +692,8 @@ export const tableChoices = (
   ),
   cycles: cycleChoices(streamsShown(streams, show)),
   releaseOfCycle: releaseOfCycle(streamsShown(streams, show)),
+  cycleMonths: cycleMonths(streamsShown(streams, show)),
+  teamSize: picks.teamSize,
   releases: scheduledReleases(streamsShown(streams, show)).map(
     ({ stream, release, name }) => choice(release.id, name, stream.retired),
   ),

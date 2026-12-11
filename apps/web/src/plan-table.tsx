@@ -289,6 +289,7 @@ export function planTable<Rec extends PlanRecord, Request>({
   kinds,
   groupings,
   nameOf = (record) => (record as { name: string }).name,
+  recordProblem = noRecordProblem,
 }: {
   type: PlanRecordKind;
   label: string;
@@ -303,6 +304,7 @@ export function planTable<Rec extends PlanRecord, Request>({
   kinds?: readonly string[];
   groupings?: readonly RowGrouping<Rec>[];
   nameOf?: (record: Rec) => string;
+  recordProblem?: RecordTable<Rec, PlanChange, Request>["recordProblem"];
 }): RecordTable<Rec, PlanChange, Request> {
   return {
     label,
@@ -326,7 +328,7 @@ export function planTable<Rec extends PlanRecord, Request>({
     liveRecords: livePlanRecords,
     draftFields: (record, draft, fields, lists) =>
       draftFieldsOf(columns({ fields, lists, order: [] }), record, draft),
-    recordProblem: noRecordProblem,
+    recordProblem,
     request: (changes) => request(changes),
     drafts: drafts(type),
     ...(menuItems === undefined ? {} : { menuItems }),

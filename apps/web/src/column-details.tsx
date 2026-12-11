@@ -34,7 +34,8 @@ import {
   noRecordProblem,
 } from "./record-table.ts";
 import type { Saving } from "./saving.ts";
-import { useDraftView } from "./status-mark.tsx";
+import { FilledIn, useDraftView } from "./status-mark.tsx";
+import { isEmpty } from "./grid-columns.tsx";
 import type { CellValue, View } from "./table-view.ts";
 
 // The kind of a record in a table of one kind.
@@ -200,6 +201,10 @@ function DetailRow<Change>({
     column.parts === undefined
       ? undefined
       : partsShown(column.parts(record as never), show);
+  // An empty value a column fills in, such as a Start cycle's target, shows in its place.
+  const standIn = isEmpty(value)
+    ? column.standIn?.(record as never)
+    : undefined;
   const shown =
     column.details !== undefined ? (
       column.details(record as never)
@@ -230,6 +235,8 @@ function DetailRow<Change>({
       />
     ) : also !== undefined ? (
       <Text inherit>{also}</Text>
+    ) : standIn !== undefined && standIn !== "" ? (
+      <FilledIn>{standIn}</FilledIn>
     ) : undefined;
   const { adds, chooseWords } = column;
   const listed =
