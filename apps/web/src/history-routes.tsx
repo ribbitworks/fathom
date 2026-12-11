@@ -64,7 +64,7 @@ export const draftsRoute = createRoute({
   validateSearch: draftsSearch,
   beforeLoad: (match) => {
     reaching("drafts")(match);
-    return openOnLastView(match, shownOn("drafts", match.search, ["tab"]));
+    openOnLastView(match, shownOn("drafts", match.search, ["tab"]));
   },
   component: function Drafts() {
     const { permissions, access } = signedIn.useRouteContext();

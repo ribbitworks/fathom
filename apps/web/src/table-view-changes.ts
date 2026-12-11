@@ -11,8 +11,13 @@ import {
 } from "./table-view.ts";
 import type { GroupsHold } from "./row-groups.ts";
 
-// Changes the view, replacing the current address rather than adding to its history when asked.
-export type ChangeView = (view: View, replace?: boolean) => void;
+// Changes the view, replacing the current address rather than adding to its history when asked, and
+// on a page showing a day, going back to today when asked, as clearing the view does.
+export type ChangeView = (
+  view: View,
+  replace?: boolean,
+  toToday?: boolean,
+) => void;
 
 // A column as the controls need it, whatever its rows.
 export type AnyColumn = Pick<

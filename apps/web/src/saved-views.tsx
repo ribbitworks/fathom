@@ -62,21 +62,6 @@ const isUsable = (view: ListedView): view is SavedView => "definition" in view;
 const dayOf = (listed: readonly ListedView[], id: string) =>
   listed.filter(isUsable).find((each) => each.id === id)?.definition.day;
 
-// The day or month a table's saved view opens on, read afresh for a page opened on it as its last
-// view; none for a table whose views keep neither, or when the views can't be read, so the page
-// opens on today.
-export async function savedViewDay(
-  table: ViewTable,
-  id: string,
-): Promise<string | undefined> {
-  if (keptTimeOf(table) === undefined) return undefined;
-  try {
-    return dayOf(await readViews(table), id);
-  } catch {
-    return undefined;
-  }
-}
-
 const isUnusable = (view: ListedView): view is UnusableView => !isUsable(view);
 
 async function createView(
@@ -133,7 +118,14 @@ export interface ShownTime {
   shown: () => string;
   // The day the address asks for, which a view just saved stays on; none for today.
   asked: string | undefined;
+  // Today, or the current month's first day, which a page shows when none is asked for.
+  today: string;
 }
+
+// The day or month a view keeps, or a page shows, as kept: none for today's, which a page shows
+// unless asked for another.
+const keptAs = (day: string | undefined, today: string) =>
+  day === today ? undefined : day;
 
 // The day or month kept, as a view's line and Save view's Includes name it.
 const keptWords = (kept: KeptTime, day: string) =>
@@ -150,7 +142,7 @@ const onDay = (view: View, day: string | undefined) =>
 
 type Handlers = Omit<
   SavedViews,
-  "views" | "unusable" | "applied" | "keptOn" | "keepsTime"
+  "views" | "unusable" | "applied" | "keptOn" | "keepsTime" | "timeChanged"
 >;
 
 const noViews: ListedView[] = [];
@@ -186,7 +178,10 @@ export function useSavedViews({
   // What the page's table has, for a table whose columns change, so its last view names no other.
   keys?: TableKeys | undefined;
 }): { saved: SavedViews; dialogs: ReactNode; opened: boolean } {
-  useLastView({ table, view, applied, mode }, keys);
+  // The day or month shown, as a view keeps it, which marks the view changed as any other part does.
+  const shownDay =
+    time === undefined ? undefined : keptAs(time.asked, time.today);
+  useLastView({ table, view, applied, mode, day: shownDay }, keys);
   const query = viewsQuery(table, within);
   // Until the views load, the page offers none, and a view's name is checked against none.
   const listed = useQuery(query).data ?? noViews;
@@ -216,7 +211,12 @@ export function useSavedViews({
       setOpened(true);
     },
     onUpdate: (view, shown) => {
-      const definition = onDay(shown, view.definition.day);
+      const definition = onDay(
+        shown,
+        time === undefined
+          ? view.definition.day
+          : keptAs(time.shown(), time.today),
+      );
       changes.save({
         next: (data) => withView(data, { ...view, definition }),
         save: async () =>
@@ -271,6 +271,13 @@ export function useSavedViews({
         : keptWords(kept, day),
     [kept],
   );
+  const today = time?.today;
+  const timeChanged = useCallback(
+    (current: SavedView | undefined) =>
+      today !== undefined &&
+      keptAs(current?.definition.day, today) !== shownDay,
+    [today, shownDay],
+  );
   const onApplyNow = useSteady(handlers.onApply);
   const onSaveNow = useSteady(handlers.onSave);
   const onRenameNow = useSteady(handlers.onRename);
@@ -287,6 +294,7 @@ export function useSavedViews({
       applied,
       keptOn,
       keepsTime,
+      timeChanged,
       onApply: onApplyNow,
       onSave: onSaveNow,
       onRename: onRenameNow,
@@ -300,6 +308,7 @@ export function useSavedViews({
       applied,
       keptOn,
       keepsTime,
+      timeChanged,
       onApplyNow,
       onSaveNow,
       onRenameNow,

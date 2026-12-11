@@ -653,7 +653,7 @@ describe("column widths", () => {
     await userEvent.click(
       await screen.findByRole("menuitem", { name: "Clear view" }),
     );
-    expect(onView).toHaveBeenLastCalledWith(emptyView);
+    expect(onView).toHaveBeenLastCalledWith(emptyView, false, true);
   });
 
   it("names the columns whose widths are set in the Views menu, putting them back", async () => {

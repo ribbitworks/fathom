@@ -194,6 +194,9 @@ export interface SavedViews {
   // Whether a view saved may keep the day or month the page shows, so even one with nothing else
   // set is worth saving.
   keepsTime: boolean;
+  // Whether the day or month shown differs from the one applied keeps, or, with none applied, from
+  // today's, as any other part of the view may.
+  timeChanged: (current: SavedView | undefined) => boolean;
   onApply: (view: View, id: string) => void;
   // Opens the dialog naming a new saved view for the table's view, listing what saving it keeps.
   onSave: (view: View, parts: readonly ViewPart[]) => void;
@@ -381,7 +384,9 @@ export function ViewsMenu({
     knownView(viewFrom(saved.definition), columns, filterOnly);
   const current = views.find((each) => each.id === saved?.applied);
   const empty = sameView(view, emptyView);
-  const changed = current ? !sameView(shownAs(current), view) : !empty;
+  const timeChanged = saved?.timeChanged(current) === true;
+  const changed =
+    (current ? !sameView(shownAs(current), view) : !empty) || timeChanged;
   const widths = widened(view, columns);
   const shownIn = unitsShown(view, columns);
   const hidden = hiddenColumnsOf(view, columns);
@@ -599,7 +604,7 @@ export function ViewsMenu({
           </Fragment>
         ))}
         {actions && (listed || sections.length > 0) && <Menu.Divider />}
-        {(!empty || current !== undefined) && (
+        {(!empty || current !== undefined || timeChanged) && (
           <Menu.Item onClick={onClear}>Clear view</Menu.Item>
         )}
         {saved && savable && (

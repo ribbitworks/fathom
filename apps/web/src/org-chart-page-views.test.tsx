@@ -225,7 +225,7 @@ describe("the org chart's saved views", () => {
     });
   });
 
-  it("clears the view back to reporting teams at two levels, keeping the day and the person found", async () => {
+  it("clears the view back to reporting teams at two levels on today, keeping the person found", async () => {
     const { history } = openViews(
       "/org-chart?teams=feature&levels=3&show=live&person=FX-p4&day=2026-12-01",
     );
@@ -238,7 +238,7 @@ describe("the org chart's saved views", () => {
     );
 
     await waitFor(() => {
-      expect(history.location.search).toBe("?person=FX-p4&day=2026-12-01");
+      expect(history.location.search).toBe("?person=FX-p4");
     });
   });
 });

@@ -169,7 +169,7 @@ const accountsRoute = createRoute({
   validateSearch: viewModeAndRecordSearch,
   beforeLoad: (match) => {
     reaching("accounts")(match);
-    return openOnLastView(
+    openOnLastView(
       match,
       shownOn("accounts", match.search, [], match.search.mode),
     );
@@ -208,7 +208,7 @@ const privatePageRoute = createRoute({
     reaching("mine")(match);
     // An address that names no page is not found, once its loader says so.
     if (!z.uuid().safeParse(match.params.pageId).success) return;
-    return openOnLastView(
+    openOnLastView(
       match,
       shownOn(
         privateViewTable(match.params.pageId),
@@ -264,7 +264,7 @@ const rolesRoute = createRoute({
   validateSearch: viewAndRecordSearch,
   beforeLoad: (match) => {
     reaching("roles")(match);
-    return openOnLastView(match, shownOn("roles", match.search));
+    openOnLastView(match, shownOn("roles", match.search));
   },
   component: function Roles() {
     const { user, permissions, access } = signedIn.useRouteContext();
@@ -300,7 +300,7 @@ const dataClassesRoute = createRoute({
   validateSearch: dataClassesSearch,
   beforeLoad: (match) => {
     reaching("data-classes")(match);
-    return openOnLastView(match, shownOn("data-classes", match.search));
+    openOnLastView(match, shownOn("data-classes", match.search));
   },
   component: function DataClasses() {
     const { access, permissions } = signedIn.useRouteContext();
@@ -350,7 +350,7 @@ const listsRoute = createRoute({
   validateSearch: listsSearch,
   beforeLoad: (match) => {
     reaching("lists")(match);
-    return openOnLastView(match, shownOn("lists", match.search));
+    openOnLastView(match, shownOn("lists", match.search));
   },
   component: function Lists() {
     const { permissions } = signedIn.useRouteContext();
@@ -423,7 +423,7 @@ const peopleRoute = createRoute({
   validateSearch: peopleSearch,
   beforeLoad: (match) => {
     reaching("people")(match);
-    return openOnLastView(
+    openOnLastView(
       match,
       shownOn("people", match.search, peopleChoices, match.search.mode),
     );
@@ -545,7 +545,7 @@ const orgChartRoute = createRoute({
   validateSearch: chartSearch,
   beforeLoad: (match) => {
     reaching("org-chart")(match);
-    return openOnLastView(
+    openOnLastView(
       match,
       shownOn("org-chart", chartViewSearch(match.search), chartChoiceKeys),
       chartAddressOf,

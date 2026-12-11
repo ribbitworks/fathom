@@ -91,6 +91,42 @@ describe("a private page's views", () => {
     ]);
   });
 
+  it("updates one with what the page shows, keeping no day", async () => {
+    // Given the page on a saved view, searched for something else
+    const saved = {
+      id: viewId,
+      name: "Bulk asks",
+      scope: "personal",
+      definition: { search: "bulk" },
+      canChange: true,
+      canShare: false,
+    };
+    const fetch = answers({
+      [`GET ${viewsPath}`]: () => Response.json([saved]),
+      [`PUT ${viewsPath}/${viewId}`]: () =>
+        Response.json({
+          view: { ...saved, definition: { search: "offline" } },
+          changeSetId: viewId,
+        }),
+    });
+    renderApp(`/mine/${pageId}?view=${viewId}&search=offline`);
+
+    // When the view is updated
+    await userEvent.click(
+      await screen.findByRole("button", { name: "Views: Bulk asks, changed" }),
+    );
+    await userEvent.click(
+      await screen.findByRole("menuitem", { name: "Update view" }),
+    );
+
+    // Then it is sent with the search shown, and no day
+    await waitFor(() => {
+      expect(bodyOf(fetch, "PUT", `${viewsPath}/${viewId}`)).toEqual([
+        { definition: { search: "offline" } },
+      ]);
+    });
+  });
+
   it("opens from the menu on the view it last showed", async () => {
     answers({
       "GET /api/last-views": () =>

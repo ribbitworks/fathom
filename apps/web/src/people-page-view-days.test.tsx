@@ -206,47 +206,44 @@ describe("a saved view keeping its day", () => {
     expect(address(history)).toContain(`view=${kept}`);
   });
 
-  // The page opened with its last view being the saved view given, sent without a day, as the
-  // server sends a last view.
-  const reopenOn = (
-    view: typeof harbour | typeof everyone,
-    views = () => Response.json([harbour, everyone]),
-  ) =>
+  // The page opened with its last view being the saved view given, shown on the day given, as
+  // the server sends a last view.
+  const reopenOn = (view: typeof harbour | typeof everyone, day?: string) =>
     openAt("/people", {
       ...onEarlier,
-      "GET /api/views/people": views,
+      "GET /api/views/people": () => Response.json([harbour, everyone]),
       "GET /api/last-views": () =>
         Response.json({
           people: {
             table: "people",
-            definition: { search: view.definition.search },
+            definition: { search: view.definition.search, day },
             view: view.id,
           },
         }),
       "PUT /api/last-views/people": () => new Response(null, { status: 204 }),
     });
 
-  it("reopens on the day of a last view keeping one", async () => {
-    // Given People's last view keeps an earlier day
+  it("reopens a last view on the day it showed", async () => {
+    // Given People's last view shown on an earlier day
     // When People opens
-    const { history } = await reopenOn(harbour);
+    const { history } = await reopenOn(harbour, earlier);
 
-    // Then the page shows the view on its day
+    // Then the page shows the view on that day
     await waitFor(() => {
       expect(address(history)).toContain(`day=${earlier}`);
     });
     expect(address(history)).toContain(`view=${kept}`);
   });
 
-  it("reopens a last view on today when the views can't be read", async () => {
-    // Given People's last view keeps an earlier day, and the views can't be read
+  it("reopens on today a last view shown on today, though the view keeps a day", async () => {
+    // Given People's last view, a view keeping an earlier day, shown on today
     // When People opens
-    const { history } = await reopenOn(harbour, () =>
-      Response.json({ error: "Down" }, { status: 503 }),
-    );
+    const { history } = await reopenOn(harbour);
 
     // Then the page shows the view on today
-    expect(address(history)).toContain(`view=${kept}`);
+    await waitFor(() => {
+      expect(address(history)).toContain(`view=${kept}`);
+    });
     expect(address(history)).not.toContain("day=");
   });
 

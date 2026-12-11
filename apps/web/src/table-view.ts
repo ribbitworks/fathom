@@ -413,7 +413,7 @@ export function viewProps<Search extends ViewSearch>(
 ): {
   view: View;
   applied: string | undefined;
-  onView: (view: View, replace?: boolean) => void;
+  onView: (view: View, replace?: boolean, toToday?: boolean) => void;
   onApply: ApplyView;
 } {
   // The view as the address holds it, each choice under its own name.
@@ -429,14 +429,14 @@ export function viewProps<Search extends ViewSearch>(
   return {
     view: viewOfAddress(search, choiceKeys),
     applied: search.view,
-    onView: (view, replace = false) => {
+    onView: (view, replace = false, toToday = false) => {
       const written = addressFor(view);
       go(
         onDay(
           search.view === undefined || Object.keys(written).length === 0
             ? written
             : { ...written, view: search.view },
-          search.day,
+          toToday ? undefined : search.day,
         ),
         replace,
       );

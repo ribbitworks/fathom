@@ -50,7 +50,6 @@ import {
   TableNoteContext,
 } from "./note-address.ts";
 import { PageNotFound } from "./problems.tsx";
-import { savedViewDay } from "./saved-views.tsx";
 import { readAhead } from "./read-ahead.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import { sessionQuery } from "./session.ts";
@@ -102,11 +101,11 @@ const namesItem = (search: object): boolean =>
   );
 
 // Opens a page on its last view when its address names no view, before the page is drawn, so it
-// isn't drawn first as it opens by default, and on the day or month a saved view keeps, as applying
-// it does. The address keeps the view's choices, and a page's tab, under names of its own, which
-// `addressOf` gives. The menu's mark is always taken out of the history, so going back to the page
-// later shows what it showed then.
-export async function openOnLastView(
+// isn't drawn first as it opens by default, and on the day or month it showed. The address keeps
+// the view's choices, and a page's tab, under names of its own, which `addressOf` gives. The menu's
+// mark is always taken out of the history, so going back to the page later shows what it showed
+// then.
+export function openOnLastView(
   {
     context,
     search,
@@ -123,7 +122,7 @@ export async function openOnLastView(
     address: ViewSearch & Record<string, unknown>,
     table: ViewTable,
   ) => object = (address) => address,
-): Promise<void> {
+): void {
   const fromMenu = menuChoiceSchema.safeParse(location.state).success;
   if (!opensLastView(cause, fromMenu)) return;
   const views = context.queryClient.getQueryData(lastViewsQuery.queryKey);
@@ -133,11 +132,6 @@ export async function openOnLastView(
     namesItem(search),
   );
   if (restored === undefined && !fromMenu) return;
-  const { view } = restored?.address ?? {};
-  const day =
-    restored !== undefined && typeof view === "string"
-      ? await savedViewDay(restored.table, view)
-      : undefined;
   // eslint-disable-next-line @typescript-eslint/only-throw-error -- the router's way to redirect
   throw redirect({
     to: ".",
@@ -146,12 +140,7 @@ export async function openOnLastView(
         ? search
         : {
             ...search,
-            ...addressOf(
-              day === undefined
-                ? restored.address
-                : { ...restored.address, day },
-              restored.table,
-            ),
+            ...addressOf(restored.address, restored.table),
           },
     replace: true,
   });
@@ -168,6 +157,7 @@ export const shownOn = <Search extends ViewSearch>(
   view: viewOfAddress(search, choiceKeys),
   applied: search.view,
   mode,
+  day: search.day,
 });
 
 // The page each client last checked the session for.
