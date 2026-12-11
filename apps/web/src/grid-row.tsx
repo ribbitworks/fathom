@@ -260,10 +260,17 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
       fromShared(column, record, sharedRecord, liveRecord)
         ? (sharedRecord.draft as DraftOf<Rec>)
         : undefined;
-    // A column's live value under a draft, with the row's record beside its own draft, whose
-    // values the record holds, for a value worked out from others.
+    // A column's live value under a draft, with the record whose values that draft holds, the
+    // row's or the published draft's, for a value worked out from others.
     const liveOf = (shownDraft: DraftOf<Rec>, column: Column<Rec, Change>) =>
-      column.live(shownDraft, shownDraft === draft ? record : undefined);
+      column.live(
+        shownDraft,
+        shownDraft === draft
+          ? record
+          : shownDraft === sharedRecord?.draft
+            ? sharedRecord
+            : undefined,
+      );
     // A row with a draft is tinted, unless the draft is private, and one a draft removes is struck
     // through too. A new row being filled in will be a private change, so it is never tinted.
     let rowClass: string | undefined;
