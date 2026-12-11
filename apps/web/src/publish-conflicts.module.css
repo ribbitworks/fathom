@@ -22,6 +22,11 @@
   opacity: 0.85;
 }
 
+/* The private ring is drawn pale on the chosen side, as its usual violet is as dark as the fill. */
+.chosen {
+  --fathom-private: var(--mantine-color-violet-2);
+}
+
 /* The two sides share the width evenly, however long their values, each read from its left. */
 .side {
   flex: 1 1 0;
