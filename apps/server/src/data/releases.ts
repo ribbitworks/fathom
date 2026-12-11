@@ -41,7 +41,7 @@ import {
 import { columnsOutOf, noColumns } from "./project-reads.ts";
 import { readRecordMakers } from "./record-makers.ts";
 import { releaseKinds } from "./release-kinds.ts";
-import { keptNote, readRecordsState, withTakingBack } from "./records.ts";
+import { keptNote, readRecordsState, recordKinds } from "./records.ts";
 import { streamAsSeen, streamOut, streamsOut } from "./release-stream-view.ts";
 import { readToday } from "./settings.ts";
 import { fieldOfValue } from "./values.ts";
@@ -64,10 +64,11 @@ export async function readReleaseStreams(
   // Read as of one moment, so an approval saved meanwhile is seen whole or not at all.
   return database.transaction(
     async (transaction) => {
-      const state = await withTakingBack(
+      const state = await readRecordsState(
         transaction,
         viewer.user.id,
-        await readRecordsState(transaction, viewer.user.id),
+        recordKinds,
+        { shown: true },
       );
       const columnsOf = columnsOutOf(
         transaction,
@@ -103,10 +104,11 @@ async function changingStream(
 ): Promise<Saved<ReleaseStream>> {
   return drafting(database, editor.user.id, async (transaction, state) => {
     const changeSetId = await change(transaction, state);
-    const now = await withTakingBack(
+    const now = await readRecordsState(
       transaction,
       editor.user.id,
-      await readRecordsState(transaction, editor.user.id),
+      recordKinds,
+      { shown: true },
     );
     return {
       result: streamAsSeen(editor)(

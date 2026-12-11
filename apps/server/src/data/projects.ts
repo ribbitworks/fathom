@@ -66,7 +66,7 @@ import {
 } from "./record-drafting.ts";
 import { withUsedRecords } from "./bound-drafts.ts";
 import { discardRecordDraft } from "./record-decisions.ts";
-import { keptNote, noDraft, readRecordsState } from "./records.ts";
+import { keptNote, noDraft, readRecordsState, recordKinds } from "./records.ts";
 import {
   linkingTableOf,
   readRecordsShown,
@@ -96,7 +96,12 @@ export async function changingPlan(
   const today = asOf ?? (await readToday(database));
   return drafting(database, editor.user.id, async (transaction, state) => {
     const changeSetId = await change(transaction, state);
-    const now = await readRecordsState(transaction, editor.user.id);
+    const now = await readRecordsState(
+      transaction,
+      editor.user.id,
+      recordKinds,
+      { shown: true },
+    );
     return {
       result: await planOut(transaction, editor, now, today),
       changeSetId,

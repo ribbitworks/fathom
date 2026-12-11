@@ -155,6 +155,17 @@ describe("the viewer's taking back of published drafts, as a read shows it", () 
     expect(takingBackOfKind("release", rows).size).toBe(0);
   });
 
+  it("takes back a published draft that removes the record, as the live record shows it", () => {
+    const rows = {
+      published: [{ ...published("release", "r-1", 1), action: "deleted" }],
+      own: [unpublished("release", "r-1", 2, { fields: {} })],
+    };
+
+    expect(takingBackOfKind("release", rows).get("r-1")?.shared?.action).toBe(
+      "deleted",
+    );
+  });
+
   it("leaves out taking back a published draft that adds the record, which has nothing to show", () => {
     const rows = {
       published: [{ ...published("release", "r-1", 1), action: "created" }],
