@@ -21,11 +21,12 @@ import {
 import {
   type Asking,
   draftKeysOf,
+  draftKey,
   draftKeyParts,
   type DraftsRequest,
   seesEmployment,
 } from "@fathom/shared";
-import { and, eq, inArray, or } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import {
   type Actor,
   requireAnyPermission,
@@ -655,8 +656,8 @@ export async function approveDrafts(
 }
 
 // Rejects the drafts asked for, and the rest of any fill they belong to, with a reason, and returns
-// the change set that recorded it. A rejected draft keeps its reason until it is changed again or
-// discarded.
+// the change set that recorded it: one for the drafts given back to their makers, which starts
+// again who made them, else one for those rejected where they stand.
 export async function rejectDrafts(
   database: Database,
   actor: Actor,
@@ -667,6 +668,13 @@ export async function rejectDrafts(
   const today = asOf ?? (await readToday(database));
   return database.transaction(async (transaction) => {
     await deciding(transaction, actor, requested, "reject");
+    // Dated before what each maker gets back, so starting again who made a draft comes first.
+    const {
+      rows: [decided],
+    } = await transaction.execute<{ at: string }>(
+      sql`SELECT clock_timestamp()::text AS at`,
+    );
+    const madeAt = sql`${String(decided?.at)}::timestamptz`;
     // A fill is rejected whole, so every area its drafts belong to must be one the actor approves.
     const asked = await withFills(transaction, actor, requested, today);
     refuseBeyondRole(
@@ -696,6 +704,19 @@ export async function rejectDrafts(
       readPlan,
     );
     await refuseUsedAcross(transaction, asked, readPlan);
+    // Read before rejecting, so a record whose addition goes back to its maker is taken back from
+    // everyone else's private changes to it as they were.
+    const privateBefore = await readPrivateBefore(
+      transaction,
+      await publishedDraftsOf(
+        transaction,
+        "created",
+        draftKeysOf(asked).map((key) => {
+          const { kind, id } = draftKeyParts(key);
+          return { recordType: kind, recordId: id };
+        }),
+      ),
+    );
     const made = await rejectRecordDrafts(
       transaction,
       actor,
@@ -735,7 +756,35 @@ export async function rejectDrafts(
       )),
     );
     await recordHiringChanges(transaction, actor.user.id, made);
-    return recordChanges(transaction, actor, made, "rejection");
+    const left = await draftKeys(transaction, made);
+    const stands = (change: Change) =>
+      left.has(draftKey(change.recordType, change.recordId));
+    const inPlace = made.filter(stands);
+    const givenBack = made.filter((change) => !stands(change));
+    const rejected =
+      inPlace.length > 0
+        ? await recordChanges(
+            transaction,
+            actor,
+            inPlace,
+            "rejection",
+            undefined,
+            madeAt,
+          )
+        : null;
+    const gaveBack =
+      givenBack.length > 0
+        ? await recordChanges(
+            transaction,
+            actor,
+            givenBack,
+            "giving-back",
+            undefined,
+            madeAt,
+          )
+        : null;
+    await discardPrivateOfGone(transaction, actor.dataClasses, privateBefore);
+    return gaveBack ?? rejected;
   });
 }
 

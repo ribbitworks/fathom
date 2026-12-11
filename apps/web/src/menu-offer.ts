@@ -120,7 +120,7 @@ export function recordMenuOffer({
       editsDraft: changes || editsOwnDraft,
       discardable: ownDraft?.discardable === true,
       decides,
-      publishes: publishes && ownDraft?.saving !== true,
+      publishes: publishes && ownDraft !== undefined && canPublish(ownDraft),
     }),
     remove:
       changes &&

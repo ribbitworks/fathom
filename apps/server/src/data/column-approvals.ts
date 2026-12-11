@@ -215,9 +215,9 @@ export async function rejectColumnDrafts(
     // Every draft asked for exists, as stateWithDrafts checks.
     const draft = state.fieldDrafts.get(id) as Draft;
     made.push(...rejectionChange("field", id, draft, reason, "general"));
-    await rejectedIn(transaction, actor, "field", [id], reason, (key) =>
-      state.fields.get(key),
-    );
   }
+  await rejectedIn(transaction, actor, "field", asked.columns, reason, (key) =>
+    state.fields.get(key),
+  );
   return made;
 }

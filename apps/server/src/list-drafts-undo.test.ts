@@ -11,7 +11,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { actorWith } from "./access.ts";
 import { recordChanges } from "./data/changes.ts";
-import { unique } from "./test-app.ts";
+import { rejectedInPlace, unique } from "./test-app.ts";
 import {
   approver,
   changeSetOf,
@@ -99,7 +99,11 @@ describe("undoing changes to drafts of lists, refused", () => {
   it("puts back a rejection undone with sending it again, and refuses an order of a list drafted to be removed", async () => {
     const { list, choices } = await liveList(["A", "B"]);
     await move(list.id, String(choices[1]?.id), null);
-    await decide("rejection", { orders: [list.id], reason: "Not now" });
+    await rejectedInPlace(
+      test,
+      { type: "choice-order", id: list.id },
+      "Not now",
+    );
     const resubmitted = changeSetOf(
       await send("DELETE", `/api/lists/${list.id}/order/draft/rejection`),
     );

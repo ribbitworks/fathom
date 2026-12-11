@@ -9,7 +9,7 @@ import { planListGeneral } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { draftedValues } from "./data/drafted-values.ts";
-import { errorOf, unique } from "./test-app.ts";
+import { errorOf, rejectedInPlace, unique } from "./test-app.ts";
 import {
   closePlanColumnTests,
   startPlanColumnTests,
@@ -242,13 +242,11 @@ describe("the columns on Features", () => {
     expect(
       (await test.request(remover.cookie, "DELETE", path)).statusCode,
     ).toBe(200);
-    const rejected = await test.request(
-      columnApprover.cookie,
-      "POST",
-      "/api/drafts/rejection",
-      { columns: [field.id], reason: "Fictional reason" },
+    await rejectedInPlace(
+      test,
+      { type: "field", id: field.id },
+      "Fictional reason",
     );
-    expect(rejected.statusCode).toBe(200);
     const resubmit = () =>
       test.request(remover.cookie, "DELETE", `${path}/draft/rejection`);
 
@@ -300,13 +298,11 @@ describe("the columns on Features", () => {
   it("discards a column's draft, and resubmits a rejected one", async () => {
     const { listId } = await addList();
     const { field } = (await addColumn({ listId })).json<{ field: Field }>();
-    const rejected = await test.request(
-      columnApprover.cookie,
-      "POST",
-      "/api/drafts/rejection",
-      { columns: [field.id], reason: "Fictional reason" },
+    await rejectedInPlace(
+      test,
+      { type: "field", id: field.id },
+      "Fictional reason",
     );
-    expect(rejected.statusCode).toBe(200);
     const path = `/api/features/columns/${field.id}/draft`;
     expect(
       (await test.request(editor.cookie, "DELETE", `${path}/rejection`))

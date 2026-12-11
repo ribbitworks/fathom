@@ -342,6 +342,8 @@ function steps(
         });
       }
       model.held.set(owner, theirs);
+      // What comes back is its maker's own, so what they submit again is a draft of theirs alone.
+      record.standing = [];
       record.draft = "none";
       return `${name} rejects ${recordId}`;
     },

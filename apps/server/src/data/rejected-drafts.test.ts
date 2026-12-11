@@ -48,6 +48,43 @@ describe("a rejected draft given back", () => {
     );
   });
 
+  it("gives fields that change together, such as a manager and its day, to whichever of their makers changed one last", () => {
+    const draft = published({ managerId: "m2", managerFrom: "2027-01-04" });
+    expect(
+      givenBackTo(
+        draft,
+        maker(
+          [
+            ["managerId", "ana"],
+            ["managerFrom", "ben"],
+          ],
+          ["ana", "ben"],
+        ),
+      ),
+    ).toEqual(
+      new Map([["ben", { managerId: "m2", managerFrom: "2027-01-04" }]]),
+    );
+  });
+
+  it("passes over makers who can't have it back, such as a deactivated account", () => {
+    const draft = published({ site: "porto", name: "Kai" });
+    const made = maker(
+      [
+        ["site", "ben"],
+        ["name", "ana"],
+      ],
+      ["ana", "ben"],
+    );
+    expect(givenBackTo(draft, made, (userId) => userId !== "ben")).toEqual(
+      new Map([["ana", { site: "porto", name: "Kai" }]]),
+    );
+    expect(givenBackTo(draft, made, () => false)).toEqual(new Map());
+    const added = { ...draft, action: "created" as const };
+    expect(givenBackTo(added, made, (userId) => userId !== "ana")).toEqual(
+      new Map([["ben", draft.fields]]),
+    );
+  });
+
   it("gives a field nobody is named for, such as one Fathom set, to whoever changed the draft last", () => {
     const draft = published({ site: "porto", name: "Kai" });
     expect(

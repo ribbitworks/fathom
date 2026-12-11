@@ -5,7 +5,7 @@
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { customersNeedPlan } from "./data/feature-field-editors.ts";
-import { errorOf, unique } from "./test-app.ts";
+import { errorOf, rejectedInPlace, unique } from "./test-app.ts";
 import {
   test,
   planner,
@@ -140,10 +140,11 @@ describe("a feature's customers", () => {
       { name: feature.name, customerIds: [customer] },
       maker.cookie,
     );
-    await test.request(approver.cookie, "POST", "/api/drafts/rejection", {
-      records: [{ type: "feature", id: feature.id }],
-      reason: "Fictional reason",
-    });
+    await rejectedInPlace(
+      test,
+      { type: "feature", id: feature.id },
+      "Fictional reason",
+    );
     const resubmit = () =>
       test.request(
         maker.cookie,

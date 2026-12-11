@@ -15,6 +15,7 @@ import {
   liveTeam,
   person,
   reject,
+  rejectedWhereItStands,
   send,
   startFeatureTeamTests,
   teamsSeen,
@@ -123,7 +124,7 @@ describe("the rows feature team saves answer with", () => {
   it("answers sending a rejected draft again with its row", async () => {
     // Given a team whose draft was rejected
     const { id } = await drafted();
-    await ok(await reject(id));
+    await rejectedWhereItStands(id);
 
     // When it is sent for approval again, then the answer holds its row
     const answer = await answered(() =>

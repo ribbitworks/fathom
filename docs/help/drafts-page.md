@@ -92,7 +92,7 @@ You can discard a draft you changed. See [Drafts](drafts.md#what-happens-to-a-dr
 
 You're done when the draft leaves the table, and its record is back as it was. A notice offers **Undo**.
 
-A rejected draft is back under **Private**, as your own change. Submit it again, or discard it, as any change of yours: see [Submit Some of Your Changes](#submit-some-of-your-changes).
+A rejected draft is back under **Private**, as your own change. Submit it again, or discard it, as any change of yours: see [Submit Some of Your Changes](drafts-page.md#submit-some-of-your-changes).
 
 ### Submit Some of Your Changes
 

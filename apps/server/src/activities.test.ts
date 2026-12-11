@@ -30,6 +30,7 @@ import { activityTeamNeedsTeamEditors } from "./data/feature-field-editors.ts";
 import {
   errorOf,
   generalReader,
+  rejectedInPlace,
   startTestApp,
   type TestApp,
   testPosition,
@@ -380,10 +381,11 @@ describe("an activity's feature team", () => {
 
   it("rejected is resubmitted only while its maker edits feature teams", async () => {
     const { lead, activity } = await teamDrafted();
-    await test.request(approver.cookie, "POST", "/api/drafts/rejection", {
-      records: [{ type: "activity", id: activity.id }],
-      reason: "Fictional reason",
-    });
+    await rejectedInPlace(
+      test,
+      { type: "activity", id: activity.id },
+      "Fictional reason",
+    );
     const resubmit = () =>
       send(
         "DELETE",

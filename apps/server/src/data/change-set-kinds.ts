@@ -113,6 +113,28 @@ export const changeSetKinds: Record<ChangeSetKind, KindRules> = {
     changesDraft: true,
     undoneBy: "puttingBack",
   },
+  // A rejection that gives drafts back: what each maker submits again is a new draft, theirs alone.
+  "giving-back": {
+    editing: false,
+    shownAs: "rejection",
+    publishedNext: false,
+    endsOpen: false,
+    undoRefused: decision,
+    resetsMakers: true,
+    changesDraft: false,
+    undoneBy: "puttingBack",
+  },
+  "given-back": {
+    editing: true,
+    shownAs: "edit",
+    publishedNext: true,
+    endsOpen: false,
+    undoRefused:
+      "A rejected change given back can't be undone; change or discard it instead",
+    resetsMakers: false,
+    changesDraft: true,
+    undoneBy: "puttingBack",
+  },
 };
 
 const known = (kind: string): kind is ChangeSetKind =>

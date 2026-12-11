@@ -42,7 +42,7 @@ describe("discarding and sending drafts of columns again", () => {
   ] as const)(
     "sends a rejected %s again only for a role that still sees the column's values",
     async (_change, method, body) => {
-      // Given a Personal column whose change was drafted and rejected
+      // Given a Personal column whose change was drafted and rejected where it stands
       const maker = await test.signedIn("workforce-administrator");
       const { list } = await liveList(["A"], "personal");
       const field = await liveColumn(list.id);
@@ -54,7 +54,7 @@ describe("discarding and sending drafts of columns again", () => {
         body(list.id),
       );
       expect(drafted.statusCode, drafted.body).toBe(200);
-      await decide("rejection", { columns: [field.id], reason: "Keep it" });
+      await rejectedInPlace(test, { type: "field", id: field.id }, "Keep it");
       const resubmit = () =>
         test.request(maker.cookie, "DELETE", `${path}/draft/rejection`);
 
@@ -82,7 +82,7 @@ describe("discarding and sending drafts of columns again", () => {
       `/api/people/columns/${field.id}/draft/rejection`,
     );
     expect(notRejected.statusCode).toBe(409);
-    await decide("rejection", { columns: [field.id], reason: "Keep it" });
+    await rejectedInPlace(test, { type: "field", id: field.id }, "Keep it");
     expect(
       (await send("DELETE", `/api/people/columns/${field.id}/draft/rejection`))
         .statusCode,

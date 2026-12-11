@@ -581,7 +581,8 @@ async function resubmitWithFill(
   );
   const due = (kind: Asked["kind"], found: typeof hireDrafts) => (id: string) =>
     (asked.kind === kind && asked.id === id) ||
-    found.get(id)?.state === "rejected";
+    (found.get(id)?.state === "rejected" &&
+      found.get(id)?.unpublished !== true);
   const made: Change[] = [];
   for (const id of records.plannedHires.filter(
     due("planned-hire", hireDrafts),

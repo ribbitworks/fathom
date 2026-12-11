@@ -19,6 +19,7 @@ import {
   errorOf,
   generalReader,
   otherTestPosition,
+  rejectedInPlace,
   sender,
   startTestApp,
   type TestApp,
@@ -592,11 +593,11 @@ describe("changing a position", () => {
       },
     );
     expect(drafted.statusCode, drafted.body).toBe(200);
-    const rejected = await send(approver, "POST", "/api/drafts/rejection", {
-      plannedHires: [id],
-      reason: "Fictional reason",
-    });
-    expect(rejected.statusCode, rejected.body).toBe(200);
+    await rejectedInPlace(
+      test,
+      { type: "planned-hire", id },
+      "Fictional reason",
+    );
     await setVisibility("positions", "personal");
     const resubmit = () =>
       send(hireEditor, "DELETE", `/api/planned-hires/${id}/draft/rejection`);

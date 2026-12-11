@@ -91,8 +91,8 @@ describe("the seed command", () => {
       // description; the Skills list, its two
       // choices, and Harbourside added; and a person, an unused position, and the Certifications list
       // removed; then the Skills column added, and a person given Rust in it; and of planned hires,
-      // one moved to an open state, one added, and one given no target date, which is rejected. The
-      // rejected ones are back with their makers instead.
+      // one moved to an open state, one added, and one given no target date, which is rejected, so
+      // is with its maker and not counted.
       expect(made.map(({ action }) => action).sort()).toEqual([
         ...Array<string>(13).fill("changed"),
         ...Array<string>(6).fill("created"),
