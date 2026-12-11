@@ -204,4 +204,22 @@ describe("which marks a record and its values get", () => {
     expect(partsMark([rejected], true)).toBeUndefined();
     expect(partsMark([undefined])).toBeUndefined();
   });
+
+  it("marks parts the user's own private changes alone change as private", () => {
+    const mine = { ...waiting, unpublished: true };
+    expect(partsMark([undefined, mine])).toEqual({
+      action: "changed",
+      state: "waiting",
+      unpublished: true,
+    });
+    expect(partsMark([mine, waiting])).toEqual({
+      action: "changed",
+      state: "waiting",
+    });
+    expect(partsMark([mine, rejected])).toEqual({
+      action: "changed",
+      state: "waiting",
+      unpublished: true,
+    });
+  });
 });
