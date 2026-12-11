@@ -5,12 +5,11 @@
 
 import { type Role } from "@fathom/shared";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { errorOf } from "./test-app.ts";
+import { errorOf, rejectedInPlace } from "./test-app.ts";
 import {
   test,
   draftStream,
   draftPattern,
-  decide,
   closeReleaseTests,
   startReleaseTests,
 } from "./test-releases.ts";
@@ -25,7 +24,7 @@ beforeAll(startReleaseTests);
 afterAll(closeReleaseTests);
 
 describe("who may discard and resend drafts of schedules and their cycles", () => {
-  // Another user's draft, rejected when it is to be resent.
+  // Another user's draft, rejected where it stands when it is to be resent, as one no account made is.
   const handlings = [
     {
       handling: "discard",
@@ -53,9 +52,7 @@ describe("who may discard and resend drafts of schedules and their cycles", () =
     rejected: boolean,
   ) => {
     const record = await draft();
-    if (rejected) {
-      await decide("rejection", { records: [record], reason: "Not yet" });
-    }
+    if (rejected) await rejectedInPlace(test, record, "Not yet");
     return record;
   };
 

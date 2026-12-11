@@ -142,7 +142,7 @@ describe.each([
   const ways: [string, (record: Rec) => Promise<unknown>][] = [
     ["renamed", async (record) => ok(await rename(record))],
     [
-      "changed in a draft rejected and sent again",
+      "changed in a draft rejected and submitted again",
       async (record) => {
         await ok(await rename(record));
         await ok(
@@ -156,7 +156,7 @@ describe.each([
             planApprover,
           ),
         );
-        await ok(await send("DELETE", `${draftOf(record)}/rejection`));
+        await ok(await send("POST", "/api/unpublished/publish"));
       },
     ],
     [
