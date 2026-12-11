@@ -143,6 +143,19 @@ describe("the Metrics panel's drafts", () => {
     expect(
       await screen.findByText("A change is waiting for approval."),
     ).toBeDefined();
+
+    // And pointing at the ring of a figure both move names both
+    const p3 = within(panel())
+      .getByRole("rowheader", { name: "P3" })
+      .closest("tr") as HTMLElement;
+    await userEvent.hover(
+      p3.querySelector('td [class*="privateMark"]') as HTMLElement,
+    );
+    expect(
+      await screen.findByText(
+        "A private change isn't submitted yet. A change is waiting for approval.",
+      ),
+    ).toBeDefined();
   });
 
   it("marks, with Drafts applied, a figure a removal moves, though the removed are not counted", () => {
@@ -280,6 +293,43 @@ describe("the Metrics panel's drafts", () => {
     );
     expect(
       await screen.findByText("Live. A private change isn't submitted yet."),
+    ).toBeDefined();
+  });
+
+  it("says, live only, when both the user's own private change and a waiting draft will move a figure", async () => {
+    // Given the user's own private change and someone's waiting draft, each moving a person from P3
+    // to P4
+    const move = {
+      ...waiting,
+      action: "changed" as const,
+      changed: ["f1"],
+      live: { values: { f1: ["p3"] }, links: {} },
+    };
+    const people = [
+      ...everyone,
+      person("u", ["p4"], ["dev"], { ...move, unpublished: true }),
+      person("w", ["p4"], ["dev"], move),
+    ];
+
+    // When they are broken down by level, live only
+    render(
+      <Table
+        people={people}
+        start={{ ...emptyView, show: "live", breakdown: ["f1"] }}
+      />,
+    );
+
+    // Then pointing at P4's green dot names both
+    const p4 = within(panel())
+      .getByRole("rowheader", { name: "P4" })
+      .closest("tr") as HTMLElement;
+    await userEvent.hover(
+      p4.querySelector('td [class*="liveMark"]') as HTMLElement,
+    );
+    expect(
+      await screen.findByText(
+        "Live. A private change isn't submitted yet. A change is waiting for approval.",
+      ),
     ).toBeDefined();
   });
 

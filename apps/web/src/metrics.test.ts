@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import {
   countRows,
   emptyGroup,
-  figureMove,
+  figureMoves,
   groupsFor,
   share,
 } from "./metrics.ts";
@@ -295,45 +295,54 @@ describe("shares", () => {
 
 describe("what moves a figure", () => {
   it("is nothing where nothing is compared, or where no draft moves it", () => {
-    expect(figureMove({ now: "3" })).toBeUndefined();
+    expect(figureMoves({ now: "3" })).toEqual([]);
     expect(
-      figureMove({ now: "3", published: "3", waiting: "3", live: "3" }),
-    ).toBeUndefined();
+      figureMoves({ now: "3", published: "3", waiting: "3", live: "3" }),
+    ).toEqual([]);
     expect(
-      figureMove({ now: "3", published: "3", waiting: "3", live: undefined }),
-    ).toBeUndefined();
+      figureMoves({ now: "3", published: "3", waiting: "3", live: undefined }),
+    ).toEqual([]);
     expect(
-      figureMove({ now: "3", coming: "3", comingPublished: "3" }),
-    ).toBeUndefined();
+      figureMoves({ now: "3", coming: "3", comingPublished: "3" }),
+    ).toEqual([]);
   });
 
-  it("is the user's own unpublished change, the newest, before any other draft", () => {
+  it("is every kind of change that moves it, the user's own private change first, then rejected, then waiting", () => {
     expect(
-      figureMove({ now: "4", published: "3", waiting: "2", live: "1" }),
-    ).toBe("unpublished");
+      figureMoves({ now: "4", published: "3", waiting: "2", live: "1" }),
+    ).toEqual(["unpublished", "rejected", "waiting"]);
   });
 
-  it("is a rejected draft, before a waiting one", () => {
+  it("is a private change and a waiting draft together, without a rejected one", () => {
     expect(
-      figureMove({ now: "3", published: "3", waiting: "2", live: "1" }),
-    ).toBe("rejected");
+      figureMoves({ now: "4", published: "3", waiting: "3", live: "2" }),
+    ).toEqual(["unpublished", "waiting"]);
+  });
+
+  it("is a rejected draft alone, where nothing else moves it", () => {
+    expect(
+      figureMoves({ now: "3", published: "3", waiting: "2", live: "2" }),
+    ).toEqual(["rejected"]);
   });
 
   it("is a waiting draft, where only it moves the figure from live", () => {
     expect(
-      figureMove({ now: "3", published: "3", waiting: "3", live: "2" }),
-    ).toBe("waiting");
+      figureMoves({ now: "3", published: "3", waiting: "3", live: "2" }),
+    ).toEqual(["waiting"]);
   });
 
   it("is a waiting draft still to come, where only live shows", () => {
-    expect(figureMove({ now: "2", coming: "3", comingPublished: "3" })).toBe(
-      "live",
-    );
+    expect(
+      figureMoves({ now: "2", coming: "3", comingPublished: "3" }),
+    ).toEqual(["live"]);
   });
 
-  it("is the user's own unpublished change still to come, before a waiting draft, where only live shows", () => {
-    expect(figureMove({ now: "2", coming: "4", comingPublished: "3" })).toBe(
-      "liveUnpublished",
-    );
+  it("is the user's own private change and a waiting draft still to come, where only live shows", () => {
+    expect(
+      figureMoves({ now: "2", coming: "4", comingPublished: "3" }),
+    ).toEqual(["liveUnpublished", "live"]);
+    expect(
+      figureMoves({ now: "2", coming: "4", comingPublished: "2" }),
+    ).toEqual(["liveUnpublished"]);
   });
 });
