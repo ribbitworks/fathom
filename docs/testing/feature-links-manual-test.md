@@ -152,18 +152,18 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `34B4` Pick 'Internal Tools', and press Enter.
   - **Expected:**
     - The list closes.
-    - The cell names 'Internal Tools', with a hollow yellow dot before it.
+    - The cell names 'Internal Tools', with a violet ring before it.
     - 'Bulk Import' has no dot before its name.
   - **Notes:**
 
 - [ ] `7B3E` Point at 'Bulk Import' and select the details button at the right of its **Name** cell.
-  - **Expected:** In the side panel, the **Projects** row names 'Internal Tools', with a hollow yellow dot before it.
+  - **Expected:** In the side panel, the **Projects** row names 'Internal Tools', with a violet ring before it.
   - **Notes:**
 
 - [ ] `59FB` Select the **Projects** page in the left-hand menu.
   - **Expected:** In the row 'Internal Tools':
     - Its **Features** cell names 'Bulk Import' and 'Usage Alerts'.
-    - 'Bulk Import' has a hollow yellow dot before it.
+    - 'Bulk Import' has a violet ring before it.
     - 'Usage Alerts' has no dot before it.
     - The light green Live row under it names 'Usage Alerts' alone in its **Features** cell.
   - **Notes:**

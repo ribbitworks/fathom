@@ -31,7 +31,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Publish button and the change button. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button and the change button. This test adds:
 
 - **Tabs:** the tabs **Releases**, **Cycles** and **Schedules** just after the **Releases** heading, on the same line. The page opens on **Releases**, or on the tab it last showed.
 - **Cycles table:** the table on the **Cycles** tab, under the timeline, with a row for each cycle. Its columns are **Cycle**, **Schedule**, **Starts**, **Ends**, **Current**, **Release** and **Features**. Cycles that have ended, and those starting after next quarter, show only once **Show past cycles** or **Show later cycles** is chosen in the **Views** menu.
@@ -128,8 +128,8 @@ Record each step's result as [Manual Test Basics](manual-test-basics.md#recordin
 - [ ] `CDF0` Select **Change length**.
   - **Expected:**
     - The dialog closes, and a notification says "Drafted the new length."
-    - In the side panel, **Duration** reads "2 months", after a hollow yellow dot.
-    - In the table, the cycle's row has a hollow yellow dot in its slot, and its **Ends** is the cycle's new last day, such as "Feb 28, 2027".
+    - In the side panel, **Duration** reads "2 months", after a violet ring.
+    - In the table, the cycle's row has a violet ring in its slot, and its **Ends** is the cycle's new last day, such as "Feb 28, 2027".
   - **Notes:**
 
 - [ ] `4CBE` Run Submit.

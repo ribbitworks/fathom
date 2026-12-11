@@ -36,7 +36,7 @@ This test uses [Change a Generated Password](../manual-test-basics.md#change-a-g
 
 ## Terms
 
-[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Publish button, the teams switch, the Feature teams button, the team panel, cards and the tick box. This test adds:
+[Manual Test Basics](../manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button, the teams switch, the Feature teams button, the team panel, cards and the tick box. This test adds:
 
 - **Typed dates:** unlike the Basics' dates, this test's steps type dates as digits with no separators, such as `20260501`.
 - **Months from today:** the steps name months by where they fall from the current month: **six months ago** is the sixth month before it, and **three months from now** the third month after it. The examples after "such as" are for a run in November 2026, such as `20260501` for the first day of six months ago.
@@ -108,8 +108,8 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 
 - [ ] `F9E7` Select **Add**.
   - **Expected:**
-    - The panel is titled `Tide team`, with a hollow yellow dot before it.
-    - **Members** lists `Ada Quill`, `Bram Oakes` and `Cleo Marsh`, each with a hollow yellow dot before the name.
+    - The panel is titled `Tide team`, with a violet ring before it.
+    - **Members** lists `Ada Quill`, `Bram Oakes` and `Cleo Marsh`, each with a violet ring before the name.
     - On the chart, a card named `Tide team` reads "No feature lead".
   - **Notes:**
 
@@ -145,7 +145,7 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 
 - [ ] `688D` Select **Add**.
   - **Expected:**
-    - The panel is titled `Harbour team`, with a hollow yellow dot before it.
+    - The panel is titled `Harbour team`, with a violet ring before it.
     - **Feature lead** reads `Dara Finch`.
     - **Members** lists `Dara Finch` and `Emil Stone`.
   - **Notes:**
@@ -170,7 +170,7 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 **Preconditions:** FTEAM-02 done.
 
 - [ ] `5F11` Run Submit.
-  - **Expected:** The Publish button, which read **Publish 12 changes**, is gone.
+  - **Expected:** The Private button, which read **Private (12)**, is gone.
   - **Notes:**
 
 ### FTEAM-04: The Engineering Director Signs In for the First Time

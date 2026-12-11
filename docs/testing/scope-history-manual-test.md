@@ -182,7 +182,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - No dialog opens.
     - The **Proposals** cell names, from left to right:
       - 'PR-102 Clinic Scheduling Pilot'
-      - a hollow yellow dot, then 'PR-101 Harbour Cranes Upgrade', struck through
+      - a violet ring, then 'PR-101 Harbour Cranes Upgrade', struck through
   - **Notes:**
 
 - [ ] `E3EC` Select the **Projects** page in the left-hand menu.
@@ -200,7 +200,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
       - 'Audit Export'
       - 'Offline Sync'
     - The first row's top line holds, from left to right:
-      - A hollow yellow dot
+      - A violet ring
       - 'Offline Sync'
     - The first row's next line reads "Removed" and today's date, in grey.
     - The first row shows no reason.
@@ -285,9 +285,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `6B38` Press Enter.
   - **Expected:**
     - No dialog opens.
-    - **Features** in the side panel names 'Offline Sync', then a hollow yellow dot and 'Scheduler API', struck through.
+    - **Features** in the side panel names 'Offline Sync', then a violet ring and 'Scheduler API', struck through.
     - The first row under **Scope history** names 'Scheduler API'.
-    - The first row has a hollow yellow dot before 'Scheduler API'.
+    - The first row has a violet ring before 'Scheduler API'.
     - The first row reads "Removed" and today's date, in grey.
     - The first row shows no reason.
   - **Notes:**
@@ -301,7 +301,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `735D` Select **Drafts & Live**.
   - **Expected:**
     - The 'Scheduler API' row reading "Removed" is back at the top.
-    - It has a hollow yellow dot before 'Scheduler API'.
+    - It has a violet ring before 'Scheduler API'.
   - **Notes:**
 
 - [ ] `EB88` Run Submit.

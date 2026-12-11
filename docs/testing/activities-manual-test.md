@@ -96,7 +96,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `45A2` Select **Add**.
   - **Expected:**
     - The form closes, and the side panel shows the details of 'Cutover rehearsal'.
-    - 'Cutover rehearsal' shows in the table with a hollow yellow dot before its name.
+    - 'Cutover rehearsal' shows in the table with a violet ring before its name.
     - Its **Project** reads 'P-2001 Crane Control'.
     - Its **Status** reads **Possible**.
   - **Notes:**
@@ -109,8 +109,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `E450` Select the **Release** cell of 'Operator training', press Enter, and choose 'Platform: Harbor 1'.
   - **Expected:**
-    - **Release** reads 'Platform: Harbor 1' after a hollow yellow dot.
-    - **Project** shows a hollow yellow dot and nothing after it.
+    - **Release** reads 'Platform: Harbor 1' after a violet ring.
+    - **Project** shows a violet ring and nothing after it.
     - A light green **Live** row under it shows a green dot and nothing after it under **Release**, and 'P-2001 Crane Control' under **Project**.
   - **Notes:**
 
@@ -181,12 +181,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `6A1E` Select the **Release** cell of 'Operator training', press Enter, and choose 'Platform: Harbor 1'.
-  - **Expected:** **Release** reads 'Platform: Harbor 1' after a hollow yellow dot.
+  - **Expected:** **Release** reads 'Platform: Harbor 1' after a violet ring.
   - **Notes:**
 
 - [ ] `694C` Point at the 'Operator training' row and select the details button at the right of its **Name** cell.
   - **Expected:**
-    - **Release** reads 'Platform: Harbor 1' as a link, after a hollow yellow dot.
+    - **Release** reads 'Platform: Harbor 1' as a link, after a violet ring.
     - Under it, the live value reads **None**.
   - **Notes:**
 

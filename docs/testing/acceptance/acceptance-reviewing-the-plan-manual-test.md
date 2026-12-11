@@ -123,7 +123,7 @@ Run the test cases in order, in about 25 minutes, straight after [Planning Featu
 
 - [ ] `1D65` Select the **Owner** cell of `Fictional Pier Lights`, press Enter, type `Dara`, and choose `Dara Finch`.
   - **Expected:**
-    - The cell reads `Dara Finch`, with a hollow yellow dot before it.
+    - The cell reads `Dara Finch`, with a violet ring before it.
     - A Live row under it reads `Odile Brandt`.
   - **Notes:**
 
@@ -153,12 +153,12 @@ Run the test cases in order, in about 25 minutes, straight after [Planning Featu
 
 - [ ] `9E0E` Select **Add milestone** in the dialog.
   - **Expected:**
-    - `Keepers trained` is listed after `Lamps lit`, with a hollow yellow dot before it.
+    - `Keepers trained` is listed after `Lamps lit`, with a violet ring before it.
     - **Last milestone** shows September 1, 2030.
   - **Notes:**
 
 - [ ] `D24D` Run Submit.
-  - **Expected:** The Publish button is gone.
+  - **Expected:** The Private button is gone.
   - **Notes:**
 
 ### REVIEW-04: The Project's Features Are Found From It

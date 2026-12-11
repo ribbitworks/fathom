@@ -30,7 +30,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Publish button and the change button. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button and the change button. This test adds:
 
 - **Tabs:** the tabs **Releases**, **Cycles** and **Schedules** just after the **Releases** heading, on the same line. The page opens on **Releases**, or on the tab it last showed.
 - **Releases table:** the table on the **Releases** tab, under the timeline, with a row for each release. Its columns are **Release**, **Schedule**, **Ships on**, **Cycles**, **Features**, **Activities** and **Status**. Releases that have shipped show only once **Show shipped** is chosen in the **Views** menu.
@@ -129,7 +129,7 @@ To run the test again, start again from Restore the Seed Data.
 - [ ] `EA8F` Select **Make release**.
   - **Expected:**
     - The dialog closes, and a notification says "Drafted the new release."
-    - `Fictional Harbor` is listed, its **Schedule** reading 'Platform', with a hollow yellow dot in its slot.
+    - `Fictional Harbor` is listed, its **Schedule** reading 'Platform', with a violet ring in its slot.
     - Its details are open beside the table.
   - **Notes:**
 
@@ -221,8 +221,8 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 - [ ] `43E8` Select **Save**.
   - **Expected:**
     - The dialog closes, and a notification says "Drafted the change to the release."
-    - The side panel's heading shows a hollow yellow dot before `Lantern Three`.
-    - In the table, the row's **Release** shows a hollow yellow dot before `Lantern Three`.
+    - The side panel's heading shows a violet ring before `Lantern Three`.
+    - In the table, the row's **Release** shows a violet ring before `Lantern Three`.
   - **Notes:**
 
 - [ ] `3E52` Run Submit.
@@ -295,7 +295,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 - [ ] `C5B2` Select **Save**.
   - **Expected:**
     - The dialog closes, and a notification says "Drafted the change to the release."
-    - **Ships on** in the side panel reads the day typed, such as "Jan 31, 2028", after a hollow yellow dot.
+    - **Ships on** in the side panel reads the day typed, such as "Jan 31, 2028", after a violet ring.
   - **Notes:**
 
 - [ ] `9792` Select **All** at the top right of the timeline.
@@ -335,7 +335,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 - [ ] `CE70` Select **Save**.
   - **Expected:**
     - The dialog closes, and a notification says "Drafted the change to the release."
-    - In the side panel, **Colour** reads "Teal", after a hollow yellow dot.
+    - In the side panel, **Colour** reads "Teal", after a violet ring.
     - In the table, the square before 'Lantern 3' is teal.
     - On the timeline, the strip of 'Lantern 3' is teal.
   - **Notes:**
@@ -355,7 +355,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 - [ ] `91AB` Type `Theme` and select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - The table's last column is headed **Theme**, after a hollow yellow dot.
+    - The table's last column is headed **Theme**, after a violet ring.
   - **Notes:**
 
 - [ ] `BD86` Select the details button at the right of the first cell of the row for 'Lantern 3'.
@@ -364,7 +364,7 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 
 - [ ] `4EA9` Select the pencil at the right of the **Theme** row, type `Quieter alerts` and press Enter.
   - **Expected:**
-    - The row reads "Quieter alerts", after a hollow yellow dot.
+    - The row reads "Quieter alerts", after a violet ring.
     - In the table, the **Theme** cell of 'Lantern 3' reads the same.
   - **Notes:**
 

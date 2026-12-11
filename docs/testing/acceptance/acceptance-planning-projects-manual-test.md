@@ -94,7 +94,7 @@ Run the test cases in order, in about 30 minutes, straight after [Hiring and Who
   - **Notes:**
 
 - [ ] `CA7C` Paste.
-  - **Expected:** `Fictional Ferry Co-op`, `Fictional Lighthouse Trust` and `Fictional Pier Market` are listed, each with a hollow yellow dot in its slot.
+  - **Expected:** `Fictional Ferry Co-op`, `Fictional Lighthouse Trust` and `Fictional Pier Market` are listed, each with a violet ring in its slot.
   - **Notes:**
 
 ### PROJ-03: The Projects Are Pasted In, and a Refused Row Is Fixed
@@ -117,7 +117,7 @@ Run the test cases in order, in about 30 minutes, straight after [Hiring and Who
 
 - [ ] `11BF` Paste.
   - **Expected:**
-    - Three rows are shown, one for each line. All but `Fictional Pier Lights` have a hollow yellow dot in their slot.
+    - Three rows are shown, one for each line. All but `Fictional Pier Lights` have a violet ring in their slot.
     - `Fictional Lamp Room` reads `FLR-1` in **Project ID** and `Ada Quill` in **Owner**.
     - `Fictional Tide Gauge` reads `FTG-1` in **Project ID** and `Dara Finch` in **Owner**.
     - Under the row of `Fictional Pier Lights`, red text reads "No Owner called Odile Brant", and its **Owner** cell is empty.
@@ -127,7 +127,7 @@ Run the test cases in order, in about 30 minutes, straight after [Hiring and Who
   - **Expected:**
     - No red text shows.
     - The **Owner** cell of `Fictional Pier Lights` reads `Odile Brandt`.
-    - Each of the three rows has a hollow yellow dot in its slot.
+    - Each of the three rows has a violet ring in its slot.
     - The count reads "3 projects".
   - **Notes:**
 
@@ -154,7 +154,7 @@ Run the test cases in order, in about 30 minutes, straight after [Hiring and Who
 - [ ] `734A` Select **Add column**.
   - **Expected:**
     - The dialog closes.
-    - A **Region** column is at the right end of the table, with a hollow yellow dot before its name.
+    - A **Region** column is at the right end of the table, with a violet ring before its name.
   - **Notes:**
 
 - [ ] `8EC4` Select **New proposal**.
@@ -175,7 +175,7 @@ Run the test cases in order, in about 30 minutes, straight after [Hiring and Who
 
 - [ ] `487F` Select **Add**.
   - **Expected:**
-    - The side panel is headed with a hollow yellow dot before `Fictional Harbour Bid`.
+    - The side panel is headed with a violet ring before `Fictional Harbour Bid`.
     - **Status** reads "Open".
     - Under **Columns**, **Region** reads `North shore`.
   - **Notes:**
@@ -192,7 +192,7 @@ Run the test cases in order, in about 30 minutes, straight after [Hiring and Who
 
 - [ ] `399B` Select the details button at the right of the **Name** cell of `Fictional Lamp Room`.
   - **Expected:**
-    - The side panel is headed with a hollow yellow dot before `Fictional Lamp Room`.
+    - The side panel is headed with a violet ring before `Fictional Lamp Room`.
     - Under **Milestones**, "None" and an **Add milestone** button.
   - **Notes:**
 
@@ -218,7 +218,7 @@ Run the test cases in order, in about 30 minutes, straight after [Hiring and Who
 
 - [ ] `C814` Select **Add milestone** in the dialog.
   - **Expected:**
-    - Under **Milestones**, a hollow yellow dot before `Lamp trial`.
+    - Under **Milestones**, a violet ring before `Lamp trial`.
     - Under `Lamp trial`, the date for `2030-03-15` and ", customer delivery".
   - **Notes:**
 

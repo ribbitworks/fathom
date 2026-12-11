@@ -37,7 +37,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Restore t
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Publish button and searching for a person. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as marks, the Private button and searching for a person. This test adds:
 
 - **Manager picker:** the list of people that opens when Enter is pressed in a **Reports to** cell.
 
@@ -117,14 +117,14 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `9A02` Click once in the row's **Has reports** cell.
   - **Expected:**
     - The box is checked.
-    - A hollow yellow dot is before it.
+    - A violet ring is before it.
     - The cell turns yellow.
   - **Notes:**
 
-- [ ] `8A51` Select the Publish button.
+- [ ] `8A51` Select the Private button.
   - **Expected:**
     - A notification starts "Published" and the number of changes.
-    - The Publish button is gone from the top bar.
+    - The Private button is gone from the top bar.
   - **Notes:**
 
 ### MGR-04: An Approved Check Makes Someone a Manager Who Can Be Picked
@@ -226,7 +226,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The **Reports to** cell reads 'Max Munk'.
     - The **Reports to** cell is yellow.
-    - A hollow yellow dot is before 'Max Munk'.
+    - A violet ring is before 'Max Munk'.
     - The **Reporting team** cell reads 'Mobile team'.
     - The **Reporting team** cell is yellow.
     - The **Reporting since** cell holds today's date.
@@ -255,7 +255,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `B395` Select the word **None** beside **Team name**, type `Fictional Crew`, and press Enter.
   - **Expected:**
     - **Team name** reads `Fictional Crew`.
-    - A hollow yellow dot is before `Fictional Crew`.
+    - A violet ring is before `Fictional Crew`.
   - **Notes:**
 
 - [ ] `B0E1` In the table, select the **⋯** button at the end of the 'Lorenza Thiel' row, then **Discard draft**.

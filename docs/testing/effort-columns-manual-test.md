@@ -73,7 +73,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `2D96` In the first row's Handover cell, type `20` and press Enter.
   - **Expected:**
     - The cell reads "20 h".
-    - It has a hollow yellow dot before it.
+    - It has a violet ring before it.
   - **Notes:**
 
 - [ ] `91C4` In the second row's Handover cell, type `-4` and press Enter.
@@ -94,7 +94,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `0F6E` Point at the first row, and select the details button at the right of its **Name** cell.
   - **Expected:**
     - The person's details open beside the table.
-    - Under **Columns**, **Handover** reads "20 hours", with a hollow yellow dot before it.
+    - Under **Columns**, **Handover** reads "20 hours", with a violet ring before it.
   - **Notes:**
 
 ### EFF-03: Show In and Metrics

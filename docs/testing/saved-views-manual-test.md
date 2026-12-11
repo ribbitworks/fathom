@@ -246,7 +246,7 @@ Covered by [VIEW-01](#view-01-a-personal-view-is-kept-to-its-maker) and [VIEW-02
   - **Expected:**
     - **Position** moves one place to the right.
     - No dot is before its name, and no **Moved** box after it.
-    - No Publish button is in the top bar.
+    - No Private button is in the top bar.
   - **Notes:**
 
 - [ ] `1E05` Reload the page.

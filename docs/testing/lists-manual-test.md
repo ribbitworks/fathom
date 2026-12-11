@@ -39,7 +39,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom) and [Reset the
 
 ## Terms
 
-[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the Publish button and the ⋯ menu. This test adds:
+[Manual Test Basics](manual-test-basics.md#terms) defines the terms every test uses, such as the Private button and the ⋯ menu. This test adds:
 
 - **Panel:** the side panel that opens beside the table of lists from a list's details button, showing the list's choices.
 - **Empty row:** the last row of the panel's choices, starting with a **+**, where new choices are typed.
@@ -105,7 +105,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `F477` Type `Fictional Interviewing` in the empty row's **Name** box and press Enter.
   - **Expected:**
     - A row `Fictional Interviewing` appears above the empty row
-    - It has a hollow yellow dot in its slot
+    - It has a violet ring in its slot
     - It has "Open" at the end of the row
     - The empty row is empty again
     - Its meaning menu still reads "Open"
@@ -136,7 +136,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `CD6E` Select the **⋯** button at the end of the **Approved to hire** row, then select **Retire**.
   - **Expected:** The **Approved to hire** row:
     - Stays where it is
-    - Has a hollow yellow dot in its slot
+    - Has a violet ring in its slot
     - Has a yellow **Retired** box after its name
   - **Notes:**
 
@@ -144,10 +144,10 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The notification is gone.
   - **Notes:**
 
-- [ ] `2F42` Select the Publish button.
+- [ ] `2F42` Select the Private button.
   - **Expected:**
     - A notification says "Published" followed by the number of changes.
-    - The Publish button is gone from the top bar.
+    - The Private button is gone from the top bar.
   - **Notes:**
 
 ### LIST-06: Approving Cannot Leave a Meaning With No Choice
@@ -204,7 +204,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:**
     - The dialog closes
     - No dot is beside **Positions**
-    - The Publish button doesn't appear
+    - The Private button doesn't appear
     - An eye with a line through it is before **Positions** in its panel
     - An eye with a line through it is before **Positions** in the table of lists
   - **Notes:**
@@ -265,7 +265,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `A8B2` Replace `2` with `2.5` and press Enter.
   - **Expected:**
     - The **M** row ends with `2.5`
-    - It has a hollow yellow dot in its slot
+    - It has a violet ring in its slot
     - A light green Live row under it ends with `2`
   - **Notes:**
 
@@ -279,7 +279,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 - [ ] `C962` Type `6` in the empty row's weight box and press Enter.
   - **Expected:**
     - A row `Fictional XXL` appears above the empty row
-    - It has a hollow yellow dot in its slot
+    - It has a violet ring in its slot
     - It ends with `6`
     - The empty row is empty again
   - **Notes:**
@@ -333,7 +333,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `270A` Double-click the name **Levels**, replace it with `Fictional pay levels`, and press Enter.
   - **Expected:**
-    - The row's name reads **Fictional pay levels**, after a hollow yellow dot
+    - The row's name reads **Fictional pay levels**, after a violet ring
     - A light green Live row under it reads **Levels**
   - **Notes:**
 

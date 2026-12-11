@@ -287,12 +287,12 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `5C1A` In the row 'Scheduler API', select the **Name** cell, replace its text with `Scheduler Service`, then press Enter.
   - **Expected:**
-    - The cell reads `Scheduler Service`, with a hollow yellow dot before it.
-    - The top bar shows **Publish 2 changes**.
+    - The cell reads `Scheduler Service`, with a violet ring before it.
+    - The top bar shows **Private (2)**.
   - **Notes:**
 
-- [ ] `6E2B` Select **Publish 2 changes** in the top bar.
-  - **Expected:** The top bar no longer offers to publish.
+- [ ] `6E2B` Select **Private (2)** in the top bar, then **Submit 2 changes for approval…**.
+  - **Expected:** **Private** is gone from the top bar.
   - **Notes:**
 
 - [ ] `8A3F` Select the **⋯** button at the end of the row of `Scheduler Service`.
