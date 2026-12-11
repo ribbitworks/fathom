@@ -57,6 +57,7 @@ export async function readLive(
     rows.map(({ id }) => id),
     columns.map(({ id }) => id),
     "person",
+    today,
   );
   const lines = await readLines(reader, ids);
   const teams = await readTeams(reader, ids);

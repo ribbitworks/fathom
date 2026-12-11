@@ -120,6 +120,22 @@ describe("fieldRequestSchema", () => {
     ]);
   });
 
+  it("lets only a type holding values of its own change over time", () => {
+    const ask = (type: string, settings: object = {}) =>
+      messages(
+        fieldRequestSchema.safeParse({
+          name: "Desk",
+          type,
+          visibility: "general",
+          dated: true,
+          ...settings,
+        }),
+      );
+    expect(ask("text")).toEqual([]);
+    expect(ask("note")).toEqual(["This type can't change over time"]);
+    expect(ask("files")).toEqual(["This type can't change over time"]);
+  });
+
   it("asks a choice column for a list, or a new one, not both", () => {
     expect(messages(fieldRequestSchema.safeParse({ name: "Site" }))).toEqual([
       "Choose a list",

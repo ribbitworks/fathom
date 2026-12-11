@@ -3,6 +3,7 @@
 // Which changes in the change history each reader may see, by the kinds and classes of data their
 // roles cover. Part of the data access layer.
 
+import { columnOfField } from "./dated-changes.ts";
 import {
   changes,
   changeSets,
@@ -340,7 +341,7 @@ export async function visibleRows(
     const columnId =
       row.recordType === "field" || row.recordType === "private-column"
         ? row.recordId
-        : fieldOfValue(row.field);
+        : columnOfField(row.field);
     if (columnId === null) return true;
     const linkedTable =
       facts.linkedTables.get(columnId) ??

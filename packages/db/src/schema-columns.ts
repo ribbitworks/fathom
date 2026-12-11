@@ -34,6 +34,19 @@ import {
 import { privatePages, privateRows } from "./schema-private.ts";
 import { featureTeams } from "./schema-teams.ts";
 
+// The types a column changing over time may have: those whose values dated_values holds.
+export const datedTypes = [
+  "choice",
+  "link",
+  "number",
+  "flag",
+  "text",
+  "date",
+  "duration",
+  "effort",
+  "record",
+] as const;
+
 // The tables a Record column can link to. A table that becomes linkable adds itself here, and its
 // link column below, in its own migration.
 export const linkableTables = [
@@ -96,6 +109,9 @@ export const fields = fathomSchema.table(
     // The column of the linked table a lookup shows: a built-in column's key, such as "name", or
     // an added column's identifier, checked by the server.
     lookupShows: text("lookup_shows"),
+    // Whether a People column keeps its values from the day each takes effect, in dated_values, set
+    // when the column is added and never changed after.
+    dated: boolean("dated").notNull().default(false),
   },
   (table) => [
     uniqueIndex("fields_table_name_index")
@@ -129,6 +145,12 @@ export const fields = fathomSchema.table(
     check(
       "fields_lookup",
       sql`(${table.lookupVia} IS NOT NULL) = (${table.type} = 'lookup') AND (${table.lookupShows} IS NOT NULL) = (${table.type} = 'lookup')`,
+    ),
+    // Only a People column holding its own values changes over time: never a note or files, which
+    // dated_values can't hold, nor a column worked out from or following others.
+    check(
+      "fields_dated",
+      sql`NOT ${table.dated} OR (${table.tableName} = 'people' AND ${table.type} IN (${sql.raw(datedTypes.map((type) => `'${type}'`).join(", "))}))`,
     ),
     index("fields_lookup_via_index")
       .on(table.lookupVia)
@@ -374,7 +396,7 @@ export const datedBuiltIns = {
 export type DatedBuiltIn = keyof typeof datedBuiltIns;
 
 // The day a row takes effect from, with the first, which has none, earliest.
-const fromDay = (fromDate: AnyPgColumn) =>
+export const fromDay = (fromDate: AnyPgColumn) =>
   sql`coalesce(${fromDate}, '-infinity'::date)`;
 
 // A person's dated values, as ADR 0005 sets out for column values: each a built-in detail's or an

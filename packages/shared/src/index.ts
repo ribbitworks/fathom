@@ -396,6 +396,8 @@ export {
   eachColumnValueMap,
   type Flags,
   flagsSchema,
+  type HeldColumnValues,
+  heldColumnValuesSchema,
   type Links,
   type Notes,
   noColumnValues,

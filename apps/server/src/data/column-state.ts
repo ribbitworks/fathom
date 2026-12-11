@@ -110,6 +110,7 @@ export const fieldRecord = (row: FieldRow): Recorded => ({
   calculation: row.calculation,
   lookupVia: row.lookupVia,
   lookupShows: row.lookupShows,
+  dated: row.dated,
 });
 
 // Every table's added columns, live and in drafts, and the live order of the People table's columns,
@@ -292,6 +293,7 @@ export const columnRow = (id: string, field: Recorded): FieldRow => ({
   name: String(field.name),
   ...typeOf(field).settings(field),
   required: field.required === true,
+  dated: field.dated === true,
 });
 
 export const toFieldOut = (
@@ -324,6 +326,7 @@ export const toFieldOut = (
     calculation,
     lookupVia,
     lookupShows,
+    ...(field.dated === true ? { dated: true } : {}),
     table: columnTableOf(field.tableName),
   };
 };

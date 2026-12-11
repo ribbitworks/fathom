@@ -254,6 +254,7 @@ const undoers: Readonly<Record<PrivateRecordKind, PrivateUndo>> = {
             calculation: null,
             lookupVia: asText("lookupVia"),
             lookupShows: asText("lookupShows"),
+            dated: false,
           },
           keptHidden.has(record.id),
         ),

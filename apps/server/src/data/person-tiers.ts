@@ -2,12 +2,17 @@
 
 // The classes of a person's fields, and which of them a reader sees. Part of the data access layer.
 
-import { fieldOfValue } from "@fathom/db";
 import { type ClassAccess, mostSensitive, type Tier } from "@fathom/shared";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { type Draft, drafted, type Recorded } from "./draft-records.ts";
 import { seesColumn } from "./column-types.ts";
 import { plansLine } from "./planned-lines.ts";
+import {
+  columnOfField,
+  comingDayField,
+  comingValueField,
+  valueDayField,
+} from "./dated-changes.ts";
 import { type ColumnInfo, type TableColumns, valueField } from "./values.ts";
 
 // The tier of each field of a person: dates are in their own classes, and changes to their manager
@@ -61,10 +66,19 @@ export function personTier(
     ["comingPositionFrom", plannedValues],
     ["comingIsManager", plannedValues],
     ["comingIsManagerFrom", plannedValues],
-    ...columns.map((column): [string, Tier] => [
-      valueField(column.id),
-      column.tier,
-    ]),
+    ...columns.flatMap((column): [string, Tier][] => {
+      if (!column.dated) return [[valueField(column.id), column.tier]];
+      const tier = datedTier(valueDayField(column.id), column.tier);
+      return [
+        [valueField(column.id), tier],
+        [valueDayField(column.id), tier],
+        [
+          comingValueField(column.id),
+          mostSensitive([plannedValues, column.tier]),
+        ],
+        [comingDayField(column.id), plannedValues],
+      ];
+    }),
   ]);
   return (field: string): Tier => tiers.get(field) ?? "general";
 }
@@ -114,7 +128,11 @@ export function seesPersonField(
       .map(({ id }) => valueField(id))
       .filter((field) => !unseen.has(field)),
   );
-  return (field: string): boolean =>
-    (fieldOfValue(field) === null || shown.has(field)) &&
-    seesSensitivity(actor, tierOf(field));
+  return (field: string): boolean => {
+    const columnId = columnOfField(field);
+    return (
+      (columnId === null || shown.has(valueField(columnId))) &&
+      seesSensitivity(actor, tierOf(field))
+    );
+  };
 }

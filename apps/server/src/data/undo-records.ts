@@ -4,6 +4,7 @@
 // access layer.
 
 import {
+  datedValues,
   fields,
   fieldValues,
   listItems,
@@ -16,7 +17,7 @@ import type {
   PrivateRecordKind,
   RecordType as PlanRecordType,
 } from "@fathom/shared";
-import { count, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { storedTier } from "../access.ts";
 import { ConflictError } from "../errors.ts";
 import type {
@@ -28,7 +29,14 @@ import type {
 import { draftsUse, takenEmployeeIds } from "./drafted-values.ts";
 import { checkLiveList, checkValuesFit, lockFields } from "./fields.ts";
 import { lockChoices, placeChoice, refuseIfUsed } from "./list-rules.ts";
-import { type FieldRow, fieldOfValue, writeValues } from "./values.ts";
+import { keepDatedValues, readDatedColumnIds } from "./dated-column-values.ts";
+import { readToday } from "./today.ts";
+import {
+  type FieldRow,
+  fieldOfValue,
+  valueField,
+  writeValues,
+} from "./values.ts";
 
 export const changedSince =
   "This has been changed since, so it can no longer be undone";
@@ -257,10 +265,22 @@ async function putBackPlaceAndValues(
       );
     }
   }
-  for (const [field, value] of old) {
-    const fieldId = fieldOfValue(field);
-    if (fieldId !== null) {
-      // Only people's values change live outside approving; a hire's change only in its draft.
+  const fieldIds = [...old.keys()].flatMap(
+    (field) => fieldOfValue(field) ?? [],
+  );
+  const dated = await readDatedColumnIds(transaction, fieldIds);
+  const today = dated.size === 0 ? null : await readToday(transaction);
+  for (const fieldId of fieldIds) {
+    const value = old.get(valueField(fieldId));
+    // Only people's values change live outside approving; a hire's change only in its draft. A
+    // value that changes over time is put back from today.
+    if (dated.has(fieldId)) {
+      await keepDatedValues(
+        transaction,
+        [{ personId: id, fieldId, value }],
+        today,
+      );
+    } else {
       await writeValues(transaction, id, fieldId, value, "person");
     }
   }
@@ -320,20 +340,23 @@ async function refuseIfHeld(
     throw new ConflictError(changedSince);
   }
   const holders = {
-    list: () =>
-      transaction
-        .select({ total: count() })
-        .from(listItems)
-        .where(eq(listItems.listId, record.id)),
-    field: () =>
-      transaction
-        .select({ total: count() })
-        .from(fieldValues)
-        .where(eq(fieldValues.fieldId, record.id)),
+    list: async () =>
+      transaction.$count(listItems, eq(listItems.listId, record.id)),
+    // A column that changes over time keeps its values in dated_values alone.
+    field: async () =>
+      (await transaction.$count(
+        fieldValues,
+        eq(fieldValues.fieldId, record.id),
+      )) +
+      (await transaction.$count(
+        datedValues,
+        eq(datedValues.fieldId, record.id),
+      )),
   };
   if (record.recordType === "list" || record.recordType === "field") {
-    const [held] = await holders[record.recordType]();
-    if (Number(held?.total) > 0) throw new ConflictError(changedSince);
+    if ((await holders[record.recordType]()) > 0) {
+      throw new ConflictError(changedSince);
+    }
   }
 }
 

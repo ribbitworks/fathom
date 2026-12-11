@@ -133,6 +133,18 @@ describe("a person's Next change", () => {
     ).toEqual([]);
   });
 
+  it("reveals a planned column value as planned values, credited to the column's value", () => {
+    const desk = { id: "f1", name: "Fictional Desk" };
+    const found = nextChangeOf(
+      [{ day: "2027-01-04", changes: [{ ...added("column"), column: desk }] }],
+      today,
+      reading,
+    );
+
+    expect(found.by).toBe("value:f1");
+    expect([...found.revealedDrafted]).toEqual(["plannedValues"]);
+  });
+
   it("reveals a report's change as a reorganization only where their reports include a planned move", () => {
     const revealed = (plannedReports: boolean) => [
       ...nextChangeOf(

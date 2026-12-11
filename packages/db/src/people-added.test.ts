@@ -1,15 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests of adding people with their first dated values, and reading each as it is on a day, against a
-// real PostgreSQL server.
+// Tests of adding people with their first dated values, and reading each, and a column's value, as
+// it is on a day, against a real PostgreSQL server.
 
 import { startTestDatabase, type TestDatabase } from "@fathom/test-utils";
-import { eq, inArray } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createDatabase, createPool, type Database } from "./client.ts";
-import { datedRows, managerMarkOn, positionOn } from "./dated-values.ts";
+import {
+  columnRowInForceOn,
+  datedRows,
+  managerMarkOn,
+  positionOn,
+} from "./dated-values.ts";
 import { insertPeople } from "./people-added.ts";
-import { datedValues, listItems, lists, people } from "./schema.ts";
+import { datedValues, fields, listItems, lists, people } from "./schema.ts";
 
 let database: TestDatabase;
 let pool: ReturnType<typeof createPool>;
@@ -125,6 +130,51 @@ describe("insertPeople", () => {
       positionId: other?.id,
       isManager: true,
     });
+  });
+
+  it("finds the rows of a column's value in force on a day", async () => {
+    const [position] = await connection
+      .select({ id: listItems.id })
+      .from(listItems)
+      .innerJoin(lists, eq(lists.id, listItems.listId))
+      .where(eq(lists.builtIn, "positions"))
+      .limit(1);
+    const [id] = await insertPeople(connection, [
+      {
+        preferredName: "Fictional Desk Holder",
+        employeeId: "IP-4",
+        positionId: String(position?.id),
+      },
+    ]);
+    const [field] = await connection
+      .insert(fields)
+      .values({
+        tableName: "people",
+        name: "Fictional Desk",
+        type: "text",
+        visibility: "general",
+        dated: true,
+      })
+      .returning({ id: fields.id });
+    const fieldId = String(field?.id);
+    await connection.insert(datedValues).values([
+      { personId: String(id), fieldId, fromDate: null, text: "Harbour 4" },
+      {
+        personId: String(id),
+        fieldId,
+        fromDate: "2027-03-01",
+        text: "North 2",
+      },
+    ]);
+    const on = async (day: string) =>
+      (
+        await connection
+          .select({ text: datedValues.text })
+          .from(datedValues)
+          .where(and(eq(datedValues.fieldId, fieldId), columnRowInForceOn(day)))
+      ).map(({ text }) => text);
+    expect(await on("2027-02-28")).toEqual(["Harbour 4"]);
+    expect(await on("2027-03-01")).toEqual(["North 2"]);
   });
 
   it("keeps only the details given from a day", () => {

@@ -65,6 +65,8 @@ const fields: Record<
     none: "No manager",
   },
   hasReports: { name: builtInColumnNames.get("isManager") as string },
+  // Named by the column it is about.
+  column: { name: "" },
   featureTeams: { name: "Feature teams", links: "team" },
   leads: { name: "Leads", links: "team" },
   reports: { name: "Direct reports", links: "person" },
@@ -101,7 +103,8 @@ export function timelineWords(
   change: TimelineChange,
   links: TimelineLinks,
 ): Phrase {
-  const { name, links: kind, none } = fields[change.field];
+  const { links: kind, none, ...field } = fields[change.field];
+  const name = change.column?.name ?? field.name;
   const value = (held: TimelineRecord | boolean) => {
     if (typeof held === "boolean") {
       return { value: String(valueText(change.field, held)) };

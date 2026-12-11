@@ -331,6 +331,14 @@ export const shownColumnValues = {
   links: linksSchema.default({}),
 };
 
+// Some of a record's values held apart from it, such as a value it will have from a later day.
+export const heldColumnValuesSchema = z.object({
+  values: valuesSchema.optional(),
+  ...shownColumnValues,
+});
+
+export type HeldColumnValues = z.infer<typeof heldColumnValuesSchema>;
+
 // A new record's values in the columns added to its table, each column named by its identifier.
 export const requestedColumnValues = {
   values: requestedValuesSchema.default({}),

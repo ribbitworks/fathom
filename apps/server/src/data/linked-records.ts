@@ -4,9 +4,13 @@
 // removal of a record a value still links to. Part of the data access layer.
 
 import {
+  columnRowInForceOn,
   drafts,
   fields,
+  datedValues,
   fieldValues,
+  fromDay,
+  inChunks,
   linkedTableRows,
   type Reader,
   removePrivateLinks,
@@ -16,7 +20,17 @@ import {
   linkedTableSchema,
   tableRecordKinds,
 } from "@fathom/shared";
-import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  inArray,
+  isNotNull,
+  isNull,
+  not,
+  or,
+  sql,
+} from "drizzle-orm";
 import { type Actor, storedTier } from "../access.ts";
 import { BadRequestError, ConflictError } from "../errors.ts";
 import type { Change, RecordType, Transaction } from "./changes.ts";
@@ -327,6 +341,15 @@ function removedByTable(
   });
 }
 
+type MadeChange = Pick<Change, "recordType" | "recordId" | "action">;
+
+const removedIn = (made: readonly MadeChange[]) =>
+  removedByTable(
+    made
+      .filter(({ action }) => action === "deleted")
+      .map(({ recordType, recordId }) => ({ type: recordType, id: recordId })),
+  );
+
 // Removes private pages' links to records of any kinds about to be removed, in the transaction that
 // removes them, so they never stand in the way.
 export async function removePrivateLinksTo(
@@ -338,41 +361,130 @@ export async function removePrivateLinksTo(
   }
 }
 
+// Takes off the links to records about to be removed that columns changing over time held only on
+// days before the value in force today, as those days' values are history, not a use. A day left
+// holding nothing keeps one row holding nothing, so the value before it does not run on over it.
+export async function dropPastLinksTo(
+  transaction: Transaction,
+  made: readonly MadeChange[],
+  today: string,
+): Promise<void> {
+  const byTable = removedIn(made);
+  if (byTable.length === 0) return;
+  const day = fromDay(datedValues.fromDate);
+  const past = await transaction
+    .select({
+      id: datedValues.id,
+      personId: datedValues.personId,
+      fieldId: datedValues.fieldId,
+      day: sql<string>`${day}::text`,
+    })
+    .from(datedValues)
+    .where(
+      and(
+        or(
+          ...byTable.map(([tableName, ids]) =>
+            inArray(datedValues[linkedValueColumn(tableName)], ids),
+          ),
+        ),
+        isNotNull(datedValues.fieldId),
+        sql`${day} <= ${today}`,
+        not(columnRowInForceOn(today)),
+      ),
+    );
+  if (past.length === 0) return;
+  const dropped = new Set(past.map(({ id }) => id));
+  const keyOf = (row: {
+    personId: string;
+    fieldId: string | null;
+    day: string;
+  }) => `${row.personId} ${String(row.fieldId)} ${row.day}`;
+  const daysLeft = new Set(
+    (
+      await transaction
+        .select({
+          id: datedValues.id,
+          personId: datedValues.personId,
+          fieldId: datedValues.fieldId,
+          day: sql<string>`${day}::text`,
+        })
+        .from(datedValues)
+        .where(
+          and(
+            inArray(datedValues.personId, [
+              ...new Set(past.map(({ personId }) => personId)),
+            ]),
+            inArray(datedValues.fieldId, [
+              ...new Set(past.map(({ fieldId }) => String(fieldId))),
+            ]),
+          ),
+        )
+    )
+      .filter(({ id }) => !dropped.has(id))
+      .map(keyOf),
+  );
+  const emptied = new Map<string, string>();
+  for (const row of past) {
+    if (!daysLeft.has(keyOf(row))) emptied.set(keyOf(row), row.id);
+  }
+  const kept = new Set(emptied.values());
+  const deleted = [...dropped].filter((id) => !kept.has(id));
+  for (const chunk of inChunks(deleted)) {
+    await transaction.delete(datedValues).where(inArray(datedValues.id, chunk));
+  }
+  for (const chunk of inChunks([...kept])) {
+    await transaction
+      .update(datedValues)
+      .set(
+        Object.fromEntries(
+          linkedTableSchema.options.map((tableName) => [
+            linkedValueColumn(tableName),
+            null,
+          ]),
+        ),
+      )
+      .where(inArray(datedValues.id, chunk));
+  }
+}
+
 // Refuses an approval that removed records another record's value still links to, as a choice in
 // use can't be removed. Checked once every removal it makes is made, so a value held by a record it
 // removed too, of any kind, has gone with it. The column is named only to an approver who sees it,
 // by the shared rule.
 export async function refuseLinkedRemovals(
   reader: Reader,
-  made: readonly Pick<Change, "recordType" | "recordId" | "action">[],
+  made: readonly MadeChange[],
   approver: Actor,
 ): Promise<void> {
-  const byTable = removedByTable(
-    made
-      .filter(({ action }) => action === "deleted")
-      .map(({ recordType, recordId }) => ({ type: recordType, id: recordId })),
-  );
+  const byTable = removedIn(made);
   if (byTable.length === 0) return;
-  const [inUse] = await reader
-    .select({
-      column: fields.name,
-      tableName: fields.tableName,
-      visibility: fields.visibility,
-      linkedTable: fields.linkedTable,
-    })
-    .from(fieldValues)
-    .innerJoin(fields, eq(fields.id, fieldValues.fieldId))
-    .where(
-      and(
-        or(
-          ...byTable.map(([tableName, ids]) =>
-            inArray(fieldValues[linkedValueColumn(tableName)], ids),
-          ),
-        ),
-        isNull(fieldValues.privateRowId),
+  const column = {
+    column: fields.name,
+    tableName: fields.tableName,
+    visibility: fields.visibility,
+    linkedTable: fields.linkedTable,
+  };
+  const linking = (held: typeof fieldValues | typeof datedValues) =>
+    or(
+      ...byTable.map(([tableName, ids]) =>
+        inArray(held[linkedValueColumn(tableName)], ids),
       ),
-    )
-    .limit(1);
+    );
+  // Earlier days' links of a column that changes over time have gone by now.
+  const [inUse] = [
+    ...(await reader
+      .select(column)
+      .from(fieldValues)
+      .innerJoin(fields, eq(fields.id, fieldValues.fieldId))
+      .where(and(linking(fieldValues), isNull(fieldValues.privateRowId)))
+      .limit(1)),
+    ...(await reader
+      .select(column)
+      .from(datedValues)
+      .innerJoin(fields, eq(fields.id, datedValues.fieldId))
+      .where(linking(datedValues))
+      .limit(1)),
+  ];
   if (inUse !== undefined) {
     throw new ConflictError(
       seesColumn(approver, {

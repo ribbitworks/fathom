@@ -13,6 +13,7 @@ import {
 import {
   addedColumnsRefusal,
   canBeRequiredOn,
+  canChangeOverTimeOn,
   columnTablePolicies,
   editsColumnsOf,
   firstLinkedTables,
@@ -285,6 +286,39 @@ describe("canBeRequiredOn", () => {
   ] as const)("on %s, for a %s column, is %s", (table, type, expected) => {
     expect(canBeRequiredOn(table, type)).toBe(expected);
   });
+});
+
+describe("canChangeOverTimeOn", () => {
+  it.each([
+    "choice",
+    "link",
+    "number",
+    "flag",
+    "text",
+    "date",
+    "duration",
+    "effort",
+    "record",
+  ] as const)("lets a People %s column change over time", (type) => {
+    expect(canChangeOverTimeOn("people", type)).toBe(true);
+  });
+
+  it.each([
+    "note",
+    "files",
+    "calculated_date",
+    "calculated_duration",
+    "lookup",
+  ] as const)("keeps a People %s column to one value", (type) => {
+    expect(canChangeOverTimeOn("people", type)).toBe(false);
+  });
+
+  it.each(columnTableSchema.options.filter((table) => table !== "people"))(
+    "keeps every column on %s to one value",
+    (table) => {
+      expect(canChangeOverTimeOn(table, "text")).toBe(false);
+    },
+  );
 });
 
 describe("mayUploadTo", () => {

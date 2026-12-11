@@ -21,11 +21,10 @@ import {
   dayIn,
   seesField,
   seesHiringPlan,
-  type Tier,
   type Timeline,
   type TimelineDay,
 } from "@fathom/shared";
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { type Actor, seesSensitivity } from "../access.ts";
 import { NotFoundError } from "../errors.ts";
@@ -47,7 +46,11 @@ import {
   draftsOf,
   withDraftMarks,
 } from "./timeline-drafts.ts";
-import { readBuiltInTiers } from "./values.ts";
+import { columnsWithAdded } from "./added-columns.ts";
+import { seesColumn } from "./column-types.ts";
+import { readColumnHistories } from "./dated-reads.ts";
+import { heldValueOf } from "./person-fields.ts";
+import type { TableColumns } from "./values.ts";
 
 // A person's timeline as read, and whether it named a planned hire, or held a planned manager,
 // theirs or a report's, or a planned value, which the access history records.
@@ -158,16 +161,19 @@ async function linesOf(
   );
 }
 
-type DatedRead = Pick<TimelineSources, "positions" | "managerMarks">;
+type DatedRead = Pick<
+  TimelineSources,
+  "positions" | "managerMarks" | "columns"
+>;
 
-// Each person's positions and manager marks, earliest first, with which kinds the reader sees: a
-// position with its list's class too, and a value before today's with past values' class, one to
-// come with planned values'.
+// Each person's positions, manager marks and dated column values, earliest first, with which kinds
+// the reader sees: a position or column value with its list's or column's class too, and a value
+// before today's with past values' class, one to come with planned values'.
 async function valuesOf(
   reader: Transaction,
   actor: Actor,
   ids: readonly string[],
-  { today, positionTier: knownTier }: { today: string; positionTier?: Tier },
+  { today, columns }: { today: string; columns: TableColumns },
 ): Promise<Map<string, DatedRead>> {
   const rows = await reader
     .select({
@@ -180,16 +186,32 @@ async function valuesOf(
     })
     .from(datedValues)
     .leftJoin(listItems, eq(listItems.id, datedValues.choiceId))
-    .where(inArray(datedValues.personId, [...ids]))
+    .where(
+      and(
+        inArray(datedValues.personId, [...ids]),
+        isNotNull(datedValues.builtIn),
+      ),
+    )
     .orderBy(sql`${datedValues.fromDate} ASC NULLS FIRST`);
-  const positionTier =
-    knownTier ?? (await readBuiltInTiers(reader)).positionTier;
-  const positionSeen = seesSensitivity(actor, positionTier);
+  const positionSeen = seesSensitivity(actor, columns.positionTier);
   const sees = {
     current: true,
     past: seesField(actor, "pastValues"),
     planned: seesField(actor, "plannedValues"),
   };
+  const seesOwn = (seen: boolean) => ({
+    current: seen,
+    past: seen && sees.past,
+    planned: seen && sees.planned,
+  });
+  const dated = columns.filter(
+    (column) => column.dated && seesColumn(actor, column),
+  );
+  const histories = await readColumnHistories(
+    reader,
+    ids,
+    dated.map(({ id }) => id),
+  );
   const rowsBy = new Map<string, typeof rows>(ids.map((id) => [id, []]));
   // Every row read is of one of the people given.
   for (const row of rows) (rowsBy.get(row.personId) as typeof rows).push(row);
@@ -211,11 +233,7 @@ async function valuesOf(
                 : [],
             ),
             today,
-            sees: {
-              current: positionSeen,
-              past: positionSeen && sees.past,
-              planned: positionSeen && sees.planned,
-            },
+            sees: seesOwn(positionSeen),
           },
           managerMarks: {
             values: own.flatMap(({ builtIn, fromDate, flag }) =>
@@ -226,6 +244,19 @@ async function valuesOf(
             today,
             sees,
           },
+          columns: dated.map(({ id, name }) => ({
+            column: { id, name },
+            source: {
+              values: (histories.get(personId)?.get(id) ?? []).map(
+                ({ fromDate, value }) => ({
+                  fromDate,
+                  value: heldValueOf(id, value),
+                }),
+              ),
+              today,
+              sees: seesOwn(true),
+            },
+          })),
         },
       ];
     }),
@@ -394,15 +425,17 @@ export async function readTimelines(
   const lines = await linesOf(reader, sees, startOf, today);
   const teams = await teamsOf(reader, actor, found);
   const reports = await reportsOf(reader, actor, found, today);
-  const values = await valuesOf(reader, actor, found, {
-    today,
-    ...(read === undefined ? {} : { positionTier: read.columns.positionTier }),
-  });
+  const columns =
+    read?.columns ?? (await columnsWithAdded(reader, actor.user.id));
+  const values = await valuesOf(reader, actor, found, { today, columns });
   const members = await ledTeamMembers(
     reader,
     new Map([...teams].map(([id, { leads }]) => [id, leads])),
   );
-  const drafts = await draftsOf(reader, actor, startOf, today, read);
+  const drafts = await draftsOf(reader, actor, startOf, today, {
+    ...read,
+    columns,
+  });
   return new Map(
     persons.map(({ id, start, end }) => {
       // Every person read has an entry in each of these.
@@ -460,7 +493,10 @@ export async function readTimelines(
             ({ day, changes: held }) =>
               day > today &&
               held.some(
-                ({ field }) => field === "position" || field === "hasReports",
+                ({ field }) =>
+                  field === "position" ||
+                  field === "hasReports" ||
+                  field === "column",
               ),
           ),
           plannedReports: ownReports?.planned === true,

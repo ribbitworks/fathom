@@ -35,9 +35,16 @@ import {
 } from "drizzle-orm";
 import { BadRequestError, ConflictError } from "../errors.ts";
 import { type Change, changesBetween, type Transaction } from "./changes.ts";
+import {
+  datedHolders,
+  holdsChoices,
+  peopleHolding,
+  peopleWithSeveral,
+} from "./dated-fits.ts";
 import { draftedValues } from "./drafted-values.ts";
 import { hireChanges, readHireTier } from "./hire-fields.ts";
 import { personChanges } from "./person-fields.ts";
+import { readToday } from "./settings.ts";
 import {
   type FieldRow,
   ownerColumn,
@@ -65,6 +72,7 @@ export const fieldFields = [
   "calculation",
   "lookupVia",
   "lookupShows",
+  "dated",
 ] as const;
 
 export const fieldChanges = (
@@ -232,7 +240,16 @@ export async function checkValuesFit(
         .from(fieldValues)
         .where(eq(fieldValues.fieldId, field.id)),
     );
-    const missing = everyone - filled;
+    const missing =
+      everyone -
+      filled -
+      (field.dated
+        ? await peopleHolding(
+            transaction,
+            field.id,
+            await readToday(transaction),
+          )
+        : 0);
     if (missing > 0) {
       const have = haveNone(missing);
       throw new ConflictError(
@@ -250,7 +267,9 @@ export async function checkValuesFit(
       )
       .groupBy(...Object.values(ownerColumnsByKey))
       .having(gt(count(), 1));
-    const people = several.filter(({ personId }) => personId !== null).length;
+    const people =
+      several.filter(({ personId }) => personId !== null).length +
+      (field.dated ? await peopleWithSeveral(transaction, field.id) : 0);
     if (people > 0) {
       throw new ConflictError(
         `${peopleHave(people)} ${severalValues} for ${field.name}, so it cannot take only one yet`,
@@ -290,7 +309,10 @@ export async function checkValuesFit(
           and(eq(fieldValues.fieldId, field.id), isNull(plannedHires.filledBy)),
         ),
     );
-    if (used > 0) {
+    if (
+      used > 0 ||
+      (field.dated && (await holdsChoices(transaction, field.id)))
+    ) {
       throw new ConflictError(
         `${field.name} has values from its list, so its list cannot change`,
       );
@@ -336,9 +358,14 @@ export async function deleteLiveField(
       ),
     );
   }
-  const personIds = holders.flatMap(({ personId }) =>
-    personId === null ? [] : [personId],
-  );
+  const personIds = [
+    ...new Set([
+      ...holders.flatMap(({ personId }) =>
+        personId === null ? [] : [personId],
+      ),
+      ...(before.dated ? await datedHolders(transaction, id) : []),
+    ]),
+  ];
   const hireIds = holders.flatMap(({ plannedHireId }) =>
     plannedHireId === null ? [] : [plannedHireId],
   );

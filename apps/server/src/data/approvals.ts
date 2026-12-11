@@ -52,6 +52,7 @@ import {
 import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import {
   refuseLinkedRemovals,
+  dropPastLinksTo,
   removePrivateLinksTo,
 } from "./linked-records.ts";
 import { readDecided, refuseBeyondRole } from "./draft-deciders.ts";
@@ -101,6 +102,12 @@ import {
   valueRows,
 } from "./values.ts";
 import { readToday } from "./settings.ts";
+import { detailOfField, valueDayField } from "./dated-changes.ts";
+import {
+  type ColumnValueKept,
+  keepDatedValues,
+  readDatedColumnIds,
+} from "./dated-column-values.ts";
 import { recordHiringChanges } from "./hire-fields.ts";
 import {
   refuseRemovingHiresPeople,
@@ -202,7 +209,9 @@ function valuesSet(draft: Draft, person: Recorded): [string, unknown][] {
     draft.action === "created"
       ? Object.keys(person)
       : Object.keys(draft.fields);
-  return fields.flatMap((field): [string, unknown][] => {
+  // A value's day alone, as taking back a plan leaves, is still a change of the value.
+  const valueFields = new Set(fields.map(detailOfField));
+  return [...valueFields].flatMap((field): [string, unknown][] => {
     const fieldId = fieldOfValue(field);
     // The field is the person's own.
     // eslint-disable-next-line security/detect-object-injection
@@ -240,6 +249,17 @@ async function apply(
   const removed: string[] = [];
   const replaced: { personId: string; fieldId: string }[] = [];
   const chosen: ReturnType<typeof valueRows> = [];
+  // Each value of a column that changes over time, by the day it takes effect from: none for
+  // someone added, whose values hold from the start.
+  const datedKept = new Map<string | null, ColumnValueKept[]>();
+  const dated = await readDatedColumnIds(
+    transaction,
+    [...wanted.values()].flatMap(({ draft, person }) =>
+      person === undefined
+        ? []
+        : valuesSet(draft, person).map(([fieldId]) => fieldId),
+    ),
+  );
   for (const [id, { draft, person }] of wanted) {
     if (person === undefined) {
       removed.push(id);
@@ -278,6 +298,17 @@ async function apply(
       }
     }
     for (const [fieldId, value] of valuesSet(draft, person)) {
+      if (dated.has(fieldId)) {
+        const from =
+          draft.action === "created"
+            ? null
+            : (datedDay(person[valueDayField(fieldId)]) ?? today);
+        datedKept.set(from, [
+          ...(datedKept.get(from) ?? []),
+          { personId: id, fieldId, value },
+        ]);
+        continue;
+      }
       replaced.push({ personId: id, fieldId });
       chosen.push(...valueRows(id, fieldId, value, "person"));
     }
@@ -295,9 +326,18 @@ async function apply(
   for (const [day, details] of changed) {
     await keepDatedDetails(transaction, details, day);
   }
+  for (const [from, kept] of datedKept) {
+    await keepDatedValues(transaction, kept, from);
+  }
   await dropRepeatedPlans(
     transaction,
-    [...changed.values()].flat().map(({ personId }) => personId),
+    [
+      ...new Set(
+        [...changed.values(), ...datedKept.values()]
+          .flat()
+          .map(({ personId }) => personId),
+      ),
+    ],
     today,
   );
   for (const chunk of inChunks(replaced)) {
@@ -568,6 +608,7 @@ export async function approveDrafts(
           today,
         )),
       );
+      await dropPastLinksTo(transaction, made, today);
       await refuseLinkedRemovals(transaction, made, actor);
       const left = await draftKeys(transaction);
       const decided = new Set([...waiting].filter((key) => !left.has(key)));
