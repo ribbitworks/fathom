@@ -259,14 +259,14 @@ const cases = either.flatMap((canEdit) =>
 
 describe("a list's draft menu", () => {
   it.each(cases)(
-    "offers deciding to approvers unless rejected, publishing and resubmitting to editors, and discarding to editors who may discard it: %o",
+    "offers deciding to approvers unless rejected, publishing to editors, resubmitting to them a published rejected draft, and discarding to editors who may discard it: %o",
     (facts) => {
       const { canEdit, canApprove, rejected, discardable, publishable } = facts;
 
       expect(draftItemsOffer(facts)).toEqual({
         decide: canApprove && !rejected,
         publish: canEdit && publishable,
-        resubmit: canEdit && rejected,
+        resubmit: canEdit && rejected && !publishable,
         discard: canEdit && discardable,
       });
     },

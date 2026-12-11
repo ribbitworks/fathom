@@ -69,9 +69,9 @@ export interface DraftOfferFacts {
   publishes: boolean;
 }
 
-// A rejected draft is back with its makers to resubmit, and their own unpublished one is theirs to
-// publish. Only those the server lets discard a draft are offered it, since others who disagree
-// reject it.
+// A draft rejected where it stands, as one no account made is, waits to be resubmitted; one given
+// back to its maker is their own unpublished change, theirs to publish like any. Only those the
+// server lets discard a draft are offered it, since others who disagree reject it.
 export const draftOffer = ({
   hasDraft,
   rejected,
@@ -85,7 +85,7 @@ export const draftOffer = ({
   return {
     decide: decides,
     publish: ownDraft && publishes && unpublished,
-    resubmit: ownDraft && rejected,
+    resubmit: ownDraft && rejected && !unpublished,
     discard: ownDraft && discardable,
   };
 };
@@ -116,11 +116,11 @@ export function recordMenuOffer({
     ...draftOffer({
       hasDraft: ownDraft !== undefined,
       rejected: ownDraft?.state === "rejected",
-      unpublished: ownDraft !== undefined && canPublish(ownDraft),
+      unpublished: ownDraft?.unpublished === true,
       editsDraft: changes || editsOwnDraft,
       discardable: ownDraft?.discardable === true,
       decides,
-      publishes,
+      publishes: publishes && ownDraft?.saving !== true,
     }),
     remove:
       changes &&
