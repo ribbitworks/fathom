@@ -604,7 +604,11 @@ describe("the rows a view shows, as a file holds them", () => {
       ["", "", "Fictional Unchanged (live)"],
       ["", "A change is waiting for approval.", "Fictional Before (live)"],
       ["", "", "Fictional Kept (live)"],
-      ["", "A change isn't published yet.", "Fictional Mine before (live)"],
+      [
+        "",
+        "A private change isn't submitted yet.",
+        "Fictional Mine before (live)",
+      ],
     ]);
   });
 

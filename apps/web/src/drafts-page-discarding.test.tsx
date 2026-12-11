@@ -240,7 +240,7 @@ describe("a published draft on the Drafts page", () => {
     expect(sentTo(fetch, "DELETE")).toEqual(["/api/people/p1/draft/rejection"]);
   });
 
-  it("leaves one's own unpublished changes to Not published's buttons", async () => {
+  it("leaves one's own unpublished changes to Private's buttons", async () => {
     await openDrafts(
       {
         "GET /api/people": peopleWith([

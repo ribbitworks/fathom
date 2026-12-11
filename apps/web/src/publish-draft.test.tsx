@@ -75,35 +75,39 @@ function renderPublishing(gadgets: Gadget[], publishes = true) {
 const publishFromMenu = async () => {
   await userEvent.click(rowActions("Gadget g1"));
   await userEvent.click(
-    await screen.findByRole("menuitem", { name: "Publish draft…" }),
+    await screen.findByRole("menuitem", { name: "Submit for approval…" }),
   );
 };
 
 const published = { drafts: { ...noDrafts(), lists: ["g1"] } };
 
 describe("publishing a draft from its record's menu", () => {
-  it("offers it before Discard draft, for the user's own unpublished draft, headed Unpublished", async () => {
+  it("offers it before Discard private change, for the user's own private draft, headed by what it does", async () => {
     renderPublishing([gadget("g1", { draft: unpublished })]);
 
     await userEvent.click(rowActions("Gadget g1"));
 
     const menu = await screen.findByRole("menu");
-    expect(within(menu).getByText("Unpublished")).toBeDefined();
+    expect(within(menu).getByText("Draft")).toBeDefined();
     expect(
       within(menu)
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
-    ).toEqual(["Publish draft…", "Discard draft", "Remove gadget"]);
+    ).toEqual([
+      "Submit for approval…",
+      "Discard private change",
+      "Remove gadget",
+    ]);
   });
 
   it("isn't offered to a user who makes no drafts to publish", async () => {
     renderPublishing([gadget("g1", { draft: unpublished })], false);
 
     await userEvent.click(rowActions("Gadget g1"));
-    await screen.findByRole("menuitem", { name: "Discard draft" });
+    await screen.findByRole("menuitem", { name: "Discard private change" });
 
     expect(
-      screen.queryByRole("menuitem", { name: "Publish draft…" }),
+      screen.queryByRole("menuitem", { name: "Submit for approval…" }),
     ).toBeNull();
   });
 
@@ -121,7 +125,7 @@ describe("publishing a draft from its record's menu", () => {
     await publishFromMenu();
 
     // Then it alone is sent, with no question asked, and the notification says so
-    expect(await screen.findByText("Published 1 change.")).toBeDefined();
+    expect(await screen.findByText("Submitted 1 change.")).toBeDefined();
     expect(bodyOf(fetch, "POST", "/api/unpublished/publish")).toEqual([
       published,
     ]);
@@ -160,12 +164,12 @@ describe("publishing a draft from its record's menu", () => {
     renderPublishing([gadget("g1", { draft: unpublished })]);
     await publishFromMenu();
     const along = await screen.findByRole("dialog", {
-      name: "Publish 2 changes?",
+      name: "Submit 2 changes?",
     });
 
     // When it is published, and someone else changed a value since
     await userEvent.click(
-      within(along).getByRole("button", { name: "Publish" }),
+      within(along).getByRole("button", { name: "Submit" }),
     );
 
     // Then the question about the value takes the first one's place
@@ -206,13 +210,13 @@ describe("publishing a draft from its record's menu", () => {
 
     // Then the question names it, then the changes going with it
     const dialog = await screen.findByRole("dialog", {
-      name: "Publish 3 changes?",
+      name: "Submit 3 changes?",
     });
     expect(
       [...dialog.querySelectorAll("li, p")].map((item) => item.textContent),
     ).toEqual([
       "Changed the gadget g1",
-      "Also publishes the changes it goes with:",
+      "Also submits the changes it goes with:",
       "Changed the gadget g2",
       "Changed the gadget g3",
     ]);
@@ -220,9 +224,9 @@ describe("publishing a draft from its record's menu", () => {
 
     // And when it is answered, they are published together
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Publish" }),
+      within(dialog).getByRole("button", { name: "Submit" }),
     );
-    expect(await screen.findByText("Published 3 changes.")).toBeDefined();
+    expect(await screen.findByText("Submitted 3 changes.")).toBeDefined();
     expect(bodyOf(fetch, "POST", "/api/unpublished/publish")).toEqual([
       published,
     ]);
@@ -247,10 +251,10 @@ describe("publishing a draft from its record's menu", () => {
     renderPublishing([gadget("g1", { draft: unpublished })]);
     await publishFromMenu();
     const dialog = await screen.findByRole("dialog", {
-      name: "Publish 2 changes?",
+      name: "Submit 2 changes?",
     });
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Publish" }),
+      within(dialog).getByRole("button", { name: "Submit" }),
     );
     expect(await screen.findByText("No longer fits")).toBeDefined();
     await new Promise((resolve) => setTimeout(resolve, 300));
@@ -267,7 +271,7 @@ describe("publishing a draft from its record's menu", () => {
 
     await publishFromMenu();
 
-    expect(await screen.findByText("Published 1 change.")).toBeDefined();
+    expect(await screen.findByText("Submitted 1 change.")).toBeDefined();
     await waitFor(() => {
       expect(document.activeElement?.id).toMatch(/^cell-g1-/);
     });
@@ -332,11 +336,11 @@ describe("publishing a draft from its record's menu", () => {
     // When g2's draft is published from its row
     await userEvent.click(rowActions("Gadget g2"));
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Publish draft…" }),
+      await screen.findByRole("menuitem", { name: "Submit for approval…" }),
     );
 
     // Then focus is on g2's cell
-    expect(await screen.findByText("Published 1 change.")).toBeTruthy();
+    expect(await screen.findByText("Submitted 1 change.")).toBeTruthy();
     await waitFor(() => {
       expect(document.activeElement?.id).toMatch(/^cell-g2-/);
     });
@@ -350,7 +354,7 @@ describe("publishing a draft from its record's menu", () => {
     renderPublishing([gadget("g1", { draft: unpublished })]);
     await publishFromMenu();
     const dialog = await screen.findByRole("dialog", {
-      name: "Publish 2 changes?",
+      name: "Submit 2 changes?",
     });
 
     await userEvent.click(
@@ -407,7 +411,7 @@ describe("publishing a draft from its record's menu", () => {
     await publishFromMenu();
 
     expect(
-      await screen.findByText("Fathom could not publish the changes."),
+      await screen.findByText("Fathom could not submit the changes."),
     ).toBeDefined();
     expect(screen.queryByRole("dialog")).toBeNull();
   });

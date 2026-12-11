@@ -495,7 +495,7 @@ describe("unpublished and held changes", () => {
     "features:view",
     "personal:view",
   ]);
-  const mine = "Nobody else sees these changes until they're published.";
+  const mine = "Nobody else sees these changes until they're submitted.";
   const columnDraft = (more: object = {}) => ({
     action: "changed",
     changed: ["required"],
@@ -542,10 +542,10 @@ describe("unpublished and held changes", () => {
         }),
     });
     expect(cell("p2", "preferredName").textContent).toContain(
-      "“Blake Before”, unpublished",
+      "“Blake Before”, private",
     );
     expect(
-      within(cell("p2", "preferredName")).queryByText("Unpublished"),
+      within(cell("p2", "preferredName")).queryByText("Private"),
     ).toBeNull();
     const menu = await menuOf(rowActions("Blake Fictional"));
     expect(within(menu).getByText(mine)).toBeDefined();
@@ -553,7 +553,7 @@ describe("unpublished and held changes", () => {
       within(menu).queryByRole("menuitem", { name: "Approve draft…" }),
     ).toBeNull();
     expect(
-      within(menu).getByRole("menuitem", { name: "Discard draft" }),
+      within(menu).getByRole("menuitem", { name: "Discard private change" }),
     ).toBeDefined();
     await userEvent.keyboard("{Escape}");
   });
@@ -579,9 +579,7 @@ describe("unpublished and held changes", () => {
         }),
     });
     expect(
-      within(header("Role on team")).getByText(
-        ", Personal, Draft, unpublished",
-      ),
+      within(header("Role on team")).getByText(", Personal, Draft, private"),
     ).toBeDefined();
     const menu = await menuOf(header("Role on team"));
     expect(within(menu).getByText(mine)).toBeDefined();
@@ -675,22 +673,22 @@ describe("a person's draft from their details and their row", () => {
         Response.json({ total: 1, left: 0 }),
     });
 
-    // When Publish draft… is chosen in their row's menu
+    // When Submit for approval… is chosen in their row's menu
     await userEvent.click(rowActions("Avery Fictional"));
     expect(itemsIn(await screen.findByRole("menu"))).toEqual([
       "Show details",
       "Copy link",
       "Add to timeline",
-      "Publish draft…",
-      "Discard draft",
+      "Submit for approval…",
+      "Discard private change",
       "Remove person",
     ]);
     await userEvent.click(
-      screen.getByRole("menuitem", { name: "Publish draft…" }),
+      screen.getByRole("menuitem", { name: "Submit for approval…" }),
     );
 
     // Then the person's draft alone is published, and the notification says so
-    expect(await screen.findByText("Published 1 change.")).toBeDefined();
+    expect(await screen.findByText("Submitted 1 change.")).toBeDefined();
     expect(
       (
         bodyOf(fetch, "POST", "/api/unpublished/publish") as {

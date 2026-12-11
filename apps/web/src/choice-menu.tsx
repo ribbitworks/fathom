@@ -26,6 +26,7 @@ import { withRetiring } from "./lists.ts";
 import { draftOffer, offersDraft } from "./menu-offer.ts";
 import { shortcutsFor } from "./menu-shortcuts.ts";
 import { MoveItems } from "./move-items.tsx";
+import { discardWords } from "./draft-marks.ts";
 import { actionsFor, MoreButton } from "./row-controls.tsx";
 
 const shortcuts = shortcutsFor(navigator.userAgent);
@@ -219,7 +220,7 @@ export function ChoiceMenu({
                   draftActions.discard(on);
                 })}
               >
-                Discard draft
+                {discardWords(choiceDraft)}
               </Menu.Item>
             )}
             {choiceOffer.decide && (

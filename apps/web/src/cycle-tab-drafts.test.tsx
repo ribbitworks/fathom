@@ -711,9 +711,9 @@ describe("a cycle's drafts", () => {
         answers,
       });
 
-      await chooseRowAction("Fictional Majors: 27.3", "Publish draft…");
+      await chooseRowAction("Fictional Majors: 27.3", "Submit for approval…");
 
-      expect(await screen.findByText("Published 1 change.")).toBeDefined();
+      expect(await screen.findByText("Submitted 1 change.")).toBeDefined();
       expect(publishedRecords(fetch)).toEqual([
         [{ type: "cycle-pattern", id: patternId }],
       ]);
@@ -729,10 +729,10 @@ describe("a cycle's drafts", () => {
       );
 
       await userEvent.click(
-        await screen.findByRole("menuitem", { name: "Publish draft…" }),
+        await screen.findByRole("menuitem", { name: "Submit for approval…" }),
       );
 
-      expect(await screen.findByText("Published 1 change.")).toBeDefined();
+      expect(await screen.findByText("Submitted 1 change.")).toBeDefined();
       expect(publishedRecords(fetch)).toEqual([
         [{ type: "cycle-pattern", id: patternId }],
       ]);

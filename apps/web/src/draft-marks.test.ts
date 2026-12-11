@@ -52,7 +52,7 @@ describe("a draft's words", () => {
         { was: "“Level”", from: "Dec 1, 2026", by: "Fictional Person" },
       ),
     ).toBe(
-      "Draft: changed from “Level”, unpublished, from Dec 1, 2026, by Fictional Person",
+      "Draft: changed from “Level”, private, from Dec 1, 2026, by Fictional Person",
     );
     expect(draftTip({ action: "created", state: "waiting" }, {})).toBe(
       "Draft: added",
@@ -107,7 +107,7 @@ describe("a draft's words", () => {
       "Live. A new order is waiting for approval.",
     );
     expect(liveWaitingWords({ ...waiting, unpublished: true })).toBe(
-      "Live. A change isn't published yet.",
+      "Live. A private change isn't submitted yet.",
     );
   });
 
@@ -126,10 +126,13 @@ describe("a draft's words", () => {
 });
 
 describe("a draft's heading in its record's menu", () => {
-  it("says whether only the user sees it yet, or it waits for approval", () => {
-    expect(draftHeading({ state: "waiting", unpublished: true })).toBe(
-      "Unpublished",
-    );
+  it("says what a private draft does, or that it waits for approval", () => {
+    expect(
+      draftHeading({ action: "changed", state: "waiting", unpublished: true }),
+    ).toBe("Draft");
+    expect(
+      draftHeading({ action: "created", state: "waiting", unpublished: true }),
+    ).toBe("Draft: added");
     expect(draftHeading({ action: "deleted", state: "waiting" })).toBe(
       "Waiting for approval",
     );

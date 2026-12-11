@@ -39,6 +39,7 @@ import { focusSoon } from "./focus.ts";
 import { besideOnTimeline } from "./timeline-row-name.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
+import { discardWords, submitWords } from "./draft-marks.ts";
 
 // A table's own item in a record's menu, by its words and what it does to the record, given where
 // focus goes once it has acted, or left out where it does nothing; turned off, with why under it,
@@ -327,7 +328,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
                     backToTable();
                   }}
                 >
-                  Publish draft…
+                  {submitWords}
                 </Menu.Item>
               )}
             {ownDraft !== undefined && offer.resubmit && (
@@ -349,7 +350,7 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
                   );
                 }}
               >
-                Discard draft
+                {discardWords(ownDraft)}
               </Menu.Item>
             )}
             {offer.remove && (

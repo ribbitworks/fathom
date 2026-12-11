@@ -18,7 +18,13 @@ import { withRetiring } from "./lists.ts";
 import { recordTableClasses } from "./page-styles.ts";
 import { PanelMoreMenu } from "./panel-menu.tsx";
 import { DecideItems } from "./row-menus.tsx";
-import { type DraftLike, partsMark } from "./draft-marks.ts";
+import {
+  discardWords,
+  type DraftLike,
+  partsMark,
+  submitWords,
+  tintsBeside,
+} from "./draft-marks.ts";
 
 // What can be done with drafts on the Lists page; each names the draft it acts on.
 export interface ListDraftActions {
@@ -52,14 +58,17 @@ export function draftName(what: DraftOn): string {
     : what.list.name;
 }
 
-// The classes of a row with a draft: tinted as its dot is, while drafts are shown beside live, and
-// struck through once a draft removes it. Shown alone, drafts or live rows are left untinted, so the
+// The classes of a row with a draft: tinted as its dot is, while drafts are shown beside live and the
+// draft isn't private, and struck through once a draft removes it. Shown alone, drafts or live rows are left untinted, so the
 // view stays clean while its dots still show the changes.
 export function draftRowClass(
-  draft: { action: string; state?: string } | undefined,
-  tinted = true,
+  draft:
+    | { action: string; state?: string; unpublished?: boolean | undefined }
+    | undefined,
+  besideLive = true,
 ): string {
   if (draft === undefined) return "";
+  const tinted = besideLive && tintsBeside(draft);
   return [
     tinted ? recordTableClasses.draftRow : "",
     tinted && draft.state === "rejected" ? recordTableClasses.rejectedRow : "",
@@ -230,6 +239,7 @@ export function ListDraftMenu({
             othersApprove={draft.needsOtherApprover === true}
             rejected={draft.state === "rejected"}
             discardable={draft.discardable === true}
+            discard={discardWords(draft)}
             onApprove={() => {
               actions.decide("approve", on);
             }}
@@ -338,7 +348,7 @@ export function DraftItems({
   discardable,
   waits = false,
   othersApprove = false,
-  discard = "Discard draft",
+  discard,
   onApprove,
   onReject,
   onPublish,
@@ -352,10 +362,10 @@ export function DraftItems({
   waits?: boolean;
   // Changed by this account, whose role does not let it approve its own drafts.
   othersApprove?: boolean;
-  discard?: string;
+  discard: string;
   onApprove: () => void;
   onReject: () => void;
-  // Where the user's own unpublished draft can be published from the menu.
+  // Where the user's own private draft can be submitted from the menu.
   onPublish?: (() => void) | undefined;
   onResubmit: () => void;
   onDiscard: () => void;
@@ -382,7 +392,7 @@ export function DraftItems({
         />
       )}
       {offer.publish && (
-        <Menu.Item onClick={onPublish}>Publish draft…</Menu.Item>
+        <Menu.Item onClick={onPublish}>{submitWords}</Menu.Item>
       )}
       {offer.resubmit && <Menu.Item onClick={onResubmit}>Resubmit</Menu.Item>}
       {offer.discard && <Menu.Item onClick={onDiscard}>{discard}</Menu.Item>}

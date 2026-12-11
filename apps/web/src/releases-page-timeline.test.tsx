@@ -726,7 +726,7 @@ describe("the timeline", () => {
       );
       expect(moved).toMatch(/^Fictional One: .*\. Rejected/);
       expect(removed).toMatch(/^Fictional Two: .*\. Rejected/);
-      expect(unpublished).toMatch(/^Fictional Three: .*unpublished/);
+      expect(unpublished).toMatch(/^Fictional Three: .*private/);
       expect(
         items(timeline, "Releases of Fictional Majors").map(
           (item) =>

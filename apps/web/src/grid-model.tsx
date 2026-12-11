@@ -52,7 +52,7 @@ import type {
 } from "./record-table.ts";
 import { type GridTimeline, useTimelineAdding } from "./grid-timeline.tsx";
 import { besideLive } from "./status-mark.tsx";
-import { recordMark } from "./draft-marks.ts";
+import { recordMark, tintsBeside } from "./draft-marks.ts";
 import {
   type View,
   alwaysShowing,
@@ -434,12 +434,13 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
         : column.value(record),
     );
   };
-  // A column with a draft is tinted, as a row with one is, while drafts are shown beside live, and
+  // A column with a draft is tinted, as a row with one is, while drafts are shown beside live, unless
+  // the draft is private, and
   // one a draft removes is struck through.
   const columnTint = (column: Column<Rec, Change>) => {
     const draft = column.field?.draft;
     if (draft === undefined) return "";
-    const tinted = besideLive(view.show);
+    const tinted = besideLive(view.show) && tintsBeside(draft);
     return [
       tinted ? recordTableClasses.draftColumn : "",
       tinted && draft.state === "rejected"

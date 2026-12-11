@@ -365,13 +365,13 @@ describe("a release's draft from its details and its row", () => {
       },
     );
 
-    // When Publish draft… is chosen in its row's menu
-    await chooseRowAction("Fictional One", "Publish draft…");
+    // When Submit for approval… is chosen in its row's menu
+    await chooseRowAction("Fictional One", "Submit for approval…");
 
     // Then the question names the release's change, then the schedule's, and publishing sends the
     // release's draft
     const dialog = await screen.findByRole("dialog", {
-      name: "Publish 2 changes?",
+      name: "Submit 2 changes?",
     });
     expect(
       within(dialog)
@@ -382,9 +382,9 @@ describe("a release's draft from its details and its row", () => {
       "Changed the schedule Fictional Majors",
     ]);
     await userEvent.click(
-      within(dialog).getByRole("button", { name: "Publish" }),
+      within(dialog).getByRole("button", { name: "Submit" }),
     );
-    expect(await screen.findByText("Published 2 changes.")).toBeDefined();
+    expect(await screen.findByText("Submitted 2 changes.")).toBeDefined();
     expect(
       (
         bodyOf(fetch, "POST", "/api/unpublished/publish") as {

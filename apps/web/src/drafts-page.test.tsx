@@ -205,7 +205,7 @@ describe("the Drafts page", () => {
     expect(app.location.search).not.toContain("tab");
   });
 
-  it("opens a role that makes drafts but approves none on Not published, with no To decide, whatever an old address asks", async () => {
+  it("opens a role that makes drafts but approves none on Private, with no To decide, whatever an old address asks", async () => {
     serverAnswers({
       "GET /api/session": session(["people:view", "people:edit"]),
       "GET /api/people": peopleWith([changed, rejected]),
@@ -215,11 +215,11 @@ describe("the Drafts page", () => {
     expect(await screen.findByText("No drafts")).toBeDefined();
     const tabs = screen.getAllByRole("tab");
     expect(tabs.map(({ textContent }) => textContent)).toEqual([
-      "Not published 0",
+      "Private 0",
       "All drafts 2",
     ]);
     expect(
-      screen.getByRole("tab", { name: /^Not published/u, selected: true }),
+      screen.getByRole("tab", { name: /^Private/u, selected: true }),
     ).toBeDefined();
   });
 
@@ -390,12 +390,12 @@ describe("the Drafts page", () => {
     const tabs = await screen.findAllByRole("tab");
     expect(tabs.map(({ textContent }) => textContent)).toEqual([
       "To decide 1",
-      "Not published 1",
+      "Private 1",
       "All drafts 1",
     ]);
-    await userEvent.click(screen.getByRole("tab", { name: /^Not published/u }));
+    await userEvent.click(screen.getByRole("tab", { name: /^Private/u }));
     expect(app.location.search).toContain("tab=unpublished");
-    expect(screen.getByRole("tab", { name: /^Not published/u })).toHaveProperty(
+    expect(screen.getByRole("tab", { name: /^Private/u })).toHaveProperty(
       "ariaSelected",
       "true",
     );
@@ -407,7 +407,7 @@ describe("the Drafts page", () => {
     );
     expect(
       await screen.findByText(
-        "Nobody else sees these changes until they're published.",
+        "Nobody else sees these changes until they're submitted.",
       ),
     ).toBeDefined();
     expect(
@@ -509,8 +509,8 @@ describe("the Drafts page", () => {
     );
     expect(app.location.search).toContain("open=");
 
-    // When Not published, then To decide, is chosen
-    await userEvent.click(screen.getByRole("tab", { name: /^Not published/u }));
+    // When Private, then To decide, is chosen
+    await userEvent.click(screen.getByRole("tab", { name: /^Private/u }));
     await userEvent.click(screen.getByRole("tab", { name: /^To decide/u }));
 
     // Then nothing is ticked, and no details are open

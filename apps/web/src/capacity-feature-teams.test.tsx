@@ -175,7 +175,7 @@ describe("Capacity's Feature teams", () => {
       [
         "hollow for the reader's own unpublished changes",
         { state: "waiting", unpublished: true },
-        "unpublishedMark",
+        "privateMark",
       ],
       ["yellow otherwise", { state: "waiting" }, "draftMark"],
     ] as const)(

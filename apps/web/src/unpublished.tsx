@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The user's unpublished changes: the top bar's Publish and its menu, and publishing or discarding
-// the changes chosen on the Drafts page.
+// The user's private changes: the top bar's Private and its menu, and submitting or discarding the
+// changes chosen on the Drafts page.
 
 import {
   type DraftsAsked,
@@ -12,6 +12,7 @@ import {
   unpublishedSchema,
 } from "@fathom/shared";
 import { Button, Group, Menu, Modal, Stack, Text } from "@mantine/core";
+import { useNavigate } from "@tanstack/react-router";
 import {
   queryOptions,
   useMutation,
@@ -36,7 +37,7 @@ import { notifyFailure, notifySuccess } from "./notices.tsx";
 import { count } from "./numbers.ts";
 import { PhraseText } from "./phrase.tsx";
 import { usePublishQuestion } from "./publish-conflicts-dialog.tsx";
-import { MoreButton } from "./row-controls.tsx";
+import { PrivateDot } from "./status-mark.tsx";
 import { askedAmong, publishedAlong } from "./unpublished-links.ts";
 import {
   changeCount,
@@ -316,47 +317,45 @@ export function DiscardChangesModal({
 export function UnpublishedControl() {
   const unpublished = useQuery(unpublishedQuery);
   const discarding = useDialogState<true>();
-  const publishId = useId();
   const menuId = useId();
+  const navigate = useNavigate();
   const { publish, discard, busy, question } = useUnpublishedActions(
     discarding.finish,
   );
   const { going, long } = useGoing();
-  // Those being published go at once, and come back if publishing fails.
+  // Those being submitted go at once, and come back if submitting fails.
   const changes = (unpublished.data?.changes ?? []).filter(
     ({ key }) => long || !going.has(key),
   );
   const total = changeCount(changes.length);
-  // The question stays as it is while the rest goes, since it publishes too.
+  const backToMenu = () => {
+    focusSoon(menuId);
+  };
+  // The question stays as it is while the rest goes, since it submits too.
   return (
     <>
       {changes.length > 0 && (
-        <Group gap={4} wrap="nowrap">
-          <Button
-            id={publishId}
-            size="compact-sm"
-            loading={long}
-            disabled={discard.isPending}
-            onClick={() => {
-              publish.mutate(undefined, () => {
-                focusSoon(publishId);
-              });
-            }}
-          >
-            Publish {total}
-          </Button>
+        <>
           {/* Mantine names a menu's button from the menu's identifier, overriding the button's own. */}
           <AppMenu
             id={menuId}
             position="bottom-end"
-            width={280}
+            width={300}
             hideDetached={false}
           >
             <AppMenu.Target>
-              <MoreButton disabled={busy || long} label="Unpublished changes" />
+              <Button
+                variant="default"
+                size="compact-sm"
+                loading={long}
+                disabled={busy}
+              >
+                <PrivateDot />
+                Private ({count(changes.length)})
+              </Button>
             </AppMenu.Target>
             <AppMenu.Dropdown>
-              <MenuTitle>Unpublished changes</MenuTitle>
+              <MenuTitle>Private changes</MenuTitle>
               <UnpublishedNote />
               {changes.slice(0, named).map((change, index) => (
                 // Two records can share a name, so their place names them.
@@ -376,14 +375,30 @@ export function UnpublishedControl() {
               )}
               <Menu.Divider />
               <Menu.Item
-                color="red"
                 onClick={() => {
-                  discarding.open(true, () => {
-                    focusSoon(menuId);
+                  publish.mutate(undefined, backToMenu);
+                }}
+              >
+                Submit {total} for approval…
+              </Menu.Item>
+              <Menu.Item
+                onClick={() => {
+                  void navigate({
+                    to: "/drafts",
+                    search: { tab: "unpublished" },
                   });
                 }}
               >
-                Discard all…
+                Show on Drafts
+              </Menu.Item>
+              <Menu.Divider />
+              <Menu.Item
+                color="red"
+                onClick={() => {
+                  discarding.open(true, backToMenu);
+                }}
+              >
+                Discard {total}…
               </Menu.Item>
             </AppMenu.Dropdown>
           </AppMenu>
@@ -391,16 +406,16 @@ export function UnpublishedControl() {
             opened={discarding.opened}
             returnFocus={discarding.returnFocus}
             total={total}
-            // It discards every change, those being published too, should that be refused.
+            // It discards every change, those being submitted too, should that be refused.
             pending={discard.isPending || going.size > 0}
             onCancel={discarding.close}
             onDiscard={() => {
               discard.mutate(undefined);
             }}
           >
-            The unpublished changes are discarded. This cannot be undone.
+            The private changes are discarded. This cannot be undone.
           </DiscardChangesModal>
-        </Group>
+        </>
       )}
       {question}
     </>

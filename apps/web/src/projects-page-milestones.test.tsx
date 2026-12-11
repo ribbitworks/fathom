@@ -344,10 +344,10 @@ describe("a project's milestones in its panel", () => {
     );
 
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Publish draft…" }),
+      await screen.findByRole("menuitem", { name: "Submit for approval…" }),
     );
 
-    expect(await screen.findByText("Published 1 change.")).toBeTruthy();
+    expect(await screen.findByText("Submitted 1 change.")).toBeTruthy();
     expect(
       (
         sent(fetch, "POST /api/unpublished/publish") as {

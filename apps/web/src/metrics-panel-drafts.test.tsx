@@ -118,11 +118,11 @@ describe("the Metrics panel's drafts", () => {
     // Empty, which only the unpublished change moves, have the hollow dot alone
     expect([
       marksOf("P4", "draftMark"),
-      marksOf("P4", "unpublishedMark"),
+      marksOf("P4", "privateMark"),
       marksOf("P3", "draftMark"),
-      marksOf("P3", "unpublishedMark"),
+      marksOf("P3", "privateMark"),
       marksOf("Empty", "draftMark"),
-      marksOf("Empty", "unpublishedMark"),
+      marksOf("Empty", "privateMark"),
     ]).toEqual([2, 0, 0, 2, 0, 2]);
     expect(figures("P4")).toEqual([
       "32, live",
@@ -175,8 +175,8 @@ describe("the Metrics panel's drafts", () => {
     expect(figures("P3")).toEqual(["1", share(1, 4)]);
     expect([
       marksOf("P3", "draftMark"),
-      marksOf("P3", "unpublishedMark"),
-      marksOf("P4", "unpublishedMark"),
+      marksOf("P3", "privateMark"),
+      marksOf("P4", "privateMark"),
     ]).toEqual([1, 1, 2]);
     expect(marksOf("P4", "moved")).toBe(0);
   });
@@ -279,7 +279,7 @@ describe("the Metrics panel's drafts", () => {
       p4.querySelector('td [class*="liveMark"]') as HTMLElement,
     );
     expect(
-      await screen.findByText("Live. A change isn't published yet."),
+      await screen.findByText("Live. A private change isn't submitted yet."),
     ).toBeDefined();
   });
 
@@ -358,7 +358,7 @@ describe("the Metrics panel's drafts", () => {
         start={{ ...emptyView, breakdown: ["f1"] }}
       />,
     );
-    expect([marksOf("P4", "unpublishedMark"), marksOf("P4", "moved")]).toEqual([
+    expect([marksOf("P4", "privateMark"), marksOf("P4", "moved")]).toEqual([
       2, 2,
     ]);
   });
@@ -392,8 +392,8 @@ describe("the Metrics panel's drafts", () => {
       />,
     );
     expect([
-      marksOf("Yes", "unpublishedMark"),
-      marksOf("No", "unpublishedMark"),
+      marksOf("Yes", "privateMark"),
+      marksOf("No", "privateMark"),
     ]).toEqual([2, 2]);
   });
 

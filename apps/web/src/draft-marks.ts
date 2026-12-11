@@ -13,11 +13,24 @@ export interface DraftLike {
   retiring?: boolean;
   // Whether it moves an item to another place in its list.
   moved?: boolean;
-  // Whether it holds the user's own changes, which only they see until they publish them.
+  // Whether it holds the user's own private changes, which only they see until they submit them.
   unpublished?: boolean | undefined;
 }
 
+// Whether a draft tints its row, column or card, where the view tints drafts: a private change has
+// its violet ring alone, since a tint would mark the whole row as waiting for approval.
+export const tintsBeside = (draft: Pick<DraftLike, "unpublished">): boolean =>
+  draft.unpublished !== true;
+
 const rejectedWord = "Rejected";
+
+// A menu's items for the user's own draft: submitting their private changes, and discarding them,
+// or a rejected draft.
+export const submitWords = "Submit for approval…";
+export const discardWords = (
+  draft: Pick<DraftLike, "unpublished"> | undefined,
+): string =>
+  draft?.unpublished === true ? "Discard private change" : "Discard draft";
 
 // What a draft does to its item, in a word, where it does more than change a value.
 type ChangeWord =
@@ -47,7 +60,8 @@ const waitingChanges: Record<ChangeWord, string> = {
 // What kind of change waits for an item, where the view shows only what is live, so the change is
 // named without showing it, as Live's tip and an exported file say it.
 export function waitingWords(draft: DraftLike): string {
-  if (draft.unpublished === true) return "A change isn't published yet.";
+  if (draft.unpublished === true)
+    return "A private change isn't submitted yet.";
   const change = changeWord(draft);
   const waiting =
     // The key is one of the union's own.
@@ -62,11 +76,14 @@ export const rejectedChangeWords = "A change was rejected.";
 export const liveWaitingWords = (draft: DraftLike): string =>
   `Live. ${waitingWords(draft)}`;
 
-// What a record's menu calls its draft above the lines saying what it does: unpublished while only
-// the user sees it, waiting for approval, or rejected, naming what was rejected.
+// What a record's menu calls its draft above the lines saying what it does: what it does while only
+// the user sees it, after its violet ring, waiting for approval, or rejected, naming what was
+// rejected.
 export function draftHeading(draft: DraftLike): string {
-  if (draft.state === "rejected") return draftWords(draft);
-  return draft.unpublished === true ? "Unpublished" : "Waiting for approval";
+  if (draft.state === "rejected" || draft.unpublished === true) {
+    return draftWords(draft);
+  }
+  return "Waiting for approval";
 }
 
 // What a draft is, in words, naming what it does, so a rejected one still says what was rejected.
@@ -110,7 +127,7 @@ export function draftTip(
     named === undefined
       ? wasPhrase(words, was, emptied)
       : `${words}${words === "Draft" ? ":" : ","} ${named}`,
-    ...(draft.unpublished === true ? ["unpublished"] : []),
+    ...(draft.unpublished === true ? ["private"] : []),
     ...(from === undefined ? [] : [`from ${from}`]),
     ...(by === undefined ? [] : [`by ${by}`]),
   ].join(", ");

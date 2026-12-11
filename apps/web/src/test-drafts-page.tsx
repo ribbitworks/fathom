@@ -16,6 +16,18 @@ import { streamsAnswer } from "./test-releases.ts";
 // No schedules, for drafts of other kinds.
 export const noStreams = streamsAnswer([]);
 
+// Submits every private change from the top bar's Private menu, given how many it counts.
+export async function submitFromTopBar(total: number) {
+  await userEvent.click(
+    await screen.findByRole("button", { name: `Private (${String(total)})` }),
+  );
+  await userEvent.click(
+    await screen.findByRole("menuitem", {
+      name: /^Submit .* for approval…$/,
+    }),
+  );
+}
+
 export const s1 = "00000000-0000-4000-8000-000000000001";
 
 export const session = (permissions: string[]) => () =>

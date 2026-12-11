@@ -460,12 +460,6 @@ tr:is(.draftRow, .recordFillingRow, .recordLiveRow)
   color: var(--mantine-color-red-6);
 }
 
-/* The user's own unpublished changes: the draft's yellow, hollow, since only they see it. */
-.unpublishedMark .statusDot {
-  background: transparent;
-  border: 1.5px solid var(--mantine-color-yellow-6);
-}
-
 /* What only its maker sees: a hollow violet ring. */
 .privateMark .statusDot {
   background: transparent;

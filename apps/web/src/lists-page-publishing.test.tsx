@@ -58,14 +58,14 @@ describe("publishing from the Lists page", () => {
     renderApp("/lists");
     await listsGrid();
 
-    // When Publish draft… is chosen in its row's menu
+    // When Submit for approval… is chosen in its row's menu
     await userEvent.click(rowActions("Locations"));
     await userEvent.click(
-      await screen.findByRole("menuitem", { name: "Publish draft…" }),
+      await screen.findByRole("menuitem", { name: "Submit for approval…" }),
     );
 
     // Then it alone is published
-    expect(await screen.findByText("Published 1 change.")).toBeDefined();
+    expect(await screen.findByText("Submitted 1 change.")).toBeDefined();
     expect(bodyOf(fetch, "POST", "/api/unpublished/publish")).toEqual([
       { drafts: { ...noDrafts(), lists: ["l1"] } },
     ]);

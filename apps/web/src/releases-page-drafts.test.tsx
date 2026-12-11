@@ -197,7 +197,7 @@ describe("a schedule's draft in its row's menu", () => {
     await openRowMenu();
     expect(
       await screen.findByText(
-        "Nobody else sees these changes until they're published.",
+        "Nobody else sees these changes until they're submitted.",
       ),
     ).toBeDefined();
   });

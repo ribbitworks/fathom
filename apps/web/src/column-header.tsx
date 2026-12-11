@@ -39,6 +39,7 @@ import {
   headerState,
 } from "./table-controls.tsx";
 import { FilterPopover } from "./table-filters.tsx";
+import { discardWords } from "./draft-marks.ts";
 import { type View, orderAfterMove, withHidden } from "./table-view.ts";
 
 const headerId = (column: { key: string }) => `${column.key}-heading`;
@@ -358,7 +359,7 @@ export function columnHeaders<Rec extends GridRecord, Change, Request>(
                       actions.discardColumn(field.id, field.name);
                     }}
                   >
-                    Discard draft
+                    {discardWords(field.draft)}
                   </Menu.Item>
                 )}
                 <Menu.Divider />

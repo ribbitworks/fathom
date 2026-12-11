@@ -119,7 +119,7 @@ describe("a release's activities on Releases", () => {
     const added = within(await activitiesRow()).getByText(", added")
       .parentElement as HTMLElement;
     expect(added.textContent).toContain("Fictional Rehearsal");
-    expect(added.querySelector("[class*=unpublishedMark]")).not.toBeNull();
+    expect(added.querySelector("[class*=privateMark]")).not.toBeNull();
   });
 
   it("still lists an activity a draft moves to another release, marked as removed", async () => {

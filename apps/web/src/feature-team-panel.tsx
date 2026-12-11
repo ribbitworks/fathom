@@ -53,7 +53,7 @@ import {
   useDraftView,
   viewedDraft,
 } from "./status-mark.tsx";
-import type { DraftLike } from "./draft-marks.ts";
+import { discardWords, type DraftLike } from "./draft-marks.ts";
 import { ColourMenu, ColourRow } from "./colour-menu.tsx";
 import { today } from "./today.ts";
 
@@ -755,7 +755,7 @@ function TeamDetails({
                     actions.discard(team);
                   }}
                 >
-                  Discard draft
+                  {discardWords(team.draft)}
                 </Button>
               )}
               {edits.undated && draft?.action !== "deleted" && (
