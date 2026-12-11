@@ -648,7 +648,7 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
 - [ ] `80E8` Point at the **Team size** cell of 'Offline Sync'.
   - **Expected:**
     - The cell reads "1.3".
-    - A tip names the first day of Platform's cycle before the current one, then the last day of the current cycle, then "6 months at 128 h a month".
+    - A tip names the first day of Platform's cycle before the current one, then the last day of the current cycle, then "6 months at 128 h a month each".
   - **Notes:**
 
 - [ ] `01FC` Look at the **Team size** cell of 'Scheduler API', which has no **Effort**.

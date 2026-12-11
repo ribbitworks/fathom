@@ -259,7 +259,7 @@ You're done when the row is struck through. It's removed once the removal is app
 - **Priority**, **Size** and **Risk** are optional. Their choices are kept on the **Lists** page.
 - **Release** follows from **Target cycle**, so you can't change it.
 - **Start cycle** offers only the cycles of the **Target cycle**'s schedule up to the **Target cycle**, or every schedule's while **Target cycle** is empty. A **Target cycle** before the **Start cycle** is refused with "Target cycle is before the Start cycle", and a pasted **Start cycle** after the target with "Start cycle is after the Target cycle".
-- **Team size** is how many people the feature's **Effort** needs, with the buffer, from the start of its **Start cycle** to the end of its **Target cycle**, such as 2.9. Point at it to see what it's worked out from, such as "Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h a month. Includes a 10% buffer". It's empty without **Effort** or a **Target cycle**.
+- **Team size** is how many people the feature's **Effort** needs, with the buffer, from the start of its **Start cycle** to the end of its **Target cycle**, such as 2.9. Point at it to see what it's worked out from, such as "Apr 1, 2027 to Sep 30, 2027: 6 months at 128 h a month each. Includes a 10% buffer". It's empty without **Effort** or a **Target cycle**.
 - Fathom works out **Team size** from the planning settings, so you can't change it. It shows only if your role sees the planning settings.
 - **Staffed** says **Yes** when someone is allocated to a planned or in-progress feature, and **No** when nobody is. It's empty for other features.
 - Fathom works out **Staffed** from the allocations, so you can't change it. To find features nobody is on, filter **Staffed** to **No**.

@@ -4,14 +4,14 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/pages/activities.md", "docs/design/pages/capacity.md"]
-last_updated: "2026-12-08"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Activities
 
 ## Scope
 
-Verifies the Activities page: how its table and an activity's details look and read, adding an activity to a project, moving one to a release in its cell, following an activity's release and project to their pages, grouping by project, and a reader who may not change activities. It then verifies that Capacity shows the time people are allocated to activities.
+Verifies the Activities page: how its table and an activity's details look and read, adding an activity to a project, moving one to a release in its cell, following an activity's release and project to their pages, grouping by project, and a reader who may not change activities. It then verifies that Capacity shows the time people are allocated to activities, and an activity's Start and Team size.
 
 ## Test Environment
 
@@ -24,6 +24,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 - **Product Manager:** `product.manager@fathom.test`
 - **Engineering Manager:** `engineering.manager@fathom.test`
 - **Team Member:** `team.member@fathom.test`
+- **Feature Lead:** `feature.lead@fathom.test`
 
 ## Common Procedures
 
@@ -55,11 +56,13 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
       - **Release**
       - **Project**
       - **Priority**
+      - **Start**
       - **Needed by**
       - **Effort**
       - **Size**
       - **Risk**
       - **Feature team**
+      - **Team size**
       - **Staffed**
       - **For customer**
       - **Customer description**
@@ -70,7 +73,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The details open beside the table, titled 'Data migration', with **#ACTIVITY-** and a number under the title.
     - Under **Details**: **Name**, **Status**, **Description**, **Notes**, **Release** reading **None**, and **Project** reading 'P-2001 Crane Control', with **P-2001** dimmed.
-    - Under **Planning**: **Priority**, **Needed by**, **Effort**, **Size**, **Risk**, **Feature team** and **Staffed**.
+    - Under **Planning**: **Priority**, **Start**, **Needed by**, **Effort**, **Size**, **Risk**, **Feature team**, **Team size** and **Staffed**.
     - Under **Columns**: **For customer** reading 'Bluefin Harbour Authority', as a link, then **Customer description** reading "Port operator running two container terminals and a ferry quay."
   - **Notes:**
 
@@ -227,4 +230,44 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - A pill reads "Allocated to: Depot rollout (Depot Operations)".
     - Each row left has a "Depot rollout" line in at least one month.
+  - **Notes:**
+
+### ACT-08: An Activity's Start Gives Its Team Size
+
+**Account:** Product Manager, `product.manager@fathom.test`, changed from ACT-07.
+
+**Preconditions:** Signed in with this account, with **Drafts & Live** chosen in the Draft menu.
+
+- [ ] `3C71` Select the **Activities** page in the left-hand menu, then point at the **Team size** cell of 'Data migration'.
+  - **Expected:**
+    - The cell reads "1.3".
+    - A tip names the first day of last month, then the last day of the month two months from now, then "(Needed by): 4 months at 128 h a month each".
+  - **Notes:**
+
+- [ ] `9E0B` Point at the **Team size** cell of 'Warranty support'.
+  - **Expected:** A tip names the first day of next month, then a day about seven months from now, then "(project's last milestone):", then a number of working days at "6.4 h a day each".
+  - **Notes:**
+
+- [ ] `D25A` Point at the **Team size** cell of the 'Release testing' whose **Release** reads 'Platform: Harbor 2 LTS'.
+  - **Expected:** A tip names the first day of this month, then "(release's last cycle, " followed by the cycle's name and a closing bracket, then the months at "128 h a month each".
+  - **Notes:**
+
+- [ ] `6B48` Look at the **Start** and **Team size** cells of 'Depot rollout'.
+  - **Expected:** Both are empty.
+  - **Notes:**
+
+- [ ] `41F7` Double-click the **Start** cell of 'Depot rollout', type this year and month, such as `2026-12`, and press **Enter**.
+  - **Expected:**
+    - **Start** reads this month, such as "Dec 2026", after a violet ring.
+    - **Team size** reads "0.5", after a violet ring.
+  - **Notes:**
+
+- [ ] `E5A0` Run Discard the Private Changes.
+  - **Expected:** **Start** and **Team size** of 'Depot rollout' are empty again.
+  - **Notes:**
+
+- [ ] `B7D4` Sign out, then sign in as the Feature Lead, `feature.lead@fathom.test`, and select the **Activities** page in the left-hand menu.
+  - **Expected:**
+    - **Start** shows between **Priority** and **Needed by**.
+    - No **Team size** column shows, and **Staffed** follows **Feature team**.
   - **Notes:**

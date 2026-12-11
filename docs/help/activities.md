@@ -7,6 +7,7 @@
 - **An activity:** work that needs staffing but isn't part of the product, such as testing a release or moving a customer's data. It belongs to exactly one release or one project.
 - **Release and Project:** each activity has one of the two filled in. The other stays empty.
 - **Like a feature:** an activity has a status, priority, size, risk, **Needed by**, effort and feature team, as a feature does, but no target cycle. Its release or project says when it happens.
+- **Start:** the month work on an activity starts. It's empty until you set it.
 - **Drafts:** every change you make here is a draft. Nobody else sees it until you submit it from **Private** in the top bar. A violet ring marks a change only you see.
 - **Approval:** a draft goes live once someone whose role approves features and releases approves it on the **Drafts** page.
 
@@ -143,3 +144,6 @@ You're done when the row is struck through. It's removed once the removal is app
 - **Feature team** is changed only if your role edits feature teams, as the Feature Lead's does.
 - **Status** says how far along the activity is, from the same statuses features use, which are named on the **Lists** page. A new activity starts on the first status that means Possible.
 - **Effort** is the work the activity needs, such as 2.5 PD for person-days. Point at it to see the hours.
+- **Start** is a month, such as **Apr 2027**, typed as **Needed by** is.
+- **Team size** is how many people the activity's **Effort** needs, with the buffer, from the start of its **Start** month to its end, such as 1.4. Its end is the end of its **Needed by** month, else its project's last milestone, else the end of its release's last cycle. Point at it to see what it's worked out from, such as "Jan 1, 2027 to May 31, 2027 (Needed by): 5 months at 128 h a month each. Includes a 10% buffer". It's empty without **Effort**, **Start** or an end.
+- Fathom works out **Team size** from the planning settings, so you can't change it. It shows only if your role sees the planning settings.

@@ -43,8 +43,11 @@ A feature needs none of these links: one with no project or proposal is an idea 
 ### Activity
 
 - **What it is:** work a project or a release needs that isn't a product feature, such as data migration or release testing. It belongs to exactly one project or one release and ends with it. Nothing makes one: an activity named General is an ordinary one a team adds.
-- **Fields:** a [feature](#feature)'s fields, but none that say where a feature is committed: a name, required and unique within its project or release, ignoring letter case, since release work repeats in every release; a status, required, from the same built-in list as a feature's; optionally a priority, size, risk, Needed by, estimate, feature team, description and note, as a feature's are; and a colour from the palette.
+- **Fields:** a [feature](#feature)'s fields, but none that say where a feature is committed: a name, required and unique within its project or release, ignoring letter case, since release work repeats in every release; a status, required, from the same built-in list as a feature's; optionally a priority, size, risk, Needed by, estimate, feature team, description and note, as a feature's are, and a start month; and a colour from the palette.
 - **Its own columns:** columns added to activities hold values of their own, never Features' columns.
+- **Start:** the month work starts, with no default, since an activity follows no cycle.
+- **End:** the end of its Needed by month, else its project's last milestone, else the end of its release's last cycle, by the one rule `activityEnd` in `packages/shared/src/activities.ts`, which Allocations and Team size both read.
+- **Team size:** the people its estimate, with the buffer, needs from its start month's first day to its end, by the [team-size rule](#planning-settings) a feature's uses: in whole months when it ends with a month, in working days when it ends on a milestone's day. It is worked out, never kept.
 - **Never a feature:** it has no target cycle, customers, projects, proposals or milestones, since its project or release says when it happens, and it is never shown on Features, the Board or the roadmap.
 - **Colour:** its own, or else its feature team's, as a feature's. It is never drafted: those who change activities set it at once on an approved activity, or give it when adding one.
 - **Drafts and access:** every change but its colour is a draft, made with Edit Features and releases and approved with Approve Features, and activities are seen with View Features, whether an activity belongs to a release or a project.
@@ -118,7 +121,7 @@ One record for the whole of Fathom, which capacity and forecasts are worked out 
 - **Estimates:** a draft changes no estimate's units until it is approved.
 - **Person-weeks:** a person-week holds a person-day for each working day.
 - **Weeks:** the rules for working days and for cutting time into weeks are in `packages/shared/src/working-week.ts`.
-- **Team size:** a [feature's team size](#feature) is worked out with the hours a day, working days a month, default focus and default buffer, by the one rule in `packages/shared/src/team-size.ts`.
+- **Team size:** a [feature's](#feature) and an [activity's](#activity) team size are worked out with the hours a day, working days a month, default focus and default buffer, by the one rule in `packages/shared/src/team-size.ts`.
 
 | Setting | Starting value | Allowed |
 | --- | --- | --- |
