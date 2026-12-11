@@ -489,6 +489,7 @@ describe("the chart's view", () => {
       levels: "3",
       show: undefined,
       view: undefined,
+      day: undefined,
     });
     expect(chartAddressOf(inView)).toEqual({
       ...search,

@@ -317,6 +317,26 @@ describe("the Org chart opening on the view it last showed", () => {
     await screen.findByRole("heading", { name: "Org chart" });
     expect(address().get("teams")).toBe(teams);
   });
+
+  it("opens on the day the address names, not the view it last showed", async () => {
+    const day = "2026-01-05";
+    const chart = () => Response.json({ people: [], drafted: [] });
+    const { address } = openOn(
+      `/org-chart?day=${day}`,
+      "org-chart",
+      { table: "org-chart", definition: { choices: { teams: "feature" } } },
+      ["people:view", "feature-teams:view", "personal:view"],
+      {
+        ...onePerson,
+        "GET /api/org-chart": chart,
+        [`GET /api/org-chart?on=${day}`]: chart,
+      },
+    );
+
+    await screen.findByRole("heading", { name: "Org chart" });
+    expect(address().get("day")).toBe(day);
+    expect(address().get("teams")).toBeNull();
+  });
 });
 
 describe("a page with tabs opening from a link", () => {

@@ -587,6 +587,7 @@ export function chartViewSearch(search: ChartSearch) {
   return {
     show: search.show,
     view: search.view,
+    day: search.day,
     teams: search.teams,
     departed: search.departed,
     team: search.team,
