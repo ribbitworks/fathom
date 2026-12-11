@@ -42,12 +42,11 @@ describe("a draft's words", () => {
       action: "changed" as const,
       state: "waiting" as const,
       unpublished: true,
-      changed: [],
-      shared: { action: "changed" as const, state: "waiting" as const },
+      takesBack: true,
     };
     expect(draftTip(takingBack)).toBe("Discards the draft, private");
     expect(draftHeading(takingBack)).toBe("Discards the draft");
-    expect(draftTip({ ...takingBack, changed: ["name"] })).toBe(
+    expect(draftTip({ ...takingBack, takesBack: false })).toBe(
       "Draft, private",
     );
   });

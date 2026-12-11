@@ -180,6 +180,7 @@ describe("drafts of people, until published", () => {
       action: "changed",
       changed: [],
       unpublished: true,
+      takesBack: true,
       shared: {
         fields: expect.objectContaining({
           values: { [siteColumn.id]: [north.id] },
@@ -277,6 +278,7 @@ describe("drafts of people, until published", () => {
     expect((await personOf(alice, person))?.draft).toMatchObject({
       changed: [],
       unpublished: true,
+      takesBack: true,
     });
     expect(await unpublished(alice)).toEqual([
       { subject: original, discarded: true },

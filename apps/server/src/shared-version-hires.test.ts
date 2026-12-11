@@ -70,6 +70,7 @@ describe("a private change to a planned hire over a published draft", () => {
       action: "changed",
       changed: [],
       unpublished: true,
+      takesBack: true,
       shared: {
         fields: expect.objectContaining({
           targetDate: "2027-05-01",

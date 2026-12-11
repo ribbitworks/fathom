@@ -154,6 +154,7 @@ describe("the Drafts page's entries", () => {
               madeBy: "Fictional Editor",
               madeAt: "2026-10-30T15:00:00.000Z",
               unpublished: true,
+              takesBack: true,
               shared: {
                 action: "changed",
                 state: "waiting",

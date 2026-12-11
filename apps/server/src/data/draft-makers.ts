@@ -33,7 +33,7 @@ import { type Actor, storedTier } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
 import { kindsWhere, listedKinds, makerKinds } from "./change-set-kinds.ts";
 import { linkedPeopleOf } from "./column-types.ts";
-import type { Draft, Recorded } from "./draft-records.ts";
+import { type Draft, type Recorded, takesBack } from "./draft-records.ts";
 import { changesOnlyHidden, linkingTableOf } from "./linked-people.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { teamFieldsTold } from "./feature-team-told.ts";
@@ -238,9 +238,9 @@ export const editorsOf = (
 
 // The published draft a private one stands over, as a read sends it beside the private one: what it
 // does, its state, the record's values as it makes them, who last changed each field in it, and,
-// once rejected, why, where the reader may see it.
+// once rejected, why, where the reader may see it; and whether the private one takes it back.
 export function sharedVersion<Values>(
-  draft: Pick<Draft, "shared">,
+  draft: Draft,
   {
     before,
     valuesIn,
@@ -256,7 +256,16 @@ export function sharedVersion<Values>(
     maker: Maker | undefined;
     reasonShown?: () => boolean;
   },
-) {
+): {
+  shared?: {
+    action: Draft["action"];
+    state: Draft["state"];
+    fields: Values;
+    changedBy: Record<string, string | null>;
+    reason?: string;
+  };
+  takesBack?: true;
+} {
   const { shared } = draft;
   return shared === undefined
     ? {}
@@ -272,6 +281,7 @@ export function sharedVersion<Values>(
             ? { reason: shared.reason }
             : {}),
         },
+        ...(takesBack(draft) ? { takesBack: true as const } : {}),
       };
 }
 
