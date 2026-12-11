@@ -64,7 +64,6 @@ interface RecordModel {
   gone: boolean;
   // The published draft, and whether it removes the record.
   draft: "none" | "change" | "removal";
-  rejected: boolean;
   standing: Made[];
 }
 
@@ -170,7 +169,10 @@ function steps(
   const record = model.records.get(recordId) as RecordModel;
   const held = heldBy(model, name);
   const mine = held.get(recordId);
-  const changing = !record.gone && record.draft !== "removal" && !mine?.removal;
+  // A record only drafted to be added whose draft went back to its maker is theirs alone.
+  const seen = record.live || record.draft !== "none" || mine !== undefined;
+  const changing =
+    seen && !record.gone && record.draft !== "removal" && !mine?.removal;
   return {
     rename: async () => {
       if (!changing) return undefined;
@@ -254,7 +256,6 @@ function steps(
         }
         published.standing.push({ maker: name, at });
         published.draft = each.removal ? "removal" : "change";
-        published.rejected = false;
       }
       held.clear();
       return clashed
@@ -277,19 +278,22 @@ function steps(
       }
       model.pending.set(name, pending);
       held.delete(recordId);
+      if (!record.live && record.draft === "none") goes(model, recordId);
       return `${name} discards ${recordId} by choice`;
     },
     discardAll: async () => {
       if (held.size === 0) return undefined;
       await personOk(who, "POST", "/api/unpublished/discard");
+      for (const id of held.keys()) {
+        const each = model.records.get(id) as RecordModel;
+        if (!each.live && each.draft === "none") goes(model, id);
+      }
       held.clear();
       model.pending.set(name, []);
       return `${name} discards everything`;
     },
     approve: async () => {
-      if (record.gone || record.draft === "none" || record.rejected) {
-        return undefined;
-      }
+      if (record.gone || record.draft === "none") return undefined;
       // A private change to a record only drafted to be added, published once its addition is
       // approved, makes a draft that no longer fits, which this model doesn't reach.
       const changing = [...model.held.values()].some(
@@ -310,14 +314,35 @@ function steps(
       return `${name} approves ${recordId}`;
     },
     reject: async () => {
-      if (record.gone || record.draft === "none" || record.rejected) {
+      if (record.gone || record.draft === "none") return undefined;
+      // Back with its makers: an addition to whoever added it, and a rename or a removal to whoever
+      // last changed it, as every change here is to one field.
+      const owner = (record.live ? record.standing.at(-1) : record.standing[0])
+        ?.maker;
+      // A record only drafted to be added, given back to someone who reads nothing here or while
+      // others hold changes to it, is a case this model doesn't reach.
+      const others = [...model.held].some(
+        ([userId, each]) => userId !== owner && each.has(recordId),
+      );
+      if (
+        owner === undefined ||
+        (!record.live && (owner === adder || others))
+      ) {
         return undefined;
       }
       await personOk(who, "POST", "/api/drafts/rejection", {
         people: [recordId],
         reason: "Fictional reason",
       });
-      record.rejected = true;
+      const theirs = heldBy(model, owner);
+      if (!theirs.has(recordId)) {
+        theirs.set(recordId, {
+          changes: record.draft === "removal" ? 0 : 1,
+          removal: record.draft === "removal",
+        });
+      }
+      model.held.set(owner, theirs);
+      record.draft = "none";
       return `${name} rejects ${recordId}`;
     },
     add: async () => {
@@ -333,7 +358,6 @@ function steps(
         live: false,
         gone: false,
         draft: "change",
-        rejected: false,
         standing: [{ maker: adder, at: model.time }],
       });
       world.recordIds.push(id);
@@ -416,14 +440,10 @@ async function newWorld(): Promise<World> {
         live: false,
         gone: false,
         draft: "change",
-        rejected: false,
         standing: [{ maker: "dan", at: 0 }],
       },
     ],
-    [
-      mo,
-      { live: true, gone: false, draft: "none", rejected: false, standing: [] },
-    ],
+    [mo, { live: true, gone: false, draft: "none", standing: [] }],
   ]);
   return {
     model: { time: 1, records, held: new Map(), pending: new Map() },
