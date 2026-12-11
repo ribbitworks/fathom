@@ -706,7 +706,7 @@ describe("unpublished changes on the Lists page", () => {
     ).toBeNull();
   });
 
-  it("marks a rejected draft holding one's own unpublished changes with a red dot and a hollow one in its menu", async () => {
+  it("marks a rejected draft holding one's own private changes with a red dot and the violet ring in its menu", async () => {
     await open([
       {
         ...locations,

@@ -234,7 +234,7 @@ export function marksIn(draft: DraftLike | undefined, show: Show): boolean {
 }
 
 // A record, value or part as its marks show it, in the Draft view around it: the draft's dot first,
-// or a hollow one for the user's own unpublished changes where no draft says so; then the
+// or the violet ring for the user's own private changes where no draft says so; then the
 // item; then its facts; then, where a dot cannot say it, the kind of change in a box, and the day it
 // takes effect in grey; and the marks' words, read aloud after the item. A part says what the draft does to it, added, removed or changed, in place of the
 // draft's own words. A record's row puts its marks in a slot of their own before the row's first

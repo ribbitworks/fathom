@@ -106,7 +106,7 @@ describe("a release's activities on Releases", () => {
     );
   });
 
-  it("marks an activity a draft adds with its dot, hollow while it is the reader's own and unpublished", async () => {
+  it("marks an activity a draft adds with its dot, a violet ring while it is the reader's own and private", async () => {
     await openRelease(inStream(release), {
       answers: plan([
         ...twoAndAnother,
