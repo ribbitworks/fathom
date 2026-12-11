@@ -4,7 +4,7 @@ category: "Standards"
 audience: "Contributors"
 applies_to: ["apps/web/**", "docs/testing/**"]
 dependencies: ["docs/standards/ui-conventions.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-10"
+last_updated: "2026-12-11"
 ---
 
 # Tables, Addresses and Search
@@ -132,7 +132,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
     - **The Board's Views menu:** it leaves out what only changes the table (its sort, units, and hidden, frozen, moved and widened columns), which stays in the view and shows again on the table.
     - **Other pages:** each of Projects' tabs has views of its own, while a view on Drafts keeps its tab.
   - **The last view:** A page opened from the menu shows its last view (see [Kept in the address](#the-address)), even when it is the page already open. The server keeps it for each account and page, so it follows the account to another browser.
-    - **What it holds:** The tab, the view, the saved view it started from, and whether the page shows its table, its timeline or Features' Board. It never holds the record shown, an open form, a note's panel or the time shown, such as People's date, the Board's first cycle or a month grid's quarter.
+    - **What it holds:** The tab, the view, the saved view it started from, and whether the page shows its table, its timeline or Features' Board. It never holds the record shown, an open form, a note's panel or the time shown, such as People's date, the Board's first cycle or a month grid's quarter; a saved view's own day or month comes from the saved view.
     - **Addresses:** An address naming a view, as a link does, wins and becomes the last view. An address naming a tab other than the page's first shows the last view only if it was on that tab. On a page whose tabs are tables of their own, an address naming a record, a column or a note opens its tab, whichever was last shown.
     - **Clear view and history:** Clear view makes the default the last view. A last view isn't a draft and has no history.
     - **Not kept:** Mentions keeps no last view and no saved views: it lists one account's own mentions, so it always opens newest first, its view kept only in the address.
@@ -185,7 +185,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **A note's panel:** It is kept by its column and its record, whether opened from the record's details or from a table's cell, each kept apart so neither closes the other. It opens as any note does: who may write is decided as it opens, and anything typed but not saved is lost.
   - **A record's discussion:** It is kept by its record's kind and ID, and taken out as another record, or none, is shown. While a message is being written, it stays open whatever the address does, so Back loses no words.
   - **Not kept:** Dialogs and menus aren't kept: a link's request to open a column's menu is taken out of the address once used. A chart's zoom and pan aren't kept, and neither is a selection of rows, such as drafts chosen to approve.
-  - **Opened from the menu:** A page opened from the menu, with no view in its address, opens on the tab, mode and view it last showed the account, but not on a record or a date.
+  - **Opened from the menu:** A page opened from the menu, with no view in its address, opens on the tab, mode and view it last showed the account, but not on a record. It opens on today, or on the day or month the saved view it shows keeps, as applying that view does.
   - **Back's history:** Changing the date shown adds to Back's history, as moving to another page does. So does any other choice of what to show, such as a switch or Show retired. Typing in a search replaces the current entry.
   - **Drawn by:** Each page's search parameters in `apps/web/src/router.tsx` and `apps/web/src/plan-routes.tsx`, with a table's view in `apps/web/src/table-view.ts`.
     - **A note's panel:** On every page, `noteSearch` on the signed-in route in `apps/web/src/signed-in-route.tsx`, with its address from `apps/web/src/note-address.ts`. `useNoteEditing` in `apps/web/src/note-editing.tsx` keeps it, and its row, `Row` in `apps/web/src/record-details.tsx`, opens it again when `useRecordEditing` in `apps/web/src/record-editing.tsx` asks.

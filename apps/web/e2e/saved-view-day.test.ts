@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of a saved view keeping the day People shows: saved with Keep this day, it names the day
-// beside it and opens on that day from today, and chosen from the keyboard, it keeps focus on the
-// Views button.
+// UI tests of a saved view keeping the day or month a page shows: saved with Keep this day, it names
+// the day beside it and opens on that day from today, chosen from the keyboard, it keeps focus on the
+// Views button, and People or Capacity opened again from the menu opens on its day or month.
 
+import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 
@@ -12,6 +13,8 @@ test.use({ storageState: signedInAs("engineeringDirector") });
 const earlier = "2026-01-15";
 // A day as People's count and the Views menu name it, such as Jan 15, 2026.
 const namedDay = /[A-Z][a-z]{2} \d{1,2}, \d{4}/u;
+// A month as Capacity's count and the Views menu name it, such as Jan 2027.
+const namedMonth = /[A-Z][a-z]{2} \d{4}/u;
 
 test("opens a view saved with Keep this day on that day", async ({ page }) => {
   // Given the Engineering Director on People on an earlier day, searching
@@ -66,4 +69,70 @@ test("leaves focus on the Views button once a view moves People to its day", asy
   await expect(
     page.getByRole("button", { name: "Views: Next reorganization" }),
   ).toBeFocused();
+});
+
+// Chooses the saved view named, which names its day or month in the Views menu, returning it.
+async function chooseKept(page: Page, name: RegExp, named: RegExp) {
+  await page.getByRole("button", { name: /^Views/u }).click();
+  const view = page.getByRole("menuitem", { name });
+  await expect(view).toContainText(named);
+  const [kept] = named.exec((await view.textContent()) ?? "") ?? [""];
+  await view.click();
+  return kept;
+}
+
+// Opens another page from the left-hand menu, then the page shown again.
+async function reopenFromMenu(page: Page, other: string, shown: string) {
+  await page.getByRole("link", { name: other, exact: true }).click();
+  await page.waitForURL((url) => url.pathname === `/${other.toLowerCase()}`);
+  await page.getByRole("link", { name: shown, exact: true }).click();
+}
+
+// Clears the view applied, so the page keeps no last view for the next run.
+async function clearView(page: Page) {
+  await page.getByRole("button", { name: /^Views/u }).click();
+  await page.getByRole("menuitem", { name: "Clear view" }).click();
+  await expect(page.getByRole("button", { name: "Views" })).toBeVisible();
+}
+
+test("reopens People on the day of its last view, from the menu", async ({
+  page,
+}) => {
+  // Given People moved to the day of the view kept on a later one
+  await page.goto("/people");
+  const count = page.getByRole("status").filter({ hasText: "people" });
+  const day = await chooseKept(page, /^Next reorganization/u, namedDay);
+  await expect(count).toContainText(` on ${day}`);
+
+  // When Capacity is opened from the menu, then People
+  await reopenFromMenu(page, "Capacity", "People");
+
+  // Then People opens on the view's day again
+  await expect(count).toContainText(` on ${day}`);
+  await expect(
+    page.getByRole("button", { name: "Views: Next reorganization" }),
+  ).toBeVisible();
+
+  // And Today still moves it to today, keeping the view
+  await page.getByRole("button", { name: "Today" }).click();
+  await expect(count).not.toContainText(` on ${day}`);
+  await expect(page).not.toHaveURL(/day=/u);
+  await clearView(page);
+});
+
+test("reopens Capacity on the month of its last view, from the menu", async ({
+  page,
+}) => {
+  // Given Capacity moved to the month of the view kept on a later one
+  await page.goto("/capacity");
+  const count = page.getByRole("status").filter({ hasText: "people" });
+  const month = await chooseKept(page, /^Next quarter/u, namedMonth);
+  await expect(count).toContainText(`${month}: `);
+
+  // When People is opened from the menu, then Capacity
+  await reopenFromMenu(page, "People", "Capacity");
+
+  // Then Capacity opens on the view's month again
+  await expect(count).toContainText(`${month}: `);
+  await clearView(page);
 });

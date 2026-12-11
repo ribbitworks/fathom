@@ -186,7 +186,7 @@ flowchart LR
   - **Saving:** saving one refuses a column or grouping the role can't see, as saving a view does. It leaves out one the table no longer has, such as a column removed since, and takes a drafted column the account sees: its own, or one published for approval, at the class its draft gives it.
   - **Reading:** reading it leaves out the filters, sorts, breakdowns, groupings and columns on what the role can no longer see, the whole view once the role no longer opens its page, and a saved view the account may no longer apply.
   - **History:** neither history records it.
-  - **Days:** it never keeps a saved view's day, so a page always opens on today, whatever was sent.
+  - **Days:** it never keeps a day of its own, whatever was sent; a page reopened on a saved view opens on the day that view keeps, as the reader is sent it, and otherwise on today.
   - **Accepted:** its search is kept as typed, so it may name something the role no longer sees, though only to the account that typed it.
 - **A saved view's day:** a view on People or the Org chart may keep the day it opens on, which may be a planned reorganization's, and one on Capacity the month.
   - **Sending:** each reader is sent a view's day only where their role sees people on it: an earlier day where it may see People on other dates, a later one where it may see People on future dates, by the classes each needs. Anyone else is sent the view without it, so it opens on today and says nothing of the plan. A month is always sent, as its first day.

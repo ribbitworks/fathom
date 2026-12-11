@@ -47,13 +47,35 @@ const viewResponse = z.object({
 
 // A table's views, under the key of the page's records, so whatever reloads them, such as an
 // approval or a change of class, reloads the views too.
+const readViews = (table: ViewTable) =>
+  getJson(viewsPath(table), z.array(listedViewSchema));
+
 const viewsQuery = (table: ViewTable, within: QueryKey) =>
   queryOptions({
     queryKey: [...within, "views", table],
-    queryFn: () => getJson(viewsPath(table), z.array(listedViewSchema)),
+    queryFn: () => readViews(table),
   });
 
 const isUsable = (view: ListedView): view is SavedView => "definition" in view;
+
+// The day or month a saved view opens on, as its reader is sent it.
+const dayOf = (listed: readonly ListedView[], id: string) =>
+  listed.filter(isUsable).find((each) => each.id === id)?.definition.day;
+
+// The day or month a table's saved view opens on, read afresh for a page opened on it as its last
+// view; none for a table whose views keep neither, or when the views can't be read, so the page
+// opens on today.
+export async function savedViewDay(
+  table: ViewTable,
+  id: string,
+): Promise<string | undefined> {
+  if (keptTimeOf(table) === undefined) return undefined;
+  try {
+    return dayOf(await readViews(table), id);
+  } catch {
+    return undefined;
+  }
+}
 
 const isUnusable = (view: ListedView): view is UnusableView => !isUsable(view);
 
@@ -183,12 +205,7 @@ export function useSavedViews({
   // What acting on a view does now, as the page's handlers and the views' state change.
   const handlers: Handlers = {
     onApply: (shown, id) => {
-      onApply(
-        shown,
-        id,
-        false,
-        listed.filter(isUsable).find((each) => each.id === id)?.definition.day,
-      );
+      onApply(shown, id, false, dayOf(listed, id));
     },
     onSave: (shown, parts) => {
       setNaming({ view: shown, parts, day: time?.shown() });
