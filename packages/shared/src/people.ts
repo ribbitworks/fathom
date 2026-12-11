@@ -51,8 +51,9 @@ const day = daySchema;
 
 // A column chooses from a list, or holds a web link, a note, a number, a checkbox ("flag"), text, a
 // day ("date"), links to another table's records ("record"), files ("files"), a length ("duration"),
-// an amount of work in hours ("effort"), or a day or length worked out from others
-// ("calculated_date" and "calculated_duration"). A column's type never changes.
+// an amount of work in hours ("effort"), a day or length worked out from others ("calculated_date"
+// and "calculated_duration"), or a column of the records a Record column links to ("lookup"). A
+// column's type never changes.
 export const fieldTypeSchema = z.enum([
   "choice",
   "link",
@@ -67,6 +68,7 @@ export const fieldTypeSchema = z.enum([
   "effort",
   "calculated_date",
   "calculated_duration",
+  "lookup",
 ]);
 
 export type FieldType = z.infer<typeof fieldTypeSchema>;
@@ -103,6 +105,8 @@ export const fieldDraftSchema = z.object({
       required: z.boolean(),
       unit: durationUnitSchema.nullable(),
       calculation: calculationSchema.nullable(),
+      lookupVia: z.string().nullable(),
+      lookupShows: z.string().nullable(),
     })
     .partial(),
   ...draftShape,
@@ -132,6 +136,10 @@ export const fieldSchema = z.object({
   unit: durationUnitSchema.nullish(),
   // How a calculated column works out its values; none for every other type.
   calculation: calculationSchema.nullish(),
+  // The Record column on the same table a lookup follows, and the column of its table it shows: a
+  // built-in column's key or an added column's identifier; none for every other type.
+  lookupVia: z.string().nullish(),
+  lookupShows: z.string().nullish(),
   // The table it is on, whose Approvers decide its drafts; one read without it is on People.
   table: columnTableSchema.optional(),
   draft: fieldDraftSchema.optional(),
@@ -427,6 +435,7 @@ const heldAlone: Record<Exclude<FieldType, "choice">, HeldAlone> = {
     value: "length",
     requirable: false,
   },
+  lookup: { column: "A lookup column", value: "value", requirable: false },
 };
 
 // Whether a column of the type can be one that must be filled in.
@@ -461,6 +470,9 @@ export type NewList = z.infer<typeof newListSchema>;
 // A choice column names its list, or a new one, and takes its visibility from it; every other column
 // names its visibility and no list, and takes one value, but for a link column, which names the
 // table it links to, and may take several records, and a files column, which always takes several.
+// Longer than any built-in column's key or an added column's identifier.
+const lookupShowsLength = 64;
+
 export const fieldRequestSchema = z
   .object({
     name: z.string().trim().min(1).max(personLengths.column),
@@ -473,6 +485,8 @@ export const fieldRequestSchema = z
     required: z.boolean().default(false),
     unit: durationUnitSchema.optional(),
     calculation: calculationSchema.optional(),
+    lookupVia: z.uuid().optional(),
+    lookupShows: z.string().trim().min(1).max(lookupShowsLength).optional(),
   })
   .superRefine((request, context) => {
     const issue = (message: string) => {
@@ -509,6 +523,15 @@ export const fieldRequestSchema = z
     }
     if (request.type !== "duration" && request.unit !== undefined) {
       issue("Only a Duration column has a unit");
+    }
+    if (request.type === "lookup") {
+      if (request.lookupVia === undefined) issue("Choose a Record column");
+      if (request.lookupShows === undefined) issue("Choose a column to show");
+    } else if (
+      request.lookupVia !== undefined ||
+      request.lookupShows !== undefined
+    ) {
+      issue("Only a lookup column follows a Record column");
     }
     if (!isCalculatedType(request.type)) {
       if (request.calculation !== undefined) {

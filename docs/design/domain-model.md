@@ -284,7 +284,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
   - **Built:** columns are built on People, planned hires, Features, Activities, Proposals, Projects, Customers, Milestones, Releases and Schedules, with the field types below. Unique columns and Person fields are not built yet.
   - **At most 100 a table:** as `mostAddedColumns` in `packages/shared/src/column-policies.ts` sets, counting the live columns and the drafts adding one: those published, rejected ones included, and the editor's own unpublished ones. A column drafted to be removed counts until its removal is approved. Drafting, publishing or undoing the discard of a column past it is refused, and so is approving drafts that together would pass it.
   - **Choice from a list:** names its list, takes its class from the list's, and says whether it takes one choice or several.
-  - **Other types:** a Text, Number, Date, Duration, Effort, Checkbox, Web link, Note, Record or calculated field has a class of its own.
+  - **Other types:** a Text, Number, Date, Duration, Effort, Checkbox, Web link, Note, Record, calculated or Lookup field has a class of its own.
   - **Record:** names the table it links to, which never changes, and whether it takes one record or several. A column on any of People, Features and Activities may link to any linked table, below, and New column offers each the role sees. A new one starts on its own table's records, or on Features for Activities. Columns on the other tables link to no table yet.
   - **Other linked tables:** the server holds and reads links to every table in `linkableTables`: People, Features, Projects, Proposals, Customers, Milestones, Releases, Schedules, Feature teams, Activities and Planned hires.
     - **Offered:** a Record column on People, Features, Activities or a private page may link to any of them. New column's Table offers each the role sees, by `linkedTablePolicies`, in the order `tableOrder` in `apps/web/src/column-dialog.tsx` sets.
@@ -295,6 +295,11 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
   - **Duration:** names the unit a bare number takes: calendar days, working days, weeks or months.
   - **Effort:** an amount of work, kept in hours as an [estimate](#estimate) is, with the same limits, and shown in the unit a view picks. Metrics can add it up, and it counts in no capacity.
   - **Calculated date and Calculated duration:** hold no values; each works out its values from the record's other fields. A Calculated date is a Start plus an Add, and a Calculated duration runs from a Start to an End. A Start or End is a Date field of the same table, on People a person's own Start or End date, a fixed day or today, and an Add a Duration field of the same table or a fixed length. At least one is a field, but today may go with a fixed day or length. A calculated field is never another's input, a field one uses can't be removed while it does, and its class is at least as strict as theirs. Neither is required, nor offered on a private page.
+  - **Lookup:** holds no values; shows one column of the records a Record field of the same table links to. One hop only, as `lookupShowable` in `packages/shared/src/lookups.ts` and `refuseUnusableLookup` in `apps/server/src/data/lookup-columns.ts` set:
+    - **What it shows:** a built-in column of the linked table, or an added one that isn't a Record field or a lookup. A built-in column that names records, such as a feature team's lead, is offered, since everyone who sees its table sees its heading, and it names only the records the reader is shown. People's Feature teams and Next change are not offered, since more than their class decides who sees them.
+    - **Who sees it:** it keeps its Record field's linked table, so it is seen only by roles that see that table, and its class is at least as strict as both fields it follows, as a calculated field's is.
+    - **What it follows:** neither field can be removed while it follows them, nor be moved to a stricter class than it; nor can a list either draws on, the Positions and Hiring states lists included.
+    - **Its values:** worked out in the browser from the linked table's records the reader's own page reads, not yet built. Never required, and not yet offered on a private page or by New column.
   - **Checkbox:** is never required, since an unticked box is a value, No.
   - **On People:** planned hires have every field too, as [Planned Hires](#planned-hires) sets out.
   - **Changing:** its type is fixed once it is added. It can be made required only once every record has a value, and single-choice only once none has several. Its list cannot change while it has values.
@@ -328,6 +333,7 @@ How custom fields and tables are stored is proposed in [ADR 0005](../adr/0005-fl
 | Effort | An amount of work, in hours, shown in hours, person-days, person-weeks or person-months | 0 to 999,999 hours, kept to hundredths of an hour |
 | Calculated date | A day worked out as its Start plus its Add, the start counting as the first day | None held; empty while there's no length to add |
 | Calculated duration | The days from its Start to its End, both counted | None held; empty while either has no day |
+| Lookup | One column of the records its Record field links to | None held; one hop only |
 | Checkbox | Yes or No | Yes is kept; No is no value |
 | Record | One record of the table it links to, or several | Records of that table that exist; its table never changes |
 | Files | Files, newest upload first, each shown by its name | Up to 10; never required, and never a private page's first column |

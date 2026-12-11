@@ -20,7 +20,6 @@ import type {
   ReleaseStream,
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
-import { z } from "zod";
 import type { Actor } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
 import { seenPeople, seenPlan, seenStreams } from "./page-reads.ts";
@@ -63,10 +62,6 @@ type PageReader<Kind extends PageRecordKind> = (
   actor: Actor,
   reads: PageReads,
 ) => Promise<readonly ShownRows[Kind][]>;
-
-// Whether text could be a record's ID, so anything else is answered as missing unread.
-export const isId = (value: string): boolean =>
-  z.uuid().safeParse(value).success;
 
 // A page the reader may not open shows them nothing, as a record it leaves out does.
 export async function unlessRefused<Read>(

@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for an added Record column: the records it offers, a pasted name taken or
-// refused, its records saved in the linked map, and its value exported by name; and for an added
-// Effort column: its hours shown, typed, refused, added up and exported in the unit shown; and for
-// an added Files column: its files shown, searched, sorted, filtered and exported by name, never
-// changed in a cell.
+// Tests for added Record, lookup, Effort and Files columns: the records offered, values pasted,
+// typed, saved, shown, added up, filtered and exported, and what a cell may change.
 
 import {
   type Field,
@@ -83,6 +80,27 @@ describe("a Record column", () => {
       "Casey Fictional",
     );
     expect(exportValue(linkColumn(), personLinking([]))).toBe("");
+  });
+});
+
+describe("a lookup", () => {
+  it("is an empty text column offering no records, though it keeps its Record column's table", () => {
+    const lookup = addedColumn<Person, never>(
+      {
+        ...mentor,
+        id: "f2",
+        name: "Mentor's name",
+        type: "lookup",
+        lookupVia: mentor.id,
+        lookupShows: "preferredName",
+      },
+      [],
+      [],
+      { linkable: { people: [casey] } },
+    );
+    expect(lookup.kind).toBe("text");
+    expect(lookup.choices).toEqual([]);
+    expect(lookup.linksTo).toBeUndefined();
   });
 });
 

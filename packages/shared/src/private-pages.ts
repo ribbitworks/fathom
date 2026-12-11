@@ -140,7 +140,8 @@ export const privateColumnRequestSchema = fieldRequestSchema
   .refine(
     ({ type }) => !isCalculatedType(type),
     "A page's columns can't be calculated",
-  );
+  )
+  .refine(({ type }) => type !== "lookup", "A page's columns can't be lookups");
 
 export type PrivateColumnRequest = z.infer<typeof privateColumnRequestSchema>;
 

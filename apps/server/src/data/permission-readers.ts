@@ -14,7 +14,7 @@ import {
   releases,
   releaseStreams,
 } from "@fathom/db";
-import { type DiscussedKind, seesEmployment } from "@fathom/shared";
+import { type DiscussedKind, seesEmployment, isId } from "@fathom/shared";
 import { and, eq, isNotNull, isNull, notExists, type SQL } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { type Actor, holdsAnyPermission } from "../access.ts";
@@ -28,7 +28,6 @@ import {
 } from "./project-reads.ts";
 import { idOf, kindOf } from "./records.ts";
 import { seesReleases } from "./release-stream-view.ts";
-import { isId } from "./shown-records.ts";
 import { readToday } from "./today.ts";
 
 // Whether a role reads a record, answered from its permissions and classes alone.

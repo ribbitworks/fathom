@@ -53,6 +53,7 @@ import {
   belonging,
   type HistoryReader,
   nameByParts,
+  nameLookupsShown,
   nameHires,
   partsOf,
   filesMark,
@@ -259,6 +260,7 @@ async function namedRows(
   );
   const parts = await partsOf(database, rows);
   await nameByParts(database, actor, rows, parts, facts);
+  nameLookupsShown(rows, facts);
   // Lists and pages named only through their choices, columns, and rows.
   await readFacts(
     database,

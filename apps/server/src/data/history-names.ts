@@ -18,6 +18,9 @@ import {
   calculationSchema,
   capitalized,
   columnsUsed,
+  isAddedColumnId,
+  linkedTableSchema,
+  lookupShowable,
   type ChangedField,
   type ChangeValue,
   durationText,
@@ -133,6 +136,46 @@ const calculationIn = (row: StoredChange, value: unknown) =>
     ? calculationSchema.safeParse(value).data
     : undefined;
 
+// A lookup's settings naming the columns it follows, an added one by its identifier.
+const lookupFields = new Set(["lookupVia", "lookupShows"]);
+
+// What a built-in column a lookup shows is named by among the history's names, by the lookup and
+// the column's key, since a key names a column only on its own table.
+const lookupShownName = (lookupId: string, key: string) => `${lookupId} ${key}`;
+
+// Names each built-in column a lookup's change shows by its heading on the table the lookup linked
+// to: as the same change set moved it, where it did, or as last recorded.
+export function nameLookupsShown(
+  rows: readonly StoredChange[],
+  facts: Facts,
+): void {
+  const tableChanges = new Map(
+    rows
+      .filter(
+        ({ recordType, field }) =>
+          recordType === "field" && field === "linkedTable",
+      )
+      .map((row) => [`${row.changeSetId} ${row.recordId}`, row]),
+  );
+  for (const row of rows) {
+    if (row.recordType !== "field" || row.field !== "lookupShows") continue;
+    const moved = tableChanges.get(`${row.changeSetId} ${row.recordId}`);
+    const latest = facts.linkedTables.get(row.recordId);
+    for (const [key, table] of [
+      [row.oldValue, moved === undefined ? latest : moved.oldValue],
+      [row.newValue, moved === undefined ? latest : moved.newValue],
+    ]) {
+      const linked = linkedTableSchema.safeParse(table).data;
+      if (typeof key !== "string" || linked === undefined) continue;
+      // eslint-disable-next-line security/detect-object-injection -- one of the fixed linked tables
+      const heading = lookupShowable[linked].get(key);
+      if (heading !== undefined) {
+        facts.names.set(lookupShownName(row.recordId, key), heading);
+      }
+    }
+  }
+}
+
 // The identifiers a change's values refer to, which are named in its place.
 export function referencedIds(row: StoredChange): string[] {
   const values = [row.oldValue, row.newValue];
@@ -141,6 +184,12 @@ export function referencedIds(row: StoredChange): string[] {
     return calculation === undefined ? [] : [calculation];
   });
   if (calculations.length > 0) return calculations.flatMap(columnsUsed);
+  if (row.recordType === "field" && lookupFields.has(row.field)) {
+    return values.filter(
+      (value): value is string =>
+        typeof value === "string" && isAddedColumnId(value),
+    );
+  }
   const named = new Map(
     Object.entries(planKindOf.get(row.recordType)?.idsInValue ?? {}),
   ).get(row.field);
@@ -431,6 +480,14 @@ export function shown(
     return value === null ? null : named(namedInColumn(value));
   }
   if (row.field === "definition") return null;
+  if (row.recordType === "field" && lookupFields.has(row.field)) {
+    if (typeof value !== "string") return null;
+    return (
+      name(
+        isAddedColumnId(value) ? value : lookupShownName(row.recordId, value),
+      ) ?? null
+    );
+  }
   const calculation = calculationIn(row, value);
   if (calculation !== undefined) return calculationInWords(calculation, name);
   const words = planKindOf

@@ -108,6 +108,8 @@ export const fieldRecord = (row: FieldRow): Recorded => ({
   required: row.required,
   unit: row.unit,
   calculation: row.calculation,
+  lookupVia: row.lookupVia,
+  lookupShows: row.lookupShows,
 });
 
 // Every table's added columns, live and in drafts, and the live order of the People table's columns,
@@ -297,8 +299,17 @@ export const toFieldOut = (
   keyNumber: number,
   field: Recorded,
 ): Field => {
-  const { type, listId, visibility, linkedTable, multiple, unit, calculation } =
-    typeOf(field).settings(field);
+  const {
+    type,
+    listId,
+    visibility,
+    linkedTable,
+    multiple,
+    unit,
+    calculation,
+    lookupVia,
+    lookupShows,
+  } = typeOf(field).settings(field);
   return {
     id,
     keyNumber,
@@ -311,12 +322,14 @@ export const toFieldOut = (
     required: field.required === true,
     unit,
     calculation,
+    lookupVia,
+    lookupShows,
     table: columnTableOf(field.tableName),
   };
 };
 
-// Refuses a Record column on a table whose columns link to none, or linking to a table the editor
-// can't see or whose records' removal doesn't free them of links.
+// Refuses a Record column or lookup on a table whose columns link to none, or linking to a table the
+// editor can't see.
 export function refuseUnseenLinkedTable(editor: Actor, field: Recorded) {
   const table = linkedTableSchema.safeParse(field.linkedTable);
   if (!table.success) return;

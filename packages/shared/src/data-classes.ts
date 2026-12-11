@@ -119,7 +119,7 @@ export interface BuiltInTiers {
 }
 
 // The People table's built-in columns holding a classified detail, by key, with the detail.
-const classifiedColumns: ReadonlyMap<string, ClassifiedField> = new Map([
+export const classifiedColumns: ReadonlyMap<string, ClassifiedField> = new Map([
   ["startDate", "startDate"],
   ["endDate", "endDate"],
   ["nextChange", "plannedValues"],

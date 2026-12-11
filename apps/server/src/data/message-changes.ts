@@ -17,6 +17,7 @@ import {
   discussionClass,
   messageProblem,
   mentionsIn,
+  isId,
 } from "@fathom/shared";
 import { and, eq, gte, inArray, isNotNull, sql } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
@@ -40,7 +41,6 @@ import {
   type Subject,
 } from "./discussion-access.ts";
 import { checkMentions, keepMentions, mentionedBy } from "./mention-changes.ts";
-import { isId } from "./shown-records.ts";
 import { readTimeZone, startOfToday } from "./today.ts";
 import { changedSince, onlyMakerUndoes, reversed } from "./undo-records.ts";
 

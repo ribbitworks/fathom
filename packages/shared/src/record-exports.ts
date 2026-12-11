@@ -350,6 +350,7 @@ export {
   tooManyAddedColumns,
 } from "./column-policies.ts";
 export {
+  builtInColumnsOf,
   builtInHeadingTaken,
   builtInHeadings,
   actionsColumnName,
@@ -359,6 +360,12 @@ export {
   scheduleColumnNames,
   shownColumnNames,
 } from "./column-headings.ts";
+export {
+  addedColumnsOfLinked,
+  builtInShownTier,
+  lookupShowable,
+  isAddedColumnId,
+} from "./lookups.ts";
 export {
   fathomLinkKey,
   joinsKeyMark,

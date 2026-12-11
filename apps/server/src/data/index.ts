@@ -70,7 +70,7 @@ import { changeAllocation, readAllocations } from "./allocations.ts";
 import { readGreeting } from "./greeting.ts";
 import * as columnDrafts from "./column-drafts.ts";
 import { readChangeHistory } from "./change-history.ts";
-import { refuseBuiltInDayClass } from "./calculated-columns.ts";
+import { refuseBuiltInDetailClass } from "./calculated-columns.ts";
 import { moveFieldClass } from "./data-classes.ts";
 import * as lists from "./lists.ts";
 import { recordExport } from "./exports.ts";
@@ -465,7 +465,7 @@ export function createDataAccess(
     changeTimeZone: async (actor, timeZone) =>
       changeTimeZone(database, actor, timeZone),
     moveFieldClass: async (actor, field, to) =>
-      moveFieldClass(database, actor, field, to, refuseBuiltInDayClass),
+      moveFieldClass(database, actor, field, to, refuseBuiltInDetailClass),
     moveListClass: async (actor, id, to) =>
       lists.moveListClass(database, actor, id, to),
     moveColumnClass: async (actor, id, to) =>

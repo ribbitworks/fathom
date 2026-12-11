@@ -10,6 +10,12 @@ import { draftActionSchema, draftShape } from "./drafts.ts";
 import { paletteColourSchema } from "./palette.ts";
 import { keyNumberSchema } from "./record-keys.ts";
 
+// The headings of a team's own columns that name one thing each.
+export const featureTeamColumnNames = {
+  name: "Name",
+  leadId: "Feature lead",
+} as const;
+
 // At most as many members as a team could hold.
 export const featureTeamLengths = { name: 60, members: 500 } as const;
 

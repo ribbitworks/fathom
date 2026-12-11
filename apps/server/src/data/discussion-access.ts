@@ -8,16 +8,12 @@ import {
   type DiscussedKind,
   discussedKindSchema,
   readsDiscussionsOf,
+  isId,
 } from "@fathom/shared";
 import { inArray } from "drizzle-orm";
 import type { Actor } from "../access.ts";
 import { NotFoundError } from "../errors.ts";
-import {
-  isId,
-  type PageReads,
-  shownRecord,
-  shownRecords,
-} from "./shown-records.ts";
+import { type PageReads, shownRecord, shownRecords } from "./shown-records.ts";
 import { readByPermissions } from "./permission-readers.ts";
 
 export const noDiscussion = "There is no such discussion";

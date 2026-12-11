@@ -14,6 +14,7 @@ import {
   type NamedAccounts,
   notePlainText,
   readsDiscussionsOf,
+  isId,
 } from "@fathom/shared";
 import { and, desc, eq, inArray, or, sql } from "drizzle-orm";
 import type { Actor } from "../access.ts";
@@ -25,7 +26,7 @@ import {
 import { readersOf } from "./mention-readers.ts";
 import { createRecordNamers } from "./record-names.ts";
 import { recordSensitiveReads } from "./record-views.ts";
-import { isId, type PageReads } from "./shown-records.ts";
+import { type PageReads } from "./shown-records.ts";
 
 const startLength = 200;
 

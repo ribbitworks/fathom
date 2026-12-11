@@ -12,6 +12,7 @@ import {
   type MessageCounts,
   type Posted,
   readsDiscussionsOf,
+  isId,
 } from "@fathom/shared";
 import { and, asc, count, desc, eq, isNull, type SQL, sql } from "drizzle-orm";
 import type { Actor } from "../access.ts";
@@ -24,7 +25,7 @@ import {
 import { markMentionsSeen } from "./mention-changes.ts";
 import { deleteMessage, editMessage, postMessage } from "./message-changes.ts";
 import { recordSensitiveRead } from "./record-views.ts";
-import { isId, shownRecords } from "./shown-records.ts";
+import { shownRecords } from "./shown-records.ts";
 
 // Where in a discussion a page is read: the newest, those before a message, or those around one.
 export type PageAt = { before: string } | { at: string } | undefined;
