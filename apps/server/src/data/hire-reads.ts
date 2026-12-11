@@ -413,7 +413,9 @@ export async function readHiresIn(
               changedBy: fieldEditorsOf(
                 maker && {
                   ...maker,
-                  fieldEditors: maker.sharedFieldEditors ?? new Map(),
+                  fieldEditors:
+                    maker.sharedFieldEditors ??
+                    new Map<string, string | null>(),
                 },
                 fields,
                 (field) => fieldOfValue(field) ?? field,
