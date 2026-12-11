@@ -352,7 +352,7 @@ To name a record, type its key, such as #FEATURE-123, or paste a link to it. It 
 1. To count by two columns at once, choose the second under **and by**.
 1. If the table has a column of numbers, choose it under **Measure** to add it up. **Measure** shows once you've chosen a column to count by.
 
-The counts include every row the table shows, planned hires too, but not someone drafted to be removed. So a search or a filter changes them. The last row, **All**, counts every row. **Metrics** offers only the columns the table shows; hiding the column you count by sets **Break down by** back to empty.
+The counts include every row the table shows, planned hires too, but not someone drafted to be removed. So a search or a filter changes them. The last row, **All**, counts every row. **Metrics** offers only the columns the table shows; hiding a column you count by takes it out of **Break down by**. Choose it again once you show it.
 
 A **Text** column counts as **Populated** and **Empty**, and isn't offered once it's required, since every row is then populated. Dates, such as **Start**, **End** and a **Date** column, count by month, earliest first, then **No date**. A **Record** column counts a row for each record linked, then **Empty**; a person linked to several counts under each.
 

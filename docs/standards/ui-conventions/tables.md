@@ -69,9 +69,9 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Example:** On Features, select Move left in the Priority column's menu.
 - **Hiding columns:** Anyone who sees a table can hide any column, required ones included, except the column naming each record. A new table is drawn by the shared table, so its columns hide too.
   - **The menus:** Hide column is in the column's menu, with Freeze up to this column, the width items, and Move left and Move right. The table's Views menu shows the column again; a board's leaves out what only changes the table, as [Menus above a board](dates-timelines-and-boards.md#boards) sets out.
-  - **What stays:** A hidden column keeps its filter, its place in the sort and its place in the order. Its filter's pill stays, so nothing narrows the rows unseen. Metrics still offer it.
+  - **What stays:** A hidden column keeps its filter, its place in the sort and its place in the order. Its filter's pill stays, so nothing narrows the rows unseen.
   - **Frozen columns:** Hiding a frozen column leaves one fewer frozen.
-  - **What leaves it out:** An export, and so the question before exporting Personal or Confidential data. The empty row skips it, but still names a required one it needs, such as Site needed. A new record's form shows every column.
+  - **What leaves it out:** An export, and so the question before exporting Personal or Confidential data, and Metrics, whose breakdown or Measure on it drops, as one on a column the role can't see does. The empty row skips it, but still names a required one it needs, such as Site needed. A new record's form shows every column.
   - **Shared views:** Hidden columns reveal no value, so they don't decide who sees a shared view.
   - **Drawn by:** The column menu in `apps/web/src/column-header.tsx`, with the view's hidden columns kept by `withHidden` in `apps/web/src/table-view.ts` and listed by `ViewsMenu` in `apps/web/src/views-menu.tsx`.
   - **Example:** On People, select Hide column in the Site column's menu, then Site under Hidden in the Views menu.

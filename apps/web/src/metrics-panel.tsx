@@ -67,10 +67,9 @@ const figureMarks: Record<FigureMove, { tone: Tone; words: string }> = {
   liveUnpublished: { tone: "live", words: waitingWords(yours) },
 };
 
-// One dot, the first kind's, and a tip naming every kind that moves the figure.
-function figureMark(
-  moves: readonly FigureMove[],
-): { tone: Tone; tip: string } | undefined {
+type FigureMark = { tone: Tone; tip: string } | undefined;
+
+function markOf(moves: readonly FigureMove[]): FigureMark {
   // The keys are the union's own.
   // eslint-disable-next-line security/detect-object-injection
   const marks = moves.map((move) => figureMarks[move]);
@@ -81,6 +80,15 @@ function figureMark(
     tone: first.tone,
     tip: first.tone === "live" ? liveWords(words) : words,
   };
+}
+
+// One dot, the first kind's, and a tip naming every kind that moves the figure, each made once, as
+// the few lists of kinds are shared by every figure drawn.
+const marksMade = new Map<string, FigureMark>();
+function figureMark(moves: readonly FigureMove[]): FigureMark {
+  const key = moves.join(" ");
+  if (!marksMade.has(key)) marksMade.set(key, markOf(moves));
+  return marksMade.get(key);
 }
 
 // A figure, after the dot of what moves it, if anything, and semibold where drafts show beside live,

@@ -75,7 +75,7 @@ export function waitingWords(draft: DraftLike): string {
 
 export const rejectedChangeWords = "A change was rejected.";
 
-// Live's words where the view shows only what is live.
+// Live's words where the view shows only what is live, before what a draft will do to it.
 export const liveWords = (words: string): string => `Live. ${words}`;
 export const liveWaitingWords = (draft: DraftLike): string =>
   liveWords(waitingWords(draft));

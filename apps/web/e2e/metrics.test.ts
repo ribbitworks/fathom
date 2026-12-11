@@ -104,13 +104,20 @@ test("offers only the columns shown, falling back to none when the column chosen
   await expect(breakdown).toHaveValue("Choose a column");
   await breakdown.click();
   await expect(page.getByRole("option", { name: "Status" })).toHaveCount(0);
-  await page.getByRole("option", { name: "Priority", exact: true }).click();
+  await page.keyboard.press("Escape");
 
-  // And, broken down by another column, Measure, with Effort the only column adding up, is gone
-  await expect(breakdown).toHaveValue("Priority");
+  // And showing both again offers them again, Measure back on Effort, though the breakdown stays
+  // none
+  for (const name of ["Status", "Effort"]) {
+    await page.getByRole("button", { name: /^Views/u }).click();
+    await page.getByRole("menuitem", { name: `${name} , show` }).click();
+    await page.keyboard.press("Escape");
+  }
+  await expect(breakdown).toHaveValue("Choose a column");
+  await pick(page, "Break down by", "Status");
   await expect(
     page.getByRole("combobox", { name: "Measure", exact: true }),
-  ).toHaveCount(0);
+  ).toHaveValue("Effort (h)");
 });
 
 test("keeps the page from scrolling sideways when the panel's table is wider than the panel", async ({
