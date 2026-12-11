@@ -151,11 +151,13 @@ export interface Column<
   // and ID, drawn in grey italics in the picker.
   choiceFilledIn?: (choice: Choice) => boolean;
   // Whether a choice may be put in a row's cell, for a column whose choices depend on the row: its
-  // record, or none for a new row, and its kind. It takes the place of pickable for that row.
+  // record, or none for a new row, its kind, and a new row's values so far. It takes the place of
+  // pickable for that row.
   pickableOn?: (
     choice: Choice,
     record: Rec | undefined,
     kind: string,
+    values?: Readonly<Record<string, CellValue>>,
   ) => boolean;
   // For text columns: the most characters a value may hold.
   maxLength?: number | undefined;

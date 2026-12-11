@@ -1,17 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A work's team size: the people its effort, with the buffer, needs over a span, counted in whole
-// months when both ends are months and in working days otherwise; and the order a feature's start
-// and target cycles must keep.
+// A work's team size, the rule every table showing one shares.
 
-import type { Cycle } from "./cycles.ts";
 import { lastDayOfMonth } from "./cycles.ts";
 import { monthNumber } from "./days.ts";
-import { allocationHours, effortNeeded } from "./forecast.ts";
-import {
-  hundredPercent,
-  type TeamSizeSettings,
-} from "./planning-settings.ts";
+import { allocationHours, effortNeeded, focusedHours } from "./forecast.ts";
+import type { TeamSizeSettings } from "./planning-settings.ts";
 import { workingDaysBetween } from "./working-week.ts";
 
 // One end of a span: a whole month, such as a cycle's or Needed by's, or a day. A month counts from
@@ -57,7 +51,7 @@ function counted(span: TeamSpan, settings: TeamSizeSettings) {
       lastDay(end),
       settings.workingDays,
     ),
-    hoursEach: (settings.hoursPerDay * settings.focusPercent) / hundredPercent,
+    hoursEach: focusedHours(settings, 1),
   };
 }
 
@@ -85,27 +79,12 @@ export function teamSize(
 // A feature's span: from its start cycle's first month to its target cycle's last; none where
 // either has no month.
 export function cycleSpan(
-  start: Pick<Cycle, "months">,
-  target: Pick<Cycle, "months">,
+  startMonths: readonly string[],
+  targetMonths: readonly string[],
 ): TeamSpan | undefined {
-  const first = start.months.at(0)?.month;
-  const last = target.months.at(-1)?.month;
+  const first = startMonths.at(0);
+  const last = targetMonths.at(-1);
   return first === undefined || last === undefined
     ? undefined
     : { start: { month: first }, end: { month: last } };
-}
-
-export const startAfterTarget = "Start cycle is after the Target cycle";
-
-export const targetBeforeStart = "Target cycle is before the Start cycle";
-
-// Why a feature's start and target cycles, each known by its first day, can't be so, named under
-// the one changed; none while either is empty or the start isn't after the target.
-export function cycleOrderProblem(
-  cycles: { start: string | null; target: string | null },
-  changed: "start" | "target",
-): string | undefined {
-  const { start, target } = cycles;
-  if (start === null || target === null || start <= target) return undefined;
-  return changed === "start" ? startAfterTarget : targetBeforeStart;
 }

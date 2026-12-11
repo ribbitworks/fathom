@@ -333,6 +333,52 @@ describe("the work on the cycles", () => {
     });
   });
 
+  it("moves a feature's start to its first cycle and its target to its last", () => {
+    const spanning = (startCycle: string, targetCycle: string): Recorded => ({
+      ...feature(targetCycle),
+      startStreamId: stream,
+      startCycle,
+    });
+    expect(
+      lengthChanged(
+        plan({
+          features: one("moved", spanning("2027-07-01", "2027-10-01")),
+        }),
+        "2027-04-01",
+        2,
+      ),
+    ).toEqual({
+      drafts: [
+        ...secondCycleOfTwoMonths,
+        {
+          type: "feature",
+          id: "moved",
+          record: spanning("2027-06-01", "2027-09-01"),
+        },
+      ],
+    });
+  });
+
+  it("moves a start with no target with its cycle", () => {
+    const starting = (startCycle: string): Recorded => ({
+      ...feature(null, null),
+      startStreamId: stream,
+      startCycle,
+    });
+    expect(
+      lengthChanged(
+        plan({ features: one("moved", starting("2027-07-01")) }),
+        "2027-04-01",
+        2,
+      ),
+    ).toEqual({
+      drafts: [
+        ...secondCycleOfTwoMonths,
+        { type: "feature", id: "moved", record: starting("2027-06-01") },
+      ],
+    });
+  });
+
   it("leaves work on the changed cycle and those before it where it is", () => {
     const state = plan({
       releases: one(

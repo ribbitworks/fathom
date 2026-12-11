@@ -8,6 +8,7 @@ import type { Database } from "@fathom/db";
 import {
   type CustomerRequest,
   cycleOrderProblem,
+  notOfFeatureStream,
   featureNamerKeys,
   type FeatureProjectsRequest,
   type FeatureRequest,
@@ -36,7 +37,6 @@ import { type Recorded, same, unseenDraft } from "./draft-records.ts";
 import { readColumnsState, unseenColumns } from "./column-state.ts";
 import { refuseFeatureFieldChanges } from "./feature-field-editors.ts";
 import { milestonesOf } from "./project-kinds.ts";
-import { notOfFeatureStream } from "./release-problems.ts";
 import { text } from "./reporting.ts";
 import {
   checkPlanColumns,

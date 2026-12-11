@@ -3,7 +3,13 @@
 // Tests for the choices the plan's records draw on, against a PostgreSQL server of their own.
 
 import { people } from "@fathom/db";
-import type { PlanChoices, PlanningSettings } from "@fathom/shared";
+import {
+  type PlanChoices,
+  type PlanningSettings,
+  roleSchema,
+  startingRoles,
+  withImplied,
+} from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
@@ -94,4 +100,23 @@ describe("choices", () => {
     });
     expect(await choicesOf(viewer.cookie)).not.toHaveProperty("teamSize");
   });
+
+  it.each(roleSchema.options)(
+    "gives a %s what a team size is worked out from only if it sees the planning settings",
+    async (role) => {
+      // The role is always one of the starting roles.
+      // eslint-disable-next-line security/detect-object-injection
+      const granted = withImplied(startingRoles[role].permissions);
+      const { cookie } = await test.signedIn(role);
+      const response = await test.request(
+        cookie,
+        "GET",
+        "/api/projects/choices",
+      );
+      const sent =
+        response.statusCode === 200 &&
+        "teamSize" in response.json<PlanChoices>();
+      expect(sent).toBe(granted.includes("configuration:view"));
+    },
+  );
 });

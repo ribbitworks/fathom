@@ -580,7 +580,8 @@ export {
   type CoveredMonth,
   effortNeeded,
   isForecast,
-  targetCycleMonths,
+  cycleMonthsOf,
+  focusedHours,
   plannedMonths,
   type WorkPlan,
   allocationHours,
@@ -588,11 +589,8 @@ export {
   remainingHours,
 } from "./forecast.ts";
 export {
-  cycleOrderProblem,
   cycleSpan,
   type SpanEnd,
-  startAfterTarget,
-  targetBeforeStart,
   teamSize,
   type TeamSize,
   type TeamSpan,

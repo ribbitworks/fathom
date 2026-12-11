@@ -7,7 +7,10 @@ import { describe, expect, it } from "vitest";
 import type { Meaning } from "./lists.ts";
 import {
   cycleNamed,
+  cycleOrderProblem,
   featureCycles,
+  startAfterTarget,
+  targetBeforeStart,
   featureLengths,
   featureRequestSchema,
   featuresByMeaning,
@@ -301,5 +304,35 @@ describe("a feature's cycles", () => {
     });
     expect(cycleNamed("s1", null)).toBeNull();
     expect(cycleNamed(null, "2027-01-01")).toBeNull();
+  });
+});
+
+describe("the order of a feature's start and target cycles", () => {
+  const start = "2027-07-01";
+  const target = "2027-04-01";
+
+  it("refuses a start cycle after the target cycle, under Start cycle", () => {
+    expect(cycleOrderProblem({ start, target }, "start")).toBe(
+      startAfterTarget,
+    );
+    expect(startAfterTarget).toBe("Start cycle is after the Target cycle");
+  });
+
+  it("refuses a target cycle before the start cycle, under Target cycle", () => {
+    expect(cycleOrderProblem({ start, target }, "target")).toBe(
+      targetBeforeStart,
+    );
+    expect(targetBeforeStart).toBe("Target cycle is before the Start cycle");
+  });
+
+  it.each([
+    ["the same cycle", target, target],
+    ["a start before the target", target, start],
+    ["no start cycle", null, target],
+    ["no target cycle", start, null],
+  ])("takes %s", (_case, startCycle, targetCycle) => {
+    expect(
+      cycleOrderProblem({ start: startCycle, target: targetCycle }, "start"),
+    ).toBeUndefined();
   });
 });

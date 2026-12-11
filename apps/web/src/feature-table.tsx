@@ -5,11 +5,13 @@
 import { planLinkable } from "./linkable-records.ts";
 import {
   type Choice,
+  cycleMonthsOf,
   cycleOrderProblem,
   cycleSpan,
   type Feature,
   featureCycles,
   featureKeptBy,
+  notOfFeatureStream,
   planColumnNames,
   type Project,
   type Proposal,
@@ -106,15 +108,20 @@ function startColumn(cycles: readonly Choice[]): Column<Feature, PlanChange> {
       const [target] = cycleOf(feature);
       return target === undefined ? "" : (labelOf.get(target) ?? "");
     },
-    pickableOn: (choice, feature) => {
-      if (feature?.targetStreamId == null || feature.targetCycle == null) {
+    pickableOn: (choice, feature, _kind, values) => {
+      // A saved feature's target, or a new one's chosen so far.
+      const target =
+        feature === undefined
+          ? targetOf((values?.targetCycle as string[] | undefined)?.at(0))
+          : feature;
+      if (target.targetStreamId == null || target.targetCycle == null) {
         return true;
       }
-      const { targetStreamId, targetCycle } = targetOf(choice.id);
+      const offered = targetOf(choice.id);
       return (
-        targetStreamId === feature.targetStreamId &&
-        targetCycle !== null &&
-        targetCycle <= feature.targetCycle
+        offered.targetStreamId === target.targetStreamId &&
+        offered.targetCycle !== null &&
+        offered.targetCycle <= target.targetCycle
       );
     },
   };
@@ -123,7 +130,8 @@ function startColumn(cycles: readonly Choice[]): Column<Feature, PlanChange> {
 // The span a feature's team size is worked out over, from its start cycle's first month, or its
 // target's, to its target cycle's last; none without a target.
 const featureSpan =
-  (months: TableChoices["cycleMonths"]) => (feature: Partial<Feature>) => {
+  (streams: TableChoices["streams"] = []) =>
+  (feature: Partial<Feature>) => {
     if (feature.targetCycle == null) return undefined;
     const cycles = featureCycles({
       startStreamId: feature.startStreamId ?? null,
@@ -132,30 +140,34 @@ const featureSpan =
       targetCycle: feature.targetCycle,
     });
     if (cycles === undefined) return undefined;
-    const first = months?.get(cycleChoiceId(cycles.streamId, cycles.firstCycle));
-    const last = months?.get(cycleChoiceId(cycles.streamId, cycles.lastCycle));
+    const first = cycleMonthsOf(cycles.streamId, cycles.firstCycle, streams);
+    const last = cycleMonthsOf(cycles.streamId, cycles.lastCycle, streams);
     return first === undefined || last === undefined
       ? undefined
       : cycleSpan(first, last);
   };
 
-// Why a feature's start and target cycles, taken together, can't be so: a start after the target,
-// named under the column changed, or under Start cycle for a new feature.
+// Why a feature's start and target cycles, taken together, can't be so: on different schedules, or a
+// start after the target, named under the column changed, or under Start cycle for a new feature.
 export function featureRecordProblem(
   values: Record<string, CellValue>,
   _others: () => Record<string, CellValue>[],
   changed?: string,
 ): RowProblem | undefined {
-  const firstDayOf = (value: CellValue | undefined) =>
-    targetOf((value as string[] | undefined)?.at(0)).targetCycle;
+  const cycleIn = (value: CellValue | undefined) =>
+    targetOf((value as string[] | undefined)?.at(0));
+  const start = cycleIn(values.startCycle);
+  const target = cycleIn(values.targetCycle);
   const column = changed === "targetCycle" ? "targetCycle" : "startCycle";
-  const message = cycleOrderProblem(
-    {
-      start: firstDayOf(values.startCycle),
-      target: firstDayOf(values.targetCycle),
-    },
-    column === "targetCycle" ? "target" : "start",
-  );
+  const message =
+    start.targetStreamId !== null &&
+    target.targetStreamId !== null &&
+    start.targetStreamId !== target.targetStreamId
+      ? notOfFeatureStream
+      : cycleOrderProblem(
+          { start: start.targetCycle, target: target.targetCycle },
+          column === "targetCycle" ? "target" : "start",
+        );
   return message === undefined ? undefined : { message, column };
 }
 
@@ -282,7 +294,7 @@ export function featureColumns(
       : [
           teamSizeColumn<Feature>(
             choices.teamSize,
-            featureSpan(choices.cycleMonths),
+            featureSpan(choices.streams),
             ["estimateHours", "startCycle", "targetCycle"],
           ),
         ]),

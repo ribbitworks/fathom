@@ -133,6 +133,15 @@ export const fieldLabel = ({
 }: Pick<TableColumn<never>, "label" | "unit">): string =>
   unit === undefined || unit.name === "" ? label : `${label} in ${unit.name}`;
 
+// What stands in for a row's empty value in a column, in grey; none where the column gives no words.
+export const standInOf = <Row>(
+  column: Pick<TableColumn<Row>, "standIn">,
+  row: Row,
+): string | undefined => {
+  const words = column.standIn?.(row);
+  return words === "" ? undefined : words;
+};
+
 // A row's value in a column, or, when empty, what stands in for it.
 export function valueOrStandIn<Row>(
   column: Pick<TableColumn<Row>, "value" | "standIn">,

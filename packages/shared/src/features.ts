@@ -222,6 +222,24 @@ export const cycleNamed = (
 ): { streamId: string; cycle: string } | null =>
   streamId === null || cycle === null ? null : { streamId, cycle };
 
+// The refusal of a feature's cycle that isn't one of its schedule's.
+export const notOfFeatureStream = "Choose a cycle of the feature's schedule";
+
+export const startAfterTarget = "Start cycle is after the Target cycle";
+
+export const targetBeforeStart = "Target cycle is before the Start cycle";
+
+// Why a feature's start and target cycles, each known by its first day, can't be so, named under
+// the one changed; none while either is empty or the start isn't after the target.
+export function cycleOrderProblem(
+  cycles: { start: string | null; target: string | null },
+  changed: "start" | "target",
+): string | undefined {
+  const { start, target } = cycles;
+  if (start === null || target === null || start <= target) return undefined;
+  return changed === "start" ? startAfterTarget : targetBeforeStart;
+}
+
 export const featureRequestSchema = z.object({
   ...planningRequestShape,
   customerIds: picked,

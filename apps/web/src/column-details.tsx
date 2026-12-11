@@ -32,11 +32,12 @@ import {
   type GridRecord,
   noOthers,
   noRecordProblem,
+  type RecordTable,
 } from "./record-table.ts";
 import type { Saving } from "./saving.ts";
 import { FilledIn, useDraftView } from "./status-mark.tsx";
-import { isEmpty } from "./grid-columns.tsx";
-import type { CellValue, View } from "./table-view.ts";
+import { isEmpty, onRow } from "./grid-columns.tsx";
+import { type CellValue, standInOf, type View } from "./table-view.ts";
 
 // The kind of a record in a table of one kind.
 export const onlyKind = "";
@@ -67,6 +68,7 @@ export function ColumnDetails<Change>({
   notes,
   files,
   discussion,
+  recordProblem = noRecordProblem,
 }: {
   columns: readonly Column<never, Change>[];
   units: Pick<View, "units" | "places">;
@@ -90,6 +92,9 @@ export function ColumnDetails<Change>({
   files: FilesPlace;
   // The kind of discussion its first part ends with, for a record that has one.
   discussion?: DiscussedKind | undefined;
+  // What is wrong with the record's values taken together, as its table checks them.
+  recordProblem?:
+    RecordTable<never, Change, unknown>["recordProblem"] | undefined;
 }) {
   const { closeStale, editingOf } = useRecordEditing<
     never,
@@ -101,7 +106,9 @@ export function ColumnDetails<Change>({
   const editUnits = useChosenUnits(units.units);
   const rows = columns.map((column) => ({
     column,
-    edited: editUnits.inUnits(column),
+    edited: editUnits.inUnits(
+      onRow<never, Column<never, Change>>(column, record as never, kind),
+    ),
   }));
   const values = Object.fromEntries(
     rows.map(({ edited }) => [edited.key, edited.value(record as never)]),
@@ -118,7 +125,7 @@ export function ColumnDetails<Change>({
           }
         : undefined,
     others: noOthers,
-    recordProblem: noRecordProblem,
+    recordProblem,
     onUnit: editUnits.onUnit,
     files,
   };
@@ -201,9 +208,9 @@ function DetailRow<Change>({
     column.parts === undefined
       ? undefined
       : partsShown(column.parts(record as never), show);
-  // An empty value a column fills in, such as a Start cycle's target, shows in its place.
+  // An empty value a column fills in shows in its place.
   const standIn = isEmpty(value)
-    ? column.standIn?.(record as never)
+    ? standInOf(column, record as never)
     : undefined;
   const shown =
     column.details !== undefined ? (
@@ -235,7 +242,7 @@ function DetailRow<Change>({
       />
     ) : also !== undefined ? (
       <Text inherit>{also}</Text>
-    ) : standIn !== undefined && standIn !== "" ? (
+    ) : standIn !== undefined ? (
       <FilledIn>{standIn}</FilledIn>
     ) : undefined;
   const { adds, chooseWords } = column;

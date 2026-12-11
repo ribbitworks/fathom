@@ -614,7 +614,12 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                         {editingHere
                           ? editor(
                               cell,
-                              onRow(column, row.record, rowKind(row)),
+                              onRow(
+                                column,
+                                row.record,
+                                rowKind(row),
+                                row.newRow?.values,
+                              ),
                               valueAt(row, column),
                             )
                           : has &&

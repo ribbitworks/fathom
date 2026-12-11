@@ -270,10 +270,9 @@ export const features = fathomSchema.table(
       { onDelete: "restrict" },
     ),
     targetCycle: date("target_cycle"),
-    startStreamId: uuid("start_stream_id").references(
-      () => releaseStreams.id,
-      { onDelete: "restrict" },
-    ),
+    startStreamId: uuid("start_stream_id").references(() => releaseStreams.id, {
+      onDelete: "restrict",
+    }),
     startCycle: date("start_cycle"),
     estimateHours: numeric("estimate_hours", {
       mode: "number",

@@ -193,6 +193,7 @@ const featuresOn = (stream: ReleaseStream, features: readonly Feature[]) =>
       ? [
           {
             name: feature.name,
+            firstCycle: cycles.firstCycle,
             lastCycle: cycles.lastCycle,
             removing: draftRemoves(feature),
           },
@@ -252,14 +253,16 @@ export function lengthChangeOf(
         type: "release" as const,
         removing: draftRemoves(release),
       })),
-      ...featuresOn(stream, features).map(({ name, lastCycle, removing }) => ({
-        type: "feature" as const,
-        name,
-        firstCycle: lastCycle,
-        lastCycle,
-        shipsOn: null,
-        removing,
-      })),
+      ...featuresOn(stream, features).map(
+        ({ name, firstCycle, lastCycle, removing }) => ({
+          type: "feature" as const,
+          name,
+          firstCycle,
+          lastCycle,
+          shipsOn: null,
+          removing,
+        }),
+      ),
     ],
     permissions,
   );

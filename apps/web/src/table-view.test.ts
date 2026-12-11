@@ -36,6 +36,7 @@ import {
   withHidden,
   withWidth,
   orderAfterMove,
+  standInOf,
 } from "./table-view.ts";
 import { applyView } from "./table-rows.ts";
 import { type Row, columns, rows, view, ids } from "./test-table-view.ts";
@@ -789,5 +790,30 @@ describe("which grouping a view uses under each heading", () => {
       activeThenBy({ grouping: notGrouped, thenBy: "status" }, groupings),
     ).toBeUndefined();
     expect(activeThenBy({ thenBy: "status" }, groupings)).toBeUndefined();
+  });
+});
+
+describe("what stands in for an empty value", () => {
+  const column = (standIn?: (row: string) => string) => ({
+    ...(standIn === undefined ? {} : { standIn }),
+  });
+
+  it("is the column's own words", () => {
+    expect(
+      standInOf(
+        column(() => "Majors: 27.2"),
+        "row",
+      ),
+    ).toBe("Majors: 27.2");
+  });
+
+  it("is none where the column has none, or no words to give", () => {
+    expect(standInOf(column(), "row")).toBeUndefined();
+    expect(
+      standInOf(
+        column(() => ""),
+        "row",
+      ),
+    ).toBeUndefined();
   });
 });

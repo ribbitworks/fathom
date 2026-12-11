@@ -33,7 +33,7 @@ import {
   patternDrafts,
   releaseFits,
   streamPatterns,
-  targetAsCycles,
+  featureAsCycles,
 } from "./stream-cycles.ts";
 
 const nameIn = (state: RecordsState, id: string): string =>
@@ -259,14 +259,14 @@ export const featureKind: RecordKind = {
   // those patterns' drafts, as a release does.
   alsoUses: (state, id) => {
     const feature = versionOf(state, "feature", id);
-    if (feature === undefined || targetAsCycles(feature).streamId === null) {
+    if (feature === undefined || featureAsCycles(feature).streamId === null) {
       return [];
     }
     const live = stateOf(state, "feature").live.get(id);
     return draftsOfCycles(
       state,
-      targetAsCycles(feature),
-      live === undefined ? undefined : targetAsCycles(live),
+      featureAsCycles(feature),
+      live === undefined ? undefined : featureAsCycles(live),
     );
   },
 };

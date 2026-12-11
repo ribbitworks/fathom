@@ -25,7 +25,7 @@ import {
 
 // A feature's cycles as a release's, from its start cycle to its target cycle, either alone being
 // both, so a release's rules for cycles hold for it.
-export const targetAsCycles = (feature: Recorded): Recorded => {
+export const featureAsCycles = (feature: Recorded): Recorded => {
   const cycles = featureCycles({
     startStreamId: text(feature.startStreamId),
     startCycle: text(feature.startCycle),
@@ -38,7 +38,7 @@ export const targetAsCycles = (feature: Recorded): Recorded => {
 // The kinds of record on a stream's cycles, each as a release's cycles.
 export const onCycles = [
   { type: "release", cycles: (release: Recorded) => release },
-  { type: "feature", cycles: targetAsCycles },
+  { type: "feature", cycles: featureAsCycles },
 ] as const;
 
 export type OnCyclesType = (typeof onCycles)[number]["type"];
@@ -102,7 +102,7 @@ export const onStream = (
 
 // The features that target a stream's cycles, as their drafts make them.
 export const streamFeatures = (state: RecordsState, streamId: string) =>
-  onStream(state, "feature", streamId, targetAsCycles);
+  onStream(state, "feature", streamId, featureAsCycles);
 
 // A stream's releases as their drafts make them, in the order of their cycles, those drafted to be
 // removed left out unless the removal was rejected.
@@ -134,8 +134,8 @@ export const planned = (state: RecordsState, streamId: string) => [
     id,
     record,
     name: String(record.name),
-    firstCycle: String(targetAsCycles(record).firstCycle),
-    lastCycle: String(targetAsCycles(record).lastCycle),
+    firstCycle: String(featureAsCycles(record).firstCycle),
+    lastCycle: String(featureAsCycles(record).lastCycle),
     shipsOn: null,
   })),
 ];

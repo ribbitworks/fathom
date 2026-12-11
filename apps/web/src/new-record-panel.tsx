@@ -60,7 +60,9 @@ export function newRecordFields<Rec extends GridRecord, Change>(
   // A new record's values follow from nothing else, so it has no columns that only show them.
   const columns = columnsOn(all, kind)
     .filter((column) => !readOnlyFor(column, kind))
-    .map((column) => onRow<Rec, Column<Rec, Change>>(column, undefined, kind));
+    .map((column) =>
+      onRow<Rec, Column<Rec, Change>>(column, undefined, kind, given),
+    );
   const valueOf = (column: Column<Rec, Change>): CellValue =>
     given[column.key] ??
     column.newRowValue?.(kind) ??

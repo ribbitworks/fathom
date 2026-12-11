@@ -26,7 +26,7 @@ import type {
   RecordTable,
   RowProblem,
 } from "./record-table.ts";
-import type { CellValue } from "./table-view.ts";
+import { type CellValue, standInOf } from "./table-view.ts";
 
 // The most rows saved together, as the server adds at once.
 const pasteLimit = draftsAtOnce;
@@ -157,7 +157,7 @@ export function pastedRows(
         }
         // A pasted row has no record yet.
         const read = kindOf(column).pasted(
-          onRow<never, AnyColumn>(column, undefined, kind),
+          onRow<never, AnyColumn>(column, undefined, kind, values),
           content,
         );
         if ("problem" in read)
@@ -244,7 +244,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     if (row.newRow || neverEmpty(column) || !isEmpty(valueAt(row, column))) {
       return undefined;
     }
-    return column.standIn?.(row.record);
+    return standInOf(column, row.record);
   };
 
   // What an empty cell of a record's Live row shows in grey, worked out from the record as it is
@@ -258,7 +258,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     ) {
       return undefined;
     }
-    return column.standIn?.(live);
+    return standInOf(column, live);
   };
   // Each record's values, by column.
   const valuesOf = (record: Rec): Record<string, CellValue> =>

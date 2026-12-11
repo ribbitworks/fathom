@@ -236,7 +236,7 @@ describe("the records a change has judged", () => {
     [
       "a feature",
       adding(feature("2027-02-01")),
-      "The feature Fictional Feature would no longer target a cycle of its schedule; change it first",
+      "The feature Fictional Feature would no longer be on cycles of its schedule; change it first",
     ],
   ])(
     "judge %s touched with a pattern of its stream as left off the cycles, naming it",
@@ -376,7 +376,7 @@ describe("the cycles of releases and features", () => {
       () => plan({ features: [["kept", feature("2027-07-01")]] }),
       patternFrom("2027-04-01", { length: 2 }),
       seesWork,
-      "The feature Fictional Feature would no longer target a cycle of its schedule; change it first",
+      "The feature Fictional Feature would no longer be on cycles of its schedule; change it first",
     ],
     [
       "refuse a pattern removed that leaves a release off them, naming it",
@@ -561,6 +561,18 @@ describe("a retired stream's cycles", () => {
         ["feature", "moved", feature("2027-01-01")],
       ]),
     ).toBe(expected);
+  });
+
+  it("refuse a feature that starts on one with no target", () => {
+    expect(
+      problemIn(retired(), [
+        adding({
+          ...feature(null, null),
+          startStreamId: stream,
+          startCycle: "2027-01-01",
+        }),
+      ]),
+    ).toBe(refusal);
   });
 
   it("are judged as the stream's draft makes it", () => {

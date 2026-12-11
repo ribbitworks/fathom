@@ -14,6 +14,7 @@ import {
 } from "./feature-table.tsx";
 import { teamSizeColumnKey } from "./planning-columns.tsx";
 import { TableTips, tipAttribute } from "./table-tips.tsx";
+import { fictionalStream } from "./test-releases.ts";
 import {
   choices,
   cycleChoice,
@@ -23,7 +24,6 @@ import {
   testTheme,
 } from "./test-support.tsx";
 
-
 // Two schedules' quarters, Majors' from 27.1 to 27.3, and one of Minors'.
 const cycles = [
   cycleChoice("s1 2027-01-01", "Majors: 27.1"),
@@ -31,23 +31,16 @@ const cycles = [
   cycleChoice("s1 2027-07-01", "Majors: 27.3"),
   cycleChoice("s2 2027-01-01", "Minors: 27.1"),
 ];
-const quarterFrom = (month: number) => ({
-  months: [month, month + 1, month + 2].map((each) => ({
-    month: `2027-${String(each).padStart(2, "0")}`,
-    share: 1,
-  })),
-});
-const cycleMonths = new Map([
-  ["s1 2027-01-01", quarterFrom(1)],
-  ["s1 2027-04-01", quarterFrom(4)],
-  ["s1 2027-07-01", quarterFrom(7)],
-  ["s2 2027-01-01", quarterFrom(1)],
-]);
+// Majors' and Minors' schedules, each in quarters from 2027.
+const streams = [
+  fictionalStream({ id: "s1" }),
+  fictionalStream({ id: "s2", name: "Minors" }),
+];
 
 const seeing = featureColumns(
-  choices({ cycles, cycleMonths, teamSize: teamSizeSettings }),
+  choices({ cycles, streams, teamSize: teamSizeSettings }),
 );
-const unseeing = featureColumns(choices({ cycles, cycleMonths }));
+const unseeing = featureColumns(choices({ cycles, streams }));
 const columnOf = (columns: typeof seeing, key: string) => {
   const found = columns.find((column) => column.key === key);
   if (found === undefined) throw new Error(`No ${key} column`);
@@ -111,6 +104,21 @@ describe("a feature's Start cycle", () => {
     expect(offered(feature())).toEqual(cycles.map(({ id }) => id));
     expect(offered(undefined)).toEqual(cycles.map(({ id }) => id));
   });
+
+  it("offers a new feature's start from the Target cycle chosen so far", () => {
+    const offered = (targetCycle: string[]) =>
+      cycles
+        .filter(
+          (choice) =>
+            start.pickableOn?.(choice, undefined, "", { targetCycle }) ?? true,
+        )
+        .map(({ id }) => id);
+    expect(offered(["s1 2027-04-01"])).toEqual([
+      "s1 2027-01-01",
+      "s1 2027-04-01",
+    ]);
+    expect(offered([])).toEqual(cycles.map(({ id }) => id));
+  });
 });
 
 describe("a feature's cycles out of order", () => {
@@ -148,6 +156,19 @@ describe("a feature's cycles out of order", () => {
     });
   });
 
+  it("refuses a start and target on different schedules, under the column changed", () => {
+    expect(
+      featureRecordProblem(
+        values(["s2 2027-07-01"], ["s1 2027-04-01"]),
+        () => [],
+        "targetCycle",
+      ),
+    ).toEqual({
+      message: "Choose a cycle of the feature's schedule",
+      column: "targetCycle",
+    });
+  });
+
   it("takes a start and target in the same cycle, or either empty", () => {
     for (const [first, last] of [
       [["s1 2027-04-01"], ["s1 2027-04-01"]],
@@ -181,9 +202,9 @@ describe("a feature's Team size", () => {
 
   it("counts from the target alone when the start is empty", () => {
     // 2000 h and 10% over 3 months at 128 h each.
-    expect(
-      team.value(planned({ startStreamId: null, startCycle: null })),
-    ).toBe("5.7");
+    expect(team.value(planned({ startStreamId: null, startCycle: null }))).toBe(
+      "5.7",
+    );
   });
 
   it("is empty without effort or a target", () => {
@@ -205,7 +226,10 @@ describe("a feature's Team size", () => {
   it("reads a draft's live team size from its live effort", () => {
     expect(
       team.live(
-        featureDraft({ changed: ["estimateHours"], live: { estimateHours: 560 } }),
+        featureDraft({
+          changed: ["estimateHours"],
+          live: { estimateHours: 560 },
+        }),
         planned(),
       ),
     ).toBe("0.8");
