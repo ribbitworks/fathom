@@ -80,8 +80,10 @@ export const liveWaitingWords = (draft: DraftLike): string =>
 // the user sees it, after its violet ring, waiting for approval, or rejected, naming what was
 // rejected.
 export function draftHeading(draft: DraftLike): string {
-  if (draft.state === "rejected" || draft.unpublished === true) {
-    return draftWords(draft);
+  if (draft.state === "rejected") return draftWords(draft);
+  // A private change says what it does, as the mark's tip does, a changed value included.
+  if (draft.unpublished === true) {
+    return `Draft: ${changeWord(draft) ?? "changed"}`;
   }
   return "Waiting for approval";
 }

@@ -234,6 +234,24 @@ describe("a read-only table of drafts", () => {
     );
   }
 
+  it("leaves a value a private change makes untinted, only semibold", () => {
+    const changed = (id: string, unpublished: boolean) =>
+      gadget(id, {
+        draft: {
+          ...waiting,
+          action: "changed",
+          changed: ["code"],
+          live: { code: "OLD", values: {}, links: {} },
+          unpublished,
+        },
+      });
+    renderReadOnly({ gadgets: [changed("g1", true), changed("g2", false)] });
+
+    expect(cellOf("g1", "code").className).not.toContain("draftCell");
+    expect(cellOf("g1", "code").className).toContain("changedValue");
+    expect(cellOf("g2", "code").className).toContain("draftCell");
+  });
+
   it("marks a row's draft by its slot's dot alone, when the table asks", () => {
     // Given a table whose every row is a draft
     renderReadOnly({
