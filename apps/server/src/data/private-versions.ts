@@ -48,7 +48,7 @@ import {
 } from "./records.ts";
 import { statesNeeded } from "./private-reads.ts";
 import { readLive } from "./people-reads.ts";
-import { emptyRecords, readsKind } from "./record-state.ts";
+import { emptyRecords, type RecordKind, readsKind } from "./record-state.ts";
 import { type HireTier, hireIdOf, readHireTier } from "./hire-fields.ts";
 import { readHireDrafts, readLiveHires } from "./hire-reads.ts";
 import { columnsWithAdded } from "./added-columns.ts";
@@ -152,8 +152,8 @@ export interface Versions {
   removedAt: Map<string, Date>;
 }
 
-// The kinds of plan record among the rows.
-const kindsOf = (rows: readonly Row[]) => [
+// The kinds of plan record among the rows, all a discard of them needs read.
+const kindsOf = (rows: readonly Row[]): RecordKind[] => [
   ...new Set(
     rows.flatMap(({ recordType }) =>
       isRecordType(recordType) ? [kindOf(recordType)] : [],
@@ -165,9 +165,7 @@ export async function readVersions(
   reader: Reader,
   userId: string,
   rows: Row[],
-  // Which plan records are read: every kind, or only the kinds of the rows, which is all taking
-  // them back needs.
-  records: "every kind" | "rows' kinds" = "every kind",
+  kinds?: readonly RecordKind[],
 ): Promise<Versions> {
   const personIds = idsOf(rows, "person");
   const hireIds = idsOf(rows, "planned-hire");
@@ -210,11 +208,7 @@ export async function readVersions(
       theirs: await readTeamDrafts(reader, teamIds),
     },
     records: needed.records
-      ? await readRecordVersions(
-          reader,
-          userId,
-          records === "every kind" ? undefined : kindsOf(rows),
-        )
+      ? await readRecordVersions(reader, userId, kinds)
       : { mine: emptyRecords(), theirs: emptyRecords() },
     liveSince: await readLiveSince(reader, userId, rows),
     removedAt: await readRemovedAt(reader, rows),
@@ -467,7 +461,7 @@ export async function readGoing(
     transaction,
     userId,
     all,
-    sending === "discard" ? "rows' kinds" : "every kind",
+    sending === "discard" ? kindsOf(all) : undefined,
   );
   if (chosen === undefined) return { versions, rows: all };
   const asked = draftKeysOf(chosen);
