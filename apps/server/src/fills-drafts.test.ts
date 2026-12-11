@@ -10,6 +10,7 @@ import {
   errorOf,
   generalApprover,
   ok,
+  rejectedInPlace,
   testPosition,
   unique,
   type User,
@@ -67,6 +68,26 @@ describe("a fill's draft", () => {
       await send(editor, "POST", "/api/unpublished/publish", {
         drafts: { people: [added] },
       }),
+    );
+
+    expect((await hireOf(id))?.draft?.state).toBe("waiting");
+    expect((await rowOf(added))?.draft?.state).toBe("waiting");
+  });
+
+  it("is resubmitted whole from any part of it, rejected where it stands", async () => {
+    const id = await hire();
+    const body = newPerson();
+    await filled(id, body);
+    const added = String((await rowNamed(body.preferredName))?.id);
+    for (const record of [
+      { type: "planned-hire", id },
+      { type: "person", id: added },
+    ]) {
+      await rejectedInPlace(test, record, "Fictional reason");
+    }
+
+    await ok(
+      await send(editor, "DELETE", `/api/people/${added}/draft/rejection`),
     );
 
     expect((await hireOf(id))?.draft?.state).toBe("waiting");
