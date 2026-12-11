@@ -388,7 +388,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
       });
       return false;
     }
-    // A value left as it was, as when a refused pick's cell is left, shows no refusal either.
+    // A value left as it was can't be refused, so no earlier refusal stays shown.
     setProblem(undefined);
     if (made !== undefined) actions.update(row.record, made.change);
     return true;

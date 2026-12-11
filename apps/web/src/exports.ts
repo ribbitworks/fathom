@@ -56,6 +56,7 @@ export type ExportColumn<Row> = Pick<
   | "kind"
   | "value"
   | "standIn"
+  | "filledIn"
   | "unit"
   | "places"
   | "lengths"

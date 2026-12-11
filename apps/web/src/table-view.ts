@@ -114,8 +114,8 @@ export interface TableColumn<Row> {
   // For text columns: what an empty cell shows in grey in its place, such as a name made from other
   // details, which sorting, filtering, and searching take as its value.
   standIn?: (row: Row) => string;
-  // For choice columns: the choices an empty cell shows in grey in their place, such as a feature's
-  // Target cycle in its empty Start cycle, which sorting, filtering, and searching take as its value.
+  // For choice columns: the choices an empty cell shows in grey in their place, which sorting,
+  // filtering, and searching take as its value, since a reader can't tell them from chosen ones.
   filledIn?: (row: Row) => string[];
   // The class of data the column's values belong to, which its heading marks unless General.
   dataClass?: Tier | undefined;
@@ -136,31 +136,54 @@ export const fieldLabel = ({
 }: Pick<TableColumn<never>, "label" | "unit">): string =>
   unit === undefined || unit.name === "" ? label : `${label} in ${unit.name}`;
 
+// Each choice's label by its id, made once for each list of choices.
+const labelsOf = new WeakMap<
+  readonly ColumnChoice[],
+  ReadonlyMap<string, string>
+>();
+const labelsFor = (choices: readonly ColumnChoice[]) => {
+  const known = labelsOf.get(choices);
+  if (known !== undefined) return known;
+  const labels = new Map(choices.map(({ id, label }) => [id, label]));
+  labelsOf.set(choices, labels);
+  return labels;
+};
+
+// The choices a row's empty cell is filled in with, leaving out any the column no longer offers,
+// which it couldn't show.
+const filledInOf = <Row>(
+  column: Pick<TableColumn<Row>, "filledIn" | "choices">,
+  row: Row,
+): string[] | undefined => {
+  const labels = labelsFor(column.choices);
+  return column.filledIn?.(row).filter((id) => labels.has(id));
+};
+
 // What stands in for a row's empty value in a column, in grey; none where the column gives no words.
 export const standInOf = <Row>(
   column: Pick<TableColumn<Row>, "standIn" | "filledIn" | "choices">,
   row: Row,
 ): string | undefined => {
+  const labels = labelsFor(column.choices);
   const words =
     column.standIn?.(row) ??
-    column
-      .filledIn?.(row)
-      .flatMap(
-        (id) => column.choices.find((choice) => choice.id === id)?.label ?? [],
-      )
+    filledInOf(column, row)
+      ?.map((id) => labels.get(id))
       .join(", ");
   return words === "" ? undefined : words;
 };
 
 // A row's value in a column, or, when empty, what stands in for it.
 export function valueOrStandIn<Row>(
-  column: Pick<TableColumn<Row>, "value" | "standIn" | "filledIn">,
+  column: Pick<TableColumn<Row>, "value" | "standIn" | "filledIn" | "choices">,
   row: Row,
 ) {
   const value = column.value(row);
-  if (Array.isArray(value) && value.length === 0 && column.filledIn) {
-    return column.filledIn(row);
-  }
+  const filled =
+    Array.isArray(value) && value.length === 0
+      ? filledInOf(column, row)
+      : undefined;
+  if (filled !== undefined) return filled;
   return value === "" && column.standIn !== undefined
     ? column.standIn(row)
     : value;

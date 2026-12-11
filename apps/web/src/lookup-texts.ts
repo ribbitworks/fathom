@@ -121,7 +121,7 @@ interface Context {
 
 // A column of a linked table's grid, as much as is needed to word its cells.
 type WordedColumn<Rec> = Parameters<typeof shown>[0] &
-  Pick<TableColumn<Rec>, "key" | "value" | "standIn">;
+  Pick<TableColumn<Rec>, "key" | "value" | "standIn" | "filledIn">;
 
 // A lookup never shows a Record column, so the linked tables' own Record columns name nothing.
 const noLinks: LinkableRecords = {};
