@@ -3,13 +3,17 @@
 // Rejecting drafts: each goes back to its makers as their own private changes, for the approver's
 // reason, and nobody else sees it any more. Part of the data access layer.
 
-import { privateChanges } from "@fathom/db";
-import type { DraftKind } from "@fathom/shared";
-import { and, eq } from "drizzle-orm";
-import type { Actor } from "../access.ts";
-import type { Transaction } from "./changes.ts";
+import { changes, changeSets, privateChanges } from "@fathom/db";
+import type { DraftKind, Tier } from "@fathom/shared";
+import { and, desc, eq } from "drizzle-orm";
+import { type Actor, storedTier } from "../access.ts";
+import {
+  changesBetween,
+  recordChangesAs,
+  type Transaction,
+} from "./changes.ts";
 import { draftMakers, everything, type Maker } from "./draft-makers.ts";
-import type { Draft, Recorded } from "./draft-records.ts";
+import { asDraft, type Draft, type Recorded } from "./draft-records.ts";
 import {
   deleteDrafts,
   keepUnpublished,
@@ -63,6 +67,83 @@ function withGivenBack(
   };
 }
 
+// How a maker last changed a record's draft: the role they acted as, and the tier of each field.
+async function lastMade(
+  transaction: Transaction,
+  recordType: DraftKind,
+  id: string,
+  userId: string,
+): Promise<{ roleId: string | null; tierOf: (field: string) => Tier }> {
+  const rows = await transaction
+    .select({
+      field: changes.field,
+      tier: changes.tier,
+      roleId: changeSets.madeAsRoleId,
+    })
+    .from(changes)
+    .innerJoin(changeSets, eq(changeSets.id, changes.changeSetId))
+    .where(
+      and(
+        eq(changes.recordType, recordType),
+        eq(changes.recordId, id),
+        eq(changes.draft, true),
+        eq(changeSets.madeBy, userId),
+      ),
+    )
+    .orderBy(desc(changeSets.madeAt), desc(changes.id));
+  const tiers = new Map<string, Tier>();
+  for (const { field, tier } of rows) {
+    if (!tiers.has(field)) tiers.set(field, storedTier(tier));
+  }
+  return {
+    roleId: rows[0]?.roleId ?? null,
+    tierOf: (field) => tiers.get(field) ?? "general",
+  };
+}
+
+// The changes a maker's private change set records for what a rejection gives back: each field
+// from its live value, or the whole record added or removed.
+function givenBackChanges(
+  recordType: DraftKind,
+  id: string,
+  draft: Pick<Draft, "action" | "fields">,
+  live: Recorded | undefined,
+  tierOf: (field: string) => Tier,
+) {
+  const fields = Object.keys(draft.fields);
+  if (draft.action === "created") {
+    return changesBetween(
+      recordType,
+      id,
+      "created",
+      undefined,
+      draft.fields,
+      fields,
+      tierOf,
+    );
+  }
+  if (draft.action === "deleted") {
+    return changesBetween(
+      recordType,
+      id,
+      "deleted",
+      live,
+      undefined,
+      Object.keys(live ?? {}),
+      tierOf,
+    );
+  }
+  return changesBetween(
+    recordType,
+    id,
+    "changed",
+    live,
+    { ...live, ...draft.fields },
+    fields,
+    tierOf,
+  );
+}
+
 // Rejects the published drafts of the records of one kind given for a reason: each goes back to its
 // makers as their own private changes, rejected for it, and the published draft goes. A draft no
 // account made stays published, rejected, as one could be before.
@@ -102,15 +183,64 @@ export async function rejectedIn(
         .select()
         .from(privateChanges)
         .where(own);
+      const live = liveOf(id);
       await keepUnpublished(
         transaction,
         userId,
         recordType,
         id,
         withGivenBack(draft.action, fields, before),
-        liveOf(id),
+        live,
       );
-      await transaction.update(privateChanges).set({ reason }).where(own);
+      // Saved as the maker's own private change set, as their changes to a draft always are.
+      const { roleId, tierOf } = await lastMade(
+        transaction,
+        recordType,
+        id,
+        userId,
+      );
+      await recordChangesAs(
+        transaction,
+        { userId, roleId },
+        asDraft(
+          givenBackChanges(
+            recordType,
+            id,
+            { action: draft.action, fields },
+            live,
+            tierOf,
+          ),
+        ),
+        "edit",
+        true,
+      );
+      // What comes back was the maker's own, so it starts from the live record, not from the
+      // published draft that is gone; a change kept whole starts from nothing, as before.
+      const [after] = await transaction
+        .select({ startedFrom: privateChanges.startedFrom })
+        .from(privateChanges)
+        .where(own);
+      const rebased =
+        after === undefined || Object.keys(after.startedFrom).length === 0
+          ? after?.startedFrom
+          : {
+              ...after.startedFrom,
+              ...Object.fromEntries(
+                Object.keys(fields).map((field) => [
+                  field,
+                  // The fields are the draft's own, just given back.
+                  // eslint-disable-next-line security/detect-object-injection
+                  live?.[field] ?? null,
+                ]),
+              ),
+            };
+      await transaction
+        .update(privateChanges)
+        .set({
+          reason,
+          ...(rebased === undefined ? {} : { startedFrom: rebased }),
+        })
+        .where(own);
     }
   }
   await setRejection(transaction, recordType, kept, {
