@@ -5,7 +5,7 @@
 
 import type { drafts, privateChanges } from "@fathom/db";
 import { describe, expect, it } from "vitest";
-import { byKindRead, draftsOfKind } from "./drafts.ts";
+import { byKindRead, draftsOfKind, takingBackOfKind } from "./drafts.ts";
 
 const viewer = "10000000-0000-4000-8000-000000000001";
 
@@ -120,6 +120,48 @@ describe("one kind's drafts, from the drafts of several kinds", () => {
     };
 
     expect(draftsOfKind("release", rows).has("r-1")).toBe(false);
+  });
+});
+
+describe("the viewer's taking back of published drafts, as a read shows it", () => {
+  it("is a private change holding no fields over the draft it takes back", () => {
+    const rows = {
+      published: [published("release", "r-1", 1)],
+      own: [unpublished("release", "r-1", 2, { fields: {} })],
+    };
+    const found = takingBackOfKind("release", rows).get("r-1");
+
+    expect(found).toEqual(
+      expect.objectContaining({
+        action: "changed",
+        fields: {},
+        unpublished: true,
+      }),
+    );
+    expect(found?.shared).toEqual(
+      expect.objectContaining({ fields: { name: "Fictional r-1" } }),
+    );
+  });
+
+  it("leaves out changes of the viewer's own, and a taking back where nothing is published", () => {
+    const rows = {
+      published: [published("release", "r-1", 1)],
+      own: [
+        unpublished("release", "r-1", 2),
+        unpublished("release", "r-2", 3, { fields: {} }),
+      ],
+    };
+
+    expect(takingBackOfKind("release", rows).size).toBe(0);
+  });
+
+  it("leaves out taking back a published draft that adds the record, which has nothing to show", () => {
+    const rows = {
+      published: [{ ...published("release", "r-1", 1), action: "created" }],
+      own: [unpublished("release", "r-1", 2, { fields: {} })],
+    };
+
+    expect(takingBackOfKind("release", rows).size).toBe(0);
   });
 });
 

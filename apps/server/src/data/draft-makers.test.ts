@@ -214,4 +214,30 @@ describe("the makers of a draft", () => {
     // Then Dan is no longer one
     expect(makers.get("r1")).toBeUndefined();
   });
+
+  it("name the viewer as making their own private discard of a published draft, which they may discard", () => {
+    // Given Dan's published change, then Uma's private discard of it
+    const rows = [
+      made(1, "dan", "edit", "name"),
+      {
+        ...made(2, "uma", "discard", "name", false),
+        unpublished: true,
+        open: true,
+        publishedAtMicros: null,
+      },
+    ];
+
+    // When Uma reads the makers of her own change
+    const maker = makersOf(
+      rows,
+      new Set(["r1"]),
+      { userId: "uma", approvesOwn: false },
+      () => true,
+    ).get("r1");
+
+    // Then she made it, and changed it herself
+    expect(maker?.madeBy).toBe("uma");
+    expect(maker?.editors).toEqual(["uma"]);
+    expect(maker?.changedByUser).toBe(true);
+  });
 });

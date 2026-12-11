@@ -112,6 +112,17 @@ export const noDraft = { action: "changed", fields: {} } as const;
 export const wantsNoDraft = (row: { action: string; fields: Recorded }) =>
   row.action === "changed" && Object.keys(row.fields).length === 0;
 
+// Whether a draft is the viewer's own change taking back the published draft it stands over.
+export const takesBack = (draft: Draft): draft is Draft & { shared: Draft } =>
+  draft.unpublished === true &&
+  draft.shared !== undefined &&
+  wantsNoDraft(draft);
+
+// The draft whose fields a read sends values of: for a taking back, which changes nothing itself,
+// the draft it takes back, so the reader is shown what goes.
+export const listedDraft = (draft: Draft): Draft =>
+  takesBack(draft) ? draft.shared : draft;
+
 // For each field a user's private change makes its own, the value it started from: as the
 // published draft had it, or the live record where that doesn't change it. Fields kept from before
 // stay theirs, from the value they first started from; a field becomes theirs once the draft wanted
