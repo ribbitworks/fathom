@@ -33,7 +33,18 @@ import {
 } from "@fathom/shared";
 import type { Actor } from "@fathom/server/access";
 import { createDataAccess, madeInOrder, makerKinds } from "@fathom/server/data";
-import { and, eq, gt, inArray, isNull, max, ne, or, sql } from "drizzle-orm";
+import {
+  and,
+  eq,
+  gt,
+  inArray,
+  isNotNull,
+  isNull,
+  max,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { accountDomain, personaAccounts, personaActor } from "./accounts.ts";
 
 const editorEmail = `engineering.operations.manager@${accountDomain}`;
@@ -126,6 +137,21 @@ export async function publishMade(
   maker: Actor,
 ): Promise<void> {
   const data = createDataAccess(database);
+  // Reading every change is slow, so only when some came back.
+  const [givenBack] = await database
+    .select({ id: privateChanges.recordId })
+    .from(privateChanges)
+    .where(
+      and(
+        eq(privateChanges.userId, maker.user.id),
+        isNotNull(privateChanges.reason),
+      ),
+    )
+    .limit(1);
+  if (givenBack === undefined) {
+    await data.unpublished.publish(maker);
+    return;
+  }
   const { changes } = await data.unpublished.read(maker);
   await data.unpublished.publish(
     maker,
