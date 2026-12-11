@@ -93,9 +93,12 @@ export const kept = <Value>(
 export const kindOf = (type: FieldType): Kind => {
   switch (type) {
     case "calculated_date":
+    case "calculated_end_date":
       return "date";
     case "calculated_duration":
       return "duration";
+    case "calculated_team_size":
+      return "number";
     case "effort":
       return "number";
     case "lookup":
@@ -324,6 +327,8 @@ function ownSettings<Rec extends CellRecord>(
     case "effort":
     case "record":
     case "calculated_duration":
+    case "calculated_team_size":
+    case "calculated_end_date":
     case "files":
     case "lookup":
       return {};

@@ -4,14 +4,16 @@
 // shows two columns by one name.
 
 import { activityColumnKeys } from "./activities.ts";
+import { builtInDays, planSpanColumns } from "./calculations.ts";
 import { builtInColumnNames } from "./changes.ts";
 import type { ColumnTable } from "./column-tables.ts";
 import { featureColumnKeys } from "./features.ts";
+import { planColumnNames } from "./plan-column-names.ts";
+import type { LinkedTable } from "./people.ts";
 import { sameName } from "./lists.ts";
 import {
   customerColumnKeys,
   milestoneColumnKeys,
-  planColumnNames,
   planIdNames,
   projectColumnKeys,
   proposalColumnKeys,
@@ -106,6 +108,38 @@ export const builtInColumnsOf: Record<
   releases: new Map(Object.entries(releaseColumnNames)),
   schedules: new Map(Object.entries(scheduleColumnNames)),
 };
+
+// A table's built-in columns among a plan's own cycles and months.
+const planSpansOf = (table: ColumnTable): readonly string[] =>
+  planSpanColumns.filter((key) =>
+    // eslint-disable-next-line security/detect-object-injection -- one of the fixed tables
+    builtInColumnsOf[table].has(key),
+  );
+
+// The built-in days, months and cycles of each table, a team size or end date may start or end on
+// on its own table or through a lookup.
+const spanColumns: Readonly<Record<LinkedTable, readonly string[]>> = {
+  people: builtInDays,
+  planned_hires: builtInDays,
+  features: planSpansOf("features"),
+  activities: planSpansOf("activities"),
+  proposals: planSpansOf("proposals"),
+  projects: planSpansOf("projects"),
+  customers: [],
+  milestones: ["date"],
+  releases: ["shipsOn"],
+  schedules: ["cycleStarts", "cycleEnds", "releaseDate", "endsOn"],
+  feature_teams: [],
+};
+
+export const spanColumnsOf = (table: LinkedTable): readonly string[] =>
+  // eslint-disable-next-line security/detect-object-injection -- one of the fixed tables
+  spanColumns[table];
+
+// Whether a table has a plan's own Effort, which a team size or end date may work from.
+export const hasPlannedEffort = (table: ColumnTable): boolean =>
+  // eslint-disable-next-line security/detect-object-injection -- one of the fixed tables
+  builtInColumnsOf[table].has("estimateHours");
 
 // The headings of a table's built-in columns, then those worked out from other records.
 const headingsOf = (table: ColumnTable, ...shown: string[]) => [

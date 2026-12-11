@@ -19,7 +19,13 @@ import {
   type BuiltInTiers,
   type LengthSource,
   linkedTableSchema,
+  fieldTypeSchema,
+  type FieldType,
+  hasPlannedEffort,
+  holdsDays,
   lookupShowable,
+  spanColumnsOf,
+  type TeamCalculation,
   type Tier,
 } from "@fathom/shared";
 import { mostSensitive } from "../access.ts";
@@ -88,8 +94,22 @@ const hiddenFollows = (name: unknown) =>
     `A column on this page follows ${String(name)}, so remove ${String(name)} first`,
   );
 
-// Refuses a calculation whose Start, End or Add names a column that isn't a Date column, or a
-// Duration column for Add, on the calculated column's own table, as its drafts make the table.
+// Whether an added column whose type the test holds is on the table, as its drafts make it.
+const addedOfType = (
+  state: ColumnsState,
+  column: string,
+  table: ColumnTable,
+  holds: (type: FieldType) => boolean,
+): boolean => {
+  const type = fieldTypeSchema.safeParse(
+    draftedField(state, column)?.type,
+  ).data;
+  return type !== undefined && holds(type) && isOnTable(state, column, table);
+};
+
+// Refuses a calculation whose inputs aren't columns of the kinds it takes on the calculated column's
+// own table, as its drafts make the table: a Date column for a Calculated date's or duration's Start
+// and End, and a Duration column for its Add; or a team size's or end date's.
 export function refuseUnusableColumns(
   state: ColumnsState,
   field: Recorded,
@@ -99,6 +119,11 @@ export function refuseUnusableColumns(
   refuseUnusableLookup(state, field, refusal);
   const calculation = calculationOf(field);
   if (calculation === null) return;
+  const table = field.tableName as ColumnTable;
+  if ("effort" in calculation) {
+    refuseUnusableTeamInputs(state, table, calculation, refusal);
+    return;
+  }
   const needs = (
     source: DaySource | LengthSource,
     type: "date" | "duration",
@@ -107,18 +132,12 @@ export function refuseUnusableColumns(
     if (!("column" in source)) return;
     // People's own dates are offered on People alone, and only as a day.
     if (isBuiltInDay(source.column)) {
-      if (type !== "date" || field.tableName !== "people") {
-        throw refusal(problem);
-      }
+      if (type !== "date" || table !== "people") throw refusal(problem);
       return;
     }
-    const used = draftedField(state, source.column);
-    const onTable = isOnTable(
-      state,
-      source.column,
-      field.tableName as ColumnTable,
-    );
-    if (used?.type !== type || !onTable) throw refusal(problem);
+    if (!addedOfType(state, source.column, table, (held) => held === type)) {
+      throw refusal(problem);
+    }
   };
   needs(calculation.start, "date", "Start needs to be a Date column");
   if ("add" in calculation) {
@@ -126,6 +145,127 @@ export function refuseUnusableColumns(
   } else {
     needs(calculation.end, "date", "End needs to be a Date column");
   }
+}
+
+// Refuses a team size's or end date's inputs that aren't of the kinds it takes on its table: a
+// Start and End on a day, month or cycle (a built-in one, an added day, or a lookup showing one of
+// those), an Effort column or the plan's own Effort, and a Number or Calculated team size column.
+function refuseUnusableTeamInputs(
+  state: ColumnsState,
+  table: ColumnTable,
+  calculation: TeamCalculation,
+  refusal: (message: string) => Error,
+): void {
+  const spans = (column: string): boolean => {
+    if (spanColumnsOf(table).includes(column)) return true;
+    if (addedOfType(state, column, table, holdsDays)) return true;
+    const used = draftedField(state, column);
+    if (used?.type !== "lookup" || !isOnTable(state, column, table)) {
+      return false;
+    }
+    const { lookupShows } = typeOf(used).settings(used);
+    if (lookupShows === null) return false;
+    if (!isAddedColumnId(lookupShows)) {
+      const linked = linkedTableSchema.safeParse(used.linkedTable).data;
+      return (
+        linked !== undefined && spanColumnsOf(linked).includes(lookupShows)
+      );
+    }
+    const shown = fieldTypeSchema.safeParse(
+      draftedField(state, lookupShows)?.type,
+    ).data;
+    return shown !== undefined && holdsDays(shown);
+  };
+  const needsSpan = (source: DaySource, side: "Start" | "End") => {
+    if ("column" in source && !spans(source.column)) {
+      throw refusal(`${side} needs to be a date, month or cycle column`);
+    }
+  };
+  needsSpan(calculation.start, "Start");
+  if ("end" in calculation) needsSpan(calculation.end, "End");
+  const { column } = calculation.effort;
+  const effortOk =
+    column === "estimateHours"
+      ? hasPlannedEffort(table)
+      : addedOfType(state, column, table, (held) => held === "effort");
+  if (!effortOk) throw refusal("Effort needs to be an Effort column");
+  if (
+    "team" in calculation &&
+    "column" in calculation.team &&
+    !addedOfType(
+      state,
+      calculation.team.column,
+      table,
+      (held) => held === "number" || held === "calculated_team_size",
+    )
+  ) {
+    throw refusal(
+      "Team size needs to be a Number or Calculated team size column",
+    );
+  }
+}
+
+// Every column a column's settings reach through the columns it works out from, as their drafts
+// make them, stopping at the column itself, `id`, so its own draft is never read.
+function columnsReached(
+  state: ColumnsState,
+  id: string,
+  field: Recorded,
+): Set<string> {
+  const reached = new Set<string>();
+  const waiting = [...columnsFollowed(field)];
+  for (
+    let column = waiting.pop();
+    column !== undefined;
+    column = waiting.pop()
+  ) {
+    if (reached.has(column)) continue;
+    reached.add(column);
+    const used =
+      column === id || !isAddedColumnId(column)
+        ? undefined
+        : draftedField(state, column);
+    if (used !== undefined) waiting.push(...columnsFollowed(used));
+  }
+  return reached;
+}
+
+// Refuses a change making a calculated column work from itself through the columns it works out
+// from, as their drafts make them. A new column can't, as no column works from it yet.
+export function refuseWorkingFromItself(
+  state: ColumnsState,
+  id: string,
+  field: Recorded,
+): void {
+  if (columnsReached(state, id, field).has(id)) {
+    throw new BadRequestError(`${String(field.name)} would work from itself`);
+  }
+}
+
+// Refuses putting a column's settings back, by a discard or an undo, or by publishing either, where
+// another column, as its draft makes it, would then follow it round to itself: naming that column,
+// whose draft is the one to change.
+export function refuseBringingBackLoop(
+  state: ColumnsState,
+  id: string,
+  settings: Recorded,
+): void {
+  const reached = columnsReached(state, id, settings);
+  if (!reached.has(id)) return;
+  const name = String(settings.name);
+  const closing = [...reached]
+    .filter((column) => column !== id && isAddedColumnId(column))
+    .map((column) => draftedField(state, column))
+    .find(
+      (field) => field !== undefined && columnsFollowed(field).includes(id),
+    );
+  if (closing === undefined) {
+    throw new ConflictError(`${name} would work from itself`);
+  }
+  const by = String(closing.name);
+  throw new ConflictError(
+    `${by} works out from ${name}, so change or discard ${by} first`,
+  );
 }
 
 // Refuses removing a column, or discarding one drafted to be added, while a calculated column or a

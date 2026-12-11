@@ -116,7 +116,6 @@ export {
   projectRequestSchema,
   projectSchema,
   planColumnKinds,
-  planColumnNames,
   planColumnsIn,
   type PlanColumnsHeld,
   planColumnsOf,
@@ -137,6 +136,7 @@ export {
   unseenProject,
   activityOwnerSubject,
 } from "./projects.ts";
+export { planColumnNames } from "./plan-column-names.ts";
 export {
   cycleNamed,
   cycleOrderProblem,

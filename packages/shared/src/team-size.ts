@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// A work's team size, the rule every table showing one shares.
+// A work's team size and the day a team ends it, the rules every table and calculated column
+// showing one shares.
 
+import type { Calculation, DaySource } from "./calculations.ts";
 import { lastDayOfMonth } from "./cycles.ts";
 import { type Activity, activityEnd } from "./activities.ts";
 import { monthNumber, monthOf } from "./days.ts";
+import { durationLimit, plusDuration } from "./durations.ts";
 import { allocationHours, effortNeeded, focusedHours } from "./forecast.ts";
 import type { TeamSizeSettings } from "./planning-settings.ts";
 import type { SpanEndName, TeamSize } from "./team-size-schema.ts";
@@ -30,6 +33,9 @@ export {
 const tenths = 10;
 
 const toTenths = (value: number) => Math.round(value * tenths) / tenths;
+
+// The parts of a working day an end date's division is rounded to before a part day counts whole.
+const dayParts = 1_000_000;
 
 const firstDay = (end: SpanEnd) =>
   "month" in end ? `${end.month}-01` : end.day;
@@ -149,4 +155,105 @@ export function teamGap(
   const gap = toTenths(allocated - teamPeople);
   if (gap === 0) return undefined;
   return gap < 0 ? { short: -gap } : { over: gap };
+}
+
+// The day a team of so many people ends a work's effort from a start: the working days the effort
+// with its buffer takes them, any part of one counted whole, from the start day as the first, as a
+// Calculated date counts. None without effort or a team.
+export function teamEndDay(
+  estimateHours: number | null,
+  start: SpanEnd,
+  people: number | null,
+  settings: TeamSizeSettings,
+):
+  | {
+      day: string;
+      first: string;
+      workingDays: number;
+      people: number;
+      hoursEach: number;
+      bufferPercent: number;
+    }
+  | undefined {
+  const needed = effortNeeded(estimateHours, settings.bufferPercent);
+  if (needed === undefined || people === null || people <= 0) return undefined;
+  const hoursEach = focusedHours(settings, 1);
+  // Rounded first, so a division that is whole but for floating point isn't counted a day longer.
+  const days =
+    Math.round((needed / (people * hoursEach)) * dayParts) / dayParts;
+  const workingDays = Math.ceil(days);
+  // No longer than a Calculated date may add, so a tiny team doesn't count days for ever.
+  if (workingDays > durationLimit) return undefined;
+  const first = firstDay(start);
+  return {
+    day: plusDuration(
+      first,
+      { amount: workingDays, unit: "wd" },
+      settings.workingDays,
+    ),
+    first,
+    workingDays,
+    people,
+    hoursEach,
+    bufferPercent: settings.bufferPercent,
+  };
+}
+
+// A row's values a team size or end date works from: the span each date column covers, as its
+// first and last ends (a day both, or a cycle's or month's months), and each Effort, Number or
+// Calculated team size column's amount.
+export interface TeamInputs {
+  ends: (column: string) => { start: SpanEnd; end: SpanEnd } | undefined;
+  amount: (column: string) => number | undefined;
+}
+
+// Where a team size starts or ends on a row: a column's first end as a start and its last as an
+// end, a fixed day, or today.
+const spanEndOf = (
+  source: DaySource,
+  row: TeamInputs,
+  today: string,
+  side: "start" | "end",
+): SpanEnd | undefined => {
+  if ("column" in source) {
+    const ends = row.ends(source.column);
+    // eslint-disable-next-line security/detect-object-injection -- one of the two sides
+    return ends?.[side];
+  }
+  return { day: "day" in source ? source.day : today };
+};
+
+// A Calculated team size on a row, or none without effort, a start or an end.
+export function calculatedTeamSize(
+  calculation: Calculation,
+  row: TeamInputs,
+  today: string,
+  settings: TeamSizeSettings,
+) {
+  if (!("effort" in calculation && "end" in calculation)) return undefined;
+  const start = spanEndOf(calculation.start, row, today, "start");
+  const end = spanEndOf(calculation.end, row, today, "end");
+  const effort = row.amount(calculation.effort.column);
+  if (start === undefined || end === undefined || effort === undefined) {
+    return undefined;
+  }
+  return teamSize(effort, { start, end }, settings);
+}
+
+// A Calculated end date on a row, or none without a start, effort or team.
+export function calculatedEndDay(
+  calculation: Calculation,
+  row: TeamInputs,
+  today: string,
+  settings: TeamSizeSettings,
+) {
+  if (!("team" in calculation)) return undefined;
+  const start = spanEndOf(calculation.start, row, today, "start");
+  const effort = row.amount(calculation.effort.column);
+  const { team } = calculation;
+  const people = "column" in team ? row.amount(team.column) : team.people;
+  if (start === undefined || effort === undefined || people === undefined) {
+    return undefined;
+  }
+  return teamEndDay(effort, start, people, settings);
 }

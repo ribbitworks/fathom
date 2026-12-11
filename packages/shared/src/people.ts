@@ -52,9 +52,9 @@ const day = daySchema;
 
 // A column chooses from a list, or holds a web link, a note, a number, a checkbox ("flag"), text, a
 // day ("date"), links to another table's records ("record"), files ("files"), a length ("duration"),
-// an amount of work in hours ("effort"), a day or length worked out from others ("calculated_date"
-// and "calculated_duration"), or a column of the records a Record column links to ("lookup"). A
-// column's type never changes.
+// an amount of work in hours ("effort"), a day, length, team size or end day worked out from others
+// ("calculated_date", "calculated_duration", "calculated_team_size" and "calculated_end_date"), or
+// a column of the records a Record column links to ("lookup"). A column's type never changes.
 export const fieldTypeSchema = z.enum([
   "choice",
   "link",
@@ -69,6 +69,8 @@ export const fieldTypeSchema = z.enum([
   "effort",
   "calculated_date",
   "calculated_duration",
+  "calculated_team_size",
+  "calculated_end_date",
   "lookup",
 ]);
 
@@ -497,6 +499,18 @@ const heldAlone: Record<Exclude<FieldType, "choice">, HeldAlone> = {
     requirable: false,
     datable: false,
   },
+  calculated_team_size: {
+    column: "A calculated team size column",
+    value: "number",
+    requirable: false,
+    datable: false,
+  },
+  calculated_end_date: {
+    column: "A calculated end date column",
+    value: "date",
+    requirable: false,
+    datable: false,
+  },
   lookup: {
     column: "A lookup column",
     value: "value",
@@ -516,6 +530,11 @@ export const canChangeOverTime = (type: FieldType): boolean =>
   // The type is always one of the fixed types.
   // eslint-disable-next-line security/detect-object-injection
   type === "choice" || heldAlone[type].datable;
+
+// Whether a column of the type holds a day, as a team size or end date may start or end on.
+export const holdsDays = (type: FieldType): boolean =>
+  // eslint-disable-next-line security/detect-object-injection -- one of the fixed types
+  type !== "choice" && heldAlone[type].value === "date";
 
 const comingValuePrefix = "comingValue:";
 const comingDayPrefix = "comingValueFrom:";

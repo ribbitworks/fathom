@@ -11,6 +11,7 @@ import {
 import { type Actor, seesSensitivity, storedTier } from "../access.ts";
 import { choicesWithAdded } from "./added-columns.ts";
 import {
+  refuseBringingBackLoop,
   refuseClassGap,
   refuseRemovingUsed,
   refuseUnusableColumns,
@@ -455,6 +456,7 @@ export async function undoColumnDrafts(
         () => new ConflictError(changedSince),
       );
       refuseClassGap(state, record.id, wanted, dataClasses);
+      refuseBringingBackLoop(state, record.id, wanted);
       if (live === undefined && draft === undefined) {
         refuseAddedColumnsPast(state, columnTableOf(wanted.tableName), 1);
       }

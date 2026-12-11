@@ -42,34 +42,6 @@ export const projectLengths = {
 } as const;
 
 // How drafts and decisions name each kind of record, in the server and the browser alike.
-// The labels of the plan's built-in columns, shared so its tables and the change history name them
-// alike, and each kind's own ID.
-export const planColumnNames = {
-  name: "Name",
-  ownerId: "Owner",
-  customerIds: "Customers",
-  projectIds: "Projects",
-  proposalIds: "Proposals",
-  featureIds: "Features",
-  link: "Link",
-  statusId: "Status",
-  projectId: "Project",
-  releaseId: "Release",
-  date: "Due",
-  customerDelivery: "Customer delivery",
-  estimateHours: "Effort",
-  priorityId: "Priority",
-  sizeId: "Size",
-  riskId: "Risk",
-  startMonth: "Start",
-  neededBy: "Needed by",
-  description: "Description",
-  note: "Notes",
-  startCycle: "Start cycle",
-  targetCycle: "Target cycle",
-  featureTeamId: "Feature team",
-} as const;
-
 export const planIdNames = {
   project: "Project ID",
   proposal: "Proposal ID",
