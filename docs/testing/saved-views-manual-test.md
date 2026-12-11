@@ -468,7 +468,13 @@ Proved by automated tests in `apps/web/src/accounts-page.test.tsx`.
 - [ ] `913F` In the date row, select **Today**.
   - **Expected:**
     - **Date** reads today.
-    - The Views menu's button still reads 'Next reorganization', with no dot.
+    - The Views menu's button reads 'Next reorganization', with a dot.
+  - **Notes:**
+
+- [ ] `F803` Select the **Capacity** page in the left-hand menu, then the **People** page.
+  - **Expected:**
+    - **Date** reads today.
+    - The Views menu's button reads 'Next reorganization', with a dot.
   - **Notes:**
 
 - [ ] `A048` Open the Views menu and select **Clear view**.
@@ -517,11 +523,19 @@ Proved by automated tests in `apps/web/src/accounts-page.test.tsx`.
 
 - [ ] `D445` Open the Views menu and select **Clear view**.
   - **Expected:**
-    - The Views menu's button reads **Views**.
-    - The count after **Group by** still starts with the next quarter's first month.
+    - The Views menu's button reads **Views**, with no dot.
+    - The count after **Group by** starts with the current month.
     - The rows are no longer grouped.
   - **Notes:**
 
-- [ ] `6F2A` Select **Today** in the strip above the grid.
-  - **Expected:** The count after **Group by** starts with the current month.
+- [ ] `6F2A` Select **Next quarter** in the strip above the grid.
+  - **Expected:**
+    - The count after **Group by** starts with the next quarter's first month.
+    - The Views menu's button reads **Views**, with a dot.
+  - **Notes:**
+
+- [ ] `967D` Select **Today** in the strip above the grid.
+  - **Expected:**
+    - The count after **Group by** starts with the current month.
+    - The Views menu's button reads **Views**, with no dot.
   - **Notes:**
