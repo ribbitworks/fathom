@@ -4,7 +4,7 @@ category: "Design"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/design/visual-design.md", "docs/standards/ui-conventions.md", "docs/help/people.md"]
-last_updated: "2026-12-10"
+last_updated: "2026-12-11"
 ---
 
 # Fathom: People Page
@@ -41,7 +41,7 @@ People lists everyone employed, one row each, with planned hires beside them. It
   - **A pasted name:** One that more than one of them has is refused rather than given to the first.
   - **Left:** A manager whose end date has passed shows a Left mark, only to readers who see Personal details.
   - **Reports after leaving:** A manager's End shows a red box saying how many would still report to them after it, such as 3 reports, until each has a new manager, in the cell and their details ([Warnings on a value](../../standards/ui-conventions/drafts-and-values.md#values)).
-  - **Coming Position and Has reports:** On today, in Person details only, the first planned for a later day follows today's value in grey, such as Senior Engineer from Mar 1, 2027, only to readers who see Planned values. The table's cells show today's value alone, so a glance at today's table never shows a plan. A draft planning one changes the coming value and leaves today's, marking the cell with its dot, whose tip names both, or, for readers sent Next change, marking Next change instead, since today's value doesn't change; choosing the value in force before it again on its day withdraws the draft, and approving that takes back an approved plan. The Drafts page words it Position from Engineer to Senior Engineer on Mar 1, 2027.
+  - **Coming Position and Has reports:** On today, in Person details only, the first planned for a later day follows today's value in grey, such as Senior Engineer from Mar 1, 2027, only to readers who see Planned values. The table's cells show today's value alone, so a glance at today's table never shows a plan. A draft planning one changes the coming value and leaves today's, marking the cell with its dot, whose tip names both, or, for readers sent Next change, marking Next change instead, since today's value doesn't change; choosing the value in force before it again on its day withdraws the draft, and approving that takes back an approved plan. The Drafts page words it Position from Engineer to Senior Engineer on Mar 1, 2027, and a draft moving only its day Position Senior Engineer moved from Feb 1, 2027 to Mar 1, 2027, as it words a coming manager's.
   - **Coming manager:** On today, in Person details only, the first change of manager planned for a later day follows today's manager in grey, such as Ana Ruiz from Mar 1, 2027, or No manager from it, only to readers who see Future reorganizations. The cell shows today's manager alone. A draft planning one changes the coming manager and leaves today's; its dot's tip names both before it. For readers sent Next change, the dot is on Next change instead, since today's manager doesn't change.
 - **Reporting since:** The Personal date the line runs from; changing it moves the line.
 - **Reporting team:** Follows from Reports to and isn't edited, shown by the team's name, or its manager's while it has none. The team is renamed on the [Org chart](org-chart.md) or in its manager's details.

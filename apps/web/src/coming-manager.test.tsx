@@ -178,6 +178,29 @@ describe("a person's coming manager", () => {
       ),
     ).toEqual([`Reports to from ${notShown} to ${notShown} on Mar 1, 2027`]);
   });
+
+  it("is worded on the Drafts page by its days when a draft moves only the day", () => {
+    const moved = reporting({
+      comingManager: { id: "ana", preferredName: "Ana Fictional" },
+      comingFrom: day,
+      draft: {
+        ...draft({ comingManagerId: "ana", comingFrom: "2027-02-01" }),
+        changed: ["comingFrom", "nextChange"],
+      },
+    });
+
+    expect(
+      personDraftFields(
+        moved,
+        moved.draft as PersonDraft,
+        [],
+        [],
+        [lena, ana],
+      ).map((field) => phraseText(fieldPhrase(field))),
+    ).toEqual([
+      "Reports to Ana Fictional moved from Feb 1, 2027 to Mar 1, 2027",
+    ]);
+  });
 });
 
 describe("the Reports to column with a coming manager", () => {
