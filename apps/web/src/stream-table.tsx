@@ -231,7 +231,7 @@ export function streamRows(
 }
 
 // Each row as its schedule is live, without drafts, from the schedule with every draft.
-const liveRows = (
+export const liveRows = (
   rows: readonly StreamRow[],
   streams: readonly ReleaseStream[],
   day: string,

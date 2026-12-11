@@ -1,28 +1,43 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The reads a page's Record columns name their records from: each linked table's own page's read,
-// made only while a column links to the table, and kept in the browser for every page that makes it.
+// The reads a page's Record columns name their records from, and its lookups word them from: each
+// linked table's own page's read, made only while a column links to the table, or a lookup shows
+// one of its columns, and kept in the browser for every page that makes it.
 
 import {
   type Field,
   type LinkedTable,
   linkedTableSchema,
+  type ProjectPlan,
+  type Show,
 } from "@fathom/shared";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 import type { LinkableRecords } from "./added-columns.ts";
 import { freshFor } from "./api.ts";
+import { effortConversionsQuery, holdsEffort } from "./effort.ts";
 import { featureTeamsQuery } from "./feature-teams.ts";
 import {
-  type LinkedRead,
+  type LinkedPlan,
   type LinkedReads,
   linkableFrom,
   readsOf,
   tablesLinked,
 } from "./linkable-records.ts";
 import { listsQuery, liveLists } from "./lists.ts";
+import type { LookupTexts } from "./lookup-cells.ts";
+import type { LinkedFields } from "./lookup-fields.tsx";
+import {
+  columnsReadOf,
+  fieldsLookedUp,
+  type LookupRead,
+  type LookupReads,
+  lookupReadsOf,
+  lookupTextsFrom,
+  tablesLookedUp,
+} from "./lookup-texts.ts";
 import { peopleQuery } from "./people.ts";
-import { projectPlanQuery } from "./projects.ts";
+import { planChoicesQuery, projectPlanQuery } from "./projects.ts";
 import { releaseStreamsQuery } from "./releases.ts";
 import { today } from "./today.ts";
 
@@ -35,68 +50,104 @@ export type PageReads = Pick<
 > & { own?: readonly LinkedTable[]; read?: boolean };
 const noneOwn: readonly LinkedTable[] = [];
 
-// The records the columns' tables offer, but for the page's own.
-export function useLinkable(
-  // Undefined until read.
-  fields: readonly Pick<Field, "linkedTable">[] | undefined,
-  { own = noneOwn, read = true, ...given }: PageReads = {},
-): LinkableRecords {
-  const tables = tablesLinked(fields ?? []).filter(
-    (table) => !own.includes(table),
-  );
-  const givenReads: Partial<Record<LinkedRead, unknown>> = given;
-  const uses = (linkedRead: LinkedRead) =>
-    tables.some((table) => readsOf(table).includes(linkedRead));
-  const needs = (linkedRead: LinkedRead) =>
-    read &&
-    // The read is always one of the fixed reads.
-    // eslint-disable-next-line security/detect-object-injection
-    givenReads[linkedRead] === undefined &&
-    uses(linkedRead);
+// The reads the columns use: each as the page gives it, otherwise read while a column uses it, with
+// the linked tables' added columns where asked for. Unless read, made from what was last read.
+function useReadsUsed<Plan extends LinkedPlan>(
+  uses: (read: LookupRead) => boolean,
+  {
+    read = true,
+    ...given
+  }: Omit<LookupReads, "plan"> & { plan?: Plan | undefined; read?: boolean },
+  withColumns: boolean,
+): Omit<LookupReads, "plan"> & { plan?: Plan | ProjectPlan | undefined } {
+  const columnsGiven = (part: unknown) => (withColumns ? [part] : []);
+  // Made while a column uses the read and the page leaves any of its parts out.
+  const makes = (lookupRead: LookupRead, ...parts: readonly unknown[]) =>
+    read && uses(lookupRead) && parts.includes(undefined);
   const people = useQuery({
     ...peopleQuery,
-    enabled: needs("people"),
+    enabled: makes(
+      "people",
+      given.people,
+      ...columnsGiven(given.peopleColumns),
+    ),
     staleTime: freshFor,
   }).data;
   const lists = useQuery({
     ...listsQuery,
-    enabled: needs("lists"),
+    enabled: makes("lists", given.lists),
     staleTime: freshFor,
   }).data;
   const plan = useQuery({
     ...projectPlanQuery,
-    enabled: needs("plan"),
+    enabled: makes("plan", given.plan),
     staleTime: freshFor,
   }).data;
-  const streams = useQuery({
-    ...releaseStreamsQuery,
-    enabled: needs("streams"),
+  const picks = useQuery({
+    ...planChoicesQuery,
+    enabled: makes("picks", given.picks),
     staleTime: freshFor,
-  }).data?.streams;
+  }).data;
+  const schedules = useQuery({
+    ...releaseStreamsQuery,
+    enabled: makes(
+      "streams",
+      given.streams,
+      ...columnsGiven(given.streamColumns),
+    ),
+    staleTime: freshFor,
+  }).data;
   const teams = useQuery({
     ...featureTeamsQuery,
-    enabled: needs("teams"),
+    enabled: makes("teams", given.teams),
     staleTime: freshFor,
   }).data?.teams;
-  // The tables as one value, and only the reads they use, so the records are made again only when
-  // those change.
-  const tablesKey = tables.join();
-  const peopleShown = uses("people")
-    ? (given.people ?? people?.people)
-    : undefined;
-  const hiresFilled = !uses("people")
-    ? undefined
-    : given.people === undefined
-      ? people?.hiresFilled
-      : given.hiresFilled;
-  const listsRead = uses("lists") ? lists : undefined;
-  const listsShown = useMemo(
-    () => (listsRead === undefined ? undefined : liveLists(listsRead)),
-    [listsRead],
+  const usesPeople = uses("people");
+  const usesStreams = uses("streams");
+  return {
+    people: usesPeople ? (given.people ?? people?.people) : undefined,
+    hiresFilled: !usesPeople
+      ? undefined
+      : given.people === undefined
+        ? people?.hiresFilled
+        : given.hiresFilled,
+    peopleColumns:
+      usesPeople && withColumns ? (given.peopleColumns ?? people) : undefined,
+    lists: uses("lists") ? (given.lists ?? lists) : undefined,
+    plan: uses("plan") ? (given.plan ?? plan) : undefined,
+    picks: uses("picks") ? (given.picks ?? picks) : undefined,
+    streams: usesStreams ? (given.streams ?? schedules?.streams) : undefined,
+    streamColumns:
+      usesStreams && withColumns
+        ? (given.streamColumns ?? schedules)
+        : undefined,
+    teams: uses("teams") ? (given.teams ?? teams) : undefined,
+  };
+}
+
+// The records the columns' tables offer, but for the page's own.
+export function useLinkable(
+  // Undefined until read.
+  fields: readonly Pick<Field, "linkedTable">[] | undefined,
+  { own = noneOwn, ...given }: PageReads = {},
+): LinkableRecords {
+  const tables = tablesLinked(fields ?? []).filter(
+    (table) => !own.includes(table),
   );
-  const planShown = uses("plan") ? (given.plan ?? plan) : undefined;
-  const streamsShown = uses("streams") ? (given.streams ?? streams) : undefined;
-  const teamsShown = uses("teams") ? teams : undefined;
+  const { people, hiresFilled, lists, plan, streams, teams } = useReadsUsed(
+    (lookupRead) =>
+      tables.some((table) =>
+        readsOf(table).some((linkedRead) => linkedRead === lookupRead),
+      ),
+    given,
+    false,
+  );
+  // The tables as one value, so the records are made again only when the reads they use change.
+  const tablesKey = tables.join();
+  const listsShown = useMemo(
+    () => (lists === undefined ? undefined : liveLists(lists)),
+    [lists],
+  );
   const day = today();
   return useMemo(
     () =>
@@ -104,25 +155,114 @@ export function useLinkable(
         linkedTableSchema.options.filter((table) =>
           tablesKey.split(",").includes(table),
         ),
+        { people, hiresFilled, lists: listsShown, plan, streams, teams },
+        day,
+      ),
+    [tablesKey, people, hiresFilled, listsShown, plan, streams, teams, day],
+  );
+}
+
+// The words the columns' lookups show, from what the page gives, and otherwise read. Unless read,
+// they are made from what was last read.
+export function useLookupTexts(
+  // Undefined until read.
+  fields:
+    readonly Pick<Field, "type" | "linkedTable" | "lookupShows">[] | undefined,
+  show: Show,
+  given: LookupReads & { read?: boolean } = {},
+): LookupTexts {
+  const tables = tablesLookedUp(fields ?? []);
+  const uses = (lookupRead: LookupRead) =>
+    (fields ?? []).some(
+      ({ type, linkedTable, lookupShows }) =>
+        type === "lookup" &&
+        linkedTable != null &&
+        lookupReadsOf(linkedTable, lookupShows).includes(lookupRead),
+    );
+  const {
+    people,
+    hiresFilled,
+    peopleColumns,
+    lists,
+    plan,
+    picks,
+    streams,
+    streamColumns,
+    teams,
+  } = useReadsUsed(uses, given, true);
+  // The plan's own Effort columns are worded in the unit chosen, as are those added.
+  const conversions =
+    useQuery({
+      ...effortConversionsQuery,
+      enabled:
+        given.read !== false &&
+        given.conversions === undefined &&
+        (uses("plan") ||
+          holdsEffort(
+            fieldsLookedUp(tables, { peopleColumns, plan, streamColumns }),
+          )),
+      staleTime: freshFor,
+    }).data ?? undefined;
+  const conversionsShown = given.conversions ?? conversions;
+  const day = today();
+  return useMemo(
+    () =>
+      lookupTextsFrom(
         {
-          people: peopleShown,
+          people,
           hiresFilled,
-          lists: listsShown,
-          plan: planShown,
-          streams: streamsShown,
-          teams: teamsShown,
+          peopleColumns,
+          lists,
+          plan,
+          picks,
+          streams,
+          streamColumns,
+          teams,
+          conversions: conversionsShown,
         },
+        show,
         day,
       ),
     [
-      tablesKey,
-      peopleShown,
+      people,
       hiresFilled,
-      listsShown,
-      planShown,
-      streamsShown,
-      teamsShown,
+      peopleColumns,
+      lists,
+      plan,
+      picks,
+      streams,
+      streamColumns,
+      teams,
+      conversionsShown,
+      show,
       day,
     ],
   );
+}
+
+// The columns added to the table a lookup follows, read only while one is being set up.
+export function useLinkedFields(table: LinkedTable | undefined): LinkedFields {
+  const read = table === undefined ? undefined : columnsReadOf(table);
+  const people = useQuery({
+    ...peopleQuery,
+    enabled: read === "people",
+    staleTime: freshFor,
+  }).data;
+  const plan = useQuery({
+    ...projectPlanQuery,
+    enabled: read === "plan",
+    staleTime: freshFor,
+  }).data;
+  const streams = useQuery({
+    ...releaseStreamsQuery,
+    enabled: read === "streams",
+    staleTime: freshFor,
+  }).data;
+  if (table === undefined) return () => [];
+  const fields = fieldsLookedUp([table], {
+    peopleColumns: people,
+    plan,
+    streamColumns: streams,
+  });
+  return (asked) => (asked === table ? fields : []);
 }

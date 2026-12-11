@@ -11,18 +11,14 @@ import type {
   Show,
 } from "@fathom/shared";
 import { useMemo } from "react";
-import { useLinkable } from "./linkable-reads.ts";
+import { useLinkable, useLookupTexts } from "./linkable-reads.ts";
 import { planOwnTables } from "./linkable-records.ts";
 import { customerFilter } from "./customer-filter.ts";
 import { recordsAsShown } from "./live-records.ts";
-import { planRenamings, releaseChanges } from "./plan-renamings.ts";
+import { planChoicesAsShown } from "./plan-choices-shown.ts";
+import { planRenamings } from "./plan-renamings.ts";
 import { livePlanRecords } from "./plan-table.tsx";
-import {
-  allMilestones,
-  allPlanColumns,
-  type PlanRecord,
-  tableChoices,
-} from "./projects.ts";
+import { allMilestones, allPlanColumns, type PlanRecord } from "./projects.ts";
 import { useSteadyValue } from "./steady.ts";
 import type { View } from "./table-view.ts";
 
@@ -53,6 +49,12 @@ export function usePlanShown({
   });
   const steadyView = useSteadyValue(view);
   const { show } = steadyView;
+  const lookups = useLookupTexts(plan && allPlanColumns(plan).fields, show, {
+    plan,
+    picks,
+    streams,
+    conversions: effort,
+  });
   return useMemo(() => {
     if (plan === undefined || picks === undefined) return undefined;
     const renamings = planRenamings(plan, streams);
@@ -60,15 +62,18 @@ export function usePlanShown({
       records: readonly Rec[],
       view = show,
     ) => recordsAsShown(view, records, livePlanRecords);
-    // Projects and proposals as a view shows them, so the features they name follow it.
-    const choicesIn = (view: Show) => ({
-      ...tableChoices(plan, picks, streams, effort, view),
-      projects: asShown(plan.projects, view),
-      proposals: asShown(plan.proposals, view),
-      ...(seesActivities ? { activities: asShown(plan.activities, view) } : {}),
-      releaseChanges: releaseChanges(streams, view),
+    const shownFrom = {
+      plan,
+      picks,
+      streams,
+      effort,
       renamings,
+      withActivities: seesActivities,
+    };
+    const choicesIn = (view: Show) => ({
+      ...planChoicesAsShown(shownFrom, view),
       linked,
+      lookups,
     });
     const live = choicesIn("live");
     const choices = { ...choicesIn(show), live };
@@ -97,5 +102,15 @@ export function usePlanShown({
       customerFilter: customerFilter(steadyView, customerLinks),
       milestones: allMilestones(plan),
     };
-  }, [plan, picks, streams, effort, steadyView, show, seesActivities, linked]);
+  }, [
+    plan,
+    picks,
+    streams,
+    effort,
+    steadyView,
+    show,
+    seesActivities,
+    linked,
+    lookups,
+  ]);
 }

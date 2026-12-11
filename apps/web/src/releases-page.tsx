@@ -16,7 +16,7 @@ import type {
 } from "@fathom/shared";
 import { Alert, Button, Group, Loader, Modal, Stack } from "@mantine/core";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { type MouseEvent, type ReactNode, useMemo, useState } from "react";
+import { type MouseEvent, type ReactNode, useState } from "react";
 import { z } from "zod";
 import { describeProblem } from "./api.ts";
 import {
@@ -28,7 +28,6 @@ import {
 import { tablePlace } from "./column-places.ts";
 import { DecisionModal } from "./decision-dialog.tsx";
 import { dialogFormModal } from "./dialog-form.tsx";
-import { useEffortConversions } from "./effort.ts";
 import { listsQuery } from "./lists.ts";
 import type { LinkedColumn } from "./record-table.ts";
 import type { AddedToTable } from "./releases-tab-table.tsx";
@@ -56,7 +55,6 @@ import {
   leavingFor,
   addingActivity,
 } from "./activity-list.tsx";
-import { recordsAsShown } from "./live-records.ts";
 import { EndsDialog } from "./schedule-end-dialog.tsx";
 import { useDiscardQuestion, useEscapeLeaves } from "./discard-question.tsx";
 import { useActivityAdding } from "./activity-adding.tsx";
@@ -89,14 +87,9 @@ import {
   SchedulesTable,
 } from "./schedule-tab.tsx";
 import { CyclesTable } from "./cycle-tab.tsx";
-import { livePlanRecords } from "./plan-table.tsx";
-import { allPlanColumns, planNodes, projectPlanQuery } from "./projects.ts";
-import {
-  type FeaturesAt,
-  type PlannedFeatures,
-  plannedFeatures,
-  type ShowIn,
-} from "./release-tabs.ts";
+import { allPlanColumns, planNodes } from "./projects.ts";
+import { type FeaturesAt, type ShowIn } from "./release-tabs.ts";
+import { useReleasesShown } from "./releases-shown.ts";
 import {
   newReleaseReason,
   offersFirstSchedule,
@@ -183,32 +176,8 @@ export function ReleasesPage({
 }) {
   const { show } = view;
   const queryClient = useQueryClient();
-  const query = useQuery(releaseStreamsQuery);
-  const releasesRead = query.data?.releaseColumns;
-  const schedulesRead = query.data?.scheduleColumns;
-  const effort = useEffortConversions(
-    releasesRead &&
-      schedulesRead && [...releasesRead.fields, ...schedulesRead.fields],
-  );
-  const { conversions } = effort;
-  // Kept the same while none of them changes, so the tables' rows aren't drawn again.
-  const withConversions = useMemo(
-    () =>
-      releasesRead === undefined || schedulesRead === undefined
-        ? undefined
-        : {
-            releases: { ...releasesRead, conversions },
-            schedules: { ...schedulesRead, conversions },
-          },
-    [releasesRead, schedulesRead, conversions],
-  );
-  // Drafts of features move with cycles; those who see only configuration are sent none.
-  const plan = useQuery(projectPlanQuery);
-  const planned: PlannedFeatures | undefined = useMemo(
-    () =>
-      plan.data === undefined ? undefined : plannedFeatures(plan.data.features),
-    [plan.data],
-  );
+  const { query, plan, effort, withConversions, planned, shownActivities } =
+    useReleasesShown(show);
   const narrow = useNarrow();
   const [dialog, setDialog] = useState<ReleasesDialog>();
   const [busy, setBusy] = useState(false);
@@ -304,11 +273,6 @@ export function ReleasesPage({
       onFeatures(at);
     });
   };
-  const shownActivities = useMemo(
-    () =>
-      plan.data && recordsAsShown(show, plan.data.activities, livePlanRecords),
-    [plan.data, show],
-  );
   const activities: ReleaseActivities | undefined =
     activitiesOf === undefined || shownActivities === undefined
       ? undefined
@@ -349,8 +313,10 @@ export function ReleasesPage({
     editsColumns
       ? addedColumnsRefusal(
           columnTable,
-          (columnTable === "releases" ? releasesRead : schedulesRead)?.fields
-            .length ?? 0,
+          (columnTable === "releases"
+            ? query.data?.releaseColumns
+            : query.data?.scheduleColumns
+          )?.fields.length ?? 0,
         )
       : undefined,
     TableReasonLine,

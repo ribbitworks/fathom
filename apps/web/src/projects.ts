@@ -51,6 +51,7 @@ import { queryOptions } from "@tanstack/react-query";
 import { getJson, sendDeleteFor, sendJson, sendJsonFor } from "./api.ts";
 import type { CellChange } from "./cell-kinds.tsx";
 import type { LinkableRecords } from "./added-columns.ts";
+import type { LookupTexts } from "./lookup-cells.ts";
 import { choice } from "./lists.ts";
 import { type RecordNode, recordNode } from "./record-drafts.ts";
 import {
@@ -492,6 +493,8 @@ export interface TableChoices {
   activities?: readonly Activity[] | undefined;
   // The records of the tables other than the plan's own a Record column may link to.
   linked?: LinkableRecords | undefined;
+  // The words of the linked tables' columns the lookups show.
+  lookups?: LookupTexts | undefined;
   featureColumns: PlanColumns;
   activityColumns: PlanColumns;
   proposalColumns: PlanColumns;

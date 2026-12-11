@@ -195,6 +195,7 @@ export function featureColumns(
     order,
     linkable: planLinkable(choices),
     conversions: choices.effortConversions,
+    lookups: choices.lookups,
   });
 }
 

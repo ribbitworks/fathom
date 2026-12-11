@@ -31,7 +31,7 @@ See [Lists](lists.md) for more.
 
 ## Add Columns to People
 
-**People** starts with the columns Fathom needs, such as **Position**, **Reports to** and **Reporting team**. Add a column for each list you made. You can also add a column of another type: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Record**, **Web link**, **Note**, **Files**, **Calculated date** or **Calculated duration**. A calculated column works out each person's value from their other columns, such as the day a probation ends from their **Start**.
+**People** starts with the columns Fathom needs, such as **Position**, **Reports to** and **Reporting team**. Add a column for each list you made. You can also add a column of another type: **Text**, **Number**, **Date**, **Duration**, **Effort**, **Checkbox**, **Record**, **Web link**, **Note**, **Files**, **Calculated date**, **Calculated duration** or **Lookup**. A calculated column works out each person's value from their other columns, such as the day a probation ends from their **Start**, and a lookup shows a column of a record a **Record** column links to, such as a mentor's **Site**.
 
 1. Select the **People** page, then **New column**.
 1. Type the column's name, and choose its type. If the column uses one of your lists, choose **Choice from a list**, then the list.

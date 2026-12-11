@@ -15,6 +15,7 @@ import {
 } from "@fathom/shared";
 import {
   type CellChange,
+  type CellKind,
   type CellSource,
   cellKinds,
   colouredChoices,
@@ -380,7 +381,10 @@ export function isEmpty(value: CellValue): boolean {
 }
 
 // A cell's value in words.
-export function shown(column: AnyColumn, value: CellValue): string {
+export function shown(
+  column: Parameters<CellKind["inWords"]>[0] & Pick<AnyColumn, "kind">,
+  value: CellValue,
+): string {
   return kindOf(column).inWords(column, value);
 }
 

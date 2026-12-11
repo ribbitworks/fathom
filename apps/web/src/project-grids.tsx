@@ -77,11 +77,15 @@ const thenAdded = <Rec extends PlanRecord>(
   builtIn: readonly Column<Rec, PlanChange>[],
   groups: readonly ColumnGroup[],
   shown: AddedColumns,
-  { effortConversions }: Pick<TableChoices, "effortConversions">,
+  {
+    effortConversions,
+    lookups,
+  }: Pick<TableChoices, "effortConversions" | "lookups">,
 ) =>
   inGroupsThenAdded(builtIn, groups, {
     ...shown,
     conversions: effortConversions,
+    lookups,
   });
 
 // A customer's columns in the headed groups its details show them in, as a feature's are.

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // A fictional Record column on Activities linking to Customers, with the customer some activities
-// are for, and removing it. A development-only package, never in the runtime image.
+// are for, and a lookup showing that customer's description, and removing them. A development-only
+// package, never in the runtime image.
 
 import {
   activities,
@@ -22,6 +23,9 @@ import { customerId } from "./projects.ts";
 import { recorded } from "./recorded.ts";
 
 export const forCustomerColumnId = fictionalId("field:activity-for-customer");
+export const customerDescriptionColumnId = fictionalId(
+  "field:activity-customer-description",
+);
 
 const forCustomerColumn = {
   tableName: "activities",
@@ -31,6 +35,18 @@ const forCustomerColumn = {
   visibility: "general",
   multiple: false,
   required: false,
+};
+
+const customerDescriptionColumn = {
+  tableName: "activities",
+  name: "Customer description",
+  type: "lookup",
+  linkedTable: "customers",
+  visibility: "general",
+  multiple: false,
+  required: false,
+  lookupVia: forCustomerColumnId,
+  lookupShows: "description",
 };
 
 // The customer each activity is for, by the activity's project and key.
@@ -52,14 +68,17 @@ export const seededForCustomer: readonly {
   },
 ];
 
-// Adds the column with its values, unless it is there already or the activities and customers it
-// names aren't. Returns whether it added it.
+// The columns, the lookup first: a Record column a lookup follows can't be removed before the lookup.
+const seededColumnIds = [customerDescriptionColumnId, forCustomerColumnId];
+
+// Adds both columns, with the Record column's values, unless either is there already or the
+// activities and customers they name aren't. Returns whether it added them.
 export async function seedLinks(database: Database): Promise<boolean> {
   return database.transaction(async (transaction) => {
     const [column] = await transaction
       .select({ id: fields.id })
       .from(fields)
-      .where(eq(fields.id, forCustomerColumnId));
+      .where(inArray(fields.id, seededColumnIds));
     const values = seededForCustomer.map((link) => ({
       activityId: activityId(link.project, link.activity),
       customerId: customerId(link.customer),
@@ -90,9 +109,10 @@ export async function seedLinks(database: Database): Promise<boolean> {
     ) {
       return false;
     }
-    await transaction
-      .insert(fields)
-      .values({ id: forCustomerColumnId, ...forCustomerColumn });
+    await transaction.insert(fields).values([
+      { id: forCustomerColumnId, ...forCustomerColumn },
+      { id: customerDescriptionColumnId, ...customerDescriptionColumn },
+    ]);
     await transaction.insert(fieldValues).values(
       values.map((value) => ({
         fieldId: forCustomerColumnId,
@@ -111,14 +131,20 @@ export async function seedLinks(database: Database): Promise<boolean> {
     }));
     await recordChanges(transaction, null, [
       ...recorded("field", forCustomerColumnId, "created", forCustomerColumn),
+      ...recorded(
+        "field",
+        customerDescriptionColumnId,
+        "created",
+        customerDescriptionColumn,
+      ),
       ...linked,
     ]);
     return true;
   });
 }
 
-// Removes the column, with every value in it and every draft of it or that gives it a value, so the
-// activities and customers it names can go.
+// Removes the columns, with every value in them and every draft of them or that gives one a value,
+// so the activities and customers they name can go.
 export async function unseedLinks(database: Database): Promise<void> {
   const valueKey = valueField(forCustomerColumnId);
   await database.transaction(async (transaction) => {
@@ -129,7 +155,7 @@ export async function unseedLinks(database: Database): Promise<void> {
           or(
             and(
               eq(table.recordType, "field"),
-              eq(table.recordId, forCustomerColumnId),
+              inArray(table.recordId, seededColumnIds),
             ),
             and(
               eq(table.recordType, "activity"),
@@ -138,16 +164,18 @@ export async function unseedLinks(database: Database): Promise<void> {
           ),
         );
     }
-    const [column] = await transaction
-      .delete(fields)
-      .where(eq(fields.id, forCustomerColumnId))
-      .returning();
-    if (column === undefined) return;
-    const { id, ...settings } = column;
-    await recordChanges(
-      transaction,
-      null,
-      recorded("field", id, "deleted", settings),
-    );
+    for (const columnId of seededColumnIds) {
+      const [column] = await transaction
+        .delete(fields)
+        .where(eq(fields.id, columnId))
+        .returning();
+      if (column === undefined) continue;
+      const { id, ...settings } = column;
+      await recordChanges(
+        transaction,
+        null,
+        recorded("field", id, "deleted", settings),
+      );
+    }
   });
 }

@@ -24,6 +24,7 @@ import {
   personLengths,
 } from "@fathom/shared";
 import { addedColumn, type LinkableRecords } from "./added-columns.ts";
+import type { LookupTexts } from "./lookup-cells.ts";
 import { cellKinds } from "./cell-kinds.tsx";
 import { linkablePeople } from "./linkable-records.ts";
 import { personDraftFields } from "./draft-details.tsx";
@@ -130,6 +131,7 @@ export interface PeopleColumnOptions {
   // The records of the tables other than People a Record column may link a row to.
   linked?: LinkableRecords;
   effortConversions?: EffortConversions | undefined;
+  lookups?: LookupTexts | undefined;
   // Given for a role sent people's Next change, with the link that shows People on a day.
   nextChange?: { dayLink: DayLink | undefined } | undefined;
 }
@@ -152,6 +154,7 @@ export function columnsFor(
     canAddHires = false,
     linked = noneLinked,
     effortConversions,
+    lookups,
     nextChange,
   }: PeopleColumnOptions = {},
 ): Column[] {
@@ -290,6 +293,7 @@ export function columnsFor(
         ...addedColumn<Person, RowChange>(field, lists, fields, {
           linkable,
           conversions: effortConversions,
+          lookups,
         }),
         requiredOn: (kind: string) => field.required && peopleOnly(kind),
       })),
@@ -425,6 +429,7 @@ function peopleTable(
   asOn: string,
   linked: LinkableRecords,
   effortConversions: EffortConversions | undefined,
+  lookups: LookupTexts | undefined,
   nextChange: PeopleColumnOptions["nextChange"],
 ): RecordTable<Person, RowChange, RowRequest> {
   const kindOf = (row: Person) => row.kind ?? personKind;
@@ -459,6 +464,7 @@ function peopleTable(
         canAddHires: canEditHires,
         linked,
         effortConversions,
+        lookups,
         nextChange,
       }),
       teamColourOf,
@@ -603,6 +609,8 @@ type PeopleGridProps = Omit<
   linked?: LinkableRecords;
   // What an Effort column is shown in other units by, where the role is sent it.
   effortConversions?: EffortConversions | undefined;
+  // The words of the linked tables' columns the lookups show.
+  lookups?: LookupTexts | undefined;
   // Whether the user is sent people's Next change, and the link that shows People on a day.
   showNextChange?: boolean;
   dayLink?: DayLink | undefined;
@@ -622,6 +630,7 @@ export function PeopleGrid({
   day,
   linked = noneLinked,
   effortConversions,
+  lookups,
   showNextChange = false,
   dayLink,
   ...props
@@ -653,6 +662,7 @@ export function PeopleGrid({
         shownDay,
         linked,
         effortConversions,
+        lookups,
         showNextChange ? { dayLink: days } : undefined,
       ),
     [
@@ -672,6 +682,7 @@ export function PeopleGrid({
       shownDay,
       linked,
       effortConversions,
+      lookups,
       showNextChange,
       days,
     ],

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests for the fictional Record column on Activities linking to Customers, against a migrated
-// PostgreSQL server: what is added, that seeding again adds nothing, and removing it.
+// Tests for the fictional Record column on Activities linking to Customers, and the lookup following
+// it, against a migrated PostgreSQL server: what is added, that seeding again adds nothing, and
+// removing them.
 
 import {
   changes,
@@ -15,6 +16,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { activityId } from "./activities.ts";
 import { customerId, seedProjects, unseedProjects } from "./projects.ts";
 import {
+  customerDescriptionColumnId,
   forCustomerColumnId,
   seededForCustomer,
   seedLinks,
@@ -75,6 +77,18 @@ describe("the seeded Record column", () => {
       type: "record",
       linkedTable: "customers",
     });
+    // And a lookup follows it, showing each activity's customer's Description
+    const [lookup] = await connection
+      .select()
+      .from(fields)
+      .where(eq(fields.id, customerDescriptionColumnId));
+    expect(lookup).toMatchObject({
+      tableName: "activities",
+      type: "lookup",
+      linkedTable: "customers",
+      lookupVia: forCustomerColumnId,
+      lookupShows: "description",
+    });
     expect(
       (await valuesHeld()).toSorted((one, other) =>
         String(one.activityId).localeCompare(String(other.activityId)),
@@ -113,13 +127,19 @@ describe("the seeded Record column", () => {
     expect(await seedLinks(connection)).toBe(false);
   });
 
-  it("is removed with its values, so the projects can be removed after it", async () => {
+  it("is removed with its values and its lookup, so the projects can be removed after it", async () => {
     await seedTheProjects();
     await seedLinks(connection);
 
     await unseedLinks(connection);
 
     expect(await valuesHeld()).toEqual([]);
+    expect(
+      await connection
+        .select({ id: fields.id })
+        .from(fields)
+        .where(eq(fields.id, customerDescriptionColumnId)),
+    ).toEqual([]);
     expect(await unseedProjects(connection)).toEqual([]);
   });
 });

@@ -94,26 +94,36 @@ const hiresMade = madeOnce<Choice[]>();
 
 const noneFilled: Readonly<Record<string, string>> = {};
 
+// Each filled planned hire, by its identifier, with the person who filled it.
+export function filledHires(
+  people: readonly Person[],
+  filled: Readonly<Record<string, string>> = noneFilled,
+): [string, Person][] {
+  const byId = new Map(people.map((person) => [person.id, person]));
+  return Object.entries(filled).flatMap(
+    ([hireId, personId]): [string, Person][] => {
+      const person = byId.get(personId);
+      return person === undefined ? [] : [[hireId, person]];
+    },
+  );
+}
+
 export const linkableHires = (
   people: readonly Person[],
   lists: readonly List[],
   filled: Readonly<Record<string, string>> = noneFilled,
 ): Choice[] =>
-  hiresMade(people, [lists, filled], () => {
-    const byId = new Map(people.map((person) => [person.id, person]));
-    return byLabel([
+  hiresMade(people, [lists, filled], () =>
+    byLabel([
       ...linkableChoices(people.filter(isHire), {
         offer: (hire, retired) =>
           choice(hire.id, rowName(hire, lists), retired),
       }),
-      ...Object.entries(filled).flatMap(([hireId, personId]) => {
-        const person = byId.get(personId);
-        return person === undefined
-          ? []
-          : [choice(hireId, rowName(person, lists), true)];
-      }),
-    ]);
-  });
+      ...filledHires(people, filled).map(([hireId, person]) =>
+        choice(hireId, rowName(person, lists), true),
+      ),
+    ]),
+  );
 
 // The records a Record column on the plan may link to, named as other pickers of them are, each with
 // its record, so its ID shows apart from its name, and Metrics can link to it.
@@ -193,7 +203,7 @@ export const linkableTeams = (teams: readonly FeatureTeam[]): Choice[] =>
   );
 
 // The plan's records a Record column may link to.
-type LinkedPlan = Pick<
+export type LinkedPlan = Pick<
   ProjectPlan,
   "features" | "activities" | "projects" | "proposals" | "customers"
 >;
