@@ -65,7 +65,7 @@ import { readRecordMakers } from "./record-makers.ts";
 import {
   type Makers,
   readRecordsState,
-  withTakingBack,
+  recordKinds,
   type RecordDraftOut,
   recordExtras,
   recordKeyNumber,
@@ -557,7 +557,7 @@ export async function planOut(
   const { state, partlySeen } = await seenState(
     transaction,
     viewer,
-    await withTakingBack(transaction, viewer.user.id, read),
+    read,
     unseen,
     today,
   );
@@ -633,7 +633,12 @@ export async function readPlanRecords(
   // Read as of one moment, so an approval saved meanwhile is seen whole or not at all.
   return database.transaction(
     async (transaction) => {
-      const state = await readRecordsState(transaction, viewer.user.id);
+      const state = await readRecordsState(
+        transaction,
+        viewer.user.id,
+        recordKinds,
+        { shown: true },
+      );
       return planOut(transaction, viewer, state, today);
     },
     { isolationLevel: "repeatable read", accessMode: "read only" },

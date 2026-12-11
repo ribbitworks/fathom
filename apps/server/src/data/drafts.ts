@@ -146,10 +146,8 @@ export function draftsOfKind(
   return found;
 }
 
-// The viewer's own private changes taking back a published draft, by record: each holds no fields,
-// as the record is live to the viewer, over the draft it takes back. Rules see such a record with no
-// draft, as draftsOfKind gives it; a read shows the change, so the viewer is told what it does. A
-// record the published draft adds has no live version for the change to show, so it is left out.
+// The viewer's private changes taking back a published draft, over that draft, which rules see as no
+// draft; one taking back an added record is left out, having no live version to show.
 export function takingBackOfKind(
   recordType: DraftKind,
   rows: { published: readonly DraftRow[]; own: readonly PrivateRow[] },
@@ -167,64 +165,51 @@ export function takingBackOfKind(
   );
 }
 
-// The viewer's taking back of published drafts of the kinds given, by kind, for a read to show: the
-// viewer's own changes are read first, so the published drafts of only those records are read.
-export async function readTakingBack(
-  reader: Reader,
-  recordTypes: readonly DraftKind[],
-  viewer: string,
-): Promise<(recordType: DraftKind) => Map<string, Draft>> {
-  const ids = (
-    await reader
-      .select({
-        recordId: privateChanges.recordId,
-        action: privateChanges.action,
-        fields: privateChanges.fields,
-      })
-      .from(privateChanges)
-      .where(
-        and(
-          inArray(privateChanges.recordType, [...recordTypes]),
-          eq(privateChanges.userId, viewer),
-        ),
-      )
-  )
-    .filter(wantsNoDraft)
-    .map(({ recordId }) => recordId);
-  const rows =
-    ids.length === 0
-      ? { published: [], own: [] }
-      : await readDraftRows(reader, recordTypes, ids, viewer);
-  return byKindRead(recordTypes, (recordType) =>
-    takingBackOfKind(recordType, rows),
-  );
+// One kind's drafts as a read shows them to the viewer: as draftsOfKind gives them, with the
+// viewer's taking back of published drafts.
+function shownDraftsOfKind(
+  recordType: DraftKind,
+  rows: { published: readonly DraftRow[]; own: readonly PrivateRow[] },
+): Map<string, Draft> {
+  return new Map([
+    ...draftsOfKind(recordType, rows),
+    ...takingBackOfKind(recordType, rows),
+  ]);
 }
 
-// The drafts of the records of one kind given, or of every record of that kind, as draftsOfKind
-// gives them.
+// How drafts are read: for rules to check, or, with shown, as a read shows them to the viewer.
+export interface DraftsRead {
+  shown?: boolean;
+}
+
+const ofKindRead = ({ shown = false }: DraftsRead) =>
+  shown ? shownDraftsOfKind : draftsOfKind;
+
+// The drafts of the records of one kind given, or of every record of that kind.
 export async function readDrafts(
   reader: Reader,
   recordType: DraftKind,
   ids?: readonly string[],
   viewer?: Viewer,
+  read: DraftsRead = {},
 ): Promise<Map<string, Draft>> {
-  return draftsOfKind(
+  return ofKindRead(read)(
     recordType,
     await readDraftRows(reader, [recordType], ids, viewer),
   );
 }
 
 // The drafts of every record of each kind given, read at once rather than kind by kind; then each
-// kind's, as draftsOfKind gives them.
+// kind's.
 export async function readKindsDrafts(
   reader: Reader,
   recordTypes: readonly DraftKind[],
   viewer: Viewer,
+  read: DraftsRead = {},
 ): Promise<(recordType: DraftKind) => Map<string, Draft>> {
   const rows = await readDraftRows(reader, recordTypes, undefined, viewer);
-  return byKindRead(recordTypes, (recordType) =>
-    draftsOfKind(recordType, rows),
-  );
+  const ofKind = ofKindRead(read);
+  return byKindRead(recordTypes, (recordType) => ofKind(recordType, rows));
 }
 
 // A user's private changes as they stand over the published drafts now: each holds the fields its
@@ -342,7 +327,8 @@ export const readPersonDrafts = (
   reader: Reader,
   ids?: readonly string[],
   viewer?: Viewer,
-) => readDrafts(reader, "person", ids, viewer);
+  read?: DraftsRead,
+) => readDrafts(reader, "person", ids, viewer, read);
 
 // Rejects drafts for a reason.
 export const rejectedIn = (

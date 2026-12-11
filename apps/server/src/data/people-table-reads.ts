@@ -46,7 +46,7 @@ import {
   type Maker,
 } from "./draft-makers.ts";
 import { fillsBeyondSight } from "./fills.ts";
-import { readPersonDrafts, readTakingBack } from "./drafts.ts";
+import { readPersonDrafts } from "./drafts.ts";
 import { columnsWithAdded } from "./added-columns.ts";
 import {
   type LiveValues,
@@ -60,15 +60,13 @@ import { readTeamsCarried } from "./feature-team-fills.ts";
 import { readTeamsOfMembers } from "./feature-team-reads.ts";
 import { hireRow, readHiresIn } from "./hire-reads.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
-import { draftedLineOn, readLines, shownReporting, text } from "./reporting.ts";
+import { readLines, shownReporting, text } from "./reporting.ts";
 import {
-  type DatedDayField,
   datedDayFieldsOf,
-  datedFieldsOn,
   detailOfField,
   valueDayField,
-  withTodaysDetails,
 } from "./dated-changes.ts";
+import { draftsOn } from "./people-drafts-on.ts";
 import {
   comingColumnValuesShown,
   comingValueFields,
@@ -164,68 +162,6 @@ export async function readPeopleOn(
   );
   // Another day tells who was or will be employed then, which is Personal.
   return { ...read, includedPersonal: true };
-}
-
-// Drafts as they stand on another day: a drafted line counts only from its date, as the Org chart
-// draws it, so a manager changed from a later day is no draft on the days before.
-async function draftsOn(
-  reader: Transaction,
-  stored: ReadonlyMap<string, Draft>,
-  live: ReadonlyMap<string, Recorded>,
-  {
-    today,
-    day,
-    dated,
-  }: { today: string; day: string; dated: readonly DatedDayField[] },
-): Promise<Map<string, Draft>> {
-  const planned = await readPlannedValues(reader, today);
-  const drafts = await withTodaysDetails(reader, stored, today);
-  const changesLine = (draft: Draft) =>
-    draft.action === "changed" &&
-    ("managerId" in draft.fields || "managerFrom" in draft.fields);
-  const lines = await readLines(
-    reader,
-    [...drafts].flatMap(([id, draft]) => (changesLine(draft) ? [id] : [])),
-  );
-  return new Map(
-    [...drafts].flatMap(([id, draft]): [string, Draft][] => {
-      const before = live.get(id);
-      if (before === undefined) return [[id, draft]];
-      const inForce = datedFieldsOn(draft.fields, {
-        day,
-        today,
-        planned: planned.get(id),
-        dated,
-      });
-      if (!changesLine(draft)) {
-        return draft.action !== "changed" || Object.keys(inForce).length > 0
-          ? [[id, { ...draft, fields: inForce }]]
-          : [];
-      }
-      const rest = Object.fromEntries(
-        Object.entries(inForce).filter(
-          ([field]) => field !== "managerId" && field !== "managerFrom",
-        ),
-      );
-      const on = draftedLineOn(lines.get(id) ?? [], draft.fields, {
-        today,
-        day,
-      });
-      const managerId = on?.inForce?.managerId ?? null;
-      const from = on?.inForce?.fromDate ?? on?.drafted.fromDate;
-      // Having no manager on the day is unchanged whatever date the drafted line starts from.
-      const unchanged =
-        from === undefined ||
-        (managerId === text(before.managerId) &&
-          (managerId === null || from === text(before.managerFrom)));
-      const fields = unchanged
-        ? rest
-        : { ...rest, managerId, managerFrom: from };
-      return Object.keys(fields).length === 0
-        ? []
-        : [[id, { ...draft, fields }]];
-    }),
-  );
 }
 
 // A line's manager and day are one change, and so are its coming manager and day today, and the same
@@ -397,12 +333,9 @@ async function readPeopleIn(
     changesValuesOn(actor, on, today);
   const read = await readLive(database, allColumns, { asOf: day });
   const draftsReadAll = withDrafts
-    ? new Map([
-        ...(await readPersonDrafts(database, undefined, actor.user.id)),
-        ...(await readTakingBack(database, ["person"], actor.user.id))(
-          "person",
-        ),
-      ])
+    ? await readPersonDrafts(database, undefined, actor.user.id, {
+        shown: true,
+      })
     : new Map<string, Draft>();
   const draftsAll = withoutUnseenDays(
     draftsReadAll,

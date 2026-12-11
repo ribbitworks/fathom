@@ -56,7 +56,7 @@ import {
   fieldEditorsOf,
   sharedVersion,
 } from "./draft-makers.ts";
-import { readDrafts, readTakingBack } from "./drafts.ts";
+import { readDrafts } from "./drafts.ts";
 import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
 import { notStarted } from "./people-reads.ts";
@@ -207,12 +207,9 @@ export async function readHiresIn(
         columns.map(({ id }) => id),
       ),
       drafts: withDrafts
-        ? new Map([
-            ...(await readHireDrafts(transaction, undefined, actor.user.id)),
-            ...(await readTakingBack(transaction, [recordType], actor.user.id))(
-              recordType,
-            ),
-          ])
+        ? await readDrafts(transaction, recordType, undefined, actor.user.id, {
+            shown: true,
+          })
         : new Map<string, Draft>(),
     },
     "people",
