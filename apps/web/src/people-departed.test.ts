@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Tests of who People counts as having left, by the end dates the Draft menu's choice shows.
+// Tests of who People counts as having left, by the end dates the Draft menu's choice shows, and of
+// the rows shown as they are live.
 
 import type { Person } from "@fathom/shared";
 import { describe, expect, it } from "vitest";
-import { departedIds, departedOn } from "./people-departed.ts";
+import { departedIds, departedOn, liveAmong } from "./people-departed.ts";
 import { person } from "./test-people-grid.tsx";
 
 const day = "2026-06-01";
@@ -60,5 +61,22 @@ describe("departedOn", () => {
     ["no day given", "gone", undefined, undefined],
   ] as const)("finds someone %s, or nobody", (_, id, on, found) => {
     expect(departedOn(todays, id, on)?.id).toBe(found);
+  });
+});
+
+describe("liveAmong", () => {
+  const everyone = [drafted("a", "2026-01-01", null), person("b")];
+
+  it("undoes the drafts of everyone's own records", () => {
+    expect(
+      liveAmong(everyone, [...everyone]).map(({ endDate }) => endDate),
+    ).toEqual([null, null]);
+  });
+
+  it("undoes the drafts of the records given in place of everyone's", () => {
+    const given = drafted("a", "2026-01-01", "2025-12-31");
+    expect(liveAmong(everyone, [given])).toEqual([
+      expect.objectContaining({ id: "a", endDate: "2025-12-31" }),
+    ]);
   });
 });

@@ -166,7 +166,11 @@ describe("the records the metrics count", () => {
     const over = (id: string, state: "waiting" | "rejected") =>
       changed(id, {
         unpublished: true,
-        shared: { state, fields: { values: { f1: ["c2"] }, links: {} } },
+        shared: {
+          action: "changed",
+          state,
+          fields: { values: { f1: ["c2"] }, links: {} },
+        },
       });
     const counted = countedRecords(
       "both",
@@ -186,6 +190,34 @@ describe("the records the metrics count", () => {
       { f1: ["c2"] },
       {},
     ]);
+  });
+
+  it("leave out, as waiting, a rejected addition a private change stands over", () => {
+    const counted = countedRecords(
+      "both",
+      [
+        changed("g9", {
+          action: "created",
+          unpublished: true,
+          shared: {
+            action: "created",
+            state: "rejected",
+            fields: { values: { f1: ["c2"] }, links: {} },
+          },
+        }),
+      ],
+      [],
+      [],
+      () => undefined,
+      liveGadgets,
+    );
+
+    expect(ids(counted.drafted?.published.rows)).toEqual(["g9"]);
+    expect(counted.drafted?.published.rows.at(0)?.draft).toMatchObject({
+      action: "created",
+      state: "rejected",
+    });
+    expect(ids(counted.drafted?.waiting.rows)).toEqual([]);
   });
 
   it("are, as waiting, without rejected drafts either", () => {

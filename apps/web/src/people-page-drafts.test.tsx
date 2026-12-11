@@ -530,6 +530,7 @@ describe("unpublished and held changes", () => {
                 changedBy: { preferredName: "Fictional Editor" },
                 unpublished: true,
                 shared: {
+                  action: "changed",
                   state: "waiting",
                   fields: {
                     preferredName: "Blake Waiting",
@@ -586,6 +587,7 @@ describe("unpublished and held changes", () => {
                 live: { preferredName: "Blake Before", values: {} },
                 unpublished: true,
                 shared: {
+                  action: "changed",
                   state: "waiting",
                   fields: { preferredName: "Blake Waiting", values: {} },
                 },

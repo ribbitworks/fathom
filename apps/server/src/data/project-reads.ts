@@ -52,7 +52,7 @@ import { columnValuesOf, valuesOf } from "./person-fields.ts";
 import { readOnce } from "./planning-records.ts";
 import { milestoneDays, milestonesOf } from "./project-kinds.ts";
 import { text } from "./reporting.ts";
-import { fieldOfValue } from "./values.ts";
+import { fieldOfValue, readerKeyOf } from "./values.ts";
 import {
   type KindState,
   linkedIds,
@@ -81,7 +81,6 @@ export type PlanRecords = Omit<
 // A draft of a record of a table of the plan, naming its added columns as a person's draft does,
 // and so the published draft a private one stands over.
 function columnDraftOf(draft: RecordDraftOut): ValuedDraft {
-  const columnOf = (field: string) => fieldOfValue(field) ?? field;
   const valuesIn = (fields: RecordDraftOut["live"]) => {
     const inColumns = Object.entries(fields).flatMap(
       ([field, value]): [string, unknown][] => {
@@ -101,14 +100,14 @@ function columnDraftOf(draft: RecordDraftOut): ValuedDraft {
   const editorsIn = (editors: Record<string, string | null>) =>
     Object.fromEntries(
       Object.entries(editors).map(([field, editor]) => [
-        columnOf(field),
+        readerKeyOf(field),
         editor,
       ]),
     );
   const { shared, ...rest } = draft;
   return {
     ...rest,
-    changed: draft.changed.map(columnOf),
+    changed: draft.changed.map(readerKeyOf),
     live: valuesIn(draft.live),
     ...(shared === undefined
       ? {}

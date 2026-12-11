@@ -11,12 +11,10 @@ import { pageHeadingId } from "./page-header.tsx";
 import { timelineNameSelector } from "./timeline-row-name.tsx";
 import { tipAttribute } from "./table-tips.tsx";
 import {
-  cellContent,
   centred,
   columnsOn,
   isEmpty,
   kindOf,
-  neverEmpty,
   offered,
   onRow,
   readOnlyInCell,
@@ -24,37 +22,26 @@ import {
 } from "./grid-columns.tsx";
 import {
   cellDraftOf,
-  changedBy,
   draftChanges,
   isPending,
   renamedValue,
   renamedWas,
   fromShared,
   rowState,
-  wholeCellDraft,
 } from "./grid-drafts.ts";
 import { NamedWithOthers } from "./grid-groups.tsx";
 import type { Row } from "./grid-places.ts";
 import type { PanelGrid } from "./grid-panels.tsx";
 import { listClasses, recordTableClasses } from "./page-styles.ts";
-import {
-  type Column,
-  colourOf,
-  type DraftOf,
-  type GridRecord,
-} from "./record-table.ts";
+import { type Column, type DraftOf, type GridRecord } from "./record-table.ts";
 import { opensAttributes } from "./cell-opener.tsx";
 import { gridLiveRows } from "./grid-live-rows.tsx";
+import { CellValueMarks } from "./grid-cell-value.tsx";
 import { offsetsOf } from "./drawn-range.ts";
 import { blockAttribute } from "./rows-in-view.tsx";
 import { RowTick } from "./row-ticks.tsx";
-import {
-  besideLive,
-  DraftedItem,
-  FilledIn,
-  MarkedItem,
-} from "./status-mark.tsx";
-import { tintsBeside, wasWords } from "./draft-marks.ts";
+import { besideLive, DraftedItem } from "./status-mark.tsx";
+import { tintsBeside } from "./draft-marks.ts";
 import {
   EmptyCell,
   FirstValue,
@@ -428,10 +415,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
               : column.readOnlyIn?.(row.record);
           const facts =
             row.record && !editingHere && column.facts?.(row.record);
-          const recordClass =
-            row.record && !editingHere
-              ? column.recordClass?.(row.record)
-              : undefined;
           const namedMark = column.key === table.nameColumn ? mark : undefined;
           const frozenAt = frozenCell(columnIndex);
           const value = shownAt(row, column);
@@ -585,53 +568,29 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                       )
                     }
                   >
-                    <DraftedItem
-                      dataClass={recordClass}
-                      draft={
-                        editingHere
-                          ? undefined
-                          : (renamed?.draft ??
-                            wholeCellDraft(cellMarked, column))
-                      }
-                      by={
-                        editingHere
-                          ? undefined
-                          : (renamed?.by ?? changedBy(cellDraft, column))
-                      }
-                      was={
+                    <CellValueMarks
+                      column={column}
+                      liveColumn={liveColumn(column)}
+                      record={row.record}
+                      value={value}
+                      cellDraft={cellDraft}
+                      cellMarked={cellMarked}
+                      renamed={renamed}
+                      renamedWas={
                         renamed === undefined
-                          ? !editingHere &&
-                            cellDraft !== undefined &&
-                            wholeCellDraft(cellDraft, column) !== undefined
-                            ? wasWords(
-                                column.liveWords?.(row.record as Rec) ??
-                                  shown(
-                                    liveColumn(column),
-                                    liveOf(cellDraft, column),
-                                  ),
-                              )
-                            : undefined
+                          ? undefined
                           : renamedWas(column, value, renamings, renamed)
                       }
-                      named={
-                        editingHere || row.record === undefined
-                          ? undefined
-                          : column.draftedChange?.(row.record)
+                      liveValue={(shownDraft) => liveOf(shownDraft, column)}
+                      warning={warning}
+                      standIn={standIn}
+                      // The empty row's cells stay blank, so an unticked box isn't taken for a
+                      // record's No.
+                      shownValue={
+                        has && !(row.newRow && !filling && isEmpty(value))
                       }
-                      emptied={
-                        warning === undefined &&
-                        standIn === undefined &&
-                        !neverEmpty(column) &&
-                        isEmpty(value)
-                      }
-                    >
-                      <MarkedItem
-                        tone={warning === undefined ? undefined : "warning"}
-                        words={warning?.words}
-                        spoken={warning?.spoken}
-                        empty={standIn === undefined && isEmpty(value)}
-                      >
-                        {editingHere
+                      editing={
+                        editingHere
                           ? editor(
                               cell,
                               onRow(
@@ -642,28 +601,9 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                               ),
                               valueAt(row, column),
                             )
-                          : has &&
-                            // The empty row's cells stay blank, so an unticked box isn't taken for a
-                            // record's No.
-                            !(row.newRow && !filling && isEmpty(value)) &&
-                            (standIn === undefined ? (
-                              <ColouredName
-                                colour={
-                                  row.record === undefined || isEmpty(value)
-                                    ? null
-                                    : colourOf(column, row.record)
-                                }
-                                keepsPlace={column.keepsColourPlace === true}
-                              >
-                                {row.record && column.content
-                                  ? column.content(row.record)
-                                  : cellContent(column, value)}
-                              </ColouredName>
-                            ) : (
-                              <FilledIn>{standIn}</FilledIn>
-                            ))}
-                      </MarkedItem>
-                    </DraftedItem>
+                          : undefined
+                      }
+                    />
                   </DraftedItem>
                 </NamedWithOthers>
               </FirstValue>

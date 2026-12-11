@@ -276,6 +276,7 @@ describe("a read-only table of drafts", () => {
             live: { code: "OLD", values: {}, links: {} },
             unpublished: true,
             shared: {
+              action: "changed",
               state: "rejected",
               fields: { code: "THEIRS", values: {}, links: {} },
             },

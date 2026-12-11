@@ -309,16 +309,17 @@ export function withPrivateUndone<Rec extends GridRecord>(
   );
   return records.flatMap((record) => {
     const back = undone.get(record.id);
+    if (back === undefined) return [];
     const shared = sharedOf(record);
-    if (back === undefined || shared === undefined || !record.draft) {
-      return back === undefined ? [] : [back];
-    }
-    // The shared draft, no longer the user's: its own state and makers, and nothing more beyond it.
+    if (shared === undefined) return [back];
+    // The shared draft, no longer the user's: what it does, its state, reason and who changed each
+    // value; who made it last is still named as the private change's maker.
     const draft = {
       ...record.draft,
-      action: "changed",
+      action: shared.action,
       state: shared.state,
       changedBy: shared.changedBy,
+      reason: shared.reason,
       unpublished: undefined,
       shared: undefined,
     };

@@ -251,14 +251,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
   // live, so a stand-in made from other cells uses their live values too.
   const liveStandIn = (record: Rec, column: Column<Rec, Change>) => {
     const live = liveById.get(record.id);
-    if (
-      live === undefined ||
-      neverEmpty(column) ||
-      !isEmpty(column.value(live))
-    ) {
-      return undefined;
-    }
-    return standInOf(column, live);
+    return live === undefined ? undefined : standInOf(column, live);
   };
   // Each record's values, by column.
   const valuesOf = (record: Rec): Record<string, CellValue> =>
@@ -590,3 +583,12 @@ export type SavingGrid<Rec extends GridRecord, Change, Request> = LayoutGrid<
   Request
 > &
   ReturnType<typeof gridSaving<Rec, Change, Request>>;
+
+// What an empty cell shows in grey for a version of a record, if anything.
+export const standInOf = <Rec extends GridRecord, Change>(
+  column: Column<Rec, Change>,
+  record: Rec,
+) =>
+  neverEmpty(column) || !isEmpty(column.value(record))
+    ? undefined
+    : column.standIn?.(record);
