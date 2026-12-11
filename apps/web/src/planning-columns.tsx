@@ -115,16 +115,21 @@ export function teamSizeColumn<Rec extends Planned>(
   spanOf: (record: Rec) => TeamSpan | undefined,
   changesWith: readonly string[],
 ): Column<Rec, PlanChange> {
+  // Worked out once for each record, since a row is drawn far more often than its record changes.
+  const sizes = new WeakMap<Rec, { size: TeamSize; tip: string } | null>();
   const sizeOf = (record: Rec) => {
+    const known = sizes.get(record);
+    if (known !== undefined) return known;
     const span = spanOf(record);
-    return span === undefined
-      ? undefined
-      : teamSize(record.estimateHours, span, settings);
+    const size =
+      span === undefined
+        ? undefined
+        : teamSize(record.estimateHours, span, settings);
+    const sized = size === undefined ? null : { size, tip: teamSizeTip(size) };
+    sizes.set(record, sized);
+    return sized;
   };
-  const shown = (record: Rec) => {
-    const size = sizeOf(record);
-    return size === undefined ? "" : String(size.people);
-  };
+  const shown = (record: Rec) => sizeOf(record)?.size.people.toString() ?? "";
   return {
     ...field<Rec>(teamSizeColumnKey, shownColumnNames.teamSize, "number", {
       readOnly: true,
@@ -134,9 +139,9 @@ export function teamSizeColumn<Rec extends Planned>(
     live: (draft, record) => shown({ ...record, ...draft.live } as Rec),
     change: () => ({}),
     content: (record) => {
-      const size = sizeOf(record);
-      return size === undefined ? null : (
-        <Tipped tip={teamSizeTip(size)}>{decimalTo(size.people, 1)}</Tipped>
+      const sized = sizeOf(record);
+      return sized === null ? null : (
+        <Tipped tip={sized.tip}>{decimalTo(sized.size.people, 1)}</Tipped>
       );
     },
   };

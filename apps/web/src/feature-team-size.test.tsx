@@ -6,7 +6,7 @@
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import type { Feature } from "@fathom/shared";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   featureColumns,
   featureRecordProblem,
@@ -264,6 +264,19 @@ describe("a feature's Team size", () => {
     expect(screen.getByText("2.9").getAttribute(tipAttribute)).toBe(
       "Jan 1, 2027 to Jun 30, 2027: 6 months at 128 h a month. Includes a 10% buffer",
     );
+  });
+
+  it("is worked out once for a record, however often its row is drawn", () => {
+    const spanOf = vi.fn(() => ({
+      start: { month: "2027-01" },
+      end: { month: "2027-06" },
+    }));
+    const column = teamSizeColumn<Feature>(teamSizeSettings, spanOf, []);
+    const record = planned();
+    expect(column.value(record)).toBe("2.9");
+    expect(column.content?.(record)).not.toBeNull();
+    expect(column.value(record)).toBe("2.9");
+    expect(spanOf).toHaveBeenCalledTimes(1);
   });
 
   it("shows nothing and changes nothing where it is empty", () => {
