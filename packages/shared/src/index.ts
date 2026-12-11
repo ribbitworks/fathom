@@ -588,6 +588,18 @@ export {
   remainingHours,
 } from "./forecast.ts";
 export {
+  cycleOrderProblem,
+  cycleSpan,
+  type SpanEnd,
+  startAfterTarget,
+  targetBeforeStart,
+  teamSize,
+  type TeamSize,
+  type TeamSizeSettings,
+  teamSizeSettingsSchema,
+  type TeamSpan,
+} from "./team-size.ts";
+export {
   effortConversionsOf,
   percentSettingFields,
   planningSettingFields,
