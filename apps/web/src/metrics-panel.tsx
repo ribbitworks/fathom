@@ -15,7 +15,7 @@ import { inSentence } from "./draft-marks.ts";
 import { RecordName } from "./record-details.tsx";
 import {
   type DraftLike,
-  liveWaitingWords,
+  liveWords,
   rejectedChangeWords,
   waitingWords,
 } from "./draft-marks.ts";
@@ -27,7 +27,7 @@ import {
   type Counts,
   countRows,
   type FigureMove,
-  figureMove,
+  figureMoves,
   type Group,
   groupsFor,
   metricsPanelId,
@@ -58,34 +58,48 @@ export interface CountedDrafts<Row> {
 
 const aChange: DraftLike = { action: "changed", state: "waiting" };
 const yours: DraftLike = { ...aChange, unpublished: true };
-// The dot of what moves a figure, as a value's dot shows that draft in each view.
-const figureMarks: Record<FigureMove, { tone: Tone; tip: string }> = {
-  unpublished: { tone: "private", tip: waitingWords(yours) },
-  rejected: { tone: "rejected", tip: rejectedChangeWords },
-  waiting: { tone: "draft", tip: waitingWords(aChange) },
-  live: { tone: "live", tip: liveWaitingWords(aChange) },
-  liveUnpublished: { tone: "live", tip: liveWaitingWords(yours) },
+// The dot of what moves a figure, as a value's dot shows that draft in each view, and its words.
+const figureMarks: Record<FigureMove, { tone: Tone; words: string }> = {
+  unpublished: { tone: "private", words: waitingWords(yours) },
+  rejected: { tone: "rejected", words: rejectedChangeWords },
+  waiting: { tone: "draft", words: waitingWords(aChange) },
+  live: { tone: "live", words: waitingWords(aChange) },
+  liveUnpublished: { tone: "live", words: waitingWords(yours) },
 };
+
+// One dot, the first kind's, and a tip naming every kind that moves the figure.
+function figureMark(
+  moves: readonly FigureMove[],
+): { tone: Tone; tip: string } | undefined {
+  // The keys are the union's own.
+  // eslint-disable-next-line security/detect-object-injection
+  const marks = moves.map((move) => figureMarks[move]);
+  const [first] = marks;
+  if (first === undefined) return undefined;
+  const words = marks.map((mark) => mark.words).join(" ");
+  return {
+    tone: first.tone,
+    tip: first.tone === "live" ? liveWords(words) : words,
+  };
+}
 
 // A figure, after the dot of what moves it, if anything, and semibold where drafts show beside live,
 // as a value a draft changes is, with the live one under it when it differs, after Live's green dot.
 function Figure({
   now,
-  moved,
+  moves,
   live,
   besideLive,
 }: {
   now: string;
-  moved: FigureMove | undefined;
+  moves: readonly FigureMove[];
   live: string | undefined;
   besideLive: boolean;
 }) {
-  const beside = besideLive && moved !== undefined;
+  const beside = besideLive && moves.length > 0;
   return (
     <>
-      {/* The key is one of the union's own. */}
-      {/* eslint-disable-next-line security/detect-object-injection */}
-      <MarkedFigure mark={moved && figureMarks[moved]}>
+      <MarkedFigure mark={figureMark(moves)}>
         <span className={beside ? classes.moved : undefined}>{now}</span>
       </MarkedFigure>
       {live !== undefined && live !== now && (
@@ -245,7 +259,7 @@ export function MetricsPanel<Row>({
       }
     };
     const now = format(counts);
-    const moved = figureMove(
+    const moves = figureMoves(
       toComeCounts
         ? {
             now,
@@ -264,7 +278,7 @@ export function MetricsPanel<Row>({
     return (
       <Figure
         now={now}
-        moved={moved}
+        moves={moves}
         live={shownLive && format(shownLive)}
         besideLive={besideLive}
       />

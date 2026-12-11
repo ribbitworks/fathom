@@ -196,17 +196,20 @@ export type FigureAs =
 
 // What moves a figure: the user's own unpublished change, the newest, before a rejected draft, before
 // a waiting one, each still to come where only live shows.
-export function figureMove(as: FigureAs): FigureMove | undefined {
-  if ("coming" in as) {
-    if (as.coming !== as.comingPublished) return "liveUnpublished";
-    return as.coming === as.now ? undefined : "live";
-  }
-  if (!("published" in as)) return undefined;
-  if (as.published !== as.now) return "unpublished";
-  if (as.waiting !== as.published) return "rejected";
-  return as.live !== undefined && as.live !== as.waiting
-    ? "waiting"
-    : undefined;
+export function figureMoves(as: FigureAs): FigureMove[] {
+  if ("coming" in as)
+    return [
+      ...(as.coming === as.comingPublished ? [] : ["liveUnpublished" as const]),
+      ...(as.comingPublished === as.now ? [] : ["live" as const]),
+    ];
+  if (!("published" in as)) return [];
+  return [
+    ...(as.published === as.now ? [] : ["unpublished" as const]),
+    ...(as.waiting === as.published ? [] : ["rejected" as const]),
+    ...(as.live === undefined || as.live === as.waiting
+      ? []
+      : ["waiting" as const]),
+  ];
 }
 
 const percent = new Intl.NumberFormat(undefined, {

@@ -76,8 +76,9 @@ export function waitingWords(draft: DraftLike): string {
 export const rejectedChangeWords = "A change was rejected.";
 
 // Live's words where the view shows only what is live.
+export const liveWords = (words: string): string => `Live. ${words}`;
 export const liveWaitingWords = (draft: DraftLike): string =>
-  `Live. ${waitingWords(draft)}`;
+  liveWords(waitingWords(draft));
 
 // What a record's menu calls its draft above the lines saying what it does: what it does while only
 // the user sees it, after its violet ring, waiting for approval, or rejected, naming what was
