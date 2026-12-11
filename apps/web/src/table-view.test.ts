@@ -700,6 +700,52 @@ describe("columns the user may not see", () => {
   });
 });
 
+describe("columns the view hides", () => {
+  const adding = [
+    ...columns,
+    { key: "hours", sum: { amount: () => null, atFirst: true as const } },
+    { key: "cost", sum: { amount: () => null } },
+    { key: "state", hiddenAtFirst: true },
+  ];
+
+  it("are left out of the metrics' breakdown and sum, falling back to nothing", () => {
+    const known = knownView(
+      view({
+        hidden: ["level", "cost"],
+        breakdown: ["level", "start"],
+        sum: "cost",
+      }),
+      adding,
+    );
+    expect([known.breakdown, known.sum]).toEqual([["start"], undefined]);
+    expect(knownView(view({ breakdown: ["state"] }), adding).breakdown).toEqual(
+      [],
+    );
+    expect(
+      knownView(view({ shown: ["state"], breakdown: ["state"] }), adding)
+        .breakdown,
+    ).toEqual(["state"]);
+    expect(
+      sumAtFirst(shownColumnsOf(view({ hidden: ["hours"] }), adding)),
+    ).toBe("");
+  });
+
+  it("still filter and sort the rows", () => {
+    const known = knownView(
+      view({
+        hidden: ["level"],
+        filters: { level: { empty: true } },
+        sort: [{ key: "level", descending: false }],
+      }),
+      adding,
+    );
+    expect([known.filters, known.sort]).toEqual([
+      { level: { empty: true } },
+      [{ key: "level", descending: false }],
+    ]);
+  });
+});
+
 describe("filters that are not columns", () => {
   // Whether a row's name is long, standing for what a table filters by but does not show.
   const long: TableColumn<Row> = {
