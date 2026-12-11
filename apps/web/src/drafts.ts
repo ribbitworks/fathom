@@ -482,7 +482,7 @@ export const waitsForRejected = (
 ): boolean => draftTotal(heldBack(selection, lists, columns)) > 0;
 
 // Whether two values are the same, a list holding the same items in the same order.
-const sameValue = (one: unknown, other: unknown): boolean =>
+export const sameValue = (one: unknown, other: unknown): boolean =>
   Array.isArray(one) && Array.isArray(other)
     ? one.length === other.length &&
       one.every((item, index) => item === other.at(index))

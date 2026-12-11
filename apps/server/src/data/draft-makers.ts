@@ -63,6 +63,9 @@ export interface Maker {
   needsOtherApprover: boolean;
   // Whether the viewer changed the draft since it was last approved or discarded.
   changedByUser: boolean;
+  // For a record the viewer changed privately, who last changed each field of the published draft
+  // their change stands over, as everyone else sees it.
+  sharedFieldEditors?: Map<string, string | null>;
 }
 
 // For readers who see every field of a draft, such as those of lists and columns, which are
@@ -345,31 +348,45 @@ export async function draftMakers(
       recordType === "feature-team"
         ? await teamFieldsTold(reader, viewer, chunk)
         : new Map<number, string | null>();
-    for (const [recordId, maker] of makersOf(
-      rows.map((row) => {
-        const field = told.get(row.id);
-        return typeof field === "string"
-          ? { ...row, field, tier: "general" as const }
-          : row;
-      }),
-      own,
-      {
-        userId: viewer.user.id,
-        approvesOwn,
-      },
+    const toldRows = rows.map((row) => {
+      const field = told.get(row.id);
+      return typeof field === "string"
+        ? { ...row, field, tier: "general" as const }
+        : row;
+    });
+    const untold = new Set([
+      ...(await changesLinkingUnseen(reader, viewer, recordType, chunk)),
+      // The viewer's own changes are never kept from them, so they can discard their draft.
+      ...rows
+        .filter(
+          ({ id, makerId }) =>
+            told.get(id) === null && makerId !== viewer.user.id,
+        )
+        .map(({ id }) => id),
+    ]);
+    const whose = { userId: viewer.user.id, approvesOwn };
+    // The records the viewer changed privately, as everyone else sees them.
+    const shared = makersOf(
+      toldRows.filter(({ recordId }) => own.has(recordId)),
+      new Set(),
+      whose,
       seen,
-      new Set([
-        ...(await changesLinkingUnseen(reader, viewer, recordType, chunk)),
-        // The viewer's own changes are never kept from them, so they can discard their draft.
-        ...rows
-          .filter(
-            ({ id, makerId }) =>
-              told.get(id) === null && makerId !== viewer.user.id,
-          )
-          .map(({ id }) => id),
-      ]),
+      untold,
+    );
+    for (const [recordId, maker] of makersOf(
+      toldRows,
+      own,
+      whose,
+      seen,
+      untold,
     )) {
-      makers.set(recordId, maker);
+      const sharedMaker = shared.get(recordId);
+      makers.set(
+        recordId,
+        sharedMaker === undefined
+          ? maker
+          : { ...maker, sharedFieldEditors: sharedMaker.fieldEditors },
+      );
     }
   }
   return makers;

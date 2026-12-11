@@ -313,11 +313,12 @@ export function withPrivateUndone<Rec extends GridRecord>(
     if (back === undefined || shared === undefined || !record.draft) {
       return back === undefined ? [] : [back];
     }
-    // The shared draft, no longer the user's: its own state, and nothing more beyond it.
+    // The shared draft, no longer the user's: its own state and makers, and nothing more beyond it.
     const draft = {
       ...record.draft,
       action: "changed",
       state: shared.state,
+      changedBy: shared.changedBy,
       unpublished: undefined,
       shared: undefined,
     };

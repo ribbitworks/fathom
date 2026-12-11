@@ -513,6 +513,44 @@ describe("unpublished and held changes", () => {
     return screen.findByRole("menu");
   };
 
+  it("names, dimmed under one's own private change, what the waiting draft it stands over changes", async () => {
+    await openPeople({
+      "GET /api/session": approverEditor,
+      "GET /api/people": () =>
+        Response.json({
+          people: [
+            {
+              ...blake,
+              preferredName: "Blake Mine",
+              draft: draftOf({
+                action: "changed",
+                changed: ["preferredName"],
+                live: { preferredName: "Blake Before", values: {} },
+                changedBy: { preferredName: "Fictional Editor" },
+                unpublished: true,
+                shared: {
+                  state: "waiting",
+                  fields: { preferredName: "Blake Waiting", values: {} },
+                  changedBy: { preferredName: "Second Fictional Editor" },
+                },
+              }),
+            },
+          ],
+          fields: [site, role],
+          order,
+        }),
+    });
+    const menu = await menuOf(rowActions("Blake Mine"));
+    expect(
+      within(menu)
+        .getByText(/^Waiting:/u)
+        .closest("p")?.textContent,
+    ).toBe(
+      "Waiting: Name from Blake Before to Blake Waiting, by Second Fictional Editor",
+    );
+    await userEvent.keyboard("{Escape}");
+  });
+
   it("keeps one's own unpublished draft of a person from Approvers", async () => {
     await openPeople({
       "GET /api/session": approverEditor,

@@ -657,6 +657,14 @@ async function readPeopleIn(
             shared: {
               state: shared.state,
               fields: valuesIn({ ...before, ...shared.fields }),
+              changedBy: fieldEditorsOf(
+                maker && {
+                  ...maker,
+                  fieldEditors: maker.sharedFieldEditors ?? new Map(),
+                },
+                fields,
+                (field) => fieldOfValue(field) ?? field,
+              ),
             },
           }),
       ...unseenMark(sightOfDraft(records, id, seesDraftField), approvesPeople),
