@@ -7,8 +7,13 @@
 import type { RecordDraft, RecordRef } from "@fathom/shared";
 
 // A record's draft, whatever its live values hold.
-export type AnyRecordDraft = Omit<RecordDraft, "live"> & {
+export type AnyRecordDraft = Omit<RecordDraft, "live" | "shared"> & {
   live: Readonly<Record<string, unknown>>;
+  shared?:
+    | (Omit<NonNullable<RecordDraft["shared"]>, "fields"> & {
+        fields: Readonly<Record<string, unknown>>;
+      })
+    | undefined;
   saving?: boolean | undefined;
 };
 

@@ -4,7 +4,7 @@
 
 import { z } from "zod";
 import { daySchema, monthSchema } from "./days.ts";
-import { recordDraftSchema } from "./drafts.ts";
+import { recordDraftSchema, sharedDraftOf } from "./drafts.ts";
 import { effortHoursSchema } from "./effort.ts";
 import {
   plannedColumnValues,
@@ -121,13 +121,16 @@ export function featuresByMeaning<
 
 // The draft of a record holding added columns' values, naming those columns as a person's draft
 // does: by column, with their live values held by type beside the live values of its own fields.
+const valuedLiveSchema = z
+  .object({
+    values: valuesSchema,
+    ...givenColumnValues,
+  })
+  .loose();
+
 export const valuedDraftSchema = recordDraftSchema.extend({
-  live: z
-    .object({
-      values: valuesSchema,
-      ...givenColumnValues,
-    })
-    .loose(),
+  live: valuedLiveSchema,
+  shared: sharedDraftOf(valuedLiveSchema),
 });
 
 export type ValuedDraft = z.infer<typeof valuedDraftSchema>;

@@ -33,7 +33,7 @@ import { type Actor, storedTier } from "../access.ts";
 import { ForbiddenError } from "../errors.ts";
 import { kindsWhere, listedKinds, makerKinds } from "./change-set-kinds.ts";
 import { linkedPeopleOf } from "./column-types.ts";
-import type { Draft } from "./draft-records.ts";
+import type { Draft, Recorded } from "./draft-records.ts";
 import { changesOnlyHidden, linkingTableOf } from "./linked-people.ts";
 import { hiddenReader } from "./listed-people.ts";
 import { teamFieldsTold } from "./feature-team-told.ts";
@@ -202,12 +202,45 @@ export const fieldEditorsOf = (
   fields: readonly string[],
   keyOf: (field: string) => string = (field) => field,
 ): Record<string, string | null> =>
+  editorsOf(maker?.fieldEditors, fields, keyOf);
+
+const editorsOf = (
+  editors: ReadonlyMap<string, string | null> | undefined,
+  fields: readonly string[],
+  keyOf: (field: string) => string,
+): Record<string, string | null> =>
   Object.fromEntries(
-    fields.map((field) => [
-      keyOf(field),
-      maker?.fieldEditors.get(field) ?? null,
-    ]),
+    fields.map((field) => [keyOf(field), editors?.get(field) ?? null]),
   );
+
+// The published draft a private one stands over, as a read sends it beside the private one: its
+// state, the record's values as it makes them, and who last changed each field in it.
+export function sharedVersion<Values>(
+  draft: Pick<Draft, "shared">,
+  before: Recorded | undefined,
+  valuesIn: (version: Recorded) => Values,
+  changedBy: (
+    editors: ReadonlyMap<string, string | null> | undefined,
+  ) => Record<string, string | null>,
+  maker: Maker | undefined,
+) {
+  const { shared } = draft;
+  return shared === undefined
+    ? {}
+    : {
+        shared: {
+          state: shared.state,
+          fields: valuesIn({ ...before, ...shared.fields }),
+          changedBy: changedBy(maker?.sharedFieldEditors),
+        },
+      };
+}
+
+// Who last changed each field given, from those who changed it, as a read sends them.
+export const editorsOfFields =
+  (fields: readonly string[], keyOf: (field: string) => string) =>
+  (editors: ReadonlyMap<string, string | null> | undefined) =>
+    editorsOf(editors, fields, keyOf);
 
 // Who last changed a draft, with the role they acted as and when, as every read of one names them.
 export const madeOf = (maker: Maker | undefined) => ({

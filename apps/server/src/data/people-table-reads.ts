@@ -35,7 +35,9 @@ import {
 import {
   draftMakers,
   draftStanding,
+  editorsOfFields,
   fieldEditorsOf,
+  sharedVersion,
   type Maker,
 } from "./draft-makers.ts";
 import { fillsBeyondSight } from "./fills.ts";
@@ -644,31 +646,19 @@ async function readPeopleIn(
       return liveValues;
     };
     const liveValues = before === undefined ? noLiveValues() : valuesIn(before);
-    const { shared } = draft;
     const maker = makers.get(id);
 
     return {
       action: draft.action,
       changed: fields.map((field) => fieldOfValue(field) ?? field),
       live: liveValues,
-      ...(shared === undefined
-        ? {}
-        : {
-            shared: {
-              state: shared.state,
-              fields: valuesIn({ ...before, ...shared.fields }),
-              changedBy: fieldEditorsOf(
-                maker && {
-                  ...maker,
-                  fieldEditors:
-                    maker.sharedFieldEditors ??
-                    new Map<string, string | null>(),
-                },
-                fields,
-                (field) => fieldOfValue(field) ?? field,
-              ),
-            },
-          }),
+      ...sharedVersion(
+        draft,
+        before,
+        valuesIn,
+        editorsOfFields(fields, (field) => fieldOfValue(field) ?? field),
+        maker,
+      ),
       ...unseenMark(sightOfDraft(records, id, seesDraftField), approvesPeople),
       ...draftStanding(draft, maker, {
         reasonShown: () =>

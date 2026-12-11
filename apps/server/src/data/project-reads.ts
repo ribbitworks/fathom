@@ -78,32 +78,50 @@ export type PlanRecords = Omit<
   "canEdit" | "canEditFeatures" | "canColourFeatures"
 >;
 
-// A draft of a record of a table of the plan, naming its added columns as a person's draft does.
+// A draft of a record of a table of the plan, naming its added columns as a person's draft does,
+// and so the published draft a private one stands over.
 function columnDraftOf(draft: RecordDraftOut): ValuedDraft {
   const columnOf = (field: string) => fieldOfValue(field) ?? field;
-  const inColumns = Object.entries(draft.live).flatMap(
-    ([field, value]): [string, unknown][] => {
-      const column = fieldOfValue(field);
-      return column === null ? [] : [[column, value]];
-    },
-  );
-  return {
-    ...draft,
-    changed: draft.changed.map(columnOf),
-    live: {
+  const valuesIn = (fields: RecordDraftOut["live"]) => {
+    const inColumns = Object.entries(fields).flatMap(
+      ([field, value]): [string, unknown][] => {
+        const column = fieldOfValue(field);
+        return column === null ? [] : [[column, value]];
+      },
+    );
+    return {
       ...Object.fromEntries(
-        Object.entries(draft.live).filter(
+        Object.entries(fields).filter(
           ([field]) => fieldOfValue(field) === null,
         ),
       ),
       ...liveValuesOf(new Map(inColumns)),
-    },
-    changedBy: Object.fromEntries(
-      Object.entries(draft.changedBy).map(([field, editor]) => [
+    };
+  };
+  const editorsIn = (editors: Record<string, string | null>) =>
+    Object.fromEntries(
+      Object.entries(editors).map(([field, editor]) => [
         columnOf(field),
         editor,
       ]),
-    ),
+    );
+  const { shared, ...rest } = draft;
+  return {
+    ...rest,
+    changed: draft.changed.map(columnOf),
+    live: valuesIn(draft.live),
+    ...(shared === undefined
+      ? {}
+      : {
+          shared: {
+            ...shared,
+            fields: valuesIn(shared.fields),
+            ...(shared.changedBy === undefined
+              ? {}
+              : { changedBy: editorsIn(shared.changedBy) }),
+          },
+        }),
+    changedBy: editorsIn(draft.changedBy),
   };
 }
 
