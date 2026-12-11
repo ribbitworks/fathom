@@ -216,6 +216,29 @@ describe("drafts of columns", () => {
     },
   );
 
+  it("leaves a column the user's private change adds untinted", async () => {
+    await openPeople({
+      "GET /api/session": approverEditor,
+      "GET /api/people": () =>
+        Response.json({
+          people: [avery, blake],
+          fields: [
+            site,
+            renamed,
+            { ...added, draft: { ...added.draft, unpublished: true } },
+          ],
+          order: draftedOrder,
+        }),
+    });
+
+    expect(header("Previous site").closest("th")?.className).not.toMatch(
+      /draftColumn/,
+    );
+    expect(header("Team roles").closest("th")?.className).toMatch(
+      /draftColumn/,
+    );
+  });
+
   it("decides a column's draft from its menu", async () => {
     await openPeople({
       "GET /api/session": approverEditor,

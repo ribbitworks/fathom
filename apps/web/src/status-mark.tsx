@@ -23,11 +23,9 @@ import {
   draftKind,
   draftTip,
   liveWaitingWords,
+  privateWord,
   type Was,
 } from "./draft-marks.ts";
-
-// What the violet ring of the user's own private change says.
-const privateWord = "Private";
 
 // How many characters a draft's dot takes in a table, with the space after it.
 export const draftMarkChars = 2;
@@ -62,8 +60,8 @@ const draftTone = (draft: DraftLike): Tone =>
       ? "private"
       : "draft";
 
-// A dot alone, in its tone, offering its words as its tip; a rejected draft's dot sits in a ring, so
-// it is told apart by its shape as well as its colour.
+// A dot alone, in its tone, offering its words as its tip where it has some; a rejected draft's dot
+// sits in a ring, so it is told apart by its shape as well as its colour.
 // Before a figure, a ring keeps the same gap to it as a plain dot does.
 function Dot({
   tone,
@@ -71,42 +69,38 @@ function Dot({
   beforeFigure = false,
 }: {
   tone: Tone;
-  tip: string;
+  tip?: string;
   beforeFigure?: boolean;
 }) {
-  return (
-    <Tipped
-      tip={tip}
-      className={[toneClass.get(tone), marks.dotPlace].join(" ")}
-    >
-      <span
-        className={[
-          recordTableClasses.statusDot,
-          tone === "rejected" ? marks.ringed : "",
-          tone === "rejected" && beforeFigure ? marks.ringedFigure : "",
-        ].join(" ")}
-        aria-hidden="true"
-      />
+  const place = [toneClass.get(tone), marks.dotPlace].join(" ");
+  const dot = (
+    <span
+      className={[
+        recordTableClasses.statusDot,
+        tone === "rejected" ? marks.ringed : "",
+        tone === "rejected" && beforeFigure ? marks.ringedFigure : "",
+      ].join(" ")}
+      aria-hidden="true"
+    />
+  );
+  return tip === undefined ? (
+    <span className={place} aria-hidden="true">
+      {dot}
+    </span>
+  ) : (
+    <Tipped tip={tip} className={place}>
+      {dot}
     </Tipped>
   );
 }
 
 // The violet ring alone, before words that already say it is private, such as a button's.
-export function PrivateDot() {
-  return (
-    <span
-      className={[toneClass.get("private"), marks.dotPlace].join(" ")}
-      aria-hidden="true"
-    >
-      <span className={recordTableClasses.statusDot} />
-    </span>
-  );
-}
+export const PrivateDot = () => <Dot tone="private" />;
 
 // The violet ring before the name of a page only its maker sees, read aloud where nothing else says
 // the page is private.
 export function PrivateRing({ spoken = false }: { spoken?: boolean }) {
-  const tip = "Private. Nobody else sees this page.";
+  const tip = `${privateWord}. Nobody else sees this page.`;
   return (
     <>
       <Dot tone="private" tip={tip} />

@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import {
   changedValue,
+  discardWords,
   draftHeading,
   draftTip,
   draftWords,
@@ -13,6 +14,7 @@ import {
   noneInSentence,
   partsMark,
   recordMark,
+  tintsBeside,
   wasWords,
 } from "./draft-marks.ts";
 import {
@@ -142,6 +144,24 @@ describe("a draft's heading in its record's menu", () => {
     expect(
       draftHeading({ action: "created", state: "rejected", unpublished: true }),
     ).toBe("Rejected, added");
+  });
+});
+
+describe("a private change", () => {
+  it("tints nothing, where a draft waiting or rejected does", () => {
+    expect([
+      tintsBeside({ ...waiting, unpublished: true }),
+      tintsBeside(waiting),
+      tintsBeside(rejected),
+    ]).toEqual([false, true, true]);
+  });
+
+  it("is discarded as a private change, and any other draft as a draft", () => {
+    expect([
+      discardWords({ ...waiting, unpublished: true }),
+      discardWords(rejected),
+      discardWords(undefined),
+    ]).toEqual(["Discard private change", "Discard draft", "Discard draft"]);
   });
 });
 

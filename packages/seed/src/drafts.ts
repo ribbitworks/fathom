@@ -540,8 +540,8 @@ async function changedSince(
 // Makes the private changes to people the seed leaves, after every seed draft is published: the
 // Engineering Operations Manager's change to a live person's site, and the second Engineering
 // Operations Manager's change to the position in the published draft both editors made, which the
-// first then submits another position for. Each is
-// made once since the fictional people were last added. Returns whether it made any.
+// first then submits another position for. Each is made once since the fictional people were last
+// added. Returns whether it made any.
 export async function seedUnpublishedPeople(
   database: Database,
   organization: FictionalOrganization,
@@ -564,11 +564,11 @@ export async function seedUnpublishedPeople(
     await data.people.update(second, changed.id, { positionId: kept });
     // The first editor then submits another position, so the second's submit asks which to keep.
     const first = await actorOf(database, editorEmail);
-    const keptLabel = organization.positions.find(({ id }) => id === kept);
+    const keptLabels = organization.positions
+      .filter(({ id }) => id === kept)
+      .map(({ label }) => label);
     await data.people.update(first, changed.id, {
-      positionId: otherPosition(organization, changed, [
-        String(keptLabel?.label),
-      ]),
+      positionId: otherPosition(organization, changed, keptLabels),
     });
     await data.unpublished.publish(first, {
       drafts: draftsRequestSchema.parse({ people: [changed.id] }),

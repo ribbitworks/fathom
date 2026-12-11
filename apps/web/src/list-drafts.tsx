@@ -59,11 +59,11 @@ export function draftName(what: DraftOn): string {
 }
 
 // The classes of a row with a draft: tinted as its dot is, while drafts are shown beside live and the
-// draft isn't private, and struck through once a draft removes it. Shown alone, drafts or live rows are left untinted, so the
-// view stays clean while its dots still show the changes.
+// draft isn't private, and struck through once a draft removes it. Shown alone, drafts or live rows
+// are left untinted, so the view stays clean while its dots still show the changes.
 export function draftRowClass(
   draft:
-    | { action: string; state?: string; unpublished?: boolean | undefined }
+    | (Partial<Pick<DraftLike, "state" | "unpublished">> & { action: string })
     | undefined,
   besideLive = true,
 ): string {

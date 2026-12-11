@@ -252,6 +252,29 @@ describe("a read-only table of drafts", () => {
     expect(cellOf("g2", "code").className).toContain("draftCell");
   });
 
+  it("leaves a row the user's private change makes untinted", () => {
+    renderReadOnly({
+      gadgets: [
+        gadget("g1", {
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["code"],
+            unpublished: true,
+          },
+        }),
+        gadget("g2", {
+          draft: { ...waiting, action: "changed", changed: ["code"] },
+        }),
+      ],
+    });
+
+    expect(cellOf("g1", "code").closest("tr")?.className).not.toMatch(
+      /draftRow/,
+    );
+    expect(cellOf("g2", "code").closest("tr")?.className).toMatch(/draftRow/);
+  });
+
   it("marks a row's draft by its slot's dot alone, when the table asks", () => {
     // Given a table whose every row is a draft
     renderReadOnly({

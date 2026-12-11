@@ -3,7 +3,7 @@
 // Tests for drafts on the Lists page: their marks, menus and live rows, discarding and
 // resubmitting them, and unpublished changes.
 
-import { screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { userEvent } from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -186,6 +186,37 @@ describe("drafts on the Lists page", () => {
   };
   const otherAnswer = () =>
     Response.json({ lists: [reordered, renamed, empty, regions, added] });
+
+  it("tints the choices a rejected order moves red, and those a private order moves not at all", async () => {
+    const listsWith = (orderDraft: object) => () =>
+      Response.json({
+        lists: [
+          {
+            ...reordered,
+            orderDraft: { ...reordered.orderDraft, ...orderDraft },
+          },
+        ],
+      });
+    serverAnswers({
+      "GET /api/session": editor,
+      "GET /api/lists": listsWith({}),
+    });
+    renderApp("/lists/l1");
+    await screen.findByRole("heading", { name: "Locations", level: 2 });
+    const rejected = `${row("c2").className} ${row("c3").className}`;
+    cleanup();
+    serverAnswers({
+      "GET /api/session": editor,
+      "GET /api/lists": listsWith({ state: "waiting", unpublished: true }),
+    });
+    renderApp("/lists/l1");
+    await screen.findByRole("heading", { name: "Locations", level: 2 });
+
+    expect(rejected).toMatch(/draftRow.*rejectedRow/u);
+    expect(`${row("c2").className} ${row("c3").className}`).not.toMatch(
+      /draftRow|rejectedRow/u,
+    );
+  });
 
   it("holds a list's own draft and its new order of choices in its menu, and asks before rejecting the order", async () => {
     serverAnswers({

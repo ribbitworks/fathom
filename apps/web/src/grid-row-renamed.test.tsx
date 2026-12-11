@@ -97,6 +97,39 @@ describe("a value holding a choice a draft renames", () => {
     expect(colourCell().className.includes("draftCell")).toBe(true);
   });
 
+  it("is only semibold in a row whose own draft is private, or when the rename is private", () => {
+    const privateRename = {
+      ...renamedColours,
+      choices: renamedColours.choices.map((choice) =>
+        choice.draft === undefined
+          ? choice
+          : { ...choice, draft: { ...choice.draft, unpublished: true } },
+      ),
+    };
+    const renamedIn = (unpublished: boolean) =>
+      gadget("g1", {
+        values: { f1: ["c1"] },
+        draft: {
+          ...waiting,
+          action: "changed",
+          changed: ["name"],
+          unpublished,
+        },
+      });
+    const { unmount } = renderGadgets({
+      gadgets: [renamedIn(true)],
+      lists: [renamedColours],
+    });
+    const inPrivateRow = colourCell().className;
+    unmount();
+    renderGadgets({ gadgets: [renamedIn(false)], lists: [privateRename] });
+
+    for (const className of [inPrivateRow, colourCell().className]) {
+      expect(className).not.toContain("draftCell");
+      expect(className).toContain("changedValue");
+    }
+  });
+
   it("is tinted as rejected in a row with a draft of its own, once the rename was rejected", () => {
     renderGadgets({
       gadgets: [

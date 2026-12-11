@@ -108,7 +108,7 @@ export const changeSetKinds: Record<ChangeSetKind, KindRules> = {
     publishedNext: false,
     endsOpen: false,
     undoRefused:
-      "Keeping another value on submitting can't be undone; change the draft instead",
+      "Keeping the other change's value can't be undone; change the draft instead",
     resetsMakers: false,
     changesDraft: true,
     undoneBy: "puttingBack",
