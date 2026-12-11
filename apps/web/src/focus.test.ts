@@ -245,6 +245,32 @@ describe("focusing a control in a list, with what holds it at the list's top", (
     expect(editor.scrollTop).toBe(480);
   });
 
+  it("ends a message taller than the list at the list's foot, so its editor's end shows", () => {
+    vi.useFakeTimers();
+    const { list } = drawn();
+    const message = document.getElementById("message");
+    if (message === null) throw new Error("No message drawn");
+    laidOut(message, { height: 500, holds: 500, top: 350 });
+
+    focusInViewSoon("editor", "message");
+    vi.runAllTimers();
+
+    expect(list.scrollTop).toBe(650);
+  });
+
+  it("starts a message exactly the list's height at the list's top", () => {
+    vi.useFakeTimers();
+    const { list } = drawn();
+    const message = document.getElementById("message");
+    if (message === null) throw new Error("No message drawn");
+    laidOut(message, { height: 400, holds: 400, top: 350 });
+
+    focusInViewSoon("editor", "message");
+    vi.runAllTimers();
+
+    expect(list.scrollTop).toBe(550);
+  });
+
   it("leaves the page as it is when the list holding it isn't full", () => {
     vi.useFakeTimers();
     const { page, list, editor } = drawn();

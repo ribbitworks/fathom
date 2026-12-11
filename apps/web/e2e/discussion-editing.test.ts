@@ -37,6 +37,12 @@ test("edits a message in place, refusing it empty, keeping words on Esc, and sav
   await expect(editor).toHaveText(words);
   await expect(editor).toBeFocused();
 
+  // And its buttons are in view, though the message is too tall to show whole
+  await expect(posted).not.toBeInViewport({ ratio: 1 });
+  await expect(posted.getByRole("button", { name: "Save" })).toBeInViewport({
+    ratio: 1,
+  });
+
   // And typing goes after its words, once the editor has put its cursor on the page
   await expect
     .poll(async () =>
