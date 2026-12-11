@@ -14,7 +14,7 @@ last_updated: "2026-12-03"
 Verifies the Planning settings page:
 
 - How it reads for someone who may only see it.
-- Drafting a change, undoing it and publishing it.
+- Drafting a change, undoing it and submitting it.
 - Choosing the working days from the keyboard, none refused, and the day a week starts on.
 - The change in the change history.
 - Approving a draft and seeing the Effort column on Features follow it once approved.
@@ -70,7 +70,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - Above **Working time** is a **Draft** button.
   - **Notes:**
 
-### PSET-02: A Change Drafted, Undone and Published
+### PSET-02: A Change Drafted, Undone and Submitted
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from PSET-01.
 

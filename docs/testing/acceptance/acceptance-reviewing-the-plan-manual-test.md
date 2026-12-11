@@ -11,7 +11,7 @@ last_updated: "2026-12-09"
 
 ## Scope
 
-Verifies that a Project Manager decides a Product Manager's first plan and keeps a project on track, as [Working as a Project Manager](../../help/working-as-a-project-manager.md) describes, on the plan [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) published:
+Verifies that a Project Manager decides a Product Manager's first plan and keeps a project on track, as [Working as a Project Manager](../../help/working-as-a-project-manager.md) describes, on the plan [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) submitted:
 
 - The release is rejected with a reason.
 - Everything else is approved in one pass.

@@ -242,7 +242,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
     - Under it, "8" follows a green dot.
   - **Notes:**
 
-### SETUP-07: The First Round Is Published
+### SETUP-07: The First Round Is Submitted
 
 **Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as SETUP-06.
 

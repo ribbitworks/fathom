@@ -15,7 +15,7 @@ Verifies that work passes between roles until nothing waits, as [How Work Moves 
 
 - The Product Manager changes the release the Project Manager rejected and sends it again, and takes a feature off the proposal with a reason.
 - The Product Manager reads the Project Manager's mention at its message, and follows the feature it names.
-- Publishing then asks the Product Manager which owner of a project to keep: the one the Product Manager chose, or the one the Project Manager published since.
+- Submitting then asks the Product Manager which owner of a project to keep: the one the Product Manager chose, or the one the Project Manager submitted since.
 - The Product Manager approves the Feature Lead's, the Engineering Manager's and the Project Manager's drafts of the plan.
 - The Engineering Director approves the feature teams' changes, the allocation and the Product Manager's drafts, then reads the plan the team has built and how the rejected release went.
 
@@ -122,7 +122,7 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
   - **Expected:** The side panel is headed `Fictional Lamp Schedule`.
   - **Notes:**
 
-### DECIDE-02: A Feature Is Taken Off the Proposal, and Publishing Asks Which Owner to Keep
+### DECIDE-02: A Feature Is Taken Off the Proposal, and Submitting Asks Which Owner to Keep
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as DECIDE-06.
 

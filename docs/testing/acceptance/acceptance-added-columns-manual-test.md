@@ -179,7 +179,7 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
     - The table lists `Fictional keeper briefing`, with a violet ring in its slot.
   - **Notes:**
 
-### ADDED-05: The Additions Are Published
+### ADDED-05: The Additions Are Submitted
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as ADDED-04.
 

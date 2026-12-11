@@ -13,14 +13,14 @@ last_updated: "2026-12-02"
 
 Verifies the end of the last round of setting up a brand-new Fathom as [Setting Up Fathom](../../help/setting-up-fathom.md) describes:
 
-- The Workforce Administrator records two feature teams from six months ago and publishes the whole round, with the managers, team names, sites, planned hire and probation columns [Reporting Lines](acceptance-reporting-lines-manual-test.md) drafted.
+- The Workforce Administrator records two feature teams from six months ago and submits the whole round, with the managers, team names, sites, planned hire and probation columns [Reporting Lines](acceptance-reporting-lines-manual-test.md) drafted.
 - The Engineering Director signs in for the first time, approves them all in one pass, and reads the people and teams that result.
 
 ## Test Environment
 
 What [Reporting Lines](acceptance-reporting-lines-manual-test.md) left, run straight after it:
 
-- Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Workforce Administrator with ten changes not yet published.
+- Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Workforce Administrator with ten changes not yet submitted.
 - The password list, open in a plain text editor.
 
 ## Test Accounts
@@ -163,7 +163,7 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
     - `Harbour team`'s first card is `Dara Finch`'s, with `Emil Stone` under it.
   - **Notes:**
 
-### FTEAM-03: The Round Is Published
+### FTEAM-03: The Round Is Submitted
 
 **Account:** Workforce Administrator, `ines.harrow@fathom.test`, the same as FTEAM-02.
 
