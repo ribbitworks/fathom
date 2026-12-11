@@ -635,38 +635,6 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
     - "Target cycle is before the Start cycle" no longer shows.
   - **Notes:**
 
-- [ ] `AE49` Press Enter.
-  - **Expected:** A list of choices opens.
-  - **Notes:**
-
-- [ ] `2135` Choose the cycle before the **Start cycle** of 'Offline Sync'.
-  - **Expected:** "Target cycle is before the Start cycle" shows in red under 'Offline Sync'.
-  - **Notes:**
-
-- [ ] `2455` Click the **Name** cell of 'Report Builder'.
-  - **Expected:**
-    - The **Target cycle** cell of 'Offline Sync' names Platform's current cycle again.
-    - "Target cycle is before the Start cycle" no longer shows.
-  - **Notes:**
-
-- [ ] `147D` Open the **Start cycle** column's menu.
-  - **Expected:** The menu offers **List order** and **Reverse list order**.
-  - **Notes:**
-
-- [ ] `9C07` Choose **List order**.
-  - **Expected:**
-    - Platform's cycles come first, earliest first, then Field Apps' cycles, earliest first.
-    - Each cycle in grey italics is among the plain ones naming the same cycle.
-  - **Notes:**
-
-- [ ] `E5E0` Open the **Start cycle** column's menu again.
-  - **Expected:** The menu offers **Clear sort**.
-  - **Notes:**
-
-- [ ] `C358` Choose **Clear sort**.
-  - **Expected:** The rows go back to their order before.
-  - **Notes:**
-
 ### FEAT-37: A Feature's Team Size Shows to Those Who See the Planning Settings
 
 **Account:** Product Manager, `product.manager@fathom.test`, the account FEAT-36 ended with.
