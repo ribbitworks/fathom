@@ -12,7 +12,7 @@ import {
   featureRecordProblem,
   featureTable,
 } from "./feature-table.tsx";
-import { teamSizeColumnKey } from "./planning-columns.tsx";
+import { teamSizeColumn, teamSizeColumnKey } from "./planning-columns.tsx";
 import { TableTips, tipAttribute } from "./table-tips.tsx";
 import { fictionalStream } from "./test-releases.ts";
 import {
@@ -244,5 +244,52 @@ describe("a feature's Team size", () => {
     expect(screen.getByText("2.9").getAttribute(tipAttribute)).toBe(
       "Jan 1, 2027 to Jun 30, 2027: 6 months at 128 h a month. Includes a 10% buffer",
     );
+  });
+
+  it("shows nothing and changes nothing where it is empty", () => {
+    expect(team.content?.(planned({ estimateHours: null }))).toBeNull();
+    expect(team.change([])).toEqual({});
+  });
+});
+
+describe("a team size's tip", () => {
+  const tipOf = (
+    span: Parameters<typeof teamSizeColumn>[1],
+    bufferPercent: number,
+  ) => {
+    const column = teamSizeColumn<Feature>(
+      { ...teamSizeSettings, bufferPercent },
+      span,
+      [],
+    );
+    render(
+      <MantineProvider theme={testTheme}>
+        <TableTips>{column.content?.(planned())}</TableTips>
+      </MantineProvider>,
+    );
+    return document
+      .querySelector(`[${tipAttribute}]`)
+      ?.getAttribute(tipAttribute);
+  };
+
+  it("counts working days at a day's hours after focus, for a span of days", () => {
+    // Mon Apr 5 to Fri Apr 9, 2027: 5 working days at 6.4 h.
+    expect(
+      tipOf(
+        () => ({ start: { day: "2027-04-05" }, end: { day: "2027-04-09" } }),
+        10,
+      ),
+    ).toBe(
+      "Apr 5, 2027 to Apr 9, 2027: 5 working days at 6.4 h a day. Includes a 10% buffer",
+    );
+  });
+
+  it("leaves out the buffer at 0%", () => {
+    expect(
+      tipOf(
+        () => ({ start: { month: "2027-01" }, end: { month: "2027-06" } }),
+        0,
+      ),
+    ).toBe("Jan 1, 2027 to Jun 30, 2027: 6 months at 128 h a month");
   });
 });
