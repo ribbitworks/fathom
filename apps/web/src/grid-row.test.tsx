@@ -252,6 +252,33 @@ describe("a read-only table of drafts", () => {
     expect(cellOf("g2", "code").className).toContain("draftCell");
   });
 
+  it("shows a rejected draft under a private change over it, tinted as rejected where it changes a value", () => {
+    renderReadOnly({
+      gadgets: [
+        gadget("g1", {
+          code: "MINE",
+          draft: {
+            ...waiting,
+            action: "changed",
+            changed: ["code"],
+            live: { code: "OLD", values: {}, links: {} },
+            unpublished: true,
+            shared: {
+              state: "rejected",
+              fields: { code: "THEIRS", values: {}, links: {} },
+            },
+          },
+        }),
+      ],
+    });
+
+    const rejectedRow = cellOf("g1", "code").closest("tr")
+      ?.nextElementSibling as HTMLElement;
+    expect(rejectedRow.className).toMatch(/rejectedRow/);
+    expect(rejectedRow.textContent).toContain("THEIRS");
+    expect(rejectedRow.querySelector('[class*="rejectedCell"]')).not.toBeNull();
+  });
+
   it("leaves a row the user's private change makes untinted", () => {
     renderReadOnly({
       gadgets: [
