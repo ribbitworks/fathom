@@ -16,7 +16,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
 - **A draft's dot:** A draft is marked by its dot alone, always before the record, value or part it marks. No words such as Draft or Draft: added sit beside it.
   - **Its states:** The dot is yellow while waiting for approval and red in a ring once rejected. The user's own private changes have the violet ring instead, the private mark, so shape tells them apart as well as colour.
   - **Its tip:** Its tip, also read aloud, says what the draft does, such as Draft: added. Where known, it also says what a value was, such as Draft: changed from “Level”, Draft, emptied, was “Mar 3, 2027” where the draft empties it, or Draft: filled in where it was empty, then when the draft takes effect and who made it. A rejection's reason comes last, such as Rejected, added: and the reason.
-  - **In a record's menu:** Only in a record's menu do words follow the draft's dot, as the heading of the draft's details: Private while only the user sees it, Waiting for approval once submitted, or the rejection's words, such as Rejected, added. The lines under it say what the draft does.
+  - **In a record's menu:** Only in a record's menu do words follow the draft's dot, as the heading of the draft's details: Draft and what it does, such as Draft: changed, while only the user sees it, Waiting for approval once submitted, or the rejection's words, such as Rejected, added. The lines under it say what the draft does.
   - **Drawn by:** `DraftedItem` in `apps/web/src/status-mark.tsx`, with the words from `draftWords` and `draftTip` in `apps/web/src/draft-marks.ts`, and the menu's heading from `draftHeading` there, shown by `MenuDraftLines` in `apps/web/src/draft-details.tsx`.
   - **Example:** Vianney Rousseau, drafted to be added, and Ophélie Roussel, whose addition was rejected, on People.
 - **What a dot can't say:** On a draft still waiting, Moved, Reordered, Retired and Restored are a small yellow box after the item. A dot always means a draft's state, never a fact.
@@ -69,7 +69,7 @@ Part of [UI Conventions](../ui-conventions.md): how drafts, values and data clas
   - **Drawn by:** `columnHeaders` in `apps/web/src/column-header.tsx`, with the live column beside it from `useGridModel` in `apps/web/src/grid-model.tsx`.
   - **Example:** Grade on People, with Level under it.
 - **Tints:** Only beside live, a row, column or org chart card with a draft is faint yellow, or faint red once rejected, and a Live row is light green. Each is darker in the dark scheme, so its text stays readable.
-  - **No tint for private:** A private change tints nothing: its row, column or card has the violet ring alone, as does a new row being filled in.
+  - **No tint for private:** A private change tints nothing: its row, column or card has the violet ring alone, as does a new row being filled in, and a value it changes is only semibold.
   - **Drawn by:** `tintsBeside` in `apps/web/src/draft-marks.ts`, for rows in `apps/web/src/grid-row.tsx`, columns in `apps/web/src/grid-model.tsx` and a list's rows in `apps/web/src/list-drafts.tsx`.
   - **One tint to a row:** A tinted row has its own tint in every cell, where it crosses a tinted column too.
   - **A row's state:** A row whose values other drafts mark, such as a list's choices, is yellow while any of its drafts waits, and red only once every one was rejected, as [A record's parts](#drafts) marks them. The Draft menu's Waiting and Rejected filter by the same state.

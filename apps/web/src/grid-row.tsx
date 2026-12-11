@@ -457,7 +457,9 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 changes && besideLive(view.show) && marksRows
                   ? cellDraft?.state === "rejected"
                     ? recordTableClasses.rejectedCell
-                    : recordTableClasses.draftCell
+                    : cellDraft !== undefined && !tintsBeside(cellDraft)
+                      ? recordTableClasses.changedValue
+                      : recordTableClasses.draftCell
                   : "",
                 // In a tinted row, as a value another draft changes; else only semibold.
                 renamed !== undefined &&

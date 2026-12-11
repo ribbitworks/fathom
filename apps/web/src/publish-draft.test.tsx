@@ -88,7 +88,7 @@ describe("publishing a draft from its record's menu", () => {
     await userEvent.click(rowActions("Gadget g1"));
 
     const menu = await screen.findByRole("menu");
-    expect(within(menu).getByText("Draft")).toBeDefined();
+    expect(within(menu).getByText("Draft: changed")).toBeDefined();
     expect(
       within(menu)
         .getAllByRole("menuitem")

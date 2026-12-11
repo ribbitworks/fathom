@@ -129,7 +129,7 @@ describe("a draft's heading in its record's menu", () => {
   it("says what a private draft does, or that it waits for approval", () => {
     expect(
       draftHeading({ action: "changed", state: "waiting", unpublished: true }),
-    ).toBe("Draft");
+    ).toBe("Draft: changed");
     expect(
       draftHeading({ action: "created", state: "waiting", unpublished: true }),
     ).toBe("Draft: added");
