@@ -42,6 +42,7 @@ A view keeps how you've set up the chart, so you can come back to it. It keeps w
 1. Select **Views**, the last of the buttons on the left above the chart.
 1. Select **Save view…**.
 1. Type the view's **Name**.
+1. To have it open on the date shown, tick **Keep this day**.
 1. Select **Save view**.
 
 You're done when the **Views** button shows the view's name. See [Saved views](saved-views.md) to apply, change or share a view.

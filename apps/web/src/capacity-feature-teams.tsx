@@ -9,8 +9,7 @@ import { useMemo, useState } from "react";
 import {
   MonthGrid,
   type MonthGridProps,
-  openingMonth,
-  useCountedMonth,
+  useViewMonths,
 } from "./month-grid.tsx";
 import { orgChartQuery } from "./org-chart.ts";
 import { hireRows, monthManagers } from "./planned-hire-months.ts";
@@ -44,8 +43,7 @@ export function CapacityFeatureTeams({
   changesDates: boolean;
 }) {
   const [range] = useState(() => gridMonthsAround(now));
-  const opening = openingMonth(day, now, range);
-  const counted = useCountedMonth(opening);
+  const months = useViewMonths({ day, now, range, onApply });
   const read = teamMonthsQuery(range);
   const query = useQuery(read);
   const views = useSavedViews({
@@ -53,9 +51,9 @@ export function CapacityFeatureTeams({
     within: read.queryKey,
     view,
     applied,
-    onApply,
+    onApply: months.onApply,
     canShare: canShareViews,
-    time: { kept: "month", shown: () => `${counted.get()}-01`, asked: day },
+    time: months.time,
   });
   const actions = useTeamMonthActions(range, now, views.opened);
   const chartRead = useQuery({ ...orgChartQuery, enabled: seesHires });
@@ -97,8 +95,8 @@ export function CapacityFeatureTeams({
       canEdit={editsTeams}
       now={now}
       range={range}
-      opening={opening}
-      counted={counted}
+      opening={months.opening}
+      counted={months.counted}
       view={view}
       onView={onView}
       views={views}

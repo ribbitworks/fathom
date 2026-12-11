@@ -186,7 +186,15 @@ flowchart LR
   - **Saving:** saving one refuses a column or grouping the role can't see, as saving a view does. It leaves out one the table no longer has, such as a column removed since, and takes a drafted column the account sees: its own, or one published for approval, at the class its draft gives it.
   - **Reading:** reading it leaves out the filters, sorts, breakdowns, groupings and columns on what the role can no longer see, the whole view once the role no longer opens its page, and a saved view the account may no longer apply.
   - **History:** neither history records it.
+  - **Days:** it never keeps a saved view's day, so a page always opens on today, whatever was sent.
   - **Accepted:** its search is kept as typed, so it may name something the role no longer sees, though only to the account that typed it.
+- **A saved view's day:** a view on People or the Org chart may keep the day it opens on, which may be a planned reorganization's, and one on Capacity the month.
+  - **Sending:** each reader is sent a view's day only where their role sees people on it: an earlier day where it may see People on other dates, a later one where it may see People on future dates, by the classes each needs. Anyone else is sent the view without it, so it opens on today and says nothing of the plan. A month is always sent, as its first day.
+  - **Saving:** saving or updating a view refuses a day the role doesn't see people on, as it refuses a column it can't see.
+  - **Changing:** a change by someone who wasn't sent the day keeps the day stored, as it keeps the columns they don't see, and its answer leaves the day out.
+  - **History:** the change history sends no view's definition, so no day. Listing views records nothing in the access history; reading People or the Org chart on the day a view opens on is recorded as any other day is.
+  - **Accepted:** a shared view's name, which its maker types, is shown to every reader of its page, so it may name a plan the reader doesn't see, as a shared view's filters may.
+  - **Proved by:** `packages/shared/src/view-days.test.ts`, `apps/server/src/views-days.test.ts`, `apps/server/src/change-history-views.test.ts` and `apps/server/src/last-views.test.ts`.
 - **Account settings:** Each account's own settings, such as the sidebar's folded sections, the last page opened in each and the messages' order, are read and changed only by that account, any signed-in role alike. The route names no account, so it can reach no other's.
   - **Changing:** a change refuses anything but the settings' own fields and values, such as a section the sidebar doesn't have.
   - **Accepted:** a last page is any key of up to 200 characters, never checked against the section's pages, since it reaches only the account that sent it, and a key the sidebar doesn't have shows nothing. Each change names only the sections it folds or opens, their last pages, or the order, and is applied to those kept, so one browser never undoes another's changes.

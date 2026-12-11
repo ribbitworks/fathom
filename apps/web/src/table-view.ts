@@ -347,10 +347,6 @@ export function viewOfAddress<Search extends ViewSearch>(
   return viewFrom({ ...search, choices });
 }
 
-// A table's view as its page's address holds it, the saved view it started from, and how to change
-// it, for any page whose route reads its address with viewSearchSchema. `go` sets the address,
-// replacing the current entry in its history when asked. A changed view still names the saved view
-// it started from, until it is cleared.
 // Shows a saved view, on the day it keeps, or on today for one that keeps none.
 export type ApplyView = (
   view: View,
@@ -359,6 +355,10 @@ export type ApplyView = (
   day?: string,
 ) => void;
 
+// A table's view as its page's address holds it, the saved view it started from, and how to change
+// it, for any page whose route reads its address with viewSearchSchema. `go` sets the address,
+// replacing the current entry in its history when asked. A changed view still names the saved view
+// it started from, until it is cleared.
 export function viewProps<Search extends ViewSearch>(
   search: Search,
   go: (search: ViewSearch & Record<string, unknown>, replace: boolean) => void,

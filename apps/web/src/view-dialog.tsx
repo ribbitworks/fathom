@@ -49,8 +49,8 @@ export function ViewDialog({
   // What saving keeps, listed under the name; absent when renaming.
   saves?: readonly ViewPart[];
   canSaveShared?: boolean;
-  // The time shown that a new view may keep, for a page that shows other times.
-  keeps?: KeptTime | undefined;
+  // The time shown that a new view may keep, for a page that shows other times, as Includes names it.
+  keeps?: { time: KeptTime; part: ViewPart } | undefined;
   views: readonly NamedView[];
   save: (
     name: string,
@@ -64,7 +64,14 @@ export function ViewDialog({
   const [name, setName] = useState(view?.name ?? "");
   const [tried, setTried] = useState(false);
   const [scope, setScope] = useState<ViewScope>(view?.scope ?? "personal");
-  const [keepsTime, setKeepsTime] = useState(false);
+  // A view setting nothing else is saved for its day, so it starts ticked.
+  const [keepsTime, setKeepsTime] = useState(
+    keeps !== undefined && saves?.length === 0,
+  );
+  const included = [
+    ...(saves ?? []),
+    ...(keeps !== undefined && keepsTime ? [keeps.part] : []),
+  ];
   // What was last sent, so a refusal of its name as taken no longer applies once either changes.
   const [sent, setSent] = useState({ name: "", scope });
   const saving = useMutation({
@@ -133,14 +140,14 @@ export function ViewDialog({
         )}
         {keeps !== undefined && (
           <Checkbox
-            label={keeps === "day" ? "Keep this day" : "Keep this month"}
+            label={keeps.time === "day" ? "Keep this day" : "Keep this month"}
             checked={keepsTime}
             onChange={(event) => {
               setKeepsTime(event.currentTarget.checked);
             }}
           />
         )}
-        {saves !== undefined && saves.length > 0 && (
+        {included.length > 0 && (
           <div>
             <Text id={includesId} fz="sm" fw={500} mb={4}>
               Includes
@@ -149,7 +156,7 @@ export function ViewDialog({
               className={changeWordClasses.viewParts}
               aria-labelledby={includesId}
             >
-              {saves.map((part, at) => (
+              {included.map((part, at) => (
                 <Fragment key={at}>
                   <dt>{part.name}</dt>
                   <dd>{part.value}</dd>

@@ -9,6 +9,7 @@ import type { FictionalOrganization } from "@fathom/fixtures";
 import {
   addToMonth,
   monthOf,
+  monthsInQuarter,
   quarterStart,
   type ViewDefinition,
   type ViewTable,
@@ -19,8 +20,6 @@ import { accountDomain } from "./accounts.ts";
 import { actorOf } from "./drafts.ts";
 
 const director = `engineering.director@${accountDomain}`;
-
-const monthsInQuarter = 3;
 
 interface SeededView {
   table: ViewTable;

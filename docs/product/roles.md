@@ -180,6 +180,7 @@ The classes, and each built-in detail's default class, are set out in the [Domai
     - **Lists and Drafts:** Edit Configuration.
     - **Data classes:** Classify data.
   - **Changing a shared view:** Only a shared view's maker, or a role that may share views on that table, updates, renames or deletes it. Only the maker stops sharing it, and only while they may still share.
+  - **A view's day:** A view on People or the Org chart keeps only a day its maker's role sees people on, and a reader is sent that day only where their own role does too, as [Tables § A view's day](../standards/ui-conventions/tables.md#tables) sets out.
 
 ## Setting Up the Plan's Tables
 

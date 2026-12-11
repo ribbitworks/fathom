@@ -48,9 +48,14 @@ describe("saved views", () => {
   };
   const withViews = (views: object[]) => () => Response.json(views);
 
-  it("offers nothing to save or apply until there is a view or a saved one", async () => {
+  it("offers only saving the day shown until there is a view or a saved one", async () => {
     await openAt("/people");
-    expect(await viewsMenuLayout()).toEqual(["Hidden", "Key, show"]);
+    expect(await viewsMenuLayout()).toEqual([
+      "Hidden",
+      "Key, show",
+      "—",
+      "Save view…",
+    ]);
   });
 
   it("saves the view under a name, applies it, and goes back with Back", async () => {
@@ -117,6 +122,8 @@ describe("saved views", () => {
       "Hidden",
       "Key, show",
       "—",
+      "Clear view",
+      "Save as new view…",
       "Rename…",
       "Delete view",
     ]);
@@ -202,6 +209,8 @@ describe("saved views", () => {
       "—",
       "Hidden",
       "Key, show",
+      "—",
+      "Save view…",
     ]);
   });
 
@@ -213,6 +222,8 @@ describe("saved views", () => {
       "—",
       "Hidden",
       "Key, show",
+      "—",
+      "Save view…",
     ]);
   });
 
@@ -236,6 +247,8 @@ describe("saved views", () => {
         "—",
         "Hidden",
         "Key, show",
+        "—",
+        "Save view…",
       ]);
     });
 
@@ -641,6 +654,7 @@ describe("saved views", () => {
       "Harbour",
       "Theirs",
       "Key, show",
+      "Save view…",
     ]);
     expect(items.filter((item) => item.querySelector("[data-chosen]"))).toEqual(
       [],

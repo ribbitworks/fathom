@@ -191,6 +191,9 @@ export interface SavedViews {
   applied: string | undefined;
   // The day or month a view opens on, as its line names it, for one that keeps one.
   keptOn: (saved: SavedView) => string | undefined;
+  // Whether a view saved may keep the day or month the page shows, so even one with nothing else
+  // set is worth saving.
+  keepsTime: boolean;
   onApply: (view: View, id: string) => void;
   // Opens the dialog naming a new saved view for the table's view, listing what saving it keeps.
   onSave: (view: View, parts: readonly ViewPart[]) => void;
@@ -509,13 +512,15 @@ export function ViewsMenu({
   if (addsToTimeline) {
     sections.unshift({ key: "timeline", items: <>{timelineItems}</> });
   }
-  const actions = !empty || current?.canChange === true;
+  // A view worth saving: one that sets something, or any on a page whose views may keep its day.
+  const savable = !empty || saved?.keepsTime === true;
+  const actions = savable || current !== undefined;
   const hasChoices = choices.length > 0;
   const listed = views.length + unusable.length > 0;
   // A column hidden at first is shown again from here, even before the view sets anything.
   if (
     !listed &&
-    empty &&
+    !savable &&
     !hasChoices &&
     !addsToTimeline &&
     (hidden.length === 0 || !laysOutColumns)
@@ -594,8 +599,10 @@ export function ViewsMenu({
           </Fragment>
         ))}
         {actions && (listed || sections.length > 0) && <Menu.Divider />}
-        {!empty && <Menu.Item onClick={onClear}>Clear view</Menu.Item>}
-        {saved && !empty && (
+        {(!empty || current !== undefined) && (
+          <Menu.Item onClick={onClear}>Clear view</Menu.Item>
+        )}
+        {saved && savable && (
           <Menu.Item
             onClick={() => {
               saved.onSave(

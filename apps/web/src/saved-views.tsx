@@ -113,11 +113,23 @@ export interface ShownTime {
   asked: string | undefined;
 }
 
+// The day or month kept, as a view's line and Save view's Includes name it.
+const keptWords = (kept: KeptTime, day: string) =>
+  kept === "month" ? formatMonth(monthOf(day)) : formatDay(day);
+
+const keptPartNames: Record<KeptTime, string> = {
+  day: "Date",
+  month: "Month",
+};
+
 // A definition keeping the day given, if any.
 const onDay = (view: View, day: string | undefined) =>
   day === undefined ? savedFor(view) : { ...savedFor(view), day };
 
-type Handlers = Omit<SavedViews, "views" | "unusable" | "applied" | "keptOn">;
+type Handlers = Omit<
+  SavedViews,
+  "views" | "unusable" | "applied" | "keptOn" | "keepsTime"
+>;
 
 const noViews: ListedView[] = [];
 
@@ -237,11 +249,9 @@ export function useSavedViews({
   const kept = keptTimeOf(table);
   const keptOn = useCallback(
     ({ definition: { day } }: SavedView) =>
-      day === undefined
+      day === undefined || kept === undefined
         ? undefined
-        : kept === "month"
-          ? formatMonth(monthOf(day))
-          : formatDay(day),
+        : keptWords(kept, day),
     [kept],
   );
   const onApplyNow = useSteady(handlers.onApply);
@@ -252,12 +262,14 @@ export function useSavedViews({
   const onDeleteUnusableNow = useSteady(handlers.onDeleteUnusable);
   const onScopeNow = useSteady(handlers.onScope);
   // The same while the views and the one applied are, so the table needn't be drawn again.
+  const keepsTime = time !== undefined;
   const saved = useMemo(
     (): SavedViews => ({
       views: listed.filter(isUsable),
       unusable: listed.filter(isUnusable),
       applied,
       keptOn,
+      keepsTime,
       onApply: onApplyNow,
       onSave: onSaveNow,
       onRename: onRenameNow,
@@ -270,6 +282,7 @@ export function useSavedViews({
       listed,
       applied,
       keptOn,
+      keepsTime,
       onApplyNow,
       onSaveNow,
       onRenameNow,
@@ -291,8 +304,8 @@ export function useSavedViews({
         changes.undoable(isUsable(view) ? changeSetId : null, before);
       },
     );
-    if (naming !== undefined && "view" in naming) {
-      onApply(naming.view, view.id, true, time?.asked);
+    if (naming !== undefined && "view" in naming && isUsable(view)) {
+      onApply(naming.view, view.id, true, view.definition.day ?? time?.asked);
     }
   };
 
@@ -331,7 +344,16 @@ export function useSavedViews({
               : {
                   canSaveShared: canShare,
                   saves: naming.parts,
-                  keeps: time?.kept,
+                  keeps:
+                    time === undefined || naming.day === undefined
+                      ? undefined
+                      : {
+                          time: time.kept,
+                          part: {
+                            name: keptPartNames[time.kept],
+                            value: keptWords(time.kept, naming.day),
+                          },
+                        },
                 })}
             views={listed.map(nameable)}
             save={(name, scope, keepsTime) =>
