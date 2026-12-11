@@ -2,7 +2,7 @@
 
 // The last month of a feature or activity, which the hours its allocations give it are counted to.
 
-import { cyclesOf, monthOf, projectDates } from "@fathom/shared";
+import { activityEnd, cyclesOf, monthOf, projectDates } from "@fathom/shared";
 import type { Recorded } from "./draft-records.ts";
 import { milestoneDays } from "./project-kinds.ts";
 import { keptVersion, type RecordsState, stateOf } from "./record-state.ts";
@@ -72,34 +72,39 @@ export const featureLastMonth = (
     side,
   ) ?? text(feature?.neededBy);
 
-// An activity's last month: the month it is needed by, else its project's last milestone, for a
-// reader who reads projects, or its release's last cycle; none with neither, or for one with no
-// approved version, drafted to be added.
+// An activity's last month, from its end as the shared rule reads it: the month it is needed by,
+// else its project's last milestone, for a reader who reads projects, or its release's last cycle;
+// none with neither, or for one with no approved version, drafted to be added.
 export function activityLastMonth(
   state: RecordsState,
   activity: Recorded | undefined,
   side: Side,
   { readsProjects, today }: { readsProjects: boolean; today: string },
 ): string | null {
-  const own = text(activity?.neededBy);
-  if (own !== null) return own;
-  const projectId = text(activity?.projectId);
-  if (projectId !== null) {
-    return readsProjects
-      ? projectEndMonth(state, projectId, side, today)
-      : null;
+  const end = activityEnd({
+    neededBy: text(activity?.neededBy),
+    projectId: text(activity?.projectId),
+    releaseId: text(activity?.releaseId),
+  });
+  switch (end?.from) {
+    case undefined:
+      return null;
+    case "neededBy":
+      return end.month;
+    case "project":
+      return readsProjects
+        ? projectEndMonth(state, end.projectId, side, today)
+        : null;
+    case "release": {
+      const release = recordIn(state, "release", end.releaseId, side);
+      return cycleEndMonth(
+        state,
+        text(release?.streamId),
+        text(release?.lastCycle),
+        side,
+      );
+    }
   }
-  const releaseId = text(activity?.releaseId);
-  const release =
-    releaseId === null
-      ? undefined
-      : recordIn(state, "release", releaseId, side);
-  return cycleEndMonth(
-    state,
-    text(release?.streamId),
-    text(release?.lastCycle),
-    side,
-  );
 }
 
 // A work's effort approved, and as drafts make it where they change it: by a waiting draft of the

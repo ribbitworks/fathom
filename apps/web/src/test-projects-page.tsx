@@ -352,6 +352,7 @@ export const activity = (more: Partial<Activity> = {}): Activity => ({
   staffed: false,
   staffedLive: false,
   colour: null,
+  startMonth: null,
   releaseId: null,
   projectId,
   ...more,

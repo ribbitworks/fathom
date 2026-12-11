@@ -167,14 +167,15 @@ export const featureRequest = (
 
 // The fields an activity's table edits, as the server shows them.
 export type ActivityFields = PlanningFields &
-  Pick<Activity, "releaseId" | "projectId">;
+  Pick<Activity, "startMonth" | "releaseId" | "projectId">;
 
-// What saving an activity sends: its planning fields and what it belongs to.
+// What saving an activity sends: its planning fields, its start and what it belongs to.
 export const activityRequest = (
   fields: ActivityFields,
   change: CellChange = {},
 ): ActivityRequest => ({
   ...planningRequest(fields, change),
+  startMonth: fields.startMonth,
   releaseId: fields.releaseId,
   projectId: fields.projectId,
 });
@@ -380,7 +381,12 @@ const planRecordOperations: Readonly<
     remove: (record) => removeRecord("feature", record.id),
   },
   activity: {
-    blank: { ...planningBlank, releaseId: null, projectId: null },
+    blank: {
+      ...planningBlank,
+      startMonth: null,
+      releaseId: null,
+      projectId: null,
+    },
     all: (plan) => plan.activities,
     withAll: (plan, records) => ({
       ...plan,

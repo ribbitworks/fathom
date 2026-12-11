@@ -14,18 +14,20 @@ import {
 } from "./activity-table.tsx";
 import { planDraftFields } from "./project-grids.tsx";
 import { planAddress } from "./projects.ts";
-import { movedActivity } from "./plan-record-operations.ts";
+import { activityRequest, movedActivity } from "./plan-record-operations.ts";
 import { project as fictionalProject } from "./test-projects-page.tsx";
-import { choices, testTheme } from "./test-support.tsx";
+import { choices, teamSizeSettings, testTheme } from "./test-support.tsx";
 
 const release = "release-1";
 const project = "project-1";
 
 describe("Activities' columns", () => {
   it("start in the order its details show them, Release and Project after Notes", () => {
-    expect(activityColumns(choices()).map(({ key }) => key)).toEqual(
-      activityColumnGroups.flatMap(({ keys }) => keys),
-    );
+    expect(
+      activityColumns(choices({ teamSize: teamSizeSettings })).map(
+        ({ key }) => key,
+      ),
+    ).toEqual(activityColumnGroups.flatMap(({ keys }) => keys));
     expect(activityColumnGroups.map(({ title }) => title)).toEqual([
       "Details",
       "Planning",
@@ -220,6 +222,7 @@ describe("moving an activity", () => {
     featureTeamId: null,
     description: null,
     note: null,
+    startMonth: null,
     releaseId: null,
     projectId: project,
   };
@@ -238,6 +241,15 @@ describe("moving an activity", () => {
         { projectId: project },
       ),
     ).toMatchObject({ releaseId: null, projectId: project });
+  });
+
+  it("keeps its start when another value is saved", () => {
+    expect(
+      activityRequest(
+        { ...activity, startMonth: "2027-04" },
+        { name: "Renamed" },
+      ).startMonth,
+    ).toBe("2027-04");
   });
 
   it("keeps what it belongs to when another value changes", () => {

@@ -311,7 +311,7 @@ describe("a feature's Team size", () => {
       </MantineProvider>,
     );
     expect(screen.getByText("2.9").getAttribute(tipAttribute)).toBe(
-      "Jan 1, 2027 to Jun 30, 2027: 6 months at 128 h a month. Includes a 10% buffer",
+      "Jan 1, 2027 to Jun 30, 2027: 6 months at 128 h a month each. Includes a 10% buffer",
     );
   });
 
@@ -362,7 +362,7 @@ describe("a team size's tip", () => {
         10,
       ),
     ).toBe(
-      "Apr 5, 2027 to Apr 9, 2027: 5 working days at 6.4 h a day. Includes a 10% buffer",
+      "Apr 5, 2027 to Apr 9, 2027: 5 working days at 6.4 h a day each. Includes a 10% buffer",
     );
   });
 
@@ -372,6 +372,6 @@ describe("a team size's tip", () => {
         () => ({ start: { month: "2027-01" }, end: { month: "2027-06" } }),
         0,
       ),
-    ).toBe("Jan 1, 2027 to Jun 30, 2027: 6 months at 128 h a month");
+    ).toBe("Jan 1, 2027 to Jun 30, 2027: 6 months at 128 h a month each");
   });
 });

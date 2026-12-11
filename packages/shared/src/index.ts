@@ -370,6 +370,7 @@ export {
   unseenKeyKinds,
 } from "./record-keys.ts";
 export * from "./record-exports.ts";
+export * from "./planning-exports.ts";
 export {
   mergeRows,
   type RowsTouched,
@@ -576,27 +577,6 @@ export {
   shownEffort,
   startingEffortConversions,
 } from "./effort.ts";
-export {
-  type Coverage,
-  coverageByMonth,
-  type CoveredMonth,
-  effortNeeded,
-  isForecast,
-  cycleMonthsOf,
-  focusedHours,
-  plannedMonths,
-  type WorkPlan,
-  allocationHours,
-  hoursAllocated,
-  remainingHours,
-} from "./forecast.ts";
-export {
-  cycleSpan,
-  type SpanEnd,
-  teamSize,
-  type TeamSize,
-  type TeamSpan,
-} from "./team-size.ts";
 export {
   effortConversionsOf,
   percentSettingFields,

@@ -11,6 +11,8 @@ interface SeededActivityValues extends SeededPlanning {
   name: string;
   description: string | null;
   estimateHours: number | null;
+  // The months from this one it starts in; none without a start.
+  startIn?: number;
 }
 
 // Each activity is known by its project's key and a key of its own.
@@ -32,6 +34,7 @@ export const seededActivities: readonly SeededActivity[] = [
   {
     project: "crane-control",
     key: "data-migration",
+    startIn: -1,
     name: "Data migration",
     status: "in-progress",
     priority: "Critical",
@@ -45,6 +48,7 @@ export const seededActivities: readonly SeededActivity[] = [
   {
     project: "crane-control",
     key: "operator-training",
+    startIn: 0,
     name: "Operator training",
     status: "planned",
     priority: "Medium",
@@ -68,6 +72,7 @@ export const seededActivities: readonly SeededActivity[] = [
   {
     project: "transit-displays",
     key: "warranty-support",
+    startIn: 1,
     name: "Warranty support",
     status: "planned",
     priority: "Low",
@@ -139,6 +144,7 @@ export const seededReleaseActivities: readonly SeededReleaseActivity[] = [
     stream: "Platform",
     release: "harbor-2",
     key: "release-testing",
+    startIn: 0,
     name: "Release testing",
     status: "possible",
     priority: "High",

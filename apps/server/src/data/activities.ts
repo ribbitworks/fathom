@@ -29,6 +29,7 @@ async function activityRecord(
 ): Promise<Recorded> {
   return {
     ...(await planningRecord(reads, request, current)),
+    startMonth: request.startMonth,
     releaseId: request.releaseId,
     projectId: request.projectId,
   };
