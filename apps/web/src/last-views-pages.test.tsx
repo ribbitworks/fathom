@@ -209,6 +209,27 @@ describe("Features opening on the view it last showed", () => {
     await screen.findByRole("button", { name: /^Group by/ });
     expect([address().get("mode"), address().get("hide")]).toEqual(shown);
   });
+
+  it("opens on a saved view without waiting for the views, which keep no day", async () => {
+    // Given Features' last view is a saved view, and its views never answer
+    const view = "00000000-0000-4000-8000-0000000000f1";
+    const { address } = openOn(
+      "/features",
+      "features",
+      { table: "features", definition: {}, view },
+      ["plan:view", "features:view"],
+      {
+        ...plan,
+        "GET /api/views/features": () => new Promise(() => undefined),
+      },
+    );
+
+    // When the page opens
+    await screen.findByRole("button", { name: /^Group by/ });
+
+    // Then it shows the saved view
+    expect(address().get("view")).toBe(view);
+  });
 });
 
 describe("Drafts opening on the view it last showed", () => {

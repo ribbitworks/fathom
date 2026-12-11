@@ -206,6 +206,63 @@ describe("a saved view keeping its day", () => {
     expect(address(history)).toContain(`view=${kept}`);
   });
 
+  // The page opened with its last view being the saved view given, sent without a day, as the
+  // server sends a last view.
+  const reopenOn = (
+    view: typeof harbour | typeof everyone,
+    views = () => Response.json([harbour, everyone]),
+  ) =>
+    openAt("/people", {
+      ...onEarlier,
+      "GET /api/views/people": views,
+      "GET /api/last-views": () =>
+        Response.json({
+          people: {
+            table: "people",
+            definition: { search: view.definition.search },
+            view: view.id,
+          },
+        }),
+      "PUT /api/last-views/people": () => new Response(null, { status: 204 }),
+    });
+
+  it("reopens on the day of a last view keeping one", async () => {
+    // Given People's last view keeps an earlier day
+    // When People opens
+    const { history } = await reopenOn(harbour);
+
+    // Then the page shows the view on its day
+    await waitFor(() => {
+      expect(address(history)).toContain(`day=${earlier}`);
+    });
+    expect(address(history)).toContain(`view=${kept}`);
+  });
+
+  it("reopens a last view on today when the views can't be read", async () => {
+    // Given People's last view keeps an earlier day, and the views can't be read
+    // When People opens
+    const { history } = await reopenOn(harbour, () =>
+      Response.json({ error: "Down" }, { status: 503 }),
+    );
+
+    // Then the page shows the view on today
+    expect(address(history)).toContain(`view=${kept}`);
+    expect(address(history)).not.toContain("day=");
+  });
+
+  it("reopens a last view keeping no day on today", async () => {
+    // Given People's last view keeps no day
+    // When People opens
+    const { history } = await reopenOn(everyone);
+
+    // Then the page shows the view on today
+    expect(
+      await screen.findByRole("button", { name: "Views: Everyone" }),
+    ).toBeDefined();
+    expect(address(history)).toContain(`view=${plain}`);
+    expect(address(history)).not.toContain("day=");
+  });
+
   it("opens a view keeping no day on today, from another day", async () => {
     // Given People on an earlier day
     const { history } = await openAt(`/people?day=${earlier}`, {

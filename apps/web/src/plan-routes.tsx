@@ -111,7 +111,7 @@ export const releasesRoute = createRoute({
       });
     }
     const tab = match.search.tab ?? "releases";
-    openOnLastView(
+    return openOnLastView(
       match,
       shownOn(
         // The tab is always one of the fixed tabs.
@@ -248,7 +248,7 @@ export const capacityRoute = createRoute({
     ) {
       return;
     }
-    openOnLastView(
+    return openOnLastView(
       match,
       shownOn(
         // The tab is always one of the grid tabs here.
@@ -358,7 +358,7 @@ export const featuresRoute = createRoute({
   validateSearch: featuresSearch,
   beforeLoad: (match) => {
     reaching("features")(match);
-    openOnLastView(
+    return openOnLastView(
       match,
       shownOn("features", match.search, featuresChoices, match.search.mode),
     );
@@ -457,7 +457,7 @@ export const activitiesRoute = createRoute({
   validateSearch: activitiesSearch,
   beforeLoad: (match) => {
     reaching("activities")(match);
-    openOnLastView(
+    return openOnLastView(
       match,
       shownOn("activities", match.search, [], match.search.mode),
     );
@@ -506,7 +506,7 @@ export const projectsRoute = createRoute({
   validateSearch: projectsSearch,
   beforeLoad: (match) => {
     reaching("projects")(match);
-    openOnLastView(
+    return openOnLastView(
       match,
       shownOn(
         match.search.tab ?? "projects",

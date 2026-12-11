@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-10"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Saved Views
@@ -18,6 +18,7 @@ Verifies how personal and shared views look and work, as seen from more than one
 - That a view on the Org chart keeps the team shown alone and the levels shown.
 - That a view on People keeps the day shown when asked, and that a shared view kept on a later day opens on today for a role that doesn't see later days.
 - That a view on Capacity's Feature teams keeps its month.
+- That People and Capacity, opened again from the left-hand menu, open on their view's day or month.
 
 ## Test Environment
 
@@ -458,6 +459,12 @@ Proved by automated tests in `apps/web/src/accounts-page.test.tsx`.
     - **Date** in the date row reads the date beside the view's name.
   - **Notes:**
 
+- [ ] `2031` Select the **Capacity** page in the left-hand menu, then the **People** page.
+  - **Expected:**
+    - The Views menu's button reads 'Next reorganization', with no dot.
+    - **Date** still reads the date beside the view's name.
+  - **Notes:**
+
 - [ ] `913F` In the date row, select **Today**.
   - **Expected:**
     - **Date** reads today.
@@ -499,6 +506,13 @@ Proved by automated tests in `apps/web/src/accounts-page.test.tsx`.
     - The count after **Group by** starts with that month.
     - That month's heading is filled blue, second in view.
     - The rows are grouped by manager.
+  - **Notes:**
+
+- [ ] `A2B2` Select the **People** page in the left-hand menu, then the **Capacity** page.
+  - **Expected:**
+    - The **Feature teams** tab shows.
+    - The Views menu's button reads 'Next quarter'.
+    - The count after **Group by** still starts with the next quarter's first month.
   - **Notes:**
 
 - [ ] `D445` Open the Views menu and select **Clear view**.
