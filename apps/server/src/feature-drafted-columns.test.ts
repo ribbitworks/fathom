@@ -11,10 +11,11 @@ import {
   fieldValues,
   listItems,
   lists,
+  privateChanges,
 } from "@fathom/db";
 import type { Choice, Feature, Field, ProjectPlan, Role } from "@fathom/shared";
 import { startingRoles } from "@fathom/shared";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -312,8 +313,14 @@ describe("a feature given a value in a column drafted to be added", () => {
     expect(alone.statusCode).toBe(409);
     expect(errorOf(alone)).toContain("Reject them together");
     expect(together.statusCode, together.body).toBe(200);
-    expect(await draftState("field", column.id)).toBe("rejected");
-    expect(await draftState("feature", feature.id)).toBe("rejected");
+    // Both are back with their maker, with the reason.
+    expect(await draftState("field", column.id)).toBeUndefined();
+    expect(await draftState("feature", feature.id)).toBeUndefined();
+    const givenBack = await test.connection
+      .select({ reason: privateChanges.reason })
+      .from(privateChanges)
+      .where(inArray(privateChanges.recordId, [column.id, feature.id]));
+    expect(givenBack).toEqual([{ reason }, { reason }]);
   });
 
   it("keeps the column from being discarded while the feature's draft uses it", async () => {
