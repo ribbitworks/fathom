@@ -253,7 +253,19 @@ describe("a read-only table of drafts", () => {
   });
 
   it("shows a rejected draft under a private change over it, tinted as rejected where it changes a value", () => {
+    const shown = gadgetTable();
     renderReadOnly({
+      table: {
+        ...shown,
+        columnsFor: (...given) =>
+          shown
+            .columnsFor(...given)
+            .map((column) =>
+              column.key === "code"
+                ? { ...column, content: (one: Gadget) => `Code ${one.code}` }
+                : column,
+            ),
+      },
       gadgets: [
         gadget("g1", {
           code: "MINE",
@@ -275,7 +287,7 @@ describe("a read-only table of drafts", () => {
     const rejectedRow = cellOf("g1", "code").closest("tr")
       ?.nextElementSibling as HTMLElement;
     expect(rejectedRow.className).toMatch(/rejectedRow/);
-    expect(rejectedRow.textContent).toContain("THEIRS");
+    expect(rejectedRow.textContent).toContain("Code THEIRS");
     expect(rejectedRow.querySelector('[class*="rejectedCell"]')).not.toBeNull();
   });
 
