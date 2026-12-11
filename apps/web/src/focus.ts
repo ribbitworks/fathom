@@ -72,8 +72,9 @@ export function wholeInView(element: HTMLElement | null): void {
 }
 
 // Scrolls the frame holding an element so the element starts at its top, leaving every frame around
-// that one, such as the panel's and the page's, where it is.
-function atTopOfItsFrame(element: HTMLElement): void {
+// that one, such as the panel's and the page's, where it is. One taller than the frame ends at its
+// foot instead, so the controls at its end, such as an editor's Save, stay in view.
+function showInItsFrame(element: HTMLElement): void {
   let frame = element.parentElement;
   while (
     frame !== null &&
@@ -82,13 +83,16 @@ function atTopOfItsFrame(element: HTMLElement): void {
     frame = frame.parentElement;
   }
   if (frame === null || frame.scrollHeight <= frame.clientHeight) return;
+  const bounds = element.getBoundingClientRect();
   frame.scrollTop +=
-    element.getBoundingClientRect().top - frame.getBoundingClientRect().top;
+    bounds.top -
+    frame.getBoundingClientRect().top +
+    Math.max(0, bounds.height - frame.clientHeight);
 }
 
 // Focuses the first control found once drawn, as focusSoon does, and shows all of it. Given what
-// holds it, such as an editor with the heading over it, it starts that at the top of its frame
-// instead, as the control alone would leave the heading hidden, and shows the control's own end,
+// holds it, such as an editor with the heading over it, it shows that first in its frame instead,
+// as the control alone would leave the heading hidden, and shows the control's own end,
 // where a long text's cursor is.
 export function focusInViewSoon(
   ids: string | readonly string[],
@@ -102,7 +106,7 @@ export function focusInViewSoon(
       wholeInView(element);
       return;
     }
-    atTopOfItsFrame(holder);
+    showInItsFrame(holder);
     element.scrollTop = element.scrollHeight;
   });
 }
