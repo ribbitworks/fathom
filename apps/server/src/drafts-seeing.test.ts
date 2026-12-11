@@ -30,7 +30,6 @@ import {
   columnWith,
   draftPerson,
   approve,
-  reject,
   livePerson,
   seen,
   live,
