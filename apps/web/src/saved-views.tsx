@@ -124,7 +124,7 @@ export interface ShownTime {
 
 // The day or month a view keeps, or a page shows, as kept: none for today's, which a page shows
 // unless asked for another.
-const keptAs = (day: string | undefined, today: string) =>
+export const keptAs = (day: string | undefined, today: string) =>
   day === today ? undefined : day;
 
 // The day or month kept, as a view's line and Save view's Includes name it.
@@ -211,12 +211,7 @@ export function useSavedViews({
       setOpened(true);
     },
     onUpdate: (view, shown) => {
-      const definition = onDay(
-        shown,
-        time === undefined
-          ? view.definition.day
-          : keptAs(time.shown(), time.today),
-      );
+      const definition = onDay(shown, shownDay);
       changes.save({
         next: (data) => withView(data, { ...view, definition }),
         save: async () =>

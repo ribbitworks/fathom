@@ -197,6 +197,33 @@ describe("the last view of a page", () => {
     });
   });
 
+  it("sends a kept day only while the role still sees people then", async () => {
+    // Given a last view on a later day, kept by a role that sees people then
+    const before: Permission[] = [
+      "people:view",
+      "people:edit",
+      "personal:view",
+      "confidential:view",
+    ];
+    const { id, cookie } = await test.signedIn(before);
+    await remember(cookie, "people", {
+      table: "people",
+      definition: { search: "fictional", day: "2099-01-01" },
+    });
+
+    // When the role no longer sees people on later days
+    await test.holdOnly(
+      id,
+      before.filter((permission) => permission !== "confidential:view"),
+    );
+
+    // Then the view comes back without the day
+    expect(await lastOf(cookie, "people")).toEqual({
+      table: "people",
+      definition: { search: "fictional" },
+    });
+  });
+
   it("refuses a day on a page whose views keep none", async () => {
     const { cookie } = await test.signedIn("engineering-director");
     const response = await remember(cookie, "features", {
