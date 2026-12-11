@@ -167,7 +167,9 @@ export async function rejectedIn(
   for (const id of ids) {
     const draft = published.get(id);
     const given =
-      draft === undefined ? new Map() : givenBackTo(draft, makers.get(id));
+      draft === undefined
+        ? new Map<string, Recorded>()
+        : givenBackTo(draft, makers.get(id));
     if (draft === undefined || given.size === 0) {
       kept.push(id);
       continue;
