@@ -133,7 +133,7 @@ You're done when the view has its new name, or is gone from the menu. If your ro
 
 ### Hide a Column and Show It Again
 
-A hidden column leaves the table, but still counts. Its filter and sort still apply, and **Metrics** can still break down by it. An export leaves it out.
+A hidden column leaves the table, but still counts: its filter and sort still apply. **Metrics** and an export leave it out, so **Metrics** stops breaking down by it or adding it up.
 
 You can hide any column except the one naming each row, such as **Name** on **People**.
 
