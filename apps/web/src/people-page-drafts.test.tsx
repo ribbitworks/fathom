@@ -513,7 +513,65 @@ describe("unpublished and held changes", () => {
     return screen.findByRole("menu");
   };
 
-  it("names, dimmed under one's own private change, what the waiting draft it stands over changes", async () => {
+  it("shows, between one's own private change and Live, the waiting draft it stands over, marking each value by where it comes from", async () => {
+    await openPeople({
+      "GET /api/session": approverEditor,
+      "GET /api/people": () =>
+        Response.json({
+          people: [
+            {
+              ...blake,
+              preferredName: "Blake Mine",
+              values: { f1: ["c1"] },
+              draft: draftOf({
+                action: "changed",
+                changed: ["preferredName", "f1"],
+                live: { preferredName: "Blake Before", values: { f1: ["c3"] } },
+                changedBy: { preferredName: "Fictional Editor" },
+                unpublished: true,
+                shared: {
+                  state: "waiting",
+                  fields: {
+                    preferredName: "Blake Waiting",
+                    values: { f1: ["c1"] },
+                  },
+                  changedBy: {
+                    preferredName: "Second Fictional Editor",
+                    f1: "Second Fictional Editor",
+                  },
+                },
+              }),
+            },
+          ],
+          fields: [site, role],
+          order,
+        }),
+    });
+    const marks = (element: Element, kind: string) =>
+      element.querySelectorAll(`[class*="${kind}"]`).length;
+    // Its own row rings only the name it changed; the site keeps the waiting draft's dot
+    expect(marks(cell("p2", "preferredName"), "privateMark")).toBeGreaterThan(
+      0,
+    );
+    expect(marks(cell("p2", "f1"), "privateMark")).toBe(0);
+    expect(marks(cell("p2", "f1"), "draftMark")).toBe(1);
+    // Then the waiting draft's row, tinted, then Live
+    const grid = screen.getByRole("grid", { name: "People" });
+    const rows = [...grid.querySelectorAll("tbody tr")];
+    const own = rows.findIndex((row) => row.textContent.includes("Blake Mine"));
+    const waitingRow = rows.at(own + 1) as Element;
+    const liveRow = rows.at(own + 2) as Element;
+    expect(waitingRow.className).toContain("draftRow");
+    expect(waitingRow.getAttribute("aria-hidden")).toBe("true");
+    expect(waitingRow.textContent).toContain("Blake Waiting");
+    expect(waitingRow.textContent).toContain("Harbour");
+    expect(marks(waitingRow, "privateMark")).toBe(0);
+    expect(marks(waitingRow, "draftMark")).toBeGreaterThan(1);
+    expect(liveRow.className).toContain("recordLiveRow");
+    expect(liveRow.textContent).toContain("Blake Before");
+  });
+
+  it("shows no waiting draft's row with drafts applied", async () => {
     await openPeople({
       "GET /api/session": approverEditor,
       "GET /api/people": () =>
@@ -526,12 +584,10 @@ describe("unpublished and held changes", () => {
                 action: "changed",
                 changed: ["preferredName"],
                 live: { preferredName: "Blake Before", values: {} },
-                changedBy: { preferredName: "Fictional Editor" },
                 unpublished: true,
                 shared: {
                   state: "waiting",
                   fields: { preferredName: "Blake Waiting", values: {} },
-                  changedBy: { preferredName: "Second Fictional Editor" },
                 },
               }),
             },
@@ -540,15 +596,9 @@ describe("unpublished and held changes", () => {
           order,
         }),
     });
-    const menu = await menuOf(rowActions("Blake Mine"));
-    expect(
-      within(menu)
-        .getByText(/^Waiting:/u)
-        .closest("p")?.textContent,
-    ).toBe(
-      "Waiting: Name from Blake Before to Blake Waiting, by Second Fictional Editor",
-    );
-    await userEvent.keyboard("{Escape}");
+    await chooseInDraftMenu("Drafts applied");
+    const grid = screen.getByRole("grid", { name: "People" });
+    expect(grid.textContent).not.toContain("Blake Waiting");
   });
 
   it("keeps one's own unpublished draft of a person from Approvers", async () => {

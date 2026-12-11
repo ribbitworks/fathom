@@ -29,6 +29,7 @@ import {
   isPending,
   renamedValue,
   renamedWas,
+  fromShared,
   rowState,
   wholeCellDraft,
 } from "./grid-drafts.ts";
@@ -132,6 +133,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "marksRows"
     | "withDrafts"
     | "liveById"
+    | "sharedById"
     | "draftById"
     | "cellDraftsById"
     | "columnBorders"
@@ -196,6 +198,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     marksRows,
     withDrafts,
     liveById,
+    sharedById,
     draftById,
     cellDraftsById,
     columnBorders,
@@ -242,7 +245,7 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     added,
     shownAs,
   } = grid;
-  const { liveCellBeside, totalRow, liveRow } = gridLiveRows(grid);
+  const { liveCellBeside, totalRow, liveRow, sharedRow } = gridLiveRows(grid);
   const drawRow = (row: Row<Rec>, rowIndex: number) => {
     const key = rowKey(row);
     const rowProblem =
@@ -257,6 +260,19 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     const liveRecord =
       record && draft?.action === "changed"
         ? liveById.get(record.id)
+        : undefined;
+    // Under a private change over a published draft, the record as that draft has it, which marks
+    // the values the private change leaves as it has them.
+    const sharedRecord =
+      record !== undefined && liveRecord !== undefined && draft?.unpublished
+        ? sharedById.get(record.id)
+        : undefined;
+    const sharedDraftIn = (column: Column<Rec, Change>) =>
+      record !== undefined &&
+      sharedRecord !== undefined &&
+      liveRecord !== undefined &&
+      fromShared(column, record, sharedRecord, liveRecord)
+        ? (sharedRecord.draft as DraftOf<Rec>)
         : undefined;
     // A column's live value under a draft, with the row's record beside its own draft, whose
     // values the record holds, for a value worked out from others.
@@ -282,7 +298,9 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     const cellMarkedIn = (column: Column<Rec, Change>) =>
       (record === undefined
         ? undefined
-        : cellDraftOf(cellDraftsById.get(record.id), column)) ?? marked;
+        : cellDraftOf(cellDraftsById.get(record.id), column)) ??
+      sharedDraftIn(column) ??
+      marked;
     // A draft renaming a choice the value holds, where no draft the view marks changes the value.
     const renamedIn = (column: Column<Rec, Change>) =>
       record === undefined
@@ -381,7 +399,9 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
           const cellDraft =
             (draft === undefined
               ? undefined
-              : cellDraftOf(record?.cellDrafts, column)) ?? draft;
+              : cellDraftOf(record?.cellDrafts, column)) ??
+            sharedDraftIn(column) ??
+            draft;
           const cellMarked = cellMarkedIn(column);
           const renamed = editingHere ? undefined : renamedIn(column);
           // A new row being filled in is marked in its first cell's slot until added.
@@ -704,6 +724,10 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
           <EmptyCell />
         )}
       </Table.Tr>,
+      sharedRecord !== undefined &&
+        liveRecord !== undefined &&
+        besideLive(view.show) &&
+        sharedRow(key, sharedRecord, liveRecord),
       record !== undefined &&
         draft?.action === "changed" &&
         liveRecord !== undefined &&

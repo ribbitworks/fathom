@@ -20,7 +20,7 @@ import {
   ReasonedItem,
   UnpublishedNote,
 } from "./draft-details.tsx";
-import { type DraftSelection, draftTotal, sameValue } from "./drafts.ts";
+import { type DraftSelection, draftTotal } from "./drafts.ts";
 import { kindOf } from "./grid-columns.tsx";
 import { isPending } from "./grid-drafts.ts";
 import type { SavingGrid } from "./grid-saving.ts";
@@ -40,8 +40,6 @@ import { besideOnTimeline } from "./timeline-row-name.tsx";
 import { focusRecordCell } from "./grid-row.tsx";
 import { panelMenuId } from "./panel-menu.tsx";
 import { discardWords, submitWords } from "./draft-marks.ts";
-import { withPrivateUndone } from "./live-records.ts";
-import type { Phrase } from "./phrase.tsx";
 
 // A table's own item in a record's menu, by its words and what it does to the record, given where
 // focus goes once it has acted, or left out where it does nothing; turned off, with why under it,
@@ -380,22 +378,6 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     );
   };
 
-  // What the published draft a private change stands over changes, as everyone else sees it, each
-  // line led by its state, such as Waiting: Site from Leeds to Porto, by its maker.
-  const sharedLines = (record: Rec): Phrase[] => {
-    if (record.draft?.unpublished !== true || !record.draft.shared) return [];
-    const [shared] = withPrivateUndone([record], table.liveRecords);
-    const draft = shared?.draft as DraftOf<Rec> | undefined;
-    if (shared === undefined || draft === undefined) return [];
-    const lead = draft.state === "rejected" ? "Rejected: " : "Waiting: ";
-    return draftLines(
-      draft,
-      table
-        .draftFields(shared, draft, fields, lists)
-        .filter(({ field }) => !sameValue(field.oldValue, field.newValue)),
-    ).map((line) => [lead, ...line]);
-  };
-
   // A record's row menu: whose it is, and its draft in words, then what it offers.
   const recordMenuItems = (record: Rec) => {
     const draft = record.draft as DraftOf<Rec> | undefined;
@@ -416,7 +398,6 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
                 table.draftFields(record, draft, fields, lists),
               ),
             ]}
-            waiting={sharedLines(record)}
             // Set apart from the items after it, when any are offered.
             divider={
               mayChange(record) ||
