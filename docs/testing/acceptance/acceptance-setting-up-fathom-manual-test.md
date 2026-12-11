@@ -33,7 +33,7 @@ What [The Team's Accounts](acceptance-team-accounts-manual-test.md) left, run st
 
 ## Common Procedures
 
-This test uses [Change a Generated Password](../manual-test-basics.md#change-a-generated-password) and [Publish](../manual-test-basics.md#publish). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
+This test uses [Change a Generated Password](../manual-test-basics.md#change-a-generated-password) and [Submit](../manual-test-basics.md#submit). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
 
 ## Terms
 
@@ -248,7 +248,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
 
 **Preconditions:** SETUP-06 done.
 
-- [ ] `7F64` Run Publish.
+- [ ] `7F64` Run Submit.
   - **Expected:** The Publish button, which read **Publish 11 changes**, is gone.
   - **Notes:**
 
@@ -395,7 +395,7 @@ Run the test cases in order, in about 30 minutes, straight after [The Team's Acc
     - The count reads "7 people on" and today's date.
   - **Notes:**
 
-- [ ] `F17C` Run Publish.
+- [ ] `F17C` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 

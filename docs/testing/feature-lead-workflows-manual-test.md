@@ -36,7 +36,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Publish](manual-test-basics.md#publish).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -99,7 +99,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - His card in 'Mobile apps' is still there.
   - **Notes:**
 
-- [ ] `20F5` Run Publish.
+- [ ] `20F5` Run Submit.
   - **Expected:** The **Publish** button is gone.
   - **Notes:**
 
@@ -205,7 +205,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The **Notes** cell reads `Fictional retention note`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `B465` Run Publish.
+- [ ] `B465` Run Submit.
   - **Expected:** The dots before "In progress", "40 h", 'Platform reliability' and `Fictional retention note` are filled yellow.
   - **Notes:**
 
@@ -348,7 +348,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The table has a `Fictional Side Schedule` row, with a hollow yellow dot in its slot.
   - **Notes:**
 
-- [ ] `CB6B` Run Publish.
+- [ ] `CB6B` Run Submit.
   - **Expected:** The **Publish** button is gone.
   - **Notes:**
 

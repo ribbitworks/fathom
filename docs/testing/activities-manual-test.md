@@ -27,7 +27,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -126,7 +126,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The cell reads 'Platform: Harbor 1' as before.
   - **Notes:**
 
-**Afterwards:** Discard the Unpublished Changes.
+**Afterwards:** Discard the Private Changes.
 
 ### ACT-04: Activities Are Grouped by Project
 
@@ -194,7 +194,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The **Releases** page opens on **Schedules**, with the details of 'Platform' beside the table.
   - **Notes:**
 
-**Afterwards:** Discard the Unpublished Changes.
+**Afterwards:** Discard the Private Changes.
 
 ### ACT-07: Capacity Shows Time on Activities
 

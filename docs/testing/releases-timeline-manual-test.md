@@ -27,7 +27,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -182,7 +182,7 @@ Covered by [REL-17](releases-manual-test.md#rel-17-a-release-ships-on-a-day-of-i
     - After the line, it reads "Ends" and the day, such as "Ends Sep 30, 2029".
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 #### REL-44: The Cycles Timeline Names Each Cycle and Marks Today's
 

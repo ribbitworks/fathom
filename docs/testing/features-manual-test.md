@@ -34,7 +34,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Reset the Database](manual-test-basics.md#reset-the-database), [Publish](manual-test-basics.md#publish) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Reset the Database](manual-test-basics.md#reset-the-database), [Submit](manual-test-basics.md#submit) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -121,7 +121,7 @@ Covered by [FEAT-01](#feat-01-the-table-reads-well).
     - A light green Live row under the row shows the old cycle, with a green dot before it.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### FEAT-05: An Approver Approves a Feature's Draft
 
@@ -191,7 +191,7 @@ Proved by automated tests in `apps/server/src/feature-column-values.test.ts` and
     - A hollow yellow dot is before `Fictional Score` in its header.
   - **Notes:**
 
-- [ ] `933E` Run Publish.
+- [ ] `933E` Run Submit.
   - **Expected:** The dot before `Fictional Score` is now filled yellow.
   - **Notes:**
 
@@ -274,7 +274,7 @@ Proved by automated tests in `apps/web/src/projects-page-feature-columns.test.ts
     - `First words` is under **Notes**.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### FEAT-21: Effort Shows in the Unit Chosen
 
@@ -524,7 +524,7 @@ Covered by [PROJ-17](projects-manual-test.md#proj-17-the-product-manager-adds-a-
     - A `Fictional Tier` column is added at the right end of the table, with a hollow yellow dot before its name in its header.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### FEAT-33: The Product Manager Approves a Column on Features
 
@@ -586,4 +586,4 @@ Covered by [FEAT-17](#feat-17-an-approver-approves-a-column-on-features), with w
     - Its details' **Colour** reads "Teal".
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.

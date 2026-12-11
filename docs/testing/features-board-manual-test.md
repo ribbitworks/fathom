@@ -33,7 +33,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -326,7 +326,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - 'Shift Handover Notes' isn't shown.
   - **Notes:**
 
-**Afterwards:** Select **Draft**, then **Drafts & Live**, and run Discard the Unpublished Changes.
+**Afterwards:** Select **Draft**, then **Drafts & Live**, and run Discard the Private Changes.
 
 ### BOARD-07: A Role That Doesn't See Allocations Still Sees Not Staffed
 

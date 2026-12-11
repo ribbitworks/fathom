@@ -30,7 +30,7 @@ What [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) left
 
 ## Common Procedures
 
-This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md). This test adds:
+This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md). This test adds:
 
 ### Add a Column
 
@@ -185,7 +185,7 @@ Run the test cases in order, in about 30 minutes, straight after [Deciding the C
 
 **Preconditions:** ADDED-04 done.
 
-- [ ] `0EE9` Run Publish.
+- [ ] `0EE9` Run Submit.
   - **Expected:** The Publish button, which read **Publish 12 changes**, is gone.
   - **Notes:**
 

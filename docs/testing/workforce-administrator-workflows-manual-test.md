@@ -36,7 +36,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Publish](manual-test-basics.md#publish).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -89,7 +89,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The row reads "Request to hire" in **State**.
   - **Notes:**
 
-- [ ] `A6B1` Run Publish.
+- [ ] `A6B1` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -120,7 +120,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - The row is faintly yellow.
   - **Notes:**
 
-- [ ] `3D16` Run Publish.
+- [ ] `3D16` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -150,7 +150,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - Under it, 'Atmananda Ganaka' in grey, with a green dot before it.
   - **Notes:**
 
-- [ ] `3D5D` Run Publish.
+- [ ] `3D5D` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -214,7 +214,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - "Possible" is at the end of the row.
   - **Notes:**
 
-- [ ] `CCC8` Run Publish.
+- [ ] `CCC8` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -304,7 +304,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - A light green Live row is under the mover's row.
   - **Notes:**
 
-- [ ] `CA86` Run Publish.
+- [ ] `CA86` Run Submit.
   - **Expected:** The **Publish** button is gone.
   - **Notes:**
 
@@ -377,7 +377,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
     - Under it, "8" follows a green dot.
   - **Notes:**
 
-- [ ] `F41C` Run Publish.
+- [ ] `F41C` Run Submit.
   - **Expected:** The mark before "4" is filled yellow.
   - **Notes:**
 

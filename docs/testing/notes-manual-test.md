@@ -37,7 +37,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Publish](manual-test-basics.md#publish).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -51,7 +51,7 @@ This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the 
 
 Run the test cases in order, in about 30 minutes. Start with Start Fathom, then Restore the Seed Data. Record each step's result as [Manual Test Basics](manual-test-basics.md#recording-results) sets out.
 
-To run the test again, first select **Remove column** in the **Background** column menu, run Publish, and approve the removal on the **Drafts** page as the Engineering Director.
+To run the test again, first select **Remove column** in the **Background** column menu, run Submit, and approve the removal on the **Drafts** page as the Engineering Director.
 
 ### NOTE-01: A Note Column Is Added
 
@@ -80,7 +80,7 @@ To run the test again, first select **Remove column** in the **Background** colu
     - A hollow yellow dot is before its name.
   - **Notes:**
 
-- [ ] `3A7D` Run Publish.
+- [ ] `3A7D` Run Submit.
   - **Expected:** The **Background** column at the end of the table has a yellow dot before its name.
   - **Notes:**
 
@@ -352,7 +352,7 @@ To run the test again, first select **Remove column** in the **Background** colu
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as NOTE-04. Step `5F1D` signs in as another account.
 
-**Preconditions:** Signed in with this account. Run after NOTE-04, then run Publish.
+**Preconditions:** Signed in with this account. Run after NOTE-04, then run Submit.
 
 - [ ] `5F1D` Sign in as the Engineering Director, `engineering.director@fathom.test`.
   - **Expected:** The top bar's right end reads "Engineering Director".

@@ -32,7 +32,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Reset the Database](manual-test-basics.md#reset-the-database) and [Publish](manual-test-basics.md#publish).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Reset the Database](manual-test-basics.md#reset-the-database) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -304,7 +304,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
     - It has a hollow yellow dot before 'Scheduler API'.
   - **Notes:**
 
-- [ ] `EB88` Run Publish.
+- [ ] `EB88` Run Submit.
   - **Expected:** The dot before 'Scheduler API' is now solid yellow.
   - **Notes:**
 

@@ -26,7 +26,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database), [Open a Role](manual-test-basics.md#open-a-role) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes). It adds:
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Reset the Database](manual-test-basics.md#reset-the-database), [Open a Role](manual-test-basics.md#open-a-role) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes). It adds:
 
 ### Grant Team Member Only Some Permissions
 
@@ -118,7 +118,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Expected:** The cell reads `Backend engineer 3`, with a hollow yellow dot before it.
   - **Notes:**
 
-- [ ] `50F5` Run Discard the Unpublished Changes.
+- [ ] `50F5` Run Discard the Private Changes.
   - **Expected:** The **Name** cell reads 'Backend engineer 2'.
   - **Notes:**
 

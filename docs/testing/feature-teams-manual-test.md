@@ -39,7 +39,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Publish](manual-test-basics.md#publish) and [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Submit](manual-test-basics.md#submit) and [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes).
 
 ## Terms
 
@@ -149,7 +149,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The team's members are under her card.
   - **Notes:**
 
-- [ ] `5C99` Run [Publish](manual-test-basics.md#publish).
+- [ ] `5C99` Run [Submit](manual-test-basics.md#submit).
   - **Expected:** The Publish button is gone.
   - **Notes:**
 
@@ -205,7 +205,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Discard draft** is gone.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### FT-04: An Approver Approves a Team's Draft
 
@@ -526,7 +526,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
     - The square in the team's colour and 'Identity' are under its grey "Planned, no target date" box.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### FT-16: A Refused Planned Hire Stays Chosen, With the Reason
 
@@ -564,7 +564,7 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
     - **Feature lead** reads 'Susan Corwin'.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### FT-17: A Planned Hire Joins From the Month It's Expected
 
@@ -594,4 +594,4 @@ Covered by [FT-13](#ft-13-people-grouped-by-feature-teams).
     - **Planned hires** lists 'Platform engineer', after a hollow dot, followed by "#HIRE-" and a number.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes, then select **Today**.
+**Afterwards:** Run Discard the Private Changes, then select **Today**.

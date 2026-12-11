@@ -159,16 +159,17 @@ This deletes the installation's containers, its database, its secrets and its fo
 1. Select the **Roles** page in the left-hand menu.
 2. Select **Edit…** in the **⋯** menu of the role's row.
 
-### Publish
+### Submit
 
-1. Select the Publish button.
-2. Confirm that a notification says "Published" followed by the number of changes, and that the button is gone.
+1. Select the **Private** button in the top bar, which shows the number of changes, such as **Private (4)**.
+2. Select **Submit**, followed by the number of changes and "for approval…".
+3. Confirm that a notification says "Submitted" followed by the number of changes, and that the **Private** button is gone.
 
-### Discard the Unpublished Changes
+### Discard the Private Changes
 
-1. Select the **⋯** button beside the Publish button, then **Discard all…**.
+1. Select the **Private** button in the top bar, then **Discard**, followed by the number of changes, such as **Discard 4 changes…**.
 2. In the dialog titled "Discard" followed by the number of changes and a question mark, such as "Discard 4 changes?", select **Discard**.
-3. Confirm that a notification says "Discarded" followed by the number of changes, and that the Publish button is gone.
+3. Confirm that a notification says "Discarded" followed by the number of changes, and that the **Private** button is gone.
 
 ## Terms
 

@@ -17,7 +17,7 @@ Verifies drafts on the People and Lists pages:
 - What a Workforce Administrator, an Engineering Director and a Project Manager can do with them, there and from the top bar, including drafts that use drafts of another kind.
 - That nobody approves drafts they changed unless their role grants it, as [Roles](../product/roles.md#what-each-role-can-do) sets out, shown here with a feature's draft.
 
-The Drafts page has [Drafts Page](drafts-page-manual-test.md), and publishing or discarding every change from the top bar has [Unpublished Changes](unpublished-changes-manual-test.md).
+The Drafts page has [Drafts Page](drafts-page-manual-test.md), and publishing or discarding every change from the top bar has [Private Changes](unpublished-changes-manual-test.md).
 
 ## Test Environment
 

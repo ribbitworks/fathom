@@ -34,7 +34,7 @@ What [Planning Projects](acceptance-planning-projects-manual-test.md) left, run 
 
 ## Common Procedures
 
-This test uses [Publish](../manual-test-basics.md#publish). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
+This test uses [Submit](../manual-test-basics.md#submit). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
 
 ## Terms
 
@@ -239,7 +239,7 @@ Run the test cases in order, in about 30 minutes, straight after [Planning Proje
     - `Fictional Lamp Schedule` is under the heading "Fictional Mainline: Not released yet".
   - **Notes:**
 
-- [ ] `CBCB` Run Publish.
+- [ ] `CBCB` Run Submit.
   - **Expected:** The Publish button is gone.
   - **Notes:**
 

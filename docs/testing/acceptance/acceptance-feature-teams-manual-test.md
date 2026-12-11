@@ -32,7 +32,7 @@ What [Reporting Lines](acceptance-reporting-lines-manual-test.md) left, run stra
 
 ## Common Procedures
 
-This test uses [Change a Generated Password](../manual-test-basics.md#change-a-generated-password) and [Publish](../manual-test-basics.md#publish). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
+This test uses [Change a Generated Password](../manual-test-basics.md#change-a-generated-password) and [Submit](../manual-test-basics.md#submit). [Start Again](../manual-test-basics.md#start-again) removes the installation, for a fresh run from [Installing Fathom](acceptance-installing-fathom-manual-test.md).
 
 ## Terms
 
@@ -169,7 +169,7 @@ Run the test cases in order, in about 30 minutes, straight after [Reporting Line
 
 **Preconditions:** FTEAM-02 done.
 
-- [ ] `5F11` Run Publish.
+- [ ] `5F11` Run Submit.
   - **Expected:** The Publish button, which read **Publish 12 changes**, is gone.
   - **Notes:**
 

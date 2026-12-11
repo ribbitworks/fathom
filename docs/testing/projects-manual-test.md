@@ -41,7 +41,7 @@ As [Manual Test Basics](manual-test-basics.md#test-accounts) sets out, this test
 
 ## Common Procedures
 
-This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Discard the Unpublished Changes](manual-test-basics.md#discard-the-unpublished-changes) and [Publish](manual-test-basics.md#publish).
+This test uses [Start Fathom](manual-test-basics.md#start-fathom), [Restore the Seed Data](manual-test-basics.md#restore-the-seed-data), [Discard the Private Changes](manual-test-basics.md#discard-the-private-changes) and [Submit](manual-test-basics.md#submit).
 
 ## Terms
 
@@ -205,7 +205,7 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
     - **Proposal ID** shows 'PR-101'.
   - **Notes:**
 
-**Afterwards:** Open the **Draft** menu and select **Drafts & Live**, then run Discard the Unpublished Changes.
+**Afterwards:** Open the **Draft** menu and select **Drafts & Live**, then run Discard the Private Changes.
 
 ### PROJ-11: A Project's and a Proposal's Features
 
@@ -262,7 +262,7 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
     - Under it, a light green Live row's **Features** cell names 'Usage Alerts' alone.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### PROJ-13: A Customer's Description and Notes
 
@@ -333,7 +333,7 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
     - The change button in the **Customers** row has focus.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### PROJ-14: What a Customer Gets and Asks For
 
@@ -436,7 +436,7 @@ Moved to [Drafts of Projects, Proposals, Customers and Milestones](project-draft
     - 'Fictional Rehearsal' is listed under **Activities** in the details of 'Crane Control'.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### PROJ-19: A Team Member Sees a Project's Activities
 
@@ -474,7 +474,7 @@ Covered by [PROJ-01](#proj-01-a-team-member-sees-the-projects-read-only).
     - The **Project** cell is outlined.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### PROJ-20: The Product Manager Adds a New Feature to a Proposal
 
@@ -504,7 +504,7 @@ Covered by [PROJ-01](#proj-01-a-team-member-sees-the-projects-read-only).
     - Focus is on **New feature**.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### PROJ-21: The Product Manager Adds a Column to Proposals and Fills It
 
@@ -540,7 +540,7 @@ Covered by [PROJ-01](#proj-01-a-team-member-sees-the-projects-read-only).
     - The next section is headed **Columns**, with **Fictional Region** reading `North Sea`.
   - **Notes:**
 
-- [ ] `D2F3` Run Publish.
+- [ ] `D2F3` Run Submit.
   - **Expected:**
     - The dot before `Fictional Region` in its header is filled yellow.
     - The dot before `North Sea` is filled yellow.
@@ -590,7 +590,7 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
     - Under **Customer delivery** is a **Columns** heading, with a **Fictional Gate** field under it.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.
 
 ### PROJ-25: A Milestone's Details
 
@@ -632,4 +632,4 @@ Proved by automated tests in `apps/web/src/projects-metrics.test.tsx` and `apps/
   - **Expected:** The milestone's details open beside the timeline.
   - **Notes:**
 
-**Afterwards:** Run Discard the Unpublished Changes.
+**Afterwards:** Run Discard the Private Changes.

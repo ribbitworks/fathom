@@ -312,7 +312,7 @@ Covered by the [Dark Mode](dark-mode-manual-test.md) manual test.
   - **Expected:** The yellow dot is centred on the centreline of the name's capital letters.
   - **Notes:**
 
-### MARK-10: The Account's Own Unpublished Changes Have Hollow Dots
+### MARK-10: The Account's Own Private Changes Have Violet Rings
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from MARK-09.
 
@@ -321,7 +321,8 @@ Covered by the [Dark Mode](dark-mode-manual-test.md) manual test.
 - [ ] `2E90` Type `Mariana Metz` in the search box.
   - **Expected:** In the row of 'Mariana Metz':
     - Nothing in the slot
-    - A hollow yellow dot before the new **Site**
+    - A violet ring before the new **Site**
+    - No yellow in the row or the cell
   - **Notes:**
 
 - [ ] `8EC2` Select the **Lists** page in the left-hand menu.
@@ -329,5 +330,5 @@ Covered by the [Dark Mode](dark-mode-manual-test.md) manual test.
   - **Notes:**
 
 - [ ] `F1E1` Type `Equipment` in the search box.
-  - **Expected:** In the row of 'Equipment', a hollow yellow dot in the slot.
+  - **Expected:** In the row of 'Equipment', a violet ring in the slot, and no yellow in the row.
   - **Notes:**
