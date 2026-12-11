@@ -24,6 +24,7 @@ const maker = (changedByUser: boolean): Maker => ({
   fieldEditors: new Map(),
   fieldEditorIds: new Map(),
   editorIds: [],
+  firstEditorId: null,
   needsOtherApprover: false,
   changedByUser,
 });
@@ -133,6 +134,7 @@ describe("who last changed each field of a draft", () => {
     fieldEditors: new Map([["positionId", "Fictional Editor"]]),
     fieldEditorIds: new Map(),
     editorIds: [],
+    firstEditorId: null,
   };
 
   it("names each field's last editor, or none, by the field's own name", () => {

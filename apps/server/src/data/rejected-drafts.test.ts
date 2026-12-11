@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Unit tests for whom a rejected draft goes back to: each of its makers, with the fields they last
-// changed.
+// changed, or whoever added or removed it.
 
 import { describe, expect, it } from "vitest";
 import type { Maker } from "./draft-makers.ts";
@@ -11,6 +11,7 @@ import { givenBackTo } from "./rejected-drafts.ts";
 const maker = (
   fieldEditorIds: [string, string | null][],
   editorIds: (string | null)[],
+  firstEditorId: string | null = editorIds[0] ?? null,
 ): Maker => ({
   madeBy: null,
   madeAs: null,
@@ -19,6 +20,7 @@ const maker = (
   fieldEditors: new Map(),
   fieldEditorIds: new Map(fieldEditorIds),
   editorIds,
+  firstEditorId,
   needsOtherApprover: false,
   changedByUser: false,
 });
@@ -53,11 +55,18 @@ describe("a rejected draft given back", () => {
     ).toEqual(new Map([["ben", { site: "porto", name: "Kai" }]]));
   });
 
-  it("gives an addition or a removal whole to whoever changed it first", () => {
+  it("gives an addition whole to whoever added it, though another changed it since and again", () => {
     const added = { ...published({ name: "Kai" }), action: "created" as const };
     expect(
-      givenBackTo(added, maker([["name", "ben"]], ["ana", "ben"])),
+      givenBackTo(added, maker([["name", "ana"]], ["ben", "ana"], "ana")),
     ).toEqual(new Map([["ana", { name: "Kai" }]]));
+  });
+
+  it("gives a removal whole to whoever removed it", () => {
+    const removed = { ...published({}), action: "deleted" as const };
+    expect(givenBackTo(removed, maker([], ["ana", "ben"]))).toEqual(
+      new Map([["ben", {}]]),
+    );
   });
 
   it("gives nothing back where no account made the draft", () => {

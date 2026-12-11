@@ -333,6 +333,7 @@ describe("a team's draft as a reader sees it", () => {
       fieldEditors: new Map([["name", "Fictional Editor"]]),
       fieldEditorIds: new Map(),
       editorIds: [],
+      firstEditorId: null,
       needsOtherApprover: true,
       changedByUser: true,
     };

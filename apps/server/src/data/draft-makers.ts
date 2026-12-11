@@ -62,6 +62,8 @@ export interface Maker {
   fieldEditorIds: Map<string, string | null>;
   // Everyone who changed the draft, by user, first to last.
   editorIds: (string | null)[];
+  // Who began the draft, such as whoever drafted adding its record, null for Fathom itself.
+  firstEditorId: string | null;
   // Whether the viewer changed the draft since it was last approved or discarded, and their role
   // does not let them approve their own, so another approver must approve it.
   needsOtherApprover: boolean;
@@ -177,6 +179,8 @@ export function makersOf(
           ),
           change.makerId,
         ],
+        firstEditorId:
+          maker === undefined ? change.makerId : maker.firstEditorId,
         needsOtherApprover: !viewer.approvesOwn && another.has(change.recordId),
         changedByUser: mine.has(change.recordId),
       });
