@@ -37,6 +37,21 @@ describe("a draft's words", () => {
     expect(draftWords({ ...waiting, retiring: false })).toBe("Draft: restored");
   });
 
+  it("says a private change taking back the published draft under it discards that draft", () => {
+    const takingBack = {
+      action: "changed" as const,
+      state: "waiting" as const,
+      unpublished: true,
+      changed: [],
+      shared: { action: "changed" as const, state: "waiting" as const },
+    };
+    expect(draftTip(takingBack)).toBe("Discards the draft, private");
+    expect(draftHeading(takingBack)).toBe("Discards the draft");
+    expect(draftTip({ ...takingBack, changed: ["name"] })).toBe(
+      "Draft, private",
+    );
+  });
+
   it("says what a rejected draft did, and why, when it says", () => {
     expect(draftWords({ action: "changed", state: "rejected" })).toBe(
       "Rejected",

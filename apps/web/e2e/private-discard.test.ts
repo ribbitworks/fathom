@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// UI test of discarding someone else's waiting draft privately: the row shows the account's own
+// change, ringed, saying what it does, above the waiting draft and Live.
+
+import { expect, test } from "./test-fixtures.ts";
+import { signedInAs } from "./test-accounts.ts";
+import { settleChangesSince, unpublishedKeys } from "./test-requests.ts";
+
+test.use({ storageState: signedInAs("productManager") });
+
+test("shows a private discard of a waiting draft on its row, ringed, above the draft and Live", async ({
+  page,
+}) => {
+  // Given Mobile Approvals, with someone else's draft waiting
+  const noted = await unpublishedKeys(page);
+  await page.goto("/features");
+  const grid = page.getByRole("grid", { name: "Features" });
+  const rows = grid.locator("tbody tr").filter({ hasText: "Mobile Approvals" });
+
+  // When the draft is discarded from the row's menu
+  await grid
+    .getByRole("button", { name: "Actions for Mobile Approvals" })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Discard draft" }).click();
+
+  // Then the account's own change comes first, ringed, saying it discards the draft, then the
+  // waiting draft, then Live
+  await expect(rows).toHaveCount(3);
+  await expect(rows.first()).toContainText("Discards the draft, private");
+  await expect(rows.first().locator("[class*=privateMark]")).toHaveCount(1);
+  await expect(rows.nth(1)).toHaveClass(/sharedRow/u);
+  await expect(rows.nth(2)).toHaveClass(/recordLiveRow/u);
+
+  expect(await settleChangesSince(page, noted, "discard")).toBe(true);
+});
