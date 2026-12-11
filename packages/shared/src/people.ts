@@ -14,7 +14,7 @@ import { tierSchema } from "./access.ts";
 import { daySchema, monthSchema } from "./days.ts";
 import { timelineChangeSchema } from "./timeline.ts";
 import { columnTableSchema } from "./column-tables.ts";
-import { draftActionSchema, draftShape } from "./drafts.ts";
+import { draftActionSchema, draftShape, sharedDraftOf } from "./drafts.ts";
 import {
   changedColumnValues,
   requestedColumnValues,
@@ -163,31 +163,34 @@ const comingColumnValues = {
 // the user may not see are left out, and so is a draft that changes only those. A rejected draft's
 // reason is as sensitive as the most sensitive value in the draft, and is left out for users who
 // may not see it.
+const personLiveSchema = z.object({
+  preferredName: z.string().optional(),
+  employeeId: z.string().optional(),
+  positionId: z.string().optional(),
+  startDate: day.nullable().optional(),
+  endDate: day.nullable().optional(),
+  nextChange: day.nullable().optional(),
+  managerId: z.string().nullable().optional(),
+  managerFrom: day.nullable().optional(),
+  comingManagerId: z.string().nullable().optional(),
+  comingFrom: day.nullable().optional(),
+  comingPositionId: z.string().nullable().optional(),
+  comingPositionFrom: day.nullable().optional(),
+  comingIsManager: z.boolean().nullable().optional(),
+  comingIsManagerFrom: day.nullable().optional(),
+  ...comingColumnValues,
+  teamName: z.string().nullable().optional(),
+  isManager: z.boolean().optional(),
+  stateId: z.string().optional(),
+  values: valuesSchema,
+  ...shownColumnValues,
+});
+
 export const personDraftSchema = z.object({
   action: draftActionSchema,
   changed: z.array(z.string()),
-  live: z.object({
-    preferredName: z.string().optional(),
-    employeeId: z.string().optional(),
-    positionId: z.string().optional(),
-    startDate: day.nullable().optional(),
-    endDate: day.nullable().optional(),
-    nextChange: day.nullable().optional(),
-    managerId: z.string().nullable().optional(),
-    managerFrom: day.nullable().optional(),
-    comingManagerId: z.string().nullable().optional(),
-    comingFrom: day.nullable().optional(),
-    comingPositionId: z.string().nullable().optional(),
-    comingPositionFrom: day.nullable().optional(),
-    comingIsManager: z.boolean().nullable().optional(),
-    comingIsManagerFrom: day.nullable().optional(),
-    ...comingColumnValues,
-    teamName: z.string().nullable().optional(),
-    isManager: z.boolean().optional(),
-    stateId: z.string().optional(),
-    values: valuesSchema,
-    ...shownColumnValues,
-  }),
+  live: personLiveSchema,
+  shared: sharedDraftOf(personLiveSchema),
   ...draftShape,
 });
 

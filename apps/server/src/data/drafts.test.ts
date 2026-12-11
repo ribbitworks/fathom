@@ -92,6 +92,27 @@ describe("one kind's drafts, from the drafts of several kinds", () => {
     ]);
   });
 
+  it("keeps the published draft a private one stands over beside it, as everyone else sees it", () => {
+    const rows = {
+      published: [
+        published("release", "r-1", 1),
+        published("release", "r-2", 2),
+      ],
+      own: [unpublished("release", "r-1", 3), unpublished("release", "r-3", 4)],
+    };
+    const found = draftsOfKind("release", rows);
+
+    expect(found.get("r-1")?.shared).toEqual(
+      expect.objectContaining({
+        fields: { name: "Fictional r-1" },
+        state: "waiting",
+      }),
+    );
+    expect(found.get("r-1")?.shared?.unpublished).toBeUndefined();
+    expect(found.get("r-2")?.shared).toBeUndefined();
+    expect(found.get("r-3")?.shared).toBeUndefined();
+  });
+
   it("leaves out a record of the kind the viewer wants no draft of", () => {
     const rows = {
       published: [published("release", "r-1", 1)],

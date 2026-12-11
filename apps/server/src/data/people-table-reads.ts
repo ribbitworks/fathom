@@ -608,44 +608,57 @@ async function readPeopleIn(
       .filter((field) => shownFields.has(field))
       .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
     if (fields.length === 0) return undefined;
-    const liveValues: PersonDraft["live"] & LiveValues = noLiveValues();
-    if (before !== undefined) {
+    // The fields' values in a version of the person: as they are live, or as a published draft makes
+    // them.
+    const valuesIn = (version: Recorded) => {
+      const liveValues: PersonDraft["live"] & LiveValues = noLiveValues();
       for (const field of fields) {
         if (columnOfComing(field) !== null) continue;
         const fieldId = fieldOfValue(field);
         // The fields are the person's own, named just above.
         /* eslint-disable security/detect-object-injection */
         if (field === "isManager") {
-          liveValues.isManager = before.isManager === true;
+          liveValues.isManager = version.isManager === true;
         } else if (field === "nextChange") {
           liveValues.nextChange = nexts.get(id)?.live ?? null;
         } else if (field === "stateId") {
           // Shown only to those who see the hiring states, as the state the row showed.
-          liveValues.stateId = shownState(before, before);
+          liveValues.stateId = shownState(version, version);
         } else if (fieldId === null) {
-          Object.assign(liveValues, { [field]: before[field] ?? null });
+          Object.assign(liveValues, { [field]: version[field] ?? null });
         } else {
           // Only the fields of the columns read above are shown.
           const column = allColumns.find(
             ({ id }) => id === fieldId,
           ) as ColumnInfo;
-          typeOf(column).showLive(liveValues, fieldId, before[field]);
+          typeOf(column).showLive(liveValues, fieldId, version[field]);
         }
         /* eslint-enable security/detect-object-injection */
       }
       Object.assign(
         liveValues,
-        comingColumnValuesShown(before, (columnId) =>
+        comingColumnValuesShown(version, (columnId) =>
           fields.some((field) => columnOfComing(field) === columnId),
         ),
       );
-    }
+      return liveValues;
+    };
+    const liveValues = before === undefined ? noLiveValues() : valuesIn(before);
+    const { shared } = draft;
     const maker = makers.get(id);
 
     return {
       action: draft.action,
       changed: fields.map((field) => fieldOfValue(field) ?? field),
       live: liveValues,
+      ...(shared === undefined
+        ? {}
+        : {
+            shared: {
+              state: shared.state,
+              fields: valuesIn({ ...before, ...shared.fields }),
+            },
+          }),
       ...unseenMark(sightOfDraft(records, id, seesDraftField), approvesPeople),
       ...draftStanding(draft, maker, {
         reasonShown: () =>

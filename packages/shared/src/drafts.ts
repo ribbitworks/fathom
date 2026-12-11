@@ -49,6 +49,12 @@ export const draftShape = {
   holdsUnseen: z.literal(true).optional(),
 };
 
+// What the user's own private change stands over, as everyone else sees it: the published draft's
+// state, and the fields the change changes as that draft holds them, in the shape of the draft's
+// live values. None where the change stands over the live record.
+export const sharedDraftOf = <Fields extends z.ZodType>(fields: Fields) =>
+  z.object({ state: draftStateSchema, fields }).optional();
+
 // How much of a draft a reader sees, given the fields it holds: none of them, when it is no draft
 // to them; part, when another approver must decide it; or all, as of a draft holding no fields,
 // such as a discard someone hasn't published.
@@ -109,23 +115,26 @@ export type RecordRef = z.infer<typeof recordRefSchema>;
 // their live values, which a draft that adds the record has none of, and the records only drafted
 // to be added that it links to, whose drafts approving it approves, and which are rejected only
 // together with it.
+const recordLiveSchema = z.record(
+  z.string(),
+  z.union([
+    z.string(),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(z.string()),
+    z.array(z.number()),
+    linkShape,
+    // Text by record, such as the reasons a proposal keeps by feature.
+    z.record(z.string(), z.string()),
+  ]),
+);
+
 export const recordDraftSchema = z.object({
   action: draftActionSchema,
   changed: z.array(z.string()),
-  live: z.record(
-    z.string(),
-    z.union([
-      z.string(),
-      z.number(),
-      z.boolean(),
-      z.null(),
-      z.array(z.string()),
-      z.array(z.number()),
-      linkShape,
-      // Text by record, such as the reasons a proposal keeps by feature.
-      z.record(z.string(), z.string()),
-    ]),
-  ),
+  live: recordLiveSchema,
+  shared: sharedDraftOf(recordLiveSchema),
   uses: z.array(recordRefSchema),
   ...draftShape,
 });

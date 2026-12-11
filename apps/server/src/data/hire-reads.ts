@@ -363,8 +363,9 @@ export async function readHiresIn(
           ),
       ),
     ];
-    const liveValues: HireDraft["live"] & LiveValues = noLiveValues();
-    if (before !== undefined) {
+    // The fields' values in a version of the hire: live, or as a published draft makes it.
+    const valuesIn = (version: Recorded) => {
+      const liveValues: HireDraft["live"] & LiveValues = noLiveValues();
       for (const field of fields) {
         const fieldId = fieldOfValue(field);
         if (fieldId !== null) {
@@ -374,32 +375,43 @@ export async function readHiresIn(
           ) as ColumnInfo;
           // The field is the hire's own, named by its draft.
           // eslint-disable-next-line security/detect-object-injection
-          typeOf(column).showLive(liveValues, fieldId, before[field]);
+          typeOf(column).showLive(liveValues, fieldId, version[field]);
         }
-        if (field === "name") liveValues.name = text(before.name);
+        if (field === "name") liveValues.name = text(version.name);
         if (field === "requisition") {
-          Object.assign(liveValues, hireIdOf(before));
+          Object.assign(liveValues, hireIdOf(version));
         }
         if (field === "positionId") {
-          liveValues.positionId = String(before.positionId);
+          liveValues.positionId = String(version.positionId);
         }
         if (field === "targetDate") {
-          liveValues.targetDate = text(before.targetDate);
+          liveValues.targetDate = text(version.targetDate);
         }
-        if (field === "stateId") liveValues.stateId = String(before.stateId);
+        if (field === "stateId") liveValues.stateId = String(version.stateId);
         if (field === "managerId") {
-          liveValues.managerId = text(before.managerId);
+          liveValues.managerId = text(version.managerId);
         }
         if (field === "isManager") {
-          liveValues.isManager = before.isManager === true;
+          liveValues.isManager = version.isManager === true;
         }
       }
-    }
+      return liveValues;
+    };
+    const liveValues = before === undefined ? noLiveValues() : valuesIn(before);
+    const { shared } = draft;
     const maker = makers.get(id);
     const seenDraft: HireDraft = {
       action: draft.action,
       changed: fields.map((field) => fieldOfValue(field) ?? field),
       live: liveValues,
+      ...(shared === undefined
+        ? {}
+        : {
+            shared: {
+              state: shared.state,
+              fields: valuesIn({ ...before, ...shared.fields }),
+            },
+          }),
       ...unseenMark(sight, actor.permissions.includes("hiring-plan:approve")),
       ...draftStanding(draft, maker, {
         // The reason covers the whole draft, so it is shown only to those who see all of it.

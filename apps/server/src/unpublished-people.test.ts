@@ -140,6 +140,32 @@ describe("drafts of people, until published", () => {
     });
   });
 
+  it("come with the published draft's values beside them, as everyone else sees them", async () => {
+    const [person = ""] = await livePeople(1);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      values: { [siteColumn.id]: [north.id] },
+    });
+    await publish(alice);
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      values: { [siteColumn.id]: [south.id] },
+    });
+
+    const mine = (await personOf(bob, person))?.draft;
+    expect(mine?.shared).toEqual({
+      state: "waiting",
+      fields: expect.objectContaining({
+        values: { [siteColumn.id]: [north.id] },
+      }) as unknown,
+    });
+    expect(mine?.live.values[siteColumn.id]).not.toEqual([north.id]);
+    for (const other of [alice, approver]) {
+      const seen = await personOf(other, person);
+      expect(seen?.draft).not.toHaveProperty("shared");
+      expect(seen?.values[siteColumn.id]).toEqual([north.id]);
+    }
+    await discard(bob);
+  });
+
   it("are discarded all at once, privately, and the discard can be undone", async () => {
     const [person = ""] = await livePeople(1);
     const published = unique("Fictional Published");

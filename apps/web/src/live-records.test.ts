@@ -161,6 +161,33 @@ describe("the records the metrics count", () => {
     expect(counted.besideLive).toBe(true);
   });
 
+  it("are, as published, as everyone else sees them where a private change stands over a draft", () => {
+    // g7's waiting draft gives it c2, and the user's private change c1; g8's rejected draft gave it c2.
+    const over = (id: string, state: "waiting" | "rejected") =>
+      changed(id, {
+        unpublished: true,
+        shared: { state, fields: { values: { f1: ["c2"] }, links: {} } },
+      });
+    const counted = countedRecords(
+      "both",
+      [over("g7", "waiting"), over("g8", "rejected")],
+      [],
+      [],
+      () => undefined,
+      liveGadgets,
+    );
+
+    expect(firstValues(counted.rows)).toEqual([{ f1: ["c1"] }, { f1: ["c1"] }]);
+    expect(firstValues(counted.drafted?.published.rows)).toEqual([
+      { f1: ["c2"] },
+      { f1: ["c2"] },
+    ]);
+    expect(firstValues(counted.drafted?.waiting.rows)).toEqual([
+      { f1: ["c2"] },
+      {},
+    ]);
+  });
+
   it("are, as waiting, without rejected drafts either", () => {
     const counted = countedRecords(
       "both",
