@@ -133,7 +133,8 @@ async function timeEdit(page, row, { edited, draftOf }) {
         return (
           cell?.textContent.includes(value) &&
           !cell.querySelector("input, textarea") &&
-          cell.querySelector("[class*=unpublishedMark]")
+          // Main and a branch are timed alike, whichever name the mark has.
+          cell.querySelector("[class*=unpublishedMark], [class*=privateMark]")
         );
       });
     },
