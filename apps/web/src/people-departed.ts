@@ -83,8 +83,11 @@ export function liveAmong(
 ): Person[] {
   const made = liveMade.get(records);
   if (made !== undefined) return made;
-  const ids = new Set(records.map(({ id }) => id));
-  const live = livePeople(everyone).filter(({ id }) => ids.has(id));
+  // The records given stand in for the same people, so their own drafts are the ones undone.
+  const given = new Map(records.map((record) => [record.id, record]));
+  const live = livePeople(
+    everyone.map((person) => given.get(person.id) ?? person),
+  ).filter(({ id }) => given.has(id));
   liveMade.set(records, live);
   return live;
 }

@@ -51,9 +51,15 @@ export const draftShape = {
 
 // What the user's own private change stands over, as everyone else sees it: the published draft's
 // state, and the fields the change changes as that draft holds them, in the shape of the draft's
-// live values. None where the change stands over the live record.
+// live values, with who last changed each. None where the change stands over the live record.
 export const sharedDraftOf = <Fields extends z.ZodType>(fields: Fields) =>
-  z.object({ state: draftStateSchema, fields }).optional();
+  z
+    .object({
+      state: draftStateSchema,
+      fields,
+      changedBy: z.record(z.string(), z.string().nullable()).optional(),
+    })
+    .optional();
 
 // How much of a draft a reader sees, given the fields it holds: none of them, when it is no draft
 // to them; part, when another approver must decide it; or all, as of a draft holding no fields,

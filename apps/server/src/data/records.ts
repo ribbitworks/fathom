@@ -346,6 +346,16 @@ export function recordDraftOut(
         (version[name] ?? null) as string | number | boolean | null,
       ]),
     );
+  // Who last changed each field, by the field or another changed together with it.
+  const editorsIn = (editors: ReadonlyMap<string, string | null> | undefined) =>
+    Object.fromEntries(
+      changed.map((name) => [
+        name,
+        [name, ...together(name)]
+          .map((field) => editors?.get(field))
+          .find((editor) => editor !== undefined) ?? null,
+      ]),
+    );
   const { shared } = draft;
   return {
     action: draft.action,
@@ -357,18 +367,12 @@ export function recordDraftOut(
           shared: {
             state: shared.state,
             fields: valuesIn({ ...live, ...shared.fields }),
+            changedBy: editorsIn(maker?.sharedFieldEditors),
           },
         }),
     uses: usesOf(kind, state, id),
     ...recordDraftStanding(kind, makers, id, draft),
-    changedBy: Object.fromEntries(
-      changed.map((name) => [
-        name,
-        [name, ...together(name)]
-          .map((field) => maker?.fieldEditors.get(field))
-          .find((editor) => editor !== undefined) ?? null,
-      ]),
-    ),
+    changedBy: editorsIn(maker?.fieldEditors),
   };
 }
 

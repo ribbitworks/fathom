@@ -410,6 +410,14 @@ export async function readHiresIn(
             shared: {
               state: shared.state,
               fields: valuesIn({ ...before, ...shared.fields }),
+              changedBy: fieldEditorsOf(
+                maker && {
+                  ...maker,
+                  fieldEditors: maker.sharedFieldEditors ?? new Map(),
+                },
+                fields,
+                (field) => fieldOfValue(field) ?? field,
+              ),
             },
           }),
       ...unseenMark(sight, actor.permissions.includes("hiring-plan:approve")),
