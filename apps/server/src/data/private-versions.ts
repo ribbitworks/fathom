@@ -375,7 +375,7 @@ export async function removeRows(
 }
 
 const notOwn =
-  "One of these changes is no longer unpublished; refresh to see the latest";
+  "One of these changes is no longer private; refresh to see the latest";
 
 // The user's changes to drafts in their open change sets, each with its change set and the role it
 // was made as.

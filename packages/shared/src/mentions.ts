@@ -44,7 +44,7 @@ export const mentionOutsider = (recordName: string): string =>
   `Mention someone who sees ${recordName}`;
 
 export const publishBeforeMentioning = (recordName: string): string =>
-  `Publish ${recordName} before mentioning anyone`;
+  `Submit ${recordName} before mentioning anyone`;
 
 const accountIdSchema = z.string().regex(accountIdPattern);
 

@@ -86,7 +86,7 @@ describe("publishing a field someone else changed since", () => {
     expect(response.statusCode, response.body).toBe(409);
     expect(response.json<PrivateConflicts>()).toEqual({
       error:
-        "Someone else changed some of these since they were made; choose which to keep, then publish again",
+        "Someone else changed some of these since they were made; choose which to keep, then submit again",
       conflicts: [
         {
           recordType: "person",

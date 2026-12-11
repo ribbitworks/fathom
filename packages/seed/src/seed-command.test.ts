@@ -113,8 +113,9 @@ describe("the seed command", () => {
           rejection,
         ].sort(),
       );
-      // Left unpublished: the first editor's change to a person and the Equipment list with its
-      // choice, and the second editor's change to a published draft of a person.
+      // Left private: the first editor's change to a person and the Equipment list with its
+      // choice, and the second editor's change to a published draft of a person, whose position the
+      // first editor has since submitted another value for.
       const holders = async () =>
         (
           await connection
@@ -142,6 +143,18 @@ describe("the seed command", () => {
         .where(eq(privateChanges.recordType, "person"));
       expect(heldPeople.map(({ id }) => id).sort()).toEqual(
         [String(seededPeople[0]?.id), String(seededPeople[5]?.id)].sort(),
+      );
+      const clashing = await connection
+        .select({ fields: drafts.fields })
+        .from(drafts)
+        .where(eq(drafts.recordId, String(seededPeople[0]?.id)));
+      const [started] = await connection
+        .select({ from: privateChanges.startedFrom })
+        .from(privateChanges)
+        .where(eq(privateChanges.recordId, String(seededPeople[0]?.id)));
+      expect(clashing[0]?.fields).toHaveProperty("positionId");
+      expect((started?.from as Record<string, unknown>)["positionId"]).not.toBe(
+        (clashing[0]?.fields as Record<string, unknown>)["positionId"],
       );
       expect(await seedCommand(["seed"], command.environment())).toBe(0);
       expect(await totalOf(connection, people)).toBe(150);

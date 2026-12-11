@@ -59,7 +59,7 @@ describe("what a message may mention", () => {
     ]).toEqual([
       "Use at most 20 mentions in a message",
       "Mention someone who sees Fictional Offline Sync",
-      "Publish Fictional Offline Sync before mentioning anyone",
+      "Submit Fictional Offline Sync before mentioning anyone",
     ]);
   });
 

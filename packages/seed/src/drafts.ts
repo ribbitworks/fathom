@@ -26,6 +26,7 @@ import {
   addMonths,
   draftingPermissions,
   draftsChangedBy,
+  draftsRequestSchema,
   lastDayOfMonth,
 } from "@fathom/shared";
 import type { Actor } from "@fathom/server/access";
@@ -536,9 +537,10 @@ async function changedSince(
   return found.length > 0;
 }
 
-// Makes the changes to people the seed leaves unpublished, after every seed draft is published: the
+// Makes the private changes to people the seed leaves, after every seed draft is published: the
 // Engineering Operations Manager's change to a live person's site, and the second Engineering
-// Operations Manager's change to the position in the published draft both editors made. Each is
+// Operations Manager's change to the position in the published draft both editors made, which the
+// first then submits another position for. Each is
 // made once since the fictional people were last added. Returns whether it made any.
 export async function seedUnpublishedPeople(
   database: Database,
@@ -558,8 +560,18 @@ export async function seedUnpublishedPeople(
   }
   if (!(await changedSince(database, organization, changed.id, position))) {
     const second = await actorOf(database, secondEditorEmail);
-    await data.people.update(second, changed.id, {
-      positionId: otherPosition(organization, changed),
+    const kept = otherPosition(organization, changed);
+    await data.people.update(second, changed.id, { positionId: kept });
+    // The first editor then submits another position, so the second's submit asks which to keep.
+    const first = await actorOf(database, editorEmail);
+    const keptLabel = organization.positions.find(({ id }) => id === kept);
+    await data.people.update(first, changed.id, {
+      positionId: otherPosition(organization, changed, [
+        String(keptLabel?.label),
+      ]),
+    });
+    await data.unpublished.publish(first, {
+      drafts: draftsRequestSchema.parse({ people: [changed.id] }),
     });
     made = true;
   }

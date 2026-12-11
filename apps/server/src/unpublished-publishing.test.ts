@@ -299,7 +299,7 @@ describe("publishing and discarding chosen changes", () => {
     const [person = ""] = await draftPeople(alice, ["Fictional Own"]);
     const notOwn = {
       error:
-        "One of these changes is no longer unpublished; refresh to see the latest",
+        "One of these changes is no longer private; refresh to see the latest",
     };
     for (const url of [
       "/api/unpublished/publish",

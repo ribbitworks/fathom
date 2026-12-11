@@ -568,7 +568,7 @@ export async function refuseMisfits(
         );
       }
       throw new ConflictError(
-        `The change to ${subject} no longer fits the data; change or discard it, then publish again`,
+        `The change to ${subject} no longer fits the data; change or discard it, then submit again`,
       );
     }
   }

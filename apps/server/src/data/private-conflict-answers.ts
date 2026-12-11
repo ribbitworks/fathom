@@ -61,7 +61,7 @@ class PrivateConflictsError extends RequestError {
   ) {
     super(
       409,
-      "Someone else changed some of these since they were made; choose which to keep, then publish again",
+      "Someone else changed some of these since they were made; choose which to keep, then submit again",
       {
         details: {
           conflicts,

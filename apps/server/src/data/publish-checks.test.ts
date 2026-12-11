@@ -90,7 +90,7 @@ describe("checking private changes on publishing", () => {
 
   it("names neither the record nor the reason to a role that doesn't read its kind", async () => {
     expect(await refusalTo([])).toBe(
-      "The change to a list no longer fits the data; change or discard it, then publish again",
+      "The change to a list no longer fits the data; change or discard it, then submit again",
     );
   });
 
