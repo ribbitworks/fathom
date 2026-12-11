@@ -28,6 +28,8 @@ import {
   draftsChangedBy,
   draftsRequestSchema,
   lastDayOfMonth,
+  submittingAllButRejected,
+  unpublishedPublishSchema,
 } from "@fathom/shared";
 import type { Actor } from "@fathom/server/access";
 import { createDataAccess, madeInOrder, makerKinds } from "@fathom/server/data";
@@ -113,8 +115,22 @@ export async function discardAsMaker(
   for (const account of last) {
     const maker = personaActor(account, "superuser");
     await discard(maker);
-    await createDataAccess(database).unpublished.publish(maker);
+    await publishMade(database, maker);
   }
+}
+
+// Submits a persona's unpublished changes as they make them, but not the rejected ones given back to
+// them, so the drafts the seed rejects stay rejected.
+export async function publishMade(
+  database: Database,
+  maker: Actor,
+): Promise<void> {
+  const data = createDataAccess(database);
+  const { changes } = await data.unpublished.read(maker);
+  await data.unpublished.publish(
+    maker,
+    unpublishedPublishSchema.parse(submittingAllButRejected(changes)),
+  );
 }
 
 // A choice in a column's list other than the one a person has.
@@ -446,7 +462,7 @@ export async function seedDrafts(
       made = true;
     }
   }
-  if (made) await data.unpublished.publish(editor);
+  if (made) await publishMade(database, editor);
   // A planned reorganization approved, beside one still waiting, unless someone else has changed it,
   // finishing a run that stopped before approving.
   const [plannedWaits] = await database
@@ -473,7 +489,7 @@ export async function seedDrafts(
     await data.people.update(second, changed.id, {
       values: otherChoice(organization, changed, 1),
     });
-    await data.unpublished.publish(second);
+    await publishMade(database, second);
     made = true;
   }
   const waiting = await database

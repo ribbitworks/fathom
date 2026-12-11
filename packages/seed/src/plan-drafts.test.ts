@@ -78,12 +78,15 @@ const holders = async () =>
       .select({
         recordType: privateChanges.recordType,
         email: users.email,
+        reason: privateChanges.reason,
       })
       .from(privateChanges)
       .innerJoin(users, eq(users.id, privateChanges.userId))
       .where(inArray(privateChanges.recordType, [...seededDraftTypes]))
   )
-    .map(({ recordType, email }) => `${recordType} ${email}`)
+    .map(({ recordType, email, reason }) =>
+      [recordType, email, ...(reason === null ? [] : [reason])].join(" "),
+    )
     .sort();
 
 describe("the seed's drafts of the plan and feature teams", () => {
@@ -139,9 +142,7 @@ describe("the seed's drafts of the plan and feature teams", () => {
       expect.arrayContaining([
         "release created waiting",
         "release changed waiting",
-        "release changed rejected",
         "release-stream changed waiting",
-        "project changed rejected",
         "milestone created waiting",
         "milestone changed waiting",
         "proposal changed waiting",
@@ -151,12 +152,8 @@ describe("the seed's drafts of the plan and feature teams", () => {
         "feature-team changed waiting",
       ]),
     );
-    expect(made).toHaveLength(15);
-    expect(
-      made
-        .filter(({ state }) => state === "rejected")
-        .map(({ reason }) => reason),
-    ).toEqual([rejection, rejection]);
+    expect(made).toHaveLength(13);
+    expect(made.filter(({ state }) => state === "rejected")).toEqual([]);
     expect(
       made
         .filter(({ action }) => action === "created")
@@ -184,11 +181,16 @@ describe("the seed's drafts of the plan and feature teams", () => {
         .filter(({ recordType }) => recordType === "feature-team")
         .map(({ fields }) => fields.name),
     ).toContain(draftedFeatureTeamName);
-    expect(await holders()).toEqual([
-      "feature project.manager@fathom.test",
-      "feature-team engineering.operations.manager.2@fathom.test",
-      "release-stream engineering.operations.manager.2@fathom.test",
-    ]);
+    // The rejected release and project are back with the Product Manager, with the reason.
+    expect(await holders()).toEqual(
+      [
+        "feature project.manager@fathom.test",
+        "feature-team engineering.operations.manager.2@fathom.test",
+        `project product.manager@fathom.test ${rejection}`,
+        `release product.manager@fathom.test ${rejection}`,
+        "release-stream engineering.operations.manager.2@fathom.test",
+      ].sort(),
+    );
     const data = createDataAccess(connection);
     const approver = await actorOf(
       connection,
@@ -215,7 +217,7 @@ describe("the seed's drafts of the plan and feature teams", () => {
     // Then nothing more is drafted
     expect(await seedPlanDrafts(connection, organization)).toBe(false);
     expect(await seedUnpublishedPlan(connection, organization)).toBe(false);
-    expect(await planDrafts()).toHaveLength(15);
+    expect(await planDrafts()).toHaveLength(13);
 
     // When a draft of another record is made by hand, and the seed's are discarded
     await connection.insert(drafts).values(handDrafts);
@@ -225,7 +227,7 @@ describe("the seed's drafts of the plan and feature teams", () => {
     await data.unpublished.discard(
       await actorOf(connection, "engineering.operations.manager.2@fathom.test"),
     );
-    expect(await unseedPlanDrafts(connection, organization)).toBe(15);
+    expect(await unseedPlanDrafts(connection, organization)).toBe(13);
 
     // Then only the drafts made by hand are left
     expect((await planDrafts()).map(({ recordId }) => recordId).sort()).toEqual(
@@ -237,7 +239,7 @@ describe("the seed's drafts of the plan and feature teams", () => {
     // Given the seed data, with its drafts
     const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
     expect(await seedCommand(["seed"], command.environment())).toBe(0);
-    expect(await planDrafts()).toHaveLength(15);
+    expect(await planDrafts()).toHaveLength(13);
     log.mockClear();
 
     // When the seed data is removed
@@ -245,7 +247,7 @@ describe("the seed's drafts of the plan and feature teams", () => {
 
     // Then it says what it discarded, and leaves no draft or unpublished change of the plan
     expect(log.mock.calls.map(([line]) => line as string)).toContain(
-      "Discarded 15 drafts of releases, projects, features, and feature teams",
+      "Discarded 13 drafts of releases, projects, features, and feature teams",
     );
     expect(await planDrafts()).toEqual([]);
     expect(await holders()).toEqual([]);

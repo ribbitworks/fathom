@@ -25,7 +25,7 @@ import type { FictionalHire, FictionalOrganization } from "@fathom/fixtures";
 import { createDataAccess } from "@fathom/server/data";
 import { and, asc, eq, inArray, or, sql } from "drizzle-orm";
 import { accountDomain } from "./accounts.ts";
-import { actorOf, discardAsMaker, rejection } from "./drafts.ts";
+import { actorOf, discardAsMaker, publishMade, rejection } from "./drafts.ts";
 import {
   filledIn,
   recorded as recordedFields,
@@ -328,7 +328,7 @@ export async function seedHireDrafts(
     },
   ]);
   await data.hires.update(editor, open.id, { targetDate: null });
-  await data.unpublished.publish(editor);
+  await publishMade(database, editor);
   await data.drafts.reject(
     approver,
     {

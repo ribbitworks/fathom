@@ -26,7 +26,7 @@ import {
   type RecordKeyKind,
   recordKey,
 } from "@fathom/shared";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it, vi } from "vitest";
@@ -91,20 +91,28 @@ describe("the seed command", () => {
       // description; the Skills list, its two
       // choices, and Harbourside added; and a person, an unused position, and the Certifications list
       // removed; then the Skills column added, and a person given Rust in it; and of planned hires,
-      // one moved to an open state, one added, and one given no target date, which is rejected.
+      // one moved to an open state, one added, and one given no target date, which is rejected. The
+      // rejected ones are back with their makers instead.
       expect(made.map(({ action }) => action).sort()).toEqual([
-        ...Array<string>(18).fill("changed"),
-        ...Array<string>(9).fill("created"),
+        ...Array<string>(13).fill("changed"),
+        ...Array<string>(6).fill("created"),
         ...Array<string>(4).fill("deleted"),
       ]);
-      expect(
-        made
-          .filter(({ state }) => state === "rejected")
-          .map(({ reason }) => reason)
-          .sort(),
-      ).toEqual(
+      expect(made.filter(({ state }) => state === "rejected")).toEqual([]);
+      // The rejected drafts are back with their makers, with the reasons.
+      const givenBack = await connection
+        .select({ reason: privateChanges.reason })
+        .from(privateChanges)
+        .where(
+          and(
+            inArray(privateChanges.recordType, peopleAndLists),
+            isNotNull(privateChanges.reason),
+          ),
+        );
+      expect(givenBack.map(({ reason }) => reason).sort()).toEqual(
         [
           columnRejection,
+          listRejection,
           listRejection,
           listRejection,
           listRejection,
@@ -126,7 +134,12 @@ describe("the seed command", () => {
             })
             .from(privateChanges)
             .innerJoin(users, eq(users.id, privateChanges.userId))
-            .where(inArray(privateChanges.recordType, peopleAndLists))
+            .where(
+              and(
+                inArray(privateChanges.recordType, peopleAndLists),
+                isNull(privateChanges.reason),
+              ),
+            )
         )
           .map(({ recordType, email }) => `${recordType} ${email}`)
           .sort();
@@ -140,7 +153,12 @@ describe("the seed command", () => {
       const heldPeople = await connection
         .select({ id: privateChanges.recordId })
         .from(privateChanges)
-        .where(eq(privateChanges.recordType, "person"));
+        .where(
+          and(
+            eq(privateChanges.recordType, "person"),
+            isNull(privateChanges.reason),
+          ),
+        );
       expect(heldPeople.map(({ id }) => id).sort()).toEqual(
         [String(seededPeople[0]?.id), String(seededPeople[5]?.id)].sort(),
       );
@@ -179,7 +197,7 @@ describe("the seed command", () => {
           "team.member@fathom.test new",
         ],
       ]);
-      expect(await ofPeopleAndLists()).toHaveLength(31);
+      expect(await ofPeopleAndLists()).toHaveLength(23);
       const reportingDrafts = made.filter(
         ({ recordType, fields }) =>
           recordType === "person" &&
@@ -265,9 +283,9 @@ describe("the seed command", () => {
         ],
       );
       expect(await seedCommand(["seed"], command.environment())).toBe(0);
-      // The two rejected drafts of people, the one being changed, the one given a skill, the one made
-      // by hand, the fourteen of lists, the four of columns, and the three of planned hires.
-      expect(await ofPeopleAndLists()).toHaveLength(26);
+      // The one being changed, the one given a skill, the one made by hand, the ten of lists, the
+      // three of columns, and the two of planned hires; the rejected ones are back with their makers.
+      expect(await ofPeopleAndLists()).toHaveLength(18);
       expect(await holders()).toHaveLength(4);
       const levels = fictionalOrganization({ size: 1 }).lists[1];
       await connection.insert(listItems).values({
@@ -329,11 +347,11 @@ describe("the seed command", () => {
         "Added unpublished changes made by the personas",
         "The fictional data is already in the database",
         "The fictional data is already in the database",
-        "Discarded 8 unpublished changes made by the personas",
-        "Discarded 3 drafts of planned hires",
-        "Discarded 5 drafts made by the personas",
-        "Discarded 16 drafts of lists and columns made by the personas",
-        "Discarded 15 drafts of releases, projects, features, and feature teams",
+        "Discarded 18 unpublished changes made by the personas",
+        "Discarded 2 drafts of planned hires",
+        "Discarded 3 drafts made by the personas",
+        "Discarded 11 drafts of lists and columns made by the personas",
+        "Discarded 13 drafts of releases, projects, features, and feature teams",
         "Removed the fictional data",
         "Kept: The Levels list, which has choices added by hand",
         ...addresses.map((email) => `Deactivated the account ${email}`),
@@ -392,7 +410,7 @@ describe("the seed command", () => {
 
       // Then removing it took back every list draft, and adding it made them all anew
       expect(listDraftsAfterRemoving).toHaveLength(0);
-      expect(await ofLists()).toHaveLength(18);
+      expect(await ofLists()).toHaveLength(13);
     },
   );
 

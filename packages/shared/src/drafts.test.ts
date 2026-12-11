@@ -24,6 +24,7 @@ import {
   draftKeyParts,
   draftKeysOf,
   draftsAskedOf,
+  submittingAllButRejected,
   draftRemoves,
   removalRejected,
   removedWhenApplied,
@@ -257,6 +258,31 @@ describe("the drafts asked for by their keys", () => {
   it("refuses a key of a kind that has no drafts, or a plan record's with no record's identifier", () => {
     expect(() => draftsAskedOf(["planet p"])).toThrow();
     expect(() => draftsAskedOf(["release p"])).toThrow();
+  });
+});
+
+describe("submitting someone's changes but the rejected ones", () => {
+  const change = (key: string, reason?: string) => ({
+    subject: key,
+    key,
+    linked: [],
+    ...(reason === undefined ? {} : { reason }),
+  });
+
+  it("asks for every change when none is rejected", () => {
+    expect(submittingAllButRejected([change("person p")])).toEqual({});
+  });
+
+  it("asks for only those not rejected, and for none when all are", () => {
+    expect(
+      submittingAllButRejected([
+        change("person p"),
+        change("person q", "Fictional reason"),
+      ]),
+    ).toEqual({ drafts: { people: ["p"] } });
+    expect(
+      submittingAllButRejected([change("person q", "Fictional reason")]),
+    ).toEqual({ drafts: {} });
   });
 });
 
