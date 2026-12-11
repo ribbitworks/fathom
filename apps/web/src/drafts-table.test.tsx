@@ -72,19 +72,27 @@ describe("a draft's row", () => {
     });
   });
 
-  it("says a new order reorders, and a draft not published is Private", () => {
+  it("says a new order reorders, a draft not published is Private, and one given back by a rejection is Rejected, with the reason", () => {
     const rows = draftRows(
       [
         entry("o1", { action: undefined, kind: "choice-order" }),
         entry("p2", { action: "created", unpublished: true }),
         entry("p3", { action: "deleted" }),
+        entry("p4", {
+          unpublished: true,
+          state: "rejected",
+          reason: "Fictional reason",
+        }),
       ],
       reading,
     );
-    expect(rows.map(({ change, state }) => [change, state])).toEqual([
-      ["Reordered", "Waiting"],
-      ["Added", "Private"],
-      ["Removed", "Waiting"],
+    expect(
+      rows.map(({ change, state, reason }) => [change, state, reason]),
+    ).toEqual([
+      ["Reordered", "Waiting", ""],
+      ["Added", "Private", ""],
+      ["Removed", "Waiting", ""],
+      ["Changed", "Rejected", "Fictional reason"],
     ]);
     // A new order is drawn as a change of its list.
     expect(rows[0]?.draft.action).toBe("changed");
