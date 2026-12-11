@@ -93,13 +93,14 @@ export function toDraft(row: DraftRow): Draft {
   };
 }
 
-// An unpublished draft waits for approval once published, whatever the draft it replaces.
+// An unpublished draft waits for approval once published, whatever the draft it replaces; one given
+// back to its maker by a rejection stays rejected, for its reason, until then.
 export function toUnpublished(row: UnpublishedRow): Draft {
   return {
     action: row.action as Change["action"],
     fields: row.fields,
-    state: "waiting",
-    reason: null,
+    state: row.reason === null ? "waiting" : "rejected",
+    reason: row.reason,
     sequence: row.sequence,
     unpublished: true,
   };

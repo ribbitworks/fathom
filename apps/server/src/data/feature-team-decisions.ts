@@ -24,7 +24,7 @@ import {
   rejectionChange,
   unseenDraft,
 } from "./draft-records.ts";
-import { rejectedIn } from "./drafts.ts";
+import { rejectedIn } from "./rejected-drafts.ts";
 import { removePrivateLinksTo } from "./linked-records.ts";
 import {
   type DraftedMembership,
@@ -344,6 +344,8 @@ export async function rejectTeamsIn(
     ]);
     made.push(...rejectionChange(recordType, id, draft, reason, tier));
   }
-  await rejectedIn(transaction, recordType, ids, reason);
+  await rejectedIn(transaction, actor, recordType, ids, reason, (id) =>
+    live.get(id),
+  );
   return made;
 }

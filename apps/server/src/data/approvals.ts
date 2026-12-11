@@ -43,7 +43,8 @@ import {
   rejectionChange,
   unseenDraft,
 } from "./draft-records.ts";
-import { lockDrafts, readPersonDrafts, rejectedIn } from "./drafts.ts";
+import { lockDrafts, readPersonDrafts } from "./drafts.ts";
+import { rejectedIn } from "./rejected-drafts.ts";
 import {
   draftKeys,
   readDraftAuthors,
@@ -697,6 +698,7 @@ export async function rejectDrafts(
     await refuseUsedAcross(transaction, asked, readPlan);
     const made = await rejectRecordDrafts(
       transaction,
+      actor,
       asked.records,
       reason,
       readPlan,
@@ -711,7 +713,13 @@ export async function rejectDrafts(
     }
     if (seen !== undefined) {
       made.push(
-        ...(await rejectPeopleIn(transaction, asked.people, seen, reason)),
+        ...(await rejectPeopleIn(
+          transaction,
+          actor,
+          asked.people,
+          seen,
+          reason,
+        )),
       );
     }
     made.push(
@@ -733,6 +741,7 @@ export async function rejectDrafts(
 // the columns drafted to be added, since rejecting leaves those columns' drafts in place.
 async function rejectPeopleIn(
   transaction: Transaction,
+  actor: Actor,
   ids: readonly string[],
   { columns, found, live }: Seen,
   reason: string,
@@ -751,6 +760,8 @@ async function rejectPeopleIn(
       ),
     );
   }
-  await rejectedIn(transaction, "person", ids, reason);
+  await rejectedIn(transaction, actor, "person", ids, reason, (id) =>
+    live.get(id),
+  );
   return made;
 }

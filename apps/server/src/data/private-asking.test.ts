@@ -149,6 +149,8 @@ describe("who made the other side of a clash", () => {
     madeAt,
     editors: ["Ana"],
     fieldEditors: new Map([["site", "Cleo"]]),
+    fieldEditorIds: new Map(),
+    editorIds: [],
     needsOtherApprover: false,
     changedByUser: false,
   };

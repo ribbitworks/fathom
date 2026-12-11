@@ -58,6 +58,10 @@ export interface Maker {
   editors: (string | null)[];
   // Who last changed each field of the draft, by field as the change history names it.
   fieldEditors: Map<string, string | null>;
+  // The same, by user, null for Fathom itself, so a rejection gives each their own fields back.
+  fieldEditorIds: Map<string, string | null>;
+  // Everyone who changed the draft, by user, first to last.
+  editorIds: (string | null)[];
   // Whether the viewer changed the draft since it was last approved or discarded, and their role
   // does not let them approve their own, so another approver must approve it.
   needsOtherApprover: boolean;
@@ -163,6 +167,16 @@ export function makersOf(
           change.field,
           change.madeBy,
         ),
+        fieldEditorIds: new Map(maker?.fieldEditorIds).set(
+          change.field,
+          change.makerId,
+        ),
+        editorIds: [
+          ...(maker?.editorIds ?? []).filter(
+            (editor) => editor !== change.makerId,
+          ),
+          change.makerId,
+        ],
         needsOtherApprover: !viewer.approvesOwn && another.has(change.recordId),
         changedByUser: mine.has(change.recordId),
       });

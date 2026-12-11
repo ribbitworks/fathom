@@ -30,6 +30,7 @@ const row = (recordType: string, action: Draft["action"] = "changed"): Row => ({
   fields: {},
   startedFrom: {},
   since: new Date(0),
+  reason: null,
   writtenAt: new Date(0),
   sequence: 1,
 });

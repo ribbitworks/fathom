@@ -29,7 +29,8 @@ import {
 import { columnMoved } from "./column-drafts.ts";
 import { appendColumn } from "./column-order.ts";
 import { readDataClasses, recordAddedClass } from "./data-classes.ts";
-import { deleteDrafts, rejectedIn } from "./drafts.ts";
+import { deleteDrafts } from "./drafts.ts";
+import { rejectedIn } from "./rejected-drafts.ts";
 import {
   type Draft,
   draftUnseen,
@@ -214,7 +215,9 @@ export async function rejectColumnDrafts(
     // Every draft asked for exists, as stateWithDrafts checks.
     const draft = state.fieldDrafts.get(id) as Draft;
     made.push(...rejectionChange("field", id, draft, reason, "general"));
-    await rejectedIn(transaction, "field", [id], reason);
+    await rejectedIn(transaction, actor, "field", [id], reason, (key) =>
+      state.fields.get(key),
+    );
   }
   return made;
 }
