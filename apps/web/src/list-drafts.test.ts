@@ -245,13 +245,17 @@ const cases = either.flatMap((canEdit) =>
   either.flatMap((canApprove) =>
     either.flatMap((rejected) =>
       either.flatMap((discardable) =>
-        either.map((publishable) => ({
-          canEdit,
-          canApprove,
-          rejected,
-          discardable,
-          publishable,
-        })),
+        either.flatMap((unpublished) =>
+          // Only the user's own unpublished draft can be submitted.
+          (unpublished ? either : [false]).map((publishable) => ({
+            canEdit,
+            canApprove,
+            rejected,
+            discardable,
+            unpublished,
+            publishable,
+          })),
+        ),
       ),
     ),
   ),
@@ -259,14 +263,14 @@ const cases = either.flatMap((canEdit) =>
 
 describe("a list's draft menu", () => {
   it.each(cases)(
-    "offers deciding to approvers unless rejected, publishing to editors, resubmitting to them a published rejected draft, and discarding to editors who may discard it: %o",
+    "offers deciding to approvers unless rejected, publishing to editors where it can be, resubmitting to them a published rejected draft, and discarding to editors who may discard it: %o",
     (facts) => {
-      const { canEdit, canApprove, rejected, discardable, publishable } = facts;
+      const { canEdit, canApprove, rejected, discardable, unpublished } = facts;
 
       expect(draftItemsOffer(facts)).toEqual({
         decide: canApprove && !rejected,
-        publish: canEdit && publishable,
-        resubmit: canEdit && rejected && !publishable,
+        publish: canEdit && facts.publishable,
+        resubmit: canEdit && rejected && !unpublished,
         discard: canEdit && discardable,
       });
     },

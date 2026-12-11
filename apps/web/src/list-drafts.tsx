@@ -239,6 +239,7 @@ export function ListDraftMenu({
             othersApprove={draft.needsOtherApprover === true}
             rejected={draft.state === "rejected"}
             discardable={draft.discardable === true}
+            unpublished={draft.unpublished === true}
             discard={discardWords(draft)}
             onApprove={() => {
               actions.decide("approve", on);
@@ -270,6 +271,7 @@ export function ListDraftMenu({
             othersApprove={orderDraft.needsOtherApprover === true}
             rejected={orderDraft.state === "rejected"}
             discardable={orderDraft.discardable === true}
+            unpublished={orderDraft.unpublished === true}
             waits={orderWaits}
             discard="Discard new order"
             onApprove={() => {
@@ -319,23 +321,26 @@ export const draftItemsOffer = ({
   canApprove,
   rejected,
   discardable,
+  unpublished,
   publishable,
 }: {
   canEdit: boolean;
   canApprove: boolean;
   rejected: boolean;
   discardable: boolean;
-  // Whether it is the user's own unpublished draft, which can be published from the menu.
+  // Whether it is the user's own unpublished draft.
+  unpublished: boolean;
+  // Whether it can be published from the menu now.
   publishable: boolean;
 }) =>
   draftOffer({
     hasDraft: true,
     rejected,
-    unpublished: publishable,
+    unpublished,
     editsDraft: canEdit,
     discardable,
     decides: canApprove && !rejected,
-    publishes: true,
+    publishes: publishable,
   });
 
 // What may be done with one draft, in a menu: deciding it, for Approvers, unless it waits for a
@@ -346,6 +351,7 @@ export function DraftItems({
   canApprove,
   rejected,
   discardable,
+  unpublished,
   waits = false,
   othersApprove = false,
   discard,
@@ -359,6 +365,7 @@ export function DraftItems({
   canApprove: boolean;
   rejected: boolean;
   discardable: boolean;
+  unpublished: boolean;
   waits?: boolean;
   // Changed by this account, whose role does not let it approve its own drafts.
   othersApprove?: boolean;
@@ -375,6 +382,7 @@ export function DraftItems({
     canApprove,
     rejected,
     discardable,
+    unpublished,
     publishable: onPublish !== undefined,
   });
   return (
