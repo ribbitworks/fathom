@@ -1,10 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of a saved view keeping the day or month a page shows: saved with Keep this day, it names
-// the day beside it and opens on that day from today, chosen from the keyboard, it keeps focus on the
-// Views button, and People or Capacity opened again from the menu opens on its day or month. The day
-// or month shown is part of the view: moving off it marks the view changed, the page reopens on it,
-// Update view keeps it, and Clear view goes back to today.
+// UI tests of the day or month a page shows as part of its view: kept by a saved view, marking the
+// view changed once moved off, kept by Update view and the last view, and cleared to today.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";

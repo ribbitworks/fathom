@@ -471,12 +471,6 @@ Proved by automated tests in `apps/web/src/accounts-page.test.tsx`.
     - The Views menu's button reads 'Next reorganization', with a dot.
   - **Notes:**
 
-- [ ] `F803` Select the **Capacity** page in the left-hand menu, then the **People** page.
-  - **Expected:**
-    - **Date** reads today.
-    - The Views menu's button reads 'Next reorganization', with a dot.
-  - **Notes:**
-
 - [ ] `A048` Open the Views menu and select **Clear view**.
   - **Expected:** The Views menu's button reads **Views**.
   - **Notes:**

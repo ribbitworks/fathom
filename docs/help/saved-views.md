@@ -79,7 +79,7 @@ On **People** and the **Org chart**, a view can keep the date shown, such as the
 
 You're done when the **Views** menu shows the date beside the view's name.
 
-- **Updating it:** moving to another date or month is a change to the view, as any other is. **Update view** keeps the date or month shown, or on today's date keeps none, so the view opens on today's.
+- **Updating it:** moving to another date or month is a change to the view, as any other is. **Update view** keeps the date or month shown. On today's date it keeps none, so the view opens on today's.
 - **Shared views:** someone whose role doesn't see people on the view's day sees the view on today's date instead. Past days need a role that sees Personal data, and future ones Confidential data, as [See Another Date](people.md#see-another-date) on **People** says.
 
 ### Change a View
