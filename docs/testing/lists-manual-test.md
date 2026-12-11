@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/db/migrations/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/administration.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: The Lists Table, Built-in Lists and Lists with Meanings
@@ -338,7 +338,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
   - **Notes:**
 
 - [ ] `BA5B` Open the ⋯ menu of **Positions**.
-  - **Expected:** It offers **Show details**, **Copy link**, **Resubmit** and **Discard draft**, with no **Retire** or **Remove list**.
+  - **Expected:** It offers **Show details**, **Copy link**, **Submit for approval…** and **Discard private change**, with no **Retire** or **Remove list**.
   - **Notes:**
 
 - [ ] `D878` Press Esc.

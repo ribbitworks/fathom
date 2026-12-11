@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-staffing-the-work-manual-test.md", "docs/help/how-work-moves-between-roles.md", "docs/help/working-as-a-product-manager.md", "docs/help/working-as-an-engineering-director.md", "docs/help/mentions.md", "docs/help/discussions.md", "docs/help/keys-and-links.md", "docs/product/roles.md"]
-last_updated: "2026-12-09"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Acceptance, Deciding the Changes
@@ -62,7 +62,7 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
   - **Expected:**
     - The menu shows a red dot in a ring, then "Rejected, added".
     - Under it, "Reason: Fictional reason: ship it at the end of the second cycle."
-    - The menu offers **Resubmit** and **Discard draft**.
+    - The menu offers **Submit for approval…** and **Discard private change**.
   - **Notes:**
 
 - [ ] `B9E5` Press Esc.
@@ -86,7 +86,7 @@ Run the test cases in order, in about 35 minutes, straight after [Staffing the W
 - [ ] `ECBC` Select **Save**.
   - **Expected:**
     - The dialog closes.
-    - The panel's heading has a violet ring before it.
+    - The panel's heading still has a red dot in a ring before it.
     - **Cycles** lists next year's first two cycles.
     - **Ships on** reads June 30 of next year.
   - **Notes:**

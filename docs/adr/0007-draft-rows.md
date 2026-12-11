@@ -3,7 +3,7 @@
 - **ADR:** 0007
 - **Status:** Accepted
 - **Date:** 2026-11-01
-- **Revised:** 2026-11-19, to say data classes, as Fathom does, rather than tiers; 2026-11-27, to mark a change in a discard that keeps its draft
+- **Revised:** 2026-11-19, to say data classes, as Fathom does, rather than tiers; 2026-11-27, to mark a change in a discard that keeps its draft; 2026-12-11, to give a rejected draft back to its makers as private changes
 
 ## Context
 
@@ -25,6 +25,7 @@ The data access layer already writes every change through one place per kind of 
   - **Employee IDs:** An Employee ID is taken while any live person or draft has it, and a live person's stays taken until a draft that changes it is approved, so approving drafts one at a time never finds two people with the same one.
   - **Columns and choices:** A column or choice a draft uses cannot be deleted, and a column's settings must fit the drafts.
   - **Approving:** Approving checks again, and the database's own constraints refuse what was missed.
+- **Rejected drafts go back:** Rejecting a draft moves each maker's values out of the table of drafts into their own private change, with the Approver's reason, as [ADR 0008](0008-unpublished-drafts.md) sets out, so the table holds only waiting drafts. A draft no account made has nobody to go back to, so it stays rejected in the table, seen by everyone, until it is resubmitted.
 - **Marked in the change history:** Each change records whether it was to a draft, and each change set what it did: saved changes, or approved, rejected, or discarded drafts.
   - **Kept by a discard:** A change in a discard that leaves its record's draft in place, as taking a fill out of the fill's other drafts does, records that it keeps the draft, so it doesn't end the draft's makers.
   - **Approving:** Approving records the changes it makes to the live data as a change set of its own, by the Approver.

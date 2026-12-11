@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md", "docs/design/pages/features.md", "docs/standards/ui-conventions.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Features Board
@@ -196,7 +196,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:**
     - The button reads **Columns: Patches cycles**.
     - The columns are Patches' cycles, the current one second, named such as "Cycle P26.13", each four weeks long.
-    - The second and third columns are each headed with the same patch release: a red dot in a ring, then a red square and its name, such as "Patch Dec".
+    - The second and third columns are each headed with the same patch release: a red dot in a ring and a violet ring, since its rejected draft is back with this account, then a red square and its name, such as "Patch Dec".
     - No column other than "Later" holds a card.
     - "Later" holds 'Partner Portal', 'Voice Notes' and 'Shift Handover Notes'.
   - **Notes:**

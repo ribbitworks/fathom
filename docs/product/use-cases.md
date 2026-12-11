@@ -86,7 +86,7 @@ flowchart TD
 
 - **Actors:** An editor, and a user whose role approves those drafts
 - **Goal:** Make sure changes are approved before they reach the live plan.
-- **Outcome:** Approved draft rows become part of the live plan, and rejected ones stay as drafts with the reason, as the [Domain Model](../design/domain-model.md#drafts-and-approval) sets out.
+- **Outcome:** Approved draft rows become part of the live plan, and rejected ones go back to their makers as private changes with the reason, as the [Domain Model](../design/domain-model.md#drafts-and-approval) sets out.
 
 ## Planning the Workforce
 

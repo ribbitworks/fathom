@@ -16,8 +16,9 @@ A draft goes through these stages:
 - **Submitted:** the draft waits for an approver, someone whose role approves that kind of change. If someone else changes it, only they see their changes until they submit them.
 - **Gone:** if a record is gone before you submit your change to it, such as when its removal is approved, your change is thrown away, and your Change history shows it taken back.
 - **Approved:** the change goes live. Any new list, column or choice it depends on is approved with it. Approving can't be undone.
-- **Rejected:** the draft goes back to whoever made it. They can change it, resubmit it, or discard it.
-  - Drafts that depend on it wait. Rejecting a new list, column or choice also rejects the drafts that depend on it.
+- **Rejected:** the draft goes back to whoever made it, as their private change, with the approver's reason. Nobody else sees it any more. They can change it, submit it again, or discard it.
+  - When several people changed the draft, each gets back the values they changed, with the one reason. A new record goes back whole to whoever added it, and a removal to whoever removed it.
+  - Rejecting a new list, column or choice also rejects the drafts that depend on it.
 - **Discarded:** the draft is removed, and the record stays as it was.
   - Discarding a submitted draft is a change to submit too. Others still see the draft until you select **Private** in the top bar, then **Submit**. Until then, the record's row has the violet ring, whose tip reads **Discards the draft**, with the draft others see under it. To keep the draft after all, select **Discard private change** in the row's **⋯** menu.
   - Only someone who changed the draft since it was last approved or discarded can discard it. If you disagree with someone else's draft, ask an approver to reject it.
@@ -42,11 +43,13 @@ To submit your change to one record:
 1. Select **Submit for approval…**. A change that goes alone is submitted at once.
 1. If other changes must go with it, such as a new choice it uses, Fathom names them and asks first. Select **Submit** to submit them all.
 
-To throw your change away instead, select **Discard private change** in the same menu. The record goes back to how it was. A draft that was submitted, or rejected, offers **Discard draft** instead.
+To throw your change away instead, select **Discard private change** in the same menu. The record goes back to how it was. A draft that was submitted offers **Discard draft** instead.
 
 If you had already submitted part of the draft, that part is discarded too. To keep it, discard your change from the [Drafts page](drafts-page.md#discard-some-of-your-changes).
 
-The menu also offers **Resubmit** once your draft is rejected, and **Approve draft…** and **Reject draft…** if your role approves the draft.
+A rejected draft is your private change again, so the menu offers **Submit for approval…** for it. The menu also offers **Approve draft…** and **Reject draft…** if your role approves the draft.
+
+A rejected draft that went back to nobody, such as one Fathom made, stays where everyone sees it. Its menu offers **Resubmit**, to send it for approval again unchanged.
 
 You're done when the record's violet ring turns into a yellow dot, once submitted, or is gone, once discarded.
 
@@ -70,14 +73,14 @@ You're done when the notification says your changes were submitted.
 - **A yellow dot** marks a change waiting for approval. It comes before what changed: at the start of the row, for a record that's added, removed or moved, or before each value that changed. Point at the dot to see what the change is, and what the value was.
 - **A name struck through**, after its dot, is removed once the draft is approved.
 - **In a list of records**, such as a project's customers, each record is marked on its own: one the draft adds has a dot before it, one it takes away has a dot and is struck through, and the rest have no mark.
-- **A red dot in a ring** means the draft was rejected. Point at it to see what was rejected and why. The reason is in the menu of its row too.
+- **A red dot in a ring** means your change was rejected. Only you see it. Point at it to see what was rejected and why. The reason is in the menu of its row too.
 - **Moved**, **Reordered**, **Retired** or **Restored**, in a yellow box after the name of a draft waiting for approval, says what a dot can't.
 - **A grey or red box** after a name is a fact about it, not a draft. It can be **Built in**, **Planned, expected** and a month or **Planned, no target date**, or a warning such as **Left**.
 - **Red words** where a value would be, such as **No feature team** or **Not staffed**, are a warning too. They're not a draft either.
 - **A date** after the name, such as **from Dec 1, 2026**, says when a change takes effect, where that's not the date shown.
 - **A green dot** marks the value or record as it is now, without the draft. It's in the light green row or line under the draft.
 - **A dot alone**, with no value after it, means the draft empties the value. Point at it to see what it was. Where the draft fills in an empty value, the green dot under it stands alone instead.
-- **A faint yellow tint**, while drafts are shown beside live, marks a row, column or card with a submitted draft. It's faintly red once the draft is rejected, and the changed values are in bold. A private change has no tint.
+- **A faint yellow tint**, while drafts are shown beside live, marks a row, column or card with a submitted draft. It's faintly red once the draft is rejected, and the changed values are in bold. A private change has no tint, unless it was rejected.
 
 ## What the Draft Menu Shows
 
@@ -87,7 +90,7 @@ Each table of records, such as People or Features, has a **Draft** menu, which c
 - **Drafts applied** shows everything as it will be once the waiting drafts are approved. You see the drafts' dots, but no tints, bold or Live rows.
 - **Live only** shows everything as it is now. A green dot marks each record or value a waiting draft would change. Point at it to see what kind of change is waiting.
 
-On the tables of records, such as People, Features, Projects and Releases, the menu also filters the rows, under **Filter**. Choose **Waiting**, **Rejected** or **No draft** to show only the records with that kind of draft, or none.
+On the tables of records, such as People, Features, Projects and Releases, the menu also filters the rows, under **Filter**. Choose **Waiting**, **Rejected** or **No draft** to show only the records with that kind of draft, or none. **Rejected** shows your own rejected changes.
 
 The menu's button has a dot after its name while the filter is on. The filter needs drafts shown, so it's greyed out under **Live only**, and **Rejected** is greyed out under **Drafts applied**.
 

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/testing/acceptance/acceptance-planning-features-and-a-release-manual-test.md", "docs/help/working-as-a-project-manager.md", "docs/help/drafts-page.md", "docs/help/discussions.md", "docs/help/keys-and-links.md", "docs/help/mentions.md", "docs/product/roles.md"]
-last_updated: "2026-12-09"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Acceptance, Reviewing the Plan
@@ -108,7 +108,7 @@ Run the test cases in order, in about 25 minutes, straight after [Planning Featu
   - **Notes:**
 
 - [ ] `0B7F` Select **All drafts** beside the page's title.
-  - **Expected:** One row is shown, "Fictional Spring in Fictional Mainline", whose **State** reads "Rejected" and whose **Reason** reads "Fictional reason: ship it at the end of the second cycle."
+  - **Expected:** The table reads "No drafts", since the rejected release went back to its maker.
   - **Notes:**
 
 ### REVIEW-03: A Project Is Kept on Track

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md"]
-last_updated: "2026-11-27"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Releases
@@ -248,10 +248,10 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
 - [ ] `784C` Select **Reject**.
   - **Expected:**
     - A notification says "Rejected 1 draft."
-    - In the table, a red dot in a ring is before `Lantern Three`.
+    - In the table, `Lantern Three` has no dot, since the draft went back to its maker.
   - **Notes:**
 
-#### REL-14: A Rejected Draft Can Be Resubmitted
+#### REL-14: A Rejected Draft Goes Back to Its Maker to Submit Again
 
 **Account:** Product Manager, `product.manager@fathom.test`, changed from REL-13.
 
@@ -261,12 +261,12 @@ Covered by [REL-35](release-schedules-manual-test.md#rel-35-a-role-that-cant-cha
   - **Expected:**
     - Its draft section is headed by a red dot in a ring and "Rejected".
     - Under the heading, it reads "Reason: Keep the old name".
-    - It offers **Resubmit** and **Discard draft**.
+    - It offers **Submit for approval…** and **Discard private change**.
   - **Notes:**
 
-- [ ] `6DE5` Select **Resubmit**.
+- [ ] `6DE5` Select **Submit for approval…**.
   - **Expected:**
-    - A notification says "Resubmitted the draft."
+    - A notice reads "Submitted 1 change."
     - In the table, a yellow dot is before `Lantern Three` again.
   - **Notes:**
 

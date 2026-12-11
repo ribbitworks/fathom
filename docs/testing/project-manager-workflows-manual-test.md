@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/testing/manual-test-basics.md", "docs/help/working-as-a-project-manager.md", "docs/product/roles.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Project Manager Workflows
@@ -215,10 +215,7 @@ Run the test cases in order, in about 30 minutes. Start with Start Fathom, then 
   - **Notes:**
 
 - [ ] `75EA` Select **All drafts** beside the page's title.
-  - **Expected:** One row is shown, of 'Simone Jean':
-    - It starts with a red dot in a ring.
-    - **State** reads "Rejected".
-    - **Reason** reads "Fictional reason: wait for the new team plan."
+  - **Expected:** The table reads "No matching drafts", since the rejected draft went back to its maker.
   - **Notes:**
 
 ### PROJECT-04: A Project Manager Keeps a View of One Project's Milestones

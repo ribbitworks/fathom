@@ -8,13 +8,13 @@ The **Drafts** page, under **History** in the left-hand menu, lists the drafts i
 - **Who sees what:** you see the drafts of what your role lets you see, such as the plan, features, people or configuration.
 - **Tabs:** the page has up to three tabs beside its heading. Each tab shows how many drafts it holds.
   - **To decide** holds the drafts you can approve or reject now. Only roles that approve drafts have it.
-  - **Private** holds your own changes that you haven't submitted yet. Only roles that make changes have it.
-  - **All drafts** holds every submitted draft, waiting or rejected. Everyone who opens the page has it, and nothing is decided here.
+  - **Private** holds your own changes that you haven't submitted yet, and your drafts that were rejected, which are back with you. Only roles that make changes have it.
+  - **All drafts** holds every submitted draft waiting for approval. Everyone who opens the page has it, and nothing is decided here.
 - **Where it opens:** the page opens on the tab you last left it on, or the first time on the first tab your role has.
 - **Rows:** each row is one draft, with these columns:
   - **Record** names what it changes. An allocation is named by its person and work, such as **Casey Fictional on Checkout**.
   - **Change** says whether the draft adds, changes, removes or reorders it.
-  - **State** reads **Waiting**, **Rejected** or **Private**.
+  - **State** reads **Waiting**, **Private**, or **Rejected** for a rejected draft back with you.
   - **What changes** shows each value, such as a new site. Files added and removed are named as the [Change history](change-history.md#read-an-entry) names them. Filling a planned hire also says which feature teams the person joins and leads once it's approved, naming the person and each team.
   - **Type** and **Area** say what kind of record it is, and where in Fathom it lives.
     - A draft of an added column names its table after it, such as **Tier on Proposals**. Its area is that of the table's records, such as **The plan** for a column on **Proposals**, and the same approvers decide it.
@@ -27,10 +27,10 @@ The **Drafts** page, under **History** in the left-hand menu, lists the drafts i
 
 ### Find a Draft
 
-1. Select the tab that holds it. Rejected drafts, and drafts you can't decide, are under **All drafts**.
+1. Select the tab that holds it. Your rejected drafts are under **Private**, and drafts you can't decide are under **All drafts**.
 1. Type in the search box: a name, a value, who made the draft, or the whole key of its record, such as `#PERSON-12`. To see each record's key, select **Views**, then **Key** under **Hidden**.
 
-To see only some drafts, such as the rejected ones, open the **State** column's menu and filter by **Rejected**. As on any table, you can also:
+To see only some drafts, such as your rejected ones, open the **State** column's menu and filter by **Rejected**. As on any table, you can also:
 
 - Group the rows with **Group by**, such as by **Area** or **Made by**.
 - Turn the headings round with its second order, such as **Z to A**.
@@ -47,7 +47,7 @@ You're done when the draft's row shows.
 
 The details open beside the table. Under the record's name is its key, if it has one. Select it to copy a link to the record, or the key itself.
 
-The details show the draft's columns, and the other drafts approving or rejecting it takes along, each after its record's key. If you can't decide it now, a line says why, such as that it's back with whoever made it, to change and resubmit.
+The details show the draft's columns, and the other drafts approving or rejecting it takes along, each after its record's key. If you can't decide it now, a line says why, such as that it waits on a rejected draft.
 
 **Show on** and the page's name, such as **Show on People**, opens the record on its own page, if your role opens that page. An allocation's **Show on Capacity** opens its details on **Allocations**.
 
@@ -81,16 +81,18 @@ Drafts that use the ones you rejected are rejected with them. Each one goes back
 
 You're done when the drafts leave **To decide**. They're under **All drafts**, with a red dot in a ring and your reason.
 
-### Discard or Resubmit Your Draft
+### Discard Your Draft
 
 You can discard a draft you changed. See [Drafts](drafts.md#what-happens-to-a-draft) for the exceptions.
 
 1. Select **To decide** or **All drafts**.
 1. Open the draft's row's **⋯** menu, or the **⋯** at the top of its details.
-1. Select **Discard draft**. If the draft was rejected, you can select **Resubmit** instead, to send it for approval again unchanged.
-1. If you discarded the draft, select **Private** in the top bar, then **Submit**. Others still see the draft until you do, and the **Private** tab lists it as **Discarded**.
+1. Select **Discard draft**.
+1. Select **Private** in the top bar, then **Submit**. Others still see the draft until you do, and the **Private** tab lists it as **Discarded**.
 
-You're done when a discarded draft leaves the table, and its record is back as it was. A notice offers **Undo**. A resubmitted draft reads **Waiting** again.
+You're done when the draft leaves the table, and its record is back as it was. A notice offers **Undo**.
+
+A rejected draft is back under **Private**, as your own change. Submit it again, or discard it, as any change of yours: see [Submit Some of Your Changes](#submit-some-of-your-changes).
 
 ### Submit Some of Your Changes
 
@@ -104,7 +106,7 @@ Changes are linked when one uses another, such as a new choice in a new list, or
 
 If someone else changed the same value meanwhile, Fathom asks which to keep. See [Drafts](drafts.md#when-someone-else-changed-it-too).
 
-You're done when the changes leave **Private**. They now wait for approval, under **All drafts**. A change you made under another role that your current role can't make stays under **Private**; switch roles to submit it.
+You're done when the changes leave **Private**. They now wait for approval, under **All drafts**, rejected ones included. A change you made under another role that your current role can't make stays under **Private**; switch roles to submit it.
 
 ### Discard Some of Your Changes
 
@@ -118,7 +120,7 @@ You're done when the changes leave **Private**. The records are back as they wer
 ## Marks and Terms
 
 - **A mark** before a record's name marks its draft: a yellow dot while it waits, a violet ring while it's your own private change, and a red dot in a ring once rejected. The rows have no other draft marks. See [Drafts](drafts.md#marks).
-- **Waits on a rejected draft**, in a grey box after the name, means the draft depends on one that was rejected. It can't be decided until that one is resubmitted.
+- **Waits on a rejected draft**, in a grey box after the name, means the draft depends on one that was rejected. It can't be decided until that one is sent for approval again.
 - **Needs another approver**, in a grey box after the name, marks a draft you changed yourself. Someone else must approve it, though you can still reject it. A role with **Approve own drafts**, such as the Engineering Director, can approve its own.
 - **Needs another approver** can also mark a draft you didn't change, after someone undoes a change to the same record. Another approver can approve it. If there isn't one, ask whoever made the draft to discard it and draft it again, or ask an administrator to give your role **Approve own drafts**.
 - **Needs another approver** also marks a draft of a list, or of a list's choices or their order, when your role can't see the list's class, such as a Personal list, and a draft of a person holding details your role can't see, such as an end date. Its details say why, and someone who sees them must decide it.

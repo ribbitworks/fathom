@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/standards/ui-conventions.md", "docs/design/visual-design.md", "docs/design/development-setup.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Draft Marks
@@ -61,9 +61,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Notes:**
 
 - [ ] `C825` Type `Ophélie Roussel` in the search box.
-  - **Expected:** In the row of 'Ophélie Roussel':
-    - A red dot in a ring in the slot
-    - The row faintly red
+  - **Expected:** No row of 'Ophélie Roussel' shows, since her rejected addition went back to its maker.
   - **Notes:**
 
 - [ ] `A2FD` Type `西尾 亮` in the search box.
@@ -91,11 +89,10 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `87D0` Type `우아현` in the search box.
   - **Expected:** In the row of '우아현':
     - Nothing in the slot
-    - A red dot in a ring before the **Position** value
-    - The **Position** value in semibold
+    - No dot before the **Position** value, since its rejected draft went back to its maker
     - **Reports to** reads 'Viktoria Holmberg', then a red **Left** box
     - No dot before the **Reports to** value
-    - The row faintly red
+    - The row not tinted
   - **Notes:**
 
 ### MARK-02: A Side Panel Marks Drafted Values and Parts
@@ -166,7 +163,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `B138` Type `Positions` in the search box.
   - **Expected:** In the row of 'Positions':
     - 'Positions', then a grey **Built in** box
-    - A red dot in a ring before the description
+    - No dot before the description
   - **Notes:**
 
 - [ ] `30BC` Type `Sites` in the search box.
@@ -179,8 +176,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 - [ ] `4A64` Select the details button of 'Sites'.
   - **Expected:**
     - The row of 'Sites' has a thin blue bar at its left edge
-    - In the panel, 'Harbourside': a red dot in a ring in its slot
-    - 'Harbourside': no dot before its name
+    - No 'Harbourside' in the panel
     - 'Northmere Labs': nothing in its slot
     - 'Northmere Labs': a yellow dot before the name
     - 'Northmere Labs': a yellow dot before the new description
@@ -196,10 +192,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 **Preconditions:** **Drafts** page open from the left-hand menu, then **All drafts** selected beside the page's title.
 
 - [ ] `41DB` Type `Ophélie Roussel` in the search box.
-  - **Expected:** In the row of 'Ophélie Roussel':
-    - A red dot in a ring before the name, in the **Record** column
-    - The row not tinted, and the name not in semibold
-    - The rejection's reason in the **Reason** column
+  - **Expected:** The table reads "No matching drafts".
   - **Notes:**
 
 - [ ] `34BF` Type `Viktoria Holmberg` in the search box.
@@ -303,20 +296,33 @@ Covered by the [Dark Mode](dark-mode-manual-test.md) manual test.
 
 - [ ] `C352` Type `우아현` in the search box.
   - **Expected:**
-    - The red dot in a ring is centred on the centreline of the **Position** value's capital letters
     - The red **Left** box is centred on the centreline of the capital letters of 'Viktoria Holmberg'
-    - The dot and the box each sit just beside their text, with no extra space
+    - The box sits just beside its text, with no extra space
   - **Notes:**
 
 - [ ] `5F7B` Type `Vianney Rousseau` in the search box.
   - **Expected:** The yellow dot is centred on the centreline of the name's capital letters.
   - **Notes:**
 
-### MARK-10: The Account's Own Private Changes Have Violet Rings
+### MARK-10: The Account's Own Private and Rejected Changes Are Marked
 
 **Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from MARK-09.
 
 **Preconditions:** Signed in with this account. **People** page open from the left-hand menu.
+
+- [ ] `2E8A` Type `Ophélie Roussel` in the search box.
+  - **Expected:** In the row of 'Ophélie Roussel':
+    - A red dot in a ring, then a violet ring, in the slot
+    - The row faintly red
+  - **Notes:**
+
+- [ ] `2E8B` Type `우아현` in the search box.
+  - **Expected:** In the row of '우아현':
+    - Nothing in the slot
+    - A red dot in a ring, then a violet ring, before the **Position** value
+    - The **Position** value in semibold, faintly red
+    - The red dot in a ring centred on the centreline of the **Position** value's capital letters
+  - **Notes:**
 
 - [ ] `2E90` Type `Mariana Metz` in the search box.
   - **Expected:** In the row of 'Mariana Metz':

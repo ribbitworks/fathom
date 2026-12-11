@@ -148,7 +148,7 @@ If your role approves allocations, such as the Engineering Director:
 1. To approve every allocation draft shown, open the **Draft** menu, then **Approve** and the number of drafts.
 1. In the dialog, select **Approve**, or give your reason and select **Reject**.
 
-You're done when an approved draft's dot goes, and a rejected one's turns to a red dot in a ring.
+You're done when the draft's dot goes. A rejected draft goes back to whoever made it, who sees a red dot in a ring.
 
 You can also decide allocation drafts on the [Drafts page](drafts-page.md), where each is named by its person and work.
 
@@ -190,7 +190,7 @@ You're done when the cell shows its value from before the change.
 - Point at a total to see it in words. Totals count only the rows shown.
 - **Someone on a feature team with nothing allocated** reads **Not allocated**, and counts as **0 of 1** in the totals. Being on a team doesn't allocate anyone to its features.
 - **A green dot inside a line**, in the light green Live row under a drafted row, marks a feature or activity the draft takes off or changes. With **Live only** chosen in the **Draft** menu, it marks each one a waiting draft would change.
-- **A dot before a feature's or activity's name** marks a draft renaming it, red once the rename is rejected. With **Drafts applied** chosen in the **Draft** menu, a rejected rename shows the name as it is. With **Live only**, every feature and activity shows its name as it is.
+- **A dot before a feature's or activity's name** marks a draft renaming it, red for whoever made it once the rename is rejected. With **Drafts applied** chosen in the **Draft** menu, a rejected rename shows the name as it is. With **Live only**, every feature and activity shows its name as it is.
 - **Allocations** is read only, except for roles that allocate people.
 
 ## Where Changes Go

@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-03"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Drafts of People, Lists and Columns
@@ -62,7 +62,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `3D34` Look at the last two column headers.
   - **Expected:**
-    - A red dot in a ring before **Previous site**
+    - A red dot in a ring and a violet ring before **Previous site**
     - A yellow dot before **Skills**
   - **Notes:**
 
@@ -168,22 +168,27 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - 'Rust' still has a yellow dot in its slot.
   - **Notes:**
 
-### DRAFT-05: A Rejected Column Draft Offers Nothing to Decide
+### DRAFT-05: A Rejected Column Draft Goes Back to Its Maker
 
-**Account:** Engineering Director, `engineering.director@fathom.test`, changed from DRAFT-22.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DRAFT-22.
 
 **Preconditions:** Signed in with this account. **People** page open.
 
 - [ ] `67D6` Select the **Previous site** column name to open its column menu.
   - **Expected:**
-    - A red dot in a ring, then **Rejected, added**
+    - A red dot in a ring and a violet ring, then **Rejected, added**
     - Under them, **Reason:** 'Fictional reason: a previous site is not needed yet.'
+    - **Discard private change**
     - No **Approve…** and no **Reject…**
   - **Notes:**
 
-### DRAFT-07: A Rejected Person's Draft Offers Nothing to Decide
+- [ ] `67D7` Press Esc.
+  - **Expected:** The column menu closes.
+  - **Notes:**
 
-**Account:** Engineering Director, `engineering.director@fathom.test`, the same as DRAFT-05.
+### DRAFT-07: A Rejected Person's Draft Goes Back to Its Maker
+
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DRAFT-05.
 
 **Preconditions:** As DRAFT-05.
 
@@ -200,35 +205,17 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The Draft menu closes.
   - **Notes:**
 
-### DRAFT-08: The Lists Page Shows Which Lists Have Drafts
+### DRAFT-10: Rejected List Drafts Go Back to Their Maker
 
-**Account:** Engineering Director, `engineering.director@fathom.test`, the same as DRAFT-07.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DRAFT-07.
 
 **Preconditions:** Signed in with this account. **Lists** page open from the left-hand menu.
-
-- [ ] `D033` Read each list's row.
-  - **Expected:**
-    - 'Certifications' struck through
-    - 'Languages', then a yellow **Retired** box
-    - A yellow dot in each of the rows of 'Levels', 'Positions', 'Roles on teams', 'Sites' and 'Skills'
-    - No dot in the row of 'Hiring states'
-  - **Notes:**
-
-- [ ] `E91A` Look at the row under each list.
-  - **Expected:** Each list except 'Certifications' and 'Skills' has a light green Live row under it.
-  - **Notes:**
-
-### DRAFT-10: Rejected List Drafts Offer Nothing to Decide
-
-**Account:** Engineering Director, `engineering.director@fathom.test`, the same as DRAFT-08.
-
-**Preconditions:** As DRAFT-08.
 
 - [ ] `4C9E` Select the details button of 'Positions'.
   - **Expected:**
     - A panel opens with 'Positions' at the top.
-    - A red dot in a ring is before the description under it.
-    - One choice has a red dot in a ring before it.
+    - A red dot in a ring and a violet ring are before the description under it.
+    - 'Engineering Manager', the first choice, has a red dot in a ring and a violet ring before it.
     - That choice has no box.
     - 'Architect': a yellow dot, then its name struck through.
   - **Notes:**
@@ -237,22 +224,24 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** The panel closes.
   - **Notes:**
 
-### DRAFT-21: A Resubmitted Choice Is Approved With the New Order That Depends on It
+### DRAFT-21: A Rejected Choice Is Submitted and Approved With the New Order That Depends on It
 
-**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, changed from DRAFT-10. Step `71C1` signs in as another account.
+**Account:** Workforce Administrator, `engineering.operations.manager@fathom.test`, the same as DRAFT-10. Step `71C1` signs in as another account.
 
 **Preconditions:** Signed in with this account.
 
-- [ ] `04CF` Select the **Lists** page in the left-hand menu.
-  - **Expected:** The table of lists shows.
+- [ ] `04CF` Select the **Drafts** page in the left-hand menu.
+  - **Expected:** The **Drafts** page opens on **Private**.
   - **Notes:**
 
-- [ ] `DD9A` Select the details button of 'Sites'.
-  - **Expected:** A panel opens with 'Sites' at the top.
+- [ ] `DD9A` Tick the row of 'Sites', whose **Type** reads "Order of choices".
+  - **Expected:**
+    - The rows of 'Sites' and 'Harbourside in Sites' are both ticked.
+    - At the right of the page's heading: **Discard 2 changes…** and **Submit 2 changes…**.
   - **Notes:**
 
-- [ ] `1FAD` Select the **⋯** button at the end of the row of 'Harbourside', then **Resubmit**.
-  - **Expected:** 'Harbourside' has a yellow dot in its slot.
+- [ ] `1FAD` Select **Submit 2 changes…**.
+  - **Expected:** A notice reads "Submitted 2 changes."
   - **Notes:**
 
 - [ ] `71C1` Sign out, and sign in as the Engineering Director, `engineering.director@fathom.test`.
@@ -279,9 +268,28 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - 'Harbourside' has no dot and no box.
   - **Notes:**
 
+### DRAFT-08: The Lists Page Shows Which Lists Have Drafts
+
+**Account:** Engineering Director, `engineering.director@fathom.test`, the same as DRAFT-21.
+
+**Preconditions:** Signed in with this account. **Lists** page open from the left-hand menu, with no list's panel open.
+
+- [ ] `D033` Read each list's row.
+  - **Expected:**
+    - 'Certifications' struck through
+    - 'Languages', then a yellow **Retired** box
+    - A yellow dot in each of the rows of 'Levels', 'Positions', 'Roles on teams', 'Sites' and 'Skills'
+    - No dot in the row of 'Hiring states'
+    - No red dot in a ring in any row, since rejected drafts are back with their maker
+  - **Notes:**
+
+- [ ] `E91A` Look at the row under each list.
+  - **Expected:** Each list except 'Certifications' and 'Skills' has a light green Live row under it.
+  - **Notes:**
+
 ### DRAFT-25: Drafts This Account Changed Need Another Approver
 
-**Account:** Project Manager, `project.manager@fathom.test`, changed from DRAFT-21. Step `B553` signs in as another account.
+**Account:** Project Manager, `project.manager@fathom.test`, changed from DRAFT-08. Step `B553` signs in as another account.
 
 **Preconditions:** Signed in with this account. **Features** page open from the left-hand menu.
 

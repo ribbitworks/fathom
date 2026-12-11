@@ -194,8 +194,8 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   - **Drafts page:** First in the sidebar's History section. The shared table, read only, a row for each draft the user sees, newest first, with its search, Metrics counting drafts, Group by with Then by, and Views with saved views, sharing as any table's do.
     - **Tabs:** Beside the heading, drawn as [The Page Heading](../standards/ui-conventions/pages-and-panels.md#the-page-heading) sets out and kept in the address and in saved views, each followed by how many drafts it holds, dimmed.
       - **To decide:** The drafts the role may decide now, for roles that approve.
-      - **Private:** The user's own private changes, for roles that make drafts.
-      - **All drafts:** Every submitted draft, for everyone who opens the page. It is read only, and is where rejected drafts, those waiting on one and those the role can't decide are found.
+      - **Private:** The user's own private changes, those rejected back to them included, for roles that make drafts.
+      - **All drafts:** Every submitted draft, for everyone who opens the page. It is read only, and is where drafts rejected with no maker to give them back to, those waiting on one and those the role can't decide are found.
       - **Opening:** The page opens on the tab it last showed, as [The last view](../standards/ui-conventions/tables.md#tables) sets out, or at first on the first tab the role has.
       - **Switching:** Switching tabs keeps the rest of the view, unticks every row and closes any details.
     - **Columns:** Record, Change, State, What changes, Type, Area, Made by, Drafted, Reason and Key.
