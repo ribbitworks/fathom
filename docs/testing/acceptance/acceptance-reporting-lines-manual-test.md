@@ -13,7 +13,7 @@ last_updated: "2026-12-03"
 
 Verifies the start of the last round of setting up a brand-new Fathom as [Setting Up Fathom](../../help/setting-up-fathom.md) describes, on the people [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) added.
 
-Once each manager's **Has reports** tick is approved, the Workforce Administrator chooses everyone's manager, names the two reporting teams, gives each person a site, adds a planned hire, and adds a probation length with the day it ends worked out from the start. [Feature Teams](acceptance-feature-teams-manual-test.md) finishes the round and publishes it.
+Once each manager's **Has reports** tick is approved, the Workforce Administrator chooses everyone's manager, names the two reporting teams, gives each person a site, adds a planned hire, and adds a probation length with the day it ends worked out from the start. [Feature Teams](acceptance-feature-teams-manual-test.md) finishes the round and submits it.
 
 ## Test Environment
 
@@ -254,4 +254,4 @@ Run the test cases in order, in about 30 minutes, straight after [Setting Up Fat
     - The Private button reads **Private (10)**.
   - **Notes:**
 
-**Afterwards:** Run [Feature Teams](acceptance-feature-teams-manual-test.md) next, staying signed in, without publishing. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Feature Teams](acceptance-feature-teams-manual-test.md) next, staying signed in, without submitting. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

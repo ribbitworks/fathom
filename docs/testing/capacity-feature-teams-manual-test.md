@@ -277,7 +277,7 @@ Covered by [CAP-14](capacity-manual-test.md#cap-14-a-role-that-sees-no-tab-has-n
   - **Notes:**
 
 - [ ] `B7E1` Hold the pointer over the green dot before one of those 'Payments core' names.
-  - **Expected:** After a moment, a tooltip reads "Live. A change isn't published yet."
+  - **Expected:** After a moment, a tooltip reads "Live. A private change isn't submitted yet."
   - **Notes:**
 
 - [ ] `AD18` Open the Draft menu and select **Drafts applied**.

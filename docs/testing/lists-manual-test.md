@@ -146,7 +146,7 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 - [ ] `2F42` Select the Private button.
   - **Expected:**
-    - A notification says "Published" followed by the number of changes.
+    - A notification says "Submitted" followed by the number of changes.
     - The Private button is gone from the top bar.
   - **Notes:**
 

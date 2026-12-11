@@ -472,7 +472,7 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
   - **Notes:**
 
 - [ ] `F7E2` Select the Private button.
-  - **Expected:** A notification says "Published" followed by the number of changes.
+  - **Expected:** A notification says "Submitted" followed by the number of changes.
   - **Notes:**
 
 - [ ] `B722` Sign in as the Engineering Director, `engineering.director@fathom.test`, changing account.
@@ -563,7 +563,7 @@ Covered by the UI test `apps/web/e2e/fill-hire-teams.test.ts`.
   - **Notes:**
 
 - [ ] `A7F5` Select the Private button.
-  - **Expected:** A notification says "Published" followed by the number of changes.
+  - **Expected:** A notification says "Submitted" followed by the number of changes.
   - **Notes:**
 
 - [ ] `E540` Sign in as the Engineering Director, `engineering.director@fathom.test`, changing account.

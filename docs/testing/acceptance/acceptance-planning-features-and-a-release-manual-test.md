@@ -23,7 +23,7 @@ The whole plan is then published in one go, for the Project Manager to decide in
 
 What [Planning Projects](acceptance-planning-projects-manual-test.md) left, run straight after it:
 
-- Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Product Manager, with the changes of Planning Projects not yet published.
+- Fathom running on its installation, at `https://localhost:10443`, in a browser window at least 1,440 pixels wide, signed in as the Product Manager, with the changes of Planning Projects not yet submitted.
 - This test's file, `docs/testing/acceptance/data/features.tsv` in the clone, open in a plain text editor. It starts with a line naming its columns, which is never copied, and separates its columns with tabs.
 
 ## Test Accounts
@@ -223,7 +223,7 @@ Run the test cases in order, in about 30 minutes, straight after [Planning Proje
     - The **Note** row in the release's details reads `Fictional tide tables for every harbour`.
   - **Notes:**
 
-### FEAT-05: The Plan Is Published, and a Later Change Isn't
+### FEAT-05: The Plan Is Submitted, and a Later Change Isn't
 
 **Account:** Product Manager, `priya.lund@fathom.test`, the same as FEAT-04.
 
@@ -253,4 +253,4 @@ Run the test cases in order, in about 30 minutes, straight after [Planning Proje
     - The Private button reads **Private (1)**.
   - **Notes:**
 
-**Afterwards:** Run [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) next, on this installation, without publishing. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) next, on this installation, without submitting. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

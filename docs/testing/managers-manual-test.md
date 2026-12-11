@@ -123,7 +123,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
 
 - [ ] `8A51` Select the Private button.
   - **Expected:**
-    - A notification starts "Published" and the number of changes.
+    - A notification starts "Submitted" and the number of changes.
     - The Private button is gone from the top bar.
   - **Notes:**
 

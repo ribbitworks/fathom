@@ -16,7 +16,7 @@ Verifies that a Product Manager starts the plan on a new Fathom, as [Working as 
 - The customers and projects pasted in from files, fixing the one row Fathom refuses.
 - A column on Proposals, a proposal, a project's customer and its milestones added by hand.
 
-Nothing is published yet: [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) adds the rest of the plan and publishes it all at once.
+Nothing is submitted yet: [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) adds the rest of the plan and submits it all at once.
 
 ## Test Environment
 
@@ -242,4 +242,4 @@ Run the test cases in order, in about 30 minutes, straight after [Hiring and Who
     - **Next delivery** shows March 15, 2030.
   - **Notes:**
 
-**Afterwards:** Run [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) next, staying signed in, without publishing. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).
+**Afterwards:** Run [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) next, staying signed in, without submitting. To stop here instead, run [Start Again](../manual-test-basics.md#start-again).

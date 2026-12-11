@@ -57,9 +57,9 @@ Run the test cases in order. Start with Start Fathom, then Reset the Database. R
 
 Moved to [Planning Settings](planning-settings-manual-test.md#pset-01-the-settings-read-only).
 
-### CAP-02: A Change Drafted, Undone and Published
+### CAP-02: A Change Drafted, Undone and Submitted
 
-Moved to [Planning Settings](planning-settings-manual-test.md#pset-02-a-change-drafted-undone-and-published).
+Moved to [Planning Settings](planning-settings-manual-test.md#pset-02-a-change-drafted-undone-and-submitted).
 
 ### CAP-03: A Value Refused
 

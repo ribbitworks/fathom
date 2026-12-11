@@ -10,11 +10,11 @@ The acceptance tests install Fathom, set it up, and follow work as it passes bet
 | 2 | [The Team's Accounts](acceptance-team-accounts-manual-test.md) | What Installing Fathom leaves | 6 | 30 minutes |
 | 3 | [Setting Up Fathom](acceptance-setting-up-fathom-manual-test.md) | What The Team's Accounts leaves | 12 | 30 minutes |
 | 4 | [Reporting Lines](acceptance-reporting-lines-manual-test.md) | What Setting Up Fathom leaves | 5 | 30 minutes |
-| 5 | [Feature Teams](acceptance-feature-teams-manual-test.md) | What Reporting Lines leaves, with its changes not yet published | 6 | 30 minutes |
+| 5 | [Feature Teams](acceptance-feature-teams-manual-test.md) | What Reporting Lines leaves, with its changes not yet submitted | 6 | 30 minutes |
 | 6 | [Hiring and Who Sees What](acceptance-hiring-and-who-sees-what-manual-test.md) | What Feature Teams leaves, with the Engineering Director signed in | 5 | 30 minutes |
 | 7 | [Planning Projects](acceptance-planning-projects-manual-test.md) | What Hiring and Who Sees What leaves | 5 | 30 minutes |
-| 8 | [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) | What Planning Projects leaves, with its changes not yet published | 5 | 30 minutes |
-| 9 | [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) | What Planning Features and a Release leaves, with one change not yet published | 5 | 25 minutes |
+| 8 | [Planning Features and a Release](acceptance-planning-features-and-a-release-manual-test.md) | What Planning Projects leaves, with its changes not yet submitted | 5 | 30 minutes |
+| 9 | [Reviewing the Plan](acceptance-reviewing-the-plan-manual-test.md) | What Planning Features and a Release leaves, with one change not yet submitted | 5 | 25 minutes |
 | 10 | [Staffing the Work](acceptance-staffing-the-work-manual-test.md) | What Reviewing the Plan leaves | 10 | 35 minutes |
 | 11 | [Deciding the Changes](acceptance-deciding-the-changes-manual-test.md) | What Staffing the Work leaves | 6 | 35 minutes |
 | 12 | [Added Columns](acceptance-added-columns-manual-test.md) | What Deciding the Changes leaves | 12 | 30 minutes |
