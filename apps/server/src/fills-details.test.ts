@@ -434,7 +434,9 @@ describe("a fill with a manager or position, changed later", () => {
     await ok(await reject({ plannedHires: [id] }));
 
     await ok(
-      await send(editor, "DELETE", `/api/planned-hires/${id}/draft/rejection`),
+      await send(editor, "POST", "/api/unpublished/publish", {
+        drafts: { plannedHires: [id] },
+      }),
     );
 
     expect((await hireOf(id))?.draft?.state).toBe("waiting");
