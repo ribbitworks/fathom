@@ -316,16 +316,17 @@ describe("deciding a draft of the settings", () => {
     expect(await conversions(editor.cookie)).toEqual(startingConversions);
   });
 
-  it("resubmits a rejected draft", async () => {
+  it("submits a rejected draft again", async () => {
     await change(editor.cookie, changed);
     await test.request(approver.cookie, "POST", "/api/drafts/rejection", {
       ...asked,
       reason: "Keep a full day",
     });
+    expect((await read(editor.cookie)).draft?.state).toBe("rejected");
     const response = await test.request(
       editor.cookie,
-      "DELETE",
-      `${draftPath}/rejection`,
+      "POST",
+      "/api/unpublished/publish",
     );
     expect(response.statusCode).toBe(200);
     expect((await read(editor.cookie)).draft?.state).toBe("waiting");

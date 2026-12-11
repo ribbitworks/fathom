@@ -310,8 +310,9 @@ describe("drafts of streams, patterns, and releases", () => {
     });
     const response = await test.request(
       configurer.cookie,
-      "DELETE",
-      `/api/records/release-stream/${stream.id}/draft/rejection`,
+      "POST",
+      "/api/unpublished/publish",
+      { drafts: { records: [{ type: "release-stream", id: stream.id }] } },
     );
     expect(response.statusCode).toBe(200);
     expect((await readStream(stream.id))?.draft?.state).toBe("waiting");

@@ -201,28 +201,7 @@ describe("deciding drafts of the plan's records", () => {
     expect(response.statusCode).toBe(404);
   });
 
-  it("records a new reason for a draft rejected again, and nothing for the same reason", async () => {
-    const stream = await draftStream();
-    const reject = (reason: string) =>
-      decide("rejection", {
-        records: [{ type: "release-stream", id: stream.id }],
-        reason,
-      });
-    await reject("Fictional first");
-    await reject("Fictional second");
-    const same = await reject("Fictional second");
-    expect(same.json<{ changeSetId: string | null }>().changeSetId).toBe(null);
-    expect(
-      (await test.historyOf(stream.id)).filter(
-        ({ field }) => field === "rejected",
-      ),
-    ).toMatchObject([
-      { oldValue: null, newValue: "Fictional first" },
-      { oldValue: "Fictional first", newValue: "Fictional second" },
-    ]);
-  });
-
-  it("clears a rejection when the draft is changed", async () => {
+  it("keeps a rejection while the draft is changed, until it is submitted again", async () => {
     const stream = await draftStream();
     await decide("rejection", {
       records: [{ type: "release-stream", id: stream.id }],
@@ -234,6 +213,10 @@ describe("deciding drafts of the plan's records", () => {
       `/api/release-streams/${stream.id}`,
       { name: `${stream.name} Again` },
     );
+    expect((await readStream(stream.id))?.draft?.state).toBe("rejected");
+    await test.request(configurer.cookie, "POST", "/api/unpublished/publish", {
+      drafts: { records: [{ type: "release-stream", id: stream.id }] },
+    });
     expect((await readStream(stream.id))?.draft?.state).toBe("waiting");
   });
 });

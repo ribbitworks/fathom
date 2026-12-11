@@ -26,7 +26,7 @@ beforeAll(startProjectTests);
 afterAll(closeProjectTests);
 
 describe("drafts", () => {
-  it("are rejected only together with the drafts that use them, and resubmitted", async () => {
+  it("are rejected only together with the drafts that use them, and submitted again", async () => {
     const customer = await addCustomer();
     const project = await addProject({ customerIds: [customer.id] });
     const alone = await test.request(
@@ -49,10 +49,14 @@ describe("drafts", () => {
       },
     );
     expect(together.statusCode).toBe(200);
-    const resubmitted = await send(
-      "DELETE",
-      `/api/records/project/${project.id}/draft/rejection`,
-    );
+    const resubmitted = await send("POST", "/api/unpublished/publish", {
+      drafts: {
+        records: [
+          { type: "customer", id: customer.id },
+          { type: "project", id: project.id },
+        ],
+      },
+    });
     expect(resubmitted.statusCode).toBe(200);
     expect((await projectNamed(project.id)).draft?.state).toBe("waiting");
   });

@@ -13,7 +13,7 @@ import {
 import { allocationHours, type ProjectPlan } from "@fathom/shared";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { generalReader, unique } from "./test-app.ts";
+import { generalReader, rejectedInPlace, unique } from "./test-app.ts";
 import {
   test,
   type Account,
@@ -56,7 +56,7 @@ describe("reading", () => {
   });
 
   it("names a feature as its draft renames it, with its live name and the rename's state", async () => {
-    // Given a feature someone is allocated to, whose rename was rejected
+    // Given a feature someone is allocated to, whose rename was rejected where it stands
     const personId = await addPerson();
     const featureId = await addFeature();
     await changed({ personId, featureId, percentage: 50, from: month(0) });
@@ -69,21 +69,11 @@ describe("reading", () => {
       { name: renamed },
     );
     expect(drafted.statusCode, drafted.body).toBe(200);
-    const featureApprover = await test.signedIn([
-      "plan:view",
-      "features:view",
-      "features:approve",
-    ]);
-    const rejected = await test.request(
-      featureApprover.cookie,
-      "POST",
-      "/api/drafts/rejection",
-      {
-        records: [{ type: "feature", id: featureId }],
-        reason: "Fictional reason",
-      },
+    await rejectedInPlace(
+      test,
+      { type: "feature", id: featureId },
+      "Fictional reason",
     );
-    expect(rejected.statusCode, rejected.body).toBe(200);
 
     // When the allocations are read
     const { features: named } = await read(viewer);

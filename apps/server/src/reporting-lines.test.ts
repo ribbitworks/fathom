@@ -636,7 +636,7 @@ describe("a reporting line", () => {
       { people: [report], reason: "Fictional reason" },
     );
     expect(response.statusCode, response.body).toBe(200);
-    expect((await approve([report])).statusCode).toBe(409);
+    expect((await approve([report])).statusCode).toBe(404);
     expect(await linesOf(report)).toEqual([]);
   });
 
