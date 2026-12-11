@@ -29,8 +29,8 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Export:** Turned off while the table shows no rows, as [Exporting](#exporting) sets out.
   - **Drawn by:** `EmptyTableRow`, with its words from `emptyTableWords` and `leavesOutRecords`, in `apps/web/src/empty-table.tsx`, which `RecordGrid` uses; a table's own words are its `none` in `apps/web/src/record-table.ts`, and the link its grid's `noneBelow`.
   - **Example:** On Features, type a word no feature holds in the search box.
-- **Drafts in a table changed elsewhere:** A table whose records are changed outside it, such as in their details panel (every tab on Releases), still offers Publish draft…, Discard draft and Resubmit in a row's menu, as [The menu](#tables) sets out, for a draft the user may change.
-  - **A row for its parts too:** A row that stands for its parts' drafts as well as its own publishes, discards or resubmits the record's own draft.
+- **Drafts in a table changed elsewhere:** A table whose records are changed outside it, such as in their details panel (every tab on Releases), still offers Submit for approval…, Discard private change or Discard draft, and Resubmit in a row's menu, as [The menu](#tables) sets out, for a draft the user may change.
+  - **A row for its parts too:** A row that stands for its parts' drafts as well as its own submits, discards or resubmits the record's own draft.
   - **Drawn by:** `RecordGrid`'s `canEditDrafts`, one answer for the table or one for each row, such as a cycle's row carrying its release's draft on Releases' Cycles tab, with a table's `ownDraft`, in `apps/web/src/record-table.ts`, and the actions' `publishes` naming the draft publishing it sends.
   - **Example:** On Releases' Schedules tab, a schedule drafted to be retired.
 - **A row's controls:** While a row is pointed at, or its Name cell has focus, two buttons show at the right of the Name cell.
@@ -44,11 +44,11 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
     - **The record:** Show details, where it has details, and Copy link, where it has a key.
     - **The table's own:** items such as Add note….
     - **Deciding:** Approve draft… and Reject draft…, to a role that decides its draft now.
-    - **Publish draft…:** For the user's own unpublished draft. It publishes the draft with the changes it must go with, as [Publishing](entering-and-saving.md#publishing) sets out.
+    - **Submit for approval…:** For the user's own private change. It submits it with the changes it must go with, as [Submitting](entering-and-saving.md#submitting) sets out.
     - **Resubmit:** For a rejected draft.
-    - **Discard draft:** For a draft the user may change and may discard, as the server marks it: one they changed since it was last approved or discarded. Others who disagree with it reject it. A draft of a schedule's cycles, and the drafts bound to it, are the exception: any role that changes cycles discards them, as [Roles](../../product/roles.md#approving) sets out.
+    - **Discard private change or Discard draft:** Discard private change for the user's own private change; Discard draft for a submitted or rejected draft the user may change and may discard, as the server marks it: one they changed since it was last approved or discarded. Others who disagree with it reject it. A draft of a schedule's cycles, and the drafts bound to it, are the exception: any role that changes cycles discards them, as [Roles](../../product/roles.md#approving) sets out.
     - **Remove:** Such as Remove person, for a record the user may change that its draft neither adds nor removes. A record that can never be removed, such as a list Fathom builds in, offers none.
-  - **Focus after an item:** Once Publish draft…, Discard draft or Remove acts, or the question Publish draft… asks closes, focus goes back to the row's cell. It goes back there too when a dialog opened by one of the table's own items closes, such as Edit… on Roles or Change class… on Data classes.
+  - **Focus after an item:** Once Submit for approval…, either Discard or Remove acts, or the question Submit for approval… asks closes, focus goes back to the row's cell. It goes back there too when a dialog opened by one of the table's own items closes, such as Edit… on Roles or Change class… on Data classes.
   - **In its details:** The same menu, less Show details, opens from the ⋯ at the top of the record's details panel, as [A panel's menu](pages-and-panels.md#details-panels) sets out.
   - **No row header:** There is no row header at the left: the slot before the first value keeps the draft's dot.
   - **Drawn by:** `RowControls` and `MoreButton` in `apps/web/src/row-controls.tsx`, placed by `nameCellControls` in `apps/web/src/row-menus.tsx` in the column its table names as `nameColumn`, the menu's items by `recordActionItems` there, from the rule `recordMenuOffer` in `apps/web/src/menu-offer.ts`, with the draft's `discardable` mark. The record's details come from the table's `showDetails`, and its own items from its `menuItems`, given where focus goes after them as `focusBack` (the row's cell, or the panel's ⋯) and where the menu is, which a dialog's `useDialogState` in `apps/web/src/dialog-actions.tsx` takes when it opens. `MenuAtPoint` in `apps/web/src/app-menu.tsx` draws the menu beside the pointer, and a card's `CardMenu` uses it too.
@@ -85,7 +85,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Rows no longer shown:** A row the view stops showing, by a search, a filter or a tab, is unticked.
   - **Linked rows:** Rows that act only together are ticked and unticked together. Each one's tip names the others, three then a count of the rest, such as Linked to the change to Laptop in Equipment. A row linked to one the view hides can't be ticked, and its tip ends not shown in the table.
   - **Drawn by:** `RowTick`, `AllTick`, `tickedOf` and `withTicks` in `apps/web/src/row-ticks.tsx`, given to `RecordGrid` as `ticks` in `apps/web/src/record-table.ts`.
-  - **Example:** On the Drafts page's Not published tab, as the Engineering Operations Manager, point at the tick box of Equipment.
+  - **Example:** On the Drafts page's Private tab, as the Engineering Operations Manager, point at the tick box of Equipment.
 - **The Key column:** Every shared table whose records have keys has a Key column. It shows each record's whole key and is as wide as the longest.
   - **Its place:** It is hidden at first and placed after the column naming each record.
   - **Sorting and filtering:** It sorts and filters by the key's number.
@@ -136,7 +136,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
     - **Addresses:** An address naming a view, as a link does, wins and becomes the last view. An address naming a tab other than the page's first shows the last view only if it was on that tab. On a page whose tabs are tables of their own, an address naming a record, a column or a note opens its tab, whichever was last shown.
     - **Clear view and history:** Clear view makes the default the last view. A last view isn't a draft and has no history.
     - **Not kept:** Mentions keeps no last view and no saved views: it lists one account's own mentions, so it always opens newest first, its view kept only in the address.
-    - **Keeping it:** A filter, sort, breakdown, sum or grouping on a column the table no longer has is left out of it, so the rest is still kept. A drafted column the person sees, their own or one published for approval, is kept.
+    - **Keeping it:** A filter, sort, breakdown, sum or grouping on a column the table no longer has is left out of it, so the rest is still kept. A drafted column the person sees, their own or one submitted for approval, is kept.
     - **Reading it:** Reading it leaves out what the role can no longer see, as a saved view does.
   - **Drawn by:** `useSavedViews` in `apps/web/src/saved-views.tsx`, keeping the last view through `useLastView` in `apps/web/src/last-views.ts`. The views are in `ViewsMenu` in `apps/web/src/views-menu.tsx`, and the naming dialog is `ViewDialog` in `apps/web/src/view-dialog.tsx`.
     - **The address a page opens on:** `apps/web/src/last-views.ts` also gives `lastViewAddress`, the address a page opens on, given to `RecordGrid` as `saved`, or straight to `ViewsMenu` on the Org chart, which has no table, and `opensLastView`, which says when, with `menuChoice` carried by the menu's links.
@@ -215,7 +215,7 @@ Part of [UI Conventions](../ui-conventions.md): tables, their views and grouping
   - **Personal or Confidential data:** An export holding Personal or Confidential data asks first, naming each class in its colour and its columns (see [Data Classes](../../design/pages/administration.md#data-classes)). It is recorded once confirmed and a place to save it is chosen.
   - **Drafts:** As the Draft menu shows them: beside live, each drafted record's draft row, then its Live row; applied, the records as drafted; live only, the records as they are.
     - **The Draft column:** A Draft column says Yes on each row that differs from live, under every choice, and is empty on every other row, so a spreadsheet's filter can leave out either.
-    - **The Change column:** A Change column says what the draft does, such as Added, Changed, not published, or Added, rejected. Under live only, it says what a waiting draft would change, as its green dot's tip says.
+    - **The Change column:** A Change column says what the draft does, such as Added, Changed, private, or Added, rejected. Under live only, it says what a waiting draft would change, as its green dot's tip says.
     - **A table without drafts:** Such as Accounts or a private page, its file has no Draft or Change column, and its name says nothing of drafts.
   - **As on:** On a page with a date control, such as People, every row starts with an As on column, the day shown as 2027-03-31, so a file says when its data was true.
   - **Fixed classes:** A table whose columns' classes are fixed rather than set on Data classes, such as Accounts', gives each column its class for the file. Accounts' Name and Email address are Personal, so the file asks and is recorded, but is never refused for the class, since everyone who sees accounts sees them.

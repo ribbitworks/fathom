@@ -567,7 +567,7 @@ describe("the rows a view shows, as a file holds them", () => {
       ["Yes", "Added", "Fictional New"],
       ["Yes", "Changed, rejected", "Fictional Kept"],
       ["", "", "Fictional Kept (live)"],
-      ["Yes", "Changed, not published", "Fictional Mine"],
+      ["Yes", "Changed, private", "Fictional Mine"],
       ["", "", "Fictional Mine before (live)"],
     ]);
   });

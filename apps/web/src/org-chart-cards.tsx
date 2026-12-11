@@ -18,6 +18,7 @@ import { Link } from "@tanstack/react-router";
 import { Handle, type Node, type NodeProps, Position } from "@xyflow/react";
 import { type CSSProperties, type MouseEvent } from "react";
 import { ColouredName } from "./colour-swatch.tsx";
+import { tintsBeside } from "./draft-marks.ts";
 import { FillerBox } from "./filler-box.tsx";
 import { CardMenu } from "./card-menu.tsx";
 import { CopyLinkItem } from "./record-key.tsx";
@@ -295,10 +296,12 @@ function PersonCard({ data }: NodeProps<CardNode>) {
           data-found={found || undefined}
           data-planned={planned === undefined ? undefined : true}
           data-draft={
-            person.moved !== undefined ||
-            person.added !== undefined ||
-            person.repositioned !== undefined ||
-            person.renamed !== undefined ||
+            [
+              person.moved,
+              person.added,
+              person.repositioned?.draft,
+              person.renamed?.draft,
+            ].some((draft) => draft !== undefined && tintsBeside(draft)) ||
             undefined
           }
           {...teamColourProps(colour)}

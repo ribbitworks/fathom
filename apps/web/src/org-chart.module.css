@@ -76,7 +76,8 @@
   box-shadow: none;
 }
 
-/* A card with a draft is tinted as a row with one is on tables, while drafts are shown beside live. */
+/* A card with a draft is tinted as a row with one is on tables, while drafts are shown beside live;
+   a private change tints nothing. */
 .chart[data-tinted] .card[data-draft] {
   background: var(--fathom-draft-tint);
 }

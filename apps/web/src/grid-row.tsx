@@ -263,14 +263,10 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     const liveOf = (shownDraft: DraftOf<Rec>, column: Column<Rec, Change>) =>
       column.live(shownDraft, shownDraft === draft ? record : undefined);
     // A row with a draft is tinted, unless the draft is private, and one a draft removes is struck
-    // through too. A new row being
-    // filled in is tinted as the draft it will be, on a table whose records have drafts.
+    // through too. A new row being filled in will be a private change, so it is never tinted.
     let rowClass: string | undefined;
     const filling = row.newRow && !emptyNewRow(row.newRow);
-    if (row.newRow) {
-      rowClass =
-        filling && withDrafts ? recordTableClasses.recordFillingRow : undefined;
-    } else if (draft && marksRows) {
+    if (row.newRow === undefined && draft && marksRows) {
       const tinted = besideLive(view.show) && tintsBeside(draft);
       rowClass = [
         tinted ? recordTableClasses.draftRow : "",

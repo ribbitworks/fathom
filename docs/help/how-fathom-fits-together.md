@@ -104,7 +104,7 @@ In Fathom: **Roles**, under Administration. See [Roles](roles.md).
 
 ### Draft
 
-A change waiting for approval. Nobody else sees it until you publish it, and it goes live once someone allowed to decide approves it.
+A change waiting for approval. Nobody else sees it until you submit it, and it goes live once someone allowed to decide approves it.
 
 In Fathom: the **Drafts** page, and a dot before what a draft changes. See [Drafts](drafts.md).
 

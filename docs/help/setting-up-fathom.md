@@ -12,7 +12,7 @@ A few ideas come up on every step.
 - **Lists:** many columns don't take free text. You pick the value from a list instead, such as a position from the list of positions, so everyone's values are spelled the same way.
 - **Classes:** each list and column has a class, which decides who sees it. **General** is seen by everyone who can open the page. **Personal** is for people's private and HR details, and **Confidential** is for business data not yet announced; only roles allowed to see them do.
 - **Details:** to open something in a table, such as a list, a person or a schedule, point at its row and select the small box beside its name. Its details open beside the table.
-- **Drafts:** most changes you make are drafts. Nobody else sees them until you select **Publish** in the top bar, and they go live once someone approves them. A hollow dot marks a change you haven't published yet, and a yellow dot one that's waiting for approval.
+- **Drafts:** most changes you make are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. A violet ring marks a change only you see, and a yellow dot one that's waiting for approval.
 
 Because columns pick from lists, you set things up in this order: the lists, then the columns that use them, then the people. New positions and hiring states need approving before anyone can be given them.
 
@@ -43,7 +43,7 @@ A column that uses a list takes the list's class. A calculated column's class st
 
 A person's **Position** and **State** can only be choices that are approved. So if you added positions or hiring states, get them approved before you add anyone:
 
-1. Select **Publish**.
+1. Select **Private** in the top bar, then **Submit**.
 1. Ask your approver to approve the changes on the **Drafts** page.
 
 ## Add the People
@@ -55,7 +55,7 @@ The quickest way to add everyone is to paste them in from a spreadsheet.
 1. On **People**, select the **Name** cell of the empty row at the end of the table, and paste the rows there.
 1. Tick **Has reports** for everyone who manages others.
 1. Add your planned hires: the jobs you plan to fill. Give each one a hiring state in **State**, such as **Request to hire**.
-1. Select **Publish**, and ask your approver to approve the changes on the **Drafts** page.
+1. Select **Private** in the top bar, then **Submit**, and ask your approver to approve the changes on the **Drafts** page.
 
 Fathom only lets you choose a manager once their **Has reports** tick is approved. So once it is:
 
@@ -77,7 +77,7 @@ See [Releases](releases.md), [Planning settings](planning-settings.md) and [Org 
 
 ## Get the Changes Approved
 
-1. Select **Publish**. It shows how many changes are waiting.
+1. Select **Private** in the top bar, which shows how many changes are waiting, then **Submit**.
 1. Ask your approver, such as a Project Manager or the Engineering Director, to approve them on the **Drafts** page. See [Drafts page](drafts-page.md#approve-drafts).
 
 Some changes skip the draft and take effect straight away: the colour of a team, a feature or an activity, and a change of class.

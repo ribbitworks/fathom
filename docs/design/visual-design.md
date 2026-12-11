@@ -155,7 +155,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   - **Columns offered:** Choices, months, check boxes, added Date and Record columns always, as are People's Start and a milestone's Due; built-in dates, numbers and added Text columns unless required. Every date gives a row for each month its days fall in, then No date; numbers and text give Populated and Empty. Built-in text, such as names and descriptions, notes and web links never, as they are one per record. A table may leave out a column it would offer, such as one with a choice for each record.
   - **Measure:** Shows once Break down by has a column. Offers the table's number columns, each with its unit, such as Effort (PD), and added Number and Effort columns, with Nothing first. It opens on Effort on Features and Activities, and on Nothing elsewhere. Each group then shows its total, the average of the rows with a value, and None, how many have none, each blank where it has nothing to show, as an empty cell is; Effort adds hours and shows them in the column's unit, rounded up. With and by, the switch gains the column, such as Effort (PD).
   - **Names:** A record's ID, dimmed, comes before its name, as in its column.
-  - **Drafts:** Draft figures leave out rows drafted to be removed, unless the removal was rejected. A figure a draft moves has its dot before it: hollow for the user's own unpublished change, red in a ring for a rejected draft, or yellow for a waiting one, the first of these that moves it. Under Drafts & Live, the figure is semibold, as a value a draft changes is, and a figure whose live figure differs has it under it, small and dimmed, after a green dot. Drafts applied shows the dots without the live figures. Live only marks each figure a waiting draft will move with Live's green dot. The All row is bold throughout, so semibold sets nothing apart there.
+  - **Drafts:** Draft figures leave out rows drafted to be removed, unless the removal was rejected. A figure a draft moves has its mark before it: the violet ring for the user's own private change, red in a ring for a rejected draft, or yellow for a waiting one, the first of these that moves it. Under Drafts & Live, the figure is semibold, as a value a draft changes is, and a figure whose live figure differs has it under it, small and dimmed, after a green dot. Drafts applied shows the dots without the live figures. Live only marks each figure a waiting draft will move with Live's green dot. The All row is bold throughout, so semibold sets nothing apart there.
   - **View:** Part of the view once a column is chosen.
 - **Ordering:** As [Entering Data](../standards/ui-conventions/entering-and-saving.md#entering-data) sets out for moving items.
 - **Retiring:** Records that others use are [retired](../product/domain.md#table-terms) rather than deleted. Retired records are shown only when asked for.
@@ -170,7 +170,7 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
     - **A table row's menu:** A divider sets apart each group present: the table's own items, such as Show details; Approve and Reject; then Resubmit, Discard, and Remove.
       - **Its draft section:** Starts with the draft's mark and any rejection's reason, then one line for each change, naming the field in semibold and setting each value apart, as in code, with who made the change.
     - **A list's menu:** Has a short section for its own draft and one for a new order of its choices, each with its mark, who made it, and any reason.
-  - **Publishing:** As [Publishing](../standards/ui-conventions/entering-and-saving.md#publishing) sets out, with Publish in the top bar beside the user's account.
+  - **Submitting:** As [Submitting](../standards/ui-conventions/entering-and-saving.md#submitting) sets out, with Private in the top bar beside the user's account.
     - **The user's own draft:** Approvers cannot decide the user's own unpublished draft either, whose menu says only they see it until they publish it.
   - **Actions:** Those who may edit resubmit a rejected draft, and discard one they changed; a new order is discarded with Discard new order. Approvers approve or reject a waiting draft from its menu, when their role approves drafts of its area.
     - **Rejected drafts:** A rejected draft offers Approvers nothing to decide until it is resubmitted, and a draft that depends on a rejected draft has Approve disabled, with "Waits on a rejected draft" under it.
@@ -191,8 +191,8 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
   - **Drafts page:** First in the sidebar's History section. The shared table, read only, a row for each draft the user sees, newest first, with its search, Metrics counting drafts, Group by with Then by, and Views with saved views, sharing as any table's do.
     - **Tabs:** Beside the heading, drawn as [The Page Heading](../standards/ui-conventions/pages-and-panels.md#the-page-heading) sets out and kept in the address and in saved views, each followed by how many drafts it holds, dimmed.
       - **To decide:** The drafts the role may decide now, for roles that approve.
-      - **Not published:** The user's own changes, for roles that make drafts.
-      - **All drafts:** Every published draft, for everyone who opens the page. It is read only, and is where rejected drafts, those waiting on one and those the role can't decide are found.
+      - **Private:** The user's own private changes, for roles that make drafts.
+      - **All drafts:** Every submitted draft, for everyone who opens the page. It is read only, and is where rejected drafts, those waiting on one and those the role can't decide are found.
       - **Opening:** The page opens on the tab it last showed, as [The last view](../standards/ui-conventions/tables.md#tables) sets out, or at first on the first tab the role has.
       - **Switching:** Switching tabs keeps the rest of the view, unticks every row and closes any details.
     - **Columns:** Record, Change, State, What changes, Type, Area, Made by, Drafted, Reason and Key.
@@ -201,20 +201,20 @@ It applies the components and typeface chosen in [ADR 0004](../adr/0004-ui-compo
         - **Unseen details:** Needs another approver also marks a draft of a list, a list's choice or its order whose class the role can't see, a person's draft holding details the role can't see, and the drafts of a fill holding details the role can't see, as [Domain Model](domain-model.md#planned-hires) sets out for approving one. Each stays off To decide, with neither Approve nor Reject, its details saying why.
         - **Taken along:** it also marks a draft whose approval takes along one another approver must approve, such as a feature given a new choice made on Lists that the role can't approve, or filled in a column still drafted to be added that this account changed. It stays on To decide, since it can still be rejected.
       - **Change:** Added, Changed, Removed or Reordered.
-      - **State:** Waiting, Rejected or Not published, shown from the start so it can be filtered by.
+      - **State:** Waiting, Rejected or Private, shown from the start so it can be filtered by.
       - **What changes:** In the lighter form of [A change in words](../standards/ui-conventions/pages-and-panels.md#history).
       - **Area:** The areas whose Approvers decide it.
-      - **Made by:** Left out on Not published.
+      - **Made by:** Left out on Private.
       - **Drafted:** The day.
       - **Reason:** A rejection's reason.
       - **Key:** The key of the draft's record, hidden at first, empty for the planning settings, which have none.
     - **Row menu and grouping:** A row's menu offers Copy link to the record. Group by offers Change, State, Type, Area and Made by.
-      - **Discard and Resubmit:** On To decide and All drafts, a row's menu also offers Discard draft, and Resubmit once rejected, for a draft the user may discard, as [The menu](../standards/ui-conventions/tables.md#tables) sets out. Not published leaves them to its own buttons, since a change there goes with those linked to it.
+      - **Discard and Resubmit:** On To decide and All drafts, a row's menu also offers Discard draft, and Resubmit once rejected, for a draft the user may discard, as [The menu](../standards/ui-conventions/tables.md#tables) sets out. Private leaves them to its own buttons, since a change there goes with those linked to it.
     - **Draft mark:** The dot in a row's slot is its only draft mark, as [A table of drafts](../standards/ui-conventions/drafts-and-values.md#drafts) sets out.
-    - **Ticks:** Rows can be ticked on To decide and Not published; All drafts has no ticks.
+    - **Ticks:** Rows can be ticked on To decide and Private; All drafts has no ticks.
       - **On To decide:** Each draft the role may decide now can be ticked, as [Ticking rows](../standards/ui-conventions/tables.md#tables) sets out. A row's menu on To decide offers Approve draft… and Reject draft… too.
       - **To decide's buttons:** At the heading's right, while rows are ticked, are Reject… and Approve n drafts…, counting only the ticked drafts this account may approve, with a dimmed line before them saying how many need another approver. Approve is greyed out only while every ticked draft does.
-      - **On Not published:** Each change can be ticked, with the changes it must go with ticked alongside. At the heading's right, while rows are ticked, are Discard n changes…, which asks first, and Publish n changes.
+      - **On Private:** Each change can be ticked, with the changes it must go with ticked alongside. At the heading's right, while rows are ticked, are Discard n changes…, which asks first, and Submit n changes…, which asks only when someone else changed a value since.
     - **Details:** A draft's details open beside the table from the details button over its Record cell, or Show details in its menu, as [A draft's details](../standards/ui-conventions/pages-and-panels.md#details-panels) sets out, with its record's key under its title.
       - **Its menu:** The ⋯ at the top of the details holds the row's menu, less Show details.
       - **Show on:** Under the title and key are Show on and the record's page, such as Show on Releases, opening a release's draft on Releases' Releases tab, and a schedule's or cycle pattern's on its Schedules tab, with its details open.
@@ -267,7 +267,7 @@ One component does each job, in `apps/web/src/`. A new screen uses or extends th
 - **A short list of records in a side panel, with buttons under it:** `ShortList` in `short-list.tsx`, such as a release's features and a project's activities.
 - **A details row's name showing the records it lists on their own page:** a column's `showOn` in `record-table.ts`, drawn as the row's name by `Row` in `record-details.tsx`, with `ShowOnItem` there for the same in the record's menu, such as a project's Activities from `activitiesShowOn` in `activity-list.tsx`.
 - **Changing a record's values in a side panel:** `useRecordEditing` in `record-editing.tsx`, with what a person's notes add in `person-editing.tsx`.
-- **A record's menu outside a table:** `RecordMenu` in `record-menu.tsx`, such as a milestone's in a project's details, offering Publish draft… where `usePublishDraft` in `publish-draft.tsx` gives it.
+- **A record's menu outside a table:** `RecordMenu` in `record-menu.tsx`, such as a milestone's in a project's details, offering Submit for approval… where `usePublishDraft` in `publish-draft.tsx` gives it.
 - **An empty table's line:** `EmptyTableRow` in `empty-table.tsx`, with its words from `emptyTableWords`, in the shared table; its words and link alone, as an empty timeline shows them, are `EmptyLine` there.
 - **A diamond on a timeline:** `TimelineDiamond` in `timeline-diamond.tsx`, marking a single day, as a release's Ships on does.
 - **A table's timeline of dates:** `DatesTimeline` in `dates-timeline.tsx`, on the shared timeline: a row for each record put on it, its lane spanning its dates with a named diamond for each, crowded names lifted a line, a Live lane where a draft moves its dates, and each row's menu. Every table page with a Date or Month column the reader sees offers it through Table | Timeline on the title's line, as [A table's timeline](../standards/ui-conventions/dates-timelines-and-boards.md#timelines) sets out.

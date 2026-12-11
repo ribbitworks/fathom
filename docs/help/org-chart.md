@@ -6,7 +6,7 @@ The **Org chart** draws everyone as cards, one for each person. It draws reporti
 
 - **Reporting teams:** a reporting team is a manager and the people who report to them. **Reporting teams** shows who reports to whom.
 - **Feature teams:** a feature team is a group that works on features together, whoever its members report to. One member, the feature lead, leads the team's work. **Feature teams** shows each team under its lead. A planned hire can be on a team, or lead one, before anyone fills it.
-- **Drafts:** most changes you make here are drafts. Nobody else sees them until you select **Publish** in the top bar, and they go live once someone approves them. See [Drafts](drafts.md).
+- **Drafts:** most changes you make here are drafts. Nobody else sees them until you submit them from **Private** in the top bar, and they go live once someone approves them. See [Drafts](drafts.md).
 
 ## Main Tasks
 
@@ -53,7 +53,7 @@ You're done when the **Views** button shows the view's name. See [Saved views](s
 1. To change a value, point at it. A pencil shows if you can change it. A note shows a button that opens it in its own panel instead, where you can read it, and change it if you can.
 1. Select the value, and make the change.
 
-You're done when the value shows your change, with a hollow dot.
+You're done when the value shows your change, with a violet ring.
 
 To see how someone's job has changed over time, select **Show timeline** at the foot of their details. Their timeline opens under the details, as on **People**.
 
@@ -74,7 +74,7 @@ You can choose a team's colour once its name is approved, on today's chart:
 
 The colour changes straight away, for everyone, with no draft, and a notification offers **Undo**. If your role changes people, you can also rename a team, or choose its colour, from **Teams**, which lists the reporting teams.
 
-You're done when the card shows the new name with a hollow dot, or the new colour.
+You're done when the card shows the new name with a violet ring, or the new colour.
 
 ### Change a Feature Team
 

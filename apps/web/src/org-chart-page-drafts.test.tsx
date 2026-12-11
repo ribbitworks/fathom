@@ -67,6 +67,35 @@ describe("the org chart", () => {
     ]).toEqual(["teal", "teal"]);
   });
 
+  it("tints a card with a waiting draft, but not one with a private change", async () => {
+    const renamed =
+      (id: string, unpublished: boolean) =>
+      (one: (typeof people)[number]): (typeof people)[number] =>
+        one.id === id
+          ? {
+              ...one,
+              teamName: "Fictional crew",
+              draft: {
+                teamName: "Fictional quay",
+                state: "waiting" as const,
+                unpublished,
+              },
+            }
+          : one;
+    await openChart(() =>
+      chartJson({
+        people: people.map(renamed("p2", false)).map(renamed("p1", true)),
+      }),
+    );
+    await screen.findByRole("link", { name: "Sasha Fictional" });
+    const tinted = (name: string) =>
+      card(name).querySelector("[data-draft]") !== null;
+    expect([tinted("Sasha Fictional"), tinted("Robin Fictional")]).toEqual([
+      true,
+      false,
+    ]);
+  });
+
   it("offers no renaming, colouring or Teams panel with Live only", async () => {
     openEditableAt("/org-chart?show=live", chartAnswer);
     await screen.findByRole("link", { name: "Sasha Fictional" });

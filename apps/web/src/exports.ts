@@ -325,14 +325,14 @@ export const classifiedColumns = (
     })),
   ]);
 
-// What a row's draft does, such as Added or Changed, saying so when it is the exporter's own change,
-// not yet published, or when it was rejected; empty for a record with no draft.
+// What a row's draft does, such as Added or Changed, saying so when it is the exporter's own private
+// change, or when it was rejected; empty for a record with no draft.
 export function draftInFile(draft: DraftLike | undefined): string {
   if (draft === undefined) return "";
   const change = changeWord(draft) ?? "changed";
   const word = capitalized(change);
   if (draft.state === "rejected") return `${word}, rejected`;
-  return draft.unpublished === true ? `${word}, not published` : word;
+  return draft.unpublished === true ? `${word}, private` : word;
 }
 
 const wordsColumn = <Row>(

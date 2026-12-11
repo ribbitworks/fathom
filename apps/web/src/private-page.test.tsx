@@ -399,7 +399,7 @@ describe("a page under Mine", () => {
     });
     await userEvent.keyboard("Ask about bulk edits{Tab}");
     const newRow = screen.getByRole("row", { name: "New row" });
-    expect(newRow.className).not.toContain("recordFillingRow");
+    expect(newRow.className).not.toMatch(/draftRow|FillingRow/u);
     expect(within(newRow).getByText(/New, not saved yet/u)).toBeDefined();
     expect(newRow.querySelector("[class*=privateMark]")).not.toBeNull();
   });

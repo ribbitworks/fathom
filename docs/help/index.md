@@ -55,7 +55,7 @@ Help explains how to use each page of Fathom, and the work each role does most. 
 ## History
 
 - [Drafts](drafts.md): what the marks on a draft mean, what happens to it, and undoing a change.
-- [Drafts page](drafts-page.md): the drafts, approving or rejecting them, and publishing or discarding some of your own changes.
+- [Drafts page](drafts-page.md): the drafts, approving or rejecting them, and submitting or discarding some of your own changes.
 - [Change history](change-history.md): every change saved, who made it, and the values before and after.
 - [Access history](access-history.md): sign-ins, changes to accounts, roles and settings, and who viewed or exported private details.
 - [Mentions](mentions.md): every message that mentions you, and which are new.

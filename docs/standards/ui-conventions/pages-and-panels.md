@@ -18,7 +18,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Example:** Select Help pages, then Lists: the top bar reads Help / Help pages / Lists. On a private page named Follow-ups, it reads Mine / Follow-ups.
 - **One line:** The top bar stays one line at any width. Where its parts don't fit, the development label, then a private page's name, then the account's name, are cut short with an ellipsis, each with its whole text in a tip while cut, the account's name's on keyboard focus too. A private page's name has its tip on pointing only. On a phone, where the account's name and the label are hidden, the place is cut short too, its section then its page; the account's avatar is never cut, so its menu stays in reach.
   - **Drawn by:** The top bar in `apps/web/src/layout.tsx`, with its parts' room in `apps/web/src/layout.module.css`, the development label by `DevBadge` in `apps/web/src/dev-label.tsx`, and each tip by `useCutTip` in `apps/web/src/cut-tip.ts`.
-  - **Example:** As the Engineering Operations Manager, narrow the window to about 680 pixels: the label shows little more than its clone, the name ends in an ellipsis, and pointing at it shows the whole name. At 390 pixels, with Publish showing, the place reads P… / P… and the avatar is whole.
+  - **Example:** As the Engineering Operations Manager, narrow the window to about 680 pixels: the label shows little more than its clone, the name ends in an ellipsis, and pointing at it shows the whole name. At 390 pixels, with Private showing, the place reads P… / P… and the avatar is whole.
 
 ## The Sidebar
 
@@ -58,7 +58,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Removing the open page:** It opens the next page in the sidebar's section, or the one before if it was last, or the Overview if none is left, with focus on that page's heading. Undo puts the page back in its place and opens it again.
   - **Drawn by:** `PageMenu` in `apps/web/src/page-menu.tsx`, on `PanelMoreMenu` in `apps/web/src/panel-menu.tsx`, given to `PageHeader`'s `action`, with renaming and removing in `apps/web/src/mine-changes.tsx`.
   - **Example:** On a private page, select the ⋯ at the right of its heading.
-- **Actions on ticked rows:** While a table's rows are ticked, the actions on them join the page's actions at the right of its heading. Each names how many it acts on, such as Approve 3 drafts… or Publish 2 changes. Nothing is added between the heading and the table.
+- **Actions on ticked rows:** While a table's rows are ticked, the actions on them join the page's actions at the right of its heading. Each names how many it acts on, such as Approve 3 drafts… or Submit 2 changes…. Nothing is added between the heading and the table.
   - **Drawn by:** The page's `PageHeader` `action`, as in `apps/web/src/drafts-page.tsx`, with the ticks from `apps/web/src/row-ticks.tsx`.
   - **Example:** On the Drafts page's To decide tab, as the Engineering Director, tick any row: Reject… and Approve 1 draft… show at the right of the heading.
 
@@ -138,7 +138,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   - **Drawn by:** `SidePanelFrame` in `apps/web/src/side-panel.tsx`, through `RecordPanel` in `apps/web/src/record-details.tsx`, whose `subtitle` holds a record's key under its name, with `DetailSections` there spacing the sections.
   - **Example:** Any seeded person's details beside People.
 - **A panel's menu:** A record's details panel has a ⋯ at its top, before its close ×, named Actions for the record.
-  - **The same menu:** it opens the menu of the record's row on its table, less Show details: the same items, words and order, such as Copy link, Approve draft…, Reject draft…, Publish draft…, Resubmit and Discard draft.
+  - **The same menu:** it opens the menu of the record's row on its table, less Show details: the same items, words and order, such as Copy link, Approve draft…, Reject draft…, Submit for approval…, Resubmit and Discard draft.
   - **Acting:** each item does what it does from the row, and focus stays in the panel: once a dialog one of the table's own items opened closes, such as Edit… or Change class…, it goes back to the ⋯.
   - **A record that goes:** Discarding the draft that added the record takes it away, so focus goes to the table. On the Drafts page, discarding any draft takes its row away, so focus goes to the table too, as it does after Remove row on a private page.
   - **Esc:** Esc closes the menu alone, keeping the panel open, as it does any dropdown open in a panel, such as a select's choices; the next Esc closes the panel. `SidePanelFrame` in `apps/web/src/side-panel.tsx` leaves an Esc that closes a dropdown to it.
@@ -159,7 +159,7 @@ Part of [UI Conventions](../ui-conventions.md): the top bar, the sidebar, the pa
   1. **The top:** The draft's record after its dot, with any fact boxes, and its record's key under it, with the ⋯ of [A panel's menu](#details-panels) before the close ×.
   1. **Under Details:** The table's columns, with What changes in its full form.
   1. **Under Approved with it, or Waiting on it once rejected:** The other drafts that deciding it takes along.
-  1. **On Not published, under Linked to:** The user's own changes it is published and discarded with.
+  1. **On Private, under Linked to:** The user's own changes it is submitted and discarded with.
   1. **Then Approve draft… and Reject draft…:** While the role may decide it now, or else a dimmed line saying why not, such as Back with its maker to change and resubmit.
   1. **Last:** A link to its record on its own page.
   - **Drawn by:** `DraftPanel` in `apps/web/src/drafts-panel.tsx`, on `RecordSection`, `Row` and `RecordLinkList` in `apps/web/src/record-details.tsx`. The reasons' words come from `apps/web/src/draft-details.tsx`, which the row's menu shares.

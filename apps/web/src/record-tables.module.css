@@ -377,12 +377,6 @@ th[data-centred] .headerMarks:empty {
    semibold, so it stands out in its row even where colour is not seen. A new row being filled in
    is tinted as the draft it will be. A record or part a draft removes is struck through. */
 .draftRow,
-.recordFillingRow {
-  --row-tint: var(--fathom-draft-tint);
-
-  background: var(--row-tint);
-}
-
 .draftColumn {
   --column-tint: var(--fathom-draft-tint);
 
@@ -400,8 +394,7 @@ th[data-centred] .headerMarks:empty {
 /* A tinted row has one tint in every cell, its own, so a drafted or live column's tint, shown in
    rows without one, never lies over it, which in the dark scheme's see-through tints looks
    patchy. The elements' names outweigh the dark scheme's column tints, set later. */
-tr:is(.draftRow, .recordFillingRow, .recordLiveRow)
-  > td:is(.draftColumn, .liveColumn) {
+tr:is(.draftRow, .recordLiveRow) > td:is(.draftColumn, .liveColumn) {
   --column-tint: transparent;
 }
 

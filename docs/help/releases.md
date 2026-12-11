@@ -12,7 +12,7 @@
   - Once that day has passed, the schedule shows **Ended** after its name. It stays on the page until you retire it.
 - **Tabs:** the page has three tabs beside its heading: **Releases**, where it opens, **Cycles** and **Schedules**. Each tab has its own table, with a timeline of what the table lists above it, unless the tab has no records yet. A search, a filter or a saved view narrows both.
 - **Panel:** a record's details open in a panel beside the timeline and the table. To close it, select the **×** at its top right, or press Esc.
-- **Drafts:** every change you make here is a draft. Nobody else sees it until you select **Publish** in the top bar. A dot before a name marks its draft.
+- **Drafts:** every change you make here is a draft. Nobody else sees it until you submit it from **Private** in the top bar. A dot before a name marks its draft.
 - **Who changes what:** if your role can change **Features and releases**, you make and change releases, and someone whose role approves features and releases approves them.
   - If your role can change **Plan** or **Configuration**, you add schedules and change their cycles, and someone whose role approves the plan or configuration approves them.
   - Others see the page without these buttons and pencils.
@@ -99,7 +99,7 @@ To change or remove a column later, select its heading, then **Edit column…**.
 
 Each table can have up to 100 added columns, counting drafts to add one. Once it has 100, **New column** is greyed out, saying why. There is room again once a column's removal is approved, or a draft adding one is discarded.
 
-You're done when the new column shows in the table, with a hollow dot until you publish it.
+You're done when the new column shows in the table, with a violet ring until you submit it.
 
 ### Change or Remove a Release
 
@@ -239,11 +239,11 @@ See [People](people.md#export-people) for what the file holds.
 
 Each row's **⋯** menu, and the **⋯** at the top of its details, offers:
 
-- **Publish draft…** for your own change you haven't published.
+- **Submit for approval…** for your own private change.
 - **Discard draft** for your own draft, or for a release a change to its schedule's cycles moves, which anyone who changes schedules can discard.
 - **Resubmit** once its draft is rejected.
 
-On **Cycles**, a cycle's menu names the change behind it, such as a change to its schedule's cycles, and acts on that change. See [Drafts](drafts.md#publish-or-discard-one-change).
+On **Cycles**, a cycle's menu names the change behind it, such as a change to its schedule's cycles, and acts on that change. See [Drafts](drafts.md#submit-or-discard-one-change).
 
 Two drafts can change a cycle at once: a change to its schedule's cycles, and a draft of its release, such as a new name. Its menu then names both drafts, and who made each.
 
@@ -251,7 +251,7 @@ The dot before its **Release** belongs to the release's draft. So the Release ca
 
 In the cycle's menu:
 
-- **Publish draft…**, **Discard draft** and **Resubmit** act only on the change to the schedule's cycles.
+- **Submit for approval…**, discarding and **Resubmit** act only on the change to the schedule's cycles.
 - **Approve draft…** and **Reject draft…** decide each of the two drafts that your role approves and that you can decide now. When that's only the release's draft, they name the release, such as **Approve Harbor 2's draft…**.
 
 You're done when the row's dot is gone, or shows the draft waiting again.

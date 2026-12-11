@@ -178,6 +178,9 @@ describe("adding people", () => {
     await waitFor(() => {
       expect(newCell("Name").textContent).toBe("Casey, New, not saved yet");
     });
+    // It becomes a private change, which no tint marks.
+    expect(newRow().className).not.toMatch(/draftRow|FillingRow/u);
+    expect(newRow().querySelector("[class*=privateMark]")).not.toBeNull();
     await userEvent.keyboard("{Escape}{Enter}{Enter}");
     // Shown at once, as a draft adding them, which cannot be changed until saved.
     const added = await screen.findByText(/^, Draft: added/);
