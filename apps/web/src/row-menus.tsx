@@ -22,7 +22,7 @@ import {
 } from "./draft-details.tsx";
 import { type DraftSelection, draftTotal } from "./drafts.ts";
 import { kindOf } from "./grid-columns.tsx";
-import { isPending } from "./grid-drafts.ts";
+import { isPending, ownChanges } from "./grid-drafts.ts";
 import type { SavingGrid } from "./grid-saving.ts";
 import type { MoreButtonPlace, NewRow, Row } from "./grid-places.ts";
 import type { PublishDraft } from "./publish-draft.tsx";
@@ -162,6 +162,9 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     | "selected"
     | "closeSelected"
     | "withDrafts"
+    | "allColumns"
+    | "liveById"
+    | "sharedById"
   > & {
     // How the user publishes their own draft, where they can.
     publishDraft: PublishDraft | undefined;
@@ -196,6 +199,9 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
     selected,
     closeSelected,
     withDrafts,
+    allColumns,
+    liveById,
+    sharedById,
     publishDraft,
   } = grid;
   // Whether a row has a menu: a record with anything in it to offer, or a new row with something in
@@ -395,7 +401,15 @@ export function rowMenus<Rec extends GridRecord, Change, Request>(
                 : [[table.draftSubject(record)]]),
               ...draftLines(
                 draft,
-                table.draftFields(record, draft, fields, lists),
+                ownChanges(
+                  table.draftFields(record, draft, fields, lists),
+                  allColumns,
+                  record,
+                  draft.unpublished === true
+                    ? sharedById.get(record.id)
+                    : undefined,
+                  liveById.get(record.id),
+                ),
               ),
             ]}
             // Set apart from the items after it, when any are offered.
