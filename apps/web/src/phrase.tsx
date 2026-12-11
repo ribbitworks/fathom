@@ -8,6 +8,7 @@ import { Swatch, teamSwatchSize } from "./colour-swatch.tsx";
 import { RecordLink } from "./record-details.tsx";
 import { Fragment, type ReactNode } from "react";
 import { changeWordClasses } from "./page-styles.ts";
+import { textChars } from "./text-width.ts";
 
 // A part is plain words, a name to stand out, such as a field's, after its colour's square where it
 // has one, as a feature's, or a value, set apart as a value is in code, which links to its record
@@ -87,6 +88,24 @@ export function PhraseText({ phrase }: { phrase: Phrase }): ReactNode {
 }
 
 // Several phrases in a run, such as a change's fields, each set apart by a semicolon.
+// A value's ground in the light form, a quarter of a rem, as a share of a table's character.
+const lightValueChars = 0.5;
+
+// How many characters phrases in the light form are drawn wider than their words: each value's
+// ground, and each field's medium weight.
+export const lightPhrasesChars = (phrases: readonly Phrase[]): number =>
+  phrases
+    .flat()
+    .reduce(
+      (extra, part) =>
+        typeof part === "string"
+          ? extra
+          : "strong" in part
+            ? extra + textChars(part.strong, 500) - textChars(part.strong)
+            : extra + lightValueChars,
+      0,
+    );
+
 export function PhraseList({
   phrases,
   light = false,

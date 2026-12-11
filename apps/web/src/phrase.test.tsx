@@ -6,7 +6,13 @@
 import { MantineProvider } from "@mantine/core";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { type Phrase, PhraseList, PhraseText, phraseText } from "./phrase.tsx";
+import {
+  lightPhrasesChars,
+  type Phrase,
+  PhraseList,
+  PhraseText,
+  phraseText,
+} from "./phrase.tsx";
 import { testTheme } from "./test-support.tsx";
 
 const renamed: Phrase = [
@@ -16,6 +22,13 @@ const renamed: Phrase = [
   " to ",
   { value: "Grade" },
 ];
+
+describe("phrases in a table's cell", () => {
+  it("are drawn wider than their words by each value's ground", () => {
+    expect(lightPhrasesChars([renamed, renamed])).toBe(2);
+    expect(lightPhrasesChars([["No values"]])).toBe(0);
+  });
+});
 
 describe("a phrase", () => {
   it("reads as plain text, and marks its field and values when shown", () => {
