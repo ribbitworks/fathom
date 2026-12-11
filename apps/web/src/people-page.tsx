@@ -250,7 +250,12 @@ export function PeoplePage({
     time:
       dates === undefined || tableTimeline.shows
         ? undefined
-        : { kept: "day", shown: () => dates.day ?? today(), asked: dates.day },
+        : {
+            kept: "day",
+            shown: () => dates.day ?? today(),
+            asked: dates.day,
+            today: today(),
+          },
     blocked: columnDialog.opened || decisionDialog.opened,
     keys: peopleKeys(query.data?.fields),
   });

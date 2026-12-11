@@ -47,17 +47,22 @@ export const menuChoiceSchema = z.object({ fromMenu: z.literal(true) });
 export const opensLastView = (cause: string, fromMenu: boolean): boolean =>
   cause === "enter" || fromMenu;
 
-// The view a page shows, with the saved view it started from and the page's mode, as it is kept.
+// The view a page shows, with the saved view it started from, the page's mode, and the day or month
+// it shows when not today's, as it is kept.
 export interface Shown {
   table: ViewTable;
   view: View;
   applied: string | undefined;
   mode?: string | undefined;
+  day?: string | undefined;
 }
 
 // The view a page keeps, naming only what its table has, when the page says, as the server keeps it.
 export function requestFor(shown: Shown, keys?: TableKeys): LastViewRequest {
-  const definition = savedFor(shown.view);
+  const definition = {
+    ...savedFor(shown.view),
+    ...(shown.day === undefined ? {} : { day: shown.day }),
+  };
   return {
     table: shown.table,
     definition: keys === undefined ? definition : viewWith(definition, keys),
@@ -66,10 +71,11 @@ export function requestFor(shown: Shown, keys?: TableKeys): LastViewRequest {
   };
 }
 
-// Whether the page's address names no view, saved view or mode, so the last view may be shown.
+// Whether the page's address names no view, saved view, mode or day, so the last view may be shown.
 export const namesNoView = (shown: Shown): boolean =>
   shown.applied === undefined &&
   shown.mode === undefined &&
+  shown.day === undefined &&
   Object.keys(savedFor(shown.view)).length === 0;
 
 // Whether the view shown is the one kept, so keeping it again would change nothing.
@@ -79,6 +85,7 @@ export function isKept(shown: Shown, last: LastView | undefined): boolean {
     last.table === shown.table &&
     last.view === shown.applied &&
     last.mode === shown.mode &&
+    last.definition.day === shown.day &&
     sameView(viewFrom(last.definition), shown.view)
   );
 }

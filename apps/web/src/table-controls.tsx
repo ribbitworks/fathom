@@ -345,7 +345,7 @@ export function ViewBar({
         view={view}
         onView={onView}
         onClear={() => {
-          onView(emptyView);
+          onView(emptyView, false, true);
         }}
         laysOutColumns={laysOutColumns}
         timelineItems={timelineItems}

@@ -111,7 +111,7 @@ export const releasesRoute = createRoute({
       });
     }
     const tab = match.search.tab ?? "releases";
-    return openOnLastView(
+    openOnLastView(
       match,
       shownOn(
         // The tab is always one of the fixed tabs.
@@ -248,7 +248,7 @@ export const capacityRoute = createRoute({
     ) {
       return;
     }
-    return openOnLastView(
+    openOnLastView(
       match,
       shownOn(
         // The tab is always one of the grid tabs here.
@@ -309,6 +309,12 @@ export const capacityRoute = createRoute({
           capacityTabChoices[mode],
         )}
         day={search.day}
+        onDay={(day) => {
+          void navigate({
+            search: (before) => ({ ...before, day }),
+            replace: true,
+          });
+        }}
         opensSettings={opensWith(pageNeeds["planning-settings"], access)}
       />
     );
@@ -358,7 +364,7 @@ export const featuresRoute = createRoute({
   validateSearch: featuresSearch,
   beforeLoad: (match) => {
     reaching("features")(match);
-    return openOnLastView(
+    openOnLastView(
       match,
       shownOn("features", match.search, featuresChoices, match.search.mode),
     );
@@ -457,7 +463,7 @@ export const activitiesRoute = createRoute({
   validateSearch: activitiesSearch,
   beforeLoad: (match) => {
     reaching("activities")(match);
-    return openOnLastView(
+    openOnLastView(
       match,
       shownOn("activities", match.search, [], match.search.mode),
     );
@@ -506,7 +512,7 @@ export const projectsRoute = createRoute({
   validateSearch: projectsSearch,
   beforeLoad: (match) => {
     reaching("projects")(match);
-    return openOnLastView(
+    openOnLastView(
       match,
       shownOn(
         match.search.tab ?? "projects",

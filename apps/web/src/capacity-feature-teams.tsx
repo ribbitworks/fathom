@@ -35,6 +35,7 @@ export function CapacityFeatureTeams({
   onApply,
   canShareViews,
   day,
+  onDay,
 }: MonthGridProps & {
   // Whether the reader sees planned hires, each a row of its own.
   seesHires: boolean;
@@ -43,7 +44,7 @@ export function CapacityFeatureTeams({
   changesDates: boolean;
 }) {
   const [range] = useState(() => gridMonthsAround(now));
-  const months = useViewMonths({ day, now, range, onApply });
+  const months = useViewMonths({ day, now, range, onApply, onDay });
   const read = teamMonthsQuery(range);
   const query = useQuery(read);
   const views = useSavedViews({

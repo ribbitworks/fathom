@@ -267,7 +267,7 @@ export function OrgChartPage({
     onApply,
     canShare: canShareViews,
     time: otherDates
-      ? { kept: "day", shown: () => day ?? today(), asked: day }
+      ? { kept: "day", shown: () => day ?? today(), asked: day, today: today() }
       : undefined,
   });
   const { save, undoable } = useSaving<PeopleData, Person>({
@@ -563,7 +563,7 @@ export function OrgChartPage({
                       view={view}
                       onView={onView}
                       onClear={() => {
-                        onView(emptyView);
+                        onView(emptyView, false, true);
                       }}
                       pageParts={chartParts(everyone)}
                       choices={departedChoices}

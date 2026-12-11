@@ -5,8 +5,10 @@
 
 import { MantineProvider } from "@mantine/core";
 import {
+  act,
   fireEvent,
   render,
+  renderHook,
   screen,
   waitFor,
   within,
@@ -304,6 +306,7 @@ function OpenedGrid(props: Omit<Opened, "opening" | "counted">) {
     now: props.now,
     range: props.range,
     onApply: noop,
+    onDay: noop,
   });
   return <MonthGrid {...props} opening={opening} counted={counted} />;
 }
@@ -322,6 +325,7 @@ describe("a grid of months that doesn't hold today", () => {
     onScope: noop,
     keptOn: () => undefined,
     keepsTime: false,
+    timeChanged: () => false,
   };
 
   it("chooses no quarter, and counts the current month, before and after Today", async () => {
@@ -365,6 +369,65 @@ describe("a grid of months that doesn't hold today", () => {
   });
 });
 
+describe("the month a grid keeps in the address", () => {
+  const range = { from: "2026-01", to: "2028-12" };
+  // The grid's months as a page holds them, with the address's day given.
+  const viewMonths = (onDay: (day: string | undefined) => void) =>
+    renderHook(
+      ({ day }: { day: string | undefined }) =>
+        useViewMonths({ day, now: gridNow, range, onApply: noop, onDay }),
+      { initialProps: { day: undefined as string | undefined } },
+    );
+
+  it("names the month counted, and none for the current month", () => {
+    // Given a grid on the current month
+    const onDay = vi.fn();
+    const { result } = viewMonths(onDay);
+
+    // When it counts a later month, then the current one again
+    act(() => {
+      result.current.counted.set("2027-08");
+    });
+    act(() => {
+      result.current.counted.set("2027-03");
+    });
+
+    // Then the address names the later month, then no day
+    expect(onDay.mock.calls).toEqual([["2027-08-01"], [undefined]]);
+  });
+
+  it("stays where it is when the address follows the month counted", () => {
+    // Given a grid that has counted a later month
+    const onDay = vi.fn();
+    const { result, rerender } = viewMonths(onDay);
+    act(() => {
+      result.current.counted.set("2027-08");
+    });
+
+    // When the address names that month
+    rerender({ day: "2027-08-01" });
+
+    // Then the grid isn't moved
+    expect(result.current.opening).toEqual({ month: "2027-03", applied: 0 });
+  });
+
+  it("moves to a month the address asks for itself, without naming it again", () => {
+    // Given a grid on the current month
+    const onDay = vi.fn();
+    const { result, rerender } = viewMonths(onDay);
+
+    // When the address asks for a later month
+    rerender({ day: "2027-11-01" });
+
+    // Then the grid opens there, and the address isn't written
+    expect(result.current.opening).toEqual({ month: "2027-11", applied: 1 });
+    act(() => {
+      result.current.counted.set("2027-11");
+    });
+    expect(onDay).not.toHaveBeenCalled();
+  });
+});
+
 describe("a month grid's count", () => {
   // Someone who leaves after Dec 2026, someone staying, and a planned hire expected from Jan 2027.
   const leaving = { outside: new Set(["2027-01"]) };
@@ -401,6 +464,7 @@ describe("a panel opening beside the grid", () => {
     onScope: noop,
     keptOn: () => undefined,
     keepsTime: false,
+    timeChanged: () => false,
   };
   const range = { from: "2026-03", to: "2028-02" };
   const records = teamMonthRecords(fictionalTeamMonths, undefined, "both");

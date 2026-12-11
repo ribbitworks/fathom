@@ -171,6 +171,7 @@ export function CapacityAllocations({
   onApply,
   canShareViews,
   day,
+  onDay,
   open,
   onOpen,
   approves = noKinds,
@@ -186,7 +187,13 @@ export function CapacityAllocations({
   onOpen: (id: string | undefined, replace?: boolean) => void;
 }) {
   const [range] = useState(() => gridMonthsAround(now));
-  const viewMonths = useViewMonths({ day, now, range, onApply });
+  const viewMonths = useViewMonths({
+    day,
+    now,
+    range,
+    onApply,
+    onDay,
+  });
   const monthsRead = useQuery(teamMonthsQuery(range));
   const allocationsRead = useQuery(allocationsQuery);
   const views = useSavedViews({

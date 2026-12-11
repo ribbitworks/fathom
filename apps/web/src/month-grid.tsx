@@ -14,6 +14,7 @@ import {
   memo,
   type ReactNode,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -65,8 +66,10 @@ export interface MonthGridProps {
   applied: string | undefined;
   onApply: ApplyView;
   canShareViews: boolean;
-  // The first day of the month a saved view opens the grid on, as the address keeps it.
+  // The first day of the month the grid shows, as the address keeps it; none for the current month.
   day?: string | undefined;
+  // Keeps the month the grid shows in the address, replacing its entry; none for the current month.
+  onDay: (day: string | undefined) => void;
 }
 
 // The month a grid opens on: the one asked for while the grid holds it, or else the current month.
@@ -81,26 +84,29 @@ const openingMonth = (
     ? monthOf(asked)
     : monthOf(now);
 
-// The month a grid opens on, and how many saved views have been applied, so applying one moves the
-// grid to its month even when the address's month stays the same.
+// The month a grid opens on, and how many times the address has moved it, so applying a view moves
+// the grid to its month even when the address's month stays the same.
 export interface OpeningMonth {
   month: string;
   applied: number;
 }
 
 // The month a grid opens on, the month its count is for, which only the count and saving a view
-// read, so scrolling never redraws the table, and the month kept by a view saved there. Applying a
-// view through the `onApply` returned moves the grid to the month the view opens on.
+// read, so scrolling never redraws the table, and the month kept by a view saved there. The month
+// counted is kept in the address, as part of the view, and the grid moves only to a month the
+// address asks for itself, as when a view is applied or cleared, or through the `onApply` returned.
 export function useViewMonths({
   day,
   now,
   range,
   onApply,
+  onDay,
 }: {
   day: string | undefined;
   now: string;
   range: MonthRange;
   onApply: ApplyView;
+  onDay: (day: string | undefined) => void;
 }): {
   opening: OpeningMonth;
   counted: ValueStore<string, string>;
@@ -108,25 +114,46 @@ export function useViewMonths({
   onApply: ApplyView;
 } {
   const month = openingMonth(day, now, range);
-  const [applied, setApplied] = useState(0);
+  const [opening, setOpening] = useState<OpeningMonth>({ month, applied: 0 });
   const [counted] = useState(() =>
     valueStore<string>((kept, next) => kept === next, month),
   );
-  const opening = useMemo(() => ({ month, applied }), [month, applied]);
+  // The month the address last named, by the grid or anything else.
+  const addressed = useRef(month);
+  const moveTo = useCallback((to: string) => {
+    addressed.current = to;
+    setOpening((before) => ({ month: to, applied: before.applied + 1 }));
+  }, []);
+  useLayoutEffect(() => {
+    if (month !== addressed.current) moveTo(month);
+  }, [month, moveTo]);
+  const onDayNow = useSteady(onDay);
+  const current = monthOf(now);
+  useEffect(
+    () =>
+      counted.subscribe(() => {
+        const shown = counted.get();
+        if (shown === addressed.current) return;
+        addressed.current = shown;
+        onDayNow(shown === current ? undefined : `${shown}-01`);
+      }),
+    [counted, current, onDayNow],
+  );
   const time = useMemo(
     (): ShownTime => ({
       kept: "month",
       shown: () => `${counted.get()}-01`,
       asked: day,
+      today: `${current}-01`,
     }),
-    [counted, day],
+    [counted, day, current],
   );
   const onApplyMoving = useCallback<ApplyView>(
-    (...applying) => {
-      setApplied((before) => before + 1);
-      onApply(...applying);
+    (view, id, replace, kept) => {
+      moveTo(openingMonth(kept, now, range));
+      onApply(view, id, replace, kept);
     },
-    [onApply],
+    [onApply, moveTo, now, range],
   );
   return { opening, counted, time, onApply: onApplyMoving };
 }
