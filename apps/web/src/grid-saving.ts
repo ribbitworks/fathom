@@ -180,7 +180,6 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     | "allColumns"
     | "columns"
     | "records"
-    | "liveById"
     | "defaultKind"
     | "rowKind"
     | "setAdded"
@@ -206,7 +205,6 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     allColumns,
     columns,
     records,
-    liveById,
     defaultKind,
     rowKind,
     setAdded,
@@ -247,12 +245,6 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     return standInOf(column, row.record);
   };
 
-  // What an empty cell of a record's Live row shows in grey, worked out from the record as it is
-  // live, so a stand-in made from other cells uses their live values too.
-  const liveStandIn = (record: Rec, column: Column<Rec, Change>) => {
-    const live = liveById.get(record.id);
-    return live === undefined ? undefined : standInOf(column, live);
-  };
   // Each record's values, by column.
   const valuesOf = (record: Rec): Record<string, CellValue> =>
     Object.fromEntries(
@@ -561,7 +553,6 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
     valueAt,
     shownAt,
     standInAt,
-    liveStandIn,
     putBack,
     save,
     saveTo,

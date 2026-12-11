@@ -149,7 +149,6 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
     | "valueAt"
     | "shownAt"
     | "standInAt"
-    | "liveStandIn"
     | "emptyNewRow"
     | "submitNewRows"
     | "latestNewRows"

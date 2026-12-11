@@ -152,6 +152,7 @@ describe("drafts of people, until published", () => {
 
     const mine = (await personOf(bob, person))?.draft;
     expect(mine?.shared).toEqual({
+      action: "changed",
       state: "waiting",
       fields: expect.objectContaining({
         values: { [siteColumn.id]: [north.id] },
