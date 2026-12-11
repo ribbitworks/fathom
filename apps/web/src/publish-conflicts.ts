@@ -4,7 +4,6 @@
 // what each side of a clash is called, who changed them, which side is kept, and why Publish waits.
 
 import {
-  allOf,
   type BlindField,
   capitalized,
   draftKey,
@@ -111,18 +110,17 @@ export function sideWhose(clash: PrivateConflict, side: Side): string {
   return clash.by === null ? capitalized(state) : `${clash.by}, ${state}`;
 }
 
-// Who changed the clashing values since, and how many, such as "Ana Brandt changed 1 of these
-// values since." A change whose maker the role doesn't know is someone else's.
-export function changedSince(clashes: readonly PrivateConflict[]): string {
-  const known = [
-    ...new Set(clashes.flatMap(({ by }) => (by === null ? [] : [by]))),
-  ];
-  const who = allOf([
-    ...known,
-    ...(clashes.some(({ by }) => by === null) ? ["someone else"] : []),
-  ]);
-  const values = clashes.every(({ field }) => field !== undefined);
-  return `${capitalized(who)} changed ${count(clashes.length)} of these ${values ? "values " : ""}since.`;
+// Who changed a clash's value or record, and what, such as "Ana Brandt also changed Kai
+// Lindqvist's Site." A change whose maker the role doesn't know is someone else's.
+export function clashLine(clash: PrivateConflict): string {
+  const who = clash.by ?? "Someone else";
+  if (clash.field === undefined) {
+    return `${who} ${clash.removedBy === "theirs" ? "removed" : "changed"} ${clash.subject}.`;
+  }
+  const name = clashName(clash);
+  return name === undefined
+    ? `${who} also changed ${clash.subject}.`
+    : `${who} also changed ${clash.subject}'s ${name}.`;
 }
 
 // Why a value, or a whole record's change, was given up: its column was removed, or someone else
