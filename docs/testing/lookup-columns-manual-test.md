@@ -4,7 +4,7 @@ category: "How-To"
 audience: "Contributors"
 applies_to: ["apps/web/src/**", "apps/server/src/data/**", "packages/seed/src/**"]
 dependencies: ["docs/standards/testing.md", "docs/design/development-setup.md", "docs/design/visual-design.md"]
-last_updated: "2026-12-10"
+last_updated: "2026-12-11"
 ---
 
 # Manual Test: Lookup Columns
@@ -108,7 +108,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - The Live row under it reads, each after a green dot:
       - For customer: "Bluefin Harbour Authority"
       - Customer description: "Port operator running two container terminals and a ferry quay.", cut short where the column is too narrow
-      - Customer name: "Bluefin Harbour Authority"
+    - The Live row's Customer name cell shows a green dot alone.
   - **Notes:**
 - [ ] `3A97` Point at the hollow yellow dot in the Draft row's Customer name cell.
   - **Expected:** A tip reads "Draft: changed from “Bluefin Harbour Authority”, unpublished, by Product Manager".
@@ -117,7 +117,7 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
   - **Expected:** Under **Columns**, in order:
     - **For customer** reads "Cedar Valley Clinics" after a hollow yellow dot, with "Bluefin Harbour Authority" under it after a green dot.
     - **Customer description** reads "Group of six rural clinics sharing one booking system." after a hollow yellow dot, with "Port operator running two container terminals and a ferry quay." under it after a green dot.
-    - **Customer name** reads "Cedar Valley Clinics" after a hollow yellow dot, with "Bluefin Harbour Authority" under it after a green dot.
+    - **Customer name** reads "Cedar Valley Clinics" after a hollow yellow dot, with a green dot alone under it.
     - Only **For customer** has a pencil.
   - **Notes:**
 

@@ -13,6 +13,7 @@ import {
 import { Menu } from "@mantine/core";
 import { Fragment, type ReactNode, useMemo } from "react";
 import {
+  addedByDraft,
   type DraftSelection,
   decidable,
   mayDecide,
@@ -68,6 +69,22 @@ const noApprovals: readonly DecidedKind[] = [];
 
 const withoutDraftFilter = (view: View): View =>
   withoutFilters(view, (key) => key !== draftFilterKey);
+
+const nothing = () => undefined;
+
+// A column only drafted to be added, as it is live: holding nothing, even one worked out from live
+// columns, such as a lookup, with no warning, facts or colour of its own.
+const holdingNothing = <Rec extends GridRecord, Change>(
+  column: Column<Rec, Change>,
+): Column<Rec, Change> => ({
+  ...column,
+  value: () => null,
+  content: nothing,
+  liveContent: nothing,
+  status: nothing,
+  facts: nothing,
+  colour: () => null,
+});
 
 export function gridProps<Rec extends GridRecord, Change, Request>({
   records: everyone,
@@ -227,10 +244,15 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
         true,
       ),
     ),
-  ).map((column) => inViewUnits(column, asked));
+  ).map((column) =>
+    addedByDraft(column.field)
+      ? holdingNothing(column)
+      : inViewUnits(column, asked),
+  );
   // Both are made from the same fields, so every column has its live one.
   const liveColumn = (column: Column<Rec, Change>) =>
     liveColumns.find(({ key }) => key === column.key) as Column<Rec, Change>;
+
   const allColumns =
     asked.show === "live"
       ? liveColumns

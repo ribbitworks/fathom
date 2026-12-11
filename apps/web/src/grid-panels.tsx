@@ -13,7 +13,7 @@ import type { EditorProps } from "./cell-kinds.tsx";
 import type { HeaderGrid } from "./column-header.tsx";
 import { focusSoon } from "./focus.ts";
 import { breaksDown, kindOf } from "./grid-columns.tsx";
-import { draftTotal, mayDecide, noDrafts } from "./drafts.ts";
+import { addedByDraft, draftTotal, mayDecide, noDrafts } from "./drafts.ts";
 import { draftColumn, waitingDrafts } from "./grid-drafts.ts";
 import { TableScrolling } from "./grid-layout.ts";
 import { countedRecords } from "./live-records.ts";
@@ -176,8 +176,7 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
 
   // A column only drafted to be added, or to draw on another list, has no live figures to compare.
   const liveForMetrics = (column: Column<Rec, Change>) => {
-    const draft = column.field?.draft;
-    if (draft?.action === "created") return undefined;
+    if (addedByDraft(column.field)) return undefined;
     if (fieldsLive.get(column.key)?.listId !== column.field?.listId) {
       return undefined;
     }

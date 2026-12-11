@@ -44,6 +44,7 @@ import {
 import { effortColumn } from "./effort-column.tsx";
 import { type LookupTexts, lookupColumn } from "./lookup-cells.ts";
 import { cellColumn, inOrder } from "./grid-columns.tsx";
+import { addedByDraft } from "./drafts.ts";
 import type { CellRecord, Column } from "./record-table.ts";
 import { asText } from "./table-rows.ts";
 import type { ColumnUnit, Kind } from "./table-view.ts";
@@ -115,7 +116,8 @@ export const kindOf = (type: FieldType): Kind => {
 
 // A column's type is the kind of its cells, and its choices and class are those of the list it
 // draws on, unless it has a class of its own; a Record column's choices are the records of the
-// table it links to. A calculated column names the table's other columns it works out from.
+// table it links to. A calculated column names the table's other columns it works out from. One only
+// drafted to be added holds nothing live, even one worked out from live columns, such as a lookup.
 export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
   field: Field,
   lists: readonly List[],
@@ -145,6 +147,23 @@ export const addedColumn = <Rec extends CellRecord, Change extends CellChange>(
     dataClass: columnClass(field, list),
     ...ownSettings<Rec>(field),
   };
+  const built = workedOut(column, field, lists, fields, {
+    linkable,
+    conversions,
+    lookups,
+  });
+  return addedByDraft(field) ? { ...built, live: column.live } : built;
+};
+
+// A column's cells as its type works them out: an effort's, a lookup's, a calculation's, or a length
+// in its unit.
+const workedOut = <Rec extends CellRecord, Change extends CellChange>(
+  column: Column<Rec, Change>,
+  field: Field,
+  lists: readonly List[],
+  fields: readonly Field[],
+  { linkable, conversions, lookups }: AddedColumnSources,
+): Column<Rec, Change> => {
   const { calculation, unit } = field;
   if (field.type === "effort")
     return addedEffort(column, field.id, conversions);

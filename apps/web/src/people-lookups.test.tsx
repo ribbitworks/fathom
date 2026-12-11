@@ -12,7 +12,7 @@ import {
   openPeopleWith,
   peopleHolding,
 } from "./test-people-columns.tsx";
-import { cell, session } from "./test-people-page.tsx";
+import { cell, draftOf, session } from "./test-people-page.tsx";
 
 const column = (id: string, name: string, type: string, more = {}) => ({
   id,
@@ -82,6 +82,76 @@ describe("a lookup on People", () => {
     });
     expect(detailRow("Mentor's desk", details).textContent).toContain(
       "Harbour 4",
+    );
+  });
+});
+
+describe("a lookup only drafted to be added", () => {
+  // A drafted lookup, and a person whose draft links them to someone else.
+  const drafted = { ...mentorName, draft: draftOf({ action: "created" }) };
+  const relinked = people.map((one) =>
+    one.id === "p1"
+      ? {
+          ...one,
+          linked: { [mentorId]: ["p2"] },
+          draft: draftOf({
+            action: "changed",
+            changed: [mentorId],
+            live: { values: {}, linked: { [mentorId]: ["p3"] } },
+          }),
+        }
+      : one,
+  );
+  const openRelinked = (at = "/people") =>
+    openPeopleWith(peopleHolding(relinked, [mentor, desk, drafted]), {}, at);
+
+  it("shows nothing in a changed person's Live row, as any drafted column", async () => {
+    await openRelinked();
+
+    const drafts = cell("p1", "f3");
+    expect(drafts.textContent).toContain("Blake Fictional");
+    const liveRow = drafts.closest("tr")
+      ?.nextElementSibling as HTMLTableRowElement;
+    expect(liveRow.className).toContain("recordLiveRow");
+    const live = liveRow.cells.item((drafts as HTMLTableCellElement).cellIndex);
+    expect(live?.textContent).toBe(", live");
+  });
+
+  it("shows nothing in the Live row of a person whose draft changes another column", async () => {
+    const renamed = people.map((one) =>
+      one.id === "p1"
+        ? {
+            ...one,
+            preferredName: "Avery Renamed",
+            draft: draftOf({
+              action: "changed",
+              changed: ["preferredName"],
+              live: { values: {}, preferredName: "Avery Fictional" },
+            }),
+          }
+        : one,
+    );
+    await openPeopleWith(peopleHolding(renamed, [mentor, desk, drafted]), {});
+
+    const drafts = cell("p1", "f3");
+    const liveRow = drafts.closest("tr")
+      ?.nextElementSibling as HTMLTableRowElement;
+    expect(liveRow.className).toContain("recordLiveRow");
+    expect(
+      liveRow.cells.item((drafts as HTMLTableCellElement).cellIndex)
+        ?.textContent,
+    ).toBe("");
+  });
+
+  it("shows no live value in the changed person's details", async () => {
+    await openRelinked("/people?open=p1");
+
+    const details = await screen.findByRole("region", {
+      name: "Avery Fictional",
+    });
+    const row = detailRow("Mentor's name", details);
+    expect(row.textContent).toBe(
+      "Mentor's nameBlake Fictional, Draft: filled in, live, empty",
     );
   });
 });
