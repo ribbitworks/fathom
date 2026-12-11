@@ -466,7 +466,9 @@ export function gridRows<Rec extends GridRecord, Change, Request>(
                 !changes &&
                 besideLive(view.show) &&
                 marksRows
-                  ? draft === undefined
+                  ? draft === undefined ||
+                    !tintsBeside(draft) ||
+                    !tintsBeside(renamed.draft)
                     ? recordTableClasses.changedValue
                     : renamed.draft.state === "rejected"
                       ? recordTableClasses.rejectedCell

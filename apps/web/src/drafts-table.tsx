@@ -29,6 +29,7 @@ import { factBoxes } from "./status-mark.tsx";
 import type { View } from "./table-view.ts";
 import { streamNames } from "./releases.ts";
 import { dayOf } from "./today.ts";
+import { privateWord } from "./draft-marks.ts";
 
 export interface DraftRow extends GridRecord {
   draft: GridDraft & { live: object };
@@ -82,7 +83,7 @@ const changeNames = {
 const stateNames = {
   waiting: "Waiting",
   rejected: "Rejected",
-  unpublished: "Private",
+  unpublished: privateWord,
 } as const;
 
 const choicesOf = (labels: readonly string[]) =>
@@ -234,7 +235,7 @@ const groupedBy = ["change", "type", "area", "madeBy", "state"];
 
 export const draftsTabNames: Record<DraftsTab, string> = {
   decide: "To decide",
-  unpublished: "Private",
+  unpublished: privateWord,
   all: "All drafts",
 };
 

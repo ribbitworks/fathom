@@ -5,6 +5,9 @@
 
 import type { DraftState } from "@fathom/shared";
 
+// The word for the user's own changes nobody else sees yet, wherever they are named.
+export const privateWord = "Private";
+
 export interface DraftLike {
   action?: "created" | "changed" | "deleted" | undefined;
   state: DraftState;

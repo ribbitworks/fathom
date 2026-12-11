@@ -15,6 +15,7 @@ import {
 } from "@fathom/shared";
 import { fieldName, valueText } from "./changes.ts";
 import { count } from "./numbers.ts";
+import { privateWord } from "./draft-marks.ts";
 
 export type Side = "mine" | "theirs";
 
@@ -105,7 +106,7 @@ const stateWords: Record<PrivateConflict["state"], string> = {
 // Whose a side is: the user's own, private, or the other change's maker, where known, and
 // where it is, such as Ana Brandt, waiting.
 export function sideWhose(clash: PrivateConflict, side: Side): string {
-  if (side === "mine") return "Private";
+  if (side === "mine") return privateWord;
   const state = stateWords[clash.state];
   return clash.by === null ? capitalized(state) : `${clash.by}, ${state}`;
 }

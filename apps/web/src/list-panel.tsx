@@ -171,6 +171,7 @@ export function ListPanel({
         }
         amongRetired={amongRetired}
         moved={moved.has(choice.id)}
+        orderDraft={original.orderDraft}
         showLive={showLive}
         onKeyDown={(event) => {
           editing.onRowKey(event, choice);

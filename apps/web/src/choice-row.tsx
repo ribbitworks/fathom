@@ -140,6 +140,7 @@ export function ChoiceRow({
   draggable,
   amongRetired,
   moved,
+  orderDraft,
   showLive,
   onKeyDown,
   onSelect,
@@ -159,6 +160,8 @@ export function ChoiceRow({
   amongRetired: boolean;
   // Whether the order shown moves the choice from its live place.
   moved: boolean;
+  // The list's order draft, whose state and privacy a moved choice's row is marked with.
+  orderDraft: List["orderDraft"];
   showLive: boolean;
   onKeyDown: (event: KeyboardEvent) => void;
   onSelect: () => void;
@@ -181,7 +184,8 @@ export function ChoiceRow({
       choice.retired ? listClasses.choiceRetired : "",
       selected || editing ? listClasses.selectedRow : "",
       draftRowClass(
-        choice.draft ?? (moved ? { action: "changed" } : undefined),
+        choice.draft ??
+          (moved ? { ...orderDraft, action: "changed" } : undefined),
         showLive,
       ),
     ].join(" "),

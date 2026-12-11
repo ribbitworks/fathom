@@ -101,7 +101,7 @@ test("shows the changes on the Drafts page's Private tab", async ({ page }) => {
 });
 
 test("keeps the menu within a phone's width", async ({ page }) => {
-  const phoneWidth = 390;
+  const phoneWidth = 350;
   await page.setViewportSize({ width: phoneWidth, height: 800 });
   await openPrivate(page);
 

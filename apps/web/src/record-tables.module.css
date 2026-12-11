@@ -374,9 +374,14 @@ th[data-centred] .headerMarks:empty {
 
 /* A row or column with a draft is tinted in its dot's colour, faintly: yellow, or red once
    rejected, as a live row is green. Each value the draft changes has its own dot and is in
-   semibold, so it stands out in its row even where colour is not seen. A new row being filled in
-   is tinted as the draft it will be. A record or part a draft removes is struck through. */
-.draftRow,
+   semibold, so it stands out in its row even where colour is not seen. A private change, a new row
+   being filled in included, is untinted. A record or part a draft removes is struck through. */
+.draftRow {
+  --row-tint: var(--fathom-draft-tint);
+
+  background: var(--row-tint);
+}
+
 .draftColumn {
   --column-tint: var(--fathom-draft-tint);
 
