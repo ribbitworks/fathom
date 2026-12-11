@@ -27,6 +27,9 @@ describe("phrases in a table's cell", () => {
   it("are drawn wider than their words by each value's ground", () => {
     expect(lightPhrasesChars([renamed, renamed])).toBe(2);
     expect(lightPhrasesChars([["No values"]])).toBe(0);
+    const medium = (text: string, weight = 400) =>
+      text.length * (weight === 500 ? 1.25 : 1);
+    expect(lightPhrasesChars([renamed], medium)).toBe(2);
   });
 });
 

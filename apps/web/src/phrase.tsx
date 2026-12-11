@@ -87,13 +87,15 @@ export function PhraseText({ phrase }: { phrase: Phrase }): ReactNode {
   });
 }
 
-// Several phrases in a run, such as a change's fields, each set apart by a semicolon.
 // A value's ground in the light form, a quarter of a rem, as a share of a table's character.
 const lightValueChars = 0.5;
 
 // How many characters phrases in the light form are drawn wider than their words: each value's
 // ground, and each field's medium weight.
-export const lightPhrasesChars = (phrases: readonly Phrase[]): number =>
+export const lightPhrasesChars = (
+  phrases: readonly Phrase[],
+  measure: typeof textChars = textChars,
+): number =>
   phrases
     .flat()
     .reduce(
@@ -101,11 +103,12 @@ export const lightPhrasesChars = (phrases: readonly Phrase[]): number =>
         typeof part === "string"
           ? extra
           : "strong" in part
-            ? extra + textChars(part.strong, 500) - textChars(part.strong)
+            ? extra + measure(part.strong, 500) - measure(part.strong)
             : extra + lightValueChars,
       0,
     );
 
+// Several phrases in a run, such as a change's fields, each set apart by a semicolon.
 export function PhraseList({
   phrases,
   light = false,

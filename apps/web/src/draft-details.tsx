@@ -77,17 +77,18 @@ function reportingValues(
 
 // A change to a value coming on a later day in words, as other changes read, with its day after, such
 // as Position from Engineer to Senior Engineer on Mar 1, 2027; a draft moving only the day says the
-// days, such as Position Senior Engineer moved from Feb 1, 2027 to Mar 1, 2027.
+// days, such as Position Senior Engineer moved from Feb 1, 2027 to Mar 1, 2027. Whether the value
+// stays is judged by the values, since two the reader can't see share their words.
 function comingChange(
   key: string,
   name: string,
-  before: string,
-  after: string,
+  [before, after]: readonly [string, string],
+  stays: boolean,
   liveFrom: string | null | undefined,
   draftedFrom: string | null | undefined,
 ): DraftField {
   if (
-    before === after &&
+    stays &&
     typeof liveFrom === "string" &&
     typeof draftedFrom === "string" &&
     liveFrom !== draftedFrom
@@ -132,17 +133,17 @@ function comingField(
       ? "No manager"
       : (people?.find((one) => one.id === id)?.preferredName ?? notShown);
   const current = person.manager?.id;
-  const before = nameOf(
-    typeof live.comingFrom === "string" ? live.comingManagerId : current,
-  );
-  const after = nameOf(
-    person.comingFrom === undefined ? current : person.comingManager?.id,
-  );
+  const before =
+    (typeof live.comingFrom === "string" ? live.comingManagerId : current) ??
+    null;
+  const after =
+    (person.comingFrom === undefined ? current : person.comingManager?.id) ??
+    null;
   return comingChange(
     "comingManagerId",
     "Reports to",
-    before,
-    after,
+    [nameOf(before), nameOf(after)],
+    before === after,
     live.comingFrom,
     person.comingFrom,
   );
@@ -189,14 +190,17 @@ function comingValueField(
   const draftedFrom = position
     ? person.comingPositionFrom
     : person.comingIsManagerFrom;
-  const before = words(
+  // Has reports' none is No.
+  const held = (value: unknown) =>
+    position ? (value ?? null) : value === true;
+  const before = held(
     typeof liveFrom === "string"
       ? position
         ? live.comingPositionId
         : live.comingIsManager
       : now,
   );
-  const after = words(
+  const after = held(
     draftedFrom === undefined
       ? now
       : position
@@ -207,7 +211,14 @@ function comingValueField(
   const name = builtInColumnNames.get(
     position ? "positionId" : "isManager",
   ) as string;
-  return comingChange(key, name, before, after, liveFrom, draftedFrom);
+  return comingChange(
+    key,
+    name,
+    [words(before), words(after)],
+    before === after,
+    liveFrom,
+    draftedFrom,
+  );
 }
 
 // The feature teams a fill has its person join and lead once approved, by name, judged from the
@@ -296,7 +307,7 @@ export function personDraftFields(
           : comingValueField(valueKey, person, draft.live, lists),
       ];
     }
-    if (datedDayKeys.has(key) || key === "comingFrom") return [];
+    if (datedDayKeys.has(key) || comingValueOfDay.has(key)) return [];
     if (key === "comingPositionId" || key === "comingIsManager") {
       return [comingValueField(key, person, draft.live, lists)];
     }
