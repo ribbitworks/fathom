@@ -442,6 +442,8 @@ export const unpublishedSchema = z.object({
       action: draftActionSchema.optional(),
       // True when the change takes back the record's published draft, which publishing removes.
       discarded: z.boolean().optional(),
+      // Why an approver rejected the draft this change came back from, until it is submitted again.
+      reason: z.string().optional(),
       // The change's draft, by its key, and the user's other changes it goes together with: those it
       // uses, and those saved with it or in the same fill, which the page ticks with it.
       key: z.string(),

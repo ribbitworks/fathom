@@ -258,7 +258,7 @@ describe("drafts of people, until published", () => {
     expect(after).not.toContain(withdrawal?.id);
   });
 
-  it("make a rejected draft wait again only once published", async () => {
+  it("leave a rejected draft its maker's alone, rejected, while others change the record", async () => {
     const [person = ""] = await livePeople(1);
     await saved(alice, "PATCH", `/api/people/${person}`, {
       preferredName: unique("Fictional Rejected"),
@@ -273,14 +273,15 @@ describe("drafts of people, until published", () => {
       unpublished: true,
     });
     expect((await personOf(bob, person))?.draft).not.toHaveProperty("reason");
-    expect(await personOf(alice, person)).toMatchObject({
-      draft: { state: "rejected", reason: "Fictional reason" },
-    });
     await publish(bob);
-    expect((await personOf(alice, person))?.draft).toMatchObject({
-      state: "waiting",
+    expect(await personOf(alice, person)).toMatchObject({
+      draft: {
+        state: "rejected",
+        reason: "Fictional reason",
+        unpublished: true,
+      },
     });
-    expect((await personOf(alice, person))?.draft).not.toHaveProperty("reason");
+    expect(await discard(alice)).toBe(1);
   });
 
   it("discard a published draft once published, and changing back to it leaves nothing to publish", async () => {

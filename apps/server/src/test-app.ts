@@ -25,7 +25,7 @@ import type {
   PrivateConflicts,
   Role,
 } from "@fathom/shared";
-import { startingRoles } from "@fathom/shared";
+import { draftsAskedOf, startingRoles, type Unpublished } from "@fathom/shared";
 import {
   createTestCertificate,
   startTestDatabase,
@@ -245,7 +245,8 @@ export async function approvedPerson(
 const conflict = 409;
 
 // Publishes the user's unpublished changes after a change they send, as they would, so tests of
-// published drafts need not; users who make no drafts are refused, which changes nothing. A publish
+// published drafts need not; users who make no drafts are refused, which changes nothing. A change
+// a rejection gave back waits for a test to submit it, as its maker would choose to. A publish
 // refused for a clash or a rule fails the test at the change that led to it.
 export async function publishingAfter(
   app: App,
@@ -254,10 +255,23 @@ export async function publishingAfter(
   url: string,
 ): Promise<void> {
   if (method === "GET" || url.startsWith("/api/unpublished")) return;
+  const listed = await app.inject({
+    method: "GET",
+    url: "/api/unpublished",
+    headers,
+  });
+  const changes =
+    listed.statusCode === 200 ? listed.json<Unpublished>().changes : [];
+  const rejected = changes.some(({ reason }) => reason !== undefined);
+  const chosen = changes
+    .filter(({ reason }) => reason === undefined)
+    .map(({ key }) => key);
+  if (rejected && chosen.length === 0) return;
   const published = await app.inject({
     method: "POST",
     url: "/api/unpublished/publish",
     headers,
+    ...(rejected ? { payload: { drafts: draftsAskedOf(chosen) } } : {}),
   });
   if (published.statusCode === conflict) {
     throw new Error(
