@@ -19,22 +19,29 @@ const cellOf = (page: Page, name: string, key: string) =>
 
 const refused = "Target cycle is before the Start cycle";
 
+// Moves Offline Sync's Target cycle to the cycle before its start, which is refused, giving the
+// cell and the cycle it named before.
+async function refuseTarget(page: Page) {
+  const target = cellOf(page, "Offline Sync", "targetCycle");
+  const start = await cellOf(page, "Offline Sync", "startCycle").innerText();
+  const targeted = await target.innerText();
+  await target.click();
+  await page.keyboard.press("Enter");
+  const offered = await page.getByRole("option").allInnerTexts();
+  const before = String(offered[offered.indexOf(start) - 1]);
+  await page.getByRole("option", { name: before, exact: true }).click();
+  return { target, targeted };
+}
+
 test("refuses a Target cycle before the Start cycle under the row, saving nothing", async ({
   page,
 }) => {
   // Given Offline Sync, seeded to start the cycle before the one it targets
   await page.goto("/features");
   const changes = changesSent(page);
-  const target = cellOf(page, "Offline Sync", "targetCycle");
-  const start = await cellOf(page, "Offline Sync", "startCycle").innerText();
-  const targeted = await target.innerText();
 
   // When its Target cycle is moved to the cycle before its start
-  await target.click();
-  await page.keyboard.press("Enter");
-  const offered = await page.getByRole("option").allInnerTexts();
-  const before = String(offered[offered.indexOf(start) - 1]);
-  await page.getByRole("option", { name: before, exact: true }).click();
+  const { target, targeted } = await refuseTarget(page);
 
   // Then the refusal is under the row, and nothing is sent to be saved
   await expect(rowOf(page, "Offline Sync")).toContainText(refused);
@@ -51,14 +58,7 @@ test("clears a refused Target cycle once another cell is chosen", async ({
 }) => {
   // Given Offline Sync's Target cycle refused, as before its start
   await page.goto("/features");
-  const target = cellOf(page, "Offline Sync", "targetCycle");
-  const start = await cellOf(page, "Offline Sync", "startCycle").innerText();
-  const targeted = await target.innerText();
-  await target.click();
-  await page.keyboard.press("Enter");
-  const offered = await page.getByRole("option").allInnerTexts();
-  const before = String(offered[offered.indexOf(start) - 1]);
-  await page.getByRole("option", { name: before, exact: true }).click();
+  const { target, targeted } = await refuseTarget(page);
   await expect(rowOf(page, "Offline Sync")).toContainText(refused);
 
   // When another cell is chosen
