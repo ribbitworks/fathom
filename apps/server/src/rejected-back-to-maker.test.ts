@@ -3,20 +3,33 @@
 // Integration tests for a rejected draft, against a PostgreSQL server of its own: it goes back to
 // each of its makers as their own private change, with the approver's reason, seen by nobody else.
 
+import { changeSets, users } from "@fathom/db";
+import type { Choice, Field, List } from "@fathom/shared";
+import { and, desc, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { unique } from "./test-app.ts";
 import {
   alice,
   approver,
   bob,
+  history,
   reader,
+  test,
+  undo,
+  user,
   north,
   siteColumn,
+  south,
   saved,
   send,
   personOf,
   unpublished,
   publish,
+  discard,
+  changesOf,
+  refused,
+  listOf,
+  liveList,
   decide,
   draftPeople,
   livePeople,
@@ -171,5 +184,268 @@ describe("a rejected draft", () => {
         reason,
       },
     });
+  });
+});
+
+// A Personal column on people, live, with one choice, made by Alice.
+async function personalColumn(): Promise<{ column: Field; choice: Choice }> {
+  const { list } = await saved<{ list: List }>(alice, "POST", "/api/lists", {
+    name: unique("Fictional Personal List"),
+    visibility: "personal",
+  });
+  const {
+    choices: [choice],
+  } = await saved<{ choices: Choice[] }>(
+    alice,
+    "POST",
+    `/api/lists/${list.id}/choices`,
+    { choices: [{ label: "Fictional Choice" }] },
+  );
+  const { field } = await saved<{ field: Field }>(
+    alice,
+    "POST",
+    "/api/people/columns",
+    { name: unique("Fictional Personal"), listId: list.id },
+  );
+  await publish(alice);
+  await test.approveLists();
+  return { column: field, choice: choice as Choice };
+}
+
+describe("giving a rejected draft back", () => {
+  it("records a value another editor set at its own data class, hidden from those who don't see it", async () => {
+    // Given Alice's addition, given a Personal value by Bob
+    const { column, choice } = await personalColumn();
+    const [added = ""] = await draftPeople(alice, [unique("Fictional Added")]);
+    await publish(alice);
+    await saved(bob, "PATCH", `/api/people/${added}`, {
+      values: { [column.id]: [choice.id] },
+    });
+    await publish(bob);
+
+    // When it is rejected, and Alice submits it again
+    await reject({ people: [added] });
+    expect(await publish(alice)).toBe(1);
+
+    // Then what came back to Alice is recorded as Personal, and no General reader sees it
+    const value = (await test.historyOf(added)).filter(
+      ({ field, madeBy }) =>
+        field === `value:${column.id}` && madeBy === alice.id,
+    );
+    expect(value.map(({ tier }) => tier)).toEqual(["personal"]);
+    const seen = (await history(reader)).flatMap(({ records }) =>
+      records.flatMap(({ fields }) => fields.map(({ field }) => field)),
+    );
+    expect(seen).not.toContain(`value:${column.id}`);
+  });
+
+  it("keeps an addition rejected where it stands when its adder's role doesn't see a value in it", async () => {
+    // Given an addition by someone who sees no Personal details, given a Personal value by Bob
+    const { column, choice } = await personalColumn();
+    const adder = await user(["people:edit", "people:view"]);
+    const [added = ""] = await draftPeople(adder, [unique("Fictional Added")]);
+    await publish(adder);
+    await saved(bob, "PATCH", `/api/people/${added}`, {
+      values: { [column.id]: [choice.id] },
+    });
+    await publish(bob);
+
+    // When it is rejected
+    await reject({ people: [added] });
+
+    // Then it stays where everyone sees it, rejected, to resubmit
+    expect(await personOf(reader, added)).toMatchObject({
+      draft: { state: "rejected" },
+    });
+    expect((await personOf(adder, added))?.draft).toMatchObject({
+      state: "rejected",
+    });
+    expect((await personOf(adder, added))?.draft).not.toHaveProperty(
+      "unpublished",
+    );
+  });
+
+  it("takes a rejected addition back from everyone else's private changes to it", async () => {
+    // Given Alice's submitted addition, which Bob and the approver have each changed privately
+    const [added = ""] = await draftPeople(alice, [unique("Fictional Added")]);
+    await publish(alice);
+    for (const other of [bob, approver]) {
+      await saved(other, "PATCH", `/api/people/${added}`, {
+        preferredName: unique("Fictional Other"),
+      });
+    }
+
+    // When it is rejected
+    await reject({ people: [added] });
+
+    // Then only Alice has it
+    expect(await personOf(alice, added)).toMatchObject({
+      draft: { action: "created", state: "rejected" },
+    });
+    for (const other of [bob, approver]) {
+      expect(await personOf(other, added)).toBeUndefined();
+      expect(
+        (await changesOf(other)).some(({ key }) => key.endsWith(added)),
+      ).toBe(false);
+    }
+  });
+
+  it("refuses resubmitting a change given back, which its maker submits instead", async () => {
+    const [person = ""] = await livePeople(1);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Renamed"),
+    });
+    await publish(alice);
+    await reject({ people: [person] });
+    await refused(
+      alice,
+      "DELETE",
+      `/api/people/${person}/draft/rejection`,
+      undefined,
+      "This rejected change is back with its maker; submit it instead",
+    );
+  });
+
+  it("keeps its reason through its maker's edits, recording no rejection cleared", async () => {
+    const [person = ""] = await livePeople(1);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Renamed"),
+    });
+    await publish(alice);
+    await reject({ people: [person] });
+    const before = (await test.historyOf(person)).length;
+
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Again"),
+    });
+
+    expect(await personOf(alice, person)).toMatchObject({
+      draft: { state: "rejected", reason },
+    });
+    expect(
+      (await test.historyOf(person))
+        .slice(before)
+        .filter(({ field }) => field === "rejected"),
+    ).toEqual([]);
+  });
+
+  it("makes what one maker submits again a draft of theirs alone, which another maker can't discard", async () => {
+    // Given a draft Alice and Bob each submitted part of, rejected
+    const [person = ""] = await livePeople(1);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Renamed"),
+    });
+    await publish(alice);
+    await saved(bob, "PATCH", `/api/people/${person}`, {
+      values: { [siteColumn.id]: [north.id] },
+    });
+    await publish(bob);
+    await reject({ people: [person] });
+
+    // When Alice submits hers again
+    expect(await publish(alice, { people: [person] })).toBe(1);
+
+    // Then it is hers alone, and Bob, once he discards his own part, may not discard it
+    expect(await personOf(reader, person)).toMatchObject({
+      draft: { state: "waiting", editors: [alice.name] },
+    });
+    await discard(bob, { people: [person] });
+    expect(
+      (await send(bob, "DELETE", `/api/people/${person}/draft`)).statusCode,
+    ).toBe(403);
+  });
+
+  it("goes to the makers whose accounts are still active, and stays where it stands when none is", async () => {
+    // Given drafts made by a maker whose account is then deactivated
+    const gone = await user("workforce-administrator");
+    const [person = "", other = ""] = await livePeople(2);
+    await saved(gone, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Gone"),
+    });
+    await saved(gone, "PATCH", `/api/people/${other}`, {
+      preferredName: unique("Fictional Gone Too"),
+    });
+    await publish(gone);
+    await saved(alice, "PATCH", `/api/people/${other}`, {
+      values: { [siteColumn.id]: [south.id] },
+    });
+    await publish(alice, { people: [other] });
+    await test.connection
+      .update(users)
+      .set({ deactivatedAt: new Date() })
+      .where(eq(users.id, gone.id));
+
+    // When both are rejected
+    await reject({ people: [person, other] });
+
+    // Then the one only they made stays where everyone sees it, and the other goes back to Alice
+    expect(await personOf(reader, person)).toMatchObject({
+      draft: { state: "rejected", reason },
+    });
+    expect(await personOf(reader, other)).not.toHaveProperty("draft");
+    expect(await personOf(alice, other)).toMatchObject({
+      draft: { unpublished: true, state: "rejected" },
+    });
+    await discard(alice, { people: [other] });
+  });
+
+  it("can't be undone by its maker, who changes or discards it instead", async () => {
+    const [person = ""] = await livePeople(1);
+    await saved(alice, "PATCH", `/api/people/${person}`, {
+      preferredName: unique("Fictional Renamed"),
+    });
+    await publish(alice);
+    await reject({ people: [person] });
+    const [givenBack] = await test.connection
+      .select({ id: changeSets.id })
+      .from(changeSets)
+      .where(
+        and(eq(changeSets.madeBy, alice.id), eq(changeSets.kind, "given-back")),
+      )
+      .orderBy(desc(changeSets.madeAt))
+      .limit(1);
+
+    const response = await undo(alice, String(givenBack?.id));
+
+    expect(response.statusCode).toBe(409);
+    await discard(alice, { people: [person] });
+  });
+
+  it("shows a list's choice given back to its maker alone, in the list and the history", async () => {
+    // Given Alice's submitted choice in a live list
+    const { list } = await liveList(["Fictional Kept"]);
+    const label = unique("Fictional Choice");
+    await saved(alice, "POST", `/api/lists/${list.id}/choices`, {
+      choices: [{ label }],
+    });
+    await publish(alice);
+    const named = async (who: typeof alice) =>
+      (await history(who)).filter(({ records }) =>
+        records.some(({ name }) => name === label),
+      ).length;
+    const before = await named(bob);
+
+    // When it is rejected
+    const choice = (await listOf(alice, list.id))?.choices.find(
+      (each) => each.label === label,
+    );
+    await reject({ choices: [String(choice?.id)] });
+
+    // Then Alice alone has it, and others' history gains only the rejection
+    expect(
+      (await listOf(alice, list.id))?.choices.find(
+        (each) => each.label === label,
+      ),
+    ).toMatchObject({
+      draft: { unpublished: true, state: "rejected", reason },
+    });
+    for (const other of [reader, bob]) {
+      expect(
+        (await listOf(other, list.id))?.choices.map((each) => each.label),
+      ).not.toContain(label);
+    }
+    expect(await named(bob)).toBe(before + 1);
+    expect(await named(alice)).toBe(before + 2);
+    await discard(alice);
   });
 });

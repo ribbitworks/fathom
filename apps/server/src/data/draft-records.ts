@@ -42,6 +42,11 @@ export function requireRejected(
   if (draft?.state !== "rejected") {
     throw new ConflictError("Only a rejected draft can be resubmitted");
   }
+  if (draft.unpublished === true) {
+    throw new ConflictError(
+      "This rejected change is back with its maker; submit it instead",
+    );
+  }
 }
 
 // A rejected draft is back with its makers until they send it again, so it is approved neither
@@ -260,7 +265,8 @@ export function clearedRejection(
   draft: Draft | undefined,
   recordType: DraftKind = "person",
 ): Change[] {
-  return draft?.state === "rejected"
+  // A change given back keeps its reason until it is submitted or discarded.
+  return draft?.state === "rejected" && draft.unpublished !== true
     ? [
         {
           recordType,

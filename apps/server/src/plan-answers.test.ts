@@ -7,7 +7,12 @@ import type { PlanAnswer, ProjectPlan } from "@fathom/shared";
 import type { FastifyRequest } from "fastify";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { planAnswers } from "./routes/plan-answers.ts";
-import { startTestApp, type TestApp, unique } from "./test-app.ts";
+import {
+  rejectedInPlace,
+  startTestApp,
+  type TestApp,
+  unique,
+} from "./test-app.ts";
 
 let test: TestApp;
 
@@ -80,7 +85,15 @@ describe("the plan a change to a record's draft answers with", () => {
     async (_name, decision, urlOf) => {
       const editor = await test.signedIn("product-manager");
       const id = await added(editor.cookie, "customers");
-      if (decision !== undefined) await decide(id, decision);
+      if (decision === "rejection") {
+        await rejectedInPlace(
+          test,
+          { type: "customer", id },
+          "Fictional reason",
+        );
+      } else if (decision !== undefined) {
+        await decide(id, decision);
+      }
 
       const answered = await planOf(editor.cookie, urlOf(id));
 

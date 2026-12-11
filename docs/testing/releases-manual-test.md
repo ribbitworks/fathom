@@ -11,7 +11,7 @@ last_updated: "2026-12-11"
 
 ## Scope
 
-Verifies the Releases page's **Releases** tab: its table and a release's details, its activities, making a release, changing a release's name, ship day and colour as drafts, and rejecting and resubmitting a release's draft. [Schedules](release-schedules-manual-test.md) verifies the **Schedules** tab, [Cycles](release-cycles-manual-test.md) the **Cycles** tab, and [Release Timelines and Links](releases-timeline-manual-test.md) the timeline and the links between the tabs.
+Verifies the Releases page's **Releases** tab: its table and a release's details, its activities, making a release, changing a release's name, ship day and colour as drafts, and rejecting a release's draft and submitting it again. [Schedules](release-schedules-manual-test.md) verifies the **Schedules** tab, [Cycles](release-cycles-manual-test.md) the **Cycles** tab, and [Release Timelines and Links](releases-timeline-manual-test.md) the timeline and the links between the tabs.
 
 ## Test Environment
 

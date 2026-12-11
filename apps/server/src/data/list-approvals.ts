@@ -17,6 +17,7 @@ import {
   drafted,
   draftUnseen,
   refuseRejected,
+  type Recorded,
   rejectionChange,
 } from "./draft-records.ts";
 import {
@@ -332,16 +333,29 @@ export async function rejectListDrafts(
     ["list-item", asked.choices, state.choiceDrafts],
     ["choice-order", asked.orders, state.orderDrafts],
   ] as const;
+  const liveOf: Record<
+    (typeof rejecting)[number][0],
+    (id: string) => Recorded | undefined
+  > = {
+    list: (id) => state.lists.get(id),
+    "list-item": (id) => state.choices.get(id)?.record,
+    "choice-order": (id) => ({ order: liveOrder(state, id) }),
+  };
   for (const [recordType, ids, found] of rejecting) {
     for (const id of ids) {
       const draft = found.get(id) as Draft;
       made.push(...rejectionChange(recordType, id, draft, reason, "general"));
     }
-    await rejectedIn(transaction, actor, recordType, ids, reason, (id) => {
-      if (recordType === "list") return state.lists.get(id);
-      if (recordType === "list-item") return state.choices.get(id)?.record;
-      return { order: liveOrder(state, id) };
-    });
+    await rejectedIn(
+      transaction,
+      actor,
+      recordType,
+      ids,
+      reason,
+      // The kind is one of the three just listed.
+      // eslint-disable-next-line security/detect-object-injection
+      liveOf[recordType],
+    );
   }
   return made;
 }

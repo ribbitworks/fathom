@@ -18,6 +18,7 @@ import {
   send,
   approved,
   reject,
+  rejectedWhereItStands,
   person,
   personChanged,
   accessRecords,
@@ -324,7 +325,7 @@ describe("the change history of a team", () => {
     const starting = await person({ startDate: "2099-01-01" });
     const id = await liveTeam();
     await changed(id, { add: [starting] });
-    await ok(await reject(id));
+    await rejectedWhereItStands(id);
 
     const resent = (await ok<{ changeSetId: string }>(await resubmit(id)))
       .changeSetId;

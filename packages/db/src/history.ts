@@ -32,7 +32,8 @@ export interface ChangeRecord {
 // What a change set did: saved changes, or approved, rejected, discarded, or resubmitted drafts: rejected
 // drafts sent for approval again unchanged; a user's private changes all discarded at once; a user's
 // private changes withdrawn because their record is gone; or fields of a user's private changes
-// given up, on publishing, for the values someone else changed them to.
+// given up, on publishing, for the values someone else changed them to; drafts rejected and given
+// back to their makers; or what a rejection gave back to one maker, as their private change.
 export type ChangeSetKind =
   | "edit"
   | "approval"
@@ -41,7 +42,9 @@ export type ChangeSetKind =
   | "resubmission"
   | "withdrawal"
   | "gone"
-  | "given-up";
+  | "given-up"
+  | "giving-back"
+  | "given-back";
 
 // The history field holding a person's values for a column: one field of the person per column.
 export const valueField = (fieldId: string) => `value:${fieldId}`;

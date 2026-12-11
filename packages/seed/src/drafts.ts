@@ -1,16 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Drafts in the fictional organization, made through the server's data access layer as the personas
-// who make and judge them would, so they are drafted and recorded exactly as in use: the
-// Engineering Operations Manager drafts adding two newcomers, changing three people, moving a
-// report of the manager who has left to another manager, naming a team, and removing someone, and
-// publishes them, a second Engineering Operations Manager changes another detail in one of those
-// drafts, so one draft holds two people's changes, and publishes it, and the Engineering Director
-// rejects two of the drafts with a reason. Each case a draft can be in is there to try: waiting to
-// add, change, or remove someone, and rejected. Then come changes left unpublished: the Engineering Operations Manager's change to another person's site, and the
-// second Engineering Operations Manager's change to a published draft. Removing the seed data
-// discards the drafts first, unpublished ones included. A development-only package, never included
-// in the runtime image.
+// People's drafts in the fictional organization, made, submitted and rejected through the data
+// access layer as the personas would, so each state a draft can be in is there to try.
+// Development-only, never in the runtime image.
 
 import {
   changes,
@@ -42,6 +34,7 @@ import {
   isNull,
   max,
   ne,
+  notInArray,
   or,
   sql,
 } from "drizzle-orm";
@@ -308,7 +301,7 @@ async function draftedSinceSeeding(
     .where(
       and(
         since,
-        ne(changeSets.kind, "rejection"),
+        notInArray(changeSets.kind, ["rejection", "giving-back"]),
         or(isNull(changeSets.madeBy), ne(changeSets.madeBy, editorId)),
       ),
     );

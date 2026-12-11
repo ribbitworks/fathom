@@ -83,6 +83,7 @@ import {
 } from "./planned-lines.ts";
 import { type ColumnInfo, readerKeyOf, valueField } from "./values.ts";
 import {
+  changedTogether,
   personFields,
   personalDetailFields,
   meaningOn,
@@ -163,16 +164,6 @@ export async function readPeopleOn(
   // Another day tells who was or will be employed then, which is Personal.
   return { ...read, includedPersonal: true };
 }
-
-// A line's manager and day are one change, and so are its coming manager and day today, and the same
-// for Position and Has reports, and State with the end date that moves it: a field the stored draft
-// doesn't name, worked out for the day shown, is credited to whoever changed the others.
-const changedTogether = [
-  ["managerId", "managerFrom", "comingManagerId", "comingFrom"],
-  ["positionId", "positionFrom", "comingPositionId", "comingPositionFrom"],
-  ["isManager", "isManagerFrom", "comingIsManager", "comingIsManagerFrom"],
-  ["endDate", "stateId"],
-];
 
 // Each field's editor, with the fields changed together, and Next change credited to whoever changed
 // the day that moved it.

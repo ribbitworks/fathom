@@ -13,6 +13,7 @@ import {
   type Database,
   listItems,
   lists,
+  privateChanges,
   rolePermissions,
   roles as roleTable,
 } from "@fathom/db";
@@ -36,7 +37,7 @@ import {
   type TestCertificate,
   type TestDatabase,
 } from "@fathom/test-utils";
-import { and, asc, eq, inArray } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull } from "drizzle-orm";
 import { randomUUID } from "node:crypto";
 import { expect } from "vitest";
 import { actorFor } from "./access.ts";
@@ -246,8 +247,8 @@ export async function approvedPerson(
   return id;
 }
 
-// Rejects a published draft where it stands, seen by everyone, as one no account made still is and as
-// every rejection was before rejections gave drafts back to their makers: what Resubmit sends again.
+// Rejects a published draft where it stands, seen by everyone, as one no account that may have it
+// back made is: what Resubmit sends again.
 export const rejectedInPlace = (
   test: Pick<TestApp, "connection">,
   record: { type: string; id: string },
@@ -268,22 +269,27 @@ const conflict = 409;
 // refused for a clash or a rule fails the test at the change that led to it.
 export async function publishingAfter(
   app: App,
+  connection: Database,
   headers: { cookie: string; origin: string },
   method: Method,
   url: string,
 ): Promise<void> {
   if (method === "GET" || url.startsWith("/api/unpublished")) return;
-  const listed = await app.inject({
-    method: "GET",
-    url: "/api/unpublished",
-    headers,
-  });
+  // The changes are listed only once some rejection has given one back.
+  const givenBack =
+    (await connection.$count(
+      privateChanges,
+      isNotNull(privateChanges.reason),
+    )) > 0;
+  const listed = givenBack
+    ? await app.inject({ method: "GET", url: "/api/unpublished", headers })
+    : undefined;
   const published = await app.inject({
     method: "POST",
     url: "/api/unpublished/publish",
     headers,
     payload: submittingAllButRejected(
-      listed.statusCode === 200 ? listed.json<Unpublished>().changes : [],
+      listed?.statusCode === 200 ? listed.json<Unpublished>().changes : [],
     ),
   });
   if (published.statusCode === conflict) {
@@ -394,7 +400,7 @@ export async function startTestApp({
         ...(payload === undefined ? {} : { payload }),
       });
       if (options?.publish ?? publishEachChange) {
-        await publishingAfter(app, headers, method, url);
+        await publishingAfter(app, connection, headers, method, url);
       }
       return response;
     },

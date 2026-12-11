@@ -88,7 +88,7 @@ export const reject = (
   reason = "Fictional reason",
 ) => send(who, "POST", "/api/drafts/rejection", { featureTeams: [id], reason });
 
-// Rejects a team's draft where it stands, as one no account made still is: what Resubmit sends again.
+// Rejects a team's draft where it stands, as one no account made is: what Resubmit sends again.
 export const rejectedWhereItStands = (id: string) =>
   rejectedInPlace(test, { type: "feature-team", id }, "Fictional reason");
 
