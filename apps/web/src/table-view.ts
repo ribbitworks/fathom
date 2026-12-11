@@ -114,6 +114,9 @@ export interface TableColumn<Row> {
   // For text columns: what an empty cell shows in grey in its place, such as a name made from other
   // details, which sorting, filtering, and searching take as its value.
   standIn?: (row: Row) => string;
+  // For choice columns: the choices an empty cell shows in grey in their place, such as a feature's
+  // Target cycle in its empty Start cycle, which sorting, filtering, and searching take as its value.
+  filledIn?: (row: Row) => string[];
   // The class of data the column's values belong to, which its heading marks unless General.
   dataClass?: Tier | undefined;
   // Set for a column hidden until a view shows it, such as one that repeats what a mark says.
@@ -135,19 +138,29 @@ export const fieldLabel = ({
 
 // What stands in for a row's empty value in a column, in grey; none where the column gives no words.
 export const standInOf = <Row>(
-  column: Pick<TableColumn<Row>, "standIn">,
+  column: Pick<TableColumn<Row>, "standIn" | "filledIn" | "choices">,
   row: Row,
 ): string | undefined => {
-  const words = column.standIn?.(row);
+  const words =
+    column.standIn?.(row) ??
+    column
+      .filledIn?.(row)
+      .flatMap(
+        (id) => column.choices.find((choice) => choice.id === id)?.label ?? [],
+      )
+      .join(", ");
   return words === "" ? undefined : words;
 };
 
 // A row's value in a column, or, when empty, what stands in for it.
 export function valueOrStandIn<Row>(
-  column: Pick<TableColumn<Row>, "value" | "standIn">,
+  column: Pick<TableColumn<Row>, "value" | "standIn" | "filledIn">,
   row: Row,
 ) {
   const value = column.value(row);
+  if (Array.isArray(value) && value.length === 0 && column.filledIn) {
+    return column.filledIn(row);
+  }
   return value === "" && column.standIn !== undefined
     ? column.standIn(row)
     : value;
