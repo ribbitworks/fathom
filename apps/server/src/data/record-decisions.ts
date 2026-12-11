@@ -18,7 +18,8 @@ import {
   rejectionChange,
   requireRejected,
 } from "./draft-records.ts";
-import { deleteDrafts, discardDrafts, rejectedIn, reopened } from "./drafts.ts";
+import { deleteDrafts, discardDrafts, reopened } from "./drafts.ts";
+import { rejectedIn } from "./rejected-drafts.ts";
 import {
   addedOnly,
   liveOnly,
@@ -309,6 +310,7 @@ export async function approveRecordDrafts(
 // unless they are rejected too, and returns the changes to record.
 export async function rejectRecordDrafts(
   transaction: Transaction,
+  actor: Actor,
   asked: readonly RecordRef[],
   reason: string,
   readState: () => Promise<RecordsState>,
@@ -330,7 +332,9 @@ export async function rejectRecordDrafts(
       const draft = stateOf(state, kind.type).drafts.get(id) as Draft;
       made.push(...rejectionChange(kind.type, id, draft, reason, "general"));
     }
-    await rejectedIn(transaction, kind.type, ids, reason);
+    await rejectedIn(transaction, actor, kind.type, ids, reason, (id) =>
+      stateOf(state, kind.type).live.get(id),
+    );
   }
   return made;
 }

@@ -331,6 +331,8 @@ describe("a team's draft as a reader sees it", () => {
       madeAt: new Date("2026-06-01T09:00:00.000Z"),
       editors: ["Fictional Maker", "Fictional Editor"],
       fieldEditors: new Map([["name", "Fictional Editor"]]),
+      fieldEditorIds: new Map(),
+      editorIds: [],
       needsOtherApprover: true,
       changedByUser: true,
     };

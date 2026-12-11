@@ -41,6 +41,7 @@ export const privateChange = (
   fields,
   startedFrom,
   since: new Date(0),
+  reason: null,
   writtenAt: new Date(0),
   sequence: 2,
 });

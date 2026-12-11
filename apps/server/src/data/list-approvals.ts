@@ -10,7 +10,8 @@ import { type Actor, seesSensitivity, storedTier } from "../access.ts";
 import { ConflictError, ForbiddenError, NotFoundError } from "../errors.ts";
 import type { Change, Transaction } from "./changes.ts";
 import { recordAddedClass } from "./data-classes.ts";
-import { deleteDrafts, rejectedIn } from "./drafts.ts";
+import { deleteDrafts } from "./drafts.ts";
+import { rejectedIn } from "./rejected-drafts.ts";
 import {
   type Draft,
   drafted,
@@ -336,7 +337,11 @@ export async function rejectListDrafts(
       const draft = found.get(id) as Draft;
       made.push(...rejectionChange(recordType, id, draft, reason, "general"));
     }
-    await rejectedIn(transaction, recordType, ids, reason);
+    await rejectedIn(transaction, actor, recordType, ids, reason, (id) => {
+      if (recordType === "list") return state.lists.get(id);
+      if (recordType === "list-item") return state.choices.get(id)?.record;
+      return { order: liveOrder(state, id) };
+    });
   }
   return made;
 }

@@ -42,7 +42,8 @@ import {
   rejectionChange,
   unseenDraft,
 } from "./draft-records.ts";
-import { rejectedIn, writeDraft } from "./drafts.ts";
+import { writeDraft } from "./drafts.ts";
+import { rejectedIn } from "./rejected-drafts.ts";
 import { refuseLosingHidden, removePrivateLinksTo } from "./linked-records.ts";
 import { readToday } from "./today.ts";
 import { takenEmployeeIds } from "./drafted-values.ts";
@@ -318,7 +319,9 @@ export async function rejectHiresIn(
       ),
     );
   }
-  await rejectedIn(transaction, recordType, ids, reason);
+  await rejectedIn(transaction, actor, recordType, ids, reason, (id) =>
+    live.get(id),
+  );
   return made;
 }
 

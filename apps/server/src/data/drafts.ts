@@ -332,14 +332,6 @@ export const readPersonDrafts = (
   read?: DraftsRead,
 ) => readDrafts(reader, "person", ids, viewer, read);
 
-// Rejects drafts for a reason.
-export const rejectedIn = (
-  transaction: Transaction,
-  recordType: DraftKind,
-  ids: readonly string[],
-  reason: string,
-) => setRejection(transaction, recordType, ids, { state: "rejected", reason });
-
 // Sends a rejected draft for approval again, its rejection cleared.
 export const reopened = (
   transaction: Transaction,
@@ -405,7 +397,7 @@ const sinceNow = sql`clock_timestamp()`;
 // Keeps the draft the editor intends for a record as their unpublished draft: none at all when it
 // is the published draft, and one that wants no draft when the editor wants none but there is a
 // published one. It keeps, for each field the editor changes, the value it started from.
-async function keepUnpublished(
+export async function keepUnpublished(
   transaction: Transaction,
   editor: string,
   recordType: DraftKind,

@@ -107,6 +107,7 @@ describe("a private change over the published draft", () => {
     fields,
     startedFrom: started,
     since: new Date(0),
+    reason: null,
     writtenAt: new Date(0),
     sequence: 2,
   });
@@ -223,6 +224,7 @@ describe("a field cleared to nothing in a private change", () => {
         fields: {},
         startedFrom: own,
         since: new Date(0),
+        reason: null,
         writtenAt: new Date(0),
         sequence: 2,
       }),

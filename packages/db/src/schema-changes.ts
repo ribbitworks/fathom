@@ -207,6 +207,9 @@ export const privateChanges = fathomSchema.table(
       .$type<Record<string, unknown>>()
       .notNull()
       .default({}),
+    // Why an approver rejected the draft these changes came back from, until they are submitted or
+    // discarded; null for changes never rejected.
+    reason: text("reason"),
     // When the user began the changes a give-up may take back: when they first changed the record
     // since they last published, discarded or reverted their changes to it.
     since: timestamp("since", { withTimezone: true }).notNull().defaultNow(),
