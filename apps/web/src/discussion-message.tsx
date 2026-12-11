@@ -9,7 +9,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 import { formatMoment } from "./day-formats.ts";
 import type { Subject } from "./discussions.ts";
 import classes from "./discussion-panel.module.css";
-import { focusSoon } from "./focus.ts";
+import { focusSoon, wholeInItsFrame } from "./focus.ts";
 import { NoteView } from "./note-view.tsx";
 import { type WritingSetup, useNoteWriter } from "./note-writer.tsx";
 import { PanelMoreMenu } from "./panel-menu.tsx";
@@ -70,6 +70,11 @@ export function MessageForm({
   useEffect(() => {
     onChanged(changed);
   }, [changed, onChanged]);
+  // A refusal shown over the buttons pushes them down, so they're brought back into view.
+  const buttons = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (problem !== undefined) wholeInItsFrame(buttons.current);
+  }, [problem]);
   // A form closed by its panel, rather than by its buttons, leaves nothing being written.
   useEffect(
     () => () => {
@@ -85,7 +90,7 @@ export function MessageForm({
           {problem}
         </Text>
       )}
-      <Group justify="flex-end" gap="xs">
+      <Group ref={buttons} justify="flex-end" gap="xs">
         <Button variant="default" disabled={sending} onClick={onCancel}>
           Cancel
         </Button>

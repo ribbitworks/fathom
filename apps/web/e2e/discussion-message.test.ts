@@ -29,6 +29,9 @@ test("refuses an empty message until words are typed, keeps them on Esc, and pos
   await expect(refusal).toHaveText("Message needed");
   await expect(editor).toHaveAttribute("aria-invalid", "true");
   await expect(editor).toBeFocused();
+  await expect(discussion.getByRole("button", { name: "Post" })).toBeInViewport(
+    { ratio: 1 },
+  );
   await page.keyboard.type("Fictional words for the UI test");
   await expect(refusal).toHaveCount(0);
   await expect(editor).not.toHaveAttribute("aria-invalid", "true");

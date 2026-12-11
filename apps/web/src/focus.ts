@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // Moves focus to a control once the page has drawn it, so focus is never left on something that has
-// gone.
+// gone, and scrolls just enough to show it.
 
 // How many frames to wait for the control, which a change made through the address, such as
 // opening a panel, may draw a little after the change itself.
@@ -71,10 +71,8 @@ export function wholeInView(element: HTMLElement | null): void {
   element?.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
-// Scrolls the frame holding an element so the element starts at its top, leaving every frame around
-// that one, such as the panel's and the page's, where it is. One taller than the frame ends at its
-// foot instead, so the controls at its end, such as an editor's Save, stay in view.
-function showInItsFrame(element: HTMLElement): void {
+// The nearest frame holding an element that scrolls, and has more than it shows, if any.
+function scrollingFrameOf(element: HTMLElement): HTMLElement | undefined {
   let frame = element.parentElement;
   while (
     frame !== null &&
@@ -82,12 +80,35 @@ function showInItsFrame(element: HTMLElement): void {
   ) {
     frame = frame.parentElement;
   }
-  if (frame === null || frame.scrollHeight <= frame.clientHeight) return;
+  return frame === null || frame.scrollHeight <= frame.clientHeight
+    ? undefined
+    : frame;
+}
+
+// Scrolls the frame holding an element so the element starts at its top, leaving every frame around
+// that one, such as the panel's and the page's, where it is. One taller than the frame ends at its
+// foot instead, so the controls at its end, such as an editor's Save, stay in view.
+function showInItsFrame(element: HTMLElement): void {
+  const frame = scrollingFrameOf(element);
+  if (frame === undefined) return;
   const bounds = element.getBoundingClientRect();
   frame.scrollTop +=
     bounds.top -
     frame.getBoundingClientRect().top +
     Math.max(0, bounds.height - frame.clientHeight);
+}
+
+// Scrolls the frame holding an element just far enough to show all of it. Unlike wholeInView, it
+// leaves every frame around that one, such as the panel's and the page's, where it is.
+export function wholeInItsFrame(element: HTMLElement | null): void {
+  const frame = element === null ? undefined : scrollingFrameOf(element);
+  if (element === null || frame === undefined) return;
+  const bounds = element.getBoundingClientRect();
+  const top = frame.getBoundingClientRect().top;
+  // Whole pixels, rounded out, since the browser rounds a part of one down, leaving a sliver hidden.
+  const below = Math.ceil(bounds.bottom - (top + frame.clientHeight));
+  if (below > 0) frame.scrollTop += below;
+  else if (bounds.top < top) frame.scrollTop -= Math.ceil(top - bounds.top);
 }
 
 // Focuses the first control found once drawn, as focusSoon does, and shows all of it. Given what

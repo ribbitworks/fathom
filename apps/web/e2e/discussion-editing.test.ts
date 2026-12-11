@@ -65,9 +65,12 @@ test("edits a message in place, refusing it empty, keeping words on Esc, and sav
   await page.keyboard.press("Delete");
   await posted.getByRole("button", { name: "Save" }).click();
 
-  // Then it's refused, the editor focused
+  // Then it's refused, the editor focused, with Save still in view
   await expect(posted.getByRole("alert")).toHaveText("Message needed");
   await expect(editor).toBeFocused();
+  await expect(posted.getByRole("button", { name: "Save" })).toBeInViewport({
+    ratio: 1,
+  });
 
   // And Esc with words typed keeps them, asking nothing
   await page.keyboard.type(`${words}, edited by hand`);
