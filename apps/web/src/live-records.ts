@@ -14,6 +14,7 @@ import {
   withoutRemovals,
 } from "@fathom/shared";
 import { withoutColumnValues } from "./added-columns.ts";
+import { addedByDraft } from "./drafts.ts";
 import { draftedLists, liveLists } from "./lists.ts";
 import type { CountedDrafts } from "./metrics-panel.tsx";
 import type { CellRecord, GridRecord } from "./record-table.ts";
@@ -202,8 +203,8 @@ export function countedRecords<
 // each setting a draft changes has its live value back.
 export function liveFields(fields: readonly Field[]): Field[] {
   return fields.flatMap((field): Field[] => {
+    if (addedByDraft(field)) return [];
     const { draft, ...rest } = field;
-    if (draft?.action === "created") return [];
     if (draft?.action !== "changed") return [rest];
     return [
       {

@@ -160,6 +160,52 @@ describe("a Calculated date", () => {
     expect(cell("p1", "f4").textContent).toContain("live Jan 10, 2027");
   });
 
+  it("is worked out from the draft alone while the column is only drafted to be added", async () => {
+    // Given the Calculated date only drafted, and a person whose draft moves their award
+    const drafted = fields.map((one) =>
+      one.id === "f4"
+        ? {
+            ...one,
+            draft: {
+              action: "created",
+              changed: [],
+              live: {},
+              state: "waiting",
+              madeBy: "Fictional Editor",
+              madeAt: "2026-11-06T09:00:00.000Z",
+            },
+          }
+        : one,
+    );
+    await openPeopleWith(
+      peopleHolding(
+        [
+          {
+            ...people[0],
+            draft: {
+              action: "changed",
+              changed: [award],
+              live: { values: {}, links: {}, days: { [award]: "2027-01-04" } },
+              state: "waiting",
+              madeBy: "Fictional Editor",
+              madeAt: "2026-11-06T09:00:00.000Z",
+            },
+          },
+        ],
+        drafted,
+      ),
+    );
+
+    // Then the cell reads its drafted day, and the Live row's cell nothing
+    const drafts = cell("p1", "f4") as HTMLTableCellElement;
+    expect(drafts.textContent).toContain("Jan 17, 2027");
+    expect(drafts.textContent).not.toContain("Jan 10, 2027");
+    const liveRow = drafts.closest("tr")
+      ?.nextElementSibling as HTMLTableRowElement;
+    expect(liveRow.className).toContain("recordLiveRow");
+    expect(liveRow.cells.item(drafts.cellIndex)?.textContent).toBe(", live");
+  });
+
   it("is worked out as it is live from a person's live Start, when a draft moves it", async () => {
     // Given a person whose draft moves their Start from Jan 4 to Jan 11
     await openPeopleWith(

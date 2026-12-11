@@ -131,7 +131,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
     // A warning about a live value, such as a manager who has left, shown in the Live
     // row as in any other.
     const liveWarning = (column: Column<Rec, Change>) =>
-      column.status?.(liveRecord);
+      liveColumn(column).status?.(liveRecord);
     return (
       <Table.Tr
         key={`${key}-live`}
@@ -180,7 +180,8 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
                     words={liveWarning(column)?.words}
                     spoken={liveWarning(column)?.spoken}
                     empty={
-                      standIn === undefined && isEmpty(column.value(liveRecord))
+                      standIn === undefined &&
+                      isEmpty(liveColumn(column).value(liveRecord))
                     }
                   >
                     {standIn === undefined ? (
@@ -202,7 +203,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
                       <FilledIn>{standIn}</FilledIn>
                     )}
                   </MarkedItem>
-                  {column.facts?.(liveRecord)}
+                  {liveColumn(column).facts?.(liveRecord)}
                 </MarkedItem>
               </MarkedItem>
             </Table.Td>,

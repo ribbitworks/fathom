@@ -159,8 +159,13 @@ export interface Columns {
   featureTeams?: readonly FeatureTeam[] | undefined;
 }
 
+// Whether a column is only drafted to be added, so holds nothing live, even one worked out from live
+// columns, such as a lookup.
+export const addedByDraft = (field: Pick<Field, "draft"> | undefined) =>
+  field?.draft?.action === "created";
+
 const addedField = (fields: readonly Field[], id: string) =>
-  fields.find((field) => field.id === id)?.draft?.action === "created";
+  addedByDraft(fields.find((field) => field.id === id));
 
 // A list only drafted to be added.
 const addedList = (lists: readonly List[], id: string) =>
