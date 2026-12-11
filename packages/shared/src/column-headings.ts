@@ -87,7 +87,11 @@ export const builtInColumnsOf: Record<
   ReadonlyMap<string, string>
 > = {
   people: builtInColumnNames,
-  features: planned([...featureColumnKeys, "projectIds", "proposalIds"]),
+  features: planned(
+    featureColumnKeys.flatMap((key) =>
+      key === "customerIds" ? [key, "projectIds", "proposalIds"] : [key],
+    ),
+  ),
   activities: planned(activityColumnKeys),
   proposals: planned(proposalColumnKeys, planIdNames.proposal),
   projects: planned(projectColumnKeys, planIdNames.project),

@@ -30,6 +30,16 @@ describe("lookupShowable", () => {
     }
   });
 
+  it("offers a feature's projects and proposals straight after its customers, as the table shows them", () => {
+    const keys = [...lookupShowable.features.keys()];
+    const after = keys.indexOf("customerIds");
+    expect(keys.slice(after, after + 3)).toEqual([
+      "customerIds",
+      "projectIds",
+      "proposalIds",
+    ]);
+  });
+
   it("leaves out People's columns seen only with a permission or other columns", () => {
     for (const table of ["people", "planned_hires"] as const) {
       // eslint-disable-next-line security/detect-object-injection -- one of the two just above

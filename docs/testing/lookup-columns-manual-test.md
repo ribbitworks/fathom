@@ -197,6 +197,8 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Description**
     - **Notes**
     - **Customers**
+    - **Projects**
+    - **Proposals**
     - **Priority**
     - **Needed by**
     - **Effort**
@@ -204,8 +206,6 @@ Run the test cases in order. Start with Start Fathom, then Restore the Seed Data
     - **Risk**
     - **Target cycle**
     - **Feature team**
-    - **Projects**
-    - **Proposals**
     - **Kind**
   - **Notes:**
 - [ ] `D27A` Choose **Target cycle**.
