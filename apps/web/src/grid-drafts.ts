@@ -199,6 +199,17 @@ export function cellDraftOf<Draft>(
     .find((draft) => draft !== undefined);
 }
 
+// The draft that marks a record's cell: another record's that changes its value, else the row's own.
+export function markingDraftOf<Draft>(
+  record: {
+    draft?: Draft | undefined;
+    cellDrafts?: ReadonlyMap<string, Draft> | undefined;
+  },
+  column: { key: string; changesWith?: readonly string[] | undefined },
+): Draft | undefined {
+  return cellDraftOf(record.cellDrafts, column) ?? record.draft;
+}
+
 // A choice's draft renaming it, as it marks a value holding the choice: its mark, who renamed it,
 // and the choice's live name.
 export interface Renaming {
@@ -241,9 +252,20 @@ export const chosenIds = (value: CellValue): readonly string[] => {
   return Array.isArray(value) ? value : [];
 };
 
-// The renaming that marks a value: of a choice it holds, in a column of choices, where its cell
-// doesn't mark its own parts and no draft the view marks, of its record or another, changes the
-// value itself. Of several, one waiting marks it, credited to everyone who renamed them.
+// The one mark of several drafts changing a value: a waiting one, credited to everyone who made them.
+export function oneMarkOf(found: readonly Renaming[]): Renaming | undefined {
+  const [first] = found;
+  if (first === undefined) return undefined;
+  const by = [...new Set(found.flatMap((one) => one.by ?? []))];
+  return {
+    ...(found.find(({ draft }) => draft.state === "waiting") ?? first),
+    by: by.length === 0 ? undefined : allOf(by),
+  };
+}
+
+// The renaming that marks a value, where its cell doesn't mark its own parts and no draft the view
+// marks, of its record or another, changes the value itself: another record's draft changing it, or
+// else, in a column of choices, the renaming of a choice it holds, as one mark.
 export function renamedValue(
   renamings: ReadonlyMap<string, Renaming>,
   column: {
@@ -258,22 +280,13 @@ export function renamedValue(
   // The draft of another record changing the value itself, as the column finds it.
   elsewhere?: Renaming,
 ): Renaming | undefined {
-  if (
-    column.choices.length === 0 ||
-    column.marksParts === true ||
-    marksIn(cellDraft(marked, column), show)
-  ) {
+  if (column.marksParts === true || marksIn(cellDraft(marked, column), show)) {
     return undefined;
   }
   if (elsewhere !== undefined) return elsewhere;
-  const found = chosenIds(value).flatMap((id) => renamings.get(id) ?? []);
-  const [first] = found;
-  if (first === undefined) return undefined;
-  const by = [...new Set(found.flatMap((one) => one.by ?? []))];
-  return {
-    ...(found.find(({ draft }) => draft.state === "waiting") ?? first),
-    by: by.length === 0 ? undefined : allOf(by),
-  };
+  return column.choices.length === 0
+    ? undefined
+    : oneMarkOf(chosenIds(value).flatMap((id) => renamings.get(id) ?? []));
 }
 
 // A column's choices under their live names.

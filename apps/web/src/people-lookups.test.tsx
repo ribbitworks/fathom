@@ -86,6 +86,47 @@ describe("a lookup on People", () => {
   });
 });
 
+describe("a lookup of a linked person's drafted value", () => {
+  // Avery's own draft renames them, and their mentor Casey's draft moves Casey's desk.
+  const drafted = people.map((one) =>
+    one.id === "p1"
+      ? {
+          ...one,
+          preferredName: "Avery Renamed",
+          draft: draftOf({
+            action: "changed",
+            changed: ["preferredName"],
+            live: { values: {}, preferredName: "Avery Fictional" },
+          }),
+        }
+      : one.id === "p3"
+        ? {
+            ...one,
+            texts: { [deskId]: "Harbour 9" },
+            draft: draftOf({
+              action: "changed",
+              changed: [deskId],
+              live: { values: {}, texts: { [deskId]: "Harbour 4" } },
+            }),
+          }
+        : one,
+  );
+
+  it("shows the drafted words in the row, and the live ones in its Live row", async () => {
+    await openPeopleWith(peopleHolding(drafted, fields), {});
+
+    const drafts = cell("p1", "f4");
+    expect(drafts.textContent).toContain("Harbour 9");
+    const liveRow = drafts.closest("tr")
+      ?.nextElementSibling as HTMLTableRowElement;
+    expect(liveRow.className).toContain("recordLiveRow");
+    expect(
+      liveRow.cells.item((drafts as HTMLTableCellElement).cellIndex)
+        ?.textContent,
+    ).toContain("Harbour 4");
+  });
+});
+
 describe("a lookup only drafted to be added", () => {
   // A drafted lookup, and a person whose draft links them to someone else.
   const drafted = { ...mentorName, draft: draftOf({ action: "created" }) };

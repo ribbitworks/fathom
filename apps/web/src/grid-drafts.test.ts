@@ -277,6 +277,25 @@ describe("the drafts renaming choices", () => {
     ).toBeUndefined();
   });
 
+  it("mark a value another record's draft changes in a column with no choices", () => {
+    const elsewhere = {
+      draft: { state: "waiting" as const },
+      by: "Fictional Planner",
+      live: undefined,
+      was: "Northmere",
+    };
+    expect(
+      renamedValue(
+        renamings,
+        { key: "f2", choices: [] },
+        "Harbourside",
+        undefined,
+        "both",
+        elsewhere,
+      ),
+    ).toBe(elsewhere);
+  });
+
   it("say what a value was with each renamed choice under its live name", () => {
     expect(
       renamedWas({ ...column, kind: "choice" }, ["c1", "c3"], renamings),

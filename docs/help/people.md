@@ -318,7 +318,7 @@ A lookup shows a column of the record a **Record** column links to, such as each
 1. Choose the **Record column** it follows, one of the table's own.
 1. Choose what it **Shows**: one of the columns of the table that **Record** column links to, built in or added, but not a **Record** column or another lookup.
 
-A cell linking to several records shows each one's value, separated by commas. Under **Live only** in the **Draft** menu, it shows the link and the values as they are live.
+A cell linking to several records shows each one's value, separated by commas. Where a draft of a linked record changes the value shown, the cell has that draft's dot, and its tip says what the value is live; a private change of your own shows its violet ring, to you alone. Under **Live only** in the **Draft** menu, it shows the link and the values as they are live.
 
 Its class starts at the strictest of its **Record** column's and the column it shows, and can't be less strict, since it shows their values. You can't remove either column while a lookup follows it; change or remove the lookup first.
 

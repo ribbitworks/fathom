@@ -31,9 +31,11 @@ import {
   planLinkable,
 } from "./linkable-records.ts";
 import { recordsAsShown, shownSchema } from "./live-records.ts";
-import type { LookupTexts, LookupWords } from "./lookup-cells.ts";
+import { cellDraft, changedBy, markingDraftOf } from "./grid-drafts.ts";
+import type { LinkedDraft, LookupTexts, LookupWords } from "./lookup-cells.ts";
 import type { PeopleData } from "./people.ts";
 import { columnsFor } from "./people-grid.tsx";
+import { comingMarkedOnNextChange } from "./next-change-column.tsx";
 import { livePeople } from "./people-live.ts";
 import { isHire } from "./people-rows.ts";
 import { planChoicesAsShown } from "./plan-choices-shown.ts";
@@ -67,6 +69,7 @@ import {
   streamColumns,
   streamRows,
 } from "./stream-table.tsx";
+import type { GridRecord } from "./record-table.ts";
 import { type TableColumn, valueOrStandIn } from "./table-view.ts";
 
 // What a page has read that a lookup's linked table is worded from, each left out until read.
@@ -87,25 +90,64 @@ type ColumnWords = (shows: string) => LookupWords;
 
 const noWords: LookupWords = () => "";
 
-// Each record's words made once, since a cell asks again on every draw.
-const wordsOf =
-  <Rec>(
-    byId: ReadonlyMap<string, Rec>,
-    columns: ReadonlyMap<string, (record: Rec) => string>,
-  ): ColumnWords =>
-  (shows) => {
+// A column as much as is needed to find the draft that changes its value.
+interface DraftedColumn {
+  key: string;
+  changesWith?: readonly string[] | undefined;
+}
+
+// The draft that changes a record's value in a column, its own or another record's, and who made
+// it.
+const draftIn = (
+  record: GridRecord,
+  column: DraftedColumn,
+): LinkedDraft | undefined => {
+  const marking = markingDraftOf(record, column);
+  const draft = cellDraft(marking, column);
+  return draft === undefined
+    ? undefined
+    : { draft, by: changedBy(marking, column) };
+};
+
+const drafted = (record: GridRecord) =>
+  record.draft !== undefined || (record.cellDrafts?.size ?? 0) > 0;
+
+// Each record's words, and the draft of each that changes the column where drafts are given and
+// any record has one, found once, since a cell asks again on every draw.
+function wordsOf<Rec extends GridRecord>(
+  byId: ReadonlyMap<string, Rec>,
+  columns: ReadonlyMap<string, (record: Rec) => string>,
+  draftedColumns?: ReadonlyMap<string, DraftedColumn>,
+): ColumnWords {
+  const anyDrafted =
+    draftedColumns !== undefined && [...byId.values()].some(drafted);
+  return (shows) => {
     const worded = columns.get(shows);
     if (worded === undefined) return noWords;
     const made = new Map<string, string>();
-    return (id) => {
+    const words = (id: string) => {
       const known = made.get(id);
       if (known !== undefined) return known;
       const record = byId.get(id);
-      const words = record === undefined ? "" : worded(record);
-      made.set(id, words);
-      return words;
+      const recordWords = record === undefined ? "" : worded(record);
+      made.set(id, recordWords);
+      return recordWords;
     };
+    const column = draftedColumns?.get(shows);
+    if (column === undefined || !anyDrafted) return words;
+    const found = new Map<string, LinkedDraft | undefined>();
+    return Object.assign(words, {
+      draftOf: (id: string) => {
+        if (found.has(id)) return found.get(id);
+        const record = byId.get(id);
+        const draft =
+          record === undefined ? undefined : draftIn(record, column);
+        found.set(id, draft);
+        return draft;
+      },
+    });
   };
+}
 
 const byIdOf = <Rec extends { id: string }>(
   records: readonly Rec[],
@@ -121,7 +163,9 @@ interface Context {
 
 // A column of a linked table's grid, as much as is needed to word its cells.
 type WordedColumn<Rec> = Parameters<typeof shown>[0] &
-  Pick<TableColumn<Rec>, "key" | "value" | "standIn" | "filledIn">;
+  Pick<TableColumn<Rec>, "key" | "value" | "standIn" | "filledIn"> & {
+    changesWith?: readonly string[] | undefined;
+  };
 
 // A lookup never shows a Record column, so the linked tables' own Record columns name nothing.
 const noLinks: LinkableRecords = {};
@@ -141,7 +185,7 @@ interface Grid<Rec> {
   liveRecords: (records: readonly Rec[]) => Rec[];
 }
 
-function gridWords<Rec extends { id: string }>(
+function gridWords<Rec extends GridRecord>(
   grid: Grid<Rec>,
   show: Show,
   identified: (records: readonly Rec[]) => [string, Rec][] = byIdOf,
@@ -168,6 +212,8 @@ function gridWords<Rec extends { id: string }>(
         (record: Rec) => shown(column, valueOrStandIn(column, record)),
       ]),
     ),
+    // Live, no record has a draft.
+    asLive ? undefined : new Map(columns.map((column) => [column.key, column])),
   );
 }
 
@@ -204,11 +250,12 @@ const peopleTable = (
         records: people,
         added: { ...peopleColumns, lists },
         // The server sends only the dates the reader sees.
+        // A lookup shows today's value, which a draft planning a coming one leaves as it is.
         columnsFor: (fields, shownLists, order, records) =>
           columnsFor(fields, shownLists, order, true, records, {
             linked: noLinks,
             effortConversions: conversions,
-          }),
+          }).map(comingMarkedOnNextChange),
         liveRecords: livePeople,
       },
       show,
@@ -378,6 +425,9 @@ const lookedUp: Readonly<Record<LinkedTable, LookedUp>> = {
               ),
             ),
             new Map(Object.entries(teamWords)),
+            show === "live"
+              ? undefined
+              : new Map(Object.keys(teamWords).map((key) => [key, { key }])),
           ),
   },
 };

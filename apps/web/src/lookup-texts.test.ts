@@ -284,6 +284,90 @@ describe("the words a lookup shows", () => {
     );
   });
 
+  it("gives the draft of a linked record changing the column, where the view shows drafts", () => {
+    // Given a project renamed by a draft, a team renamed by a private change, a person whose draft
+    // changes only their Site, and one whose draft only plans a coming manager
+    const reads: LookupReads = {
+      ...read,
+      people: [
+        person("p1", {
+          values: { [site.id]: ["c1"] },
+          draft: recordDraft({
+            changed: [site.id],
+            changedBy: { [site.id]: "Fictional Lead" },
+          }),
+        }),
+        person("p2", {
+          comingFrom: "2027-03-01",
+          draft: recordDraft({ changed: ["comingManagerId", "comingFrom"] }),
+        }),
+      ],
+      plan: plan({
+        projects: [
+          project({
+            name: "Fictional Renamed",
+            draft: recordDraft({
+              changed: ["name"],
+              changedBy: { name: "Fictional Editor" },
+              live: { name: "Fictional Project", values: {} },
+            }),
+          }),
+        ],
+      }),
+      teams: [
+        team({
+          name: "Fictional Renamed Team",
+          draft: {
+            ...recordDraft({
+              changed: ["name"],
+              changedBy: { name: "Fictional Planner" },
+              unpublished: true,
+            }),
+            live: { name: "Fictional Harbour Team" },
+          },
+        }),
+      ],
+    };
+    const draftOf = (
+      table: LinkedTable,
+      shows: string,
+      id: string,
+      show: Show = "both",
+    ) => lookupTextsFrom(reads, show, day)(table, shows)?.draftOf?.(id);
+    const projectId = project().id;
+    // Then each linked record's draft marks only the columns it changes, and only beside drafts
+    expect(draftOf("projects", "name", projectId)?.by).toBe("Fictional Editor");
+    const names = lookupTextsFrom(reads, "both", day)("projects", "name");
+    expect(names?.draftOf?.(projectId)).toBe(names?.draftOf?.(projectId));
+    expect(draftOf("feature_teams", "name", "t1")).toMatchObject({
+      draft: { state: "waiting", unpublished: true },
+      by: "Fictional Planner",
+    });
+    expect(draftOf("people", site.id, "p1")?.by).toBe("Fictional Lead");
+    // A filled planned hire takes the draft of the person who filled it
+    expect(draftOf("planned_hires", site.id, "h2")?.by).toBe("Fictional Lead");
+    expect([
+      draftOf("people", "preferredName", "p1"),
+      // A planned value leaves today's, which a lookup shows, as it is
+      draftOf("people", "managerId", "p2"),
+      draftOf("feature_teams", "leadId", "t1"),
+      draftOf("projects", "name", projectId, "live"),
+      draftOf("feature_teams", "name", "t1", "live"),
+      draftOf("projects", "name", "p-unknown"),
+    ]).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    // A linked table with no draft gives no draft to look for
+    expect(
+      lookupTextsFrom(read, "both", day)("projects", "name")?.draftOf,
+    ).toBeUndefined();
+  });
+
   it("makes a table's words once, however often asked", () => {
     let made = 0;
     const counted: LookupReads = {
