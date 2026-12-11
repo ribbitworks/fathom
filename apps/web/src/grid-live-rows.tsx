@@ -25,7 +25,7 @@ import {
 import { DraftedItem, FilledIn, MarkedItem } from "./status-mark.tsx";
 import { EmptyCell, unlessWarned } from "./grid-cell-parts.tsx";
 import { CellValueMarks } from "./grid-cell-value.tsx";
-import { standInOf } from "./grid-saving.ts";
+import { emptyStandInOf } from "./grid-saving.ts";
 
 export function gridLiveRows<Rec extends GridRecord, Change, Request>(
   grid: Pick<
@@ -148,7 +148,7 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
           const standIn = unlessWarned(
             // Worked out from the record as it is live, so a stand-in made from other cells uses
             // their live values too.
-            standInOf(column, liveRecord),
+            emptyStandInOf(column, liveRecord),
             liveWarning(column),
           );
           const liveShown = changedIn(draft, column)
@@ -274,7 +274,10 @@ export function gridLiveRows<Rec extends GridRecord, Change, Request>(
                   cellMarked={changes ? draft : undefined}
                   liveValue={(shownDraft) => column.live(shownDraft, shared)}
                   warning={warning}
-                  standIn={unlessWarned(standInOf(column, shared), warning)}
+                  standIn={unlessWarned(
+                    emptyStandInOf(column, shared),
+                    warning,
+                  )}
                 />
                 {column.facts?.(shared)}
               </DraftedItem>

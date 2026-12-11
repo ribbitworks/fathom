@@ -238,12 +238,8 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
       ? emptyValue(column)
       : valueAt(row, column);
   // What an empty cell of a record shows in grey, if anything.
-  const standInAt = (row: Row<Rec>, column: Column<Rec, Change>) => {
-    if (row.newRow || neverEmpty(column) || !isEmpty(valueAt(row, column))) {
-      return undefined;
-    }
-    return standInOf(column, row.record);
-  };
+  const standInAt = (row: Row<Rec>, column: Column<Rec, Change>) =>
+    row.newRow ? undefined : emptyStandInOf(column, row.record);
 
   // Each record's values, by column.
   const valuesOf = (record: Rec): Record<string, CellValue> =>
@@ -576,10 +572,10 @@ export type SavingGrid<Rec extends GridRecord, Change, Request> = LayoutGrid<
   ReturnType<typeof gridSaving<Rec, Change, Request>>;
 
 // What an empty cell shows in grey for a version of a record, if anything.
-export const standInOf = <Rec extends GridRecord, Change>(
+export const emptyStandInOf = <Rec extends GridRecord, Change>(
   column: Column<Rec, Change>,
   record: Rec,
 ) =>
   neverEmpty(column) || !isEmpty(column.value(record))
     ? undefined
-    : column.standIn?.(record);
+    : standInOf(column, record);
