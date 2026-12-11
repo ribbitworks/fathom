@@ -5,8 +5,8 @@
 
 import { describe, expect, it } from "vitest";
 import type { Maker } from "./draft-makers.ts";
-import { published } from "./test-private-changes.ts";
-import { givenBackTo } from "./rejected-drafts.ts";
+import { privateChange, published } from "./test-private-changes.ts";
+import { givenBackTo, withGivenBack } from "./rejected-drafts.ts";
 
 const maker = (
   fieldEditorIds: [string, string | null][],
@@ -62,6 +62,13 @@ describe("a rejected draft given back", () => {
     ).toEqual(new Map([["ana", { name: "Kai" }]]));
   });
 
+  it("gives an addition Fathom began to whoever changed it last", () => {
+    const added = { ...published({ name: "Kai" }), action: "created" as const };
+    expect(
+      givenBackTo(added, maker([["name", "ana"]], [null, "ana"], null)),
+    ).toEqual(new Map([["ana", { name: "Kai" }]]));
+  });
+
   it("gives a removal whole to whoever removed it", () => {
     const removed = { ...published({}), action: "deleted" as const };
     expect(givenBackTo(removed, maker([], ["ana", "ben"]))).toEqual(
@@ -76,5 +83,48 @@ describe("a rejected draft given back", () => {
     expect(
       givenBackTo(published({ site: "porto" }), maker([], [null])),
     ).toEqual(new Map());
+  });
+});
+
+describe("a maker's own change once fields come back", () => {
+  const kept = (
+    action: string,
+    fields: Record<string, unknown>,
+    startedFrom: Record<string, unknown>,
+  ) => privateChange(fields, startedFrom, action);
+
+  it("is what comes back when they had none", () => {
+    expect(withGivenBack("changed", { name: "Kai" }, undefined)).toEqual({
+      action: "changed",
+      fields: { name: "Kai" },
+    });
+  });
+
+  it("keeps their later fields over what comes back", () => {
+    expect(
+      withGivenBack(
+        "changed",
+        { name: "Kai", site: "porto" },
+        kept("changed", { name: "Kim", site: "lima" }, { name: "Kai" }),
+      ),
+    ).toEqual({ action: "changed", fields: { name: "Kim", site: "porto" } });
+  });
+
+  it("keeps a change of another action, one to an addition, or one holding its whole draft, as it is", () => {
+    const removal = kept("deleted", {}, {});
+    expect(withGivenBack("changed", { name: "Kai" }, removal)).toEqual({
+      action: "deleted",
+      fields: {},
+    });
+    const addition = kept("created", { name: "Kim" }, { name: "Kai" });
+    expect(withGivenBack("created", { name: "Kai" }, addition)).toEqual({
+      action: "created",
+      fields: { name: "Kim" },
+    });
+    const whole = kept("changed", { name: "Kim" }, {});
+    expect(withGivenBack("changed", { name: "Kai" }, whole)).toEqual({
+      action: "changed",
+      fields: { name: "Kim" },
+    });
   });
 });

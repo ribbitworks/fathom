@@ -30,17 +30,17 @@ export function givenBackTo(
   maker:
     Pick<Maker, "fieldEditorIds" | "editorIds" | "firstEditorId"> | undefined,
 ): Map<string, Recorded> {
-  const last = (maker?.editorIds ?? [])
+  const last = maker?.editorIds
     .filter((editor): editor is string => editor !== null)
     .at(-1);
-  if (last === undefined) return new Map();
+  if (maker === undefined || last === undefined) return new Map();
   if (draft.action === "created") {
-    return new Map([[maker?.firstEditorId ?? last, draft.fields]]);
+    return new Map([[maker.firstEditorId ?? last, draft.fields]]);
   }
   if (draft.action === "deleted") return new Map([[last, draft.fields]]);
   const given = new Map<string, Recorded>();
   for (const [field, value] of Object.entries(draft.fields)) {
-    const owner = maker?.fieldEditorIds.get(field) ?? last;
+    const owner = maker.fieldEditorIds.get(field) ?? last;
     given.set(owner, { ...given.get(owner), [field]: value });
   }
   return given;
@@ -49,7 +49,7 @@ export function givenBackTo(
 // A maker's own private change once a rejection gives them fields back: their later private change
 // to a field stands over what comes back, and one of another action, or that holds its whole draft,
 // stands as it is.
-function withGivenBack(
+export function withGivenBack(
   action: Draft["action"],
   fields: Recorded,
   kept: typeof privateChanges.$inferSelect | undefined,
