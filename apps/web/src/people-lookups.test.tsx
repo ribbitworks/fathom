@@ -143,6 +143,37 @@ describe("a lookup only drafted to be added", () => {
     ).toBe("");
   });
 
+  it("shows nothing live for a drafted column whose values are a list, such as a Choice", async () => {
+    const role = column("f5", "Role", "choice", {
+      listId: "positions",
+      multiple: true,
+      draft: draftOf({ action: "created" }),
+    });
+    const chosen = people.map((one) =>
+      one.id === "p1"
+        ? {
+            ...one,
+            preferredName: "Avery Renamed",
+            values: { f5: ["position-1"] },
+            draft: draftOf({
+              action: "changed",
+              changed: ["preferredName"],
+              live: { values: {}, preferredName: "Avery Fictional" },
+            }),
+          }
+        : one,
+    );
+    await openPeopleWith(peopleHolding(chosen, [mentor, desk, role]), {});
+
+    const drafts = cell("p1", "f5");
+    const liveRow = drafts.closest("tr")
+      ?.nextElementSibling as HTMLTableRowElement;
+    expect(
+      liveRow.cells.item((drafts as HTMLTableCellElement).cellIndex)
+        ?.textContent,
+    ).toBe("");
+  });
+
   it("shows no live value in the changed person's details", async () => {
     await openRelinked("/people?open=p1");
 

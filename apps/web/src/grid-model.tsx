@@ -22,6 +22,7 @@ import {
 import {
   afterName,
   breaksDown,
+  emptyValue,
   inOrder,
   inViewUnits,
   keyColumn,
@@ -72,13 +73,13 @@ const withoutDraftFilter = (view: View): View =>
 
 const nothing = () => undefined;
 
-// A column only drafted to be added, as it is live: holding nothing, even one worked out from live
-// columns, such as a lookup, with no warning, facts or colour of its own.
+// A column only drafted to be added, as it is live: holding nothing, in its kind's empty value, even
+// one worked out from live columns, such as a lookup, with no warning, facts or colour of its own.
 const holdingNothing = <Rec extends GridRecord, Change>(
   column: Column<Rec, Change>,
 ): Column<Rec, Change> => ({
   ...column,
-  value: () => null,
+  value: () => emptyValue(column),
   content: nothing,
   liveContent: nothing,
   status: nothing,
