@@ -380,8 +380,7 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
       value,
       otherValues(everyRowsValues(), stableId(row.record)),
     );
-    if (made === undefined) return true;
-    if ("problem" in made) {
+    if (made !== undefined && "problem" in made) {
       setProblem({
         row: key,
         column: made.problem.column ?? column.key,
@@ -389,8 +388,9 @@ export function gridSaving<Rec extends GridRecord, Change, Request>(
       });
       return false;
     }
+    // A value left as it was, as when a refused pick's cell is left, shows no refusal either.
     setProblem(undefined);
-    actions.update(row.record, made.change);
+    if (made !== undefined) actions.update(row.record, made.change);
     return true;
   };
 

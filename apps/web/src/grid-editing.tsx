@@ -479,6 +479,7 @@ export function gridEditing<Rec extends GridRecord, Change, Request>(
             finish(cell, edited, how);
           }}
           onCancel={() => {
+            setProblem(undefined);
             stopEdit(cell);
           }}
         />
