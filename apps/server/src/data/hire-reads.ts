@@ -46,7 +46,13 @@ import {
   type Recorded,
   type Viewer,
 } from "./draft-records.ts";
-import { draftMakers, draftStanding, fieldEditorsOf } from "./draft-makers.ts";
+import {
+  draftMakers,
+  draftStanding,
+  editorsOfFields,
+  fieldEditorsOf,
+  sharedVersion,
+} from "./draft-makers.ts";
 import { readDrafts } from "./drafts.ts";
 import { readRecordsShown, sightOfDraft } from "./linked-people.ts";
 import { keyNumberOf, readKeyNumbers } from "./record-keys.ts";
@@ -398,30 +404,18 @@ export async function readHiresIn(
       return liveValues;
     };
     const liveValues = before === undefined ? noLiveValues() : valuesIn(before);
-    const { shared } = draft;
     const maker = makers.get(id);
     const seenDraft: HireDraft = {
       action: draft.action,
       changed: fields.map((field) => fieldOfValue(field) ?? field),
       live: liveValues,
-      ...(shared === undefined
-        ? {}
-        : {
-            shared: {
-              state: shared.state,
-              fields: valuesIn({ ...before, ...shared.fields }),
-              changedBy: fieldEditorsOf(
-                maker && {
-                  ...maker,
-                  fieldEditors:
-                    maker.sharedFieldEditors ??
-                    new Map<string, string | null>(),
-                },
-                fields,
-                (field) => fieldOfValue(field) ?? field,
-              ),
-            },
-          }),
+      ...sharedVersion(
+        draft,
+        before,
+        valuesIn,
+        editorsOfFields(fields, (field) => fieldOfValue(field) ?? field),
+        maker,
+      ),
       ...unseenMark(sight, actor.permissions.includes("hiring-plan:approve")),
       ...draftStanding(draft, maker, {
         // The reason covers the whole draft, so it is shown only to those who see all of it.

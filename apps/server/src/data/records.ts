@@ -23,7 +23,12 @@ import {
   type Recorded,
   type Viewer,
 } from "./draft-records.ts";
-import { draftStanding, type Maker, viewerMarks } from "./draft-makers.ts";
+import {
+  draftStanding,
+  type Maker,
+  sharedVersion,
+  viewerMarks,
+} from "./draft-makers.ts";
 import { readKindsDrafts } from "./drafts.ts";
 import { activityKind } from "./activity-kinds.ts";
 import { allocationKind, allocationProblem } from "./allocation-kinds.ts";
@@ -356,20 +361,11 @@ export function recordDraftOut(
           .find((editor) => editor !== undefined) ?? null,
       ]),
     );
-  const { shared } = draft;
   return {
     action: draft.action,
     changed,
     live: live === undefined ? {} : valuesIn(live),
-    ...(shared === undefined
-      ? {}
-      : {
-          shared: {
-            state: shared.state,
-            fields: valuesIn({ ...live, ...shared.fields }),
-            changedBy: editorsIn(maker?.sharedFieldEditors),
-          },
-        }),
+    ...sharedVersion(draft, live, valuesIn, editorsIn, maker),
     uses: usesOf(kind, state, id),
     ...recordDraftStanding(kind, makers, id, draft),
     changedBy: editorsIn(maker?.fieldEditors),
