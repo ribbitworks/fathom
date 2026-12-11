@@ -119,43 +119,117 @@ async function timePanel(page, name, closeLabel, open) {
   };
 }
 
-// Takes the edit's draft back afterwards, so each round edits a record with no draft.
-async function timeEdit(page, row, { edited, draftOf }) {
+// Types a new value into a row's cell, giving the cell's identifier and the value.
+async function typeInto(page, row, edited) {
   const cell = row.locator(`[role=gridcell][id$='-${edited}']`);
   const id = await cell.getAttribute("id");
   const value = `S${Date.now().toString(36)}`;
   await cell.click();
   await page.keyboard.type(value);
+  return { id, value };
+}
+
+// The record a save answered for, from its address: the page's own record's, so saving the page's
+// last view isn't taken for it.
+function savingRecord(page) {
+  return page
+    .waitForResponse(
+      (response) =>
+        response.request().method() !== "GET" &&
+        /^\/api\/(people|features)\/[^/]+$/u.test(
+          new URL(response.url()).pathname,
+        ),
+    )
+    .then((saved) => new URL(saved.url()).pathname.split("/").at(-1));
+}
+
+// Main and a branch are timed alike, whichever name the mark has.
+const privateMark = "[class*=unpublishedMark], [class*=privateMark]";
+
+// Fetches in the page, as its account, failing when refused.
+async function send(page, method, path) {
+  const sent = await page.evaluate(
+    async ([method, path]) =>
+      (
+        await fetch(path, {
+          method,
+          ...(method === "POST"
+            ? { headers: { "content-type": "application/json" }, body: "{}" }
+            : {}),
+        })
+      ).ok,
+    [method, path],
+  );
+  if (!sent) throw new Error(`Couldn't ${method} ${path}`);
+}
+
+// Takes the edit's draft back afterwards, so each round edits a record with no draft.
+async function timeEdit(page, row, { edited, draftOf }) {
+  const { id, value } = await typeInto(page, row, edited);
   await page.evaluate(
-    ([id, value]) => {
+    ([id, value, privateMark]) => {
       window.startTimer(() => {
         const cell = document.getElementById(id);
         return (
           cell?.textContent.includes(value) &&
           !cell.querySelector("input, textarea") &&
-          // Main and a branch are timed alike, whichever name the mark has.
-          cell.querySelector("[class*=unpublishedMark], [class*=privateMark]")
+          cell.querySelector(privateMark)
         );
       });
     },
-    [id, value],
+    [id, value, privateMark],
   );
-  // The page's own record's address, so saving the page's last view isn't taken for it.
-  const saving = page.waitForResponse(
-    (response) =>
-      response.request().method() !== "GET" &&
-      /^\/api\/(people|features)\/[^/]+$/u.test(
-        new URL(response.url()).pathname,
-      ),
-  );
+  const saving = savingRecord(page);
   await page.keyboard.press("Enter");
-  const [time, saved] = await Promise.all([timeTaken(page), saving]);
-  const record = new URL(saved.url()).pathname.split("/").at(-1);
-  const undone = await page.evaluate(
-    async (path) => (await fetch(path, { method: "DELETE" })).ok,
-    draftOf(record),
+  const [time, record] = await Promise.all([timeTaken(page), saving]);
+  await send(page, "DELETE", draftOf(record));
+  return time;
+}
+
+// Makes a private change to a row's cell, giving the cell's identifier and its record's.
+async function changePrivately(page, row, edited) {
+  const { id } = await typeInto(page, row, edited);
+  const saving = savingRecord(page);
+  await page.keyboard.press("Enter");
+  const record = await saving;
+  await page.locator(`[id='${id}']`).locator(privateMark).waitFor();
+  return { id, record };
+}
+
+// Chooses an item of the Private menu.
+async function choosePrivate(page, item) {
+  await page.getByRole("button", { name: /^Private \(/u }).click();
+  return page.getByRole("menuitem", { name: item });
+}
+
+// Times discarding a private change from the Private menu, from the dialog's Discard until its
+// cell's mark is gone.
+async function timeDiscard(page, row, { edited }) {
+  const { id } = await changePrivately(page, row, edited);
+  await (await choosePrivate(page, /^Discard /u)).click();
+  const discard = page
+    .getByRole("dialog")
+    .getByRole("button", { name: /^Discard/u });
+  return timeUntil(
+    page,
+    `[id='${id}'] :is(${privateMark})`,
+    () => discard.click(),
+    {
+      gone: true,
+    },
   );
-  if (!undone) throw new Error(`Couldn't take back the draft of ${record}`);
+}
+
+// Times submitting a private change from the Private menu until its cell shows it waiting, then
+// takes the draft back: discarding a waiting draft is a private change submitted in turn.
+async function timeSubmit(page, row, { edited, draftOf }) {
+  const { id, record } = await changePrivately(page, row, edited);
+  const submit = await choosePrivate(page, /^Submit /u);
+  const time = await timeUntil(page, `[id='${id}'] [class*=draftMark]`, () =>
+    submit.click(),
+  );
+  await send(page, "DELETE", draftOf(record));
+  await send(page, "POST", "/api/unpublished/publish");
   return time;
 }
 
@@ -221,8 +295,11 @@ async function timePage(page, timed) {
       ),
     );
 
-  if (timed.edited !== undefined)
+  if (timed.edited !== undefined) {
     times["editing a cell"] = await timeEdit(page, row, timed);
+    times["discarding a change"] = await timeDiscard(page, row, timed);
+    times["submitting a change"] = await timeSubmit(page, row, timed);
+  }
   // A page left open would still be working while the other copy is timed.
   await page.goto("about:blank");
   return times;
