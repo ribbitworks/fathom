@@ -191,8 +191,7 @@ function comingValueField(
     ? person.comingPositionFrom
     : person.comingIsManagerFrom;
   // Has reports' none is No.
-  const held = (value: unknown) =>
-    position ? (value ?? null) : value === true;
+  const held = (value: unknown) => (position ? value : value === true);
   const before = held(
     typeof liveFrom === "string"
       ? position

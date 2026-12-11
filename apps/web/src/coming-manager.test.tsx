@@ -216,6 +216,20 @@ describe("a person's coming manager", () => {
     ]);
   });
 
+  it("is worded on the Drafts page by its days when a draft moves only the day of No manager", () => {
+    const leaving = reporting({
+      comingManager: null,
+      comingFrom: day,
+      draft: draft({ comingManagerId: null, comingFrom: "2027-02-01" }),
+    });
+
+    expect(
+      personDraftFields(leaving, leaving.draft as PersonDraft, [], []).map(
+        (field) => phraseText(fieldPhrase(field)),
+      ),
+    ).toEqual(["Reports to No manager moved from Feb 1, 2027 to Mar 1, 2027"]);
+  });
+
   it("is worded on the Drafts page as a change between two managers not shown", () => {
     const unseen = reporting({
       comingManager: { id: "gone", preferredName: "Gone Fictional" },
