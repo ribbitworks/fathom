@@ -13,7 +13,13 @@ import {
 } from "@fathom/shared";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { errorOf, ok, testPosition, unique } from "./test-app.ts";
+import {
+  errorOf,
+  ok,
+  rejectedInPlace,
+  testPosition,
+  unique,
+} from "./test-app.ts";
 import {
   addedFeature,
   addedPerson,
@@ -248,16 +254,11 @@ describe("drafts holding values in a column linking to the other table", () => {
   it("mark a feature's draft holding some as for another approver, without its reason, and refuse deciding it", async () => {
     const feature = await addedFeature();
     await relinked(feature, [lead(1)], unique("Fictional Feature"));
-    await ok(
-      await send(
-        await cookieOf("engineering-director"),
-        "POST",
-        "/api/drafts/rejection",
-        {
-          records: [{ type: "feature", id: feature.id }],
-          reason: "Fictional reason naming the lead",
-        },
-      ),
+    // Rejected where it stands, as a draft no account made is, so others see it and its reason.
+    await rejectedInPlace(
+      test,
+      { type: "feature", id: feature.id },
+      "Fictional reason naming the lead",
     );
     const draftAs = async (role: Role | Permission[]) =>
       (await plan(role)).features.find(({ id }) => id === feature.id)?.draft;
