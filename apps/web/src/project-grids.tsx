@@ -39,6 +39,7 @@ import {
   type TableChoices,
 } from "./projects.ts";
 import { isPending } from "./grid-drafts.ts";
+import { ownChangesOf } from "./live-records.ts";
 import {
   choicesAs,
   customersColumn,
@@ -46,6 +47,7 @@ import {
   field,
   firstStatus,
   idColumn,
+  livePlanRecords,
   inGroupsThenAdded,
   nameColumn,
   namersColumn,
@@ -494,7 +496,8 @@ export const noColumnActions = {
   resubmitColumn: ignoreColumn,
 };
 
-// What a plan record's draft changes, field by field, named and worded as its table shows them.
+// What a plan record's draft changes itself, field by field, named and worded as its table shows
+// them.
 const draftColumns: Readonly<
   Record<
     PlanRecordKind,
@@ -518,5 +521,10 @@ export function planDraftFields(
   // The kind is always one of the fixed kinds above.
   // eslint-disable-next-line security/detect-object-injection
   const columns = draftColumns[kind](choices);
-  return draftFieldsOf(columns, record as never, record.draft as never);
+  return ownChangesOf(
+    draftFieldsOf(columns, record as never, record.draft as never),
+    () => columns as readonly Column<PlanRecord, never>[],
+    record,
+    livePlanRecords,
+  );
 }

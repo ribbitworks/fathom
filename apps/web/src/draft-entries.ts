@@ -41,8 +41,11 @@ import type { Columns, DraftSelection } from "./drafts.ts";
 import { teamPersonNamer } from "./feature-teams.ts";
 import { linkableFrom, tablesLinked } from "./linkable-records.ts";
 import { liveLists } from "./lists.ts";
+import { ownChangesOf } from "./live-records.ts";
 import { makerNames } from "./names.ts";
 import type { PeopleData } from "./people.ts";
+import { liveAmong } from "./people-departed.ts";
+import { columnsFor } from "./people-grid.tsx";
 import { isHire, rowName } from "./people-rows.ts";
 import type { Phrase } from "./phrase.tsx";
 import {
@@ -381,13 +384,18 @@ function personEntries(
         : drafted.person.preferredName,
       drafted.draft.action === "deleted"
         ? []
-        : personDraftFields(
+        : ownChangesOf(
+            personDraftFields(
+              drafted.person,
+              drafted.draft,
+              data.fields,
+              lists,
+              data.people,
+              linked,
+            ),
+            () => columnsFor(data.fields, lists, [], true, data.people),
             drafted.person,
-            drafted.draft,
-            data.fields,
-            lists,
-            data.people,
-            linked,
+            (records) => liveAmong(data.people, records),
           ).map((field) =>
             credited(fieldPhrase(field), field.key, drafted.draft),
           ),

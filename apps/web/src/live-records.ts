@@ -17,6 +17,7 @@ import {
 } from "@fathom/shared";
 import { withoutColumnValues } from "./added-columns.ts";
 import { addedByDraft } from "./drafts.ts";
+import { ownChanges } from "./grid-drafts.ts";
 import { draftedLists, liveLists } from "./lists.ts";
 import type { CountedDrafts } from "./metrics-panel.tsx";
 import type { CellRecord, GridRecord } from "./record-table.ts";
@@ -349,6 +350,30 @@ export function withPrivateUndone<Rec extends GridRecord>(
     };
     return [{ ...back, draft }];
   });
+}
+
+// What a record's draft changes itself: for a private change over a published draft, each change
+// but those whose column takes its value from that draft, as its row rings them.
+export function ownChangesOf<
+  Rec extends GridRecord,
+  Change extends { key: string },
+>(
+  changes: readonly Change[],
+  columns: () => readonly { key: string; value: (record: Rec) => unknown }[],
+  record: Rec,
+  liveRecords: (records: readonly Rec[]) => Rec[],
+): Change[] {
+  const { draft } = record;
+  if (draft?.unpublished !== true || draft.shared === undefined) {
+    return [...changes];
+  }
+  return ownChanges(
+    changes,
+    columns(),
+    record,
+    withPrivateUndone([record], liveRecords)[0],
+    liveRecords([record])[0],
+  );
 }
 
 // The records as a view shows them, each keeping its own draft whatever the view, since a draft
