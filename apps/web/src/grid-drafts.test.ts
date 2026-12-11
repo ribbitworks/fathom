@@ -11,6 +11,7 @@ import {
   choiceRenamings,
   draftColumn,
   fromShared,
+  ownChanges,
   renamedValue,
   renamedWas,
   rowState,
@@ -352,6 +353,22 @@ describe("a private change over a published draft", () => {
     const sharedLive = record({ site: "Leeds", level: "L4" });
     const mine = record({ site: "Leeds", level: "L5" });
     expect(fromShared(site, mine, sharedLive, live)).toBe(false);
+  });
+
+  it("names in the record's menu only the private change's own values, and those with no column", () => {
+    const mine = record({ site: "Porto", level: "L5" });
+    const columns = [
+      { key: "site", ...site },
+      { key: "level", ...level },
+    ];
+    const changed = ["site", "level", "comingLevel"].map((key) => ({ key }));
+    expect(ownChanges(changed, columns, mine, shared, live)).toEqual([
+      { key: "level" },
+      { key: "comingLevel" },
+    ]);
+    expect(ownChanges(changed, columns, mine, undefined, live)).toEqual(
+      changed,
+    );
   });
 
   it("marks in the published draft's row only the values it changes", () => {

@@ -314,6 +314,24 @@ export const fromShared = <Rec>(
   sameValue(column.value(record), column.value(shared)) &&
   sharedChanges(column, shared, live);
 
+// What a private change over a published draft changes itself, as its row rings them: each change
+// but those whose column takes its value from that draft. A change with no column stays.
+export const ownChanges = <Rec, Change extends { key: string }>(
+  changes: readonly Change[],
+  columns: readonly { key: string; value: (record: Rec) => unknown }[],
+  record: Rec,
+  shared: Rec | undefined,
+  live: Rec | undefined,
+): Change[] =>
+  shared === undefined || live === undefined
+    ? [...changes]
+    : changes.filter(({ key }) => {
+        const column = columns.find((each) => each.key === key);
+        return (
+          column === undefined || !fromShared(column, record, shared, live)
+        );
+      });
+
 // Whether a published draft a private change stands over changes a column's value.
 export const sharedChanges = <Rec>(
   column: { value: (record: Rec) => unknown },
