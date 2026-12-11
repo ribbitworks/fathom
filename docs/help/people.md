@@ -352,11 +352,11 @@ To name a record, type its key, such as #FEATURE-123, or paste a link to it. It 
 1. To count by two columns at once, choose the second under **and by**.
 1. If the table has a column of numbers, choose it under **Measure** to add it up. **Measure** shows once you've chosen a column to count by.
 
-The counts include every row the table shows, planned hires too, but not someone drafted to be removed. So a search or a filter changes them. The last row, **All**, counts every row.
+The counts include every row the table shows, planned hires too, but not someone drafted to be removed. So a search or a filter changes them. The last row, **All**, counts every row. **Metrics** offers only the columns the table shows; hiding the column you count by sets **Break down by** back to empty.
 
 A **Text** column counts as **Populated** and **Empty**, and isn't offered once it's required, since every row is then populated. Dates, such as **Start**, **End** and a **Date** column, count by month, earliest first, then **No date**. A **Record** column counts a row for each record linked, then **Empty**; a person linked to several counts under each.
 
-A mark before a count says a change moves it: a violet ring for your own private change, a yellow dot while a draft waits, and a red dot in a ring for a rejected draft. Under **Drafts & Live**, the live count shows under it. Under **Live only**, a green dot marks a count a waiting draft will change. See [Drafts](drafts.md#marks).
+A mark before a count says a change moves it: a violet ring for your own private change, a yellow dot while a draft waits, and a red dot in a ring for a rejected draft. With more than one, the mark is the first of these, and pointing at it names each. Under **Drafts & Live**, the live count shows under it. Under **Live only**, a green dot marks a count a waiting draft will change. See [Drafts](drafts.md#marks).
 
 If the **Metrics** panel opens under another panel, such as a person's details, you can give it the whole height with **Maximize**, the button with four corners at its top right.
 
