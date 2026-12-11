@@ -411,6 +411,25 @@ describe("the month a grid keeps in the address", () => {
     expect(result.current.opening).toEqual({ month: "2027-03", applied: 0 });
   });
 
+  it("stays where it is when the address catches up on an earlier month it counted", () => {
+    // Given a grid that has counted one month, then a later one
+    const onDay = vi.fn();
+    const { result, rerender } = viewMonths(onDay);
+    act(() => {
+      result.current.counted.set("2027-08");
+    });
+    act(() => {
+      result.current.counted.set("2027-10");
+    });
+
+    // When the address names the first, then the second
+    rerender({ day: "2027-08-01" });
+    rerender({ day: "2027-10-01" });
+
+    // Then the grid isn't moved
+    expect(result.current.opening).toEqual({ month: "2027-03", applied: 0 });
+  });
+
   it("moves to a month the address asks for itself, without naming it again", () => {
     // Given a grid on the current month
     const onDay = vi.fn();
