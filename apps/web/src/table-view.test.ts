@@ -795,6 +795,7 @@ describe("which grouping a view uses under each heading", () => {
 
 describe("what stands in for an empty value", () => {
   const column = (standIn?: (row: string) => string) => ({
+    choices: [],
     ...(standIn === undefined ? {} : { standIn }),
   });
 
@@ -815,5 +816,18 @@ describe("what stands in for an empty value", () => {
         "row",
       ),
     ).toBeUndefined();
+  });
+
+  it("names the choices a choice column fills in with, leaving out those not offered", () => {
+    const filled = (ids: string[]) =>
+      standInOf(
+        {
+          choices: [{ id: "q2", label: "Majors: 27.2" }],
+          filledIn: () => ids,
+        },
+        "row",
+      );
+    expect(filled(["q2", "gone"])).toBe("Majors: 27.2");
+    expect(filled(["gone"])).toBeUndefined();
   });
 });

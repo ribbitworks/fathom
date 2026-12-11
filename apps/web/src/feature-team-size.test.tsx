@@ -13,6 +13,8 @@ import {
   featureTable,
 } from "./feature-table.tsx";
 import { teamSizeColumn, teamSizeColumnKey } from "./planning-columns.tsx";
+import { applyView } from "./table-rows.ts";
+import { emptyView, standInOf, type View } from "./table-view.ts";
 import { TableTips, tipAttribute } from "./table-tips.tsx";
 import { fictionalStream } from "./test-releases.ts";
 import {
@@ -77,23 +79,24 @@ describe("a feature's Start cycle", () => {
   it("stands in with the Target cycle when empty", () => {
     const empty = planned({ startStreamId: null, startCycle: null });
     expect(start.value(empty)).toEqual([]);
-    expect(start.standIn?.(empty)).toBe("Majors: 27.2");
+    expect(standInOf(start, empty)).toBe("Majors: 27.2");
   });
 
   it("stands in with nothing for a Target cycle no longer offered", () => {
     expect(
-      start.standIn?.(
+      standInOf(
+        start,
         planned({
           startStreamId: null,
           startCycle: null,
           targetCycle: "2031-01-01",
         }),
       ),
-    ).toBe("");
+    ).toBeUndefined();
   });
 
   it("stands in with nothing when the Target cycle is empty too", () => {
-    expect(start.standIn?.(feature())).toBe("");
+    expect(standInOf(start, feature())).toBeUndefined();
   });
 
   it("reads a draft's live start", () => {
@@ -130,6 +133,52 @@ describe("a feature's Start cycle", () => {
       "s1 2027-04-01",
     ]);
     expect(offered([])).toEqual(cycles.map(({ id }) => id));
+  });
+});
+
+describe("sorting and filtering a feature's Start cycle", () => {
+  // Starts set on 27.3 and 27.1, and one empty, showing its target's 27.2.
+  const rows = [
+    feature({
+      id: "late",
+      startStreamId: "s1",
+      startCycle: "2027-07-01",
+      targetStreamId: "s1",
+      targetCycle: "2027-07-01",
+    }),
+    feature({
+      id: "filled",
+      targetStreamId: "s1",
+      targetCycle: "2027-04-01",
+    }),
+    feature({
+      id: "early",
+      startStreamId: "s1",
+      startCycle: "2027-01-01",
+      targetStreamId: "s1",
+      targetCycle: "2027-07-01",
+    }),
+  ];
+  const ids = (view: Partial<View>) =>
+    applyView(rows, seeing, { ...emptyView, ...view }).map(({ id }) => id);
+
+  it("sorts by the cycle each row shows, a filled-in start included", () => {
+    expect(ids({ sort: [{ key: "startCycle", descending: false }] })).toEqual([
+      "early",
+      "filled",
+      "late",
+    ]);
+    expect(ids({ sort: [{ key: "startCycle", descending: true }] })).toEqual([
+      "late",
+      "filled",
+      "early",
+    ]);
+  });
+
+  it("finds a filled-in start by the cycle it shows", () => {
+    expect(
+      ids({ filters: { startCycle: { any: ["s1 2027-04-01"] } } }),
+    ).toEqual(["filled"]);
   });
 });
 
