@@ -167,7 +167,7 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
         return foundOut(going, error);
       }
     },
-    onSuccess: (result, { going }) => {
+    onSuccess: async (result, { going, focusBack }) => {
       if (result.left === 0) {
         // Gone from the list before it is read again, so the button doesn't come back meanwhile.
         queryClient.setQueryData(
@@ -178,12 +178,14 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
             },
         );
       }
-      return finished(() => {
+      await finished(() => {
         // Nothing published is a refusal, kept in view until closed.
         (result.total === 0 && result.left > 0 ? notifyFailure : notifySuccess)(
           publishedWords(result),
         );
       });
+      // Those left come back once read again, Private with them.
+      if (result.left > 0) focusLeftBehind(focusBack);
     },
     onError: async (error, { drafts, focusBack }) => {
       const clashing = clashesIn(error);
@@ -191,13 +193,7 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
         // A failure while asking shows in the question, which stays open.
         if (!clashQuestion.opened) {
           notPublished(error);
-          // The button went as it was selected, so focus had nowhere to stay, unless a dialog is open.
-          if (
-            document.activeElement === document.body &&
-            document.querySelector('[aria-modal="true"]') === null
-          ) {
-            focusBack?.();
-          }
+          focusLeftBehind(focusBack);
         }
         return;
       }
@@ -266,6 +262,17 @@ export function useUnpublishedActions(onDone: () => void, onAsk?: () => void) {
       },
     }),
   };
+}
+
+// The button went as it was selected, so focus had nowhere to stay once it is back, unless a
+// dialog is open.
+function focusLeftBehind(focusBack: (() => void) | undefined): void {
+  if (
+    document.activeElement === document.body &&
+    document.querySelector('[aria-modal="true"]') === null
+  ) {
+    focusBack?.();
+  }
 }
 
 // Asks before discarding changes, which cannot be undone.
@@ -344,12 +351,7 @@ export function UnpublishedControl() {
             hideDetached={false}
           >
             <AppMenu.Target>
-              <Button
-                variant="default"
-                size="compact-sm"
-                loading={long}
-                disabled={busy}
-              >
+              <Button variant="default" size="compact-sm" loading={long}>
                 <PrivateDot />
                 Private ({count(changes.length)})
               </Button>
@@ -375,6 +377,7 @@ export function UnpublishedControl() {
               )}
               <Menu.Divider />
               <Menu.Item
+                disabled={busy}
                 onClick={() => {
                   publish.mutate(undefined, backToMenu);
                 }}
@@ -394,6 +397,7 @@ export function UnpublishedControl() {
               <Menu.Divider />
               <Menu.Item
                 color="red"
+                disabled={busy}
                 onClick={() => {
                   discarding.open(true, backToMenu);
                 }}

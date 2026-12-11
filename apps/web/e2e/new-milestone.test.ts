@@ -39,6 +39,6 @@ test("shows a milestone's details as soon as New milestone adds it", async ({
     panel.getByRole("button", { name: /^#MILESTONE-/ }),
   ).toBeVisible();
   await panel.getByRole("button", { name: `Actions for ${name}` }).click();
-  await page.getByRole("menuitem", { name: "Discard draft" }).click();
+  await page.getByRole("menuitem", { name: "Discard private change" }).click();
   await expect(panel).toBeHidden();
 });

@@ -220,6 +220,40 @@ describe("private changes", () => {
     });
   });
 
+  it("leaves Private on while discarding, behind the question", async () => {
+    await openHelp({
+      "GET /api/unpublished": changes(2),
+      "POST /api/unpublished/discard": () =>
+        new Promise<Response>(() => undefined),
+    });
+    await choose(2, "Discard 2 changes…");
+    await userEvent.click(
+      within(await screen.findByRole("dialog")).getByRole("button", {
+        name: "Discard",
+      }),
+    );
+
+    const button = await screen.findByRole("button", {
+      name: "Private (2)",
+      hidden: true,
+    });
+    expect(button.hasAttribute("disabled")).toBe(false);
+  });
+
+  it("keeps focus on Private once submitting leaves some changes", async () => {
+    let read = 0;
+    await openHelp({
+      "GET /api/unpublished": () => changes(read++ === 0 ? 2 : 1)(),
+      "POST /api/unpublished/publish": done(1, 1),
+    });
+    await choose(2, "Submit 2 changes for approval…");
+
+    expect(await screen.findByText(/^Submitted 1 change\./u)).toBeDefined();
+    await waitFor(async () => {
+      expect(document.activeElement).toBe(await privateButton(1));
+    });
+  });
+
   it("says when submitting or discarding fails", async () => {
     const broken = () => Response.json({}, { status: 500 });
     await openHelp({

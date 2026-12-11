@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// UI tests of publishing a change someone else changed meanwhile: the question showing both values,
-// Publish turned off with its reason until one is kept, kept from the keyboard, publishing the
-// value kept, and focus back on the top bar's Publish once the question is left. Each run renames
-// to names of its own, and publishes only that person's draft.
+// UI tests of submitting a change someone else changed meanwhile: the question showing both values,
+// Submit turned off with its reason until one is kept, kept from the keyboard, submitting the
+// value kept, and focus back on the top bar's Private once the question is left. Each run renames
+// to names of its own, and submits only that person's draft.
 
 import type { Browser, Page } from "@playwright/test";
 import { expect, keepViewsInBrowser, test } from "./test-fixtures.ts";
@@ -94,7 +94,7 @@ test("asks which name to keep of a person someone else renamed since, and publis
   // Given the Workforce Administrator's private rename of someone with no draft, and the
   // Engineering Director's rename of them since, published
   await withClash(page, browser, async ({ id, mine, theirs }) => {
-    // When Publish draft… is chosen in the person's row menu
+    // When Submit for approval… is chosen in the person's row menu
     await page.goto(`/people?search=${encodeURIComponent(mine)}`);
     const grid = page.getByRole("grid", { name: "People" });
     await grid.getByRole("gridcell").filter({ hasText: mine }).first().hover();
@@ -102,19 +102,19 @@ test("asks which name to keep of a person someone else renamed since, and publis
       .getByRole("button", { name: `Actions for ${mine}`, exact: true })
       .first()
       .click();
-    await page.getByRole("menuitem", { name: "Publish draft…" }).click();
+    await page.getByRole("menuitem", { name: "Submit for approval…" }).click();
 
-    // Then a question shows both names, with Publish turned off and why
-    const dialog = page.getByRole("dialog", { name: "Publish 1 change?" });
+    // Then a question shows both names, with Submit turned off and why
+    const dialog = page.getByRole("dialog", { name: "Submit 1 change?" });
     await expect(dialog).toContainText(
       "Engineering Director changed 1 of these values since.",
     );
     const sides = dialog.getByRole("radiogroup", { name: /^Name of /u });
     await expect(sides).toContainText(mine);
-    await expect(sides).toContainText("Unpublished");
+    await expect(sides).toContainText("Private");
     await expect(sides).toContainText(theirs);
     await expect(sides).toContainText("Engineering Director, waiting");
-    const publish = dialog.getByRole("button", { name: "Publish 1 change" });
+    const publish = dialog.getByRole("button", { name: "Submit 1 change" });
     await expect(publish).toBeDisabled();
     await expect(publish).toHaveAccessibleDescription(
       "Choose which Name to keep first",
@@ -133,11 +133,11 @@ test("asks which name to keep of a person someone else renamed since, and publis
     await sides.getByRole("radio").first().focus();
     await page.keyboard.press("Space");
 
-    // Then Publish turns on, and publishes the name kept
+    // Then Submit turns on, and submits the name kept
     await expect(publish).toBeEnabled();
     await publish.click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByText("Published 1 change.").last()).toBeVisible();
+    await expect(page.getByText("Submitted 1 change.").last()).toBeVisible();
     const after = (await send(page, "GET", "/api/people")).body as {
       people: PersonRow[];
     };
@@ -145,7 +145,7 @@ test("asks which name to keep of a person someone else renamed since, and publis
   });
 });
 
-test("puts focus back on Publish in the top bar once the question is left", async ({
+test("puts focus back on Private in the top bar once the question is left", async ({
   page,
   browser,
 }) => {
@@ -153,28 +153,31 @@ test("puts focus back on Publish in the top bar once the question is left", asyn
   // since, published
   await withClash(page, browser, async () => {
     await page.reload();
-    const publish = page.getByRole("button", {
-      name: /^Publish \d+ changes?$/u,
+    const privately = page.getByRole("button", {
+      name: /^Private \(\d+\)$/u,
     });
 
     for (const leave of ["Escape", "Cancel", "Close"] as const) {
-      // When the question is opened from the top bar's Publish, then left
-      await publish.click();
+      // When the question is opened from the top bar's Private menu, then left
+      await privately.click();
+      await page
+        .getByRole("menuitem", { name: /^Submit .* for approval…$/u })
+        .click();
       const dialog = page.getByRole("dialog", {
-        name: /^Publish \d+ changes?\?$/u,
+        name: /^Submit \d+ changes?\?$/u,
       });
       await expect(dialog).toBeVisible();
       if (leave === "Escape") await page.keyboard.press("Escape");
       else await dialog.getByRole("button", { name: leave }).click();
 
-      // Then focus is back on Publish
+      // Then focus is back on Private
       await expect(dialog).toBeHidden();
-      await expect(publish).toBeFocused();
+      await expect(privately).toBeFocused();
     }
   });
 });
 
-test("puts focus back on the Drafts page's Publish once the question is left", async ({
+test("puts focus back on the Drafts page's Submit once the question is left", async ({
   page,
   browser,
 }) => {
@@ -187,15 +190,15 @@ test("puts focus back on the Drafts page's Publish once the question is left", a
       .filter({ hasText: mine })
       .getByRole("checkbox")
       .check();
-    const publish = page.getByRole("button", { name: "Publish 1 change" });
+    const publish = page.getByRole("button", { name: "Submit 1 change…" });
 
-    // When the question is opened from Publish, then left
+    // When the question is opened from Submit, then left
     await publish.click();
-    const dialog = page.getByRole("dialog", { name: "Publish 1 change?" });
+    const dialog = page.getByRole("dialog", { name: "Submit 1 change?" });
     await expect(dialog).toBeVisible();
     await dialog.getByRole("button", { name: "Cancel" }).click();
 
-    // Then focus is back on Publish
+    // Then focus is back on Submit
     await expect(dialog).toBeHidden();
     await expect(publish).toBeFocused();
   });
