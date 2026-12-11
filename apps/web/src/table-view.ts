@@ -568,10 +568,9 @@ export function narrows(view: View): boolean {
   );
 }
 
-type Summable = readonly {
-  key: string;
+type Summable = readonly (Hideable & {
   sum?: { amount: unknown; atFirst?: true } | undefined;
-}[];
+})[];
 
 // The column Metrics adds up until a view chooses another or none, or "" for none.
 export const sumAtFirst = (columns: Summable): string =>
@@ -589,15 +588,18 @@ export const chosenSum = (
 // from someone who may, and with its groupings, frozen columns, retired records and the page's
 // choices, and the hidden columns, widths, units, and decimal places of the columns the table has.
 // The breakdown keeps only the columns the metrics offer, when given, and the sum only a column the
-// table has that adds up, other than the one it adds up at first.
+// table has that adds up, other than the one it adds up at first; each only while the view shows it,
+// as export takes only the columns shown.
 export function knownView(
   view: View,
   columns: Summable,
   filterOnly: readonly { key: string }[] = [],
-  countable: readonly { key: string }[] = columns,
+  countable: readonly Hideable[] = columns,
 ): View {
   const known = new Set(columns.map((column) => column.key));
-  const counted = new Set(countable.map((column) => column.key));
+  const counted = new Set(
+    shownColumnsOf(view, countable).map((column) => column.key),
+  );
   const filtered = new Set([
     ...known,
     ...filterOnly.map((column) => column.key),
@@ -619,7 +621,9 @@ export function knownView(
     ...(view.sum === undefined ||
     chosenSum(view.sum, columns) === undefined ||
     (view.sum !== "" &&
-      !columns.some(({ key, sum }) => key === view.sum && sum !== undefined))
+      !shownColumnsOf(view, columns).some(
+        ({ key, sum }) => key === view.sum && sum !== undefined,
+      ))
       ? {}
       : { sum: view.sum }),
     ...(view.grouping === undefined ? {} : { grouping: view.grouping }),

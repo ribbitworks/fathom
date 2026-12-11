@@ -205,13 +205,13 @@ export function useGridPanels<Rec extends GridRecord, Change, Request>(
         liveForMetrics,
         table.liveRecords,
       )}
-      offered={allColumns.filter(breaksDown)}
+      offered={columns.filter(breaksDown)}
       breakdown={view.breakdown}
       onBreakdown={(breakdown) => {
         onView({ ...view, breakdown });
       }}
-      summable={allColumns.filter((column) => column.sum !== undefined)}
-      sum={view.sum ?? sumAtFirst(allColumns)}
+      summable={columns.filter((column) => column.sum !== undefined)}
+      sum={view.sum ?? sumAtFirst(columns)}
       onSum={(sum) => {
         onView({ ...view, sum: chosenSum(sum, allColumns) });
       }}

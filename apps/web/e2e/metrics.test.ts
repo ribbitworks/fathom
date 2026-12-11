@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
 // UI tests of the Metrics panel on Features: choosing to add nothing up is a change to the view, the
-// Save view dialog names it, and the panel's table scrolls within it rather than the page.
+// Save view dialog names it, the panel offers only the columns shown, and the panel's table scrolls
+// within it rather than the page.
 
 import type { Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
@@ -73,6 +74,43 @@ test("names Measure set to Nothing among what Save view includes", async ({
   await expect(
     dialog.getByRole("definition").filter({ hasText: "Nothing" }),
   ).toBeVisible();
+});
+
+async function hideColumn(page: Page, name: string) {
+  await page
+    .getByRole("button", { name: `${name} column` })
+    .first()
+    .click();
+  await page.getByRole("menuitem", { name: "Hide column" }).click();
+}
+
+test("offers only the columns shown, falling back to none when the column chosen is hidden", async ({
+  page,
+}) => {
+  // Given the Product Manager on Features, broken down by Status
+  await openMetrics(page);
+  await breakDownByStatus(page);
+  const breakdown = page.getByRole("combobox", {
+    name: "Break down by",
+    exact: true,
+  });
+  await expect(breakdown).toHaveValue("Status");
+
+  // When Status and Effort are hidden
+  await hideColumn(page, "Status");
+  await hideColumn(page, "Effort");
+
+  // Then Break down by falls back to none, and offers neither
+  await expect(breakdown).toHaveValue("Choose a column");
+  await breakdown.click();
+  await expect(page.getByRole("option", { name: "Status" })).toHaveCount(0);
+  await page.getByRole("option", { name: "Priority", exact: true }).click();
+
+  // And, broken down by another column, Measure, with Effort the only column adding up, is gone
+  await expect(breakdown).toHaveValue("Priority");
+  await expect(
+    page.getByRole("combobox", { name: "Measure", exact: true }),
+  ).toHaveCount(0);
 });
 
 test("keeps the page from scrolling sideways when the panel's table is wider than the panel", async ({

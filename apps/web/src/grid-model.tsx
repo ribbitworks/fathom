@@ -268,7 +268,7 @@ export function useGridModel<Rec extends GridRecord, Change, Request>(
   );
   // The name column, holding each row's controls, is never hidden.
   const known = alwaysShowing(knownAsked, table.nameColumn);
-  // A hidden column still filters, sorts and breaks down the rows.
+  // A hidden column still filters and sorts the rows.
   const columns = shownColumnsOf(known, allColumns);
   const { offers: offersTimeline, addItems } = useTimelineAdding({
     timeline,
