@@ -35,7 +35,7 @@ import { useSteady, useSteadyValue } from "./steady.ts";
 import type { RecordActions, RecordTable } from "./record-table.ts";
 import type { SidePanel } from "./side-panel.tsx";
 import type { SavedViews, ViewChoice } from "./views-menu.tsx";
-import type { ShownTime } from "./saved-views.tsx";
+import { keptAs, type ShownTime } from "./saved-views.tsx";
 import { formatMonth } from "./day-formats.ts";
 import type { ApplyView, View } from "./table-view.ts";
 import { TableTips } from "./table-tips.tsx";
@@ -92,9 +92,8 @@ export interface OpeningMonth {
 }
 
 // The month a grid opens on, the month its count is for, which only the count and saving a view
-// read, so scrolling never redraws the table, and the month kept by a view saved there. The month
-// counted is kept in the address, as part of the view, and the grid moves only to a month the
-// address asks for itself, as when a view is applied or cleared, or through the `onApply` returned.
+// read, so scrolling never redraws the table, and the month kept by a view saved there. The grid
+// writes the month counted to the address, and moves only to a month it didn't write itself.
 export function useViewMonths({
   day,
   now,
@@ -118,35 +117,41 @@ export function useViewMonths({
   const [counted] = useState(() =>
     valueStore<string>((kept, next) => kept === next, month),
   );
-  // The month the address last named, by the grid or anything else.
   const addressed = useRef(month);
+  // Months written and not yet named by the address, oldest first, so an address catching up on an
+  // earlier one doesn't pull the grid back.
+  const written = useRef<string[]>([]);
   const moveTo = useCallback((to: string) => {
     addressed.current = to;
+    written.current = [];
     setOpening((before) => ({ month: to, applied: before.applied + 1 }));
   }, []);
   useLayoutEffect(() => {
-    if (month !== addressed.current) moveTo(month);
+    const own = written.current.indexOf(month);
+    if (own !== -1) written.current = written.current.slice(own + 1);
+    else if (month !== addressed.current) moveTo(month);
   }, [month, moveTo]);
   const onDayNow = useSteady(onDay);
-  const current = monthOf(now);
+  const today = `${monthOf(now)}-01`;
   useEffect(
     () =>
       counted.subscribe(() => {
         const shown = counted.get();
         if (shown === addressed.current) return;
         addressed.current = shown;
-        onDayNow(shown === current ? undefined : `${shown}-01`);
+        written.current.push(shown);
+        onDayNow(keptAs(`${shown}-01`, today));
       }),
-    [counted, current, onDayNow],
+    [counted, today, onDayNow],
   );
   const time = useMemo(
     (): ShownTime => ({
       kept: "month",
       shown: () => `${counted.get()}-01`,
       asked: day,
-      today: `${current}-01`,
+      today,
     }),
-    [counted, day, current],
+    [counted, day, today],
   );
   const onApplyMoving = useCallback<ApplyView>(
     (view, id, replace, kept) => {
