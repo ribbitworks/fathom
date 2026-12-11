@@ -114,12 +114,11 @@ export async function settleChangesSince(
   );
 }
 
-// The top bar's Publish button, which names how many changes the account has, and that name for a
+// The top bar's Private button, which names how many changes the account has, and that name for a
 // count.
-export const publishButton = (page: Page) =>
-  page.getByRole("button", { name: /^Publish \d+ changes?$/u });
-export const publishNamed = (count: number) =>
-  `Publish ${String(count)} change${count === 1 ? "" : "s"}`;
+export const privateButton = (page: Page) =>
+  page.getByRole("button", { name: /^Private \(\d+\)$/u });
+export const privateNamed = (count: number) => `Private (${String(count)})`;
 
 // The server's answer to what the page adds at an address, as a New form closes before it comes.
 export const addedAt = (page: Page, path: string) =>

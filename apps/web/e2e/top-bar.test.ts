@@ -67,9 +67,9 @@ const barParts = (page: Page) =>
 async function openPeopleAt(page: Page, width: number) {
   await page.setViewportSize({ width, height: 800 });
   await page.goto("/people");
-  // The seeded changes not yet published add Publish to the bar.
+  // The seeded private changes add Private to the bar.
   await expect(
-    page.getByRole("banner").getByRole("button", { name: /^Publish/ }),
+    page.getByRole("banner").getByRole("button", { name: /^Private/ }),
   ).toBeVisible();
   await page.evaluate("document.fonts.ready");
 }
@@ -103,7 +103,7 @@ test("keeps the top bar to one line, cutting the development label short before 
     });
 
   // And when it narrows until the name no longer fits, the label has given up all it can first
-  await page.setViewportSize({ width: 680, height: 800 });
+  await page.setViewportSize({ width: 620, height: 800 });
   await expect
     .poll(() => barParts(page))
     .toMatchObject({
@@ -139,8 +139,8 @@ test("shows a part's whole text in a tip only while it is cut short", async ({
 test("shows the account's whole name, cut short, in a tip on keyboard focus but not after a click", async ({
   page,
 }) => {
-  // Given People at 680 pixels, where the account's name is cut short
-  await openPeopleAt(page, 680);
+  // Given People at 620 pixels, where the account's name is cut short
+  await openPeopleAt(page, 620);
   const account = page.getByRole("button", { name: `Account, ${accountName}` });
 
   // When the account's menu is opened by a click and closed by another, handing focus back, and the
@@ -155,8 +155,7 @@ test("shows the account's whole name, cut short, in a tip on keyboard focus but 
   await expect(page.getByRole("tooltip")).toHaveCount(0);
 
   // But when the button is reached from the keyboard, its whole name shows in a tip
-  await page.getByRole("button", { name: /^Publish/ }).focus();
-  await page.keyboard.press("Tab");
+  await page.getByRole("button", { name: /^Private/ }).focus();
   await page.keyboard.press("Tab");
   await expect(account).toBeFocused();
   await expect(
@@ -164,11 +163,11 @@ test("shows the account's whole name, cut short, in a tip on keyboard focus but 
   ).toBeVisible();
 });
 
-test("keeps the account's menu whole on a phone, cutting the place short beside Publish", async ({
+test("keeps the account's menu whole on a phone, cutting the place short beside Private", async ({
   page,
 }) => {
   // Given People on a phone, where the account's name and the label are hidden
-  const phoneWidth = 390;
+  const phoneWidth = 350;
   await openPeopleAt(page, phoneWidth);
 
   // When the account's button is measured

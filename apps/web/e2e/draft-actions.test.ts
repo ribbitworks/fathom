@@ -12,8 +12,8 @@ import {
   send,
   settleChangesSince,
   unpublishedChanges,
-  publishButton,
-  publishNamed,
+  privateButton,
+  privateNamed,
   unpublishedKeys,
 } from "./test-requests.ts";
 
@@ -90,14 +90,14 @@ async function renamed(page: Page): Promise<string> {
   // Publishing takes the changes from a load already under way rather than loading them again, so
   // the page's load after the save must be done before a test answers the next load itself.
   const total = (await unpublishedChanges(page)).length;
-  await expect(publishButton(page)).toHaveText(publishNamed(total));
+  await expect(privateButton(page)).toHaveText(privateNamed(total));
   return name;
 }
 
 async function publishFromRow(page: Page, name: string) {
   const menu = await openRowMenu(page, name);
-  await menu.getByRole("menuitem", { name: "Publish draft…" }).click();
-  await expect(page.getByText("Published 1 change.").last()).toBeVisible();
+  await menu.getByRole("menuitem", { name: "Submit for approval…" }).click();
+  await expect(page.getByText("Submitted 1 change.").last()).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 }
 
@@ -107,10 +107,10 @@ test("publishes a change from its row, then discards it from its details, puttin
   // Given the Workforce Administrator on People, with Max Munk renamed, not yet published
   const renamedTo = await renamed(page);
 
-  // When Publish draft… is chosen in its row's menu
+  // When Submit for approval… is chosen in its row's menu
   await publishFromRow(page, renamedTo);
 
-  // Then it is published alone, with no question, and focus is back in its row
+  // Then it is submitted alone, with no question, and focus is back in its row
   await expect(nameCell(page, renamedTo)).toBeFocused();
 
   // When its details are opened, and Discard draft is chosen in the details' menu
@@ -178,13 +178,13 @@ test("puts focus back on the row's cell once the question is cancelled, however 
     });
   });
   const menu = await openRowMenu(page, renamedTo);
-  await menu.getByRole("menuitem", { name: "Publish draft…" }).click();
+  await menu.getByRole("menuitem", { name: "Submit for approval…" }).click();
   const rowActions = grid(page)
     .getByRole("button", { name: `Actions for ${renamedTo}`, exact: true })
     .first();
   await rowActions.focus();
   release();
-  const dialog = page.getByRole("dialog", { name: "Publish 2 changes?" });
+  const dialog = page.getByRole("dialog", { name: "Submit 2 changes?" });
 
   // When the question is cancelled
   await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -203,7 +203,7 @@ test("puts focus back on the row's cell once the question is cancelled, however 
   await (
     await openRowMenu(page, renamedTo)
   )
-    .getByRole("menuitem", { name: "Discard draft" })
+    .getByRole("menuitem", { name: "Discard private change" })
     .click();
   expect((await discarded).ok()).toBe(true);
   await expect(nameCell(page, person)).toBeVisible();

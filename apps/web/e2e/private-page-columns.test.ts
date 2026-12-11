@@ -55,7 +55,7 @@ test("refuses a missing name and a taken one, then adds a column, which Cmd+Z ta
   const heading = page.getByRole("button", { name: /^Length column/u });
   await expect(heading).toBeVisible();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("button", { name: /^Publish/u })).toBeHidden();
+  await expect(page.getByRole("button", { name: /^Private \(/u })).toBeHidden();
 
   // And Cmd+Z or Ctrl+Z takes it away
   await page.keyboard.press("ControlOrMeta+z");

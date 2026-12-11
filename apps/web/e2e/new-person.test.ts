@@ -41,6 +41,6 @@ test("shows a person's details as soon as New person adds them", async ({
   await panel
     .getByRole("button", { name: `Actions for ${name}`, exact: true })
     .click();
-  await page.getByRole("menuitem", { name: "Discard draft" }).click();
+  await page.getByRole("menuitem", { name: "Discard private change" }).click();
   await expect(panel).toBeHidden();
 });

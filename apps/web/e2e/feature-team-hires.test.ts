@@ -8,8 +8,8 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "./test-fixtures.ts";
 import { signedInAs } from "./test-accounts.ts";
 import {
-  publishButton,
-  publishNamed,
+  privateButton,
+  privateNamed,
   send,
   settleChangesSince,
   unpublishedKeys,
@@ -74,7 +74,7 @@ test("adds a planned hire to a team as a member, then makes it the lead, as one 
 
   // Then Feature lead names it, and the change waits to be published
   await expect(row(panel, "Feature lead")).toContainText(/SDET, TBD-\d+/u);
-  await expect(publishButton(page)).toHaveText("Publish 1 change");
+  await expect(privateButton(page)).toHaveText("Private (1)");
 });
 
 test("makes a planned hire not on a team its lead straight away", async ({
@@ -93,7 +93,7 @@ test("makes a planned hire not on a team its lead straight away", async ({
   await expect(row(panel, "Planned hires")).toContainText(
     /Engineering Manager, TBD-\d+/u,
   );
-  await expect(publishButton(page)).toHaveText("Publish 1 change");
+  await expect(privateButton(page)).toHaveText("Private (1)");
 });
 
 // A Feature Lead isn't told of later days, so a lead they choose joins the team today, unrefused.
@@ -143,7 +143,7 @@ test.describe("as the Engineering Director", () => {
     await expect(
       page.getByRole("option", { name: /^SDET, TBD-/u }),
     ).toHaveAttribute("aria-selected", "true");
-    await expect(publishButton(page)).toHaveText(publishNamed(noted.size + 1));
+    await expect(privateButton(page)).toHaveText(privateNamed(noted.size + 1));
 
     // And Esc puts the row back
     await page.keyboard.press("Escape");
